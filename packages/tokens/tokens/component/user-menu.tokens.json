@@ -1,0 +1,18 @@
+{
+  "ki": {
+    "user-menu": {
+      "panel-bg": {
+        "$value": "{ki.menu.bg}",
+        "$description": "Account panel fill."
+      },
+      "panel-fg": {
+        "$value": "{ki.menu.fg}",
+        "$description": "Account panel text."
+      },
+      "panel-width": {
+        "$value": "{ki.menu.max-inline-size}",
+        "$description": "Account panel width."
+      }
+    }
+  }
+}

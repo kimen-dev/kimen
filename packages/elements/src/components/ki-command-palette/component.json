@@ -1,0 +1,13 @@
+{
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  },
+  "catalog": true,
+  "catalogAction": "ki-command",
+  "budgetGroup": {
+    "members": ["ki-command-palette", "ki-command"]
+  }
+}

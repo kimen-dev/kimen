@@ -24,6 +24,8 @@ export const DIRECTIVES = [
   d.KiCodeBlock,
   d.KiCodeInput,
   d.KiCombobox,
+  d.KiCommand,
+  d.KiCommandPalette,
   d.KiConfirmation,
   d.KiConversation,
   d.KiCopyButton,
@@ -58,6 +60,8 @@ export const DIRECTIVES = [
   d.KiMobileNav,
   d.KiMobileNavItem,
   d.KiNote,
+  d.KiNotification,
+  d.KiNotificationCenter,
   d.KiNumberInput,
   d.KiOption,
   d.KiPagination,
@@ -106,7 +110,10 @@ export const DIRECTIVES = [
   d.KiToolbar,
   d.KiTooltip,
   d.KiTopNav,
+  d.KiTour,
+  d.KiTourStep,
   d.KiTree,
   d.KiTreeItem,
+  d.KiUserMenu,
   d.KiVideo
 ];

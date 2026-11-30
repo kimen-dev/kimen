@@ -21,6 +21,8 @@ import { KiChipSize } from "./components/ki-chip/ki-chip";
 import { KiChipReorderDetail } from "./components/ki-chip-group/ki-chip-group";
 import { KiCodeInputDetail, KiCodeInputType } from "./components/ki-code-input/ki-code-input";
 import { ComboboxFilter } from "./components/ki-combobox/ki-combobox.options";
+import { KiCommandEntry } from "./components/ki-command-palette/ki-command-palette.search";
+import { KiCommandDetail } from "./components/ki-command-palette/ki-command-palette";
 import { KiConfirmationState, KiConfirmationTone } from "./components/ki-confirmation/ki-confirmation";
 import { KiCopyButtonVariant } from "./components/ki-copy-button/ki-copy-button";
 import { KiCounterTone } from "./components/ki-counter/ki-counter";
@@ -50,6 +52,7 @@ import { KiMessageFeedback, KiMessageRole } from "./components/ki-message/ki-mes
 import { KiMobileNavVariant } from "./components/ki-mobile-nav/ki-mobile-nav";
 import { KiNoteTone } from "./components/ki-note/ki-note.icons";
 import { KiNoteSize } from "./components/ki-note/ki-note";
+import { KiNotificationFilter, KiNotificationItem, KiNotificationSelectDetail } from "./components/ki-notification-center/ki-notification-center";
 import { KiPopoverAppearance, KiPopoverKind, KiPopoverPlacement } from "./components/ki-popover/ki-popover";
 import { KiProgressShape } from "./components/ki-progress/ki-progress";
 import { KiPromptInputStatus, KiPromptInputSubmitDetail, KiPromptInputSubmitOn } from "./components/ki-prompt-input/ki-prompt-input";
@@ -81,7 +84,9 @@ import { KiToolbarOrientation, KiToolbarTone, KiToolbarVariant } from "./compone
 import { KiTooltipPlacement } from "./components/ki-tooltip/ki-tooltip.position.js";
 import { TopNavScrollBehavior, TopNavTitleAlign, TopNavVariant } from "./components/ki-top-nav/ki-top-nav";
 import { TopNavSize } from "./components/ki-top-nav/ki-top-nav.layout";
+import { KiTourEndDetail, KiTourEntry, KiTourStepChangeDetail } from "./components/ki-tour/ki-tour";
 import { KiTreeSelection } from "./components/ki-tree/ki-tree";
+import { KiUserMenuSelectDetail, KiUserMenuTheme } from "./components/ki-user-menu/ki-user-menu";
 export { KiAiLabelSize } from "./components/ki-ai-label/ki-ai-label";
 export { KiAlertTone } from "./components/ki-alert/ki-alert.tone.js";
 export { KiAvatarSize } from "./components/ki-avatar/ki-avatar";
@@ -98,6 +103,8 @@ export { KiChipSize } from "./components/ki-chip/ki-chip";
 export { KiChipReorderDetail } from "./components/ki-chip-group/ki-chip-group";
 export { KiCodeInputDetail, KiCodeInputType } from "./components/ki-code-input/ki-code-input";
 export { ComboboxFilter } from "./components/ki-combobox/ki-combobox.options";
+export { KiCommandEntry } from "./components/ki-command-palette/ki-command-palette.search";
+export { KiCommandDetail } from "./components/ki-command-palette/ki-command-palette";
 export { KiConfirmationState, KiConfirmationTone } from "./components/ki-confirmation/ki-confirmation";
 export { KiCopyButtonVariant } from "./components/ki-copy-button/ki-copy-button";
 export { KiCounterTone } from "./components/ki-counter/ki-counter";
@@ -127,6 +134,7 @@ export { KiMessageFeedback, KiMessageRole } from "./components/ki-message/ki-mes
 export { KiMobileNavVariant } from "./components/ki-mobile-nav/ki-mobile-nav";
 export { KiNoteTone } from "./components/ki-note/ki-note.icons";
 export { KiNoteSize } from "./components/ki-note/ki-note";
+export { KiNotificationFilter, KiNotificationItem, KiNotificationSelectDetail } from "./components/ki-notification-center/ki-notification-center";
 export { KiPopoverAppearance, KiPopoverKind, KiPopoverPlacement } from "./components/ki-popover/ki-popover";
 export { KiProgressShape } from "./components/ki-progress/ki-progress";
 export { KiPromptInputStatus, KiPromptInputSubmitDetail, KiPromptInputSubmitOn } from "./components/ki-prompt-input/ki-prompt-input";
@@ -158,7 +166,9 @@ export { KiToolbarOrientation, KiToolbarTone, KiToolbarVariant } from "./compone
 export { KiTooltipPlacement } from "./components/ki-tooltip/ki-tooltip.position.js";
 export { TopNavScrollBehavior, TopNavTitleAlign, TopNavVariant } from "./components/ki-top-nav/ki-top-nav";
 export { TopNavSize } from "./components/ki-top-nav/ki-top-nav.layout";
+export { KiTourEndDetail, KiTourEntry, KiTourStepChangeDetail } from "./components/ki-tour/ki-tour";
 export { KiTreeSelection } from "./components/ki-tree/ki-tree";
+export { KiUserMenuSelectDetail, KiUserMenuTheme } from "./components/ki-user-menu/ki-user-menu";
 export namespace Components {
     /**
      * A set of native disclosure panels with a shared frame.
@@ -1203,6 +1213,115 @@ export namespace Components {
           * @default ''
          */
         "value": string | string[];
+    }
+    /**
+     * An authored command for a command palette.
+     * @whenToUse Declare commands as children of ki-command-palette in HTML or a guarded spec.
+     * @whenNotToUse Standalone actions or navigation links.
+     */
+    interface KiCommand {
+        /**
+          * Optional group name.
+          * @default ''
+         */
+        "group": string;
+        /**
+          * Optional registered icon name.
+          * @default ''
+         */
+        "icon": string;
+        /**
+          * Display-only shortcut, such as Mod+K.
+          * @default ''
+         */
+        "shortcut": string;
+        /**
+          * Stable identifier reported when this command runs.
+          * @catalogRequired 
+          * @default ''
+         */
+        "value": string;
+    }
+    /**
+     * A modal keyboard entry point to application commands.
+     * @whenToUse Search and run actions or jump to destinations from one place.
+     * @whenNotToUse Search content or list actions for one object.
+     * @catalogAction ki-command
+     */
+    interface KiCommandPalette {
+        /**
+          * Accessible name of the close button and legend label.
+          * @default 'Close'
+         */
+        "closeLabel": string;
+        /**
+          * Commands as application data. When omitted, direct ki-command children supply the list.
+         */
+        "commands"?: readonly KiCommandEntry[];
+        /**
+          * Status message shown when no commands match.
+          * @default 'No commands match.'
+         */
+        "emptyLabel": string;
+        /**
+          * Keycap label for the Escape key.
+          * @default 'Esc'
+         */
+        "escapeLabel": string;
+        /**
+          * Accessible name of the modal.
+          * @default 'Command palette'
+         */
+        "heading": string;
+        /**
+          * Visible label in the keyboard legend for movement.
+          * @default 'Move'
+         */
+        "moveLabel": string;
+        /**
+          * Opens the native modal and focuses the search field.
+          * @default false
+         */
+        "open": boolean;
+        /**
+          * Query field placeholder.
+          * @default 'Type a command or search…'
+         */
+        "placeholder": string;
+        /**
+          * Heading above recently used commands.
+          * @default 'Recent'
+         */
+        "recentLabel": string;
+        /**
+          * Accessible name of the listbox.
+          * @default 'Commands'
+         */
+        "resultsLabel": string;
+        /**
+          * Visible label in the keyboard legend for activation.
+          * @default 'Run'
+         */
+        "runLabel": string;
+        /**
+          * Accessible name of the command search field.
+          * @default 'Command'
+         */
+        "searchLabel": string;
+        /**
+          * Enables or disables the document shortcut for trusted application code.
+         */
+        "setGlobalShortcut": (enabled?: boolean) => Promise<void>;
+        /**
+          * Modifier chord used when the document shortcut is enabled, such as Ctrl+Shift+K.
+          * @default 'Mod+K'
+         */
+        "shortcut": string;
+        /**
+          * Last command identifier. Writing it does not run a command.
+          * @default ''
+         */
+        "value": string;
     }
     /**
      * An inline prompt for a decision about a proposed assistant action.
@@ -2740,6 +2859,152 @@ export namespace Components {
           * @default 'neutral'
          */
         "tone": KiNoteTone;
+    }
+    /**
+     * An authored notification displayed by a notification center.
+     * @whenToUse Declare notification rows in HTML or a guarded spec.
+     * @whenNotToUse Standalone status messages or temporary feedback.
+     */
+    interface KiNotification {
+        /**
+          * Optional visible action label. The action reports the value open.
+          * @default ''
+         */
+        "actionLabel": string;
+        /**
+          * Actor initials for a notification about a person.
+          * @default ''
+         */
+        "actor": string;
+        /**
+          * Optional heading for the group containing this item.
+          * @default ''
+         */
+        "group": string;
+        /**
+          * Notification title.
+          * @catalogRequired 
+          * @default ''
+         */
+        "heading": string;
+        /**
+          * Decorative icon name for a system notification.
+          * @default ''
+         */
+        "icon": string;
+        /**
+          * Whether this notification appears under Mentions.
+          * @default false
+         */
+        "mention": boolean;
+        /**
+          * Whether the notification has been read.
+          * @default false
+         */
+        "read": boolean;
+        /**
+          * Optional time label, such as Yesterday.
+          * @default ''
+         */
+        "time": string;
+        /**
+          * Stable identifier reported when this notification is activated.
+          * @catalogRequired 
+          * @default ''
+         */
+        "value": string;
+    }
+    /**
+     * An anchored history of notifications with an unread count and item actions.
+     * @whenToUse Collect mentions and recent activity for later review.
+     * @whenNotToUse Transient feedback or an inline error.
+     * @catalogAction ki-select
+     */
+    interface KiNotificationCenter {
+        /**
+          * Visible name of the all filter.
+          * @default 'All'
+         */
+        "allLabel": string;
+        /**
+          * Text shown when the selected filter has no matches.
+          * @default 'No notifications.'
+         */
+        "emptyLabel": string;
+        /**
+          * Active notification filter.
+          * @default 'all'
+         */
+        "filter": KiNotificationFilter;
+        /**
+          * Accessible name of the filter controls.
+          * @default 'Show notifications'
+         */
+        "filterLabel": string;
+        /**
+          * ID of an external trigger in the same tree. Omit for the built-in bell.
+          * @format idref
+         */
+        "for"?: string;
+        /**
+          * Visible heading and accessible name of the panel.
+          * @default 'Notifications'
+         */
+        "heading": string;
+        /**
+          * Notification data. When omitted, direct ki-notification children supply the list.
+         */
+        "items"?: readonly KiNotificationItem[];
+        /**
+          * Visible label for the bulk read action.
+          * @default 'Mark all as read'
+         */
+        "markAllLabel": string;
+        /**
+          * Announced after marking unread notifications read. The component replaces {count}.
+          * @default 'Notifications marked as read: {count}.'
+         */
+        "markedLabel": string;
+        /**
+          * Visible name of the mentions filter.
+          * @default 'Mentions'
+         */
+        "mentionsLabel": string;
+        /**
+          * Whether the anchored panel is open.
+          * @default false
+         */
+        "open": boolean;
+        /**
+          * Name of the optional settings action. Omit to hide it.
+          * @default ''
+         */
+        "settingsLabel": string;
+        /**
+          * Unread trigger label. The component replaces {heading} and {count}.
+          * @default '{heading}, {count} unread'
+         */
+        "triggerLabel": string;
+        /**
+          * Visible name of the unread filter. The component replaces {count}.
+          * @default 'Unread · {count}'
+         */
+        "unreadFilterLabel": string;
+        /**
+          * Accessible name for an unread row. The component replaces {title}.
+          * @default '{title}, unread'
+         */
+        "unreadLabel": string;
+        /**
+          * Last selection as JSON. It uses the same fields as the selection event.
+          * @default ''
+         */
+        "value": string;
+        /**
+          * Label of the optional action for opening the full feed.
+          * @default ''
+         */
+        "viewAllLabel": string;
     }
     /**
      * A form field for a numeric quantity with optional stepper buttons, bounds,
@@ -4925,6 +5190,83 @@ export namespace Components {
         "variant": TopNavVariant;
     }
     /**
+     * A non-modal tour of features anchored to controls on the page.
+     * @whenToUse Introduce a short sequence of features in place.
+     * @whenNotToUse Required decisions or help people need on every visit.
+     * @catalogAction ki-tour-end
+     */
+    interface KiTour {
+        /**
+          * Label for the previous-step action.
+          * @default 'Back'
+         */
+        "backLabel": string;
+        /**
+          * Current zero-based index in the authored steps.
+          * @default 0
+         */
+        "current": number;
+        /**
+          * Label for the final-step action.
+          * @default 'Finish'
+         */
+        "finishLabel": string;
+        /**
+          * Accessible name of the progress graphic.
+          * @default 'Tour progress'
+         */
+        "indicatorLabel": string;
+        /**
+          * Label for the next-step action.
+          * @default 'Next'
+         */
+        "nextLabel": string;
+        /**
+          * Whether the tour is active. Opening with no available target ends it.
+          * @default false
+         */
+        "open": boolean;
+        /**
+          * Visible step count. The component replaces {step} and {total}.
+          * @default 'Step {step} of {total}'
+         */
+        "progressLabel": string;
+        /**
+          * Accessible name of the skip button.
+          * @default 'Skip tour'
+         */
+        "skipLabel": string;
+        /**
+          * Application-provided steps. Omit to use direct ki-tour-step children.
+         */
+        "steps"?: readonly KiTourEntry[];
+        /**
+          * ID selected by the last navigation, or the reason the tour last ended.
+          * @default ''
+         */
+        "value": string;
+    }
+    /**
+     * An authored step in a feature tour.
+     * @whenToUse Point a ki-tour step at an element with an ID in the same tree.
+     * @whenNotToUse Standalone help that should remain visible.
+     */
+    interface KiTourStep {
+        /**
+          * Literal target ID in the same tree.
+          * @format idref
+          * @catalogRequired 
+          * @default ''
+         */
+        "for": string;
+        /**
+          * Visible heading and accessible name of the step.
+          * @catalogRequired 
+          * @default ''
+         */
+        "heading": string;
+    }
+    /**
      * A named hierarchy with collapsible branches and independent keyboard focus.
      * @whenToUse browse nested files, categories or an outline, select items in
      * a hierarchy, or navigate through linked destinations.
@@ -4988,6 +5330,93 @@ export namespace Components {
           * @default false
          */
         "selected": boolean;
+    }
+    /**
+     * An avatar-triggered menu for account actions and appearance preferences.
+     * @whenToUse Offer a signed-in identity, workspace, scheme choices, and account actions.
+     * @whenNotToUse Object actions or a full settings page.
+     * @catalogAction ki-select
+     */
+    interface KiUserMenu {
+        /**
+          * Image URL, relative image path, or initials for trusted application data.
+          * @default ''
+         */
+        "avatar": string & {};
+        /**
+          * Avatar initials. Defaults to the first two initials of the name.
+         */
+        "avatarInitials"?: string;
+        /**
+          * Avatar image URL. Takes precedence over the convenience avatar property.
+          * @format url
+         */
+        "avatarSrc"?: string;
+        /**
+          * Accessible label of the dark scheme action.
+          * @default 'Dark'
+         */
+        "darkLabel": string;
+        /**
+          * Account email displayed below the name.
+          * @default ''
+         */
+        "email": string;
+        /**
+          * Accessible label of the light scheme action.
+          * @default 'Light'
+         */
+        "lightLabel": string;
+        /**
+          * Accessible name of the popup.
+          * @default 'Account'
+         */
+        "menuLabel": string;
+        /**
+          * Account name displayed in the identity header.
+          * @catalogRequired 
+          * @default ''
+         */
+        "name": string;
+        /**
+          * Whether the anchored account menu is open.
+          * @default false
+         */
+        "open": boolean;
+        /**
+          * Visible label of the final account action.
+          * @default 'Sign out'
+         */
+        "signOutLabel": string;
+        /**
+          * Accessible label of the system scheme action.
+          * @default 'System'
+         */
+        "systemLabel": string;
+        /**
+          * Current appearance choice. Omit to hide the theme controls.
+         */
+        "theme"?: KiUserMenuTheme;
+        /**
+          * Visible and accessible label for the appearance choice group.
+          * @default 'Theme'
+         */
+        "themeLabel": string;
+        /**
+          * Accessible trigger label. The component replaces {name} with the account name.
+          * @default 'Account: {name}'
+         */
+        "triggerLabel": string;
+        /**
+          * Last selected action value. Writing it does not activate an action.
+          * @default ''
+         */
+        "value": string;
+        /**
+          * Workspace name. Omit to hide the workspace switcher action.
+          * @default ''
+         */
+        "workspace": string;
     }
     /**
      * A themed video surface: a calm poster facade with exactly one accessible
@@ -5065,6 +5494,10 @@ export interface KiComboboxCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiComboboxElement;
 }
+export interface KiCommandPaletteCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiCommandPaletteElement;
+}
 export interface KiConfirmationCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiConfirmationElement;
@@ -5120,6 +5553,10 @@ export interface KiMenuCustomEvent<T> extends CustomEvent<T> {
 export interface KiMessageCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiMessageElement;
+}
+export interface KiNotificationCenterCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiNotificationCenterElement;
 }
 export interface KiPaginationCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -5177,6 +5614,10 @@ export interface KiToolCallCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiToolCallElement;
 }
+export interface KiTourCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiTourElement;
+}
 export interface KiTreeCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiTreeElement;
@@ -5184,6 +5625,10 @@ export interface KiTreeCustomEvent<T> extends CustomEvent<T> {
 export interface KiTreeItemCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiTreeItemElement;
+}
+export interface KiUserMenuCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiUserMenuElement;
 }
 declare global {
     /**
@@ -5656,6 +6101,40 @@ declare global {
     var HTMLKiComboboxElement: {
         prototype: HTMLKiComboboxElement;
         new (): HTMLKiComboboxElement;
+    };
+    /**
+     * An authored command for a command palette.
+     * @whenToUse Declare commands as children of ki-command-palette in HTML or a guarded spec.
+     * @whenNotToUse Standalone actions or navigation links.
+     */
+    interface HTMLKiCommandElement extends Components.KiCommand, HTMLStencilElement {
+    }
+    var HTMLKiCommandElement: {
+        prototype: HTMLKiCommandElement;
+        new (): HTMLKiCommandElement;
+    };
+    interface HTMLKiCommandPaletteElementEventMap {
+        "ki-command": KiCommandDetail;
+    }
+    /**
+     * A modal keyboard entry point to application commands.
+     * @whenToUse Search and run actions or jump to destinations from one place.
+     * @whenNotToUse Search content or list actions for one object.
+     * @catalogAction ki-command
+     */
+    interface HTMLKiCommandPaletteElement extends Components.KiCommandPalette, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiCommandPaletteElementEventMap>(type: K, listener: (this: HTMLKiCommandPaletteElement, ev: KiCommandPaletteCustomEvent<HTMLKiCommandPaletteElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiCommandPaletteElementEventMap>(type: K, listener: (this: HTMLKiCommandPaletteElement, ev: KiCommandPaletteCustomEvent<HTMLKiCommandPaletteElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiCommandPaletteElement: {
+        prototype: HTMLKiCommandPaletteElement;
+        new (): HTMLKiCommandPaletteElement;
     };
     interface HTMLKiConfirmationElementEventMap {
         "ki-approve": { remember: boolean };
@@ -6313,6 +6792,40 @@ declare global {
     var HTMLKiNoteElement: {
         prototype: HTMLKiNoteElement;
         new (): HTMLKiNoteElement;
+    };
+    /**
+     * An authored notification displayed by a notification center.
+     * @whenToUse Declare notification rows in HTML or a guarded spec.
+     * @whenNotToUse Standalone status messages or temporary feedback.
+     */
+    interface HTMLKiNotificationElement extends Components.KiNotification, HTMLStencilElement {
+    }
+    var HTMLKiNotificationElement: {
+        prototype: HTMLKiNotificationElement;
+        new (): HTMLKiNotificationElement;
+    };
+    interface HTMLKiNotificationCenterElementEventMap {
+        "ki-select": KiNotificationSelectDetail;
+    }
+    /**
+     * An anchored history of notifications with an unread count and item actions.
+     * @whenToUse Collect mentions and recent activity for later review.
+     * @whenNotToUse Transient feedback or an inline error.
+     * @catalogAction ki-select
+     */
+    interface HTMLKiNotificationCenterElement extends Components.KiNotificationCenter, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiNotificationCenterElementEventMap>(type: K, listener: (this: HTMLKiNotificationCenterElement, ev: KiNotificationCenterCustomEvent<HTMLKiNotificationCenterElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiNotificationCenterElementEventMap>(type: K, listener: (this: HTMLKiNotificationCenterElement, ev: KiNotificationCenterCustomEvent<HTMLKiNotificationCenterElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiNotificationCenterElement: {
+        prototype: HTMLKiNotificationCenterElement;
+        new (): HTMLKiNotificationCenterElement;
     };
     /**
      * A form field for a numeric quantity with optional stepper buttons, bounds,
@@ -7243,6 +7756,41 @@ declare global {
         prototype: HTMLKiTopNavElement;
         new (): HTMLKiTopNavElement;
     };
+    interface HTMLKiTourElementEventMap {
+        "ki-step-change": KiTourStepChangeDetail;
+        "ki-tour-end": KiTourEndDetail;
+    }
+    /**
+     * A non-modal tour of features anchored to controls on the page.
+     * @whenToUse Introduce a short sequence of features in place.
+     * @whenNotToUse Required decisions or help people need on every visit.
+     * @catalogAction ki-tour-end
+     */
+    interface HTMLKiTourElement extends Components.KiTour, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiTourElementEventMap>(type: K, listener: (this: HTMLKiTourElement, ev: KiTourCustomEvent<HTMLKiTourElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiTourElementEventMap>(type: K, listener: (this: HTMLKiTourElement, ev: KiTourCustomEvent<HTMLKiTourElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiTourElement: {
+        prototype: HTMLKiTourElement;
+        new (): HTMLKiTourElement;
+    };
+    /**
+     * An authored step in a feature tour.
+     * @whenToUse Point a ki-tour step at an element with an ID in the same tree.
+     * @whenNotToUse Standalone help that should remain visible.
+     */
+    interface HTMLKiTourStepElement extends Components.KiTourStep, HTMLStencilElement {
+    }
+    var HTMLKiTourStepElement: {
+        prototype: HTMLKiTourStepElement;
+        new (): HTMLKiTourStepElement;
+    };
     interface HTMLKiTreeElementEventMap {
         "ki-selection-change": { selectedItems: HTMLKiTreeItemElement[] };
     }
@@ -7296,6 +7844,29 @@ declare global {
         prototype: HTMLKiTreeItemElement;
         new (): HTMLKiTreeItemElement;
     };
+    interface HTMLKiUserMenuElementEventMap {
+        "ki-select": KiUserMenuSelectDetail;
+    }
+    /**
+     * An avatar-triggered menu for account actions and appearance preferences.
+     * @whenToUse Offer a signed-in identity, workspace, scheme choices, and account actions.
+     * @whenNotToUse Object actions or a full settings page.
+     * @catalogAction ki-select
+     */
+    interface HTMLKiUserMenuElement extends Components.KiUserMenu, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiUserMenuElementEventMap>(type: K, listener: (this: HTMLKiUserMenuElement, ev: KiUserMenuCustomEvent<HTMLKiUserMenuElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiUserMenuElementEventMap>(type: K, listener: (this: HTMLKiUserMenuElement, ev: KiUserMenuCustomEvent<HTMLKiUserMenuElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiUserMenuElement: {
+        prototype: HTMLKiUserMenuElement;
+        new (): HTMLKiUserMenuElement;
+    };
     /**
      * A themed video surface: a calm poster facade with exactly one accessible
      * play control over a slotted native `<video>` element. From the first
@@ -7346,6 +7917,8 @@ declare global {
         "ki-code-block": HTMLKiCodeBlockElement;
         "ki-code-input": HTMLKiCodeInputElement;
         "ki-combobox": HTMLKiComboboxElement;
+        "ki-command": HTMLKiCommandElement;
+        "ki-command-palette": HTMLKiCommandPaletteElement;
         "ki-confirmation": HTMLKiConfirmationElement;
         "ki-conversation": HTMLKiConversationElement;
         "ki-copy-button": HTMLKiCopyButtonElement;
@@ -7380,6 +7953,8 @@ declare global {
         "ki-mobile-nav": HTMLKiMobileNavElement;
         "ki-mobile-nav-item": HTMLKiMobileNavItemElement;
         "ki-note": HTMLKiNoteElement;
+        "ki-notification": HTMLKiNotificationElement;
+        "ki-notification-center": HTMLKiNotificationCenterElement;
         "ki-number-input": HTMLKiNumberInputElement;
         "ki-option": HTMLKiOptionElement;
         "ki-pagination": HTMLKiPaginationElement;
@@ -7428,8 +8003,11 @@ declare global {
         "ki-toolbar": HTMLKiToolbarElement;
         "ki-tooltip": HTMLKiTooltipElement;
         "ki-top-nav": HTMLKiTopNavElement;
+        "ki-tour": HTMLKiTourElement;
+        "ki-tour-step": HTMLKiTourStepElement;
         "ki-tree": HTMLKiTreeElement;
         "ki-tree-item": HTMLKiTreeItemElement;
+        "ki-user-menu": HTMLKiUserMenuElement;
         "ki-video": HTMLKiVideoElement;
     }
 }
@@ -8567,6 +9145,115 @@ declare namespace LocalJSX {
           * @default ''
          */
         "value"?: string | string[];
+    }
+    /**
+     * An authored command for a command palette.
+     * @whenToUse Declare commands as children of ki-command-palette in HTML or a guarded spec.
+     * @whenNotToUse Standalone actions or navigation links.
+     */
+    interface KiCommand {
+        /**
+          * Optional group name.
+          * @default ''
+         */
+        "group"?: string;
+        /**
+          * Optional registered icon name.
+          * @default ''
+         */
+        "icon"?: string;
+        /**
+          * Display-only shortcut, such as Mod+K.
+          * @default ''
+         */
+        "shortcut"?: string;
+        /**
+          * Stable identifier reported when this command runs.
+          * @catalogRequired 
+          * @default ''
+         */
+        "value"?: string;
+    }
+    /**
+     * A modal keyboard entry point to application commands.
+     * @whenToUse Search and run actions or jump to destinations from one place.
+     * @whenNotToUse Search content or list actions for one object.
+     * @catalogAction ki-command
+     */
+    interface KiCommandPalette {
+        /**
+          * Accessible name of the close button and legend label.
+          * @default 'Close'
+         */
+        "closeLabel"?: string;
+        /**
+          * Commands as application data. When omitted, direct ki-command children supply the list.
+         */
+        "commands"?: readonly KiCommandEntry[];
+        /**
+          * Status message shown when no commands match.
+          * @default 'No commands match.'
+         */
+        "emptyLabel"?: string;
+        /**
+          * Keycap label for the Escape key.
+          * @default 'Esc'
+         */
+        "escapeLabel"?: string;
+        /**
+          * Accessible name of the modal.
+          * @default 'Command palette'
+         */
+        "heading"?: string;
+        /**
+          * Visible label in the keyboard legend for movement.
+          * @default 'Move'
+         */
+        "moveLabel"?: string;
+        /**
+          * Reports the selected command after initiating dismissal.
+         */
+        "onKi-command"?: (event: KiCommandPaletteCustomEvent<KiCommandDetail>) => void;
+        /**
+          * Opens the native modal and focuses the search field.
+          * @default false
+         */
+        "open"?: boolean;
+        /**
+          * Query field placeholder.
+          * @default 'Type a command or search…'
+         */
+        "placeholder"?: string;
+        /**
+          * Heading above recently used commands.
+          * @default 'Recent'
+         */
+        "recentLabel"?: string;
+        /**
+          * Accessible name of the listbox.
+          * @default 'Commands'
+         */
+        "resultsLabel"?: string;
+        /**
+          * Visible label in the keyboard legend for activation.
+          * @default 'Run'
+         */
+        "runLabel"?: string;
+        /**
+          * Accessible name of the command search field.
+          * @default 'Command'
+         */
+        "searchLabel"?: string;
+        /**
+          * Modifier chord used when the document shortcut is enabled, such as Ctrl+Shift+K.
+          * @default 'Mod+K'
+         */
+        "shortcut"?: string;
+        /**
+          * Last command identifier. Writing it does not run a command.
+          * @default ''
+         */
+        "value"?: string;
     }
     /**
      * An inline prompt for a decision about a proposed assistant action.
@@ -10196,6 +10883,156 @@ declare namespace LocalJSX {
           * @default 'neutral'
          */
         "tone"?: KiNoteTone;
+    }
+    /**
+     * An authored notification displayed by a notification center.
+     * @whenToUse Declare notification rows in HTML or a guarded spec.
+     * @whenNotToUse Standalone status messages or temporary feedback.
+     */
+    interface KiNotification {
+        /**
+          * Optional visible action label. The action reports the value open.
+          * @default ''
+         */
+        "actionLabel"?: string;
+        /**
+          * Actor initials for a notification about a person.
+          * @default ''
+         */
+        "actor"?: string;
+        /**
+          * Optional heading for the group containing this item.
+          * @default ''
+         */
+        "group"?: string;
+        /**
+          * Notification title.
+          * @catalogRequired 
+          * @default ''
+         */
+        "heading"?: string;
+        /**
+          * Decorative icon name for a system notification.
+          * @default ''
+         */
+        "icon"?: string;
+        /**
+          * Whether this notification appears under Mentions.
+          * @default false
+         */
+        "mention"?: boolean;
+        /**
+          * Whether the notification has been read.
+          * @default false
+         */
+        "read"?: boolean;
+        /**
+          * Optional time label, such as Yesterday.
+          * @default ''
+         */
+        "time"?: string;
+        /**
+          * Stable identifier reported when this notification is activated.
+          * @catalogRequired 
+          * @default ''
+         */
+        "value"?: string;
+    }
+    /**
+     * An anchored history of notifications with an unread count and item actions.
+     * @whenToUse Collect mentions and recent activity for later review.
+     * @whenNotToUse Transient feedback or an inline error.
+     * @catalogAction ki-select
+     */
+    interface KiNotificationCenter {
+        /**
+          * Visible name of the all filter.
+          * @default 'All'
+         */
+        "allLabel"?: string;
+        /**
+          * Text shown when the selected filter has no matches.
+          * @default 'No notifications.'
+         */
+        "emptyLabel"?: string;
+        /**
+          * Active notification filter.
+          * @default 'all'
+         */
+        "filter"?: KiNotificationFilter;
+        /**
+          * Accessible name of the filter controls.
+          * @default 'Show notifications'
+         */
+        "filterLabel"?: string;
+        /**
+          * ID of an external trigger in the same tree. Omit for the built-in bell.
+          * @format idref
+         */
+        "for"?: string;
+        /**
+          * Visible heading and accessible name of the panel.
+          * @default 'Notifications'
+         */
+        "heading"?: string;
+        /**
+          * Notification data. When omitted, direct ki-notification children supply the list.
+         */
+        "items"?: readonly KiNotificationItem[];
+        /**
+          * Visible label for the bulk read action.
+          * @default 'Mark all as read'
+         */
+        "markAllLabel"?: string;
+        /**
+          * Announced after marking unread notifications read. The component replaces {count}.
+          * @default 'Notifications marked as read: {count}.'
+         */
+        "markedLabel"?: string;
+        /**
+          * Visible name of the mentions filter.
+          * @default 'Mentions'
+         */
+        "mentionsLabel"?: string;
+        /**
+          * Reports row, inline, or feed actions. The application handles their effect.
+         */
+        "onKi-select"?: (event: KiNotificationCenterCustomEvent<KiNotificationSelectDetail>) => void;
+        /**
+          * Whether the anchored panel is open.
+          * @default false
+         */
+        "open"?: boolean;
+        /**
+          * Name of the optional settings action. Omit to hide it.
+          * @default ''
+         */
+        "settingsLabel"?: string;
+        /**
+          * Unread trigger label. The component replaces {heading} and {count}.
+          * @default '{heading}, {count} unread'
+         */
+        "triggerLabel"?: string;
+        /**
+          * Visible name of the unread filter. The component replaces {count}.
+          * @default 'Unread · {count}'
+         */
+        "unreadFilterLabel"?: string;
+        /**
+          * Accessible name for an unread row. The component replaces {title}.
+          * @default '{title}, unread'
+         */
+        "unreadLabel"?: string;
+        /**
+          * Last selection as JSON. It uses the same fields as the selection event.
+          * @default ''
+         */
+        "value"?: string;
+        /**
+          * Label of the optional action for opening the full feed.
+          * @default ''
+         */
+        "viewAllLabel"?: string;
     }
     /**
      * A form field for a numeric quantity with optional stepper buttons, bounds,
@@ -12511,6 +13348,91 @@ declare namespace LocalJSX {
         "variant"?: TopNavVariant;
     }
     /**
+     * A non-modal tour of features anchored to controls on the page.
+     * @whenToUse Introduce a short sequence of features in place.
+     * @whenNotToUse Required decisions or help people need on every visit.
+     * @catalogAction ki-tour-end
+     */
+    interface KiTour {
+        /**
+          * Label for the previous-step action.
+          * @default 'Back'
+         */
+        "backLabel"?: string;
+        /**
+          * Current zero-based index in the authored steps.
+          * @default 0
+         */
+        "current"?: number;
+        /**
+          * Label for the final-step action.
+          * @default 'Finish'
+         */
+        "finishLabel"?: string;
+        /**
+          * Accessible name of the progress graphic.
+          * @default 'Tour progress'
+         */
+        "indicatorLabel"?: string;
+        /**
+          * Label for the next-step action.
+          * @default 'Next'
+         */
+        "nextLabel"?: string;
+        /**
+          * Reports a successful user navigation to another target.
+         */
+        "onKi-step-change"?: (event: KiTourCustomEvent<KiTourStepChangeDetail>) => void;
+        /**
+          * Reports completion, dismissal, or loss of the targets. Can fire without a gesture.
+         */
+        "onKi-tour-end"?: (event: KiTourCustomEvent<KiTourEndDetail>) => void;
+        /**
+          * Whether the tour is active. Opening with no available target ends it.
+          * @default false
+         */
+        "open"?: boolean;
+        /**
+          * Visible step count. The component replaces {step} and {total}.
+          * @default 'Step {step} of {total}'
+         */
+        "progressLabel"?: string;
+        /**
+          * Accessible name of the skip button.
+          * @default 'Skip tour'
+         */
+        "skipLabel"?: string;
+        /**
+          * Application-provided steps. Omit to use direct ki-tour-step children.
+         */
+        "steps"?: readonly KiTourEntry[];
+        /**
+          * ID selected by the last navigation, or the reason the tour last ended.
+          * @default ''
+         */
+        "value"?: string;
+    }
+    /**
+     * An authored step in a feature tour.
+     * @whenToUse Point a ki-tour step at an element with an ID in the same tree.
+     * @whenNotToUse Standalone help that should remain visible.
+     */
+    interface KiTourStep {
+        /**
+          * Literal target ID in the same tree.
+          * @format idref
+          * @catalogRequired 
+          * @default ''
+         */
+        "for"?: string;
+        /**
+          * Visible heading and accessible name of the step.
+          * @catalogRequired 
+          * @default ''
+         */
+        "heading"?: string;
+    }
+    /**
      * A named hierarchy with collapsible branches and independent keyboard focus.
      * @whenToUse browse nested files, categories or an outline, select items in
      * a hierarchy, or navigate through linked destinations.
@@ -12590,6 +13512,97 @@ declare namespace LocalJSX {
           * @default false
          */
         "selected"?: boolean;
+    }
+    /**
+     * An avatar-triggered menu for account actions and appearance preferences.
+     * @whenToUse Offer a signed-in identity, workspace, scheme choices, and account actions.
+     * @whenNotToUse Object actions or a full settings page.
+     * @catalogAction ki-select
+     */
+    interface KiUserMenu {
+        /**
+          * Image URL, relative image path, or initials for trusted application data.
+          * @default ''
+         */
+        "avatar"?: string & {};
+        /**
+          * Avatar initials. Defaults to the first two initials of the name.
+         */
+        "avatarInitials"?: string;
+        /**
+          * Avatar image URL. Takes precedence over the convenience avatar property.
+          * @format url
+         */
+        "avatarSrc"?: string;
+        /**
+          * Accessible label of the dark scheme action.
+          * @default 'Dark'
+         */
+        "darkLabel"?: string;
+        /**
+          * Account email displayed below the name.
+          * @default ''
+         */
+        "email"?: string;
+        /**
+          * Accessible label of the light scheme action.
+          * @default 'Light'
+         */
+        "lightLabel"?: string;
+        /**
+          * Accessible name of the popup.
+          * @default 'Account'
+         */
+        "menuLabel"?: string;
+        /**
+          * Account name displayed in the identity header.
+          * @catalogRequired 
+          * @default ''
+         */
+        "name"?: string;
+        /**
+          * Reports the selected account action. The application performs it.
+         */
+        "onKi-select"?: (event: KiUserMenuCustomEvent<KiUserMenuSelectDetail>) => void;
+        /**
+          * Whether the anchored account menu is open.
+          * @default false
+         */
+        "open"?: boolean;
+        /**
+          * Visible label of the final account action.
+          * @default 'Sign out'
+         */
+        "signOutLabel"?: string;
+        /**
+          * Accessible label of the system scheme action.
+          * @default 'System'
+         */
+        "systemLabel"?: string;
+        /**
+          * Current appearance choice. Omit to hide the theme controls.
+         */
+        "theme"?: KiUserMenuTheme;
+        /**
+          * Visible and accessible label for the appearance choice group.
+          * @default 'Theme'
+         */
+        "themeLabel"?: string;
+        /**
+          * Accessible trigger label. The component replaces {name} with the account name.
+          * @default 'Account: {name}'
+         */
+        "triggerLabel"?: string;
+        /**
+          * Last selected action value. Writing it does not activate an action.
+          * @default ''
+         */
+        "value"?: string;
+        /**
+          * Workspace name. Omit to hide the workspace switcher action.
+          * @default ''
+         */
+        "workspace"?: string;
     }
     /**
      * A themed video surface: a calm poster facade with exactly one accessible
@@ -12824,6 +13837,27 @@ declare namespace LocalJSX {
         "emptyLabel": string;
         "resultOneLabel": string;
         "resultCountLabel": string;
+    }
+    interface KiCommandAttributes {
+        "value": string;
+        "group": string;
+        "icon": string;
+        "shortcut": string;
+    }
+    interface KiCommandPaletteAttributes {
+        "open": boolean;
+        "placeholder": string;
+        "shortcut": string;
+        "heading": string;
+        "searchLabel": string;
+        "resultsLabel": string;
+        "recentLabel": string;
+        "emptyLabel": string;
+        "moveLabel": string;
+        "runLabel": string;
+        "closeLabel": string;
+        "escapeLabel": string;
+        "value": string;
     }
     interface KiConfirmationAttributes {
         "heading": string;
@@ -13137,6 +14171,35 @@ declare namespace LocalJSX {
         "tone": KiNoteTone;
         "size": KiNoteSize;
         "icon": boolean;
+    }
+    interface KiNotificationAttributes {
+        "value": string;
+        "heading": string;
+        "time": string;
+        "group": string;
+        "read": boolean;
+        "mention": boolean;
+        "actor": string;
+        "icon": string;
+        "actionLabel": string;
+    }
+    interface KiNotificationCenterAttributes {
+        "filter": KiNotificationFilter;
+        "open": boolean;
+        "for": string;
+        "heading": string;
+        "triggerLabel": string;
+        "markAllLabel": string;
+        "markedLabel": string;
+        "filterLabel": string;
+        "allLabel": string;
+        "mentionsLabel": string;
+        "unreadFilterLabel": string;
+        "unreadLabel": string;
+        "emptyLabel": string;
+        "settingsLabel": string;
+        "viewAllLabel": string;
+        "value": string;
     }
     interface KiNumberInputAttributes {
         "label": string;
@@ -13566,6 +14629,21 @@ declare namespace LocalJSX {
         "titleAlign": TopNavTitleAlign;
         "scrollBehavior": TopNavScrollBehavior;
     }
+    interface KiTourAttributes {
+        "open": boolean;
+        "current": number;
+        "backLabel": string;
+        "nextLabel": string;
+        "finishLabel": string;
+        "skipLabel": string;
+        "progressLabel": string;
+        "indicatorLabel": string;
+        "value": string;
+    }
+    interface KiTourStepAttributes {
+        "for": string;
+        "heading": string;
+    }
     interface KiTreeAttributes {
         "label": string;
         "selection": KiTreeSelection;
@@ -13578,6 +14656,23 @@ declare namespace LocalJSX {
         "href": string;
         "iconName": string;
         "loadingLabel": string;
+    }
+    interface KiUserMenuAttributes {
+        "name": string;
+        "email": string;
+        "avatarSrc": string;
+        "avatarInitials": string;
+        "workspace": string;
+        "theme": KiUserMenuTheme;
+        "open": boolean;
+        "menuLabel": string;
+        "triggerLabel": string;
+        "themeLabel": string;
+        "lightLabel": string;
+        "darkLabel": string;
+        "systemLabel": string;
+        "signOutLabel": string;
+        "value": string;
     }
     interface KiVideoAttributes {
         "label": string;
@@ -13606,6 +14701,8 @@ declare namespace LocalJSX {
         "ki-code-block": Omit<KiCodeBlock, keyof KiCodeBlockAttributes> & { [K in keyof KiCodeBlock & keyof KiCodeBlockAttributes]?: KiCodeBlock[K] } & { [K in keyof KiCodeBlock & keyof KiCodeBlockAttributes as `attr:${K}`]?: KiCodeBlockAttributes[K] } & { [K in keyof KiCodeBlock & keyof KiCodeBlockAttributes as `prop:${K}`]?: KiCodeBlock[K] };
         "ki-code-input": Omit<KiCodeInput, keyof KiCodeInputAttributes> & { [K in keyof KiCodeInput & keyof KiCodeInputAttributes]?: KiCodeInput[K] } & { [K in keyof KiCodeInput & keyof KiCodeInputAttributes as `attr:${K}`]?: KiCodeInputAttributes[K] } & { [K in keyof KiCodeInput & keyof KiCodeInputAttributes as `prop:${K}`]?: KiCodeInput[K] } & OneOf<"label", KiCodeInput["label"], KiCodeInputAttributes["label"]>;
         "ki-combobox": Omit<KiCombobox, keyof KiComboboxAttributes> & { [K in keyof KiCombobox & keyof KiComboboxAttributes]?: KiCombobox[K] } & { [K in keyof KiCombobox & keyof KiComboboxAttributes as `attr:${K}`]?: KiComboboxAttributes[K] } & { [K in keyof KiCombobox & keyof KiComboboxAttributes as `prop:${K}`]?: KiCombobox[K] } & OneOf<"label", KiCombobox["label"], KiComboboxAttributes["label"]>;
+        "ki-command": Omit<KiCommand, keyof KiCommandAttributes> & { [K in keyof KiCommand & keyof KiCommandAttributes]?: KiCommand[K] } & { [K in keyof KiCommand & keyof KiCommandAttributes as `attr:${K}`]?: KiCommandAttributes[K] } & { [K in keyof KiCommand & keyof KiCommandAttributes as `prop:${K}`]?: KiCommand[K] };
+        "ki-command-palette": Omit<KiCommandPalette, keyof KiCommandPaletteAttributes> & { [K in keyof KiCommandPalette & keyof KiCommandPaletteAttributes]?: KiCommandPalette[K] } & { [K in keyof KiCommandPalette & keyof KiCommandPaletteAttributes as `attr:${K}`]?: KiCommandPaletteAttributes[K] } & { [K in keyof KiCommandPalette & keyof KiCommandPaletteAttributes as `prop:${K}`]?: KiCommandPalette[K] };
         "ki-confirmation": Omit<KiConfirmation, keyof KiConfirmationAttributes> & { [K in keyof KiConfirmation & keyof KiConfirmationAttributes]?: KiConfirmation[K] } & { [K in keyof KiConfirmation & keyof KiConfirmationAttributes as `attr:${K}`]?: KiConfirmationAttributes[K] } & { [K in keyof KiConfirmation & keyof KiConfirmationAttributes as `prop:${K}`]?: KiConfirmation[K] } & OneOf<"heading", KiConfirmation["heading"], KiConfirmationAttributes["heading"]> & OneOf<"action", KiConfirmation["action"], KiConfirmationAttributes["action"]> & OneOf<"approveLabel", KiConfirmation["approveLabel"], KiConfirmationAttributes["approveLabel"]> & OneOf<"denyLabel", KiConfirmation["denyLabel"], KiConfirmationAttributes["denyLabel"]>;
         "ki-conversation": Omit<KiConversation, keyof KiConversationAttributes> & { [K in keyof KiConversation & keyof KiConversationAttributes]?: KiConversation[K] } & { [K in keyof KiConversation & keyof KiConversationAttributes as `attr:${K}`]?: KiConversationAttributes[K] } & { [K in keyof KiConversation & keyof KiConversationAttributes as `prop:${K}`]?: KiConversation[K] };
         "ki-copy-button": Omit<KiCopyButton, keyof KiCopyButtonAttributes> & { [K in keyof KiCopyButton & keyof KiCopyButtonAttributes]?: KiCopyButton[K] } & { [K in keyof KiCopyButton & keyof KiCopyButtonAttributes as `attr:${K}`]?: KiCopyButtonAttributes[K] } & { [K in keyof KiCopyButton & keyof KiCopyButtonAttributes as `prop:${K}`]?: KiCopyButton[K] };
@@ -13640,6 +14737,8 @@ declare namespace LocalJSX {
         "ki-mobile-nav": Omit<KiMobileNav, keyof KiMobileNavAttributes> & { [K in keyof KiMobileNav & keyof KiMobileNavAttributes]?: KiMobileNav[K] } & { [K in keyof KiMobileNav & keyof KiMobileNavAttributes as `attr:${K}`]?: KiMobileNavAttributes[K] } & { [K in keyof KiMobileNav & keyof KiMobileNavAttributes as `prop:${K}`]?: KiMobileNav[K] };
         "ki-mobile-nav-item": Omit<KiMobileNavItem, keyof KiMobileNavItemAttributes> & { [K in keyof KiMobileNavItem & keyof KiMobileNavItemAttributes]?: KiMobileNavItem[K] } & { [K in keyof KiMobileNavItem & keyof KiMobileNavItemAttributes as `attr:${K}`]?: KiMobileNavItemAttributes[K] } & { [K in keyof KiMobileNavItem & keyof KiMobileNavItemAttributes as `prop:${K}`]?: KiMobileNavItem[K] } & OneOf<"iconName", KiMobileNavItem["iconName"], KiMobileNavItemAttributes["iconName"]>;
         "ki-note": Omit<KiNote, keyof KiNoteAttributes> & { [K in keyof KiNote & keyof KiNoteAttributes]?: KiNote[K] } & { [K in keyof KiNote & keyof KiNoteAttributes as `attr:${K}`]?: KiNoteAttributes[K] } & { [K in keyof KiNote & keyof KiNoteAttributes as `prop:${K}`]?: KiNote[K] };
+        "ki-notification": Omit<KiNotification, keyof KiNotificationAttributes> & { [K in keyof KiNotification & keyof KiNotificationAttributes]?: KiNotification[K] } & { [K in keyof KiNotification & keyof KiNotificationAttributes as `attr:${K}`]?: KiNotificationAttributes[K] } & { [K in keyof KiNotification & keyof KiNotificationAttributes as `prop:${K}`]?: KiNotification[K] };
+        "ki-notification-center": Omit<KiNotificationCenter, keyof KiNotificationCenterAttributes> & { [K in keyof KiNotificationCenter & keyof KiNotificationCenterAttributes]?: KiNotificationCenter[K] } & { [K in keyof KiNotificationCenter & keyof KiNotificationCenterAttributes as `attr:${K}`]?: KiNotificationCenterAttributes[K] } & { [K in keyof KiNotificationCenter & keyof KiNotificationCenterAttributes as `prop:${K}`]?: KiNotificationCenter[K] };
         "ki-number-input": Omit<KiNumberInput, keyof KiNumberInputAttributes> & { [K in keyof KiNumberInput & keyof KiNumberInputAttributes]?: KiNumberInput[K] } & { [K in keyof KiNumberInput & keyof KiNumberInputAttributes as `attr:${K}`]?: KiNumberInputAttributes[K] } & { [K in keyof KiNumberInput & keyof KiNumberInputAttributes as `prop:${K}`]?: KiNumberInput[K] } & OneOf<"label", KiNumberInput["label"], KiNumberInputAttributes["label"]>;
         "ki-option": Omit<KiOption, keyof KiOptionAttributes> & { [K in keyof KiOption & keyof KiOptionAttributes]?: KiOption[K] } & { [K in keyof KiOption & keyof KiOptionAttributes as `attr:${K}`]?: KiOptionAttributes[K] } & { [K in keyof KiOption & keyof KiOptionAttributes as `prop:${K}`]?: KiOption[K] };
         "ki-pagination": Omit<KiPagination, keyof KiPaginationAttributes> & { [K in keyof KiPagination & keyof KiPaginationAttributes]?: KiPagination[K] } & { [K in keyof KiPagination & keyof KiPaginationAttributes as `attr:${K}`]?: KiPaginationAttributes[K] } & { [K in keyof KiPagination & keyof KiPaginationAttributes as `prop:${K}`]?: KiPagination[K] };
@@ -13688,8 +14787,11 @@ declare namespace LocalJSX {
         "ki-toolbar": Omit<KiToolbar, keyof KiToolbarAttributes> & { [K in keyof KiToolbar & keyof KiToolbarAttributes]?: KiToolbar[K] } & { [K in keyof KiToolbar & keyof KiToolbarAttributes as `attr:${K}`]?: KiToolbarAttributes[K] } & { [K in keyof KiToolbar & keyof KiToolbarAttributes as `prop:${K}`]?: KiToolbar[K] } & OneOf<"label", KiToolbar["label"], KiToolbarAttributes["label"]>;
         "ki-tooltip": Omit<KiTooltip, keyof KiTooltipAttributes> & { [K in keyof KiTooltip & keyof KiTooltipAttributes]?: KiTooltip[K] } & { [K in keyof KiTooltip & keyof KiTooltipAttributes as `attr:${K}`]?: KiTooltipAttributes[K] } & { [K in keyof KiTooltip & keyof KiTooltipAttributes as `prop:${K}`]?: KiTooltip[K] };
         "ki-top-nav": Omit<KiTopNav, keyof KiTopNavAttributes> & { [K in keyof KiTopNav & keyof KiTopNavAttributes]?: KiTopNav[K] } & { [K in keyof KiTopNav & keyof KiTopNavAttributes as `attr:${K}`]?: KiTopNavAttributes[K] } & { [K in keyof KiTopNav & keyof KiTopNavAttributes as `prop:${K}`]?: KiTopNav[K] };
+        "ki-tour": Omit<KiTour, keyof KiTourAttributes> & { [K in keyof KiTour & keyof KiTourAttributes]?: KiTour[K] } & { [K in keyof KiTour & keyof KiTourAttributes as `attr:${K}`]?: KiTourAttributes[K] } & { [K in keyof KiTour & keyof KiTourAttributes as `prop:${K}`]?: KiTour[K] };
+        "ki-tour-step": Omit<KiTourStep, keyof KiTourStepAttributes> & { [K in keyof KiTourStep & keyof KiTourStepAttributes]?: KiTourStep[K] } & { [K in keyof KiTourStep & keyof KiTourStepAttributes as `attr:${K}`]?: KiTourStepAttributes[K] } & { [K in keyof KiTourStep & keyof KiTourStepAttributes as `prop:${K}`]?: KiTourStep[K] };
         "ki-tree": Omit<KiTree, keyof KiTreeAttributes> & { [K in keyof KiTree & keyof KiTreeAttributes]?: KiTree[K] } & { [K in keyof KiTree & keyof KiTreeAttributes as `attr:${K}`]?: KiTreeAttributes[K] } & { [K in keyof KiTree & keyof KiTreeAttributes as `prop:${K}`]?: KiTree[K] };
         "ki-tree-item": Omit<KiTreeItem, keyof KiTreeItemAttributes> & { [K in keyof KiTreeItem & keyof KiTreeItemAttributes]?: KiTreeItem[K] } & { [K in keyof KiTreeItem & keyof KiTreeItemAttributes as `attr:${K}`]?: KiTreeItemAttributes[K] } & { [K in keyof KiTreeItem & keyof KiTreeItemAttributes as `prop:${K}`]?: KiTreeItem[K] };
+        "ki-user-menu": Omit<KiUserMenu, keyof KiUserMenuAttributes> & { [K in keyof KiUserMenu & keyof KiUserMenuAttributes]?: KiUserMenu[K] } & { [K in keyof KiUserMenu & keyof KiUserMenuAttributes as `attr:${K}`]?: KiUserMenuAttributes[K] } & { [K in keyof KiUserMenu & keyof KiUserMenuAttributes as `prop:${K}`]?: KiUserMenu[K] };
         "ki-video": Omit<KiVideo, keyof KiVideoAttributes> & { [K in keyof KiVideo & keyof KiVideoAttributes]?: KiVideo[K] } & { [K in keyof KiVideo & keyof KiVideoAttributes as `attr:${K}`]?: KiVideoAttributes[K] } & { [K in keyof KiVideo & keyof KiVideoAttributes as `prop:${K}`]?: KiVideo[K] } & OneOf<"label", KiVideo["label"], KiVideoAttributes["label"]>;
     }
 }
@@ -13915,6 +15017,19 @@ declare module "@stencil/core" {
              * @catalogAction change
              */
             "ki-combobox": LocalJSX.IntrinsicElements["ki-combobox"] & JSXBase.HTMLAttributes<HTMLKiComboboxElement>;
+            /**
+             * An authored command for a command palette.
+             * @whenToUse Declare commands as children of ki-command-palette in HTML or a guarded spec.
+             * @whenNotToUse Standalone actions or navigation links.
+             */
+            "ki-command": LocalJSX.IntrinsicElements["ki-command"] & JSXBase.HTMLAttributes<HTMLKiCommandElement>;
+            /**
+             * A modal keyboard entry point to application commands.
+             * @whenToUse Search and run actions or jump to destinations from one place.
+             * @whenNotToUse Search content or list actions for one object.
+             * @catalogAction ki-command
+             */
+            "ki-command-palette": LocalJSX.IntrinsicElements["ki-command-palette"] & JSXBase.HTMLAttributes<HTMLKiCommandPaletteElement>;
             /**
              * An inline prompt for a decision about a proposed assistant action.
              * @whenToUse Show the exact action and the details a person needs before
@@ -14239,6 +15354,19 @@ declare module "@stencil/core" {
              * for transient confirmations and the field's help-text for field guidance.
              */
             "ki-note": LocalJSX.IntrinsicElements["ki-note"] & JSXBase.HTMLAttributes<HTMLKiNoteElement>;
+            /**
+             * An authored notification displayed by a notification center.
+             * @whenToUse Declare notification rows in HTML or a guarded spec.
+             * @whenNotToUse Standalone status messages or temporary feedback.
+             */
+            "ki-notification": LocalJSX.IntrinsicElements["ki-notification"] & JSXBase.HTMLAttributes<HTMLKiNotificationElement>;
+            /**
+             * An anchored history of notifications with an unread count and item actions.
+             * @whenToUse Collect mentions and recent activity for later review.
+             * @whenNotToUse Transient feedback or an inline error.
+             * @catalogAction ki-select
+             */
+            "ki-notification-center": LocalJSX.IntrinsicElements["ki-notification-center"] & JSXBase.HTMLAttributes<HTMLKiNotificationCenterElement>;
             /**
              * A form field for a numeric quantity with optional stepper buttons, bounds,
              * locale-aware formatting, and a visible unit.
@@ -14765,6 +15893,19 @@ declare module "@stencil/core" {
              */
             "ki-top-nav": LocalJSX.IntrinsicElements["ki-top-nav"] & JSXBase.HTMLAttributes<HTMLKiTopNavElement>;
             /**
+             * A non-modal tour of features anchored to controls on the page.
+             * @whenToUse Introduce a short sequence of features in place.
+             * @whenNotToUse Required decisions or help people need on every visit.
+             * @catalogAction ki-tour-end
+             */
+            "ki-tour": LocalJSX.IntrinsicElements["ki-tour"] & JSXBase.HTMLAttributes<HTMLKiTourElement>;
+            /**
+             * An authored step in a feature tour.
+             * @whenToUse Point a ki-tour step at an element with an ID in the same tree.
+             * @whenNotToUse Standalone help that should remain visible.
+             */
+            "ki-tour-step": LocalJSX.IntrinsicElements["ki-tour-step"] & JSXBase.HTMLAttributes<HTMLKiTourStepElement>;
+            /**
              * A named hierarchy with collapsible branches and independent keyboard focus.
              * @whenToUse browse nested files, categories or an outline, select items in
              * a hierarchy, or navigate through linked destinations.
@@ -14783,6 +15924,13 @@ declare module "@stencil/core" {
              * @managedSlot children - Direct child items are projected into the branch group by ki-tree.
              */
             "ki-tree-item": LocalJSX.IntrinsicElements["ki-tree-item"] & JSXBase.HTMLAttributes<HTMLKiTreeItemElement>;
+            /**
+             * An avatar-triggered menu for account actions and appearance preferences.
+             * @whenToUse Offer a signed-in identity, workspace, scheme choices, and account actions.
+             * @whenNotToUse Object actions or a full settings page.
+             * @catalogAction ki-select
+             */
+            "ki-user-menu": LocalJSX.IntrinsicElements["ki-user-menu"] & JSXBase.HTMLAttributes<HTMLKiUserMenuElement>;
             /**
              * A themed video surface: a calm poster facade with exactly one accessible
              * play control over a slotted native `<video>` element. From the first

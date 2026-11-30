@@ -1,0 +1,49 @@
+Feature: ki-notification-center groups and filters recent events
+
+  # S1
+  Scenario: The bell opens grouped notifications
+    Given a feed with Today and Earlier notifications
+    When the user opens the bell
+    Then both groups are named and their notifications are available
+
+  # S2
+  Scenario: The unread filter selects unread items
+    Given a feed with a new mention and a read run
+    When the user selects Unread by keyboard
+    Then only the unread mention remains
+
+  # S3
+  Scenario: Mark all read announces the result
+    Given the center contains unread notifications
+    When the user activates Mark all as read
+    Then the live region announces the result and the rows lose unread status
+
+  # S4
+  Scenario: Per-item actions report the notification identity
+    Given a failed deployment has a Retry action
+    When the user activates Retry
+    Then the application receives the notification and action identifiers
+
+  # S5
+  Scenario: Unread notifications have a distinct accessible name
+    Given a new mention is in a closed notification center
+    When the user opens the center
+    Then assistive technology can identify the named dialog and the mention as unread
+
+  # S6
+  Scenario: The panel follows the consumer surface
+    Given a notification center with a custom panel background
+    When the user opens it
+    Then the panel uses that background
+
+  # S7
+  Scenario: An external bell returns focus on Escape
+    Given an open notification center anchored to a Notifications button
+    When the user presses Escape
+    Then focus returns to Notifications
+
+  # S8
+  Scenario: An authored notification supplies its title
+    Given a notification center with a declarative Deployment item
+    When the user opens the center
+    Then Deployment is available as a notification

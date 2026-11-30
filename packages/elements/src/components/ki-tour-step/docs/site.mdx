@@ -1,0 +1,29 @@
+---
+title: ki-tour-step
+description: Declare the target and instructions for one step in a feature tour.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Place this element directly in `ki-tour`. Set `for` to an element ID in the same tree and write a short `heading`. The default slot supplies plain text instructions. The parent presents the step and the spotlight.
+
+<Demo code={`<button id="tour-demo-declaration-invoker" type="button">Start tour</button>
+<ki-button id="tour-import" size="sm" type="button">Import</ki-button>
+<ki-tour id="tour-demo-declaration">
+  <ki-tour-step for="tour-import" heading="Import data">Choose a CSV.</ki-tour-step>
+</ki-tour>`} />
+
+## API reference
+
+<CemApi tag="ki-tour-step" />
+
+## Workshop
+
+[Open ki-tour-step in Storybook](/storybook/?path=/docs/docs-components-ki-tour-step--docs)
+
+<script>
+  const trigger = document.getElementById('tour-demo-declaration-invoker');
+  const overlay = document.getElementById('tour-demo-declaration');
+  trigger?.addEventListener('click', () => overlay?.setAttribute('open', ''));
+</script>

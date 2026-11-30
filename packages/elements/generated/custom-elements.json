@@ -11436,6 +11436,704 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/ki-command.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiCommand",
+          "customElement": true,
+          "tagName": "ki-command",
+          "description": "An authored command for a command palette.",
+          "whenToUse": "Declare commands as children of ki-command-palette in HTML or a guarded spec.",
+          "whenNotToUse": "Standalone actions or navigation links.",
+          "attributes": [
+            {
+              "name": "group",
+              "fieldName": "group",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Optional group name."
+            },
+            {
+              "name": "icon",
+              "fieldName": "icon",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Optional registered icon name."
+            },
+            {
+              "name": "shortcut",
+              "fieldName": "shortcut",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Display-only shortcut, such as Mod+K."
+            },
+            {
+              "name": "value",
+              "fieldName": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Stable identifier reported when this command runs.",
+              "required": true,
+              "catalogRequired": true
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "group",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Optional group name.",
+              "attribute": "group",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "icon",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Optional registered icon name.",
+              "attribute": "icon",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "shortcut",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Display-only shortcut, such as Mod+K.",
+              "attribute": "shortcut",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Stable identifier reported when this command runs.",
+              "attribute": "value",
+              "reflects": true,
+              "required": true
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "Plain text command name."
+            }
+          ],
+          "cssParts": [],
+          "cssProperties": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiCommand",
+          "declaration": {
+            "name": "KiCommand",
+            "module": "dist/components/ki-command.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-command",
+          "declaration": {
+            "name": "KiCommand",
+            "module": "dist/components/ki-command.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/ki-command-palette.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiCommandPalette",
+          "customElement": true,
+          "tagName": "ki-command-palette",
+          "description": "A modal keyboard entry point to application commands.",
+          "whenToUse": "Search and run actions or jump to destinations from one place.",
+          "whenNotToUse": "Search content or list actions for one object.",
+          "catalogAction": "ki-command",
+          "attributes": [
+            {
+              "name": "close-label",
+              "fieldName": "closeLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Close'",
+              "description": "Accessible name of the close button and legend label."
+            },
+            {
+              "name": "empty-label",
+              "fieldName": "emptyLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'No commands match.'",
+              "description": "Status message shown when no commands match."
+            },
+            {
+              "name": "escape-label",
+              "fieldName": "escapeLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Esc'",
+              "description": "Keycap label for the Escape key."
+            },
+            {
+              "name": "heading",
+              "fieldName": "heading",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Command palette'",
+              "description": "Accessible name of the modal."
+            },
+            {
+              "name": "move-label",
+              "fieldName": "moveLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move'",
+              "description": "Visible label in the keyboard legend for movement."
+            },
+            {
+              "name": "open",
+              "fieldName": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Opens the native modal and focuses the search field."
+            },
+            {
+              "name": "placeholder",
+              "fieldName": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Type a command or search…'",
+              "description": "Query field placeholder."
+            },
+            {
+              "name": "recent-label",
+              "fieldName": "recentLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Recent'",
+              "description": "Heading above recently used commands."
+            },
+            {
+              "name": "results-label",
+              "fieldName": "resultsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Commands'",
+              "description": "Accessible name of the listbox."
+            },
+            {
+              "name": "run-label",
+              "fieldName": "runLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Run'",
+              "description": "Visible label in the keyboard legend for activation."
+            },
+            {
+              "name": "search-label",
+              "fieldName": "searchLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Command'",
+              "description": "Accessible name of the command search field."
+            },
+            {
+              "name": "shortcut",
+              "fieldName": "shortcut",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Mod+K'",
+              "description": "Modifier chord used when the document shortcut is enabled, such as Ctrl+Shift+K."
+            },
+            {
+              "name": "value",
+              "fieldName": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Last command identifier. Writing it does not run a command."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "closeLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Close'",
+              "description": "Accessible name of the close button and legend label.",
+              "attribute": "close-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "commands",
+              "privacy": "public",
+              "type": {
+                "text": "readonly KiCommandEntry[] | undefined"
+              },
+              "description": "Commands as application data. When omitted, direct ki-command children supply the list.",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "emptyLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'No commands match.'",
+              "description": "Status message shown when no commands match.",
+              "attribute": "empty-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "escapeLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Esc'",
+              "description": "Keycap label for the Escape key.",
+              "attribute": "escape-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "heading",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Command palette'",
+              "description": "Accessible name of the modal.",
+              "attribute": "heading",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "moveLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move'",
+              "description": "Visible label in the keyboard legend for movement.",
+              "attribute": "move-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Opens the native modal and focuses the search field.",
+              "attribute": "open",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "placeholder",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Type a command or search…'",
+              "description": "Query field placeholder.",
+              "attribute": "placeholder",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "recentLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Recent'",
+              "description": "Heading above recently used commands.",
+              "attribute": "recent-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "resultsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Commands'",
+              "description": "Accessible name of the listbox.",
+              "attribute": "results-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "runLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Run'",
+              "description": "Visible label in the keyboard legend for activation.",
+              "attribute": "run-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "searchLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Command'",
+              "description": "Accessible name of the command search field.",
+              "attribute": "search-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "shortcut",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Mod+K'",
+              "description": "Modifier chord used when the document shortcut is enabled, such as Ctrl+Shift+K.",
+              "attribute": "shortcut",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Last command identifier. Writing it does not run a command.",
+              "attribute": "value",
+              "reflects": false
+            },
+            {
+              "kind": "method",
+              "name": "setGlobalShortcut",
+              "privacy": "public",
+              "description": "Enables or disables the document shortcut for trusted application code.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "enabled",
+                  "type": {
+                    "text": "boolean"
+                  },
+                  "description": "",
+                  "optional": false,
+                  "rest": false
+                }
+              ],
+              "signature": "setGlobalShortcut(enabled: boolean) => Promise<void>"
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-command",
+              "type": {
+                "text": "CustomEvent<KiCommandDetail>"
+              },
+              "description": "Reports the selected command after initiating dismissal."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "ki-command declarations when the commands property is omitted."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "dialog",
+              "description": "Modal surface."
+            },
+            {
+              "name": "empty",
+              "description": "Message shown when there are no matching commands."
+            },
+            {
+              "name": "footer",
+              "description": "Keyboard legend."
+            },
+            {
+              "name": "group-label",
+              "description": "Visible group name."
+            },
+            {
+              "name": "input",
+              "description": "Combobox field."
+            },
+            {
+              "name": "key",
+              "description": "Keyboard hint."
+            },
+            {
+              "name": "listbox",
+              "description": "Scrollable results."
+            },
+            {
+              "name": "option",
+              "description": "Command row."
+            },
+            {
+              "name": "search",
+              "description": "Search row."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-button-xs-height",
+              "description": "dimension used by the button component for xs height.",
+              "default": "var(--ki-space-7xl)"
+            },
+            {
+              "name": "--ki-button-xs-radius",
+              "description": "Corner radius for xs buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-xs)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-command-palette-key-bg",
+              "description": "Keycap fill.",
+              "default": "var(--ki-surface-s2)"
+            },
+            {
+              "name": "--ki-command-palette-key-fg",
+              "description": "Keycap text.",
+              "default": "var(--ki-text-supporting)"
+            },
+            {
+              "name": "--ki-command-palette-option-selected-bg",
+              "description": "Active result fill.",
+              "default": "var(--ki-list-item-selected-bg)"
+            },
+            {
+              "name": "--ki-command-palette-option-selected-fg",
+              "description": "Active result text.",
+              "default": "var(--ki-list-item-selected-fg)"
+            },
+            {
+              "name": "--ki-command-palette-panel-bg",
+              "description": "Modal surface.",
+              "default": "var(--ki-surface-raised)"
+            },
+            {
+              "name": "--ki-command-palette-panel-fg",
+              "description": "Modal text.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-command-palette-panel-width",
+              "description": "Modal width.",
+              "default": "var(--ki-size-surface-md)"
+            },
+            {
+              "name": "--ki-command-palette-results-max-size",
+              "description": "Results height limit.",
+              "default": "var(--ki-size-surface-xs)"
+            },
+            {
+              "name": "--ki-command-palette-search-height",
+              "description": "Search row height.",
+              "default": "var(--ki-button-xl-height)"
+            },
+            {
+              "name": "--ki-density-target-min",
+              "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+              "default": "var(--ki-size-target-min)"
+            },
+            {
+              "name": "--ki-focus-ring-color",
+              "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+              "default": "light-dark(#bb4e2a,#c5735a)",
+              "material3Default": "var(--ki-outline-primary-high-em)"
+            },
+            {
+              "name": "--ki-focus-ring-offset",
+              "description": "Gap between a focusable component and its keyboard focus ring.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-focus-ring-width",
+              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-layout-spacing-3xl",
+              "description": "The 3xl spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-3xl)"
+            },
+            {
+              "name": "--ki-layout-spacing-5xl",
+              "description": "The 5xl spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-5xl)"
+            },
+            {
+              "name": "--ki-layout-spacing-md",
+              "description": "The md spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-layout-spacing-xl",
+              "description": "The xl spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xl)"
+            },
+            {
+              "name": "--ki-layout-spacing-xs",
+              "description": "The xs spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-menu-border",
+              "description": "Popup edge and the filter divider.",
+              "default": "var(--ki-outline-low-em)"
+            },
+            {
+              "name": "--ki-menu-border-width",
+              "description": "Thickness of menu border and dividers.",
+              "default": "var(--ki-menu-layout-edge-width)"
+            },
+            {
+              "name": "--ki-menu-item-height",
+              "description": "Default action row minimum height.",
+              "default": "var(--ki-menu-layout-row-min)"
+            },
+            {
+              "name": "--ki-menu-item-radius",
+              "description": "Action row corner radius.",
+              "default": "var(--ki-menu-layout-row-radius)"
+            },
+            {
+              "name": "--ki-search-input-size",
+              "description": "Query font size in the search bar.",
+              "default": "var(--ki-typography-size-body-1)",
+              "material3Default": "var(--ki-typography-size-body-2)"
+            },
+            {
+              "name": "--ki-search-input-touch-size",
+              "description": "Minimum input font size on coarse pointers to avoid focus zoom.",
+              "default": "var(--ki-space-3xl)",
+              "material3Default": "var(--ki-layout-spacing-3xl)"
+            },
+            {
+              "name": "--ki-surface-s2",
+              "description": "semantic color for surface s2.",
+              "default": "light-dark(var(--ki-color-gray-100),var(--ki-color-dark-800))",
+              "material3Default": "light-dark(#f3edf7,#211f26)"
+            },
+            {
+              "name": "--ki-text-med-em",
+              "description": "semantic color for text med em.",
+              "default": "light-dark(#5e5953,#bfbcb6)",
+              "material3Default": "light-dark(#49454f,#cac4d0)"
+            },
+            {
+              "name": "--ki-typography-letter-spacing-spaced-out",
+              "description": "Expanded letter spacing for overlines (0.02em).",
+              "default": "var(--ki-font-letter-spacing-spaced-out)"
+            },
+            {
+              "name": "--ki-typography-size-caption-1",
+              "description": "semantic dimension for typography size caption 1.",
+              "default": "var(--ki-font-size-caption-1)"
+            },
+            {
+              "name": "--ki-typography-size-overline",
+              "description": "semantic dimension for typography size overline.",
+              "default": "var(--ki-font-size-overline)"
+            },
+            {
+              "name": "--ki-typography-weight-body-semibold",
+              "description": "semantic font weight for typography weight body semibold.",
+              "default": "var(--ki-font-weight-body-semibold)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiCommandPalette",
+          "declaration": {
+            "name": "KiCommandPalette",
+            "module": "dist/components/ki-command-palette.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-command-palette",
+          "declaration": {
+            "name": "KiCommandPalette",
+            "module": "dist/components/ki-command-palette.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/ki-confirmation.js",
       "declarations": [
         {
@@ -28298,6 +28996,915 @@
           "declaration": {
             "name": "KiNote",
             "module": "dist/components/ki-note.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/ki-notification.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiNotification",
+          "customElement": true,
+          "tagName": "ki-notification",
+          "description": "An authored notification displayed by a notification center.",
+          "whenToUse": "Declare notification rows in HTML or a guarded spec.",
+          "whenNotToUse": "Standalone status messages or temporary feedback.",
+          "attributes": [
+            {
+              "name": "action-label",
+              "fieldName": "actionLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Optional visible action label. The action reports the value open."
+            },
+            {
+              "name": "actor",
+              "fieldName": "actor",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Actor initials for a notification about a person."
+            },
+            {
+              "name": "group",
+              "fieldName": "group",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Optional heading for the group containing this item."
+            },
+            {
+              "name": "heading",
+              "fieldName": "heading",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Notification title.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "icon",
+              "fieldName": "icon",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Decorative icon name for a system notification."
+            },
+            {
+              "name": "mention",
+              "fieldName": "mention",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether this notification appears under Mentions."
+            },
+            {
+              "name": "read",
+              "fieldName": "read",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the notification has been read."
+            },
+            {
+              "name": "time",
+              "fieldName": "time",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Optional time label, such as Yesterday."
+            },
+            {
+              "name": "value",
+              "fieldName": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Stable identifier reported when this notification is activated.",
+              "required": true,
+              "catalogRequired": true
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "actionLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Optional visible action label. The action reports the value open.",
+              "attribute": "action-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "actor",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Actor initials for a notification about a person.",
+              "attribute": "actor",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "group",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Optional heading for the group containing this item.",
+              "attribute": "group",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "heading",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Notification title.",
+              "attribute": "heading",
+              "reflects": true,
+              "required": true
+            },
+            {
+              "kind": "field",
+              "name": "icon",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Decorative icon name for a system notification.",
+              "attribute": "icon",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "mention",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether this notification appears under Mentions.",
+              "attribute": "mention",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "read",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the notification has been read.",
+              "attribute": "read",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "time",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Optional time label, such as Yesterday.",
+              "attribute": "time",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Stable identifier reported when this notification is activated.",
+              "attribute": "value",
+              "reflects": true,
+              "required": true
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "Plain text supporting content."
+            }
+          ],
+          "cssParts": [],
+          "cssProperties": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiNotification",
+          "declaration": {
+            "name": "KiNotification",
+            "module": "dist/components/ki-notification.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-notification",
+          "declaration": {
+            "name": "KiNotification",
+            "module": "dist/components/ki-notification.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/ki-notification-center.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiNotificationCenter",
+          "customElement": true,
+          "tagName": "ki-notification-center",
+          "description": "An anchored history of notifications with an unread count and item actions.",
+          "whenToUse": "Collect mentions and recent activity for later review.",
+          "whenNotToUse": "Transient feedback or an inline error.",
+          "catalogAction": "ki-select",
+          "attributes": [
+            {
+              "name": "all-label",
+              "fieldName": "allLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'All'",
+              "description": "Visible name of the all filter."
+            },
+            {
+              "name": "empty-label",
+              "fieldName": "emptyLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'No notifications.'",
+              "description": "Text shown when the selected filter has no matches."
+            },
+            {
+              "name": "filter",
+              "fieldName": "filter",
+              "type": {
+                "text": "\"all\" | \"mentions\" | \"unread\""
+              },
+              "default": "'all'",
+              "description": "Active notification filter."
+            },
+            {
+              "name": "filter-label",
+              "fieldName": "filterLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Show notifications'",
+              "description": "Accessible name of the filter controls."
+            },
+            {
+              "name": "for",
+              "fieldName": "for",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "ID of an external trigger in the same tree. Omit for the built-in bell.",
+              "format": "idref"
+            },
+            {
+              "name": "heading",
+              "fieldName": "heading",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Notifications'",
+              "description": "Visible heading and accessible name of the panel."
+            },
+            {
+              "name": "mark-all-label",
+              "fieldName": "markAllLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Mark all as read'",
+              "description": "Visible label for the bulk read action."
+            },
+            {
+              "name": "marked-label",
+              "fieldName": "markedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Notifications marked as read: {count}.'",
+              "description": "Announced after marking unread notifications read. The component replaces {count}."
+            },
+            {
+              "name": "mentions-label",
+              "fieldName": "mentionsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Mentions'",
+              "description": "Visible name of the mentions filter."
+            },
+            {
+              "name": "open",
+              "fieldName": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the anchored panel is open."
+            },
+            {
+              "name": "settings-label",
+              "fieldName": "settingsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Name of the optional settings action. Omit to hide it."
+            },
+            {
+              "name": "trigger-label",
+              "fieldName": "triggerLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{heading}, {count} unread'",
+              "description": "Unread trigger label. The component replaces {heading} and {count}."
+            },
+            {
+              "name": "unread-filter-label",
+              "fieldName": "unreadFilterLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Unread · {count}'",
+              "description": "Visible name of the unread filter. The component replaces {count}."
+            },
+            {
+              "name": "unread-label",
+              "fieldName": "unreadLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{title}, unread'",
+              "description": "Accessible name for an unread row. The component replaces {title}."
+            },
+            {
+              "name": "value",
+              "fieldName": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Last selection as JSON. It uses the same fields as the selection event."
+            },
+            {
+              "name": "view-all-label",
+              "fieldName": "viewAllLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Label of the optional action for opening the full feed."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "allLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'All'",
+              "description": "Visible name of the all filter.",
+              "attribute": "all-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "emptyLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'No notifications.'",
+              "description": "Text shown when the selected filter has no matches.",
+              "attribute": "empty-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "filter",
+              "privacy": "public",
+              "type": {
+                "text": "\"all\" | \"mentions\" | \"unread\""
+              },
+              "default": "'all'",
+              "description": "Active notification filter.",
+              "attribute": "filter",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "filterLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Show notifications'",
+              "description": "Accessible name of the filter controls.",
+              "attribute": "filter-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "for",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "ID of an external trigger in the same tree. Omit for the built-in bell.",
+              "attribute": "for",
+              "reflects": false,
+              "format": "idref"
+            },
+            {
+              "kind": "field",
+              "name": "heading",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Notifications'",
+              "description": "Visible heading and accessible name of the panel.",
+              "attribute": "heading",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "items",
+              "privacy": "public",
+              "type": {
+                "text": "readonly KiNotificationItem[] | undefined"
+              },
+              "description": "Notification data. When omitted, direct ki-notification children supply the list.",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "markAllLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Mark all as read'",
+              "description": "Visible label for the bulk read action.",
+              "attribute": "mark-all-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "markedLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Notifications marked as read: {count}.'",
+              "description": "Announced after marking unread notifications read. The component replaces {count}.",
+              "attribute": "marked-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "mentionsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Mentions'",
+              "description": "Visible name of the mentions filter.",
+              "attribute": "mentions-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the anchored panel is open.",
+              "attribute": "open",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "settingsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Name of the optional settings action. Omit to hide it.",
+              "attribute": "settings-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "triggerLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{heading}, {count} unread'",
+              "description": "Unread trigger label. The component replaces {heading} and {count}.",
+              "attribute": "trigger-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "unreadFilterLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Unread · {count}'",
+              "description": "Visible name of the unread filter. The component replaces {count}.",
+              "attribute": "unread-filter-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "unreadLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{title}, unread'",
+              "description": "Accessible name for an unread row. The component replaces {title}.",
+              "attribute": "unread-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Last selection as JSON. It uses the same fields as the selection event.",
+              "attribute": "value",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "viewAllLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Label of the optional action for opening the full feed.",
+              "attribute": "view-all-label",
+              "reflects": false
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-select",
+              "type": {
+                "text": "CustomEvent<KiNotificationSelectDetail>"
+              },
+              "description": "Reports row, inline, or feed actions. The application handles their effect."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "ki-notification declarations when the items property is omitted."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "feed",
+              "description": "Scrollable notification groups."
+            },
+            {
+              "name": "filters",
+              "description": "Notification filters."
+            },
+            {
+              "name": "header",
+              "description": "Panel heading and global actions."
+            },
+            {
+              "name": "item",
+              "description": "Notification row."
+            },
+            {
+              "name": "panel",
+              "description": "Non-modal dialog surface."
+            },
+            {
+              "name": "row-action",
+              "description": "Opens a notification and marks it read."
+            },
+            {
+              "name": "trigger",
+              "description": "Built-in bell invoker."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-button-border-width",
+              "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
+              "default": "var(--ki-size-border-hairline)",
+              "material3Default": "0.0625rem"
+            },
+            {
+              "name": "--ki-button-quaternary-neutral-active-bg",
+              "description": "Fill of a pressed quaternary neutral button.",
+              "default": "var(--ki-surface-pressed-overlay-inverse)",
+              "material3Default": "var(--ki-surface-primary-low-em)"
+            },
+            {
+              "name": "--ki-button-quaternary-neutral-disabled-fg",
+              "description": "Disabled text color of the neutral quaternary button. The color alone signals the disabled state.",
+              "default": "var(--ki-text-base-em)",
+              "material3Default": "var(--ki-text-muted)"
+            },
+            {
+              "name": "--ki-button-quaternary-neutral-hover-bg",
+              "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+              "default": "var(--ki-surface-hover-overlay-inverse)",
+              "material3Default": "var(--ki-surface-primary-base-em-alpha)"
+            },
+            {
+              "name": "--ki-button-quaternary-neutral-rest-bg",
+              "description": "color used by the button component for quaternary neutral rest background.",
+              "default": "var(--ki-transparent-inverse)"
+            },
+            {
+              "name": "--ki-button-quaternary-neutral-rest-fg",
+              "description": "Neutral quaternary button text color at rest.",
+              "default": "var(--ki-text-supporting)",
+              "material3Default": "var(--ki-text-primary-high-em)"
+            },
+            {
+              "name": "--ki-button-secondary-neutral-hover-bg",
+              "description": "Fill of the neutral secondary button on hover. The overlay supplies the visible hover change.",
+              "default": "var(--ki-surface-special-light-s2-dark-s3)",
+              "material3Default": "var(--ki-surface-special-secondary-alpha-base)"
+            },
+            {
+              "name": "--ki-button-secondary-neutral-rest-bg",
+              "description": "Resting fill of the neutral secondary button. Onmars v2 uses white.",
+              "default": "var(--ki-surface-special-secondary-alpha-base)"
+            },
+            {
+              "name": "--ki-button-secondary-neutral-rest-border",
+              "description": "Top and inline border color of the neutral secondary button at rest.",
+              "default": "var(--ki-outline-secondary-button-top)",
+              "material3Default": "var(--ki-outline-none)"
+            },
+            {
+              "name": "--ki-button-secondary-neutral-rest-fg",
+              "description": "Neutral secondary button text color at rest.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-button-xs-font-size",
+              "description": "12px text for the extra-small size.",
+              "default": "var(--ki-typography-size-caption-2)"
+            },
+            {
+              "name": "--ki-button-xs-gap",
+              "description": "4px gap between the icon and label on xs buttons.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-button-xs-height",
+              "description": "dimension used by the button component for xs height.",
+              "default": "var(--ki-space-7xl)"
+            },
+            {
+              "name": "--ki-button-xs-padding-inline",
+              "description": "Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px).",
+              "default": "var(--ki-space-sm)"
+            },
+            {
+              "name": "--ki-button-xs-radius",
+              "description": "Corner radius for xs buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-xs)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-corner-activity-mark",
+              "description": "Round corners for rings and typing dots.",
+              "default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-density-target-min",
+              "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+              "default": "var(--ki-size-target-min)"
+            },
+            {
+              "name": "--ki-focus-ring-color",
+              "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+              "default": "light-dark(#bb4e2a,#c5735a)",
+              "material3Default": "var(--ki-outline-primary-high-em)"
+            },
+            {
+              "name": "--ki-focus-ring-offset",
+              "description": "Gap between a focusable component and its keyboard focus ring.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-focus-ring-width",
+              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-layout-spacing-3xl",
+              "description": "The 3xl spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-3xl)"
+            },
+            {
+              "name": "--ki-layout-spacing-md",
+              "description": "The md spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-layout-spacing-xl",
+              "description": "The xl spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xl)"
+            },
+            {
+              "name": "--ki-layout-spacing-xs",
+              "description": "The xs spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-list-item-hover-bg",
+              "description": "Background of an unselected hovered interactive list row.",
+              "default": "var(--ki-surface-s2)"
+            },
+            {
+              "name": "--ki-list-item-interactive-radius",
+              "description": "Corner radius of link and option rows.",
+              "default": "var(--ki-radius-component-md)"
+            },
+            {
+              "name": "--ki-motion-scale-pressed",
+              "description": "Scale of a held action.",
+              "default": "var(--ki-scale-pressed)"
+            },
+            {
+              "name": "--ki-notification-center-panel-bg",
+              "description": "Feed panel fill.",
+              "default": "var(--ki-popover-bg)"
+            },
+            {
+              "name": "--ki-notification-center-panel-fg",
+              "description": "Feed panel text.",
+              "default": "var(--ki-popover-fg)"
+            },
+            {
+              "name": "--ki-notification-center-panel-width",
+              "description": "Feed panel width.",
+              "default": "var(--ki-size-surface-sm)"
+            },
+            {
+              "name": "--ki-notification-center-unread-mark",
+              "description": "Unread mark ink.",
+              "default": "var(--ki-text-primary-high-em)"
+            },
+            {
+              "name": "--ki-popover-border",
+              "description": "Popover outline colour.",
+              "default": "var(--ki-outline-low-em)"
+            },
+            {
+              "name": "--ki-popover-border-width",
+              "description": "Outline thickness for a small anchored surface.",
+              "default": "var(--ki-anchored-surface-border-width)"
+            },
+            {
+              "name": "--ki-popover-gap",
+              "description": "Space between a floating surface and its trigger.",
+              "default": "var(--ki-anchored-surface-gap)"
+            },
+            {
+              "name": "--ki-popover-radius",
+              "description": "Corner radius for a small anchored surface.",
+              "default": "var(--ki-anchored-surface-radius)"
+            },
+            {
+              "name": "--ki-popover-shadow",
+              "description": "Popover elevation.",
+              "default": "var(--ki-elevation-e3)"
+            },
+            {
+              "name": "--ki-surface-s3",
+              "description": "semantic color for surface s3.",
+              "default": "light-dark(var(--ki-color-gray-200),var(--ki-color-dark-700))",
+              "material3Default": "light-dark(#ece6f0,#2b2930)"
+            },
+            {
+              "name": "--ki-text-high-em",
+              "description": "semantic color for text high em.",
+              "default": "light-dark(var(--ki-color-gray-950),#edebe7)",
+              "material3Default": "light-dark(#1d1b20,#e6e0e9)"
+            },
+            {
+              "name": "--ki-text-med-em",
+              "description": "semantic color for text med em.",
+              "default": "light-dark(#5e5953,#bfbcb6)",
+              "material3Default": "light-dark(#49454f,#cac4d0)"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-line-height-para",
+              "description": "semantic dimension for typography line height para.",
+              "default": "var(--ki-font-line-height-para)"
+            },
+            {
+              "name": "--ki-typography-size-body-1",
+              "description": "semantic dimension for typography size body 1.",
+              "default": "var(--ki-font-size-body-1)"
+            },
+            {
+              "name": "--ki-typography-size-caption-1",
+              "description": "semantic dimension for typography size caption 1.",
+              "default": "var(--ki-font-size-caption-1)"
+            },
+            {
+              "name": "--ki-typography-size-title-1",
+              "description": "semantic dimension for typography size title 1.",
+              "default": "var(--ki-font-size-title-1)"
+            },
+            {
+              "name": "--ki-typography-weight-body-semibold",
+              "description": "semantic font weight for typography weight body semibold.",
+              "default": "var(--ki-font-weight-body-semibold)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiNotificationCenter",
+          "declaration": {
+            "name": "KiNotificationCenter",
+            "module": "dist/components/ki-notification-center.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-notification-center",
+          "declaration": {
+            "name": "KiNotificationCenter",
+            "module": "dist/components/ki-notification-center.js"
           }
         }
       ]
@@ -47194,6 +48801,516 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/ki-tour.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiTour",
+          "customElement": true,
+          "tagName": "ki-tour",
+          "description": "A non-modal tour of features anchored to controls on the page.",
+          "whenToUse": "Introduce a short sequence of features in place.",
+          "whenNotToUse": "Required decisions or help people need on every visit.",
+          "catalogAction": "ki-tour-end",
+          "attributes": [
+            {
+              "name": "back-label",
+              "fieldName": "backLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Back'",
+              "description": "Label for the previous-step action."
+            },
+            {
+              "name": "current",
+              "fieldName": "current",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Current zero-based index in the authored steps."
+            },
+            {
+              "name": "finish-label",
+              "fieldName": "finishLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Finish'",
+              "description": "Label for the final-step action."
+            },
+            {
+              "name": "indicator-label",
+              "fieldName": "indicatorLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Tour progress'",
+              "description": "Accessible name of the progress graphic."
+            },
+            {
+              "name": "next-label",
+              "fieldName": "nextLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Next'",
+              "description": "Label for the next-step action."
+            },
+            {
+              "name": "open",
+              "fieldName": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the tour is active. Opening with no available target ends it."
+            },
+            {
+              "name": "progress-label",
+              "fieldName": "progressLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Step {step} of {total}'",
+              "description": "Visible step count. The component replaces {step} and {total}."
+            },
+            {
+              "name": "skip-label",
+              "fieldName": "skipLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Skip tour'",
+              "description": "Accessible name of the skip button."
+            },
+            {
+              "name": "value",
+              "fieldName": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "ID selected by the last navigation, or the reason the tour last ended."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "backLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Back'",
+              "description": "Label for the previous-step action.",
+              "attribute": "back-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "current",
+              "privacy": "public",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Current zero-based index in the authored steps.",
+              "attribute": "current",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "finishLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Finish'",
+              "description": "Label for the final-step action.",
+              "attribute": "finish-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "indicatorLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Tour progress'",
+              "description": "Accessible name of the progress graphic.",
+              "attribute": "indicator-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "nextLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Next'",
+              "description": "Label for the next-step action.",
+              "attribute": "next-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the tour is active. Opening with no available target ends it.",
+              "attribute": "open",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "progressLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Step {step} of {total}'",
+              "description": "Visible step count. The component replaces {step} and {total}.",
+              "attribute": "progress-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "skipLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Skip tour'",
+              "description": "Accessible name of the skip button.",
+              "attribute": "skip-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "steps",
+              "privacy": "public",
+              "type": {
+                "text": "readonly KiTourEntry[] | undefined"
+              },
+              "description": "Application-provided steps. Omit to use direct ki-tour-step children.",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "ID selected by the last navigation, or the reason the tour last ended.",
+              "attribute": "value",
+              "reflects": false
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-step-change",
+              "type": {
+                "text": "CustomEvent<KiTourStepChangeDetail>"
+              },
+              "description": "Reports a successful user navigation to another target."
+            },
+            {
+              "name": "ki-tour-end",
+              "type": {
+                "text": "CustomEvent<KiTourEndDetail>"
+              },
+              "description": "Reports completion, dismissal, or loss of the targets. Can fire without a gesture."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "ki-tour-step declarations when the steps property is omitted."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "actions",
+              "description": "Navigation and completion actions."
+            },
+            {
+              "name": "arrow",
+              "description": "Pointer toward the active target."
+            },
+            {
+              "name": "body",
+              "description": "Instructions for the current step."
+            },
+            {
+              "name": "heading",
+              "description": "Heading of the current step."
+            },
+            {
+              "name": "panel",
+              "description": "Non-modal step popover."
+            },
+            {
+              "name": "progress",
+              "description": "Step indicator and progress label."
+            },
+            {
+              "name": "spotlight",
+              "description": "Focus ring drawn around the active target."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-button-sm-radius",
+              "description": "Corner radius for sm buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-sm)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-focus-ring-color",
+              "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+              "default": "light-dark(#bb4e2a,#c5735a)",
+              "material3Default": "var(--ki-outline-primary-high-em)"
+            },
+            {
+              "name": "--ki-focus-ring-offset",
+              "description": "Gap between a focusable component and its keyboard focus ring.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-focus-ring-width",
+              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-layout-spacing-3xl",
+              "description": "The 3xl spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-3xl)"
+            },
+            {
+              "name": "--ki-layout-spacing-md",
+              "description": "The md spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-layout-spacing-xs",
+              "description": "The xs spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-popover-arrow-size",
+              "description": "Side length of an anchored surface pointer before rotation.",
+              "default": "var(--ki-anchored-surface-arrow-size)"
+            },
+            {
+              "name": "--ki-popover-border",
+              "description": "Popover outline colour.",
+              "default": "var(--ki-outline-low-em)"
+            },
+            {
+              "name": "--ki-popover-border-width",
+              "description": "Outline thickness for a small anchored surface.",
+              "default": "var(--ki-anchored-surface-border-width)"
+            },
+            {
+              "name": "--ki-popover-gap",
+              "description": "Space between a floating surface and its trigger.",
+              "default": "var(--ki-anchored-surface-gap)"
+            },
+            {
+              "name": "--ki-popover-radius",
+              "description": "Corner radius for a small anchored surface.",
+              "default": "var(--ki-anchored-surface-radius)"
+            },
+            {
+              "name": "--ki-popover-shadow",
+              "description": "Popover elevation.",
+              "default": "var(--ki-elevation-e3)"
+            },
+            {
+              "name": "--ki-text-med-em",
+              "description": "semantic color for text med em.",
+              "default": "light-dark(#5e5953,#bfbcb6)",
+              "material3Default": "light-dark(#49454f,#cac4d0)"
+            },
+            {
+              "name": "--ki-tour-panel-bg",
+              "description": "Step panel fill.",
+              "default": "var(--ki-popover-bg)"
+            },
+            {
+              "name": "--ki-tour-panel-fg",
+              "description": "Step panel text.",
+              "default": "var(--ki-popover-fg)"
+            },
+            {
+              "name": "--ki-tour-panel-width",
+              "description": "Step panel width.",
+              "default": "var(--ki-popover-max-width)"
+            },
+            {
+              "name": "--ki-tour-spotlight-ring",
+              "description": "Ring around the current target.",
+              "default": "var(--ki-focus-ring-color)"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-line-height-para",
+              "description": "semantic dimension for typography line height para.",
+              "default": "var(--ki-font-line-height-para)"
+            },
+            {
+              "name": "--ki-typography-size-body-1",
+              "description": "semantic dimension for typography size body 1.",
+              "default": "var(--ki-font-size-body-1)"
+            },
+            {
+              "name": "--ki-typography-size-caption-1",
+              "description": "semantic dimension for typography size caption 1.",
+              "default": "var(--ki-font-size-caption-1)"
+            },
+            {
+              "name": "--ki-typography-size-title-1",
+              "description": "semantic dimension for typography size title 1.",
+              "default": "var(--ki-font-size-title-1)"
+            },
+            {
+              "name": "--ki-typography-weight-body-semibold",
+              "description": "semantic font weight for typography weight body semibold.",
+              "default": "var(--ki-font-weight-body-semibold)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiTour",
+          "declaration": {
+            "name": "KiTour",
+            "module": "dist/components/ki-tour.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-tour",
+          "declaration": {
+            "name": "KiTour",
+            "module": "dist/components/ki-tour.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/ki-tour-step.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiTourStep",
+          "customElement": true,
+          "tagName": "ki-tour-step",
+          "description": "An authored step in a feature tour.",
+          "whenToUse": "Point a ki-tour step at an element with an ID in the same tree.",
+          "whenNotToUse": "Standalone help that should remain visible.",
+          "attributes": [
+            {
+              "name": "for",
+              "fieldName": "for",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Literal target ID in the same tree.",
+              "required": true,
+              "catalogRequired": true,
+              "format": "idref"
+            },
+            {
+              "name": "heading",
+              "fieldName": "heading",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Visible heading and accessible name of the step.",
+              "required": true,
+              "catalogRequired": true
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "for",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Literal target ID in the same tree.",
+              "attribute": "for",
+              "reflects": true,
+              "required": true,
+              "format": "idref"
+            },
+            {
+              "kind": "field",
+              "name": "heading",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Visible heading and accessible name of the step.",
+              "attribute": "heading",
+              "reflects": true,
+              "required": true
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "Plain text instructions displayed in the tour dialog."
+            }
+          ],
+          "cssParts": [],
+          "cssProperties": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiTourStep",
+          "declaration": {
+            "name": "KiTourStep",
+            "module": "dist/components/ki-tour-step.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-tour-step",
+          "declaration": {
+            "name": "KiTourStep",
+            "module": "dist/components/ki-tour-step.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/ki-tree.js",
       "declarations": [
         {
@@ -47716,6 +49833,565 @@
           "declaration": {
             "name": "KiTreeItem",
             "module": "dist/components/ki-tree-item.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/ki-user-menu.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiUserMenu",
+          "customElement": true,
+          "tagName": "ki-user-menu",
+          "description": "An avatar-triggered menu for account actions and appearance preferences.",
+          "whenToUse": "Offer a signed-in identity, workspace, scheme choices, and account actions.",
+          "whenNotToUse": "Object actions or a full settings page.",
+          "catalogAction": "ki-select",
+          "attributes": [
+            {
+              "name": "avatar-initials",
+              "fieldName": "avatarInitials",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Avatar initials. Defaults to the first two initials of the name."
+            },
+            {
+              "name": "avatar-src",
+              "fieldName": "avatarSrc",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Avatar image URL. Takes precedence over the convenience avatar property.",
+              "format": "url"
+            },
+            {
+              "name": "dark-label",
+              "fieldName": "darkLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Dark'",
+              "description": "Accessible label of the dark scheme action."
+            },
+            {
+              "name": "email",
+              "fieldName": "email",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Account email displayed below the name."
+            },
+            {
+              "name": "light-label",
+              "fieldName": "lightLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Light'",
+              "description": "Accessible label of the light scheme action."
+            },
+            {
+              "name": "menu-label",
+              "fieldName": "menuLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Account'",
+              "description": "Accessible name of the popup."
+            },
+            {
+              "name": "name",
+              "fieldName": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Account name displayed in the identity header.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "open",
+              "fieldName": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the anchored account menu is open."
+            },
+            {
+              "name": "sign-out-label",
+              "fieldName": "signOutLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Sign out'",
+              "description": "Visible label of the final account action."
+            },
+            {
+              "name": "system-label",
+              "fieldName": "systemLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'System'",
+              "description": "Accessible label of the system scheme action."
+            },
+            {
+              "name": "theme",
+              "fieldName": "theme",
+              "type": {
+                "text": "\"dark\" | \"light\" | \"system\" | undefined"
+              },
+              "description": "Current appearance choice. Omit to hide the theme controls."
+            },
+            {
+              "name": "theme-label",
+              "fieldName": "themeLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Theme'",
+              "description": "Visible and accessible label for the appearance choice group."
+            },
+            {
+              "name": "trigger-label",
+              "fieldName": "triggerLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Account: {name}'",
+              "description": "Accessible trigger label. The component replaces {name} with the account name."
+            },
+            {
+              "name": "value",
+              "fieldName": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Last selected action value. Writing it does not activate an action."
+            },
+            {
+              "name": "workspace",
+              "fieldName": "workspace",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Workspace name. Omit to hide the workspace switcher action."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "avatar",
+              "privacy": "public",
+              "type": {
+                "text": "string & {}"
+              },
+              "default": "''",
+              "description": "Image URL, relative image path, or initials for trusted application data.",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "avatarInitials",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Avatar initials. Defaults to the first two initials of the name.",
+              "attribute": "avatar-initials",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "avatarSrc",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Avatar image URL. Takes precedence over the convenience avatar property.",
+              "attribute": "avatar-src",
+              "reflects": false,
+              "format": "url"
+            },
+            {
+              "kind": "field",
+              "name": "darkLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Dark'",
+              "description": "Accessible label of the dark scheme action.",
+              "attribute": "dark-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "email",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Account email displayed below the name.",
+              "attribute": "email",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "lightLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Light'",
+              "description": "Accessible label of the light scheme action.",
+              "attribute": "light-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "menuLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Account'",
+              "description": "Accessible name of the popup.",
+              "attribute": "menu-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Account name displayed in the identity header.",
+              "attribute": "name",
+              "reflects": false,
+              "required": true
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the anchored account menu is open.",
+              "attribute": "open",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "signOutLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Sign out'",
+              "description": "Visible label of the final account action.",
+              "attribute": "sign-out-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "systemLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'System'",
+              "description": "Accessible label of the system scheme action.",
+              "attribute": "system-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "theme",
+              "privacy": "public",
+              "type": {
+                "text": "\"dark\" | \"light\" | \"system\" | undefined"
+              },
+              "description": "Current appearance choice. Omit to hide the theme controls.",
+              "attribute": "theme",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "themeLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Theme'",
+              "description": "Visible and accessible label for the appearance choice group.",
+              "attribute": "theme-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "triggerLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Account: {name}'",
+              "description": "Accessible trigger label. The component replaces {name} with the account name.",
+              "attribute": "trigger-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Last selected action value. Writing it does not activate an action.",
+              "attribute": "value",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "workspace",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Workspace name. Omit to hide the workspace switcher action.",
+              "attribute": "workspace",
+              "reflects": false
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-select",
+              "type": {
+                "text": "CustomEvent<KiUserMenuSelectDetail>"
+              },
+              "description": "Reports the selected account action. The application performs it."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Additional ki-menu-item actions placed before Sign out."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "identity",
+              "description": "Name and email header."
+            },
+            {
+              "name": "menu",
+              "description": "Keyboard-operated menu."
+            },
+            {
+              "name": "panel",
+              "description": "Anchored account menu surface."
+            },
+            {
+              "name": "sign-out",
+              "description": "Final account action."
+            },
+            {
+              "name": "theme",
+              "description": "Labelled group of exclusive appearance choices."
+            },
+            {
+              "name": "trigger",
+              "description": "Avatar button."
+            },
+            {
+              "name": "workspace",
+              "description": "Workspace switcher action."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-avatar-radius",
+              "description": "Corner radius for the avatar shape. The default makes it circular.",
+              "default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-button-xs-height",
+              "description": "dimension used by the button component for xs height.",
+              "default": "var(--ki-space-7xl)"
+            },
+            {
+              "name": "--ki-button-xs-radius",
+              "description": "Corner radius for xs buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-xs)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-density-target-min",
+              "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+              "default": "var(--ki-size-target-min)"
+            },
+            {
+              "name": "--ki-focus-primary",
+              "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+              "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+            },
+            {
+              "name": "--ki-focus-ring-color",
+              "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+              "default": "light-dark(#bb4e2a,#c5735a)",
+              "material3Default": "var(--ki-outline-primary-high-em)"
+            },
+            {
+              "name": "--ki-focus-ring-offset",
+              "description": "Gap between a focusable component and its keyboard focus ring.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-focus-ring-width",
+              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-layout-spacing-md",
+              "description": "The md spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-layout-spacing-xl",
+              "description": "The xl spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xl)"
+            },
+            {
+              "name": "--ki-layout-spacing-xs",
+              "description": "The xs spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-list-item-selected-bg",
+              "description": "Background of a selected list option.",
+              "default": "var(--ki-surface-primary-low-em)"
+            },
+            {
+              "name": "--ki-list-item-selected-fg",
+              "description": "Text and indicator on a selected list option.",
+              "default": "var(--ki-text-primary-on-primary-light)"
+            },
+            {
+              "name": "--ki-menu-border",
+              "description": "Popup edge and the filter divider.",
+              "default": "var(--ki-outline-low-em)"
+            },
+            {
+              "name": "--ki-menu-border-width",
+              "description": "Thickness of menu border and dividers.",
+              "default": "var(--ki-menu-layout-edge-width)"
+            },
+            {
+              "name": "--ki-menu-font-family",
+              "description": "Family for action labels and the filter.",
+              "default": "var(--ki-typography-family-body)"
+            },
+            {
+              "name": "--ki-menu-font-size",
+              "description": "Text size for action labels and the filter.",
+              "default": "var(--ki-typography-size-body-1)"
+            },
+            {
+              "name": "--ki-menu-item-hover-bg",
+              "description": "Background behind hovered or keyboard-focused actions.",
+              "default": "var(--ki-surface-s3)"
+            },
+            {
+              "name": "--ki-menu-radius",
+              "description": "Popup corner radius.",
+              "default": "var(--ki-menu-layout-surface-radius)"
+            },
+            {
+              "name": "--ki-menu-shadow",
+              "description": "Popup elevation shadow.",
+              "default": "var(--ki-elevation-e3)"
+            },
+            {
+              "name": "--ki-motion-scale-pressed",
+              "description": "Scale of a held action.",
+              "default": "var(--ki-scale-pressed)"
+            },
+            {
+              "name": "--ki-popover-gap",
+              "description": "Space between a floating surface and its trigger.",
+              "default": "var(--ki-anchored-surface-gap)"
+            },
+            {
+              "name": "--ki-surface-s3",
+              "description": "semantic color for surface s3.",
+              "default": "light-dark(var(--ki-color-gray-200),var(--ki-color-dark-700))",
+              "material3Default": "light-dark(#ece6f0,#2b2930)"
+            },
+            {
+              "name": "--ki-text-med-em",
+              "description": "semantic color for text med em.",
+              "default": "light-dark(#5e5953,#bfbcb6)",
+              "material3Default": "light-dark(#49454f,#cac4d0)"
+            },
+            {
+              "name": "--ki-typography-line-height-para",
+              "description": "semantic dimension for typography line height para.",
+              "default": "var(--ki-font-line-height-para)"
+            },
+            {
+              "name": "--ki-typography-size-caption-1",
+              "description": "semantic dimension for typography size caption 1.",
+              "default": "var(--ki-font-size-caption-1)"
+            },
+            {
+              "name": "--ki-user-menu-panel-bg",
+              "description": "Account panel fill.",
+              "default": "var(--ki-menu-bg)"
+            },
+            {
+              "name": "--ki-user-menu-panel-fg",
+              "description": "Account panel text.",
+              "default": "var(--ki-menu-fg)"
+            },
+            {
+              "name": "--ki-user-menu-panel-width",
+              "description": "Account panel width.",
+              "default": "var(--ki-menu-max-inline-size)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiUserMenu",
+          "declaration": {
+            "name": "KiUserMenu",
+            "module": "dist/components/ki-user-menu.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-user-menu",
+          "declaration": {
+            "name": "KiUserMenu",
+            "module": "dist/components/ki-user-menu.js"
           }
         }
       ]

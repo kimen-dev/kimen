@@ -1,0 +1,606 @@
+{
+  "component": {
+    "attributes": {
+      "avatar-initials": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Avatar initials. Defaults to the first two initials of the name.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "avatar-src": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Avatar image URL. Takes precedence over the convenience avatar property.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "dark-label": {
+        "default": "'Dark'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the dark scheme action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "email": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Account email displayed below the name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "light-label": {
+        "default": "'Light'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the light scheme action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "menu-label": {
+        "default": "'Account'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the popup.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "name": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Account name displayed in the identity header.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "open": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Whether the anchored account menu is open.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "sign-out-label": {
+        "default": "'Sign out'",
+        "deprecatedSince": null,
+        "description": "Visible label of the final account action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "system-label": {
+        "default": "'System'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the system scheme action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "theme": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Current appearance choice. Omit to hide the theme controls.",
+        "replacement": null,
+        "required": false,
+        "type": "\"dark\" | \"light\" | \"system\" | undefined"
+      },
+      "theme-label": {
+        "default": "'Theme'",
+        "deprecatedSince": null,
+        "description": "Visible and accessible label for the appearance choice group.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "trigger-label": {
+        "default": "'Account: {name}'",
+        "deprecatedSince": null,
+        "description": "Accessible trigger label. The component replaces {name} with the account name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "value": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Last selected action value. Writing it does not activate an action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "workspace": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Workspace name. Omit to hide the workspace switcher action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-avatar-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for the avatar shape. The default makes it circular.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for xs height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for xs buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-md": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The md spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xl": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xl spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-list-item-selected-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Background of a selected list option.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-list-item-selected-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Text and indicator on a selected list option.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Popup edge and the filter divider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of menu border and dividers.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-font-family": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Family for action labels and the filter.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Text size for action labels and the filter.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-item-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Background behind hovered or keyboard-focused actions.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Popup corner radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-shadow": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Popup elevation shadow.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-scale-pressed": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scale of a held action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-popover-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Space between a floating surface and its trigger.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-s3": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface s3.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-med-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text med em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-para": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height para.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-caption-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-user-menu-panel-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Account panel fill.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-user-menu-panel-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Account panel text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-user-menu-panel-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Account panel width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "An avatar-triggered menu for account actions and appearance preferences.",
+    "events": {
+      "ki-select": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Reports the selected account action. The application performs it.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiUserMenuSelectDetail>"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "identity": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Name and email header.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "menu": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Keyboard-operated menu.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "panel": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Anchored account menu surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "sign-out": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Final account action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "theme": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Labelled group of exclusive appearance choices.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "trigger": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Avatar button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "workspace": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Workspace switcher action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "avatar": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Image URL, relative image path, or initials for trusted application data.",
+        "replacement": null,
+        "required": false,
+        "type": "string & {}"
+      },
+      "avatarInitials": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Avatar initials. Defaults to the first two initials of the name.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "avatarSrc": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Avatar image URL. Takes precedence over the convenience avatar property.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "darkLabel": {
+        "default": "'Dark'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the dark scheme action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "email": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Account email displayed below the name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "lightLabel": {
+        "default": "'Light'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the light scheme action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "menuLabel": {
+        "default": "'Account'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the popup.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "name": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Account name displayed in the identity header.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "open": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Whether the anchored account menu is open.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "signOutLabel": {
+        "default": "'Sign out'",
+        "deprecatedSince": null,
+        "description": "Visible label of the final account action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "systemLabel": {
+        "default": "'System'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the system scheme action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "theme": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Current appearance choice. Omit to hide the theme controls.",
+        "replacement": null,
+        "required": false,
+        "type": "\"dark\" | \"light\" | \"system\" | undefined"
+      },
+      "themeLabel": {
+        "default": "'Theme'",
+        "deprecatedSince": null,
+        "description": "Visible and accessible label for the appearance choice group.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "triggerLabel": {
+        "default": "'Account: {name}'",
+        "deprecatedSince": null,
+        "description": "Accessible trigger label. The component replaces {name} with the account name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "value": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Last selected action value. Writing it does not activate an action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "workspace": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Workspace name. Omit to hide the workspace switcher action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Additional ki-menu-item actions placed before Sign out.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-user-menu.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-user-menu.d.ts",
+    "symbols": {
+      "KiUserMenu": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiUserMenu extends Components.KiUserMenu, HTMLElement {\n}\nexport const KiUserMenu: {\n    prototype: KiUserMenu;\n    new (): KiUserMenu;\n};"
+      },
+      "KiUserMenuSelectDetail": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface KiUserMenuSelectDetail {\n    value: string;\n}"
+      },
+      "KiUserMenuTheme": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "export type KiUserMenuTheme = 'light' | 'dark' | 'system';"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-user-menu.js"
+  }
+}

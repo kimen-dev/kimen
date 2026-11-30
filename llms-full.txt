@@ -2986,6 +2986,135 @@ CSS custom properties:
 - `--ki-typography-weight-body-bold`: semantic font weight for typography weight body bold. Default: `var(--ki-font-weight-body-bold)`.
 - `--ki-typography-weight-body-medium`: semantic font weight for typography weight body medium. Default: `var(--ki-font-weight-body-medium)`.
 
+### ki-command
+
+An authored command for a command palette.
+
+When to use: Declare commands as children of ki-command-palette in HTML or a guarded spec.
+When NOT to use: Standalone actions or navigation links.
+
+Examples:
+
+# Using ki-command
+
+Place this element directly in `ki-command-palette` and provide a stable `value`. Its default slot is the command label. An optional `group` names a results group. The optional `shortcut` is shown beside the label. The application owns the command and its shortcut behavior.
+
+```html
+<ki-command-palette open>
+  <ki-command value="settings" group="Go to" icon="settings" shortcut="Mod+,">Settings</ki-command>
+</ki-command-palette>
+```
+
+Attributes:
+- `group` (string, default ''): Optional group name.
+- `icon` (string, default ''): Optional registered icon name.
+- `shortcut` (string, default ''): Display-only shortcut, such as Mod+K.
+- `value` (string, required, default ''): Stable identifier reported when this command runs.
+
+Slots:
+- (default): Plain text command name.
+
+Parts: none
+
+Events: none
+
+Methods: none
+
+CSS custom properties: none
+
+### ki-command-palette
+
+A modal keyboard entry point to application commands.
+
+When to use: Search and run actions or jump to destinations from one place.
+When NOT to use: Search content or list actions for one object.
+
+Examples:
+
+# Using ki-command-palette
+
+Set `open` from an application button or shortcut. Use the `commands` JavaScript property or direct `ki-command` children with unique values. Listen for `ki-command` and route its `detail.id` to an application action.
+
+The search matches characters in order, even when letters are omitted. Up and Down move the active result, Enter runs it, and Escape returns focus to the invoker. Recent commands appear when the query is empty. Call `setGlobalShortcut()` in JavaScript to opt into the document shortcut. The default `shortcut` is `Mod+K`, which uses Command on Apple platforms and Control elsewhere. Change it with a modifier chord such as `Ctrl+Shift+K`.
+
+```html
+<ki-command-palette open>
+  <ki-command value="deploy" group="Actions" icon="rocket" shortcut="Mod+D">Deploy Billing API</ki-command>
+  <ki-command value="ask" group="Actions" shortcut="Mod+J">Ask the agent</ki-command>
+  <ki-command value="overview" group="Go to" icon="layout-dashboard">Overview</ki-command>
+  <ki-command value="settings" group="Go to" icon="settings" shortcut="Mod+,">Settings</ki-command>
+</ki-command-palette>
+```
+
+Attributes:
+- `close-label` (string, default 'Close'): Accessible name of the close button and legend label.
+- `empty-label` (string, default 'No commands match.'): Status message shown when no commands match.
+- `escape-label` (string, default 'Esc'): Keycap label for the Escape key.
+- `heading` (string, default 'Command palette'): Accessible name of the modal.
+- `move-label` (string, default 'Move'): Visible label in the keyboard legend for movement.
+- `open` (boolean, default false): Opens the native modal and focuses the search field.
+- `placeholder` (string, default 'Type a command or search…'): Query field placeholder.
+- `recent-label` (string, default 'Recent'): Heading above recently used commands.
+- `results-label` (string, default 'Commands'): Accessible name of the listbox.
+- `run-label` (string, default 'Run'): Visible label in the keyboard legend for activation.
+- `search-label` (string, default 'Command'): Accessible name of the command search field.
+- `shortcut` (string, default 'Mod+K'): Modifier chord used when the document shortcut is enabled, such as Ctrl+Shift+K.
+- `value` (string, default ''): Last command identifier. Writing it does not run a command.
+
+Slots:
+- (default): ki-command declarations when the commands property is omitted.
+
+Parts:
+- `dialog`: Modal surface.
+- `empty`: Message shown when there are no matching commands.
+- `footer`: Keyboard legend.
+- `group-label`: Visible group name.
+- `input`: Combobox field.
+- `key`: Keyboard hint.
+- `listbox`: Scrollable results.
+- `option`: Command row.
+- `search`: Search row.
+
+Events:
+- `ki-command` (CustomEvent<KiCommandDetail>): Reports the selected command after initiating dismissal.
+
+Methods:
+- `setGlobalShortcut(enabled)` (Promise<void>): Enables or disables the document shortcut for trusted application code.
+
+CSS custom properties:
+- `--ki-button-xs-height`: dimension used by the button component for xs height. Default: `var(--ki-space-7xl)`.
+- `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
+- `--ki-command-palette-key-bg`: Keycap fill. Default: `var(--ki-surface-s2)`.
+- `--ki-command-palette-key-fg`: Keycap text. Default: `var(--ki-text-supporting)`.
+- `--ki-command-palette-option-selected-bg`: Active result fill. Default: `var(--ki-list-item-selected-bg)`.
+- `--ki-command-palette-option-selected-fg`: Active result text. Default: `var(--ki-list-item-selected-fg)`.
+- `--ki-command-palette-panel-bg`: Modal surface. Default: `var(--ki-surface-raised)`.
+- `--ki-command-palette-panel-fg`: Modal text. Default: `var(--ki-text-high-em)`.
+- `--ki-command-palette-panel-width`: Modal width. Default: `var(--ki-size-surface-md)`.
+- `--ki-command-palette-results-max-size`: Results height limit. Default: `var(--ki-size-surface-xs)`.
+- `--ki-command-palette-search-height`: Search row height. Default: `var(--ki-button-xl-height)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
+- `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
+- `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-layout-spacing-3xl`: The 3xl spacing step for a stack or grid gap. Default: `var(--ki-space-3xl)`.
+- `--ki-layout-spacing-5xl`: The 5xl spacing step for a stack or grid gap. Default: `var(--ki-space-5xl)`.
+- `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
+- `--ki-layout-spacing-xl`: The xl spacing step for a stack or grid gap. Default: `var(--ki-space-xl)`.
+- `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
+- `--ki-menu-border`: Popup edge and the filter divider. Default: `var(--ki-outline-low-em)`.
+- `--ki-menu-border-width`: Thickness of menu border and dividers. Default: `var(--ki-menu-layout-edge-width)`.
+- `--ki-menu-item-height`: Default action row minimum height. Default: `var(--ki-menu-layout-row-min)`.
+- `--ki-menu-item-radius`: Action row corner radius. Default: `var(--ki-menu-layout-row-radius)`.
+- `--ki-search-input-size`: Query font size in the search bar. Default: onmars `var(--ki-typography-size-body-1)`, material3 `var(--ki-typography-size-body-2)`.
+- `--ki-search-input-touch-size`: Minimum input font size on coarse pointers to avoid focus zoom. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-layout-spacing-3xl)`.
+- `--ki-surface-s2`: semantic color for surface s2. Default: onmars `light-dark(var(--ki-color-gray-100),var(--ki-color-dark-800))`, material3 `light-dark(#f3edf7,#211f26)`.
+- `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
+- `--ki-typography-letter-spacing-spaced-out`: Expanded letter spacing for overlines (0.02em). Default: `var(--ki-font-letter-spacing-spaced-out)`.
+- `--ki-typography-size-caption-1`: semantic dimension for typography size caption 1. Default: `var(--ki-font-size-caption-1)`.
+- `--ki-typography-size-overline`: semantic dimension for typography size overline. Default: `var(--ki-font-size-overline)`.
+- `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
+
 ### ki-confirmation
 
 An inline prompt for a decision about a proposed assistant action.
@@ -7270,6 +7399,152 @@ CSS custom properties:
 - `--ki-note-warning-bg`: Background of a warning note. Default: `var(--ki-surface-warning-tint)`.
 - `--ki-note-warning-fg`: Text ink of a warning note. Default: `var(--ki-text-high-em)`.
 - `--ki-note-warning-icon`: Decorative icon ink of a warning note. Default: `var(--ki-text-warning-high-em)`.
+
+### ki-notification
+
+An authored notification displayed by a notification center.
+
+When to use: Declare notification rows in HTML or a guarded spec.
+When NOT to use: Standalone status messages or temporary feedback.
+
+Examples:
+
+# Using ki-notification
+
+Place this element directly in `ki-notification-center` with a stable `value` and a visible `heading`. Add plain text context in the default slot. Use `group`, `mention` and `read` to classify the row, and `action-label` to add one action that reports `open` with the notification ID.
+
+```html
+<ki-notification-center open>
+  <ki-notification value="deployment" heading="Deploy failed" group="Today" time="4 min ago" action-label="View logs">Search index</ki-notification>
+</ki-notification-center>
+```
+
+Attributes:
+- `action-label` (string, default ''): Optional visible action label. The action reports the value open.
+- `actor` (string, default ''): Actor initials for a notification about a person.
+- `group` (string, default ''): Optional heading for the group containing this item.
+- `heading` (string, required, default ''): Notification title.
+- `icon` (string, default ''): Decorative icon name for a system notification.
+- `mention` (boolean, default false): Whether this notification appears under Mentions.
+- `read` (boolean, default false): Whether the notification has been read.
+- `time` (string, default ''): Optional time label, such as Yesterday.
+- `value` (string, required, default ''): Stable identifier reported when this notification is activated.
+
+Slots:
+- (default): Plain text supporting content.
+
+Parts: none
+
+Events: none
+
+Methods: none
+
+CSS custom properties: none
+
+### ki-notification-center
+
+An anchored history of notifications with an unread count and item actions.
+
+When to use: Collect mentions and recent activity for later review.
+When NOT to use: Transient feedback or an inline error.
+
+Examples:
+
+# Using ki-notification-center
+
+Use `items` in JavaScript for notification data with multiple actions, or direct `ki-notification` children for declarative data. An optional `for` points to your own notification button by ID. The built-in bell displays the unread count.
+
+Activate a row to mark it read. Mark all as read announces the number of items changed, including items outside the active filter. The `ki-select` event reports the row or action in `detail.value`, with `detail.id` on item actions and `detail.readIds` on read changes. Persist those changes in the application when supplying a new feed. Escape returns focus to the bell.
+
+```html
+<ki-notification-center open settings-label="Notification settings" view-all-label="View all notifications">
+  <ki-notification value="mention" heading="Ana mentioned you" group="Today" time="4 min ago" actor="AG" mention>Can you check the dark palette?</ki-notification>
+  <ki-notification value="deployment" heading="Deploy failed" group="Today" time="18 min ago" icon="circle-x" action-label="View logs">Search index</ki-notification>
+  <ki-notification value="report" heading="Weekly report is ready" group="Earlier" time="Yesterday" read></ki-notification>
+</ki-notification-center>
+```
+
+Attributes:
+- `all-label` (string, default 'All'): Visible name of the all filter.
+- `empty-label` (string, default 'No notifications.'): Text shown when the selected filter has no matches.
+- `filter` ("all" | "mentions" | "unread", default 'all'): Active notification filter.
+- `filter-label` (string, default 'Show notifications'): Accessible name of the filter controls.
+- `for` (string | undefined, ID of another element of the same spec): ID of an external trigger in the same tree. Omit for the built-in bell.
+- `heading` (string, default 'Notifications'): Visible heading and accessible name of the panel.
+- `mark-all-label` (string, default 'Mark all as read'): Visible label for the bulk read action.
+- `marked-label` (string, default 'Notifications marked as read: {count}.'): Announced after marking unread notifications read. The component replaces {count}.
+- `mentions-label` (string, default 'Mentions'): Visible name of the mentions filter.
+- `open` (boolean, default false): Whether the anchored panel is open.
+- `settings-label` (string, default ''): Name of the optional settings action. Omit to hide it.
+- `trigger-label` (string, default '{heading}, {count} unread'): Unread trigger label. The component replaces {heading} and {count}.
+- `unread-filter-label` (string, default 'Unread · {count}'): Visible name of the unread filter. The component replaces {count}.
+- `unread-label` (string, default '{title}, unread'): Accessible name for an unread row. The component replaces {title}.
+- `value` (string, default ''): Last selection as JSON. It uses the same fields as the selection event.
+- `view-all-label` (string, default ''): Label of the optional action for opening the full feed.
+
+Slots:
+- (default): ki-notification declarations when the items property is omitted.
+
+Parts:
+- `feed`: Scrollable notification groups.
+- `filters`: Notification filters.
+- `header`: Panel heading and global actions.
+- `item`: Notification row.
+- `panel`: Non-modal dialog surface.
+- `row-action`: Opens a notification and marks it read.
+- `trigger`: Built-in bell invoker.
+
+Events:
+- `ki-select` (CustomEvent<KiNotificationSelectDetail>): Reports row, inline, or feed actions. The application handles their effect.
+
+Methods: none
+
+CSS custom properties:
+- `--ki-button-border-width`: Border width (1px when enabled), drawn inside the padding so the label stays in place. Default: onmars `var(--ki-size-border-hairline)`, material3 `0.0625rem`.
+- `--ki-button-quaternary-neutral-active-bg`: Fill of a pressed quaternary neutral button. Default: onmars `var(--ki-surface-pressed-overlay-inverse)`, material3 `var(--ki-surface-primary-low-em)`.
+- `--ki-button-quaternary-neutral-disabled-fg`: Disabled text color of the neutral quaternary button. The color alone signals the disabled state. Default: onmars `var(--ki-text-base-em)`, material3 `var(--ki-text-muted)`.
+- `--ki-button-quaternary-neutral-hover-bg`: Neutral quaternary hover overlay. It paints over the transparent resting surface. Default: onmars `var(--ki-surface-hover-overlay-inverse)`, material3 `var(--ki-surface-primary-base-em-alpha)`.
+- `--ki-button-quaternary-neutral-rest-bg`: color used by the button component for quaternary neutral rest background. Default: `var(--ki-transparent-inverse)`.
+- `--ki-button-quaternary-neutral-rest-fg`: Neutral quaternary button text color at rest. Default: onmars `var(--ki-text-supporting)`, material3 `var(--ki-text-primary-high-em)`.
+- `--ki-button-secondary-neutral-hover-bg`: Fill of the neutral secondary button on hover. The overlay supplies the visible hover change. Default: onmars `var(--ki-surface-special-light-s2-dark-s3)`, material3 `var(--ki-surface-special-secondary-alpha-base)`.
+- `--ki-button-secondary-neutral-rest-bg`: Resting fill of the neutral secondary button. Onmars v2 uses white. Default: `var(--ki-surface-special-secondary-alpha-base)`.
+- `--ki-button-secondary-neutral-rest-border`: Top and inline border color of the neutral secondary button at rest. Default: onmars `var(--ki-outline-secondary-button-top)`, material3 `var(--ki-outline-none)`.
+- `--ki-button-secondary-neutral-rest-fg`: Neutral secondary button text color at rest. Default: `var(--ki-text-high-em)`.
+- `--ki-button-xs-font-size`: 12px text for the extra-small size. Default: `var(--ki-typography-size-caption-2)`.
+- `--ki-button-xs-gap`: 4px gap between the icon and label on xs buttons. Default: `var(--ki-space-xs)`.
+- `--ki-button-xs-height`: dimension used by the button component for xs height. Default: `var(--ki-space-7xl)`.
+- `--ki-button-xs-padding-inline`: Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-sm)`.
+- `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
+- `--ki-corner-activity-mark`: Round corners for rings and typing dots. Default: `var(--ki-radius-round)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
+- `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
+- `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-layout-spacing-3xl`: The 3xl spacing step for a stack or grid gap. Default: `var(--ki-space-3xl)`.
+- `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
+- `--ki-layout-spacing-xl`: The xl spacing step for a stack or grid gap. Default: `var(--ki-space-xl)`.
+- `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
+- `--ki-list-item-hover-bg`: Background of an unselected hovered interactive list row. Default: `var(--ki-surface-s2)`.
+- `--ki-list-item-interactive-radius`: Corner radius of link and option rows. Default: `var(--ki-radius-component-md)`.
+- `--ki-motion-scale-pressed`: Scale of a held action. Default: `var(--ki-scale-pressed)`.
+- `--ki-notification-center-panel-bg`: Feed panel fill. Default: `var(--ki-popover-bg)`.
+- `--ki-notification-center-panel-fg`: Feed panel text. Default: `var(--ki-popover-fg)`.
+- `--ki-notification-center-panel-width`: Feed panel width. Default: `var(--ki-size-surface-sm)`.
+- `--ki-notification-center-unread-mark`: Unread mark ink. Default: `var(--ki-text-primary-high-em)`.
+- `--ki-popover-border`: Popover outline colour. Default: `var(--ki-outline-low-em)`.
+- `--ki-popover-border-width`: Outline thickness for a small anchored surface. Default: `var(--ki-anchored-surface-border-width)`.
+- `--ki-popover-gap`: Space between a floating surface and its trigger. Default: `var(--ki-anchored-surface-gap)`.
+- `--ki-popover-radius`: Corner radius for a small anchored surface. Default: `var(--ki-anchored-surface-radius)`.
+- `--ki-popover-shadow`: Popover elevation. Default: `var(--ki-elevation-e3)`.
+- `--ki-surface-s3`: semantic color for surface s3. Default: onmars `light-dark(var(--ki-color-gray-200),var(--ki-color-dark-700))`, material3 `light-dark(#ece6f0,#2b2930)`.
+- `--ki-text-high-em`: semantic color for text high em. Default: onmars `light-dark(var(--ki-color-gray-950),#edebe7)`, material3 `light-dark(#1d1b20,#e6e0e9)`.
+- `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
+- `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
+- `--ki-typography-line-height-para`: semantic dimension for typography line height para. Default: `var(--ki-font-line-height-para)`.
+- `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
+- `--ki-typography-size-caption-1`: semantic dimension for typography size caption 1. Default: `var(--ki-font-size-caption-1)`.
+- `--ki-typography-size-title-1`: semantic dimension for typography size title 1. Default: `var(--ki-font-size-title-1)`.
+- `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
 
 ### ki-number-input
 
@@ -12584,6 +12859,122 @@ CSS custom properties:
 - `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
 - `--ki-typography-weight-display-semibold`: semantic font weight for typography weight display semibold. Default: onmars `var(--ki-font-weight-body-normal)`, material3 `var(--ki-font-weight-display-semibold)`.
 
+### ki-tour
+
+A non-modal tour of features anchored to controls on the page.
+
+When to use: Introduce a short sequence of features in place.
+When NOT to use: Required decisions or help people need on every visit.
+
+Examples:
+
+# Using ki-tour
+
+Give each target an ID in the same document or shadow root. Supply direct `ki-tour-step` children or set the `steps` property in JavaScript. Set `open` from a button when the user is ready. Set `current` to a zero-based index to start at a particular step.
+
+A named non-modal dialog highlights its target, and Back and Next move to available steps. Skip, Finish and Escape end the tour and return focus to the active target when possible. Listen to `ki-step-change` for navigation and `ki-tour-end` to record the outcome.
+
+```html
+<ki-button id="new-run" type="button" size="sm">New run</ki-button>
+<ki-button id="import-data" type="button" size="sm" variant="outline">Import data</ki-button>
+<ki-button id="share-data" type="button" size="sm" variant="outline">Share</ki-button>
+<ki-tour open current="1">
+  <ki-tour-step for="new-run" heading="Start a run">Create a new run.</ki-tour-step>
+  <ki-tour-step for="import-data" heading="Bring your own data">Import a CSV or connect a database.</ki-tour-step>
+  <ki-tour-step for="share-data" heading="Share what you learned">Invite your workspace to view the run.</ki-tour-step>
+</ki-tour>
+```
+
+Attributes:
+- `back-label` (string, default 'Back'): Label for the previous-step action.
+- `current` (number, default 0): Current zero-based index in the authored steps.
+- `finish-label` (string, default 'Finish'): Label for the final-step action.
+- `indicator-label` (string, default 'Tour progress'): Accessible name of the progress graphic.
+- `next-label` (string, default 'Next'): Label for the next-step action.
+- `open` (boolean, default false): Whether the tour is active. Opening with no available target ends it.
+- `progress-label` (string, default 'Step {step} of {total}'): Visible step count. The component replaces {step} and {total}.
+- `skip-label` (string, default 'Skip tour'): Accessible name of the skip button.
+- `value` (string, default ''): ID selected by the last navigation, or the reason the tour last ended.
+
+Slots:
+- (default): ki-tour-step declarations when the steps property is omitted.
+
+Parts:
+- `actions`: Navigation and completion actions.
+- `arrow`: Pointer toward the active target.
+- `body`: Instructions for the current step.
+- `heading`: Heading of the current step.
+- `panel`: Non-modal step popover.
+- `progress`: Step indicator and progress label.
+- `spotlight`: Focus ring drawn around the active target.
+
+Events:
+- `ki-step-change` (CustomEvent<KiTourStepChangeDetail>): Reports a successful user navigation to another target.
+- `ki-tour-end` (CustomEvent<KiTourEndDetail>): Reports completion, dismissal, or loss of the targets. Can fire without a gesture.
+
+Methods: none
+
+CSS custom properties:
+- `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
+- `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
+- `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
+- `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-layout-spacing-3xl`: The 3xl spacing step for a stack or grid gap. Default: `var(--ki-space-3xl)`.
+- `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
+- `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
+- `--ki-popover-arrow-size`: Side length of an anchored surface pointer before rotation. Default: `var(--ki-anchored-surface-arrow-size)`.
+- `--ki-popover-border`: Popover outline colour. Default: `var(--ki-outline-low-em)`.
+- `--ki-popover-border-width`: Outline thickness for a small anchored surface. Default: `var(--ki-anchored-surface-border-width)`.
+- `--ki-popover-gap`: Space between a floating surface and its trigger. Default: `var(--ki-anchored-surface-gap)`.
+- `--ki-popover-radius`: Corner radius for a small anchored surface. Default: `var(--ki-anchored-surface-radius)`.
+- `--ki-popover-shadow`: Popover elevation. Default: `var(--ki-elevation-e3)`.
+- `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
+- `--ki-tour-panel-bg`: Step panel fill. Default: `var(--ki-popover-bg)`.
+- `--ki-tour-panel-fg`: Step panel text. Default: `var(--ki-popover-fg)`.
+- `--ki-tour-panel-width`: Step panel width. Default: `var(--ki-popover-max-width)`.
+- `--ki-tour-spotlight-ring`: Ring around the current target. Default: `var(--ki-focus-ring-color)`.
+- `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
+- `--ki-typography-line-height-para`: semantic dimension for typography line height para. Default: `var(--ki-font-line-height-para)`.
+- `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
+- `--ki-typography-size-caption-1`: semantic dimension for typography size caption 1. Default: `var(--ki-font-size-caption-1)`.
+- `--ki-typography-size-title-1`: semantic dimension for typography size title 1. Default: `var(--ki-font-size-title-1)`.
+- `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
+
+### ki-tour-step
+
+An authored step in a feature tour.
+
+When to use: Point a ki-tour step at an element with an ID in the same tree.
+When NOT to use: Standalone help that should remain visible.
+
+Examples:
+
+# Using ki-tour-step
+
+Place this element directly in `ki-tour`. Set `for` to an element ID in the same tree and write a short `heading`. The default slot supplies plain text instructions. The parent presents the step and the spotlight.
+
+```html
+<ki-button id="tour-import" size="sm" type="button">Import</ki-button>
+<ki-tour open>
+  <ki-tour-step for="tour-import" heading="Import data">Choose a CSV.</ki-tour-step>
+</ki-tour>
+```
+
+Attributes:
+- `for` (string, required, default '', ID of another element of the same spec): Literal target ID in the same tree.
+- `heading` (string, required, default ''): Visible heading and accessible name of the step.
+
+Slots:
+- (default): Plain text instructions displayed in the tour dialog.
+
+Parts: none
+
+Events: none
+
+Methods: none
+
+CSS custom properties: none
+
 ### ki-tree
 
 A named hierarchy with collapsible branches and independent keyboard focus.
@@ -12796,6 +13187,94 @@ CSS custom properties:
 - `--ki-tree-touch-row-min`: Minimum row block size on a coarse pointer. Default: `var(--ki-tree-layout-touch-row-min)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-weight-body-medium`: semantic font weight for typography weight body medium. Default: `var(--ki-font-weight-body-medium)`.
+
+### ki-user-menu
+
+An avatar-triggered menu for account actions and appearance preferences.
+
+When to use: Offer a signed-in identity, workspace, scheme choices, and account actions.
+When NOT to use: Object actions or a full settings page.
+
+Examples:
+
+# Using ki-user-menu
+
+Set `name`, `email` and an optional `workspace`. Use `avatar-src` for an image and `avatar-initials` for its fallback. Signed-in identity is always in the header. Add `ki-menu-item` children for account actions. Sign out is supplied by the component.
+
+Set `theme` to `light`, `dark` or `system` to offer those choices. Arrow keys, Home, End and typing move through actions, Enter selects, and Escape returns focus to the avatar. Read `detail.value` on `ki-select` to apply the selected scheme, switch workspace, run a custom action or sign out.
+
+```html
+<ki-user-menu name="Mars" email="mars@example.com" workspace="Acme Studio" theme="system" open>
+  <ki-menu-item value="profile"><ki-icon slot="start" name="user"></ki-icon>Profile</ki-menu-item>
+  <ki-menu-item value="settings" shortcut="Mod+,"><ki-icon slot="start" name="settings"></ki-icon>Settings</ki-menu-item>
+  <ki-menu-item value="help">Help and docs</ki-menu-item>
+</ki-user-menu>
+```
+
+Attributes:
+- `avatar-initials` (string | undefined): Avatar initials. Defaults to the first two initials of the name.
+- `avatar-src` (string | undefined, URL): Avatar image URL. Takes precedence over the convenience avatar property.
+- `dark-label` (string, default 'Dark'): Accessible label of the dark scheme action.
+- `email` (string, default ''): Account email displayed below the name.
+- `light-label` (string, default 'Light'): Accessible label of the light scheme action.
+- `menu-label` (string, default 'Account'): Accessible name of the popup.
+- `name` (string, required, default ''): Account name displayed in the identity header.
+- `open` (boolean, default false): Whether the anchored account menu is open.
+- `sign-out-label` (string, default 'Sign out'): Visible label of the final account action.
+- `system-label` (string, default 'System'): Accessible label of the system scheme action.
+- `theme` ("dark" | "light" | "system" | undefined): Current appearance choice. Omit to hide the theme controls.
+- `theme-label` (string, default 'Theme'): Visible and accessible label for the appearance choice group.
+- `trigger-label` (string, default 'Account: {name}'): Accessible trigger label. The component replaces {name} with the account name.
+- `value` (string, default ''): Last selected action value. Writing it does not activate an action.
+- `workspace` (string, default ''): Workspace name. Omit to hide the workspace switcher action.
+
+Slots:
+- (default): Additional ki-menu-item actions placed before Sign out.
+
+Parts:
+- `identity`: Name and email header.
+- `menu`: Keyboard-operated menu.
+- `panel`: Anchored account menu surface.
+- `sign-out`: Final account action.
+- `theme`: Labelled group of exclusive appearance choices.
+- `trigger`: Avatar button.
+- `workspace`: Workspace switcher action.
+
+Events:
+- `ki-select` (CustomEvent<KiUserMenuSelectDetail>): Reports the selected account action. The application performs it.
+
+Methods: none
+
+CSS custom properties:
+- `--ki-avatar-radius`: Corner radius for the avatar shape. The default makes it circular. Default: `var(--ki-radius-round)`.
+- `--ki-button-xs-height`: dimension used by the button component for xs height. Default: `var(--ki-space-7xl)`.
+- `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
+- `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
+- `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
+- `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
+- `--ki-layout-spacing-xl`: The xl spacing step for a stack or grid gap. Default: `var(--ki-space-xl)`.
+- `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
+- `--ki-list-item-selected-bg`: Background of a selected list option. Default: `var(--ki-surface-primary-low-em)`.
+- `--ki-list-item-selected-fg`: Text and indicator on a selected list option. Default: `var(--ki-text-primary-on-primary-light)`.
+- `--ki-menu-border`: Popup edge and the filter divider. Default: `var(--ki-outline-low-em)`.
+- `--ki-menu-border-width`: Thickness of menu border and dividers. Default: `var(--ki-menu-layout-edge-width)`.
+- `--ki-menu-font-family`: Family for action labels and the filter. Default: `var(--ki-typography-family-body)`.
+- `--ki-menu-font-size`: Text size for action labels and the filter. Default: `var(--ki-typography-size-body-1)`.
+- `--ki-menu-item-hover-bg`: Background behind hovered or keyboard-focused actions. Default: `var(--ki-surface-s3)`.
+- `--ki-menu-radius`: Popup corner radius. Default: `var(--ki-menu-layout-surface-radius)`.
+- `--ki-menu-shadow`: Popup elevation shadow. Default: `var(--ki-elevation-e3)`.
+- `--ki-motion-scale-pressed`: Scale of a held action. Default: `var(--ki-scale-pressed)`.
+- `--ki-popover-gap`: Space between a floating surface and its trigger. Default: `var(--ki-anchored-surface-gap)`.
+- `--ki-surface-s3`: semantic color for surface s3. Default: onmars `light-dark(var(--ki-color-gray-200),var(--ki-color-dark-700))`, material3 `light-dark(#ece6f0,#2b2930)`.
+- `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
+- `--ki-typography-line-height-para`: semantic dimension for typography line height para. Default: `var(--ki-font-line-height-para)`.
+- `--ki-typography-size-caption-1`: semantic dimension for typography size caption 1. Default: `var(--ki-font-size-caption-1)`.
+- `--ki-user-menu-panel-bg`: Account panel fill. Default: `var(--ki-menu-bg)`.
+- `--ki-user-menu-panel-fg`: Account panel text. Default: `var(--ki-menu-fg)`.
+- `--ki-user-menu-panel-width`: Account panel width. Default: `var(--ki-menu-max-inline-size)`.
 
 ### ki-video
 

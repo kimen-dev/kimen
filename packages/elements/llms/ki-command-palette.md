@@ -1,0 +1,110 @@
+# ki-command-palette
+
+> A modal keyboard entry point to application commands.
+
+## When to use
+
+Search and run actions or jump to destinations from one place.
+
+## When not to use
+
+Search content or list actions for one object.
+
+## Examples
+
+# Using ki-command-palette
+
+Set `open` from an application button or shortcut. Use the `commands` JavaScript property or direct `ki-command` children with unique values. Listen for `ki-command` and route its `detail.id` to an application action.
+
+The search matches characters in order, even when letters are omitted. Up and Down move the active result, Enter runs it, and Escape returns focus to the invoker. Recent commands appear when the query is empty. Call `setGlobalShortcut()` in JavaScript to opt into the document shortcut. The default `shortcut` is `Mod+K`, which uses Command on Apple platforms and Control elsewhere. Change it with a modifier chord such as `Ctrl+Shift+K`.
+
+```html
+<ki-command-palette open>
+  <ki-command value="deploy" group="Actions" icon="rocket" shortcut="Mod+D">Deploy Billing API</ki-command>
+  <ki-command value="ask" group="Actions" shortcut="Mod+J">Ask the agent</ki-command>
+  <ki-command value="overview" group="Go to" icon="layout-dashboard">Overview</ki-command>
+  <ki-command value="settings" group="Go to" icon="settings" shortcut="Mod+,">Settings</ki-command>
+</ki-command-palette>
+```
+
+## Token stylesheets
+
+- `@kimen/tokens/css/core` once per page and `@kimen/tokens/css/ki-command-palette`: the default, only the tokens ki-command-palette needs, including those of the components it renders. Load the sheet of every ki-* tag the page uses.
+- `@kimen/tokens/css`: every token, once per page, instead of the core and the tag sheets. The simple alternative.
+
+[Boolean attributes](boolean-attributes.md).
+
+## Attributes
+
+- `close-label` (string, default 'Close'): Accessible name of the close button and legend label.
+- `empty-label` (string, default 'No commands match.'): Status message shown when no commands match.
+- `escape-label` (string, default 'Esc'): Keycap label for the Escape key.
+- `heading` (string, default 'Command palette'): Accessible name of the modal.
+- `move-label` (string, default 'Move'): Visible label in the keyboard legend for movement.
+- `open` (boolean, default false): Opens the native modal and focuses the search field.
+- `placeholder` (string, default 'Type a command or search…'): Query field placeholder.
+- `recent-label` (string, default 'Recent'): Heading above recently used commands.
+- `results-label` (string, default 'Commands'): Accessible name of the listbox.
+- `run-label` (string, default 'Run'): Visible label in the keyboard legend for activation.
+- `search-label` (string, default 'Command'): Accessible name of the command search field.
+- `shortcut` (string, default 'Mod+K'): Modifier chord used when the document shortcut is enabled, such as Ctrl+Shift+K.
+- `value` (string, default ''): Last command identifier. Writing it does not run a command.
+
+## Slots
+
+- (default): ki-command declarations when the commands property is omitted.
+
+## Parts
+
+- `dialog`: Modal surface.
+- `empty`: Message shown when there are no matching commands.
+- `footer`: Keyboard legend.
+- `group-label`: Visible group name.
+- `input`: Combobox field.
+- `key`: Keyboard hint.
+- `listbox`: Scrollable results.
+- `option`: Command row.
+- `search`: Search row.
+
+## Events
+
+- `ki-command` (CustomEvent<KiCommandDetail>): Reports the selected command after initiating dismissal.
+
+## Methods
+
+- `setGlobalShortcut(enabled)` (Promise<void>): Enables or disables the document shortcut for trusted application code.
+
+## CSS custom properties
+
+- `--ki-button-xs-height`: dimension used by the button component for xs height. Default: `var(--ki-space-7xl)`.
+- `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
+- `--ki-command-palette-key-bg`: Keycap fill. Default: `var(--ki-surface-s2)`.
+- `--ki-command-palette-key-fg`: Keycap text. Default: `var(--ki-text-supporting)`.
+- `--ki-command-palette-option-selected-bg`: Active result fill. Default: `var(--ki-list-item-selected-bg)`.
+- `--ki-command-palette-option-selected-fg`: Active result text. Default: `var(--ki-list-item-selected-fg)`.
+- `--ki-command-palette-panel-bg`: Modal surface. Default: `var(--ki-surface-raised)`.
+- `--ki-command-palette-panel-fg`: Modal text. Default: `var(--ki-text-high-em)`.
+- `--ki-command-palette-panel-width`: Modal width. Default: `var(--ki-size-surface-md)`.
+- `--ki-command-palette-results-max-size`: Results height limit. Default: `var(--ki-size-surface-xs)`.
+- `--ki-command-palette-search-height`: Search row height. Default: `var(--ki-button-xl-height)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
+- `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
+- `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-layout-spacing-3xl`: The 3xl spacing step for a stack or grid gap. Default: `var(--ki-space-3xl)`.
+- `--ki-layout-spacing-5xl`: The 5xl spacing step for a stack or grid gap. Default: `var(--ki-space-5xl)`.
+- `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
+- `--ki-layout-spacing-xl`: The xl spacing step for a stack or grid gap. Default: `var(--ki-space-xl)`.
+- `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
+- `--ki-menu-border`: Popup edge and the filter divider. Default: `var(--ki-outline-low-em)`.
+- `--ki-menu-border-width`: Thickness of menu border and dividers. Default: `var(--ki-menu-layout-edge-width)`.
+- `--ki-menu-item-height`: Default action row minimum height. Default: `var(--ki-menu-layout-row-min)`.
+- `--ki-menu-item-radius`: Action row corner radius. Default: `var(--ki-menu-layout-row-radius)`.
+- `--ki-search-input-size`: Query font size in the search bar. Default: onmars `var(--ki-typography-size-body-1)`, material3 `var(--ki-typography-size-body-2)`.
+- `--ki-search-input-touch-size`: Minimum input font size on coarse pointers to avoid focus zoom. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-layout-spacing-3xl)`.
+- `--ki-surface-s2`: semantic color for surface s2. Default: onmars `light-dark(var(--ki-color-gray-100),var(--ki-color-dark-800))`, material3 `light-dark(#f3edf7,#211f26)`.
+- `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
+- `--ki-typography-letter-spacing-spaced-out`: Expanded letter spacing for overlines (0.02em). Default: `var(--ki-font-letter-spacing-spaced-out)`.
+- `--ki-typography-size-caption-1`: semantic dimension for typography size caption 1. Default: `var(--ki-font-size-caption-1)`.
+- `--ki-typography-size-overline`: semantic dimension for typography size overline. Default: `var(--ki-font-size-overline)`.
+- `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.

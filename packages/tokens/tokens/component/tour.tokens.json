@@ -1,0 +1,22 @@
+{
+  "ki": {
+    "tour": {
+      "panel-bg": {
+        "$value": "{ki.popover.bg}",
+        "$description": "Step panel fill."
+      },
+      "panel-fg": {
+        "$value": "{ki.popover.fg}",
+        "$description": "Step panel text."
+      },
+      "panel-width": {
+        "$value": "{ki.popover.max-width}",
+        "$description": "Step panel width."
+      },
+      "spotlight-ring": {
+        "$value": "{ki.focus.ring-color}",
+        "$description": "Ring around the current target."
+      }
+    }
+  }
+}

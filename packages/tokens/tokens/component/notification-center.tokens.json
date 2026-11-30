@@ -1,0 +1,22 @@
+{
+  "ki": {
+    "notification-center": {
+      "panel-bg": {
+        "$value": "{ki.popover.bg}",
+        "$description": "Feed panel fill."
+      },
+      "panel-fg": {
+        "$value": "{ki.popover.fg}",
+        "$description": "Feed panel text."
+      },
+      "panel-width": {
+        "$value": "{ki.size.surface.sm}",
+        "$description": "Feed panel width."
+      },
+      "unread-mark": {
+        "$value": "{ki.text.primary-high-em}",
+        "$description": "Unread mark ink."
+      }
+    }
+  }
+}

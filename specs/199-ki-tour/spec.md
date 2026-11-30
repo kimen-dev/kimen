@@ -1,0 +1,78 @@
+# Feature Specification: `ki-tour`
+
+**Feature Branch**: `feat/080-overlays`
+
+## Behavior contract
+
+```gherkin
+Feature: ki-tour walks through features in place
+
+  # S1
+  Scenario: Next moves to the following target
+    Given an open tour with Create followed by Import
+    When the user selects Next
+    Then the tour spotlights Import and shows the second step
+
+  # S2
+  Scenario: Escape ends the tour and restores focus
+    Given the Import step is open and its dialog owns focus
+    When the user presses Escape
+    Then the tour closes and Import receives focus
+
+  # S3
+  Scenario: The step describes its target feature
+    Given an Import step has a heading and instructions
+    When the tour opens that step
+    Then assistive technology exposes a named non-modal dialog with the instructions and step progress
+
+  # S4
+  Scenario: The tour panel follows the consumer surface
+    Given a tour with a custom panel background
+    When the tour opens
+    Then the panel uses that background
+
+  # S5
+  Scenario: Unavailable targets are skipped
+    Given a deleted feature is followed by Import
+    When the tour starts
+    Then the first available target is Import
+
+  # S6
+  Scenario: Skip ends the tour with a report
+    Given a guided step is open
+    When the user selects Skip
+    Then the application receives the skip reason and the last step index
+
+  # S7
+  Scenario: Back returns to the previous target
+    Given the second step of a tour is open
+    When the user selects Back
+    Then the first step and its target are shown
+
+  # S8
+  Scenario: Finish reports completion
+    Given the final step of a tour is open
+    When the user selects Finish
+    Then the application receives the finish reason and the tour closes
+```
+
+## Scenario Family Coverage
+
+| Family | Scenario IDs | N/A justification |
+|---|---|---|
+| Core behavior | S1, S5, S6, S7, S8 |  |
+| Keyboard path | S2 |  |
+| Assistive-tech outcome | S3 |  |
+| Form participation |  | No submitted form value. |
+| Theming | S4 |  |
+
+## Derived from
+
+- Floating surface and arrow derive from `ki-popover`.
+- Spotlight derives from the focus treatment in `ki-button`; the clear scrim leaves the page undimmed and interactive.
+- Progress derives from `ki-indicator`.
+- Navigation derives from `ki-button` and `ki-icon-button`.
+
+## API decisions
+
+`current` is a zero-based index into the authored sequence. Use the property-only `steps` array or `ki-tour-step` children. Target IDs resolve in the same tree. Navigation skips unavailable targets and close returns focus to the current target, or the invoker when the target cannot be focused. `ki-step-change` reports navigation and `ki-tour-end` reports why the tour ended. The spotlight and its clear scrim preserve non-modal behavior.

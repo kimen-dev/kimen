@@ -1,0 +1,191 @@
+{
+  "component": {
+    "attributes": {
+      "action-label": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Optional visible action label. The action reports the value open.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "actor": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Actor initials for a notification about a person.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "group": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Optional heading for the group containing this item.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "heading": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Notification title.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "icon": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Decorative icon name for a system notification.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "mention": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Whether this notification appears under Mentions.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "read": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Whether the notification has been read.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "time": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Optional time label, such as Yesterday.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "value": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Stable identifier reported when this notification is activated.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {},
+    "description": "An authored notification displayed by a notification center.",
+    "events": {},
+    "methods": {},
+    "parts": {},
+    "properties": {
+      "actionLabel": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Optional visible action label. The action reports the value open.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "actor": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Actor initials for a notification about a person.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "group": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Optional heading for the group containing this item.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "heading": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Notification title.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "icon": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Decorative icon name for a system notification.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "mention": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Whether this notification appears under Mentions.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "read": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Whether the notification has been read.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "time": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Optional time label, such as Yesterday.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "value": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Stable identifier reported when this notification is activated.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Plain text supporting content.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-notification.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-notification.d.ts",
+    "symbols": {
+      "KiNotification": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiNotification extends Components.KiNotification, HTMLElement {\n}\nexport const KiNotification: {\n    prototype: KiNotification;\n    new (): KiNotification;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-notification.js"
+  }
+}

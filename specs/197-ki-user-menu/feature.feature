@@ -1,0 +1,37 @@
+Feature: ki-user-menu opens account actions and scheme choices
+
+  # S1
+  Scenario: The avatar opens the account menu
+    Given Mars has an email and a workspace
+    When the user opens the avatar menu
+    Then the panel presents the identity, workspace and Sign out last
+
+  # S2
+  Scenario: The workspace action reports its selection
+    Given an open account menu for Acme Studio
+    When the user activates Acme Studio
+    Then the application receives the workspace selection
+
+  # S3
+  Scenario: The theme choice exposes its checked state
+    Given the menu offers Light, Dark and System with System selected
+    When the user chooses Dark
+    Then the named theme group exposes Dark as checked and reports the selection
+
+  # S4
+  Scenario: The account menu returns focus on Escape
+    Given a keyboard-opened account menu with Settings focused
+    When the user presses Escape
+    Then the avatar button receives focus and reports collapsed
+
+  # S5
+  Scenario: The account panel follows the consumer surface
+    Given an account menu with a custom panel background
+    When the user opens it
+    Then the panel uses that background
+
+  # S6
+  Scenario: Sign out reports the final action
+    Given an open account menu with its last action focused
+    When the user activates Sign out by keyboard
+    Then the application receives the sign-out selection

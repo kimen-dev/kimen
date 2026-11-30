@@ -1,0 +1,25 @@
+---
+title: ki-user-menu
+description: Offer account actions and appearance choices from an avatar.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Set `name`, `email` and an optional `workspace`. Use `avatar-src` for an image and `avatar-initials` for its fallback. Signed-in identity is always in the header. Add `ki-menu-item` children for account actions. Sign out is supplied by the component.
+
+Set `theme` to `light`, `dark` or `system` to offer those choices. Arrow keys, Home, End and typing move through actions, Enter selects, and Escape returns focus to the avatar. Read `detail.value` on `ki-select` to apply the selected scheme, switch workspace, run a custom action or sign out.
+
+<Demo code={`<ki-user-menu name="Mars" email="mars@example.com" workspace="Acme Studio" theme="system">
+  <ki-menu-item value="profile"><ki-icon slot="start" name="user"></ki-icon>Profile</ki-menu-item>
+  <ki-menu-item value="settings" shortcut="Mod+,"><ki-icon slot="start" name="settings"></ki-icon>Settings</ki-menu-item>
+  <ki-menu-item value="help">Help and docs</ki-menu-item>
+</ki-user-menu>`} />
+
+## API reference
+
+<CemApi tag="ki-user-menu" />
+
+## Workshop
+
+[Open ki-user-menu in Storybook](/storybook/?path=/docs/docs-components-ki-user-menu--docs)

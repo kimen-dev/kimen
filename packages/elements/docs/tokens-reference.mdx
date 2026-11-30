@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 571 semantic and 2647
+The value tables list 571 semantic and 2667
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -1724,6 +1724,20 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-combobox-tag-bg` | `#f3f0eb` | Fill for the selected tag. |
 | `--ki-combobox-tag-fg` | `#181613` | Text on the selected tag. |
 
+### `ki-command-palette`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-command-palette-key-bg` | `#f3f0eb` | Keycap fill. |
+| `--ki-command-palette-key-fg` | `#5e5953` | Keycap text. |
+| `--ki-command-palette-option-selected-bg` | `#ffebe5` | Active result fill. |
+| `--ki-command-palette-option-selected-fg` | `#9a3715` | Active result text. |
+| `--ki-command-palette-panel-bg` | `#f9f7f4` | Modal surface. |
+| `--ki-command-palette-panel-fg` | `#181613` | Modal text. |
+| `--ki-command-palette-panel-width` | `32rem` | Modal width. |
+| `--ki-command-palette-results-max-size` | `20rem` | Results height limit. |
+| `--ki-command-palette-search-height` | `3.5rem` | Search row height. |
+
 ### `ki-confirmation`
 
 | Token | Value (onmars light) | Description |
@@ -2612,6 +2626,15 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-note-warning-bg` | `#fcf0dc` | Background of a warning note. |
 | `--ki-note-warning-fg` | `#181613` | Text ink of a warning note. |
 | `--ki-note-warning-icon` | `#945b05` | Decorative icon ink of a warning note. |
+
+### `ki-notification-center`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-notification-center-panel-bg` | `#f9f7f4` | Feed panel fill. |
+| `--ki-notification-center-panel-fg` | `#181613` | Feed panel text. |
+| `--ki-notification-center-panel-width` | `24rem` | Feed panel width. |
+| `--ki-notification-center-unread-mark` | `#ad411c` | Unread mark ink. |
 
 ### `ki-number-input`
 
@@ -3913,6 +3936,15 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-top-nav-trigger-radius` | `10px` | Corner radius of the navigation and overflow menu trigger. |
 | `--ki-top-nav-wrap-padding-block-end` | `0.5rem` | Padding below the wrapped links row. |
 
+### `ki-tour`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-tour-panel-bg` | `#f9f7f4` | Step panel fill. |
+| `--ki-tour-panel-fg` | `#181613` | Step panel text. |
+| `--ki-tour-panel-width` | `20rem` | Step panel width. |
+| `--ki-tour-spotlight-ring` | `#bb4e2a` | Ring around the current target. |
+
 ### `ki-tree`
 
 | Token | Value (onmars light) | Description |
@@ -3945,6 +3977,14 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-tree-selected-bg` | `#ffebe5` | Fill of a selected or checked row. |
 | `--ki-tree-selected-fg` | `#9a3715` | Text and glyph ink on a selected row. |
 | `--ki-tree-touch-row-min` | `44px` | Minimum row block size on a coarse pointer. |
+
+### `ki-user-menu`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-user-menu-panel-bg` | `#f9f7f4` | Account panel fill. |
+| `--ki-user-menu-panel-fg` | `#181613` | Account panel text. |
+| `--ki-user-menu-panel-width` | `20rem` | Account panel width. |
 
 ### `ki-video`
 
