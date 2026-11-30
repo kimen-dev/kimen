@@ -31,6 +31,7 @@ const browserCommands = commands as unknown as {
 
 const TOKENS_STYLE_ID = 'bare-page-tokens';
 const SHADOW_RENDER_DEADLINE_MS = 1500;
+const PREFERENCES_TIMEOUT_MS = 1000;
 
 /**
  * The typeface a consumer is entitled to: the one a Kimen page shows once it
@@ -282,6 +283,49 @@ async function mountBare(component: VisualComponent): Promise<HTMLElement> {
   return wrapper;
 }
 
+/** Include the shadow parts and hosts that supply inherited ink or a backdrop. */
+function textPaintElements(wrapper: HTMLElement): Set<Element> {
+  const elements = new Set<Element>();
+  for (const text of textBearing(wrapper)) {
+    let node: Element | null = text;
+    while (node !== null && !elements.has(node)) {
+      elements.add(node);
+      node = flatParent(node);
+    }
+  }
+  return elements;
+}
+
+async function settleBareScheme(wrapper: HTMLElement, scheme: 'light' | 'dark'): Promise<void> {
+  const preference = matchMedia(`(prefers-color-scheme: ${scheme})`);
+  const paintSnapshot = (signal: AbortSignal): string | undefined => {
+    if (signal.aborted || !preference.matches) return undefined;
+    return JSON.stringify(
+      Array.from(textPaintElements(wrapper), (element) => {
+        const { color, backgroundColor } = getComputedStyle(element);
+        return [color, backgroundColor];
+      }),
+    );
+  };
+
+  await browserCommands.emulateColorScheme(scheme);
+  await expect
+    .poll(
+      async ({ signal }) => {
+        await nextFrame();
+        const previous = paintSnapshot(signal);
+        if (previous === undefined) return false;
+        await nextFrame();
+        return paintSnapshot(signal) === previous;
+      },
+      {
+        message: `the mounted gallery text and backdrops must settle in the ${scheme} scheme`,
+        timeout: PREFERENCES_TIMEOUT_MS,
+      },
+    )
+    .toBe(true);
+}
+
 async function withBarePreferences(
   component: VisualComponent,
   check: (wrapper: HTMLElement) => void | Promise<void>,
@@ -292,12 +336,40 @@ async function withBarePreferences(
   wrapper.getBoundingClientRect();
   try {
     await browserCommands.emulateReducedMotion('reduce');
-    if (scheme) await browserCommands.emulateColorScheme(scheme);
-    await nextFrame();
+    // The media query can match before WebKit has updated the mounted shadow styles.
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    await expect
+      .poll(
+        async ({ signal }) => {
+          await nextFrame();
+          return (
+            !signal.aborted &&
+            reducedMotion.matches &&
+            Array.from(textPaintElements(wrapper)).every((element) =>
+              getComputedStyle(element)
+                .transitionDuration.split(',')
+                .every((duration) => Number.parseFloat(duration) === 0),
+            )
+          );
+        },
+        {
+          message: 'the mounted gallery text and backdrops must have zero transition durations',
+          timeout: PREFERENCES_TIMEOUT_MS,
+        },
+      )
+      .toBe(true);
+    if (scheme === 'dark') {
+      // Force a real light-to-dark preference change with the shadow roots mounted.
+      await settleBareScheme(wrapper, 'light');
+    }
+    if (scheme) await settleBareScheme(wrapper, scheme);
     await check(wrapper);
   } finally {
-    if (scheme) await browserCommands.emulateColorScheme(null);
-    await browserCommands.emulateReducedMotion(null);
+    try {
+      if (scheme) await browserCommands.emulateColorScheme(null);
+    } finally {
+      await browserCommands.emulateReducedMotion(null);
+    }
   }
 }
 
