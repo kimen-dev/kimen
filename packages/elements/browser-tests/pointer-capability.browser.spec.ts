@@ -218,8 +218,8 @@ function isHoverable(element: HTMLElement): boolean {
 
 /**
  * The elements a hover rule waits for. `:host(…:hover…)` names the host
- * itself; every other form in this library keys off a shadow part, so the part
- * name reaches it.
+ * itself. Slotted rules use assigned light DOM elements, and part selectors
+ * use the named shadow elements.
  */
 function hoverSubjects(host: HTMLElement, rule: StyleRule): HTMLElement[] {
   const shadow = host.shadowRoot;
@@ -234,6 +234,11 @@ function hoverSubjects(host: HTMLElement, rule: StyleRule): HTMLElement[] {
   // for a hover the host would have received anyway.
   if (rule.selector.startsWith(':host')) {
     return [host];
+  }
+  if (rule.selector.includes('::slotted(')) {
+    return [...shadow.querySelectorAll('slot')].flatMap(
+      (slot) => slot.assignedElements({ flatten: true }) as HTMLElement[],
+    );
   }
   const parts = [...rule.selector.matchAll(/\[part="([^"]+)"\]/gu)].map((match) => match[1] ?? '');
   if (parts.length > 0) {
