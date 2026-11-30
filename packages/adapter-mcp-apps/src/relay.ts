@@ -11,6 +11,8 @@
  * to the model by the description of the tool that rendered the surface.
  */
 
+import type { ActionData } from '@kimen/catalog';
+
 /** The fixed start of every relay text; the JSON of `{ action, data }` follows. */
 export const SURFACE_ACTION_RELAY_PREFIX = 'kimen-surface-action ';
 
@@ -46,12 +48,9 @@ const unicodeEscape = (character: string): string =>
  * line of its own nor reorder what a host shows the person; stripping the
  * prefix and parsing the rest returns exactly `{ action, data }` (SC-002) —
  * for every value JSON can carry, which is every value the guarded renderer
- * dispatches (finite numbers, strings, booleans).
+ * dispatches (finite numbers, strings, booleans and short arrays of these).
  */
-export function formatActionRelay(
-  action: string,
-  data: Readonly<Record<string, boolean | number | string>>,
-): string {
+export function formatActionRelay(action: string, data: ActionData): string {
   const json = JSON.stringify({ action, data: { ...data } });
   return `${SURFACE_ACTION_RELAY_PREFIX}${json.replace(UNSAFE, (match, short?: string) => {
     if (short !== undefined) {

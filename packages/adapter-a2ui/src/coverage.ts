@@ -274,12 +274,23 @@ export function forbiddenReason(
   return entry?.kind === 'forbidden' ? entry.reason : null;
 }
 
+/** Local data-grid extension for both supported envelopes. */
+const DATA_TABLE_EXTENSION: A2uiMappedEntry = {
+  catalog: ['ki-data-table'],
+  kind: 'mapped',
+  properties: ['caption', 'columns', 'rows', 'pageSize', 'selectable', 'action'],
+};
+
 /** The coverage entry for a type, own keys only (a type named `toString` is unmapped). */
 export function coverageOf(
   type: string,
   coverage: A2uiCoverageMatrix = A2UI_COVERAGE,
 ): A2uiCoverageEntry | undefined {
-  return Object.hasOwn(coverage, type) ? coverage[type] : undefined;
+  return Object.hasOwn(coverage, type)
+    ? coverage[type]
+    : type === 'DataTable'
+      ? DATA_TABLE_EXTENSION
+      : undefined;
 }
 
 // ---------------------------------------------------------------------------

@@ -1764,6 +1764,15 @@
   --ki-counter-success-fg:var(--ki-surface-s0);
   --ki-counter-neutral-bg:var(--ki-surface-inverse-white);
   --ki-counter-neutral-fg:var(--ki-text-inverse-black);
+  --ki-data-table-control-gap:var(--ki-layout-spacing-md);
+  --ki-data-table-section-gap:var(--ki-table-cell-padding-inline);
+  --ki-data-table-bulk-bg:var(--ki-table-row-selected-bg);
+  --ki-data-table-bulk-fg:var(--ki-table-row-selected-fg);
+  --ki-data-table-bulk-radius:var(--ki-radius-component-md);
+  --ki-data-table-trend-inline-size:var(--ki-layout-spacing-19xl);
+  --ki-data-table-trend-block-size:var(--ki-layout-spacing-6xl);
+  --ki-data-table-frame-max-block-size:var(--ki-spacing-floating-surface-max-block);
+  --ki-data-table-pagination-inline-size:var(--ki-layout-grid-min);
   --ki-date-picker-bg:var(--ki-surface-raised);
   --ki-date-picker-fg:var(--ki-text-high-em);
   --ki-date-picker-bg-image:var(--ki-surface-image-none);

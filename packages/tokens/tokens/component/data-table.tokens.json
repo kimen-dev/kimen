@@ -1,0 +1,51 @@
+{
+  "ki": {
+    "data-table": {
+      "control-gap": {
+        "$type": "dimension",
+        "$value": "{ki.layout.spacing.md}",
+        "$description": "Gap between grid controls."
+      },
+      "section-gap": {
+        "$type": "dimension",
+        "$value": "{ki.table.cell-padding-inline}",
+        "$description": "Spacing between grid sections."
+      },
+      "bulk-bg": {
+        "$type": "color",
+        "$value": "{ki.table.row-selected-bg}",
+        "$description": "Bulk actions surface."
+      },
+      "bulk-fg": {
+        "$type": "color",
+        "$value": "{ki.table.row-selected-fg}",
+        "$description": "Bulk actions ink."
+      },
+      "bulk-radius": {
+        "$type": "dimension",
+        "$value": "{ki.radius.component.md}",
+        "$description": "Bulk actions corner."
+      },
+      "trend-inline-size": {
+        "$type": "dimension",
+        "$value": "{ki.layout.spacing.19xl}",
+        "$description": "Width of a trend cell's line."
+      },
+      "trend-block-size": {
+        "$type": "dimension",
+        "$value": "{ki.layout.spacing.6xl}",
+        "$description": "Height of a trend cell's line."
+      },
+      "frame-max-block-size": {
+        "$type": "dimension",
+        "$value": "{ki.spacing.floating-surface-max-block}",
+        "$description": "Scroll frame height with sticky headers."
+      },
+      "pagination-inline-size": {
+        "$type": "dimension",
+        "$value": "{ki.layout.grid-min}",
+        "$description": "Preferred pagination width."
+      }
+    }
+  }
+}

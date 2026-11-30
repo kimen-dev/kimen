@@ -706,3 +706,37 @@ documented in the
   adapter over this format.
 - [Ship an MCP App with Kimen](./mcp-apps.md) — the MCP Apps adapter over
   this format.
+
+
+### Catalog-declared action details
+
+A component maintainer can set `catalogActionDetails` in the component's
+`component.json`. The catalog publishes it as `actionDetails`. Registered
+application catalogs accept the same `actionDetails` shape. For example,
+to report a selected record key, declare a field under its event name.
+
+```json
+{
+  "ki-row-activate": {
+    "key": { "type": "string", "maxLength": 128 }
+  }
+}
+```
+
+Fields read own values from the emitted event detail. The supported types
+are `boolean`, finite `number` and `string`. Strings require
+`maxLength` of 1–1024 UTF-16 code units. Add `maxItems` of 1–100 for a
+dense array of the declared scalar type. Each declared event can carry up
+to 16 fields. An invalid, missing, or oversized field withholds the
+action. The projected payload has a 7,168-byte cap, including room for
+escaping, and MCP Apps checks the entire relay against its 8,192-byte
+limit.
+
+For an opted-in component, the renderer sends the declared fields as
+`data` and exposes the projection as `detail`. Explicitly collected form
+values can supplement `data`. An event without declared fields supplies
+empty event data. Components with older catalog entries keep their
+existing action payloads. A2UI merges the projection into the outbound
+action context, where the event's fields take precedence over authored
+context of the same name. MCP Apps carries `data` through the action tool
+and, when acknowledged for relay, the relay message.

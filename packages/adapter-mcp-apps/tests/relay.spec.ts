@@ -452,3 +452,53 @@ describe('a relay is sent at most once, and only on a live connection', () => {
     expect(h.sent).toEqual([]);
   });
 });
+
+it('relays a guarded grid selection without including the dataset', () => {
+  const h = harness(['select']);
+  const rows = Array.from({ length: 200 }, (_, index) => ({
+    id: `row-${String(index)}`,
+    name: `Deployment ${String(index)}`,
+    status: 'Succeeded',
+  }));
+  expect(
+    h.bridge.receive(
+      toolResult({
+        version: 1,
+        actions: ['select'],
+        root: {
+          component: 'ki-data-table',
+          props: {
+            caption: 'Deployments',
+            columns: '[{"key":"name","label":"Name"}]',
+            rows: JSON.stringify(rows),
+            selectable: true,
+          },
+          action: { 'ki-selection-change': 'select' },
+        },
+      }),
+    ).ok,
+  ).toBe(true);
+  surface.querySelector('ki-data-table')?.dispatchEvent(
+    new CustomEvent('ki-selection-change', {
+      detail: { keys: ['row-3', 'row-7'] },
+    }),
+  );
+  expect(h.sent[0]).toMatchObject({
+    method: 'tools/call',
+    params: { arguments: { action: 'select', data: { keys: ['row-3', 'row-7'] } } },
+  });
+  expect(
+    h.bridge.receive(
+      resultResponse(
+        FIRST_CALL_ID,
+        acknowledgeSurfaceAction('select', {
+          relay: true,
+        }),
+      ),
+    ).ok,
+  ).toBe(true);
+  expect(parsedRelay(textOf(messagesOf(h.sent)[0]))).toEqual({
+    action: 'select',
+    data: { keys: ['row-3', 'row-7'] },
+  });
+});
