@@ -82,7 +82,7 @@ export const ReplyActions: StoryObj<Args> = {
         {
           slot: 'actions',
           size: 'sm',
-          variant: 'ghost',
+          variant: 'quaternary',
           label: 'Regenerate',
           'data-message-action': 'regenerate',
         },
@@ -93,7 +93,7 @@ export const ReplyActions: StoryObj<Args> = {
         {
           slot: 'actions',
           size: 'sm',
-          variant: 'ghost',
+          variant: 'quaternary',
           label: 'Good response',
           'data-message-action': 'good',
         },
@@ -104,7 +104,7 @@ export const ReplyActions: StoryObj<Args> = {
         {
           slot: 'actions',
           size: 'sm',
-          variant: 'ghost',
+          variant: 'quaternary',
           label: 'Bad response',
           'data-message-action': 'bad',
         },

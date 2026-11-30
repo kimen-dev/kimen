@@ -12,7 +12,7 @@ Visual hierarchy comes from `variant` (default `secondary`). In the original mom
 <ki-icon-button variant="primary" label="Play">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
 </ki-icon-button>
-<ki-icon-button variant="ghost" tone="danger" label="Delete row">
+<ki-icon-button variant="quaternary" tone="danger" label="Delete row">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12M9 7V5h6v2m-8 0l1 12h8l1-12" stroke="currentColor" stroke-width="2" fill="none" /></svg>
 </ki-icon-button>
 ```

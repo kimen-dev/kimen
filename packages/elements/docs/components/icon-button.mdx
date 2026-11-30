@@ -31,7 +31,7 @@ always comes from the required `label` attribute, never from the slot:
 
 Use filled `primary` for the main action and outlined `secondary` (the default)
 for supporting actions. Use `quaternary` for neutral icon actions and `ghost`
-for accent icon actions. Use `outline` for an outline at rest and a filled
+for accent icon actions. Use `quaternary` for toolbar commands and table row actions. Use `outline` for an outline at rest and a filled
 selected state in toggle mode. `tone` carries intent for momentary actions
 in the primary, secondary, quaternary and ghost variants.
 
@@ -39,7 +39,7 @@ in the primary, secondary, quaternary and ghost variants.
 <ki-icon-button variant="primary" label="Play">…</ki-icon-button>
 <ki-icon-button variant="secondary" label="Copy">…</ki-icon-button>
 <ki-icon-button variant="quaternary" label="More options">…</ki-icon-button>
-<ki-icon-button variant="ghost" tone="danger" label="Delete row">…</ki-icon-button>
+<ki-icon-button variant="quaternary" tone="danger" label="Delete row">…</ki-icon-button>
 ```
 
 `tertiary` is deprecated. Use `secondary` for new icon buttons. Existing

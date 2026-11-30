@@ -9,7 +9,7 @@ const meta = {
   args: {
     value: 'https://kimen.dev/i/4f9a',
     label: 'Copy invite link',
-    variant: 'ghost',
+    variant: 'quaternary',
     size: 'md',
   },
   argTypes: {

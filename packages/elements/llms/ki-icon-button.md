@@ -33,7 +33,7 @@ Visual hierarchy comes from `variant` (default `secondary`). In the original mom
 <ki-icon-button variant="primary" label="Play">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
 </ki-icon-button>
-<ki-icon-button variant="ghost" tone="danger" label="Delete row">
+<ki-icon-button variant="quaternary" tone="danger" label="Delete row">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12M9 7V5h6v2m-8 0l1 12h8l1-12" stroke="currentColor" stroke-width="2" fill="none" /></svg>
 </ki-icon-button>
 ```
@@ -146,7 +146,7 @@ None.
 ## Other CSS custom properties
 
 - `--ki-button-backdrop-filter`: Complete backdrop filter for button and icon-button variants; none in onmars v2. Default: `var(--ki-effect-component-backdrop-filter)`.
-- `--ki-button-border-width`: Border width (1px when enabled), drawn inside the padding so the label stays in place. Default: onmars `var(--ki-size-border-hairline)`, material3 `0.0625rem`.
+- `--ki-button-border-width`: Width of the button border (1px when enabled). Default: onmars `var(--ki-size-border-hairline)`, material3 `0.0625rem`.
 - `--ki-button-focus-ring-color`: color used by the button component for focus ring color. Default: `var(--ki-focus-ring-color)`.
 - `--ki-button-focus-ring-offset`: dimension used by the button component for focus ring offset. Default: `var(--ki-focus-ring-offset)`.
 - `--ki-button-focus-ring-shadow`: 3px focus glow. Pair it with the opaque focus indicator. Default: `var(--ki-focus-primary)`.

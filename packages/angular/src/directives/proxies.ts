@@ -1176,14 +1176,14 @@ export declare interface KiIndicator extends Components.KiIndicator {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiInput,
-  inputs: ['aiSuggestionText', 'appearance', 'autocomplete', 'customError', 'disabled', 'errorText', 'helpText', 'label', 'labelHint', 'maxlength', 'minlength', 'name', 'placeholder', 'readonly', 'required', 'showCount', 'size', 'type', 'value']
+  inputs: ['aiSuggestionText', 'appearance', 'autocomplete', 'customError', 'disabled', 'errorText', 'helpText', 'label', 'labelHidden', 'labelHint', 'maxlength', 'minlength', 'name', 'placeholder', 'readonly', 'required', 'showCount', 'size', 'type', 'value']
 })
 @Component({
   selector: 'ki-input',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['aiSuggestionText', 'appearance', 'autocomplete', 'customError', 'disabled', 'errorText', 'helpText', { name: 'label', required: true }, 'labelHint', 'maxlength', 'minlength', 'name', 'placeholder', 'readonly', 'required', 'showCount', 'size', 'type', 'value'],
+  inputs: ['aiSuggestionText', 'appearance', 'autocomplete', 'customError', 'disabled', 'errorText', 'helpText', { name: 'label', required: true }, 'labelHidden', 'labelHint', 'maxlength', 'minlength', 'name', 'placeholder', 'readonly', 'required', 'showCount', 'size', 'type', 'value'],
 })
 export class KiInput {
   protected el: HTMLKiInputElement;

@@ -400,15 +400,30 @@ Feature: Input
     When an application error marks each field invalid
     Then each field displays the default field's danger border on all four sides
     And each field displays the default field's danger ring
+
+  # Family: core behavior
+  # S33
+  Scenario: Hiding the label leaves the field and its supporting text visible
+    Given inputs for a table filter with help, an error, and character counts
+    When the page hides their labels
+    Then the labels are out of view and each field keeps its height
+    And the help, error, and character counts stay visible
+
+  # Family: assistive-tech outcome
+  # S34
+  Scenario: A hidden label still names the search field
+    Given a search input with its label "Filter orders" hidden and placeholder "Order number"
+    When the accessibility tree is queried
+    Then it exposes a search field named "Filter orders"
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S6, S19, S20, S21 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S19, S20, S21, S33 | |
 | Keyboard path | S7, S8, S22 | |
-| Assistive-tech outcome | S9, S10, S11, S23, S24, S25 | |
+| Assistive-tech outcome | S9, S10, S11, S23, S24, S25, S34 | |
 | Form participation | S12, S13, S14, S15, S26, S27, S28 | |
 | Theming | S16, S17, S18, S29, S30, S31, S32 | |
 
@@ -420,9 +435,9 @@ Feature: Input
   values — `text` (default), `email`, `password`, `url`, `tel`, `search` —
   each preserving the native entry semantics of its kind (e.g. password
   entry is displayed obscured). `number` is excluded from v1.
-- **FR-002**: The input MUST expose a visible `label` attribute that renders
-  as the field's on-screen label AND is its accessible name. The label is
-  mandatory for valid usage; the placeholder never substitutes it.
+- **FR-002**: The input MUST expose a `label` attribute that names the field
+  and is visible by default. The label remains mandatory when hidden. The
+  placeholder never substitutes it.
 - **FR-003**: The input MUST expose a `placeholder` attribute shown as a
   hint while the field is empty; it MUST never be exposed as the accessible
   name.
@@ -622,3 +637,14 @@ Feature: Input
   design decision that cited MarsUI silence rests on a refuted premise and
   is superseded by a design extraction against those masters — re-deriving
   them is a founder call.
+
+## Amendment (2026-11-30)
+
+`label-hidden` is an optional boolean attribute, off by default. It removes
+the label from view and layout while preserving the input's accessible name
+through its native label. The entry area keeps its height, and help, errors,
+and character counts retain their usual visibility. S33 covers layout and
+supporting text, and S34 covers the accessible name. The existing keyboard,
+form participation, and theming scenarios cover those behaviors. The hidden
+label introduces no keyboard interaction, form behavior, or theme-specific
+styling.

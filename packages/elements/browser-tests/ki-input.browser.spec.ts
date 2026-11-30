@@ -16,6 +16,7 @@ import { repaintedUnderForcedDark } from './color-scheme';
 type KiInputElement = HTMLElement & {
   disabled: boolean;
   label: string;
+  labelHidden: boolean;
   readonly: boolean;
   required: boolean;
   type: string;
@@ -62,12 +63,17 @@ async function mount(
   attributes: Partial<
     Record<
       | 'autocomplete'
+      | 'custom-error'
       | 'disabled'
+      | 'help-text'
       | 'label'
+      | 'label-hidden'
+      | 'maxlength'
       | 'name'
       | 'placeholder'
       | 'readonly'
       | 'required'
+      | 'show-count'
       | 'type'
       | 'value',
       string | boolean
@@ -363,6 +369,87 @@ describe('ki-input in a real browser', () => {
 
     await expect.element(page.getByRole('textbox', { name: 'Email' })).toBeInTheDocument();
   });
+
+  it('S33 hiding labels preserves the entry areas, help, error, and counts', async () => {
+    cleanup();
+    const help = await mount({
+      label: 'Filter orders',
+      'help-text': 'Use an order number',
+      maxlength: '20',
+      'show-count': true,
+      value: '12',
+    });
+    const invalid = await mount({
+      label: 'Filter customers',
+      'custom-error': 'Customer number not found',
+      maxlength: '20',
+      'show-count': true,
+      value: '345',
+    });
+    const error = page.getByText('Customer number not found', { exact: true });
+    await expect.element(error).toBeVisible();
+
+    for (const el of [help, invalid]) {
+      const fieldHeight = requireField(el).getBoundingClientRect().height;
+      const totalHeight = el.getBoundingClientRect().height;
+      const label = requireLabel(el);
+      expect(getComputedStyle(label).clipPath).toBe('none');
+
+      el.labelHidden = true;
+
+      await expect.poll(() => el.hasAttribute('label-hidden')).toBe(true);
+      await expect.poll(() => getComputedStyle(label).clipPath).toBe('inset(50%)');
+      expect(el.getBoundingClientRect().height).toBeLessThan(totalHeight);
+      expect(requireField(el).getBoundingClientRect().height).toBe(fieldHeight);
+    }
+
+    await expect.element(page.getByText('Use an order number', { exact: true })).toBeVisible();
+    await expect.element(error).toBeVisible();
+    await expect.element(page.getByText('2 / 20', { exact: true })).toBeVisible();
+    await expect.element(page.getByText('3 / 20', { exact: true })).toBeVisible();
+  });
+
+  it.each([
+    ['light', 'light', 'no-preference'],
+    ['dark', 'dark', 'no-preference'],
+    ['more contrast', 'light', 'more'],
+  ] as const)(
+    'S34 a hidden label names the search field and passes axe in %s',
+    async (_, scheme, contrast) => {
+      cleanup();
+      const { ariaSnapshot, emulateReducedMotion } = commands as unknown as {
+        ariaSnapshot: (selector: string) => Promise<string>;
+        emulateReducedMotion: (value: 'reduce' | null) => Promise<void>;
+      };
+      const root = document.documentElement;
+      try {
+        await emulateReducedMotion('reduce');
+        root.setAttribute('data-ki-color-scheme', scheme);
+        root.setAttribute('data-ki-contrast', contrast);
+        const main = document.createElement('main');
+        main.style.backgroundColor = 'var(--ki-surface-s0)';
+        document.body.append(main);
+        await mount(
+          {
+            type: 'search',
+            label: 'Filter orders',
+            'label-hidden': true,
+            placeholder: 'Order number',
+          },
+          main,
+        );
+
+        await expect
+          .poll(() => ariaSnapshot('ki-input[label-hidden] input'))
+          .toContain('searchbox "Filter orders"');
+        await expectAccessible(main);
+      } finally {
+        cleanup();
+        root.removeAttribute('data-ki-contrast');
+        await emulateReducedMotion(null);
+      }
+    },
+  );
 
   // Review round 1 (Critical-1): slotted adornments must NEVER join the
   // control's accessible name — the label is the name, exactly (FR-002).

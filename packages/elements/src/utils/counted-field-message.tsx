@@ -50,7 +50,7 @@ export const CountedFieldMessage: FunctionalComponent<CountedFieldMessageState> 
           </span>,
           <span
             dir="ltr"
-            class="count-announcement"
+            class="visually-hidden"
             role="status"
             aria-live="polite"
             aria-atomic="true"

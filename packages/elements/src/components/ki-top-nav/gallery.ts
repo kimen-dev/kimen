@@ -9,7 +9,7 @@ import '../../../icons/star.js';
 import type { VisualGallery } from '../../../browser-tests/visual/galleries';
 
 const iconButton = (slot: string, label: string, icon: string): string => `
-  <ki-icon-button slot="${slot}" label="${label}" variant="ghost" size="sm">
+  <ki-icon-button slot="${slot}" label="${label}" variant="quaternary" size="sm">
     <ki-icon name="${icon}"></ki-icon>
   </ki-icon-button>`;
 
@@ -23,7 +23,7 @@ export default {
   html: `
     <ki-top-nav label="Workspace" collapse-at="18rem">
       ${brand}${sections}
-      <ki-icon-button slot="actions" variant="ghost" size="sm" label="Notifications, 3 unread">
+      <ki-icon-button slot="actions" variant="quaternary" size="sm" label="Notifications, 3 unread">
         <ki-icon name="bell"></ki-icon>
         <ki-counter slot="counter" value="3"></ki-counter>
       </ki-icon-button>

@@ -8,6 +8,19 @@ A labeled field participating in native form submission (`label` is mandatory; i
 </form>
 ```
 
+## Search in a table filter bar
+
+Use `label-hidden` when the layout already identifies the field. Keep the
+required `label` as its accessible name.
+
+```html
+<ki-input type="search" label="Filter orders" label-hidden placeholder="Order number">
+  <ki-icon slot="start" name="search" aria-hidden="true"></ki-icon>
+</ki-input>
+```
+
+## Submit action inside the field
+
 Place a one-field form's only submit action inside the field.
 
 ```html
@@ -33,7 +46,7 @@ Read-only and disabled are distinct states — read-only stays focusable and is 
 
 Set `appearance` to `outlined` for a full border or `filled` for a
 tinted surface. Onmars draws a hairline on all four sides of filled fields.
-Material 3 draws a bottom indicator. Both appearances keep the label above the field.
+Material 3 draws a bottom indicator. Both appearances place a visible label above the field.
 The default appearance follows the theme.
 
 Set `minlength` and `maxlength` to use the native input limits. With

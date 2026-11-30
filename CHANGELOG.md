@@ -7,6 +7,16 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release entries
 are generated through [the release pull request](./docs/releasing.md).
 
+## [Unreleased]
+
+### Added
+
+- **elements:** `ki-input` supports `label-hidden` for compact layouts such as table filters. The required label still provides the field's accessible name.
+
+### Changed
+
+- **docs:** Use `quaternary` for tool actions in table rows, toolbars, message controls, and navigation demos.
+
 ## [0.7.1] - 2026-11-29
 
 0.7.0 was tagged but never reached npm (its release run stopped at the package size gate), so 0.7.1 is the first published release with every change listed under 0.7.0 below.

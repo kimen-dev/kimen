@@ -31,7 +31,7 @@ export default {
       <p>Icon rail</p>
       <ki-sidebar label="Workspace navigation rail" collapsible collapsed>
         ${destinations}
-        <ki-icon-button slot="footer" label="Account: Ana Garcia" variant="ghost" size="sm">
+        <ki-icon-button slot="footer" label="Account: Ana Garcia" variant="quaternary" size="sm">
           <ki-icon name="circle-user"></ki-icon>
         </ki-icon-button>
       </ki-sidebar>

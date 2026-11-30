@@ -2294,9 +2294,14 @@ export namespace Components {
          */
         "helpText"?: string;
         /**
-          * Visible label rendered next to the entry area and used as the accessible name. This is mandatory for valid usage. When NOT to use: never use `placeholder` as a label substitute.
+          * Mandatory label that provides the field's accessible name, even when `label-hidden` is set. When NOT to use: never use `placeholder` as a label substitute.
          */
         "label": string;
+        /**
+          * Hides the label visually while keeping it as the field's accessible name. When to use: the layout already identifies the field, such as a table filter.
+          * @default false
+         */
+        "labelHidden": boolean;
         /**
           * Short text shown after the label and read with it as part of the field's name, so people know before submitting whether to answer: "(optional)" on the few optional fields of a mostly required form, or "(required)" the other way round, in the page's own language. It changes no validation; set `required` for that, and keep the two consistent. When NOT to use: do not put instructions or formats in it (use `help-text`), errors (use `error-text`), or a repeat of the label.
          */
@@ -9644,9 +9649,14 @@ declare namespace LocalJSX {
          */
         "helpText"?: string;
         /**
-          * Visible label rendered next to the entry area and used as the accessible name. This is mandatory for valid usage. When NOT to use: never use `placeholder` as a label substitute.
+          * Mandatory label that provides the field's accessible name, even when `label-hidden` is set. When NOT to use: never use `placeholder` as a label substitute.
          */
         "label": string;
+        /**
+          * Hides the label visually while keeping it as the field's accessible name. When to use: the layout already identifies the field, such as a table filter.
+          * @default false
+         */
+        "labelHidden"?: boolean;
         /**
           * Short text shown after the label and read with it as part of the field's name, so people know before submitting whether to answer: "(optional)" on the few optional fields of a mostly required form, or "(required)" the other way round, in the page's own language. It changes no validation; set `required` for that, and keep the two consistent. When NOT to use: do not put instructions or formats in it (use `help-text`), errors (use `error-text`), or a repeat of the label.
          */
@@ -12925,6 +12935,7 @@ declare namespace LocalJSX {
         "minlength": number;
         "showCount": boolean;
         "label": string;
+        "labelHidden": boolean;
         "labelHint": string;
         "placeholder": string;
         "value": string;

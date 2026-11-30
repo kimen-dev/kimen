@@ -31,7 +31,7 @@ export const Header: Story = {
       </a>
       <a href="#projects">Projects</a>
       <a href="#reports">Reports</a>
-      <ki-icon-button slot="actions" variant="ghost" label="Notifications, 3 unread">
+      <ki-icon-button slot="actions" variant="quaternary" label="Notifications, 3 unread">
         <ki-icon name="bell" />
         <ki-counter slot="counter" value={3} />
       </ki-icon-button>
@@ -68,7 +68,7 @@ export const WrappingHeader: Story = {
         <a href="#components">Components</a>
         <a href="#tokens">Tokens</a>
         <a href="#changelog">Changelog</a>
-        <ki-icon-button slot="actions" label="Search" variant="ghost">
+        <ki-icon-button slot="actions" label="Search" variant="quaternary">
           <ki-icon name="search" />
         </ki-icon-button>
       </ki-top-nav>
@@ -93,7 +93,7 @@ export const AlignedHeader: Story = {
         Guide
       </a>
       <a href="#components">Components</a>
-      <ki-icon-button slot="actions" label="Search" variant="ghost">
+      <ki-icon-button slot="actions" label="Search" variant="quaternary">
         <ki-icon name="search" />
       </ki-icon-button>
     </ki-top-nav>
@@ -104,10 +104,10 @@ export const AppBar: Story = {
   args: { variant: 'app-bar', screenTitle: 'Release notes' },
   render: (args) => (
     <ki-top-nav {...args}>
-      <ki-icon-button slot="leading" variant="ghost" label="Back">
+      <ki-icon-button slot="leading" variant="quaternary" label="Back">
         <ki-icon name="arrow-left" />
       </ki-icon-button>
-      <ki-icon-button slot="actions" variant="ghost" label="Share">
+      <ki-icon-button slot="actions" variant="quaternary" label="Share">
         <ki-icon name="share-2" />
       </ki-icon-button>
     </ki-top-nav>
@@ -126,19 +126,19 @@ export const CollapsingAppBar: Story = {
   render: (args) => (
     <div style={{ blockSize: '18rem', overflow: 'auto' }}>
       <ki-top-nav {...args}>
-        <ki-icon-button slot="leading" variant="ghost" label="Back">
+        <ki-icon-button slot="leading" variant="quaternary" label="Back">
           <ki-icon name="arrow-left" />
         </ki-icon-button>
-        <ki-icon-button slot="actions" variant="ghost" label="Share">
+        <ki-icon-button slot="actions" variant="quaternary" label="Share">
           <ki-icon name="share-2" />
         </ki-icon-button>
-        <ki-icon-button slot="actions" variant="ghost" label="Edit">
+        <ki-icon-button slot="actions" variant="quaternary" label="Edit">
           <ki-icon name="pencil" />
         </ki-icon-button>
-        <ki-icon-button slot="actions" variant="ghost" label="Star">
+        <ki-icon-button slot="actions" variant="quaternary" label="Star">
           <ki-icon name="star" />
         </ki-icon-button>
-        <ki-icon-button slot="actions" variant="ghost" label="Archive">
+        <ki-icon-button slot="actions" variant="quaternary" label="Archive">
           <ki-icon name="archive" />
         </ki-icon-button>
       </ki-top-nav>
@@ -153,10 +153,10 @@ export const CenteredTitle: Story = {
   render: () => (
     <div style={{ maxInlineSize: '25rem' }}>
       <ki-top-nav variant="app-bar" size="sm" title-align="center" screenTitle="Inbox">
-        <ki-icon-button slot="leading" variant="ghost" label="Back">
+        <ki-icon-button slot="leading" variant="quaternary" label="Back">
           <ki-icon name="arrow-left" />
         </ki-icon-button>
-        <ki-icon-button slot="actions" variant="ghost" label="Search">
+        <ki-icon-button slot="actions" variant="quaternary" label="Search">
           <ki-icon name="search" />
         </ki-icon-button>
       </ki-top-nav>
@@ -167,7 +167,7 @@ export const CenteredTitle: Story = {
 export const SearchAppBar: Story = {
   render: () => (
     <ki-top-nav variant="app-bar" screenTitle="Project search">
-      <ki-icon-button slot="leading" variant="ghost" label="Back">
+      <ki-icon-button slot="leading" variant="quaternary" label="Back">
         <ki-icon name="arrow-left" />
       </ki-icon-button>
       <input slot="search" type="search" aria-label="Search projects" />

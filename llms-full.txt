@@ -1222,7 +1222,7 @@ Methods: none
 
 Other CSS custom properties:
 - `--ki-button-backdrop-filter`: Complete backdrop filter for button and icon-button variants; none in onmars v2. Default: `var(--ki-effect-component-backdrop-filter)`.
-- `--ki-button-border-width`: Border width (1px when enabled), drawn inside the padding so the label stays in place. Default: onmars `var(--ki-size-border-hairline)`, material3 `0.0625rem`.
+- `--ki-button-border-width`: Width of the button border (1px when enabled). Default: onmars `var(--ki-size-border-hairline)`, material3 `0.0625rem`.
 - `--ki-button-font-family`: font family used by the button component for font family. Default: `var(--ki-typography-family-body)`.
 - `--ki-button-font-weight`: font weight used by the button component for font weight. Default: `var(--ki-typography-weight-body-medium)`.
 - `--ki-button-inline-size`: Button and link inline size. Set to 100% to fill the container. Default: `var(--ki-size-layout-fit-content)`.
@@ -1234,7 +1234,7 @@ Other CSS custom properties:
 - `--ki-button-lg-icon-size`: dimension used by the button component for lg icon size. Default: `var(--ki-space-5xl)`.
 - `--ki-button-lg-line-height`: dimension used by the button component for lg line height. Default: `var(--ki-typography-line-height-body-2)`.
 - `--ki-button-lg-min-target`: dimension used by the button component for lg min target. Default: `var(--ki-space-7xl)`.
-- `--ki-button-lg-padding-inline`: Border-inclusive inline inset at lg (12px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-xl)`.
+- `--ki-button-lg-padding-inline`: dimension used by the button component for lg padding inline. Default: `var(--ki-space-xl)`.
 - `--ki-button-lg-radius`: Corner radius for lg buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-lg)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-lg-spinner-size`: 20px loading spinner for lg buttons. It takes the place of the button content. Default: `var(--ki-space-5xl)`.
 - `--ki-button-md-font-size`: dimension used by the button component for md font size. Default: `var(--ki-typography-size-body-1)`.
@@ -1243,17 +1243,17 @@ Other CSS custom properties:
 - `--ki-button-md-icon-size`: dimension used by the button component for md icon size. Default: `var(--ki-space-4xl)`.
 - `--ki-button-md-line-height`: dimension used by the button component for md line height. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-button-md-min-target`: dimension used by the button component for md min target. Default: `var(--ki-space-7xl)`.
-- `--ki-button-md-padding-inline`: Border-inclusive inline inset at md (10px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-lg)`.
+- `--ki-button-md-padding-inline`: dimension used by the button component for md padding inline. Default: `var(--ki-space-lg)`.
 - `--ki-button-md-radius`: Corner radius for md buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-md)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-md-spinner-size`: 18px loading spinner for md buttons. It takes the place of the button content. Default: `var(--ki-space-4xl)`.
-- `--ki-button-padding-block`: Block inset from the outer edge to the content (4px), including the border. Default: `var(--ki-space-xs)`.
+- `--ki-button-padding-block`: 4px block padding shared across button sizes. Default: `var(--ki-space-xs)`.
 - `--ki-button-sm-font-size`: dimension used by the button component for sm font size. Default: `var(--ki-typography-size-body-1)`.
 - `--ki-button-sm-gap`: 6px gap between the icon and label on sm buttons. Default: `var(--ki-space-sm)`.
 - `--ki-button-sm-height`: dimension used by the button component for sm height. Default: `var(--ki-space-10xl)`.
 - `--ki-button-sm-icon-size`: dimension used by the button component for sm icon size. Default: `var(--ki-space-3xl)`.
 - `--ki-button-sm-line-height`: dimension used by the button component for sm line height. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-button-sm-min-target`: dimension used by the button component for sm min target. Default: `var(--ki-space-7xl)`.
-- `--ki-button-sm-padding-inline`: Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-md)`.
+- `--ki-button-sm-padding-inline`: dimension used by the button component for sm padding inline. Default: `var(--ki-space-md)`.
 - `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-sm-spinner-size`: 16px loading spinner for sm buttons. It takes the place of the button content. Default: `var(--ki-space-3xl)`.
 - `--ki-button-spinner-duration`: duration used by the button and icon button components for one turn of the loading spinner (spec 046 D5: the ki-progress indeterminate period). Applied only under prefers-reduced-motion: no-preference. Default: `1600ms`.
@@ -1272,7 +1272,7 @@ Other CSS custom properties:
 - `--ki-button-xl-icon-size`: dimension used by the button component for xl icon size. Default: `var(--ki-space-7xl)`.
 - `--ki-button-xl-line-height`: dimension used by the button component for xl line height. Default: `var(--ki-typography-line-height-title-2)`.
 - `--ki-button-xl-min-target`: dimension used by the button component for xl min target. Default: `var(--ki-space-7xl)`.
-- `--ki-button-xl-padding-inline`: Border-inclusive inline inset at xl (14px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-2xl)`.
+- `--ki-button-xl-padding-inline`: Inline padding at size xl (14px). Default: `var(--ki-space-2xl)`.
 - `--ki-button-xl-radius`: Corner radius for xl buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-xl-spinner-size`: 24px loading spinner for xl buttons. It takes the place of the button content. Default: `var(--ki-space-7xl)`.
 - `--ki-button-xs-font-size`: 12px text for the extra-small size. Default: `var(--ki-typography-size-caption-2)`.
@@ -1281,7 +1281,7 @@ Other CSS custom properties:
 - `--ki-button-xs-icon-size`: Icon size at size xs (14px). Default: `var(--ki-space-2xl)`.
 - `--ki-button-xs-line-height`: dimension used by the button component for xs line height (caption_2 16px, the same height as caption_1). Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-button-xs-min-target`: dimension used by the button component for xs min target. Default: `var(--ki-space-7xl)`.
-- `--ki-button-xs-padding-inline`: Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-sm)`.
+- `--ki-button-xs-padding-inline`: dimension used by the button component for xs padding inline. Default: `var(--ki-space-sm)`.
 - `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-xs-spinner-size`: 14px loading spinner for xs buttons. It takes the place of the button content. Default: `var(--ki-space-2xl)`.
 - `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
@@ -1570,13 +1570,13 @@ import '@kimen/elements/icons/list';
 ```html
 <ki-button-group label="Formatting" toolbar size="sm">
   <ki-tooltip label="Bold">
-    <ki-icon-button label="Bold" variant="ghost" pressed="true">
+    <ki-icon-button label="Bold" variant="quaternary" pressed="true">
       <ki-icon name="bold"></ki-icon>
     </ki-icon-button>
   </ki-tooltip>
   <span role="separator" aria-orientation="vertical"></span>
   <ki-tooltip label="Bulleted list">
-    <ki-icon-button label="Bulleted list" variant="ghost">
+    <ki-icon-button label="Bulleted list" variant="quaternary">
       <ki-icon name="list"></ki-icon>
     </ki-icon-button>
   </ki-tooltip>
@@ -2325,15 +2325,15 @@ Other CSS custom properties:
 - `--ki-chip-font-size-sm`: Small chip label size. Default: `var(--ki-typography-size-caption-2)`.
 - `--ki-chip-font-weight`: Weight for a chip label. Default: `var(--ki-typography-weight-body-medium)`.
 - `--ki-chip-gap`: Gap between content in a compact pill. Default: `var(--ki-control-compact-pill-gap)`.
-- `--ki-chip-grip-inset`: Leading inset from the inner border edge to the reorder grip. Default: `var(--ki-control-compact-pill-inset-action)`.
+- `--ki-chip-grip-inset`: Leading inset for the reorder grip. Default: `var(--ki-control-compact-pill-inset-action)`.
 - `--ki-chip-height`: Default height of a compact pill. Default: `var(--ki-control-compact-pill-height)`.
 - `--ki-chip-height-sm`: Small height of a compact pill. Default: `var(--ki-control-compact-pill-height-sm)`.
 - `--ki-chip-icon-size`: Icon size inside a compact pill. Default: `var(--ki-control-compact-pill-icon-size)`.
 - `--ki-chip-input-bg`: Surface of a picked value. Default: `var(--ki-surface-s2)`.
 - `--ki-chip-input-fg`: Label of a picked value. Default: `var(--ki-text-high-em)`.
-- `--ki-chip-inset`: Default compact pill inline padding, measured from the inner edge of the border. Default: `var(--ki-control-compact-pill-inset)`.
-- `--ki-chip-inset-action`: Trailing inset from the inner border edge beside a pill action. Default: `var(--ki-control-compact-pill-inset-action)`.
-- `--ki-chip-inset-sm`: Small compact pill inline padding, measured from the inner edge of the border. Default: `var(--ki-control-compact-pill-inset-sm)`.
+- `--ki-chip-inset`: Default inline padding of a compact pill. Default: `var(--ki-control-compact-pill-inset)`.
+- `--ki-chip-inset-action`: Trailing inset beside a pill action. Default: `var(--ki-control-compact-pill-inset-action)`.
+- `--ki-chip-inset-sm`: Small inline padding of a compact pill. Default: `var(--ki-control-compact-pill-inset-sm)`.
 - `--ki-chip-line-height`: Default line height of the chip label. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-chip-line-height-sm`: Small line height of the chip label. Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-chip-radius`: Corners of an unselected, input or assist chip. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-control-compact-pill-radius)`.
@@ -3244,7 +3244,7 @@ Methods: none
 
 Other CSS custom properties:
 - `--ki-button-backdrop-filter`: Complete backdrop filter for button and icon-button variants; none in onmars v2. Default: `var(--ki-effect-component-backdrop-filter)`.
-- `--ki-button-border-width`: Border width (1px when enabled), drawn inside the padding so the label stays in place. Default: onmars `var(--ki-size-border-hairline)`, material3 `0.0625rem`.
+- `--ki-button-border-width`: Width of the button border (1px when enabled). Default: onmars `var(--ki-size-border-hairline)`, material3 `0.0625rem`.
 - `--ki-button-focus-ring-color`: color used by the button component for focus ring color. Default: `var(--ki-focus-ring-color)`.
 - `--ki-button-focus-ring-offset`: dimension used by the button component for focus ring offset. Default: `var(--ki-focus-ring-offset)`.
 - `--ki-button-focus-ring-shadow`: 3px focus glow. Pair it with the opaque focus indicator. Default: `var(--ki-focus-primary)`.
@@ -3284,7 +3284,7 @@ Other CSS custom properties:
 - `--ki-button-lg-icon-size`: dimension used by the button component for lg icon size. Default: `var(--ki-space-5xl)`.
 - `--ki-button-lg-line-height`: dimension used by the button component for lg line height. Default: `var(--ki-typography-line-height-body-2)`.
 - `--ki-button-lg-min-target`: dimension used by the button component for lg min target. Default: `var(--ki-space-7xl)`.
-- `--ki-button-lg-padding-inline`: Border-inclusive inline inset at lg (12px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-xl)`.
+- `--ki-button-lg-padding-inline`: dimension used by the button component for lg padding inline. Default: `var(--ki-space-xl)`.
 - `--ki-button-lg-radius`: Corner radius for lg buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-lg)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-lg-spinner-size`: 20px loading spinner for lg buttons. It takes the place of the button content. Default: `var(--ki-space-5xl)`.
 - `--ki-button-md-font-size`: dimension used by the button component for md font size. Default: `var(--ki-typography-size-body-1)`.
@@ -3293,10 +3293,10 @@ Other CSS custom properties:
 - `--ki-button-md-icon-size`: dimension used by the button component for md icon size. Default: `var(--ki-space-4xl)`.
 - `--ki-button-md-line-height`: dimension used by the button component for md line height. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-button-md-min-target`: dimension used by the button component for md min target. Default: `var(--ki-space-7xl)`.
-- `--ki-button-md-padding-inline`: Border-inclusive inline inset at md (10px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-lg)`.
+- `--ki-button-md-padding-inline`: dimension used by the button component for md padding inline. Default: `var(--ki-space-lg)`.
 - `--ki-button-md-radius`: Corner radius for md buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-md)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-md-spinner-size`: 18px loading spinner for md buttons. It takes the place of the button content. Default: `var(--ki-space-4xl)`.
-- `--ki-button-padding-block`: Block inset from the outer edge to the content (4px), including the border. Default: `var(--ki-space-xs)`.
+- `--ki-button-padding-block`: 4px block padding shared across button sizes. Default: `var(--ki-space-xs)`.
 - `--ki-button-primary-danger-hover-bg`: Fill of the danger primary button on hover. The overlay supplies the visible hover change. Default: `var(--ki-surface-danger-high-em)`.
 - `--ki-button-primary-danger-hover-border`: Top and inline border color of the danger primary button on hover. Transparent in Onmars v2. Default: onmars `var(--ki-outline-primary-button-top)`, material3 `var(--ki-outline-none)`.
 - `--ki-button-primary-danger-hover-fg`: color used by the button component for primary danger hover foreground. Default: `var(--ki-text-primary-on-danger)`.
@@ -3375,7 +3375,7 @@ Other CSS custom properties:
 - `--ki-button-sm-icon-size`: dimension used by the button component for sm icon size. Default: `var(--ki-space-3xl)`.
 - `--ki-button-sm-line-height`: dimension used by the button component for sm line height. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-button-sm-min-target`: dimension used by the button component for sm min target. Default: `var(--ki-space-7xl)`.
-- `--ki-button-sm-padding-inline`: Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-md)`.
+- `--ki-button-sm-padding-inline`: dimension used by the button component for sm padding inline. Default: `var(--ki-space-md)`.
 - `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-sm-spinner-size`: 16px loading spinner for sm buttons. It takes the place of the button content. Default: `var(--ki-space-3xl)`.
 - `--ki-button-spinner-duration`: duration used by the button and icon button components for one turn of the loading spinner (spec 046 D5: the ki-progress indeterminate period). Applied only under prefers-reduced-motion: no-preference. Default: `1600ms`.
@@ -3420,7 +3420,7 @@ Other CSS custom properties:
 - `--ki-button-xl-icon-size`: dimension used by the button component for xl icon size. Default: `var(--ki-space-7xl)`.
 - `--ki-button-xl-line-height`: dimension used by the button component for xl line height. Default: `var(--ki-typography-line-height-title-2)`.
 - `--ki-button-xl-min-target`: dimension used by the button component for xl min target. Default: `var(--ki-space-7xl)`.
-- `--ki-button-xl-padding-inline`: Border-inclusive inline inset at xl (14px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-2xl)`.
+- `--ki-button-xl-padding-inline`: Inline padding at size xl (14px). Default: `var(--ki-space-2xl)`.
 - `--ki-button-xl-radius`: Corner radius for xl buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-xl-spinner-size`: 24px loading spinner for xl buttons. It takes the place of the button content. Default: `var(--ki-space-7xl)`.
 - `--ki-button-xs-font-size`: 12px text for the extra-small size. Default: `var(--ki-typography-size-caption-2)`.
@@ -3429,7 +3429,7 @@ Other CSS custom properties:
 - `--ki-button-xs-icon-size`: Icon size at size xs (14px). Default: `var(--ki-space-2xl)`.
 - `--ki-button-xs-line-height`: dimension used by the button component for xs line height (caption_2 16px, the same height as caption_1). Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-button-xs-min-target`: dimension used by the button component for xs min target. Default: `var(--ki-space-7xl)`.
-- `--ki-button-xs-padding-inline`: Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-sm)`.
+- `--ki-button-xs-padding-inline`: dimension used by the button component for xs padding inline. Default: `var(--ki-space-sm)`.
 - `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-xs-spinner-size`: 14px loading spinner for xs buttons. It takes the place of the button content. Default: `var(--ki-space-2xl)`.
 - `--ki-copy-button-success-bg`: Contrast ground for the success glyph on filled primary copy buttons. Default: `var(--ki-surface-success-low-em)`.
@@ -5180,7 +5180,7 @@ Visual hierarchy comes from `variant` (default `secondary`). In the original mom
 <ki-icon-button variant="primary" label="Play">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
 </ki-icon-button>
-<ki-icon-button variant="ghost" tone="danger" label="Delete row">
+<ki-icon-button variant="quaternary" tone="danger" label="Delete row">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12M9 7V5h6v2m-8 0l1 12h8l1-12" stroke="currentColor" stroke-width="2" fill="none" /></svg>
 </ki-icon-button>
 ```
@@ -5279,7 +5279,7 @@ Methods: none
 
 Other CSS custom properties:
 - `--ki-button-backdrop-filter`: Complete backdrop filter for button and icon-button variants; none in onmars v2. Default: `var(--ki-effect-component-backdrop-filter)`.
-- `--ki-button-border-width`: Border width (1px when enabled), drawn inside the padding so the label stays in place. Default: onmars `var(--ki-size-border-hairline)`, material3 `0.0625rem`.
+- `--ki-button-border-width`: Width of the button border (1px when enabled). Default: onmars `var(--ki-size-border-hairline)`, material3 `0.0625rem`.
 - `--ki-button-focus-ring-color`: color used by the button component for focus ring color. Default: `var(--ki-focus-ring-color)`.
 - `--ki-button-focus-ring-offset`: dimension used by the button component for focus ring offset. Default: `var(--ki-focus-ring-offset)`.
 - `--ki-button-focus-ring-shadow`: 3px focus glow. Pair it with the opaque focus indicator. Default: `var(--ki-focus-primary)`.
@@ -5731,6 +5731,19 @@ A labeled field participating in native form submission (`label` is mandatory; i
 </form>
 ```
 
+## Search in a table filter bar
+
+Use `label-hidden` when the layout already identifies the field. Keep the
+required `label` as its accessible name.
+
+```html
+<ki-input type="search" label="Filter orders" label-hidden placeholder="Order number">
+  <ki-icon slot="start" name="search" aria-hidden="true"></ki-icon>
+</ki-input>
+```
+
+## Submit action inside the field
+
 Place a one-field form's only submit action inside the field.
 
 ```html
@@ -5756,7 +5769,7 @@ Read-only and disabled are distinct states — read-only stays focusable and is 
 
 Set `appearance` to `outlined` for a full border or `filled` for a
 tinted surface. Onmars draws a hairline on all four sides of filled fields.
-Material 3 draws a bottom indicator. Both appearances keep the label above the field.
+Material 3 draws a bottom indicator. Both appearances place a visible label above the field.
 The default appearance follows the theme.
 
 Set `minlength` and `maxlength` to use the native input limits. With
@@ -5788,7 +5801,8 @@ Attributes:
 - `disabled` (boolean, default false): Prevents editing, removes the field from keyboard reach and exposes the unavailable state through the internal native input. When NOT to use: do not use disabled for readonly reference values.
 - `error-text` (string | undefined): Message shown in place of the help text once the person's answer fails a constraint (`required`, `type` or a length limit), and the field's `validationMessage`. Say how to fix the answer ("Enter an email address like name@example.com"). Without it the browser's own message shows, in the browser's language. An error set with `custom-error` or `setCustomValidity` outranks it. When NOT to use: do not use it for server-side or cross-field errors; set `custom-error` or call `setCustomValidity` for those.
 - `help-text` (string | undefined): One line of help under the field, read with it as its description: the format expected, or why the answer is asked. While an error shows, the error takes its place. When NOT to use: do not repeat the label, and do not use it for error messages; use `error-text`.
-- `label` (string, required): Visible label rendered next to the entry area and used as the accessible name. This is mandatory for valid usage. When NOT to use: never use `placeholder` as a label substitute.
+- `label` (string, required): Mandatory label that provides the field's accessible name, even when `label-hidden` is set. When NOT to use: never use `placeholder` as a label substitute.
+- `label-hidden` (boolean, default false): Hides the label visually while keeping it as the field's accessible name. When to use: the layout already identifies the field, such as a table filter.
 - `label-hint` (string | undefined): Short text shown after the label and read with it as part of the field's name, so people know before submitting whether to answer: "(optional)" on the few optional fields of a mostly required form, or "(required)" the other way round, in the page's own language. It changes no validation; set `required` for that, and keep the two consistent. When NOT to use: do not put instructions or formats in it (use `help-text`), errors (use `error-text`), or a repeat of the label.
 - `maxlength` (number | undefined, minimum 0, maximum 2147483647): Native maximum length in UTF-16 code units. The input prevents user entry past this limit. When to use: cap the number of characters people can enter.
 - `minlength` (number | undefined, minimum 0, maximum 2147483647): Native minimum length in UTF-16 code units for a nonempty user edit. When to use: require a minimum number of characters in an answer.
@@ -5812,7 +5826,7 @@ Parts:
 - `field`: Enclosure wrapper for background, border, radius and focus ring.
 - `help`: Help line under the field, read as the field's description.
 - `input`: Internal native input that owns entry text, caret and selection.
-- `label`: Visible label that provides the accessible name.
+- `label`: Native label that provides the accessible name.
 - `label-hint`: The `label-hint` text after the label text, inside the label and part of the accessible name; rendered only while a hint is set.
 
 Events:
@@ -9620,7 +9634,7 @@ CSS custom properties:
 - `--ki-sources-max-inline-size`: Maximum line length of the source disclosure. Default: `var(--ki-source-reference-list-width)`.
 - `--ki-sources-summary-bg`: Background of the source-count control. Default: onmars `var(--ki-surface-special-secondary-alpha-base)`, material3 `var(--ki-surface-s0)`.
 - `--ki-sources-summary-border`: Edge color of the source-count control. Default: onmars `var(--ki-outline-secondary-button-top)`, material3 `var(--ki-outline-none)`.
-- `--ki-sources-summary-border-width`: Border width drawn inside the source-count control's padding. Default: onmars `var(--ki-size-border-hairline)`, material3 `var(--ki-space-zero)`.
+- `--ki-sources-summary-border-width`: Edge width of the source-count control. Default: onmars `var(--ki-size-border-hairline)`, material3 `var(--ki-space-zero)`.
 - `--ki-sources-summary-chevron-size`: Size of the source-count chevron. Default: `var(--ki-space-3xl)`.
 - `--ki-sources-summary-fg`: Text on the source-count control. Default: `var(--ki-text-high-em)`.
 - `--ki-sources-summary-font-size`: Label size of the source-count control. Default: `var(--ki-typography-size-body-1)`.
@@ -9632,7 +9646,7 @@ CSS custom properties:
 - `--ki-sources-summary-label-padding-inline`: Extra inset before the count, as on a button label. Default: onmars `var(--ki-space-xs)`, material3 `var(--ki-space-zero)`.
 - `--ki-sources-summary-layout`: Source-count layout with a custom chevron. Default: onmars `flex`, material3 `initial`.
 - `--ki-sources-summary-marker`: Native marker of the source-count control. Default: onmars `none`, material3 `initial`.
-- `--ki-sources-summary-padding-inline`: Border-inclusive inline inset. The count adds --ki-sources-summary-label-padding-inline at the start. Default: onmars `var(--ki-space-md)`, material3 `var(--ki-space-zero)`.
+- `--ki-sources-summary-padding-inline`: Inline inset of the source-count control. Default: onmars `var(--ki-space-md)`, material3 `var(--ki-space-zero)`.
 - `--ki-sources-summary-pressed-scale`: Scale of the source-count control while pressed. Default: onmars `var(--ki-scale-pressed)`, material3 `initial`.
 - `--ki-sources-summary-radius`: Corner radius of the source-count control. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-0)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
@@ -10812,7 +10826,7 @@ and a button whose name includes the row. Import
   <ki-icon-button
     id="billing-actions"
     size="xs"
-    variant="ghost"
+    variant="quaternary"
     label="More actions for Billing API"
   >
     <ki-icon name="ellipsis"></ki-icon>
@@ -12147,7 +12161,7 @@ the header. Import `@kimen/elements/icons/bell` for the notification glyph.
   <a slot="brand" href="/">Kimen</a>
   <a href="/overview" aria-current="page">Overview</a>
   <a href="/projects">Projects</a>
-  <ki-icon-button slot="actions" variant="ghost" label="Notifications, 3 unread">
+  <ki-icon-button slot="actions" variant="quaternary" label="Notifications, 3 unread">
     <ki-icon name="bell"></ki-icon>
     <ki-counter slot="counter" value="3"></ki-counter>
   </ki-icon-button>
@@ -12171,7 +12185,7 @@ edge of their available space.
   <a href="/guide" aria-current="page">Guide</a>
   <a href="/components">Components</a>
   <a href="/tokens">Tokens</a>
-  <ki-icon-button slot="actions" label="Search" variant="ghost">
+  <ki-icon-button slot="actions" label="Search" variant="quaternary">
     <ki-icon name="search"></ki-icon>
   </ki-icon-button>
 </ki-top-nav>

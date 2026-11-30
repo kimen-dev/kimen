@@ -2,6 +2,7 @@
 // @spec:018-project-integrity-hardening
 // @spec:154-action-per-event
 // @spec:120-ki-rating
+// @spec:003-ki-input
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -275,6 +276,25 @@ const readWorkspaceGenUi = async (): Promise<{
 };
 
 describe('agent surfaces', () => {
+  it('S33 declares labelHidden as an opt-in reflected ki-input attribute', async () => {
+    const manifest = buildManifest(normalizeDocs(await readJson(docsUrl)));
+    const input = manifest.modules.find(
+      (candidate: { path: string }) => candidate.path === 'src/components/ki-input/ki-input.tsx',
+    )?.declarations[0];
+
+    expect(
+      input?.members.find((member: ManifestMember) => member.name === 'labelHidden'),
+    ).toMatchObject({
+      type: { text: 'boolean' },
+      default: 'false',
+      attribute: 'label-hidden',
+      reflects: true,
+    });
+    expect(input?.members.find((member: ManifestMember) => member.name === 'label')).toMatchObject({
+      required: true,
+    });
+  });
+
   it('S21 declares the neutral default and S22 exposes a reflected rating tone', async () => {
     const docs = normalizeDocs(await readJson(docsUrl));
     const manifest = buildManifest(docs);

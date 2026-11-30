@@ -2399,8 +2399,13 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly label: {
           readonly type: "string";
-          readonly description: "Visible label rendered next to the entry area and used as the accessible\nname. This is mandatory for valid usage.\nWhen NOT to use: never use `placeholder` as a label substitute.";
+          readonly description: "Mandatory label that provides the field's accessible name, even when\n`label-hidden` is set.\nWhen NOT to use: never use `placeholder` as a label substitute.";
           readonly required: true;
+        };
+        readonly "label-hidden": {
+          readonly type: "boolean";
+          readonly description: "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.";
+          readonly default: false;
         };
         readonly "label-hint": {
           readonly type: "string";
