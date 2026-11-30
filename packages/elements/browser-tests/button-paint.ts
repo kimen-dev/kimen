@@ -19,7 +19,18 @@ export async function expectMatchingButtonPaint(
   expect(paint(button), 'resting paint').toEqual(rest);
 
   await userEvent.hover(reference);
-  await expect.poll(() => paint(reference), { message: 'reference hover paint' }).not.toEqual(rest);
+  let previous = '';
+  await expect
+    .poll(
+      () => {
+        const now = JSON.stringify(paint(reference));
+        const settled = now === previous && now !== JSON.stringify(rest);
+        previous = now;
+        return settled;
+      },
+      { interval: 150, message: 'reference hover paint settles' },
+    )
+    .toBe(true);
   const hover = paint(reference);
   await userEvent.hover(button);
   await expect.poll(() => paint(button), { message: 'hover paint' }).toEqual(hover);
