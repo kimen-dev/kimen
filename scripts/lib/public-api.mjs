@@ -656,6 +656,18 @@ function compareStylesheets(before, after, path, packageName, addChange) {
     if (beforeStylesheet.target !== afterStylesheet.target) {
       addChange('major', [...stylesheetPath, 'target'], 'target', packageName);
     }
+    if (beforeStylesheet.pageContract === true || afterStylesheet.pageContract === true) {
+      // The base sheet records a marker and has no token contexts to compare.
+      changedUnknownKeys(
+        beforeStylesheet,
+        afterStylesheet,
+        new Set(['target']),
+        stylesheetPath,
+        addChange,
+        packageName,
+      );
+      continue;
+    }
     if (beforeStylesheet.anchorButton === true || afterStylesheet.anchorButton === true) {
       compareAnchorButtonStylesheets(
         beforeStylesheet,

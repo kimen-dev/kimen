@@ -212,8 +212,12 @@ test('anchor button attribute additions are MINOR and removals or renames are MA
   const target = './dist/css/anchor-button.css';
   const tokens = surface.packages[tokensPackage];
   tokens.exports[sheet] = publicExport(target);
+  tokens.exports['./css/base'] = publicExport('./dist/css/base.css');
   const contract = { target, anchorButton: true };
-  tokens.stylesheets = { [sheet]: contract };
+  tokens.stylesheets = {
+    [sheet]: contract,
+    './css/base': { target: './dist/css/base.css', pageContract: true },
+  };
   const legacy = createPublicApiSnapshot(surface);
   contract.attributeValues = {
     'data-ki-button': ['primary', 'secondary'],
