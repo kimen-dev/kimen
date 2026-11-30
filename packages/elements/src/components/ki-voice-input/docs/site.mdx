@@ -1,0 +1,21 @@
+---
+title: ki-voice-input
+description: Dictate into a prompt that the person can edit before sending.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Place the microphone control in the `actions` slot of a prompt and link it with `for`. The control requests microphone access on activation. Set `transcript` to append the returned words and announce the addition. The application owns transcription and sending.
+
+Listen for `ki-recording` to receive the Blob and duration. For application-managed capture, set `capture="host"`, handle `ki-record-request`, and update `state`, `level` and `elapsed`. Unsupported browsers use the same request event. The level is a number from 0 to 1, and times are in seconds. Use `max-duration` to limit recording time.
+
+<Demo layout="block" code={`<ki-prompt-input id="report" label="Report">
+  <ki-voice-input slot="actions" for="report" capture="host" max-duration="30"></ki-voice-input>
+</ki-prompt-input>`} />
+
+## API reference
+
+<CemApi tag="ki-voice-input" />
+
+[Open ki-voice-input in Storybook](/storybook/?path=/docs/docs-components-ki-voice-input--docs)

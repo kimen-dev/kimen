@@ -1,0 +1,17 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Docs/Components/ki-test-results" />
+
+# ki-test-results
+
+Review automated test totals, failures and grouped results.
+
+Supply `suites` with `name`, `tests` and optional `duration`. Each test takes `name`, `status` and optional `duration` and `error`. Status is `passed`, `failed` or `skipped`. Duration values are in milliseconds. Use `summary` when the totals cover more tests than the displayed suite data.
+
+Failures show the assertion and can include `expected`, `received` and `stack`. Change the visible rows with the status filters. Wire `ki-rerun-failed` to the application runner and supply a JavaScript `resolveFrameHref` callback to link stack frames to a source viewer.
+
+```html
+<ki-test-results runner="vitest"
+  suites='[{"name":"Chart scales","tests":[{"name":"caps the axis","status":"failed","error":{"message":"Expected 8, received 10"}},{"name":"rounds ticks","status":"passed"}]}]'>
+</ki-test-results>
+```

@@ -1,0 +1,585 @@
+{
+  "component": {
+    "attributes": {
+      "copied-label": {
+        "default": "'Copied'",
+        "deprecatedSince": null,
+        "description": "Feedback after copying.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copy-error-label": {
+        "default": "'Could not copy the transcript'",
+        "deprecatedSince": null,
+        "description": "Feedback when copying fails.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copy-label": {
+        "default": "'Copy transcript'",
+        "deprecatedSince": null,
+        "description": "Accessible copy action name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "empty-label": {
+        "default": "'No transcript available'",
+        "deprecatedSince": null,
+        "description": "Status when the transcript has no cues.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "error-label": {
+        "default": "'Could not load the transcript'",
+        "deprecatedSince": null,
+        "description": "Status when a WebVTT resource cannot be read.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "for": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "ID of a same-root ki-audio or ki-video. Video uses its authored native video.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "heading": {
+        "default": "'Transcript'",
+        "deprecatedSince": null,
+        "description": "Visible heading and cue list name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "loading-label": {
+        "default": "'Loading transcript'",
+        "deprecatedSince": null,
+        "description": "Status while loading WebVTT.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "no-results-label": {
+        "default": "'No matching transcript segments'",
+        "deprecatedSince": null,
+        "description": "Status when nothing matches the current search.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "search-label": {
+        "default": "'Search the transcript'",
+        "deprecatedSince": null,
+        "description": "Accessible search field name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "search-placeholder-label": {
+        "default": "'Search'",
+        "deprecatedSince": null,
+        "description": "Search placeholder.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "searchable": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Offer a search field for speaker names and words.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "seek-label": {
+        "default": "'Play from {time}'",
+        "deprecatedSince": null,
+        "description": "Accessible cue action name. The timestamp replaces {time}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "segments": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ordered cue data with times in seconds. HTML accepts a JSON array.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "src": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "WebVTT source to load when segments are omitted.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      }
+    },
+    "cssProperties": {
+      "--ki-button-sm-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for sm buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for xs buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-body-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the card component for body padding.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "12px gap between card regions. Material 3 uses zero.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-rule-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The width of a hairline rule separating adjacent content.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-md": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The md spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-scale-pressed": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scale of a held action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-low-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for outline low em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-hover-overlay": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface hover overlay.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-s3": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface s3.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-transcript-cue-hover-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Cue hover color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-transcript-current-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Current bg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-transcript-current-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Current fg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-transcript-panel-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Panel bg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-transcript-panel-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Panel fg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-transcript-panel-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Panel radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-transcript-time-link-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Time link color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-mono": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family mono.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-caption-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-medium": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body medium.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-semibold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body semibold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "An ordered, searchable transcript synchronized to a recording.",
+    "events": {
+      "ki-seek": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Reports a cue the reader chose and the requested time in seconds.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ time: number }>"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "cue": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "One cue, including a timestamp and optional speaker.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "list": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ordered list of cues.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "panel": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Outer transcript surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "time": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Timestamp or keyboard-operable seek control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "toolbar": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Heading, search and copy tools.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "copiedLabel": {
+        "default": "'Copied'",
+        "deprecatedSince": null,
+        "description": "Feedback after copying.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copyErrorLabel": {
+        "default": "'Could not copy the transcript'",
+        "deprecatedSince": null,
+        "description": "Feedback when copying fails.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "copyLabel": {
+        "default": "'Copy transcript'",
+        "deprecatedSince": null,
+        "description": "Accessible copy action name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "emptyLabel": {
+        "default": "'No transcript available'",
+        "deprecatedSince": null,
+        "description": "Status when the transcript has no cues.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "errorLabel": {
+        "default": "'Could not load the transcript'",
+        "deprecatedSince": null,
+        "description": "Status when a WebVTT resource cannot be read.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "heading": {
+        "default": "'Transcript'",
+        "deprecatedSince": null,
+        "description": "Visible heading and cue list name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "loadingLabel": {
+        "default": "'Loading transcript'",
+        "deprecatedSince": null,
+        "description": "Status while loading WebVTT.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "noResultsLabel": {
+        "default": "'No matching transcript segments'",
+        "deprecatedSince": null,
+        "description": "Status when nothing matches the current search.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "searchLabel": {
+        "default": "'Search the transcript'",
+        "deprecatedSince": null,
+        "description": "Accessible search field name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "searchPlaceholderLabel": {
+        "default": "'Search'",
+        "deprecatedSince": null,
+        "description": "Search placeholder.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "searchable": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Offer a search field for speaker names and words.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "seekLabel": {
+        "default": "'Play from {time}'",
+        "deprecatedSince": null,
+        "description": "Accessible cue action name. The timestamp replaces {time}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "segments": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ordered cue data with times in seconds. HTML accepts a JSON array.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly KiTranscriptSegment[] | string | undefined"
+      },
+      "src": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "WebVTT source to load when segments are omitted.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "target": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "ID of a same-root ki-audio or ki-video. Video uses its authored native video.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      }
+    },
+    "slots": {}
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-transcript.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-transcript.d.ts",
+    "symbols": {
+      "KiTranscript": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiTranscript extends Components.KiTranscript, HTMLElement {\n}\nexport const KiTranscript: {\n    prototype: KiTranscript;\n    new (): KiTranscript;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-transcript.js"
+  }
+}

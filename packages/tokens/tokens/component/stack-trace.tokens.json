@@ -1,0 +1,18 @@
+{
+  "ki": {
+    "stack-trace": {
+      "frame-fg": {
+        "$value": "{ki.text.high-em}",
+        "$description": "Frame fg."
+      },
+      "internal-fg": {
+        "$value": "{ki.text.med-em}",
+        "$description": "Internal fg."
+      },
+      "mono": {
+        "$value": "{ki.typography.family.mono}",
+        "$description": "Mono."
+      }
+    }
+  }
+}

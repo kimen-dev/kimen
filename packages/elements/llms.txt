@@ -130,6 +130,7 @@ methods, CSS custom properties and examples.
 - [ki-sources](llms/ki-sources.md): To show the evidence behind an answer.
 - [ki-spinner](llms/ki-spinner.md): show brief inline activity such as saving a change or running a tool.
 - [ki-stack](llms/ki-stack.md): keep the same spacing in hand-written and generated layouts.
+- [ki-stack-trace](llms/ki-stack-trace.md): display error context with optional file and line links owned by the application.
 - [ki-stat](llms/ki-stat.md): Summarize one numeric metric in a dashboard or report.
 - [ki-status](llms/ki-status.md): mark a state with minimal footprint adjacent to (or overlaid on) the item it describes: presence on an avatar, health of a service list entry, connection state in a toolbar.
 - [ki-step](llms/ki-step.md): Place directly inside ki-stepper in task order.
@@ -141,6 +142,7 @@ methods, CSS custom properties and examples.
 - [ki-tab-panel](llms/ki-tab-panel.md): hold the content for one peer tab view, sharing `value` with its `ki-tab`.
 - [ki-table](llms/ki-table.md): Show records with shared fields that people compare, scan or sort.
 - [ki-tabs](llms/ki-tabs.md): switch between small sets of peer views inside the same page, with one visible panel at a time.
+- [ki-test-results](llms/ki-test-results.md): explain which automated tests ran, what failed and where to investigate.
 - [ki-textarea](llms/ki-textarea.md): free-form text longer than one line, such as comments, descriptions, messages, delivery notes, or addresses when paired with a matching `autocomplete` purpose.
 - [ki-time-input](llms/ki-time-input.md): collect an exact time of day or offer regular appointment slots.
 - [ki-timeline](llms/ki-timeline.md): present chronological events with independently readable summaries, optional times and details, including new entries in a live feed.
@@ -151,9 +153,12 @@ methods, CSS custom properties and examples.
 - [ki-toolbar](llms/ki-toolbar.md): group a small set of related page actions, such as text formatting or the commands on a compact message screen.
 - [ki-tooltip](llms/ki-tooltip.md): add a brief clarifying hint for an icon-only, abbreviated, or otherwise ambiguous control when the same information is discoverable elsewhere in the interface.
 - [ki-top-nav](llms/ki-top-nav.md): group a brand, up to five primary sections and global controls, or set a screen title, leading control and screen actions in app-bar mode.
+- [ki-transcript](llms/ki-transcript.md): pair an audio or video recording with text readers can explore and copy.
 - [ki-tree](llms/ki-tree.md): browse nested files, categories or an outline, select items in a hierarchy, or navigate through linked destinations.
 - [ki-tree-item](llms/ki-tree-item.md): label a file, category or destination in a hierarchy.
 - [ki-video](llms/ki-video.md): playable content the person deliberately chooses to watch — product tours, talks, tutorials, announcements — presented as a poster with one play control.
+- [ki-voice-input](llms/ki-voice-input.md): offer microphone capture or host-driven dictation for a prompt or note.
+- [ki-writing-assistant](llms/ki-writing-assistant.md): offer writing help within a text field while keeping acceptance and history in the writer’s hands.
 
 ## Guides
 

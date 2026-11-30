@@ -2,7 +2,17 @@ import '../../../icons/pause.js';
 import '../../../icons/play.js';
 import '../../../icons/volume-2.js';
 import '../../../icons/volume-x.js';
-import { Component, Element, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
+import {
+  Component,
+  Element,
+  Event,
+  type EventEmitter,
+  h,
+  Method,
+  Prop,
+  State,
+  Watch,
+} from '@stencil/core';
 
 import { offendingScheme } from '../../utils/url-scheme';
 import { DEFAULT_RATES, formatPlaybackTime, parsePlaybackRates } from './ki-audio.media';
@@ -257,10 +267,24 @@ export class KiAudio {
     this.duration = 0;
   };
 
+  /** Read the current playback position in seconds for synchronized controls. */
+  @Method()
+  getCurrentTime(): Promise<number> {
+    return Promise.resolve(this.activeMedia?.currentTime ?? 0);
+  }
+
+  /** Seek to seconds without changing whether the recording is playing. */
+  @Method()
+  seek(seconds: number): Promise<void> {
+    this.seekTo(seconds);
+    return Promise.resolve();
+  }
+
   private seekTo(seconds: number): void {
     const media = this.activeMedia;
-    if (!media || this.duration <= 0 || !Number.isFinite(seconds)) return;
-    media.currentTime = Math.max(0, Math.min(this.duration, seconds));
+    if (!media || !Number.isFinite(seconds)) return;
+    const end = Number.isFinite(media.duration) ? media.duration : seconds;
+    media.currentTime = Math.max(0, Math.min(end, seconds));
     this.elapsed = media.currentTime;
   }
 

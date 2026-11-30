@@ -85,6 +85,7 @@ export const DIRECTIVES = [
   d.KiSources,
   d.KiSpinner,
   d.KiStack,
+  d.KiStackTrace,
   d.KiStat,
   d.KiStatus,
   d.KiStep,
@@ -96,6 +97,7 @@ export const DIRECTIVES = [
   d.KiTabPanel,
   d.KiTable,
   d.KiTabs,
+  d.KiTestResults,
   d.KiTextarea,
   d.KiTimeInput,
   d.KiTimeline,
@@ -106,7 +108,10 @@ export const DIRECTIVES = [
   d.KiToolbar,
   d.KiTooltip,
   d.KiTopNav,
+  d.KiTranscript,
   d.KiTree,
   d.KiTreeItem,
-  d.KiVideo
+  d.KiVideo,
+  d.KiVoiceInput,
+  d.KiWritingAssistant
 ];

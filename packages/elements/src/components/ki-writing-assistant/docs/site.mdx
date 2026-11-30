@@ -1,0 +1,22 @@
+---
+title: ki-writing-assistant
+description: Review suggestions and revisit accepted drafts alongside an editor.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Place the toolbar below the editor and set `for` to its ID in the same root. Use a `ki-textarea`, `ki-input`, or a custom editor with a writable string `value` and a compatible read-only property. Listen for `ki-writing-action` and pass the result back through `suggestion`. Set `loading` while a rewrite is in progress and handle `ki-writing-stop` to cancel it.
+
+The editor changes when the person accepts a suggestion. The assistant shows the original and suggested text and retains each accepted draft. Use Previous or Next, Ctrl/Command+Shift+Z or Ctrl/Command+Y to browse. Set `versions` to an array to seed history or a count to manage history in the application. In count mode, update `version` and the editor on `ki-writing-version`.
+
+Customize commands with `actions` and choices with each action’s `options`. Read `ki-writing-accept` and `ki-writing-reject` for review decisions.
+
+<Demo layout="block" code={`<ki-textarea id="release-summary" label="Release summary" value="Charts and tables are ready."></ki-textarea>
+<ki-writing-assistant for="release-summary" suggestion="The release includes charts and tables."></ki-writing-assistant>`} />
+
+## API reference
+
+<CemApi tag="ki-writing-assistant" />
+
+[Open ki-writing-assistant in Storybook](/storybook/?path=/docs/docs-components-ki-writing-assistant--docs)

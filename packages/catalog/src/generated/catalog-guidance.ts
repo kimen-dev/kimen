@@ -1621,6 +1621,22 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "use ki-card for a visible surface, ki-grid for two axes, or navigation and sidebar for a page shell.",
     "whenToUse": "keep the same spacing in hand-written and generated layouts."
   },
+  "ki-stack-trace": {
+    "description": "Reads and copies Node stack traces with project frames visible first.",
+    "events": {},
+    "props": {
+      "copied-label": "Feedback after copying.",
+      "copy-error-label": "Feedback when copying fails.",
+      "copy-label": "Accessible copy action name.",
+      "hide-internal-label": "Collapse action.",
+      "label": "Accessible label of the stack and frame list.",
+      "show-internal-label": "Expand action. The frame count replaces {count}.",
+      "trace": "The original Node stack trace as plain text."
+    },
+    "slots": {},
+    "whenNotToUse": "render general terminal output or parse source code.",
+    "whenToUse": "display error context with optional file and line links owned by the application."
+  },
   "ki-stat": {
     "description": "A key metric with an optional comparison against a reference period.",
     "events": {},
@@ -1800,6 +1816,35 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "selecting form values\n(use `ki-radio-group`), page navigation (use links), step flows, or\nstandalone `ki-tab` / `ki-tab-panel` children outside this group.",
     "whenToUse": "switch between small sets of peer views inside the same page,\nwith one visible panel at a time. Use primary for the screen-level group\nand secondary inside content."
+  },
+  "ki-test-results": {
+    "description": "Summarizes a test run with filterable suites and readable assertion details.",
+    "events": {
+      "ki-rerun-failed": "The reader requests that the application rerun the failed tests."
+    },
+    "props": {
+      "all-label": "Shows every test.",
+      "duration-label": "Duration label. The value in milliseconds replaces {ms}.",
+      "empty-label": "Empty suite filter result.",
+      "expected-label": "Label for the expected value of a failed assertion.",
+      "failed-filter-label": "Failed filter label.",
+      "failed-label": "Failed status text.",
+      "filters-label": "Accessible filter group name.",
+      "heading": "Visible report title.",
+      "passed-filter-label": "Passed filter label.",
+      "passed-label": "Passed status text.",
+      "received-label": "Label for the received value of a failed assertion.",
+      "rerun-label": "Request to rerun failed tests.",
+      "runner": "Runner name displayed after the report heading.",
+      "skipped-filter-label": "Skipped filter label.",
+      "skipped-label": "Skipped status text.",
+      "suites": "Suites and tests. HTML accepts a JSON array.",
+      "summary": "Optional explicit totals. HTML accepts a JSON object.",
+      "summary-label": "Accessible name of the totals."
+    },
+    "slots": {},
+    "whenNotToUse": "stream raw terminal output or show a single summary statistic.",
+    "whenToUse": "explain which automated tests ran, what failed and where to investigate."
   },
   "ki-textarea": {
     "description": "A token-styled multiline text field with native form semantics.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.",
@@ -2015,6 +2060,32 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "more than five sections or a deep navigation tree (use a\nsidebar), or switches between in-page views (use ki-tabs).",
     "whenToUse": "group a brand, up to five primary sections and global controls,\nor set a screen title, leading control and screen actions in app-bar mode."
   },
+  "ki-transcript": {
+    "description": "An ordered, searchable transcript synchronized to a recording.",
+    "events": {
+      "ki-seek": "Reports a cue the reader chose and the requested time in seconds."
+    },
+    "props": {
+      "copied-label": "Feedback after copying.",
+      "copy-error-label": "Feedback when copying fails.",
+      "copy-label": "Accessible copy action name.",
+      "empty-label": "Status when the transcript has no cues.",
+      "error-label": "Status when a WebVTT resource cannot be read.",
+      "for": "ID of a same-root ki-audio or ki-video. Video uses its authored native video.",
+      "heading": "Visible heading and cue list name.",
+      "loading-label": "Status while loading WebVTT.",
+      "no-results-label": "Status when nothing matches the current search.",
+      "search-label": "Accessible search field name.",
+      "search-placeholder-label": "Search placeholder.",
+      "searchable": "Offer a search field for speaker names and words.",
+      "seek-label": "Accessible cue action name. The timestamp replaces {time}.",
+      "segments": "Ordered cue data with times in seconds. HTML accepts a JSON array.",
+      "src": "WebVTT source to load when segments are omitted."
+    },
+    "slots": {},
+    "whenNotToUse": "closed captions over a video or a conversation thread.",
+    "whenToUse": "pair an audio or video recording with text readers can explore and copy."
+  },
   "ki-tree": {
     "description": "A named hierarchy with collapsible branches and independent keyboard focus.",
     "events": {
@@ -2063,5 +2134,70 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "decorative background or ambient loops (plain CSS and\n`<video>` are the tool), audio-only recordings (use ki-audio),\nembeds from streaming platforms that ship their own player chrome (use\ntheir embed), or static imagery (use an image, not a video). `autoplay`\non the slotted media is unsupported: the facade's contract is that\nplayback begins only by explicit user activation — never on scroll,\nhover or visibility — so preexisting `autoplay` and `controls` on the\nslotted media are cleared when it arrives, and any playback already\nrunning is paused (FR-003; the native chrome returns at activation).",
     "whenToUse": "playable content the person deliberately chooses to watch —\nproduct tours, talks, tutorials, announcements — presented as a poster\nwith one play control. Slot exactly one native `<video>` carrying its own\n`poster`, sources and `<track>` captions, omit `controls` (the component\nenables the native chrome the moment the facade yields, FR-002), and give\nthe control a `label` (required: the accessible name of the play button)."
+  },
+  "ki-voice-input": {
+    "description": "Dictate into a prompt, preview the returned words and edit before sending.",
+    "events": {
+      "ki-record-request": "A user asks the host to start or stop delegated capture."
+    },
+    "props": {
+      "added-label": "Status after the returned words are added to the prompt.",
+      "capture": "Local microphone capture, or explicit delegation to the application.",
+      "denied-label": "Status if microphone permission is denied.",
+      "elapsed": "Elapsed seconds for a host-managed recording.",
+      "for": "ID of the same-root ki-prompt-input receiving returned words.",
+      "level": "Current host-supplied signal level between zero and one.",
+      "level-label": "Accessible name of the recording level measurement.",
+      "listening-label": "Status during dictation.",
+      "max-duration": "Maximum recording length in seconds. Zero leaves the duration unlimited.",
+      "permission-label": "Status while requesting microphone permission.",
+      "start-label": "Name of the action that starts dictation.",
+      "state": "Capture lifecycle. A delegated host sets this as its capture progresses.",
+      "stop-label": "Name of the action that ends dictation.",
+      "transcribing-label": "Status while the host produces a transcript.",
+      "transcript": "Returned text to append to the linked prompt and announce.",
+      "unavailable-label": "Status if the microphone cannot be used."
+    },
+    "slots": {},
+    "whenNotToUse": "playing an audio file or holding a live voice conversation.",
+    "whenToUse": "offer microphone capture or host-driven dictation for a prompt or note."
+  },
+  "ki-writing-assistant": {
+    "description": "An editor-side toolbar for requesting, reviewing and revisiting rewrites.",
+    "events": {
+      "ki-writing-action": "The writer requests an action with the current draft and optional choice."
+    },
+    "props": {
+      "accept-label": "Apply the proposed rewrite.",
+      "actions": "Available writing actions and optional tone or translation choices. HTML accepts a JSON array.",
+      "ai-label": "Visible provenance label on an accepted rewrite.",
+      "ai-popover-label": "Name of the provenance popover.",
+      "ai-trigger-label": "Accessible provenance description.",
+      "back-label": "Return to the available actions from the choice menu.",
+      "fix-label": "Default action to correct writing.",
+      "for": "ID of a same-root field with a string value and a read-only property.",
+      "friendly-label": "A tone choice.",
+      "improve-label": "Default action to improve a draft.",
+      "loading": "Lock the attached editor while the application prepares a suggestion.",
+      "menu-label": "Name of the writing actions menu.",
+      "next-label": "Name of the forwards history request.",
+      "original-label": "Name of the original side of the comparison.",
+      "previous-label": "Name of the backwards history request.",
+      "professional-label": "A tone choice.",
+      "reject-label": "Dismiss the proposed rewrite.",
+      "rewrite-label": "Name of the proposed side of the comparison.",
+      "shorter-label": "Default action to reduce length.",
+      "stop-label": "Name of the stop request.",
+      "suggestion": "Proposed plain-text rewrite. An empty string proposes clearing the field.",
+      "tone-label": "Default action to change tone.",
+      "translate-label": "Default action to translate a draft.",
+      "version": "One-based active version for application-managed history. Omit to use the newest.",
+      "version-label": "History announcement. The positions replace {version} and {total}.",
+      "versions": "Prior versions in order, or a count for application-managed history. HTML accepts JSON.",
+      "writing-label": "Live status while the application writes."
+    },
+    "slots": {},
+    "whenNotToUse": "chat with an assistant or submit a prompt.",
+    "whenToUse": "offer writing help within a text field while keeping acceptance and history in the writer’s hands."
   }
 };

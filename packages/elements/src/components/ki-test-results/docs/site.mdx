@@ -1,0 +1,21 @@
+---
+title: ki-test-results
+description: Review automated test totals, failures and grouped results.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Supply `suites` with `name`, `tests` and optional `duration`. Each test takes `name`, `status` and optional `duration` and `error`. Status is `passed`, `failed` or `skipped`. Duration values are in milliseconds. Use `summary` when the totals cover more tests than the displayed suite data.
+
+Failures show the assertion and can include `expected`, `received` and `stack`. Change the visible rows with the status filters. Wire `ki-rerun-failed` to the application runner and supply a JavaScript `resolveFrameHref` callback to link stack frames to a source viewer.
+
+<Demo layout="block" code={`<ki-test-results runner="vitest"
+  suites='[{"name":"Chart scales","tests":[{"name":"caps the axis","status":"failed","error":{"message":"Expected 8, received 10"}},{"name":"rounds ticks","status":"passed"}]}]'>
+</ki-test-results>`} />
+
+## API reference
+
+<CemApi tag="ki-test-results" />
+
+[Open ki-test-results in Storybook](/storybook/?path=/docs/docs-components-ki-test-results--docs)

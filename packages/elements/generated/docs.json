@@ -530,13 +530,18 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-writing-assistant"
+      ],
       "dependencies": [
         "ki-icon"
       ],
       "dependencyGraph": {
         "ki-ai-label": [
           "ki-icon"
+        ],
+        "ki-writing-assistant": [
+          "ki-ai-label"
         ]
       },
       "cssProperties": [
@@ -1940,7 +1945,64 @@
           "setter": false
         }
       ],
-      "methods": [],
+      "methods": [
+        {
+          "name": "getCurrentTime",
+          "returns": {
+            "type": "Promise<number>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "() => Promise<number>",
+            "parameters": [],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<number>"
+          },
+          "signature": "getCurrentTime() => Promise<number>",
+          "parameters": [],
+          "docs": "Read the current playback position in seconds for synchronized controls.",
+          "docsTags": []
+        },
+        {
+          "name": "seek",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "(seconds: number) => Promise<void>",
+            "parameters": [
+              {
+                "name": "seconds",
+                "type": "number",
+                "docs": ""
+              }
+            ],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "seek(seconds: number) => Promise<void>",
+          "parameters": [
+            {
+              "name": "seconds",
+              "type": "number",
+              "docs": ""
+            }
+          ],
+          "docs": "Seek to seconds without changing whether the recording is playing.",
+          "docsTags": []
+        }
+      ],
       "events": [
         {
           "event": "ended",
@@ -2615,9 +2677,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-transcript"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-transcript": [
+          "ki-avatar"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-avatar-bg",
@@ -4772,7 +4840,9 @@
       "dependents": [
         "ki-confirmation",
         "ki-conversation",
-        "ki-pagination"
+        "ki-pagination",
+        "ki-test-results",
+        "ki-writing-assistant"
       ],
       "dependencies": [],
       "dependencyGraph": {
@@ -4783,6 +4853,12 @@
           "ki-button"
         ],
         "ki-pagination": [
+          "ki-button"
+        ],
+        "ki-test-results": [
+          "ki-button"
+        ],
+        "ki-writing-assistant": [
           "ki-button"
         ]
       },
@@ -15278,7 +15354,9 @@
       ],
       "states": [],
       "dependents": [
-        "ki-code-block"
+        "ki-code-block",
+        "ki-stack-trace",
+        "ki-transcript"
       ],
       "dependencies": [
         "ki-icon"
@@ -15288,6 +15366,12 @@
           "ki-icon"
         ],
         "ki-code-block": [
+          "ki-copy-button"
+        ],
+        "ki-stack-trace": [
+          "ki-copy-button"
+        ],
+        "ki-transcript": [
           "ki-copy-button"
         ]
       },
@@ -24693,14 +24777,19 @@
         "ki-sidebar",
         "ki-sidebar-item",
         "ki-sources",
+        "ki-stack-trace",
         "ki-stat",
         "ki-stepper",
         "ki-table",
+        "ki-test-results",
         "ki-time-input",
         "ki-timeline-item",
         "ki-tool-call",
         "ki-top-nav",
-        "ki-tree-item"
+        "ki-transcript",
+        "ki-tree-item",
+        "ki-voice-input",
+        "ki-writing-assistant"
       ],
       "dependencies": [],
       "dependencyGraph": {
@@ -24794,6 +24883,9 @@
         "ki-sources": [
           "ki-icon"
         ],
+        "ki-stack-trace": [
+          "ki-icon"
+        ],
         "ki-stat": [
           "ki-icon"
         ],
@@ -24801,6 +24893,9 @@
           "ki-icon"
         ],
         "ki-table": [
+          "ki-icon"
+        ],
+        "ki-test-results": [
           "ki-icon"
         ],
         "ki-time-input": [
@@ -24815,7 +24910,16 @@
         "ki-top-nav": [
           "ki-icon"
         ],
+        "ki-transcript": [
+          "ki-icon"
+        ],
         "ki-tree-item": [
+          "ki-icon"
+        ],
+        "ki-voice-input": [
+          "ki-icon"
+        ],
+        "ki-writing-assistant": [
           "ki-icon"
         ]
       },
@@ -25395,7 +25499,9 @@
       "states": [],
       "dependents": [
         "ki-pagination",
-        "ki-toast"
+        "ki-toast",
+        "ki-voice-input",
+        "ki-writing-assistant"
       ],
       "dependencies": [],
       "dependencyGraph": {
@@ -25403,6 +25509,12 @@
           "ki-icon-button"
         ],
         "ki-toast": [
+          "ki-icon-button"
+        ],
+        "ki-voice-input": [
+          "ki-icon-button"
+        ],
+        "ki-writing-assistant": [
           "ki-icon-button"
         ]
       },
@@ -29127,9 +29239,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-transcript"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-transcript": [
+          "ki-input"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-control-offset",
@@ -30261,9 +30379,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-stack-trace"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-stack-trace": [
+          "ki-link"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-target-min",
@@ -32110,13 +32234,18 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-writing-assistant"
+      ],
       "dependencies": [
         "ki-icon"
       ],
       "dependencyGraph": {
         "ki-menu": [
           "ki-icon"
+        ],
+        "ki-writing-assistant": [
+          "ki-menu"
         ]
       },
       "cssProperties": [
@@ -32687,9 +32816,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-writing-assistant"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-writing-assistant": [
+          "ki-menu-item"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-control-offset",
@@ -46661,7 +46796,8 @@
         "ki-combobox",
         "ki-search",
         "ki-tool-call",
-        "ki-tree-item"
+        "ki-tree-item",
+        "ki-writing-assistant"
       ],
       "dependencies": [],
       "dependencyGraph": {
@@ -46675,6 +46811,9 @@
           "ki-spinner"
         ],
         "ki-tree-item": [
+          "ki-spinner"
+        ],
+        "ki-writing-assistant": [
           "ki-spinner"
         ]
       },
@@ -47199,6 +47338,453 @@
           "name": "--ki-typography-family-body",
           "description": "semantic font family for typography family body.",
           "default": "var(--ki-font-family-body)"
+        }
+      ]
+    },
+    {
+      "filePath": "src/components/ki-stack-trace/ki-stack-trace.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-stack-trace",
+      "docs": "Reads and copies Node stack traces with project frames visible first.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "display error context with optional file and line links owned by the application."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "render general terminal output or parse source code."
+        },
+        {
+          "name": "part",
+          "text": "trace - Stack trace container."
+        },
+        {
+          "name": "part",
+          "text": "frames - Ordered trace lines."
+        },
+        {
+          "name": "part",
+          "text": "disclosure - Control revealing internal frames."
+        }
+      ],
+      "usage": {
+        "examples": "# ki-stack-trace\n\nRead and copy a Node stack trace with internal frames folded.\n\n```html\n<ki-stack-trace trace=\"Error: failed to load\n    at load (src/tasks.ts:14:2)\n    at run (node:internal/task:2:5)\"></ki-stack-trace>\n```\n\n```js\ntrace.resolveFrameHref = ({ file, line }) => `/source?file=${encodeURIComponent(file)}#L${line}`;\n```\n"
+      },
+      "props": [
+        {
+          "name": "copiedLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "copied-label",
+          "reflectToAttr": false,
+          "docs": "Feedback after copying.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Copied'"
+            }
+          ],
+          "default": "'Copied'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "copyErrorLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "copy-error-label",
+          "reflectToAttr": false,
+          "docs": "Feedback when copying fails.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Could not copy the stack trace'"
+            }
+          ],
+          "default": "'Could not copy the stack trace'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "copyLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "copy-label",
+          "reflectToAttr": false,
+          "docs": "Accessible copy action name.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Copy stack trace'"
+            }
+          ],
+          "default": "'Copy stack trace'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "hideInternalLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "hide-internal-label",
+          "reflectToAttr": false,
+          "docs": "Collapse action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Hide internal frames'"
+            }
+          ],
+          "default": "'Hide internal frames'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "label",
+          "reflectToAttr": false,
+          "docs": "Accessible label of the stack and frame list.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Stack trace'"
+            }
+          ],
+          "default": "'Stack trace'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "resolveFrameHref",
+          "type": "((frame: KiStackFrameLocation) => string | undefined) | undefined",
+          "complexType": {
+            "original": "(frame: KiStackFrameLocation) => string | undefined",
+            "resolved": "((frame: KiStackFrameLocation) => string | undefined) | undefined",
+            "references": {
+              "KiStackFrameLocation": {
+                "location": "import",
+                "path": "./ki-stack-trace.model",
+                "id": "src/components/ki-stack-trace/ki-stack-trace.model.ts::KiStackFrameLocation",
+                "referenceLocation": "KiStackFrameLocation"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Host-only callback creating a source viewer URL for a parsed file and line.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "((frame: KiStackFrameLocation) => string"
+            },
+            {
+              "type": "undefined)"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "showInternalLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "show-internal-label",
+          "reflectToAttr": false,
+          "docs": "Expand action. The frame count replaces {count}.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Show {count} internal frames'"
+            }
+          ],
+          "default": "'Show {count} internal frames'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "trace",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "trace",
+          "reflectToAttr": false,
+          "docs": "The original Node stack trace as plain text.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            },
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [],
+      "listeners": [],
+      "styles": [],
+      "slots": [],
+      "parts": [
+        {
+          "name": "disclosure",
+          "docs": "Control revealing internal frames."
+        },
+        {
+          "name": "frames",
+          "docs": "Ordered trace lines."
+        },
+        {
+          "name": "trace",
+          "docs": "Stack trace container."
+        }
+      ],
+      "states": [],
+      "dependents": [
+        "ki-test-results"
+      ],
+      "dependencies": [
+        "ki-copy-button",
+        "ki-link",
+        "ki-icon"
+      ],
+      "dependencyGraph": {
+        "ki-stack-trace": [
+          "ki-copy-button",
+          "ki-link",
+          "ki-icon"
+        ],
+        "ki-copy-button": [
+          "ki-icon"
+        ],
+        "ki-test-results": [
+          "ki-stack-trace"
+        ]
+      },
+      "cssProperties": [
+        {
+          "name": "--ki-button-secondary-neutral-hover-bg",
+          "description": "Fill of the neutral secondary button on hover. The overlay supplies the visible hover change.",
+          "default": "var(--ki-surface-special-light-s2-dark-s3)",
+          "material3Default": "var(--ki-surface-special-secondary-alpha-base)"
+        },
+        {
+          "name": "--ki-button-secondary-neutral-rest-bg",
+          "description": "Resting fill of the neutral secondary button. Onmars v2 uses white.",
+          "default": "var(--ki-surface-special-secondary-alpha-base)"
+        },
+        {
+          "name": "--ki-button-secondary-neutral-rest-fg",
+          "description": "Neutral secondary button text color at rest.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-button-sm-font-size",
+          "description": "dimension used by the button component for sm font size.",
+          "default": "var(--ki-typography-size-body-1)"
+        },
+        {
+          "name": "--ki-button-sm-height",
+          "description": "dimension used by the button component for sm height.",
+          "default": "var(--ki-space-10xl)"
+        },
+        {
+          "name": "--ki-button-sm-line-height",
+          "description": "dimension used by the button component for sm line height.",
+          "default": "var(--ki-typography-line-height-body-1)"
+        },
+        {
+          "name": "--ki-button-sm-radius",
+          "description": "Corner radius for sm buttons, linked to the component radius scale.",
+          "default": "var(--ki-radius-component-sm)",
+          "material3Default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-density-target-min",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "default": "var(--ki-size-target-min)"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+        },
+        {
+          "name": "--ki-focus-ring-color",
+          "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+          "default": "light-dark(#bb4e2a,#c5735a)",
+          "material3Default": "var(--ki-outline-primary-high-em)"
+        },
+        {
+          "name": "--ki-focus-ring-offset",
+          "description": "Gap between a focusable component and its keyboard focus ring.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-focus-ring-width",
+          "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-layout-spacing-md",
+          "description": "The md spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-md)"
+        },
+        {
+          "name": "--ki-layout-spacing-xs",
+          "description": "The xs spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-xs)"
+        },
+        {
+          "name": "--ki-motion-duration-fast",
+          "description": "Fast interaction transition duration.",
+          "default": "var(--ki-duration-fast)",
+          "material3Default": "100ms"
+        },
+        {
+          "name": "--ki-motion-easing-standard",
+          "description": "Standard interaction transition easing curve.",
+          "default": "var(--ki-easing-standard)",
+          "material3Default": "cubic-bezier(0.2,0,0,1)"
+        },
+        {
+          "name": "--ki-motion-scale-pressed",
+          "description": "Scale of a held action.",
+          "default": "var(--ki-scale-pressed)"
+        },
+        {
+          "name": "--ki-stack-trace-frame-fg",
+          "description": "Frame fg.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-stack-trace-internal-fg",
+          "description": "Internal fg.",
+          "default": "var(--ki-text-med-em)"
+        },
+        {
+          "name": "--ki-stack-trace-mono",
+          "description": "Mono.",
+          "default": "var(--ki-typography-family-mono)"
+        },
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
+        },
+        {
+          "name": "--ki-typography-line-height-body-1",
+          "description": "semantic dimension for typography line height body 1.",
+          "default": "var(--ki-font-line-height-body-1)"
+        },
+        {
+          "name": "--ki-typography-size-caption-2",
+          "description": "semantic dimension for typography size caption 2.",
+          "default": "var(--ki-font-size-caption-2)"
+        },
+        {
+          "name": "--ki-typography-weight-body-medium",
+          "description": "semantic font weight for typography weight body medium.",
+          "default": "var(--ki-font-weight-body-medium)"
+        },
+        {
+          "name": "--ki-typography-weight-body-semibold",
+          "description": "semantic font weight for typography weight body semibold.",
+          "default": "var(--ki-font-weight-body-semibold)"
         }
       ]
     },
@@ -51874,6 +52460,851 @@
             "--ki-tabs-secondary-unselected-rest-bg",
             "--ki-tabs-secondary-unselected-rest-fg"
           ]
+        }
+      ]
+    },
+    {
+      "filePath": "src/components/ki-test-results/ki-test-results.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-test-results",
+      "docs": "Summarizes a test run with filterable suites and readable assertion details.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "explain which automated tests ran, what failed and where to investigate."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "stream raw terminal output or show a single summary statistic."
+        },
+        {
+          "name": "catalogAction",
+          "text": "ki-rerun-failed"
+        },
+        {
+          "name": "part",
+          "text": "panel - Outer test report."
+        },
+        {
+          "name": "part",
+          "text": "totals - Status counts."
+        },
+        {
+          "name": "part",
+          "text": "bar - Visual distribution of the counts."
+        },
+        {
+          "name": "part",
+          "text": "test - A test row."
+        },
+        {
+          "name": "part",
+          "text": "failure - A failed row and its details."
+        }
+      ],
+      "usage": {
+        "examples": "# ki-test-results\n\nReview automated test totals, failures and grouped results.\n\n```html\n<ki-test-results runner=\"vitest\"\n  suites='[{\"name\":\"Chart scales\",\"tests\":[{\"name\":\"caps the axis\",\"status\":\"failed\",\"error\":{\"message\":\"Expected 8, received 10\"}},{\"name\":\"rounds ticks\",\"status\":\"passed\"}]}]'>\n</ki-test-results>\n```\n\n```js\nreport.addEventListener('ki-rerun-failed', () => rerunFailedTests());\n```\n"
+      },
+      "props": [
+        {
+          "name": "allLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "all-label",
+          "reflectToAttr": false,
+          "docs": "Shows every test.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'All'"
+            }
+          ],
+          "default": "'All'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "durationLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "duration-label",
+          "reflectToAttr": false,
+          "docs": "Duration label. The value in milliseconds replaces {ms}.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'{ms} ms'"
+            }
+          ],
+          "default": "'{ms} ms'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "emptyLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "empty-label",
+          "reflectToAttr": false,
+          "docs": "Empty suite filter result.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'No matching tests'"
+            }
+          ],
+          "default": "'No matching tests'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "expectedLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "expected-label",
+          "reflectToAttr": false,
+          "docs": "Label for the expected value of a failed assertion.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Expected'"
+            }
+          ],
+          "default": "'Expected'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "failedFilterLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "failed-filter-label",
+          "reflectToAttr": false,
+          "docs": "Failed filter label.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Failed'"
+            }
+          ],
+          "default": "'Failed'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "failedLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "failed-label",
+          "reflectToAttr": false,
+          "docs": "Failed status text.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'failed'"
+            }
+          ],
+          "default": "'failed'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "filtersLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "filters-label",
+          "reflectToAttr": false,
+          "docs": "Accessible filter group name.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Filter test results'"
+            }
+          ],
+          "default": "'Filter test results'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "heading",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "heading",
+          "reflectToAttr": false,
+          "docs": "Visible report title.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Test run'"
+            }
+          ],
+          "default": "'Test run'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "passedFilterLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "passed-filter-label",
+          "reflectToAttr": false,
+          "docs": "Passed filter label.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Passed'"
+            }
+          ],
+          "default": "'Passed'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "passedLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "passed-label",
+          "reflectToAttr": false,
+          "docs": "Passed status text.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'passed'"
+            }
+          ],
+          "default": "'passed'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "receivedLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "received-label",
+          "reflectToAttr": false,
+          "docs": "Label for the received value of a failed assertion.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Received'"
+            }
+          ],
+          "default": "'Received'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "rerunLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "rerun-label",
+          "reflectToAttr": false,
+          "docs": "Request to rerun failed tests.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Re-run failed'"
+            }
+          ],
+          "default": "'Re-run failed'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "resolveFrameHref",
+          "type": "((frame: KiStackFrameLocation) => string | undefined) | undefined",
+          "complexType": {
+            "original": "(frame: KiStackFrameLocation) => string | undefined",
+            "resolved": "((frame: KiStackFrameLocation) => string | undefined) | undefined",
+            "references": {
+              "KiStackFrameLocation": {
+                "location": "import",
+                "path": "../ki-stack-trace/ki-stack-trace.model",
+                "id": "src/components/ki-stack-trace/ki-stack-trace.model.ts::KiStackFrameLocation",
+                "referenceLocation": "KiStackFrameLocation"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Host-only callback creates source viewer links for nested traces.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "((frame: KiStackFrameLocation) => string"
+            },
+            {
+              "type": "undefined)"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "runner",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "runner",
+          "reflectToAttr": false,
+          "docs": "Runner name displayed after the report heading.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "skippedFilterLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "skipped-filter-label",
+          "reflectToAttr": false,
+          "docs": "Skipped filter label.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Skipped'"
+            }
+          ],
+          "default": "'Skipped'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "skippedLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "skipped-label",
+          "reflectToAttr": false,
+          "docs": "Skipped status text.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'skipped'"
+            }
+          ],
+          "default": "'skipped'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "suites",
+          "type": "readonly KiTestSuite[] | string",
+          "complexType": {
+            "original": "readonly KiTestSuite[] | string",
+            "resolved": "readonly KiTestSuite[] | string",
+            "references": {
+              "KiTestSuite": {
+                "location": "import",
+                "path": "./ki-test-results.model",
+                "id": "src/components/ki-test-results/ki-test-results.model.ts::KiTestSuite",
+                "referenceLocation": "KiTestSuite"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "suites",
+          "reflectToAttr": false,
+          "docs": "Suites and tests. HTML accepts a JSON array.",
+          "docsTags": [
+            {
+              "name": "attributeType",
+              "text": "string"
+            },
+            {
+              "name": "catalogRequired"
+            },
+            {
+              "name": "default",
+              "text": "'[]'"
+            }
+          ],
+          "default": "'[]'",
+          "values": [
+            {
+              "type": "readonly KiTestSuite[]"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "summary",
+          "type": "KiTestSummary | string | undefined",
+          "complexType": {
+            "original": "KiTestSummary | string",
+            "resolved": "KiTestSummary | string | undefined",
+            "references": {
+              "KiTestSummary": {
+                "location": "import",
+                "path": "./ki-test-results.model",
+                "id": "src/components/ki-test-results/ki-test-results.model.ts::KiTestSummary",
+                "referenceLocation": "KiTestSummary"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "summary",
+          "reflectToAttr": false,
+          "docs": "Optional explicit totals. HTML accepts a JSON object.",
+          "docsTags": [
+            {
+              "name": "attributeType",
+              "text": "string"
+            }
+          ],
+          "values": [
+            {
+              "type": "KiTestSummary"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "summaryLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "summary-label",
+          "reflectToAttr": false,
+          "docs": "Accessible name of the totals.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Summary'"
+            }
+          ],
+          "default": "'Summary'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [
+        {
+          "event": "ki-rerun-failed",
+          "detail": "void",
+          "bubbles": true,
+          "complexType": {
+            "original": "void",
+            "resolved": "void",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "The reader requests that the application rerun the failed tests.",
+          "docsTags": []
+        }
+      ],
+      "listeners": [],
+      "styles": [],
+      "slots": [],
+      "parts": [
+        {
+          "name": "bar",
+          "docs": "Visual distribution of the counts."
+        },
+        {
+          "name": "failure",
+          "docs": "A failed row and its details."
+        },
+        {
+          "name": "panel",
+          "docs": "Outer test report."
+        },
+        {
+          "name": "test",
+          "docs": "A test row."
+        },
+        {
+          "name": "totals",
+          "docs": "Status counts."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [
+        "ki-icon",
+        "ki-button",
+        "ki-stack-trace"
+      ],
+      "dependencyGraph": {
+        "ki-test-results": [
+          "ki-icon",
+          "ki-button",
+          "ki-stack-trace"
+        ],
+        "ki-stack-trace": [
+          "ki-copy-button",
+          "ki-link",
+          "ki-icon"
+        ],
+        "ki-copy-button": [
+          "ki-icon"
+        ]
+      },
+      "cssProperties": [
+        {
+          "name": "--ki-button-sm-radius",
+          "description": "Corner radius for sm buttons, linked to the component radius scale.",
+          "default": "var(--ki-radius-component-sm)",
+          "material3Default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-card-body-padding",
+          "description": "dimension used by the card component for body padding.",
+          "default": "var(--ki-space-3xl)"
+        },
+        {
+          "name": "--ki-card-gap",
+          "description": "12px gap between card regions. Material 3 uses zero.",
+          "default": "var(--ki-space-xl)",
+          "material3Default": "var(--ki-space-zero)"
+        },
+        {
+          "name": "--ki-focus-ring-width",
+          "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-layout-rule-width",
+          "description": "The width of a hairline rule separating adjacent content.",
+          "default": "var(--ki-size-border-hairline)"
+        },
+        {
+          "name": "--ki-layout-spacing-md",
+          "description": "The md spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-md)"
+        },
+        {
+          "name": "--ki-layout-spacing-xs",
+          "description": "The xs spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-xs)"
+        },
+        {
+          "name": "--ki-layout-spacing-xxs",
+          "description": "The xxs spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-outline-low-em",
+          "description": "semantic color for outline low em.",
+          "default": "light-dark(rgba(24,22,19,0.1),rgba(255,250,240,0.1))",
+          "material3Default": "light-dark(#e7e0ec,#36343b)"
+        },
+        {
+          "name": "--ki-progress-linear-radius",
+          "description": "dimension used by the progress component for linear radius.",
+          "default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-progress-track-color",
+          "description": "color used by the progress component for track color.",
+          "default": "var(--ki-surface-s3)"
+        },
+        {
+          "name": "--ki-surface-s2",
+          "description": "semantic color for surface s2.",
+          "default": "light-dark(var(--ki-color-gray-100),var(--ki-color-dark-800))",
+          "material3Default": "light-dark(#f3edf7,#211f26)"
+        },
+        {
+          "name": "--ki-test-results-danger-mark-color",
+          "description": "Danger mark color.",
+          "default": "var(--ki-surface-danger-high-em)"
+        },
+        {
+          "name": "--ki-test-results-failure-danger-bg",
+          "description": "Failure danger bg.",
+          "default": "var(--ki-surface-danger-tint)"
+        },
+        {
+          "name": "--ki-test-results-failure-danger-fg",
+          "description": "Failure danger fg.",
+          "default": "var(--ki-text-danger-high-em)"
+        },
+        {
+          "name": "--ki-test-results-panel-bg",
+          "description": "Panel bg.",
+          "default": "var(--ki-card-bg)"
+        },
+        {
+          "name": "--ki-test-results-panel-fg",
+          "description": "Panel fg.",
+          "default": "var(--ki-card-fg)"
+        },
+        {
+          "name": "--ki-test-results-panel-radius",
+          "description": "Panel radius.",
+          "default": "var(--ki-card-radius)"
+        },
+        {
+          "name": "--ki-test-results-skipped-color",
+          "description": "Skipped color.",
+          "default": "var(--ki-outline-med-em)"
+        },
+        {
+          "name": "--ki-test-results-success-mark-color",
+          "description": "Success mark color.",
+          "default": "var(--ki-surface-success-high-em)"
+        },
+        {
+          "name": "--ki-text-danger-high-em",
+          "description": "semantic color for text danger high em.",
+          "default": "light-dark(#c21a45,var(--ki-color-danger-300))",
+          "material3Default": "light-dark(#8c1d18,#f2b8b5)"
+        },
+        {
+          "name": "--ki-text-med-em",
+          "description": "semantic color for text med em.",
+          "default": "light-dark(#5e5953,#bfbcb6)",
+          "material3Default": "light-dark(#49454f,#cac4d0)"
+        },
+        {
+          "name": "--ki-text-success-high-em",
+          "description": "semantic color for text success high em.",
+          "default": "light-dark(var(--ki-color-success-700),var(--ki-color-success-300))"
+        },
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
+        },
+        {
+          "name": "--ki-typography-family-mono",
+          "description": "semantic font family for typography family mono.",
+          "default": "var(--ki-font-family-mono)"
+        },
+        {
+          "name": "--ki-typography-line-height-body-1",
+          "description": "semantic dimension for typography line height body 1.",
+          "default": "var(--ki-font-line-height-body-1)"
+        },
+        {
+          "name": "--ki-typography-size-body-1",
+          "description": "semantic dimension for typography size body 1.",
+          "default": "var(--ki-font-size-body-1)"
+        },
+        {
+          "name": "--ki-typography-size-caption-2",
+          "description": "semantic dimension for typography size caption 2.",
+          "default": "var(--ki-font-size-caption-2)"
+        },
+        {
+          "name": "--ki-typography-weight-body-medium",
+          "description": "semantic font weight for typography weight body medium.",
+          "default": "var(--ki-font-weight-body-medium)"
         }
       ]
     },
@@ -58166,6 +59597,734 @@
       ]
     },
     {
+      "filePath": "src/components/ki-transcript/ki-transcript.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-transcript",
+      "docs": "An ordered, searchable transcript synchronized to a recording.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "pair an audio or video recording with text readers can explore and copy."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "closed captions over a video or a conversation thread."
+        },
+        {
+          "name": "catalogAction",
+          "text": "ki-seek"
+        },
+        {
+          "name": "part",
+          "text": "panel - Outer transcript surface."
+        },
+        {
+          "name": "part",
+          "text": "toolbar - Heading, search and copy tools."
+        },
+        {
+          "name": "part",
+          "text": "list - Ordered list of cues."
+        },
+        {
+          "name": "part",
+          "text": "cue - One cue, including a timestamp and optional speaker."
+        },
+        {
+          "name": "part",
+          "text": "time - Timestamp or keyboard-operable seek control."
+        }
+      ],
+      "usage": {
+        "examples": "# ki-transcript\n\nRead and search a transcript synchronized with a recording.\n\n```html\n<ki-transcript heading=\"Design sync\" searchable\n  segments='[{\"start\":0,\"end\":4,\"speaker\":\"Ana\",\"text\":\"Ready to start?\"},{\"start\":4,\"end\":11,\"speaker\":\"Leo\",\"text\":\"Yes, let’s begin.\"}]'>\n</ki-transcript>\n```\n\n```html\n<ki-audio id=\"meeting\" src=\"/media/meeting.mp3\"></ki-audio>\n<ki-transcript for=\"meeting\" src=\"/media/meeting.vtt\" searchable></ki-transcript>\n```\n"
+      },
+      "props": [
+        {
+          "name": "copiedLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "copied-label",
+          "reflectToAttr": false,
+          "docs": "Feedback after copying.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Copied'"
+            }
+          ],
+          "default": "'Copied'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "copyErrorLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "copy-error-label",
+          "reflectToAttr": false,
+          "docs": "Feedback when copying fails.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Could not copy the transcript'"
+            }
+          ],
+          "default": "'Could not copy the transcript'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "copyLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "copy-label",
+          "reflectToAttr": false,
+          "docs": "Accessible copy action name.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Copy transcript'"
+            }
+          ],
+          "default": "'Copy transcript'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "emptyLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "empty-label",
+          "reflectToAttr": false,
+          "docs": "Status when the transcript has no cues.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'No transcript available'"
+            }
+          ],
+          "default": "'No transcript available'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "errorLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "error-label",
+          "reflectToAttr": false,
+          "docs": "Status when a WebVTT resource cannot be read.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Could not load the transcript'"
+            }
+          ],
+          "default": "'Could not load the transcript'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "heading",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "heading",
+          "reflectToAttr": false,
+          "docs": "Visible heading and cue list name.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Transcript'"
+            }
+          ],
+          "default": "'Transcript'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "loadingLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "loading-label",
+          "reflectToAttr": false,
+          "docs": "Status while loading WebVTT.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Loading transcript'"
+            }
+          ],
+          "default": "'Loading transcript'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "noResultsLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "no-results-label",
+          "reflectToAttr": false,
+          "docs": "Status when nothing matches the current search.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'No matching transcript segments'"
+            }
+          ],
+          "default": "'No matching transcript segments'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "searchLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "search-label",
+          "reflectToAttr": false,
+          "docs": "Accessible search field name.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Search the transcript'"
+            }
+          ],
+          "default": "'Search the transcript'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "searchPlaceholderLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "search-placeholder-label",
+          "reflectToAttr": false,
+          "docs": "Search placeholder.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Search'"
+            }
+          ],
+          "default": "'Search'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "searchable",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "searchable",
+          "reflectToAttr": false,
+          "docs": "Offer a search field for speaker names and words.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "seekLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "seek-label",
+          "reflectToAttr": false,
+          "docs": "Accessible cue action name. The timestamp replaces {time}.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Play from {time}'"
+            }
+          ],
+          "default": "'Play from {time}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "segments",
+          "type": "readonly KiTranscriptSegment[] | string | undefined",
+          "complexType": {
+            "original": "readonly KiTranscriptSegment[] | string",
+            "resolved": "readonly KiTranscriptSegment[] | string | undefined",
+            "references": {
+              "KiTranscriptSegment": {
+                "location": "import",
+                "path": "./ki-transcript.model",
+                "id": "src/components/ki-transcript/ki-transcript.model.ts::KiTranscriptSegment",
+                "referenceLocation": "KiTranscriptSegment"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "segments",
+          "reflectToAttr": false,
+          "docs": "Ordered cue data with times in seconds. HTML accepts a JSON array.",
+          "docsTags": [
+            {
+              "name": "attributeType",
+              "text": "string"
+            }
+          ],
+          "values": [
+            {
+              "type": "readonly KiTranscriptSegment[]"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "src",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "src",
+          "reflectToAttr": false,
+          "docs": "WebVTT source to load when segments are omitted.",
+          "docsTags": [
+            {
+              "name": "format",
+              "text": "url"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "target",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "for",
+          "reflectToAttr": false,
+          "docs": "ID of a same-root ki-audio or ki-video. Video uses its authored native video.",
+          "docsTags": [
+            {
+              "name": "format",
+              "text": "idref"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [
+        {
+          "event": "ki-seek",
+          "detail": "{ time: number; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ time: number }",
+            "resolved": "{ time: number; }",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Reports a cue the reader chose and the requested time in seconds.",
+          "docsTags": []
+        }
+      ],
+      "listeners": [],
+      "styles": [],
+      "slots": [],
+      "parts": [
+        {
+          "name": "cue",
+          "docs": "One cue, including a timestamp and optional speaker."
+        },
+        {
+          "name": "list",
+          "docs": "Ordered list of cues."
+        },
+        {
+          "name": "panel",
+          "docs": "Outer transcript surface."
+        },
+        {
+          "name": "time",
+          "docs": "Timestamp or keyboard-operable seek control."
+        },
+        {
+          "name": "toolbar",
+          "docs": "Heading, search and copy tools."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [
+        "ki-input",
+        "ki-icon",
+        "ki-copy-button",
+        "ki-avatar"
+      ],
+      "dependencyGraph": {
+        "ki-transcript": [
+          "ki-input",
+          "ki-icon",
+          "ki-copy-button",
+          "ki-avatar"
+        ],
+        "ki-copy-button": [
+          "ki-icon"
+        ]
+      },
+      "cssProperties": [
+        {
+          "name": "--ki-button-sm-radius",
+          "description": "Corner radius for sm buttons, linked to the component radius scale.",
+          "default": "var(--ki-radius-component-sm)",
+          "material3Default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-button-xs-radius",
+          "description": "Corner radius for xs buttons, linked to the component radius scale.",
+          "default": "var(--ki-radius-component-xs)",
+          "material3Default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-card-body-padding",
+          "description": "dimension used by the card component for body padding.",
+          "default": "var(--ki-space-3xl)"
+        },
+        {
+          "name": "--ki-card-gap",
+          "description": "12px gap between card regions. Material 3 uses zero.",
+          "default": "var(--ki-space-xl)",
+          "material3Default": "var(--ki-space-zero)"
+        },
+        {
+          "name": "--ki-density-target-min",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "default": "var(--ki-size-target-min)"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+        },
+        {
+          "name": "--ki-focus-ring-color",
+          "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+          "default": "light-dark(#bb4e2a,#c5735a)",
+          "material3Default": "var(--ki-outline-primary-high-em)"
+        },
+        {
+          "name": "--ki-focus-ring-offset",
+          "description": "Gap between a focusable component and its keyboard focus ring.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-focus-ring-width",
+          "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-layout-rule-width",
+          "description": "The width of a hairline rule separating adjacent content.",
+          "default": "var(--ki-size-border-hairline)"
+        },
+        {
+          "name": "--ki-layout-spacing-md",
+          "description": "The md spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-md)"
+        },
+        {
+          "name": "--ki-layout-spacing-xs",
+          "description": "The xs spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-xs)"
+        },
+        {
+          "name": "--ki-motion-duration-fast",
+          "description": "Fast interaction transition duration.",
+          "default": "var(--ki-duration-fast)",
+          "material3Default": "100ms"
+        },
+        {
+          "name": "--ki-motion-easing-standard",
+          "description": "Standard interaction transition easing curve.",
+          "default": "var(--ki-easing-standard)",
+          "material3Default": "cubic-bezier(0.2,0,0,1)"
+        },
+        {
+          "name": "--ki-motion-scale-pressed",
+          "description": "Scale of a held action.",
+          "default": "var(--ki-scale-pressed)"
+        },
+        {
+          "name": "--ki-outline-low-em",
+          "description": "semantic color for outline low em.",
+          "default": "light-dark(rgba(24,22,19,0.1),rgba(255,250,240,0.1))",
+          "material3Default": "light-dark(#e7e0ec,#36343b)"
+        },
+        {
+          "name": "--ki-surface-hover-overlay",
+          "description": "semantic color for surface hover overlay.",
+          "default": "light-dark(var(--ki-color-white-5),var(--ki-color-black-5))",
+          "material3Default": "light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))"
+        },
+        {
+          "name": "--ki-surface-s3",
+          "description": "semantic color for surface s3.",
+          "default": "light-dark(var(--ki-color-gray-200),var(--ki-color-dark-700))",
+          "material3Default": "light-dark(#ece6f0,#2b2930)"
+        },
+        {
+          "name": "--ki-transcript-cue-hover-color",
+          "description": "Cue hover color.",
+          "default": "var(--ki-list-item-hover-bg)"
+        },
+        {
+          "name": "--ki-transcript-current-bg",
+          "description": "Current bg.",
+          "default": "var(--ki-list-item-selected-bg)"
+        },
+        {
+          "name": "--ki-transcript-current-fg",
+          "description": "Current fg.",
+          "default": "var(--ki-list-item-selected-fg)"
+        },
+        {
+          "name": "--ki-transcript-panel-bg",
+          "description": "Panel bg.",
+          "default": "var(--ki-card-bg)"
+        },
+        {
+          "name": "--ki-transcript-panel-fg",
+          "description": "Panel fg.",
+          "default": "var(--ki-card-fg)"
+        },
+        {
+          "name": "--ki-transcript-panel-radius",
+          "description": "Panel radius.",
+          "default": "var(--ki-card-radius)"
+        },
+        {
+          "name": "--ki-transcript-time-link-color",
+          "description": "Time link color.",
+          "default": "var(--ki-link-fg)"
+        },
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
+        },
+        {
+          "name": "--ki-typography-family-mono",
+          "description": "semantic font family for typography family mono.",
+          "default": "var(--ki-font-family-mono)"
+        },
+        {
+          "name": "--ki-typography-line-height-body-1",
+          "description": "semantic dimension for typography line height body 1.",
+          "default": "var(--ki-font-line-height-body-1)"
+        },
+        {
+          "name": "--ki-typography-size-body-1",
+          "description": "semantic dimension for typography size body 1.",
+          "default": "var(--ki-font-size-body-1)"
+        },
+        {
+          "name": "--ki-typography-size-caption-2",
+          "description": "semantic dimension for typography size caption 2.",
+          "default": "var(--ki-font-size-caption-2)"
+        },
+        {
+          "name": "--ki-typography-weight-body-medium",
+          "description": "semantic font weight for typography weight body medium.",
+          "default": "var(--ki-font-weight-body-medium)"
+        },
+        {
+          "name": "--ki-typography-weight-body-semibold",
+          "description": "semantic font weight for typography weight body semibold.",
+          "default": "var(--ki-font-weight-body-semibold)"
+        }
+      ]
+    },
+    {
       "filePath": "src/components/ki-tree/ki-tree.tsx",
       "encapsulation": "shadow",
       "tag": "ki-tree",
@@ -59087,6 +61246,1777 @@
           "default": "var(--ki-radius-component-6xl)"
         }
       ]
+    },
+    {
+      "filePath": "src/components/ki-voice-input/ki-voice-input.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-voice-input",
+      "docs": "Dictate into a prompt, preview the returned words and edit before sending.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "offer microphone capture or host-driven dictation for a prompt or note."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "playing an audio file or holding a live voice conversation."
+        },
+        {
+          "name": "catalogAction",
+          "text": "ki-record-request"
+        },
+        {
+          "name": "part",
+          "text": "recording - The recording capsule in the listening state."
+        },
+        {
+          "name": "part",
+          "text": "meter - The level display driven by the host."
+        },
+        {
+          "name": "part",
+          "text": "status - The live state message."
+        }
+      ],
+      "usage": {
+        "examples": "# ki-voice-input\n\nDictate into a prompt that the person can edit before sending.\n\n```html\n<ki-prompt-input id=\"report\" label=\"Report\">\n  <ki-voice-input slot=\"actions\" for=\"report\" capture=\"host\" max-duration=\"30\"></ki-voice-input>\n</ki-prompt-input>\n```\n\n```js\nconst voice = document.querySelector('ki-voice-input');\nvoice.addEventListener('ki-record-request', ({ detail }) => {\n  if (detail.action === 'start') voice.state = 'listening';\n  else voice.state = 'transcribing';\n});\n// Set this after the application's transcription completes.\nvoice.transcript = 'List yesterday’s failed runs.';\n```\n"
+      },
+      "props": [
+        {
+          "name": "addedLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "added-label",
+          "reflectToAttr": false,
+          "docs": "Status after the returned words are added to the prompt.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Added to prompt'"
+            }
+          ],
+          "default": "'Added to prompt'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "capture",
+          "type": "\"host\" | \"local\"",
+          "complexType": {
+            "original": "'local' | 'host'",
+            "resolved": "\"host\" | \"local\"",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "capture",
+          "reflectToAttr": false,
+          "docs": "Local microphone capture, or explicit delegation to the application.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'local'"
+            }
+          ],
+          "default": "'local'",
+          "values": [
+            {
+              "value": "host",
+              "type": "string"
+            },
+            {
+              "value": "local",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "deniedLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "denied-label",
+          "reflectToAttr": false,
+          "docs": "Status if microphone permission is denied.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Microphone access was denied'"
+            }
+          ],
+          "default": "'Microphone access was denied'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "elapsed",
+          "type": "number",
+          "complexType": {
+            "original": "number",
+            "resolved": "number",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "elapsed",
+          "reflectToAttr": false,
+          "docs": "Elapsed seconds for a host-managed recording.",
+          "docsTags": [
+            {
+              "name": "minimum",
+              "text": "0"
+            },
+            {
+              "name": "default",
+              "text": "0"
+            }
+          ],
+          "default": "0",
+          "values": [
+            {
+              "type": "number"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "level",
+          "type": "number",
+          "complexType": {
+            "original": "number",
+            "resolved": "number",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "level",
+          "reflectToAttr": false,
+          "docs": "Current host-supplied signal level between zero and one.",
+          "docsTags": [
+            {
+              "name": "minimum",
+              "text": "0"
+            },
+            {
+              "name": "maximum",
+              "text": "1"
+            },
+            {
+              "name": "default",
+              "text": "0"
+            }
+          ],
+          "default": "0",
+          "values": [
+            {
+              "type": "number"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "levelLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "level-label",
+          "reflectToAttr": false,
+          "docs": "Accessible name of the recording level measurement.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Microphone level'"
+            }
+          ],
+          "default": "'Microphone level'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "listeningLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "listening-label",
+          "reflectToAttr": false,
+          "docs": "Status during dictation.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Listening'"
+            }
+          ],
+          "default": "'Listening'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "maxDuration",
+          "type": "number",
+          "complexType": {
+            "original": "number",
+            "resolved": "number",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "max-duration",
+          "reflectToAttr": false,
+          "docs": "Maximum recording length in seconds. Zero leaves the duration unlimited.",
+          "docsTags": [
+            {
+              "name": "minimum",
+              "text": "0"
+            },
+            {
+              "name": "default",
+              "text": "0"
+            }
+          ],
+          "default": "0",
+          "values": [
+            {
+              "type": "number"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "permissionLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "permission-label",
+          "reflectToAttr": false,
+          "docs": "Status while requesting microphone permission.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Requesting microphone access'"
+            }
+          ],
+          "default": "'Requesting microphone access'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "startLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "start-label",
+          "reflectToAttr": false,
+          "docs": "Name of the action that starts dictation.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Start dictation'"
+            }
+          ],
+          "default": "'Start dictation'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "state",
+          "type": "\"denied\" | \"idle\" | \"listening\" | \"permission\" | \"transcribing\"",
+          "complexType": {
+            "original": "KiVoiceInputState",
+            "resolved": "\"denied\" | \"idle\" | \"listening\" | \"permission\" | \"transcribing\"",
+            "references": {
+              "KiVoiceInputState": {
+                "location": "local",
+                "path": "src/components/ki-voice-input/ki-voice-input.tsx",
+                "id": "src/components/ki-voice-input/ki-voice-input.tsx::KiVoiceInputState"
+              }
+            }
+          },
+          "mutable": true,
+          "attr": "state",
+          "reflectToAttr": true,
+          "docs": "Capture lifecycle. A delegated host sets this as its capture progresses.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'idle'"
+            }
+          ],
+          "default": "'idle'",
+          "values": [
+            {
+              "value": "denied",
+              "type": "string"
+            },
+            {
+              "value": "idle",
+              "type": "string"
+            },
+            {
+              "value": "listening",
+              "type": "string"
+            },
+            {
+              "value": "permission",
+              "type": "string"
+            },
+            {
+              "value": "transcribing",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "stopLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "stop-label",
+          "reflectToAttr": false,
+          "docs": "Name of the action that ends dictation.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Stop dictation'"
+            }
+          ],
+          "default": "'Stop dictation'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "target",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "for",
+          "reflectToAttr": false,
+          "docs": "ID of the same-root ki-prompt-input receiving returned words.",
+          "docsTags": [
+            {
+              "name": "format",
+              "text": "idref"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "transcribingLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "transcribing-label",
+          "reflectToAttr": false,
+          "docs": "Status while the host produces a transcript.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Transcribing'"
+            }
+          ],
+          "default": "'Transcribing'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "transcript",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "transcript",
+          "reflectToAttr": false,
+          "docs": "Returned text to append to the linked prompt and announce.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "unavailableLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "unavailable-label",
+          "reflectToAttr": false,
+          "docs": "Status if the microphone cannot be used.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Microphone capture is unavailable'"
+            }
+          ],
+          "default": "'Microphone capture is unavailable'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [
+        {
+          "event": "ki-record-request",
+          "detail": "{ action: \"stop\" | \"start\"; maxDuration: number; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ action: 'start' | 'stop'; maxDuration: number }",
+            "resolved": "{ action: \"stop\" | \"start\"; maxDuration: number; }",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "A user asks the host to start or stop delegated capture.",
+          "docsTags": []
+        },
+        {
+          "event": "ki-recording",
+          "detail": "{ blob: Blob; duration: number; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ blob: Blob; duration: number }",
+            "resolved": "{ blob: Blob; duration: number; }",
+            "references": {
+              "Blob": {
+                "location": "global",
+                "id": "global::Blob"
+              }
+            }
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Local capture completed. The event delivers the audio Blob to the application.",
+          "docsTags": []
+        }
+      ],
+      "listeners": [],
+      "styles": [],
+      "slots": [],
+      "parts": [
+        {
+          "name": "meter",
+          "docs": "The level display driven by the host."
+        },
+        {
+          "name": "recording",
+          "docs": "The recording capsule in the listening state."
+        },
+        {
+          "name": "status",
+          "docs": "The live state message."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [
+        "ki-icon-button",
+        "ki-icon"
+      ],
+      "dependencyGraph": {
+        "ki-voice-input": [
+          "ki-icon-button",
+          "ki-icon"
+        ]
+      },
+      "cssProperties": [
+        {
+          "name": "--ki-button-xs-height",
+          "description": "dimension used by the button component for xs height.",
+          "default": "var(--ki-space-7xl)"
+        },
+        {
+          "name": "--ki-corner-activity-mark",
+          "description": "Round corners for rings and typing dots.",
+          "default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-focus-ring-width",
+          "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-layout-spacing-md",
+          "description": "The md spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-md)"
+        },
+        {
+          "name": "--ki-layout-spacing-xs",
+          "description": "The xs spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-xs)"
+        },
+        {
+          "name": "--ki-layout-spacing-xxs",
+          "description": "The xxs spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-motion-duration-fast",
+          "description": "Fast interaction transition duration.",
+          "default": "var(--ki-duration-fast)",
+          "material3Default": "100ms"
+        },
+        {
+          "name": "--ki-motion-easing-standard",
+          "description": "Standard interaction transition easing curve.",
+          "default": "var(--ki-easing-standard)",
+          "material3Default": "cubic-bezier(0.2,0,0,1)"
+        },
+        {
+          "name": "--ki-progress-linear-radius",
+          "description": "dimension used by the progress component for linear radius.",
+          "default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
+        },
+        {
+          "name": "--ki-typography-family-mono",
+          "description": "semantic font family for typography family mono.",
+          "default": "var(--ki-font-family-mono)"
+        },
+        {
+          "name": "--ki-typography-line-height-body-1",
+          "description": "semantic dimension for typography line height body 1.",
+          "default": "var(--ki-font-line-height-body-1)"
+        },
+        {
+          "name": "--ki-typography-size-body-1",
+          "description": "semantic dimension for typography size body 1.",
+          "default": "var(--ki-font-size-body-1)"
+        },
+        {
+          "name": "--ki-typography-weight-body-medium",
+          "description": "semantic font weight for typography weight body medium.",
+          "default": "var(--ki-font-weight-body-medium)"
+        },
+        {
+          "name": "--ki-voice-input-meter-fill-color",
+          "description": "Meter fill color.",
+          "default": "var(--ki-text-primary-high-em)"
+        },
+        {
+          "name": "--ki-voice-input-meter-track-color",
+          "description": "Meter track color.",
+          "default": "var(--ki-progress-track-color)"
+        },
+        {
+          "name": "--ki-voice-input-recording-bg",
+          "description": "Recording bg.",
+          "default": "var(--ki-surface-s2)"
+        },
+        {
+          "name": "--ki-voice-input-recording-danger-dot-color",
+          "description": "Recording danger dot color.",
+          "default": "var(--ki-surface-danger-high-em)"
+        },
+        {
+          "name": "--ki-voice-input-recording-fg",
+          "description": "Recording fg.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-voice-input-recording-radius",
+          "description": "Recording radius.",
+          "default": "var(--ki-button-md-radius)"
+        },
+        {
+          "name": "--ki-voice-input-status-fg",
+          "description": "Status fg.",
+          "default": "var(--ki-text-med-em)"
+        }
+      ]
+    },
+    {
+      "filePath": "src/components/ki-writing-assistant/ki-writing-assistant.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-writing-assistant",
+      "docs": "An editor-side toolbar for requesting, reviewing and revisiting rewrites.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "offer writing help within a text field while keeping acceptance and history in the writer’s hands."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "chat with an assistant or submit a prompt."
+        },
+        {
+          "name": "catalogAction",
+          "text": "ki-writing-action"
+        },
+        {
+          "name": "part",
+          "text": "toolbar - Writing actions, work status and version controls."
+        },
+        {
+          "name": "part",
+          "text": "comparison - Text of the original and suggested rewrite."
+        }
+      ],
+      "usage": {
+        "examples": "# ki-writing-assistant\n\nReview suggestions and revisit accepted drafts alongside an editor.\n\n```html\n<ki-textarea id=\"release-summary\" label=\"Release summary\" value=\"Charts and tables are ready.\"></ki-textarea>\n<ki-writing-assistant for=\"release-summary\" suggestion=\"The release includes charts and tables.\"></ki-writing-assistant>\n```\n\n```js\nassistant.addEventListener('ki-writing-action', ({ detail }) => {\n  requestRewrite(detail.id, detail.value, detail.option);\n});\n```\n"
+      },
+      "props": [
+        {
+          "name": "acceptLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "accept-label",
+          "reflectToAttr": false,
+          "docs": "Apply the proposed rewrite.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Accept suggestion'"
+            }
+          ],
+          "default": "'Accept suggestion'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "actions",
+          "type": "readonly KiWritingAction[] | string | undefined",
+          "complexType": {
+            "original": "readonly KiWritingAction[] | string",
+            "resolved": "readonly KiWritingAction[] | string | undefined",
+            "references": {
+              "KiWritingAction": {
+                "location": "import",
+                "path": "./ki-writing-assistant.model",
+                "id": "src/components/ki-writing-assistant/ki-writing-assistant.model.ts::KiWritingAction",
+                "referenceLocation": "KiWritingAction"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "actions",
+          "reflectToAttr": false,
+          "docs": "Available writing actions and optional tone or translation choices. HTML accepts a JSON array.",
+          "docsTags": [
+            {
+              "name": "attributeType",
+              "text": "string"
+            }
+          ],
+          "values": [
+            {
+              "type": "readonly KiWritingAction[]"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "aiLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "ai-label",
+          "reflectToAttr": false,
+          "docs": "Visible provenance label on an accepted rewrite.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'AI'"
+            }
+          ],
+          "default": "'AI'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "aiPopoverLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "ai-popover-label",
+          "reflectToAttr": false,
+          "docs": "Name of the provenance popover.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'About this content'"
+            }
+          ],
+          "default": "'About this content'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "aiTriggerLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "ai-trigger-label",
+          "reflectToAttr": false,
+          "docs": "Accessible provenance description.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'AI-generated: about this content'"
+            }
+          ],
+          "default": "'AI-generated: about this content'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "backLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "back-label",
+          "reflectToAttr": false,
+          "docs": "Return to the available actions from the choice menu.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Back to writing actions'"
+            }
+          ],
+          "default": "'Back to writing actions'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "fixLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "fix-label",
+          "reflectToAttr": false,
+          "docs": "Default action to correct writing.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Fix spelling and grammar'"
+            }
+          ],
+          "default": "'Fix spelling and grammar'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "friendlyLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "friendly-label",
+          "reflectToAttr": false,
+          "docs": "A tone choice.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Friendly'"
+            }
+          ],
+          "default": "'Friendly'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "improveLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "improve-label",
+          "reflectToAttr": false,
+          "docs": "Default action to improve a draft.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Improve writing'"
+            }
+          ],
+          "default": "'Improve writing'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "loading",
+          "reflectToAttr": false,
+          "docs": "Lock the attached editor while the application prepares a suggestion.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "menuLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "menu-label",
+          "reflectToAttr": false,
+          "docs": "Name of the writing actions menu.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Writing assistant'"
+            }
+          ],
+          "default": "'Writing assistant'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "nextLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "next-label",
+          "reflectToAttr": false,
+          "docs": "Name of the forwards history request.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Next version'"
+            }
+          ],
+          "default": "'Next version'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "originalLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "original-label",
+          "reflectToAttr": false,
+          "docs": "Name of the original side of the comparison.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Original'"
+            }
+          ],
+          "default": "'Original'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "previousLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "previous-label",
+          "reflectToAttr": false,
+          "docs": "Name of the backwards history request.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Previous version'"
+            }
+          ],
+          "default": "'Previous version'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "professionalLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "professional-label",
+          "reflectToAttr": false,
+          "docs": "A tone choice.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Professional'"
+            }
+          ],
+          "default": "'Professional'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "rejectLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "reject-label",
+          "reflectToAttr": false,
+          "docs": "Dismiss the proposed rewrite.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Reject suggestion'"
+            }
+          ],
+          "default": "'Reject suggestion'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "rewriteLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "rewrite-label",
+          "reflectToAttr": false,
+          "docs": "Name of the proposed side of the comparison.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Suggested rewrite'"
+            }
+          ],
+          "default": "'Suggested rewrite'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "shorterLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "shorter-label",
+          "reflectToAttr": false,
+          "docs": "Default action to reduce length.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Make it shorter'"
+            }
+          ],
+          "default": "'Make it shorter'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "stopLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "stop-label",
+          "reflectToAttr": false,
+          "docs": "Name of the stop request.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Stop'"
+            }
+          ],
+          "default": "'Stop'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "suggestion",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string | undefined",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": true,
+          "attr": "suggestion",
+          "reflectToAttr": false,
+          "docs": "Proposed plain-text rewrite. An empty string proposes clearing the field.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "target",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "for",
+          "reflectToAttr": false,
+          "docs": "ID of a same-root field with a string value and a read-only property.",
+          "docsTags": [
+            {
+              "name": "format",
+              "text": "idref"
+            },
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "toneLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "tone-label",
+          "reflectToAttr": false,
+          "docs": "Default action to change tone.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Change tone'"
+            }
+          ],
+          "default": "'Change tone'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "translateLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "translate-label",
+          "reflectToAttr": false,
+          "docs": "Default action to translate a draft.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Translate'"
+            }
+          ],
+          "default": "'Translate'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "version",
+          "type": "number | undefined",
+          "complexType": {
+            "original": "number",
+            "resolved": "number | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "version",
+          "reflectToAttr": false,
+          "docs": "One-based active version for application-managed history. Omit to use the newest.",
+          "docsTags": [
+            {
+              "name": "minimum",
+              "text": "1"
+            }
+          ],
+          "values": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "versionLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "version-label",
+          "reflectToAttr": false,
+          "docs": "History announcement. The positions replace {version} and {total}.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Version {version} of {total}'"
+            }
+          ],
+          "default": "'Version {version} of {total}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "versions",
+          "type": "number | readonly string[] | string | undefined",
+          "complexType": {
+            "original": "readonly string[] | number | string",
+            "resolved": "number | readonly string[] | string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "versions",
+          "reflectToAttr": false,
+          "docs": "Prior versions in order, or a count for application-managed history. HTML accepts JSON.",
+          "docsTags": [
+            {
+              "name": "attributeType",
+              "text": "string"
+            }
+          ],
+          "values": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "readonly string[]"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "writingLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "writing-label",
+          "reflectToAttr": false,
+          "docs": "Live status while the application writes.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Writing…'"
+            }
+          ],
+          "default": "'Writing…'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [
+        {
+          "event": "ki-writing-accept",
+          "detail": "{ value: string; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ value: string }",
+            "resolved": "{ value: string; }",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "The writer accepted a suggestion, which was applied to the editor.",
+          "docsTags": []
+        },
+        {
+          "event": "ki-writing-action",
+          "detail": "{ id: string; option?: string; value: string; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ id: string; option?: string; value: string }",
+            "resolved": "{ id: string; option?: string; value: string; }",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "The writer requests an action with the current draft and optional choice.",
+          "docsTags": []
+        },
+        {
+          "event": "ki-writing-reject",
+          "detail": "{ value: string; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ value: string }",
+            "resolved": "{ value: string; }",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "The writer dismissed a suggestion.",
+          "docsTags": []
+        },
+        {
+          "event": "ki-writing-stop",
+          "detail": "void",
+          "bubbles": true,
+          "complexType": {
+            "original": "void",
+            "resolved": "void",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "The writer requests cancellation of the current operation.",
+          "docsTags": []
+        },
+        {
+          "event": "ki-writing-version",
+          "detail": "{ version: number; value?: string; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ version: number; value?: string }",
+            "resolved": "{ version: number; value?: string; }",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Reports the one-based version chosen or requested from the application.",
+          "docsTags": []
+        }
+      ],
+      "listeners": [],
+      "styles": [],
+      "slots": [],
+      "parts": [
+        {
+          "name": "comparison",
+          "docs": "Text of the original and suggested rewrite."
+        },
+        {
+          "name": "toolbar",
+          "docs": "Writing actions, work status and version controls."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [
+        "ki-spinner",
+        "ki-button",
+        "ki-icon",
+        "ki-icon-button",
+        "ki-menu",
+        "ki-menu-item",
+        "ki-ai-label"
+      ],
+      "dependencyGraph": {
+        "ki-writing-assistant": [
+          "ki-spinner",
+          "ki-button",
+          "ki-icon",
+          "ki-icon-button",
+          "ki-menu",
+          "ki-menu-item",
+          "ki-ai-label"
+        ],
+        "ki-menu": [
+          "ki-icon"
+        ],
+        "ki-ai-label": [
+          "ki-icon"
+        ]
+      },
+      "cssProperties": [
+        {
+          "name": "--ki-button-sm-radius",
+          "description": "Corner radius for sm buttons, linked to the component radius scale.",
+          "default": "var(--ki-radius-component-sm)",
+          "material3Default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-layout-rule-width",
+          "description": "The width of a hairline rule separating adjacent content.",
+          "default": "var(--ki-size-border-hairline)"
+        },
+        {
+          "name": "--ki-layout-spacing-md",
+          "description": "The md spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-md)"
+        },
+        {
+          "name": "--ki-layout-spacing-xs",
+          "description": "The xs spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-xs)"
+        },
+        {
+          "name": "--ki-text-med-em",
+          "description": "semantic color for text med em.",
+          "default": "light-dark(#5e5953,#bfbcb6)",
+          "material3Default": "light-dark(#49454f,#cac4d0)"
+        },
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
+        },
+        {
+          "name": "--ki-typography-family-mono",
+          "description": "semantic font family for typography family mono.",
+          "default": "var(--ki-font-family-mono)"
+        },
+        {
+          "name": "--ki-typography-line-height-body-1",
+          "description": "semantic dimension for typography line height body 1.",
+          "default": "var(--ki-font-line-height-body-1)"
+        },
+        {
+          "name": "--ki-typography-size-caption-2",
+          "description": "semantic dimension for typography size caption 2.",
+          "default": "var(--ki-font-size-caption-2)"
+        },
+        {
+          "name": "--ki-typography-visually-hidden-size",
+          "description": "Nonzero edge for clipped text available to assistive technology.",
+          "default": "var(--ki-size-border-hairline)"
+        },
+        {
+          "name": "--ki-typography-weight-body-medium",
+          "description": "semantic font weight for typography weight body medium.",
+          "default": "var(--ki-font-weight-body-medium)"
+        },
+        {
+          "name": "--ki-typography-weight-body-semibold",
+          "description": "semantic font weight for typography weight body semibold.",
+          "default": "var(--ki-font-weight-body-semibold)"
+        },
+        {
+          "name": "--ki-writing-assistant-hairline-color",
+          "description": "Hairline color.",
+          "default": "var(--ki-outline-low-em)"
+        },
+        {
+          "name": "--ki-writing-assistant-original-bg",
+          "description": "Original bg.",
+          "default": "var(--ki-surface-s2)"
+        },
+        {
+          "name": "--ki-writing-assistant-original-fg",
+          "description": "Original fg.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-writing-assistant-rewrite-bg",
+          "description": "Rewrite bg.",
+          "default": "var(--ki-list-item-selected-bg)"
+        },
+        {
+          "name": "--ki-writing-assistant-rewrite-fg",
+          "description": "Rewrite fg.",
+          "default": "var(--ki-list-item-selected-fg)"
+        },
+        {
+          "name": "--ki-writing-assistant-toolbar-bg",
+          "description": "Toolbar bg.",
+          "default": "var(--ki-surface-s0)"
+        },
+        {
+          "name": "--ki-writing-assistant-toolbar-fg",
+          "description": "Toolbar fg.",
+          "default": "var(--ki-text-high-em)"
+        }
+      ]
     }
   ],
   "typeLibrary": {
@@ -59645,6 +63575,11 @@
       "docstring": "",
       "path": "src/components/ki-tree/ki-tree.tsx"
     },
+    "src/components/ki-voice-input/ki-voice-input.tsx::KiVoiceInputState": {
+      "declaration": "export type KiVoiceInputState = 'idle' | 'permission' | 'listening' | 'transcribing' | 'denied';",
+      "docstring": "",
+      "path": "src/components/ki-voice-input/ki-voice-input.tsx"
+    },
     "src/components/ki-alert/ki-alert.tone.ts::KiAlertTone": {
       "declaration": "export type KiAlertTone = 'neutral' | 'success' | 'danger' | 'info' | 'warning';",
       "docstring": "",
@@ -59659,6 +63594,21 @@
       "declaration": "export type ComboboxFilter = 'contains' | 'starts-with' | 'none';",
       "docstring": "",
       "path": "src/components/ki-combobox/ki-combobox.options.ts"
+    },
+    "src/components/ki-stack-trace/ki-stack-trace.model.ts::KiStackFrameLocation": {
+      "declaration": "export interface KiStackFrameLocation {\n  file: string;\n  line: number;\n  column: number;\n}",
+      "docstring": "Parsed source location passed to the host's source-link resolver.",
+      "path": "src/components/ki-stack-trace/ki-stack-trace.model.ts"
+    },
+    "src/components/ki-test-results/ki-test-results.model.ts::KiTestSuite": {
+      "declaration": "export interface KiTestSuite {\n  name: string;\n  tests: readonly KiTestResult[];\n  duration?: number;\n}",
+      "docstring": "Named set of tests with an optional duration in milliseconds.",
+      "path": "src/components/ki-test-results/ki-test-results.model.ts"
+    },
+    "src/components/ki-test-results/ki-test-results.model.ts::KiTestSummary": {
+      "declaration": "export interface KiTestSummary {\n  passed: number;\n  failed: number;\n  skipped: number;\n  duration?: number;\n}",
+      "docstring": "Totals across the run with an optional duration in milliseconds.",
+      "path": "src/components/ki-test-results/ki-test-results.model.ts"
     },
     "src/components/ki-timeline/ki-timeline.time.ts::TimelineOrder": {
       "declaration": "export type TimelineOrder = 'newest-first' | 'oldest-first';",
@@ -59684,6 +63634,16 @@
       "declaration": "export interface KiToastShowOptions {\n  /** One action, rendered as a ghost `ki-button size=\"sm\"`; its click calls `onClick`. */\n  action?: { label: string; onClick?: (event: MouseEvent) => void };\n  /** Shows the dismiss button; `true` by default. */\n  dismissible?: boolean;\n  /** Milliseconds before the toast leaves on its own; see `ki-toast`'s `duration`. */\n  duration?: number;\n  /** The message text. */\n  message: string;\n  /** The optional bold first line. */\n  title?: string;\n  /** `neutral` (default), `info`, `success`, `warning` or `danger`. */\n  tone?: string;\n}",
       "docstring": "What `show()` turns into a toast (spec 049 FR-018).",
       "path": "src/components/ki-toaster/ki-toaster.show.ts"
+    },
+    "src/components/ki-transcript/ki-transcript.model.ts::KiTranscriptSegment": {
+      "declaration": "export interface KiTranscriptSegment {\n  start: number;\n  end: number;\n  speaker?: string;\n  text: string;\n}",
+      "docstring": "A spoken cue and its time range, in seconds.",
+      "path": "src/components/ki-transcript/ki-transcript.model.ts"
+    },
+    "src/components/ki-writing-assistant/ki-writing-assistant.model.ts::KiWritingAction": {
+      "declaration": "export interface KiWritingAction extends KiWritingOption {\n  options?: readonly KiWritingOption[];\n}",
+      "docstring": "A writing action that can offer a second level of choices.",
+      "path": "src/components/ki-writing-assistant/ki-writing-assistant.model.ts"
     }
   }
 }

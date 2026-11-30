@@ -1,0 +1,617 @@
+{
+  "component": {
+    "attributes": {
+      "all-label": {
+        "default": "'All'",
+        "deprecatedSince": null,
+        "description": "Shows every test.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "duration-label": {
+        "default": "'{ms} ms'",
+        "deprecatedSince": null,
+        "description": "Duration label. The value in milliseconds replaces {ms}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "empty-label": {
+        "default": "'No matching tests'",
+        "deprecatedSince": null,
+        "description": "Empty suite filter result.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "expected-label": {
+        "default": "'Expected'",
+        "deprecatedSince": null,
+        "description": "Label for the expected value of a failed assertion.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "failed-filter-label": {
+        "default": "'Failed'",
+        "deprecatedSince": null,
+        "description": "Failed filter label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "failed-label": {
+        "default": "'failed'",
+        "deprecatedSince": null,
+        "description": "Failed status text.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "filters-label": {
+        "default": "'Filter test results'",
+        "deprecatedSince": null,
+        "description": "Accessible filter group name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "heading": {
+        "default": "'Test run'",
+        "deprecatedSince": null,
+        "description": "Visible report title.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "passed-filter-label": {
+        "default": "'Passed'",
+        "deprecatedSince": null,
+        "description": "Passed filter label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "passed-label": {
+        "default": "'passed'",
+        "deprecatedSince": null,
+        "description": "Passed status text.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "received-label": {
+        "default": "'Received'",
+        "deprecatedSince": null,
+        "description": "Label for the received value of a failed assertion.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "rerun-label": {
+        "default": "'Re-run failed'",
+        "deprecatedSince": null,
+        "description": "Request to rerun failed tests.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "runner": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Runner name displayed after the report heading.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "skipped-filter-label": {
+        "default": "'Skipped'",
+        "deprecatedSince": null,
+        "description": "Skipped filter label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "skipped-label": {
+        "default": "'skipped'",
+        "deprecatedSince": null,
+        "description": "Skipped status text.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "suites": {
+        "default": "'[]'",
+        "deprecatedSince": null,
+        "description": "Suites and tests. HTML accepts a JSON array.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "summary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Optional explicit totals. HTML accepts a JSON object.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "summary-label": {
+        "default": "'Summary'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the totals.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-button-sm-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for sm buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-body-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the card component for body padding.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "12px gap between card regions. Material 3 uses zero.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-rule-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The width of a hairline rule separating adjacent content.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-md": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The md spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xxs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xxs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-low-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for outline low em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-progress-linear-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the progress component for linear radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-progress-track-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the progress component for track color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-s2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface s2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-test-results-danger-mark-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Danger mark color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-test-results-failure-danger-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Failure danger bg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-test-results-failure-danger-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Failure danger fg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-test-results-panel-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Panel bg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-test-results-panel-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Panel fg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-test-results-panel-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Panel radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-test-results-skipped-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Skipped color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-test-results-success-mark-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Success mark color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-danger-high-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text danger high em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-med-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text med em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-success-high-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text success high em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-mono": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family mono.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-caption-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-medium": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body medium.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "Summarizes a test run with filterable suites and readable assertion details.",
+    "events": {
+      "ki-rerun-failed": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The reader requests that the application rerun the failed tests.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<void>"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "bar": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Visual distribution of the counts.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "failure": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "A failed row and its details.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "panel": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Outer test report.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "test": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "A test row.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "totals": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Status counts.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "allLabel": {
+        "default": "'All'",
+        "deprecatedSince": null,
+        "description": "Shows every test.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "durationLabel": {
+        "default": "'{ms} ms'",
+        "deprecatedSince": null,
+        "description": "Duration label. The value in milliseconds replaces {ms}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "emptyLabel": {
+        "default": "'No matching tests'",
+        "deprecatedSince": null,
+        "description": "Empty suite filter result.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "expectedLabel": {
+        "default": "'Expected'",
+        "deprecatedSince": null,
+        "description": "Label for the expected value of a failed assertion.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "failedFilterLabel": {
+        "default": "'Failed'",
+        "deprecatedSince": null,
+        "description": "Failed filter label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "failedLabel": {
+        "default": "'failed'",
+        "deprecatedSince": null,
+        "description": "Failed status text.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "filtersLabel": {
+        "default": "'Filter test results'",
+        "deprecatedSince": null,
+        "description": "Accessible filter group name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "heading": {
+        "default": "'Test run'",
+        "deprecatedSince": null,
+        "description": "Visible report title.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "passedFilterLabel": {
+        "default": "'Passed'",
+        "deprecatedSince": null,
+        "description": "Passed filter label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "passedLabel": {
+        "default": "'passed'",
+        "deprecatedSince": null,
+        "description": "Passed status text.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "receivedLabel": {
+        "default": "'Received'",
+        "deprecatedSince": null,
+        "description": "Label for the received value of a failed assertion.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "rerunLabel": {
+        "default": "'Re-run failed'",
+        "deprecatedSince": null,
+        "description": "Request to rerun failed tests.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "resolveFrameHref": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Host-only callback creates source viewer links for nested traces.",
+        "replacement": null,
+        "required": false,
+        "type": "((frame: KiStackFrameLocation) => string | undefined) | undefined"
+      },
+      "runner": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Runner name displayed after the report heading.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "skippedFilterLabel": {
+        "default": "'Skipped'",
+        "deprecatedSince": null,
+        "description": "Skipped filter label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "skippedLabel": {
+        "default": "'skipped'",
+        "deprecatedSince": null,
+        "description": "Skipped status text.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "suites": {
+        "default": "'[]'",
+        "deprecatedSince": null,
+        "description": "Suites and tests. HTML accepts a JSON array.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly KiTestSuite[] | string"
+      },
+      "summary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Optional explicit totals. HTML accepts a JSON object.",
+        "replacement": null,
+        "required": false,
+        "type": "KiTestSummary | string | undefined"
+      },
+      "summaryLabel": {
+        "default": "'Summary'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the totals.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {}
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-test-results.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-test-results.d.ts",
+    "symbols": {
+      "KiTestResults": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiTestResults extends Components.KiTestResults, HTMLElement {\n}\nexport const KiTestResults: {\n    prototype: KiTestResults;\n    new (): KiTestResults;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-test-results.js"
+  }
+}

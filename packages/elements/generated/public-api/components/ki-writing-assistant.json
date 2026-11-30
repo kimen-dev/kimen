@@ -1,0 +1,681 @@
+{
+  "component": {
+    "attributes": {
+      "accept-label": {
+        "default": "'Accept suggestion'",
+        "deprecatedSince": null,
+        "description": "Apply the proposed rewrite.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "actions": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Available writing actions and optional tone or translation choices. HTML accepts a JSON array.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "ai-label": {
+        "default": "'AI'",
+        "deprecatedSince": null,
+        "description": "Visible provenance label on an accepted rewrite.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "ai-popover-label": {
+        "default": "'About this content'",
+        "deprecatedSince": null,
+        "description": "Name of the provenance popover.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "ai-trigger-label": {
+        "default": "'AI-generated: about this content'",
+        "deprecatedSince": null,
+        "description": "Accessible provenance description.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "back-label": {
+        "default": "'Back to writing actions'",
+        "deprecatedSince": null,
+        "description": "Return to the available actions from the choice menu.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "fix-label": {
+        "default": "'Fix spelling and grammar'",
+        "deprecatedSince": null,
+        "description": "Default action to correct writing.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "for": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "ID of a same-root field with a string value and a read-only property.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "friendly-label": {
+        "default": "'Friendly'",
+        "deprecatedSince": null,
+        "description": "A tone choice.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "improve-label": {
+        "default": "'Improve writing'",
+        "deprecatedSince": null,
+        "description": "Default action to improve a draft.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "loading": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Lock the attached editor while the application prepares a suggestion.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "menu-label": {
+        "default": "'Writing assistant'",
+        "deprecatedSince": null,
+        "description": "Name of the writing actions menu.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "next-label": {
+        "default": "'Next version'",
+        "deprecatedSince": null,
+        "description": "Name of the forwards history request.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "original-label": {
+        "default": "'Original'",
+        "deprecatedSince": null,
+        "description": "Name of the original side of the comparison.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "previous-label": {
+        "default": "'Previous version'",
+        "deprecatedSince": null,
+        "description": "Name of the backwards history request.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "professional-label": {
+        "default": "'Professional'",
+        "deprecatedSince": null,
+        "description": "A tone choice.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "reject-label": {
+        "default": "'Reject suggestion'",
+        "deprecatedSince": null,
+        "description": "Dismiss the proposed rewrite.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "rewrite-label": {
+        "default": "'Suggested rewrite'",
+        "deprecatedSince": null,
+        "description": "Name of the proposed side of the comparison.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "shorter-label": {
+        "default": "'Make it shorter'",
+        "deprecatedSince": null,
+        "description": "Default action to reduce length.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "stop-label": {
+        "default": "'Stop'",
+        "deprecatedSince": null,
+        "description": "Name of the stop request.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "suggestion": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Proposed plain-text rewrite. An empty string proposes clearing the field.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "tone-label": {
+        "default": "'Change tone'",
+        "deprecatedSince": null,
+        "description": "Default action to change tone.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "translate-label": {
+        "default": "'Translate'",
+        "deprecatedSince": null,
+        "description": "Default action to translate a draft.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "version": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "One-based active version for application-managed history. Omit to use the newest.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "version-label": {
+        "default": "'Version {version} of {total}'",
+        "deprecatedSince": null,
+        "description": "History announcement. The positions replace {version} and {total}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "versions": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Prior versions in order, or a count for application-managed history. HTML accepts JSON.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "writing-label": {
+        "default": "'Writing…'",
+        "deprecatedSince": null,
+        "description": "Live status while the application writes.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-button-sm-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for sm buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-rule-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The width of a hairline rule separating adjacent content.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-md": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The md spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-med-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text med em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-mono": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family mono.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-caption-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-visually-hidden-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Nonzero edge for clipped text available to assistive technology.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-medium": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body medium.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-semibold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body semibold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-writing-assistant-hairline-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Hairline color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-writing-assistant-original-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Original bg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-writing-assistant-original-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Original fg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-writing-assistant-rewrite-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Rewrite bg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-writing-assistant-rewrite-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Rewrite fg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-writing-assistant-toolbar-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Toolbar bg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-writing-assistant-toolbar-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Toolbar fg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "An editor-side toolbar for requesting, reviewing and revisiting rewrites.",
+    "events": {
+      "ki-writing-accept": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The writer accepted a suggestion, which was applied to the editor.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ value: string }>"
+      },
+      "ki-writing-action": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The writer requests an action with the current draft and optional choice.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ id: string; option?: string; value: string }>"
+      },
+      "ki-writing-reject": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The writer dismissed a suggestion.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ value: string }>"
+      },
+      "ki-writing-stop": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The writer requests cancellation of the current operation.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<void>"
+      },
+      "ki-writing-version": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Reports the one-based version chosen or requested from the application.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ version: number; value?: string }>"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "comparison": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Text of the original and suggested rewrite.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "toolbar": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Writing actions, work status and version controls.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "acceptLabel": {
+        "default": "'Accept suggestion'",
+        "deprecatedSince": null,
+        "description": "Apply the proposed rewrite.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "actions": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Available writing actions and optional tone or translation choices. HTML accepts a JSON array.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly KiWritingAction[] | string | undefined"
+      },
+      "aiLabel": {
+        "default": "'AI'",
+        "deprecatedSince": null,
+        "description": "Visible provenance label on an accepted rewrite.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "aiPopoverLabel": {
+        "default": "'About this content'",
+        "deprecatedSince": null,
+        "description": "Name of the provenance popover.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "aiTriggerLabel": {
+        "default": "'AI-generated: about this content'",
+        "deprecatedSince": null,
+        "description": "Accessible provenance description.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "backLabel": {
+        "default": "'Back to writing actions'",
+        "deprecatedSince": null,
+        "description": "Return to the available actions from the choice menu.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "fixLabel": {
+        "default": "'Fix spelling and grammar'",
+        "deprecatedSince": null,
+        "description": "Default action to correct writing.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "friendlyLabel": {
+        "default": "'Friendly'",
+        "deprecatedSince": null,
+        "description": "A tone choice.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "improveLabel": {
+        "default": "'Improve writing'",
+        "deprecatedSince": null,
+        "description": "Default action to improve a draft.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "loading": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Lock the attached editor while the application prepares a suggestion.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "menuLabel": {
+        "default": "'Writing assistant'",
+        "deprecatedSince": null,
+        "description": "Name of the writing actions menu.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "nextLabel": {
+        "default": "'Next version'",
+        "deprecatedSince": null,
+        "description": "Name of the forwards history request.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "originalLabel": {
+        "default": "'Original'",
+        "deprecatedSince": null,
+        "description": "Name of the original side of the comparison.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "previousLabel": {
+        "default": "'Previous version'",
+        "deprecatedSince": null,
+        "description": "Name of the backwards history request.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "professionalLabel": {
+        "default": "'Professional'",
+        "deprecatedSince": null,
+        "description": "A tone choice.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "rejectLabel": {
+        "default": "'Reject suggestion'",
+        "deprecatedSince": null,
+        "description": "Dismiss the proposed rewrite.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "rewriteLabel": {
+        "default": "'Suggested rewrite'",
+        "deprecatedSince": null,
+        "description": "Name of the proposed side of the comparison.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "shorterLabel": {
+        "default": "'Make it shorter'",
+        "deprecatedSince": null,
+        "description": "Default action to reduce length.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "stopLabel": {
+        "default": "'Stop'",
+        "deprecatedSince": null,
+        "description": "Name of the stop request.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "suggestion": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Proposed plain-text rewrite. An empty string proposes clearing the field.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "target": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "ID of a same-root field with a string value and a read-only property.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "toneLabel": {
+        "default": "'Change tone'",
+        "deprecatedSince": null,
+        "description": "Default action to change tone.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "translateLabel": {
+        "default": "'Translate'",
+        "deprecatedSince": null,
+        "description": "Default action to translate a draft.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "version": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "One-based active version for application-managed history. Omit to use the newest.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "versionLabel": {
+        "default": "'Version {version} of {total}'",
+        "deprecatedSince": null,
+        "description": "History announcement. The positions replace {version} and {total}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "versions": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Prior versions in order, or a count for application-managed history. HTML accepts JSON.",
+        "replacement": null,
+        "required": false,
+        "type": "number | readonly string[] | string | undefined"
+      },
+      "writingLabel": {
+        "default": "'Writing…'",
+        "deprecatedSince": null,
+        "description": "Live status while the application writes.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {}
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-writing-assistant.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-writing-assistant.d.ts",
+    "symbols": {
+      "KiWritingAssistant": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiWritingAssistant extends Components.KiWritingAssistant, HTMLElement {\n}\nexport const KiWritingAssistant: {\n    prototype: KiWritingAssistant;\n    new (): KiWritingAssistant;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-writing-assistant.js"
+  }
+}

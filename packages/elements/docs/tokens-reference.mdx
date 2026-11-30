@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 571 semantic and 2647
+The value tables list 571 semantic and 2679
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -3260,6 +3260,14 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-spinner-stroke-lg` | `3px` | Stroke width of the large ring. |
 | `--ki-spinner-track` | `rgba(0, 0, 0, 0.48)` | Ink of the ring track. |
 
+### `ki-stack-trace`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-stack-trace-frame-fg` | `#181613` | Frame fg. |
+| `--ki-stack-trace-internal-fg` | `#5e5953` | Internal fg. |
+| `--ki-stack-trace-mono` | `'JetBrains Mono', ui-monospace, monospace` | Mono. |
+
 ### `ki-stat`
 
 | Token | Value (onmars light) | Description |
@@ -3598,6 +3606,19 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-tabs-xl-gap` | `2rem` | dimension used by the tabs component for the xl gap between tabs (Tab-nav 10048:1249 xl binds Space/10xl, 32px). |
 | `--ki-tabs-xs-gap` | `1.25rem` | dimension used by the tabs component for the xs gap between tabs (Tab-nav 10048:1249 xs binds Space/5xl, 20px). |
 
+### `ki-test-results`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-test-results-danger-mark-color` | `#cc1b48` | Danger mark color. |
+| `--ki-test-results-failure-danger-bg` | `#ffebeb` | Failure danger bg. |
+| `--ki-test-results-failure-danger-fg` | `#c21a45` | Failure danger fg. |
+| `--ki-test-results-panel-bg` | `#ffffff` | Panel bg. |
+| `--ki-test-results-panel-fg` | `#181613` | Panel fg. |
+| `--ki-test-results-panel-radius` | `14px` | Panel radius. |
+| `--ki-test-results-skipped-color` | `rgba(24, 22, 19, 0.16)` | Skipped color. |
+| `--ki-test-results-success-mark-color` | `#2c6a2b` | Success mark color. |
+
 ### `ki-textarea`
 
 | Token | Value (onmars light) | Description |
@@ -3913,6 +3934,18 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-top-nav-trigger-radius` | `10px` | Corner radius of the navigation and overflow menu trigger. |
 | `--ki-top-nav-wrap-padding-block-end` | `0.5rem` | Padding below the wrapped links row. |
 
+### `ki-transcript`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-transcript-cue-hover-color` | `#f3f0eb` | Cue hover color. |
+| `--ki-transcript-current-bg` | `#ffebe5` | Current bg. |
+| `--ki-transcript-current-fg` | `#9a3715` | Current fg. |
+| `--ki-transcript-panel-bg` | `#ffffff` | Panel bg. |
+| `--ki-transcript-panel-fg` | `#181613` | Panel fg. |
+| `--ki-transcript-panel-radius` | `14px` | Panel radius. |
+| `--ki-transcript-time-link-color` | `#ad411c` | Time link color. |
+
 ### `ki-tree`
 
 | Token | Value (onmars light) | Description |
@@ -3968,6 +4001,30 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-video-scrim-color` | `rgba(0, 0, 0, 0.05)` | Scheme-aware tint behind the play control, with 5% black in light mode and 5% white in dark mode. |
 | `--ki-video-scrim-padding` | `1rem` | dimension used by the video component for the scrim clearance around the play container: Space/3xl, the exact variable bound as the Size=md Play halo padding (16px on every side). |
 | `--ki-video-scrim-radius` | `28px` | 28px corner radius of the scrim behind the play control. |
+
+### `ki-voice-input`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-voice-input-meter-fill-color` | `#ad411c` | Meter fill color. |
+| `--ki-voice-input-meter-track-color` | `#ebe7e1` | Meter track color. |
+| `--ki-voice-input-recording-bg` | `#f3f0eb` | Recording bg. |
+| `--ki-voice-input-recording-danger-dot-color` | `#cc1b48` | Recording danger dot color. |
+| `--ki-voice-input-recording-fg` | `#181613` | Recording fg. |
+| `--ki-voice-input-recording-radius` | `10px` | Recording radius. |
+| `--ki-voice-input-status-fg` | `#5e5953` | Status fg. |
+
+### `ki-writing-assistant`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-writing-assistant-hairline-color` | `rgba(24, 22, 19, 0.1)` | Hairline color. |
+| `--ki-writing-assistant-original-bg` | `#f3f0eb` | Original bg. |
+| `--ki-writing-assistant-original-fg` | `#181613` | Original fg. |
+| `--ki-writing-assistant-rewrite-bg` | `#ffebe5` | Rewrite bg. |
+| `--ki-writing-assistant-rewrite-fg` | `#9a3715` | Rewrite fg. |
+| `--ki-writing-assistant-toolbar-bg` | `#ffffff` | Toolbar bg. |
+| `--ki-writing-assistant-toolbar-fg` | `#181613` | Toolbar fg. |
 
 ## Preference modes
 
