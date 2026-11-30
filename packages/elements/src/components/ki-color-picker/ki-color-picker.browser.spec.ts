@@ -1,6 +1,6 @@
 // @spec:219-ki-color-picker
 import tokensCss from '@kimen/tokens/css?raw';
-import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-color-picker.js';
@@ -46,33 +46,49 @@ it('S1: opening the trigger and choosing a swatch updates the colour once', asyn
   expect(changes).toEqual(['#1a9a8a']);
 });
 
-it('S2: arrows control the independent brightness and saturation dimensions', async () => {
+it('S2: ArrowUp increases each focused slider independently', async () => {
   mount();
-  const area = page.getByRole('slider', { name: 'Saturation and brightness' });
-  await expect.element(area).toHaveAttribute('aria-valuetext', 'Saturation 80%, brightness 74%');
-  (area.element() as HTMLElement).focus();
+  const saturation = page.getByRole('slider', { name: 'Saturation', exact: true });
+  const brightness = page.getByRole('slider', { name: 'Brightness', exact: true });
+  await expect.element(saturation).toHaveAttribute('aria-valuenow', '80');
+  await expect.element(brightness).toHaveAttribute('aria-valuenow', '74');
+  (brightness.element() as HTMLElement).focus();
   await userEvent.keyboard('{ArrowUp}');
-  await expect.element(area).toHaveAttribute('aria-valuetext', 'Saturation 80%, brightness 76%');
-  await userEvent.keyboard('{ArrowLeft}');
-  await expect.element(area).toHaveAttribute('aria-valuetext', 'Saturation 78%, brightness 76%');
+  await expect.element(brightness).toHaveAttribute('aria-valuenow', '76');
+  await expect.element(saturation).toHaveAttribute('aria-valuenow', '80');
+  (saturation.element() as HTMLElement).focus();
+  await userEvent.keyboard('{ArrowUp}');
+  await expect.element(saturation).toHaveAttribute('aria-valuenow', '82');
+  await expect.element(brightness).toHaveAttribute('aria-valuenow', '76');
 });
 
-it('S3: the colour editor has two named sliders and pressed swatches', async () => {
+it('S3: the colour editor has three named sliders and pressed swatches', async () => {
   mount();
-  await expect.element(page.getByRole('slider', { name: 'Hue' })).toBeVisible();
-  await expect
-    .element(page.getByRole('slider', { name: 'Saturation and brightness' }))
-    .toBeVisible();
+  for (const name of ['Hue', 'Saturation', 'Brightness']) {
+    await expect.element(page.getByRole('slider', { name, exact: true })).toBeVisible();
+  }
   await expect
     .element(page.getByRole('button', { name: '#bc4c26' }))
     .toHaveAttribute('aria-pressed', 'true');
   await expectAccessible(fixture);
 });
 
-it('S4: a selected colour is included in native form data', async () => {
-  const { form } = mount();
+it('S4: native submission blocks a missing required colour and includes a chosen colour', async () => {
+  const { picker, form } = mount();
+  picker.value = '';
+  picker.required = true;
+  const submitted: FormData[] = [];
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    submitted.push(new FormData(form));
+  });
+  await expect.element(page.getByRole('button', { name: '#1a9a8a' })).toBeVisible();
+  form.requestSubmit();
+  expect(submitted).toHaveLength(0);
+  expect(form.checkValidity()).toBe(false);
   await page.getByRole('button', { name: '#1a9a8a' }).click();
-  expect(new FormData(form).get('accent')).toBe('#1a9a8a');
+  form.requestSubmit();
+  expect(submitted.map((data) => data.get('accent'))).toEqual(['#1a9a8a']);
 });
 
 it('S5: the trigger border follows its component token', async () => {
@@ -113,4 +129,69 @@ it('blocks native validity for malformed text and omits disabled values', async 
   picker.disabled = true;
   expect(form.checkValidity()).toBe(true);
   expect(new FormData(form).has('accent')).toBe(false);
+});
+
+it('clears removed value and palette attributes and updates required validity', async () => {
+  const { picker, form } = mount();
+  picker.setAttribute('value', '#1a9a8a');
+  picker.setAttribute('swatches', '#1a9a8a,#bc4c26');
+  picker.required = true;
+  await expect.element(page.getByRole('button', { name: '#1a9a8a' })).toBeVisible();
+  expect(new FormData(form).get('accent')).toBe('#1a9a8a');
+  picker.removeAttribute('value');
+  picker.removeAttribute('swatches');
+  await expect.element(page.getByRole('button', { name: '#1a9a8a' })).not.toBeInTheDocument();
+  expect(new FormData(form).has('accent')).toBe(false);
+  expect(form.checkValidity()).toBe(false);
+});
+
+it('restores a cleared optional colour and discards a draft when restoring the same colour', async () => {
+  const { picker, form } = mount();
+  const entry = page.getByRole('textbox', { name: 'Hex or OKLCH' });
+  const changes = vi.fn();
+  picker.addEventListener('ki-change', changes);
+  const restore = (
+    picker as HTMLKiColorPickerElement & {
+      formStateRestoreCallback(state: string): void;
+    }
+  ).formStateRestoreCallback.bind(picker);
+  await entry.fill('bad colour');
+  await userEvent.keyboard('{Enter}');
+  expect(form.checkValidity()).toBe(false);
+  restore('#bc4c26');
+  await expect.element(entry).toHaveValue('#bc4c26');
+  expect(form.checkValidity()).toBe(true);
+  restore('');
+  await expect.element(entry).toHaveValue('');
+  expect(new FormData(form).has('accent')).toBe(false);
+  expect(changes).not.toHaveBeenCalled();
+});
+
+it('omits a disabled fieldset colour and restores it when enabled again', async () => {
+  const { picker, form } = mount();
+  const fieldset = document.createElement('fieldset');
+  form.append(fieldset);
+  fieldset.append(picker);
+  await expect.element(page.getByRole('button', { name: '#bc4c26' })).toBeEnabled();
+  fieldset.disabled = true;
+  await expect.element(page.getByRole('button', { name: '#bc4c26' })).toBeDisabled();
+  expect(new FormData(form).has('accent')).toBe(false);
+  fieldset.disabled = false;
+  await expect.element(page.getByRole('button', { name: '#bc4c26' })).toBeEnabled();
+  expect(new FormData(form).get('accent')).toBe('#bc4c26');
+});
+
+it('recommitting the same serialized OKLCH colour is silent and idempotent', async () => {
+  const { picker } = mount();
+  picker.format = 'oklch';
+  const entry = page.getByRole('textbox', { name: 'Hex or OKLCH' });
+  await entry.fill('#000011');
+  await userEvent.keyboard('{Enter}');
+  const serialized = picker.value;
+  expect(serialized).toMatch(/^oklch/);
+  const changes = vi.fn();
+  picker.addEventListener('ki-change', changes);
+  await userEvent.keyboard('{Enter}');
+  expect(picker.value).toBe(serialized);
+  expect(changes).not.toHaveBeenCalled();
 });

@@ -7,14 +7,19 @@ Feature: Submit and reset a group of fields
     Then the submission includes City with value Madrid
 
   # S2
-  Scenario: The keyboard submits the form
-    Given a valid form with its Submit action focused
+  Scenario Outline: The keyboard submits the form from the action or a field
+    Given a valid form with <control> focused
     When the user presses Enter
     Then the form submits once
 
+    Examples:
+      | control           |
+      | the Submit action |
+      | the City field    |
+
   # S3
   Scenario: An invalid submission announces errors and focuses the first invalid field
-    Given a form with a required City left empty
+    Given a form with the required fields City and Postal code left empty
     When the user submits the form
     Then an error summary appears and focus moves to City
 

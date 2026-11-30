@@ -33,9 +33,6 @@
     "fullSheetPages": {
       "button": 23,
       "tenComponents": 21
-    },
-    "worstCase": {
-      "brotli": 12434
     }
   }
 }

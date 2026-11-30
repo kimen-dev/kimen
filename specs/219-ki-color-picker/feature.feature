@@ -7,16 +7,21 @@ Feature: Choose and submit a colour
     Then the new colour is #1a9a8a
 
   # S2
-  Scenario: Arrows control both dimensions of the colour area
-    Given an open picker with the saturation and brightness control focused
+  Scenario Outline: Each colour slider changes its own dimension
+    Given an open picker with the <axis> slider focused below its maximum
     When the user presses ArrowUp
-    Then the brightness increases
+    Then <axis> increases without changing <other>
+
+    Examples:
+      | axis       | other      |
+      | saturation | brightness |
+      | brightness | saturation |
 
   # S3
   Scenario: The colour controls expose their names and selection
     Given an open named picker with a selected swatch
     When the controls are inspected by assistive technology
-    Then both sliders have names and the selected swatch is pressed
+    Then the hue, saturation and brightness sliders have names and the selected swatch is pressed
 
   # S4
   Scenario: The current colour participates in a native form

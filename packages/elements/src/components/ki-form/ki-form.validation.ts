@@ -1,28 +1,22 @@
 import { focusThroughShadow } from '../../utils/shadow-focus';
+import { formControls } from './ki-form.owner';
 
-/** Ask all controls to reveal their own errors without opening native bubbles. */
+/** Reveal all errors and return their fields in native form order. */
 export function invalidFormFields(form: HTMLFormElement): HTMLElement[] {
-  const invalid: HTMLElement[] = [];
-  const remember = ({ target }: Event): void => {
-    if (target instanceof HTMLElement) invalid.push(target);
-  };
-  form.addEventListener('invalid', remember, true);
-  try {
-    form.checkValidity();
-  } finally {
-    form.removeEventListener('invalid', remember, true);
-  }
+  // Associated light-DOM controls can live outside the form's subtree.
+  // Fieldsets reflect their children's invalidity but are never invalid fields.
+  const invalid = Array.from(formControls(form)).filter(
+    (field): field is HTMLElement =>
+      field instanceof HTMLElement && field.matches(':invalid:not(fieldset)'),
+  );
+  HTMLFormElement.prototype.checkValidity.call(form);
   return invalid;
 }
 
-/** Controllers with slotted editors can own a validity anchor outside their shadow root. */
+/** Let each field's native validity anchor choose where focus belongs. */
 export function focusInvalidFormField(field: HTMLElement): void {
-  focusThroughShadow(field);
-  if (
-    !field.matches(':focus-within') &&
-    'reportValidity' in field &&
-    typeof field.reportValidity === 'function'
-  ) {
+  if ('reportValidity' in field && typeof field.reportValidity === 'function') {
     Reflect.apply(field.reportValidity, field, []);
   }
+  if (!field.matches(':focus-within')) focusThroughShadow(field);
 }

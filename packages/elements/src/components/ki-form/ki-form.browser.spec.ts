@@ -42,21 +42,29 @@ it('S1: submitting authored fields carries their values', async () => {
   expect(values).toEqual(['Madrid']);
 });
 
-it('S2: Enter submits through the action once', async () => {
+it.each(['field', 'action'])('S2: Enter on the %s submits once', async (from) => {
   const form = mount();
   let submissions = 0;
   form.addEventListener('ki-submit', () => {
     submissions++;
   });
-  const button = page.getByRole('button', { name: 'Submit' });
-  await expect.element(button).toBeVisible();
-  (button.element() as HTMLElement).focus();
+  const target =
+    from === 'field'
+      ? page.getByRole('textbox', { name: /City/ })
+      : page.getByRole('button', { name: 'Submit' });
+  await expect.element(target).toBeVisible();
+  (target.element() as HTMLElement).focus();
   await userEvent.keyboard('{Enter}');
   expect(submissions).toBe(1);
 });
 
 it('S3: an invalid form announces errors and focuses the first field', async () => {
   const form = mount('');
+  const postal = document.createElement('ki-input');
+  postal.label = 'Postal code';
+  postal.name = 'postal';
+  postal.required = true;
+  form.append(postal);
   let submissions = 0;
   form.addEventListener('ki-submit', () => {
     submissions++;
@@ -64,6 +72,8 @@ it('S3: an invalid form announces errors and focuses the first field', async () 
   await page.getByRole('button', { name: 'Submit' }).click();
   await expect.element(page.getByText('Check the following fields')).toBeVisible();
   await expect.element(page.getByRole('textbox', { name: /City/ })).toHaveFocus();
+  await page.getByRole('button', { name: 'Postal code' }).click();
+  await expect.element(page.getByRole('textbox', { name: /Postal code/ })).toHaveFocus();
   expect(submissions).toBe(0);
   await expectAccessible(fixture);
 });
@@ -82,7 +92,7 @@ it('S5: the field grid renders with the gap token', async () => {
   form.style.setProperty('--ki-form-gap', '19px');
   await expect
     .poll(() => {
-      const grid = form.querySelector('.form-fields');
+      const grid = form.shadowRoot?.querySelector('.form-fields');
       return grid && getComputedStyle(grid).columnGap;
     })
     .toBe('19px');
@@ -121,4 +131,96 @@ it('rejects fractions for schema integer fields', async () => {
   await page.getByRole('button', { name: 'Submit' }).click();
   await expect.element(page.getByText('Enter a whole number.')).toBeVisible();
   await expect.element(page.getByRole('spinbutton', { name: 'Count' })).toHaveFocus();
+});
+
+it('preserves authored native submit, validity and reset for fields named like form methods', async () => {
+  const form = document.createElement('ki-form');
+  form.innerHTML = `
+    <fieldset><input name="checkValidity" aria-label="City" required value="Madrid"></fieldset>
+    <input name="reset" aria-label="Country" value="Spain">
+    <button slot="actions" name="submitter" value="custom" type="submit">Save address</button>
+    <button slot="actions" type="reset">Reset address</button>
+  `;
+  fixture.append(form);
+  const submissions: FormData[] = [];
+  form.addEventListener('ki-submit', (event: CustomEvent<KiFormSubmission>) =>
+    submissions.push(event.detail.formData),
+  );
+  const field = page.getByRole('textbox', { name: 'City' });
+  await field.fill('');
+  await page.getByRole('button', { name: 'Save address' }).click();
+  await expect.element(field).toHaveFocus();
+  expect(submissions).toHaveLength(0);
+  await page.getByRole('button', { name: 'Reset address' }).click();
+  await expect.element(field).toHaveValue('Madrid');
+  await page.getByRole('button', { name: 'Save address' }).click();
+  expect([...(submissions[0] ?? [])]).toEqual([
+    ['checkValidity', 'Madrid'],
+    ['reset', 'Spain'],
+    ['submitter', 'custom'],
+  ]);
+});
+
+it('validates an integer beside a schema field named elements', async () => {
+  const form = document.createElement('ki-form');
+  form.schema = {
+    type: 'object',
+    properties: {
+      elements: { type: 'string', default: 'keep me' },
+      count: { type: 'integer', title: 'Count', default: 1.5 },
+    },
+  };
+  fixture.append(form);
+  const submissions: FormData[] = [];
+  form.addEventListener('ki-submit', (event: CustomEvent<KiFormSubmission>) =>
+    submissions.push(event.detail.formData),
+  );
+  const submit = page.getByRole('button', { name: 'Submit' });
+  await submit.click();
+  const count = page.getByRole('spinbutton', { name: 'Count' });
+  await expect.element(count).toHaveFocus();
+  expect(submissions).toHaveLength(0);
+  await count.fill('2');
+  await submit.click();
+  expect(submissions[0]?.get('elements')).toBe('keep me');
+  expect(submissions[0]?.get('count')).toBe('2');
+});
+
+it('blocks an unchanged prefill shorter than its schema allows', async () => {
+  const form = document.createElement('ki-form');
+  form.schema = {
+    type: 'object',
+    properties: { city: { type: 'string', title: 'City', minLength: 3 } },
+  };
+  form.value = { city: 'ab' };
+  const responses: KiFormResponse[] = [];
+  form.addEventListener('ki-respond', (event: CustomEvent<KiFormResponse>) =>
+    responses.push(event.detail),
+  );
+  fixture.append(form);
+  const submit = page.getByRole('button', { name: 'Submit' });
+  const city = page.getByRole('textbox', { name: 'City' });
+  await submit.click();
+  await expect.element(city).toHaveFocus();
+  await expect.element(city).toHaveAttribute('aria-invalid', 'true');
+  expect(responses).toEqual([]);
+  await city.fill('Madrid');
+  await submit.click();
+  expect(responses).toEqual([{ action: 'accept', content: { city: 'Madrid' } }]);
+});
+
+it('uses the flat card surface and its hairline for the form container', async () => {
+  mount();
+  const reference = document.createElement('span');
+  reference.style.backgroundColor = 'var(--ki-card-bg)';
+  reference.style.border =
+    'var(--ki-card-outlined-border-width) solid var(--ki-card-outlined-border)';
+  fixture.append(reference);
+  await expect.element(page.getByRole('form', { name: 'Address' })).toBeVisible();
+  const frame = page.getByRole('form', { name: 'Address' }).element();
+  const expected = getComputedStyle(reference);
+  const actual = getComputedStyle(frame);
+  expect(actual.backgroundColor).toBe(expected.backgroundColor);
+  expect(actual.borderBlockStartWidth).toBe(expected.borderBlockStartWidth);
+  expect(actual.boxShadow).toBe('none');
 });

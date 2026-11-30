@@ -1,6 +1,6 @@
 // @spec:220-ki-time-slot-picker
 import tokensCss from '@kimen/tokens/css?raw';
-import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-time-slot-picker.js';
@@ -22,10 +22,11 @@ afterAll(() => {
   style.remove();
 });
 
-function mount() {
+function mount(value = '') {
   const form = document.createElement('form');
   const picker = document.createElement('ki-time-slot-picker');
   picker.name = 'appointment';
+  picker.value = value;
   picker.label = 'Book an appointment';
   picker.locale = 'en-GB';
   picker.timeZone = 'Europe/Madrid';
@@ -70,12 +71,26 @@ it('S3: the slot group is named by the full date and booked times are disabled',
   await expectAccessible(fixture);
 });
 
-it('S4: native form data contains the original ISO start', async () => {
-  const { form } = mount();
+it('S4: native submission focuses the first available slot and submits the original ISO start', async () => {
+  const { form, picker } = mount();
+  picker.required = true;
+  picker.slots = [{ start: '2026-12-01T08:30:00Z', available: false }, ...(picker.slots ?? [])];
+  const later = document.createElement('input');
+  later.required = true;
+  form.append(later);
+  const submitted: FormData[] = [];
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    submitted.push(new FormData(form));
+  });
+  await expect.element(slot('09:30')).toBeDisabled();
+  form.requestSubmit();
+  await expect.element(slot('10:00')).toHaveFocus();
+  expect(submitted).toHaveLength(0);
   await slot('10:00').click();
-  expect(new FormData(form).get('appointment')).toBe(start);
-  form.reset();
-  expect(new FormData(form).has('appointment')).toBe(false);
+  later.value = 'valid';
+  form.requestSubmit();
+  expect(submitted.map((data) => data.get('appointment'))).toEqual([start]);
 });
 
 it('S5: the slots grid follows its gap token', async () => {
@@ -111,4 +126,74 @@ it('S7: Confirm emits the selected value once', async () => {
   await slot('10:00').click();
   await page.getByRole('button', { name: 'Confirm' }).click();
   expect(values).toEqual([start]);
+});
+
+it('disambiguates repeated fall-back times and both endpoints of a range', async () => {
+  const { picker, form } = mount();
+  const summer = '2026-10-25T02:30:00+02:00';
+  const winter = '2026-10-25T02:30:00+01:00';
+  picker.slots = [
+    { start: summer, end: winter, available: true },
+    { start: winter, available: true },
+  ];
+  await expect.element(slot('02:30 GMT+1')).toBeVisible();
+  await slot('02:30 GMT+2').click();
+  await expect.element(page.getByRole('status')).toHaveTextContent(/02:30 GMT\+2.*02:30 GMT\+1/);
+  expect(new FormData(form).get('appointment')).toBe(summer);
+  await slot('02:30 GMT+1').click();
+  expect(new FormData(form).get('appointment')).toBe(winter);
+});
+
+it('removes time zone choices and the submitted selection with their attributes', async () => {
+  const { picker, form } = mount();
+  picker.setAttribute('time-zones', 'UTC,Europe/Madrid');
+  picker.setAttribute('value', start);
+  picker.required = true;
+  const zones = page.getByRole('combobox', { name: 'Time zone' });
+  await expect.element(zones).toBeVisible();
+  expect(new FormData(form).get('appointment')).toBe(start);
+  picker.removeAttribute('time-zones');
+  picker.removeAttribute('value');
+  await expect.element(zones).not.toBeInTheDocument();
+  expect(new FormData(form).has('appointment')).toBe(false);
+  expect(form.checkValidity()).toBe(false);
+});
+
+it('resets to the initial selection, restores silently, and returns data after fieldset re-enable', async () => {
+  const { form, picker } = mount(start);
+  const fieldset = document.createElement('fieldset');
+  form.append(fieldset);
+  fieldset.append(picker);
+  await slot('11:00').click();
+  form.reset();
+  await expect.element(slot('10:00')).toHaveAttribute('aria-pressed', 'true');
+  expect(new FormData(form).get('appointment')).toBe(start);
+  fieldset.disabled = true;
+  await expect.element(slot('10:00')).toBeDisabled();
+  expect(new FormData(form).has('appointment')).toBe(false);
+  fieldset.disabled = false;
+  await expect.element(slot('10:00')).toBeEnabled();
+  expect(new FormData(form).get('appointment')).toBe(start);
+  const changes = vi.fn();
+  picker.addEventListener('ki-change', changes);
+  (
+    picker as HTMLKiTimeSlotPickerElement & {
+      formStateRestoreCallback(state: string): void;
+    }
+  ).formStateRestoreCallback('');
+  await expect.element(slot('10:00')).toHaveAttribute('aria-pressed', 'false');
+  expect(new FormData(form).has('appointment')).toBe(false);
+  expect(changes).not.toHaveBeenCalled();
+});
+
+it('uses the disabled button surface for booked times', async () => {
+  mount();
+  const booked = slot('10:30');
+  await expect.element(booked).toBeDisabled();
+  const reference = document.createElement('span');
+  reference.style.backgroundColor = 'var(--ki-button-secondary-neutral-disabled-bg)';
+  fixture.append(reference);
+  expect(getComputedStyle(booked.element()).backgroundColor).toBe(
+    getComputedStyle(reference).backgroundColor,
+  );
 });

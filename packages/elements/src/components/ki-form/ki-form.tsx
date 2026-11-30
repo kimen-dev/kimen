@@ -1,5 +1,6 @@
 import {
   Component,
+  Element,
   Event,
   type EventEmitter,
   Listen,
@@ -12,11 +13,12 @@ import {
 import {
   type KiFormContent,
   type KiFormSchema,
-  checkSchemaIntegers,
+  checkSchemaFields,
   renderSchemaField,
   schemaContent,
 } from './ki-form.schema';
 
+import { AuthoredForm, formControls, isFieldEnter } from './ki-form.owner';
 import { focusInvalidFormField, invalidFormFields } from './ki-form.validation';
 
 export type KiFormResponse =
@@ -38,9 +40,9 @@ export interface KiFormSubmission {
  * @cssprop --ki-form-gap - Space between fields and sections.
  * @cssprop --ki-form-field-min - Minimum column width in a multi-column grid.
  */
-// The native form and consumer controls share a tree so native ownership and reset work.
-@Component({ tag: 'ki-form', styleUrl: 'ki-form.css', scoped: true })
+@Component({ tag: 'ki-form', styleUrl: 'ki-form.css', shadow: true })
 export class KiForm {
+  @Element() private host!: HTMLElement;
   /** Optional form heading. */
   @Prop() heading?: string;
   /** Supporting text above the fields. */
@@ -65,6 +67,10 @@ export class KiForm {
   @Prop() chooseLabel = 'Choose';
   /** Error shown when a schema integer contains a fraction. */
   @Prop() integerLabel = 'Enter a whole number.';
+  /** Error for a schema answer shorter than the {limit} character minimum. */
+  @Prop() minLengthLabel = 'Enter at least {limit} characters.';
+  /** Error for a schema answer longer than the {limit} character maximum. */
+  @Prop() maxLengthLabel = 'Enter no more than {limit} characters.';
   /** Error summary heading. */
   @Prop() errorsLabel = 'Check the following fields';
   /** Announcement after a successful submission. */
@@ -85,7 +91,35 @@ export class KiForm {
   @State() private errors: HTMLElement[] = [];
   @State() private announcement = '';
 
-  private form: HTMLFormElement | undefined;
+  private schemaForm: HTMLFormElement | undefined;
+  private authoredForm: AuthoredForm | undefined;
+
+  private get form(): HTMLFormElement | undefined {
+    if (this.schema) return this.schemaForm;
+    this.authoredForm?.sync();
+    return this.authoredForm?.element;
+  }
+
+  connectedCallback(): void {
+    this.syncFormOwner();
+  }
+
+  disconnectedCallback(): void {
+    this.authoredForm?.disconnect();
+    this.authoredForm = undefined;
+  }
+
+  @Watch('schema')
+  syncFormOwner(): void {
+    if (this.schema) {
+      this.disconnectedCallback();
+    } else if (this.host.isConnected && !this.authoredForm) {
+      this.authoredForm = new AuthoredForm(this.host);
+      const form = this.authoredForm.element;
+      EventTarget.prototype.addEventListener.call(form, 'submit', this.submit as EventListener);
+      EventTarget.prototype.addEventListener.call(form, 'reset', this.clearFeedback);
+    }
+  }
   private initialValues: KiFormContent | undefined;
   private updatingValue = false;
 
@@ -127,7 +161,7 @@ export class KiForm {
   private validateFields(focus: boolean): boolean {
     const form = this.form;
     if (!form) return false;
-    checkSchemaIntegers(form, this.schema, this.integerLabel);
+    checkSchemaFields(form, this.schema, this);
     const invalid = invalidFormFields(form);
     this.errors = invalid;
     const first = invalid[0];
@@ -143,19 +177,51 @@ export class KiForm {
     });
   };
 
-  private submit = (event: Event): void => {
-    if (!this.form || event.target !== this.form) return;
+  private submit = (event: SubmitEvent): void => {
+    const form = this.form;
+    if (!form || event.target !== form) return;
     event.preventDefault();
     event.stopPropagation();
+    this.submitData(form, event.submitter);
+  };
+
+  private submitBuiltIn = (): void => {
+    const form = this.form;
+    if (form) this.submitData(form);
+  };
+
+  private implicitSubmit = (event: KeyboardEvent): void => {
+    // When the author supplies actions, the browser owns implicit submission.
+    if (event.key !== 'Enter') return;
+    const form = this.form;
+    if (
+      !form ||
+      !this.showActions ||
+      this.actions?.assignedElements().length ||
+      !isFieldEnter(event, form)
+    )
+      return;
+    event.preventDefault();
+    this.submitData(form);
+  };
+
+  private actions: HTMLSlotElement | undefined;
+
+  private resetBuiltIn = (): void => {
+    const form = this.form;
+    if (form) HTMLFormElement.prototype.reset.call(form);
+  };
+
+  private submitData(form: HTMLFormElement, submitter?: HTMLElement | null): void {
     this.announcement = '';
     if (!this.validateFields(true)) return;
-    const formData = new FormData(this.form, event instanceof SubmitEvent ? event.submitter : null);
+    const formData = new FormData(form, submitter);
     this.syncContent(formData);
     const content = this.schema ? this.value : undefined;
     this.kiSubmit.emit({ formData });
     if (content) this.kiRespond.emit({ action: 'accept', content });
     this.announcement = this.submittedLabel;
-  };
+  }
 
   private respond(action: 'decline' | 'cancel'): void {
     this.errors = [];
@@ -170,8 +236,13 @@ export class KiForm {
 
   private updateFields = (): void => {
     this.syncContent();
+    if (this.errors.length === 0) return;
+    const form = this.form;
+    if (!form) return;
+    checkSchemaFields(form, this.schema, this);
+    const controls = formControls(form);
     const relevant = this.errors.filter(
-      (field) => this.form?.contains(field) && field.matches(':invalid'),
+      (field) => field.matches(':invalid') && Array.prototype.includes.call(controls, field),
     );
     if (relevant.length !== this.errors.length) this.errors = relevant;
   };
@@ -179,8 +250,13 @@ export class KiForm {
   private renderActions() {
     return (
       <div class="form-actions">
-        <slot name="actions">
-          <ki-button variant="primary" type="submit">
+        <slot
+          name="actions"
+          ref={(slot) => {
+            this.actions = slot;
+          }}
+        >
+          <ki-button variant="primary" type="button" onClick={this.submitBuiltIn}>
             {this.submitLabel}
           </ki-button>
           {this.schema ? (
@@ -205,7 +281,7 @@ export class KiForm {
               </ki-button>,
             ]
           ) : (
-            <ki-button variant="secondary" type="reset">
+            <ki-button variant="secondary" type="button" onClick={this.resetBuiltIn}>
               {this.resetLabel}
             </ki-button>
           )}
@@ -215,18 +291,15 @@ export class KiForm {
   }
 
   render() {
+    const fieldsClass = { 'form-fields': true, 'form-columns': this.fieldGrid };
     return (
-      <form
+      <div
         class="form"
-        noValidate
+        role={this.heading ? 'form' : undefined}
         aria-label={this.heading}
-        ref={(form) => {
-          this.form = form;
-        }}
-        onSubmit={this.submit}
-        onReset={this.clearFeedback}
         onInput={this.updateFields}
         onChange={this.updateFields}
+        onKeyDown={this.implicitSubmit}
       >
         {(Boolean(this.heading) || Boolean(this.message)) && (
           <header class="form-header">
@@ -258,9 +331,17 @@ export class KiForm {
             </ki-alert>
           )}
         </div>
-        <div class={{ 'form-fields': true, 'form-columns': this.fieldGrid }}>
-          {this.schema ? (
-            Object.entries(this.schema.properties).map(([name, field]) =>
+        {this.schema ? (
+          <form
+            class={fieldsClass}
+            noValidate
+            ref={(form) => {
+              this.schemaForm = form;
+            }}
+            onSubmit={this.submit}
+            onReset={this.clearFeedback}
+          >
+            {Object.entries(this.schema.properties).map(([name, field]) =>
               renderSchemaField(
                 name,
                 field,
@@ -270,16 +351,18 @@ export class KiForm {
                   : field.default,
                 this.chooseLabel,
               ),
-            )
-          ) : (
+            )}
+          </form>
+        ) : (
+          <div class={fieldsClass}>
             <slot />
-          )}
-        </div>
+          </div>
+        )}
         {this.showActions && this.renderActions()}
         <span class="form-status" role="status">
           {this.announcement}
         </span>
-      </form>
+      </div>
     );
   }
 }

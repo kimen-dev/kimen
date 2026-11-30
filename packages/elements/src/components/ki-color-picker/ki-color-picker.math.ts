@@ -40,19 +40,38 @@ function rgbToHsv([r, g, b]: Channels): Hsv {
 }
 
 function oklchToRgb(lightness: number, chroma: number, hue: number): Channels {
+  if (lightness === 0 || lightness === 1) return [lightness, lightness, lightness];
   const rad = (degrees(hue) * Math.PI) / 180;
-  const a = chroma * Math.cos(rad);
-  const b = chroma * Math.sin(rad);
-  const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-  const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-  const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  const linearRgb = (c: number): Channels => {
+    const a = c * cos;
+    const b = c * sin;
+    const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+    const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+    const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
+    return [
+      4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+      -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+      -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+    ];
+  };
+  const inGamut = (channels: Channels) => channels.every((value) => value >= 0 && value <= 1);
+  let rgb = linearRgb(chroma);
+  if (!inGamut(rgb)) {
+    // At fixed lightness and hue, reduce chroma to the sRGB boundary.
+    let low = 0;
+    let high = chroma;
+    for (let iteration = 0; iteration < 24; iteration++) {
+      const midpoint = (low + high) / 2;
+      if (inGamut(linearRgb(midpoint))) low = midpoint;
+      else high = midpoint;
+    }
+    rgb = linearRgb(low);
+  }
   const encode = (value: number) =>
     unit(value <= 0.0031308 ? 12.92 * value : 1.055 * value ** (1 / 2.4) - 0.055);
-  return [
-    encode(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
-    encode(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
-    encode(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s),
-  ];
+  return [encode(rgb[0]), encode(rgb[1]), encode(rgb[2])];
 }
 
 function rgbToOklch([r, g, b]: Channels): Channels {

@@ -20,6 +20,7 @@ it('rejects invalid instants and reversed ranges, and keeps only one identical s
       { start: '2026-02-30T09:00:00Z', available: true },
       { start: '2026-12-01T10:00:00Z', end: valid.start, available: true },
       valid,
+      { start: '2026-12-01T10:00:00+01:00', available: true },
       valid,
     ],
     30,

@@ -6,7 +6,7 @@
 - Body fields use authored controls or the schema API of ki-form. Footer actions use ki-button and the status borrows the ki-stepper count pattern.
 - Child steps use step-id, or an HTML id when supplied, as the stable identifier. Finish emits ki-finish and guarded actions reuse collect.
 
-- The outer surface follows ki-card. The step heading and help use its title and supporting type roles. Schema-backed steps share the field renderer and constraints with ki-form inside each step’s own native form.
+- The outer surface follows ki-card. The step heading and help use its title and supporting type roles. Schema-backed steps share the field renderer and constraints with ki-form inside a native form in each step’s shadow root. Authored fields keep their parent and associate with a native form in their own tree.
 
 ## Scenario Family Coverage
 

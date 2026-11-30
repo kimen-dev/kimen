@@ -1,4 +1,14 @@
-import { Component, Element, Event, type EventEmitter, Prop, State, Watch, h } from '@stencil/core';
+import {
+  Component,
+  Element,
+  Event,
+  type EventEmitter,
+  Listen,
+  Prop,
+  State,
+  Watch,
+  h,
+} from '@stencil/core';
 import type { KiFormSchema } from '../ki-form/ki-form.schema';
 import type { KiFormSubmission } from '../ki-form/ki-form';
 
@@ -61,6 +71,10 @@ export class KiWizard {
   @Prop() chooseLabel = 'Choose';
   /** Error shown when a generated schema integer contains a fraction. */
   @Prop() integerLabel = 'Enter a whole number.';
+  /** Error for a schema answer shorter than the {limit} character minimum. */
+  @Prop() minLengthLabel = 'Enter at least {limit} characters.';
+  /** Error for a schema answer longer than the {limit} character maximum. */
+  @Prop() maxLengthLabel = 'Enter no more than {limit} characters.';
 
   /** Emitted after the user moves to another step. */
   @Event({ eventName: 'ki-step-change', bubbles: true, composed: true, cancelable: false })
@@ -71,6 +85,7 @@ export class KiWizard {
   kiFinish!: EventEmitter<KiFormSubmission>;
 
   @State() private authored: AuthoredStep[] = [];
+  @State() private configured: readonly KiWizardItem[] = [];
   @State() private completed = new Set<string>();
   @State() private invalid: string | undefined;
 
@@ -79,9 +94,11 @@ export class KiWizard {
   private nextId = 0;
   private observer: MutationObserver | undefined;
   private moving = false;
+  private rendered = false;
   private pendingFocus: { id: string; invalid: boolean } | undefined;
 
   connectedCallback(): void {
+    this.syncSteps();
     this.syncAuthored();
     this.observer = new MutationObserver(this.syncAuthored);
     this.observer.observe(this.host, {
@@ -97,6 +114,7 @@ export class KiWizard {
   }
 
   componentDidRender(): void {
+    this.rendered = true;
     const active = this.activeIndex;
     for (const [index, item] of this.authored.entries()) {
       // The slot stays mounted so backtracking preserves user edits.
@@ -108,7 +126,7 @@ export class KiWizard {
       const element = this.stepElement(focus.id);
       if (element) {
         requestAnimationFrame(() => {
-          void element.focusStep(focus.invalid);
+          if (this.roster[this.activeIndex]?.id === focus.id) void element.focusStep(focus.invalid);
         });
       }
     }
@@ -120,30 +138,73 @@ export class KiWizard {
       !records.some(({ target }) => target === this.host || target.parentNode === this.host)
     )
       return;
-    this.authored = [...this.host.children].flatMap((element) => {
+    const steps = [...this.host.children].flatMap((element) => {
       if (element.tagName !== 'KI-WIZARD-STEP') return [];
-      const step = element as HTMLKiWizardStepElement;
-      const stepId = step.getAttribute('step-id')?.trim() ?? '';
-      const key =
-        stepId !== ''
-          ? stepId
-          : step.id !== ''
-            ? step.id
-            : (this.anonymousIds.get(step) ?? `step-${String(++this.nextId)}`);
-      this.anonymousIds.set(step, key);
-      return [{ id: key, label: step.getAttribute('label') ?? '', element: step }];
+      const stepId = element.getAttribute('step-id')?.trim() ?? '';
+      return [
+        {
+          id: stepId === '' ? element.id.trim() : stepId,
+          label: element.getAttribute('label') ?? '',
+          element: element as HTMLKiWizardStepElement,
+        },
+      ];
+    });
+    this.authored = this.uniqueIds(steps, (step, used) => {
+      const known = this.anonymousIds.get(step.element);
+      if (known && !used.has(known)) return known;
+      let id: string;
+      do {
+        id = `step-${String(++this.nextId)}`;
+      } while (used.has(id));
+      this.anonymousIds.set(step.element, id);
+      return id;
     });
     this.syncCurrent();
   };
 
   @Watch('steps')
-  syncCurrent(): void {
+  syncSteps(): void {
+    let index = 0;
+    this.configured = this.uniqueIds(this.steps ?? [], (_step, used) => {
+      let id: string;
+      do {
+        id = `step-${String(++index)}`;
+      } while (used.has(id));
+      return id;
+    });
+    this.syncCurrent();
+  }
+
+  private uniqueIds<T extends KiWizardItem>(
+    steps: readonly T[],
+    fallback: (step: T, reserved: ReadonlySet<string>) => string,
+  ): T[] {
+    const reserved = new Set(steps.map(({ id }) => id));
+    const seen = new Set<string>();
+    return steps.map((step) => {
+      if (step.id && !seen.has(step.id)) {
+        seen.add(step.id);
+        return step;
+      }
+      const id = fallback(step, reserved);
+      reserved.add(id);
+      return { ...step, id };
+    });
+  }
+
+  private syncCurrent(): void {
     const active = this.roster[this.activeIndex];
     if (active && !this.roster.some(({ id }) => id === this.current)) this.current = active.id;
   }
 
+  @Watch('current')
+  focusCurrent(): void {
+    const active = this.roster[this.activeIndex];
+    if (this.rendered && active) this.pendingFocus = { id: active.id, invalid: false };
+  }
+
   private get roster(): readonly KiWizardItem[] {
-    return this.steps ?? this.authored;
+    return this.steps ? this.configured : this.authored;
   }
 
   private get activeIndex(): number {
@@ -160,8 +221,8 @@ export class KiWizard {
   }
 
   private go(id: string, invalid = false): void {
-    this.pendingFocus = { id, invalid };
     this.current = id;
+    this.pendingFocus = { id, invalid };
     this.kiStepChange.emit({ current: id });
   }
 
@@ -170,14 +231,15 @@ export class KiWizard {
     if (previous && !this.moving) this.go(previous.id);
   };
 
-  private onStepSubmit = (event: Event): void => {
+  @Listen('ki-wizard-step-submit')
+  onStepSubmit(event: Event): void {
     const active = this.roster[this.activeIndex];
     const step = active && this.stepElement(active.id);
-    if (event.defaultPrevented && step && event.composedPath().includes(step)) {
+    if (step && event.composedPath()[0] === step) {
       event.stopPropagation();
       void this.forward();
     }
-  };
+  }
 
   private forward = async (): Promise<void> => {
     const roster = this.roster;
@@ -258,7 +320,7 @@ export class KiWizard {
             ))}
           </ki-stepper>
         )}
-        <div class="wizard-body" onSubmit={this.onStepSubmit}>
+        <div class="wizard-body">
           {this.steps ? (
             roster.map(({ id, label, description, schema }, index) => (
               <ki-wizard-step
@@ -269,6 +331,8 @@ export class KiWizard {
                 {...(schema ? { schema } : {})}
                 chooseLabel={this.chooseLabel}
                 integerLabel={this.integerLabel}
+                minLengthLabel={this.minLengthLabel}
+                maxLengthLabel={this.maxLengthLabel}
                 active={index === active}
                 ref={(element: HTMLKiWizardStepElement | undefined) => {
                   if (element) this.generated.set(id, element);

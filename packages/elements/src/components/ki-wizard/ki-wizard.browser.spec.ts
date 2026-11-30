@@ -30,7 +30,9 @@ function mount(value = 'Studio'): HTMLKiWizardElement {
     <ki-wizard-step step-id="workspace" label="Workspace">
       <ki-input name="workspace" label="Workspace name" required value="${value}"></ki-input>
     </ki-wizard-step>
-    <ki-wizard-step step-id="review" label="Review">Check the workspace settings.</ki-wizard-step>
+    <ki-wizard-step step-id="review" label="Review">
+      <ki-input name="contact" label="Contact" value="Ada"></ki-input>
+    </ki-wizard-step>
   `;
   fixture.append(element);
   return element;
@@ -94,7 +96,12 @@ it('S6: Finish submits answers from every step', async () => {
   );
   await next();
   await page.getByRole('button', { name: 'Finish' }).click();
-  await expect.poll(() => values[0]?.get('workspace')).toBe('Studio');
+  await expect
+    .poll(() => [...(values[0] ?? [])])
+    .toEqual([
+      ['workspace', 'Studio'],
+      ['contact', 'Ada'],
+    ]);
 });
 
 it('supports schema-backed steps without remounting their fields', async () => {
@@ -117,4 +124,60 @@ it('supports schema-backed steps without remounting their fields', async () => {
   await expect.element(page.getByRole('heading', { name: 'Review' })).toHaveFocus();
   await page.getByRole('button', { name: 'Back' }).click();
   await expect.element(page.getByRole('textbox', { name: /Source/ })).toHaveValue('Analytics');
+});
+
+it('Next reaches the explicit step-1 after an anonymous step', async () => {
+  const wizard = document.createElement('ki-wizard');
+  wizard.innerHTML = `
+    <ki-wizard-step label="Details"></ki-wizard-step>
+    <ki-wizard-step step-id="step-1" label="Review"></ki-wizard-step>
+  `;
+  fixture.append(wizard);
+  await next();
+  await expect.element(page.getByRole('heading', { name: 'Review' })).toHaveFocus();
+  expect(wizard.current).toBe('step-1');
+});
+
+it('a direct change to current moves focus from the previous editor to the visible heading', async () => {
+  const wizard = mount();
+  const editor = page.getByRole('textbox', { name: /Workspace name/ });
+  await expect.element(editor).toBeVisible();
+  (editor.element() as HTMLElement).focus();
+  wizard.current = 'review';
+  await expect.element(page.getByRole('heading', { name: 'Review' })).toHaveFocus();
+});
+
+it('validates the maximum length of an untouched schema step default', async () => {
+  const wizard = document.createElement('ki-wizard');
+  wizard.steps = [
+    {
+      id: 'data',
+      label: 'Details',
+      schema: {
+        type: 'object',
+        properties: { code: { type: 'string', title: 'Code', default: 'long', maxLength: 3 } },
+      },
+    },
+    { id: 'review', label: 'Review' },
+  ];
+  fixture.append(wizard);
+  await next();
+  const code = page.getByRole('textbox', { name: 'Code' });
+  await expect.element(code).toHaveFocus();
+  await expect.element(code).toHaveAttribute('aria-invalid', 'true');
+  await code.fill('abc');
+  await next();
+  await expect.element(page.getByRole('heading', { name: 'Review' })).toHaveFocus();
+});
+
+it('reserves configured IDs when two generated steps request the same ID', async () => {
+  const wizard = document.createElement('ki-wizard');
+  wizard.steps = [
+    { id: 'step-1', label: 'Details' },
+    { id: 'step-1', label: 'Review' },
+  ];
+  fixture.append(wizard);
+  await next();
+  await expect.element(page.getByRole('heading', { name: 'Review' })).toHaveFocus();
+  expect(wizard.current).toBe('step-2');
 });

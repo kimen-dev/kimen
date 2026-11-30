@@ -15,9 +15,6 @@
     "mcpServer": {
       "gzip": 275,
       "brotli": 141
-    },
-    "worstCase": {
-      "brotli": 12856
     }
   }
 }

@@ -10,7 +10,8 @@ The arrows move focus among available slots, skipping booked times. Home
 and End move to the first and last available appointments. Enter or Space
 selects a slot. The summary announces the chosen range and zone.
 `ki-change` reports a new selection, `ki-confirm` reports confirmation, and
-native form data carries the selected start exactly as supplied.
+native form data carries the selected start exactly as supplied. If the clock
+repeats a local time, slot labels and ranges show the UTC offsets.
 
 ```html
 <ki-time-slot-picker label="Book a demo" name="appointment" locale="en-GB"

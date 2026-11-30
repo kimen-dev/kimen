@@ -3,10 +3,10 @@
 ## Derived from
 
 - Trigger derives from ki-select, panel from ki-popover, hue from ki-slider, and entry from ki-input.
-- The area combines saturation and brightness. The swatches follow ki-button toggle semantics and use a contrasting selection ring.
+- The area combines saturation and brightness for pointer input. Its keyboard equivalents are separately named ki-slider controls. The swatches follow ki-button toggle semantics and use a contrasting selection ring.
 - The value accepts hex and OKLCH input. Format controls the emitted and submitted representation, extending hex, RGB and HSL with OKLCH.
 
-- The saturation marker uses the ki-slider grip size. The hue grip takes its corners from ki-switch. The colour chip and palette tiles share the compact control scale.
+- The saturation marker uses the ki-slider grip size. The marker and hue grip take their corners from ki-switch. The colour chip and palette tiles share the compact control scale.
 
 ## Scenario Family Coverage
 
@@ -30,16 +30,21 @@ Feature: Choose and submit a colour
     Then the new colour is #1a9a8a
 
   # S2
-  Scenario: Arrows control both dimensions of the colour area
-    Given an open picker with the saturation and brightness control focused
+  Scenario Outline: Each colour slider changes its own dimension
+    Given an open picker with the <axis> slider focused below its maximum
     When the user presses ArrowUp
-    Then the brightness increases
+    Then <axis> increases without changing <other>
+
+    Examples:
+      | axis       | other      |
+      | saturation | brightness |
+      | brightness | saturation |
 
   # S3
   Scenario: The colour controls expose their names and selection
     Given an open named picker with a selected swatch
     When the controls are inspected by assistive technology
-    Then both sliders have names and the selected swatch is pressed
+    Then the hue, saturation and brightness sliders have names and the selected swatch is pressed
 
   # S4
   Scenario: The current colour participates in a native form

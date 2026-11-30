@@ -1,4 +1,5 @@
 import { h } from '@stencil/core';
+import { formControls } from './ki-form.owner';
 
 type Scalar = string | number | boolean;
 
@@ -115,21 +116,40 @@ export function schemaContent(schema: KiFormSchema, data: FormData): KiFormConte
   return Object.fromEntries(entries);
 }
 
-/** Schema integers must satisfy a constraint beyond the number field's range. */
-export function checkSchemaIntegers(
+export interface SchemaErrorLabels {
+  readonly integerLabel: string;
+  readonly minLengthLabel: string;
+  readonly maxLengthLabel: string;
+}
+
+/** Check constraints native controls cannot enforce on untouched prefills. */
+export function checkSchemaFields(
   form: HTMLFormElement,
   schema: KiFormSchema | undefined,
-  integerLabel: string,
+  labels: SchemaErrorLabels,
 ): void {
   if (!schema) return;
+  const controls = formControls(form);
+  const data = new FormData(form);
   for (const [name, definition] of Object.entries(schema.properties)) {
-    if (definition.type !== 'integer') continue;
-    const field = form.elements.namedItem(name);
-    if (!(field instanceof HTMLElement) || field.localName !== 'ki-number-input') continue;
-    const number = field as HTMLKiNumberInputElement;
-    number.customError = '';
-    if (number.value !== undefined && !Number.isInteger(number.value)) {
-      number.customError = integerLabel;
+    const field = HTMLFormControlsCollection.prototype.namedItem.call(controls, name);
+    if (!(field instanceof HTMLElement) || !('customError' in field)) continue;
+    const value = data.get(name);
+    let error = '';
+    if (typeof value === 'string' && value !== '') {
+      if (definition.type === 'integer' && !Number.isInteger(Number(value))) {
+        error = labels.integerLabel;
+      } else if (definition.type === 'string') {
+        if (definition.minLength !== undefined && value.length < definition.minLength) {
+          error = labels.minLengthLabel.replace('{limit}', String(definition.minLength));
+        } else if (definition.maxLength !== undefined && value.length > definition.maxLength) {
+          error = labels.maxLengthLabel.replace('{limit}', String(definition.maxLength));
+        }
+      }
     }
+    // A user edit can withdraw the displayed error without clearing the
+    // property. Re-applying the same error must re-arm validity.
+    if (error && field.customError === error) field.customError = '';
+    field.customError = error;
   }
 }

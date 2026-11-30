@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { type ActionEvent, type Catalog, catalogData, renderUiSpec } from '../src/index.js';
+import {
+  type ActionEvent,
+  type Catalog,
+  catalogData,
+  createLiveSurface,
+  renderUiSpec,
+  validateUiSpec,
+} from '../src/index.js';
 
 const catalog: Catalog = catalogData;
 const city = {
@@ -100,5 +107,57 @@ describe('guarded form catalog entries', () => {
     expect(result.ok).toBe(false);
     expect(surface.childNodes).toHaveLength(0);
     expect(onAction).not.toHaveBeenCalled();
+  });
+});
+
+describe('time-picker schedules and selection', () => {
+  const spec = (slots: string) => ({
+    version: 1,
+    root: {
+      component: 'ki-time-slot-picker',
+      props: { label: 'Time', required: true, 'slots-json': slots },
+    },
+  });
+
+  it.each([
+    '{',
+    '{}',
+    '[{"start":"tomorrow","available":true}]',
+    '[{"start":"2026-02-30T09:00:00Z","available":true}]',
+    '[{"start":"2026-12-01T09:00:00","available":true}]',
+    '[{"start":"2026-12-01T09:00:00Z","available":"yes"}]',
+    '[{"start":"2026-12-01T09:00:00Z","end":"2026-12-01T09:00:00Z","available":true}]',
+    '[{"start":"2026-12-01T09:00:00Z","end":"2026-12-01T08:00:00Z","available":true}]',
+    '[{"start":"2026-12-01T09:00:00Z","available":true},{"start":"2026-12-01T10:00:00+01:00","available":false}]',
+  ])('rejects unusable schedule %s at the validation boundary', (slots) => {
+    const result = validateUiSpec(spec(slots));
+    expect(result.issues).toEqual([
+      expect.objectContaining({ code: 'invalid-prop-type', path: 'root.props.slots-json' }),
+    ]);
+  });
+
+  it.each(['[]', slotJSON])('accepts a valid schedule %s', (slots) => {
+    expect(validateUiSpec(spec(slots)).issues).toEqual([]);
+  });
+
+  it('protects an unconfirmed selection without triggering an action', () => {
+    const surface = document.createElement('main');
+    const onAction = vi.fn();
+    const live = createLiveSurface({ surface, actions: ['confirm'], onAction });
+    const node = { ...spec(slotJSON).root, id: 'time', action: 'confirm' };
+    expect(live.apply({ ops: [{ op: 'insert', node }] }).ok).toBe(true);
+    const picker = surface.querySelector<HTMLElement & { value: string }>('ki-time-slot-picker');
+    if (!picker) throw new Error('Missing time slot picker');
+    picker.value = start;
+    picker.dispatchEvent(new CustomEvent('ki-change', { bubbles: true, detail: { value: start } }));
+    expect(onAction).not.toHaveBeenCalled();
+    const result = live.apply({
+      ops: [{ op: 'set', id: 'time', props: { value: '2026-12-01T10:00:00Z' } }],
+    });
+    expect(result.diagnostics[0]).toMatchObject({ rule: 'user-state-conflict' });
+    picker.dispatchEvent(
+      new CustomEvent('ki-confirm', { bubbles: true, detail: { value: start } }),
+    );
+    expect(onAction).toHaveBeenCalledOnce();
   });
 });

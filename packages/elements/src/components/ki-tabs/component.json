@@ -6,15 +6,10 @@
     "hoverWitness": false
   },
   "catalog": true,
-  "budgetGroup": {
-    "members": ["ki-tabs", "ki-tab", "ki-tab-panel"]
-  },
+  "budgetGroup": { "members": ["ki-tabs", "ki-tab", "ki-tab-panel"] },
   "sizeBudget": {
     "mcpApps": {
       "raw": 25
-    },
-    "worstCase": {
-      "brotli": 13308
     }
   }
 }

@@ -24,7 +24,7 @@
     calc(var(--ki-select-height) + var(--ki-density-control-offset)),
     var(--ki-density-target-min)
   );
-  padding-inline: var(--ki-select-padding-inline);
+  padding-inline: calc(var(--ki-select-padding-inline) * var(--ki-density-space-scale));
   border: var(--ki-select-border-width) solid var(--ki-color-picker-trigger-border);
   border-radius: var(--ki-select-radius);
   background-color: var(--ki-select-rest-bg);
@@ -37,7 +37,9 @@
 
 @media (hover: hover) {
   [part="trigger"]:hover:not(:disabled) {
+    border-color: var(--ki-select-hover-border);
     background-color: var(--ki-select-hover-bg);
+    color: var(--ki-select-hover-fg);
   }
 
   [part="swatch"]:hover:not(:disabled) {
@@ -104,7 +106,7 @@ ki-popover .editor {
     linear-gradient(to left, var(--ki-color-picker-white), transparent);
 }
 
-[part="area"][aria-disabled="true"] {
+[part="area"][data-disabled] {
   cursor: default;
   touch-action: auto;
 }
@@ -114,7 +116,7 @@ ki-popover .editor {
   inline-size: var(--ki-slider-thumb-size);
   block-size: var(--ki-slider-thumb-size);
   border: var(--ki-outline-hairline-width) solid var(--ki-color-picker-white);
-  border-radius: var(--ki-slider-radius);
+  border-radius: var(--ki-color-picker-thumb-radius);
   outline: var(--ki-outline-hairline-width) solid var(--ki-color-picker-black);
   translate: -50% -50%;
   pointer-events: none;
@@ -122,6 +124,11 @@ ki-popover .editor {
 
 .marker:dir(rtl) {
   translate: 50% -50%;
+}
+
+.axes {
+  display: grid;
+  gap: var(--ki-color-picker-gap);
 }
 
 .hue {
@@ -162,6 +169,7 @@ ki-popover .editor {
 }
 
 [part="swatch"]:disabled {
+  background-color: var(--ki-surface-disabled-low-em);
   cursor: default;
 }
 
@@ -170,7 +178,7 @@ ki-popover .editor {
   outline-offset: var(--ki-focus-ring-offset);
 }
 
-:is([part="trigger"], [part="swatch"], [part="area"]):focus-visible {
+:is([part="trigger"], [part="swatch"]):focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
   box-shadow: var(--ki-focus-primary);
@@ -185,9 +193,18 @@ ki-popover .editor {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  [part="trigger"],
+  [part="swatch"] {
+    transition:
+      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      box-shadow var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+  }
+
   [part="trigger"]:is(:active, [data-ki-pressed]):not(:disabled),
   [part="swatch"]:is(:active, [data-ki-pressed]):not(:disabled) {
-    transform: scale(0.98);
+    transform: scale(var(--ki-motion-scale-pressed));
   }
 }
 

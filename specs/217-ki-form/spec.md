@@ -5,7 +5,9 @@
 - Field and section layout derives from the native fieldset and existing Kimen controls.
 - Schema strings use ki-input or ki-textarea, choices use ki-radio-group or ki-select, numbers use ki-number-input, booleans use ki-switch, and dates use ki-date-picker.
 - Error summary derives from ki-alert and focuses the first invalid native or Kimen field. Actions use ki-button.
-- Authored fields and schema fields share the native form. The heading prop follows Kimen naming. The submit event exposes native form values, and the respond event exposes typed schema values. Guarded actions use the existing collect mechanism.
+- The flat container, hairline and padding derive from ki-card. The heading prop follows Kimen naming.
+- Schema fields share a shadow-root form. Authored controls keep their light DOM placement and associate with a native form in the same tree. Built-in Submit validates and assembles native form data locally, including from the keyboard in a sandbox that disallows native form submission.
+- The submit event exposes native form values. The respond event exposes typed schema values. Guarded actions use the existing collect mechanism.
 
 - The heading and message use the title and supporting type roles used by ki-card. Successful responses use a native status region.
 
@@ -31,14 +33,19 @@ Feature: Submit and reset a group of fields
     Then the submission includes City with value Madrid
 
   # S2
-  Scenario: The keyboard submits the form
-    Given a valid form with its Submit action focused
+  Scenario Outline: The keyboard submits the form from the action or a field
+    Given a valid form with <control> focused
     When the user presses Enter
     Then the form submits once
 
+    Examples:
+      | control           |
+      | the Submit action |
+      | the City field    |
+
   # S3
   Scenario: An invalid submission announces errors and focuses the first invalid field
-    Given a form with a required City left empty
+    Given a form with the required fields City and Postal code left empty
     When the user submits the form
     Then an error summary appears and focus moves to City
 

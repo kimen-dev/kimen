@@ -11,6 +11,7 @@ import {
   Watch,
   h,
 } from '@stencil/core';
+import { fieldText } from '../../utils/field-message';
 import {
   endKeyboardPress,
   releaseKeyboardPress,
@@ -30,13 +31,13 @@ const HUE_STOPS = [0, 60, 120, 180, 240, 300, 360]
   .join(', ');
 
 /**
- * A colour field with a palette, a two-dimensional area, and a hue slider.
+ * A colour field with a palette, a two-dimensional area, and three sliders.
  *
  * @whenToUse Choose an accent or series colour with an optional preset palette.
  * @whenNotToUse Use a choice control for a list of named options.
  * @catalogAction ki-change
  * @part trigger - Button that opens the colour editor.
- * @part area - Saturation and brightness slider.
+ * @part area - Pointer area for saturation and brightness.
  * @part swatch - One palette button.
  * @cssprop --ki-color-picker-trigger-border - Outline of the trigger.
  */
@@ -70,10 +71,14 @@ export class KiColorPicker {
   @Prop({ reflect: true }) disabled = false;
   /** Placeholder until a colour is selected. */
   @Prop() chooseLabel = 'Choose a colour';
-  /** Accessible name of the colour area. */
+  /** Accessible group name for the saturation and brightness sliders. */
   @Prop() areaLabel = 'Saturation and brightness';
-  /** Accessible value template for the area. */
+  /** Accessible description template for the saturation and brightness group. */
   @Prop() areaValueLabel = 'Saturation {saturation}%, brightness {brightness}%';
+  /** Visible and accessible label of the saturation slider. */
+  @Prop() saturationLabel = 'Saturation';
+  /** Visible and accessible label of the brightness slider. */
+  @Prop() brightnessLabel = 'Brightness';
   /** Visible and accessible label of the hue slider. */
   @Prop() hueLabel = 'Hue';
   /** Visible label of the colour text field. */
@@ -99,11 +104,13 @@ export class KiColorPicker {
   private area: HTMLDivElement | undefined;
   private trigger: HTMLButtonElement | undefined;
   private drag: { pointer: number; value: string } | undefined;
-  private hueStart: string | undefined;
+  private sliderStart: string | undefined;
+  private saturationSlider: HTMLKiSliderElement | undefined;
+  private editor: HTMLKiInputElement | undefined;
 
   componentWillLoad(): void {
-    this.original = this.value;
     this.syncValue();
+    this.original = this.value;
   }
 
   componentDidRender(): void {
@@ -111,12 +118,15 @@ export class KiColorPicker {
   }
 
   @Watch('value')
-  syncValue(): void {
-    const parsed = parseColor(this.value);
-    if (!parsed || this.value !== formatColor(this.color, this.format))
+  syncValue(next: string | null | undefined = this.value): void {
+    const value = next ?? '';
+    if (this.value !== value) this.value = value;
+    const parsed = parseColor(value);
+    if (!parsed || value !== formatColor(this.color, this.format))
       this.color = parsed ?? INITIAL_COLOR;
     this.draft = undefined;
     this.invalidText = false;
+    if (this.editor && this.editor.value !== value) this.editor.value = value;
     this.syncForm();
   }
 
@@ -124,13 +134,15 @@ export class KiColorPicker {
   @Watch('format')
   @Watch('disabled')
   syncForm(): void {
-    const parsed = parseColor(this.value);
-    const missing = this.required && !this.value;
-    const bad = this.invalidText || (this.value !== '' && !parsed);
+    const value = this.value;
+    const parsed = parseColor(value);
+    const missing = this.required && value === '';
+    const bad = this.invalidText || (value !== '' && !parsed);
     this.internals.setFormValue(
       this.unavailable || !parsed ? null : formatColor(this.color, this.format),
+      value,
     );
-    const anchor = this.inline ? this.area : this.trigger;
+    const anchor = this.inline ? this.saturationSlider : this.trigger;
     if (this.unavailable || (!bad && !missing)) this.internals.setValidity({});
     else
       this.internals.setValidity(
@@ -152,7 +164,10 @@ export class KiColorPicker {
   }
 
   formStateRestoreCallback(state: string | File | FormData): void {
-    if (typeof state === 'string') this.value = state;
+    if (typeof state !== 'string') return;
+    this.showError = false;
+    this.value = state;
+    this.syncValue();
   }
 
   @Listen('invalid')
@@ -183,29 +198,6 @@ export class KiColorPicker {
     this.emitIfChanged(before);
   }
 
-  private changeArea = (event: KeyboardEvent): void => {
-    if (this.unavailable) return;
-    const { saturation, brightness } = this.color;
-    const step = event.shiftKey ? 0.1 : 0.02;
-    const rtl = this.area?.matches(':dir(rtl)') ? -1 : 1;
-    const shifts: Record<string, [number, number]> = {
-      ArrowLeft: [-step * rtl, 0],
-      ArrowRight: [step * rtl, 0],
-      ArrowDown: [0, -step],
-      ArrowUp: [0, step],
-      Home: [-1, 0],
-      End: [1, 0],
-    };
-    const delta = Object.hasOwn(shifts, event.key) ? shifts[event.key] : undefined;
-    if (!delta) return;
-    event.preventDefault();
-    this.choose({
-      ...this.color,
-      saturation: unit(saturation + delta[0]),
-      brightness: unit(brightness + delta[1]),
-    });
-  };
-
   private point = (event: PointerEvent): void => {
     if (!this.area || this.drag?.pointer !== event.pointerId || this.unavailable) return;
     const bounds = this.area.getBoundingClientRect();
@@ -220,7 +212,6 @@ export class KiColorPicker {
 
   private start = (event: PointerEvent): void => {
     if (this.unavailable || !event.isPrimary || event.button !== 0 || !this.area) return;
-    this.area.focus({ preventScroll: true });
     this.area.setPointerCapture(event.pointerId);
     this.drag = { pointer: event.pointerId, value: this.value };
     this.point(event);
@@ -234,19 +225,19 @@ export class KiColorPicker {
     else this.value = before;
   };
 
-  private hueInput = (event: Event): void => {
+  private sliderInput(event: Event, axis: keyof Hsv): void {
     event.stopPropagation();
     if (this.unavailable) return;
-    const hue = (event.currentTarget as HTMLKiSliderElement).value;
-    if (typeof hue !== 'number') return;
-    this.hueStart ??= this.value;
-    this.update({ ...this.color, hue });
-  };
+    const value = (event.currentTarget as HTMLKiSliderElement).value;
+    if (typeof value !== 'number') return;
+    this.sliderStart ??= this.value;
+    this.update({ ...this.color, [axis]: axis === 'hue' ? value : value / 100 });
+  }
 
-  private hueChange = (event: Event): void => {
+  private sliderChange = (event: Event): void => {
     event.stopPropagation();
-    if (this.hueStart !== undefined) this.emitIfChanged(this.hueStart);
-    this.hueStart = undefined;
+    if (this.sliderStart !== undefined) this.emitIfChanged(this.sliderStart);
+    this.sliderStart = undefined;
   };
 
   private textInput = (event: Event): void => {
@@ -260,6 +251,10 @@ export class KiColorPicker {
     event.stopPropagation();
     if (this.unavailable) return;
     const text = (event.currentTarget as HTMLKiInputElement).value.trim();
+    if (text === this.value) {
+      this.syncValue();
+      return;
+    }
     const parsed = parseColor(text);
     if (parsed) this.choose(parsed);
     else if (text === '') {
@@ -280,7 +275,7 @@ export class KiColorPicker {
       .replace('{saturation}', String(Math.round(saturation * 100)))
       .replace('{brightness}', String(Math.round(brightness * 100)));
     const selections = new Map<string, Hsv>();
-    for (const raw of this.swatches.split(',')) {
+    for (const raw of fieldText(this.swatches).split(',')) {
       const color = parseColor(raw);
       if (color) selections.set(formatColor(color), color);
     }
@@ -289,19 +284,12 @@ export class KiColorPicker {
       <div class="editor" role="group" aria-label={this.inline ? this.label : undefined}>
         <div
           part="area"
-          role="slider"
-          aria-label={this.areaLabel}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(saturation * 100)}
-          aria-valuetext={valueText}
-          aria-disabled={this.unavailable ? 'true' : undefined}
-          tabIndex={this.unavailable ? -1 : 0}
+          aria-hidden="true"
+          data-disabled={this.unavailable ? '' : undefined}
           style={{ backgroundColor: `hsl(${String(hue)} 100% 50%)` }}
           ref={(el) => {
             this.area = el;
           }}
-          onKeyDown={this.changeArea}
           onPointerDown={this.start}
           onPointerMove={this.point}
           onPointerUp={this.end}
@@ -317,6 +305,34 @@ export class KiColorPicker {
             }}
           />
         </div>
+        <div class="axes" role="group" aria-label={this.areaLabel} aria-describedby="axes-value">
+          <span id="axes-value" hidden>
+            {valueText}
+          </span>
+          <ki-slider
+            label={this.saturationLabel}
+            step={2}
+            value={saturation * 100}
+            disabled={this.unavailable}
+            onInput={(event) => {
+              this.sliderInput(event, 'saturation');
+            }}
+            onChange={this.sliderChange}
+            ref={(slider: HTMLKiSliderElement | undefined) => {
+              this.saturationSlider = slider;
+            }}
+          />
+          <ki-slider
+            label={this.brightnessLabel}
+            step={2}
+            value={brightness * 100}
+            disabled={this.unavailable}
+            onInput={(event) => {
+              this.sliderInput(event, 'brightness');
+            }}
+            onChange={this.sliderChange}
+          />
+        </div>
         <ki-slider
           class="hue"
           label={this.hueLabel}
@@ -325,12 +341,17 @@ export class KiColorPicker {
           step={1}
           value={hue}
           disabled={this.unavailable}
-          onInput={this.hueInput}
-          onChange={this.hueChange}
+          onInput={(event) => {
+            this.sliderInput(event, 'hue');
+          }}
+          onChange={this.sliderChange}
           style={{ '--_hue-stops': HUE_STOPS }}
         />
         <ki-input
           label={this.inputLabel}
+          ref={(editor: HTMLKiInputElement | undefined) => {
+            this.editor = editor;
+          }}
           size="sm"
           disabled={this.unavailable}
           value={this.draft ?? this.value}
@@ -357,7 +378,7 @@ export class KiColorPicker {
                 aria-label={hex}
                 aria-pressed={hex === selected ? 'true' : 'false'}
                 disabled={this.unavailable}
-                style={{ backgroundColor: hex }}
+                style={{ backgroundColor: this.unavailable ? undefined : hex }}
                 onClick={() => {
                   this.choose(color);
                 }}

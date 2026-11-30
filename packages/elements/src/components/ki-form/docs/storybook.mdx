@@ -9,8 +9,9 @@ import * as Stories from '../ki-form.stories';
 
 Use named native or Kimen fields in the default slot. Use fieldsets with legends
 to group related controls. Set `field-grid` to arrange direct fields in columns.
-The built-in Submit and Reset buttons use the native form. To customize them,
-provide an element in the `actions` slot with submit and reset controls.
+Built-in Submit validates the fields and emits a submission on click or Enter
+from a single-line field. Reset restores native field defaults. To supply your
+own native submit or reset controls, place them in the `actions` slot.
 
 An invalid submission announces a summary and focuses the first invalid field.
 A valid `ki-submit` supplies `event.detail.formData`, including repeated field

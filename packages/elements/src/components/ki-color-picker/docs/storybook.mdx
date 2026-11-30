@@ -10,10 +10,9 @@ import * as Stories from '../ki-color-picker.stories';
 Use `value` for the current colour and `swatches` for a comma-separated
 palette. The editor accepts hex and space-separated opaque RGB, HSL and
 OKLCH. `format` selects the output representation for `ki-change` and
-native form data. OKLCH colours outside sRGB are clipped to sRGB. Set `inline`
-to keep the colour editor visible.
+native form data. For colours outside sRGB, the picker reduces OKLCH chroma
+while preserving lightness and hue. Set `inline` to keep the editor visible.
 
-Use Left and Right for saturation and Up and Down for brightness. Hold Shift
-for larger steps. The picker announces both dimensions, and the hue slider
-and swatches each have their own keyboard controls. Escape closes the popup
+Use the named Saturation, Brightness and Hue sliders to adjust each value
+with the arrow keys. Swatches are toggle buttons. Escape closes the popup
 and returns focus to the trigger.

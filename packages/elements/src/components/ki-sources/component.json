@@ -34,7 +34,7 @@
       "material3": 113
     },
     "worstCase": {
-      "brotli": 15120
+      "brotli": 13449
     }
   }
 }

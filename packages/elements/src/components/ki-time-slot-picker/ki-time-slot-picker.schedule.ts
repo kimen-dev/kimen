@@ -19,7 +19,7 @@ export interface AppointmentDay {
 }
 
 const ISO_INSTANT =
-  /^(\d{4})-(\d{2})-(\d{2})T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/;
+  /^(\d{4})-(\d{2})-(\d{2})T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/;
 
 function instant(value: unknown): Date | undefined {
   if (typeof value !== 'string') return undefined;
@@ -32,7 +32,7 @@ function instant(value: unknown): Date | undefined {
   return date;
 }
 
-export function readSlots(json: string | undefined): readonly KiTimeSlot[] {
+export function readSlots(json: string | null | undefined): readonly KiTimeSlot[] {
   if (!json) return [];
   try {
     const value: unknown = JSON.parse(json);
@@ -61,7 +61,8 @@ export function readSlots(json: string | undefined): readonly KiTimeSlot[] {
   }
 }
 
-export function supportedZone(zone: string): string | undefined {
+export function supportedZone(zone: string | null | undefined): string | undefined {
+  if (!zone) return undefined;
   try {
     return new Intl.DateTimeFormat('en', { timeZone: zone }).resolvedOptions().timeZone;
   } catch {
@@ -79,14 +80,14 @@ export function schedule(
   const short = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', timeZone });
   const key = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeZone });
   const days = new Map<string, AppointmentDay>();
-  const appointments = new Map<string, Appointment>();
+  const appointments = new Map<number, Appointment>();
   const minutes = Number.isFinite(duration) && duration > 0 ? duration : 30;
   for (const { start, end, available } of slots) {
     const from = instant(start);
-    if (!from || appointments.has(start)) continue;
+    if (!from || appointments.has(from.getTime())) continue;
     const to = end === undefined ? new Date(from.getTime() + minutes * 60_000) : instant(end);
     if (!to || !Number.isFinite(to.getTime()) || to <= from) continue;
-    appointments.set(start, { start, from, to, available });
+    appointments.set(from.getTime(), { start, from, to, available });
   }
   for (const slot of [...appointments.values()].sort(
     (a, b) => a.from.getTime() - b.from.getTime(),

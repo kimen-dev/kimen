@@ -39,8 +39,10 @@ describe('opaque colour conversion', () => {
     }
   });
 
-  it('uses the entire hue spectrum and clamps out-of-gamut channels', () => {
+  it('uses the entire hue spectrum and preserves OKLCH lightness and hue in gamut', () => {
     expect(formatColor({ hue: 360, saturation: 1, brightness: 1 })).toBe('#ff0000');
-    expect(parseColor('oklch(0.5 0.4 240)')).toMatchObject({ saturation: 1 });
+    const mapped = formatColor(color('oklch(0.5 0.4 240)'), 'oklch');
+    expect(mapped).toMatch(/^oklch\(0\.5 0\.[^ ]+ 240\)$/);
+    expect(formatColor(color(mapped))).not.toBe('#0045ff');
   });
 });

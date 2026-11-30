@@ -19,9 +19,6 @@
     },
     "tokenStylesheets": {
       "onmars": 122
-    },
-    "worstCase": {
-      "brotli": 13794
     }
   }
 }
