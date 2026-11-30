@@ -31,7 +31,7 @@ ki-dialog {
 .caption {
   flex: 1;
   min-inline-size: 0;
-  color: var(--ki-text-med-em);
+  color: var(--ki-text-supporting);
   overflow-wrap: anywhere;
 }
 

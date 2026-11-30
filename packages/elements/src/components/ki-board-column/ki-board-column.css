@@ -15,7 +15,7 @@
   gap: var(--ki-board-lane-gap);
   min-block-size: var(--ki-board-column-min-block);
   padding: var(--ki-board-column-padding);
-  border: var(--ki-control-border-width) solid var(--ki-outline-low-em);
+  border: var(--ki-control-border-width) solid var(--ki-board-column-border);
   border-radius: var(--ki-board-column-radius);
   color: var(--ki-board-column-fg);
   background: var(--ki-board-column-bg);

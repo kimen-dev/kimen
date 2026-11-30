@@ -39,8 +39,9 @@
   --ki-board-column-fg:var(--ki-card-fg);
   --ki-board-column-radius:var(--ki-radius-component-xl);
   --ki-board-column-padding:var(--ki-card-padding-block);
-  --ki-board-column-count-fg:var(--ki-text-med-em);
+  --ki-board-column-count-fg:var(--ki-text-supporting);
   --ki-board-column-min-block:var(--ki-space-18xl);
+  --ki-board-column-border:var(--ki-outline-low-em);
   --ki-board-lane-min-inline:var(--ki-size-surface-compact-list);
   --ki-board-lane-gap:var(--ki-card-gap);
   --ki-board-drop-color:var(--ki-focus-ring-color);
@@ -422,6 +423,7 @@
   --ki-icon-size-md:var(--ki-glyph-size-md);
   --ki-icon-size-lg:var(--ki-glyph-size-lg);
   --ki-icon-stroke-width:var(--ki-glyph-stroke-width);
+  --ki-contrast-more-board-column-border:var(--ki-outline-strong);
   --ki-contrast-more-card-border-width:var(--ki-size-border-hairline);
   --ki-contrast-more-card-border-color:var(--ki-outline-strong);
   --ki-reduced-transparency-button-quaternary-neutral-active-bg:var(--ki-surface-s1);
@@ -443,6 +445,7 @@
 @media (prefers-contrast: more) {
   :root,
   :where([data-ki-theme]) {
+    --ki-board-column-border:var(--ki-contrast-more-board-column-border) !important;
     --ki-card-border-color:var(--ki-contrast-more-card-border-color) !important;
     --ki-card-border-width:var(--ki-contrast-more-card-border-width) !important;
   }
@@ -451,6 +454,7 @@
 :root:where([data-ki-contrast='more']),
 :where([data-ki-theme]:is([data-ki-contrast='more'])),
 :where(:is(:root, [data-ki-theme]):is([data-ki-contrast='more']) [data-ki-theme]) {
+  --ki-board-column-border:var(--ki-contrast-more-board-column-border) !important;
   --ki-card-border-color:var(--ki-contrast-more-card-border-color) !important;
   --ki-card-border-width:var(--ki-contrast-more-card-border-width) !important;
 }

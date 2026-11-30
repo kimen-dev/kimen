@@ -73,7 +73,8 @@ None.
 ## CSS custom properties
 
 - `--ki-board-column-bg`: Lane surface. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-card-filled-bg)`.
-- `--ki-board-column-count-fg`: Lane count text. Default: `var(--ki-text-med-em)`.
+- `--ki-board-column-border`: Lane edge. Default: `var(--ki-outline-low-em)`.
+- `--ki-board-column-count-fg`: Lane count text. Default: `var(--ki-text-supporting)`.
 - `--ki-board-column-fg`: Lane text. Default: onmars `var(--ki-card-fg)`, material3 `var(--ki-card-filled-fg)`.
 - `--ki-board-column-min-block`: Minimum lane height. Default: `var(--ki-space-18xl)`.
 - `--ki-board-column-padding`: Lane inset. Default: onmars `var(--ki-card-padding-block)`, material3 `var(--ki-space-md)`.
@@ -84,7 +85,6 @@ None.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
 - `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
-- `--ki-outline-low-em`: semantic color for outline low em. Default: onmars `light-dark(rgba(24,22,19,0.1),rgba(255,250,240,0.1))`, material3 `light-dark(#e7e0ec,#36343b)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
 - `--ki-typography-size-caption-1`: semantic dimension for typography size caption 1. Default: `var(--ki-font-size-caption-1)`.

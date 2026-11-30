@@ -91,12 +91,12 @@ export class KiLightbox {
 
   @State() private declarations: KiLightboxImage[] = [];
   @State() private zoomed = false;
+  @State() private dialogKey = 0;
 
   private observer?: MutationObserver;
   private dialog: HTMLKiDialogElement | undefined;
   private stage: HTMLDivElement | undefined;
   private invoker: HTMLElement | undefined;
-  private dialogKey = 0;
   private retiredDialog: HTMLKiDialogElement | undefined;
   private gesture:
     | { id: number; x: number; y: number; pan?: { left: number; top: number } }
@@ -133,7 +133,10 @@ export class KiLightbox {
   /** Open a gallery image and optionally name the control that receives focus on close. */
   @Method()
   show(index = this.index, invoker?: HTMLElement): Promise<void> {
-    if (!this.open) this.invoker = invoker;
+    if (!this.open || this.dialog?.open === false) {
+      this.invoker = invoker;
+      if (this.dialog) this.retireDialog(this.dialog);
+    }
     if (!this.items) this.readDeclarations();
     this.index = this.normalizedIndex(this.images.length, index);
     this.open = true;
@@ -146,12 +149,17 @@ export class KiLightbox {
     const dialog = this.dialog;
     this.open = false;
     if (dialog?.open) {
-      // Its native close event is queued. A new opening owns a fresh dialog.
-      this.retiredDialog = dialog;
-      this.dialogKey += 1;
+      this.retireDialog(dialog);
       await dialog.close();
     }
     this.restoreFocus();
+  }
+
+  private retireDialog(dialog: HTMLKiDialogElement): void {
+    if (this.retiredDialog === dialog) return;
+    // The native close notification can arrive after the next opening.
+    this.retiredDialog = dialog;
+    this.dialogKey += 1;
   }
 
   @Watch('items')

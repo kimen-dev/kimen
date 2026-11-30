@@ -7,7 +7,11 @@ import {
   startKeyboardPress,
 } from '../../utils/keyboard-press';
 import { offendingScheme } from '../../utils/url-scheme';
-import { lightboxItemIndex, lightboxItemsChange } from '../ki-lightbox/ki-lightbox.items';
+import {
+  type LightboxViewer,
+  lightboxItemIndex,
+  lightboxItemsChange,
+} from '../ki-lightbox/ki-lightbox.items';
 
 export type KiImageRatio = 'auto' | '1:1' | '4:3' | '3:2' | '16:9';
 export type KiImageFit = 'cover' | 'contain';
@@ -102,7 +106,7 @@ export class KiImage {
 
   private attempt = 0;
   private galleryObserver?: MutationObserver;
-  private viewer?: HTMLKiLightboxElement | undefined;
+  private viewer?: LightboxViewer | undefined;
 
   connectedCallback(): void {
     this.watchGallery();
@@ -139,15 +143,17 @@ export class KiImage {
       this.host.isConnected && this.lightbox && this.lightboxItem
         ? resolveOverlayAnchor(this.host, this.lightbox)
         : null;
-    const viewer =
-      target?.localName === 'ki-lightbox' ? (target as HTMLKiLightboxElement) : undefined;
+    const viewer = target?.localName === 'ki-lightbox' ? (target as LightboxViewer) : undefined;
     if (viewer !== this.viewer) {
       this.viewer?.removeEventListener(lightboxItemsChange, this.syncGalleryReference);
       this.viewer = viewer;
       viewer?.addEventListener(lightboxItemsChange, this.syncGalleryReference);
     }
     this.hasLightboxItem = Boolean(
-      viewer && this.lightboxItem && lightboxItemIndex(viewer, this.lightboxItem) >= 0,
+      viewer &&
+        typeof viewer.show === 'function' &&
+        this.lightboxItem &&
+        lightboxItemIndex(viewer, this.lightboxItem) >= 0,
     );
   };
 
@@ -193,8 +199,9 @@ export class KiImage {
     const invoker = event.currentTarget;
     if (!(invoker instanceof HTMLElement)) return;
     this.syncGalleryReference();
-    if (!this.viewer || !this.lightboxItem || !this.hasLightboxItem) return;
-    void this.viewer.show(lightboxItemIndex(this.viewer, this.lightboxItem), invoker);
+    const viewer = this.viewer;
+    if (!viewer?.show || !this.lightboxItem || !this.hasLightboxItem) return;
+    void viewer.show(lightboxItemIndex(viewer, this.lightboxItem), invoker);
   };
 
   render() {

@@ -63,7 +63,7 @@ h2 {
 [role="columnheader"] {
   overflow: hidden;
   padding: var(--ki-layout-spacing-md);
-  color: var(--ki-text-med-em);
+  color: var(--ki-text-supporting);
   font-size: var(--ki-typography-size-caption-1);
   font-weight: var(--ki-typography-weight-body-semibold);
   text-overflow: ellipsis;
@@ -116,7 +116,7 @@ h2 {
   background: transparent;
   font: inherit;
   font-size: var(--ki-button-sm-font-size);
-  font-weight: var(--ki-typography-weight-body-semibold);
+  font-weight: var(--ki-button-font-weight);
   text-align: start;
   cursor: pointer;
 }
@@ -167,7 +167,7 @@ h2 {
 .more {
   display: block;
   overflow: hidden;
-  color: var(--ki-text-med-em);
+  color: var(--ki-text-supporting);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

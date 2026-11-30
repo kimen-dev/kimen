@@ -4347,10 +4347,9 @@
           "default": "var(--ki-scale-pressed)"
         },
         {
-          "name": "--ki-text-med-em",
-          "description": "semantic color for text med em.",
-          "default": "light-dark(#5e5953,#bfbcb6)",
-          "material3Default": "light-dark(#49454f,#cac4d0)"
+          "name": "--ki-text-supporting",
+          "description": "Supporting text of an enabled control: field labels, placeholders, list secondary lines, quiet button labels and unselected tabs. A role, distinct from the med-em emphasis step it resolves to, so a mode can strengthen enabled supporting text without touching the disabled ink that also draws from med-em (directly, or through text.muted).",
+          "default": "var(--ki-text-med-em)"
         },
         {
           "name": "--ki-typography-family-body",
@@ -4709,9 +4708,14 @@
           "material3Default": "var(--ki-card-filled-bg)"
         },
         {
+          "name": "--ki-board-column-border",
+          "description": "Lane edge.",
+          "default": "var(--ki-outline-low-em)"
+        },
+        {
           "name": "--ki-board-column-count-fg",
           "description": "Lane count text.",
-          "default": "var(--ki-text-med-em)"
+          "default": "var(--ki-text-supporting)"
         },
         {
           "name": "--ki-board-column-fg",
@@ -4764,12 +4768,6 @@
           "name": "--ki-layout-spacing-xs",
           "description": "The xs spacing step for a stack or grid gap.",
           "default": "var(--ki-space-xs)"
-        },
-        {
-          "name": "--ki-outline-low-em",
-          "description": "semantic color for outline low em.",
-          "default": "light-dark(rgba(24,22,19,0.1),rgba(255,250,240,0.1))",
-          "material3Default": "light-dark(#e7e0ec,#36343b)"
         },
         {
           "name": "--ki-typography-family-body",
@@ -9325,6 +9323,11 @@
       },
       "cssProperties": [
         {
+          "name": "--ki-button-font-weight",
+          "description": "font weight used by the button component for font weight.",
+          "default": "var(--ki-typography-weight-body-medium)"
+        },
+        {
           "name": "--ki-button-quaternary-neutral-active-bg",
           "description": "Fill of a pressed quaternary neutral button.",
           "default": "var(--ki-surface-pressed-overlay-inverse)",
@@ -9500,10 +9503,9 @@
           "material3Default": "light-dark(#f7f2fa,#1d1b20)"
         },
         {
-          "name": "--ki-text-med-em",
-          "description": "semantic color for text med em.",
-          "default": "light-dark(#5e5953,#bfbcb6)",
-          "material3Default": "light-dark(#49454f,#cac4d0)"
+          "name": "--ki-text-supporting",
+          "description": "Supporting text of an enabled control: field labels, placeholders, list secondary lines, quiet button labels and unselected tabs. A role, distinct from the med-em emphasis step it resolves to, so a mode can strengthen enabled supporting text without touching the disabled ink that also draws from med-em (directly, or through text.muted).",
+          "default": "var(--ki-text-med-em)"
         },
         {
           "name": "--ki-typography-family-body",
@@ -33039,10 +33041,9 @@
           "material3Default": "light-dark(#1d1b20,#e6e0e9)"
         },
         {
-          "name": "--ki-text-med-em",
-          "description": "semantic color for text med em.",
-          "default": "light-dark(#5e5953,#bfbcb6)",
-          "material3Default": "light-dark(#49454f,#cac4d0)"
+          "name": "--ki-text-supporting",
+          "description": "Supporting text of an enabled control: field labels, placeholders, list secondary lines, quiet button labels and unselected tabs. A role, distinct from the med-em emphasis step it resolves to, so a mode can strengthen enabled supporting text without touching the disabled ink that also draws from med-em (directly, or through text.muted).",
+          "default": "var(--ki-text-med-em)"
         }
       ]
     },

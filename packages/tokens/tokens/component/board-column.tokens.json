@@ -18,12 +18,24 @@
         "$description": "Lane inset."
       },
       "count-fg": {
-        "$value": "{ki.text.med-em}",
+        "$value": "{ki.text.supporting}",
         "$description": "Lane count text."
       },
       "min-block": {
         "$value": "{ki.space.18xl}",
         "$description": "Minimum lane height."
+      },
+      "border": {
+        "$value": "{ki.outline.low-em}",
+        "$description": "Lane edge."
+      }
+    },
+    "contrast-more": {
+      "board-column": {
+        "border": {
+          "$value": "{ki.outline.strong}",
+          "$description": "Surface edge in more contrast."
+        }
       }
     }
   }

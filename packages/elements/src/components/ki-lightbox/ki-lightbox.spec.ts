@@ -43,3 +43,21 @@ it('allows a new opening while the previous dialog close notification is queued'
   expect(viewer.index).toBe(1);
   expect(viewer.open).toBe(true);
 });
+
+it('does not let a queued native close dismiss the next opening', async () => {
+  const viewer = new KiLightbox();
+  viewer.items = [
+    { src: '/dunes.webp', alt: 'Dunes' },
+    { src: '/coast.webp', alt: 'Coast' },
+  ];
+  viewer.open = true;
+  const dialog = { open: false };
+  Reflect.set(viewer, 'dialog', dialog);
+  const notifyClose = Reflect.get(viewer, 'closed') as (event: unknown) => void;
+
+  await viewer.show(1);
+  notifyClose({ target: dialog, stopPropagation: vi.fn() });
+
+  expect(viewer.index).toBe(1);
+  expect(viewer.open).toBe(true);
+});

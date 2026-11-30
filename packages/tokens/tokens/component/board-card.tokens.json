@@ -21,6 +21,14 @@
         "$value": "{ki.card.gap}",
         "$description": "Card inset."
       }
+    },
+    "contrast-more": {
+      "board-card": {
+        "border": {
+          "$value": "{ki.outline.strong}",
+          "$description": "Surface edge in more contrast."
+        }
+      }
     }
   }
 }

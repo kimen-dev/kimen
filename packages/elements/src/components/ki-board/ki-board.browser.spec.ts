@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineAllComponents } from '../../../browser-tests/all-components';
 import { expectAccessible } from '../../../browser-tests/axe';
+import { paintContrast } from '../../../browser-tests/contracts';
 
 interface Point {
   x: number;
@@ -282,4 +283,18 @@ it('S3: Escape scrolls the original grip back into view', async () => {
   const origin = grip.element().getBoundingClientRect();
   expect(origin.left).toBeGreaterThanOrEqual(lanes.getBoundingClientRect().left);
   await expect.element(grip).toHaveFocus();
+});
+
+it('strengthens lane and card edges in more contrast', async () => {
+  const element = board();
+  element.setAttribute('data-ki-contrast', 'more');
+  const lane = page.getByRole('region', { name: 'To do' });
+  await expect.element(lane).toBeVisible();
+  await expect.element(page.getByRole('button', { name: 'Move Plan' })).toBeVisible();
+  const card = fixture.querySelector('#plan')?.shadowRoot?.querySelector('[part="card"]');
+  if (!card) throw new Error('Missing Plan card');
+  for (const surface of [lane.element(), card]) {
+    const { borderBlockStartColor, backgroundColor } = getComputedStyle(surface);
+    expect(paintContrast(borderBlockStartColor, backgroundColor)).toBeGreaterThanOrEqual(3);
+  }
 });

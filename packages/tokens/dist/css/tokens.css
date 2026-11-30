@@ -941,6 +941,8 @@
   --ki-contrast-more-alert-danger-border:var(--ki-outline-strong);
   --ki-contrast-more-alert-info-border:var(--ki-outline-strong);
   --ki-contrast-more-alert-warning-border:var(--ki-outline-strong);
+  --ki-contrast-more-board-card-border:var(--ki-outline-strong);
+  --ki-contrast-more-board-column-border:var(--ki-outline-strong);
   --ki-contrast-more-calendar-line-color:var(--ki-outline-strong);
   --ki-contrast-more-card-border-width:var(--ki-size-border-hairline);
   --ki-contrast-more-card-border-color:var(--ki-outline-strong);
@@ -1171,8 +1173,9 @@
   --ki-board-column-fg:var(--ki-card-fg);
   --ki-board-column-radius:var(--ki-radius-component-xl);
   --ki-board-column-padding:var(--ki-card-padding-block);
-  --ki-board-column-count-fg:var(--ki-text-med-em);
+  --ki-board-column-count-fg:var(--ki-text-supporting);
   --ki-board-column-min-block:var(--ki-space-18xl);
+  --ki-board-column-border:var(--ki-outline-low-em);
   --ki-board-lane-min-inline:var(--ki-size-surface-compact-list);
   --ki-board-lane-gap:var(--ki-card-gap);
   --ki-board-drop-color:var(--ki-focus-ring-color);
@@ -3703,6 +3706,8 @@
     --ki-alert-danger-border:var(--ki-contrast-more-alert-danger-border) !important;
     --ki-alert-info-border:var(--ki-contrast-more-alert-info-border) !important;
     --ki-alert-warning-border:var(--ki-contrast-more-alert-warning-border) !important;
+    --ki-board-card-border:var(--ki-contrast-more-board-card-border) !important;
+    --ki-board-column-border:var(--ki-contrast-more-board-column-border) !important;
     --ki-calendar-line-color:var(--ki-contrast-more-calendar-line-color) !important;
     --ki-card-border-color:var(--ki-contrast-more-card-border-color) !important;
     --ki-card-border-width:var(--ki-contrast-more-card-border-width) !important;
@@ -3735,6 +3740,8 @@
   --ki-alert-danger-border:var(--ki-contrast-more-alert-danger-border) !important;
   --ki-alert-info-border:var(--ki-contrast-more-alert-info-border) !important;
   --ki-alert-warning-border:var(--ki-contrast-more-alert-warning-border) !important;
+  --ki-board-card-border:var(--ki-contrast-more-board-card-border) !important;
+  --ki-board-column-border:var(--ki-contrast-more-board-column-border) !important;
   --ki-calendar-line-color:var(--ki-contrast-more-calendar-line-color) !important;
   --ki-card-border-color:var(--ki-contrast-more-card-border-color) !important;
   --ki-card-border-width:var(--ki-contrast-more-card-border-width) !important;

@@ -75,6 +75,14 @@
         "required": false,
         "type": null
       },
+      "--ki-board-column-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Lane edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-board-column-count-fg": {
         "default": null,
         "deprecatedSince": null,
@@ -159,14 +167,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "The xs spacing step for a stack or grid gap.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-outline-low-em": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "semantic color for outline low em.",
         "replacement": null,
         "required": false,
         "type": null

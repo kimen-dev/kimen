@@ -60,7 +60,7 @@
   padding: 0;
   border: 0;
   border-radius: var(--ki-button-xs-radius);
-  color: var(--ki-text-med-em);
+  color: var(--ki-text-supporting);
   background: transparent;
   font-size: var(--ki-button-xs-icon-size);
   cursor: grab;
