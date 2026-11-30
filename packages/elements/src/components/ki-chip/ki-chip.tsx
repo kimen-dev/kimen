@@ -14,9 +14,14 @@ import {
   releaseKeyboardPress,
   startKeyboardPress,
 } from '../../utils/keyboard-press.js';
-import { focusThroughShadow } from '../../utils/shadow-focus.js';
 import { reorderGrip } from '../ki-chip-group/ki-chip-group.grip.js';
-import { chipControl, chipType, isChip, type KiChipType, parentChipGroup } from './ki-chip.dom.js';
+import {
+  chipType,
+  focusAfterChipRemoval,
+  isChip,
+  type KiChipType,
+  parentChipGroup,
+} from './ki-chip.dom.js';
 
 export type KiChipSize = 'sm' | 'md';
 
@@ -68,6 +73,9 @@ export class KiChip {
 
   /** Localized action prefix in the remove button's accessible name, followed by the chip label. */
   @Prop({ reflect: true }) removeLabel = 'Remove';
+
+  /** Full accessible name for the remove button. Omit to use removeLabel followed by the chip label. */
+  @Prop() removeAriaLabel?: string;
 
   /** Localized action prefix in the grip's accessible name, followed by the chip label. */
   @Prop() reorderLabel = 'Move';
@@ -147,26 +155,7 @@ export class KiChip {
     ) {
       return;
     }
-    const focusChip = (chip: HTMLElement): boolean => {
-      if (chip.parentElement !== group) {
-        return false;
-      }
-      chipControl(chip)?.focus();
-      return root.activeElement === chip;
-    };
-    if (siblings.slice(index + 1).some(focusChip)) {
-      return;
-    }
-    const field = root.getElementById(group.getAttribute('focus-target') ?? '');
-    if (field) {
-      focusThroughShadow(field);
-      if (root.activeElement === field) {
-        return;
-      }
-    }
-    if (!siblings.slice(0, index).reverse().some(focusChip)) {
-      group.shadowRoot?.querySelector<HTMLElement>('[part="group"]')?.focus();
-    }
+    focusAfterChipRemoval(group, siblings, index);
   };
 
   private readonly removeKey = (event: KeyboardEvent): void => {
@@ -252,7 +241,8 @@ export class KiChip {
                 part="remove"
                 type="button"
                 disabled={this.disabled}
-                aria-labelledby="remove-label label"
+                aria-label={this.removeAriaLabel}
+                aria-labelledby={this.removeAriaLabel ? undefined : 'remove-label label'}
                 aria-keyshortcuts={shortcuts}
                 onClick={this.requestRemoval}
                 onKeyDown={this.removeKey}

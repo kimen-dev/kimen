@@ -212,6 +212,7 @@ function isHoverable(element: HTMLElement): boolean {
   ) {
     return false;
   }
+  if (getComputedStyle(element).pointerEvents === 'none') return false;
   const rect = element.getBoundingClientRect();
   return rect.width > 0 && rect.height > 0;
 }

@@ -20,7 +20,6 @@ import { KiChipType } from "./components/ki-chip/ki-chip.dom.js";
 import { KiChipSize } from "./components/ki-chip/ki-chip";
 import { KiChipReorderDetail } from "./components/ki-chip-group/ki-chip-group";
 import { KiCodeInputDetail, KiCodeInputType } from "./components/ki-code-input/ki-code-input";
-import { KiColorPickerFormat } from "./components/ki-color-picker/ki-color-picker.math";
 import { ComboboxFilter } from "./components/ki-combobox/ki-combobox.options";
 import { KiConfirmationState, KiConfirmationTone } from "./components/ki-confirmation/ki-confirmation";
 import { KiCopyButtonVariant } from "./components/ki-copy-button/ki-copy-button";
@@ -37,8 +36,7 @@ import { KiFabMenuSelectDetail } from "./components/ki-fab-menu/ki-fab-menu";
 import { KiFabMenuSelectDetail as KiFabMenuSelectDetail1 } from "./components/ki-fab-menu/ki-fab-menu";
 import { KiFeatureIconShape, KiFeatureIconSize, KiFeatureIconTone } from "./components/ki-feature-icon/ki-feature-icon";
 import { KiFile, KiFileActionDetail, KiFilesAddDetail } from "./components/ki-file-upload/ki-file-upload";
-import { KiFormContent, KiFormSchema } from "./components/ki-form/ki-form.schema";
-import { KiFormResponse, KiFormSubmission } from "./components/ki-form/ki-form";
+import { KiFilterDefinition, KiFilterOption, KiFilterState, KiFilterValue } from "./components/ki-filter-bar/ki-filter-bar.state";
 import { KiLayoutGap } from "./utils/layout-gap";
 import { KiIconSize } from "./components/ki-icon/ki-icon";
 import { KiIconButtonSize, KiIconButtonTone, KiIconButtonVariant } from "./components/ki-icon-button/ki-icon-button";
@@ -75,7 +73,6 @@ import { KiTabsSize } from "./components/ki-tabs/ki-tabs";
 import { KiTabsIconLayout, KiTabsVariant } from "./components/ki-tabs/ki-tabs.presentation";
 import { KiTextareaSize } from "./components/ki-textarea/ki-textarea";
 import { KiTimeInputChangeDetail } from "./components/ki-time-input/ki-time-input";
-import { KiTimeSlot } from "./components/ki-time-slot-picker/ki-time-slot-picker.schedule";
 import { TimelineOrder } from "./components/ki-timeline/ki-timeline.time";
 import { TimelineTone } from "./components/ki-timeline-item/ki-timeline-item";
 import { KiToastDismissDetail, KiToastTone } from "./components/ki-toast/ki-toast.timing.js";
@@ -86,8 +83,6 @@ import { KiTooltipPlacement } from "./components/ki-tooltip/ki-tooltip.position.
 import { TopNavScrollBehavior, TopNavTitleAlign, TopNavVariant } from "./components/ki-top-nav/ki-top-nav";
 import { TopNavSize } from "./components/ki-top-nav/ki-top-nav.layout";
 import { KiTreeSelection } from "./components/ki-tree/ki-tree";
-import { KiWizardItem } from "./components/ki-wizard/ki-wizard";
-import { KiFormSubmission as KiFormSubmission1 } from "./components/ki-form/ki-form";
 export { KiAiLabelSize } from "./components/ki-ai-label/ki-ai-label";
 export { KiAlertTone } from "./components/ki-alert/ki-alert.tone.js";
 export { KiAvatarSize } from "./components/ki-avatar/ki-avatar";
@@ -103,7 +98,6 @@ export { KiChipType } from "./components/ki-chip/ki-chip.dom.js";
 export { KiChipSize } from "./components/ki-chip/ki-chip";
 export { KiChipReorderDetail } from "./components/ki-chip-group/ki-chip-group";
 export { KiCodeInputDetail, KiCodeInputType } from "./components/ki-code-input/ki-code-input";
-export { KiColorPickerFormat } from "./components/ki-color-picker/ki-color-picker.math";
 export { ComboboxFilter } from "./components/ki-combobox/ki-combobox.options";
 export { KiConfirmationState, KiConfirmationTone } from "./components/ki-confirmation/ki-confirmation";
 export { KiCopyButtonVariant } from "./components/ki-copy-button/ki-copy-button";
@@ -120,8 +114,7 @@ export { KiFabMenuSelectDetail } from "./components/ki-fab-menu/ki-fab-menu";
 export { KiFabMenuSelectDetail as KiFabMenuSelectDetail1 } from "./components/ki-fab-menu/ki-fab-menu";
 export { KiFeatureIconShape, KiFeatureIconSize, KiFeatureIconTone } from "./components/ki-feature-icon/ki-feature-icon";
 export { KiFile, KiFileActionDetail, KiFilesAddDetail } from "./components/ki-file-upload/ki-file-upload";
-export { KiFormContent, KiFormSchema } from "./components/ki-form/ki-form.schema";
-export { KiFormResponse, KiFormSubmission } from "./components/ki-form/ki-form";
+export { KiFilterDefinition, KiFilterOption, KiFilterState, KiFilterValue } from "./components/ki-filter-bar/ki-filter-bar.state";
 export { KiLayoutGap } from "./utils/layout-gap";
 export { KiIconSize } from "./components/ki-icon/ki-icon";
 export { KiIconButtonSize, KiIconButtonTone, KiIconButtonVariant } from "./components/ki-icon-button/ki-icon-button";
@@ -158,7 +151,6 @@ export { KiTabsSize } from "./components/ki-tabs/ki-tabs";
 export { KiTabsIconLayout, KiTabsVariant } from "./components/ki-tabs/ki-tabs.presentation";
 export { KiTextareaSize } from "./components/ki-textarea/ki-textarea";
 export { KiTimeInputChangeDetail } from "./components/ki-time-input/ki-time-input";
-export { KiTimeSlot } from "./components/ki-time-slot-picker/ki-time-slot-picker.schedule";
 export { TimelineOrder } from "./components/ki-timeline/ki-timeline.time";
 export { TimelineTone } from "./components/ki-timeline-item/ki-timeline-item";
 export { KiToastDismissDetail, KiToastTone } from "./components/ki-toast/ki-toast.timing.js";
@@ -169,8 +161,6 @@ export { KiTooltipPlacement } from "./components/ki-tooltip/ki-tooltip.position.
 export { TopNavScrollBehavior, TopNavTitleAlign, TopNavVariant } from "./components/ki-top-nav/ki-top-nav";
 export { TopNavSize } from "./components/ki-top-nav/ki-top-nav.layout";
 export { KiTreeSelection } from "./components/ki-tree/ki-tree";
-export { KiWizardItem } from "./components/ki-wizard/ki-wizard";
-export { KiFormSubmission as KiFormSubmission1 } from "./components/ki-form/ki-form";
 export namespace Components {
     /**
      * A set of native disclosure panels with a shared frame.
@@ -295,6 +285,53 @@ export namespace Components {
           * @default 'neutral'
          */
         "tone": KiAlertTone | (string & {});
+    }
+    /**
+     * Responsive application frame with navigation, header, main and an optional aside.
+     * @whenToUse Frame a multi-screen application with a persistent set of destinations.
+     * @whenNotToUse Lay out a single document or an isolated section. Use a stack or grid.
+     */
+    interface KiAppShell {
+        /**
+          * Shows the complementary region.
+          * @default false
+         */
+        "aside": boolean;
+        /**
+          * Label for the complementary region.
+          * @default 'Related content'
+         */
+        "asideLabel": string;
+        /**
+          * Accessible name of the drawer's dismissal button.
+          * @default 'Close navigation'
+         */
+        "closeNavigationLabel": string;
+        /**
+          * CSS inline size below which the full navigation moves to the drawer.
+          * @default '760px'
+         */
+        "collapseAt": string;
+        /**
+          * Collapsed state of the supplied sidebar. Programmatic updates are silent.
+          * @default false
+         */
+        "collapsed": boolean;
+        /**
+          * Optional accessible name of the application group.
+          * @default ''
+         */
+        "label": string;
+        /**
+          * Name of the navigation drawer and its trigger.
+          * @default 'Navigation'
+         */
+        "navigationLabel": string;
+        /**
+          * Label for the built-in skip link.
+          * @default 'Skip to main content'
+         */
+        "skipLabel": string;
     }
     /**
      * A recording player with play, pause, a seek timeline, elapsed and total time,
@@ -903,6 +940,10 @@ export namespace Components {
          */
         "removable": boolean;
         /**
+          * Full accessible name for the remove button. Omit to use removeLabel followed by the chip label.
+         */
+        "removeAriaLabel"?: string;
+        /**
           * Localized action prefix in the remove button's accessible name, followed by the chip label.
           * @default 'Remove'
          */
@@ -1109,105 +1150,6 @@ export namespace Components {
         "type": KiCodeInputType;
         /**
           * The current code, including leading zeros. Use the attribute to declare the reset value. Programmatic assignments are normalized and silent.
-          * @default ''
-         */
-        "value": string;
-    }
-    /**
-     * A colour field with a palette, a two-dimensional area, and three sliders.
-     * @whenToUse Choose an accent or series colour with an optional preset palette.
-     * @whenNotToUse Use a choice control for a list of named options.
-     * @catalogAction ki-change
-     * @cssprop --ki-color-picker-trigger-border - Outline of the trigger.
-     */
-    interface KiColorPicker {
-        /**
-          * Accessible group name for the saturation and brightness sliders.
-          * @default 'Saturation and brightness'
-         */
-        "areaLabel": string;
-        /**
-          * Accessible description template for the saturation and brightness group.
-          * @default 'Saturation {saturation}%, brightness {brightness}%'
-         */
-        "areaValueLabel": string;
-        /**
-          * Visible and accessible label of the brightness slider.
-          * @default 'Brightness'
-         */
-        "brightnessLabel": string;
-        /**
-          * Placeholder until a colour is selected.
-          * @default 'Choose a colour'
-         */
-        "chooseLabel": string;
-        /**
-          * Disable keyboard and pointer interaction.
-          * @default false
-         */
-        "disabled": boolean;
-        /**
-          * Representation used for changes and native form data.
-          * @default 'hex'
-         */
-        "format": KiColorPickerFormat;
-        /**
-          * Visible and accessible label of the hue slider.
-          * @default 'Hue'
-         */
-        "hueLabel": string;
-        /**
-          * Render the editor in place.
-          * @default false
-         */
-        "inline": boolean;
-        /**
-          * Visible label of the colour text field.
-          * @default 'Hex or OKLCH'
-         */
-        "inputLabel": string;
-        /**
-          * Message for an invalid colour.
-          * @default 'Enter a colour such as #bc4c26 or oklch(0.6 0.16 38).'
-         */
-        "invalidLabel": string;
-        /**
-          * Visible label and name of the editor.
-          * @catalogRequired 
-          * @default 'Colour'
-         */
-        "label": string;
-        /**
-          * Form data key.
-         */
-        "name"?: string;
-        /**
-          * A colour must be chosen before submitting.
-          * @default false
-         */
-        "required": boolean;
-        /**
-          * Message for a required colour left empty.
-          * @default 'Choose a colour.'
-         */
-        "requiredLabel": string;
-        /**
-          * Visible and accessible label of the saturation slider.
-          * @default 'Saturation'
-         */
-        "saturationLabel": string;
-        /**
-          * Comma-separated hex palette.
-          * @default ''
-         */
-        "swatches": string;
-        /**
-          * Accessible name of the palette.
-          * @default 'Swatches'
-         */
-        "swatchesLabel": string;
-        /**
-          * Current opaque colour. Accepts hex or a space-separated RGB, HSL or OKLCH value.
           * @default ''
          */
         "value": string;
@@ -2089,108 +2031,75 @@ export namespace Components {
         "uploadingLabel": string;
     }
     /**
-     * A native form with a field grid, accessible errors, and optional schema-driven fields.
-     * @whenToUse Group authored controls or request a small set of typed answers.
-     * @whenNotToUse Use ki-wizard for a sequence of separately validated steps.
-     * @catalogAction ki-submit
-     * @cssprop --ki-form-gap - Space between fields and sections.
-     * @cssprop --ki-form-field-min - Minimum column width in a multi-column grid.
+     * Search and filter toolbar with removable applied choices and a result count.
+     * @whenToUse Narrow a list, table or board by several fields and show the applied choices.
+     * @whenNotToUse Use a chip group for one quick filter, or a full query builder for expressions.
      */
-    interface KiForm {
+    interface KiFilterBar {
         /**
-          * Label for the schema-form cancel action.
-          * @default 'Cancel'
+          * Accessible name of the applied filter collection.
+          * @default 'Applied filters'
          */
-        "cancelLabel": string;
+        "appliedLabel": string;
         /**
-          * Announcement after cancelling the request.
-          * @default 'Request cancelled'
+          * Label of the clear action.
+          * @default 'Clear all'
          */
-        "cancelledLabel": string;
+        "clearLabel": string;
         /**
-          * Placeholder for a schema choice menu.
-          * @default 'Choose'
+          * Menu definitions supplied as a JavaScript property.
          */
-        "chooseLabel": string;
+        "filters"?: readonly KiFilterDefinition[];
         /**
-          * Label for the schema-form decline action.
-          * @default 'Decline'
+          * JSON array of menu definitions: key, label, options (value and label), and optional multiple.
          */
-        "declineLabel": string;
+        "filtersJson"?: string;
         /**
-          * Announcement after declining the request.
-          * @default 'Request declined'
+          * Accessible name of the search landmark.
+          * @default 'Filters'
          */
-        "declinedLabel": string;
+        "label": string;
         /**
-          * Error summary heading.
-          * @default 'Check the following fields'
+          * Remove action name. Use {label} for the choice's label.
+          * @default 'Remove {label}'
          */
-        "errorsLabel": string;
+        "removeLabel": string;
         /**
-          * Arrange fields in columns when space permits.
-          * @default false
+          * Current result count from the data view. Omit to keep the count empty.
+          * @minimum 0
          */
-        "fieldGrid": boolean;
+        "results"?: number;
         /**
-          * Snapshot of the native form's current successful controls.
+          * Status template. Use {count} for the current number of results.
+          * @default '{count} results'
          */
-        "getFormData": () => Promise<FormData>;
+        "resultsLabel": string;
         /**
-          * Optional form heading.
+          * Label and placeholder for the search field.
+          * @default 'Search'
          */
-        "heading"?: string;
+        "searchLabel": string;
         /**
-          * Error shown when a schema integer contains a fraction.
-          * @default 'Enter a whole number.'
+          * Accessible name of the time-range control.
+          * @default 'Time range'
          */
-        "integerLabel": string;
+        "timeRangeLabel": string;
         /**
-          * Error for a schema answer longer than the {limit} character maximum.
-          * @default 'Enter no more than {limit} characters.'
+          * Time choices. Up to five use a segmented track. The first is the unfiltered range.
          */
-        "maxLengthLabel": string;
+        "timeRanges"?: readonly KiFilterOption[];
         /**
-          * Supporting text above the fields.
+          * JSON array of time-range choices with value and label.
          */
-        "message"?: string;
+        "timeRangesJson"?: string;
         /**
-          * Error for a schema answer shorter than the {limit} character minimum.
-          * @default 'Enter at least {limit} characters.'
+          * Applied search, timeRange and menu values. Reads resolve against the latest choices.
          */
-        "minLengthLabel": string;
+        "value": KiFilterValue | undefined;
         /**
-          * Label for the authored-form reset action.
-          * @default 'Reset'
+          * Initial or programmatic filter state as a JSON object.
          */
-        "resetLabel": string;
-        /**
-          * Field definitions used in schema mode.
-         */
-        "schema"?: KiFormSchema;
-        /**
-          * Show the form footer and its actions.
-          * @default true
-         */
-        "showActions": boolean;
-        /**
-          * Label for the submit action.
-          * @default 'Submit'
-         */
-        "submitLabel": string;
-        /**
-          * Announcement after a successful submission.
-          * @default 'Form submitted'
-         */
-        "submittedLabel": string;
-        /**
-          * Check every control and show the summary. Focus the first error by default.
-         */
-        "validate": (focus?: boolean) => Promise<boolean>;
-        /**
-          * Current schema answers. Assign an object to override the field defaults.
-         */
-        "value"?: KiFormContent;
+        "valueJson"?: string;
     }
     /**
      * Displays an ISO date or timestamp in the reader's language.
@@ -4774,99 +4683,6 @@ export namespace Components {
         "value": string;
     }
     /**
-     * Available appointments organized by date in a named time zone.
-     * @whenToUse Offer a known set of booking times or meeting windows.
-     * @whenNotToUse Use ki-date-picker or ki-time-input for unrestricted entry.
-     * @catalogAction ki-confirm
-     * @cssprop --ki-time-slot-picker-gap - Space between appointment buttons.
-     */
-    interface KiTimeSlotPicker {
-        /**
-          * Label for the confirmation action.
-          * @default 'Confirm'
-         */
-        "confirmLabel": string;
-        /**
-          * Label for the day selector.
-          * @default 'Day'
-         */
-        "dayLabel": string;
-        /**
-          * Disable the picker.
-          * @default false
-         */
-        "disabled": boolean;
-        /**
-          * Length in minutes for appointments without an explicit end.
-          * @minimum 1
-          * @default 30
-         */
-        "duration": number;
-        /**
-          * Message when there are no available times.
-          * @default 'No available times'
-         */
-        "emptyLabel": string;
-        /**
-          * Message for a required selection or a slot that is no longer available.
-          * @default 'Choose an available time.'
-         */
-        "invalidLabel": string;
-        /**
-          * Heading and accessible name of the picker.
-          * @catalogRequired 
-          * @default 'Choose a time'
-         */
-        "label": string;
-        /**
-          * Locale for displayed dates and times, or the document's language.
-         */
-        "locale"?: string;
-        /**
-          * Form data key.
-         */
-        "name"?: string;
-        /**
-          * An appointment must be selected.
-          * @default false
-         */
-        "required": boolean;
-        /**
-          * Appointments offered by the host. Takes precedence over slots-json.
-         */
-        "slots"?: readonly KiTimeSlot[];
-        /**
-          * JSON array of appointments for declarative UIs.
-          * @catalogRequired
-         */
-        "slotsJson"?: string;
-        /**
-          * Group label template. Include {date} for the full selected date.
-          * @default 'Times on {date}'
-         */
-        "slotsLabel": string;
-        /**
-          * IANA time zone for display.
-          * @default 'UTC'
-         */
-        "timeZone": string;
-        /**
-          * Label for the time-zone selector.
-          * @default 'Time zone'
-         */
-        "timeZoneLabel": string;
-        /**
-          * Comma-separated IANA time zones offered by the selector.
-          * @default ''
-         */
-        "timeZones": string;
-        /**
-          * Selected ISO start, including its original offset.
-          * @default ''
-         */
-        "value": string;
-    }
-    /**
      * A chronological list of activity, audit records, or steps from a run.
      * @whenToUse present chronological events with independently readable summaries,
      * optional times and details, including new entries in a live feed.
@@ -5324,160 +5140,6 @@ export namespace Components {
          */
         "label": string;
     }
-    /**
-     * An ordered form with step-by-step validation and progress.
-     * @whenToUse Guide a person through a setup or other multi-step task.
-     * @whenNotToUse Use ki-form for one short form or ki-stepper for passive progress.
-     * @catalogAction ki-finish
-     * @cssprop --ki-wizard-footer-border - Rule above the navigation.
-     */
-    interface KiWizard {
-        /**
-          * Text for the back action.
-          * @default 'Back'
-         */
-        "backLabel": string;
-        /**
-          * Placeholder for a generated schema choice menu.
-          * @default 'Choose'
-         */
-        "chooseLabel": string;
-        /**
-          * Step count with {current} and {total} placeholders.
-          * @default 'Step {current} of {total}'
-         */
-        "countLabel": string;
-        /**
-          * Active step identifier. Defaults to the first step.
-         */
-        "current"?: string;
-        /**
-          * Progress label for the current step.
-          * @default 'Current'
-         */
-        "currentLabel": string;
-        /**
-          * Progress label for a completed step.
-          * @default 'Completed'
-         */
-        "doneLabel": string;
-        /**
-          * Progress label for an invalid step.
-          * @default 'Check this step'
-         */
-        "errorLabel": string;
-        /**
-          * Text for the finish action.
-          * @default 'Finish'
-         */
-        "finishLabel": string;
-        /**
-          * Error shown when a generated schema integer contains a fraction.
-          * @default 'Enter a whole number.'
-         */
-        "integerLabel": string;
-        /**
-          * Name of the progress indicator.
-          * @catalogRequired 
-          * @default 'Setup'
-         */
-        "label": string;
-        /**
-          * Require a valid current step before moving forward.
-          * @default true
-         */
-        "linear": boolean;
-        /**
-          * Error for a schema answer longer than the {limit} character maximum.
-          * @default 'Enter no more than {limit} characters.'
-         */
-        "maxLengthLabel": string;
-        /**
-          * Error for a schema answer shorter than the {limit} character minimum.
-          * @default 'Enter at least {limit} characters.'
-         */
-        "minLengthLabel": string;
-        /**
-          * Text for the next action.
-          * @default 'Next'
-         */
-        "nextLabel": string;
-        /**
-          * Optional localized trailing status, such as a saved-draft message.
-         */
-        "statusLabel"?: string;
-        /**
-          * Steps with generated fields. Omit to use authored steps.
-         */
-        "steps"?: readonly KiWizardItem[];
-        /**
-          * Progress label for an incomplete step.
-          * @default 'Not started'
-         */
-        "upcomingLabel": string;
-    }
-    /**
-     * A named form step for a wizard.
-     * @whenToUse Place directly inside ki-wizard. Supply a label and either fields or a schema.
-     * @whenNotToUse Use ki-form for a standalone form.
-     * @cssprop --ki-wizard-step-gap - Space between the heading, help, and fields.
-     */
-    interface KiWizardStep {
-        /**
-          * Visibility managed by the owning wizard.
-          * @default true
-         */
-        "active": boolean;
-        /**
-          * Placeholder for a schema choice menu.
-          * @default 'Choose'
-         */
-        "chooseLabel": string;
-        /**
-          * Supporting text below the heading.
-         */
-        "description"?: string;
-        /**
-          * Move focus to the heading or the first invalid field of the visible step.
-         */
-        "focusStep": (invalid?: boolean) => Promise<void>;
-        /**
-          * Get the step's current native form entries.
-         */
-        "getFormData": () => Promise<FormData>;
-        /**
-          * Error shown when a schema integer contains a fraction.
-          * @default 'Enter a whole number.'
-         */
-        "integerLabel": string;
-        /**
-          * Step label and region heading.
-          * @catalogRequired
-         */
-        "label": string;
-        /**
-          * Error for a schema answer longer than the {limit} character maximum.
-          * @default 'Enter no more than {limit} characters.'
-         */
-        "maxLengthLabel": string;
-        /**
-          * Error for a schema answer shorter than the {limit} character minimum.
-          * @default 'Enter at least {limit} characters.'
-         */
-        "minLengthLabel": string;
-        /**
-          * Optional schema to use in place of authored fields.
-         */
-        "schema"?: KiFormSchema;
-        /**
-          * Stable identifier used by ki-wizard.current. An HTML id is also accepted.
-         */
-        "stepId"?: string;
-        /**
-          * Check the step and remember its first invalid field.
-         */
-        "validate": () => Promise<boolean>;
-    }
 }
 export interface KiAiLabelCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -5486,6 +5148,10 @@ export interface KiAiLabelCustomEvent<T> extends CustomEvent<T> {
 export interface KiAlertCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiAlertElement;
+}
+export interface KiAppShellCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiAppShellElement;
 }
 export interface KiAudioCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -5522,10 +5188,6 @@ export interface KiCodeBlockCustomEvent<T> extends CustomEvent<T> {
 export interface KiCodeInputCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiCodeInputElement;
-}
-export interface KiColorPickerCustomEvent<T> extends CustomEvent<T> {
-    detail: T;
-    target: HTMLKiColorPickerElement;
 }
 export interface KiComboboxCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -5567,9 +5229,9 @@ export interface KiFileUploadCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiFileUploadElement;
 }
-export interface KiFormCustomEvent<T> extends CustomEvent<T> {
+export interface KiFilterBarCustomEvent<T> extends CustomEvent<T> {
     detail: T;
-    target: HTMLKiFormElement;
+    target: HTMLKiFilterBarElement;
 }
 export interface KiIconButtonCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -5639,10 +5301,6 @@ export interface KiTimeInputCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiTimeInputElement;
 }
-export interface KiTimeSlotPickerCustomEvent<T> extends CustomEvent<T> {
-    detail: T;
-    target: HTMLKiTimeSlotPickerElement;
-}
 export interface KiToastCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiToastElement;
@@ -5658,10 +5316,6 @@ export interface KiTreeCustomEvent<T> extends CustomEvent<T> {
 export interface KiTreeItemCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiTreeItemElement;
-}
-export interface KiWizardCustomEvent<T> extends CustomEvent<T> {
-    detail: T;
-    target: HTMLKiWizardElement;
 }
 declare global {
     /**
@@ -5735,6 +5389,28 @@ declare global {
     var HTMLKiAlertElement: {
         prototype: HTMLKiAlertElement;
         new (): HTMLKiAlertElement;
+    };
+    interface HTMLKiAppShellElementEventMap {
+        "ki-app-shell-change": { collapsed: boolean };
+    }
+    /**
+     * Responsive application frame with navigation, header, main and an optional aside.
+     * @whenToUse Frame a multi-screen application with a persistent set of destinations.
+     * @whenNotToUse Lay out a single document or an isolated section. Use a stack or grid.
+     */
+    interface HTMLKiAppShellElement extends Components.KiAppShell, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiAppShellElementEventMap>(type: K, listener: (this: HTMLKiAppShellElement, ev: KiAppShellCustomEvent<HTMLKiAppShellElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiAppShellElementEventMap>(type: K, listener: (this: HTMLKiAppShellElement, ev: KiAppShellCustomEvent<HTMLKiAppShellElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiAppShellElement: {
+        prototype: HTMLKiAppShellElement;
+        new (): HTMLKiAppShellElement;
     };
     interface HTMLKiAudioElementEventMap {
         "play": void;
@@ -6107,30 +5783,6 @@ declare global {
         prototype: HTMLKiCodeInputElement;
         new (): HTMLKiCodeInputElement;
     };
-    interface HTMLKiColorPickerElementEventMap {
-        "ki-change": { value: string };
-    }
-    /**
-     * A colour field with a palette, a two-dimensional area, and three sliders.
-     * @whenToUse Choose an accent or series colour with an optional preset palette.
-     * @whenNotToUse Use a choice control for a list of named options.
-     * @catalogAction ki-change
-     * @cssprop --ki-color-picker-trigger-border - Outline of the trigger.
-     */
-    interface HTMLKiColorPickerElement extends Components.KiColorPicker, HTMLStencilElement {
-        addEventListener<K extends keyof HTMLKiColorPickerElementEventMap>(type: K, listener: (this: HTMLKiColorPickerElement, ev: KiColorPickerCustomEvent<HTMLKiColorPickerElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
-        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
-        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
-        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
-        removeEventListener<K extends keyof HTMLKiColorPickerElementEventMap>(type: K, listener: (this: HTMLKiColorPickerElement, ev: KiColorPickerCustomEvent<HTMLKiColorPickerElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
-        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
-        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
-        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
-    }
-    var HTMLKiColorPickerElement: {
-        prototype: HTMLKiColorPickerElement;
-        new (): HTMLKiColorPickerElement;
-    };
     interface HTMLKiComboboxElementEventMap {
         "ki-input": { value: string };
     }
@@ -6485,31 +6137,27 @@ declare global {
         prototype: HTMLKiFileUploadElement;
         new (): HTMLKiFileUploadElement;
     };
-    interface HTMLKiFormElementEventMap {
-        "ki-submit": KiFormSubmission;
-        "ki-respond": KiFormResponse;
+    interface HTMLKiFilterBarElementEventMap {
+        "ki-filter-change": { value: KiFilterState };
     }
     /**
-     * A native form with a field grid, accessible errors, and optional schema-driven fields.
-     * @whenToUse Group authored controls or request a small set of typed answers.
-     * @whenNotToUse Use ki-wizard for a sequence of separately validated steps.
-     * @catalogAction ki-submit
-     * @cssprop --ki-form-gap - Space between fields and sections.
-     * @cssprop --ki-form-field-min - Minimum column width in a multi-column grid.
+     * Search and filter toolbar with removable applied choices and a result count.
+     * @whenToUse Narrow a list, table or board by several fields and show the applied choices.
+     * @whenNotToUse Use a chip group for one quick filter, or a full query builder for expressions.
      */
-    interface HTMLKiFormElement extends Components.KiForm, HTMLStencilElement {
-        addEventListener<K extends keyof HTMLKiFormElementEventMap>(type: K, listener: (this: HTMLKiFormElement, ev: KiFormCustomEvent<HTMLKiFormElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+    interface HTMLKiFilterBarElement extends Components.KiFilterBar, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiFilterBarElementEventMap>(type: K, listener: (this: HTMLKiFilterBarElement, ev: KiFilterBarCustomEvent<HTMLKiFilterBarElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
         addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
         addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
         addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
-        removeEventListener<K extends keyof HTMLKiFormElementEventMap>(type: K, listener: (this: HTMLKiFormElement, ev: KiFormCustomEvent<HTMLKiFormElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiFilterBarElementEventMap>(type: K, listener: (this: HTMLKiFilterBarElement, ev: KiFilterBarCustomEvent<HTMLKiFilterBarElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
         removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
         removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
         removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
     }
-    var HTMLKiFormElement: {
-        prototype: HTMLKiFormElement;
-        new (): HTMLKiFormElement;
+    var HTMLKiFilterBarElement: {
+        prototype: HTMLKiFilterBarElement;
+        new (): HTMLKiFilterBarElement;
     };
     /**
      * Displays an ISO date or timestamp in the reader's language.
@@ -7611,31 +7259,6 @@ declare global {
         prototype: HTMLKiTimeInputElement;
         new (): HTMLKiTimeInputElement;
     };
-    interface HTMLKiTimeSlotPickerElementEventMap {
-        "ki-change": { value: string };
-        "ki-confirm": { value: string };
-    }
-    /**
-     * Available appointments organized by date in a named time zone.
-     * @whenToUse Offer a known set of booking times or meeting windows.
-     * @whenNotToUse Use ki-date-picker or ki-time-input for unrestricted entry.
-     * @catalogAction ki-confirm
-     * @cssprop --ki-time-slot-picker-gap - Space between appointment buttons.
-     */
-    interface HTMLKiTimeSlotPickerElement extends Components.KiTimeSlotPicker, HTMLStencilElement {
-        addEventListener<K extends keyof HTMLKiTimeSlotPickerElementEventMap>(type: K, listener: (this: HTMLKiTimeSlotPickerElement, ev: KiTimeSlotPickerCustomEvent<HTMLKiTimeSlotPickerElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
-        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
-        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
-        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
-        removeEventListener<K extends keyof HTMLKiTimeSlotPickerElementEventMap>(type: K, listener: (this: HTMLKiTimeSlotPickerElement, ev: KiTimeSlotPickerCustomEvent<HTMLKiTimeSlotPickerElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
-        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
-        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
-        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
-    }
-    var HTMLKiTimeSlotPickerElement: {
-        prototype: HTMLKiTimeSlotPickerElement;
-        new (): HTMLKiTimeSlotPickerElement;
-    };
     /**
      * A chronological list of activity, audit records, or steps from a run.
      * @whenToUse present chronological events with independently readable summaries,
@@ -7876,47 +7499,11 @@ declare global {
         prototype: HTMLKiVideoElement;
         new (): HTMLKiVideoElement;
     };
-    interface HTMLKiWizardElementEventMap {
-        "ki-step-change": { current: string };
-        "ki-finish": KiFormSubmission1;
-    }
-    /**
-     * An ordered form with step-by-step validation and progress.
-     * @whenToUse Guide a person through a setup or other multi-step task.
-     * @whenNotToUse Use ki-form for one short form or ki-stepper for passive progress.
-     * @catalogAction ki-finish
-     * @cssprop --ki-wizard-footer-border - Rule above the navigation.
-     */
-    interface HTMLKiWizardElement extends Components.KiWizard, HTMLStencilElement {
-        addEventListener<K extends keyof HTMLKiWizardElementEventMap>(type: K, listener: (this: HTMLKiWizardElement, ev: KiWizardCustomEvent<HTMLKiWizardElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
-        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
-        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
-        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
-        removeEventListener<K extends keyof HTMLKiWizardElementEventMap>(type: K, listener: (this: HTMLKiWizardElement, ev: KiWizardCustomEvent<HTMLKiWizardElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
-        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
-        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
-        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
-    }
-    var HTMLKiWizardElement: {
-        prototype: HTMLKiWizardElement;
-        new (): HTMLKiWizardElement;
-    };
-    /**
-     * A named form step for a wizard.
-     * @whenToUse Place directly inside ki-wizard. Supply a label and either fields or a schema.
-     * @whenNotToUse Use ki-form for a standalone form.
-     * @cssprop --ki-wizard-step-gap - Space between the heading, help, and fields.
-     */
-    interface HTMLKiWizardStepElement extends Components.KiWizardStep, HTMLStencilElement {
-    }
-    var HTMLKiWizardStepElement: {
-        prototype: HTMLKiWizardStepElement;
-        new (): HTMLKiWizardStepElement;
-    };
     interface HTMLElementTagNameMap {
         "ki-accordion": HTMLKiAccordionElement;
         "ki-ai-label": HTMLKiAiLabelElement;
         "ki-alert": HTMLKiAlertElement;
+        "ki-app-shell": HTMLKiAppShellElement;
         "ki-audio": HTMLKiAudioElement;
         "ki-avatar": HTMLKiAvatarElement;
         "ki-avatar-group": HTMLKiAvatarGroupElement;
@@ -7935,7 +7522,6 @@ declare global {
         "ki-citation": HTMLKiCitationElement;
         "ki-code-block": HTMLKiCodeBlockElement;
         "ki-code-input": HTMLKiCodeInputElement;
-        "ki-color-picker": HTMLKiColorPickerElement;
         "ki-combobox": HTMLKiComboboxElement;
         "ki-confirmation": HTMLKiConfirmationElement;
         "ki-conversation": HTMLKiConversationElement;
@@ -7952,7 +7538,7 @@ declare global {
         "ki-fab-menu-item": HTMLKiFabMenuItemElement;
         "ki-feature-icon": HTMLKiFeatureIconElement;
         "ki-file-upload": HTMLKiFileUploadElement;
-        "ki-form": HTMLKiFormElement;
+        "ki-filter-bar": HTMLKiFilterBarElement;
         "ki-format-date": HTMLKiFormatDateElement;
         "ki-format-number": HTMLKiFormatNumberElement;
         "ki-grid": HTMLKiGridElement;
@@ -8012,7 +7598,6 @@ declare global {
         "ki-tabs": HTMLKiTabsElement;
         "ki-textarea": HTMLKiTextareaElement;
         "ki-time-input": HTMLKiTimeInputElement;
-        "ki-time-slot-picker": HTMLKiTimeSlotPickerElement;
         "ki-timeline": HTMLKiTimelineElement;
         "ki-timeline-item": HTMLKiTimelineItemElement;
         "ki-toast": HTMLKiToastElement;
@@ -8024,8 +7609,6 @@ declare global {
         "ki-tree": HTMLKiTreeElement;
         "ki-tree-item": HTMLKiTreeItemElement;
         "ki-video": HTMLKiVideoElement;
-        "ki-wizard": HTMLKiWizardElement;
-        "ki-wizard-step": HTMLKiWizardStepElement;
     }
 }
 declare namespace LocalJSX {
@@ -8162,6 +7745,57 @@ declare namespace LocalJSX {
           * @default 'neutral'
          */
         "tone"?: KiAlertTone | (string & {});
+    }
+    /**
+     * Responsive application frame with navigation, header, main and an optional aside.
+     * @whenToUse Frame a multi-screen application with a persistent set of destinations.
+     * @whenNotToUse Lay out a single document or an isolated section. Use a stack or grid.
+     */
+    interface KiAppShell {
+        /**
+          * Shows the complementary region.
+          * @default false
+         */
+        "aside"?: boolean;
+        /**
+          * Label for the complementary region.
+          * @default 'Related content'
+         */
+        "asideLabel"?: string;
+        /**
+          * Accessible name of the drawer's dismissal button.
+          * @default 'Close navigation'
+         */
+        "closeNavigationLabel"?: string;
+        /**
+          * CSS inline size below which the full navigation moves to the drawer.
+          * @default '760px'
+         */
+        "collapseAt"?: string;
+        /**
+          * Collapsed state of the supplied sidebar. Programmatic updates are silent.
+          * @default false
+         */
+        "collapsed"?: boolean;
+        /**
+          * Optional accessible name of the application group.
+          * @default ''
+         */
+        "label"?: string;
+        /**
+          * Name of the navigation drawer and its trigger.
+          * @default 'Navigation'
+         */
+        "navigationLabel"?: string;
+        /**
+          * Reports the reflected collapsed state after the sidebar is toggled by the user.
+         */
+        "onKi-app-shell-change"?: (event: KiAppShellCustomEvent<{ collapsed: boolean }>) => void;
+        /**
+          * Label for the built-in skip link.
+          * @default 'Skip to main content'
+         */
+        "skipLabel"?: string;
     }
     /**
      * A recording player with play, pause, a seek timeline, elapsed and total time,
@@ -8818,6 +8452,10 @@ declare namespace LocalJSX {
          */
         "removable"?: boolean;
         /**
+          * Full accessible name for the remove button. Omit to use removeLabel followed by the chip label.
+         */
+        "removeAriaLabel"?: string;
+        /**
           * Localized action prefix in the remove button's accessible name, followed by the chip label.
           * @default 'Remove'
          */
@@ -9048,113 +8686,6 @@ declare namespace LocalJSX {
         "type"?: KiCodeInputType;
         /**
           * The current code, including leading zeros. Use the attribute to declare the reset value. Programmatic assignments are normalized and silent.
-          * @default ''
-         */
-        "value"?: string;
-    }
-    /**
-     * A colour field with a palette, a two-dimensional area, and three sliders.
-     * @whenToUse Choose an accent or series colour with an optional preset palette.
-     * @whenNotToUse Use a choice control for a list of named options.
-     * @catalogAction ki-change
-     * @cssprop --ki-color-picker-trigger-border - Outline of the trigger.
-     */
-    interface KiColorPicker {
-        /**
-          * Accessible group name for the saturation and brightness sliders.
-          * @default 'Saturation and brightness'
-         */
-        "areaLabel"?: string;
-        /**
-          * Accessible description template for the saturation and brightness group.
-          * @default 'Saturation {saturation}%, brightness {brightness}%'
-         */
-        "areaValueLabel"?: string;
-        /**
-          * Visible and accessible label of the brightness slider.
-          * @default 'Brightness'
-         */
-        "brightnessLabel"?: string;
-        /**
-          * Placeholder until a colour is selected.
-          * @default 'Choose a colour'
-         */
-        "chooseLabel"?: string;
-        /**
-          * Disable keyboard and pointer interaction.
-          * @default false
-         */
-        "disabled"?: boolean;
-        /**
-          * The `id` of a `<form>` element to associate this element with.
-         */
-        "form"?: string;
-        /**
-          * Representation used for changes and native form data.
-          * @default 'hex'
-         */
-        "format"?: KiColorPickerFormat;
-        /**
-          * Visible and accessible label of the hue slider.
-          * @default 'Hue'
-         */
-        "hueLabel"?: string;
-        /**
-          * Render the editor in place.
-          * @default false
-         */
-        "inline"?: boolean;
-        /**
-          * Visible label of the colour text field.
-          * @default 'Hex or OKLCH'
-         */
-        "inputLabel"?: string;
-        /**
-          * Message for an invalid colour.
-          * @default 'Enter a colour such as #bc4c26 or oklch(0.6 0.16 38).'
-         */
-        "invalidLabel"?: string;
-        /**
-          * Visible label and name of the editor.
-          * @catalogRequired 
-          * @default 'Colour'
-         */
-        "label"?: string;
-        /**
-          * Form data key.
-         */
-        "name"?: string;
-        /**
-          * A user committed a new colour.
-         */
-        "onKi-change"?: (event: KiColorPickerCustomEvent<{ value: string }>) => void;
-        /**
-          * A colour must be chosen before submitting.
-          * @default false
-         */
-        "required"?: boolean;
-        /**
-          * Message for a required colour left empty.
-          * @default 'Choose a colour.'
-         */
-        "requiredLabel"?: string;
-        /**
-          * Visible and accessible label of the saturation slider.
-          * @default 'Saturation'
-         */
-        "saturationLabel"?: string;
-        /**
-          * Comma-separated hex palette.
-          * @default ''
-         */
-        "swatches"?: string;
-        /**
-          * Accessible name of the palette.
-          * @default 'Swatches'
-         */
-        "swatchesLabel"?: string;
-        /**
-          * Current opaque colour. Accepts hex or a space-separated RGB, HSL or OKLCH value.
           * @default ''
          */
         "value"?: string;
@@ -10096,108 +9627,79 @@ declare namespace LocalJSX {
         "uploadingLabel"?: string;
     }
     /**
-     * A native form with a field grid, accessible errors, and optional schema-driven fields.
-     * @whenToUse Group authored controls or request a small set of typed answers.
-     * @whenNotToUse Use ki-wizard for a sequence of separately validated steps.
-     * @catalogAction ki-submit
-     * @cssprop --ki-form-gap - Space between fields and sections.
-     * @cssprop --ki-form-field-min - Minimum column width in a multi-column grid.
+     * Search and filter toolbar with removable applied choices and a result count.
+     * @whenToUse Narrow a list, table or board by several fields and show the applied choices.
+     * @whenNotToUse Use a chip group for one quick filter, or a full query builder for expressions.
      */
-    interface KiForm {
+    interface KiFilterBar {
         /**
-          * Label for the schema-form cancel action.
-          * @default 'Cancel'
+          * Accessible name of the applied filter collection.
+          * @default 'Applied filters'
          */
-        "cancelLabel"?: string;
+        "appliedLabel"?: string;
         /**
-          * Announcement after cancelling the request.
-          * @default 'Request cancelled'
+          * Label of the clear action.
+          * @default 'Clear all'
          */
-        "cancelledLabel"?: string;
+        "clearLabel"?: string;
         /**
-          * Placeholder for a schema choice menu.
-          * @default 'Choose'
+          * Menu definitions supplied as a JavaScript property.
          */
-        "chooseLabel"?: string;
+        "filters"?: readonly KiFilterDefinition[];
         /**
-          * Label for the schema-form decline action.
-          * @default 'Decline'
+          * JSON array of menu definitions: key, label, options (value and label), and optional multiple.
          */
-        "declineLabel"?: string;
+        "filtersJson"?: string;
         /**
-          * Announcement after declining the request.
-          * @default 'Request declined'
+          * Accessible name of the search landmark.
+          * @default 'Filters'
          */
-        "declinedLabel"?: string;
+        "label"?: string;
         /**
-          * Error summary heading.
-          * @default 'Check the following fields'
+          * Reports the full applied filter state after a user edit.
          */
-        "errorsLabel"?: string;
+        "onKi-filter-change"?: (event: KiFilterBarCustomEvent<{ value: KiFilterState }>) => void;
         /**
-          * Arrange fields in columns when space permits.
-          * @default false
+          * Remove action name. Use {label} for the choice's label.
+          * @default 'Remove {label}'
          */
-        "fieldGrid"?: boolean;
+        "removeLabel"?: string;
         /**
-          * Optional form heading.
+          * Current result count from the data view. Omit to keep the count empty.
+          * @minimum 0
          */
-        "heading"?: string;
+        "results"?: number;
         /**
-          * Error shown when a schema integer contains a fraction.
-          * @default 'Enter a whole number.'
+          * Status template. Use {count} for the current number of results.
+          * @default '{count} results'
          */
-        "integerLabel"?: string;
+        "resultsLabel"?: string;
         /**
-          * Error for a schema answer longer than the {limit} character maximum.
-          * @default 'Enter no more than {limit} characters.'
+          * Label and placeholder for the search field.
+          * @default 'Search'
          */
-        "maxLengthLabel"?: string;
+        "searchLabel"?: string;
         /**
-          * Supporting text above the fields.
+          * Accessible name of the time-range control.
+          * @default 'Time range'
          */
-        "message"?: string;
+        "timeRangeLabel"?: string;
         /**
-          * Error for a schema answer shorter than the {limit} character minimum.
-          * @default 'Enter at least {limit} characters.'
+          * Time choices. Up to five use a segmented track. The first is the unfiltered range.
          */
-        "minLengthLabel"?: string;
+        "timeRanges"?: readonly KiFilterOption[];
         /**
-          * Schema form outcome. Only an accepted response carries answers.
+          * JSON array of time-range choices with value and label.
          */
-        "onKi-respond"?: (event: KiFormCustomEvent<KiFormResponse>) => void;
+        "timeRangesJson"?: string;
         /**
-          * Valid submission with native data, including repeated names and files.
+          * Applied search, timeRange and menu values. Reads resolve against the latest choices.
          */
-        "onKi-submit"?: (event: KiFormCustomEvent<KiFormSubmission>) => void;
+        "value"?: KiFilterValue | undefined;
         /**
-          * Label for the authored-form reset action.
-          * @default 'Reset'
+          * Initial or programmatic filter state as a JSON object.
          */
-        "resetLabel"?: string;
-        /**
-          * Field definitions used in schema mode.
-         */
-        "schema"?: KiFormSchema;
-        /**
-          * Show the form footer and its actions.
-          * @default true
-         */
-        "showActions"?: boolean;
-        /**
-          * Label for the submit action.
-          * @default 'Submit'
-         */
-        "submitLabel"?: string;
-        /**
-          * Announcement after a successful submission.
-          * @default 'Form submitted'
-         */
-        "submittedLabel"?: string;
-        /**
-          * Current schema answers. Assign an object to override the field defaults.
-         */
-        "value"?: KiFormContent;
+        "valueJson"?: string;
     }
     /**
      * Displays an ISO date or timestamp in the reader's language.
@@ -12943,111 +12445,6 @@ declare namespace LocalJSX {
         "value"?: string;
     }
     /**
-     * Available appointments organized by date in a named time zone.
-     * @whenToUse Offer a known set of booking times or meeting windows.
-     * @whenNotToUse Use ki-date-picker or ki-time-input for unrestricted entry.
-     * @catalogAction ki-confirm
-     * @cssprop --ki-time-slot-picker-gap - Space between appointment buttons.
-     */
-    interface KiTimeSlotPicker {
-        /**
-          * Label for the confirmation action.
-          * @default 'Confirm'
-         */
-        "confirmLabel"?: string;
-        /**
-          * Label for the day selector.
-          * @default 'Day'
-         */
-        "dayLabel"?: string;
-        /**
-          * Disable the picker.
-          * @default false
-         */
-        "disabled"?: boolean;
-        /**
-          * Length in minutes for appointments without an explicit end.
-          * @minimum 1
-          * @default 30
-         */
-        "duration"?: number;
-        /**
-          * Message when there are no available times.
-          * @default 'No available times'
-         */
-        "emptyLabel"?: string;
-        /**
-          * The `id` of a `<form>` element to associate this element with.
-         */
-        "form"?: string;
-        /**
-          * Message for a required selection or a slot that is no longer available.
-          * @default 'Choose an available time.'
-         */
-        "invalidLabel"?: string;
-        /**
-          * Heading and accessible name of the picker.
-          * @catalogRequired 
-          * @default 'Choose a time'
-         */
-        "label"?: string;
-        /**
-          * Locale for displayed dates and times, or the document's language.
-         */
-        "locale"?: string;
-        /**
-          * Form data key.
-         */
-        "name"?: string;
-        /**
-          * A user selected a different appointment.
-         */
-        "onKi-change"?: (event: KiTimeSlotPickerCustomEvent<{ value: string }>) => void;
-        /**
-          * A user confirmed the selected start.
-         */
-        "onKi-confirm"?: (event: KiTimeSlotPickerCustomEvent<{ value: string }>) => void;
-        /**
-          * An appointment must be selected.
-          * @default false
-         */
-        "required"?: boolean;
-        /**
-          * Appointments offered by the host. Takes precedence over slots-json.
-         */
-        "slots"?: readonly KiTimeSlot[];
-        /**
-          * JSON array of appointments for declarative UIs.
-          * @catalogRequired
-         */
-        "slotsJson"?: string;
-        /**
-          * Group label template. Include {date} for the full selected date.
-          * @default 'Times on {date}'
-         */
-        "slotsLabel"?: string;
-        /**
-          * IANA time zone for display.
-          * @default 'UTC'
-         */
-        "timeZone"?: string;
-        /**
-          * Label for the time-zone selector.
-          * @default 'Time zone'
-         */
-        "timeZoneLabel"?: string;
-        /**
-          * Comma-separated IANA time zones offered by the selector.
-          * @default ''
-         */
-        "timeZones"?: string;
-        /**
-          * Selected ISO start, including its original offset.
-          * @default ''
-         */
-        "value"?: string;
-    }
-    /**
      * A chronological list of activity, audit records, or steps from a run.
      * @whenToUse present chronological events with independently readable summaries,
      * optional times and details, including new entries in a live feed.
@@ -13529,156 +12926,6 @@ declare namespace LocalJSX {
          */
         "label": string;
     }
-    /**
-     * An ordered form with step-by-step validation and progress.
-     * @whenToUse Guide a person through a setup or other multi-step task.
-     * @whenNotToUse Use ki-form for one short form or ki-stepper for passive progress.
-     * @catalogAction ki-finish
-     * @cssprop --ki-wizard-footer-border - Rule above the navigation.
-     */
-    interface KiWizard {
-        /**
-          * Text for the back action.
-          * @default 'Back'
-         */
-        "backLabel"?: string;
-        /**
-          * Placeholder for a generated schema choice menu.
-          * @default 'Choose'
-         */
-        "chooseLabel"?: string;
-        /**
-          * Step count with {current} and {total} placeholders.
-          * @default 'Step {current} of {total}'
-         */
-        "countLabel"?: string;
-        /**
-          * Active step identifier. Defaults to the first step.
-         */
-        "current"?: string;
-        /**
-          * Progress label for the current step.
-          * @default 'Current'
-         */
-        "currentLabel"?: string;
-        /**
-          * Progress label for a completed step.
-          * @default 'Completed'
-         */
-        "doneLabel"?: string;
-        /**
-          * Progress label for an invalid step.
-          * @default 'Check this step'
-         */
-        "errorLabel"?: string;
-        /**
-          * Text for the finish action.
-          * @default 'Finish'
-         */
-        "finishLabel"?: string;
-        /**
-          * Error shown when a generated schema integer contains a fraction.
-          * @default 'Enter a whole number.'
-         */
-        "integerLabel"?: string;
-        /**
-          * Name of the progress indicator.
-          * @catalogRequired 
-          * @default 'Setup'
-         */
-        "label"?: string;
-        /**
-          * Require a valid current step before moving forward.
-          * @default true
-         */
-        "linear"?: boolean;
-        /**
-          * Error for a schema answer longer than the {limit} character maximum.
-          * @default 'Enter no more than {limit} characters.'
-         */
-        "maxLengthLabel"?: string;
-        /**
-          * Error for a schema answer shorter than the {limit} character minimum.
-          * @default 'Enter at least {limit} characters.'
-         */
-        "minLengthLabel"?: string;
-        /**
-          * Text for the next action.
-          * @default 'Next'
-         */
-        "nextLabel"?: string;
-        /**
-          * Emitted with the native form entries of every step once all are valid.
-         */
-        "onKi-finish"?: (event: KiWizardCustomEvent<KiFormSubmission1>) => void;
-        /**
-          * Emitted after the user moves to another step.
-         */
-        "onKi-step-change"?: (event: KiWizardCustomEvent<{ current: string }>) => void;
-        /**
-          * Optional localized trailing status, such as a saved-draft message.
-         */
-        "statusLabel"?: string;
-        /**
-          * Steps with generated fields. Omit to use authored steps.
-         */
-        "steps"?: readonly KiWizardItem[];
-        /**
-          * Progress label for an incomplete step.
-          * @default 'Not started'
-         */
-        "upcomingLabel"?: string;
-    }
-    /**
-     * A named form step for a wizard.
-     * @whenToUse Place directly inside ki-wizard. Supply a label and either fields or a schema.
-     * @whenNotToUse Use ki-form for a standalone form.
-     * @cssprop --ki-wizard-step-gap - Space between the heading, help, and fields.
-     */
-    interface KiWizardStep {
-        /**
-          * Visibility managed by the owning wizard.
-          * @default true
-         */
-        "active"?: boolean;
-        /**
-          * Placeholder for a schema choice menu.
-          * @default 'Choose'
-         */
-        "chooseLabel"?: string;
-        /**
-          * Supporting text below the heading.
-         */
-        "description"?: string;
-        /**
-          * Error shown when a schema integer contains a fraction.
-          * @default 'Enter a whole number.'
-         */
-        "integerLabel"?: string;
-        /**
-          * Step label and region heading.
-          * @catalogRequired
-         */
-        "label": string;
-        /**
-          * Error for a schema answer longer than the {limit} character maximum.
-          * @default 'Enter no more than {limit} characters.'
-         */
-        "maxLengthLabel"?: string;
-        /**
-          * Error for a schema answer shorter than the {limit} character minimum.
-          * @default 'Enter at least {limit} characters.'
-         */
-        "minLengthLabel"?: string;
-        /**
-          * Optional schema to use in place of authored fields.
-         */
-        "schema"?: KiFormSchema;
-        /**
-          * Stable identifier used by ki-wizard.current. An HTML id is also accepted.
-         */
-        "stepId"?: string;
-    }
 
     interface KiAccordionAttributes {
         "exclusive": boolean;
@@ -13703,6 +12950,16 @@ declare namespace LocalJSX {
         "dismissible": boolean;
         "dismissLabel": string;
         "dismissed": boolean;
+    }
+    interface KiAppShellAttributes {
+        "collapseAt": string;
+        "aside": boolean;
+        "label": string;
+        "collapsed": boolean;
+        "asideLabel": string;
+        "skipLabel": string;
+        "navigationLabel": string;
+        "closeNavigationLabel": string;
     }
     interface KiAudioAttributes {
         "src": string;
@@ -13824,6 +13081,7 @@ declare namespace LocalJSX {
         "size": KiChipSize;
         "disabled": boolean;
         "removeLabel": string;
+        "removeAriaLabel": string;
         "reorderLabel": string;
         "reorderHelp": string;
     }
@@ -13864,26 +13122,6 @@ declare namespace LocalJSX {
         "type": KiCodeInputType;
         "size": 'sm' | 'md';
         "value": string;
-    }
-    interface KiColorPickerAttributes {
-        "label": string;
-        "value": string;
-        "format": KiColorPickerFormat;
-        "swatches": string;
-        "inline": boolean;
-        "name": string;
-        "required": boolean;
-        "disabled": boolean;
-        "chooseLabel": string;
-        "areaLabel": string;
-        "areaValueLabel": string;
-        "saturationLabel": string;
-        "brightnessLabel": string;
-        "hueLabel": string;
-        "inputLabel": string;
-        "swatchesLabel": string;
-        "invalidLabel": string;
-        "requiredLabel": string;
     }
     interface KiComboboxAttributes {
         "label": string;
@@ -14064,23 +13302,18 @@ declare namespace LocalJSX {
         "requiredLabel": string;
         "requiredMessage": string;
     }
-    interface KiFormAttributes {
-        "heading": string;
-        "message": string;
-        "fieldGrid": boolean;
-        "showActions": boolean;
-        "submitLabel": string;
-        "resetLabel": string;
-        "declineLabel": string;
-        "cancelLabel": string;
-        "chooseLabel": string;
-        "integerLabel": string;
-        "minLengthLabel": string;
-        "maxLengthLabel": string;
-        "errorsLabel": string;
-        "submittedLabel": string;
-        "declinedLabel": string;
-        "cancelledLabel": string;
+    interface KiFilterBarAttributes {
+        "filtersJson": string;
+        "timeRangesJson": string;
+        "valueJson": string;
+        "results": number;
+        "label": string;
+        "searchLabel": string;
+        "timeRangeLabel": string;
+        "appliedLabel": string;
+        "clearLabel": string;
+        "removeLabel": string;
+        "resultsLabel": string;
     }
     interface KiFormatDateAttributes {
         "date": string;
@@ -14596,24 +13829,6 @@ declare namespace LocalJSX {
         "listLabel": string;
         "invalidTimeText": string;
     }
-    interface KiTimeSlotPickerAttributes {
-        "slotsJson": string;
-        "timeZone": string;
-        "timeZones": string;
-        "locale": string;
-        "value": string;
-        "duration": number;
-        "name": string;
-        "required": boolean;
-        "disabled": boolean;
-        "label": string;
-        "timeZoneLabel": string;
-        "dayLabel": string;
-        "slotsLabel": string;
-        "emptyLabel": string;
-        "confirmLabel": string;
-        "invalidLabel": string;
-    }
     interface KiTimelineAttributes {
         "label": string;
         "order": TimelineOrder;
@@ -14699,39 +13914,12 @@ declare namespace LocalJSX {
     interface KiVideoAttributes {
         "label": string;
     }
-    interface KiWizardAttributes {
-        "label": string;
-        "current": string;
-        "linear": boolean;
-        "backLabel": string;
-        "nextLabel": string;
-        "finishLabel": string;
-        "countLabel": string;
-        "statusLabel": string;
-        "doneLabel": string;
-        "currentLabel": string;
-        "upcomingLabel": string;
-        "errorLabel": string;
-        "chooseLabel": string;
-        "integerLabel": string;
-        "minLengthLabel": string;
-        "maxLengthLabel": string;
-    }
-    interface KiWizardStepAttributes {
-        "stepId": string;
-        "label": string;
-        "description": string;
-        "active": boolean;
-        "chooseLabel": string;
-        "integerLabel": string;
-        "minLengthLabel": string;
-        "maxLengthLabel": string;
-    }
 
     interface IntrinsicElements {
         "ki-accordion": Omit<KiAccordion, keyof KiAccordionAttributes> & { [K in keyof KiAccordion & keyof KiAccordionAttributes]?: KiAccordion[K] } & { [K in keyof KiAccordion & keyof KiAccordionAttributes as `attr:${K}`]?: KiAccordionAttributes[K] } & { [K in keyof KiAccordion & keyof KiAccordionAttributes as `prop:${K}`]?: KiAccordion[K] };
         "ki-ai-label": Omit<KiAiLabel, keyof KiAiLabelAttributes> & { [K in keyof KiAiLabel & keyof KiAiLabelAttributes]?: KiAiLabel[K] } & { [K in keyof KiAiLabel & keyof KiAiLabelAttributes as `attr:${K}`]?: KiAiLabelAttributes[K] } & { [K in keyof KiAiLabel & keyof KiAiLabelAttributes as `prop:${K}`]?: KiAiLabel[K] };
         "ki-alert": Omit<KiAlert, keyof KiAlertAttributes> & { [K in keyof KiAlert & keyof KiAlertAttributes]?: KiAlert[K] } & { [K in keyof KiAlert & keyof KiAlertAttributes as `attr:${K}`]?: KiAlertAttributes[K] } & { [K in keyof KiAlert & keyof KiAlertAttributes as `prop:${K}`]?: KiAlert[K] };
+        "ki-app-shell": Omit<KiAppShell, keyof KiAppShellAttributes> & { [K in keyof KiAppShell & keyof KiAppShellAttributes]?: KiAppShell[K] } & { [K in keyof KiAppShell & keyof KiAppShellAttributes as `attr:${K}`]?: KiAppShellAttributes[K] } & { [K in keyof KiAppShell & keyof KiAppShellAttributes as `prop:${K}`]?: KiAppShell[K] };
         "ki-audio": Omit<KiAudio, keyof KiAudioAttributes> & { [K in keyof KiAudio & keyof KiAudioAttributes]?: KiAudio[K] } & { [K in keyof KiAudio & keyof KiAudioAttributes as `attr:${K}`]?: KiAudioAttributes[K] } & { [K in keyof KiAudio & keyof KiAudioAttributes as `prop:${K}`]?: KiAudio[K] } & OneOf<"src", KiAudio["src"], KiAudioAttributes["src"]>;
         "ki-avatar": Omit<KiAvatar, keyof KiAvatarAttributes> & { [K in keyof KiAvatar & keyof KiAvatarAttributes]?: KiAvatar[K] } & { [K in keyof KiAvatar & keyof KiAvatarAttributes as `attr:${K}`]?: KiAvatarAttributes[K] } & { [K in keyof KiAvatar & keyof KiAvatarAttributes as `prop:${K}`]?: KiAvatar[K] };
         "ki-avatar-group": Omit<KiAvatarGroup, keyof KiAvatarGroupAttributes> & { [K in keyof KiAvatarGroup & keyof KiAvatarGroupAttributes]?: KiAvatarGroup[K] } & { [K in keyof KiAvatarGroup & keyof KiAvatarGroupAttributes as `attr:${K}`]?: KiAvatarGroupAttributes[K] } & { [K in keyof KiAvatarGroup & keyof KiAvatarGroupAttributes as `prop:${K}`]?: KiAvatarGroup[K] };
@@ -14750,7 +13938,6 @@ declare namespace LocalJSX {
         "ki-citation": Omit<KiCitation, keyof KiCitationAttributes> & { [K in keyof KiCitation & keyof KiCitationAttributes]?: KiCitation[K] } & { [K in keyof KiCitation & keyof KiCitationAttributes as `attr:${K}`]?: KiCitationAttributes[K] } & { [K in keyof KiCitation & keyof KiCitationAttributes as `prop:${K}`]?: KiCitation[K] } & OneOf<"citationRef", KiCitation["citationRef"], KiCitationAttributes["citationRef"]>;
         "ki-code-block": Omit<KiCodeBlock, keyof KiCodeBlockAttributes> & { [K in keyof KiCodeBlock & keyof KiCodeBlockAttributes]?: KiCodeBlock[K] } & { [K in keyof KiCodeBlock & keyof KiCodeBlockAttributes as `attr:${K}`]?: KiCodeBlockAttributes[K] } & { [K in keyof KiCodeBlock & keyof KiCodeBlockAttributes as `prop:${K}`]?: KiCodeBlock[K] };
         "ki-code-input": Omit<KiCodeInput, keyof KiCodeInputAttributes> & { [K in keyof KiCodeInput & keyof KiCodeInputAttributes]?: KiCodeInput[K] } & { [K in keyof KiCodeInput & keyof KiCodeInputAttributes as `attr:${K}`]?: KiCodeInputAttributes[K] } & { [K in keyof KiCodeInput & keyof KiCodeInputAttributes as `prop:${K}`]?: KiCodeInput[K] } & OneOf<"label", KiCodeInput["label"], KiCodeInputAttributes["label"]>;
-        "ki-color-picker": Omit<KiColorPicker, keyof KiColorPickerAttributes> & { [K in keyof KiColorPicker & keyof KiColorPickerAttributes]?: KiColorPicker[K] } & { [K in keyof KiColorPicker & keyof KiColorPickerAttributes as `attr:${K}`]?: KiColorPickerAttributes[K] } & { [K in keyof KiColorPicker & keyof KiColorPickerAttributes as `prop:${K}`]?: KiColorPicker[K] };
         "ki-combobox": Omit<KiCombobox, keyof KiComboboxAttributes> & { [K in keyof KiCombobox & keyof KiComboboxAttributes]?: KiCombobox[K] } & { [K in keyof KiCombobox & keyof KiComboboxAttributes as `attr:${K}`]?: KiComboboxAttributes[K] } & { [K in keyof KiCombobox & keyof KiComboboxAttributes as `prop:${K}`]?: KiCombobox[K] } & OneOf<"label", KiCombobox["label"], KiComboboxAttributes["label"]>;
         "ki-confirmation": Omit<KiConfirmation, keyof KiConfirmationAttributes> & { [K in keyof KiConfirmation & keyof KiConfirmationAttributes]?: KiConfirmation[K] } & { [K in keyof KiConfirmation & keyof KiConfirmationAttributes as `attr:${K}`]?: KiConfirmationAttributes[K] } & { [K in keyof KiConfirmation & keyof KiConfirmationAttributes as `prop:${K}`]?: KiConfirmation[K] } & OneOf<"heading", KiConfirmation["heading"], KiConfirmationAttributes["heading"]> & OneOf<"action", KiConfirmation["action"], KiConfirmationAttributes["action"]> & OneOf<"approveLabel", KiConfirmation["approveLabel"], KiConfirmationAttributes["approveLabel"]> & OneOf<"denyLabel", KiConfirmation["denyLabel"], KiConfirmationAttributes["denyLabel"]>;
         "ki-conversation": Omit<KiConversation, keyof KiConversationAttributes> & { [K in keyof KiConversation & keyof KiConversationAttributes]?: KiConversation[K] } & { [K in keyof KiConversation & keyof KiConversationAttributes as `attr:${K}`]?: KiConversationAttributes[K] } & { [K in keyof KiConversation & keyof KiConversationAttributes as `prop:${K}`]?: KiConversation[K] };
@@ -14767,7 +13954,7 @@ declare namespace LocalJSX {
         "ki-fab-menu-item": Omit<KiFabMenuItem, keyof KiFabMenuItemAttributes> & { [K in keyof KiFabMenuItem & keyof KiFabMenuItemAttributes]?: KiFabMenuItem[K] } & { [K in keyof KiFabMenuItem & keyof KiFabMenuItemAttributes as `attr:${K}`]?: KiFabMenuItemAttributes[K] } & { [K in keyof KiFabMenuItem & keyof KiFabMenuItemAttributes as `prop:${K}`]?: KiFabMenuItem[K] };
         "ki-feature-icon": Omit<KiFeatureIcon, keyof KiFeatureIconAttributes> & { [K in keyof KiFeatureIcon & keyof KiFeatureIconAttributes]?: KiFeatureIcon[K] } & { [K in keyof KiFeatureIcon & keyof KiFeatureIconAttributes as `attr:${K}`]?: KiFeatureIconAttributes[K] } & { [K in keyof KiFeatureIcon & keyof KiFeatureIconAttributes as `prop:${K}`]?: KiFeatureIcon[K] };
         "ki-file-upload": Omit<KiFileUpload, keyof KiFileUploadAttributes> & { [K in keyof KiFileUpload & keyof KiFileUploadAttributes]?: KiFileUpload[K] } & { [K in keyof KiFileUpload & keyof KiFileUploadAttributes as `attr:${K}`]?: KiFileUploadAttributes[K] } & { [K in keyof KiFileUpload & keyof KiFileUploadAttributes as `prop:${K}`]?: KiFileUpload[K] };
-        "ki-form": Omit<KiForm, keyof KiFormAttributes> & { [K in keyof KiForm & keyof KiFormAttributes]?: KiForm[K] } & { [K in keyof KiForm & keyof KiFormAttributes as `attr:${K}`]?: KiFormAttributes[K] } & { [K in keyof KiForm & keyof KiFormAttributes as `prop:${K}`]?: KiForm[K] };
+        "ki-filter-bar": Omit<KiFilterBar, keyof KiFilterBarAttributes> & { [K in keyof KiFilterBar & keyof KiFilterBarAttributes]?: KiFilterBar[K] } & { [K in keyof KiFilterBar & keyof KiFilterBarAttributes as `attr:${K}`]?: KiFilterBarAttributes[K] } & { [K in keyof KiFilterBar & keyof KiFilterBarAttributes as `prop:${K}`]?: KiFilterBar[K] };
         "ki-format-date": Omit<KiFormatDate, keyof KiFormatDateAttributes> & { [K in keyof KiFormatDate & keyof KiFormatDateAttributes]?: KiFormatDate[K] } & { [K in keyof KiFormatDate & keyof KiFormatDateAttributes as `attr:${K}`]?: KiFormatDateAttributes[K] } & { [K in keyof KiFormatDate & keyof KiFormatDateAttributes as `prop:${K}`]?: KiFormatDate[K] };
         "ki-format-number": Omit<KiFormatNumber, keyof KiFormatNumberAttributes> & { [K in keyof KiFormatNumber & keyof KiFormatNumberAttributes]?: KiFormatNumber[K] } & { [K in keyof KiFormatNumber & keyof KiFormatNumberAttributes as `attr:${K}`]?: KiFormatNumberAttributes[K] } & { [K in keyof KiFormatNumber & keyof KiFormatNumberAttributes as `prop:${K}`]?: KiFormatNumber[K] };
         "ki-grid": Omit<KiGrid, keyof KiGridAttributes> & { [K in keyof KiGrid & keyof KiGridAttributes]?: KiGrid[K] } & { [K in keyof KiGrid & keyof KiGridAttributes as `attr:${K}`]?: KiGridAttributes[K] } & { [K in keyof KiGrid & keyof KiGridAttributes as `prop:${K}`]?: KiGrid[K] };
@@ -14827,7 +14014,6 @@ declare namespace LocalJSX {
         "ki-tabs": Omit<KiTabs, keyof KiTabsAttributes> & { [K in keyof KiTabs & keyof KiTabsAttributes]?: KiTabs[K] } & { [K in keyof KiTabs & keyof KiTabsAttributes as `attr:${K}`]?: KiTabsAttributes[K] } & { [K in keyof KiTabs & keyof KiTabsAttributes as `prop:${K}`]?: KiTabs[K] };
         "ki-textarea": Omit<KiTextarea, keyof KiTextareaAttributes> & { [K in keyof KiTextarea & keyof KiTextareaAttributes]?: KiTextarea[K] } & { [K in keyof KiTextarea & keyof KiTextareaAttributes as `attr:${K}`]?: KiTextareaAttributes[K] } & { [K in keyof KiTextarea & keyof KiTextareaAttributes as `prop:${K}`]?: KiTextarea[K] } & OneOf<"label", KiTextarea["label"], KiTextareaAttributes["label"]>;
         "ki-time-input": Omit<KiTimeInput, keyof KiTimeInputAttributes> & { [K in keyof KiTimeInput & keyof KiTimeInputAttributes]?: KiTimeInput[K] } & { [K in keyof KiTimeInput & keyof KiTimeInputAttributes as `attr:${K}`]?: KiTimeInputAttributes[K] } & { [K in keyof KiTimeInput & keyof KiTimeInputAttributes as `prop:${K}`]?: KiTimeInput[K] } & OneOf<"label", KiTimeInput["label"], KiTimeInputAttributes["label"]>;
-        "ki-time-slot-picker": Omit<KiTimeSlotPicker, keyof KiTimeSlotPickerAttributes> & { [K in keyof KiTimeSlotPicker & keyof KiTimeSlotPickerAttributes]?: KiTimeSlotPicker[K] } & { [K in keyof KiTimeSlotPicker & keyof KiTimeSlotPickerAttributes as `attr:${K}`]?: KiTimeSlotPickerAttributes[K] } & { [K in keyof KiTimeSlotPicker & keyof KiTimeSlotPickerAttributes as `prop:${K}`]?: KiTimeSlotPicker[K] };
         "ki-timeline": Omit<KiTimeline, keyof KiTimelineAttributes> & { [K in keyof KiTimeline & keyof KiTimelineAttributes]?: KiTimeline[K] } & { [K in keyof KiTimeline & keyof KiTimelineAttributes as `attr:${K}`]?: KiTimelineAttributes[K] } & { [K in keyof KiTimeline & keyof KiTimelineAttributes as `prop:${K}`]?: KiTimeline[K] };
         "ki-timeline-item": Omit<KiTimelineItem, keyof KiTimelineItemAttributes> & { [K in keyof KiTimelineItem & keyof KiTimelineItemAttributes]?: KiTimelineItem[K] } & { [K in keyof KiTimelineItem & keyof KiTimelineItemAttributes as `attr:${K}`]?: KiTimelineItemAttributes[K] } & { [K in keyof KiTimelineItem & keyof KiTimelineItemAttributes as `prop:${K}`]?: KiTimelineItem[K] };
         "ki-toast": Omit<KiToast, keyof KiToastAttributes> & { [K in keyof KiToast & keyof KiToastAttributes]?: KiToast[K] } & { [K in keyof KiToast & keyof KiToastAttributes as `attr:${K}`]?: KiToastAttributes[K] } & { [K in keyof KiToast & keyof KiToastAttributes as `prop:${K}`]?: KiToast[K] };
@@ -14839,8 +14025,6 @@ declare namespace LocalJSX {
         "ki-tree": Omit<KiTree, keyof KiTreeAttributes> & { [K in keyof KiTree & keyof KiTreeAttributes]?: KiTree[K] } & { [K in keyof KiTree & keyof KiTreeAttributes as `attr:${K}`]?: KiTreeAttributes[K] } & { [K in keyof KiTree & keyof KiTreeAttributes as `prop:${K}`]?: KiTree[K] };
         "ki-tree-item": Omit<KiTreeItem, keyof KiTreeItemAttributes> & { [K in keyof KiTreeItem & keyof KiTreeItemAttributes]?: KiTreeItem[K] } & { [K in keyof KiTreeItem & keyof KiTreeItemAttributes as `attr:${K}`]?: KiTreeItemAttributes[K] } & { [K in keyof KiTreeItem & keyof KiTreeItemAttributes as `prop:${K}`]?: KiTreeItem[K] };
         "ki-video": Omit<KiVideo, keyof KiVideoAttributes> & { [K in keyof KiVideo & keyof KiVideoAttributes]?: KiVideo[K] } & { [K in keyof KiVideo & keyof KiVideoAttributes as `attr:${K}`]?: KiVideoAttributes[K] } & { [K in keyof KiVideo & keyof KiVideoAttributes as `prop:${K}`]?: KiVideo[K] } & OneOf<"label", KiVideo["label"], KiVideoAttributes["label"]>;
-        "ki-wizard": Omit<KiWizard, keyof KiWizardAttributes> & { [K in keyof KiWizard & keyof KiWizardAttributes]?: KiWizard[K] } & { [K in keyof KiWizard & keyof KiWizardAttributes as `attr:${K}`]?: KiWizardAttributes[K] } & { [K in keyof KiWizard & keyof KiWizardAttributes as `prop:${K}`]?: KiWizard[K] };
-        "ki-wizard-step": Omit<KiWizardStep, keyof KiWizardStepAttributes> & { [K in keyof KiWizardStep & keyof KiWizardStepAttributes]?: KiWizardStep[K] } & { [K in keyof KiWizardStep & keyof KiWizardStepAttributes as `attr:${K}`]?: KiWizardStepAttributes[K] } & { [K in keyof KiWizardStep & keyof KiWizardStepAttributes as `prop:${K}`]?: KiWizardStep[K] } & OneOf<"label", KiWizardStep["label"], KiWizardStepAttributes["label"]>;
     }
 }
 export { LocalJSX as JSX };
@@ -14882,6 +14066,12 @@ declare module "@stencil/core" {
              * `circle-check`, `triangle-alert`, `octagon-alert`) unless an icon is slotted.
              */
             "ki-alert": LocalJSX.IntrinsicElements["ki-alert"] & JSXBase.HTMLAttributes<HTMLKiAlertElement>;
+            /**
+             * Responsive application frame with navigation, header, main and an optional aside.
+             * @whenToUse Frame a multi-screen application with a persistent set of destinations.
+             * @whenNotToUse Lay out a single document or an isolated section. Use a stack or grid.
+             */
+            "ki-app-shell": LocalJSX.IntrinsicElements["ki-app-shell"] & JSXBase.HTMLAttributes<HTMLKiAppShellElement>;
             /**
              * A recording player with play, pause, a seek timeline, elapsed and total time,
              * playback speed, mute, and an optional transcript link.
@@ -15054,14 +14244,6 @@ declare module "@stencil/core" {
              */
             "ki-code-input": LocalJSX.IntrinsicElements["ki-code-input"] & JSXBase.HTMLAttributes<HTMLKiCodeInputElement>;
             /**
-             * A colour field with a palette, a two-dimensional area, and three sliders.
-             * @whenToUse Choose an accent or series colour with an optional preset palette.
-             * @whenNotToUse Use a choice control for a list of named options.
-             * @catalogAction ki-change
-             * @cssprop --ki-color-picker-trigger-border - Outline of the trigger.
-             */
-            "ki-color-picker": LocalJSX.IntrinsicElements["ki-color-picker"] & JSXBase.HTMLAttributes<HTMLKiColorPickerElement>;
-            /**
              * An editable, form-associated combobox with local or remote filtering,
              * single or multiple selection, and optional free entry.
              * @whenToUse choose from a long list of options, let people search an option
@@ -15219,14 +14401,11 @@ declare module "@stencil/core" {
              */
             "ki-file-upload": LocalJSX.IntrinsicElements["ki-file-upload"] & JSXBase.HTMLAttributes<HTMLKiFileUploadElement>;
             /**
-             * A native form with a field grid, accessible errors, and optional schema-driven fields.
-             * @whenToUse Group authored controls or request a small set of typed answers.
-             * @whenNotToUse Use ki-wizard for a sequence of separately validated steps.
-             * @catalogAction ki-submit
-             * @cssprop --ki-form-gap - Space between fields and sections.
-             * @cssprop --ki-form-field-min - Minimum column width in a multi-column grid.
+             * Search and filter toolbar with removable applied choices and a result count.
+             * @whenToUse Narrow a list, table or board by several fields and show the applied choices.
+             * @whenNotToUse Use a chip group for one quick filter, or a full query builder for expressions.
              */
-            "ki-form": LocalJSX.IntrinsicElements["ki-form"] & JSXBase.HTMLAttributes<HTMLKiFormElement>;
+            "ki-filter-bar": LocalJSX.IntrinsicElements["ki-filter-bar"] & JSXBase.HTMLAttributes<HTMLKiFilterBarElement>;
             /**
              * Displays an ISO date or timestamp in the reader's language.
              * @whenToUse For raw date and timestamp values in tables, records and prose.
@@ -15835,14 +15014,6 @@ declare module "@stencil/core" {
              */
             "ki-time-input": LocalJSX.IntrinsicElements["ki-time-input"] & JSXBase.HTMLAttributes<HTMLKiTimeInputElement>;
             /**
-             * Available appointments organized by date in a named time zone.
-             * @whenToUse Offer a known set of booking times or meeting windows.
-             * @whenNotToUse Use ki-date-picker or ki-time-input for unrestricted entry.
-             * @catalogAction ki-confirm
-             * @cssprop --ki-time-slot-picker-gap - Space between appointment buttons.
-             */
-            "ki-time-slot-picker": LocalJSX.IntrinsicElements["ki-time-slot-picker"] & JSXBase.HTMLAttributes<HTMLKiTimeSlotPickerElement>;
-            /**
              * A chronological list of activity, audit records, or steps from a run.
              * @whenToUse present chronological events with independently readable summaries,
              * optional times and details, including new entries in a live feed.
@@ -15980,21 +15151,6 @@ declare module "@stencil/core" {
              * running is paused (FR-003; the native chrome returns at activation).
              */
             "ki-video": LocalJSX.IntrinsicElements["ki-video"] & JSXBase.HTMLAttributes<HTMLKiVideoElement>;
-            /**
-             * An ordered form with step-by-step validation and progress.
-             * @whenToUse Guide a person through a setup or other multi-step task.
-             * @whenNotToUse Use ki-form for one short form or ki-stepper for passive progress.
-             * @catalogAction ki-finish
-             * @cssprop --ki-wizard-footer-border - Rule above the navigation.
-             */
-            "ki-wizard": LocalJSX.IntrinsicElements["ki-wizard"] & JSXBase.HTMLAttributes<HTMLKiWizardElement>;
-            /**
-             * A named form step for a wizard.
-             * @whenToUse Place directly inside ki-wizard. Supply a label and either fields or a schema.
-             * @whenNotToUse Use ki-form for a standalone form.
-             * @cssprop --ki-wizard-step-gap - Space between the heading, help, and fields.
-             */
-            "ki-wizard-step": LocalJSX.IntrinsicElements["ki-wizard-step"] & JSXBase.HTMLAttributes<HTMLKiWizardStepElement>;
         }
     }
 }

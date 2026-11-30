@@ -464,7 +464,7 @@ export function payloadBytes(data: unknown): number {
  * the prop and only when the live value has the declared type, so nothing
  * undeclared or mistyped ever crosses the action channel.
  */
-const LIVE_STATE_PROPS = ['checked', 'selected', 'value'] as const;
+const LIVE_STATE_PROPS = ['checked', 'selected', 'value', 'collapsed'] as const;
 
 function matchesConstraint(
   value: unknown,
@@ -490,6 +490,50 @@ function isMultipleChoiceValue(element: Element, name: string): boolean {
   );
 }
 
+const FILTER_STATE_MAX_FIELDS = 16;
+const FILTER_STATE_MAX_ITEMS = 100;
+const FILTER_STATE_MAX_TEXT = 1_024;
+const FILTER_STATE_MAX_RELAY_BYTES = 7_168;
+
+function filterText(value: unknown): value is string {
+  return typeof value === 'string' && value.length <= FILTER_STATE_MAX_TEXT;
+}
+
+function filterField(value: unknown): string | string[] | undefined {
+  if (filterText(value)) return value;
+  if (!Array.isArray(value) || value.length > FILTER_STATE_MAX_ITEMS) return undefined;
+  const items: string[] = [];
+  for (let index = 0; index < value.length; index += 1) {
+    const item: unknown = Object.getOwnPropertyDescriptor(value, index)?.value;
+    if (!filterText(item)) return undefined;
+    items.push(item);
+  }
+  return items;
+}
+
+/** Project the normalized filter state into the catalog's declared string channel. */
+function serializeFilterState(value: unknown): string | undefined {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  const fields = Object.keys(value);
+  if (fields.length > FILTER_STATE_MAX_FIELDS) return undefined;
+
+  const state = Object.create(null) as Record<string, string | string[]>;
+  for (const key of fields) {
+    if (!key.trim() || key.length > 64) return undefined;
+    const field = filterField(Object.getOwnPropertyDescriptor(value, key)?.value);
+    if (field === undefined) return undefined;
+    state[key] = field;
+  }
+  if (typeof state['search'] !== 'string' || typeof state['timeRange'] !== 'string') {
+    return undefined;
+  }
+
+  const serialized = JSON.stringify(state);
+  // Allow for the JSON string's relay escaping and leave room for the action envelope.
+  const bytes = JSON.stringify(serialized).replace(/[^\x20-\x7e]|\\[bfnrt]/g, '......').length;
+  return bytes <= FILTER_STATE_MAX_RELAY_BYTES ? serialized : undefined;
+}
+
 /** Reads a catalog-declared value without letting non-scalar objects cross the guard. */
 export function readLiveScalar(
   element: Element,
@@ -497,6 +541,9 @@ export function readLiveScalar(
   constraint: CatalogPropConstraint,
 ): Scalar | undefined {
   const value: unknown = Reflect.get(element, name);
+  if (constraint.type === 'string' && name === 'value' && element.localName === 'ki-filter-bar') {
+    return serializeFilterState(value);
+  }
   if (matchesConstraint(value, constraint)) return value;
   if (
     constraint.type === 'string' &&

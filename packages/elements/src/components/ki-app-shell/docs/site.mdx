@@ -1,0 +1,33 @@
+---
+title: ki-app-shell
+description: Frame an application with a header, responsive navigation, main content and an optional aside.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Use the shell for applications with several destinations. Set `collapse-at` to match the available inline space. The default is 760px. On narrow screens the navigation button opens the full sidebar in a drawer. Add `ki-mobile-nav` in the `mobile-nav` slot for primary destinations.
+
+<Demo code={`<ki-app-shell collapse-at="480px" label="Workspace" aside>
+  <header slot="header">Workspace</header>
+  <ki-sidebar slot="nav" label="Workspace routes" collapsible>
+    <ki-sidebar-item icon-name="house"><a href="#overview" aria-current="page">Overview</a></ki-sidebar-item>
+    <ki-sidebar-item icon-name="inbox"><a href="#runs">Runs</a></ki-sidebar-item>
+  </ki-sidebar>
+  <main id="overview" tabindex="-1"><h2>Overview</h2><p>24 runs today</p></main>
+  <p slot="aside">Recent activity</p>
+</ki-app-shell>`} />
+
+The shell supplies a skip link. For pages that need to work before registration, provide a native link in the `skip` slot, a native header, and a focusable native main target. Use native route anchors. A native `nav` in the navigation slot also exposes the navigation landmark before registration.
+
+Listen for `ki-app-shell-change` to receive `{ collapsed }` after a sidebar toggle. Set the shell's `collapsed` property to restore an application preference.
+
+An authored `<aside slot="aside">` keeps its accessible name. The shell uses `aside-label` when the authored landmark has no name.
+
+## API reference
+
+<CemApi tag="ki-app-shell" />
+
+## Workshop
+
+[Open ki-app-shell in Storybook](/storybook/?path=/docs/docs-components-ki-app-shell--docs)

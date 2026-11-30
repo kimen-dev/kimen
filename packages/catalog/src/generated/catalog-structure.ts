@@ -155,6 +155,33 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
+    "ki-app-shell": {
+      "description": "",
+      "events": {
+        "ki-app-shell-change": ""
+      },
+      "props": {
+        "aside": {"type":"boolean","description":"","default":false},
+        "aside-label": {"type":"string","description":"","default":"Related content"},
+        "close-navigation-label": {"type":"string","description":"","default":"Close navigation"},
+        "collapse-at": {"type":"string","description":"","default":"760px"},
+        "collapsed": {"type":"boolean","description":"","default":false},
+        "label": {"type":"string","description":"","default":""},
+        "navigation-label": {"type":"string","description":"","default":"Navigation"},
+        "skip-label": {"type":"string","description":"","default":"Skip to main content"}
+      },
+      "slots": {
+        "": "",
+        "aside": "",
+        "header": "",
+        "mobile-nav": "",
+        "nav": "",
+        "skip": ""
+      },
+      "tag": "ki-app-shell",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
     "ki-audio": {
       "description": "",
       "events": {
@@ -427,6 +454,7 @@ export const catalogStructure: Catalog = {
       "props": {
         "disabled": {"type":"boolean","description":"","default":false},
         "removable": {"type":"boolean","description":"","default":false},
+        "remove-aria-label": {"type":"string","description":""},
         "remove-label": {"type":"string","description":"","default":"Remove"},
         "reorder-help": {"type":"string","description":"","default":"Use Alt+Left or Alt+Right, or press this grip and then another to move the chip."},
         "reorder-label": {"type":"string","description":"","default":"Move"},
@@ -521,37 +549,6 @@ export const catalogStructure: Catalog = {
       },
       "slots": {},
       "tag": "ki-code-input",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
-    "ki-color-picker": {
-      "description": "",
-      "activationEvent": "ki-change",
-      "events": {
-        "ki-change": ""
-      },
-      "props": {
-        "area-label": {"type":"string","description":"","default":"Saturation and brightness"},
-        "area-value-label": {"type":"string","description":"","default":"Saturation {saturation}%, brightness {brightness}%"},
-        "brightness-label": {"type":"string","description":"","default":"Brightness"},
-        "choose-label": {"type":"string","description":"","default":"Choose a colour"},
-        "disabled": {"type":"boolean","description":"","default":false},
-        "format": {"type":"enum","values":["hex","hsl","oklch","rgb"],"description":"","default":"hex"},
-        "hue-label": {"type":"string","description":"","default":"Hue"},
-        "inline": {"type":"boolean","description":"","default":false},
-        "input-label": {"type":"string","description":"","default":"Hex or OKLCH"},
-        "invalid-label": {"type":"string","description":"","default":"Enter a colour such as #bc4c26 or oklch(0.6 0.16 38)."},
-        "label": {"type":"string","description":"","default":"Colour","required":true},
-        "name": {"type":"string","description":""},
-        "required": {"type":"boolean","description":"","default":false},
-        "required-label": {"type":"string","description":"","default":"Choose a colour."},
-        "saturation-label": {"type":"string","description":"","default":"Saturation"},
-        "swatches": {"type":"string","description":"","default":""},
-        "swatches-label": {"type":"string","description":"","default":"Swatches"},
-        "value": {"type":"string","description":"","default":""}
-      },
-      "slots": {},
-      "tag": "ki-color-picker",
       "whenNotToUse": "",
       "whenToUse": ""
     },
@@ -917,35 +914,26 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
-    "ki-form": {
+    "ki-filter-bar": {
       "description": "",
-      "activationEvent": "ki-submit",
       "events": {
-        "ki-submit": ""
+        "ki-filter-change": ""
       },
       "props": {
-        "cancel-label": {"type":"string","description":"","default":"Cancel"},
-        "cancelled-label": {"type":"string","description":"","default":"Request cancelled"},
-        "choose-label": {"type":"string","description":"","default":"Choose"},
-        "decline-label": {"type":"string","description":"","default":"Decline"},
-        "declined-label": {"type":"string","description":"","default":"Request declined"},
-        "errors-label": {"type":"string","description":"","default":"Check the following fields"},
-        "field-grid": {"type":"boolean","description":"","default":false},
-        "heading": {"type":"string","description":""},
-        "integer-label": {"type":"string","description":"","default":"Enter a whole number."},
-        "max-length-label": {"type":"string","description":"","default":"Enter no more than {limit} characters."},
-        "message": {"type":"string","description":""},
-        "min-length-label": {"type":"string","description":"","default":"Enter at least {limit} characters."},
-        "reset-label": {"type":"string","description":"","default":"Reset"},
-        "show-actions": {"type":"boolean","description":"","default":true},
-        "submit-label": {"type":"string","description":"","default":"Submit"},
-        "submitted-label": {"type":"string","description":"","default":"Form submitted"}
+        "applied-label": {"type":"string","description":"","default":"Applied filters"},
+        "clear-label": {"type":"string","description":"","default":"Clear all"},
+        "filters": {"type":"string","description":""},
+        "label": {"type":"string","description":"","default":"Filters"},
+        "remove-label": {"type":"string","description":"","default":"Remove {label}"},
+        "results": {"type":"number","description":"","minimum":0},
+        "results-label": {"type":"string","description":"","default":"{count} results"},
+        "search-label": {"type":"string","description":"","default":"Search"},
+        "time-range-label": {"type":"string","description":"","default":"Time range"},
+        "time-ranges": {"type":"string","description":""},
+        "value": {"type":"string","description":""}
       },
-      "slots": {
-        "": "",
-        "actions": ""
-      },
-      "tag": "ki-form",
+      "slots": {},
+      "tag": "ki-filter-bar",
       "whenNotToUse": "",
       "whenToUse": ""
     },
@@ -2112,35 +2100,6 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
-    "ki-time-slot-picker": {
-      "description": "",
-      "activationEvent": "ki-confirm",
-      "events": {
-        "ki-confirm": ""
-      },
-      "props": {
-        "confirm-label": {"type":"string","description":"","default":"Confirm"},
-        "day-label": {"type":"string","description":"","default":"Day"},
-        "disabled": {"type":"boolean","description":"","default":false},
-        "duration": {"type":"number","description":"","default":30,"minimum":1},
-        "empty-label": {"type":"string","description":"","default":"No available times"},
-        "invalid-label": {"type":"string","description":"","default":"Choose an available time."},
-        "label": {"type":"string","description":"","default":"Choose a time","required":true},
-        "locale": {"type":"string","description":""},
-        "name": {"type":"string","description":""},
-        "required": {"type":"boolean","description":"","default":false},
-        "slots-json": {"type":"string","description":"","required":true},
-        "slots-label": {"type":"string","description":"","default":"Times on {date}"},
-        "time-zone": {"type":"string","description":"","default":"UTC"},
-        "time-zone-label": {"type":"string","description":"","default":"Time zone"},
-        "time-zones": {"type":"string","description":"","default":""},
-        "value": {"type":"string","description":"","default":""}
-      },
-      "slots": {},
-      "tag": "ki-time-slot-picker",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
     "ki-timeline": {
       "description": "",
       "events": {},
@@ -2353,57 +2312,6 @@ export const catalogStructure: Catalog = {
         "": ""
       },
       "tag": "ki-video",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
-    "ki-wizard": {
-      "description": "",
-      "activationEvent": "ki-finish",
-      "events": {
-        "ki-finish": ""
-      },
-      "props": {
-        "back-label": {"type":"string","description":"","default":"Back"},
-        "choose-label": {"type":"string","description":"","default":"Choose"},
-        "count-label": {"type":"string","description":"","default":"Step {current} of {total}"},
-        "current": {"type":"string","description":""},
-        "current-label": {"type":"string","description":"","default":"Current"},
-        "done-label": {"type":"string","description":"","default":"Completed"},
-        "error-label": {"type":"string","description":"","default":"Check this step"},
-        "finish-label": {"type":"string","description":"","default":"Finish"},
-        "integer-label": {"type":"string","description":"","default":"Enter a whole number."},
-        "label": {"type":"string","description":"","default":"Setup","required":true},
-        "linear": {"type":"boolean","description":"","default":true},
-        "max-length-label": {"type":"string","description":"","default":"Enter no more than {limit} characters."},
-        "min-length-label": {"type":"string","description":"","default":"Enter at least {limit} characters."},
-        "next-label": {"type":"string","description":"","default":"Next"},
-        "status-label": {"type":"string","description":""},
-        "upcoming-label": {"type":"string","description":"","default":"Not started"}
-      },
-      "slots": {
-        "": ""
-      },
-      "tag": "ki-wizard",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
-    "ki-wizard-step": {
-      "description": "",
-      "events": {},
-      "props": {
-        "active": {"type":"boolean","description":"","default":true},
-        "choose-label": {"type":"string","description":"","default":"Choose"},
-        "description": {"type":"string","description":""},
-        "integer-label": {"type":"string","description":"","default":"Enter a whole number."},
-        "label": {"type":"string","description":"","required":true},
-        "max-length-label": {"type":"string","description":"","default":"Enter no more than {limit} characters."},
-        "min-length-label": {"type":"string","description":"","default":"Enter at least {limit} characters."},
-        "step-id": {"type":"string","description":""}
-      },
-      "slots": {
-        "": ""
-      },
-      "tag": "ki-wizard-step",
       "whenNotToUse": "",
       "whenToUse": ""
     },

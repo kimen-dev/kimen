@@ -13,7 +13,7 @@ for mutually exclusive choices.
 | --- | --- | --- |
 | Core behavior | S1, S2, S3, S7, S10, S12, S13, S14, S15, S16 | |
 | Keyboard path | S4, S5, S6 | |
-| Assistive-tech outcome | S8, S9, S17 | |
+| Assistive-tech outcome | S8, S9, S17, S19 | |
 | Form participation | | The application owns filter selection and picked values. The linked field handles form submission and validation. |
 | Theming | S11, S18 | |
 
@@ -180,4 +180,10 @@ Feature: Chips expose filters, picked values and contextual actions
     When the user selects it
     Then it changes from small button corners to a pill
     And its fill and ink match a selected secondary toggle
+
+  # S19
+  Scenario: An application names the remove action in full
+    Given a removable chip for "Luis" with a localized remove action name
+    When assistive technology inspects the action
+    Then it exposes the full localized name once
 ```

@@ -454,6 +454,21 @@ const emitters: readonly EventCase[] = [
     },
   },
   {
+    tag: 'ki-app-shell',
+    type: 'ki-app-shell-change',
+    flags: notice,
+    trigger: async () => {
+      await mount(`
+        <ki-app-shell collapse-at="0px">
+          <ki-sidebar slot="nav" label="Workspace routes" collapsible>
+            <ki-sidebar-item><a href="#runs">Runs</a></ki-sidebar-item>
+          </ki-sidebar>
+          <p id="runs">Run history</p>
+        </ki-app-shell>`);
+      await button('Collapse sidebar').click();
+    },
+  },
+  {
     tag: 'ki-audio',
     type: 'play',
     flags: notice,
@@ -891,6 +906,15 @@ const emitters: readonly EventCase[] = [
         { name: 'incidents.csv', size: 3, status: 'uploading', progress: 62, file: csv() },
       ]);
       await button('Cancel upload of incidents.csv').click();
+    },
+  },
+  {
+    tag: 'ki-filter-bar',
+    type: 'ki-filter-change',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-filter-bar search-label="Search runs"></ki-filter-bar>');
+      await page.getByRole('searchbox', { name: 'Search runs' }).fill('deploy');
     },
   },
   {

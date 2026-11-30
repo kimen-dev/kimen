@@ -1,0 +1,303 @@
+// @spec:223-ki-app-shell
+import '../../../icons/house.js';
+import '../../../icons/inbox.js';
+import tokensCss from '@kimen/tokens/css?raw';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
+import { commands, page, userEvent } from 'vitest/browser';
+import { defineAllComponents } from '../../../browser-tests/all-components';
+import { expectAccessible } from '../../../browser-tests/axe';
+
+const fixture = document.createElement('div');
+const style = document.createElement('style');
+const { emulateReducedMotion } = commands as unknown as {
+  emulateReducedMotion: (mode: 'reduce' | null) => Promise<void>;
+};
+
+beforeAll(() => {
+  defineAllComponents();
+  style.textContent = tokensCss;
+  document.head.append(style);
+  document.body.append(fixture);
+});
+
+afterEach(() => {
+  fixture.replaceChildren();
+});
+
+afterAll(() => {
+  fixture.remove();
+  style.remove();
+});
+
+function mount({
+  width = 900,
+  collapseAt = '760px',
+  aside = false,
+  mobile = false,
+  connect = true,
+} = {}) {
+  const shell = document.createElement('ki-app-shell');
+  shell.style.inlineSize = `${String(width)}px`;
+  shell.collapseAt = collapseAt;
+  shell.aside = aside;
+  shell.innerHTML = `
+    <header slot="header">Workspace</header>
+    <ki-sidebar slot="nav" label="Workspace routes" collapsible>
+      <ki-sidebar-item icon-name="house"><a href="#overview">Overview</a></ki-sidebar-item>
+      <ki-sidebar-item icon-name="inbox"><a href="#runs">Runs</a></ki-sidebar-item>
+    </ki-sidebar>
+    <main id="overview" tabindex="-1"><h1>Overview</h1></main>
+    <p slot="aside">Recent activity</p>
+    ${mobile ? '<ki-mobile-nav slot="mobile-nav" label="Primary routes"><ki-mobile-nav-item icon-name="house"><a href="#overview">Home</a></ki-mobile-nav-item></ki-mobile-nav>' : ''}
+  `;
+  if (connect) fixture.append(shell);
+  return shell;
+}
+
+const trigger = () => page.getByRole('button', { name: 'Navigation', exact: true });
+const drawer = () => page.getByRole('dialog', { name: 'Navigation', exact: true });
+
+function expectFocus(control: ReturnType<typeof page.getByRole>) {
+  // The document reports a shadow host as active even when the control has focus.
+  return expect.poll(() => control.element().matches(':focus')).toBe(true);
+}
+
+it('S1 reflects a user collapse, keeps destinations available and accepts silent writes', async () => {
+  const shell = mount();
+  const changed = vi.fn();
+  shell.addEventListener('ki-app-shell-change', changed);
+
+  await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+  await expect.element(shell).toHaveAttribute('collapsed');
+  await expect.element(page.getByRole('link', { name: 'Runs' })).toBeVisible();
+  expect(changed).toHaveBeenCalledTimes(1);
+  expect((changed.mock.calls[0]?.[0] as CustomEvent).detail).toEqual({ collapsed: true });
+
+  shell.collapsed = false;
+  await expect.element(page.getByRole('button', { name: 'Collapse sidebar' })).toBeVisible();
+  expect(changed).toHaveBeenCalledTimes(1);
+});
+
+it.each(['authored', 'fallback'])(
+  'S2 sends keyboard focus to the %s main landmark through the skip link',
+  async (kind) => {
+    const before = document.createElement('input');
+    fixture.append(before);
+    const shell = mount({ connect: false });
+    if (kind === 'fallback') shell.querySelector('main')?.remove();
+    fixture.append(shell);
+    await expect.element(page.getByRole('navigation', { name: 'Workspace routes' })).toBeVisible();
+    before.focus();
+
+    await userEvent.tab();
+    await expectFocus(page.getByRole('link', { name: 'Skip to main content' }));
+    await userEvent.keyboard('{Enter}');
+    await expectFocus(page.getByRole('main'));
+  },
+);
+
+it('S6 keeps the built-in onmars header on the 56px scale', async () => {
+  const shell = mount({ connect: false });
+  shell.setAttribute('data-ki-theme', 'onmars');
+  shell.querySelector('[slot="header"]')?.remove();
+  fixture.append(shell);
+  const height = () =>
+    shell.shadowRoot?.querySelector('[part="header"]')?.getBoundingClientRect().height ?? 0;
+  const rootFont = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+  await expect.poll(height).toBeCloseTo(rootFont * 3.5 + 1);
+});
+
+it('S3 exposes one banner, named navigation, main and complementary region', async () => {
+  mount({ aside: true });
+  await expect.element(page.getByRole('banner')).toHaveTextContent('Workspace');
+  await expect.element(page.getByRole('navigation', { name: 'Workspace routes' })).toBeVisible();
+  await expect.element(page.getByRole('main')).toHaveTextContent('Overview');
+  await expect.element(page.getByRole('complementary', { name: 'Related content' })).toBeVisible();
+  await expectAccessible(fixture);
+});
+
+it.each(['', 'aria-label="Incidents"', 'aria-labelledby="activity-title"'])(
+  'S3 names an authored aside using its name or the shell fallback (%s)',
+  async (name) => {
+    const shell = mount({ aside: true, connect: false });
+    shell.asideLabel = 'Activity';
+    shell.querySelector('[slot="aside"]')?.remove();
+    shell.insertAdjacentHTML(
+      'beforeend',
+      `<aside slot="aside" ${name}><h2 id="activity-title">Latest incidents</h2></aside>`,
+    );
+    fixture.append(shell);
+    const landmark = page.getByRole('complementary');
+    await expect
+      .element(landmark)
+      .toHaveAccessibleName(
+        name.startsWith('aria-labelledby') ? 'Latest incidents' : name ? 'Incidents' : 'Activity',
+      );
+    expect(landmark.all()).toHaveLength(1);
+    if (!name) {
+      shell.asideLabel = 'More activity';
+      await expect.element(landmark).toHaveAccessibleName('More activity');
+      shell.querySelector('aside')?.setAttribute('aria-label', 'New author name');
+      shell.asideLabel = 'From the shell';
+      await expect.element(landmark).toHaveAccessibleName('New author name');
+    }
+  },
+);
+
+it('S4 mounts a narrow shell with no intermediate desktop navigation', async () => {
+  const shell = mount({ width: 380, connect: false });
+  const root = shell.shadowRoot;
+  if (!root) throw new Error('Shell has no shadow root');
+  const rendered: Node[] = [];
+  const observer = new MutationObserver((records) => {
+    rendered.push(...records.flatMap((record) => [...record.addedNodes, ...record.removedNodes]));
+  });
+  observer.observe(root, { subtree: true, childList: true });
+  try {
+    fixture.append(shell);
+    await expect.element(trigger()).toBeVisible();
+    expect(
+      rendered.some(
+        (node) =>
+          node instanceof Element &&
+          (node.matches('[part="navigation"]') || node.querySelector('[part="navigation"]')),
+      ),
+    ).toBe(false);
+  } finally {
+    observer.disconnect();
+  }
+});
+
+it('S4 projects compact routes into a modal drawer with a working keyboard loop', async () => {
+  const shell = mount({ width: 380 });
+  const sidebar = shell.querySelector('ki-sidebar');
+  await trigger().click();
+  await expect.element(drawer()).toBeVisible();
+  expect(shell.querySelector('ki-sidebar')).toBe(sidebar);
+  const runs = page.getByRole('link', { name: 'Runs' });
+  await expect.element(runs).toBeVisible();
+  const toggle = page.getByRole('button', { name: 'Collapse sidebar' });
+  await expectFocus(toggle);
+  await userEvent.tab();
+  await expect.element(page.getByRole('link', { name: 'Overview' })).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(runs).toHaveFocus();
+  await userEvent.tab();
+  const close = page.getByRole('button', { name: 'Close navigation' });
+  await expectFocus(close);
+  await userEvent.tab();
+  await expectFocus(toggle);
+});
+
+it('S5 restores focus to the trigger on Escape', async () => {
+  mount({ width: 380 });
+  await trigger().click();
+  await expect.element(drawer()).toBeVisible();
+  await userEvent.keyboard('{Escape}');
+  await expect.element(drawer()).not.toBeInTheDocument();
+  await expectFocus(trigger());
+  await expect.element(trigger()).toHaveAttribute('aria-expanded', 'false');
+});
+
+it('S5 returns focus to the trigger after navigation opened during a resize', async () => {
+  const shell = mount();
+  const runs = page.getByRole('link', { name: 'Runs' });
+  await expect.element(runs).toBeVisible();
+  (runs.element() as HTMLElement).focus();
+  shell.style.inlineSize = '380px';
+  await expect.element(drawer()).toBeVisible();
+  await expect.element(runs).toHaveFocus();
+
+  await userEvent.keyboard('{Escape}');
+
+  await expect.element(drawer()).not.toBeInTheDocument();
+  await expectFocus(trigger());
+  await expect.element(trigger()).toHaveAttribute('aria-expanded', 'false');
+});
+
+it('S6 inherits a reassigned base surface token', async () => {
+  const shell = mount();
+  const theme = document.documentElement.style;
+  const previous = theme.getPropertyValue('--ki-surface-base');
+  try {
+    await emulateReducedMotion('reduce');
+    theme.setProperty('--ki-surface-base', 'rgb(25, 45, 70)');
+    await expect.poll(() => getComputedStyle(shell).backgroundColor).toBe('rgb(25, 45, 70)');
+  } finally {
+    theme.setProperty('--ki-surface-base', previous);
+    await emulateReducedMotion(null);
+  }
+});
+
+it('S7 uses the container breakpoint and shows the supplied mobile navigation', async () => {
+  const shell = mount({ collapseAt: '560px', width: 560, mobile: true });
+  await expect.element(page.getByRole('navigation', { name: 'Workspace routes' })).toBeVisible();
+  shell.style.inlineSize = '559px';
+  await expect.element(page.getByRole('navigation', { name: 'Primary routes' })).toBeVisible();
+  await expect
+    .element(page.getByRole('navigation', { name: 'Workspace routes' }))
+    .not.toBeInTheDocument();
+  const after = document.createElement('input');
+  fixture.append(after);
+  const skip = page.getByRole('link', { name: 'Skip to main content' });
+  (skip.element() as HTMLElement).focus();
+  await userEvent.tab();
+  await expectFocus(trigger());
+  await userEvent.tab();
+  await expect.element(page.getByRole('link', { name: 'Home' })).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(after).toHaveFocus();
+  await userEvent.tab({ shift: true });
+  await expect.element(page.getByRole('link', { name: 'Home' })).toHaveFocus();
+  shell.style.inlineSize = '560px';
+  await expect.element(page.getByRole('link', { name: 'Overview' })).toHaveFocus();
+});
+
+it('S8 keeps authored native links and a functional skip target in an unenhanced document', async () => {
+  const frame = document.createElement('iframe');
+  frame.title = 'Static application';
+  frame.sandbox.add('allow-same-origin');
+  const html = `<!doctype html><html lang="en"><title>Workspace</title>
+    <ki-app-shell>
+      <a slot="skip" href="#content">Skip to content</a>
+      <header slot="header">Workspace</header>
+      <nav slot="nav" aria-label="Routes"><a href="#runs">Runs</a></nav>
+      <main id="content" tabindex="-1"><h1>Overview</h1><section id="runs">Runs</section></main>
+    </ki-app-shell>`;
+  // A standalone document URL makes fragment links local to this test page.
+  const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  frame.src = url;
+  const loaded = new Promise<void>((resolve) => {
+    frame.addEventListener(
+      'load',
+      () => {
+        resolve();
+      },
+      { once: true },
+    );
+  });
+  try {
+    fixture.append(frame);
+    await loaded;
+    const doc = frame.contentDocument;
+    expect(doc?.querySelector('ki-app-shell')?.shadowRoot).toBeNull();
+    doc?.querySelector<HTMLAnchorElement>('[slot="skip"]')?.click();
+    await expect.poll(() => doc?.activeElement?.id).toBe('content');
+    expect(doc?.querySelector('nav > a')?.getAttribute('href')).toBe('#runs');
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+});
+
+it('S9 keeps focus on a destination as it moves into the drawer and back', async () => {
+  const shell = mount();
+  const runs = page.getByRole('link', { name: 'Runs' });
+  await expect.element(runs).toBeVisible();
+  shell.querySelector<HTMLAnchorElement>('a[href="#runs"]')?.focus();
+  shell.style.inlineSize = '380px';
+  await expect.element(drawer()).toBeVisible();
+  await expect.element(runs).toHaveFocus();
+  shell.style.inlineSize = '900px';
+  await expect.element(drawer()).not.toBeInTheDocument();
+  await expect.element(runs).toHaveFocus();
+});

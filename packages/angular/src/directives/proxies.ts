@@ -9,6 +9,7 @@ import type { Components } from '@kimen/elements/components';
 import { defineCustomElement as defineKiAccordion } from '@kimen/elements/components/ki-accordion.js';
 import { defineCustomElement as defineKiAiLabel } from '@kimen/elements/components/ki-ai-label.js';
 import { defineCustomElement as defineKiAlert } from '@kimen/elements/components/ki-alert.js';
+import { defineCustomElement as defineKiAppShell } from '@kimen/elements/components/ki-app-shell.js';
 import { defineCustomElement as defineKiAudio } from '@kimen/elements/components/ki-audio.js';
 import { defineCustomElement as defineKiAvatar } from '@kimen/elements/components/ki-avatar.js';
 import { defineCustomElement as defineKiAvatarGroup } from '@kimen/elements/components/ki-avatar-group.js';
@@ -27,7 +28,6 @@ import { defineCustomElement as defineKiChipGroup } from '@kimen/elements/compon
 import { defineCustomElement as defineKiCitation } from '@kimen/elements/components/ki-citation.js';
 import { defineCustomElement as defineKiCodeBlock } from '@kimen/elements/components/ki-code-block.js';
 import { defineCustomElement as defineKiCodeInput } from '@kimen/elements/components/ki-code-input.js';
-import { defineCustomElement as defineKiColorPicker } from '@kimen/elements/components/ki-color-picker.js';
 import { defineCustomElement as defineKiCombobox } from '@kimen/elements/components/ki-combobox.js';
 import { defineCustomElement as defineKiConfirmation } from '@kimen/elements/components/ki-confirmation.js';
 import { defineCustomElement as defineKiConversation } from '@kimen/elements/components/ki-conversation.js';
@@ -44,7 +44,7 @@ import { defineCustomElement as defineKiFabMenu } from '@kimen/elements/componen
 import { defineCustomElement as defineKiFabMenuItem } from '@kimen/elements/components/ki-fab-menu-item.js';
 import { defineCustomElement as defineKiFeatureIcon } from '@kimen/elements/components/ki-feature-icon.js';
 import { defineCustomElement as defineKiFileUpload } from '@kimen/elements/components/ki-file-upload.js';
-import { defineCustomElement as defineKiForm } from '@kimen/elements/components/ki-form.js';
+import { defineCustomElement as defineKiFilterBar } from '@kimen/elements/components/ki-filter-bar.js';
 import { defineCustomElement as defineKiFormatDate } from '@kimen/elements/components/ki-format-date.js';
 import { defineCustomElement as defineKiFormatNumber } from '@kimen/elements/components/ki-format-number.js';
 import { defineCustomElement as defineKiGrid } from '@kimen/elements/components/ki-grid.js';
@@ -104,7 +104,6 @@ import { defineCustomElement as defineKiTable } from '@kimen/elements/components
 import { defineCustomElement as defineKiTabs } from '@kimen/elements/components/ki-tabs.js';
 import { defineCustomElement as defineKiTextarea } from '@kimen/elements/components/ki-textarea.js';
 import { defineCustomElement as defineKiTimeInput } from '@kimen/elements/components/ki-time-input.js';
-import { defineCustomElement as defineKiTimeSlotPicker } from '@kimen/elements/components/ki-time-slot-picker.js';
 import { defineCustomElement as defineKiTimeline } from '@kimen/elements/components/ki-timeline.js';
 import { defineCustomElement as defineKiTimelineItem } from '@kimen/elements/components/ki-timeline-item.js';
 import { defineCustomElement as defineKiToast } from '@kimen/elements/components/ki-toast.js';
@@ -116,8 +115,6 @@ import { defineCustomElement as defineKiTopNav } from '@kimen/elements/component
 import { defineCustomElement as defineKiTree } from '@kimen/elements/components/ki-tree.js';
 import { defineCustomElement as defineKiTreeItem } from '@kimen/elements/components/ki-tree-item.js';
 import { defineCustomElement as defineKiVideo } from '@kimen/elements/components/ki-video.js';
-import { defineCustomElement as defineKiWizard } from '@kimen/elements/components/ki-wizard.js';
-import { defineCustomElement as defineKiWizardStep } from '@kimen/elements/components/ki-wizard-step.js';
 @ProxyCmp({
   defineCustomElementFn: defineKiAccordion,
   inputs: ['exclusive']
@@ -188,6 +185,31 @@ export class KiAlert {
 
 
 export declare interface KiAlert extends Components.KiAlert {
+}
+
+
+@ProxyCmp({
+  defineCustomElementFn: defineKiAppShell,
+  inputs: ['aside', 'asideLabel', 'closeNavigationLabel', 'collapseAt', 'collapsed', 'label', 'navigationLabel', 'skipLabel']
+})
+@Component({
+  selector: 'ki-app-shell',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['aside', 'asideLabel', 'closeNavigationLabel', 'collapseAt', 'collapsed', 'label', 'navigationLabel', 'skipLabel'],
+})
+export class KiAppShell {
+  protected el: HTMLKiAppShellElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+
+export declare interface KiAppShell extends Components.KiAppShell {
 }
 
 
@@ -502,14 +524,14 @@ export declare interface KiCheckboxGroup extends Components.KiCheckboxGroup {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiChip,
-  inputs: ['disabled', 'removable', 'removeLabel', 'reorderHelp', 'reorderLabel', 'selected', 'size', 'type', 'value']
+  inputs: ['disabled', 'removable', 'removeAriaLabel', 'removeLabel', 'reorderHelp', 'reorderLabel', 'selected', 'size', 'type', 'value']
 })
 @Component({
   selector: 'ki-chip',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['disabled', 'removable', 'removeLabel', 'reorderHelp', 'reorderLabel', 'selected', 'size', 'type', 'value'],
+  inputs: ['disabled', 'removable', 'removeAriaLabel', 'removeLabel', 'reorderHelp', 'reorderLabel', 'selected', 'size', 'type', 'value'],
 })
 export class KiChip {
   protected el: HTMLKiChipElement;
@@ -620,31 +642,6 @@ export class KiCodeInput {
 
 
 export declare interface KiCodeInput extends Components.KiCodeInput {
-}
-
-
-@ProxyCmp({
-  defineCustomElementFn: defineKiColorPicker,
-  inputs: ['areaLabel', 'areaValueLabel', 'brightnessLabel', 'chooseLabel', 'disabled', 'format', 'hueLabel', 'inline', 'inputLabel', 'invalidLabel', 'label', 'name', 'required', 'requiredLabel', 'saturationLabel', 'swatches', 'swatchesLabel', 'value']
-})
-@Component({
-  selector: 'ki-color-picker',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<ng-content></ng-content>',
-  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['areaLabel', 'areaValueLabel', 'brightnessLabel', 'chooseLabel', 'disabled', 'format', 'hueLabel', 'inline', 'inputLabel', 'invalidLabel', 'label', 'name', 'required', 'requiredLabel', 'saturationLabel', 'swatches', 'swatchesLabel', 'value'],
-})
-export class KiColorPicker {
-  protected el: HTMLKiColorPickerElement;
-  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
-    c.detach();
-    this.el = r.nativeElement;
-  }
-}
-
-
-
-export declare interface KiColorPicker extends Components.KiColorPicker {
 }
 
 
@@ -1040,19 +1037,18 @@ export declare interface KiFileUpload extends Components.KiFileUpload {
 
 
 @ProxyCmp({
-  defineCustomElementFn: defineKiForm,
-  inputs: ['cancelLabel', 'cancelledLabel', 'chooseLabel', 'declineLabel', 'declinedLabel', 'errorsLabel', 'fieldGrid', 'heading', 'integerLabel', 'maxLengthLabel', 'message', 'minLengthLabel', 'resetLabel', 'schema', 'showActions', 'submitLabel', 'submittedLabel', 'value'],
-  methods: ['validate', 'getFormData']
+  defineCustomElementFn: defineKiFilterBar,
+  inputs: ['appliedLabel', 'clearLabel', 'filters', 'filtersJson', 'label', 'removeLabel', 'results', 'resultsLabel', 'searchLabel', 'timeRangeLabel', 'timeRanges', 'timeRangesJson', 'value', 'valueJson']
 })
 @Component({
-  selector: 'ki-form',
+  selector: 'ki-filter-bar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['cancelLabel', 'cancelledLabel', 'chooseLabel', 'declineLabel', 'declinedLabel', 'errorsLabel', 'fieldGrid', 'heading', 'integerLabel', 'maxLengthLabel', 'message', 'minLengthLabel', 'resetLabel', 'schema', 'showActions', 'submitLabel', 'submittedLabel', 'value'],
+  inputs: ['appliedLabel', 'clearLabel', 'filters', 'filtersJson', 'label', 'removeLabel', 'results', 'resultsLabel', 'searchLabel', 'timeRangeLabel', 'timeRanges', 'timeRangesJson', 'value', 'valueJson'],
 })
-export class KiForm {
-  protected el: HTMLKiFormElement;
+export class KiFilterBar {
+  protected el: HTMLKiFilterBarElement;
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
     this.el = r.nativeElement;
@@ -1061,7 +1057,7 @@ export class KiForm {
 
 
 
-export declare interface KiForm extends Components.KiForm {
+export declare interface KiFilterBar extends Components.KiFilterBar {
 }
 
 
@@ -2457,31 +2453,6 @@ export declare interface KiTimeInput extends Components.KiTimeInput {
 
 
 @ProxyCmp({
-  defineCustomElementFn: defineKiTimeSlotPicker,
-  inputs: ['confirmLabel', 'dayLabel', 'disabled', 'duration', 'emptyLabel', 'invalidLabel', 'label', 'locale', 'name', 'required', 'slots', 'slotsJson', 'slotsLabel', 'timeZone', 'timeZoneLabel', 'timeZones', 'value']
-})
-@Component({
-  selector: 'ki-time-slot-picker',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<ng-content></ng-content>',
-  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['confirmLabel', 'dayLabel', 'disabled', 'duration', 'emptyLabel', 'invalidLabel', 'label', 'locale', 'name', 'required', 'slots', 'slotsJson', 'slotsLabel', 'timeZone', 'timeZoneLabel', 'timeZones', 'value'],
-})
-export class KiTimeSlotPicker {
-  protected el: HTMLKiTimeSlotPickerElement;
-  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
-    c.detach();
-    this.el = r.nativeElement;
-  }
-}
-
-
-
-export declare interface KiTimeSlotPicker extends Components.KiTimeSlotPicker {
-}
-
-
-@ProxyCmp({
   defineCustomElementFn: defineKiTimeline,
   inputs: ['label', 'order']
 })
@@ -2741,54 +2712,5 @@ export class KiVideo {
 
 
 export declare interface KiVideo extends Components.KiVideo {}
-
-
-@ProxyCmp({
-  defineCustomElementFn: defineKiWizard,
-  inputs: ['backLabel', 'chooseLabel', 'countLabel', 'current', 'currentLabel', 'doneLabel', 'errorLabel', 'finishLabel', 'integerLabel', 'label', 'linear', 'maxLengthLabel', 'minLengthLabel', 'nextLabel', 'statusLabel', 'steps', 'upcomingLabel']
-})
-@Component({
-  selector: 'ki-wizard',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<ng-content></ng-content>',
-  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['backLabel', 'chooseLabel', 'countLabel', 'current', 'currentLabel', 'doneLabel', 'errorLabel', 'finishLabel', 'integerLabel', 'label', 'linear', 'maxLengthLabel', 'minLengthLabel', 'nextLabel', 'statusLabel', 'steps', 'upcomingLabel'],
-})
-export class KiWizard {
-  protected el: HTMLKiWizardElement;
-  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
-    c.detach();
-    this.el = r.nativeElement;
-  }
-}
-
-
-
-export declare interface KiWizard extends Components.KiWizard {
-}
-
-
-@ProxyCmp({
-  defineCustomElementFn: defineKiWizardStep,
-  inputs: ['active', 'chooseLabel', 'description', 'integerLabel', 'label', 'maxLengthLabel', 'minLengthLabel', 'schema', 'stepId'],
-  methods: ['validate', 'focusStep', 'getFormData']
-})
-@Component({
-  selector: 'ki-wizard-step',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<ng-content></ng-content>',
-  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['active', 'chooseLabel', 'description', 'integerLabel', { name: 'label', required: true }, 'maxLengthLabel', 'minLengthLabel', 'schema', 'stepId'],
-})
-export class KiWizardStep {
-  protected el: HTMLKiWizardStepElement;
-  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
-    c.detach();
-    this.el = r.nativeElement;
-  }
-}
-
-
-export declare interface KiWizardStep extends Components.KiWizardStep {}
 
 

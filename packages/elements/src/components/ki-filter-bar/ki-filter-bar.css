@@ -1,0 +1,70 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  font-family: var(--ki-typography-family-body);
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+[part="bar"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--ki-filter-bar-padding-block) var(--ki-filter-bar-padding-inline);
+  border: var(--ki-outline-hairline-width) solid var(--ki-filter-bar-divider-color);
+  border-radius: var(--ki-filter-bar-radius);
+  background: var(--ki-filter-bar-bg);
+  color: var(--ki-filter-bar-fg);
+}
+
+[part="controls"],
+[part="applied"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ki-filter-bar-gap);
+  min-inline-size: 0;
+}
+
+ki-input,
+ki-segmented-control,
+ki-select,
+.filter,
+ki-chip-group {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+ki-input {
+  inline-size: min(100%, calc(5 * var(--ki-button-md-height)));
+}
+
+ki-segmented-control,
+ki-select {
+  margin-inline-start: auto;
+}
+
+ki-segmented-control::part(track) {
+  flex-wrap: wrap;
+}
+
+[part="applied"]:not(.empty) {
+  margin-block-start: var(--ki-filter-bar-gap);
+  padding-block-start: var(--ki-filter-bar-gap);
+  border-block-start: var(--ki-outline-hairline-width) solid var(--ki-filter-bar-divider-color);
+}
+
+ki-chip-group {
+  flex: 0 1 auto;
+}
+
+ki-chip {
+  max-inline-size: 100%;
+}
+
+[part="results"] {
+  margin-inline-start: auto;
+  font-size: var(--ki-typography-size-body-1);
+  font-variant-numeric: tabular-nums;
+}

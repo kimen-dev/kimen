@@ -985,6 +985,18 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-reduced-transparency-alert-neutral-icon-bg` | `#ffffff` | --ki-alert-neutral-icon-bg under reduced transparency: an opaque frame of the same tone. |
 | `--ki-reduced-transparency-alert-shell-bg` | `#f9f7f4` | --ki-alert-shell-bg under reduced transparency: the opaque surface it reads as over the page. |
 
+### `ki-app-shell`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-app-shell-bg` | `#f9f7f4` | Application surface. |
+| `--ki-app-shell-content-padding` | `1.5rem` | Content inset. |
+| `--ki-app-shell-divider-color` | `rgba(24, 22, 19, 0.1)` | Region divider. |
+| `--ki-app-shell-fallback-header-height` | `3.5rem` | Built-in top bar height. |
+| `--ki-app-shell-fg` | `#181613` | Application text. |
+| `--ki-app-shell-header-height` | `3.5rem` | Header minimum height. |
+| `--ki-app-shell-header-padding` | `1rem` | Header inset. |
+
 ### `ki-audio`
 
 | Token | Value (onmars light) | Description |
@@ -1700,19 +1712,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-code-input-selection-fg` | `#181613` | Ink of a selected code character. |
 | `--ki-code-input-touch-font-size` | `1rem` | Minimum native input text size on a coarse pointer. |
 
-### `ki-color-picker`
-
-| Token | Value (onmars light) | Description |
-| --- | --- | --- |
-| `--ki-color-picker-area-block-size` | `8rem` | Colour area height. |
-| `--ki-color-picker-black` | `#000000` | Opaque black for the colour area. |
-| `--ki-color-picker-editor-width` | `20rem` | Colour editor width. |
-| `--ki-color-picker-gap` | `0.75rem` | Colour editor spacing. |
-| `--ki-color-picker-swatch-size` | `1.5rem` | Palette tile size. |
-| `--ki-color-picker-thumb-radius` | `6px` | Hue grip corners. |
-| `--ki-color-picker-trigger-border` | `#86827b` | Colour field outline. |
-| `--ki-color-picker-white` | `#ffffff` | Opaque white for the colour area. |
-
 ### `ki-combobox`
 
 | Token | Value (onmars light) | Description |
@@ -2150,12 +2149,18 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-file-upload-row-fg` | `#181613` | File names, row action icons and the field label. |
 | `--ki-file-upload-row-radius` | `10px` | File row corner radius. |
 
-### `ki-form`
+### `ki-filter-bar`
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
-| `--ki-form-field-min` | `14rem` | Minimum field column width. |
-| `--ki-form-gap` | `1rem` | Space between fields. |
+| `--ki-contrast-more-filter-bar-fg` | `#181613` | Stronger supporting text. |
+| `--ki-filter-bar-bg` | `#ffffff` | Filter surface. |
+| `--ki-filter-bar-divider-color` | `rgba(24, 22, 19, 0.1)` | Row divider. |
+| `--ki-filter-bar-fg` | `#5e5953` | Supporting text. |
+| `--ki-filter-bar-gap` | `0.75rem` | Control spacing. |
+| `--ki-filter-bar-padding-block` | `1rem` | Block inset. |
+| `--ki-filter-bar-padding-inline` | `1rem` | Inline inset. |
+| `--ki-filter-bar-radius` | `14px` | Surface corner. |
 
 ### `ki-format`
 
@@ -3729,13 +3734,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-time-input-selected-bg` | `#ffebe5` | Background of the committed suggestion. |
 | `--ki-time-input-selected-fg` | `#9a3715` | Text and check mark of the committed suggestion. |
 
-### `ki-time-slot-picker`
-
-| Token | Value (onmars light) | Description |
-| --- | --- | --- |
-| `--ki-time-slot-picker-gap` | `0.5rem` | Space between times. |
-| `--ki-time-slot-picker-slot-width` | `5.5rem` | Minimum column width. |
-
 ### `ki-timeline`
 
 | Token | Value (onmars light) | Description |
@@ -3996,19 +3994,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-video-scrim-padding` | `1rem` | dimension used by the video component for the scrim clearance around the play container: Space/3xl, the exact variable bound as the Size=md Play halo padding (16px on every side). |
 | `--ki-video-scrim-radius` | `28px` | 28px corner radius of the scrim behind the play control. |
 
-### `ki-wizard`
-
-| Token | Value (onmars light) | Description |
-| --- | --- | --- |
-| `--ki-wizard-footer-border` | `#86827b` | Rule above wizard actions. |
-| `--ki-wizard-gap` | `1.5rem` | Space between wizard regions. |
-
-### `ki-wizard-step`
-
-| Token | Value (onmars light) | Description |
-| --- | --- | --- |
-| `--ki-wizard-step-gap` | `1rem` | Space between step fields. |
-
 ## Preference modes
 
 The tokens each mode reassigns, on top of the active theme. Under the mode
@@ -4057,6 +4042,7 @@ carrying, `[data-ki-contrast='more']`.
 | `--ki-dialog-border` | `--ki-contrast-more-dialog-border` | `var(--ki-size-border-hairline) var(--ki-border-style-solid) var(--ki-outline-strong)` |
 | `--ki-dialog-divider-color` | `--ki-contrast-more-dialog-divider-color` | `var(--ki-outline-strong)` |
 | `--ki-divider-color` | `--ki-contrast-more-divider-color` | `var(--ki-outline-strong)` |
+| `--ki-filter-bar-fg` | `--ki-contrast-more-filter-bar-fg` | `var(--ki-text-high-em)` |
 | `--ki-focus-ring-width` | `--ki-contrast-more-focus-ring-width` | `var(--ki-shadow-ring)` |
 | `--ki-image-fallback-fg` | `--ki-contrast-more-image-fallback-fg` | `var(--ki-text-supporting)` |
 | `--ki-indicator-dot-color` | `--ki-contrast-more-indicator-dot-color` | `var(--ki-outline-strong)` |

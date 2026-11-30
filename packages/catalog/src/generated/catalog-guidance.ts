@@ -61,6 +61,32 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "transient confirmations that expire on their own belong to\n`ki-toast`, raised into a `ki-toaster`; tiny status descriptors attached to\nanother element belong to `ki-badge`; blocking decisions belong to\n`ki-dialog`; inline field-level validation belongs to the form control.\n\nAssistive technology note: alerts that must be announced should be inserted\ndynamically, or re-shown by clearing `dismissed`; alerts present at initial\npage load are exposed with their role but platform announcement is not\nguaranteed.\n\nEvery non-neutral alert draws its tone's glyph in the icon frame (`info`,\n`circle-check`, `triangle-alert`, `octagon-alert`) unless an icon is slotted.",
     "whenToUse": "show a persistent inline message about the state of a page or\nsection, such as a failed save, completed operation, or service notice, that\nremains until the condition is resolved or the person dismisses it. Express\nseverity with `tone`, never custom styling."
   },
+  "ki-app-shell": {
+    "description": "Responsive application frame with navigation, header, main and an optional aside.",
+    "events": {
+      "ki-app-shell-change": "Reports the reflected collapsed state after the sidebar is toggled by the user."
+    },
+    "props": {
+      "aside": "Shows the complementary region.",
+      "aside-label": "Label for the complementary region.",
+      "close-navigation-label": "Accessible name of the drawer's dismissal button.",
+      "collapse-at": "CSS inline size below which the full navigation moves to the drawer.",
+      "collapsed": "Collapsed state of the supplied sidebar. Programmatic updates are silent.",
+      "label": "Optional accessible name of the application group.",
+      "navigation-label": "Name of the navigation drawer and its trigger.",
+      "skip-label": "Label for the built-in skip link."
+    },
+    "slots": {
+      "": "A main element or the contents of the main landmark.",
+      "aside": "Supporting content in the complementary region.",
+      "header": "Header content, a native header or a ki-top-nav.",
+      "mobile-nav": "Optional ki-mobile-nav with primary destinations.",
+      "nav": "A ki-sidebar with the application's full navigation.",
+      "skip": "Optional native skip link for an authored main landmark."
+    },
+    "whenNotToUse": "Lay out a single document or an isolated section. Use a stack or grid.",
+    "whenToUse": "Frame a multi-screen application with a persistent set of destinations."
+  },
   "ki-audio": {
     "description": "A recording player with play, pause, a seek timeline, elapsed and total time,\nplayback speed, mute, and an optional transcript link.",
     "events": {
@@ -320,6 +346,7 @@ export const catalogGuidance: CatalogGuidance = {
     "props": {
       "disabled": "Prevents activation, removal and moving the chip.",
       "removable": "Gives an input chip a trailing remove button and keyboard deletion.",
+      "remove-aria-label": "Full accessible name for the remove button. Omit to use removeLabel followed by the chip label.",
       "remove-label": "Localized action prefix in the remove button's accessible name, followed by the chip label.",
       "reorder-help": "Localized tooltip and accessible description for the reorder grip.",
       "reorder-label": "Localized action prefix in the grip's accessible name, followed by the chip label.",
@@ -411,35 +438,6 @@ export const catalogGuidance: CatalogGuidance = {
     "slots": {},
     "whenNotToUse": "Use ki-input for passwords, long codes or free text.",
     "whenToUse": "Collect a one-time code of four to eight characters for sign-in or verification."
-  },
-  "ki-color-picker": {
-    "description": "A colour field with a palette, a two-dimensional area, and three sliders.",
-    "events": {
-      "ki-change": "A user committed a new colour."
-    },
-    "props": {
-      "area-label": "Accessible group name for the saturation and brightness sliders.",
-      "area-value-label": "Accessible description template for the saturation and brightness group.",
-      "brightness-label": "Visible and accessible label of the brightness slider.",
-      "choose-label": "Placeholder until a colour is selected.",
-      "disabled": "Disable keyboard and pointer interaction.",
-      "format": "Representation used for changes and native form data.",
-      "hue-label": "Visible and accessible label of the hue slider.",
-      "inline": "Render the editor in place.",
-      "input-label": "Visible label of the colour text field.",
-      "invalid-label": "Message for an invalid colour.",
-      "label": "Visible label and name of the editor.",
-      "name": "Form data key.",
-      "required": "A colour must be chosen before submitting.",
-      "required-label": "Message for a required colour left empty.",
-      "saturation-label": "Visible and accessible label of the saturation slider.",
-      "swatches": "Comma-separated hex palette.",
-      "swatches-label": "Accessible name of the palette.",
-      "value": "Current opaque colour. Accepts hex or a space-separated RGB, HSL or OKLCH value."
-    },
-    "slots": {},
-    "whenNotToUse": "Use a choice control for a list of named options.",
-    "whenToUse": "Choose an accent or series colour with an optional preset palette."
   },
   "ki-combobox": {
     "description": "An editable, form-associated combobox with local or remote filtering,\nsingle or multiple selection, and optional free entry.",
@@ -786,35 +784,27 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "transfer files without an application handler, collect a URL,\nor use client-side type and size checks as upload authorization.",
     "whenToUse": "collect local attachments, media or imports, and optionally show\napplication-managed upload progress and results."
   },
-  "ki-form": {
-    "description": "A native form with a field grid, accessible errors, and optional schema-driven fields.",
+  "ki-filter-bar": {
+    "description": "Search and filter toolbar with removable applied choices and a result count.",
     "events": {
-      "ki-submit": "Valid submission with native data, including repeated names and files."
+      "ki-filter-change": "Reports the full applied filter state after a user edit."
     },
     "props": {
-      "cancel-label": "Label for the schema-form cancel action.",
-      "cancelled-label": "Announcement after cancelling the request.",
-      "choose-label": "Placeholder for a schema choice menu.",
-      "decline-label": "Label for the schema-form decline action.",
-      "declined-label": "Announcement after declining the request.",
-      "errors-label": "Error summary heading.",
-      "field-grid": "Arrange fields in columns when space permits.",
-      "heading": "Optional form heading.",
-      "integer-label": "Error shown when a schema integer contains a fraction.",
-      "max-length-label": "Error for a schema answer longer than the {limit} character maximum.",
-      "message": "Supporting text above the fields.",
-      "min-length-label": "Error for a schema answer shorter than the {limit} character minimum.",
-      "reset-label": "Label for the authored-form reset action.",
-      "show-actions": "Show the form footer and its actions.",
-      "submit-label": "Label for the submit action.",
-      "submitted-label": "Announcement after a successful submission."
+      "applied-label": "Accessible name of the applied filter collection.",
+      "clear-label": "Label of the clear action.",
+      "filters": "JSON array of menu definitions: key, label, options (value and label), and optional multiple.",
+      "label": "Accessible name of the search landmark.",
+      "remove-label": "Remove action name. Use {label} for the choice's label.",
+      "results": "Current result count from the data view. Omit to keep the count empty.",
+      "results-label": "Status template. Use {count} for the current number of results.",
+      "search-label": "Label and placeholder for the search field.",
+      "time-range-label": "Accessible name of the time-range control.",
+      "time-ranges": "JSON array of time-range choices with value and label.",
+      "value": "Initial or programmatic filter state as a JSON object."
     },
-    "slots": {
-      "": "Form fields and fieldsets in document order.",
-      "actions": "Custom actions that replace the built-in footer."
-    },
-    "whenNotToUse": "Use ki-wizard for a sequence of separately validated steps.",
-    "whenToUse": "Group authored controls or request a small set of typed answers."
+    "slots": {},
+    "whenNotToUse": "Use a chip group for one quick filter, or a full query builder for expressions.",
+    "whenToUse": "Narrow a list, table or board by several fields and show the applied choices."
   },
   "ki-format-date": {
     "description": "Displays an ISO date or timestamp in the reader's language.",
@@ -1919,33 +1909,6 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "durations, dates or timestamps. Pair with a date field when\nthe day matters. Timezone conversion belongs to the application.",
     "whenToUse": "collect an exact time of day or offer regular appointment slots.\nProvide a visible label and set bounding times when the schedule is limited."
   },
-  "ki-time-slot-picker": {
-    "description": "Available appointments organized by date in a named time zone.",
-    "events": {
-      "ki-confirm": "A user confirmed the selected start."
-    },
-    "props": {
-      "confirm-label": "Label for the confirmation action.",
-      "day-label": "Label for the day selector.",
-      "disabled": "Disable the picker.",
-      "duration": "Length in minutes for appointments without an explicit end.",
-      "empty-label": "Message when there are no available times.",
-      "invalid-label": "Message for a required selection or a slot that is no longer available.",
-      "label": "Heading and accessible name of the picker.",
-      "locale": "Locale for displayed dates and times, or the document's language.",
-      "name": "Form data key.",
-      "required": "An appointment must be selected.",
-      "slots-json": "JSON array of appointments for declarative UIs.",
-      "slots-label": "Group label template. Include {date} for the full selected date.",
-      "time-zone": "IANA time zone for display.",
-      "time-zone-label": "Label for the time-zone selector.",
-      "time-zones": "Comma-separated IANA time zones offered by the selector.",
-      "value": "Selected ISO start, including its original offset."
-    },
-    "slots": {},
-    "whenNotToUse": "Use ki-date-picker or ki-time-input for unrestricted entry.",
-    "whenToUse": "Offer a known set of booking times or meeting windows."
-  },
   "ki-timeline": {
     "description": "A chronological list of activity, audit records, or steps from a run.",
     "events": {},
@@ -2149,53 +2112,5 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "decorative background or ambient loops (plain CSS and\n`<video>` are the tool), audio-only recordings (use ki-audio),\nembeds from streaming platforms that ship their own player chrome (use\ntheir embed), or static imagery (use an image, not a video). `autoplay`\non the slotted media is unsupported: the facade's contract is that\nplayback begins only by explicit user activation — never on scroll,\nhover or visibility — so preexisting `autoplay` and `controls` on the\nslotted media are cleared when it arrives, and any playback already\nrunning is paused (FR-003; the native chrome returns at activation).",
     "whenToUse": "playable content the person deliberately chooses to watch —\nproduct tours, talks, tutorials, announcements — presented as a poster\nwith one play control. Slot exactly one native `<video>` carrying its own\n`poster`, sources and `<track>` captions, omit `controls` (the component\nenables the native chrome the moment the facade yields, FR-002), and give\nthe control a `label` (required: the accessible name of the play button)."
-  },
-  "ki-wizard": {
-    "description": "An ordered form with step-by-step validation and progress.",
-    "events": {
-      "ki-finish": "Emitted with the native form entries of every step once all are valid."
-    },
-    "props": {
-      "back-label": "Text for the back action.",
-      "choose-label": "Placeholder for a generated schema choice menu.",
-      "count-label": "Step count with {current} and {total} placeholders.",
-      "current": "Active step identifier. Defaults to the first step.",
-      "current-label": "Progress label for the current step.",
-      "done-label": "Progress label for a completed step.",
-      "error-label": "Progress label for an invalid step.",
-      "finish-label": "Text for the finish action.",
-      "integer-label": "Error shown when a generated schema integer contains a fraction.",
-      "label": "Name of the progress indicator.",
-      "linear": "Require a valid current step before moving forward.",
-      "max-length-label": "Error for a schema answer longer than the {limit} character maximum.",
-      "min-length-label": "Error for a schema answer shorter than the {limit} character minimum.",
-      "next-label": "Text for the next action.",
-      "status-label": "Optional localized trailing status, such as a saved-draft message.",
-      "upcoming-label": "Progress label for an incomplete step."
-    },
-    "slots": {
-      "": "Direct ki-wizard-step children in task order."
-    },
-    "whenNotToUse": "Use ki-form for one short form or ki-stepper for passive progress.",
-    "whenToUse": "Guide a person through a setup or other multi-step task."
-  },
-  "ki-wizard-step": {
-    "description": "A named form step for a wizard.",
-    "events": {},
-    "props": {
-      "active": "Visibility managed by the owning wizard.",
-      "choose-label": "Placeholder for a schema choice menu.",
-      "description": "Supporting text below the heading.",
-      "integer-label": "Error shown when a schema integer contains a fraction.",
-      "label": "Step label and region heading.",
-      "max-length-label": "Error for a schema answer longer than the {limit} character maximum.",
-      "min-length-label": "Error for a schema answer shorter than the {limit} character minimum.",
-      "step-id": "Stable identifier used by ki-wizard.current. An HTML id is also accepted."
-    },
-    "slots": {
-      "": "Authored fields in this step."
-    },
-    "whenNotToUse": "Use ki-form for a standalone form.",
-    "whenToUse": "Place directly inside ki-wizard. Supply a label and either fields or a schema."
   }
 };

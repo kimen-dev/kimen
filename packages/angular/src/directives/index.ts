@@ -5,6 +5,7 @@ export const DIRECTIVES = [
   d.KiAccordion,
   d.KiAiLabel,
   d.KiAlert,
+  d.KiAppShell,
   d.KiAudio,
   d.KiAvatar,
   d.KiAvatarGroup,
@@ -23,7 +24,6 @@ export const DIRECTIVES = [
   d.KiCitation,
   d.KiCodeBlock,
   d.KiCodeInput,
-  d.KiColorPicker,
   d.KiCombobox,
   d.KiConfirmation,
   d.KiConversation,
@@ -40,7 +40,7 @@ export const DIRECTIVES = [
   d.KiFabMenuItem,
   d.KiFeatureIcon,
   d.KiFileUpload,
-  d.KiForm,
+  d.KiFilterBar,
   d.KiFormatDate,
   d.KiFormatNumber,
   d.KiGrid,
@@ -100,7 +100,6 @@ export const DIRECTIVES = [
   d.KiTabs,
   d.KiTextarea,
   d.KiTimeInput,
-  d.KiTimeSlotPicker,
   d.KiTimeline,
   d.KiTimelineItem,
   d.KiToast,
@@ -111,7 +110,5 @@ export const DIRECTIVES = [
   d.KiTopNav,
   d.KiTree,
   d.KiTreeItem,
-  d.KiVideo,
-  d.KiWizard,
-  d.KiWizardStep
+  d.KiVideo
 ];

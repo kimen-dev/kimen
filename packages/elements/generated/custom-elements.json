@@ -1229,6 +1229,438 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/ki-app-shell.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiAppShell",
+          "customElement": true,
+          "tagName": "ki-app-shell",
+          "description": "Responsive application frame with navigation, header, main and an optional aside.",
+          "whenToUse": "Frame a multi-screen application with a persistent set of destinations.",
+          "whenNotToUse": "Lay out a single document or an isolated section. Use a stack or grid.",
+          "attributes": [
+            {
+              "name": "aside",
+              "fieldName": "aside",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Shows the complementary region."
+            },
+            {
+              "name": "aside-label",
+              "fieldName": "asideLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Related content'",
+              "description": "Label for the complementary region."
+            },
+            {
+              "name": "close-navigation-label",
+              "fieldName": "closeNavigationLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Close navigation'",
+              "description": "Accessible name of the drawer's dismissal button."
+            },
+            {
+              "name": "collapse-at",
+              "fieldName": "collapseAt",
+              "type": {
+                "text": "string"
+              },
+              "default": "'760px'",
+              "description": "CSS inline size below which the full navigation moves to the drawer."
+            },
+            {
+              "name": "collapsed",
+              "fieldName": "collapsed",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Collapsed state of the supplied sidebar. Programmatic updates are silent."
+            },
+            {
+              "name": "label",
+              "fieldName": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Optional accessible name of the application group."
+            },
+            {
+              "name": "navigation-label",
+              "fieldName": "navigationLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Navigation'",
+              "description": "Name of the navigation drawer and its trigger."
+            },
+            {
+              "name": "skip-label",
+              "fieldName": "skipLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Skip to main content'",
+              "description": "Label for the built-in skip link."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "aside",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Shows the complementary region.",
+              "attribute": "aside",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "asideLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Related content'",
+              "description": "Label for the complementary region.",
+              "attribute": "aside-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "closeNavigationLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Close navigation'",
+              "description": "Accessible name of the drawer's dismissal button.",
+              "attribute": "close-navigation-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "collapseAt",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'760px'",
+              "description": "CSS inline size below which the full navigation moves to the drawer.",
+              "attribute": "collapse-at",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "collapsed",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Collapsed state of the supplied sidebar. Programmatic updates are silent.",
+              "attribute": "collapsed",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Optional accessible name of the application group.",
+              "attribute": "label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "navigationLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Navigation'",
+              "description": "Name of the navigation drawer and its trigger.",
+              "attribute": "navigation-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "skipLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Skip to main content'",
+              "description": "Label for the built-in skip link.",
+              "attribute": "skip-label",
+              "reflects": false
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-app-shell-change",
+              "type": {
+                "text": "CustomEvent<{ collapsed: boolean }>"
+              },
+              "description": "Reports the reflected collapsed state after the sidebar is toggled by the user."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "A main element or the contents of the main landmark."
+            },
+            {
+              "name": "aside",
+              "description": "Supporting content in the complementary region."
+            },
+            {
+              "name": "header",
+              "description": "Header content, a native header or a ki-top-nav."
+            },
+            {
+              "name": "mobile-nav",
+              "description": "Optional ki-mobile-nav with primary destinations."
+            },
+            {
+              "name": "nav",
+              "description": "A ki-sidebar with the application's full navigation."
+            },
+            {
+              "name": "skip",
+              "description": "Optional native skip link for an authored main landmark."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "aside",
+              "description": "Complementary region."
+            },
+            {
+              "name": "frame",
+              "description": "The application layout."
+            },
+            {
+              "name": "header",
+              "description": "The header row."
+            },
+            {
+              "name": "main",
+              "description": "Main content container and fallback focus target."
+            },
+            {
+              "name": "mobile-trigger",
+              "description": "Button that opens the compact drawer."
+            },
+            {
+              "name": "navigation",
+              "description": "Desktop navigation container."
+            },
+            {
+              "name": "skip",
+              "description": "Built-in skip link."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-app-shell-bg",
+              "description": "Application surface.",
+              "default": "var(--ki-surface-base)"
+            },
+            {
+              "name": "--ki-app-shell-content-padding",
+              "description": "Content inset.",
+              "default": "var(--ki-space-7xl)"
+            },
+            {
+              "name": "--ki-app-shell-divider-color",
+              "description": "Region divider.",
+              "default": "var(--ki-card-border-color)"
+            },
+            {
+              "name": "--ki-app-shell-fallback-header-height",
+              "description": "Built-in top bar height.",
+              "default": "var(--ki-app-shell-header-height)",
+              "material3Default": "var(--ki-app-bar-height)"
+            },
+            {
+              "name": "--ki-app-shell-fg",
+              "description": "Application text.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-app-shell-header-height",
+              "description": "Header minimum height.",
+              "default": "var(--ki-button-xl-height)"
+            },
+            {
+              "name": "--ki-app-shell-header-padding",
+              "description": "Header inset.",
+              "default": "var(--ki-space-3xl)"
+            },
+            {
+              "name": "--ki-density-target-min",
+              "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+              "default": "var(--ki-size-target-min)"
+            },
+            {
+              "name": "--ki-focus-primary",
+              "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+              "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+            },
+            {
+              "name": "--ki-focus-ring-color",
+              "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+              "default": "light-dark(#bb4e2a,#c5735a)",
+              "material3Default": "var(--ki-outline-primary-high-em)"
+            },
+            {
+              "name": "--ki-focus-ring-offset",
+              "description": "Gap between a focusable component and its keyboard focus ring.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-focus-ring-width",
+              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-layout-spacing-md",
+              "description": "The md spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-link-fg",
+              "description": "Accent ink for primary links.",
+              "default": "var(--ki-text-primary-high-em)"
+            },
+            {
+              "name": "--ki-link-font-family",
+              "description": "Body typeface used by link text.",
+              "default": "var(--ki-typography-family-body)"
+            },
+            {
+              "name": "--ki-link-font-weight",
+              "description": "Link weight. Defaults to the surrounding text weight.",
+              "default": "inherit"
+            },
+            {
+              "name": "--ki-link-hover-fg",
+              "description": "Primary hover ink. Defaults to the resting ink.",
+              "default": "inherit"
+            },
+            {
+              "name": "--ki-link-radius",
+              "description": "Corner radius used by the link focus outline.",
+              "default": "var(--ki-corner-inline)"
+            },
+            {
+              "name": "--ki-link-underline-offset",
+              "description": "Space between link text and its underline.",
+              "default": "var(--ki-typography-underline-offset)"
+            },
+            {
+              "name": "--ki-link-underline-thickness",
+              "description": "Resting underline thickness.",
+              "default": "var(--ki-typography-underline-thickness)"
+            },
+            {
+              "name": "--ki-link-underline-thickness-hover",
+              "description": "Underline thickness under a hover-capable pointer.",
+              "default": "var(--ki-typography-underline-thickness-hover)"
+            },
+            {
+              "name": "--ki-motion-duration-fast",
+              "description": "Fast interaction transition duration.",
+              "default": "var(--ki-duration-fast)",
+              "material3Default": "100ms"
+            },
+            {
+              "name": "--ki-motion-easing-standard",
+              "description": "Standard interaction transition easing curve.",
+              "default": "var(--ki-easing-standard)",
+              "material3Default": "cubic-bezier(0.2,0,0,1)"
+            },
+            {
+              "name": "--ki-outline-hairline-width",
+              "description": "Width of a hairline component surface edge.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-surface-hover-overlay",
+              "description": "semantic color for surface hover overlay.",
+              "default": "light-dark(var(--ki-color-white-5),var(--ki-color-black-5))",
+              "material3Default": "light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-family-display",
+              "description": "semantic font family for typography family display.",
+              "default": "var(--ki-font-family-display)"
+            },
+            {
+              "name": "--ki-typography-line-height-heading-3",
+              "description": "semantic dimension for typography line height heading 3.",
+              "default": "var(--ki-font-line-height-heading-3)"
+            },
+            {
+              "name": "--ki-typography-size-body-1",
+              "description": "semantic dimension for typography size body 1.",
+              "default": "var(--ki-font-size-body-1)"
+            },
+            {
+              "name": "--ki-typography-size-heading-3",
+              "description": "semantic dimension for typography size heading 3.",
+              "default": "var(--ki-font-size-heading-3)"
+            },
+            {
+              "name": "--ki-typography-weight-display-medium",
+              "description": "semantic font weight for typography weight display medium.",
+              "default": "var(--ki-font-weight-display-medium)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiAppShell",
+          "declaration": {
+            "name": "KiAppShell",
+            "module": "dist/components/ki-app-shell.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-app-shell",
+          "declaration": {
+            "name": "KiAppShell",
+            "module": "dist/components/ki-app-shell.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/ki-audio.js",
       "declarations": [
         {
@@ -8794,6 +9226,14 @@
               "description": "Gives an input chip a trailing remove button and keyboard deletion."
             },
             {
+              "name": "remove-aria-label",
+              "fieldName": "removeAriaLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Full accessible name for the remove button. Omit to use removeLabel followed by the chip label."
+            },
+            {
               "name": "remove-label",
               "fieldName": "removeLabel",
               "type": {
@@ -8880,6 +9320,17 @@
               "description": "Gives an input chip a trailing remove button and keyboard deletion.",
               "attribute": "removable",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "removeAriaLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Full accessible name for the remove button. Omit to use removeLabel followed by the chip label.",
+              "attribute": "remove-aria-label",
+              "reflects": false
             },
             {
               "kind": "field",
@@ -10715,712 +11166,6 @@
           "declaration": {
             "name": "KiCodeInput",
             "module": "dist/components/ki-code-input.js"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "dist/components/ki-color-picker.js",
-      "declarations": [
-        {
-          "kind": "class",
-          "name": "KiColorPicker",
-          "customElement": true,
-          "tagName": "ki-color-picker",
-          "description": "A colour field with a palette, a two-dimensional area, and three sliders.",
-          "whenToUse": "Choose an accent or series colour with an optional preset palette.",
-          "whenNotToUse": "Use a choice control for a list of named options.",
-          "catalogAction": "ki-change",
-          "attributes": [
-            {
-              "name": "area-label",
-              "fieldName": "areaLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Saturation and brightness'",
-              "description": "Accessible group name for the saturation and brightness sliders."
-            },
-            {
-              "name": "area-value-label",
-              "fieldName": "areaValueLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Saturation {saturation}%, brightness {brightness}%'",
-              "description": "Accessible description template for the saturation and brightness group."
-            },
-            {
-              "name": "brightness-label",
-              "fieldName": "brightnessLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Brightness'",
-              "description": "Visible and accessible label of the brightness slider."
-            },
-            {
-              "name": "choose-label",
-              "fieldName": "chooseLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Choose a colour'",
-              "description": "Placeholder until a colour is selected."
-            },
-            {
-              "name": "disabled",
-              "fieldName": "disabled",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Disable keyboard and pointer interaction."
-            },
-            {
-              "name": "format",
-              "fieldName": "format",
-              "type": {
-                "text": "\"hex\" | \"hsl\" | \"oklch\" | \"rgb\""
-              },
-              "default": "'hex'",
-              "description": "Representation used for changes and native form data."
-            },
-            {
-              "name": "hue-label",
-              "fieldName": "hueLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Hue'",
-              "description": "Visible and accessible label of the hue slider."
-            },
-            {
-              "name": "inline",
-              "fieldName": "inline",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Render the editor in place."
-            },
-            {
-              "name": "input-label",
-              "fieldName": "inputLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Hex or OKLCH'",
-              "description": "Visible label of the colour text field."
-            },
-            {
-              "name": "invalid-label",
-              "fieldName": "invalidLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Enter a colour such as #bc4c26 or oklch(0.6 0.16 38).'",
-              "description": "Message for an invalid colour."
-            },
-            {
-              "name": "label",
-              "fieldName": "label",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Colour'",
-              "description": "Visible label and name of the editor.",
-              "required": true,
-              "catalogRequired": true
-            },
-            {
-              "name": "name",
-              "fieldName": "name",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "Form data key."
-            },
-            {
-              "name": "required",
-              "fieldName": "required",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "A colour must be chosen before submitting."
-            },
-            {
-              "name": "required-label",
-              "fieldName": "requiredLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Choose a colour.'",
-              "description": "Message for a required colour left empty."
-            },
-            {
-              "name": "saturation-label",
-              "fieldName": "saturationLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Saturation'",
-              "description": "Visible and accessible label of the saturation slider."
-            },
-            {
-              "name": "swatches",
-              "fieldName": "swatches",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "description": "Comma-separated hex palette."
-            },
-            {
-              "name": "swatches-label",
-              "fieldName": "swatchesLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Swatches'",
-              "description": "Accessible name of the palette."
-            },
-            {
-              "name": "value",
-              "fieldName": "value",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "description": "Current opaque colour. Accepts hex or a space-separated RGB, HSL or OKLCH value."
-            }
-          ],
-          "members": [
-            {
-              "kind": "field",
-              "name": "areaLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Saturation and brightness'",
-              "description": "Accessible group name for the saturation and brightness sliders.",
-              "attribute": "area-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "areaValueLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Saturation {saturation}%, brightness {brightness}%'",
-              "description": "Accessible description template for the saturation and brightness group.",
-              "attribute": "area-value-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "brightnessLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Brightness'",
-              "description": "Visible and accessible label of the brightness slider.",
-              "attribute": "brightness-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "chooseLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Choose a colour'",
-              "description": "Placeholder until a colour is selected.",
-              "attribute": "choose-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "disabled",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Disable keyboard and pointer interaction.",
-              "attribute": "disabled",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "format",
-              "privacy": "public",
-              "type": {
-                "text": "\"hex\" | \"hsl\" | \"oklch\" | \"rgb\""
-              },
-              "default": "'hex'",
-              "description": "Representation used for changes and native form data.",
-              "attribute": "format",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "hueLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Hue'",
-              "description": "Visible and accessible label of the hue slider.",
-              "attribute": "hue-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "inline",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Render the editor in place.",
-              "attribute": "inline",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "inputLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Hex or OKLCH'",
-              "description": "Visible label of the colour text field.",
-              "attribute": "input-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "invalidLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Enter a colour such as #bc4c26 or oklch(0.6 0.16 38).'",
-              "description": "Message for an invalid colour.",
-              "attribute": "invalid-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "label",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Colour'",
-              "description": "Visible label and name of the editor.",
-              "attribute": "label",
-              "reflects": false,
-              "required": true
-            },
-            {
-              "kind": "field",
-              "name": "name",
-              "privacy": "public",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "Form data key.",
-              "attribute": "name",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "required",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "A colour must be chosen before submitting.",
-              "attribute": "required",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "requiredLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Choose a colour.'",
-              "description": "Message for a required colour left empty.",
-              "attribute": "required-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "saturationLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Saturation'",
-              "description": "Visible and accessible label of the saturation slider.",
-              "attribute": "saturation-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "swatches",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "description": "Comma-separated hex palette.",
-              "attribute": "swatches",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "swatchesLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Swatches'",
-              "description": "Accessible name of the palette.",
-              "attribute": "swatches-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "value",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "description": "Current opaque colour. Accepts hex or a space-separated RGB, HSL or OKLCH value.",
-              "attribute": "value",
-              "reflects": false
-            }
-          ],
-          "events": [
-            {
-              "name": "ki-change",
-              "type": {
-                "text": "CustomEvent<{ value: string }>"
-              },
-              "description": "A user committed a new colour."
-            }
-          ],
-          "slots": [],
-          "cssParts": [
-            {
-              "name": "area",
-              "description": "Pointer area for saturation and brightness."
-            },
-            {
-              "name": "swatch",
-              "description": "One palette button."
-            },
-            {
-              "name": "trigger",
-              "description": "Button that opens the colour editor."
-            }
-          ],
-          "cssProperties": [
-            {
-              "name": "--ki-color-picker-area-block-size",
-              "description": "Colour area height.",
-              "default": "var(--ki-scale-control-vertical-length)"
-            },
-            {
-              "name": "--ki-color-picker-black",
-              "description": "Opaque black for the colour area.",
-              "default": "var(--ki-surface-black)"
-            },
-            {
-              "name": "--ki-color-picker-editor-width",
-              "description": "Colour editor width.",
-              "default": "var(--ki-popover-max-width)"
-            },
-            {
-              "name": "--ki-color-picker-gap",
-              "description": "Colour editor spacing.",
-              "default": "var(--ki-layout-spacing-xl)"
-            },
-            {
-              "name": "--ki-color-picker-swatch-size",
-              "description": "Palette tile size.",
-              "default": "var(--ki-layout-spacing-7xl)"
-            },
-            {
-              "name": "--ki-color-picker-thumb-radius",
-              "description": "Hue grip corners.",
-              "default": "var(--ki-switch-thumb-radius)"
-            },
-            {
-              "name": "--ki-color-picker-trigger-border",
-              "description": "Colour field outline.",
-              "default": "var(--ki-select-rest-border)"
-            },
-            {
-              "name": "--ki-color-picker-white",
-              "description": "Opaque white for the colour area.",
-              "default": "var(--ki-surface-white)"
-            },
-            {
-              "name": "--ki-corner-control",
-              "description": "Deprecated alias kept for pre-Fase-1 consumers; use ki.radius.md.",
-              "default": "var(--ki-radius-md)"
-            },
-            {
-              "name": "--ki-corner-feature-tile-xs",
-              "description": "Corner radius of an extra-small square feature tile.",
-              "default": "var(--ki-radius-component-xs)"
-            },
-            {
-              "name": "--ki-density-control-offset",
-              "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
-              "default": "var(--ki-space-zero)"
-            },
-            {
-              "name": "--ki-density-space-scale",
-              "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
-              "default": "var(--ki-scale-unit)"
-            },
-            {
-              "name": "--ki-density-target-min",
-              "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
-              "default": "var(--ki-size-target-min)"
-            },
-            {
-              "name": "--ki-focus-primary",
-              "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
-              "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
-            },
-            {
-              "name": "--ki-focus-ring-color",
-              "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
-              "default": "light-dark(#bb4e2a,#c5735a)",
-              "material3Default": "var(--ki-outline-primary-high-em)"
-            },
-            {
-              "name": "--ki-focus-ring-offset",
-              "description": "Gap between a focusable component and its keyboard focus ring.",
-              "default": "var(--ki-space-xxs)"
-            },
-            {
-              "name": "--ki-focus-ring-width",
-              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
-              "default": "var(--ki-space-xxs)"
-            },
-            {
-              "name": "--ki-layout-spacing-md",
-              "description": "The md spacing step for a stack or grid gap.",
-              "default": "var(--ki-space-md)"
-            },
-            {
-              "name": "--ki-motion-duration-fast",
-              "description": "Fast interaction transition duration.",
-              "default": "var(--ki-duration-fast)",
-              "material3Default": "100ms"
-            },
-            {
-              "name": "--ki-motion-easing-standard",
-              "description": "Standard interaction transition easing curve.",
-              "default": "var(--ki-easing-standard)",
-              "material3Default": "cubic-bezier(0.2,0,0,1)"
-            },
-            {
-              "name": "--ki-motion-scale-pressed",
-              "description": "Scale of a held action.",
-              "default": "var(--ki-scale-pressed)"
-            },
-            {
-              "name": "--ki-outline-control",
-              "description": "Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2).",
-              "default": "light-dark(#86827b,#7f7c77)",
-              "material3Default": "light-dark(#79747e,#938f99)"
-            },
-            {
-              "name": "--ki-outline-hairline-width",
-              "description": "Width of a hairline component surface edge.",
-              "default": "var(--ki-size-border-hairline)"
-            },
-            {
-              "name": "--ki-select-border-width",
-              "description": "Width of the trigger border (1px). Keep the border color visible against surrounding surfaces.",
-              "default": "var(--ki-size-border-hairline)",
-              "material3Default": "var(--ki-space-xxs)"
-            },
-            {
-              "name": "--ki-select-disabled-bg",
-              "description": "color used by the select component for disabled background.",
-              "default": "var(--ki-surface-disabled-base-em)"
-            },
-            {
-              "name": "--ki-select-disabled-border",
-              "description": "Border color of a disabled trigger.",
-              "default": "var(--ki-outline-base-em)",
-              "material3Default": "var(--ki-outline-low-em)"
-            },
-            {
-              "name": "--ki-select-disabled-fg",
-              "description": "Text color of a disabled trigger.",
-              "default": "var(--ki-text-base-em)",
-              "material3Default": "var(--ki-outline-strong)"
-            },
-            {
-              "name": "--ki-select-font-size",
-              "description": "dimension used by the select component for font size.",
-              "default": "var(--ki-typography-size-body-1)"
-            },
-            {
-              "name": "--ki-select-height",
-              "description": "dimension used by the select component for height.",
-              "default": "var(--ki-space-12xl)",
-              "material3Default": "var(--ki-space-14xl)"
-            },
-            {
-              "name": "--ki-select-hover-bg",
-              "description": "Trigger fill on hover, beneath the hover wash.",
-              "default": "var(--ki-select-rest-bg)",
-              "material3Default": "var(--ki-surface-s3)"
-            },
-            {
-              "name": "--ki-select-hover-border",
-              "description": "Neutral border color on hover. Use the focus border and ring tokens for keyboard focus.",
-              "default": "var(--ki-outline-control-hover)"
-            },
-            {
-              "name": "--ki-select-hover-fg",
-              "description": "color used by the select component for hover foreground.",
-              "default": "var(--ki-text-high-em)"
-            },
-            {
-              "name": "--ki-select-label-font-size",
-              "description": "Label font size (13px).",
-              "default": "var(--ki-typography-size-body-1)",
-              "material3Default": "var(--ki-typography-size-caption-1)"
-            },
-            {
-              "name": "--ki-select-label-font-weight",
-              "description": "font weight used by the select component for label font weight.",
-              "default": "var(--ki-typography-weight-body-medium)"
-            },
-            {
-              "name": "--ki-select-label-gap",
-              "description": "dimension used by the select component for label gap.",
-              "default": "var(--ki-space-xs)"
-            },
-            {
-              "name": "--ki-select-label-line-height",
-              "description": "Label line height (20px).",
-              "default": "var(--ki-typography-line-height-para)",
-              "material3Default": "var(--ki-typography-line-height-caption-1)"
-            },
-            {
-              "name": "--ki-select-line-height",
-              "description": "Trigger value line height (24px).",
-              "default": "var(--ki-typography-line-height-body-1)"
-            },
-            {
-              "name": "--ki-select-padding-inline",
-              "description": "dimension used by the select component for padding inline.",
-              "default": "var(--ki-space-lg)"
-            },
-            {
-              "name": "--ki-select-radius",
-              "description": "10px trigger corner radius, linked to the component radius scale.",
-              "default": "var(--ki-radius-component-md)",
-              "material3Default": "var(--ki-radius-component-xs)"
-            },
-            {
-              "name": "--ki-select-rest-bg",
-              "description": "Resting trigger background. The default adapts to the color scheme.",
-              "default": "var(--ki-surface-special-light-s0-dark-s1)",
-              "material3Default": "var(--ki-surface-s2)"
-            },
-            {
-              "name": "--ki-select-rest-fg",
-              "description": "color used by the select component for rest foreground.",
-              "default": "var(--ki-text-high-em)"
-            },
-            {
-              "name": "--ki-slider-thumb-size",
-              "description": "Diameter of the visible grip within the pointer target.",
-              "default": "var(--ki-glyph-size-md)"
-            },
-            {
-              "name": "--ki-surface-disabled-low-em",
-              "description": "semantic color for surface disabled low em.",
-              "default": "light-dark(var(--ki-color-gray-200),var(--ki-color-white-12))",
-              "material3Default": "light-dark(#e7e0ec,var(--ki-color-white-12))"
-            },
-            {
-              "name": "--ki-surface-hover-overlay",
-              "description": "semantic color for surface hover overlay.",
-              "default": "light-dark(var(--ki-color-white-5),var(--ki-color-black-5))",
-              "material3Default": "light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))"
-            },
-            {
-              "name": "--ki-surface-pressed-overlay-inverse",
-              "description": "Pressed overlay for light-toned fills such as secondary buttons. It strengthens the hover overlay from 3% to 5% in either scheme.",
-              "default": "light-dark(var(--ki-color-black-5),var(--ki-color-white-5))",
-              "material3Default": "var(--ki-color-black-5)"
-            },
-            {
-              "name": "--ki-text-danger-high-em",
-              "description": "semantic color for text danger high em.",
-              "default": "light-dark(#c21a45,var(--ki-color-danger-300))",
-              "material3Default": "light-dark(#8c1d18,#f2b8b5)"
-            },
-            {
-              "name": "--ki-text-high-em",
-              "description": "semantic color for text high em.",
-              "default": "light-dark(var(--ki-color-gray-950),#edebe7)",
-              "material3Default": "light-dark(#1d1b20,#e6e0e9)"
-            },
-            {
-              "name": "--ki-typography-family-body",
-              "description": "semantic font family for typography family body.",
-              "default": "var(--ki-font-family-body)"
-            },
-            {
-              "name": "--ki-typography-size-body-2",
-              "description": "semantic dimension for typography size body 2.",
-              "default": "var(--ki-font-size-body-2)"
-            }
-          ]
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "KiColorPicker",
-          "declaration": {
-            "name": "KiColorPicker",
-            "module": "dist/components/ki-color-picker.js"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "ki-color-picker",
-          "declaration": {
-            "name": "KiColorPicker",
-            "module": "dist/components/ki-color-picker.js"
           }
         }
       ]
@@ -20275,360 +20020,251 @@
     },
     {
       "kind": "javascript-module",
-      "path": "dist/components/ki-form.js",
+      "path": "dist/components/ki-filter-bar.js",
       "declarations": [
         {
           "kind": "class",
-          "name": "KiForm",
+          "name": "KiFilterBar",
           "customElement": true,
-          "tagName": "ki-form",
-          "description": "A native form with a field grid, accessible errors, and optional schema-driven fields.",
-          "whenToUse": "Group authored controls or request a small set of typed answers.",
-          "whenNotToUse": "Use ki-wizard for a sequence of separately validated steps.",
-          "catalogAction": "ki-submit",
+          "tagName": "ki-filter-bar",
+          "description": "Search and filter toolbar with removable applied choices and a result count.",
+          "whenToUse": "Narrow a list, table or board by several fields and show the applied choices.",
+          "whenNotToUse": "Use a chip group for one quick filter, or a full query builder for expressions.",
           "attributes": [
             {
-              "name": "cancel-label",
-              "fieldName": "cancelLabel",
+              "name": "applied-label",
+              "fieldName": "appliedLabel",
               "type": {
                 "text": "string"
               },
-              "default": "'Cancel'",
-              "description": "Label for the schema-form cancel action."
+              "default": "'Applied filters'",
+              "description": "Accessible name of the applied filter collection."
             },
             {
-              "name": "cancelled-label",
-              "fieldName": "cancelledLabel",
+              "name": "clear-label",
+              "fieldName": "clearLabel",
               "type": {
                 "text": "string"
               },
-              "default": "'Request cancelled'",
-              "description": "Announcement after cancelling the request."
+              "default": "'Clear all'",
+              "description": "Label of the clear action."
             },
             {
-              "name": "choose-label",
-              "fieldName": "chooseLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Choose'",
-              "description": "Placeholder for a schema choice menu."
-            },
-            {
-              "name": "decline-label",
-              "fieldName": "declineLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Decline'",
-              "description": "Label for the schema-form decline action."
-            },
-            {
-              "name": "declined-label",
-              "fieldName": "declinedLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Request declined'",
-              "description": "Announcement after declining the request."
-            },
-            {
-              "name": "errors-label",
-              "fieldName": "errorsLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Check the following fields'",
-              "description": "Error summary heading."
-            },
-            {
-              "name": "field-grid",
-              "fieldName": "fieldGrid",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Arrange fields in columns when space permits."
-            },
-            {
-              "name": "heading",
-              "fieldName": "heading",
+              "name": "filters",
+              "fieldName": "filtersJson",
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Optional form heading."
+              "description": "JSON array of menu definitions: key, label, options (value and label), and optional multiple."
             },
             {
-              "name": "integer-label",
-              "fieldName": "integerLabel",
+              "name": "label",
+              "fieldName": "label",
               "type": {
                 "text": "string"
               },
-              "default": "'Enter a whole number.'",
-              "description": "Error shown when a schema integer contains a fraction."
+              "default": "'Filters'",
+              "description": "Accessible name of the search landmark."
             },
             {
-              "name": "max-length-label",
-              "fieldName": "maxLengthLabel",
+              "name": "remove-label",
+              "fieldName": "removeLabel",
               "type": {
                 "text": "string"
               },
-              "default": "'Enter no more than {limit} characters.'",
-              "description": "Error for a schema answer longer than the {limit} character maximum."
+              "default": "'Remove {label}'",
+              "description": "Remove action name. Use {label} for the choice's label."
             },
             {
-              "name": "message",
-              "fieldName": "message",
+              "name": "results",
+              "fieldName": "results",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Current result count from the data view. Omit to keep the count empty.",
+              "minimum": 0
+            },
+            {
+              "name": "results-label",
+              "fieldName": "resultsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{count} results'",
+              "description": "Status template. Use {count} for the current number of results."
+            },
+            {
+              "name": "search-label",
+              "fieldName": "searchLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Search'",
+              "description": "Label and placeholder for the search field."
+            },
+            {
+              "name": "time-range-label",
+              "fieldName": "timeRangeLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Time range'",
+              "description": "Accessible name of the time-range control."
+            },
+            {
+              "name": "time-ranges",
+              "fieldName": "timeRangesJson",
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Supporting text above the fields."
+              "description": "JSON array of time-range choices with value and label."
             },
             {
-              "name": "min-length-label",
-              "fieldName": "minLengthLabel",
+              "name": "value",
+              "fieldName": "valueJson",
               "type": {
-                "text": "string"
+                "text": "string | undefined"
               },
-              "default": "'Enter at least {limit} characters.'",
-              "description": "Error for a schema answer shorter than the {limit} character minimum."
-            },
-            {
-              "name": "reset-label",
-              "fieldName": "resetLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Reset'",
-              "description": "Label for the authored-form reset action."
-            },
-            {
-              "name": "show-actions",
-              "fieldName": "showActions",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "true",
-              "description": "Show the form footer and its actions."
-            },
-            {
-              "name": "submit-label",
-              "fieldName": "submitLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Submit'",
-              "description": "Label for the submit action."
-            },
-            {
-              "name": "submitted-label",
-              "fieldName": "submittedLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Form submitted'",
-              "description": "Announcement after a successful submission."
+              "description": "Initial or programmatic filter state as a JSON object."
             }
           ],
           "members": [
             {
               "kind": "field",
-              "name": "cancelLabel",
+              "name": "appliedLabel",
               "privacy": "public",
               "type": {
                 "text": "string"
               },
-              "default": "'Cancel'",
-              "description": "Label for the schema-form cancel action.",
-              "attribute": "cancel-label",
+              "default": "'Applied filters'",
+              "description": "Accessible name of the applied filter collection.",
+              "attribute": "applied-label",
               "reflects": false
             },
             {
               "kind": "field",
-              "name": "cancelledLabel",
+              "name": "clearLabel",
               "privacy": "public",
               "type": {
                 "text": "string"
               },
-              "default": "'Request cancelled'",
-              "description": "Announcement after cancelling the request.",
-              "attribute": "cancelled-label",
+              "default": "'Clear all'",
+              "description": "Label of the clear action.",
+              "attribute": "clear-label",
               "reflects": false
             },
             {
               "kind": "field",
-              "name": "chooseLabel",
+              "name": "filters",
               "privacy": "public",
               "type": {
-                "text": "string"
+                "text": "readonly KiFilterDefinition[] | undefined"
               },
-              "default": "'Choose'",
-              "description": "Placeholder for a schema choice menu.",
-              "attribute": "choose-label",
+              "description": "Menu definitions supplied as a JavaScript property.",
               "reflects": false
             },
             {
               "kind": "field",
-              "name": "declineLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Decline'",
-              "description": "Label for the schema-form decline action.",
-              "attribute": "decline-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "declinedLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Request declined'",
-              "description": "Announcement after declining the request.",
-              "attribute": "declined-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "errorsLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Check the following fields'",
-              "description": "Error summary heading.",
-              "attribute": "errors-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "fieldGrid",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Arrange fields in columns when space permits.",
-              "attribute": "field-grid",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "heading",
+              "name": "filtersJson",
               "privacy": "public",
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Optional form heading.",
-              "attribute": "heading",
+              "description": "JSON array of menu definitions: key, label, options (value and label), and optional multiple.",
+              "attribute": "filters",
               "reflects": false
             },
             {
               "kind": "field",
-              "name": "integerLabel",
+              "name": "label",
               "privacy": "public",
               "type": {
                 "text": "string"
               },
-              "default": "'Enter a whole number.'",
-              "description": "Error shown when a schema integer contains a fraction.",
-              "attribute": "integer-label",
+              "default": "'Filters'",
+              "description": "Accessible name of the search landmark.",
+              "attribute": "label",
               "reflects": false
             },
             {
               "kind": "field",
-              "name": "maxLengthLabel",
+              "name": "removeLabel",
               "privacy": "public",
               "type": {
                 "text": "string"
               },
-              "default": "'Enter no more than {limit} characters.'",
-              "description": "Error for a schema answer longer than the {limit} character maximum.",
-              "attribute": "max-length-label",
+              "default": "'Remove {label}'",
+              "description": "Remove action name. Use {label} for the choice's label.",
+              "attribute": "remove-label",
               "reflects": false
             },
             {
               "kind": "field",
-              "name": "message",
+              "name": "results",
+              "privacy": "public",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Current result count from the data view. Omit to keep the count empty.",
+              "attribute": "results",
+              "reflects": false,
+              "minimum": 0
+            },
+            {
+              "kind": "field",
+              "name": "resultsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{count} results'",
+              "description": "Status template. Use {count} for the current number of results.",
+              "attribute": "results-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "searchLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Search'",
+              "description": "Label and placeholder for the search field.",
+              "attribute": "search-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "timeRangeLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Time range'",
+              "description": "Accessible name of the time-range control.",
+              "attribute": "time-range-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "timeRanges",
+              "privacy": "public",
+              "type": {
+                "text": "readonly KiFilterOption[] | undefined"
+              },
+              "description": "Time choices. Up to five use a segmented track. The first is the unfiltered range.",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "timeRangesJson",
               "privacy": "public",
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Supporting text above the fields.",
-              "attribute": "message",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "minLengthLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Enter at least {limit} characters.'",
-              "description": "Error for a schema answer shorter than the {limit} character minimum.",
-              "attribute": "min-length-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "resetLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Reset'",
-              "description": "Label for the authored-form reset action.",
-              "attribute": "reset-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "schema",
-              "privacy": "public",
-              "type": {
-                "text": "KiFormSchema | undefined"
-              },
-              "description": "Field definitions used in schema mode.",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "showActions",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "true",
-              "description": "Show the form footer and its actions.",
-              "attribute": "show-actions",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "submitLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Submit'",
-              "description": "Label for the submit action.",
-              "attribute": "submit-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "submittedLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Form submitted'",
-              "description": "Announcement after a successful submission.",
-              "attribute": "submitted-label",
+              "description": "JSON array of time-range choices with value and label.",
+              "attribute": "time-ranges",
               "reflects": false
             },
             {
@@ -20636,146 +20272,97 @@
               "name": "value",
               "privacy": "public",
               "type": {
-                "text": "undefined | { [x: string]: Scalar; }"
+                "text": "readonly string[] | string | undefined"
               },
-              "description": "Current schema answers. Assign an object to override the field defaults.",
+              "description": "Applied search, timeRange and menu values. Reads resolve against the latest choices.",
               "reflects": false
             },
             {
-              "kind": "method",
-              "name": "getFormData",
+              "kind": "field",
+              "name": "valueJson",
               "privacy": "public",
-              "description": "Snapshot of the native form's current successful controls.",
-              "return": {
-                "type": {
-                  "text": "Promise<FormData>"
-                }
+              "type": {
+                "text": "string | undefined"
               },
-              "parameters": [],
-              "signature": "getFormData() => Promise<FormData>"
-            },
-            {
-              "kind": "method",
-              "name": "validate",
-              "privacy": "public",
-              "description": "Check every control and show the summary. Focus the first error by default.",
-              "return": {
-                "type": {
-                  "text": "Promise<boolean>"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "focus",
-                  "type": {
-                    "text": "boolean"
-                  },
-                  "description": "",
-                  "optional": false,
-                  "rest": false
-                }
-              ],
-              "signature": "validate(focus: boolean) => Promise<boolean>"
+              "description": "Initial or programmatic filter state as a JSON object.",
+              "attribute": "value",
+              "reflects": false
             }
           ],
           "events": [
             {
-              "name": "ki-respond",
+              "name": "ki-filter-change",
               "type": {
-                "text": "CustomEvent<KiFormResponse>"
+                "text": "CustomEvent<{ value: KiFilterState }>"
               },
-              "description": "Schema form outcome. Only an accepted response carries answers."
-            },
-            {
-              "name": "ki-submit",
-              "type": {
-                "text": "CustomEvent<KiFormSubmission>"
-              },
-              "description": "Valid submission with native data, including repeated names and files."
+              "description": "Reports the full applied filter state after a user edit."
             }
           ],
-          "slots": [
+          "slots": [],
+          "cssParts": [
             {
-              "name": "",
-              "description": "Form fields and fieldsets in document order."
+              "name": "applied",
+              "description": "The applied choices, clear action and result count."
             },
             {
-              "name": "actions",
-              "description": "Custom actions that replace the built-in footer."
+              "name": "bar",
+              "description": "The search landmark and card surface."
+            },
+            {
+              "name": "controls",
+              "description": "The row of search, menu buttons and time ranges."
+            },
+            {
+              "name": "results",
+              "description": "Polite result status."
             }
           ],
-          "cssParts": [],
           "cssProperties": [
             {
-              "name": "--ki-card-bg",
-              "description": "Card background. Keep it distinct from the inset media surface.",
-              "default": "var(--ki-surface-special-light-s0-dark-s1)",
-              "material3Default": "var(--ki-surface-s1)"
+              "name": "--ki-button-md-height",
+              "description": "dimension used by the button component for md height.",
+              "default": "var(--ki-space-12xl)"
             },
             {
-              "name": "--ki-card-body-padding",
-              "description": "dimension used by the card component for body padding.",
+              "name": "--ki-filter-bar-bg",
+              "description": "Filter surface.",
+              "default": "var(--ki-card-bg)"
+            },
+            {
+              "name": "--ki-filter-bar-divider-color",
+              "description": "Row divider.",
+              "default": "var(--ki-card-border-color)"
+            },
+            {
+              "name": "--ki-filter-bar-fg",
+              "description": "Supporting text.",
+              "default": "var(--ki-text-med-em)"
+            },
+            {
+              "name": "--ki-filter-bar-gap",
+              "description": "Control spacing.",
+              "default": "var(--ki-space-xl)"
+            },
+            {
+              "name": "--ki-filter-bar-padding-block",
+              "description": "Block inset.",
+              "default": "var(--ki-space-3xl)",
+              "material3Default": "var(--ki-space-xl)"
+            },
+            {
+              "name": "--ki-filter-bar-padding-inline",
+              "description": "Inline inset.",
               "default": "var(--ki-space-3xl)"
             },
             {
-              "name": "--ki-card-border-color",
-              "description": "Card border color. Set the border width to show an edge.",
-              "default": "var(--ki-outline-low-em)",
-              "material3Default": "var(--ki-outline-none)"
+              "name": "--ki-filter-bar-radius",
+              "description": "Surface corner.",
+              "default": "var(--ki-card-radius)"
             },
             {
-              "name": "--ki-card-border-width",
-              "description": "dimension used by the card component for border width.",
-              "default": "var(--ki-size-border-hairline)",
-              "material3Default": "var(--ki-space-zero)"
-            },
-            {
-              "name": "--ki-card-fg",
-              "description": "color used by the card component for foreground.",
-              "default": "var(--ki-text-high-em)"
-            },
-            {
-              "name": "--ki-card-radius",
-              "description": "16px card corner radius. Increase it for larger cards.",
-              "default": "var(--ki-radius-component-xl)",
-              "material3Default": "var(--ki-radius-component-lg)"
-            },
-            {
-              "name": "--ki-density-space-scale",
-              "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
-              "default": "var(--ki-scale-unit)"
-            },
-            {
-              "name": "--ki-form-field-min",
-              "description": "Minimum field column width.",
-              "default": "var(--ki-menu-min-inline-size)"
-            },
-            {
-              "name": "--ki-form-gap",
-              "description": "Space between fields.",
-              "default": "var(--ki-layout-spacing-3xl)"
-            },
-            {
-              "name": "--ki-layout-spacing-md",
-              "description": "The md spacing step for a stack or grid gap.",
-              "default": "var(--ki-space-md)"
-            },
-            {
-              "name": "--ki-layout-spacing-xs",
-              "description": "The xs spacing step for a stack or grid gap.",
-              "default": "var(--ki-space-xs)"
-            },
-            {
-              "name": "--ki-text-high-em",
-              "description": "semantic color for text high em.",
-              "default": "light-dark(var(--ki-color-gray-950),#edebe7)",
-              "material3Default": "light-dark(#1d1b20,#e6e0e9)"
-            },
-            {
-              "name": "--ki-text-med-em",
-              "description": "semantic color for text med em.",
-              "default": "light-dark(#5e5953,#bfbcb6)",
-              "material3Default": "light-dark(#49454f,#cac4d0)"
+              "name": "--ki-outline-hairline-width",
+              "description": "Width of a hairline component surface edge.",
+              "default": "var(--ki-size-border-hairline)"
             },
             {
               "name": "--ki-typography-family-body",
@@ -20783,29 +20370,9 @@
               "default": "var(--ki-font-family-body)"
             },
             {
-              "name": "--ki-typography-line-height-body-1",
-              "description": "semantic dimension for typography line height body 1.",
-              "default": "var(--ki-font-line-height-body-1)"
-            },
-            {
-              "name": "--ki-typography-line-height-title-2",
-              "description": "semantic dimension for typography line height title 2.",
-              "default": "var(--ki-font-line-height-title-2)"
-            },
-            {
               "name": "--ki-typography-size-body-1",
               "description": "semantic dimension for typography size body 1.",
               "default": "var(--ki-font-size-body-1)"
-            },
-            {
-              "name": "--ki-typography-size-title-2",
-              "description": "semantic dimension for typography size title 2.",
-              "default": "var(--ki-font-size-title-2)"
-            },
-            {
-              "name": "--ki-typography-weight-body-semibold",
-              "description": "semantic font weight for typography weight body semibold.",
-              "default": "var(--ki-font-weight-body-semibold)"
             }
           ]
         }
@@ -20813,18 +20380,18 @@
       "exports": [
         {
           "kind": "js",
-          "name": "KiForm",
+          "name": "KiFilterBar",
           "declaration": {
-            "name": "KiForm",
-            "module": "dist/components/ki-form.js"
+            "name": "KiFilterBar",
+            "module": "dist/components/ki-filter-bar.js"
           }
         },
         {
           "kind": "custom-element-definition",
-          "name": "ki-form",
+          "name": "ki-filter-bar",
           "declaration": {
-            "name": "KiForm",
-            "module": "dist/components/ki-form.js"
+            "name": "KiFilterBar",
+            "module": "dist/components/ki-filter-bar.js"
           }
         }
       ]
@@ -45489,683 +45056,6 @@
     },
     {
       "kind": "javascript-module",
-      "path": "dist/components/ki-time-slot-picker.js",
-      "declarations": [
-        {
-          "kind": "class",
-          "name": "KiTimeSlotPicker",
-          "customElement": true,
-          "tagName": "ki-time-slot-picker",
-          "description": "Available appointments organized by date in a named time zone.",
-          "whenToUse": "Offer a known set of booking times or meeting windows.",
-          "whenNotToUse": "Use ki-date-picker or ki-time-input for unrestricted entry.",
-          "catalogAction": "ki-confirm",
-          "attributes": [
-            {
-              "name": "confirm-label",
-              "fieldName": "confirmLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Confirm'",
-              "description": "Label for the confirmation action."
-            },
-            {
-              "name": "day-label",
-              "fieldName": "dayLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Day'",
-              "description": "Label for the day selector."
-            },
-            {
-              "name": "disabled",
-              "fieldName": "disabled",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Disable the picker."
-            },
-            {
-              "name": "duration",
-              "fieldName": "duration",
-              "type": {
-                "text": "number"
-              },
-              "default": "30",
-              "description": "Length in minutes for appointments without an explicit end.",
-              "minimum": 1
-            },
-            {
-              "name": "empty-label",
-              "fieldName": "emptyLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'No available times'",
-              "description": "Message when there are no available times."
-            },
-            {
-              "name": "invalid-label",
-              "fieldName": "invalidLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Choose an available time.'",
-              "description": "Message for a required selection or a slot that is no longer available."
-            },
-            {
-              "name": "label",
-              "fieldName": "label",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Choose a time'",
-              "description": "Heading and accessible name of the picker.",
-              "required": true,
-              "catalogRequired": true
-            },
-            {
-              "name": "locale",
-              "fieldName": "locale",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "Locale for displayed dates and times, or the document's language."
-            },
-            {
-              "name": "name",
-              "fieldName": "name",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "Form data key."
-            },
-            {
-              "name": "required",
-              "fieldName": "required",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "An appointment must be selected."
-            },
-            {
-              "name": "slots-json",
-              "fieldName": "slotsJson",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "JSON array of appointments for declarative UIs.",
-              "required": true,
-              "catalogRequired": true
-            },
-            {
-              "name": "slots-label",
-              "fieldName": "slotsLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Times on {date}'",
-              "description": "Group label template. Include {date} for the full selected date."
-            },
-            {
-              "name": "time-zone",
-              "fieldName": "timeZone",
-              "type": {
-                "text": "string"
-              },
-              "default": "'UTC'",
-              "description": "IANA time zone for display."
-            },
-            {
-              "name": "time-zone-label",
-              "fieldName": "timeZoneLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Time zone'",
-              "description": "Label for the time-zone selector."
-            },
-            {
-              "name": "time-zones",
-              "fieldName": "timeZones",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "description": "Comma-separated IANA time zones offered by the selector."
-            },
-            {
-              "name": "value",
-              "fieldName": "value",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "description": "Selected ISO start, including its original offset."
-            }
-          ],
-          "members": [
-            {
-              "kind": "field",
-              "name": "confirmLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Confirm'",
-              "description": "Label for the confirmation action.",
-              "attribute": "confirm-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "dayLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Day'",
-              "description": "Label for the day selector.",
-              "attribute": "day-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "disabled",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Disable the picker.",
-              "attribute": "disabled",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "duration",
-              "privacy": "public",
-              "type": {
-                "text": "number"
-              },
-              "default": "30",
-              "description": "Length in minutes for appointments without an explicit end.",
-              "attribute": "duration",
-              "reflects": false,
-              "minimum": 1
-            },
-            {
-              "kind": "field",
-              "name": "emptyLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'No available times'",
-              "description": "Message when there are no available times.",
-              "attribute": "empty-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "invalidLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Choose an available time.'",
-              "description": "Message for a required selection or a slot that is no longer available.",
-              "attribute": "invalid-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "label",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Choose a time'",
-              "description": "Heading and accessible name of the picker.",
-              "attribute": "label",
-              "reflects": false,
-              "required": true
-            },
-            {
-              "kind": "field",
-              "name": "locale",
-              "privacy": "public",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "Locale for displayed dates and times, or the document's language.",
-              "attribute": "locale",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "name",
-              "privacy": "public",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "Form data key.",
-              "attribute": "name",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "required",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "An appointment must be selected.",
-              "attribute": "required",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "slots",
-              "privacy": "public",
-              "type": {
-                "text": "readonly KiTimeSlot[] | undefined"
-              },
-              "description": "Appointments offered by the host. Takes precedence over slots-json.",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "slotsJson",
-              "privacy": "public",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "JSON array of appointments for declarative UIs.",
-              "attribute": "slots-json",
-              "reflects": false,
-              "required": true
-            },
-            {
-              "kind": "field",
-              "name": "slotsLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Times on {date}'",
-              "description": "Group label template. Include {date} for the full selected date.",
-              "attribute": "slots-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "timeZone",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'UTC'",
-              "description": "IANA time zone for display.",
-              "attribute": "time-zone",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "timeZoneLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Time zone'",
-              "description": "Label for the time-zone selector.",
-              "attribute": "time-zone-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "timeZones",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "description": "Comma-separated IANA time zones offered by the selector.",
-              "attribute": "time-zones",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "value",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "description": "Selected ISO start, including its original offset.",
-              "attribute": "value",
-              "reflects": false
-            }
-          ],
-          "events": [
-            {
-              "name": "ki-change",
-              "type": {
-                "text": "CustomEvent<{ value: string }>"
-              },
-              "description": "A user selected a different appointment."
-            },
-            {
-              "name": "ki-confirm",
-              "type": {
-                "text": "CustomEvent<{ value: string }>"
-              },
-              "description": "A user confirmed the selected start."
-            }
-          ],
-          "slots": [],
-          "cssParts": [
-            {
-              "name": "slot",
-              "description": "A selectable or booked time."
-            },
-            {
-              "name": "slots",
-              "description": "Group of slots for the displayed day."
-            },
-            {
-              "name": "summary",
-              "description": "Live range and time-zone summary."
-            }
-          ],
-          "cssProperties": [
-            {
-              "name": "--ki-button-border-width",
-              "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
-              "default": "var(--ki-size-border-hairline)",
-              "material3Default": "0.0625rem"
-            },
-            {
-              "name": "--ki-button-font-family",
-              "description": "font family used by the button component for font family.",
-              "default": "var(--ki-typography-family-body)"
-            },
-            {
-              "name": "--ki-button-font-weight",
-              "description": "font weight used by the button component for font weight.",
-              "default": "var(--ki-typography-weight-body-medium)"
-            },
-            {
-              "name": "--ki-button-outline-hover-bg",
-              "description": "Background of the hovered outline variant.",
-              "default": "var(--ki-surface-s1)",
-              "material3Default": "var(--ki-surface-s2)"
-            },
-            {
-              "name": "--ki-button-outline-hover-border",
-              "description": "Border of the hovered outline variant.",
-              "default": "var(--ki-outline-control-hover)"
-            },
-            {
-              "name": "--ki-button-outline-hover-fg",
-              "description": "Ink of the hovered outline variant.",
-              "default": "var(--ki-text-high-em)"
-            },
-            {
-              "name": "--ki-button-outline-rest-bg",
-              "description": "Background of the outline variant at rest.",
-              "default": "var(--ki-surface-transparent)"
-            },
-            {
-              "name": "--ki-button-outline-rest-border",
-              "description": "Visible outline of the outline variant at rest.",
-              "default": "var(--ki-outline-control)"
-            },
-            {
-              "name": "--ki-button-outline-rest-fg",
-              "description": "Foreground of the outline variant at rest.",
-              "default": "var(--ki-text-high-em)"
-            },
-            {
-              "name": "--ki-button-outline-selected-bg",
-              "description": "Background of the selected outline button toggle.",
-              "default": "var(--ki-surface-inverse-white)"
-            },
-            {
-              "name": "--ki-button-outline-selected-border",
-              "description": "Border of the selected outline toggle.",
-              "default": "var(--ki-outline-none)"
-            },
-            {
-              "name": "--ki-button-outline-selected-fg",
-              "description": "Foreground of the selected outline button toggle.",
-              "default": "var(--ki-text-inverse-black)"
-            },
-            {
-              "name": "--ki-button-secondary-neutral-disabled-bg",
-              "description": "color used by the button component for secondary neutral disabled background.",
-              "default": "var(--ki-surface-disabled-low-em)"
-            },
-            {
-              "name": "--ki-button-secondary-neutral-disabled-border",
-              "description": "color used by the button component for secondary neutral disabled border.",
-              "default": "var(--ki-outline-none)"
-            },
-            {
-              "name": "--ki-button-secondary-neutral-disabled-fg",
-              "description": "color used by the button component for secondary neutral disabled foreground.",
-              "default": "var(--ki-text-muted)"
-            },
-            {
-              "name": "--ki-button-sm-font-size",
-              "description": "dimension used by the button component for sm font size.",
-              "default": "var(--ki-typography-size-body-1)"
-            },
-            {
-              "name": "--ki-button-sm-height",
-              "description": "dimension used by the button component for sm height.",
-              "default": "var(--ki-space-10xl)"
-            },
-            {
-              "name": "--ki-button-sm-line-height",
-              "description": "dimension used by the button component for sm line height.",
-              "default": "var(--ki-typography-line-height-body-1)"
-            },
-            {
-              "name": "--ki-button-sm-padding-inline",
-              "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
-              "default": "var(--ki-space-md)"
-            },
-            {
-              "name": "--ki-button-sm-radius",
-              "description": "Corner radius for sm buttons, linked to the component radius scale.",
-              "default": "var(--ki-radius-component-sm)",
-              "material3Default": "var(--ki-radius-round)"
-            },
-            {
-              "name": "--ki-button-toggle-selected-radius",
-              "description": "Pill shape for a selected text toggle button.",
-              "default": "var(--ki-radius-round)"
-            },
-            {
-              "name": "--ki-card-bg",
-              "description": "Card background. Keep it distinct from the inset media surface.",
-              "default": "var(--ki-surface-special-light-s0-dark-s1)",
-              "material3Default": "var(--ki-surface-s1)"
-            },
-            {
-              "name": "--ki-card-body-padding",
-              "description": "dimension used by the card component for body padding.",
-              "default": "var(--ki-space-3xl)"
-            },
-            {
-              "name": "--ki-card-border-color",
-              "description": "Card border color. Set the border width to show an edge.",
-              "default": "var(--ki-outline-low-em)",
-              "material3Default": "var(--ki-outline-none)"
-            },
-            {
-              "name": "--ki-card-border-width",
-              "description": "dimension used by the card component for border width.",
-              "default": "var(--ki-size-border-hairline)",
-              "material3Default": "var(--ki-space-zero)"
-            },
-            {
-              "name": "--ki-card-fg",
-              "description": "color used by the card component for foreground.",
-              "default": "var(--ki-text-high-em)"
-            },
-            {
-              "name": "--ki-card-radius",
-              "description": "16px card corner radius. Increase it for larger cards.",
-              "default": "var(--ki-radius-component-xl)",
-              "material3Default": "var(--ki-radius-component-lg)"
-            },
-            {
-              "name": "--ki-density-control-offset",
-              "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
-              "default": "var(--ki-space-zero)"
-            },
-            {
-              "name": "--ki-density-space-scale",
-              "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
-              "default": "var(--ki-scale-unit)"
-            },
-            {
-              "name": "--ki-density-target-min",
-              "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
-              "default": "var(--ki-size-target-min)"
-            },
-            {
-              "name": "--ki-focus-primary",
-              "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
-              "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
-            },
-            {
-              "name": "--ki-focus-ring-color",
-              "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
-              "default": "light-dark(#bb4e2a,#c5735a)",
-              "material3Default": "var(--ki-outline-primary-high-em)"
-            },
-            {
-              "name": "--ki-focus-ring-offset",
-              "description": "Gap between a focusable component and its keyboard focus ring.",
-              "default": "var(--ki-space-xxs)"
-            },
-            {
-              "name": "--ki-focus-ring-width",
-              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
-              "default": "var(--ki-space-xxs)"
-            },
-            {
-              "name": "--ki-layout-spacing-3xl",
-              "description": "The 3xl spacing step for a stack or grid gap.",
-              "default": "var(--ki-space-3xl)"
-            },
-            {
-              "name": "--ki-layout-spacing-md",
-              "description": "The md spacing step for a stack or grid gap.",
-              "default": "var(--ki-space-md)"
-            },
-            {
-              "name": "--ki-motion-duration-fast",
-              "description": "Fast interaction transition duration.",
-              "default": "var(--ki-duration-fast)",
-              "material3Default": "100ms"
-            },
-            {
-              "name": "--ki-motion-easing-standard",
-              "description": "Standard interaction transition easing curve.",
-              "default": "var(--ki-easing-standard)",
-              "material3Default": "cubic-bezier(0.2,0,0,1)"
-            },
-            {
-              "name": "--ki-motion-scale-pressed",
-              "description": "Scale of a held action.",
-              "default": "var(--ki-scale-pressed)"
-            },
-            {
-              "name": "--ki-surface-hover-overlay",
-              "description": "semantic color for surface hover overlay.",
-              "default": "light-dark(var(--ki-color-white-5),var(--ki-color-black-5))",
-              "material3Default": "light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))"
-            },
-            {
-              "name": "--ki-surface-pressed-overlay-inverse",
-              "description": "Pressed overlay for light-toned fills such as secondary buttons. It strengthens the hover overlay from 3% to 5% in either scheme.",
-              "default": "light-dark(var(--ki-color-black-5),var(--ki-color-white-5))",
-              "material3Default": "var(--ki-color-black-5)"
-            },
-            {
-              "name": "--ki-text-med-em",
-              "description": "semantic color for text med em.",
-              "default": "light-dark(#5e5953,#bfbcb6)",
-              "material3Default": "light-dark(#49454f,#cac4d0)"
-            },
-            {
-              "name": "--ki-time-slot-picker-gap",
-              "description": "Space between times.",
-              "default": "var(--ki-layout-spacing-md)"
-            },
-            {
-              "name": "--ki-time-slot-picker-slot-width",
-              "description": "Minimum column width.",
-              "default": "var(--ki-layout-spacing-21xl)"
-            },
-            {
-              "name": "--ki-typography-family-body",
-              "description": "semantic font family for typography family body.",
-              "default": "var(--ki-font-family-body)"
-            },
-            {
-              "name": "--ki-typography-line-height-title-2",
-              "description": "semantic dimension for typography line height title 2.",
-              "default": "var(--ki-font-line-height-title-2)"
-            },
-            {
-              "name": "--ki-typography-size-body-1",
-              "description": "semantic dimension for typography size body 1.",
-              "default": "var(--ki-font-size-body-1)"
-            },
-            {
-              "name": "--ki-typography-size-title-2",
-              "description": "semantic dimension for typography size title 2.",
-              "default": "var(--ki-font-size-title-2)"
-            },
-            {
-              "name": "--ki-typography-weight-body-semibold",
-              "description": "semantic font weight for typography weight body semibold.",
-              "default": "var(--ki-font-weight-body-semibold)"
-            }
-          ]
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "KiTimeSlotPicker",
-          "declaration": {
-            "name": "KiTimeSlotPicker",
-            "module": "dist/components/ki-time-slot-picker.js"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "ki-time-slot-picker",
-          "declaration": {
-            "name": "KiTimeSlotPicker",
-            "module": "dist/components/ki-time-slot-picker.js"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "dist/components/ki-timeline.js",
       "declarations": [
         {
@@ -49872,843 +48762,6 @@
           "declaration": {
             "name": "KiVideo",
             "module": "dist/components/ki-video.js"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "dist/components/ki-wizard.js",
-      "declarations": [
-        {
-          "kind": "class",
-          "name": "KiWizard",
-          "customElement": true,
-          "tagName": "ki-wizard",
-          "description": "An ordered form with step-by-step validation and progress.",
-          "whenToUse": "Guide a person through a setup or other multi-step task.",
-          "whenNotToUse": "Use ki-form for one short form or ki-stepper for passive progress.",
-          "catalogAction": "ki-finish",
-          "attributes": [
-            {
-              "name": "back-label",
-              "fieldName": "backLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Back'",
-              "description": "Text for the back action."
-            },
-            {
-              "name": "choose-label",
-              "fieldName": "chooseLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Choose'",
-              "description": "Placeholder for a generated schema choice menu."
-            },
-            {
-              "name": "count-label",
-              "fieldName": "countLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Step {current} of {total}'",
-              "description": "Step count with {current} and {total} placeholders."
-            },
-            {
-              "name": "current",
-              "fieldName": "current",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "Active step identifier. Defaults to the first step."
-            },
-            {
-              "name": "current-label",
-              "fieldName": "currentLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Current'",
-              "description": "Progress label for the current step."
-            },
-            {
-              "name": "done-label",
-              "fieldName": "doneLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Completed'",
-              "description": "Progress label for a completed step."
-            },
-            {
-              "name": "error-label",
-              "fieldName": "errorLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Check this step'",
-              "description": "Progress label for an invalid step."
-            },
-            {
-              "name": "finish-label",
-              "fieldName": "finishLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Finish'",
-              "description": "Text for the finish action."
-            },
-            {
-              "name": "integer-label",
-              "fieldName": "integerLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Enter a whole number.'",
-              "description": "Error shown when a generated schema integer contains a fraction."
-            },
-            {
-              "name": "label",
-              "fieldName": "label",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Setup'",
-              "description": "Name of the progress indicator.",
-              "required": true,
-              "catalogRequired": true
-            },
-            {
-              "name": "linear",
-              "fieldName": "linear",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "true",
-              "description": "Require a valid current step before moving forward."
-            },
-            {
-              "name": "max-length-label",
-              "fieldName": "maxLengthLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Enter no more than {limit} characters.'",
-              "description": "Error for a schema answer longer than the {limit} character maximum."
-            },
-            {
-              "name": "min-length-label",
-              "fieldName": "minLengthLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Enter at least {limit} characters.'",
-              "description": "Error for a schema answer shorter than the {limit} character minimum."
-            },
-            {
-              "name": "next-label",
-              "fieldName": "nextLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Next'",
-              "description": "Text for the next action."
-            },
-            {
-              "name": "status-label",
-              "fieldName": "statusLabel",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "Optional localized trailing status, such as a saved-draft message."
-            },
-            {
-              "name": "upcoming-label",
-              "fieldName": "upcomingLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Not started'",
-              "description": "Progress label for an incomplete step."
-            }
-          ],
-          "members": [
-            {
-              "kind": "field",
-              "name": "backLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Back'",
-              "description": "Text for the back action.",
-              "attribute": "back-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "chooseLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Choose'",
-              "description": "Placeholder for a generated schema choice menu.",
-              "attribute": "choose-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "countLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Step {current} of {total}'",
-              "description": "Step count with {current} and {total} placeholders.",
-              "attribute": "count-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "current",
-              "privacy": "public",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "Active step identifier. Defaults to the first step.",
-              "attribute": "current",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "currentLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Current'",
-              "description": "Progress label for the current step.",
-              "attribute": "current-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "doneLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Completed'",
-              "description": "Progress label for a completed step.",
-              "attribute": "done-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "errorLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Check this step'",
-              "description": "Progress label for an invalid step.",
-              "attribute": "error-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "finishLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Finish'",
-              "description": "Text for the finish action.",
-              "attribute": "finish-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "integerLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Enter a whole number.'",
-              "description": "Error shown when a generated schema integer contains a fraction.",
-              "attribute": "integer-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "label",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Setup'",
-              "description": "Name of the progress indicator.",
-              "attribute": "label",
-              "reflects": false,
-              "required": true
-            },
-            {
-              "kind": "field",
-              "name": "linear",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "true",
-              "description": "Require a valid current step before moving forward.",
-              "attribute": "linear",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "maxLengthLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Enter no more than {limit} characters.'",
-              "description": "Error for a schema answer longer than the {limit} character maximum.",
-              "attribute": "max-length-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "minLengthLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Enter at least {limit} characters.'",
-              "description": "Error for a schema answer shorter than the {limit} character minimum.",
-              "attribute": "min-length-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "nextLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Next'",
-              "description": "Text for the next action.",
-              "attribute": "next-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "statusLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "Optional localized trailing status, such as a saved-draft message.",
-              "attribute": "status-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "steps",
-              "privacy": "public",
-              "type": {
-                "text": "readonly KiWizardItem[] | undefined"
-              },
-              "description": "Steps with generated fields. Omit to use authored steps.",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "upcomingLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Not started'",
-              "description": "Progress label for an incomplete step.",
-              "attribute": "upcoming-label",
-              "reflects": false
-            }
-          ],
-          "events": [
-            {
-              "name": "ki-finish",
-              "type": {
-                "text": "CustomEvent<KiFormSubmission>"
-              },
-              "description": "Emitted with the native form entries of every step once all are valid."
-            },
-            {
-              "name": "ki-step-change",
-              "type": {
-                "text": "CustomEvent<{ current: string }>"
-              },
-              "description": "Emitted after the user moves to another step."
-            }
-          ],
-          "slots": [
-            {
-              "name": "",
-              "description": "Direct ki-wizard-step children in task order."
-            }
-          ],
-          "cssParts": [
-            {
-              "name": "footer",
-              "description": "Progress text and navigation actions."
-            }
-          ],
-          "cssProperties": [
-            {
-              "name": "--ki-card-bg",
-              "description": "Card background. Keep it distinct from the inset media surface.",
-              "default": "var(--ki-surface-special-light-s0-dark-s1)",
-              "material3Default": "var(--ki-surface-s1)"
-            },
-            {
-              "name": "--ki-card-body-padding",
-              "description": "dimension used by the card component for body padding.",
-              "default": "var(--ki-space-3xl)"
-            },
-            {
-              "name": "--ki-card-border-color",
-              "description": "Card border color. Set the border width to show an edge.",
-              "default": "var(--ki-outline-low-em)",
-              "material3Default": "var(--ki-outline-none)"
-            },
-            {
-              "name": "--ki-card-border-width",
-              "description": "dimension used by the card component for border width.",
-              "default": "var(--ki-size-border-hairline)",
-              "material3Default": "var(--ki-space-zero)"
-            },
-            {
-              "name": "--ki-card-fg",
-              "description": "color used by the card component for foreground.",
-              "default": "var(--ki-text-high-em)"
-            },
-            {
-              "name": "--ki-card-footer-padding",
-              "description": "dimension used by the card component for footer padding.",
-              "default": "var(--ki-space-3xl)"
-            },
-            {
-              "name": "--ki-card-radius",
-              "description": "16px card corner radius. Increase it for larger cards.",
-              "default": "var(--ki-radius-component-xl)",
-              "material3Default": "var(--ki-radius-component-lg)"
-            },
-            {
-              "name": "--ki-density-space-scale",
-              "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
-              "default": "var(--ki-scale-unit)"
-            },
-            {
-              "name": "--ki-layout-spacing-md",
-              "description": "The md spacing step for a stack or grid gap.",
-              "default": "var(--ki-space-md)"
-            },
-            {
-              "name": "--ki-outline-hairline-width",
-              "description": "Width of a hairline component surface edge.",
-              "default": "var(--ki-size-border-hairline)"
-            },
-            {
-              "name": "--ki-text-med-em",
-              "description": "semantic color for text med em.",
-              "default": "light-dark(#5e5953,#bfbcb6)",
-              "material3Default": "light-dark(#49454f,#cac4d0)"
-            },
-            {
-              "name": "--ki-typography-family-body",
-              "description": "semantic font family for typography family body.",
-              "default": "var(--ki-font-family-body)"
-            },
-            {
-              "name": "--ki-typography-line-height-body-1",
-              "description": "semantic dimension for typography line height body 1.",
-              "default": "var(--ki-font-line-height-body-1)"
-            },
-            {
-              "name": "--ki-typography-size-body-1",
-              "description": "semantic dimension for typography size body 1.",
-              "default": "var(--ki-font-size-body-1)"
-            },
-            {
-              "name": "--ki-wizard-footer-border",
-              "description": "Rule above wizard actions.",
-              "default": "var(--ki-outline-control)"
-            },
-            {
-              "name": "--ki-wizard-gap",
-              "description": "Space between wizard regions.",
-              "default": "var(--ki-layout-spacing-7xl)"
-            }
-          ]
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "KiWizard",
-          "declaration": {
-            "name": "KiWizard",
-            "module": "dist/components/ki-wizard.js"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "ki-wizard",
-          "declaration": {
-            "name": "KiWizard",
-            "module": "dist/components/ki-wizard.js"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "dist/components/ki-wizard-step.js",
-      "declarations": [
-        {
-          "kind": "class",
-          "name": "KiWizardStep",
-          "customElement": true,
-          "tagName": "ki-wizard-step",
-          "description": "A named form step for a wizard.",
-          "whenToUse": "Place directly inside ki-wizard. Supply a label and either fields or a schema.",
-          "whenNotToUse": "Use ki-form for a standalone form.",
-          "attributes": [
-            {
-              "name": "active",
-              "fieldName": "active",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "true",
-              "description": "Visibility managed by the owning wizard."
-            },
-            {
-              "name": "choose-label",
-              "fieldName": "chooseLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Choose'",
-              "description": "Placeholder for a schema choice menu."
-            },
-            {
-              "name": "description",
-              "fieldName": "description",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "Supporting text below the heading."
-            },
-            {
-              "name": "integer-label",
-              "fieldName": "integerLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Enter a whole number.'",
-              "description": "Error shown when a schema integer contains a fraction."
-            },
-            {
-              "name": "label",
-              "fieldName": "label",
-              "type": {
-                "text": "string"
-              },
-              "description": "Step label and region heading.",
-              "required": true,
-              "catalogRequired": true
-            },
-            {
-              "name": "max-length-label",
-              "fieldName": "maxLengthLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Enter no more than {limit} characters.'",
-              "description": "Error for a schema answer longer than the {limit} character maximum."
-            },
-            {
-              "name": "min-length-label",
-              "fieldName": "minLengthLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Enter at least {limit} characters.'",
-              "description": "Error for a schema answer shorter than the {limit} character minimum."
-            },
-            {
-              "name": "step-id",
-              "fieldName": "stepId",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "Stable identifier used by ki-wizard.current. An HTML id is also accepted."
-            }
-          ],
-          "members": [
-            {
-              "kind": "field",
-              "name": "active",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "true",
-              "description": "Visibility managed by the owning wizard.",
-              "attribute": "active",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "chooseLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Choose'",
-              "description": "Placeholder for a schema choice menu.",
-              "attribute": "choose-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "description",
-              "privacy": "public",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "Supporting text below the heading.",
-              "attribute": "description",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "integerLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Enter a whole number.'",
-              "description": "Error shown when a schema integer contains a fraction.",
-              "attribute": "integer-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "label",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "description": "Step label and region heading.",
-              "attribute": "label",
-              "reflects": true,
-              "required": true
-            },
-            {
-              "kind": "field",
-              "name": "maxLengthLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Enter no more than {limit} characters.'",
-              "description": "Error for a schema answer longer than the {limit} character maximum.",
-              "attribute": "max-length-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "minLengthLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Enter at least {limit} characters.'",
-              "description": "Error for a schema answer shorter than the {limit} character minimum.",
-              "attribute": "min-length-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "schema",
-              "privacy": "public",
-              "type": {
-                "text": "KiFormSchema | undefined"
-              },
-              "description": "Optional schema to use in place of authored fields.",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "stepId",
-              "privacy": "public",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "Stable identifier used by ki-wizard.current. An HTML id is also accepted.",
-              "attribute": "step-id",
-              "reflects": true
-            },
-            {
-              "kind": "method",
-              "name": "focusStep",
-              "privacy": "public",
-              "description": "Move focus to the heading or the first invalid field of the visible step.",
-              "return": {
-                "type": {
-                  "text": "Promise<void>"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "invalid",
-                  "type": {
-                    "text": "boolean"
-                  },
-                  "description": "",
-                  "optional": false,
-                  "rest": false
-                }
-              ],
-              "signature": "focusStep(invalid: boolean) => Promise<void>"
-            },
-            {
-              "kind": "method",
-              "name": "getFormData",
-              "privacy": "public",
-              "description": "Get the step's current native form entries.",
-              "return": {
-                "type": {
-                  "text": "Promise<FormData>"
-                }
-              },
-              "parameters": [],
-              "signature": "getFormData() => Promise<FormData>"
-            },
-            {
-              "kind": "method",
-              "name": "validate",
-              "privacy": "public",
-              "description": "Check the step and remember its first invalid field.",
-              "return": {
-                "type": {
-                  "text": "Promise<boolean>"
-                }
-              },
-              "parameters": [],
-              "signature": "validate() => Promise<boolean>"
-            }
-          ],
-          "events": [],
-          "slots": [
-            {
-              "name": "",
-              "description": "Authored fields in this step."
-            }
-          ],
-          "cssParts": [],
-          "cssProperties": [
-            {
-              "name": "--ki-focus-primary",
-              "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
-              "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
-            },
-            {
-              "name": "--ki-focus-ring-color",
-              "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
-              "default": "light-dark(#bb4e2a,#c5735a)",
-              "material3Default": "var(--ki-outline-primary-high-em)"
-            },
-            {
-              "name": "--ki-focus-ring-offset",
-              "description": "Gap between a focusable component and its keyboard focus ring.",
-              "default": "var(--ki-space-xxs)"
-            },
-            {
-              "name": "--ki-focus-ring-width",
-              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
-              "default": "var(--ki-space-xxs)"
-            },
-            {
-              "name": "--ki-text-high-em",
-              "description": "semantic color for text high em.",
-              "default": "light-dark(var(--ki-color-gray-950),#edebe7)",
-              "material3Default": "light-dark(#1d1b20,#e6e0e9)"
-            },
-            {
-              "name": "--ki-text-med-em",
-              "description": "semantic color for text med em.",
-              "default": "light-dark(#5e5953,#bfbcb6)",
-              "material3Default": "light-dark(#49454f,#cac4d0)"
-            },
-            {
-              "name": "--ki-typography-family-body",
-              "description": "semantic font family for typography family body.",
-              "default": "var(--ki-font-family-body)"
-            },
-            {
-              "name": "--ki-typography-line-height-body-1",
-              "description": "semantic dimension for typography line height body 1.",
-              "default": "var(--ki-font-line-height-body-1)"
-            },
-            {
-              "name": "--ki-typography-line-height-title-2",
-              "description": "semantic dimension for typography line height title 2.",
-              "default": "var(--ki-font-line-height-title-2)"
-            },
-            {
-              "name": "--ki-typography-size-body-1",
-              "description": "semantic dimension for typography size body 1.",
-              "default": "var(--ki-font-size-body-1)"
-            },
-            {
-              "name": "--ki-typography-size-title-2",
-              "description": "semantic dimension for typography size title 2.",
-              "default": "var(--ki-font-size-title-2)"
-            },
-            {
-              "name": "--ki-typography-weight-body-semibold",
-              "description": "semantic font weight for typography weight body semibold.",
-              "default": "var(--ki-font-weight-body-semibold)"
-            },
-            {
-              "name": "--ki-wizard-step-gap",
-              "description": "Space between step fields.",
-              "default": "var(--ki-layout-spacing-3xl)"
-            }
-          ]
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "KiWizardStep",
-          "declaration": {
-            "name": "KiWizardStep",
-            "module": "dist/components/ki-wizard-step.js"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "ki-wizard-step",
-          "declaration": {
-            "name": "KiWizardStep",
-            "module": "dist/components/ki-wizard-step.js"
           }
         }
       ]

@@ -2,7 +2,7 @@ import '../../../icons/x.js';
 import { Component, Element, Event, h, Method, Prop, State, Watch } from '@stencil/core';
 import { focusThroughShadow, shadowFocusTarget } from '../../utils/shadow-focus';
 import { isOutsideRect } from '../ki-dialog/ki-dialog.backdrop';
-import { isNativePlayer, resolveFocusableTargets } from '../ki-dialog/ki-dialog.focus';
+import { isNativePlayer, resolveSlotFocusableTargets } from '../ki-dialog/ki-dialog.focus';
 import { isDownwardSwipe } from './ki-drawer.gesture';
 
 export type KiDrawerPlacement = 'start' | 'end' | 'bottom';
@@ -261,22 +261,23 @@ export class KiDrawer {
       body: [] as HTMLElement[],
       footer: [] as HTMLElement[],
     };
-    for (const target of resolveFocusableTargets(this.host)) {
-      if (
-        !target.getClientRects().length ||
-        target.matches(':disabled') ||
-        target.closest('[inert], [aria-hidden="true"]') ||
-        getComputedStyle(target).visibility !== 'visible'
-      ) {
-        continue;
+    for (const slot of this.host.shadowRoot?.querySelectorAll('slot') ?? []) {
+      const group =
+        slot.name === 'header-actions'
+          ? groups.header
+          : slot.name === 'footer'
+            ? groups.footer
+            : groups.body;
+      for (const target of resolveSlotFocusableTargets(slot)) {
+        if (
+          target.getClientRects().length &&
+          !target.matches(':disabled') &&
+          !target.closest('[inert], [aria-hidden="true"]') &&
+          getComputedStyle(target).visibility === 'visible'
+        ) {
+          group.push(target);
+        }
       }
-      let root = target;
-      while (root.parentElement && root.parentElement !== this.host) root = root.parentElement;
-      const slot = root.assignedSlot;
-      if (!slot) continue;
-      if (slot.name === 'header-actions') groups.header.push(target);
-      else if (slot.name === 'footer') groups.footer.push(target);
-      else if (slot.name === '') groups.body.push(target);
     }
     return groups;
   }

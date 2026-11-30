@@ -1,0 +1,20 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Docs/Components/ki-app-shell" />
+
+# ki-app-shell
+
+Use a shell to give application routes the same header and navigation. The sidebar can collapse to an icon rail on wide screens. Below 760px it opens in a drawer. Supply a mobile bar when a few destinations need to stay visible.
+
+The skip link focuses main content. Press Escape to close the drawer and return focus to its trigger.
+
+```html
+<ki-app-shell label="Workspace" aside>
+  <ki-top-nav slot="header" variant="app-bar" title="Overview"></ki-top-nav>
+  <ki-sidebar slot="nav" label="Workspace routes" collapsible>
+    <ki-sidebar-item icon-name="house"><a href="#overview">Overview</a></ki-sidebar-item>
+  </ki-sidebar>
+  <main id="overview" tabindex="-1"><h1>Overview</h1></main>
+  <p slot="aside">Recent activity</p>
+</ki-app-shell>
+```
