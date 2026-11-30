@@ -1,6 +1,11 @@
 :host {
   display: block;
   min-inline-size: 0;
+  font-family: var(--ki-typography-family-body);
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 [part="frame"] {
@@ -33,4 +38,13 @@ header {
 
 ki-badge {
   margin-inline-start: var(--ki-layout-spacing-xs);
+}
+
+.sr {
+  position: absolute;
+  inline-size: var(--ki-typography-visually-hidden-size);
+  block-size: var(--ki-typography-visually-hidden-size);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

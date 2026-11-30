@@ -77,7 +77,8 @@ it('S2 reaches the named scroll region from the copy control', async () => {
   await expect.element(copy).toBeVisible();
   (copy.element() as HTMLElement).focus();
   await userEvent.keyboard('{Tab}');
-  await expect.element(page.getByRole('region', { name: 'Output' })).toHaveFocus();
+  const output = page.getByRole('region', { name: 'Output' });
+  await expect.poll(() => output.query()?.matches(':focus')).toBe(true);
 });
 
 it('S3 reports the exit in a polite status and passes axe', async () => {

@@ -1811,6 +1811,11 @@
               "material3Default": "var(--ki-surface-s0)"
             },
             {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
               "name": "--ki-typography-weight-body-medium",
               "description": "semantic font weight for typography weight body medium.",
               "default": "var(--ki-font-weight-body-medium)"
@@ -17187,6 +17192,11 @@
               "default": "light-dark(var(--ki-color-success-700),var(--ki-color-success-300))"
             },
             {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
               "name": "--ki-typography-visually-hidden-size",
               "description": "Nonzero edge for clipped text available to assistive technology.",
               "default": "var(--ki-size-border-hairline)"
@@ -20436,6 +20446,16 @@
               "name": "--ki-menu-max-block-size",
               "description": "Maximum popup height, bounded by the viewport.",
               "default": "var(--ki-menu-layout-block-max)"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-visually-hidden-size",
+              "description": "Nonzero edge for clipped text available to assistive technology.",
+              "default": "var(--ki-size-border-hairline)"
             },
             {
               "name": "--ki-typography-weight-body-semibold",
@@ -26753,6 +26773,11 @@
               "description": "semantic color for surface hover overlay.",
               "default": "light-dark(var(--ki-color-white-5),var(--ki-color-black-5))",
               "material3Default": "light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
             },
             {
               "name": "--ki-typography-weight-body-semibold",
@@ -44811,6 +44836,11 @@
               "description": "semantic color for text danger high em.",
               "default": "light-dark(#c21a45,var(--ki-color-danger-300))",
               "material3Default": "light-dark(#8c1d18,#f2b8b5)"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
             }
           ]
         }

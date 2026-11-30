@@ -153,12 +153,12 @@ export class KiFileTree {
         data-file={file ? path : undefined}
         data-folder={children ? path : undefined}
         selected={!!file && this.selected === path}
-        aria-label={badge ? `${name}, ${badge[0]}` : name}
       >
         <bdi>{name}</bdi>
         {badge && (
-          <ki-badge size="sm" tone={badge[2]} title={badge[0]} aria-hidden="true">
-            {badge[1]}
+          <ki-badge size="sm" tone={badge[2]} title={badge[0]}>
+            {` ${badge[1]}`}
+            <span class="sr">, {badge[0]}</span>
           </ki-badge>
         )}
         {children?.map((child) => this.renderNode(child))}

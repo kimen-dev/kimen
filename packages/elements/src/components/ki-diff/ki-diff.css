@@ -1,6 +1,11 @@
 :host {
   display: block;
   min-inline-size: 0;
+  font-family: var(--ki-typography-family-body);
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 [part="frame"] {

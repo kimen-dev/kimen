@@ -3,6 +3,15 @@
   min-inline-size: 0;
 }
 
+:host,
+.disclosure {
+  font-family: var(--ki-typography-family-body);
+}
+
+:host([hidden]) {
+  display: none;
+}
+
 [part="frame"] {
   padding: var(--ki-code-padding);
   border: var(--ki-code-border-width) solid var(--ki-code-border);
@@ -58,8 +67,10 @@ li > ul {
   cursor: pointer;
 }
 
-.disclosure:hover {
-  background: var(--ki-surface-hover-overlay);
+@media (hover: hover) {
+  .disclosure:hover {
+    background: var(--ki-surface-hover-overlay);
+  }
 }
 
 .disclosure:focus-visible {

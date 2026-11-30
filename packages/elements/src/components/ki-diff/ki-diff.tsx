@@ -348,7 +348,7 @@ export class KiDiff {
     // The native scrollable region must be reachable by keyboard.
     const focusability = { tabindex: '0' };
     return (
-      <section part="frame" aria-label={name}>
+      <section part="frame">
         <header part="header">
           <ki-icon name="file" />
           <bdi>{this.filename ?? this.label}</bdi>

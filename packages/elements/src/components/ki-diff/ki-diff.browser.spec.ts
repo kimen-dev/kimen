@@ -120,24 +120,20 @@ it('S8 caps mounted rows, pages forward and retains unchanged interior lines', a
   const interior = Array.from({ length: 1000 }, (_, index) => `same ${String(index)}`).join('\n');
   const diff = mount({ old: `before\n${interior}\nold`, new: `after\n${interior}\nnew` });
   const count = () => diff.shadowRoot?.querySelectorAll('tbody tr').length ?? 0;
+  const firstSource = () => diff.shadowRoot?.querySelector('tbody .source')?.textContent;
   await expect.element(page.getByRole('cell', { name: 'same 0' })).toBeVisible();
   await page.getByRole('button', { name: /Show unchanged lines/u }).click();
+  await expect.element(page.getByRole('button', { name: /Hide unchanged lines/u })).toBeVisible();
   const more = page.getByRole('button', { name: 'Show more' });
   await expect.element(more).toBeVisible();
   expect(count()).toBeLessThan(250);
-  const oldRows = [...(diff.shadowRoot?.querySelectorAll('tbody .source') ?? [])].map(
-    (cell) => cell.textContent,
-  );
-  await more.click();
-  await expect
-    .poll(() => diff.shadowRoot?.querySelector('tbody .source')?.textContent)
-    .not.toBe(oldRows[0]);
-  expect(count()).toBeLessThan(250);
-  let pages = 1;
-  while (more.query() && pages < 12) {
+  for (let pages = 1; pages < 12 && more.query(); pages += 1) {
+    const previousFirst = firstSource();
     await more.click();
-    pages += 1;
+    await expect.poll(firstSource).not.toBe(previousFirst);
+    expect(count()).toBeLessThan(250);
   }
+  await expect.element(more).not.toBeInTheDocument();
   await expect.element(page.getByRole('cell', { name: 'same 999' })).toBeVisible();
   await expect.element(page.getByRole('cell', { name: 'new' })).toBeVisible();
 });

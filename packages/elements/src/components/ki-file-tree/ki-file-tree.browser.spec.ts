@@ -58,7 +58,7 @@ it('S1 reports the chosen file path once', async () => {
   const tree = mount({ files, selected: 'src/seed.ts' });
   const select = vi.fn<(event: Event) => void>();
   tree.addEventListener('ki-select', select);
-  await page.getByRole('treeitem', { name: 'main.ts, Modified' }).click();
+  await page.getByRole('treeitem', { name: /^main\.ts M\s*, Modified$/u }).click();
   await expect
     .poll(() => (select.mock.calls[0]?.[0] as CustomEvent<unknown> | undefined)?.detail)
     .toEqual({ path: 'src/main.ts' });
@@ -73,14 +73,15 @@ it('S2 opens a folder with the inherited keyboard model', async () => {
   await userEvent.keyboard('{ArrowRight}');
   await expect.element(folder).toHaveAttribute('aria-expanded', 'true');
   await userEvent.keyboard('{ArrowRight}');
-  await expect.element(page.getByRole('treeitem', { name: 'seed.ts' })).toHaveFocus();
+  const file = page.getByRole('treeitem', { name: 'seed.ts', exact: true });
+  await expect.poll(() => file.query()?.matches(':focus')).toBe(true);
 });
 
 it('S3 exposes the changed file name and status and passes axe', async () => {
   mount({ files, selected: 'src/main.ts' });
   await expect.element(page.getByRole('tree', { name: 'Project files' })).toBeVisible();
   await expect
-    .element(page.getByRole('treeitem', { name: 'main.ts, Modified' }))
+    .element(page.getByRole('treeitem', { name: /^main\.ts M\s*, Modified$/u }))
     .toHaveAttribute('aria-selected', 'true');
   await expectAccessible(fixture);
 });
@@ -92,7 +93,7 @@ it('S5 updates the numbered preview after a selection', async () => {
     Array.from(preview()?.querySelectorAll('.line-text') ?? [], (line) => line.textContent);
   await expect.poll(source).toEqual(['const seed = 1;']);
 
-  await page.getByRole('treeitem', { name: 'main.ts, Modified' }).click();
+  await page.getByRole('treeitem', { name: /^main\.ts M\s*, Modified$/u }).click();
   await expect.element(page.getByRole('region', { name: /src\/main.ts/u })).toBeVisible();
   await expect.poll(source).toEqual(['const main = 2;', 'export { main };']);
   expect(

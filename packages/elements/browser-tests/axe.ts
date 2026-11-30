@@ -179,6 +179,20 @@ function hasVerifiedMenuPopup(control: HTMLElement | undefined): boolean {
   );
 }
 
+function isNamedArtifactPreview(frame: HTMLElement | undefined): boolean {
+  if (!(frame instanceof HTMLIFrameElement)) return false;
+  const root = frame.getRootNode();
+  // Axe can audit the frame element, while the empty sandbox makes its
+  // document opaque to the parent. Artifact S3 and S7 pin this boundary.
+  return (
+    root instanceof ShadowRoot &&
+    root.host.localName === 'ki-artifact' &&
+    frame.closest('[part="body"]') !== null &&
+    frame.getAttribute('sandbox') === '' &&
+    frame.title.trim().length > 0
+  );
+}
+
 function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
   return results.incomplete.flatMap((finding) =>
     finding.nodes.flatMap((node) =>
@@ -192,7 +206,9 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
         // controls semantics, even when the reference is valid. Verify the
         // actual menu reference and expanded state on the reported control.
         const verified =
-          key === 'aria-valid-attr-value/controlsWithinPopup' && hasVerifiedMenuPopup(node.element);
+          (key === 'aria-valid-attr-value/controlsWithinPopup' &&
+            hasVerifiedMenuPopup(node.element)) ||
+          (key === 'frame-tested/unspecified' && isNamedArtifactPreview(node.element));
         return { key, target: String(node.target), allowed: verified || key in UNDECIDABLE };
       }),
     ),

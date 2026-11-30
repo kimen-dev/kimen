@@ -3,7 +3,7 @@
     "keyboardPressed": false
   },
   "pointer": {
-    "hoverWitness": false
+    "hoverWitness": true
   },
   "catalog": true,
   "sizeBudget": {

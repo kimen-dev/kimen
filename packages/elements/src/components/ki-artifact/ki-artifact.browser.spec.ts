@@ -90,11 +90,12 @@ it('S2 requests another revision with Enter and announces it when the host commi
   artifact.srcdoc = '<p>Second revision</p>';
   artifact.version = 2;
   await expect.poll(() => status?.textContent.trim()).toBe('Version 2 of 3');
-  await expect.element(previous).toHaveFocus();
+  // document.activeElement is the artifact host when its inner button is focused.
+  await expect.poll(() => previous.query()?.matches(':focus')).toBe(true);
 });
 
 it('S3 labels the region and sandboxed preview and passes axe', async () => {
-  const artifact = mount({ heading: 'Landing page', src: 'https://example.invalid/preview' });
+  const artifact = mount({ heading: 'Landing page', srcdoc: '<h1>Landing page</h1>' });
   await expect.element(page.getByRole('region', { name: 'Landing page' })).toBeVisible();
   const frame = artifact.shadowRoot?.querySelector('iframe');
   expect(frame?.title).toBe('Preview · Landing page');
@@ -174,7 +175,8 @@ it.each([
       .poll(() => versionStatus(artifact)?.textContent.trim())
       .toBe(`Version ${String(endpoint)} of ${String(count)}`);
     await expect.element(button).toBeDisabled();
-    await expect.element(page.getByRole('button', { name: other })).toHaveFocus();
+    const destination = page.getByRole('button', { name: other });
+    await expect.poll(() => destination.query()?.matches(':focus')).toBe(true);
     expect(onChange).toHaveBeenCalledTimes(1);
   },
 );
