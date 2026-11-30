@@ -1048,6 +1048,74 @@ function checkFormAction(
   }
 }
 
+function checkDecisionTargets(node: UiSpecNode, path: string, issues: ValidationIssue[]): void {
+  if (node.component === 'ki-checkpoint' && ownEntry(node.props, 'restorable') === true) {
+    const id = ownEntry(node.props, 'checkpoint-id');
+    if (id === undefined || (typeof id === 'string' && id.trim() === '')) {
+      issues.push({
+        code: 'missing-required-prop',
+        message: 'ki-checkpoint requires a nonblank checkpoint-id when restorable is true',
+        path: `${path}.props.checkpoint-id`,
+      });
+    }
+  }
+  if (node.component !== 'ki-plan') return;
+
+  const source = ownEntry(node.props, 'steps');
+  const proposed = ownEntry(node.props, 'state') === 'proposed';
+  if (source === undefined) {
+    const children = node.slots?.[''];
+    if (
+      proposed &&
+      (!children?.length ||
+        children.some((child) => typeof child === 'string' || child.component !== 'ki-plan-step'))
+    ) {
+      issues.push({
+        code: 'missing-required-prop',
+        message: 'a proposed ki-plan requires steps or ki-plan-step children',
+        path: `${path}.props.steps`,
+      });
+    }
+    return;
+  }
+  if (typeof source !== 'string') return;
+
+  let steps: unknown;
+  try {
+    steps = JSON.parse(source);
+  } catch {
+    // The same diagnostic covers malformed JSON and a misplaced JSON value.
+  }
+  const state = builtInCatalog.components['ki-plan-step']?.props['state'];
+  if (
+    !Array.isArray(steps) ||
+    (proposed && steps.length === 0) ||
+    steps.some((step: unknown) => {
+      if (step === null || typeof step !== 'object' || Array.isArray(step)) return true;
+      const fields = step as Record<string, unknown>;
+      const text = ownEntry(fields, 'text');
+      const status = ownEntry(fields, 'state');
+      const detail = ownEntry(fields, 'detail');
+      return (
+        typeof text !== 'string' ||
+        !text.trim() ||
+        typeof status !== 'string' ||
+        !state ||
+        !acceptsEnumValue(status, state) ||
+        (detail !== undefined && typeof detail !== 'string') ||
+        Object.keys(fields).some((key) => key !== 'text' && key !== 'state' && key !== 'detail')
+      );
+    })
+  ) {
+    issues.push({
+      code: 'invalid-prop-type',
+      message:
+        'ki-plan steps must be a JSON array of named steps with a declared state and optional text detail',
+      path: `${path}.props.steps`,
+    });
+  }
+}
+
 /**
  * The value an untrusted name resolves to in a catalog record, by OWN
  * property only. Catalogs are plain objects: `in` or bare indexing would
@@ -1214,6 +1282,7 @@ function checkNode(node: UiSpecNode, path: string, context: CheckContext): void 
   }
   if (entry !== undefined) {
     checkRequiredProps(node, entry, path, issues);
+    checkDecisionTargets(node, path, issues);
     if (issues.length === priorIssues) {
       checkDialogCommand(node, path, context);
       checkChartPlot(node, path, context);

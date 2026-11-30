@@ -1,0 +1,46 @@
+{
+  "ki": {
+    "context-meter": {
+      "trigger-fg": {
+        "$type": "color",
+        "$value": "{ki.button.quaternary.neutral.rest.fg}",
+        "$description": "Context trigger ink."
+      },
+      "warning-fg": {
+        "$type": "color",
+        "$value": "{ki.text.warning-high-em}",
+        "$description": "Threshold warning ink."
+      },
+      "warning-mark": {
+        "$type": "color",
+        "$value": "{ki.surface.warning-high-em}",
+        "$description": "Threshold ring color."
+      },
+      "track-color": {
+        "$type": "color",
+        "$value": "{ki.progress.track.color}",
+        "$description": "Empty capacity track."
+      },
+      "mark-color": {
+        "$type": "color",
+        "$value": "{ki.surface.primary-med-em}",
+        "$description": "Used capacity ring."
+      },
+      "series-1": {
+        "$type": "color",
+        "$value": "{ki.text.high-em}",
+        "$description": "First breakdown color."
+      },
+      "series-2": {
+        "$type": "color",
+        "$value": "{ki.text.med-em}",
+        "$description": "Second breakdown color."
+      },
+      "series-3": {
+        "$type": "color",
+        "$value": "{ki.text.low-em}",
+        "$description": "Third breakdown color."
+      }
+    }
+  }
+}

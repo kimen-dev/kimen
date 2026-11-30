@@ -1,0 +1,451 @@
+{
+  "component": {
+    "attributes": {
+      "action": {
+        "default": "'none'",
+        "deprecatedSince": null,
+        "description": "Which action the card offers.",
+        "replacement": null,
+        "required": false,
+        "type": "\"download\" | \"none\" | \"remove\""
+      },
+      "download-label": {
+        "default": "'Download'",
+        "deprecatedSince": null,
+        "description": "Accessible download action, followed by the name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "error-label": {
+        "default": "'Upload failed'",
+        "deprecatedSince": null,
+        "description": "Visible and announced upload failure.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "locale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Locale for formatting byte counts and percentages.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "name": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "The original file name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "progress": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Upload percentage from 0 to 100. Omit for indeterminate progress.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "remove-label": {
+        "default": "'Remove'",
+        "deprecatedSince": null,
+        "description": "Accessible remove action, followed by the name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Size in bytes.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "state": {
+        "default": "'ready'",
+        "deprecatedSince": null,
+        "description": "Upload state, controlled by the application.",
+        "replacement": null,
+        "required": false,
+        "type": "\"error\" | \"ready\" | \"uploading\""
+      },
+      "thumbnail": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Optional HTTP(S) or relative thumbnail URL.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "type": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "File type or MIME type, displayed alongside size.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "uploading-label": {
+        "default": "'Uploading'",
+        "deprecatedSince": null,
+        "description": "Visible upload status and prefix of the named progress indicator.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-button-sm-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for sm height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for sm buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-body-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the card component for body padding.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-file-card-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Attachment surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-file-card-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Attachment outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-file-card-error-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Failed upload outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-file-card-error-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Failed upload ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-file-card-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Attachment ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-file-card-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Attachment corner.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-file-card-tile-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "File tile surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-file-card-tile-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "File type glyph.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-hairline-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of a hairline component surface edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-spacing-action-compact-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Compact gap between adjacent toolbar actions.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-spacing-action-inset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Interior space at the edge of an action surface or divider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-spacing-standard-inset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard content inset.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-med-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text med em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-caption-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-semibold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body semibold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "A compact attachment with file identity, upload state and an optional action.",
+    "events": {
+      "ki-file-action": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Reports a remove or download request. The application performs it.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiFileCardActionDetail>"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "card": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Attachment enclosure.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "icon": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "File-type tile or thumbnail.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "name": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "File name.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "status": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Upload and error announcement.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "action": {
+        "default": "'none'",
+        "deprecatedSince": null,
+        "description": "Which action the card offers.",
+        "replacement": null,
+        "required": false,
+        "type": "\"download\" | \"none\" | \"remove\""
+      },
+      "downloadLabel": {
+        "default": "'Download'",
+        "deprecatedSince": null,
+        "description": "Accessible download action, followed by the name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "errorLabel": {
+        "default": "'Upload failed'",
+        "deprecatedSince": null,
+        "description": "Visible and announced upload failure.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "locale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Locale for formatting byte counts and percentages.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "name": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "The original file name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "progress": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Upload percentage from 0 to 100. Omit for indeterminate progress.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "removeLabel": {
+        "default": "'Remove'",
+        "deprecatedSince": null,
+        "description": "Accessible remove action, followed by the name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Size in bytes.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "state": {
+        "default": "'ready'",
+        "deprecatedSince": null,
+        "description": "Upload state, controlled by the application.",
+        "replacement": null,
+        "required": false,
+        "type": "\"error\" | \"ready\" | \"uploading\""
+      },
+      "thumbnail": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Optional HTTP(S) or relative thumbnail URL.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "type": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "File type or MIME type, displayed alongside size.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "uploadingLabel": {
+        "default": "'Uploading'",
+        "deprecatedSince": null,
+        "description": "Visible upload status and prefix of the named progress indicator.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {}
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-file-card.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-file-card.d.ts",
+    "symbols": {
+      "KiFileCard": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiFileCard extends Components.KiFileCard, HTMLElement {\n}\nexport const KiFileCard: {\n    prototype: KiFileCard;\n    new (): KiFileCard;\n};"
+      },
+      "KiFileCardAction": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "export type KiFileCardAction = 'remove' | 'download' | 'none';"
+      },
+      "KiFileCardActionDetail": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface KiFileCardActionDetail {\n    action: Exclude<KiFileCardAction, 'none'>;\n    name: string;\n}"
+      },
+      "KiFileCardState": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "export type KiFileCardState = 'ready' | 'uploading' | 'error';"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-file-card.js"
+  }
+}

@@ -1,0 +1,21 @@
+---
+title: ki-checkpoint
+description: Offer a named restore point between turns.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Offer a named restore point between turns.
+
+Set `restorable` and provide an identifier with `checkpoint-id`. Describe the effect with `consequence` and the optional `details` slot. Handle `ki-restore` in the application and set `result-label` when the outcome is known.
+
+<Demo code={`<ki-checkpoint checkpoint-id="before-series" label="Before chart edits" time="14:02" restorable consequence="Edits after this point will be undone."></ki-checkpoint>`} />
+
+## API reference
+
+<CemApi tag="ki-checkpoint" />
+
+## Workshop
+
+[Open ki-checkpoint in Storybook](/storybook/?path=/docs/docs-components-ki-checkpoint--docs)

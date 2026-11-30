@@ -91,9 +91,14 @@ describe('catalog derivation', () => {
       const publicEvents = (declaration.events ?? []).map((event) => event.name).sort();
       const catalogAction = componentMetadata.get(declaration.tagName)?.catalogAction;
       if (catalogAction !== undefined) expect(publicEvents).toContain(catalogAction);
-      expect(Object.keys(entry.events).sort()).toEqual(
-        catalogAction === undefined ? publicEvents : [catalogAction],
-      );
+      if (declaration.tagName === 'ki-prompt-input') {
+        expect(publicEvents).toContain('ki-suggest');
+        expect(Object.keys(entry.events).sort()).toEqual(['ki-stop', 'ki-submit']);
+      } else {
+        expect(Object.keys(entry.events).sort()).toEqual(
+          catalogAction === undefined ? publicEvents : [catalogAction],
+        );
+      }
       for (const constraint of Object.values<{ type: string }>(entry.props)) {
         expect(['boolean', 'number', 'number-or-string', 'string', 'enum']).toContain(
           constraint.type,

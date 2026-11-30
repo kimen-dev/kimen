@@ -83,6 +83,14 @@
       "max-height": {
         "$value": "{ki.control.multiline.max-size}",
         "$description": "Maximum height of the draft before the textarea scrolls."
+      },
+      "token-bg": {
+        "$value": "{ki.surface.s2}",
+        "$description": "Fill behind an inserted mention."
+      },
+      "token-outline": {
+        "$value": "{ki.outline.control}",
+        "$description": "Outline of an inserted command."
       }
     }
   }

@@ -1,3 +1,4 @@
+import { isCompositionKey } from '../../utils/keyboard-intent';
 export type RejectionReason = 'type' | 'size' | 'count';
 
 interface AttachmentSelection {
@@ -65,14 +66,12 @@ export function selectAttachments(
 }
 
 export function shouldSubmit(event: SubmitKeys, mode: 'enter' | 'mod-enter'): boolean {
-  // Safari can report the Enter that commits IME text as non-composing.
   if (
     event.key !== 'Enter' ||
     event.shiftKey ||
     event.altKey ||
     event.repeat ||
-    event.isComposing ||
-    event.keyCode === 229
+    isCompositionKey(event)
   ) {
     return false;
   }

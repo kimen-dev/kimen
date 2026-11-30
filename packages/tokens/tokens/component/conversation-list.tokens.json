@@ -1,0 +1,41 @@
+{
+  "ki": {
+    "conversation-list": {
+      "bg": {
+        "$type": "color",
+        "$value": "{ki.card.bg}",
+        "$description": "History surface."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{ki.text.high-em}",
+        "$description": "History ink."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{ki.card.border-color}",
+        "$description": "History outline."
+      },
+      "radius": {
+        "$type": "dimension",
+        "$value": "{ki.card.radius}",
+        "$description": "History corner."
+      },
+      "row-hover-bg": {
+        "$type": "color",
+        "$value": "{ki.list.item.hover-bg}",
+        "$description": "Hovered row fill."
+      },
+      "row-current-bg": {
+        "$type": "color",
+        "$value": "{ki.sidebar.item.current.bg}",
+        "$description": "Current row fill."
+      },
+      "row-current-fg": {
+        "$type": "color",
+        "$value": "{ki.sidebar.item.current.fg}",
+        "$description": "Current row ink."
+      }
+    }
+  }
+}

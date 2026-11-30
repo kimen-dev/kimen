@@ -117,18 +117,39 @@ async function waitForShadowRender(root: ParentNode): Promise<void> {
  * Custom properties are left out: what a page declares is S1's business,
  * what it paints is everybody's.
  */
-function paint(root: Element): string[] {
-  return paintedElements(root).flatMap((element, index) => {
-    const style = getComputedStyle(element);
-    const label = `${String(index)} ${element.localName}${element.getAttribute('part') === null ? '' : `::part(${element.getAttribute('part') ?? ''})`}`;
-    const lines: string[] = [];
-    for (let property = 0; property < style.length; property += 1) {
-      const name = style.item(property);
-      if (name.startsWith('--')) continue;
-      lines.push(`${label} ${name}: ${style.getPropertyValue(name)}`);
+async function paint(root: Element): Promise<string[]> {
+  const elements = paintedElements(root);
+  // Some loops still run under reduced motion (for example the slow spinner).
+  // Compare the same animation phase under each sheet.
+  const loops = elements
+    .flatMap((element) => element.getAnimations())
+    .filter((animation) => animation.effect?.getTiming().iterations === Infinity)
+    .map((animation) => ({
+      animation,
+      time: animation.currentTime,
+      running: animation.playState === 'running',
+    }));
+  try {
+    for (const { animation } of loops) animation.pause();
+    await Promise.all(loops.map(({ animation }) => animation.ready));
+    for (const { animation } of loops) animation.currentTime = 0;
+    return elements.flatMap((element, index) => {
+      const style = getComputedStyle(element);
+      const label = `${String(index)} ${element.localName}${element.getAttribute('part') === null ? '' : `::part(${element.getAttribute('part') ?? ''})`}`;
+      const lines: string[] = [];
+      for (let property = 0; property < style.length; property += 1) {
+        const name = style.item(property);
+        if (name.startsWith('--')) continue;
+        lines.push(`${label} ${name}: ${style.getPropertyValue(name)}`);
+      }
+      return lines;
+    });
+  } finally {
+    for (const { animation, time, running } of loops) {
+      animation.currentTime = time;
+      if (running) animation.play();
     }
-    return lines;
-  });
+  }
 }
 
 /** Mount `html` in a fresh region under whatever sheets are loaded. */
@@ -164,9 +185,9 @@ async function compare(
 ): Promise<{ full: string[]; split: string[] }> {
   const extra = options.extra ?? [];
   loadSheets(fullCss, ...extra);
-  const withFull = paint(await mount(html, options));
+  const withFull = await paint(await mount(html, options));
   loadSheets(...split, ...extra);
-  const withSplit = paint(await mount(html, options));
+  const withSplit = await paint(await mount(html, options));
   return { full: withFull, split: withSplit };
 }
 
@@ -234,11 +255,11 @@ describe('a page loads only the token CSS its components need', () => {
       const { html, prepare } = fixtureFor(tag).gallery;
       loadSheets(fullCss);
       const withFull = await mount(html, { prepare });
-      const full = paint(withFull);
+      const full = await paint(withFull);
       // The page imports one sheet for every tag its own markup uses.
       const used = new Set([tag, ...lightDomTags(withFull)]);
       loadSheets(coreCss, ...[...used].map(sheetFor));
-      const split = paint(await mount(html, { prepare }));
+      const split = await paint(await mount(html, { prepare }));
 
       expect(split.length, `${tag} painted a different set of elements`).toBe(full.length);
       expect(firstDifferences(full, split)).toEqual([]);

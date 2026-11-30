@@ -351,7 +351,11 @@ export function deriveCatalog(
         });
       }
       const action = catalogActions.get(tag);
-      const publicEvents = declaration.events ?? [];
+      // Suggestion requests carry a callback for the application. The guarded
+      // composer binds only its two user actions, Send and Stop.
+      const publicEvents = (declaration.events ?? []).filter(
+        ({ name }) => tag !== 'ki-prompt-input' || name !== 'ki-suggest',
+      );
       const events =
         action === undefined ? publicEvents : publicEvents.filter(({ name }) => name === action);
       if (action !== undefined && events.length !== 1) {

@@ -190,3 +190,39 @@ Feature: ki-prompt-input composes an assistant message
     Then the empty draft and button have the same height
     And the field and button have the same corner radius
     And the field shows one focus indicator around its outline
+
+  # S26
+  Scenario: Request matching mentions
+    Given a composer with mention suggestions enabled
+    When the writer types @an
+    Then a suggestion request reports @ and an and a named listbox can show matches
+
+  # S27
+  Scenario: Insert a command using the keyboard
+    Given the command results for /c include Chart and Compare
+    When the writer selects Compare using the keyboard
+    Then one Compare token is inserted and the draft remains open
+
+  # S28
+  Scenario: Delete a mention as one piece
+    Given a draft contains an inserted q3-runs.csv mention with the caret after the mention
+    When the writer presses Backspace
+    Then the entire mention is removed
+
+  # S29
+  Scenario: Send structured mentions alongside the text
+    Given a draft contains an inserted q3-runs.csv mention
+    When the writer sends the draft
+    Then the submission reports the text and a token with its id, kind and label
+
+  # S30
+  Scenario: Dismiss results without accepting a suggestion
+    Given a composer has an open list of mention results
+    When the writer presses Escape
+    Then the results close and focus and draft text remain in the composer
+
+  # S31
+  Scenario: Preserve native form text when using mentions
+    Given a named composer contains an inserted q3-runs.csv mention
+    When the application reads native form data
+    Then the form entry is the plain draft text

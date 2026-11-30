@@ -61,42 +61,6 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "transient confirmations that expire on their own belong to\n`ki-toast`, raised into a `ki-toaster`; tiny status descriptors attached to\nanother element belong to `ki-badge`; blocking decisions belong to\n`ki-dialog`; inline field-level validation belongs to the form control.\n\nAssistive technology note: alerts that must be announced should be inserted\ndynamically, or re-shown by clearing `dismissed`; alerts present at initial\npage load are exposed with their role but platform announcement is not\nguaranteed.\n\nEvery non-neutral alert draws its tone's glyph in the icon frame (`info`,\n`circle-check`, `triangle-alert`, `octagon-alert`) unless an icon is slotted.",
     "whenToUse": "show a persistent inline message about the state of a page or\nsection, such as a failed save, completed operation, or service notice, that\nremains until the condition is resolved or the person dismisses it. Express\nseverity with `tone`, never custom styling."
   },
-  "ki-artifact": {
-    "description": "Frame a versioned artifact with preview, original source and host actions.",
-    "events": {
-      "ki-copy": "Emitted after source is copied successfully.",
-      "ki-download": "Emitted when the reader requests a download of the selected revision.",
-      "ki-open": "Emitted when the reader requests opening the selected revision elsewhere.",
-      "ki-version-change": "Requests a revision. Supply its updated content and set version to commit it."
-    },
-    "props": {
-      "code-label": "Label of the source option.",
-      "copied-label": "Clipboard success announcement.",
-      "copy-error-label": "Clipboard failure announcement.",
-      "copy-label": "Name of the clipboard control.",
-      "download-label": "Name of the download control.",
-      "empty-label": "Message when the selected pane has no supplied content.",
-      "heading": "Artifact title displayed in the header and used to name the region.",
-      "kind": "Visible artifact type, such as HTML, Markdown or Chart. Also hints at the source grammar.",
-      "label": "Localized name when the artifact has no heading.",
-      "next-label": "Name of the next revision control.",
-      "open-label": "Name of the open control.",
-      "preview-label": "Label of the preview option and prefix of the iframe title.",
-      "previous-label": "Name of the previous revision control.",
-      "src": "Optional absolute HTTPS URL without credentials for a sandboxed preview.",
-      "srcdoc": "Original source displayed literally in Code and as sandboxed, offline HTML in Preview.",
-      "version": "Displayed revision, starting at one. Set it with or after the requested revision's content.",
-      "version-label": "Revision announcement template. Use {version} and {versions} for the numbers.",
-      "versions": "Number of available revisions.",
-      "view": "Pane currently visible.",
-      "view-label": "Accessible name of the view selector."
-    },
-    "slots": {
-      "preview": "Application-authored preview content used in place of the iframe."
-    },
-    "whenNotToUse": "present a short source snippet or a file without preview controls.",
-    "whenToUse": "present a generated page, document, chart or component that has revisions."
-  },
   "ki-audio": {
     "description": "A recording player with play, pause, a seek timeline, elapsed and total time,\nplayback speed, mute, and an optional transcript link.",
     "events": {
@@ -346,6 +310,28 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "mutually exclusive choices (use `ki-radio-group`) or an\nimmediate on/off setting (use `ki-switch`). Provide a group label.",
     "whenToUse": "people may select several visible options that share a question,\nform field, and optional selection limits."
   },
+  "ki-checkpoint": {
+    "description": "A named conversation checkpoint with optional confirmed restoration.",
+    "events": {
+      "ki-restore": "Requests restoration after explicit approval. The application performs the restore."
+    },
+    "props": {
+      "cancel-label": "Visible Cancel action label.",
+      "checkpoint-id": "Checkpoint identifier delivered with a confirmed restore request. Defaults to the element ID.",
+      "confirmation-label": "Accessible name of the modal decision.",
+      "consequence": "Description of what restoration changes.",
+      "label": "Name of the point in conversation history.",
+      "restorable": "Show the Restore action when a checkpoint identifier is available.",
+      "restore-label": "Visible Restore action label.",
+      "result-label": "Application-provided restoration result, announced politely when it changes.",
+      "time": "Human-readable checkpoint time."
+    },
+    "slots": {
+      "details": "Application-supplied descriptions of the changes restoration will undo."
+    },
+    "whenNotToUse": "Represent a branch of a message or the undo stack of an editor.",
+    "whenToUse": "Offer a restore point between turns when an assistant changes files or application state."
+  },
   "ki-chip": {
     "description": "A compact filter toggle, removable picked value, or contextual action.",
     "events": {
@@ -509,6 +495,29 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "Report a completed action without a preceding request, or\nblock the rest of the interface with a modal decision (use ki-dialog).\nThe displayed action identifier is text and carries no execution authority.",
     "whenToUse": "Show the exact action and the details a person needs before\ngranting permission. A trusted host maps the two decision events to its\ndeclared actions and records the outcome in state."
   },
+  "ki-context-meter": {
+    "description": "Context window usage with a warning and an inspectable token breakdown.",
+    "events": {
+      "ki-compact": "Requests compaction of the conversation."
+    },
+    "props": {
+      "breakdown-label": "Accessible name and title of the breakdown.",
+      "compact-label": "Visible label of the compaction action.",
+      "compactable": "Set to offer the application a compaction request.",
+      "free-label": "Label of the unused capacity.",
+      "label": "Accessible name of the meter; also prefixes the trigger description.",
+      "max": "Total token capacity of the context window.",
+      "other-label": "Label of used tokens not assigned to a segment.",
+      "segments": "JSON array of labelled token counts for HTML and declarative surfaces.",
+      "usage-label": "Trigger summary. {percent} and {max} are replaced with formatted counts.",
+      "used": "Number of context tokens used.",
+      "warn-at": "Fraction from 0 to 1 at or above which the warning appears.",
+      "warning-label": "Warning shown at the threshold."
+    },
+    "slots": {},
+    "whenNotToUse": "Report billing, upload progress or unrelated quotas.",
+    "whenToUse": "Show the remaining capacity of a conversation and where its tokens are spent."
+  },
   "ki-conversation": {
     "description": "An accessible chat transcript with optional following as messages arrive.",
     "events": {},
@@ -522,6 +531,38 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "Collect input, send messages or present a static sequence of\ncards. Place the composer outside the transcript.",
     "whenToUse": "Display chronological user, assistant and event messages. Give\nthe host a block-size constraint to keep scrolling within the transcript."
+  },
+  "ki-conversation-list": {
+    "description": "Searchable, date-grouped conversation history with item management.",
+    "events": {
+      "ki-open-conversation": "Requests to open a conversation."
+    },
+    "props": {
+      "cancel-label": "Visible cancel action label.",
+      "confirm-delete-label": "Accessible delete confirmation title.",
+      "current": "ID of the open conversation.",
+      "delete-label": "Visible delete action label.",
+      "empty-label": "Text when no conversations match the current search.",
+      "items": "JSON array of conversations for HTML and declarative surfaces.",
+      "label": "Landmark name and visible heading.",
+      "locale": "Date label locale.",
+      "name-label": "Name and placeholder for the inline title editor.",
+      "new-label": "Name of the new conversation control.",
+      "options-label": "Prefix of the options control name, followed by the conversation title.",
+      "pin-label": "Visible pin action label.",
+      "pinned-label": "Caption for pinned conversations.",
+      "recent-label": "Caption for the other conversations from the last seven days.",
+      "rename-label": "Visible rename action label.",
+      "running-label": "Accessible label of an in-progress conversation.",
+      "search-label": "Search field name and placeholder.",
+      "searchable": "Include a search field that filters conversation titles.",
+      "today-label": "Caption for conversations updated today.",
+      "unpin-label": "Visible unpin action label.",
+      "yesterday-label": "Caption for conversations updated yesterday."
+    },
+    "slots": {},
+    "whenNotToUse": "Display messages in a conversation or app-wide destinations.",
+    "whenToUse": "Let people find and reopen previous assistant conversations."
   },
   "ki-copy-button": {
     "description": "Copies text to the clipboard and confirms the result in the same button.",
@@ -628,43 +669,6 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "non-blocking feedback (`ki-alert`, `ki-toast`),\nsupplementary hints (`ki-tooltip`), multi-step flows that need their own\npage, menus, or pickers.",
     "whenToUse": "destructive confirmations, blocking choices, and brief\ncritical input that must be resolved before returning to the page. Always\nprovide a `heading`, place actions in the `footer` slot, wire each\ndismissal to `close()` or a close command, and in destructive confirmations put `autofocus` on\nthe least destructive action. Use `fullscreen=\"compact\"` for longer tasks\nthat need the whole window on compact screens."
-  },
-  "ki-diff": {
-    "description": "Review line changes in a unified table or paired old and new columns.",
-    "events": {
-      "ki-accept": "Emitted when a reader accepts the proposed changes.",
-      "ki-reject": "Emitted when a reader rejects the proposed changes."
-    },
-    "props": {
-      "accept-label": "Label of the acceptance action.",
-      "actions": "Offer Accept and Reject decisions for the host to handle.",
-      "added-label": "Accessible label of an addition marker.",
-      "change-label": "Label for a column containing change markers.",
-      "empty-label": "Message when neither source contains a line.",
-      "filename": "File name displayed and reported with decisions.",
-      "hide-context-label": "Label for folding an unchanged block again.",
-      "invalid-patch-label": "Message when the patch cannot be read.",
-      "label": "Accessible name of the change table and scroll region.",
-      "layout": "Current table layout. Can be changed through the built-in layout chooser.",
-      "layout-label": "Accessible name of the layout chooser.",
-      "more-label": "Label for the next page of rows.",
-      "new": "Revised source text. Ignored when a patch is provided.",
-      "new-line-label": "Label for the revised line-number column.",
-      "old": "Original source text. Ignored when a patch is provided.",
-      "old-line-label": "Label for the original line-number column.",
-      "patch": "An optional unified patch for a single file, including its hunk headers.",
-      "previous-label": "Label for the previous page of rows.",
-      "reject-label": "Label of the rejection action.",
-      "removed-label": "Accessible label of a removal marker.",
-      "show-context-label": "Label for revealing an unchanged block.",
-      "source-label": "Label for a column containing source.",
-      "split-label": "Label of the split option.",
-      "unified-label": "Label of the unified option.",
-      "unresolved-label": "Message before the old and new ranges of a comparison that exceeded the work budget."
-    },
-    "slots": {},
-    "whenNotToUse": "display an entire source file or edit it inline.",
-    "whenToUse": "review a proposed edit to one text file."
   },
   "ki-divider": {
     "description": "A static, decorative rule that visually separates adjacent content.",
@@ -791,31 +795,28 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "For an action (use ki-icon-button), a status (use ki-badge),\nor the sole label of a section.",
     "whenToUse": "Place a decorative icon beside the visible heading of a feature,\nempty state or settings section. The heading carries the meaning."
   },
-  "ki-file-tree": {
-    "description": "Browse project paths with change badges and an optional source preview.",
+  "ki-file-card": {
+    "description": "A compact attachment with file identity, upload state and an optional action.",
     "events": {
-      "ki-select": "Emitted when the reader selects a file."
+      "ki-file-action": "Reports a remove or download request. The application performs it."
     },
     "props": {
-      "added-label": "Accessible status for added files.",
-      "added-marker-label": "Visible glyph for added files.",
-      "deleted-label": "Accessible status for deleted files.",
-      "deleted-marker-label": "Visible glyph for deleted files.",
-      "empty-label": "Message when there is no file to show.",
-      "empty-preview-label": "Message when the selected file has no supplied content.",
-      "files-json": "Serialized array of file records with path, status, size and optional content, language or highlight.",
-      "label": "Header and accessible tree name.",
-      "modified-label": "Accessible status for modified files.",
-      "modified-marker-label": "Visible glyph for modified files.",
-      "preview": "Displays the selected source or the named preview slot.",
-      "preview-label": "Accessible name of the preview pane.",
-      "selected": "Selected relative path."
+      "action": "Which action the card offers.",
+      "download-label": "Accessible download action, followed by the name.",
+      "error-label": "Visible and announced upload failure.",
+      "locale": "Locale for formatting byte counts and percentages.",
+      "name": "The original file name.",
+      "progress": "Upload percentage from 0 to 100. Omit for indeterminate progress.",
+      "remove-label": "Accessible remove action, followed by the name.",
+      "size": "Size in bytes.",
+      "state": "Upload state, controlled by the application.",
+      "thumbnail": "Optional HTTP(S) or relative thumbnail URL.",
+      "type": "File type or MIME type, displayed alongside size.",
+      "uploading-label": "Visible upload status and prefix of the named progress indicator."
     },
-    "slots": {
-      "preview": "An optional application-provided preview of the selected file."
-    },
-    "whenNotToUse": "browse a general hierarchy or compare two revisions of one file.",
-    "whenToUse": "inspect a set of files produced or changed by an agent."
+    "slots": {},
+    "whenNotToUse": "Pick or validate uploads with ki-file-upload or preview document content.",
+    "whenToUse": "Show an attached file in a composer or a generated file in a message."
   },
   "ki-file-upload": {
     "description": "A form-associated picker and drop zone with local selection validation and a\nlist of file upload outcomes.",
@@ -1007,26 +1008,6 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "multiline text, predefined choices, boolean state, numeric\nstepper entry, or placeholder-only labeling.",
     "whenToUse": "collect one line of free text from a person, always with a\nvisible `label`; choose the `type` and `autocomplete` that match the entry\npurpose."
-  },
-  "ki-json-viewer": {
-    "description": "Inspect a JSON value with foldable branches, syntax colors and clipboard controls.",
-    "events": {},
-    "props": {
-      "copied-label": "Clipboard success announcement.",
-      "copy-error-label": "Clipboard failure announcement.",
-      "copy-label": "Name for the whole-value and per-member copy controls.",
-      "copy-path-label": "Name for the JSON Pointer copy controls.",
-      "copyable": "Offer whole-value and per-member clipboard controls.",
-      "expand": "Initially expanded levels, starting at the root.",
-      "invalid-label": "Message for invalid or missing JSON.",
-      "json": "Serialized JSON input. Authored HTML may alternatively contain script[type=\"application/json\"].",
-      "label": "Visible header and accessible viewer name.",
-      "more-label": "Label for progressive disclosure of a large value.",
-      "root-label": "Name for the root disclosure."
-    },
-    "slots": {},
-    "whenNotToUse": "display editable source or compare records in a table.",
-    "whenToUse": "inspect nested tool results or API responses."
   },
   "ki-link": {
     "description": "A native navigation link with Kimen ink, underline, and focus styles.\nFor script-free HTML, author a direct `<a href>` in the default slot.\nIt supplies all navigation attributes and content, including any trailing\nicon or new-tab announcement. `variant` and `underline` still apply.",
@@ -1297,6 +1278,51 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "short lists that fit in one view or the steps of a task.\nFor static pages, search engines and agents, supply direct anchors, for\nexample `<a href=\"?page=2\" aria-current=\"page\">2</a>`. Set href, labels\nand any current-page state on the links themselves. The authored links\nwrap in place and navigate without a page-change event.",
     "whenToUse": "paged tables, search results or long lists. Use compact for\na previous/next stepper and load-more to append results in place."
   },
+  "ki-plan": {
+    "description": "An ordered plan with step progress, polite updates and proposal actions.",
+    "events": {
+      "ki-plan-approve": "Requests approval of the named plan.",
+      "ki-plan-edit": "Requests changes to the named plan.",
+      "ki-plan-reject": "Requests rejection of the named plan."
+    },
+    "props": {
+      "approval-label": "Text shown when the plan needs approval.",
+      "approve-label": "Approve control. {plan} is replaced with the plan name when present.",
+      "count-label": "Visible progress summary. {done} and {total} represent step counts.",
+      "edit-label": "Edit control. {plan} is replaced with the plan name when present.",
+      "heading": "Visible and accessible plan name.",
+      "progress-label": "Name of the progress indicator.",
+      "reject-label": "Reject control. {plan} is replaced with the plan name when present.",
+      "running-label": "Live update pattern. {step}, {number} and {total} identify the active step.",
+      "state": "Proposed plans show the decision controls.",
+      "steps": "JSON array of ordered steps for HTML and declarative surfaces.",
+      "updates-label": "Accessible name of the live status."
+    },
+    "slots": {
+      "": "Ordered ki-plan-step children. The steps property takes precedence."
+    },
+    "whenNotToUse": "Expose private reasoning, a single tool call, or navigation through a wizard.",
+    "whenToUse": "Show planned and active assistant work and optionally ask for approval."
+  },
+  "ki-plan-step": {
+    "description": "One named step in a plan, with an explicit execution status and optional detail.",
+    "events": {},
+    "props": {
+      "detail": "Secondary step information.",
+      "done-label": "Localized completed status.",
+      "failed-label": "Localized failed status.",
+      "pending-label": "Localized pending status.",
+      "running-label": "Localized active status.",
+      "skipped-label": "Localized skipped status.",
+      "state": "Step execution state. Todo is an alias of pending.",
+      "text": "Step text. Authored HTML may also provide it in the default slot."
+    },
+    "slots": {
+      "": "Step text, used when the text property is empty."
+    },
+    "whenNotToUse": "Show a workflow navigation destination or the step of a form wizard.",
+    "whenToUse": "Compose the children of ki-plan as authored HTML."
+  },
   "ki-popover": {
     "description": "A non-modal popover anchored to a button.",
     "events": {
@@ -1336,12 +1362,13 @@ export const catalogGuidance: CatalogGuidance = {
     "description": "A multiline assistant composer with local file attachments and send and stop requests.",
     "events": {
       "ki-stop": "Requests that the application stop its streaming response.",
-      "ki-submit": "Requests a send with original text and a snapshot of accepted local files."
+      "ki-submit": "Requests a send with text, accepted files and any inserted tokens."
     },
     "props": {
       "accept": "Comma-separated extensions or MIME types. Empty hides the attachment surface.",
       "attach-label": "Accessible name of the file picker button.",
       "attachments-label": "Accessible name of the attachment list.",
+      "command-label": "Name of the default / suggestion list.",
       "disabled": "Excludes the composer from interaction and native form data.",
       "file-count-message": "Localized count rejection. The {name} marker is replaced with the file name.",
       "file-size-message": "Localized size rejection. The {name} marker is replaced with the file name.",
@@ -1349,6 +1376,11 @@ export const catalogGuidance: CatalogGuidance = {
       "label": "Required accessible name of the text field. Supply it even with a placeholder.",
       "max-files": "Maximum count of attached files. Omit for no count limit.",
       "max-size": "Maximum attachment size in bytes per file. Omit for no size limit.",
+      "mention-added-label": "Polite insertion announcement. {label} is replaced with the inserted mention.",
+      "mention-keys-label": "Instruction below the suggestion list.",
+      "mention-label": "Name of the default @ suggestion list.",
+      "mention-removed-label": "Polite removal announcement. {label} is replaced with the removed mention.",
+      "mention-results-label": "Polite announcement that the editor has suggestions. {list} is the list name.",
       "name": "Optional key for the text in native form data. Files are carried by ki-submit.",
       "placeholder": "Hint displayed while the text field is empty.",
       "remove-label": "Prefix of an attachment's remove button name, followed by the file name.",
@@ -1356,6 +1388,7 @@ export const catalogGuidance: CatalogGuidance = {
       "status": "Application-owned request state. Only idle can send; streaming exposes Stop.",
       "stop-label": "Accessible name of the Stop button.",
       "submit-on": "Send with Enter or with Control/Command+Enter. Shift+Enter always adds a line.",
+      "triggers": "JSON array of trigger definitions for HTML and declarative surfaces.",
       "value": "Current draft text; the value attribute provides the form reset default.",
       "writing-message": "Visible polite status while the assistant streams."
     },
@@ -1919,30 +1952,6 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "selecting form values\n(use `ki-radio-group`), page navigation (use links), step flows, or\nstandalone `ki-tab` / `ki-tab-panel` children outside this group.",
     "whenToUse": "switch between small sets of peer views inside the same page,\nwith one visible panel at a time. Use primary for the screen-level group\nand secondary inside content."
-  },
-  "ki-terminal": {
-    "description": "Read-only terminal transcript with a command, exit state and ANSI foreground colors.",
-    "events": {},
-    "props": {
-      "command": "Command shown in the header and available to copy.",
-      "copied-label": "Clipboard success announcement.",
-      "copy-error-label": "Clipboard failure announcement.",
-      "copy-label": "Name of the copy control.",
-      "duration": "Elapsed time in milliseconds.",
-      "error-label": "Text for a failed command.",
-      "exit-code": "Numeric exit status, when known.",
-      "exit-label": "Prefix for the numeric exit code.",
-      "label": "Name of the frame.",
-      "output": "Multiline transcript for HTML and catalog usage. The lines property takes precedence.",
-      "output-label": "Name of the scrollable transcript.",
-      "running-label": "Text for a running command.",
-      "seconds-label": "Unit for the displayed duration.",
-      "status": "Current execution state.",
-      "success-label": "Text for a successful command."
-    },
-    "slots": {},
-    "whenNotToUse": "accept shell input or present editable source.",
-    "whenToUse": "display live or completed output from a build, test or agent command."
   },
   "ki-textarea": {
     "description": "A token-styled multiline text field with native form semantics.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.",

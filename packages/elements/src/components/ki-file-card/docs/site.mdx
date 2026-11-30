@@ -1,0 +1,21 @@
+---
+title: ki-file-card
+description: Show the name, type, size and upload state of an attachment.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Show the name, type, size and upload state of an attachment.
+
+Give the card its original file name and size in bytes. Use `state="uploading"` with a known percentage, or leave progress unset while it is indeterminate. Use `error-label` for the application’s failure message. The `ki-file-action` event asks the application to remove or download the file.
+
+<Demo code={`<ki-file-card name="q3-runs.csv" type="CSV" size="1468006" action="remove"></ki-file-card>`} />
+
+## API reference
+
+<CemApi tag="ki-file-card" />
+
+## Workshop
+
+[Open ki-file-card in Storybook](/storybook/?path=/docs/docs-components-ki-file-card--docs)
