@@ -43,6 +43,6 @@ to localize that announcement.
 The `link` part exposes the anchor created by the `href` prop. The shared
 Kimen focus-ring tokens style keyboard focus in both modes.
 
-Page-level anchor resets, such as Tailwind Preflight, can override the color
-and text decoration of a slotted anchor. Scope the reset away from
-`ki-link > a` and use the `--ki-link-*` tokens to theme those links.
+Page-level anchor resets, such as `a { color: inherit; text-decoration: inherit }`,
+can override the color and text decoration of a slotted anchor. Scope the
+reset away from `ki-link > a` and use the `--ki-link-*` tokens to theme those links.

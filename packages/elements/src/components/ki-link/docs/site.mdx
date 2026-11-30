@@ -52,9 +52,9 @@ Set `--ki-link-hover-fg` for primary links or `--ki-link-neutral-hover-fg`
 for neutral links. Both default to the resting ink. Set `--ki-link-font-weight`
 to override the inherited weight.
 
-Page-level anchor resets, such as Tailwind Preflight, can override the color
-and text decoration of a slotted anchor. Scope the reset away from
-`ki-link > a` and use the `--ki-link-*` tokens to theme those links.
+Page-level anchor resets, such as `a { color: inherit; text-decoration: inherit }`,
+can override the color and text decoration of a slotted anchor. Scope the
+reset away from `ki-link > a` and use the `--ki-link-*` tokens to theme those links.
 
 ## API reference
 
