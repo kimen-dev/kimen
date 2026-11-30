@@ -29,8 +29,7 @@
   color: var(--ki-workflow-node-selected-fg);
 }
 
-:host([selected]) [part="card"]::after {
-  content: "";
+.selection-marker {
   position: absolute;
   inset-block: var(--ki-layout-spacing-md);
   inset-inline-start: var(--ki-layout-spacing-xs);
@@ -132,6 +131,8 @@ ki-icon {
 }
 
 :host([data-editable]) [part="output-port"] {
+  --_ki-workflow-port-hover: var(--ki-outline-strong);
+
   cursor: crosshair;
 }
 
@@ -161,6 +162,14 @@ ki-icon {
   border-radius: var(--ki-status-radius);
 }
 
-:host([data-editable]) [part="output-port"]:hover {
-  border-color: var(--ki-outline-strong);
+@media (hover: hover) {
+  [part="output-port"]:hover {
+    border-color: var(--_ki-workflow-port-hover, var(--ki-workflow-node-port-color));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ki-spinner::part(ring) {
+    animation: none;
+  }
 }

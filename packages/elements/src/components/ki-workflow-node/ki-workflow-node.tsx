@@ -73,6 +73,7 @@ export class KiWorkflowNode {
     });
     return (
       <div part="card">
+        {this.selected && <span class="selection-marker" aria-hidden="true" />}
         <span part="input-port" aria-hidden="true" />
         <span part="output-port" aria-hidden="true" />
         <div class="type-row">

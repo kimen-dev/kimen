@@ -1,7 +1,7 @@
 // @spec:241-ki-workflow
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { commands, page, userEvent } from 'vitest/browser';
+import { commands, type Locator, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-workflow.js';
@@ -19,8 +19,12 @@ interface Point {
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
 const viewport = () => page.getByRole('region', { name: 'Urgent tickets' });
-const step = (name: string) => page.getByRole('group', { name });
+const step = (name: string) => viewport().getByRole('group', { name, exact: true });
 const button = (name: string) => page.getByRole('button', { name, exact: true });
+const ticketName = 'Trigger, New ticket';
+const classifyName = 'Agent, Classify ticket, Running';
+const pageName = 'Action, Page on-call';
+const announcement = (text: string) => page.getByRole('status').filter({ hasText: text });
 const edges = [{ from: 'ticket', to: 'classify', label: 'Urgent', state: 'active' }] as const;
 const nodes = [
   { id: 'ticket', type: 'Trigger', title: 'New ticket', x: 0, y: 0 },
@@ -115,8 +119,18 @@ async function action(name: string) {
   for (let index = 0; index < count && !item.element().matches(':focus'); index++) {
     await userEvent.keyboard('{ArrowDown}');
   }
-  await expect.element(item).toHaveFocus();
+  await expectFocus(item);
   await userEvent.keyboard('{Enter}');
+}
+
+async function expectFocus(locator: Locator) {
+  // :focus follows the control inside its shadow root.
+  await expect.poll(() => locator.query()?.matches(':focus')).toBe(true);
+}
+
+async function showList() {
+  await button('Show list').click();
+  await expect.element(page.getByRole('list', { name: 'Urgent tickets' })).toBeVisible();
 }
 
 async function focusStep(name: string) {
@@ -180,20 +194,20 @@ it('S2 pans with pointer and keyboard and zooms with button, wheel and keyboard'
   zoomIn.element().focus();
   await zoomIn.click();
   await expect.poll(width).toBeGreaterThan(beforeButton);
-  await expect.element(zoomIn).toHaveFocus();
+  await expectFocus(zoomIn);
 });
 
 it('S3 follows links with arrows and reaches both ends', async () => {
   const { element } = mount();
-  await focusStep('New ticket');
+  await focusStep(ticketName);
   await userEvent.keyboard('{ArrowRight}');
-  await expect.element(step('Classify ticket')).toHaveFocus();
+  await expectFocus(step(classifyName));
   expect(node(element, 'classify').tabIndex).toBe(0);
   expect(node(element, 'ticket').tabIndex).toBe(-1);
   await userEvent.keyboard('{End}');
-  await expect.element(step('Page on-call')).toHaveFocus();
+  await expectFocus(step(pageName));
   await userEvent.keyboard('{Home}');
-  await expect.element(step('New ticket')).toHaveFocus();
+  await expectFocus(step(ticketName));
 });
 
 it('S3 reveals a connected step outside a narrow canvas', async () => {
@@ -201,9 +215,9 @@ it('S3 reveals a connected step outside a narrow canvas', async () => {
   element.style.inlineSize = '240px';
   element.nodes = nodes.map((item) => (item.id === 'classify' ? { ...item, x: 1200 } : item));
   await expect.poll(() => path(element)).toBeTruthy();
-  await focusStep('New ticket');
+  await focusStep(ticketName);
   await userEvent.keyboard('{ArrowRight}');
-  await expect.element(step('Classify ticket')).toHaveFocus();
+  await expectFocus(step(classifyName));
   await expect
     .poll(() => {
       const card = node(element, 'classify').getBoundingClientRect();
@@ -215,21 +229,23 @@ it('S3 reveals a connected step outside a narrow canvas', async () => {
 
 it('S4 selects and activates a step with Enter and a pointer', async () => {
   const { activate, element } = mount();
-  await focusStep('Classify ticket');
+  await focusStep(classifyName);
   await userEvent.keyboard('{Enter}');
-  await expect.element(step('Classify ticket')).toHaveAttribute('aria-current', 'true');
-  await step('New ticket').click();
+  await expect.element(step(classifyName)).toHaveAttribute('aria-current', 'true');
+  await step(ticketName).click();
   await expect.poll(() => element.selected).toBe('ticket');
   expect(activate.mock.calls).toEqual([[{ id: 'classify' }], [{ id: 'ticket' }]]);
 });
 
 it('S5 exposes ordered steps and annotated connections in an accessible list', async () => {
   const { activate } = mount();
-  await button('Show list').click();
+  await showList();
   await expect.element(viewport()).not.toBeInTheDocument();
   const list = page.getByRole('list', { name: 'Urgent tickets' });
-  await expect.element(list).toHaveTextContent('Classify ticket · Urgent · Active');
-  await expect.element(list).toHaveTextContent('Agent · Running');
+  await expect
+    .element(list.getByText('Classify ticket · Urgent · Active', { exact: true }))
+    .toBeVisible();
+  await expect.element(list.getByText('Agent · Running', { exact: true })).toBeVisible();
   expect(list.element().children[0]?.textContent).toContain('New ticket');
   expect(list.element().children[1]?.textContent).toContain('Classify ticket');
   await button('Classify ticket').click();
@@ -250,12 +266,12 @@ it('S6 proposes a snapped drag and waits for host confirmation', async () => {
   element.nodes = proposal?.nodes ?? [];
   await expect.poll(() => centre(node(element, 'classify')).x).toBeGreaterThan(start.x);
   await expect.poll(() => separation(element, true)).toBeLessThan(1);
-  await expect.element(page.getByRole('status')).toHaveTextContent('Workflow updated: Move step');
+  await expect.element(announcement('Workflow updated: Move step')).toBeInTheDocument();
 });
 
 it('S7 proposes equivalent keyboard and menu moves', async () => {
   const { edit } = mount(true);
-  await focusStep('Classify ticket');
+  await focusStep(classifyName);
   await userEvent.keyboard('{Enter}{Shift>}{ArrowRight}{/Shift}');
   expect(edit.mock.calls[0]?.[0].nodes[1]?.x).toBe(256);
   await action('Move right');
@@ -264,7 +280,7 @@ it('S7 proposes equivalent keyboard and menu moves', async () => {
 
 it('S8 proposes a step linked after the selection from the toolbar and menu', async () => {
   const { edit } = mount(true);
-  await focusStep('Classify ticket');
+  await focusStep(classifyName);
   await userEvent.keyboard('{Enter}');
   await button('Add step').click();
   await action('Add step');
@@ -280,7 +296,7 @@ it('S8 proposes a step linked after the selection from the toolbar and menu', as
 
 it('S9 connects steps by dragging a port and through the same menu action', async () => {
   const { edit, element } = mount(true, []);
-  await expect.element(step('New ticket')).toBeVisible();
+  await expect.element(step(ticketName)).toBeVisible();
   await expect
     .poll(
       () =>
@@ -302,10 +318,10 @@ it('S10 proposes deletion and moves focus after confirmation', async () => {
     { from: 'classify', to: 'page', label: 'Yes', state: 'active' as const },
   ];
   element.edges = initial;
-  await focusStep('Classify ticket');
+  await focusStep(classifyName);
   await userEvent.keyboard('{Enter}');
   await action('Delete step');
-  await focusStep('Classify ticket');
+  await focusStep(classifyName);
   await userEvent.keyboard('{Delete}');
   const proposal = edit.mock.calls[1]?.[0];
   expect(edit.mock.calls[0]?.[0]).toEqual(proposal);
@@ -313,13 +329,13 @@ it('S10 proposes deletion and moves focus after confirmation', async () => {
   expect(proposal?.edges).toEqual([]);
   element.edges = proposal?.edges ?? [];
   element.nodes = proposal?.nodes ?? [];
-  await expect.element(step('Page on-call')).toHaveFocus();
-  await expect.element(page.getByRole('status')).toHaveTextContent('Workflow updated: Delete step');
+  await expectFocus(step(pageName));
+  await expect.element(announcement('Workflow updated: Delete step')).toBeInTheDocument();
 });
 
 it('S11 removes a connection from the selected step menu', async () => {
   const { edit } = mount(true);
-  await focusStep('New ticket');
+  await focusStep(ticketName);
   await userEvent.keyboard('{Enter}');
   await action('Classify ticket');
   expect(edit).toHaveBeenCalledWith({ nodes, edges: [] });
@@ -327,7 +343,7 @@ it('S11 removes a connection from the selected step menu', async () => {
 
 it('S12 keeps read-only graphs unchanged', async () => {
   const { edit, element } = mount();
-  await focusStep('New ticket');
+  await focusStep(ticketName);
   await userEvent.keyboard('{Delete}{Shift>}{ArrowRight}{/Shift}');
   expect(edit).not.toHaveBeenCalled();
   expect(element.nodes).toEqual(nodes);
@@ -362,10 +378,10 @@ it('S5 reads slotted headings, native IDs and JSON edges from HTML children', as
       <ki-workflow-node id="ticket" type="Trigger">New ticket</ki-workflow-node>
       <ki-workflow-node step-id="classify" type="Agent" heading="Classify ticket"></ki-workflow-node>
     </ki-workflow>`;
-  await expect.element(step('New ticket')).toBeVisible();
-  await button('Show list').click();
+  await expect.element(step(ticketName)).toBeVisible();
+  await showList();
   const list = page.getByRole('list', { name: 'Urgent tickets' });
-  await expect.element(list).toHaveTextContent('Classify ticket · Urgent');
+  await expect.element(list.getByText('Classify ticket · Urgent', { exact: true })).toBeVisible();
   await expect.element(button('New ticket')).toBeVisible();
 });
 
@@ -453,12 +469,12 @@ it('S2 pinches about the midpoint and clamps zoom at 50% and 200% without moving
     touch('pointerdown', 20, 2);
     touch('pointermove', -120, 1);
     touch('pointermove', 120, 2);
-    await expect.element(page.getByRole('status')).toHaveTextContent('Zoom 200%');
+    await expect.element(announcement('Zoom 200%')).toBeInTheDocument();
     const maximum = width();
     expect(centre(node(element, 'classify')).x).toBeCloseTo(point.x, 0);
     touch('pointermove', -2, 1);
     touch('pointermove', 2, 2);
-    await expect.element(page.getByRole('status')).toHaveTextContent('Zoom 50%');
+    await expect.element(announcement('Zoom 50%')).toBeInTheDocument();
     await expect.poll(width).toBeCloseTo(maximum / 4, 0);
     expect(centre(node(element, 'classify')).x).toBeCloseTo(point.x, 0);
     touch('pointerup', 2, 2);
@@ -471,7 +487,7 @@ it('S2 pinches about the midpoint and clamps zoom at 50% and 200% without moving
 
 it('S5 lists a confirmed successor and its connection only after the host applies it', async () => {
   const { edit, element } = mount(true);
-  await button('Show list').click();
+  await showList();
   await button('Classify ticket').click();
   await button('Add step').click();
   await expect.element(button('New step 1')).not.toBeInTheDocument();
@@ -484,15 +500,15 @@ it('S5 lists a confirmed successor and its connection only after the host applie
 
 it('S6 preserves an earlier confirmation when another move is still outstanding', async () => {
   const { element, edit } = mount(true);
-  await focusStep('New ticket');
+  await focusStep(ticketName);
   await userEvent.keyboard('{Shift>}{ArrowRight}{/Shift}');
-  await focusStep('Classify ticket');
+  await focusStep(classifyName);
   await userEvent.keyboard('{Shift>}{ArrowDown}{/Shift}');
   confirm(element, firstProposal(edit.mock.calls));
-  await expect.element(page.getByRole('status')).toHaveTextContent('Workflow updated: Move step');
+  await expect.element(announcement('Workflow updated: Move step')).toBeInTheDocument();
   expect(element.nodes?.[0]?.x).toBe(16);
   expect(element.nodes?.[1]?.y).toBe(64);
-  await expect.element(step('Classify ticket')).toHaveFocus();
+  await expectFocus(step(classifyName));
 });
 
 it('S8 announces delayed Add while leaving focus after the workflow', async () => {
@@ -505,7 +521,7 @@ it('S8 announces delayed Add while leaving focus after the workflow', async () =
   await userEvent.keyboard('{Tab}');
   expect(document.activeElement).toBe(outside);
   confirm(element, firstProposal(edit.mock.calls));
-  await expect.element(page.getByRole('status')).toHaveTextContent('Workflow updated: Add step');
+  await expect.element(announcement('Workflow updated: Add step')).toBeInTheDocument();
   expect(document.activeElement).toBe(outside);
 });
 
@@ -534,7 +550,8 @@ it.each(['status', 'source', 'cancel'] as const)(
               ? { ...item, x: item.x + 8 }
               : item,
         );
-        if (change === 'status') await expect.element(step('Page on-call, Done')).toBeVisible();
+        if (change === 'status')
+          await expect.element(step('Action, Page on-call, Done')).toBeVisible();
         else await expect.poll(() => centre(source).x).toBeLessThan(start.x + 12);
       }
       pointers.dispatch('pointerup', region, end);
@@ -557,13 +574,14 @@ it('S9 rejects releasing a captured connection over a clipped step', async () =>
   const region = viewport();
   await expect.element(region).toBeVisible();
   await button('Fit to view').click();
-  await focusStep('New ticket');
-  const start = centre(port(element, 'ticket', 'output'));
+  await focusStep(ticketName);
   const target = () => centre(node(element, 'page'));
   const right = region.element().getBoundingClientRect().right;
   await expect
     .poll(() => node(element, 'page').getBoundingClientRect().left)
     .toBeGreaterThan(right);
+  const start = centre(port(element, 'ticket', 'output'));
+  expect(start.x).toBeGreaterThan(region.element().getBoundingClientRect().left);
   expect(start.x).toBeLessThan(right);
   await browser.pressAndReleasePointer(start, target());
   expect(edit).not.toHaveBeenCalled();
@@ -571,17 +589,18 @@ it('S9 rejects releasing a captured connection over a clipped step', async () =>
 
 it('S10 restores focus after the host removes a focused list step and then the last step', async () => {
   const { element } = mount();
-  await button('Show list').click();
+  await showList();
+  await expect.element(button('New ticket')).toBeVisible();
   button('New ticket').element().focus();
   await userEvent.keyboard('{Tab}');
-  await expect.element(button('Classify ticket')).toHaveFocus();
+  await expectFocus(button('Classify ticket'));
   expect(element.selected).toBe('');
   element.nodes = [nodes[0], nodes[2]];
-  await expect.element(button('Page on-call')).toHaveFocus();
+  await expectFocus(button('Page on-call'));
   element.nodes = [nodes[0]];
-  await expect.element(button('New ticket')).toHaveFocus();
+  await expectFocus(button('New ticket'));
   element.nodes = [];
-  await expect.element(button('Show canvas')).toHaveFocus();
+  await expectFocus(button('Show canvas'));
 });
 
 it('S2 pans without rereading all port rectangles or building the hidden list', async () => {
@@ -620,17 +639,20 @@ it('S2 pans without rereading all port rectangles or building the hidden list', 
 
 it('leaves a visible non-colour selection marker when focus moves to the editor', async () => {
   const { element } = mount(true);
-  await focusStep('Classify ticket');
+  await focusStep(classifyName);
   await userEvent.keyboard('{Enter}');
   button('Add step').element().focus();
-  await expect.element(step('Classify ticket')).toHaveAttribute('aria-current', 'true');
+  await expect.element(step(classifyName)).toHaveAttribute('aria-current', 'true');
   const selected = node(element, 'classify').firstElementChild?.shadowRoot;
   const idle = node(element, 'ticket').firstElementChild?.shadowRoot;
   if (!selected || !idle) throw new Error('Step cards did not render');
-  const marker = (root: ShadowRoot) => getComputedStyle(one(root, '[part="card"]'), '::after');
-  expect(marker(selected).display).not.toBe('none');
-  expect(marker(selected).content).not.toBe('none');
-  expect(marker(idle).content).toBe('none');
+  await expect.poll(() => selected.querySelector('.selection-marker')).toBeTruthy();
+  const marker = one(selected, '.selection-marker');
+  const bounds = marker.getBoundingClientRect();
+  expect(bounds.width).toBeGreaterThan(0);
+  expect(bounds.height).toBeGreaterThan(0);
+  expect(getComputedStyle(marker).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+  expect(idle.querySelector('.selection-marker')).toBeNull();
 });
 
 it('uses a flat inline toolbar and gives zoom controls visible labels on hover', async () => {

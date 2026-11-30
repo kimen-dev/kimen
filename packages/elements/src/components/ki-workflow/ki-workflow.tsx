@@ -256,7 +256,7 @@ export class KiWorkflow {
   private resize?: ResizeObserver;
   private observed = new Set<HTMLElement>();
   private frame = 0;
-  private hasFit = false;
+  private autoFit = true;
   private gesture: Gesture | undefined;
   private inputs = new Map<string, Point>();
   private outputs = new Map<string, Point>();
@@ -293,8 +293,10 @@ export class KiWorkflow {
       characterData: true,
       subtree: true,
     });
-    this.syncGraph();
-    if (this.viewport) this.observeLayout();
+    if (this.viewport) {
+      this.syncGraph();
+      this.observeLayout();
+    }
   }
 
   disconnectedCallback() {
@@ -382,6 +384,12 @@ export class KiWorkflow {
     ) {
       this.current = this.selected;
     }
+  }
+
+  componentWillLoad() {
+    // Include properties assigned immediately after insertion, before Stencil
+    // enables its property watchers.
+    this.syncGraph();
   }
 
   componentDidLoad() {
@@ -496,9 +504,8 @@ export class KiWorkflow {
         );
       }
     }
-    if (!this.hasFit && outputs.size && outputs.size === this.graph.nodes.length) {
+    if (this.autoFit && outputs.size && outputs.size === this.graph.nodes.length) {
       this.fit();
-      this.hasFit = true;
     }
     this.inputs = inputs;
     this.outputs = outputs;
@@ -530,34 +537,44 @@ export class KiWorkflow {
 
   private fit = () => {
     if (!this.viewport || !this.world) return;
+    this.autoFit = true;
     const steps = this.steps();
     if (!steps.length) {
       this.view = INITIAL_VIEW;
       return;
     }
-    const world = this.world.getBoundingClientRect();
-    const rects = steps.map((step) => step.getBoundingClientRect());
-    const minX = Math.min(...rects.map(({ left }) => left));
-    const minY = Math.min(...rects.map(({ top }) => top));
-    const maxX = Math.max(...rects.map(({ right }) => right));
-    const maxY = Math.max(...rects.map(({ bottom }) => bottom));
-    const scale = this.view.scale;
-    this.view = fitView(
+    // Positions are authored in canvas units. Measure the untransformed
+    // boxes so a refit cannot drift with the previous pan or zoom.
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (const [index, node] of this.graph.nodes.entries()) {
+      const step = steps[index];
+      if (!step) return;
+      minX = Math.min(minX, node.x);
+      minY = Math.min(minY, node.y);
+      maxX = Math.max(maxX, node.x + step.offsetWidth);
+      maxY = Math.max(maxY, node.y + step.offsetHeight);
+    }
+    const fitted = fitView(
       {
-        x: (minX - world.left) / scale,
-        y: (minY - world.top) / scale,
-        width: (maxX - minX) / scale,
-        height: (maxY - minY) / scale,
+        x: minX,
+        y: minY,
+        width: maxX - minX,
+        height: maxY - minY,
       },
       this.viewport.clientWidth,
       this.viewport.clientHeight,
       GRID,
     );
+    if (fitted.x !== this.view.x || fitted.y !== this.view.y || fitted.scale !== this.view.scale) {
+      this.view = fitted;
+    }
   };
 
   private reveal(step: HTMLElement) {
     if (!this.viewport || this.listView) return;
-    this.hasFit = true;
     const view = this.viewport.getBoundingClientRect();
     const rect = step.getBoundingClientRect();
     const nudge = (start: number, end: number, minimum: number, maximum: number) => {
@@ -566,7 +583,10 @@ export class KiWorkflow {
     };
     const x = nudge(rect.left, rect.right, view.left + GRID, view.right - GRID);
     const y = nudge(rect.top, rect.bottom, view.top + GRID, view.bottom - GRID);
-    if (x || y) this.view = { ...this.view, x: this.view.x + x, y: this.view.y + y };
+    if (x || y) {
+      this.autoFit = false;
+      this.view = { ...this.view, x: this.view.x + x, y: this.view.y + y };
+    }
   }
 
   private focusStep(id: string) {
@@ -586,6 +606,7 @@ export class KiWorkflow {
 
   private zoom(factor: number, point?: Point) {
     if (!this.viewport) return;
+    this.autoFit = false;
     this.view = zoomAt(
       this.view,
       point ?? { x: this.viewport.clientWidth / 2, y: this.viewport.clientHeight / 2 },
@@ -614,6 +635,7 @@ export class KiWorkflow {
       ? DIRECTIONS[event.key as Direction]
       : undefined;
     if (direction) {
+      this.autoFit = false;
       this.view = {
         ...this.view,
         x: this.view.x - direction.x * GRID * 2,
@@ -729,7 +751,7 @@ export class KiWorkflow {
       this.touches.set(event.pointerId, point);
       if (this.pinch) {
         const { midpoint, distance } = touchSpan(this.touches.values());
-        this.hasFit = true;
+        this.autoFit = false;
         this.view = pinchView(
           this.pinch.view,
           this.pinch.midpoint,
@@ -746,9 +768,11 @@ export class KiWorkflow {
     const y = point.y - gesture.start.y;
     if (!gesture.moved && Math.hypot(x, y) < 3) return;
     gesture.moved = true;
-    if (gesture.kind === 'pan')
+    if (gesture.kind === 'pan') {
+      this.autoFit = false;
       this.view = { ...gesture.view, x: gesture.view.x + x, y: gesture.view.y + y };
-    else if (gesture.kind === 'move' && this.editable) {
+    } else if (gesture.kind === 'move' && this.editable) {
+      this.autoFit = false;
       this.layoutDirty = true;
       this.draft = snap({
         x: gesture.node.x + x / this.view.scale,
@@ -1144,6 +1168,9 @@ export class KiWorkflow {
                     }
                   }}
                 >
+                  {this.selected === node.id && (
+                    <span class="selection-marker" aria-hidden="true" />
+                  )}
                   <bdi>{node.title}</bdi>
                 </button>
                 <span class="list-detail">

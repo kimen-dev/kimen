@@ -34,10 +34,20 @@ function mount(status: 'done' | 'running') {
 }
 
 it('S1 exposes the step type, slotted title and status', async () => {
-  mount('running');
+  const node = mount('running');
   await expect.element(page.getByText('Agent', { exact: true })).toBeVisible();
-  await expect.element(page.getByText('Classify ticket', { exact: true })).toBeVisible();
-  await expect.element(page.getByText('Running', { exact: true })).toBeVisible();
+  await expect
+    .poll(() => node.shadowRoot?.querySelector('[part="heading"]')?.checkVisibility())
+    .toBe(true);
+  expect(
+    node.shadowRoot
+      ?.querySelector('slot')
+      ?.assignedNodes({ flatten: true })
+      .map((child) => child.textContent),
+  ).toEqual(['Classify ticket']);
+  await expect
+    .poll(() => node.shadowRoot?.querySelector('[part="status"] > bdi')?.textContent)
+    .toBe('Running');
 });
 
 it('S2 presents explicit status text with decorative ports and status icon', async () => {

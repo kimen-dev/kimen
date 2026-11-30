@@ -904,6 +904,29 @@ const emitters: readonly EventCase[] = [
       await clickDisclosure('ki-tree-item');
     },
   },
+  {
+    tag: 'ki-workflow',
+    type: 'ki-node-activate',
+    flags: notice,
+    trigger: async () => {
+      await mount(
+        '<ki-workflow label="Ticket routing">' +
+          '<ki-workflow-node step-id="ticket" type="Trigger" heading="New ticket"></ki-workflow-node>' +
+          '</ki-workflow>',
+      );
+      await button('Show list').click();
+      await button('New ticket').click();
+    },
+  },
+  {
+    tag: 'ki-workflow',
+    type: 'ki-change',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-workflow label="Ticket routing" editable></ki-workflow>');
+      await button('Add step').click();
+    },
+  },
 ];
 
 interface Observed {
