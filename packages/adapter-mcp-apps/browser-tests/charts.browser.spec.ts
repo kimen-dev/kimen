@@ -1,3 +1,4 @@
+// @spec:180-ki-chart
 import { renderUiSpec, type ActionEvent } from '@kimen/catalog';
 import { afterEach, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';

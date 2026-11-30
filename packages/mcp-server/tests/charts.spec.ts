@@ -1,3 +1,4 @@
+// @spec:180-ki-chart
 import { validateUiSpec } from '@kimen/catalog';
 import { expect, it } from 'vitest';
 import { describeComponent, descriptionText } from '../src/catalog-answers.js';

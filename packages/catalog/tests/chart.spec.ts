@@ -1,3 +1,4 @@
+// @spec:180-ki-chart
 import { describe, expect, it, vi } from 'vitest';
 import {
   catalogData,

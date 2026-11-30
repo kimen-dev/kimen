@@ -145,24 +145,33 @@ function actionBinding(events: readonly string[], strict: boolean): Record<strin
 
 type ChartShape = ReturnType<typeof chartPropSchema>;
 
-function lowerChartShape(shape: ChartShape): Record<string, unknown> {
-  if ('anyOf' in shape) return { anyOf: shape.anyOf.map(lowerChartShape) };
+function lowerChartShape(shape: ChartShape, optional = false): Record<string, unknown> {
+  if ('anyOf' in shape) {
+    // An optional union uses one anyOf so format branches stay within the strict nesting limit.
+    const options = shape.anyOf.map((part) => lowerChartShape(part));
+    return { anyOf: optional ? [...options, NULL_SCHEMA] : options };
+  }
   if (shape.type === 'object') {
     const required = Object.keys(shape.properties);
-    return {
-      type: 'object',
-      properties: Object.fromEntries(
-        Object.entries(shape.properties).map(([name, prop]) => [
-          name,
-          nullable(lowerChartShape(prop), !shape.required.includes(name)),
-        ]),
-      ),
-      required,
-      additionalProperties: false,
-    };
+    return nullable(
+      {
+        type: 'object',
+        properties: Object.fromEntries(
+          Object.entries(shape.properties).map(([name, prop]) => [
+            name,
+            lowerChartShape(prop, !shape.required.includes(name)),
+          ]),
+        ),
+        required,
+        additionalProperties: false,
+      },
+      optional,
+    );
   }
-  if (shape.type === 'array') return { ...shape, items: lowerChartShape(shape.items) };
-  return { ...shape };
+  return nullable(
+    shape.type === 'array' ? { ...shape, items: lowerChartShape(shape.items) } : { ...shape },
+    optional,
+  );
 }
 
 function structuredPropSchema(
@@ -176,7 +185,7 @@ function structuredPropSchema(
   if (kind === 'chart-data' && 'anyOf' in shape) {
     return {
       anyOf: [
-        ...shape.anyOf.slice(1).map(lowerChartShape),
+        ...shape.anyOf.slice(1).map((part) => lowerChartShape(part)),
         {
           type: 'string',
           pattern: NON_BLANK,
