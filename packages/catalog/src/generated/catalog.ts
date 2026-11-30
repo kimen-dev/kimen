@@ -1601,6 +1601,94 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenNotToUse: "hide the primary action or information needed to complete a task.\nFor script-free HTML, author native details and summary directly.";
       readonly whenToUse: "reveal a short explanation, FAQ answer, settings section or tool\noutput on demand. Use ki-accordion for related disclosures.";
     };
+    readonly "ki-diagram": {
+      readonly description: "Draws a flowchart, sequence or state diagram from a bounded subset of Mermaid text.";
+      readonly events: {};
+      readonly props: {
+        readonly "copied-label": {
+          readonly type: "string";
+          readonly description: "Announcement after copying the source.";
+          readonly default: "Copied";
+        };
+        readonly "copy-error-label": {
+          readonly type: "string";
+          readonly description: "Announcement when copying the source fails.";
+          readonly default: "Couldn't copy source";
+        };
+        readonly "copy-label": {
+          readonly type: "string";
+          readonly description: "Accessible name of the source copy action.";
+          readonly default: "Copy source";
+        };
+        readonly description: {
+          readonly type: "string";
+          readonly description: "Required visible description and accessible image description.";
+          readonly required: true;
+        };
+        readonly "diagram-label": {
+          readonly type: "string";
+          readonly description: "Text of the choice that shows the drawing.";
+          readonly default: "Diagram";
+        };
+        readonly "download-label": {
+          readonly type: "string";
+          readonly description: "Text of the SVG download action.";
+          readonly default: "Download SVG";
+        };
+        readonly "error-line-label": {
+          readonly type: "string";
+          readonly description: "Line-number label for a syntax error. Use {line} for the one-based line number.";
+          readonly default: "Line {line}";
+        };
+        readonly heading: {
+          readonly type: "string";
+          readonly description: "Required visible heading and accessible image name.";
+          readonly required: true;
+        };
+        readonly "invalid-source-label": {
+          readonly type: "string";
+          readonly description: "Error shown when diagram syntax is unsupported or incomplete.";
+          readonly default: "Unsupported or incomplete diagram syntax.";
+        };
+        readonly "missing-metadata-label": {
+          readonly type: "string";
+          readonly description: "Error shown when the heading or description is blank.";
+          readonly default: "Provide a diagram heading and description.";
+        };
+        readonly source: {
+          readonly type: "string";
+          readonly description: "Diagram source. If unset, direct text nodes supply the source in authored HTML.";
+          readonly required: true;
+        };
+        readonly "source-label": {
+          readonly type: "string";
+          readonly description: "Text of the choice that shows the original source.";
+          readonly default: "Source";
+        };
+        readonly "source-limit-label": {
+          readonly type: "string";
+          readonly description: "Error shown when the source exceeds the overall input limit.";
+          readonly default: "The diagram source is too long.";
+        };
+        readonly view: {
+          readonly type: "enum";
+          readonly values: readonly ["diagram", "source"];
+          readonly description: "Visible view. The reflected value updates when a reader selects a view.";
+          readonly default: "diagram";
+        };
+        readonly "view-label": {
+          readonly type: "string";
+          readonly description: "Accessible name of the view selector.";
+          readonly default: "Show";
+        };
+      };
+      readonly slots: {
+        readonly "": "Plain diagram text used when source is unset. Escape markup in HTML.";
+      };
+      readonly tag: "ki-diagram";
+      readonly whenNotToUse: "for interactive graph editing, numeric charts, or diagrams\nthat need Mermaid scripting, styling directives or other diagram types.";
+      readonly whenToUse: "explain a process, interaction sequence or state machine with a\nlabeled drawing, copyable source and SVG download. Use flowchart TD,\nflowchart LR, sequenceDiagram or stateDiagram-v2. Supply source, heading\nand description. Keep the source plain text.";
+    };
     readonly "ki-dialog": {
       readonly description: "A modal dialog for an interrupting decision or a focused task.";
       readonly events: {

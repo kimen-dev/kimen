@@ -34,6 +34,7 @@ import { defineCustomElement as defineKiCopyButton } from '@kimen/elements/compo
 import { defineCustomElement as defineKiCounter } from '@kimen/elements/components/ki-counter.js';
 import { defineCustomElement as defineKiDatePicker } from '@kimen/elements/components/ki-date-picker.js';
 import { defineCustomElement as defineKiDetails } from '@kimen/elements/components/ki-details.js';
+import { defineCustomElement as defineKiDiagram } from '@kimen/elements/components/ki-diagram.js';
 import { defineCustomElement as defineKiDialog } from '@kimen/elements/components/ki-dialog.js';
 import { defineCustomElement as defineKiDivider } from '@kimen/elements/components/ki-divider.js';
 import { defineCustomElement as defineKiDrawer } from '@kimen/elements/components/ki-drawer.js';
@@ -788,6 +789,29 @@ export class KiDetails {
 
 export declare interface KiDetails extends Components.KiDetails {
 }
+
+
+@ProxyCmp({
+  defineCustomElementFn: defineKiDiagram,
+  inputs: ['copiedLabel', 'copyErrorLabel', 'copyLabel', 'description', 'diagramLabel', 'downloadLabel', 'errorLineLabel', 'heading', 'invalidSourceLabel', 'missingMetadataLabel', 'source', 'sourceLabel', 'sourceLimitLabel', 'view', 'viewLabel']
+})
+@Component({
+  selector: 'ki-diagram',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['copiedLabel', 'copyErrorLabel', 'copyLabel', 'description', 'diagramLabel', 'downloadLabel', 'errorLineLabel', 'heading', 'invalidSourceLabel', 'missingMetadataLabel', 'source', 'sourceLabel', 'sourceLimitLabel', 'view', 'viewLabel'],
+})
+export class KiDiagram {
+  protected el: HTMLKiDiagramElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+export declare interface KiDiagram extends Components.KiDiagram {}
 
 
 @ProxyCmp({

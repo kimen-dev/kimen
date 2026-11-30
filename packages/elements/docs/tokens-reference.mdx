@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 571 semantic and 2647
+The value tables list 571 semantic and 2679
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -1849,6 +1849,43 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-details-summary-hover-bg` | `#f9f7f4` | Surface color of a hovered summary. |
 | `--ki-details-summary-hover-fg` | `#181613` | Text and icon color of a hovered summary. |
 | `--ki-details-summary-padding-block` | `0.625rem` | Block inset of the summary. |
+
+### `ki-diagram`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-diagram-bg` | `#ffffff` | Frame surface. |
+| `--ki-diagram-border-color` | `rgba(24, 22, 19, 0.1)` | Frame hairline color. |
+| `--ki-diagram-border-width` | `1px` | Frame hairline width. |
+| `--ki-diagram-dash` | `0.25rem` | Dash and gap length. |
+| `--ki-diagram-decision-bg` | `#f3f0eb` | Decision node fill. |
+| `--ki-diagram-description-color` | `#5e5953` | Supporting text color. |
+| `--ki-diagram-description-gap` | `0.125rem` | Gap below the heading. |
+| `--ki-diagram-description-line-height` | `1.25rem` | Description line height. |
+| `--ki-diagram-description-size` | `0.8125rem` | Description and node label size. |
+| `--ki-diagram-edge-color` | `#5e5953` | Connector and edge label color. |
+| `--ki-diagram-edge-label-size` | `0.6875rem` | Edge label size. |
+| `--ki-diagram-emphasis-weight` | `700` | Title and label weight. |
+| `--ki-diagram-error-bg` | `#ffebeb` | Inline error surface. |
+| `--ki-diagram-error-fg` | `#181613` | Inline error text. |
+| `--ki-diagram-fg` | `#181613` | Frame text. |
+| `--ki-diagram-font-family` | `'Instrument Sans', system-ui, sans-serif` | Diagram and frame typeface. |
+| `--ki-diagram-gap` | `0.75rem` | Gap between frame regions. |
+| `--ki-diagram-header-basis` | `10rem` | Preferred minimum heading width. |
+| `--ki-diagram-heading-line-height` | `1.375rem` | Heading line height. |
+| `--ki-diagram-heading-size` | `0.9375rem` | Heading size. |
+| `--ki-diagram-label-halo` | `3px` | Edge label outline. |
+| `--ki-diagram-node-bg` | `#ffffff` | Standard node fill. |
+| `--ki-diagram-node-border` | `#86827b` | Node boundary color. |
+| `--ki-diagram-node-fg` | `#181613` | Standard node text. |
+| `--ki-diagram-node-radius` | `10px` | Node corner radius. |
+| `--ki-diagram-padding` | `1.25rem` | Frame padding. |
+| `--ki-diagram-radius` | `14px` | Frame corner radius. |
+| `--ki-diagram-start-bg` | `#ffebe5` | Start node fill. |
+| `--ki-diagram-start-fg` | `#9a3715` | Start node text. |
+| `--ki-diagram-stroke-base` | `3px` | Twice the diagram stroke width. |
+| `--ki-diagram-text-weight` | `600` | Supporting text weight. |
+| `--ki-diagram-viewport-max-block-size` | `24rem` | Maximum visible drawing height. |
 
 ### `ki-dialog`
 

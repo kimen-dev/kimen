@@ -1,0 +1,51 @@
+---
+title: ki-diagram
+description: Render a flowchart, message sequence or state diagram from text.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Use `ki-diagram` to explain a process, interaction sequence or state machine.
+Supply a heading and a description that describes the main relationship. The
+diagram follows the page's Kimen theme. Readers can switch to Source to read
+or copy the original text, and download the drawing as a standalone SVG.
+
+<Demo code={`<ki-diagram heading="Order lifecycle" description="Orders that fail the check go back for repair.">
+flowchart LR
+  A[Order] --&gt; B{Ready?}
+  B --&gt;|Yes| C[Ship]
+  B -- No --&gt; D[Repair] --&gt; A
+</ki-diagram>`} />
+
+## Supported syntax
+
+- `flowchart TD` or `flowchart LR` with boxes `A[Label]`, rounded boxes
+  `A(Label)`, pills `A([Label])`, circles `A((Label))`, decisions
+  `A{Label}`, and arrows `A --> B`. Label an arrow with
+  `A -->|Yes| B` or `A -- Yes --> B`.
+- `sequenceDiagram` with `participant` or `actor` lanes, optional `as`
+  aliases, solid or dashed arrows (`->>`, `-->>`) and plain lines
+  (`->`, `-->`). Put the message after a colon.
+- `stateDiagram-v2` with flat states, `state "Label" as ID` aliases and
+  `ID: Label` descriptions, `A --> B: Label` transitions and `[*]`
+  at the start or end.
+
+Begin with the diagram header. Use one statement per line or separate
+flowchart statements with semicolons. Identifiers start with a letter or
+underscore and may contain ASCII letters, digits, underscores and single
+internal hyphens. Blank lines and whole-line `%%` comments are ignored.
+Use quotes around flowchart labels that contain delimiters.
+
+The parser accepts up to 16,384 UTF-16 code units, 100 nodes or participants
+and 150 edges or messages. Unsupported statements, including directives and
+nested groups, show an inline error with the original source. Supply
+`source` as text, or escape HTML-sensitive characters in authored text.
+
+## API reference
+
+<CemApi tag="ki-diagram" />
+
+## Workshop
+
+[Open ki-diagram in Storybook](/storybook/?path=/docs/docs-components-ki-diagram--docs)

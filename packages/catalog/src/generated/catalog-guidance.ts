@@ -572,6 +572,32 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "hide the primary action or information needed to complete a task.\nFor script-free HTML, author native details and summary directly.",
     "whenToUse": "reveal a short explanation, FAQ answer, settings section or tool\noutput on demand. Use ki-accordion for related disclosures."
   },
+  "ki-diagram": {
+    "description": "Draws a flowchart, sequence or state diagram from a bounded subset of Mermaid text.",
+    "events": {},
+    "props": {
+      "copied-label": "Announcement after copying the source.",
+      "copy-error-label": "Announcement when copying the source fails.",
+      "copy-label": "Accessible name of the source copy action.",
+      "description": "Required visible description and accessible image description.",
+      "diagram-label": "Text of the choice that shows the drawing.",
+      "download-label": "Text of the SVG download action.",
+      "error-line-label": "Line-number label for a syntax error. Use {line} for the one-based line number.",
+      "heading": "Required visible heading and accessible image name.",
+      "invalid-source-label": "Error shown when diagram syntax is unsupported or incomplete.",
+      "missing-metadata-label": "Error shown when the heading or description is blank.",
+      "source": "Diagram source. If unset, direct text nodes supply the source in authored HTML.",
+      "source-label": "Text of the choice that shows the original source.",
+      "source-limit-label": "Error shown when the source exceeds the overall input limit.",
+      "view": "Visible view. The reflected value updates when a reader selects a view.",
+      "view-label": "Accessible name of the view selector."
+    },
+    "slots": {
+      "": "Plain diagram text used when source is unset. Escape markup in HTML."
+    },
+    "whenNotToUse": "for interactive graph editing, numeric charts, or diagrams\nthat need Mermaid scripting, styling directives or other diagram types.",
+    "whenToUse": "explain a process, interaction sequence or state machine with a\nlabeled drawing, copyable source and SVG download. Use flowchart TD,\nflowchart LR, sequenceDiagram or stateDiagram-v2. Supply source, heading\nand description. Keep the source plain text."
+  },
   "ki-dialog": {
     "description": "A modal dialog for an interrupting decision or a focused task.",
     "events": {

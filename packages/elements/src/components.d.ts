@@ -27,6 +27,7 @@ import { KiCounterTone } from "./components/ki-counter/ki-counter";
 import { DatePickerMode } from "./components/ki-date-picker/ki-date-picker.dates";
 import { DatePickerChangeDetail } from "./components/ki-date-picker/ki-date-picker";
 import { KiDetailsToggleDetail } from "./components/ki-details/ki-details";
+import { KiDiagramView } from "./components/ki-diagram/ki-diagram";
 import { KiDialogCloseDetail } from "./components/ki-dialog/ki-dialog";
 import { KiDividerOrientation } from "./components/ki-divider/ki-divider";
 import { KiDrawerCloseDetail, KiDrawerPlacement } from "./components/ki-drawer/ki-drawer";
@@ -104,6 +105,7 @@ export { KiCounterTone } from "./components/ki-counter/ki-counter";
 export { DatePickerMode } from "./components/ki-date-picker/ki-date-picker.dates";
 export { DatePickerChangeDetail } from "./components/ki-date-picker/ki-date-picker";
 export { KiDetailsToggleDetail } from "./components/ki-details/ki-details";
+export { KiDiagramView } from "./components/ki-diagram/ki-diagram";
 export { KiDialogCloseDetail } from "./components/ki-dialog/ki-dialog";
 export { KiDividerOrientation } from "./components/ki-divider/ki-divider";
 export { KiDrawerCloseDetail, KiDrawerPlacement } from "./components/ki-drawer/ki-drawer";
@@ -1526,6 +1528,92 @@ export namespace Components {
           * Plain label for the control. Supply the summary slot for a rich label.
          */
         "summary"?: string;
+    }
+    /**
+     * Draws a flowchart, sequence or state diagram from a bounded subset of Mermaid text.
+     * @whenToUse explain a process, interaction sequence or state machine with a
+     * labeled drawing, copyable source and SVG download. Use flowchart TD,
+     * flowchart LR, sequenceDiagram or stateDiagram-v2. Supply source, heading
+     * and description. Keep the source plain text.
+     * @whenNotToUse for interactive graph editing, numeric charts, or diagrams
+     * that need Mermaid scripting, styling directives or other diagram types.
+     */
+    interface KiDiagram {
+        /**
+          * Announcement after copying the source.
+          * @default 'Copied'
+         */
+        "copiedLabel": string;
+        /**
+          * Announcement when copying the source fails.
+          * @default "Couldn't copy source"
+         */
+        "copyErrorLabel": string;
+        /**
+          * Accessible name of the source copy action.
+          * @default 'Copy source'
+         */
+        "copyLabel": string;
+        /**
+          * Required visible description and accessible image description.
+          * @catalogRequired
+         */
+        "description"?: string;
+        /**
+          * Text of the choice that shows the drawing.
+          * @default 'Diagram'
+         */
+        "diagramLabel": string;
+        /**
+          * Text of the SVG download action.
+          * @default 'Download SVG'
+         */
+        "downloadLabel": string;
+        /**
+          * Line-number label for a syntax error. Use {line} for the one-based line number.
+          * @default 'Line {line}'
+         */
+        "errorLineLabel": string;
+        /**
+          * Required visible heading and accessible image name.
+          * @catalogRequired
+         */
+        "heading"?: string;
+        /**
+          * Error shown when diagram syntax is unsupported or incomplete.
+          * @default 'Unsupported or incomplete diagram syntax.'
+         */
+        "invalidSourceLabel": string;
+        /**
+          * Error shown when the heading or description is blank.
+          * @default 'Provide a diagram heading and description.'
+         */
+        "missingMetadataLabel": string;
+        /**
+          * Diagram source. If unset, direct text nodes supply the source in authored HTML.
+          * @catalogRequired
+         */
+        "source"?: string;
+        /**
+          * Text of the choice that shows the original source.
+          * @default 'Source'
+         */
+        "sourceLabel": string;
+        /**
+          * Error shown when the source exceeds the overall input limit.
+          * @default 'The diagram source is too long.'
+         */
+        "sourceLimitLabel": string;
+        /**
+          * Visible view. The reflected value updates when a reader selects a view.
+          * @default 'diagram'
+         */
+        "view": KiDiagramView;
+        /**
+          * Accessible name of the view selector.
+          * @default 'Show'
+         */
+        "viewLabel": string;
     }
     /**
      * A modal dialog for an interrupting decision or a focused task.
@@ -5785,6 +5873,21 @@ declare global {
         prototype: HTMLKiDetailsElement;
         new (): HTMLKiDetailsElement;
     };
+    /**
+     * Draws a flowchart, sequence or state diagram from a bounded subset of Mermaid text.
+     * @whenToUse explain a process, interaction sequence or state machine with a
+     * labeled drawing, copyable source and SVG download. Use flowchart TD,
+     * flowchart LR, sequenceDiagram or stateDiagram-v2. Supply source, heading
+     * and description. Keep the source plain text.
+     * @whenNotToUse for interactive graph editing, numeric charts, or diagrams
+     * that need Mermaid scripting, styling directives or other diagram types.
+     */
+    interface HTMLKiDiagramElement extends Components.KiDiagram, HTMLStencilElement {
+    }
+    var HTMLKiDiagramElement: {
+        prototype: HTMLKiDiagramElement;
+        new (): HTMLKiDiagramElement;
+    };
     interface HTMLKiDialogElementEventMap {
         "ki-close": KiDialogCloseDetail;
         "ki-confirm": void;
@@ -7352,6 +7455,7 @@ declare global {
         "ki-counter": HTMLKiCounterElement;
         "ki-date-picker": HTMLKiDatePickerElement;
         "ki-details": HTMLKiDetailsElement;
+        "ki-diagram": HTMLKiDiagramElement;
         "ki-dialog": HTMLKiDialogElement;
         "ki-divider": HTMLKiDividerElement;
         "ki-drawer": HTMLKiDrawerElement;
@@ -8914,6 +9018,92 @@ declare namespace LocalJSX {
           * Plain label for the control. Supply the summary slot for a rich label.
          */
         "summary"?: string;
+    }
+    /**
+     * Draws a flowchart, sequence or state diagram from a bounded subset of Mermaid text.
+     * @whenToUse explain a process, interaction sequence or state machine with a
+     * labeled drawing, copyable source and SVG download. Use flowchart TD,
+     * flowchart LR, sequenceDiagram or stateDiagram-v2. Supply source, heading
+     * and description. Keep the source plain text.
+     * @whenNotToUse for interactive graph editing, numeric charts, or diagrams
+     * that need Mermaid scripting, styling directives or other diagram types.
+     */
+    interface KiDiagram {
+        /**
+          * Announcement after copying the source.
+          * @default 'Copied'
+         */
+        "copiedLabel"?: string;
+        /**
+          * Announcement when copying the source fails.
+          * @default "Couldn't copy source"
+         */
+        "copyErrorLabel"?: string;
+        /**
+          * Accessible name of the source copy action.
+          * @default 'Copy source'
+         */
+        "copyLabel"?: string;
+        /**
+          * Required visible description and accessible image description.
+          * @catalogRequired
+         */
+        "description"?: string;
+        /**
+          * Text of the choice that shows the drawing.
+          * @default 'Diagram'
+         */
+        "diagramLabel"?: string;
+        /**
+          * Text of the SVG download action.
+          * @default 'Download SVG'
+         */
+        "downloadLabel"?: string;
+        /**
+          * Line-number label for a syntax error. Use {line} for the one-based line number.
+          * @default 'Line {line}'
+         */
+        "errorLineLabel"?: string;
+        /**
+          * Required visible heading and accessible image name.
+          * @catalogRequired
+         */
+        "heading"?: string;
+        /**
+          * Error shown when diagram syntax is unsupported or incomplete.
+          * @default 'Unsupported or incomplete diagram syntax.'
+         */
+        "invalidSourceLabel"?: string;
+        /**
+          * Error shown when the heading or description is blank.
+          * @default 'Provide a diagram heading and description.'
+         */
+        "missingMetadataLabel"?: string;
+        /**
+          * Diagram source. If unset, direct text nodes supply the source in authored HTML.
+          * @catalogRequired
+         */
+        "source"?: string;
+        /**
+          * Text of the choice that shows the original source.
+          * @default 'Source'
+         */
+        "sourceLabel"?: string;
+        /**
+          * Error shown when the source exceeds the overall input limit.
+          * @default 'The diagram source is too long.'
+         */
+        "sourceLimitLabel"?: string;
+        /**
+          * Visible view. The reflected value updates when a reader selects a view.
+          * @default 'diagram'
+         */
+        "view"?: KiDiagramView;
+        /**
+          * Accessible name of the view selector.
+          * @default 'Show'
+         */
+        "viewLabel"?: string;
     }
     /**
      * A modal dialog for an interrupting decision or a focused task.
@@ -12892,6 +13082,23 @@ declare namespace LocalJSX {
         "name": string;
         "disabled": boolean;
     }
+    interface KiDiagramAttributes {
+        "source": string;
+        "heading": string;
+        "description": string;
+        "view": KiDiagramView;
+        "viewLabel": string;
+        "diagramLabel": string;
+        "sourceLabel": string;
+        "downloadLabel": string;
+        "copyLabel": string;
+        "copiedLabel": string;
+        "copyErrorLabel": string;
+        "invalidSourceLabel": string;
+        "errorLineLabel": string;
+        "sourceLimitLabel": string;
+        "missingMetadataLabel": string;
+    }
     interface KiDialogAttributes {
         "open": boolean;
         "heading": string;
@@ -13612,6 +13819,7 @@ declare namespace LocalJSX {
         "ki-counter": Omit<KiCounter, keyof KiCounterAttributes> & { [K in keyof KiCounter & keyof KiCounterAttributes]?: KiCounter[K] } & { [K in keyof KiCounter & keyof KiCounterAttributes as `attr:${K}`]?: KiCounterAttributes[K] } & { [K in keyof KiCounter & keyof KiCounterAttributes as `prop:${K}`]?: KiCounter[K] };
         "ki-date-picker": Omit<KiDatePicker, keyof KiDatePickerAttributes> & { [K in keyof KiDatePicker & keyof KiDatePickerAttributes]?: KiDatePicker[K] } & { [K in keyof KiDatePicker & keyof KiDatePickerAttributes as `attr:${K}`]?: KiDatePickerAttributes[K] } & { [K in keyof KiDatePicker & keyof KiDatePickerAttributes as `prop:${K}`]?: KiDatePicker[K] } & OneOf<"label", KiDatePicker["label"], KiDatePickerAttributes["label"]>;
         "ki-details": Omit<KiDetails, keyof KiDetailsAttributes> & { [K in keyof KiDetails & keyof KiDetailsAttributes]?: KiDetails[K] } & { [K in keyof KiDetails & keyof KiDetailsAttributes as `attr:${K}`]?: KiDetailsAttributes[K] } & { [K in keyof KiDetails & keyof KiDetailsAttributes as `prop:${K}`]?: KiDetails[K] };
+        "ki-diagram": Omit<KiDiagram, keyof KiDiagramAttributes> & { [K in keyof KiDiagram & keyof KiDiagramAttributes]?: KiDiagram[K] } & { [K in keyof KiDiagram & keyof KiDiagramAttributes as `attr:${K}`]?: KiDiagramAttributes[K] } & { [K in keyof KiDiagram & keyof KiDiagramAttributes as `prop:${K}`]?: KiDiagram[K] };
         "ki-dialog": Omit<KiDialog, keyof KiDialogAttributes> & { [K in keyof KiDialog & keyof KiDialogAttributes]?: KiDialog[K] } & { [K in keyof KiDialog & keyof KiDialogAttributes as `attr:${K}`]?: KiDialogAttributes[K] } & { [K in keyof KiDialog & keyof KiDialogAttributes as `prop:${K}`]?: KiDialog[K] } & OneOf<"heading", KiDialog["heading"], KiDialogAttributes["heading"]>;
         "ki-divider": Omit<KiDivider, keyof KiDividerAttributes> & { [K in keyof KiDivider & keyof KiDividerAttributes]?: KiDivider[K] } & { [K in keyof KiDivider & keyof KiDividerAttributes as `attr:${K}`]?: KiDividerAttributes[K] } & { [K in keyof KiDivider & keyof KiDividerAttributes as `prop:${K}`]?: KiDivider[K] };
         "ki-drawer": Omit<KiDrawer, keyof KiDrawerAttributes> & { [K in keyof KiDrawer & keyof KiDrawerAttributes]?: KiDrawer[K] } & { [K in keyof KiDrawer & keyof KiDrawerAttributes as `attr:${K}`]?: KiDrawerAttributes[K] } & { [K in keyof KiDrawer & keyof KiDrawerAttributes as `prop:${K}`]?: KiDrawer[K] } & OneOf<"heading", KiDrawer["heading"], KiDrawerAttributes["heading"]>;
@@ -13967,6 +14175,16 @@ declare module "@stencil/core" {
              * For script-free HTML, author native details and summary directly.
              */
             "ki-details": LocalJSX.IntrinsicElements["ki-details"] & JSXBase.HTMLAttributes<HTMLKiDetailsElement>;
+            /**
+             * Draws a flowchart, sequence or state diagram from a bounded subset of Mermaid text.
+             * @whenToUse explain a process, interaction sequence or state machine with a
+             * labeled drawing, copyable source and SVG download. Use flowchart TD,
+             * flowchart LR, sequenceDiagram or stateDiagram-v2. Supply source, heading
+             * and description. Keep the source plain text.
+             * @whenNotToUse for interactive graph editing, numeric charts, or diagrams
+             * that need Mermaid scripting, styling directives or other diagram types.
+             */
+            "ki-diagram": LocalJSX.IntrinsicElements["ki-diagram"] & JSXBase.HTMLAttributes<HTMLKiDiagramElement>;
             /**
              * A modal dialog for an interrupting decision or a focused task.
              * @whenToUse destructive confirmations, blocking choices, and brief

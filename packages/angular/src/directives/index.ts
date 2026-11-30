@@ -30,6 +30,7 @@ export const DIRECTIVES = [
   d.KiCounter,
   d.KiDatePicker,
   d.KiDetails,
+  d.KiDiagram,
   d.KiDialog,
   d.KiDivider,
   d.KiDrawer,

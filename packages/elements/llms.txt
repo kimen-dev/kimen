@@ -75,6 +75,7 @@ methods, CSS custom properties and examples.
 - [ki-counter](llms/ki-counter.md): mark unread or pending items on a trigger, or presence on an avatar.
 - [ki-date-picker](llms/ki-date-picker.md): Choose a nearby date or date range when the weekday matters, such as a booking, a deadline or a schedule.
 - [ki-details](llms/ki-details.md): reveal a short explanation, FAQ answer, settings section or tool output on demand.
+- [ki-diagram](llms/ki-diagram.md): explain a process, interaction sequence or state machine with a labeled drawing, copyable source and SVG download.
 - [ki-dialog](llms/ki-dialog.md): destructive confirmations, blocking choices, and brief critical input that must be resolved before returning to the page.
 - [ki-divider](llms/ki-divider.md): visually separate adjacent content when spacing alone is not enough: grouped settings sections, toolbar action groups, distinct regions inside a card — horizontal between stacked content, vertical between side-by-side content.
 - [ki-drawer](llms/ki-drawer.md): Edit an item beside its list or offer a short set of actions in a bottom sheet.

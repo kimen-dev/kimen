@@ -4772,6 +4772,7 @@
       "dependents": [
         "ki-confirmation",
         "ki-conversation",
+        "ki-diagram",
         "ki-pagination"
       ],
       "dependencies": [],
@@ -4780,6 +4781,9 @@
           "ki-button"
         ],
         "ki-conversation": [
+          "ki-button"
+        ],
+        "ki-diagram": [
           "ki-button"
         ],
         "ki-pagination": [
@@ -12089,7 +12093,9 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-diagram"
+      ],
       "dependencies": [
         "ki-copy-button"
       ],
@@ -12099,6 +12105,9 @@
         ],
         "ki-copy-button": [
           "ki-icon"
+        ],
+        "ki-diagram": [
+          "ki-code-block"
         ]
       },
       "cssProperties": [
@@ -18410,6 +18419,774 @@
       ]
     },
     {
+      "filePath": "src/components/ki-diagram/ki-diagram.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-diagram",
+      "docs": "Draws a flowchart, sequence or state diagram from a bounded subset of Mermaid text.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "explain a process, interaction sequence or state machine with a\nlabeled drawing, copyable source and SVG download. Use flowchart TD,\nflowchart LR, sequenceDiagram or stateDiagram-v2. Supply source, heading\nand description. Keep the source plain text."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "for interactive graph editing, numeric charts, or diagrams\nthat need Mermaid scripting, styling directives or other diagram types."
+        },
+        {
+          "name": "slot",
+          "text": "- Plain diagram text used when source is unset. Escape markup in HTML."
+        },
+        {
+          "name": "part",
+          "text": "frame - Card surface and its border radius and padding."
+        },
+        {
+          "name": "part",
+          "text": "header - Heading, description and view selector."
+        },
+        {
+          "name": "part",
+          "text": "heading - Visible image heading."
+        },
+        {
+          "name": "part",
+          "text": "description - Visible image description."
+        },
+        {
+          "name": "part",
+          "text": "viewport - Keyboard-scrollable drawing area."
+        },
+        {
+          "name": "part",
+          "text": "diagram - The SVG image."
+        },
+        {
+          "name": "part",
+          "text": "source - Frame containing the copyable source text."
+        },
+        {
+          "name": "part",
+          "text": "error - Inline error alert."
+        },
+        {
+          "name": "part",
+          "text": "footer - Row containing the download action."
+        }
+      ],
+      "usage": {
+        "examples": "## Display a process\n\nGive the diagram a heading and a description that explains the main relationship. Set `source` from JavaScript or use direct text in HTML. Escape HTML-sensitive characters in authored markup. The Source view displays the original text and can copy it.\n\n```html\n<ki-diagram heading=\"Order lifecycle\"\n  description=\"Ready orders ship. Orders that fail the check go back for repair.\">\nflowchart LR\n  A[Order] --&gt; B{Ready?}\n  B --&gt;|Yes| C[Ship]\n  B -- No --&gt; D[Repair] --&gt; A\n</ki-diagram>\n```\n\n## Source syntax\n\nUse a supported header on the first statement. Blank lines and whole-line comments starting with `%%` are ignored. Identifiers start with an ASCII letter or underscore and can contain ASCII letters, digits, underscores and single hyphens between those characters. Labels support Unicode text.\n\n| Header | Statements |\n| --- | --- |\n| `flowchart TD`, `flowchart LR` | Bare nodes `A`, boxes `A[Label]`, rounded boxes `A(Label)`, pills `A([Label])`, circles `A((Label))`, and decisions `A{Label}`. Use `A --> B`, `A -->\\|Yes\\| B` or `A -- Yes --> B`. Chain links or separate statements with semicolons. Use double quotes inside the shape or edge delimiters to include delimiter characters in a label. |\n| `sequenceDiagram` | Declare lanes with `participant A` or `actor A as Reader`, or refer to them directly in messages. Use `A->>B: Request` and `B-->>A: Reply` for solid and dashed arrows, or `->` and `-->` for lines without arrowheads. A participant can send a message to itself. |\n| `stateDiagram-v2` | Declare a state with `state Pending`, `state \"In review\" as Pending`, or `Pending: In review`. Draw a transition with `Pending --> Done: Approve`. Use `[*]` as the start on the left of an arrow or the end on the right. |\n\nUse one statement per line for sequences and state diagrams. Labels are plain text. Directives, subgraphs, sequence blocks, nested states, links, Markdown formatting and custom styles are outside the subset. An unsupported statement shows an inline error and preserves the source. Keep input to 16,384 UTF-16 code units, 100 nodes or participants and 150 edges or messages.\n\n## Show source first\n\n```html\n<ki-diagram heading=\"Order lookup\" description=\"The service replies with the current status.\" view=\"source\">\nsequenceDiagram\n  participant C as Customer\n  participant S as Service\n  C-&gt;&gt;S: Look up order\n  S--&gt;&gt;C: Shipped\n</ki-diagram>\n```\n\nSet `view=\"diagram\"` to show the named image. Download SVG works from both views of a valid diagram and saves the current paint and selectable text. Large drawings scroll inside the frame. Theme and contrast can be set on the page using the Kimen token stylesheets.\n\n## Use in a guarded spec\n\nSupply `heading`, `description` and `source` as props.\n\n```json\n{\n  \"version\": 1,\n  \"root\": {\n    \"component\": \"ki-diagram\",\n    \"props\": {\n      \"heading\": \"Order state\",\n      \"description\": \"An order closes when archived.\",\n      \"source\": \"stateDiagram-v2\\n[*] --> Open\\nOpen --> Closed: Archive\\nClosed --> [*]\"\n    }\n  }\n}\n```\n"
+      },
+      "props": [
+        {
+          "name": "copiedLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "copied-label",
+          "reflectToAttr": false,
+          "docs": "Announcement after copying the source.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Copied'"
+            }
+          ],
+          "default": "'Copied'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "copyErrorLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "copy-error-label",
+          "reflectToAttr": false,
+          "docs": "Announcement when copying the source fails.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "\"Couldn't copy source\""
+            }
+          ],
+          "default": "\"Couldn't copy source\"",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "copyLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "copy-label",
+          "reflectToAttr": false,
+          "docs": "Accessible name of the source copy action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Copy source'"
+            }
+          ],
+          "default": "'Copy source'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "description",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "description",
+          "reflectToAttr": false,
+          "docs": "Required visible description and accessible image description.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "diagramLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "diagram-label",
+          "reflectToAttr": false,
+          "docs": "Text of the choice that shows the drawing.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Diagram'"
+            }
+          ],
+          "default": "'Diagram'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "downloadLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "download-label",
+          "reflectToAttr": false,
+          "docs": "Text of the SVG download action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Download SVG'"
+            }
+          ],
+          "default": "'Download SVG'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "errorLineLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "error-line-label",
+          "reflectToAttr": false,
+          "docs": "Line-number label for a syntax error. Use {line} for the one-based line number.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Line {line}'"
+            }
+          ],
+          "default": "'Line {line}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "heading",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "heading",
+          "reflectToAttr": false,
+          "docs": "Required visible heading and accessible image name.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "invalidSourceLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "invalid-source-label",
+          "reflectToAttr": false,
+          "docs": "Error shown when diagram syntax is unsupported or incomplete.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Unsupported or incomplete diagram syntax.'"
+            }
+          ],
+          "default": "'Unsupported or incomplete diagram syntax.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "missingMetadataLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "missing-metadata-label",
+          "reflectToAttr": false,
+          "docs": "Error shown when the heading or description is blank.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Provide a diagram heading and description.'"
+            }
+          ],
+          "default": "'Provide a diagram heading and description.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "source",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "source",
+          "reflectToAttr": false,
+          "docs": "Diagram source. If unset, direct text nodes supply the source in authored HTML.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "sourceLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "source-label",
+          "reflectToAttr": false,
+          "docs": "Text of the choice that shows the original source.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Source'"
+            }
+          ],
+          "default": "'Source'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "sourceLimitLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "source-limit-label",
+          "reflectToAttr": false,
+          "docs": "Error shown when the source exceeds the overall input limit.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'The diagram source is too long.'"
+            }
+          ],
+          "default": "'The diagram source is too long.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "view",
+          "type": "\"diagram\" | \"source\"",
+          "complexType": {
+            "original": "KiDiagramView",
+            "resolved": "\"diagram\" | \"source\"",
+            "references": {
+              "KiDiagramView": {
+                "location": "local",
+                "path": "src/components/ki-diagram/ki-diagram.tsx",
+                "id": "src/components/ki-diagram/ki-diagram.tsx::KiDiagramView"
+              }
+            }
+          },
+          "mutable": true,
+          "attr": "view",
+          "reflectToAttr": true,
+          "docs": "Visible view. The reflected value updates when a reader selects a view.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'diagram'"
+            }
+          ],
+          "default": "'diagram'",
+          "values": [
+            {
+              "value": "diagram",
+              "type": "string"
+            },
+            {
+              "value": "source",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "viewLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "view-label",
+          "reflectToAttr": false,
+          "docs": "Accessible name of the view selector.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Show'"
+            }
+          ],
+          "default": "'Show'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [],
+      "listeners": [],
+      "styles": [],
+      "slots": [
+        {
+          "name": "",
+          "docs": "Plain diagram text used when source is unset. Escape markup in HTML."
+        }
+      ],
+      "parts": [
+        {
+          "name": "description",
+          "docs": "Visible image description."
+        },
+        {
+          "name": "diagram",
+          "docs": "The SVG image."
+        },
+        {
+          "name": "error",
+          "docs": "Inline error alert."
+        },
+        {
+          "name": "footer",
+          "docs": "Row containing the download action."
+        },
+        {
+          "name": "frame",
+          "docs": "Card surface and its border radius and padding."
+        },
+        {
+          "name": "header",
+          "docs": "Heading, description and view selector."
+        },
+        {
+          "name": "heading",
+          "docs": "Visible image heading."
+        },
+        {
+          "name": "source",
+          "docs": "Frame containing the copyable source text."
+        },
+        {
+          "name": "viewport",
+          "docs": "Keyboard-scrollable drawing area."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [
+        "ki-segmented-control",
+        "ki-segment",
+        "ki-code-block",
+        "ki-button",
+        "ki-icon"
+      ],
+      "dependencyGraph": {
+        "ki-diagram": [
+          "ki-segmented-control",
+          "ki-segment",
+          "ki-code-block",
+          "ki-button",
+          "ki-icon"
+        ],
+        "ki-code-block": [
+          "ki-copy-button"
+        ],
+        "ki-copy-button": [
+          "ki-icon"
+        ]
+      },
+      "cssProperties": [
+        {
+          "name": "--ki-density-space-scale",
+          "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
+          "default": "var(--ki-scale-unit)"
+        },
+        {
+          "name": "--ki-diagram-bg",
+          "description": "Frame surface.",
+          "default": "var(--ki-card-bg)"
+        },
+        {
+          "name": "--ki-diagram-border-color",
+          "description": "Frame hairline color.",
+          "default": "var(--ki-card-border-color)",
+          "material3Default": "var(--ki-card-outlined-border)"
+        },
+        {
+          "name": "--ki-diagram-border-width",
+          "description": "Frame hairline width.",
+          "default": "var(--ki-card-border-width)",
+          "material3Default": "var(--ki-card-outlined-border-width)"
+        },
+        {
+          "name": "--ki-diagram-dash",
+          "description": "Dash and gap length.",
+          "default": "var(--ki-space-xs)"
+        },
+        {
+          "name": "--ki-diagram-decision-bg",
+          "description": "Decision node fill.",
+          "default": "var(--ki-card-filled-bg)"
+        },
+        {
+          "name": "--ki-diagram-description-color",
+          "description": "Supporting text color.",
+          "default": "var(--ki-text-med-em)"
+        },
+        {
+          "name": "--ki-diagram-description-gap",
+          "description": "Gap below the heading.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-diagram-description-line-height",
+          "description": "Description line height.",
+          "default": "var(--ki-typography-line-height-para)"
+        },
+        {
+          "name": "--ki-diagram-description-size",
+          "description": "Description and node label size.",
+          "default": "var(--ki-typography-size-body-1)"
+        },
+        {
+          "name": "--ki-diagram-edge-color",
+          "description": "Connector and edge label color.",
+          "default": "var(--ki-text-med-em)"
+        },
+        {
+          "name": "--ki-diagram-edge-label-size",
+          "description": "Edge label size.",
+          "default": "var(--ki-typography-size-overline)"
+        },
+        {
+          "name": "--ki-diagram-emphasis-weight",
+          "description": "Title and label weight.",
+          "default": "var(--ki-typography-weight-body-semibold)"
+        },
+        {
+          "name": "--ki-diagram-error-bg",
+          "description": "Inline error surface.",
+          "default": "var(--ki-surface-danger-tint)"
+        },
+        {
+          "name": "--ki-diagram-error-fg",
+          "description": "Inline error text.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-diagram-fg",
+          "description": "Frame text.",
+          "default": "var(--ki-card-fg)"
+        },
+        {
+          "name": "--ki-diagram-font-family",
+          "description": "Diagram and frame typeface.",
+          "default": "var(--ki-typography-family-body)"
+        },
+        {
+          "name": "--ki-diagram-gap",
+          "description": "Gap between frame regions.",
+          "default": "var(--ki-card-gap)",
+          "material3Default": "var(--ki-space-xl)"
+        },
+        {
+          "name": "--ki-diagram-header-basis",
+          "description": "Preferred minimum heading width.",
+          "default": "var(--ki-space-26xl)"
+        },
+        {
+          "name": "--ki-diagram-heading-line-height",
+          "description": "Heading line height.",
+          "default": "var(--ki-space-6xl)"
+        },
+        {
+          "name": "--ki-diagram-heading-size",
+          "description": "Heading size.",
+          "default": "var(--ki-typography-size-body-2)"
+        },
+        {
+          "name": "--ki-diagram-label-halo",
+          "description": "Edge label outline.",
+          "default": "var(--ki-size-border-medium)"
+        },
+        {
+          "name": "--ki-diagram-node-bg",
+          "description": "Standard node fill.",
+          "default": "var(--ki-card-bg)"
+        },
+        {
+          "name": "--ki-diagram-node-border",
+          "description": "Node boundary color.",
+          "default": "var(--ki-outline-control)"
+        },
+        {
+          "name": "--ki-diagram-node-fg",
+          "description": "Standard node text.",
+          "default": "var(--ki-card-fg)"
+        },
+        {
+          "name": "--ki-diagram-node-radius",
+          "description": "Node corner radius.",
+          "default": "var(--ki-button-md-radius)"
+        },
+        {
+          "name": "--ki-diagram-padding",
+          "description": "Frame padding.",
+          "default": "var(--ki-space-5xl)"
+        },
+        {
+          "name": "--ki-diagram-radius",
+          "description": "Frame corner radius.",
+          "default": "var(--ki-card-radius)"
+        },
+        {
+          "name": "--ki-diagram-start-bg",
+          "description": "Start node fill.",
+          "default": "var(--ki-surface-primary-low-em)"
+        },
+        {
+          "name": "--ki-diagram-start-fg",
+          "description": "Start node text.",
+          "default": "var(--ki-text-primary-on-primary-light)"
+        },
+        {
+          "name": "--ki-diagram-stroke-base",
+          "description": "Twice the diagram stroke width.",
+          "default": "var(--ki-size-border-medium)"
+        },
+        {
+          "name": "--ki-diagram-text-weight",
+          "description": "Supporting text weight.",
+          "default": "var(--ki-typography-weight-body-medium)"
+        },
+        {
+          "name": "--ki-diagram-viewport-max-block-size",
+          "description": "Maximum visible drawing height.",
+          "default": "var(--ki-size-surface-sm)"
+        },
+        {
+          "name": "--ki-focus-ring-color",
+          "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+          "default": "light-dark(#bb4e2a,#c5735a)",
+          "material3Default": "var(--ki-outline-primary-high-em)"
+        },
+        {
+          "name": "--ki-focus-ring-offset",
+          "description": "Gap between a focusable component and its keyboard focus ring.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-focus-ring-width",
+          "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+          "default": "var(--ki-space-xxs)"
+        }
+      ]
+    },
+    {
       "filePath": "src/components/ki-dialog/ki-dialog.tsx",
       "encapsulation": "shadow",
       "tag": "ki-dialog",
@@ -24673,6 +25450,7 @@
         "ki-copy-button",
         "ki-date-picker",
         "ki-details",
+        "ki-diagram",
         "ki-dialog",
         "ki-drawer",
         "ki-empty-state",
@@ -24732,6 +25510,9 @@
           "ki-icon"
         ],
         "ki-details": [
+          "ki-icon"
+        ],
+        "ki-diagram": [
           "ki-icon"
         ],
         "ki-dialog": [
@@ -42165,9 +42946,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-diagram"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-diagram": [
+          "ki-segment"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-control-offset",
@@ -42498,9 +43285,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-diagram"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-diagram": [
+          "ki-segmented-control"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-space-scale",
@@ -59219,6 +60012,11 @@
       "declaration": "export interface KiDetailsToggleDetail {\n  open: boolean;\n}",
       "docstring": "The resulting open state of a native disclosure.",
       "path": "src/components/ki-details/ki-details.tsx"
+    },
+    "src/components/ki-diagram/ki-diagram.tsx::KiDiagramView": {
+      "declaration": "export type KiDiagramView = 'diagram' | 'source';",
+      "docstring": "",
+      "path": "src/components/ki-diagram/ki-diagram.tsx"
     },
     "src/components/ki-dialog/ki-dialog.tsx::KiDialogCloseDetail": {
       "declaration": "export interface KiDialogCloseDetail {\n  /** Dismissal path: programmatic, Escape, opt-in backdrop, or an invoker command. The fullscreen close button uses `method`. */\n  reason: KiDialogCloseReason;\n}",

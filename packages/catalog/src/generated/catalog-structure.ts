@@ -692,6 +692,33 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
+    "ki-diagram": {
+      "description": "",
+      "events": {},
+      "props": {
+        "copied-label": {"type":"string","description":"","default":"Copied"},
+        "copy-error-label": {"type":"string","description":"","default":"Couldn't copy source"},
+        "copy-label": {"type":"string","description":"","default":"Copy source"},
+        "description": {"type":"string","description":"","required":true},
+        "diagram-label": {"type":"string","description":"","default":"Diagram"},
+        "download-label": {"type":"string","description":"","default":"Download SVG"},
+        "error-line-label": {"type":"string","description":"","default":"Line {line}"},
+        "heading": {"type":"string","description":"","required":true},
+        "invalid-source-label": {"type":"string","description":"","default":"Unsupported or incomplete diagram syntax."},
+        "missing-metadata-label": {"type":"string","description":"","default":"Provide a diagram heading and description."},
+        "source": {"type":"string","description":"","required":true},
+        "source-label": {"type":"string","description":"","default":"Source"},
+        "source-limit-label": {"type":"string","description":"","default":"The diagram source is too long."},
+        "view": {"type":"enum","values":["diagram","source"],"description":"","default":"diagram"},
+        "view-label": {"type":"string","description":"","default":"Show"}
+      },
+      "slots": {
+        "": ""
+      },
+      "tag": "ki-diagram",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
     "ki-dialog": {
       "description": "",
       "events": {
