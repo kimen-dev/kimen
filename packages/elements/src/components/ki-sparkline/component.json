@@ -1,5 +1,48 @@
 {
-  "barePage": { "keyboardPressed": false },
-  "pointer": { "hoverWitness": false },
-  "catalog": true
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  },
+  "catalog": true,
+  "sizeBudget": {
+    "mcpApps": {
+      "raw": 3407,
+      "gzip": 968,
+      "brotli": 702
+    },
+    "mcpAppsData": {
+      "raw": 226,
+      "gzip": 57
+    },
+    "mcpAppsForm": {
+      "raw": 226,
+      "gzip": 60,
+      "brotli": 33
+    },
+    "mcpServer": {
+      "raw": 5845,
+      "gzip": 1365,
+      "brotli": 1127
+    },
+    "genuiHost": {
+      "raw": 565,
+      "gzip": 77,
+      "brotli": 56
+    },
+    "tokenStylesheets": {
+      "onmars": 27
+    },
+    "marginal": {
+      "brotli": 1185
+    },
+    "worstCase": {
+      "brotli": 7666
+    },
+    "fullSheetPages": {
+      "button": 35,
+      "tenComponents": 35
+    }
+  }
 }
