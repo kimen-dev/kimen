@@ -44,19 +44,26 @@ export default defineConfig({
           await frame.evaluate(
             await readFile(requireElements.resolve('axe-core/axe.min.js'), 'utf8'),
           );
-          return frame.evaluate(async () => {
-            const { axe } = window as Window & {
-              axe?: {
-                run(): Promise<{ violations: { id: string; nodes: { target: unknown }[] }[] }>;
+          // Card entrance opacity lowers the apparent contrast of the fields
+          // inside it. Audit the resting colors, as the elements contract does.
+          await page.emulateMedia({ reducedMotion: 'reduce' });
+          try {
+            return await frame.evaluate(async () => {
+              const { axe } = window as Window & {
+                axe?: {
+                  run(): Promise<{ violations: { id: string; nodes: { target: unknown }[] }[] }>;
+                };
               };
-            };
-            if (axe === undefined) throw new Error('axe did not load');
-            const { violations } = await axe.run();
-            return violations.map(({ id, nodes }) => ({
-              id,
-              targets: nodes.map(({ target }) => target),
-            }));
-          });
+              if (axe === undefined) throw new Error('axe did not load');
+              const { violations } = await axe.run();
+              return violations.map(({ id, nodes }) => ({
+                id,
+                targets: nodes.map(({ target }) => target),
+              }));
+            });
+          } finally {
+            await page.emulateMedia({ reducedMotion: 'no-preference' });
+          }
         }),
         // `null` restores the suite baseline (no-preference), never the
         // machine's own Reduce Motion setting: the elements harness rule.
