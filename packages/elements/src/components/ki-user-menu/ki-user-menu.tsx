@@ -283,26 +283,27 @@ export class KiUserMenu {
       : this.menuLabel;
     return (
       <div>
-        <button
-          type="button"
-          part="trigger"
-          tabIndex={0}
-          aria-label={initials ? `${triggerLabel}, ${initials}` : triggerLabel}
-          aria-haspopup="menu"
-          aria-expanded={String(this.open)}
-          aria-controls="account-menu"
-          ref={(element) => {
-            this.trigger = element;
-          }}
-          onClick={() => {
-            this.open = !this.open;
-          }}
-          onKeyDown={this.onTriggerKeyDown}
-          onKeyUp={releaseKeyboardPress}
-          onBlur={endKeyboardPress}
-        >
+        <div class="avatar-trigger">
+          <button
+            type="button"
+            part="trigger"
+            tabIndex={0}
+            aria-label={initials ? `${triggerLabel}, ${initials}` : triggerLabel}
+            aria-haspopup="menu"
+            aria-expanded={String(this.open)}
+            aria-controls="account-menu"
+            ref={(element) => {
+              this.trigger = element;
+            }}
+            onClick={() => {
+              this.open = !this.open;
+            }}
+            onKeyDown={this.onTriggerKeyDown}
+            onKeyUp={releaseKeyboardPress}
+            onBlur={endKeyboardPress}
+          />
           <ki-avatar size="sm" {...(src ? { src } : {})} initials={initials} aria-hidden="true" />
-        </button>
+        </div>
         <div
           part="panel"
           popover="manual"

@@ -185,6 +185,8 @@ it('S10: dismisses the tour before its modal when Escape is pressed on the spotl
   modal.open = true;
   const target = page.getByRole('button', { name: 'Modal target' });
   await expect.element(target).toBeVisible();
+  // The dialog starts at opacity zero, which Playwright still considers visible.
+  await expect.poll(() => target.query()?.checkVisibility({ opacityProperty: true })).toBe(true);
   tour.steps = [{ target: 'modal-target', heading: 'Tour target', body: 'Instructions' }];
   tour.open = true;
   const panel = page.getByRole('dialog', { name: 'Tour target' });

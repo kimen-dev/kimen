@@ -217,8 +217,7 @@ it('marks original matching text without interpreting command labels as HTML', a
   palette.open = true;
   await combobox().fill('set');
   const option = page.getByRole('option', { name: '<b>Sét</b>tings' });
-  await expect.element(option).toBeVisible();
-  expect(option.element().querySelector('mark')?.textContent).toBe('Sét');
+  await expect.poll(() => option.query()?.querySelector('mark')?.textContent).toBe('Sét');
   expect(option.element().querySelector('b')).toBeNull();
 });
 

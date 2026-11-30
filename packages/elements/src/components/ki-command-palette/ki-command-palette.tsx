@@ -1,3 +1,4 @@
+import '../../../icons/corner-down-left.js';
 import '../../../icons/search.js';
 import {
   Component,
@@ -437,7 +438,9 @@ export class KiCommandPalette {
             {this.moveLabel}
           </span>
           <span>
-            {this.keys('↵')}
+            <kbd part="key">
+              <ki-icon name="corner-down-left" />
+            </kbd>
             {this.runLabel}
           </span>
           <span>
