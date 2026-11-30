@@ -80,7 +80,7 @@ describe('Application shell and filter bar in the guarded catalog', () => {
     expect(onAction).toHaveBeenCalledTimes(1);
     const payload = onAction.mock.calls[0]?.[0].data['value'];
     expect(payload).toBeTypeOf('string');
-    expect(JSON.parse(String(payload))).toEqual(value);
+    expect(typeof payload === 'string' && JSON.parse(payload)).toEqual(value);
   });
 
   it.each([

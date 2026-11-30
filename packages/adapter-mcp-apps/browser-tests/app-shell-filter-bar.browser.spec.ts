@@ -76,7 +76,7 @@ it('dispatches the live shell and filter states after operating the real compone
   expect(onAction.mock.calls[0]?.[0].data['collapsed']).toBe(true);
   const payload = onAction.mock.calls[1]?.[0].data['value'];
   expect(payload).toBeTypeOf('string');
-  expect(JSON.parse(String(payload))).toEqual({
+  expect(typeof payload === 'string' && JSON.parse(payload)).toEqual({
     search: 'logs',
     timeRange: '',
     status: 'failed',
