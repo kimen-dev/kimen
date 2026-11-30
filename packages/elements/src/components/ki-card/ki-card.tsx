@@ -66,7 +66,7 @@ function hasAssignedContent(slot: HTMLSlotElement): boolean {
  *
  * @slot media - Leading visual region for an image, video or illustration.
  * For static pages, search engines and agents, use a direct `<a slot="header" href="/project">Project</a>`.
- * The native link covers the card surface and secondary controls go in the footer.
+ * Plain surface clicks follow the link. Body text remains selectable and footer controls act independently.
  * The authored anchor owns navigation and current state, taking precedence over href and interactive.
  *
  * @slot header - Title region. Use one direct native anchor for static navigation or one text heading when generating the trigger.
@@ -218,15 +218,20 @@ export class KiCard {
     if (event.defaultPrevented) {
       return;
     }
-    const trigger = this.host.shadowRoot?.querySelector<HTMLAnchorElement | HTMLButtonElement>(
-      '[part="trigger"]',
-    );
+    const trigger = this.authored
+      ? anchorChild(this.host, 'header')
+      : this.host.shadowRoot?.querySelector<HTMLAnchorElement | HTMLButtonElement>(
+          '[part="trigger"]',
+        );
     if (!trigger) {
       return;
     }
 
     const path = event.composedPath();
     const fromTitle = path.includes(trigger);
+    if (this.authored && fromTitle) {
+      return;
+    }
     if (!fromTitle) {
       // The visible regions sit above the stretched trigger so native
       // selection and controls get the original pointer event.
@@ -253,10 +258,12 @@ export class KiCard {
     if (trigger instanceof HTMLButtonElement) {
       this.kiActivate.emit();
     } else if (!fromTitle) {
-      // Let the native link resolve the URL against the document's base.
-      // This click stays inside the shadow root. The original surface click
-      // is the only click the surrounding page receives.
-      trigger.dispatchEvent(new MouseEvent('click', { cancelable: true }));
+      if (this.authored) {
+        trigger.click();
+      } else {
+        // Keep delegated clicks on generated links inside the shadow root.
+        trigger.dispatchEvent(new MouseEvent('click', { cancelable: true }));
+      }
     }
   };
 
@@ -314,7 +321,7 @@ export class KiCard {
         data-clickable={primaryTitle || this.authored ? '' : undefined}
         data-generated-trigger={primaryTitle ? '' : undefined}
         data-focus-visible={this.authoredFocusVisible ? '' : undefined}
-        {...(primaryTitle ? { onClick: this.activateSurface } : {})}
+        {...(primaryTitle || this.authored ? { onClick: this.activateSurface } : {})}
       >
         {this.region('media', 'media')}
         {this.region('header', 'header', primaryTitle)}

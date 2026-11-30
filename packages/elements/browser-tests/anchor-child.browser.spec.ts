@@ -410,16 +410,58 @@ for (const testCase of cases) {
   });
 }
 
+it('S10 selects authored card body text and follows the link once on a plain click', async () => {
+  const fixture = await mount(`
+    <ki-card>
+      <a slot="header" href="#authored-card-project">Project</a>
+      <p>Read the project overview here.</p>
+    </ki-card>`);
+  const link = anchorIn(fixture, '#authored-card-project');
+  const paragraph = page.getByText('Read the project overview here.', { exact: true }).element();
+  const followed = vi.fn();
+  link.addEventListener('click', followed);
+  const startUrl = location.href;
+  const range = document.createRange();
+  range.selectNodeContents(paragraph);
+  const line = range.getClientRects()[0];
+  if (!line) throw new Error('Card body text did not render');
+  const block = paragraph.getBoundingClientRect();
+  const y = line.top - block.top + line.height / 2;
+  const start = { x: line.left - block.left + 1, y };
+  const end = { x: line.right - block.left - 1, y };
+  try {
+    await userEvent.pointer([
+      { target: paragraph, coords: start, keys: '[MouseLeft>]' },
+      { target: paragraph, coords: end },
+      { target: paragraph, coords: end, keys: '[/MouseLeft]' },
+    ]);
+    expect(document.getSelection()?.toString()).toContain('project overview');
+    expect(followed).not.toHaveBeenCalled();
+    expect(location.href).toBe(startUrl);
+
+    document.getSelection()?.removeAllRanges();
+    await page.elementLocator(paragraph).click({ position: start });
+    await expect.poll(() => location.hash).toBe('#authored-card-project');
+    expect(followed).toHaveBeenCalledTimes(1);
+  } finally {
+    document.getSelection()?.removeAllRanges();
+    if (location.href !== startUrl) history.replaceState(history.state, '', startUrl);
+  }
+});
+
 it('S15 activates a footer button without following the authored card link', async () => {
   const fixture = await mount(`
     <ki-card>
       <a slot="header" href="#project">Project</a>
+      <p>Read the project overview here.</p>
       <button slot="footer" type="button">Bookmark</button>
     </ki-card>`);
   const card = partIn(fixture, 'ki-card', 'card');
   const button = page.getByRole('button', { name: 'Bookmark' }).element();
   const bookmark = vi.fn();
+  const followed = vi.fn();
   button.addEventListener('click', bookmark);
+  anchorIn(fixture, '#project').addEventListener('click', followed);
   const startUrl = location.href;
   const bounds = card.getBoundingClientRect();
   const target = button.getBoundingClientRect();
@@ -431,6 +473,7 @@ it('S15 activates a footer button without following the authored card link', asy
       },
     });
     expect(bookmark).toHaveBeenCalledTimes(1);
+    expect(followed).not.toHaveBeenCalled();
     expect(location.href).toBe(startUrl);
   } finally {
     if (location.href !== startUrl) history.replaceState(history.state, '', startUrl);

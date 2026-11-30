@@ -1706,7 +1706,7 @@ and keep secondary controls in their own slot content.
 
 ## Native links for static pages
 
-Use the authored anchor for static pages, search engines, and agents that read HTML. Put one direct anchor in the header slot. After registration, it stretches over the card, including the body text. Place independent controls in the footer. The anchor owns its name, destination and current state. The card’s `href` and `interactive` are superseded. A card with an `href` attribute and a text heading links after registration.
+Use the authored anchor for static pages, search engines, and agents that read HTML. Put one direct anchor in the header slot. After registration, a plain click on the card follows the link. Readers can select body text and use footer controls independently. The anchor owns its name, destination and current state. The card’s `href` and `interactive` are superseded. A card with an `href` attribute and a text heading links after registration.
 
 Put native link attributes such as `target`, `rel` and `download` on the anchor itself.
 
@@ -1737,7 +1737,7 @@ Slots:
 - (default): Body region for supporting text or arbitrary composed content.
 - `footer`: Closing region for actions such as `ki-button`; no dedicated actions slot exists in v1.
 - `header`: Title region. Use one direct native anchor for static navigation or one text heading when generating the trigger.
-- `media`: Leading visual region for an image, video or illustration. For static pages, search engines and agents, use a direct `<a slot="header" href="/project">Project</a>`. The native link covers the card surface and secondary controls go in the footer. The authored anchor owns navigation and current state, taking precedence over href and interactive.
+- `media`: Leading visual region for an image, video or illustration. For static pages, search engines and agents, use a direct `<a slot="header" href="/project">Project</a>`. Plain surface clicks follow the link. Body text remains selectable and footer controls act independently. The authored anchor owns navigation and current state, taking precedence over href and interactive.
 
 Parts:
 - `body`: Body region wrapper around the default slot.

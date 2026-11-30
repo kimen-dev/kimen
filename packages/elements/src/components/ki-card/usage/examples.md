@@ -48,7 +48,7 @@ and keep secondary controls in their own slot content.
 
 ## Native links for static pages
 
-Use the authored anchor for static pages, search engines, and agents that read HTML. Put one direct anchor in the header slot. After registration, it stretches over the card, including the body text. Place independent controls in the footer. The anchor owns its name, destination and current state. The card’s `href` and `interactive` are superseded. A card with an `href` attribute and a text heading links after registration.
+Use the authored anchor for static pages, search engines, and agents that read HTML. Put one direct anchor in the header slot. After registration, a plain click on the card follows the link. Readers can select body text and use footer controls independently. The anchor owns its name, destination and current state. The card’s `href` and `interactive` are superseded. A card with an `href` attribute and a text heading links after registration.
 
 Put native link attributes such as `target`, `rel` and `download` on the anchor itself.
 

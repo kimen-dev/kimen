@@ -636,7 +636,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "": "Body region for supporting text or arbitrary composed content.";
         readonly footer: "Closing region for actions such as `ki-button`; no dedicated actions slot exists in v1.";
         readonly header: "Title region. Use one direct native anchor for static navigation or one text heading when generating the trigger.";
-        readonly media: "Leading visual region for an image, video or illustration.\nFor static pages, search engines and agents, use a direct `<a slot=\"header\" href=\"/project\">Project</a>`.\nThe native link covers the card surface and secondary controls go in the footer.\nThe authored anchor owns navigation and current state, taking precedence over href and interactive.";
+        readonly media: "Leading visual region for an image, video or illustration.\nFor static pages, search engines and agents, use a direct `<a slot=\"header\" href=\"/project\">Project</a>`.\nPlain surface clicks follow the link. Body text remains selectable and footer controls act independently.\nThe authored anchor owns navigation and current state, taking precedence over href and interactive.";
       };
       readonly tag: "ki-card";
       readonly whenNotToUse: "as a form field, fieldset, page landmark, section replacement\nor nested card. Use a standalone button or link for a control without\nsupporting content.";

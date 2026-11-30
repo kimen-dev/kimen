@@ -6471,7 +6471,7 @@
             },
             {
               "name": "media",
-              "description": "Leading visual region for an image, video or illustration.\nFor static pages, search engines and agents, use a direct `<a slot=\"header\" href=\"/project\">Project</a>`.\nThe native link covers the card surface and secondary controls go in the footer.\nThe authored anchor owns navigation and current state, taking precedence over href and interactive."
+              "description": "Leading visual region for an image, video or illustration.\nFor static pages, search engines and agents, use a direct `<a slot=\"header\" href=\"/project\">Project</a>`.\nPlain surface clicks follow the link. Body text remains selectable and footer controls act independently.\nThe authored anchor owns navigation and current state, taking precedence over href and interactive."
             }
           ],
           "cssParts": [

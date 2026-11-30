@@ -97,13 +97,13 @@ slot[name="header"]::slotted(a[href]) {
 }
 
 slot[name="header"]::slotted(a[href]) {
-  --_ki-card-link-layer: 0;
+  --_ki-card-link-layer: -1;
 
   font-weight: bold;
 }
 
 /* CSS Scoping allows tree-abiding pseudo-elements after ::slotted().
-   The stretched pseudo-element gives the whole surface native hit testing. */
+   The stretched pseudo-element covers the space around the card regions. */
 [part="trigger"]::after,
 /* stylelint-disable-next-line selector-no-invalid */
 slot[name="header"]::slotted(a[href])::after {
@@ -159,11 +159,6 @@ slot[name="media"]::slotted(video) {
 
 [part="footer"] {
   padding-inline: var(--_ki-card-footer-padding);
-}
-
-[data-clickable]:not([data-generated-trigger]) [part="footer"] {
-  position: relative;
-  z-index: 1;
 }
 
 /* Reduced motion skips transitions and entrance animation while applying every end state. */

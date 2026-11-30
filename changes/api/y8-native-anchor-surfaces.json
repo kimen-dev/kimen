@@ -8,7 +8,7 @@
     "/packages/@kimen~1elements/components/ki-card/attributes/href": "bbb679ac3bcddc1743d6b4618d47fa3f174211ac2247ad616bbef71d3229a275",
     "/packages/@kimen~1elements/components/ki-card/properties/href": "bbb679ac3bcddc1743d6b4618d47fa3f174211ac2247ad616bbef71d3229a275",
     "/packages/@kimen~1elements/components/ki-card/slots/header/description": "65f1d226b1b98ba6e52f8fc18b6507368fed450639d508490a4c83c5a10479f9",
-    "/packages/@kimen~1elements/components/ki-card/slots/media/description": "39dbcc987aacda9326a6905110ba65ec7c20ac56d1b7715c2261574e0a767ca5",
+    "/packages/@kimen~1elements/components/ki-card/slots/media/description": "fd0abdf0002bdc5780b02058e0c823392da042dcac9eefb564fbc436034ab6d9",
     "/packages/@kimen~1elements/components/ki-fab-menu-item/attributes/href": "6573fa1ef6e6968cdcd47a9e7ff3e3e85805044aa712abd4a70c71780e75f232",
     "/packages/@kimen~1elements/components/ki-fab-menu-item/properties/href": "6573fa1ef6e6968cdcd47a9e7ff3e3e85805044aa712abd4a70c71780e75f232",
     "/packages/@kimen~1elements/components/ki-fab-menu-item/slots/": "2ec67754146580e2a035d571e42c5b43d1e999f1ca936579669ef6cecf1585b4",
@@ -52,7 +52,7 @@
     "@kimen/elements",
     "@kimen/tokens"
   ],
-  "reason": "Author native anchors for card, step, pagination, FAB, menu item and source. Restore browser focus and press feedback and keep card footer controls operable.",
+  "reason": "Author native anchors for card, step, pagination, FAB, menu item and source. Restore browser focus and press feedback, with selectable card body text and independent footer controls.",
   "release": "major",
   "schemaVersion": 2
 }
