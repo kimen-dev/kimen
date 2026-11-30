@@ -195,6 +195,7 @@ export function parseInline(
   references: ReadonlyMap<string, MarkdownReference>,
   depth = 0,
   inLink = false,
+  normalizeCode = (text: string): string => text.replaceAll('\n', ' '),
 ): MarkdownInline[] {
   if (depth >= MAX_DEPTH) return [{ type: 'text', text: source }];
   const root: Span = { mark: '', tokens: [] };
@@ -219,7 +220,7 @@ export function parseInline(
       const end = codeEnd(source, start, mark);
       if (end < 0) appendText(current.tokens, mark);
       else {
-        let text = source.slice(start, end).replaceAll('\n', ' ');
+        let text = normalizeCode(source.slice(start, end));
         if (text.startsWith(' ') && text.endsWith(' ') && text.trim()) text = text.slice(1, -1);
         current.tokens.push({ type: 'codespan', text });
         start = syntax.lastIndex = end + mark.length;
@@ -235,7 +236,7 @@ export function parseInline(
         current.tokens.push({
           ...link.reference,
           type: image ? 'image' : 'link',
-          tokens: parseInline(link.label, references, depth + 1, inLink || !image),
+          tokens: parseInline(link.label, references, depth + 1, inLink || !image, normalizeCode),
         });
         start = syntax.lastIndex = link.end;
       }

@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   type Block,
+  caret,
   documentText,
   EditorHistory,
+  linkSpan,
   markSelection,
   replaceSelection,
+  runAt,
+  splitBlock,
   type Span,
 } from './editor-model';
 import {
@@ -100,6 +104,42 @@ describe('rich text value', () => {
     expect(toHtml(fromMarkdown('<img src=x>', linkDestination))).toBe('<p>&lt;img src=x&gt;</p>');
   });
 
+  it('reloads combined bold and italic in the middle of a word', () => {
+    const bold = markSelection([paragraph('Example')], span(2, 4), 'bold', true);
+    const blocks = markSelection(bold, span(2, 4), 'italic', true);
+    expect(toHtml(fromMarkdown(toMarkdown(blocks), linkDestination))).toBe(
+      '<p>Ex<strong><em>am</em></strong>ple</p>',
+    );
+  });
+
+  it.each([
+    [
+      { text: 'ex' },
+      { text: 'am', bold: true, italic: true },
+      { text: 'p', bold: true },
+      { text: 'le' },
+    ],
+    [
+      { text: 'ex' },
+      { text: 'a', bold: true },
+      { text: 'mp', bold: true, italic: true },
+      { text: 'le' },
+    ],
+    [{ text: 'ex' }, { text: 'am', bold: true, italic: true, code: true }, { text: 'ple' }],
+    [{ text: 'one' }, { text: '/two', bold: true }, { text: 'three' }],
+  ] as const)('reloads adjoining text and formatted runs (%j)', (...runs) => {
+    const blocks: Block[] = [{ kind: 'p', runs }];
+    expect(toHtml(fromMarkdown(toMarkdown(blocks), linkDestination))).toBe(toHtml(blocks));
+  });
+
+  it.each(['first\nsecond', 'first\\\nsecond', '\nfirst\n'])(
+    'reloads editor line breaks inside code (%j)',
+    (text) => {
+      const blocks: Block[] = [{ kind: 'p', runs: [{ text, code: true }] }];
+      expect(toHtml(fromMarkdown(toMarkdown(blocks), linkDestination))).toBe(toHtml(blocks));
+    },
+  );
+
   it('preserves line breaks inside a quote and escaped backslashes at block boundaries', () => {
     const blocks: Block[] = [
       { kind: 'blockquote', runs: [{ text: 'first\nsecond' }] },
@@ -133,12 +173,74 @@ describe('rich text edit model', () => {
     expect(markSelection(marked, selection, 'bold', undefined)).toEqual(draft);
   });
 
-  it('inserts several blocks between the surviving prefix and suffix', () => {
-    const paste = [paragraph('first'), { kind: 'h2', runs: [{ text: 'second' }] }] as const;
-    const edited = replaceSelection([paragraph('a--z')], span(1, 3), paste);
-    expect(toHtml(edited.blocks)).toBe('<p>afirst</p><h2>secondz</h2>');
-    expect(edited.selection.focus).toEqual({ block: 1, offset: 6 });
-    expect(documentText(edited.blocks)).toBe('afirst\nsecondz');
+  it('merges inline paste into the surrounding paragraph', () => {
+    const edited = replaceSelection([paragraph('a--z')], span(1, 3), [paragraph('first')]);
+    expect(toHtml(edited.blocks)).toBe('<p>afirstz</p>');
+    expect(edited.selection.focus).toEqual({ block: 0, offset: 6 });
+  });
+
+  it.each(['ul', 'ol', 'h2', 'blockquote'] as const)(
+    'preserves pasted %s blocks between the surviving prefix and suffix',
+    (kind) => {
+      const paste: Block[] = [
+        { kind, runs: [{ text: 'First' }] },
+        { kind, runs: [{ text: 'Second' }] },
+      ];
+      const edited = replaceSelection([paragraph('Before --after')], span(7, 9), paste);
+      expect(toHtml(edited.blocks)).toBe('<p>Before </p>' + toHtml(paste) + '<p>after</p>');
+      expect(edited.selection.focus).toEqual({ block: 2, offset: 6 });
+      expect(documentText(edited.blocks)).toBe('Before \nFirst\nSecond\nafter');
+    },
+  );
+
+  it('looks up the actual side of a mark boundary and expands the second adjacent link', () => {
+    const blocks: Block[] = [
+      {
+        kind: 'p',
+        runs: [
+          { text: 'One', href: '/one' },
+          { text: 'Two', href: '/two' },
+          { text: 'Bold', bold: true },
+          { text: 'plain' },
+        ],
+      },
+    ];
+    const start = { block: 0, offset: 3, affinity: 'forward' } as const;
+    expect(runAt(blocks, start)?.href).toBe('/two');
+    const selected = linkSpan(blocks, caret(start));
+    expect(toHtml(markSelection(blocks, selected, 'href', '/updated'))).toBe(
+      '<p><a href="/one">One</a><a href="/updated">Two</a><strong>Bold</strong>plain</p>',
+    );
+    expect(runAt(blocks, { block: 0, offset: 10, affinity: 'forward' })).toEqual({ text: 'plain' });
+  });
+
+  it.each(['ul', 'ol', 'blockquote'] as const)(
+    'deletes the selection on Enter when it begins in an empty %s block',
+    (kind) => {
+      const blocks: Block[] = [{ kind, runs: [] }, paragraph('remove rest')];
+      const edited = splitBlock(blocks, {
+        anchor: { block: 0, offset: 0 },
+        focus: { block: 1, offset: 7 },
+      });
+      expect(documentText(edited.blocks)).toBe('\nrest');
+      expect(edited.selection).toEqual(caret({ block: 1, offset: 0 }));
+      expect(edited.blocks.map((block) => block.kind)).toEqual([kind, kind]);
+    },
+  );
+
+  it('separates undo groups across a caret-only formatting command', () => {
+    const initial = { blocks: [paragraph('')], selection: span(0) };
+    const typed = { blocks: [paragraph('a')], selection: span(1) };
+    const marked = {
+      blocks: [{ kind: 'p', runs: [{ text: 'a' }, { text: 'b', bold: true }] }] as Block[],
+      selection: span(2),
+    };
+    const history = new EditorHistory();
+    history.record(initial, typed.selection, 'insertText');
+    history.endGroup();
+    history.record(typed, marked.selection, 'insertText');
+    expect(history.undo(marked)).toEqual(typed);
+    expect(history.undo(typed)).toEqual(initial);
   });
 
   it('keeps the format of a pasted block when replacing an empty paragraph', () => {

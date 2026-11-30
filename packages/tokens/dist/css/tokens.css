@@ -2646,6 +2646,7 @@
   --ki-rich-text-editor-rest-fg:var(--ki-textarea-rest-fg);
   --ki-rich-text-editor-rest-border:var(--ki-textarea-rest-border);
   --ki-rich-text-editor-divider-color:var(--ki-outline-low-em);
+  --ki-rich-text-editor-quote-divider-color:var(--ki-outline-control);
   --ki-rich-text-editor-inline-code-radius:var(--ki-radius-component-xxs);
   --ki-scroller-thumb-color:var(--ki-inverse-white-alpha-48);
   --ki-scroller-thumb-thickness:var(--ki-space-xs);

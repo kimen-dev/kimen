@@ -2335,6 +2335,7 @@
     ["rich-text-editor-divider-color",41],
     ["rich-text-editor-editable-min-size",10,"rem"],
     ["rich-text-editor-inline-code-radius",10,"px"],
+    ["rich-text-editor-quote-divider-color",9],
     ["rich-text-editor-radius",10,"px"],
     ["rich-text-editor-rest-bg",9],
     ["rich-text-editor-rest-border",9],

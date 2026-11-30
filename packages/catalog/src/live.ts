@@ -878,7 +878,17 @@ function applySet(
       return conflict;
     }
   }
-  for (const [name, value] of Object.entries(op.props)) {
+  // The editor interprets a new source in its current format. Apply those
+  // two attributes in a fixed order before Stencil renders the patched draft.
+  const pairedEditorSource =
+    node.component === 'ki-rich-text-editor' &&
+    Object.hasOwn(op.props, 'format') &&
+    Object.hasOwn(op.props, 'value') &&
+    ownEntry(node.props, 'format') !== ownEntry(op.props, 'format');
+  const writes = Object.entries(op.props);
+  if (pairedEditorSource)
+    writes.sort(([a], [b]) => Number(b === 'format') - Number(a === 'format'));
+  for (const [name, value] of writes) {
     const previous = ownEntry(node.props, name);
     const userState = USER_STATE_PROPS.has(name);
     const overriding = force && ctx.allowUserStateOverride && userState;
@@ -909,7 +919,10 @@ function applySet(
     const current = ownEntry(node.props, name);
     // A native layout element's props are CSSOM layout (spec 037 D4): the
     // whole layout is re-derived and only changed style properties written.
-    if (previous !== current && !writeNativeLayout(element, node.component, node.props)) {
+    if (
+      (previous !== current || (pairedEditorSource && name === 'value')) &&
+      !writeNativeLayout(element, node.component, node.props)
+    ) {
       writeProp(element, node.component, name, current, ctx.dom.dialogIdFor, entry);
     }
     if (overriding) {

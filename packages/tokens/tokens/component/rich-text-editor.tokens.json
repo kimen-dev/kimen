@@ -31,6 +31,13 @@
           "$description": "Toolbar and footer rule."
         }
       },
+      "quote-divider": {
+        "color": {
+          "$type": "color",
+          "$value": "{ki.outline.control}",
+          "$description": "Quote rule."
+        }
+      },
       "inline-code-radius": {
         "$value": "{ki.radius.component.xxs}",
         "$description": "Inline code corner."

@@ -173,11 +173,23 @@ function markdownRuns(tokens: readonly MarkdownInline[], destination: Destinatio
   return runs;
 }
 
+// CommonMark folds newlines in code spans. The editor uses a backslash and
+// newline for an explicit break, with paired backslashes for literal ones.
+function editorCode(source: string): string {
+  return source.replace(/\\*\n/gu, (line) => {
+    const count = line.length - 1;
+    return count % 2 ? '\\'.repeat((count - 1) / 2) + '\n' : line.slice(0, -1) + ' ';
+  });
+}
+
 export function fromMarkdown(source: string, destination: Destination): Block[] {
   const result: Block[] = [];
   let paragraph = '';
   function add(kind: BlockKind, text: string): void {
-    result.push({ kind, runs: markdownRuns(parseInline(text, references), destination) });
+    result.push({
+      kind,
+      runs: markdownRuns(parseInline(text, references, 0, false, editorCode), destination),
+    });
   }
   function flush(): void {
     if (paragraph) add('p', paragraph);
@@ -262,14 +274,14 @@ function groupedRuns(runs: readonly Run[]): Inline[] {
   return root;
 }
 
-function inlineHtml(tokens: readonly Inline[], editing: boolean): string {
+function inlineHtml(tokens: readonly Inline[], skipLinks: boolean): string {
   return tokens
     .map((token) => {
       if (typeof token === 'string') return escapeHtml(token).replaceAll('\n', '<br>');
-      const body = inlineHtml(token.children, editing);
+      const body = inlineHtml(token.children, skipLinks);
       if (token.kind === 'link') {
         const href = escapeHtml(token.href ?? '', true);
-        return `<a href="${href}"${editing ? ' tabindex="-1"' : ''}>${body}</a>`;
+        return `<a href="${href}"${skipLinks ? ' tabindex="-1"' : ''}>${body}</a>`;
       }
       return `<${token.kind}>${body}</${token.kind}>`;
     })
@@ -280,7 +292,7 @@ function isList(kind: BlockKind): boolean {
   return kind === 'ul' || kind === 'ol';
 }
 
-export function toHtml(document: readonly Block[], editing = false): string {
+export function toHtml(document: readonly Block[], editing = false, focusLinks = false): string {
   if (!editing && document.length === 1 && document[0]?.kind === 'p' && !document[0].runs.length)
     return '';
   let html = '';
@@ -292,7 +304,7 @@ export function toHtml(document: readonly Block[], editing = false): string {
       if (list) html += `<${list}>`;
     }
     const tag = list ? 'li' : kind;
-    const body = inlineHtml(groupedRuns(runs), editing);
+    const body = inlineHtml(groupedRuns(runs), editing && !focusLinks);
     const tail = editing && runs.at(-1)?.text.endsWith('\n') ? '<br data-editor-caret="">' : '';
     html += `<${tag}>${body || (editing ? '<br>' : '')}${tail}</${tag}>`;
   }
@@ -305,41 +317,70 @@ function escapeMarkdown(text: string): string {
   );
 }
 
+function markdownBreaks(text: string): string {
+  return text.replaceAll('\n', '\\' + '\n');
+}
+
+function markdownEntity(character: string): string {
+  return `&#${String(character.codePointAt(0))};`;
+}
+
+function markdownPunctuation(character = ''): boolean {
+  return /[!-/:-@[-`{-~]|\p{P}/u.test(character);
+}
+
 function inlineMarkdown(tokens: readonly Inline[], marked = false, tight = false): string {
-  return tokens
-    .map((token, index) => {
-      if (typeof token === 'string') {
-        const text = escapeMarkdown(token);
-        const edge = (character: string) => `&#${String(character.charCodeAt(0))};`;
-        return tight ? text.replace(/^\s|\s$/gu, edge) : text;
-      }
-      if (token.kind === 'code') {
-        const text = token.children.filter((child) => typeof child === 'string').join('');
-        const length = Math.max(
-          0,
-          ...Array.from(text.matchAll(/`+/gu), (match) => match[0].length),
-        );
-        const fence = '`'.repeat(length + 1);
-        const body = /^`|`$|^ .* $/u.test(text) ? ` ${text} ` : text;
-        return fence + body + fence;
-      }
-      const body = inlineMarkdown(
-        token.children,
-        token.kind === 'strong' || marked,
-        token.kind !== 'link',
+  const parts = tokens.map((token, index) => {
+    if (typeof token === 'string') {
+      const text = escapeMarkdown(token);
+      const body = tight ? text.replace(/^\s|\s$/gu, markdownEntity) : text;
+      return markdownBreaks(body);
+    }
+    if (token.kind === 'code') {
+      const text = token.children.filter((child) => typeof child === 'string').join('');
+      const length = Math.max(0, ...Array.from(text.matchAll(/`+/gu), (match) => match[0].length));
+      const fence = '`'.repeat(length + 1);
+      const body = /^`|`$|^ .* $/u.test(text) ? ` ${text} ` : text;
+      return (
+        fence + body.replace(/\\*\n/gu, (line) => '\\'.repeat(line.length * 2 - 1) + '\n') + fence
       );
-      if (token.kind === 'link') {
-        const url = (token.href ?? '').replace(/[& <>]/gu, (character) =>
-          character === '&' ? encodeEntity(character) : encodeURIComponent(character),
-        );
-        return `[${body}](<${url.replaceAll('\\', '\\\\')}>)`;
-      }
-      // Alternate delimiter types where strong and emphasis would touch.
-      const adjacent = [tokens[index - 1], tokens[index + 1]].some(
-        (other) => typeof other === 'object' && (other.kind === 'strong' || other.kind === 'em'),
+    }
+    const onlyChild = token.children.length === 1 ? token.children[0] : undefined;
+    if (token.kind === 'strong' && typeof onlyChild === 'object' && onlyChild.kind === 'em') {
+      return '***' + inlineMarkdown(onlyChild.children, true, true) + '***';
+    }
+    const body = inlineMarkdown(
+      token.children,
+      token.kind === 'strong' || marked,
+      token.kind !== 'link',
+    );
+    if (token.kind === 'link') {
+      const url = (token.href ?? '').replace(/[& <>]/gu, (character) =>
+        character === '&' ? encodeEntity(character) : encodeURIComponent(character),
       );
-      const mark = token.kind === 'strong' ? '**' : marked || adjacent ? '_' : '*';
-      return mark + body + mark;
+      return `[${body}](<${url.replaceAll('\\', '\\\\')}>)`;
+    }
+    // Alternate delimiter types where strong and emphasis would touch.
+    const adjacent = [tokens[index - 1], tokens[index + 1]].some(
+      (other) => typeof other === 'object' && (other.kind === 'strong' || other.kind === 'em'),
+    );
+    const mark = token.kind === 'strong' ? '**' : marked || adjacent ? '_' : '*';
+    return mark + body + mark;
+  });
+  // Entity references supply punctuation beside a delimiter without changing
+  // the displayed text. This lets nested marks touch an ordinary word.
+  return parts
+    .map((part, index) => {
+      if (typeof tokens[index] !== 'string') return part;
+      const opening = /^(\*+|_+)([^\s])/u.exec(parts[index + 1] ?? '');
+      const closing = /([^\s])(\*+|_+)$/u.exec(parts[index - 1] ?? '');
+      if (opening && (opening[1]?.startsWith('_') || markdownPunctuation(opening[2]))) {
+        part = part.replace(/[^\s\p{P}]$/u, markdownEntity);
+      }
+      if (closing && (closing[2]?.startsWith('_') || markdownPunctuation(closing[1]))) {
+        part = part.replace(/^[^\s\p{P}]/u, markdownEntity);
+      }
+      return part;
     })
     .join('');
 }
@@ -349,7 +390,7 @@ export function toMarkdown(document: readonly Block[]): string {
   let previous: BlockKind | undefined;
   let number = 0;
   for (const { kind, runs } of document) {
-    let body = inlineMarkdown(groupedRuns(runs)).replaceAll('\n', '\\' + '\n');
+    let body = inlineMarkdown(groupedRuns(runs));
     if (kind === 'p') body = body.replace(/^(\s*\d{1,9})([.)])(?=\s)/u, '$1\\$2');
     if (previous) markdown += previous === kind && isList(kind) ? '\n' : '\n\n';
     if (kind === 'ol') {

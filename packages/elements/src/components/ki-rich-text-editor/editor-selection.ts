@@ -52,13 +52,21 @@ function pointAt(
   if (!surface.contains(node)) return undefined;
   const from = node.nodeType === 1 ? (node as Element) : node.parentElement;
   const block = blocks.findIndex((candidate) => from && candidate.contains(from));
-  if (block >= 0 && blocks[block]) return { block, offset: offsetAt(blocks[block], node, offset) };
+  const item = blocks[block];
+  if (item) {
+    const forward = node.nodeType === 3 ? offset === 0 : offset < node.childNodes.length;
+    return {
+      block,
+      offset: offsetAt(item, node, offset),
+      affinity: forward ? 'forward' : undefined,
+    };
+  }
   // Native selections can end at a boundary of the editing host or a list.
   const range = surface.ownerDocument.createRange();
   range.setStart(node, offset);
   range.collapse(true);
   for (const [index, item] of blocks.entries()) {
-    if (range.comparePoint(item, 0) >= 0) return { block: index, offset: 0 };
+    if (range.comparePoint(item, 0) >= 0) return { block: index, offset: 0, affinity: 'forward' };
   }
   const last = blocks.at(-1);
   return last
@@ -97,13 +105,20 @@ export function readSelection(surface: HTMLElement): Span | undefined {
     : undefined;
 }
 
-function positionIn(block: HTMLElement, offset: number): [Node, number] {
-  for (const leaf of leaves(block)) {
-    if (leaf.nodeName !== 'BR' && offset <= leafLength(leaf)) return [leaf, Math.max(0, offset)];
+function positionIn(block: HTMLElement, point: Point): [Node, number] {
+  let { offset } = point;
+  const nodes = leaves(block);
+  for (const [index, leaf] of nodes.entries()) {
+    const length = leafLength(leaf);
+    if (
+      leaf.nodeName !== 'BR' &&
+      (offset < length || (offset === length && (!point.affinity || index === nodes.length - 1)))
+    )
+      return [leaf, Math.max(0, offset)];
     if (leaf.nodeName === 'BR' && offset === 0 && leaf.parentNode) {
       return [leaf.parentNode, Array.from(leaf.parentNode.childNodes).indexOf(leaf as ChildNode)];
     }
-    offset -= leafLength(leaf);
+    offset -= length;
   }
   return [block, block.childNodes.length];
 }
@@ -113,8 +128,8 @@ export function writeSelection(surface: HTMLElement, span: Span): void {
   const first = blocks[span.anchor.block] ?? blocks.at(-1);
   const last = blocks[span.focus.block] ?? blocks.at(-1);
   if (!first || !last) return;
-  const anchor = positionIn(first, span.anchor.offset);
-  const focus = positionIn(last, span.focus.offset);
+  const anchor = positionIn(first, span.anchor);
+  const focus = positionIn(last, span.focus);
   selectionFor(surface)?.setBaseAndExtent(...anchor, ...focus);
 }
 

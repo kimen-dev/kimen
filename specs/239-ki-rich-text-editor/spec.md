@@ -48,10 +48,11 @@
 | --- | --- |
 | Label, editable frame, placeholder, focus, help and error | `ki-textarea` |
 | Formatting groups and keyboard movement | `ki-toolbar` |
-| Formatting tools and group dividers | `ki-icon-button` (small quaternary) and `ki-divider` |
-| Text, headings, quote, lists, link and inline code | `ki-markdown` and `ki-link`, using field typography |
+| Formatting tools and group dividers | `ki-icon-button` (small quaternary), `ki-button` selected corners, and `ki-divider` |
+| Text, headings, lists, link and inline code | `ki-markdown` and `ki-link`, using field typography |
+| Quote | `ki-markdown` layout and the `ki-textarea` field outline for a 3:1 quote rule |
 | Format and word count footer | `ki-textarea` supporting text and count |
-| Link editor | `ki-input` and `ki-button` |
+| Link editor | `ki-input` and `ki-button` in the small control scale to keep the inline panel compact |
 
 ## Scenario family coverage
 

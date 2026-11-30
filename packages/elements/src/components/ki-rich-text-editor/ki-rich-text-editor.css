@@ -38,7 +38,7 @@
 }
 
 @media (hover: hover) {
-  [part="field"]:hover {
+  :host(:not(:disabled, [readonly], :state(user-invalid))) [part="field"]:hover {
     --_ki-editor-border: var(--ki-textarea-hover-border);
   }
 }
@@ -77,7 +77,7 @@
   --ki-toolbar-bg-image: var(--ki-surface-image-none);
   --ki-toolbar-backdrop-filter: var(--ki-effect-component-no-backdrop-filter);
   --ki-toolbar-border: var(--ki-surface-transparent);
-  --ki-toolbar-gap: var(--ki-layout-spacing-xxs);
+  --ki-toolbar-gap: var(--ki-layout-spacing-xs);
   --ki-toolbar-padding: var(--ki-layout-spacing-xs);
 
   display: block;
@@ -98,6 +98,9 @@
 }
 
 button {
+  --_ki-editor-button-hover: var(--ki-button-quaternary-neutral-hover-bg);
+  --_ki-editor-button-active: var(--ki-button-quaternary-neutral-active-bg);
+
   display: inline-grid;
   place-items: center;
   min-block-size: max(var(--ki-button-sm-height), var(--ki-density-target-min));
@@ -113,20 +116,22 @@ button {
 }
 
 button:disabled {
+  background-color: var(--ki-button-quaternary-neutral-disabled-bg);
   color: var(--ki-button-quaternary-neutral-disabled-fg);
 }
 
 button:focus-visible {
   outline: var(--ki-textarea-focus-ring-width) solid var(--ki-textarea-focus-ring-color);
   outline-offset: var(--ki-textarea-focus-ring-offset);
+  box-shadow: var(--ki-textarea-focus-ring-shadow);
 }
 
 button:enabled:hover {
-  background-color: var(--ki-button-quaternary-neutral-hover-bg);
+  background-color: var(--_ki-editor-button-hover);
 }
 
 button:enabled:is(:active, [data-ki-pressed]) {
-  background-color: var(--ki-button-quaternary-neutral-active-bg);
+  background-color: var(--_ki-editor-button-active);
 }
 
 button.tool {
@@ -140,6 +145,7 @@ button.tool {
 }
 
 button.tool[aria-pressed="true"]:enabled {
+  border-radius: var(--ki-button-toggle-selected-radius);
   background-color: var(--ki-icon-button-quaternary-selected-bg);
   color: var(--ki-icon-button-quaternary-selected-fg);
 }
@@ -151,10 +157,19 @@ button.tool[aria-pressed="true"]:enabled:hover {
   );
 }
 
+button.tool[aria-pressed="true"]:enabled:is(:active, [data-ki-pressed]) {
+  background-image: linear-gradient(
+    var(--ki-button-primary-active-overlay),
+    var(--ki-button-primary-active-overlay)
+  );
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  button {
+  button,
+  [part="field"],
+  .address input {
     transition-duration: var(--ki-motion-duration-fast);
-    transition-property: background-color, color, transform;
+    transition-property: background-color, border-color, box-shadow, color, transform;
     transition-timing-function: var(--ki-motion-easing-standard);
   }
 
@@ -238,7 +253,8 @@ button.tool[aria-pressed="true"]:enabled:hover {
 }
 
 [part="editor"] blockquote {
-  border-inline-start: var(--ki-outline-hairline-width) solid var(--ki-markdown-quote-border);
+  border-inline-start: var(--ki-outline-hairline-width) solid
+    var(--ki-rich-text-editor-quote-divider-color);
   padding-inline-start: var(--ki-layout-spacing-xl);
   color: var(--_ki-editor-support);
 }
@@ -257,7 +273,7 @@ button.tool[aria-pressed="true"]:enabled:hover {
   flex-wrap: wrap;
   justify-content: space-between;
   column-gap: var(--ki-layout-spacing-xl);
-  padding-block: var(--ki-layout-spacing-sm);
+  padding-block: var(--ki-layout-spacing-md);
   padding-inline: var(--ki-layout-spacing-3xl);
   border-block-start: var(--ki-outline-hairline-width) solid
     var(--ki-rich-text-editor-divider-color);
@@ -271,7 +287,7 @@ button.tool[aria-pressed="true"]:enabled:hover {
   flex-wrap: wrap;
   align-items: end;
   gap: var(--ki-layout-spacing-md);
-  padding: var(--ki-layout-spacing-xl);
+  padding: var(--ki-layout-spacing-3xl);
   border-block-end: var(--ki-outline-hairline-width) solid var(--ki-rich-text-editor-divider-color);
 }
 
@@ -290,18 +306,21 @@ button.tool[aria-pressed="true"]:enabled:hover {
   box-sizing: border-box;
   min-inline-size: 0;
   min-block-size: max(var(--ki-button-sm-height), var(--ki-density-target-min));
-  padding-inline: var(--ki-textarea-padding-inline);
+  padding-inline: var(--ki-button-sm-padding-inline);
   border: var(--ki-input-border-width) solid var(--ki-input-rest-border);
   border-radius: var(--ki-button-sm-radius);
   background-color: var(--ki-input-rest-bg);
   color: var(--ki-input-rest-fg);
   font: inherit;
   font-size: var(--ki-input-font-size);
+  font-weight: var(--ki-input-font-weight);
+  line-height: var(--ki-input-line-height);
 }
 
-.address input:focus-visible {
-  outline: var(--ki-textarea-focus-ring-width) solid var(--ki-textarea-focus-ring-color);
-  outline-offset: var(--ki-textarea-focus-ring-offset);
+@media (hover: hover) {
+  .address input:hover {
+    border-color: var(--ki-input-hover-border);
+  }
 }
 
 @media (pointer: coarse) {
@@ -310,13 +329,12 @@ button.tool[aria-pressed="true"]:enabled:hover {
   }
 }
 
-[part="link-editor"] .apply {
+.apply {
+  --_ki-editor-button-hover: var(--ki-button-primary-neutral-hover-bg);
+  --_ki-editor-button-active: var(--ki-button-primary-neutral-active-bg);
+
   background-color: var(--ki-button-primary-neutral-rest-bg);
   color: var(--ki-button-primary-neutral-rest-fg);
-}
-
-[part="link-editor"] .apply:hover {
-  background-color: var(--ki-button-primary-neutral-hover-bg);
 }
 
 .link-error {
@@ -327,4 +345,11 @@ button.tool[aria-pressed="true"]:enabled:hover {
 
 .link-error:empty {
   position: absolute;
+}
+
+.address input:focus-visible,
+:host([readonly]) [part="editor"] a:focus-visible {
+  outline: var(--ki-textarea-focus-ring-width) solid var(--ki-textarea-focus-ring-color);
+  outline-offset: var(--ki-textarea-focus-ring-offset);
+  box-shadow: var(--ki-textarea-focus-ring-shadow);
 }

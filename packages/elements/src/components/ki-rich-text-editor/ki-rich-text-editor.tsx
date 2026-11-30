@@ -41,6 +41,12 @@ import { fromHtmlTree, fromMarkdown, linkDestination, toHtml, toMarkdown } from 
 
 export type KiRichTextEditorFormat = 'html' | 'markdown';
 
+const keyboardPress = {
+  onKeyDown: startKeyboardPress,
+  onKeyUp: releaseKeyboardPress,
+  onBlur: endKeyboardPress,
+};
+
 const shortcuts: Partial<Record<string, Tool>> = { b: 'bold', i: 'italic', k: 'link' };
 const marks: readonly Mark[] = ['bold', 'italic', 'code'];
 const nativeInsertion =
@@ -174,7 +180,8 @@ export class KiRichTextEditor {
   private committed = '';
   private edited = false;
   private customValidity = '';
-  private initialFormat: KiRichTextEditorFormat = 'html';
+  private resetValue: string | null = null;
+  private resetFormat: KiRichTextEditorFormat = 'html';
   private origins: readonly string[] | undefined;
 
   private get unavailable(): boolean {
@@ -222,8 +229,9 @@ export class KiRichTextEditor {
 
   componentWillLoad(): void {
     this.origins = parseOriginScope(this.host.getAttribute(RICH_TEXT_ORIGINS_ATTRIBUTE));
-    this.initialFormat = this.markdown ? 'markdown' : 'html';
-    this.loadValue(this.value, this.initialFormat);
+    const format = this.markdown ? 'markdown' : 'html';
+    this.captureResetDefault(format);
+    this.loadValue(this.value, format);
   }
 
   componentDidLoad(): void {
@@ -240,11 +248,14 @@ export class KiRichTextEditor {
 
   @Watch('value')
   protected valueChanged(value: string): void {
-    if (value !== this.serialized) this.loadValue(value, this.markdown ? 'markdown' : 'html');
+    const format = this.markdown ? 'markdown' : 'html';
+    this.captureResetDefault(format);
+    if (value !== this.serialized) this.loadValue(value, format);
   }
 
   @Watch('format')
-  protected formatChanged(): void {
+  protected formatChanged(_format: KiRichTextEditorFormat, previous: KiRichTextEditorFormat): void {
+    this.captureResetDefault(previous === 'markdown' ? 'markdown' : 'html');
     this.publish();
     this.committed = this.serialize(this.blocks);
     this.edited = false;
@@ -263,6 +274,10 @@ export class KiRichTextEditor {
       const focused = this.host.shadowRoot?.activeElement;
       if (focused instanceof HTMLElement) focused.blur();
     }
+    this.paint(
+      this.surface === this.host.shadowRoot?.activeElement ? this.selection : undefined,
+      true,
+    );
     this.syncForm();
   }
 
@@ -274,11 +289,12 @@ export class KiRichTextEditor {
   formResetCallback(): void {
     this.showError = false;
     this.internals.states.delete('user-invalid');
-    this.loadValue(this.host.getAttribute('value') ?? '', this.initialFormat);
+    this.captureResetDefault(this.markdown ? 'markdown' : 'html');
+    this.loadValue(this.resetValue, this.resetFormat);
   }
 
   formStateRestoreCallback(state: string | File | FormData | null): void {
-    if (typeof state === 'string') this.loadValue(state, this.markdown ? 'markdown' : 'html');
+    if (typeof state === 'string') this.loadValue(state, 'html');
   }
 
   @Listen('invalid')
@@ -293,6 +309,13 @@ export class KiRichTextEditor {
 
   private readonly destination = (url: string): string | undefined =>
     linkDestination(url, this.host.ownerDocument.baseURI, this.origins);
+
+  private captureResetDefault(format: KiRichTextEditorFormat): void {
+    const value = this.host.getAttribute('value');
+    if (value === this.resetValue) return;
+    this.resetValue = value;
+    this.resetFormat = format;
+  }
 
   private readHtml(html: string): Block[] {
     const template = this.host.ownerDocument.createElement('template');
@@ -329,7 +352,10 @@ export class KiRichTextEditor {
   }
 
   private syncForm(): void {
-    this.internals.setFormValue(this.unavailable ? null : this.serialized);
+    // Form submission uses the requested format. Browser restoration always
+    // receives canonical HTML, so it remains readable after a format change.
+    const state = this.markdown ? toHtml(this.blocks) : this.serialized;
+    this.internals.setFormValue(this.unavailable ? null : this.serialized, state);
     const limit = normalizeLengthLimit(this.maxlength);
     const valueMissing = this.editable && this.required && !this.plain.trim();
     const tooLong = this.editable && limit !== undefined && this.plain.length > limit;
@@ -358,7 +384,7 @@ export class KiRichTextEditor {
 
   private paint(selection?: Span, preserveNativeCaret = false): void {
     if (!this.surface) return;
-    const html = toHtml(this.blocks, true);
+    const html = toHtml(this.blocks, true, this.readonly && !this.unavailable);
     // This serialization contains only the editor's fixed vocabulary and escaped values.
     const repaint = html !== this.surface.innerHTML;
     if (repaint) this.surface.innerHTML = html;
@@ -373,7 +399,8 @@ export class KiRichTextEditor {
     if (
       this.pendingMarks &&
       (!samePoint(this.pendingMarks.selection.anchor, selection.anchor) ||
-        !samePoint(this.pendingMarks.selection.focus, selection.focus))
+        !samePoint(this.pendingMarks.selection.focus, selection.focus) ||
+        this.pendingMarks.selection.focus.affinity !== selection.focus.affinity)
     )
       this.pendingMarks = undefined;
     this.updatePressed();
@@ -581,6 +608,7 @@ export class KiRichTextEditor {
   private activate(tool: Tool): void {
     if (!this.editable) return;
     this.rememberSelection();
+    this.history.endGroup();
     if (tool === 'link') {
       const selection = linkSpan(this.blocks, this.selection);
       const runs = selectedRuns(this.blocks, selection);
@@ -733,9 +761,7 @@ export class KiRichTextEditor {
         aria-pressed={history ? undefined : String(this.pressed.split(' ').includes(tool))}
         disabled={unavailable}
         onMouseDown={this.preventDefault}
-        onKeyDown={startKeyboardPress}
-        onKeyUp={releaseKeyboardPress}
-        onBlur={endKeyboardPress}
+        {...keyboardPress}
         onClick={() => {
           this.activate(tool);
         }}
@@ -770,6 +796,7 @@ export class KiRichTextEditor {
         <button
           class="apply"
           type="button"
+          {...keyboardPress}
           onClick={() => {
             this.setLink();
           }}
@@ -779,6 +806,7 @@ export class KiRichTextEditor {
         {removable && (
           <button
             type="button"
+            {...keyboardPress}
             onClick={() => {
               this.setLink(true);
             }}
@@ -786,7 +814,7 @@ export class KiRichTextEditor {
             {this.removeLinkLabel}
           </button>
         )}
-        <button type="button" onClick={this.closeLink}>
+        <button type="button" {...keyboardPress} onClick={this.closeLink}>
           {this.cancelLinkLabel}
         </button>
         <span class="link-error" id="link-error" aria-live="polite">

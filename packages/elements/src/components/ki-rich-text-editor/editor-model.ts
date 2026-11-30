@@ -14,6 +14,7 @@ export interface Block {
 export interface Point {
   readonly block: number;
   readonly offset: number;
+  readonly affinity?: 'forward' | undefined;
 }
 
 export interface Span {
@@ -91,6 +92,16 @@ export function replaceSelection(
   const before = sliceRuns(first.runs, 0, start.offset);
   const after = sliceRuns(last.runs, end.offset);
   const added = insert.length ? [...insert] : [emptyBlock];
+  if (!keepStyle && added.some((block) => block.kind !== 'p')) {
+    if (before.length) added.unshift({ kind: first.kind, runs: before });
+    const tail = added.at(-1) ?? emptyBlock;
+    const point = { block: start.block + added.length - 1, offset: blockLength(tail) };
+    if (after.length) added.push({ kind: last.kind, runs: after });
+    return {
+      blocks: [...blocks.slice(0, start.block), ...added, ...blocks.slice(end.block + 1)],
+      selection: caret(point),
+    };
+  }
   const head = added[0] ?? emptyBlock;
   added[0] = {
     kind: keepStyle || before.length ? first.kind : head.kind,
@@ -119,13 +130,17 @@ export function selectedRuns(blocks: readonly Block[], selection: Span): Run[] {
     );
 }
 
-export function runAt(blocks: readonly Block[], point: Point): Run | undefined {
+function runIndexAt(runs: readonly Run[], point: Point): number {
   let offset = point.offset;
-  for (const run of blocks[point.block]?.runs ?? []) {
+  return runs.findIndex((run, index) => {
     offset -= run.text.length;
-    if (offset <= 0) return run;
-  }
-  return undefined;
+    return offset < 0 || (offset === 0 && (!point.affinity || index === runs.length - 1));
+  });
+}
+
+export function runAt(blocks: readonly Block[], point: Point): Run | undefined {
+  const runs = blocks[point.block]?.runs ?? [];
+  return runs[runIndexAt(runs, point)];
 }
 
 export function markSelection<K extends keyof Marks>(
@@ -164,10 +179,10 @@ export function changeBlockKind(
 }
 
 export function splitBlock(blocks: readonly Block[], selection: Span): Snapshot {
-  const [start] = ends(selection);
+  const [start, end] = ends(selection);
   const block = blocks[start.block] ?? emptyBlock;
   const list = block.kind === 'ul' || block.kind === 'ol';
-  if ((list || block.kind === 'blockquote') && !blockLength(block)) {
+  if ((list || block.kind === 'blockquote') && samePoint(start, end) && !blockLength(block)) {
     return { blocks: changeBlockKind(blocks, selection, 'p'), selection };
   }
   return replaceSelection(
@@ -180,20 +195,19 @@ export function splitBlock(blocks: readonly Block[], selection: Span): Snapshot 
 
 export function linkSpan(blocks: readonly Block[], selection: Span): Span {
   if (!samePoint(selection.anchor, selection.focus)) return selection;
-  const { block, offset } = selection.anchor;
+  const { block } = selection.anchor;
   const runs = blocks[block]?.runs ?? [];
-  const href = runAt(blocks, selection.anchor)?.href;
+  const index = runIndexAt(runs, selection.anchor);
+  const href = runs[index]?.href;
   if (!href) return selection;
-  let start = 0;
-  let end = 0;
-  for (const run of runs) {
-    if (run.href !== href) {
-      if (end >= offset) break;
-      start = end + run.text.length;
-    }
-    end += run.text.length;
-  }
-  return { anchor: { block, offset: start }, focus: { block, offset: end } };
+  let first = index;
+  let last = index;
+  while (runs[first - 1]?.href === href) first--;
+  while (runs[last + 1]?.href === href) last++;
+  const length = (total: number, run: Run) => total + run.text.length;
+  const start = runs.slice(0, first).reduce(length, 0);
+  const end = runs.slice(first, last + 1).reduce(length, start);
+  return { anchor: { block, offset: start, affinity: 'forward' }, focus: { block, offset: end } };
 }
 
 export class EditorHistory {
@@ -226,17 +240,21 @@ export class EditorHistory {
     this.future = [];
   }
 
+  endGroup(): void {
+    this.group = undefined;
+  }
+
   undo(current: Snapshot): Snapshot | undefined {
     const previous = this.past.pop();
     if (previous) this.future.push(current);
-    this.group = undefined;
+    this.endGroup();
     return previous;
   }
 
   redo(current: Snapshot): Snapshot | undefined {
     const next = this.future.pop();
     if (next) this.past.push(current);
-    this.group = undefined;
+    this.endGroup();
     return next;
   }
 }
