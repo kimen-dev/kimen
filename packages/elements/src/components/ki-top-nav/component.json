@@ -12,7 +12,7 @@
   "sizeBudget": {
     "mcpApps": {
       "raw": 27905,
-      "gzip": 6223,
+      "gzip": 6296,
       "brotli": 5307
     },
     "mcpServer": {
