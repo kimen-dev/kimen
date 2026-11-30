@@ -14,7 +14,7 @@ import { KiButtonSize, KiButtonTone, KiButtonType, KiButtonVariant } from "./com
 import { KiDialogCommand } from "./utils/dialog-invoker";
 import { KiButtonSize as KiButtonSize1 } from "./components/ki-button/ki-button";
 import { CarouselLayout, CarouselSlideChangeDetail } from "./components/ki-carousel/ki-carousel";
-import { ChartChannel, ChartData, ChartDatum, ChartField, ChartOrientation, ChartSourceResolver, ChartType } from "./components/ki-chart/chart-types";
+import { ChartChannel, ChartData, ChartDatum, ChartField, ChartOrientation, ChartSourceResolver, ChartType, ChartValue } from "./components/ki-chart/chart-types";
 import { KiCheckboxSize } from "./components/ki-checkbox/ki-checkbox";
 import { KiCheckboxGroupChangeDetail, KiCheckboxGroupOrientation } from "./components/ki-checkbox-group/ki-checkbox-group";
 import { KiChipType } from "./components/ki-chip/ki-chip.dom.js";
@@ -92,7 +92,7 @@ export { KiButtonSize, KiButtonTone, KiButtonType, KiButtonVariant } from "./com
 export { KiDialogCommand } from "./utils/dialog-invoker";
 export { KiButtonSize as KiButtonSize1 } from "./components/ki-button/ki-button";
 export { CarouselLayout, CarouselSlideChangeDetail } from "./components/ki-carousel/ki-carousel";
-export { ChartChannel, ChartData, ChartDatum, ChartField, ChartOrientation, ChartSourceResolver, ChartType } from "./components/ki-chart/chart-types";
+export { ChartChannel, ChartData, ChartDatum, ChartField, ChartOrientation, ChartSourceResolver, ChartType, ChartValue } from "./components/ki-chart/chart-types";
 export { KiCheckboxSize } from "./components/ki-checkbox/ki-checkbox";
 export { KiCheckboxGroupChangeDetail, KiCheckboxGroupOrientation } from "./components/ki-checkbox-group/ki-checkbox-group";
 export { KiChipType } from "./components/ki-chip/ki-chip.dom.js";
@@ -771,7 +771,6 @@ export namespace Components {
         "color"?: ChartField;
         /**
           * Inline rows or the name of a dataset supplied by the host.
-          * @catalogRequired 
           * @catalogStructured chart-data
          */
         "data"?: ChartData;
@@ -820,6 +819,11 @@ export namespace Components {
          */
         "legendLabel": string;
         /**
+          * Fallback for missing or unrepresentable values. Defaults to an em dash.
+          * @default '—'
+         */
+        "missingValueLabel": string;
+        /**
           * Bar direction. Use horizontal for long category labels. Defaults to vertical.
           * @default 'vertical'
          */
@@ -865,14 +869,12 @@ export namespace Components {
         "viewDataLabel": string;
         /**
           * Category, time or numeric position channel.
-          * @catalogRequired 
           * @catalogStructured chart-channel
          */
         "x"?: ChartChannel;
         /**
           * Measure channel. Use the same unit across every series.
-          * @catalogRequired 
-          * @catalogStructured chart-measure
+          * @catalogStructured chart-scale-measure
          */
         "y"?: ChartChannel;
     }
@@ -5650,7 +5652,12 @@ declare global {
         new (): HTMLKiCarouselItemElement;
     };
     interface HTMLKiChartElementEventMap {
-        "ki-select": { datum: ChartDatum };
+        "ki-select": {
+    datum: ChartDatum;
+    category: Exclude<ChartValue, null>;
+    series: Exclude<ChartValue, null>;
+    value: number;
+  };
     }
     /**
      * Displays data in a responsive SVG with keyboard inspection and a data table.
@@ -8291,7 +8298,6 @@ declare namespace LocalJSX {
         "color"?: ChartField;
         /**
           * Inline rows or the name of a dataset supplied by the host.
-          * @catalogRequired 
           * @catalogStructured chart-data
          */
         "data"?: ChartData;
@@ -8340,9 +8346,19 @@ declare namespace LocalJSX {
          */
         "legendLabel"?: string;
         /**
-          * Picks a datum using the mouse or Enter.
+          * Fallback for missing or unrepresentable values. Defaults to an em dash.
+          * @default '—'
          */
-        "onKi-select"?: (event: KiChartCustomEvent<{ datum: ChartDatum }>) => void;
+        "missingValueLabel"?: string;
+        /**
+          * Picks a datum using the mouse or Enter, with its scalar category, series and value.
+         */
+        "onKi-select"?: (event: KiChartCustomEvent<{
+    datum: ChartDatum;
+    category: Exclude<ChartValue, null>;
+    series: Exclude<ChartValue, null>;
+    value: number;
+  }>) => void;
         /**
           * Bar direction. Use horizontal for long category labels. Defaults to vertical.
           * @default 'vertical'
@@ -8389,14 +8405,12 @@ declare namespace LocalJSX {
         "viewDataLabel"?: string;
         /**
           * Category, time or numeric position channel.
-          * @catalogRequired 
           * @catalogStructured chart-channel
          */
         "x"?: ChartChannel;
         /**
           * Measure channel. Use the same unit across every series.
-          * @catalogRequired 
-          * @catalogStructured chart-measure
+          * @catalogStructured chart-scale-measure
          */
         "y"?: ChartChannel;
     }
@@ -13146,6 +13160,7 @@ declare namespace LocalJSX {
         "otherLabel": string;
         "shareLabel": string;
         "totalLabel": string;
+        "missingValueLabel": string;
     }
     interface KiCheckboxAttributes {
         "checked": boolean;

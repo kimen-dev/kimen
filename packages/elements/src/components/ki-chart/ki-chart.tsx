@@ -51,6 +51,19 @@ function paintSvg(child: SvgChild): PaintedSvg {
   return typeof child === 'number' || typeof child === 'string' ? String(child) : null;
 }
 
+function seriesPattern(slot: number) {
+  return { angle: (slot % 4) * 45, spacing: 4 + Math.floor(slot / 4) * 2 };
+}
+
+function swatchStyle(slot: number) {
+  const { angle, spacing } = seriesPattern(slot);
+  return {
+    '--_series': chartColor(slot),
+    '--_swatch-angle': `${String(angle + 90)}deg`,
+    '--_swatch-step': `${String(spacing)}px`,
+  };
+}
+
 /**
  * Displays data in a responsive SVG with keyboard inspection and a data table.
  *
@@ -473,7 +486,7 @@ export class KiChart {
                   <span
                     class="swatch"
                     data-series={slot}
-                    style={{ '--_series': chartColor(slot) }}
+                    style={swatchStyle(slot)}
                     aria-hidden="true"
                   />
                   <span>{label}</span>
@@ -495,7 +508,9 @@ export class KiChart {
             {...(hasMarks ? { tabIndex: 0 } : {})}
             onKeyDown={keydown}
             onPointerMove={(event) => {
-              if (!this.tooltip?.contains(event.target as Node)) this.pointerIndex = move(event);
+              if (this.tooltip?.contains(event.target as Node)) return;
+              const target = move(event);
+              if (target >= 0) this.pointerIndex = target;
             }}
             onPointerLeave={() => {
               this.pointerIndex = -1;
@@ -530,18 +545,21 @@ export class KiChart {
                 >
                   {((type === 'bar' && fields.length > 1) || (donut && donut.parts.length > 1)) && (
                     <defs>
-                      {(donut ? donut.parts : fields).map(({ slot }) => (
-                        <pattern
-                          key={slot}
-                          id={`hatch-${String(slot)}`}
-                          patternUnits="userSpaceOnUse"
-                          width={4 + (slot % 3) * 2}
-                          height="6"
-                          patternTransform={`rotate(${String(slot % 2 ? 45 : 135)})`}
-                        >
-                          <line class="hatch-line" x1="0" x2="0" y1="0" y2="6" />
-                        </pattern>
-                      ))}
+                      {(donut ? donut.parts : fields).map(({ slot }) => {
+                        const { angle, spacing } = seriesPattern(slot);
+                        return (
+                          <pattern
+                            key={slot}
+                            id={`hatch-${String(slot)}`}
+                            patternUnits="userSpaceOnUse"
+                            width={spacing}
+                            height={spacing}
+                            patternTransform={`rotate(${String(angle)})`}
+                          >
+                            <line class="hatch-line" x1="0" x2="0" y1="0" y2={spacing} />
+                          </pattern>
+                        );
+                      })}
                     </defs>
                   )}
                   {paintSvg(plot?.grid)}
@@ -564,11 +582,7 @@ export class KiChart {
                 {details(active).map(({ label, text, slot }, index) => (
                   <div class="detail" key={index}>
                     {slot !== undefined && (
-                      <span
-                        class="swatch"
-                        data-series={slot}
-                        style={{ '--_series': chartColor(slot) }}
-                      />
+                      <span class="swatch" data-series={slot} style={swatchStyle(slot)} />
                     )}
                     {label && <span>{label}</span>}
                     <span>{text}</span>

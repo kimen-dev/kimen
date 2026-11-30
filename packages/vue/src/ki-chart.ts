@@ -34,6 +34,7 @@ export const KiChart: StencilVueComponent<JSX.KiChart> = /*@__PURE__*/ defineCon
   'otherLabel',
   'shareLabel',
   'totalLabel',
+  'missingValueLabel',
   'ki-select'
 ], [
   'ki-select'

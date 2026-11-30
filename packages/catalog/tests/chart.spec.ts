@@ -122,9 +122,27 @@ it('S12 dispatches the selected chart scalars through the guarded action', () =>
       detail: { category: { nested: true }, series: 'Platform', value: Infinity },
     }),
   );
+  chart?.dispatchEvent(new Event('ki-select'));
   expect(received).toHaveBeenCalledTimes(2);
 });
 
 it('S14 accepts structured chart data under the no-URL host policy', () => {
   expect(preflightUiSpec(spec(props), { allowedUrlOrigins: [] }).diagnostics).toEqual([]);
+});
+
+it('S12 reserves the selected value fields for the chart action', () => {
+  const result = validateUiSpec({
+    version: 1,
+    actions: ['inspect'],
+    root: {
+      component: 'ki-stack',
+      slots: {
+        '': [
+          { component: 'ki-input', id: 'notes', props: { label: 'Notes' } },
+          { ...spec(props).root, action: 'inspect', collect: { value: 'notes' } },
+        ],
+      },
+    },
+  });
+  expect(result.issues).toContainEqual(expect.objectContaining({ code: 'collect-key-conflict' }));
 });

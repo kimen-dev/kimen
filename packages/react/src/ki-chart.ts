@@ -10,11 +10,11 @@
 import { createComponent } from './runtime.js';
 import type { Components } from '@kimen/elements/components';
 import { KiChart as KiChartElement, defineCustomElement as defineKiChart } from '@kimen/elements/components/ki-chart.js';
-import type { ChartDatum, KiChartCustomEvent } from '@kimen/elements/components';
+import type { ChartDatum, ChartValue, KiChartCustomEvent } from '@kimen/elements/components';
 import type { StencilReactComponent, EventName } from './runtime.js';
 
 export type KiChartEvents = {
-  onKiSelect: EventName<KiChartCustomEvent<{ datum: ChartDatum }>>
+  onKiSelect: EventName<KiChartCustomEvent<{ datum: ChartDatum; category: Exclude<ChartValue, null>; series: Exclude<ChartValue, null>; value: number; }>>
 };
 
 export const KiChart: StencilReactComponent<KiChartElement, KiChartEvents, Components.KiChart, 'type' | 'heading' | 'description'> = /*@__PURE__*/ createComponent<KiChartElement, KiChartEvents, Components.KiChart, 'type' | 'heading' | 'description'>({

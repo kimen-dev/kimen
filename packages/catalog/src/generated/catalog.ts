@@ -10,7 +10,7 @@ import { catalogStructure } from './catalog-structure.js';
 export const catalogData = /* @__PURE__ */ withGuidance(
   catalogStructure,
   catalogGuidance,
-  "0.7.1",
+  "0.7.2",
 ) as {
   readonly catalogSchemaVersion: "1.10.0";
   readonly components: {
@@ -764,7 +764,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly description: "Displays data in a responsive SVG with keyboard inspection and a data table.";
       readonly activationEvent: "ki-select";
       readonly events: {
-        readonly "ki-select": "Picks a datum using the mouse or Enter.";
+        readonly "ki-select": "Picks a datum using the mouse or Enter, with its scalar category, series and value.";
       };
       readonly props: {
         readonly "center-label": {
@@ -786,7 +786,6 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly structured: "chart-data";
           readonly format: "text";
           readonly description: "Inline rows or the name of a dataset supplied by the host.";
-          readonly required: true;
         };
         readonly description: {
           readonly type: "string";
@@ -831,6 +830,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Accessible name of the legend. Defaults to Legend.";
           readonly default: "Legend";
+        };
+        readonly "missing-value-label": {
+          readonly type: "string";
+          readonly description: "Fallback for missing or unrepresentable values. Defaults to an em dash.";
+          readonly default: "—";
         };
         readonly orientation: {
           readonly type: "enum";
@@ -878,13 +882,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly structured: "chart-channel";
           readonly description: "Category, time or numeric position channel.";
-          readonly required: true;
         };
         readonly y: {
           readonly type: "string";
-          readonly structured: "chart-measure";
+          readonly structured: "chart-scale-measure";
           readonly description: "Measure channel. Use the same unit across every series.";
-          readonly required: true;
         };
       };
       readonly slots: {};
@@ -5555,5 +5557,5 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "Hold one record, or the header row, inside a thead or a tbody.";
     };
   };
-  readonly elementsVersion: "0.7.1";
+  readonly elementsVersion: "0.7.2";
 };

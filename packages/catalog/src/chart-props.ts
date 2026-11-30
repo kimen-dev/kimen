@@ -1,4 +1,4 @@
-import { chartContracts, chartOrientations } from './generated/chart-contract.js';
+import { chartContracts, chartOrientations, chartUnits } from './generated/chart-contract.js';
 
 /** The finite set of structured values supported by the built-in chart contracts. */
 export type ChartPropKind =
@@ -71,10 +71,7 @@ const cell: ChartPropShape = {
   anyOf: [text(), { type: 'number' }, { type: 'boolean' }, { type: 'null' }],
 };
 
-// ECMA-402 sanctioned simple units and their compound "-per-" form.
-const units =
-  'acre bit byte celsius centimeter day degree fahrenheit fluid-ounce foot gallon gigabit gigabyte gram hectare hour inch kilobit kilobyte kilogram kilometer liter megabit megabyte meter microsecond mile mile-scandinavian milliliter millimeter millisecond minute month nanosecond ounce percent petabyte pound second stone terabit terabyte week yard year';
-const unit = `(?:${units.replaceAll(' ', '|')})`;
+const unit = `(?:${chartUnits.join('|')})`;
 const numberOptions = {
   notation: enumeration('standard', 'compact'),
   minimumFractionDigits: fraction,
@@ -205,10 +202,19 @@ export function acceptsChartProp(data: unknown, kind: ChartPropKind): boolean {
   }
 }
 
-type PlotContract = (typeof chartContracts)[keyof typeof chartContracts];
+export interface ChartPlotContract {
+  readonly required: Readonly<Record<string, ChartPlotProfile>>;
+  readonly optional: Readonly<Record<string, ChartPlotProfile>>;
+}
 
-export function chartPlotContracts(): [string, PlotContract][] {
-  return Object.entries(chartContracts);
+const contracts: Readonly<Record<string, ChartPlotContract>> = chartContracts;
+
+export function chartPlotContracts(): [string, ChartPlotContract][] {
+  return structuredClone(Object.entries(contracts));
+}
+
+export function chartPlotContract(type: unknown): ChartPlotContract | undefined {
+  return typeof type === 'string' && Object.hasOwn(contracts, type) ? contracts[type] : undefined;
 }
 
 const plotFields = new Set(
@@ -225,7 +231,7 @@ const chartOptions = {
   orientation: enumeration(...chartOrientations),
 } satisfies Record<string, ChartPropShape>;
 
-export type ChartPlotProfile = ChartPropKind | keyof typeof chartOptions;
+export type ChartPlotProfile = ChartPropKind | 'string' | 'boolean' | 'orientation';
 
 export function chartPlotProfile(profile: ChartPlotProfile): ChartPropShape {
   switch (profile) {

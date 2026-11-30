@@ -81,6 +81,14 @@
         "required": false,
         "type": "string"
       },
+      "missing-value-label": {
+        "default": "'—'",
+        "deprecatedSince": null,
+        "description": "Fallback for missing or unrepresentable values. Defaults to an em dash.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
       "orientation": {
         "default": "'vertical'",
         "deprecatedSince": null,
@@ -139,6 +147,134 @@
       }
     },
     "cssProperties": {
+      "--ki-button-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-font-family": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "font family used by the button component for font family.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-font-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "font weight used by the button component for font weight.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-padding-block": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Block inset from the outer edge to the content (4px), including the border.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a pressed quaternary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-hover-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary button text color on hover.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the button component for quaternary neutral rest background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-rest-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border color of the quaternary neutral button at rest. Transparent by default.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-rest-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary button text color at rest.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "12px text for the extra-small size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for xs height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for xs line height (caption_2 16px, the same height as caption_1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-min-target": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for xs min target.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for xs buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-chart-area-opacity": {
         "default": null,
         "deprecatedSince": null,
@@ -183,14 +319,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Chart description gap.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-chart-dim-opacity": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Inactive mark opacity.",
         "replacement": null,
         "required": false,
         "type": null
@@ -283,10 +411,26 @@
         "required": false,
         "type": null
       },
+      "--ki-chart-swatch-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Legend swatch size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-chart-tooltip-width": {
         "default": null,
         "deprecatedSince": null,
         "description": "Tooltip width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
         "replacement": null,
         "required": false,
         "type": null
@@ -529,10 +673,10 @@
       "ki-select": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Picks a datum using the mouse or Enter.",
+        "description": "Picks a datum using the mouse or Enter, with its scalar category, series and value.",
         "replacement": null,
         "required": false,
-        "type": "CustomEvent<{ datum: ChartDatum }>"
+        "type": "CustomEvent<{\n    datum: ChartDatum;\n    category: Exclude<ChartValue, null>;\n    series: Exclude<ChartValue, null>;\n    value: number;\n  }>"
       }
     },
     "methods": {},
@@ -699,6 +843,14 @@
         "required": false,
         "type": "string"
       },
+      "missingValueLabel": {
+        "default": "'—'",
+        "deprecatedSince": null,
+        "description": "Fallback for missing or unrepresentable values. Defaults to an em dash.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
       "orientation": {
         "default": "'vertical'",
         "deprecatedSince": null,
@@ -777,7 +929,7 @@
         "description": "Category, time or numeric position channel.",
         "replacement": null,
         "required": false,
-        "type": "ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"nominal\" | \"ordinal\"; format?: never; } | ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"quantitative\"; format?: ChartNumberFormat; } | ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"temporal\"; format?: ChartDateFormat; } | undefined"
+        "type": "ChartField & { title?: string; type: \"nominal\" | \"ordinal\"; } | ChartField & { title?: string; type: \"quantitative\"; format?: ChartNumberFormat; } & { aggregate?: ChartAggregate; } & { zero?: boolean; } | ChartField & { title?: string; type: \"temporal\"; format?: ChartDateFormat; } | undefined"
       },
       "y": {
         "default": null,
@@ -785,7 +937,7 @@
         "description": "Measure channel. Use the same unit across every series.",
         "replacement": null,
         "required": false,
-        "type": "ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"nominal\" | \"ordinal\"; format?: never; } | ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"quantitative\"; format?: ChartNumberFormat; } | ChartField & { aggregate?: ChartAggregate; zero?: boolean; title?: string; } & { type: \"temporal\"; format?: ChartDateFormat; } | undefined"
+        "type": "ChartField & { title?: string; type: \"nominal\" | \"ordinal\"; } | ChartField & { title?: string; type: \"quantitative\"; format?: ChartNumberFormat; } & { aggregate?: ChartAggregate; } & { zero?: boolean; } | ChartField & { title?: string; type: \"temporal\"; format?: ChartDateFormat; } | undefined"
       }
     },
     "slots": {}

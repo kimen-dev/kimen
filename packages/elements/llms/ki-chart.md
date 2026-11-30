@@ -81,6 +81,7 @@ before validating a strict emission.
 - `highlight` (string | undefined): Bar category to emphasize in a single series.
 - `keyboard-label` (string, default 'Use the arrow keys to inspect values. Press Enter to select a value.'): Screen reader instructions for value inspection.
 - `legend-label` (string, default 'Legend'): Accessible name of the legend. Defaults to Legend.
+- `missing-value-label` (string, default '—'): Fallback for missing or unrepresentable values. Defaults to an em dash.
 - `orientation` ("horizontal" | "vertical", default 'vertical'): Bar direction. Use horizontal for long category labels. Defaults to vertical.
 - `other-label` (string, default 'Other'): Label for combined categories. Defaults to Other.
 - `share-label` (string, default 'Share'): Donut share column label. Defaults to Share.
@@ -105,7 +106,12 @@ None.
 
 ## Events
 
-- `ki-select` (CustomEvent<{ datum: ChartDatum }>): Picks a datum using the mouse or Enter.
+- `ki-select` (CustomEvent<{
+    datum: ChartDatum;
+    category: Exclude<ChartValue, null>;
+    series: Exclude<ChartValue, null>;
+    value: number;
+  }>): Picks a datum using the mouse or Enter, with its scalar category, series and value.
 
 ## Methods
 
@@ -113,13 +119,28 @@ None.
 
 ## CSS custom properties
 
+- `--ki-button-border-width`: Border width (1px when enabled), drawn inside the padding so the label stays in place. Default: onmars `var(--ki-size-border-hairline)`, material3 `0.0625rem`.
+- `--ki-button-font-family`: font family used by the button component for font family. Default: `var(--ki-typography-family-body)`.
+- `--ki-button-font-weight`: font weight used by the button component for font weight. Default: `var(--ki-typography-weight-body-medium)`.
+- `--ki-button-padding-block`: Block inset from the outer edge to the content (4px), including the border. Default: `var(--ki-space-xs)`.
+- `--ki-button-quaternary-neutral-active-bg`: Fill of a pressed quaternary neutral button. Default: onmars `var(--ki-surface-pressed-overlay-inverse)`, material3 `var(--ki-surface-primary-low-em)`.
+- `--ki-button-quaternary-neutral-hover-bg`: Neutral quaternary hover overlay. It paints over the transparent resting surface. Default: onmars `var(--ki-surface-hover-overlay-inverse)`, material3 `var(--ki-surface-primary-base-em-alpha)`.
+- `--ki-button-quaternary-neutral-hover-fg`: Neutral quaternary button text color on hover. Default: onmars `var(--ki-text-supporting)`, material3 `var(--ki-text-primary-high-em)`.
+- `--ki-button-quaternary-neutral-rest-bg`: color used by the button component for quaternary neutral rest background. Default: `var(--ki-transparent-inverse)`.
+- `--ki-button-quaternary-neutral-rest-border`: Border color of the quaternary neutral button at rest. Transparent by default. Default: onmars `var(--ki-outline-none)`, material3 `var(--ki-outline-primary-med-em)`.
+- `--ki-button-quaternary-neutral-rest-fg`: Neutral quaternary button text color at rest. Default: onmars `var(--ki-text-supporting)`, material3 `var(--ki-text-primary-high-em)`.
+- `--ki-button-xs-font-size`: 12px text for the extra-small size. Default: `var(--ki-typography-size-caption-2)`.
+- `--ki-button-xs-height`: dimension used by the button component for xs height. Default: `var(--ki-space-7xl)`.
+- `--ki-button-xs-line-height`: dimension used by the button component for xs line height (caption_2 16px, the same height as caption_1). Default: `var(--ki-typography-line-height-caption-2)`.
+- `--ki-button-xs-min-target`: dimension used by the button component for xs min target. Default: `var(--ki-space-7xl)`.
+- `--ki-button-xs-padding-inline`: Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-sm)`.
+- `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
 - `--ki-chart-area-opacity`: Area fill opacity. Default: `var(--ki-data-graphic-area-opacity)`.
 - `--ki-chart-axis`: Baseline ink. Default: `var(--ki-outline-med-em)`.
 - `--ki-chart-bg`: Chart surface. Default: `var(--ki-card-bg)`.
 - `--ki-chart-border-color`: Chart hairline. Default: `var(--ki-outline-low-em)`.
 - `--ki-chart-border-width`: Chart edge width. Default: `var(--ki-data-graphic-hairline)`.
 - `--ki-chart-description-gap`: Chart description gap. Default: `var(--ki-space-xxs)`.
-- `--ki-chart-dim-opacity`: Inactive mark opacity. Default: `var(--ki-data-graphic-dim-opacity)`.
 - `--ki-chart-dot-size`: Scatter mark size. Default: `var(--ki-data-graphic-dot)`.
 - `--ki-chart-fg`: Chart heading ink. Default: `var(--ki-card-fg)`.
 - `--ki-chart-gap`: Chart gap. Default: `var(--ki-space-md)`.
@@ -131,7 +152,9 @@ None.
 - `--ki-chart-radius`: Chart corner. Default: `var(--ki-radius-component-xl)`.
 - `--ki-chart-section-gap`: Chart section gap. Default: `var(--ki-space-xl)`.
 - `--ki-chart-swatch-radius`: Swatch corner. Default: `var(--ki-data-graphic-swatch-radius)`.
+- `--ki-chart-swatch-size`: Legend swatch size. Default: `var(--ki-data-graphic-dot)`.
 - `--ki-chart-tooltip-width`: Tooltip width. Default: `var(--ki-tooltip-max-inline-size)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
 - `--ki-elevation-e3`: Elevation e3 shadow for floating surfaces such as menus. Default: onmars `0 2px 6px 0 light-dark(rgba(24,22,19,0.05),rgba(0,0,0,0.4)),0 12px 28px 0 light-dark(rgba(24,22,19,0.09),transparent),0 10px 24px 0 light-dark(transparent,rgba(0,0,0,0.45))`, material3 `0px 1px 3px 0px rgba(0,0,0,0.3),0px 4px 8px 3px rgba(0,0,0,0.15)`.
 - `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.

@@ -143,7 +143,7 @@
   --ki-color-chart-2:light-dark(#1a9a8a,#33b3a1);
   --ki-color-chart-3:light-dark(#4a63c7,#7088de);
   --ki-color-chart-4:light-dark(#d35d86,#d46d92);
-  --ki-color-chart-5:light-dark(#c8921a,#bf8c2c);
+  --ki-color-chart-5:light-dark(#b98717,#bf8c2c);
   --ki-color-chart-6:light-dark(#1b7bb0,#3d95c8);
   --ki-color-chart-7:light-dark(#2f8f4e,#4caa6a);
   --ki-color-chart-8:light-dark(#7b4fa6,#9b74c6);
@@ -1025,9 +1025,9 @@
   --ki-chart-label:var(--ki-text-med-em);
   --ki-chart-line-width:var(--ki-data-graphic-stroke);
   --ki-chart-dot-size:var(--ki-data-graphic-dot);
+  --ki-chart-swatch-size:var(--ki-data-graphic-dot);
   --ki-chart-swatch-radius:var(--ki-data-graphic-swatch-radius);
   --ki-chart-area-opacity:var(--ki-data-graphic-area-opacity);
-  --ki-chart-dim-opacity:var(--ki-data-graphic-dim-opacity);
   --ki-chart-tooltip-width:var(--ki-tooltip-max-inline-size);
   --ki-chart-gap:var(--ki-space-md);
   --ki-chart-section-gap:var(--ki-space-xl);

@@ -266,7 +266,7 @@ export const catalogGuidance: CatalogGuidance = {
   "ki-chart": {
     "description": "Displays data in a responsive SVG with keyboard inspection and a data table.",
     "events": {
-      "ki-select": "Picks a datum using the mouse or Enter."
+      "ki-select": "Picks a datum using the mouse or Enter, with its scalar category, series and value."
     },
     "props": {
       "center-label": "Optional caption underneath the donut total.",
@@ -282,6 +282,7 @@ export const catalogGuidance: CatalogGuidance = {
       "keyboard-label": "Screen reader instructions for value inspection.",
       "label": "Scatter field for the item name in the tooltip and table.",
       "legend-label": "Accessible name of the legend. Defaults to Legend.",
+      "missing-value-label": "Fallback for missing or unrepresentable values. Defaults to an em dash.",
       "orientation": "Bar direction. Use horizontal for long category labels. Defaults to vertical.",
       "other-label": "Label for combined categories. Defaults to Other.",
       "share-label": "Donut share column label. Defaults to Share.",

@@ -15,7 +15,7 @@ export function drawTrend(
 ): ChartPlot {
   const { bands, series, height, xText, xTick, yTick } = context;
   const width = context.width;
-  const direct = !area && series.some((item) => item.label !== '');
+  const direct = series.some((item) => item.label !== '');
   const endSpace = direct
     ? Math.min(
         width * 0.25,
@@ -100,7 +100,7 @@ export function drawTrend(
       svg(
         'text',
         {
-          class: series.length > 4 ? 'direct forced-label' : 'direct',
+          class: area || series.length > 4 ? 'direct forced-label' : 'direct',
           x: point[0] + (context.rtl ? -8 : 8),
           y: y,
           dy: '.32em',

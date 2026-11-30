@@ -63,11 +63,23 @@
           ],
           "signature": "interface CatalogPropConstraint {\n    readonly type: 'boolean' | 'enum' | 'number' | 'number-or-string' | 'string';\n    readonly structured?: ChartPropKind;\n    readonly values?: readonly string[];\n    readonly deprecatedValues?: readonly string[];\n    readonly documentedValues?: readonly string[];\n    readonly default?: boolean | number | string;\n    readonly required?: boolean;\n    readonly allowEmpty?: boolean;\n    readonly minimum?: number;\n    readonly maximum?: number;\n    readonly format?: 'idref' | 'text' | 'url';\n    readonly description: string;\n}"
         },
+        "ChartPlotContract": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface ChartPlotContract {\n    readonly required: Readonly<Record<string, ChartPlotProfile>>;\n    readonly optional: Readonly<Record<string, ChartPlotProfile>>;\n}"
+        },
+        "ChartPlotProfile": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type ChartPlotProfile = ChartPropKind | 'string' | 'boolean' | 'orientation';"
+        },
         "ChartPropKind": {
           "kinds": [
             "type"
           ],
-          "signature": "export type ChartPropKind = 'chart-data' | 'chart-channel' | 'chart-measure' | 'chart-field' | 'sparkline-values';"
+          "signature": "export type ChartPropKind = 'chart-data' | 'chart-channel' | 'chart-measure' | 'chart-category' | 'chart-position' | 'chart-scale-measure' | 'chart-field' | 'sparkline-values';"
         },
         "ChartPropShape": {
           "kinds": [
@@ -279,6 +291,18 @@
           ],
           "signature": "generated data: the catalog generated from the elements manifest, sealed by catalog-sync"
         },
+        "chartPlotContracts": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function chartPlotContracts(): [\n    string,\n    ChartPlotContract\n][];"
+        },
+        "chartPlotProfile": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function chartPlotProfile(profile: ChartPlotProfile): ChartPropShape;"
+        },
         "chartPropSchema": {
           "kinds": [
             "value"
@@ -302,6 +326,12 @@
             "value"
           ],
           "signature": "export declare function createStreamingRenderer(options: RenderOptions & {\n    readonly actions?: readonly string[];\n}): StreamingRenderer;"
+        },
+        "isChartPlotField": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const isChartPlotField: (name: string) => boolean;"
         },
         "preflightUiSpec": {
           "kinds": [

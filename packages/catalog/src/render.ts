@@ -534,7 +534,8 @@ function liveData(
   event: Event,
 ): Record<string, boolean | number | string> | undefined {
   const data: Record<string, boolean | number | string> = { ...props };
-  if (entry?.tag === 'ki-chart' && event.type === 'ki-select' && 'detail' in event) {
+  if (entry?.tag === 'ki-chart' && event.type === 'ki-select') {
+    if (!('detail' in event)) return undefined;
     const detail: unknown = event.detail;
     if (typeof detail !== 'object' || detail === null) return undefined;
     const category: unknown = Object.getOwnPropertyDescriptor(detail, 'category')?.value;

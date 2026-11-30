@@ -1,5 +1,6 @@
 // @spec:180-ki-chart
 import tokens from '@kimen/tokens/css?raw';
+import material3 from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { contrast, over, parseColor } from '../../../browser-tests/modes';
@@ -48,7 +49,7 @@ const count = (chart: HTMLKiChartElement, selector: string) =>
 
 beforeAll(() => {
   defineCustomElement();
-  style.textContent = tokens;
+  style.textContent = tokens + material3;
   document.head.append(style);
   fixture.lang = 'en-US';
   document.body.append(fixture);
@@ -56,6 +57,8 @@ beforeAll(() => {
 
 afterEach(async () => {
   fixture.replaceChildren();
+  fixture.removeAttribute('data-ki-theme');
+  fixture.removeAttribute('data-ki-color-scheme');
   await parkPointer();
 });
 
@@ -404,43 +407,48 @@ it('uses the scatter diameter token without resizing legend swatches', async () 
   expect(swatch?.getBoundingClientRect().width).toBe(before);
 });
 
-it.each(['onmars', 'material3'])(
-  'keeps rendered active and inactive mark boundaries at 3:1 in %s',
-  async (theme) => {
-    const chart = mount('bar');
-    fixture.setAttribute('data-ki-theme', theme);
-    await count(chart, 'path.bar').toBe(8);
-    const bars = [...part(chart, 'plot').querySelectorAll('path.bar')];
-    const [first] = bars;
-    if (!first) throw new Error('No bar');
-    const surface = getComputedStyle(part(chart, 'card')).backgroundColor;
-    await media.emulateReducedMotion('reduce');
-    try {
-      for (const mode of ['standard', 'more']) {
-        if (mode === 'more') fixture.setAttribute('data-ki-contrast', mode);
-        await page.elementLocator(first).hover();
-        await count(chart, '[part="tooltip"]').toBe(1);
-        const ratios = bars.map((bar) => {
-          const { fill, stroke, opacity } = getComputedStyle(bar);
-          let alpha = Number(opacity);
-          for (
-            let ancestor = bar.parentElement;
-            ancestor && ancestor !== part(chart, 'plot');
-            ancestor = ancestor.parentElement
-          ) {
-            alpha *= Number(getComputedStyle(ancestor).opacity);
-          }
-          return paintRatio(fill === 'none' ? stroke : fill, surface, alpha);
-        });
-        expect(Math.min(...ratios)).toBeGreaterThanOrEqual(3);
-      }
-    } finally {
-      fixture.removeAttribute('data-ki-theme');
-      fixture.removeAttribute('data-ki-contrast');
-      await media.emulateReducedMotion(null);
+it.each([
+  ['onmars', 'light'],
+  ['onmars', 'dark'],
+  ['material3', 'light'],
+  ['material3', 'dark'],
+])('keeps rendered active and inactive mark boundaries at 3:1 in %s %s', async (theme, scheme) => {
+  const chart = mount('bar');
+  fixture.setAttribute('data-ki-theme', theme);
+  fixture.setAttribute('data-ki-color-scheme', scheme);
+  await count(chart, 'path.bar').toBe(8);
+  const bars = [...part(chart, 'plot').querySelectorAll('path.bar')];
+  const [first] = bars;
+  if (!first) throw new Error('No bar');
+  const surface = getComputedStyle(part(chart, 'card')).backgroundColor;
+  await media.emulateReducedMotion('reduce');
+  try {
+    for (const mode of ['standard', 'more']) {
+      if (mode === 'more') fixture.setAttribute('data-ki-contrast', mode);
+      await page.elementLocator(first).hover();
+      await count(chart, '[part="tooltip"]').toBe(1);
+      expect(getComputedStyle(first).fill).not.toBe('none');
+      expect(bars.slice(2).every((bar) => getComputedStyle(bar).fill === 'none')).toBe(true);
+      const ratios = bars.map((bar) => {
+        const { fill, stroke, opacity } = getComputedStyle(bar);
+        let alpha = Number(opacity);
+        for (
+          let ancestor = bar.parentElement;
+          ancestor && ancestor !== part(chart, 'plot');
+          ancestor = ancestor.parentElement
+        ) {
+          alpha *= Number(getComputedStyle(ancestor).opacity);
+        }
+        return paintRatio(fill === 'none' ? stroke : fill, surface, alpha);
+      });
+      expect(Math.min(...ratios)).toBeGreaterThanOrEqual(3);
     }
-  },
-);
+  } finally {
+    fixture.removeAttribute('data-ki-theme');
+    fixture.removeAttribute('data-ki-contrast');
+    await media.emulateReducedMotion(null);
+  }
+});
 
 it('distinguishes forced-color series at a crossing and in the legend', async () => {
   const chart = mount('line', {

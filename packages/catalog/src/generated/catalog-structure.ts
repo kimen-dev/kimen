@@ -378,7 +378,7 @@ export const catalogStructure: Catalog = {
         "center-label": {"type":"string","description":""},
         "chart-role-label": {"type":"string","description":"","default":"chart"},
         "color": {"type":"string","structured":"chart-field","description":""},
-        "data": {"type":"string","structured":"chart-data","format":"text","description":"","required":true},
+        "data": {"type":"string","structured":"chart-data","format":"text","description":""},
         "description": {"type":"string","description":"","required":true},
         "empty-label": {"type":"string","description":"","default":"No data to display"},
         "heading": {"type":"string","description":"","required":true},
@@ -388,6 +388,7 @@ export const catalogStructure: Catalog = {
         "keyboard-label": {"type":"string","description":"","default":"Use the arrow keys to inspect values. Press Enter to select a value."},
         "label": {"type":"string","structured":"chart-field","description":""},
         "legend-label": {"type":"string","description":"","default":"Legend"},
+        "missing-value-label": {"type":"string","description":"","default":"—"},
         "orientation": {"type":"enum","values":["horizontal","vertical"],"description":"","default":"vertical"},
         "other-label": {"type":"string","description":"","default":"Other"},
         "share-label": {"type":"string","description":"","default":"Share"},
@@ -396,8 +397,8 @@ export const catalogStructure: Catalog = {
         "total-label": {"type":"string","description":"","default":"Total"},
         "type": {"type":"enum","values":["area","bar","donut","line","scatter"],"description":"","required":true},
         "view-data-label": {"type":"string","description":"","default":"View data"},
-        "x": {"type":"string","structured":"chart-channel","description":"","required":true},
-        "y": {"type":"string","structured":"chart-measure","description":"","required":true}
+        "x": {"type":"string","structured":"chart-channel","description":""},
+        "y": {"type":"string","structured":"chart-scale-measure","description":""}
       },
       "slots": {},
       "tag": "ki-chart",

@@ -451,14 +451,14 @@ export declare interface KiCarouselItem extends Components.KiCarouselItem {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiChart,
-  inputs: ['centerLabel', 'chartRoleLabel', 'color', 'data', 'description', 'emptyLabel', 'heading', 'headingLevel', 'hideDataLabel', 'highlight', 'keyboardLabel', 'label', 'legendLabel', 'orientation', 'otherLabel', 'resolveSource', 'shareLabel', 'size', 'stacked', 'totalLabel', 'type', 'viewDataLabel', 'x', 'y']
+  inputs: ['centerLabel', 'chartRoleLabel', 'color', 'data', 'description', 'emptyLabel', 'heading', 'headingLevel', 'hideDataLabel', 'highlight', 'keyboardLabel', 'label', 'legendLabel', 'missingValueLabel', 'orientation', 'otherLabel', 'resolveSource', 'shareLabel', 'size', 'stacked', 'totalLabel', 'type', 'viewDataLabel', 'x', 'y']
 })
 @Component({
   selector: 'ki-chart',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['centerLabel', 'chartRoleLabel', 'color', 'data', { name: 'description', required: true }, 'emptyLabel', { name: 'heading', required: true }, 'headingLevel', 'hideDataLabel', 'highlight', 'keyboardLabel', 'label', 'legendLabel', 'orientation', 'otherLabel', 'resolveSource', 'shareLabel', 'size', 'stacked', 'totalLabel', { name: 'type', required: true }, 'viewDataLabel', 'x', 'y'],
+  inputs: ['centerLabel', 'chartRoleLabel', 'color', 'data', { name: 'description', required: true }, 'emptyLabel', { name: 'heading', required: true }, 'headingLevel', 'hideDataLabel', 'highlight', 'keyboardLabel', 'label', 'legendLabel', 'missingValueLabel', 'orientation', 'otherLabel', 'resolveSource', 'shareLabel', 'size', 'stacked', 'totalLabel', { name: 'type', required: true }, 'viewDataLabel', 'x', 'y'],
 })
 export class KiChart {
   protected el: HTMLKiChartElement;

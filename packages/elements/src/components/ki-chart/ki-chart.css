@@ -325,6 +325,7 @@ th {
   }
 
   .marker,
+  .slice,
   .hatch-line {
     stroke: Canvas;
   }
@@ -355,40 +356,12 @@ th {
     stroke-dasharray: var(--_series-dash, none);
   }
 
-  [data-series="2"],
-  [data-series="5"],
-  [data-series="8"] {
-    --_swatch-angle: 90deg;
-  }
-
-  [data-series="3"],
-  [data-series="6"] {
-    --_swatch-angle: 45deg;
-  }
-
-  [data-series="0"],
-  [data-series="4"],
-  [data-series="7"] {
-    --_swatch-angle: 135deg;
-  }
-
-  [data-series="2"],
-  [data-series="3"],
-  [data-series="4"] {
+  [data-series="2"] {
     --_series-dash: calc(var(--ki-chart-line-width) * 2) var(--ki-chart-line-width);
   }
 
   [data-series="3"] {
     --_series-dash: var(--ki-chart-line-width) var(--ki-chart-line-width);
-  }
-
-  [data-series="0"],
-  [data-series="4"],
-  [data-series="5"],
-  [data-series="6"],
-  [data-series="7"],
-  [data-series="8"] {
-    --_swatch-step: calc(var(--ki-chart-line-width) * 2);
   }
 
   [data-series="4"] {
@@ -413,6 +386,10 @@ th {
 
   [data-series="0"] {
     --_series-dash: 10 3 3 3;
+  }
+
+  .marker[data-series="0"] {
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
   }
 
   .marker[data-series="2"] {

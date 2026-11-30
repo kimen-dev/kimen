@@ -31,7 +31,7 @@ import * as z from 'zod/mini';
 import {
   acceptsChartProp,
   acceptsChartPlotProp,
-  chartPlotContracts,
+  chartPlotContract,
   isChartPlotField,
   type ChartPlotProfile,
   normalizeChartProps,
@@ -928,10 +928,12 @@ function checkCollect(
     return;
   }
   for (const [name, id] of entries) {
-    if (entry !== undefined && ownEntry(entry.props, name) !== undefined) {
+    const chartSelectionField =
+      node.component === 'ki-chart' && ['category', 'series', 'value'].includes(name);
+    if (entry !== undefined && (ownEntry(entry.props, name) !== undefined || chartSelectionField)) {
       context.issues.push({
         code: 'collect-key-conflict',
-        message: `${node.component} declares a prop "${name}"; a collected value may not take its name`,
+        message: `${node.component} reserves "${name}"; a collected value may not take its name`,
         path: `${at}.${name}`,
         value: name,
       });
@@ -1013,7 +1015,7 @@ export function ownEntry<T>(
 function checkChartPlot(node: UiSpecNode, path: string, issues: ValidationIssue[]): void {
   if (node.component !== 'ki-chart') return;
   const type = ownEntry(node.props, 'type');
-  const plot = chartPlotContracts().find(([name]) => name === type)?.[1];
+  const plot = chartPlotContract(type);
   if (!plot) return;
   const allowed: Readonly<Record<string, ChartPlotProfile>> = {
     ...plot.required,
@@ -1027,7 +1029,7 @@ function checkChartPlot(node: UiSpecNode, path: string, issues: ValidationIssue[
       code: 'invalid-prop-type',
       message: `ki-chart prop "${name}" is incompatible with the selected plot type`,
       path: `${path}.props.${name}`,
-      value,
+      value: String(value),
     });
   }
   for (const name of Object.keys(plot.required)) {

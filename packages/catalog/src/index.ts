@@ -83,6 +83,8 @@ export {
   chartPlotProfile,
   isChartPlotField,
   chartPropSchema,
+  type ChartPlotContract,
+  type ChartPlotProfile,
   type ChartPropKind,
   type ChartPropShape,
 } from './chart-props.js';

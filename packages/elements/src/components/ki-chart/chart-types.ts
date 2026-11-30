@@ -1,4 +1,4 @@
-import type { chartContracts, chartOrientations } from './chart-contract';
+import type { chartContracts, chartOrientations, chartUnits } from './chart-contract';
 
 export type ChartType = keyof typeof chartContracts;
 export type ChartValue = string | number | boolean | null;
@@ -15,11 +15,14 @@ interface ChartNumberFormatOptions {
   maximumFractionDigits?: number;
 }
 
+type SimpleUnit = (typeof chartUnits)[number];
+type ChartUnit = SimpleUnit | `${SimpleUnit}-per-${SimpleUnit}`;
+
 export type ChartNumberFormat = ChartNumberFormatOptions &
   (
     | { style?: 'decimal' | 'percent'; currency?: never; unit?: never }
     | { style?: 'currency'; currency: string; unit?: never }
-    | { style: 'unit'; unit: string; currency?: never }
+    | { style: 'unit'; unit: ChartUnit; currency?: never }
   );
 
 export interface ChartDateFormat {
