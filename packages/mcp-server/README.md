@@ -74,6 +74,8 @@ The binary takes no arguments.
 
 | Tool | Use it to | Answer |
 | --- | --- | --- |
+| `kimen_list_blocks` | choose a page pattern | block IDs and usage guidance |
+| `kimen_get_block` | fill a block | `{ id }` → a closed slot schema and a validated example |
 | `kimen_list_components` | choose components | every catalog component with its description and when to use it, and when not |
 | `kimen_describe_component` | write a node for one component | `{ tag }` → its props (types, allowed values, defaults, required), slots, events, `--ki-*` tokens and parts; the text is the emitter's authoring block for it |
 | `kimen_validate_spec` | draft and correct a spec | `{ spec }` → `{ ok, issueCount, issues[] }`, each issue `{ code, path, message, value? }`; at most 50 issues listed, values cut to 256 characters |
