@@ -10,10 +10,6 @@
   font-family: var(--ki-typography-family-body);
 }
 
-button {
-  inline-size: fit-content;
-}
-
 /* Match the square icon-button treatment while keeping a single native control. */
 button[data-icon-only] {
   block-size: var(--_ki-copy-button-square-size);

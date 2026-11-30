@@ -161,6 +161,23 @@ describe.each(THEMES)('%s controls on a page with a larger font', (theme) => {
     },
   );
 
+  it.each([
+    ['the width token', '--ki-button-inline-size:100%', 600],
+    ['an explicit host width', 'inline-size:300px', 300],
+  ])('fills a labeled copy button sized through %s', async (_name, style, expectedWidth) => {
+    await withTheme(async () => {
+      const fixture = await render(
+        `<div style="inline-size:600px"><ki-copy-button style="${style}" value="Saved">Copy</ki-copy-button></div>`,
+        '16px/normal',
+      );
+      const host = fixture.querySelector('ki-copy-button');
+      if (!host) throw new Error('Missing copy button fixture');
+
+      expect(width(host)).toBeCloseTo(expectedWidth, 1);
+      expect(width(findDeep(host, byPart('button')))).toBeCloseTo(width(host), 1);
+    });
+  });
+
   it.each(['', 'help-text="Choose a notification channel"'])(
     'measures a labeled block select with attributes %j',
     async (attributes) => {
