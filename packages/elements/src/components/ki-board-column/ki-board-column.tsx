@@ -1,0 +1,86 @@
+import '../../../icons/plus.js';
+
+import { Component, Element, Event, type EventEmitter, Prop, State, h } from '@stencil/core';
+
+/**
+ * A named workflow lane with a count and optional work-in-progress limit.
+ *
+ * @whenToUse Group direct ki-board-card children under a workflow stage.
+ * @whenNotToUse For an independent panel outside a ki-board.
+ * @slot - Direct ki-board-card children, in insertion order.
+ * @part heading - Workflow stage name.
+ * @part lane - Named lane surface.
+ * @part count - Count and limit.
+ */
+@Component({ tag: 'ki-board-column', styleUrl: 'ki-board-column.css', shadow: true })
+export class KiBoardColumn {
+  /** Stable application ID. In HTML, the host id also works. @catalogRequired */
+  @Prop({ reflect: true }) columnId?: string;
+
+  @Element() private host!: HTMLElement;
+
+  /** Workflow stage name. @catalogRequired */
+  @Prop() label = '';
+
+  /** Advisory work-in-progress limit. @minimum 0 */
+  @Prop() wipLimit?: number;
+
+  /** Show the add action. */
+  @Prop() addable = false;
+
+  /** Localized add action. */
+  @Prop() addLabel = 'Add to {column}';
+
+  /** Localized count. */
+  @Prop() countLabel = '{count} cards';
+
+  /** Localized count with a limit. */
+  @Prop() limitLabel = '{count} cards, limit {limit}';
+
+  /** Localized count above the limit. */
+  @Prop() overLimitLabel = '{count} cards, limit {limit}, over limit';
+
+  /** Requests a new card in this column. */
+  @Event({ eventName: 'ki-card-add', bubbles: true, composed: true, cancelable: false })
+  kiCardAdd!: EventEmitter<{ column: string }>;
+
+  @State() private count = 0;
+
+  componentWillLoad(): void {
+    this.countCards();
+  }
+
+  private countCards = (): void => {
+    this.count = this.host.querySelectorAll(':scope > ki-board-card').length;
+  };
+
+  render() {
+    const limit = this.wipLimit;
+    const limited = limit !== undefined && Number.isInteger(limit) && limit >= 0;
+    const over = limited && this.count > limit;
+    const label = (over ? this.overLimitLabel : limited ? this.limitLabel : this.countLabel)
+      .replaceAll('{count}', String(this.count))
+      .replaceAll('{limit}', String(limit));
+    return (
+      <section part="lane" aria-label={this.label || undefined}>
+        <header>
+          <span part="heading">{this.label}</span>
+          <span part="count" data-over={over ? '' : undefined}>
+            {label}
+          </span>
+          {this.addable && (
+            <ki-icon-button
+              size="xs"
+              variant="quaternary"
+              label={this.addLabel.replaceAll('{column}', this.label)}
+              onClick={() => this.kiCardAdd.emit({ column: this.columnId ?? this.host.id })}
+            >
+              <ki-icon name="plus" />
+            </ki-icon-button>
+          )}
+        </header>
+        <slot onSlotchange={this.countCards} />
+      </section>
+    );
+  }
+}

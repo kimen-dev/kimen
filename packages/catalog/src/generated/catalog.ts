@@ -431,6 +431,145 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenNotToUse: "feedback that must be announced (that is\nki-alert's job — the badge has no live region), an interactive\nchip, filter or button, empty content (the label IS the meaning), or a\nnotification-counter overlay (use ki-counter).";
       readonly whenToUse: "annotate an entity with short status text (a state, a\ncategory) whose meaning is carried by the label itself; the tone color\nonly reinforces the text, it never replaces it.";
     };
+    readonly "ki-board": {
+      readonly description: "Displays work items in lanes and requests ordered card moves.";
+      readonly events: {
+        readonly "ki-card-move": "Requests a zero-based insertion after excluding the moving card. Update data or markup to confirm.";
+      };
+      readonly props: {
+        readonly "cancel-label": {
+          readonly type: "string";
+          readonly description: "Localized cancellation announcement.";
+          readonly default: "Move cancelled: {card}";
+        };
+        readonly "destination-label": {
+          readonly type: "string";
+          readonly description: "Localized destination announcement.";
+          readonly default: "{column}, position {position}";
+        };
+        readonly label: {
+          readonly type: "string";
+          readonly description: "Accessible name of the board.";
+          readonly default: "Board";
+          readonly required: true;
+        };
+        readonly "pickup-label": {
+          readonly type: "string";
+          readonly description: "Localized pickup announcement.";
+          readonly default: "Picked up {card}";
+        };
+        readonly "request-label": {
+          readonly type: "string";
+          readonly description: "Localized move request announcement.";
+          readonly default: "Move requested: {card} to {column}, position {position}";
+        };
+      };
+      readonly slots: {
+        readonly "": "Direct ki-board-column children with direct ki-board-card children.";
+      };
+      readonly tag: "ki-board";
+      readonly whenNotToUse: "Use a data table for records with many fields or a stepper for a single sequence.";
+      readonly whenToUse: "Track items through stages of a workflow.";
+    };
+    readonly "ki-board-card": {
+      readonly description: "A work item with keyboard, drag, and menu movement controls.";
+      readonly events: {};
+      readonly props: {
+        readonly "card-id": {
+          readonly type: "string";
+          readonly description: "Stable application ID. In HTML, the host id also works.";
+          readonly required: true;
+        };
+        readonly heading: {
+          readonly type: "string";
+          readonly description: "Visible card title and movement control name.";
+          readonly required: true;
+        };
+        readonly "instructions-label": {
+          readonly type: "string";
+          readonly description: "Localized keyboard instructions.";
+          readonly default: "Use Space to pick up, arrows to choose a position, Space to drop, or Escape to cancel.";
+        };
+        readonly "menu-label": {
+          readonly type: "string";
+          readonly description: "Localized menu trigger and popover label.";
+          readonly default: "Move to: {card}";
+        };
+        readonly "move-label": {
+          readonly type: "string";
+          readonly description: "Localized keyboard and pointer handle name.";
+          readonly default: "Move {card}";
+        };
+        readonly "no-moves-label": {
+          readonly type: "string";
+          readonly description: "Localized message when there are no other positions.";
+          readonly default: "No other positions";
+        };
+      };
+      readonly slots: {
+        readonly "": "Visible content. Supply the card title here when the heading prop is absent.";
+        readonly assignee: "Avatar or other assignee information.";
+        readonly labels: "Badges that categorize the item.";
+      };
+      readonly tag: "ki-board-card";
+      readonly whenNotToUse: "For a standalone container or a regular list item.";
+      readonly whenToUse: "Place a work item inside a ki-board-column.";
+    };
+    readonly "ki-board-column": {
+      readonly description: "A named workflow lane with a count and optional work-in-progress limit.";
+      readonly events: {
+        readonly "ki-card-add": "Requests a new card in this column.";
+      };
+      readonly props: {
+        readonly "add-label": {
+          readonly type: "string";
+          readonly description: "Localized add action.";
+          readonly default: "Add to {column}";
+        };
+        readonly addable: {
+          readonly type: "boolean";
+          readonly description: "Show the add action.";
+          readonly default: false;
+        };
+        readonly "column-id": {
+          readonly type: "string";
+          readonly description: "Stable application ID. In HTML, the host id also works.";
+          readonly required: true;
+        };
+        readonly "count-label": {
+          readonly type: "string";
+          readonly description: "Localized count.";
+          readonly default: "{count} cards";
+        };
+        readonly label: {
+          readonly type: "string";
+          readonly description: "Workflow stage name.";
+          readonly default: "";
+          readonly required: true;
+        };
+        readonly "limit-label": {
+          readonly type: "string";
+          readonly description: "Localized count with a limit.";
+          readonly default: "{count} cards, limit {limit}";
+        };
+        readonly "over-limit-label": {
+          readonly type: "string";
+          readonly description: "Localized count above the limit.";
+          readonly default: "{count} cards, limit {limit}, over limit";
+        };
+        readonly "wip-limit": {
+          readonly type: "number";
+          readonly description: "Advisory work-in-progress limit.";
+          readonly minimum: 0;
+        };
+      };
+      readonly slots: {
+        readonly "": "Direct ki-board-card children, in insertion order.";
+      };
+      readonly tag: "ki-board-column";
+      readonly whenNotToUse: "For an independent panel outside a ki-board.";
+      readonly whenToUse: "Group direct ki-board-card children under a workflow stage.";
+    };
     readonly "ki-breadcrumb": {
       readonly description: "A path of ancestor links ending at the current page, with optional overflow.";
       readonly events: {};
@@ -610,6 +749,120 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly tag: "ki-button-group";
       readonly whenNotToUse: "for a single-choice setting, unrelated actions, or navigation.\nUse a segmented control for a single-choice setting and links for navigation.";
       readonly whenToUse: "place two to five related actions together, present a primary\naction with a menu of alternatives, or give formatting tools one Tab stop.";
+    };
+    readonly "ki-calendar": {
+      readonly description: "Shows scheduled events in a locale-aware month, week, or day view.";
+      readonly events: {
+        readonly "ki-event-activate": "Reports the chosen event ID.";
+      };
+      readonly props: {
+        readonly "all-day-label": {
+          readonly type: "string";
+          readonly description: "Localized name of an all-day event.";
+          readonly default: "All day";
+        };
+        readonly date: {
+          readonly type: "string";
+          readonly description: "Local Gregorian ISO date shown in the view. Defaults to today.";
+        };
+        readonly "day-label": {
+          readonly type: "string";
+          readonly description: "Localized day option.";
+          readonly default: "Day";
+        };
+        readonly "first-day-of-week": {
+          readonly type: "number";
+          readonly description: "First weekday, from 0 (Sunday) to 6 (Saturday).";
+          readonly minimum: 0;
+          readonly maximum: 6;
+        };
+        readonly locale: {
+          readonly type: "string";
+          readonly description: "Language tag for days, months, numbers and times.";
+        };
+        readonly "month-label": {
+          readonly type: "string";
+          readonly description: "Localized month option.";
+          readonly default: "Month";
+        };
+        readonly "more-label": {
+          readonly type: "string";
+          readonly description: "Localized overflow template.";
+          readonly default: "+{count} more";
+        };
+        readonly "next-label": {
+          readonly type: "string";
+          readonly description: "Localized next-period action.";
+          readonly default: "Next period";
+        };
+        readonly "previous-label": {
+          readonly type: "string";
+          readonly description: "Localized previous-period action.";
+          readonly default: "Previous period";
+        };
+        readonly "today-label": {
+          readonly type: "string";
+          readonly description: "Localized shortcut to the current date.";
+          readonly default: "Today";
+        };
+        readonly view: {
+          readonly type: "enum";
+          readonly values: readonly ["day", "month", "week"];
+          readonly description: "Calendar density and navigation period.";
+          readonly default: "month";
+        };
+        readonly "view-label": {
+          readonly type: "string";
+          readonly description: "Localized name of the view selector.";
+          readonly default: "View";
+        };
+        readonly "week-label": {
+          readonly type: "string";
+          readonly description: "Localized week option.";
+          readonly default: "Week";
+        };
+      };
+      readonly slots: {
+        readonly "": "Direct ki-calendar-event children when the events property is absent.";
+      };
+      readonly tag: "ki-calendar";
+      readonly whenNotToUse: "Use ki-date-picker for date entry or selection.";
+      readonly whenToUse: "Browse events and activate an event to inspect or edit it.";
+    };
+    readonly "ki-calendar-event": {
+      readonly description: "Declares one event in a ki-calendar.";
+      readonly events: {};
+      readonly props: {
+        readonly calendar: {
+          readonly type: "string";
+          readonly description: "Calendar name shared by events in the same category.";
+        };
+        readonly end: {
+          readonly type: "string";
+          readonly description: "Exclusive end date or timestamp.";
+        };
+        readonly "event-id": {
+          readonly type: "string";
+          readonly description: "Stable application ID. In HTML, the host id also works.";
+          readonly required: true;
+        };
+        readonly heading: {
+          readonly type: "string";
+          readonly description: "Event title.";
+          readonly default: "";
+          readonly required: true;
+        };
+        readonly start: {
+          readonly type: "string";
+          readonly description: "A Gregorian ISO date or timestamp.";
+          readonly default: "";
+          readonly required: true;
+        };
+      };
+      readonly slots: {};
+      readonly tag: "ki-calendar-event";
+      readonly whenNotToUse: "Use a ki-calendar for the interactive schedule itself.";
+      readonly whenToUse: "Supply calendar events in HTML or in a guarded UI spec.";
     };
     readonly "ki-card": {
       readonly description: "A card surface for grouping related content, with an optional primary link or action.";
@@ -2303,11 +2556,21 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Cover fills the frame. Contain preserves the whole image in it.";
           readonly default: "cover";
         };
+        readonly lightbox: {
+          readonly type: "string";
+          readonly description: "Same-tree ki-lightbox ID. A named, informative image becomes its invoker.";
+          readonly format: "idref";
+        };
         readonly loading: {
           readonly type: "enum";
           readonly values: readonly ["eager", "lazy"];
           readonly description: "Native loading hint. Use eager for a critical image above the fold.";
           readonly default: "lazy";
+        };
+        readonly "open-image-label": {
+          readonly type: "string";
+          readonly description: "Localizable invoker name. The image description replaces {alt}.";
+          readonly default: "Open image: {alt}";
         };
         readonly radius: {
           readonly type: "enum";
@@ -2332,7 +2595,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly caption: "Optional visible context displayed below the media in a figcaption.";
       };
       readonly tag: "ki-image";
-      readonly whenNotToUse: "for a background decoration, a video, or an interactive\ncontrol. Use a separate control to open or otherwise act on an image.";
+      readonly whenNotToUse: "for a background decoration, a video, or an interactive\ncontrol unrelated to viewing an image. Use lightbox to open a gallery.";
       readonly whenToUse: "to show a photo, illustration, or diagram with a predictable\nlayout. Supply task-relevant alt text, or mark purely decorative media as\ndecorative. Set an explicit ratio when the layout must stay fixed.";
     };
     readonly "ki-indicator": {
@@ -2475,6 +2738,103 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly tag: "ki-input";
       readonly whenNotToUse: "multiline text, predefined choices, boolean state, numeric\nstepper entry, or placeholder-only labeling.";
       readonly whenToUse: "collect one line of free text from a person, always with a\nvisible `label`; choose the `type` and `autocomplete` that match the entry\npurpose.";
+    };
+    readonly "ki-lightbox": {
+      readonly description: "A modal viewer for a gallery of images.";
+      readonly events: {
+        readonly "ki-image-change": "Reports the active index when the person navigates.";
+      };
+      readonly props: {
+        readonly "close-label": {
+          readonly type: "string";
+          readonly description: "Localized close action.";
+          readonly default: "Close viewer";
+        };
+        readonly "counter-label": {
+          readonly type: "string";
+          readonly description: "Localized counter. Supply {index} and {count}.";
+          readonly default: "{index} of {count}";
+        };
+        readonly "download-label": {
+          readonly type: "string";
+          readonly description: "Localized download action.";
+          readonly default: "Download image";
+        };
+        readonly index: {
+          readonly type: "number";
+          readonly description: "Zero-based index of the active image.";
+          readonly default: 0;
+          readonly minimum: 0;
+        };
+        readonly label: {
+          readonly type: "string";
+          readonly description: "Accessible fallback when the image has no description.";
+          readonly default: "Image viewer";
+        };
+        readonly "next-label": {
+          readonly type: "string";
+          readonly description: "Localized next action.";
+          readonly default: "Next image";
+        };
+        readonly open: {
+          readonly type: "boolean";
+          readonly description: "Show the modal viewer.";
+          readonly default: false;
+        };
+        readonly "previous-label": {
+          readonly type: "string";
+          readonly description: "Localized previous action.";
+          readonly default: "Previous image";
+        };
+        readonly "thumbnails-label": {
+          readonly type: "string";
+          readonly description: "Localized name of the image strip.";
+          readonly default: "Gallery images";
+        };
+        readonly "zoom-in-label": {
+          readonly type: "string";
+          readonly description: "Localized zoom-in action.";
+          readonly default: "Zoom in";
+        };
+        readonly "zoom-out-label": {
+          readonly type: "string";
+          readonly description: "Localized zoom-out action.";
+          readonly default: "Zoom out";
+        };
+      };
+      readonly slots: {
+        readonly "": "Direct ki-lightbox-item declarations, used when items is absent.";
+      };
+      readonly tag: "ki-lightbox";
+      readonly whenNotToUse: "Use ki-image for inline media or ki-carousel to browse content in place.";
+      readonly whenToUse: "Show the full image and let people navigate, zoom, and download it.";
+    };
+    readonly "ki-lightbox-item": {
+      readonly description: "Declares an image and caption in a ki-lightbox.";
+      readonly events: {};
+      readonly props: {
+        readonly alt: {
+          readonly type: "string";
+          readonly description: "Image description and modal name.";
+          readonly default: "";
+          readonly required: true;
+        };
+        readonly caption: {
+          readonly type: "string";
+          readonly description: "Optional plain-text caption.";
+        };
+        readonly src: {
+          readonly type: "string";
+          readonly description: "Relative or HTTP(S) image URL.";
+          readonly default: "";
+          readonly required: true;
+          readonly format: "url";
+        };
+      };
+      readonly slots: {};
+      readonly tag: "ki-lightbox-item";
+      readonly whenNotToUse: "Use ki-image when the image belongs inline on the page.";
+      readonly whenToUse: "Supply a gallery image in HTML or in a guarded UI spec.";
     };
     readonly "ki-link": {
       readonly description: "A native navigation link with Kimen ink, underline, and focus styles.\nFor script-free HTML, author a direct `<a href>` in the default slot.\nIt supplies all navigation attributes and content, including any trailing\nicon or new-tab announcement. `variant` and `underline` still apply.";

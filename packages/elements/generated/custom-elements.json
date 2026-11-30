@@ -2912,6 +2912,871 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/ki-board.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiBoard",
+          "customElement": true,
+          "tagName": "ki-board",
+          "description": "Displays work items in lanes and requests ordered card moves.",
+          "whenToUse": "Track items through stages of a workflow.",
+          "whenNotToUse": "Use a data table for records with many fields or a stepper for a single sequence.",
+          "attributes": [
+            {
+              "name": "cancel-label",
+              "fieldName": "cancelLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move cancelled: {card}'",
+              "description": "Localized cancellation announcement."
+            },
+            {
+              "name": "destination-label",
+              "fieldName": "destinationLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{column}, position {position}'",
+              "description": "Localized destination announcement."
+            },
+            {
+              "name": "label",
+              "fieldName": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Board'",
+              "description": "Accessible name of the board.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "pickup-label",
+              "fieldName": "pickupLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Picked up {card}'",
+              "description": "Localized pickup announcement."
+            },
+            {
+              "name": "request-label",
+              "fieldName": "requestLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move requested: {card} to {column}, position {position}'",
+              "description": "Localized move request announcement."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "cancelLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move cancelled: {card}'",
+              "description": "Localized cancellation announcement.",
+              "attribute": "cancel-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "cards",
+              "privacy": "public",
+              "type": {
+                "text": "KiBoardCardData[] | undefined"
+              },
+              "description": "Card data in insertion order. Use stable IDs within the board.",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "columns",
+              "privacy": "public",
+              "type": {
+                "text": "KiBoardColumnData[] | undefined"
+              },
+              "description": "Lane data. Takes precedence over slotted columns when supplied.",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "destinationLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{column}, position {position}'",
+              "description": "Localized destination announcement.",
+              "attribute": "destination-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Board'",
+              "description": "Accessible name of the board.",
+              "attribute": "label",
+              "reflects": false,
+              "required": true
+            },
+            {
+              "kind": "field",
+              "name": "pickupLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Picked up {card}'",
+              "description": "Localized pickup announcement.",
+              "attribute": "pickup-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "requestLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move requested: {card} to {column}, position {position}'",
+              "description": "Localized move request announcement.",
+              "attribute": "request-label",
+              "reflects": false
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-card-move",
+              "type": {
+                "text": "CustomEvent<KiBoardMoveDetail>"
+              },
+              "description": "Requests a zero-based insertion after excluding the moving card. Update data or markup to confirm."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Direct ki-board-column children with direct ki-board-card children."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "lanes",
+              "description": "Scrollable lane layout."
+            },
+            {
+              "name": "status",
+              "description": "Polite move announcements."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-board-lane-gap",
+              "description": "Space between lanes.",
+              "default": "var(--ki-card-gap)"
+            },
+            {
+              "name": "--ki-board-lane-min-inline",
+              "description": "Minimum lane width.",
+              "default": "var(--ki-size-surface-compact-list)"
+            },
+            {
+              "name": "--ki-control-border-width",
+              "description": "Stroke width of the boundary of a compact control.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-focus-ring-color",
+              "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+              "default": "light-dark(#bb4e2a,#c5735a)",
+              "material3Default": "var(--ki-outline-primary-high-em)"
+            },
+            {
+              "name": "--ki-focus-ring-width",
+              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiBoard",
+          "declaration": {
+            "name": "KiBoard",
+            "module": "dist/components/ki-board.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-board",
+          "declaration": {
+            "name": "KiBoard",
+            "module": "dist/components/ki-board.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/ki-board-card.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiBoardCard",
+          "customElement": true,
+          "tagName": "ki-board-card",
+          "description": "A work item with keyboard, drag, and menu movement controls.",
+          "whenToUse": "Place a work item inside a ki-board-column.",
+          "whenNotToUse": "For a standalone container or a regular list item.",
+          "attributes": [
+            {
+              "name": "card-id",
+              "fieldName": "cardId",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Stable application ID. In HTML, the host id also works.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "heading",
+              "fieldName": "heading",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Visible card title and movement control name.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "instructions-label",
+              "fieldName": "instructionsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Use Space to pick up, arrows to choose a position, Space to drop, or Escape to cancel.'",
+              "description": "Localized keyboard instructions."
+            },
+            {
+              "name": "menu-label",
+              "fieldName": "menuLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move to: {card}'",
+              "description": "Localized menu trigger and popover label."
+            },
+            {
+              "name": "move-label",
+              "fieldName": "moveLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move {card}'",
+              "description": "Localized keyboard and pointer handle name."
+            },
+            {
+              "name": "no-moves-label",
+              "fieldName": "noMovesLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'No other positions'",
+              "description": "Localized message when there are no other positions."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "cardId",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Stable application ID. In HTML, the host id also works.",
+              "attribute": "card-id",
+              "reflects": true,
+              "required": true
+            },
+            {
+              "kind": "field",
+              "name": "heading",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Visible card title and movement control name.",
+              "attribute": "heading",
+              "reflects": false,
+              "required": true
+            },
+            {
+              "kind": "field",
+              "name": "instructionsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Use Space to pick up, arrows to choose a position, Space to drop, or Escape to cancel.'",
+              "description": "Localized keyboard instructions.",
+              "attribute": "instructions-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "menuLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move to: {card}'",
+              "description": "Localized menu trigger and popover label.",
+              "attribute": "menu-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "moveLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move {card}'",
+              "description": "Localized keyboard and pointer handle name.",
+              "attribute": "move-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "noMovesLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'No other positions'",
+              "description": "Localized message when there are no other positions.",
+              "attribute": "no-moves-label",
+              "reflects": false
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "Visible content. Supply the card title here when the heading prop is absent."
+            },
+            {
+              "name": "assignee",
+              "description": "Avatar or other assignee information."
+            },
+            {
+              "name": "labels",
+              "description": "Badges that categorize the item."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "card",
+              "description": "Card surface."
+            },
+            {
+              "name": "handle",
+              "description": "Drag and keyboard movement control."
+            },
+            {
+              "name": "heading",
+              "description": "Work item title."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-board-card-bg",
+              "description": "Card surface.",
+              "default": "var(--ki-card-bg)"
+            },
+            {
+              "name": "--ki-board-card-border",
+              "description": "Card edge.",
+              "default": "var(--ki-outline-low-em)"
+            },
+            {
+              "name": "--ki-board-card-fg",
+              "description": "Card text.",
+              "default": "var(--ki-card-fg)"
+            },
+            {
+              "name": "--ki-board-card-padding",
+              "description": "Card inset.",
+              "default": "var(--ki-card-gap)"
+            },
+            {
+              "name": "--ki-board-card-radius",
+              "description": "Card corner.",
+              "default": "var(--ki-radius-component-md)"
+            },
+            {
+              "name": "--ki-board-drop-color",
+              "description": "Move destination marker.",
+              "default": "var(--ki-focus-ring-color)"
+            },
+            {
+              "name": "--ki-button-xs-radius",
+              "description": "Corner radius for xs buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-xs)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-card-hover-overlay",
+              "description": "Pointer hover state layer on a primary-action card.",
+              "default": "var(--ki-surface-hover-overlay)"
+            },
+            {
+              "name": "--ki-control-border-width",
+              "description": "Stroke width of the boundary of a compact control.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-density-target-min",
+              "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+              "default": "var(--ki-size-target-min)"
+            },
+            {
+              "name": "--ki-focus-primary",
+              "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+              "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+            },
+            {
+              "name": "--ki-focus-ring-color",
+              "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+              "default": "light-dark(#bb4e2a,#c5735a)",
+              "material3Default": "var(--ki-outline-primary-high-em)"
+            },
+            {
+              "name": "--ki-focus-ring-offset",
+              "description": "Gap between a focusable component and its keyboard focus ring.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-focus-ring-width",
+              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-layout-spacing-sm",
+              "description": "The sm spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-sm)"
+            },
+            {
+              "name": "--ki-layout-spacing-xs",
+              "description": "The xs spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-motion-duration-fast",
+              "description": "Fast interaction transition duration.",
+              "default": "var(--ki-duration-fast)",
+              "material3Default": "100ms"
+            },
+            {
+              "name": "--ki-motion-easing-standard",
+              "description": "Standard interaction transition easing curve.",
+              "default": "var(--ki-easing-standard)",
+              "material3Default": "cubic-bezier(0.2,0,0,1)"
+            },
+            {
+              "name": "--ki-motion-scale-pressed",
+              "description": "Scale of a held action.",
+              "default": "var(--ki-scale-pressed)"
+            },
+            {
+              "name": "--ki-surface-hover-overlay",
+              "description": "semantic color for surface hover overlay.",
+              "default": "light-dark(var(--ki-color-white-5),var(--ki-color-black-5))",
+              "material3Default": "light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))"
+            },
+            {
+              "name": "--ki-text-med-em",
+              "description": "semantic color for text med em.",
+              "default": "light-dark(#5e5953,#bfbcb6)",
+              "material3Default": "light-dark(#49454f,#cac4d0)"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-size-body-1",
+              "description": "semantic dimension for typography size body 1.",
+              "default": "var(--ki-font-size-body-1)"
+            },
+            {
+              "name": "--ki-typography-weight-body-semibold",
+              "description": "semantic font weight for typography weight body semibold.",
+              "default": "var(--ki-font-weight-body-semibold)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiBoardCard",
+          "declaration": {
+            "name": "KiBoardCard",
+            "module": "dist/components/ki-board-card.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-board-card",
+          "declaration": {
+            "name": "KiBoardCard",
+            "module": "dist/components/ki-board-card.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/ki-board-column.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiBoardColumn",
+          "customElement": true,
+          "tagName": "ki-board-column",
+          "description": "A named workflow lane with a count and optional work-in-progress limit.",
+          "whenToUse": "Group direct ki-board-card children under a workflow stage.",
+          "whenNotToUse": "For an independent panel outside a ki-board.",
+          "attributes": [
+            {
+              "name": "add-label",
+              "fieldName": "addLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Add to {column}'",
+              "description": "Localized add action."
+            },
+            {
+              "name": "addable",
+              "fieldName": "addable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the add action."
+            },
+            {
+              "name": "column-id",
+              "fieldName": "columnId",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Stable application ID. In HTML, the host id also works.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "count-label",
+              "fieldName": "countLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{count} cards'",
+              "description": "Localized count."
+            },
+            {
+              "name": "label",
+              "fieldName": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Workflow stage name.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "limit-label",
+              "fieldName": "limitLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{count} cards, limit {limit}'",
+              "description": "Localized count with a limit."
+            },
+            {
+              "name": "over-limit-label",
+              "fieldName": "overLimitLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{count} cards, limit {limit}, over limit'",
+              "description": "Localized count above the limit."
+            },
+            {
+              "name": "wip-limit",
+              "fieldName": "wipLimit",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Advisory work-in-progress limit.",
+              "minimum": 0
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "addLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Add to {column}'",
+              "description": "Localized add action.",
+              "attribute": "add-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "addable",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the add action.",
+              "attribute": "addable",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "columnId",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Stable application ID. In HTML, the host id also works.",
+              "attribute": "column-id",
+              "reflects": true,
+              "required": true
+            },
+            {
+              "kind": "field",
+              "name": "countLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{count} cards'",
+              "description": "Localized count.",
+              "attribute": "count-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Workflow stage name.",
+              "attribute": "label",
+              "reflects": false,
+              "required": true
+            },
+            {
+              "kind": "field",
+              "name": "limitLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{count} cards, limit {limit}'",
+              "description": "Localized count with a limit.",
+              "attribute": "limit-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "overLimitLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{count} cards, limit {limit}, over limit'",
+              "description": "Localized count above the limit.",
+              "attribute": "over-limit-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "wipLimit",
+              "privacy": "public",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Advisory work-in-progress limit.",
+              "attribute": "wip-limit",
+              "reflects": false,
+              "minimum": 0
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-card-add",
+              "type": {
+                "text": "CustomEvent<{ column: string }>"
+              },
+              "description": "Requests a new card in this column."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Direct ki-board-card children, in insertion order."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "count",
+              "description": "Count and limit."
+            },
+            {
+              "name": "heading",
+              "description": "Workflow stage name."
+            },
+            {
+              "name": "lane",
+              "description": "Named lane surface."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-board-column-bg",
+              "description": "Lane surface.",
+              "default": "var(--ki-card-filled-bg)"
+            },
+            {
+              "name": "--ki-board-column-count-fg",
+              "description": "Lane count text.",
+              "default": "var(--ki-text-med-em)"
+            },
+            {
+              "name": "--ki-board-column-fg",
+              "description": "Lane text.",
+              "default": "var(--ki-card-filled-fg)"
+            },
+            {
+              "name": "--ki-board-column-min-block",
+              "description": "Minimum lane height.",
+              "default": "var(--ki-space-18xl)"
+            },
+            {
+              "name": "--ki-board-column-over-limit-fg",
+              "description": "Over-limit text.",
+              "default": "var(--ki-text-danger-high-em)"
+            },
+            {
+              "name": "--ki-board-column-padding",
+              "description": "Lane inset.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-board-column-radius",
+              "description": "Lane corner.",
+              "default": "var(--ki-radius-component-xl)"
+            },
+            {
+              "name": "--ki-board-drop-color",
+              "description": "Move destination marker.",
+              "default": "var(--ki-focus-ring-color)"
+            },
+            {
+              "name": "--ki-board-lane-gap",
+              "description": "Space between lanes.",
+              "default": "var(--ki-card-gap)"
+            },
+            {
+              "name": "--ki-focus-ring-width",
+              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-layout-spacing-md",
+              "description": "The md spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-layout-spacing-xs",
+              "description": "The xs spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-size-body-1",
+              "description": "semantic dimension for typography size body 1.",
+              "default": "var(--ki-font-size-body-1)"
+            },
+            {
+              "name": "--ki-typography-size-caption-1",
+              "description": "semantic dimension for typography size caption 1.",
+              "default": "var(--ki-font-size-caption-1)"
+            },
+            {
+              "name": "--ki-typography-weight-body-semibold",
+              "description": "semantic font weight for typography weight body semibold.",
+              "default": "var(--ki-font-weight-body-semibold)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiBoardColumn",
+          "declaration": {
+            "name": "KiBoardColumn",
+            "module": "dist/components/ki-board-column.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-board-column",
+          "declaration": {
+            "name": "KiBoardColumn",
+            "module": "dist/components/ki-board-column.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/ki-breadcrumb.js",
       "declarations": [
         {
@@ -6440,6 +7305,678 @@
           "declaration": {
             "name": "KiButtonGroup",
             "module": "dist/components/ki-button-group.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/ki-calendar.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiCalendar",
+          "customElement": true,
+          "tagName": "ki-calendar",
+          "description": "Shows scheduled events in a locale-aware month, week, or day view.",
+          "whenToUse": "Browse events and activate an event to inspect or edit it.",
+          "whenNotToUse": "Use ki-date-picker for date entry or selection.",
+          "attributes": [
+            {
+              "name": "all-day-label",
+              "fieldName": "allDayLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'All day'",
+              "description": "Localized name of an all-day event."
+            },
+            {
+              "name": "date",
+              "fieldName": "date",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Local Gregorian ISO date shown in the view. Defaults to today."
+            },
+            {
+              "name": "day-label",
+              "fieldName": "dayLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Day'",
+              "description": "Localized day option."
+            },
+            {
+              "name": "first-day-of-week",
+              "fieldName": "firstDayOfWeek",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "First weekday, from 0 (Sunday) to 6 (Saturday).",
+              "minimum": 0,
+              "maximum": 6
+            },
+            {
+              "name": "locale",
+              "fieldName": "locale",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Language tag for days, months, numbers and times."
+            },
+            {
+              "name": "month-label",
+              "fieldName": "monthLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Month'",
+              "description": "Localized month option."
+            },
+            {
+              "name": "more-label",
+              "fieldName": "moreLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'+{count} more'",
+              "description": "Localized overflow template."
+            },
+            {
+              "name": "next-label",
+              "fieldName": "nextLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Next period'",
+              "description": "Localized next-period action."
+            },
+            {
+              "name": "previous-label",
+              "fieldName": "previousLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous period'",
+              "description": "Localized previous-period action."
+            },
+            {
+              "name": "today-label",
+              "fieldName": "todayLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Today'",
+              "description": "Localized shortcut to the current date."
+            },
+            {
+              "name": "view",
+              "fieldName": "view",
+              "type": {
+                "text": "\"day\" | \"month\" | \"week\""
+              },
+              "default": "'month'",
+              "description": "Calendar density and navigation period."
+            },
+            {
+              "name": "view-label",
+              "fieldName": "viewLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'View'",
+              "description": "Localized name of the view selector."
+            },
+            {
+              "name": "week-label",
+              "fieldName": "weekLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Week'",
+              "description": "Localized week option."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "allDayLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'All day'",
+              "description": "Localized name of an all-day event.",
+              "attribute": "all-day-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "date",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Local Gregorian ISO date shown in the view. Defaults to today.",
+              "attribute": "date",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "dayLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Day'",
+              "description": "Localized day option.",
+              "attribute": "day-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "events",
+              "privacy": "public",
+              "type": {
+                "text": "KiCalendarEventData[] | undefined"
+              },
+              "description": "Scheduled events. Takes precedence over declarative children.",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "firstDayOfWeek",
+              "privacy": "public",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "First weekday, from 0 (Sunday) to 6 (Saturday).",
+              "attribute": "first-day-of-week",
+              "reflects": false,
+              "minimum": 0,
+              "maximum": 6
+            },
+            {
+              "kind": "field",
+              "name": "locale",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Language tag for days, months, numbers and times.",
+              "attribute": "locale",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "monthLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Month'",
+              "description": "Localized month option.",
+              "attribute": "month-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "moreLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'+{count} more'",
+              "description": "Localized overflow template.",
+              "attribute": "more-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "nextLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Next period'",
+              "description": "Localized next-period action.",
+              "attribute": "next-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "previousLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous period'",
+              "description": "Localized previous-period action.",
+              "attribute": "previous-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "todayLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Today'",
+              "description": "Localized shortcut to the current date.",
+              "attribute": "today-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "view",
+              "privacy": "public",
+              "type": {
+                "text": "\"day\" | \"month\" | \"week\""
+              },
+              "default": "'month'",
+              "description": "Calendar density and navigation period.",
+              "attribute": "view",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "viewLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'View'",
+              "description": "Localized name of the view selector.",
+              "attribute": "view-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "weekLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Week'",
+              "description": "Localized week option.",
+              "attribute": "week-label",
+              "reflects": false
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-event-activate",
+              "type": {
+                "text": "CustomEvent<{ id: string }>"
+              },
+              "description": "Reports the chosen event ID."
+            },
+            {
+              "name": "ki-range-change",
+              "type": {
+                "text": "CustomEvent<KiCalendarRange>"
+              },
+              "description": "Reports the visible interval when it changes. The end is exclusive."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Direct ki-calendar-event children when the events property is absent."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "day",
+              "description": "Day number, including the current-date tint."
+            },
+            {
+              "name": "event",
+              "description": "Event action."
+            },
+            {
+              "name": "grid",
+              "description": "Calendar grid frame."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-button-lg-height",
+              "description": "dimension used by the button component for lg height.",
+              "default": "var(--ki-space-14xl)"
+            },
+            {
+              "name": "--ki-button-xs-height",
+              "description": "dimension used by the button component for xs height.",
+              "default": "var(--ki-space-7xl)"
+            },
+            {
+              "name": "--ki-button-xs-radius",
+              "description": "Corner radius for xs buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-xs)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-calendar-bg",
+              "description": "Calendar surface.",
+              "default": "var(--ki-card-bg)"
+            },
+            {
+              "name": "--ki-calendar-cell-min-block",
+              "description": "Minimum day height.",
+              "default": "var(--ki-space-18xl)"
+            },
+            {
+              "name": "--ki-calendar-event-mark-size",
+              "description": "Event mark size.",
+              "default": "var(--ki-space-sm)"
+            },
+            {
+              "name": "--ki-calendar-fg",
+              "description": "Calendar text.",
+              "default": "var(--ki-card-fg)"
+            },
+            {
+              "name": "--ki-calendar-line-color",
+              "description": "Grid lines.",
+              "default": "var(--ki-outline-low-em)"
+            },
+            {
+              "name": "--ki-calendar-radius",
+              "description": "Grid corner.",
+              "default": "var(--ki-radius-component-md)"
+            },
+            {
+              "name": "--ki-calendar-today-bg",
+              "description": "Current day tint.",
+              "default": "var(--ki-surface-primary-low-em)"
+            },
+            {
+              "name": "--ki-calendar-today-fg",
+              "description": "Current day text.",
+              "default": "var(--ki-text-primary-on-primary-light)"
+            },
+            {
+              "name": "--ki-control-border-width",
+              "description": "Stroke width of the boundary of a compact control.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
+              "name": "--ki-density-target-min",
+              "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+              "default": "var(--ki-size-target-min)"
+            },
+            {
+              "name": "--ki-focus-primary",
+              "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+              "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+            },
+            {
+              "name": "--ki-focus-ring-color",
+              "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+              "default": "light-dark(#bb4e2a,#c5735a)",
+              "material3Default": "var(--ki-outline-primary-high-em)"
+            },
+            {
+              "name": "--ki-focus-ring-width",
+              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-layout-spacing-md",
+              "description": "The md spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-layout-spacing-sm",
+              "description": "The sm spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-sm)"
+            },
+            {
+              "name": "--ki-layout-spacing-xl",
+              "description": "The xl spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xl)"
+            },
+            {
+              "name": "--ki-layout-spacing-xs",
+              "description": "The xs spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-layout-spacing-xxs",
+              "description": "The xxs spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-motion-duration-fast",
+              "description": "Fast interaction transition duration.",
+              "default": "var(--ki-duration-fast)",
+              "material3Default": "100ms"
+            },
+            {
+              "name": "--ki-motion-easing-standard",
+              "description": "Standard interaction transition easing curve.",
+              "default": "var(--ki-easing-standard)",
+              "material3Default": "cubic-bezier(0.2,0,0,1)"
+            },
+            {
+              "name": "--ki-motion-scale-pressed",
+              "description": "Scale of a held action.",
+              "default": "var(--ki-scale-pressed)"
+            },
+            {
+              "name": "--ki-status-radius",
+              "description": "Corner radius of the dot. The default makes it circular.",
+              "default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-surface-hover-overlay",
+              "description": "semantic color for surface hover overlay.",
+              "default": "light-dark(var(--ki-color-white-5),var(--ki-color-black-5))",
+              "material3Default": "light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))"
+            },
+            {
+              "name": "--ki-surface-s1",
+              "description": "semantic color for surface s1.",
+              "default": "light-dark(var(--ki-color-gray-50),var(--ki-color-dark-900))",
+              "material3Default": "light-dark(#f7f2fa,#1d1b20)"
+            },
+            {
+              "name": "--ki-text-med-em",
+              "description": "semantic color for text med em.",
+              "default": "light-dark(#5e5953,#bfbcb6)",
+              "material3Default": "light-dark(#49454f,#cac4d0)"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-size-caption-1",
+              "description": "semantic dimension for typography size caption 1.",
+              "default": "var(--ki-font-size-caption-1)"
+            },
+            {
+              "name": "--ki-typography-size-title-2",
+              "description": "semantic dimension for typography size title 2.",
+              "default": "var(--ki-font-size-title-2)"
+            },
+            {
+              "name": "--ki-typography-weight-body-semibold",
+              "description": "semantic font weight for typography weight body semibold.",
+              "default": "var(--ki-font-weight-body-semibold)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiCalendar",
+          "declaration": {
+            "name": "KiCalendar",
+            "module": "dist/components/ki-calendar.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-calendar",
+          "declaration": {
+            "name": "KiCalendar",
+            "module": "dist/components/ki-calendar.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/ki-calendar-event.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiCalendarEvent",
+          "customElement": true,
+          "tagName": "ki-calendar-event",
+          "description": "Declares one event in a ki-calendar.",
+          "whenToUse": "Supply calendar events in HTML or in a guarded UI spec.",
+          "whenNotToUse": "Use a ki-calendar for the interactive schedule itself.",
+          "attributes": [
+            {
+              "name": "calendar",
+              "fieldName": "calendar",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Calendar name shared by events in the same category."
+            },
+            {
+              "name": "end",
+              "fieldName": "end",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Exclusive end date or timestamp."
+            },
+            {
+              "name": "event-id",
+              "fieldName": "eventId",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Stable application ID. In HTML, the host id also works.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "heading",
+              "fieldName": "heading",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Event title.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "start",
+              "fieldName": "start",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "A Gregorian ISO date or timestamp.",
+              "required": true,
+              "catalogRequired": true
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "calendar",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Calendar name shared by events in the same category.",
+              "attribute": "calendar",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "end",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Exclusive end date or timestamp.",
+              "attribute": "end",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "eventId",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Stable application ID. In HTML, the host id also works.",
+              "attribute": "event-id",
+              "reflects": true,
+              "required": true
+            },
+            {
+              "kind": "field",
+              "name": "heading",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Event title.",
+              "attribute": "heading",
+              "reflects": true,
+              "required": true
+            },
+            {
+              "kind": "field",
+              "name": "start",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "A Gregorian ISO date or timestamp.",
+              "attribute": "start",
+              "reflects": true,
+              "required": true
+            }
+          ],
+          "events": [],
+          "slots": [],
+          "cssParts": [],
+          "cssProperties": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiCalendarEvent",
+          "declaration": {
+            "name": "KiCalendarEvent",
+            "module": "dist/components/ki-calendar-event.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-calendar-event",
+          "declaration": {
+            "name": "KiCalendarEvent",
+            "module": "dist/components/ki-calendar-event.js"
           }
         }
       ]
@@ -22784,7 +24321,7 @@
           "tagName": "ki-image",
           "description": "Displays one accessible image in a reserved frame, with an optional caption\nand a fallback if the source is refused or fails to load.",
           "whenToUse": "to show a photo, illustration, or diagram with a predictable\nlayout. Supply task-relevant alt text, or mark purely decorative media as\ndecorative. Set an explicit ratio when the layout must stay fixed.",
-          "whenNotToUse": "for a background decoration, a video, or an interactive\ncontrol. Use a separate control to open or otherwise act on an image.",
+          "whenNotToUse": "for a background decoration, a video, or an interactive\ncontrol unrelated to viewing an image. Use lightbox to open a gallery.",
           "attributes": [
             {
               "name": "alt",
@@ -22822,6 +24359,15 @@
               "description": "Cover fills the frame. Contain preserves the whole image in it."
             },
             {
+              "name": "lightbox",
+              "fieldName": "lightbox",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Same-tree ki-lightbox ID. A named, informative image becomes its invoker.",
+              "format": "idref"
+            },
+            {
               "name": "loading",
               "fieldName": "loading",
               "type": {
@@ -22829,6 +24375,15 @@
               },
               "default": "'lazy'",
               "description": "Native loading hint. Use eager for a critical image above the fold."
+            },
+            {
+              "name": "open-image-label",
+              "fieldName": "openImageLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Open image: {alt}'",
+              "description": "Localizable invoker name. The image description replaces {alt}."
             },
             {
               "name": "radius",
@@ -22909,6 +24464,18 @@
             },
             {
               "kind": "field",
+              "name": "lightbox",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Same-tree ki-lightbox ID. A named, informative image becomes its invoker.",
+              "attribute": "lightbox",
+              "reflects": true,
+              "format": "idref"
+            },
+            {
+              "kind": "field",
               "name": "loading",
               "privacy": "public",
               "type": {
@@ -22917,6 +24484,18 @@
               "default": "'lazy'",
               "description": "Native loading hint. Use eager for a critical image above the fold.",
               "attribute": "loading",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "openImageLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Open image: {alt}'",
+              "description": "Localizable invoker name. The image description replaces {alt}.",
+              "attribute": "open-image-label",
               "reflects": false
             },
             {
@@ -22992,9 +24571,34 @@
             {
               "name": "image",
               "description": "The native image and its fit within the frame."
+            },
+            {
+              "name": "invoker",
+              "description": "The optional button that opens the image viewer."
             }
           ],
           "cssProperties": [
+            {
+              "name": "--ki-focus-primary",
+              "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+              "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+            },
+            {
+              "name": "--ki-focus-ring-color",
+              "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+              "default": "light-dark(#bb4e2a,#c5735a)",
+              "material3Default": "var(--ki-outline-primary-high-em)"
+            },
+            {
+              "name": "--ki-focus-ring-offset",
+              "description": "Gap between a focusable component and its keyboard focus ring.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-focus-ring-width",
+              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+              "default": "var(--ki-space-xxs)"
+            },
             {
               "name": "--ki-image-caption-fg",
               "description": "Text colour of the visible caption.",
@@ -23059,6 +24663,29 @@
               "name": "--ki-image-radius-md",
               "description": "Corner radius of the medium media frame.",
               "default": "var(--ki-radius-component-md)"
+            },
+            {
+              "name": "--ki-motion-duration-fast",
+              "description": "Fast interaction transition duration.",
+              "default": "var(--ki-duration-fast)",
+              "material3Default": "100ms"
+            },
+            {
+              "name": "--ki-motion-easing-standard",
+              "description": "Standard interaction transition easing curve.",
+              "default": "var(--ki-easing-standard)",
+              "material3Default": "cubic-bezier(0.2,0,0,1)"
+            },
+            {
+              "name": "--ki-motion-scale-pressed",
+              "description": "Scale of a held action.",
+              "default": "var(--ki-scale-pressed)"
+            },
+            {
+              "name": "--ki-surface-hover-overlay",
+              "description": "semantic color for surface hover overlay.",
+              "default": "light-dark(var(--ki-color-white-5),var(--ki-color-black-5))",
+              "material3Default": "light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))"
             },
             {
               "name": "--ki-typography-family-body",
@@ -24615,6 +26242,589 @@
           "declaration": {
             "name": "KiInput",
             "module": "dist/components/ki-input.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/ki-lightbox.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiLightbox",
+          "customElement": true,
+          "tagName": "ki-lightbox",
+          "description": "A modal viewer for a gallery of images.",
+          "whenToUse": "Show the full image and let people navigate, zoom, and download it.",
+          "whenNotToUse": "Use ki-image for inline media or ki-carousel to browse content in place.",
+          "attributes": [
+            {
+              "name": "close-label",
+              "fieldName": "closeLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Close viewer'",
+              "description": "Localized close action."
+            },
+            {
+              "name": "counter-label",
+              "fieldName": "counterLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{index} of {count}'",
+              "description": "Localized counter. Supply {index} and {count}."
+            },
+            {
+              "name": "download-label",
+              "fieldName": "downloadLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Download image'",
+              "description": "Localized download action."
+            },
+            {
+              "name": "index",
+              "fieldName": "index",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Zero-based index of the active image.",
+              "minimum": 0
+            },
+            {
+              "name": "label",
+              "fieldName": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Image viewer'",
+              "description": "Accessible fallback when the image has no description."
+            },
+            {
+              "name": "next-label",
+              "fieldName": "nextLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Next image'",
+              "description": "Localized next action."
+            },
+            {
+              "name": "open",
+              "fieldName": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the modal viewer."
+            },
+            {
+              "name": "previous-label",
+              "fieldName": "previousLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous image'",
+              "description": "Localized previous action."
+            },
+            {
+              "name": "thumbnails-label",
+              "fieldName": "thumbnailsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Gallery images'",
+              "description": "Localized name of the image strip."
+            },
+            {
+              "name": "zoom-in-label",
+              "fieldName": "zoomInLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Zoom in'",
+              "description": "Localized zoom-in action."
+            },
+            {
+              "name": "zoom-out-label",
+              "fieldName": "zoomOutLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Zoom out'",
+              "description": "Localized zoom-out action."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "closeLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Close viewer'",
+              "description": "Localized close action.",
+              "attribute": "close-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "counterLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{index} of {count}'",
+              "description": "Localized counter. Supply {index} and {count}.",
+              "attribute": "counter-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "downloadLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Download image'",
+              "description": "Localized download action.",
+              "attribute": "download-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "index",
+              "privacy": "public",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Zero-based index of the active image.",
+              "attribute": "index",
+              "reflects": true,
+              "minimum": 0
+            },
+            {
+              "kind": "field",
+              "name": "items",
+              "privacy": "public",
+              "type": {
+                "text": "KiLightboxImage[] | undefined"
+              },
+              "description": "Gallery images. Takes precedence over declarative children.",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Image viewer'",
+              "description": "Accessible fallback when the image has no description.",
+              "attribute": "label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "nextLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Next image'",
+              "description": "Localized next action.",
+              "attribute": "next-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the modal viewer.",
+              "attribute": "open",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "previousLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous image'",
+              "description": "Localized previous action.",
+              "attribute": "previous-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "thumbnailsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Gallery images'",
+              "description": "Localized name of the image strip.",
+              "attribute": "thumbnails-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "zoomInLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Zoom in'",
+              "description": "Localized zoom-in action.",
+              "attribute": "zoom-in-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "zoomOutLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Zoom out'",
+              "description": "Localized zoom-out action.",
+              "attribute": "zoom-out-label",
+              "reflects": false
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "privacy": "public",
+              "description": "Dismiss the viewer and return focus.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [],
+              "signature": "hide() => Promise<void>"
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "privacy": "public",
+              "description": "Open a gallery image and optionally name the control that receives focus on close.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  },
+                  "description": "",
+                  "optional": false,
+                  "rest": false
+                },
+                {
+                  "name": "invoker",
+                  "type": {
+                    "text": "HTMLElement | undefined"
+                  },
+                  "description": "",
+                  "optional": false,
+                  "rest": false
+                }
+              ],
+              "signature": "show(index: number, invoker: HTMLElement | undefined) => Promise<void>"
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-image-change",
+              "type": {
+                "text": "CustomEvent<{ index: number }>"
+              },
+              "description": "Reports the active index when the person navigates."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Direct ki-lightbox-item declarations, used when items is absent."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "stage",
+              "description": "Scrollable image viewport."
+            },
+            {
+              "name": "thumbnails",
+              "description": "Image navigation strip."
+            },
+            {
+              "name": "toolbar",
+              "description": "Caption, position and actions."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-button-secondary-neutral-hover-bg",
+              "description": "Fill of the neutral secondary button on hover. The overlay supplies the visible hover change.",
+              "default": "var(--ki-surface-special-light-s2-dark-s3)",
+              "material3Default": "var(--ki-surface-special-secondary-alpha-base)"
+            },
+            {
+              "name": "--ki-button-secondary-neutral-rest-bg",
+              "description": "Resting fill of the neutral secondary button. Onmars v2 uses white.",
+              "default": "var(--ki-surface-special-secondary-alpha-base)"
+            },
+            {
+              "name": "--ki-button-sm-radius",
+              "description": "Corner radius for sm buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-sm)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-density-target-min",
+              "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+              "default": "var(--ki-size-target-min)"
+            },
+            {
+              "name": "--ki-focus-primary",
+              "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+              "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+            },
+            {
+              "name": "--ki-focus-ring-color",
+              "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+              "default": "light-dark(#bb4e2a,#c5735a)",
+              "material3Default": "var(--ki-outline-primary-high-em)"
+            },
+            {
+              "name": "--ki-focus-ring-offset",
+              "description": "Gap between a focusable component and its keyboard focus ring.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-focus-ring-width",
+              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-icon-button-sm-size",
+              "description": "dimension used by the icon button component for sm box (32px square).",
+              "default": "var(--ki-space-10xl)"
+            },
+            {
+              "name": "--ki-layout-spacing-md",
+              "description": "The md spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-layout-spacing-xl",
+              "description": "The xl spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xl)"
+            },
+            {
+              "name": "--ki-lightbox-max-inline",
+              "description": "Maximum viewer width.",
+              "default": "var(--ki-size-surface-xl)"
+            },
+            {
+              "name": "--ki-lightbox-stage-bg",
+              "description": "Image stage surface.",
+              "default": "var(--ki-surface-s2)"
+            },
+            {
+              "name": "--ki-lightbox-stage-radius",
+              "description": "Image stage corner.",
+              "default": "var(--ki-radius-component-md)"
+            },
+            {
+              "name": "--ki-lightbox-stage-shadow",
+              "description": "Image stage elevation.",
+              "default": "var(--ki-elevation-e4)"
+            },
+            {
+              "name": "--ki-lightbox-thumb-ring",
+              "description": "Current thumbnail ring.",
+              "default": "var(--ki-outline-control)"
+            },
+            {
+              "name": "--ki-lightbox-thumb-size",
+              "description": "Thumbnail width.",
+              "default": "var(--ki-button-md-height)"
+            },
+            {
+              "name": "--ki-motion-duration-fast",
+              "description": "Fast interaction transition duration.",
+              "default": "var(--ki-duration-fast)",
+              "material3Default": "100ms"
+            },
+            {
+              "name": "--ki-motion-easing-standard",
+              "description": "Standard interaction transition easing curve.",
+              "default": "var(--ki-easing-standard)",
+              "material3Default": "cubic-bezier(0.2,0,0,1)"
+            },
+            {
+              "name": "--ki-motion-scale-pressed",
+              "description": "Scale of a held action.",
+              "default": "var(--ki-scale-pressed)"
+            },
+            {
+              "name": "--ki-text-high-em",
+              "description": "semantic color for text high em.",
+              "default": "light-dark(var(--ki-color-gray-950),#edebe7)",
+              "material3Default": "light-dark(#1d1b20,#e6e0e9)"
+            },
+            {
+              "name": "--ki-text-med-em",
+              "description": "semantic color for text med em.",
+              "default": "light-dark(#5e5953,#bfbcb6)",
+              "material3Default": "light-dark(#49454f,#cac4d0)"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiLightbox",
+          "declaration": {
+            "name": "KiLightbox",
+            "module": "dist/components/ki-lightbox.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-lightbox",
+          "declaration": {
+            "name": "KiLightbox",
+            "module": "dist/components/ki-lightbox.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/ki-lightbox-item.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiLightboxItem",
+          "customElement": true,
+          "tagName": "ki-lightbox-item",
+          "description": "Declares an image and caption in a ki-lightbox.",
+          "whenToUse": "Supply a gallery image in HTML or in a guarded UI spec.",
+          "whenNotToUse": "Use ki-image when the image belongs inline on the page.",
+          "attributes": [
+            {
+              "name": "alt",
+              "fieldName": "alt",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Image description and modal name.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "caption",
+              "fieldName": "caption",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Optional plain-text caption."
+            },
+            {
+              "name": "src",
+              "fieldName": "src",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Relative or HTTP(S) image URL.",
+              "required": true,
+              "catalogRequired": true,
+              "format": "url"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "alt",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Image description and modal name.",
+              "attribute": "alt",
+              "reflects": true,
+              "required": true
+            },
+            {
+              "kind": "field",
+              "name": "caption",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Optional plain-text caption.",
+              "attribute": "caption",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "src",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Relative or HTTP(S) image URL.",
+              "attribute": "src",
+              "reflects": true,
+              "required": true,
+              "format": "url"
+            }
+          ],
+          "events": [],
+          "slots": [],
+          "cssParts": [],
+          "cssProperties": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiLightboxItem",
+          "declaration": {
+            "name": "KiLightboxItem",
+            "module": "dist/components/ki-lightbox-item.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-lightbox-item",
+          "declaration": {
+            "name": "KiLightboxItem",
+            "module": "dist/components/ki-lightbox-item.js"
           }
         }
       ]

@@ -1,0 +1,34 @@
+{
+  "ki": {
+    "board-column": {
+      "bg": {
+        "$value": "{ki.card.filled-bg}",
+        "$description": "Lane surface."
+      },
+      "fg": {
+        "$value": "{ki.card.filled-fg}",
+        "$description": "Lane text."
+      },
+      "radius": {
+        "$value": "{ki.radius.component.xl}",
+        "$description": "Lane corner."
+      },
+      "padding": {
+        "$value": "{ki.space.md}",
+        "$description": "Lane inset."
+      },
+      "count-fg": {
+        "$value": "{ki.text.med-em}",
+        "$description": "Lane count text."
+      },
+      "over-limit-fg": {
+        "$value": "{ki.text.danger-high-em}",
+        "$description": "Over-limit text."
+      },
+      "min-block": {
+        "$value": "{ki.space.18xl}",
+        "$description": "Minimum lane height."
+      }
+    }
+  }
+}

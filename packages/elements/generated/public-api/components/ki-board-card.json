@@ -1,0 +1,377 @@
+{
+  "component": {
+    "attributes": {
+      "card-id": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stable application ID. In HTML, the host id also works.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "heading": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Visible card title and movement control name.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "instructions-label": {
+        "default": "'Use Space to pick up, arrows to choose a position, Space to drop, or Escape to cancel.'",
+        "deprecatedSince": null,
+        "description": "Localized keyboard instructions.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "menu-label": {
+        "default": "'Move to: {card}'",
+        "deprecatedSince": null,
+        "description": "Localized menu trigger and popover label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "move-label": {
+        "default": "'Move {card}'",
+        "deprecatedSince": null,
+        "description": "Localized keyboard and pointer handle name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "no-moves-label": {
+        "default": "'No other positions'",
+        "deprecatedSince": null,
+        "description": "Localized message when there are no other positions.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-board-card-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Card surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-board-card-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Card edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-board-card-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Card text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-board-card-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Card inset.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-board-card-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Card corner.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-board-drop-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Move destination marker.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for xs buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-hover-overlay": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pointer hover state layer on a primary-action card.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-control-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stroke width of the boundary of a compact control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-sm": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The sm spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-scale-pressed": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scale of a held action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-hover-overlay": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface hover overlay.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-med-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text med em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-semibold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body semibold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "A work item with keyboard, drag, and menu movement controls.",
+    "events": {},
+    "methods": {},
+    "parts": {
+      "card": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Card surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "handle": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Drag and keyboard movement control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "heading": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Work item title.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "cardId": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stable application ID. In HTML, the host id also works.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "heading": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Visible card title and movement control name.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "instructionsLabel": {
+        "default": "'Use Space to pick up, arrows to choose a position, Space to drop, or Escape to cancel.'",
+        "deprecatedSince": null,
+        "description": "Localized keyboard instructions.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "menuLabel": {
+        "default": "'Move to: {card}'",
+        "deprecatedSince": null,
+        "description": "Localized menu trigger and popover label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "moveLabel": {
+        "default": "'Move {card}'",
+        "deprecatedSince": null,
+        "description": "Localized keyboard and pointer handle name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "noMovesLabel": {
+        "default": "'No other positions'",
+        "deprecatedSince": null,
+        "description": "Localized message when there are no other positions.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Visible content. Supply the card title here when the heading prop is absent.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "assignee": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Avatar or other assignee information.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "labels": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Badges that categorize the item.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-board-card.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-board-card.d.ts",
+    "symbols": {
+      "KiBoardCard": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiBoardCard extends Components.KiBoardCard, HTMLElement {\n}\nexport const KiBoardCard: {\n    prototype: KiBoardCard;\n    new (): KiBoardCard;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-board-card.js"
+  }
+}

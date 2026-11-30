@@ -1,0 +1,31 @@
+{
+  "ki": {
+    "lightbox": {
+      "stage-bg": {
+        "$value": "{ki.surface.s2}",
+        "$description": "Image stage surface."
+      },
+      "stage-radius": {
+        "$value": "{ki.radius.component.md}",
+        "$description": "Image stage corner."
+      },
+      "stage-shadow": {
+        "$value": "{ki.elevation.e4}",
+        "$description": "Image stage elevation.",
+        "$type": "shadow"
+      },
+      "max-inline": {
+        "$value": "{ki.size.surface.xl}",
+        "$description": "Maximum viewer width."
+      },
+      "thumb-size": {
+        "$value": "{ki.button.md.height}",
+        "$description": "Thumbnail width."
+      },
+      "thumb-ring": {
+        "$value": "{ki.outline.control}",
+        "$description": "Current thumbnail ring."
+      }
+    }
+  }
+}

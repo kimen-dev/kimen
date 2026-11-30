@@ -11,7 +11,7 @@ decorative. Set an explicit ratio when the layout must stay fixed.
 ## When not to use
 
 for a background decoration, a video, or an interactive
-control. Use a separate control to open or otherwise act on an image.
+control unrelated to viewing an image. Use lightbox to open a gallery.
 
 ## Examples
 
@@ -54,7 +54,9 @@ accessibility tree.
 - `decorative` (boolean, default false): Hide the media from assistive technology when it conveys no information.
 - `fallback-label` (string, default 'Image unavailable'): Localizable fallback label. An informative fallback appends the image's description, when available, to this label.
 - `fit` ("contain" | "cover", default 'cover'): Cover fills the frame. Contain preserves the whole image in it.
+- `lightbox` (string | undefined, ID of another element of the same spec): Same-tree ki-lightbox ID. A named, informative image becomes its invoker.
 - `loading` ("eager" | "lazy", default 'lazy'): Native loading hint. Use eager for a critical image above the fold.
+- `open-image-label` (string, default 'Open image: {alt}'): Localizable invoker name. The image description replaces {alt}.
 - `radius` ("lg" | "md" | "none", default 'lg'): Corner radius of the media frame.
 - `ratio` ("16:9" | "1:1" | "3:2" | "4:3" | "auto", default 'auto'): An explicit ratio reserves the same frame before load and on failure. Auto reserves 16:9 first and uses the intrinsic ratio after load.
 - `src` (string, required, URL): Relative or HTTP(S) image URL. Refused sources are left unloaded.
@@ -70,6 +72,7 @@ accessibility tree.
 - `figure`: The figure containing the frame and optional caption.
 - `frame`: The reserved media box and its shape and backing surface.
 - `image`: The native image and its fit within the frame.
+- `invoker`: The optional button that opens the image viewer.
 
 ## Events
 
@@ -81,6 +84,10 @@ None.
 
 ## CSS custom properties
 
+- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
+- `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
+- `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
+- `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-image-caption-fg`: Text colour of the visible caption. Default: `var(--ki-text-supporting)`.
 - `--ki-image-caption-font-family`: Typeface of the visible caption. Default: `var(--ki-typography-family-body)`.
 - `--ki-image-caption-font-size`: Type size of the visible caption. Default: `var(--ki-typography-size-caption-2)`.
@@ -94,4 +101,8 @@ None.
 - `--ki-image-fallback-icon-stroke-width`: Stroke width of the unavailable-image symbol. Default: `var(--ki-glyph-stroke-width)`.
 - `--ki-image-radius`: Corner radius of the default media frame. Default: `var(--ki-radius-component-lg)`.
 - `--ki-image-radius-md`: Corner radius of the medium media frame. Default: `var(--ki-radius-component-md)`.
+- `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
+- `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
+- `--ki-motion-scale-pressed`: Scale of a held action. Default: `var(--ki-scale-pressed)`.
+- `--ki-surface-hover-overlay`: semantic color for surface hover overlay. Default: onmars `light-dark(var(--ki-color-white-5),var(--ki-color-black-5))`, material3 `light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.

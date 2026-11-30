@@ -1,0 +1,62 @@
+{
+  "ki": {
+    "calendar": {
+      "bg": {
+        "$value": "{ki.card.bg}",
+        "$description": "Calendar surface."
+      },
+      "fg": {
+        "$value": "{ki.card.fg}",
+        "$description": "Calendar text."
+      },
+      "radius": {
+        "$value": "{ki.radius.component.md}",
+        "$description": "Grid corner."
+      },
+      "line-color": {
+        "$value": "{ki.outline.low-em}",
+        "$description": "Grid lines."
+      },
+      "cell-min-block": {
+        "$value": "{ki.space.18xl}",
+        "$description": "Minimum day height."
+      },
+      "today-bg": {
+        "$value": "{ki.surface.primary-low-em}",
+        "$description": "Current day tint."
+      },
+      "today-fg": {
+        "$value": "{ki.text.primary-on-primary-light}",
+        "$description": "Current day text."
+      },
+      "event-mark-size": {
+        "$value": "{ki.space.sm}",
+        "$description": "Event mark size."
+      },
+      "series-1": {
+        "$value": "{ki.text.high-em}",
+        "$description": "Event series 1."
+      },
+      "series-2": {
+        "$value": "{ki.text.primary-high-em}",
+        "$description": "Event series 2."
+      },
+      "series-3": {
+        "$value": "{ki.text.info-high-em}",
+        "$description": "Event series 3."
+      },
+      "series-4": {
+        "$value": "{ki.text.success-high-em}",
+        "$description": "Event series 4."
+      }
+    },
+    "contrast-more": {
+      "calendar": {
+        "line-color": {
+          "$value": "{ki.outline.strong}",
+          "$description": "Grid lines in more contrast."
+        }
+      }
+    }
+  }
+}

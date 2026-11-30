@@ -1,0 +1,338 @@
+{
+  "component": {
+    "attributes": {
+      "add-label": {
+        "default": "'Add to {column}'",
+        "deprecatedSince": null,
+        "description": "Localized add action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "addable": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Show the add action.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "column-id": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stable application ID. In HTML, the host id also works.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "count-label": {
+        "default": "'{count} cards'",
+        "deprecatedSince": null,
+        "description": "Localized count.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Workflow stage name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "limit-label": {
+        "default": "'{count} cards, limit {limit}'",
+        "deprecatedSince": null,
+        "description": "Localized count with a limit.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "over-limit-label": {
+        "default": "'{count} cards, limit {limit}, over limit'",
+        "deprecatedSince": null,
+        "description": "Localized count above the limit.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "wip-limit": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Advisory work-in-progress limit.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      }
+    },
+    "cssProperties": {
+      "--ki-board-column-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Lane surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-board-column-count-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Lane count text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-board-column-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Lane text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-board-column-min-block": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Minimum lane height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-board-column-over-limit-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Over-limit text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-board-column-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Lane inset.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-board-column-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Lane corner.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-board-drop-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Move destination marker.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-board-lane-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Space between lanes.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-md": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The md spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-caption-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-semibold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body semibold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "A named workflow lane with a count and optional work-in-progress limit.",
+    "events": {
+      "ki-card-add": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Requests a new card in this column.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ column: string }>"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "count": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Count and limit.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "heading": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Workflow stage name.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "lane": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Named lane surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "addLabel": {
+        "default": "'Add to {column}'",
+        "deprecatedSince": null,
+        "description": "Localized add action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "addable": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Show the add action.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "columnId": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stable application ID. In HTML, the host id also works.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "countLabel": {
+        "default": "'{count} cards'",
+        "deprecatedSince": null,
+        "description": "Localized count.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Workflow stage name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "limitLabel": {
+        "default": "'{count} cards, limit {limit}'",
+        "deprecatedSince": null,
+        "description": "Localized count with a limit.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "overLimitLabel": {
+        "default": "'{count} cards, limit {limit}, over limit'",
+        "deprecatedSince": null,
+        "description": "Localized count above the limit.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "wipLimit": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Advisory work-in-progress limit.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      }
+    },
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Direct ki-board-card children, in insertion order.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-board-column.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-board-column.d.ts",
+    "symbols": {
+      "KiBoardColumn": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiBoardColumn extends Components.KiBoardColumn, HTMLElement {\n}\nexport const KiBoardColumn: {\n    prototype: KiBoardColumn;\n    new (): KiBoardColumn;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-board-column.js"
+  }
+}

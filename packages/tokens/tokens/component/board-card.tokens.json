@@ -1,0 +1,26 @@
+{
+  "ki": {
+    "board-card": {
+      "bg": {
+        "$value": "{ki.card.bg}",
+        "$description": "Card surface."
+      },
+      "fg": {
+        "$value": "{ki.card.fg}",
+        "$description": "Card text."
+      },
+      "radius": {
+        "$value": "{ki.radius.component.md}",
+        "$description": "Card corner."
+      },
+      "border": {
+        "$value": "{ki.outline.low-em}",
+        "$description": "Card edge."
+      },
+      "padding": {
+        "$value": "{ki.card.gap}",
+        "$description": "Card inset."
+      }
+    }
+  }
+}

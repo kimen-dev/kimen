@@ -1,0 +1,35 @@
+---
+title: ki-calendar-event
+description: Declare one scheduled event in a calendar.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Supply an `event-id`, `heading`, and `start`. The optional `end` is exclusive. Events with the same `calendar` value share their category mark.
+
+<Demo code={`<ki-calendar date="2026-11-18" view="month" locale="en-GB">
+  <ki-calendar-event event-id="review" heading="Design review" start="2026-11-18T14:30" calendar="Design"></ki-calendar-event>
+  <ki-calendar-event event-id="deploy" heading="Deploy window" start="2026-11-18T15:00" calendar="Engineering"></ki-calendar-event>
+  <ki-calendar-event event-id="retro" heading="Sprint retrospective" start="2026-11-18T16:00" calendar="Team"></ki-calendar-event>
+  <ki-calendar-event event-id="offsite" heading="Offsite" start="2026-11-24" end="2026-11-26" calendar="Team"></ki-calendar-event>
+</ki-calendar>`} />
+
+## Example
+
+```html
+<ki-calendar date="2026-11-18" view="month" locale="en-GB">
+  <ki-calendar-event event-id="review" heading="Design review" start="2026-11-18T14:30" calendar="Design"></ki-calendar-event>
+  <ki-calendar-event event-id="deploy" heading="Deploy window" start="2026-11-18T15:00" calendar="Engineering"></ki-calendar-event>
+  <ki-calendar-event event-id="retro" heading="Sprint retrospective" start="2026-11-18T16:00" calendar="Team"></ki-calendar-event>
+  <ki-calendar-event event-id="offsite" heading="Offsite" start="2026-11-24" end="2026-11-26" calendar="Team"></ki-calendar-event>
+</ki-calendar>
+```
+
+## API reference
+
+<CemApi tag="ki-calendar-event" />
+
+## Workshop
+
+[Open ki-calendar-event in Storybook](/storybook/?path=/docs/docs-components-ki-calendar-event--docs)

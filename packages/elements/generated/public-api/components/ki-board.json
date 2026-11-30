@@ -1,0 +1,248 @@
+{
+  "component": {
+    "attributes": {
+      "cancel-label": {
+        "default": "'Move cancelled: {card}'",
+        "deprecatedSince": null,
+        "description": "Localized cancellation announcement.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "destination-label": {
+        "default": "'{column}, position {position}'",
+        "deprecatedSince": null,
+        "description": "Localized destination announcement.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": "'Board'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the board.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "pickup-label": {
+        "default": "'Picked up {card}'",
+        "deprecatedSince": null,
+        "description": "Localized pickup announcement.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "request-label": {
+        "default": "'Move requested: {card} to {column}, position {position}'",
+        "deprecatedSince": null,
+        "description": "Localized move request announcement.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-board-lane-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Space between lanes.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-board-lane-min-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Minimum lane width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-control-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stroke width of the boundary of a compact control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "Displays work items in lanes and requests ordered card moves.",
+    "events": {
+      "ki-card-move": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Requests a zero-based insertion after excluding the moving card. Update data or markup to confirm.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiBoardMoveDetail>"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "lanes": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scrollable lane layout.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "status": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Polite move announcements.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "cancelLabel": {
+        "default": "'Move cancelled: {card}'",
+        "deprecatedSince": null,
+        "description": "Localized cancellation announcement.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "cards": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Card data in insertion order. Use stable IDs within the board.",
+        "replacement": null,
+        "required": false,
+        "type": "KiBoardCardData[] | undefined"
+      },
+      "columns": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Lane data. Takes precedence over slotted columns when supplied.",
+        "replacement": null,
+        "required": false,
+        "type": "KiBoardColumnData[] | undefined"
+      },
+      "destinationLabel": {
+        "default": "'{column}, position {position}'",
+        "deprecatedSince": null,
+        "description": "Localized destination announcement.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": "'Board'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the board.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "pickupLabel": {
+        "default": "'Picked up {card}'",
+        "deprecatedSince": null,
+        "description": "Localized pickup announcement.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "requestLabel": {
+        "default": "'Move requested: {card} to {column}, position {position}'",
+        "deprecatedSince": null,
+        "description": "Localized move request announcement.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Direct ki-board-column children with direct ki-board-card children.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-board.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-board.d.ts",
+    "symbols": {
+      "BoardChoice": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface BoardChoice extends BoardPosition {\n    label: string;\n}"
+      },
+      "BoardMenuRequest": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface BoardMenuRequest {\n    choices: BoardChoice[];\n    commit?: (choice: BoardChoice) => void;\n}"
+      },
+      "KiBoard": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiBoard extends Components.KiBoard, HTMLElement {\n}\nexport const KiBoard: {\n    prototype: KiBoard;\n    new (): KiBoard;\n};"
+      },
+      "KiBoardCardData": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface KiBoardCardData {\n    id: string;\n    column: string;\n    title: string;\n    labels?: string[];\n    assignee?: string;\n    initials?: string;\n    description?: string;\n}"
+      },
+      "KiBoardColumnData": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface KiBoardColumnData {\n    id: string;\n    label: string;\n    wipLimit?: number;\n    addable?: boolean;\n}"
+      },
+      "KiBoardMoveDetail": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface KiBoardMoveDetail {\n    id: string;\n    from: string;\n    to: string;\n    index: number;\n}"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-board.js"
+  }
+}

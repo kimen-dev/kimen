@@ -1,0 +1,108 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  font-family: var(--ki-typography-family-body);
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+[part="card"] {
+  position: relative;
+  display: grid;
+  gap: var(--ki-layout-spacing-xs);
+  padding: var(--ki-board-card-padding);
+  border: var(--ki-control-border-width) solid var(--ki-board-card-border);
+  border-radius: var(--ki-board-card-radius);
+  color: var(--ki-board-card-fg);
+  background-color: var(--ki-board-card-bg);
+  font-size: var(--ki-typography-size-body-1);
+}
+
+[part="card"]:hover {
+  background-image: linear-gradient(var(--ki-card-hover-overlay), var(--ki-card-hover-overlay));
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ki-layout-spacing-sm);
+}
+
+.content {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+[part="heading"] {
+  display: block;
+  font-weight: var(--ki-typography-weight-body-semibold);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ki-layout-spacing-xs);
+}
+
+::slotted([slot="assignee"]) {
+  margin-inline-start: auto;
+}
+
+[part="handle"] {
+  display: grid;
+  place-items: center;
+  min-inline-size: var(--ki-density-target-min);
+  min-block-size: var(--ki-density-target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ki-button-xs-radius);
+  color: var(--ki-text-med-em);
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+
+[part="handle"]:hover {
+  background: var(--ki-surface-hover-overlay);
+}
+
+[part="handle"]:focus-visible {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
+}
+
+:host([data-board-drop="before"]) [part="card"]::before {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  border-block-start: var(--ki-focus-ring-width) solid var(--ki-board-drop-color);
+  content: "";
+  pointer-events: none;
+}
+
+:host([data-board-picked]) [part="card"] {
+  outline: var(--ki-focus-ring-width) dashed var(--ki-board-drop-color);
+}
+
+:host([data-board-picked]) [part="handle"] {
+  cursor: grabbing;
+}
+
+ki-button {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [part="handle"] {
+    transition: transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+  }
+
+  [part="handle"]:is(:active, [data-ki-pressed]) {
+    transform: scale(var(--ki-motion-scale-pressed));
+  }
+}

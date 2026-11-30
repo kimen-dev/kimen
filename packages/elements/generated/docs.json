@@ -2615,9 +2615,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-board"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-board": [
+          "ki-avatar"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-avatar-bg",
@@ -3328,10 +3334,14 @@
       ],
       "states": [],
       "dependents": [
+        "ki-board",
         "ki-tool-call"
       ],
       "dependencies": [],
       "dependencyGraph": {
+        "ki-board": [
+          "ki-badge"
+        ],
         "ki-tool-call": [
           "ki-badge"
         ]
@@ -3548,6 +3558,1200 @@
           "description": "semantic color for outline secondary button bottom.",
           "default": "light-dark(rgba(24,22,19,0.14),rgba(255,250,240,0.14))",
           "material3Default": "light-dark(var(--ki-color-black-8),var(--ki-color-white-12))"
+        }
+      ]
+    },
+    {
+      "filePath": "src/components/ki-board/ki-board.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-board",
+      "docs": "Displays work items in lanes and requests ordered card moves.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "Track items through stages of a workflow."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "Use a data table for records with many fields or a stepper for a single sequence."
+        },
+        {
+          "name": "slot",
+          "text": "- Direct ki-board-column children with direct ki-board-card children."
+        },
+        {
+          "name": "part",
+          "text": "lanes - Scrollable lane layout."
+        },
+        {
+          "name": "part",
+          "text": "status - Polite move announcements."
+        }
+      ],
+      "usage": {
+        "examples": "# ki-board examples\n\nTrack work as cards move through stages.\n\n```html\n<ki-board label=\"Sprint\">\n  <ki-board-column column-id=\"todo\" label=\"To do\" addable>\n    <ki-board-card card-id=\"plan\" heading=\"Plan the release\">\n      <ki-badge slot=\"labels\" size=\"xs\">Docs</ki-badge>\n      <ki-avatar slot=\"assignee\" size=\"xxs\" label=\"Ana García\" initials=\"AG\"></ki-avatar>\n    </ki-board-card>\n  </ki-board-column>\n  <ki-board-column column-id=\"doing\" label=\"Doing\" wip-limit=\"1\">\n    <ki-board-card card-id=\"build\" heading=\"Build the release\"></ki-board-card>\n    <ki-board-card card-id=\"check\" heading=\"Check the packages\"></ki-board-card>\n  </ki-board-column>\n  <ki-board-column column-id=\"done\" label=\"Done\"></ki-board-column>\n</ki-board>\n```\n\nGive the board a short accessible label. Supply ordered columns and cards as children or set the JavaScript `columns` and `cards` properties. Give each column and card a stable application ID.\n\nFocus the card's move handle and press Space or Enter to pick it up. Use the horizontal arrows to choose a lane and the vertical arrows to choose a position. Press Space or Enter to request the move, or Escape to cancel. You can also drag from the handle or open the card's Move to menu. A polite announcement describes the action.\n\nHandle `ki-card-move` and update the underlying data after accepting the request. The details are `{ id, from, to, index }`. The index is zero-based in the destination after excluding the moving card. Work-in-progress limits are advisory.\n"
+      },
+      "props": [
+        {
+          "name": "cancelLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "cancel-label",
+          "reflectToAttr": false,
+          "docs": "Localized cancellation announcement.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Move cancelled: {card}'"
+            }
+          ],
+          "default": "'Move cancelled: {card}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "cards",
+          "type": "KiBoardCardData[] | undefined",
+          "complexType": {
+            "original": "KiBoardCardData[]",
+            "resolved": "KiBoardCardData[] | undefined",
+            "references": {
+              "KiBoardCardData": {
+                "location": "local",
+                "path": "src/components/ki-board/ki-board.tsx",
+                "id": "src/components/ki-board/ki-board.tsx::KiBoardCardData"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Card data in insertion order. Use stable IDs within the board.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "KiBoardCardData[]"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "columns",
+          "type": "KiBoardColumnData[] | undefined",
+          "complexType": {
+            "original": "KiBoardColumnData[]",
+            "resolved": "KiBoardColumnData[] | undefined",
+            "references": {
+              "KiBoardColumnData": {
+                "location": "local",
+                "path": "src/components/ki-board/ki-board.tsx",
+                "id": "src/components/ki-board/ki-board.tsx::KiBoardColumnData"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Lane data. Takes precedence over slotted columns when supplied.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "KiBoardColumnData[]"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "destinationLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "destination-label",
+          "reflectToAttr": false,
+          "docs": "Localized destination announcement.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'{column}, position {position}'"
+            }
+          ],
+          "default": "'{column}, position {position}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "label",
+          "reflectToAttr": false,
+          "docs": "Accessible name of the board.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            },
+            {
+              "name": "default",
+              "text": "'Board'"
+            }
+          ],
+          "default": "'Board'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "pickupLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "pickup-label",
+          "reflectToAttr": false,
+          "docs": "Localized pickup announcement.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Picked up {card}'"
+            }
+          ],
+          "default": "'Picked up {card}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "requestLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "request-label",
+          "reflectToAttr": false,
+          "docs": "Localized move request announcement.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Move requested: {card} to {column}, position {position}'"
+            }
+          ],
+          "default": "'Move requested: {card} to {column}, position {position}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [
+        {
+          "event": "ki-card-move",
+          "detail": "KiBoardMoveDetail",
+          "bubbles": true,
+          "complexType": {
+            "original": "KiBoardMoveDetail",
+            "resolved": "KiBoardMoveDetail",
+            "references": {
+              "KiBoardMoveDetail": {
+                "location": "local",
+                "path": "src/components/ki-board/ki-board.tsx",
+                "id": "src/components/ki-board/ki-board.tsx::KiBoardMoveDetail"
+              }
+            }
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Requests a zero-based insertion after excluding the moving card. Update data or markup to confirm.",
+          "docsTags": []
+        }
+      ],
+      "listeners": [
+        {
+          "event": "keydown",
+          "capture": false,
+          "passive": false
+        },
+        {
+          "event": "ki-board-menu",
+          "capture": false,
+          "passive": false
+        },
+        {
+          "event": "pointerdown",
+          "capture": false,
+          "passive": true
+        },
+        {
+          "event": "pointermove",
+          "capture": false,
+          "passive": true
+        },
+        {
+          "event": "pointerup",
+          "capture": false,
+          "passive": true
+        },
+        {
+          "event": "pointercancel",
+          "capture": false,
+          "passive": true
+        },
+        {
+          "event": "lostpointercapture",
+          "capture": false,
+          "passive": false
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "",
+          "docs": "Direct ki-board-column children with direct ki-board-card children."
+        }
+      ],
+      "parts": [
+        {
+          "name": "lanes",
+          "docs": "Scrollable lane layout."
+        },
+        {
+          "name": "status",
+          "docs": "Polite move announcements."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [
+        "ki-board-column",
+        "ki-board-card",
+        "ki-badge",
+        "ki-avatar"
+      ],
+      "dependencyGraph": {
+        "ki-board": [
+          "ki-board-column",
+          "ki-board-card",
+          "ki-badge",
+          "ki-avatar"
+        ],
+        "ki-board-column": [
+          "ki-icon-button",
+          "ki-icon"
+        ],
+        "ki-board-card": [
+          "ki-icon",
+          "ki-icon-button",
+          "ki-popover",
+          "ki-button"
+        ]
+      },
+      "cssProperties": [
+        {
+          "name": "--ki-board-lane-gap",
+          "description": "Space between lanes.",
+          "default": "var(--ki-card-gap)"
+        },
+        {
+          "name": "--ki-board-lane-min-inline",
+          "description": "Minimum lane width.",
+          "default": "var(--ki-size-surface-compact-list)"
+        },
+        {
+          "name": "--ki-control-border-width",
+          "description": "Stroke width of the boundary of a compact control.",
+          "default": "var(--ki-size-border-hairline)"
+        },
+        {
+          "name": "--ki-focus-ring-color",
+          "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+          "default": "light-dark(#bb4e2a,#c5735a)",
+          "material3Default": "var(--ki-outline-primary-high-em)"
+        },
+        {
+          "name": "--ki-focus-ring-width",
+          "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
+        }
+      ]
+    },
+    {
+      "filePath": "src/components/ki-board-card/ki-board-card.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-board-card",
+      "docs": "A work item with keyboard, drag, and menu movement controls.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "Place a work item inside a ki-board-column."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "For a standalone container or a regular list item."
+        },
+        {
+          "name": "slot",
+          "text": "- Visible content. Supply the card title here when the heading prop is absent."
+        },
+        {
+          "name": "slot",
+          "text": "labels - Badges that categorize the item."
+        },
+        {
+          "name": "slot",
+          "text": "assignee - Avatar or other assignee information."
+        },
+        {
+          "name": "part",
+          "text": "heading - Work item title."
+        },
+        {
+          "name": "part",
+          "text": "card - Card surface."
+        },
+        {
+          "name": "part",
+          "text": "handle - Drag and keyboard movement control."
+        }
+      ],
+      "usage": {
+        "examples": "# ki-board-card examples\n\nShow a movable work item in a board lane.\n\n```html\n<ki-board label=\"Sprint\">\n  <ki-board-column column-id=\"todo\" label=\"To do\" addable>\n    <ki-board-card card-id=\"plan\" heading=\"Plan the release\">\n      <ki-badge slot=\"labels\" size=\"xs\">Docs</ki-badge>\n      <ki-avatar slot=\"assignee\" size=\"xxs\" label=\"Ana García\" initials=\"AG\"></ki-avatar>\n    </ki-board-card>\n  </ki-board-column>\n  <ki-board-column column-id=\"doing\" label=\"Doing\" wip-limit=\"1\">\n    <ki-board-card card-id=\"build\" heading=\"Build the release\"></ki-board-card>\n    <ki-board-card card-id=\"check\" heading=\"Check the packages\"></ki-board-card>\n  </ki-board-column>\n  <ki-board-column column-id=\"done\" label=\"Done\"></ki-board-column>\n</ki-board>\n```\n\nGive the card a stable `card-id` and a visible `heading` or title in the default slot. Use the `labels` and `assignee` slots for supporting details. The drag handle and move menu offer the same placement options.\n"
+      },
+      "props": [
+        {
+          "name": "cardId",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "card-id",
+          "reflectToAttr": true,
+          "docs": "Stable application ID. In HTML, the host id also works.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "heading",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "heading",
+          "reflectToAttr": false,
+          "docs": "Visible card title and movement control name.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "instructionsLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "instructions-label",
+          "reflectToAttr": false,
+          "docs": "Localized keyboard instructions.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Use Space to pick up, arrows to choose a position, Space to drop, or Escape to cancel.'"
+            }
+          ],
+          "default": "'Use Space to pick up, arrows to choose a position, Space to drop, or Escape to cancel.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "menuLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "menu-label",
+          "reflectToAttr": false,
+          "docs": "Localized menu trigger and popover label.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Move to: {card}'"
+            }
+          ],
+          "default": "'Move to: {card}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "moveLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "move-label",
+          "reflectToAttr": false,
+          "docs": "Localized keyboard and pointer handle name.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Move {card}'"
+            }
+          ],
+          "default": "'Move {card}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "noMovesLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "no-moves-label",
+          "reflectToAttr": false,
+          "docs": "Localized message when there are no other positions.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'No other positions'"
+            }
+          ],
+          "default": "'No other positions'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [],
+      "listeners": [],
+      "styles": [],
+      "slots": [
+        {
+          "name": "",
+          "docs": "Visible content. Supply the card title here when the heading prop is absent."
+        },
+        {
+          "name": "assignee",
+          "docs": "Avatar or other assignee information."
+        },
+        {
+          "name": "labels",
+          "docs": "Badges that categorize the item."
+        }
+      ],
+      "parts": [
+        {
+          "name": "card",
+          "docs": "Card surface."
+        },
+        {
+          "name": "handle",
+          "docs": "Drag and keyboard movement control."
+        },
+        {
+          "name": "heading",
+          "docs": "Work item title."
+        }
+      ],
+      "states": [],
+      "dependents": [
+        "ki-board"
+      ],
+      "dependencies": [
+        "ki-icon",
+        "ki-icon-button",
+        "ki-popover",
+        "ki-button"
+      ],
+      "dependencyGraph": {
+        "ki-board-card": [
+          "ki-icon",
+          "ki-icon-button",
+          "ki-popover",
+          "ki-button"
+        ],
+        "ki-board": [
+          "ki-board-card"
+        ]
+      },
+      "cssProperties": [
+        {
+          "name": "--ki-board-card-bg",
+          "description": "Card surface.",
+          "default": "var(--ki-card-bg)"
+        },
+        {
+          "name": "--ki-board-card-border",
+          "description": "Card edge.",
+          "default": "var(--ki-outline-low-em)"
+        },
+        {
+          "name": "--ki-board-card-fg",
+          "description": "Card text.",
+          "default": "var(--ki-card-fg)"
+        },
+        {
+          "name": "--ki-board-card-padding",
+          "description": "Card inset.",
+          "default": "var(--ki-card-gap)"
+        },
+        {
+          "name": "--ki-board-card-radius",
+          "description": "Card corner.",
+          "default": "var(--ki-radius-component-md)"
+        },
+        {
+          "name": "--ki-board-drop-color",
+          "description": "Move destination marker.",
+          "default": "var(--ki-focus-ring-color)"
+        },
+        {
+          "name": "--ki-button-xs-radius",
+          "description": "Corner radius for xs buttons, linked to the component radius scale.",
+          "default": "var(--ki-radius-component-xs)",
+          "material3Default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-card-hover-overlay",
+          "description": "Pointer hover state layer on a primary-action card.",
+          "default": "var(--ki-surface-hover-overlay)"
+        },
+        {
+          "name": "--ki-control-border-width",
+          "description": "Stroke width of the boundary of a compact control.",
+          "default": "var(--ki-size-border-hairline)"
+        },
+        {
+          "name": "--ki-density-target-min",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "default": "var(--ki-size-target-min)"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+        },
+        {
+          "name": "--ki-focus-ring-color",
+          "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+          "default": "light-dark(#bb4e2a,#c5735a)",
+          "material3Default": "var(--ki-outline-primary-high-em)"
+        },
+        {
+          "name": "--ki-focus-ring-offset",
+          "description": "Gap between a focusable component and its keyboard focus ring.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-focus-ring-width",
+          "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-layout-spacing-sm",
+          "description": "The sm spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-sm)"
+        },
+        {
+          "name": "--ki-layout-spacing-xs",
+          "description": "The xs spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-xs)"
+        },
+        {
+          "name": "--ki-motion-duration-fast",
+          "description": "Fast interaction transition duration.",
+          "default": "var(--ki-duration-fast)",
+          "material3Default": "100ms"
+        },
+        {
+          "name": "--ki-motion-easing-standard",
+          "description": "Standard interaction transition easing curve.",
+          "default": "var(--ki-easing-standard)",
+          "material3Default": "cubic-bezier(0.2,0,0,1)"
+        },
+        {
+          "name": "--ki-motion-scale-pressed",
+          "description": "Scale of a held action.",
+          "default": "var(--ki-scale-pressed)"
+        },
+        {
+          "name": "--ki-surface-hover-overlay",
+          "description": "semantic color for surface hover overlay.",
+          "default": "light-dark(var(--ki-color-white-5),var(--ki-color-black-5))",
+          "material3Default": "light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))"
+        },
+        {
+          "name": "--ki-text-med-em",
+          "description": "semantic color for text med em.",
+          "default": "light-dark(#5e5953,#bfbcb6)",
+          "material3Default": "light-dark(#49454f,#cac4d0)"
+        },
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
+        },
+        {
+          "name": "--ki-typography-size-body-1",
+          "description": "semantic dimension for typography size body 1.",
+          "default": "var(--ki-font-size-body-1)"
+        },
+        {
+          "name": "--ki-typography-weight-body-semibold",
+          "description": "semantic font weight for typography weight body semibold.",
+          "default": "var(--ki-font-weight-body-semibold)"
+        }
+      ]
+    },
+    {
+      "filePath": "src/components/ki-board-column/ki-board-column.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-board-column",
+      "docs": "A named workflow lane with a count and optional work-in-progress limit.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "Group direct ki-board-card children under a workflow stage."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "For an independent panel outside a ki-board."
+        },
+        {
+          "name": "slot",
+          "text": "- Direct ki-board-card children, in insertion order."
+        },
+        {
+          "name": "part",
+          "text": "heading - Workflow stage name."
+        },
+        {
+          "name": "part",
+          "text": "lane - Named lane surface."
+        },
+        {
+          "name": "part",
+          "text": "count - Count and limit."
+        }
+      ],
+      "usage": {
+        "examples": "# ki-board-column examples\n\nGroup board cards under a named stage.\n\n```html\n<ki-board label=\"Sprint\">\n  <ki-board-column column-id=\"todo\" label=\"To do\" addable>\n    <ki-board-card card-id=\"plan\" heading=\"Plan the release\">\n      <ki-badge slot=\"labels\" size=\"xs\">Docs</ki-badge>\n      <ki-avatar slot=\"assignee\" size=\"xxs\" label=\"Ana García\" initials=\"AG\"></ki-avatar>\n    </ki-board-card>\n  </ki-board-column>\n  <ki-board-column column-id=\"doing\" label=\"Doing\" wip-limit=\"1\">\n    <ki-board-card card-id=\"build\" heading=\"Build the release\"></ki-board-card>\n    <ki-board-card card-id=\"check\" heading=\"Check the packages\"></ki-board-card>\n  </ki-board-column>\n  <ki-board-column column-id=\"done\" label=\"Done\"></ki-board-column>\n</ki-board>\n```\n\nPlace the column directly in a `ki-board`. Its heading and card count identify the stage. Set `wip-limit` to show capacity. Set `addable` to request creation through `ki-card-add` with the column ID.\n"
+      },
+      "props": [
+        {
+          "name": "addLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "add-label",
+          "reflectToAttr": false,
+          "docs": "Localized add action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Add to {column}'"
+            }
+          ],
+          "default": "'Add to {column}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "addable",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "addable",
+          "reflectToAttr": false,
+          "docs": "Show the add action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "columnId",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "column-id",
+          "reflectToAttr": true,
+          "docs": "Stable application ID. In HTML, the host id also works.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "countLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "count-label",
+          "reflectToAttr": false,
+          "docs": "Localized count.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'{count} cards'"
+            }
+          ],
+          "default": "'{count} cards'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "label",
+          "reflectToAttr": false,
+          "docs": "Workflow stage name.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            },
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "limitLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "limit-label",
+          "reflectToAttr": false,
+          "docs": "Localized count with a limit.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'{count} cards, limit {limit}'"
+            }
+          ],
+          "default": "'{count} cards, limit {limit}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "overLimitLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "over-limit-label",
+          "reflectToAttr": false,
+          "docs": "Localized count above the limit.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'{count} cards, limit {limit}, over limit'"
+            }
+          ],
+          "default": "'{count} cards, limit {limit}, over limit'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "wipLimit",
+          "type": "number | undefined",
+          "complexType": {
+            "original": "number",
+            "resolved": "number | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "wip-limit",
+          "reflectToAttr": false,
+          "docs": "Advisory work-in-progress limit.",
+          "docsTags": [
+            {
+              "name": "minimum",
+              "text": "0"
+            }
+          ],
+          "values": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [
+        {
+          "event": "ki-card-add",
+          "detail": "{ column: string; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ column: string }",
+            "resolved": "{ column: string; }",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Requests a new card in this column.",
+          "docsTags": []
+        }
+      ],
+      "listeners": [],
+      "styles": [],
+      "slots": [
+        {
+          "name": "",
+          "docs": "Direct ki-board-card children, in insertion order."
+        }
+      ],
+      "parts": [
+        {
+          "name": "count",
+          "docs": "Count and limit."
+        },
+        {
+          "name": "heading",
+          "docs": "Workflow stage name."
+        },
+        {
+          "name": "lane",
+          "docs": "Named lane surface."
+        }
+      ],
+      "states": [],
+      "dependents": [
+        "ki-board"
+      ],
+      "dependencies": [
+        "ki-icon-button",
+        "ki-icon"
+      ],
+      "dependencyGraph": {
+        "ki-board-column": [
+          "ki-icon-button",
+          "ki-icon"
+        ],
+        "ki-board": [
+          "ki-board-column"
+        ]
+      },
+      "cssProperties": [
+        {
+          "name": "--ki-board-column-bg",
+          "description": "Lane surface.",
+          "default": "var(--ki-card-filled-bg)"
+        },
+        {
+          "name": "--ki-board-column-count-fg",
+          "description": "Lane count text.",
+          "default": "var(--ki-text-med-em)"
+        },
+        {
+          "name": "--ki-board-column-fg",
+          "description": "Lane text.",
+          "default": "var(--ki-card-filled-fg)"
+        },
+        {
+          "name": "--ki-board-column-min-block",
+          "description": "Minimum lane height.",
+          "default": "var(--ki-space-18xl)"
+        },
+        {
+          "name": "--ki-board-column-over-limit-fg",
+          "description": "Over-limit text.",
+          "default": "var(--ki-text-danger-high-em)"
+        },
+        {
+          "name": "--ki-board-column-padding",
+          "description": "Lane inset.",
+          "default": "var(--ki-space-md)"
+        },
+        {
+          "name": "--ki-board-column-radius",
+          "description": "Lane corner.",
+          "default": "var(--ki-radius-component-xl)"
+        },
+        {
+          "name": "--ki-board-drop-color",
+          "description": "Move destination marker.",
+          "default": "var(--ki-focus-ring-color)"
+        },
+        {
+          "name": "--ki-board-lane-gap",
+          "description": "Space between lanes.",
+          "default": "var(--ki-card-gap)"
+        },
+        {
+          "name": "--ki-focus-ring-width",
+          "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-layout-spacing-md",
+          "description": "The md spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-md)"
+        },
+        {
+          "name": "--ki-layout-spacing-xs",
+          "description": "The xs spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-xs)"
+        },
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
+        },
+        {
+          "name": "--ki-typography-size-body-1",
+          "description": "semantic dimension for typography size body 1.",
+          "default": "var(--ki-font-size-body-1)"
+        },
+        {
+          "name": "--ki-typography-size-caption-1",
+          "description": "semantic dimension for typography size caption 1.",
+          "default": "var(--ki-font-size-caption-1)"
+        },
+        {
+          "name": "--ki-typography-weight-body-semibold",
+          "description": "semantic font weight for typography weight body semibold.",
+          "default": "var(--ki-font-weight-body-semibold)"
         }
       ]
     },
@@ -4770,12 +5974,20 @@
       ],
       "states": [],
       "dependents": [
+        "ki-board-card",
+        "ki-calendar",
         "ki-confirmation",
         "ki-conversation",
         "ki-pagination"
       ],
       "dependencies": [],
       "dependencyGraph": {
+        "ki-board-card": [
+          "ki-button"
+        ],
+        "ki-calendar": [
+          "ki-button"
+        ],
         "ki-confirmation": [
           "ki-button"
         ],
@@ -7476,6 +8688,892 @@
           "default": "var(--ki-font-family-body)"
         }
       ]
+    },
+    {
+      "filePath": "src/components/ki-calendar/ki-calendar.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-calendar",
+      "docs": "Shows scheduled events in a locale-aware month, week, or day view.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "Browse events and activate an event to inspect or edit it."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "Use ki-date-picker for date entry or selection."
+        },
+        {
+          "name": "slot",
+          "text": "- Direct ki-calendar-event children when the events property is absent."
+        },
+        {
+          "name": "part",
+          "text": "grid - Calendar grid frame."
+        },
+        {
+          "name": "part",
+          "text": "day - Day number, including the current-date tint."
+        },
+        {
+          "name": "part",
+          "text": "event - Event action."
+        }
+      ],
+      "usage": {
+        "examples": "# ki-calendar examples\n\nBrowse scheduled events in month, week and day views.\n\n```html\n<ki-calendar date=\"2026-11-18\" view=\"month\" locale=\"en-GB\">\n  <ki-calendar-event event-id=\"review\" heading=\"Design review\" start=\"2026-11-18T14:30\" calendar=\"Design\"></ki-calendar-event>\n  <ki-calendar-event event-id=\"deploy\" heading=\"Deploy window\" start=\"2026-11-18T15:00\" calendar=\"Engineering\"></ki-calendar-event>\n  <ki-calendar-event event-id=\"retro\" heading=\"Sprint retrospective\" start=\"2026-11-18T16:00\" calendar=\"Team\"></ki-calendar-event>\n  <ki-calendar-event event-id=\"offsite\" heading=\"Offsite\" start=\"2026-11-24\" end=\"2026-11-26\" calendar=\"Team\"></ki-calendar-event>\n</ki-calendar>\n```\n\nUse Gregorian ISO dates. All-day events use a date alone. Timed events accept local wall time or an explicit offset, and the calendar displays times in the viewer's time zone. End dates and times are exclusive. Set the JavaScript `events` property or declare `ki-calendar-event` children.\n\nThe calendar starts weeks according to `locale`. Override the start with `first-day-of-week` from 0 for Sunday to 6 for Saturday. Arrow keys move between days. Home and End go to the ends of the week. Page Up and Page Down move by the visible period. Enter or F2 enters a day's event actions, and Escape returns to the day.\n\nUse `ki-range-change` to load a visible interval. It reports inclusive `start` and exclusive `end` dates. `ki-event-activate` reports the selected event ID.\n"
+      },
+      "props": [
+        {
+          "name": "allDayLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "all-day-label",
+          "reflectToAttr": false,
+          "docs": "Localized name of an all-day event.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'All day'"
+            }
+          ],
+          "default": "'All day'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "date",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": true,
+          "attr": "date",
+          "reflectToAttr": true,
+          "docs": "Local Gregorian ISO date shown in the view. Defaults to today.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "dayLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "day-label",
+          "reflectToAttr": false,
+          "docs": "Localized day option.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Day'"
+            }
+          ],
+          "default": "'Day'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "events",
+          "type": "KiCalendarEventData[] | undefined",
+          "complexType": {
+            "original": "KiCalendarEventData[]",
+            "resolved": "KiCalendarEventData[] | undefined",
+            "references": {
+              "KiCalendarEventData": {
+                "location": "local",
+                "path": "src/components/ki-calendar/ki-calendar.tsx",
+                "id": "src/components/ki-calendar/ki-calendar.tsx::KiCalendarEventData"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Scheduled events. Takes precedence over declarative children.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "KiCalendarEventData[]"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "firstDayOfWeek",
+          "type": "number | undefined",
+          "complexType": {
+            "original": "number",
+            "resolved": "number | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "first-day-of-week",
+          "reflectToAttr": false,
+          "docs": "First weekday, from 0 (Sunday) to 6 (Saturday).",
+          "docsTags": [
+            {
+              "name": "minimum",
+              "text": "0"
+            },
+            {
+              "name": "maximum",
+              "text": "6"
+            }
+          ],
+          "values": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "locale",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "locale",
+          "reflectToAttr": false,
+          "docs": "Language tag for days, months, numbers and times.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "monthLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "month-label",
+          "reflectToAttr": false,
+          "docs": "Localized month option.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Month'"
+            }
+          ],
+          "default": "'Month'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "moreLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "more-label",
+          "reflectToAttr": false,
+          "docs": "Localized overflow template.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'+{count} more'"
+            }
+          ],
+          "default": "'+{count} more'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "nextLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "next-label",
+          "reflectToAttr": false,
+          "docs": "Localized next-period action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Next period'"
+            }
+          ],
+          "default": "'Next period'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "previousLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "previous-label",
+          "reflectToAttr": false,
+          "docs": "Localized previous-period action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Previous period'"
+            }
+          ],
+          "default": "'Previous period'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "todayLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "today-label",
+          "reflectToAttr": false,
+          "docs": "Localized shortcut to the current date.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Today'"
+            }
+          ],
+          "default": "'Today'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "view",
+          "type": "\"day\" | \"month\" | \"week\"",
+          "complexType": {
+            "original": "KiCalendarView",
+            "resolved": "\"day\" | \"month\" | \"week\"",
+            "references": {
+              "KiCalendarView": {
+                "location": "local",
+                "path": "src/components/ki-calendar/ki-calendar.tsx",
+                "id": "src/components/ki-calendar/ki-calendar.tsx::KiCalendarView"
+              }
+            }
+          },
+          "mutable": true,
+          "attr": "view",
+          "reflectToAttr": true,
+          "docs": "Calendar density and navigation period.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'month'"
+            }
+          ],
+          "default": "'month'",
+          "values": [
+            {
+              "value": "day",
+              "type": "string"
+            },
+            {
+              "value": "month",
+              "type": "string"
+            },
+            {
+              "value": "week",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "viewLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "view-label",
+          "reflectToAttr": false,
+          "docs": "Localized name of the view selector.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'View'"
+            }
+          ],
+          "default": "'View'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "weekLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "week-label",
+          "reflectToAttr": false,
+          "docs": "Localized week option.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Week'"
+            }
+          ],
+          "default": "'Week'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [
+        {
+          "event": "ki-event-activate",
+          "detail": "{ id: string; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ id: string }",
+            "resolved": "{ id: string; }",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Reports the chosen event ID.",
+          "docsTags": []
+        },
+        {
+          "event": "ki-range-change",
+          "detail": "KiCalendarRange",
+          "bubbles": true,
+          "complexType": {
+            "original": "KiCalendarRange",
+            "resolved": "KiCalendarRange",
+            "references": {
+              "KiCalendarRange": {
+                "location": "local",
+                "path": "src/components/ki-calendar/ki-calendar.tsx",
+                "id": "src/components/ki-calendar/ki-calendar.tsx::KiCalendarRange"
+              }
+            }
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Reports the visible interval when it changes. The end is exclusive.",
+          "docsTags": []
+        }
+      ],
+      "listeners": [],
+      "styles": [],
+      "slots": [
+        {
+          "name": "",
+          "docs": "Direct ki-calendar-event children when the events property is absent."
+        }
+      ],
+      "parts": [
+        {
+          "name": "day",
+          "docs": "Day number, including the current-date tint."
+        },
+        {
+          "name": "event",
+          "docs": "Event action."
+        },
+        {
+          "name": "grid",
+          "docs": "Calendar grid frame."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [
+        "ki-popover",
+        "ki-button",
+        "ki-icon-button",
+        "ki-icon",
+        "ki-segmented-control",
+        "ki-segment"
+      ],
+      "dependencyGraph": {
+        "ki-calendar": [
+          "ki-popover",
+          "ki-button",
+          "ki-icon-button",
+          "ki-icon",
+          "ki-segmented-control",
+          "ki-segment"
+        ]
+      },
+      "cssProperties": [
+        {
+          "name": "--ki-button-lg-height",
+          "description": "dimension used by the button component for lg height.",
+          "default": "var(--ki-space-14xl)"
+        },
+        {
+          "name": "--ki-button-xs-height",
+          "description": "dimension used by the button component for xs height.",
+          "default": "var(--ki-space-7xl)"
+        },
+        {
+          "name": "--ki-button-xs-radius",
+          "description": "Corner radius for xs buttons, linked to the component radius scale.",
+          "default": "var(--ki-radius-component-xs)",
+          "material3Default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-calendar-bg",
+          "description": "Calendar surface.",
+          "default": "var(--ki-card-bg)"
+        },
+        {
+          "name": "--ki-calendar-cell-min-block",
+          "description": "Minimum day height.",
+          "default": "var(--ki-space-18xl)"
+        },
+        {
+          "name": "--ki-calendar-event-mark-size",
+          "description": "Event mark size.",
+          "default": "var(--ki-space-sm)"
+        },
+        {
+          "name": "--ki-calendar-fg",
+          "description": "Calendar text.",
+          "default": "var(--ki-card-fg)"
+        },
+        {
+          "name": "--ki-calendar-line-color",
+          "description": "Grid lines.",
+          "default": "var(--ki-outline-low-em)"
+        },
+        {
+          "name": "--ki-calendar-radius",
+          "description": "Grid corner.",
+          "default": "var(--ki-radius-component-md)"
+        },
+        {
+          "name": "--ki-calendar-today-bg",
+          "description": "Current day tint.",
+          "default": "var(--ki-surface-primary-low-em)"
+        },
+        {
+          "name": "--ki-calendar-today-fg",
+          "description": "Current day text.",
+          "default": "var(--ki-text-primary-on-primary-light)"
+        },
+        {
+          "name": "--ki-control-border-width",
+          "description": "Stroke width of the boundary of a compact control.",
+          "default": "var(--ki-size-border-hairline)"
+        },
+        {
+          "name": "--ki-density-target-min",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "default": "var(--ki-size-target-min)"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+        },
+        {
+          "name": "--ki-focus-ring-color",
+          "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+          "default": "light-dark(#bb4e2a,#c5735a)",
+          "material3Default": "var(--ki-outline-primary-high-em)"
+        },
+        {
+          "name": "--ki-focus-ring-width",
+          "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-layout-spacing-md",
+          "description": "The md spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-md)"
+        },
+        {
+          "name": "--ki-layout-spacing-sm",
+          "description": "The sm spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-sm)"
+        },
+        {
+          "name": "--ki-layout-spacing-xl",
+          "description": "The xl spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-xl)"
+        },
+        {
+          "name": "--ki-layout-spacing-xs",
+          "description": "The xs spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-xs)"
+        },
+        {
+          "name": "--ki-layout-spacing-xxs",
+          "description": "The xxs spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-motion-duration-fast",
+          "description": "Fast interaction transition duration.",
+          "default": "var(--ki-duration-fast)",
+          "material3Default": "100ms"
+        },
+        {
+          "name": "--ki-motion-easing-standard",
+          "description": "Standard interaction transition easing curve.",
+          "default": "var(--ki-easing-standard)",
+          "material3Default": "cubic-bezier(0.2,0,0,1)"
+        },
+        {
+          "name": "--ki-motion-scale-pressed",
+          "description": "Scale of a held action.",
+          "default": "var(--ki-scale-pressed)"
+        },
+        {
+          "name": "--ki-status-radius",
+          "description": "Corner radius of the dot. The default makes it circular.",
+          "default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-surface-hover-overlay",
+          "description": "semantic color for surface hover overlay.",
+          "default": "light-dark(var(--ki-color-white-5),var(--ki-color-black-5))",
+          "material3Default": "light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))"
+        },
+        {
+          "name": "--ki-surface-s1",
+          "description": "semantic color for surface s1.",
+          "default": "light-dark(var(--ki-color-gray-50),var(--ki-color-dark-900))",
+          "material3Default": "light-dark(#f7f2fa,#1d1b20)"
+        },
+        {
+          "name": "--ki-text-med-em",
+          "description": "semantic color for text med em.",
+          "default": "light-dark(#5e5953,#bfbcb6)",
+          "material3Default": "light-dark(#49454f,#cac4d0)"
+        },
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
+        },
+        {
+          "name": "--ki-typography-size-caption-1",
+          "description": "semantic dimension for typography size caption 1.",
+          "default": "var(--ki-font-size-caption-1)"
+        },
+        {
+          "name": "--ki-typography-size-title-2",
+          "description": "semantic dimension for typography size title 2.",
+          "default": "var(--ki-font-size-title-2)"
+        },
+        {
+          "name": "--ki-typography-weight-body-semibold",
+          "description": "semantic font weight for typography weight body semibold.",
+          "default": "var(--ki-font-weight-body-semibold)"
+        }
+      ]
+    },
+    {
+      "filePath": "src/components/ki-calendar-event/ki-calendar-event.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-calendar-event",
+      "docs": "Declares one event in a ki-calendar.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "Supply calendar events in HTML or in a guarded UI spec."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "Use a ki-calendar for the interactive schedule itself."
+        }
+      ],
+      "usage": {
+        "examples": "# ki-calendar-event examples\n\nDeclare one scheduled event in a calendar.\n\n```html\n<ki-calendar date=\"2026-11-18\" view=\"month\" locale=\"en-GB\">\n  <ki-calendar-event event-id=\"review\" heading=\"Design review\" start=\"2026-11-18T14:30\" calendar=\"Design\"></ki-calendar-event>\n  <ki-calendar-event event-id=\"deploy\" heading=\"Deploy window\" start=\"2026-11-18T15:00\" calendar=\"Engineering\"></ki-calendar-event>\n  <ki-calendar-event event-id=\"retro\" heading=\"Sprint retrospective\" start=\"2026-11-18T16:00\" calendar=\"Team\"></ki-calendar-event>\n  <ki-calendar-event event-id=\"offsite\" heading=\"Offsite\" start=\"2026-11-24\" end=\"2026-11-26\" calendar=\"Team\"></ki-calendar-event>\n</ki-calendar>\n```\n\nSupply an `event-id`, `heading`, and `start`. The optional `end` is exclusive. Events with the same `calendar` value share their category mark.\n"
+      },
+      "props": [
+        {
+          "name": "calendar",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "calendar",
+          "reflectToAttr": true,
+          "docs": "Calendar name shared by events in the same category.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "end",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "end",
+          "reflectToAttr": true,
+          "docs": "Exclusive end date or timestamp.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "eventId",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "event-id",
+          "reflectToAttr": true,
+          "docs": "Stable application ID. In HTML, the host id also works.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "heading",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "heading",
+          "reflectToAttr": true,
+          "docs": "Event title.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            },
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "start",
+          "reflectToAttr": true,
+          "docs": "A Gregorian ISO date or timestamp.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            },
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [],
+      "listeners": [],
+      "styles": [],
+      "slots": [],
+      "parts": [],
+      "states": [],
+      "dependents": [],
+      "dependencies": [],
+      "dependencyGraph": {},
+      "cssProperties": []
     },
     {
       "filePath": "src/components/ki-card/ki-card.tsx",
@@ -18754,13 +20852,18 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-lightbox"
+      ],
       "dependencies": [
         "ki-icon"
       ],
       "dependencyGraph": {
         "ki-dialog": [
           "ki-icon"
+        ],
+        "ki-lightbox": [
+          "ki-dialog"
         ]
       },
       "cssProperties": [
@@ -24666,7 +26769,10 @@
         "ki-ai-label",
         "ki-alert",
         "ki-audio",
+        "ki-board-card",
+        "ki-board-column",
         "ki-breadcrumb",
+        "ki-calendar",
         "ki-carousel",
         "ki-combobox",
         "ki-conversation",
@@ -24680,6 +26786,7 @@
         "ki-fab-menu",
         "ki-fab-menu-item",
         "ki-file-upload",
+        "ki-lightbox",
         "ki-list-item",
         "ki-menu",
         "ki-message",
@@ -24713,7 +26820,16 @@
         "ki-audio": [
           "ki-icon"
         ],
+        "ki-board-card": [
+          "ki-icon"
+        ],
+        "ki-board-column": [
+          "ki-icon"
+        ],
         "ki-breadcrumb": [
+          "ki-icon"
+        ],
+        "ki-calendar": [
           "ki-icon"
         ],
         "ki-carousel": [
@@ -24753,6 +26869,9 @@
           "ki-icon"
         ],
         "ki-file-upload": [
+          "ki-icon"
+        ],
+        "ki-lightbox": [
           "ki-icon"
         ],
         "ki-list-item": [
@@ -25394,11 +27513,27 @@
       ],
       "states": [],
       "dependents": [
+        "ki-board-card",
+        "ki-board-column",
+        "ki-calendar",
+        "ki-lightbox",
         "ki-pagination",
         "ki-toast"
       ],
       "dependencies": [],
       "dependencyGraph": {
+        "ki-board-card": [
+          "ki-icon-button"
+        ],
+        "ki-board-column": [
+          "ki-icon-button"
+        ],
+        "ki-calendar": [
+          "ki-icon-button"
+        ],
+        "ki-lightbox": [
+          "ki-icon-button"
+        ],
         "ki-pagination": [
           "ki-icon-button"
         ],
@@ -27681,7 +29816,7 @@
         },
         {
           "name": "whenNotToUse",
-          "text": "for a background decoration, a video, or an interactive\ncontrol. Use a separate control to open or otherwise act on an image."
+          "text": "for a background decoration, a video, or an interactive\ncontrol unrelated to viewing an image. Use lightbox to open a gallery."
         },
         {
           "name": "slot",
@@ -27702,6 +29837,10 @@
         {
           "name": "part",
           "text": "fallback - The unavailable-image indicator inside the frame."
+        },
+        {
+          "name": "part",
+          "text": "invoker - The optional button that opens the image viewer."
         },
         {
           "name": "part",
@@ -27842,6 +29981,37 @@
           "setter": false
         },
         {
+          "name": "lightbox",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "lightbox",
+          "reflectToAttr": true,
+          "docs": "Same-tree ki-lightbox ID. A named, informative image becomes its invoker.",
+          "docsTags": [
+            {
+              "name": "format",
+              "text": "idref"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "loading",
           "type": "\"eager\" | \"lazy\"",
           "complexType": {
@@ -27873,6 +30043,35 @@
             },
             {
               "value": "lazy",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "openImageLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "open-image-label",
+          "reflectToAttr": false,
+          "docs": "Localizable invoker name. The image description replaces {alt}.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Open image: {alt}'"
+            }
+          ],
+          "default": "'Open image: {alt}'",
+          "values": [
+            {
               "type": "string"
             }
           ],
@@ -28051,13 +30250,44 @@
         {
           "name": "image",
           "docs": "The native image and its fit within the frame."
+        },
+        {
+          "name": "invoker",
+          "docs": "The optional button that opens the image viewer."
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-lightbox"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-lightbox": [
+          "ki-image"
+        ]
+      },
       "cssProperties": [
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+        },
+        {
+          "name": "--ki-focus-ring-color",
+          "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+          "default": "light-dark(#bb4e2a,#c5735a)",
+          "material3Default": "var(--ki-outline-primary-high-em)"
+        },
+        {
+          "name": "--ki-focus-ring-offset",
+          "description": "Gap between a focusable component and its keyboard focus ring.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-focus-ring-width",
+          "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+          "default": "var(--ki-space-xxs)"
+        },
         {
           "name": "--ki-image-caption-fg",
           "description": "Text colour of the visible caption.",
@@ -28122,6 +30352,29 @@
           "name": "--ki-image-radius-md",
           "description": "Corner radius of the medium media frame.",
           "default": "var(--ki-radius-component-md)"
+        },
+        {
+          "name": "--ki-motion-duration-fast",
+          "description": "Fast interaction transition duration.",
+          "default": "var(--ki-duration-fast)",
+          "material3Default": "100ms"
+        },
+        {
+          "name": "--ki-motion-easing-standard",
+          "description": "Standard interaction transition easing curve.",
+          "default": "var(--ki-easing-standard)",
+          "material3Default": "cubic-bezier(0.2,0,0,1)"
+        },
+        {
+          "name": "--ki-motion-scale-pressed",
+          "description": "Scale of a held action.",
+          "default": "var(--ki-scale-pressed)"
+        },
+        {
+          "name": "--ki-surface-hover-overlay",
+          "description": "semantic color for surface hover overlay.",
+          "default": "light-dark(var(--ki-color-white-5),var(--ki-color-black-5))",
+          "material3Default": "light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))"
         },
         {
           "name": "--ki-typography-family-body",
@@ -29957,6 +32210,782 @@
           ]
         }
       ]
+    },
+    {
+      "filePath": "src/components/ki-lightbox/ki-lightbox.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-lightbox",
+      "docs": "A modal viewer for a gallery of images.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "Show the full image and let people navigate, zoom, and download it."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "Use ki-image for inline media or ki-carousel to browse content in place."
+        },
+        {
+          "name": "slot",
+          "text": "- Direct ki-lightbox-item declarations, used when items is absent."
+        },
+        {
+          "name": "part",
+          "text": "stage - Scrollable image viewport."
+        },
+        {
+          "name": "part",
+          "text": "toolbar - Caption, position and actions."
+        },
+        {
+          "name": "part",
+          "text": "thumbnails - Image navigation strip."
+        }
+      ],
+      "usage": {
+        "examples": "# ki-lightbox examples\n\nView, zoom and download gallery images in a modal.\n\n```html\n<ki-image lightbox=\"gallery\" src=\"/images/coast.webp\" alt=\"Coast at dusk\"></ki-image>\n<ki-lightbox id=\"gallery\">\n  <ki-lightbox-item src=\"/images/coast.webp\" alt=\"Coast at dusk\" caption=\"View from the ridge\"></ki-lightbox-item>\n  <ki-lightbox-item src=\"/images/dunes.webp\" alt=\"Dunes at sunset\"></ki-lightbox-item>\n</ki-lightbox>\n```\n\nSet the `items` property or declare `ki-lightbox-item` children. Use each image's description as its `alt` and any additional context as a `caption`.\n\nPoint an informative `ki-image` at the viewer's ID through its `lightbox` attribute. The image becomes a keyboard-accessible invoker. An external button can call `show(index, invoker)` to specify which control receives focus on close. Use the zero-based `index` and `open` properties to control the viewer from an application.\n\nUse the arrows, swipe or select a thumbnail to change the active image. Escape closes and restores focus. While zoomed, focus the image stage to pan it with the keyboard. The position is announced and the active image's description names the dialog.\n"
+      },
+      "props": [
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "close-label",
+          "reflectToAttr": false,
+          "docs": "Localized close action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Close viewer'"
+            }
+          ],
+          "default": "'Close viewer'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "counterLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "counter-label",
+          "reflectToAttr": false,
+          "docs": "Localized counter. Supply {index} and {count}.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'{index} of {count}'"
+            }
+          ],
+          "default": "'{index} of {count}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "downloadLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "download-label",
+          "reflectToAttr": false,
+          "docs": "Localized download action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Download image'"
+            }
+          ],
+          "default": "'Download image'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "index",
+          "type": "number",
+          "complexType": {
+            "original": "number",
+            "resolved": "number",
+            "references": {}
+          },
+          "mutable": true,
+          "attr": "index",
+          "reflectToAttr": true,
+          "docs": "Zero-based index of the active image.",
+          "docsTags": [
+            {
+              "name": "minimum",
+              "text": "0"
+            },
+            {
+              "name": "default",
+              "text": "0"
+            }
+          ],
+          "default": "0",
+          "values": [
+            {
+              "type": "number"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "items",
+          "type": "KiLightboxImage[] | undefined",
+          "complexType": {
+            "original": "KiLightboxImage[]",
+            "resolved": "KiLightboxImage[] | undefined",
+            "references": {
+              "KiLightboxImage": {
+                "location": "local",
+                "path": "src/components/ki-lightbox/ki-lightbox.tsx",
+                "id": "src/components/ki-lightbox/ki-lightbox.tsx::KiLightboxImage"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Gallery images. Takes precedence over declarative children.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "KiLightboxImage[]"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "label",
+          "reflectToAttr": false,
+          "docs": "Accessible fallback when the image has no description.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Image viewer'"
+            }
+          ],
+          "default": "'Image viewer'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "nextLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "next-label",
+          "reflectToAttr": false,
+          "docs": "Localized next action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Next image'"
+            }
+          ],
+          "default": "'Next image'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": true,
+          "attr": "open",
+          "reflectToAttr": true,
+          "docs": "Show the modal viewer.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "previousLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "previous-label",
+          "reflectToAttr": false,
+          "docs": "Localized previous action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Previous image'"
+            }
+          ],
+          "default": "'Previous image'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "thumbnailsLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "thumbnails-label",
+          "reflectToAttr": false,
+          "docs": "Localized name of the image strip.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Gallery images'"
+            }
+          ],
+          "default": "'Gallery images'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "zoomInLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "zoom-in-label",
+          "reflectToAttr": false,
+          "docs": "Localized zoom-in action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Zoom in'"
+            }
+          ],
+          "default": "'Zoom in'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "zoomOutLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "zoom-out-label",
+          "reflectToAttr": false,
+          "docs": "Localized zoom-out action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Zoom out'"
+            }
+          ],
+          "default": "'Zoom out'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [
+        {
+          "name": "hide",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "() => Promise<void>",
+            "parameters": [],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "hide() => Promise<void>",
+          "parameters": [],
+          "docs": "Dismiss the viewer and return focus.",
+          "docsTags": []
+        },
+        {
+          "name": "show",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "(index?: number, invoker?: HTMLElement) => Promise<void>",
+            "parameters": [
+              {
+                "name": "index",
+                "type": "number",
+                "docs": ""
+              },
+              {
+                "name": "invoker",
+                "type": "HTMLElement | undefined",
+                "docs": ""
+              }
+            ],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              },
+              "HTMLElement": {
+                "location": "global",
+                "id": "global::HTMLElement"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "show(index?: number, invoker?: HTMLElement) => Promise<void>",
+          "parameters": [
+            {
+              "name": "index",
+              "type": "number",
+              "docs": ""
+            },
+            {
+              "name": "invoker",
+              "type": "HTMLElement | undefined",
+              "docs": ""
+            }
+          ],
+          "docs": "Open a gallery image and optionally name the control that receives focus on close.",
+          "docsTags": []
+        }
+      ],
+      "events": [
+        {
+          "event": "ki-image-change",
+          "detail": "{ index: number; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ index: number }",
+            "resolved": "{ index: number; }",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Reports the active index when the person navigates.",
+          "docsTags": []
+        }
+      ],
+      "listeners": [
+        {
+          "event": "ki-lightbox-invoke",
+          "capture": false,
+          "passive": false
+        },
+        {
+          "event": "keydown",
+          "capture": false,
+          "passive": false
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "",
+          "docs": "Direct ki-lightbox-item declarations, used when items is absent."
+        }
+      ],
+      "parts": [
+        {
+          "name": "stage",
+          "docs": "Scrollable image viewport."
+        },
+        {
+          "name": "thumbnails",
+          "docs": "Image navigation strip."
+        },
+        {
+          "name": "toolbar",
+          "docs": "Caption, position and actions."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [
+        "ki-dialog",
+        "ki-icon-button",
+        "ki-icon",
+        "ki-image"
+      ],
+      "dependencyGraph": {
+        "ki-lightbox": [
+          "ki-dialog",
+          "ki-icon-button",
+          "ki-icon",
+          "ki-image"
+        ],
+        "ki-dialog": [
+          "ki-icon"
+        ]
+      },
+      "cssProperties": [
+        {
+          "name": "--ki-button-secondary-neutral-hover-bg",
+          "description": "Fill of the neutral secondary button on hover. The overlay supplies the visible hover change.",
+          "default": "var(--ki-surface-special-light-s2-dark-s3)",
+          "material3Default": "var(--ki-surface-special-secondary-alpha-base)"
+        },
+        {
+          "name": "--ki-button-secondary-neutral-rest-bg",
+          "description": "Resting fill of the neutral secondary button. Onmars v2 uses white.",
+          "default": "var(--ki-surface-special-secondary-alpha-base)"
+        },
+        {
+          "name": "--ki-button-sm-radius",
+          "description": "Corner radius for sm buttons, linked to the component radius scale.",
+          "default": "var(--ki-radius-component-sm)",
+          "material3Default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-density-target-min",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "default": "var(--ki-size-target-min)"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+        },
+        {
+          "name": "--ki-focus-ring-color",
+          "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+          "default": "light-dark(#bb4e2a,#c5735a)",
+          "material3Default": "var(--ki-outline-primary-high-em)"
+        },
+        {
+          "name": "--ki-focus-ring-offset",
+          "description": "Gap between a focusable component and its keyboard focus ring.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-focus-ring-width",
+          "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-icon-button-sm-size",
+          "description": "dimension used by the icon button component for sm box (32px square).",
+          "default": "var(--ki-space-10xl)"
+        },
+        {
+          "name": "--ki-layout-spacing-md",
+          "description": "The md spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-md)"
+        },
+        {
+          "name": "--ki-layout-spacing-xl",
+          "description": "The xl spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-xl)"
+        },
+        {
+          "name": "--ki-lightbox-max-inline",
+          "description": "Maximum viewer width.",
+          "default": "var(--ki-size-surface-xl)"
+        },
+        {
+          "name": "--ki-lightbox-stage-bg",
+          "description": "Image stage surface.",
+          "default": "var(--ki-surface-s2)"
+        },
+        {
+          "name": "--ki-lightbox-stage-radius",
+          "description": "Image stage corner.",
+          "default": "var(--ki-radius-component-md)"
+        },
+        {
+          "name": "--ki-lightbox-stage-shadow",
+          "description": "Image stage elevation.",
+          "default": "var(--ki-elevation-e4)"
+        },
+        {
+          "name": "--ki-lightbox-thumb-ring",
+          "description": "Current thumbnail ring.",
+          "default": "var(--ki-outline-control)"
+        },
+        {
+          "name": "--ki-lightbox-thumb-size",
+          "description": "Thumbnail width.",
+          "default": "var(--ki-button-md-height)"
+        },
+        {
+          "name": "--ki-motion-duration-fast",
+          "description": "Fast interaction transition duration.",
+          "default": "var(--ki-duration-fast)",
+          "material3Default": "100ms"
+        },
+        {
+          "name": "--ki-motion-easing-standard",
+          "description": "Standard interaction transition easing curve.",
+          "default": "var(--ki-easing-standard)",
+          "material3Default": "cubic-bezier(0.2,0,0,1)"
+        },
+        {
+          "name": "--ki-motion-scale-pressed",
+          "description": "Scale of a held action.",
+          "default": "var(--ki-scale-pressed)"
+        },
+        {
+          "name": "--ki-text-high-em",
+          "description": "semantic color for text high em.",
+          "default": "light-dark(var(--ki-color-gray-950),#edebe7)",
+          "material3Default": "light-dark(#1d1b20,#e6e0e9)"
+        },
+        {
+          "name": "--ki-text-med-em",
+          "description": "semantic color for text med em.",
+          "default": "light-dark(#5e5953,#bfbcb6)",
+          "material3Default": "light-dark(#49454f,#cac4d0)"
+        }
+      ]
+    },
+    {
+      "filePath": "src/components/ki-lightbox-item/ki-lightbox-item.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-lightbox-item",
+      "docs": "Declares an image and caption in a ki-lightbox.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "Supply a gallery image in HTML or in a guarded UI spec."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "Use ki-image when the image belongs inline on the page."
+        }
+      ],
+      "usage": {
+        "examples": "# ki-lightbox-item examples\n\nDeclare one image in a lightbox gallery.\n\n```html\n<ki-image lightbox=\"gallery\" src=\"/images/coast.webp\" alt=\"Coast at dusk\"></ki-image>\n<ki-lightbox id=\"gallery\">\n  <ki-lightbox-item src=\"/images/coast.webp\" alt=\"Coast at dusk\" caption=\"View from the ridge\"></ki-lightbox-item>\n  <ki-lightbox-item src=\"/images/dunes.webp\" alt=\"Dunes at sunset\"></ki-lightbox-item>\n</ki-lightbox>\n```\n\nSupply a relative or HTTP(S) `src` and describe the image in `alt`. Use `caption` for context displayed alongside the image.\n"
+      },
+      "props": [
+        {
+          "name": "alt",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "alt",
+          "reflectToAttr": true,
+          "docs": "Image description and modal name.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            },
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "caption",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "caption",
+          "reflectToAttr": true,
+          "docs": "Optional plain-text caption.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "src",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "src",
+          "reflectToAttr": true,
+          "docs": "Relative or HTTP(S) image URL.",
+          "docsTags": [
+            {
+              "name": "format",
+              "text": "url"
+            },
+            {
+              "name": "catalogRequired"
+            },
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [],
+      "listeners": [],
+      "styles": [],
+      "slots": [],
+      "parts": [],
+      "states": [],
+      "dependents": [],
+      "dependencies": [],
+      "dependencyGraph": {},
+      "cssProperties": []
     },
     {
       "filePath": "src/components/ki-link/ki-link.tsx",
@@ -36746,9 +39775,19 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-board-card",
+        "ki-calendar"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-board-card": [
+          "ki-popover"
+        ],
+        "ki-calendar": [
+          "ki-popover"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-space-scale",
@@ -42165,9 +45204,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-calendar"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-calendar": [
+          "ki-segment"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-control-offset",
@@ -42498,9 +45543,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-calendar"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-calendar": [
+          "ki-segmented-control"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-space-scale",
@@ -59110,6 +62161,21 @@
       "docstring": "",
       "path": "src/components/ki-badge/ki-badge.tsx"
     },
+    "src/components/ki-board/ki-board.tsx::KiBoardColumnData": {
+      "declaration": "export interface KiBoardColumnData {\n  id: string;\n  label: string;\n  wipLimit?: number;\n  addable?: boolean;\n}",
+      "docstring": "",
+      "path": "src/components/ki-board/ki-board.tsx"
+    },
+    "src/components/ki-board/ki-board.tsx::KiBoardCardData": {
+      "declaration": "export interface KiBoardCardData {\n  id: string;\n  column: string;\n  title: string;\n  labels?: string[];\n  assignee?: string;\n  initials?: string;\n  description?: string;\n}",
+      "docstring": "",
+      "path": "src/components/ki-board/ki-board.tsx"
+    },
+    "src/components/ki-board/ki-board.tsx::KiBoardMoveDetail": {
+      "declaration": "export interface KiBoardMoveDetail {\n  id: string;\n  from: string;\n  to: string;\n  index: number;\n}",
+      "docstring": "",
+      "path": "src/components/ki-board/ki-board.tsx"
+    },
     "src/components/ki-button/ki-button.tsx::KiButtonVariant": {
       "declaration": "export type KiButtonVariant =\n  | 'primary'\n  | 'secondary'\n  | 'tertiary'\n  | 'quaternary'\n  | 'ghost'\n  | 'outline';",
       "docstring": "",
@@ -59134,6 +62200,21 @@
       "declaration": "export type KiDialogCommand = 'show-modal' | 'close' | 'request-close';",
       "docstring": "",
       "path": "src/utils/dialog-invoker.ts"
+    },
+    "src/components/ki-calendar/ki-calendar.tsx::KiCalendarView": {
+      "declaration": "export type KiCalendarView = 'month' | 'week' | 'day';",
+      "docstring": "",
+      "path": "src/components/ki-calendar/ki-calendar.tsx"
+    },
+    "src/components/ki-calendar/ki-calendar.tsx::KiCalendarEventData": {
+      "declaration": "export interface KiCalendarEventData {\n  id: string;\n  title: string;\n  start: string;\n  end?: string | undefined;\n  calendar?: string | undefined;\n}",
+      "docstring": "",
+      "path": "src/components/ki-calendar/ki-calendar.tsx"
+    },
+    "src/components/ki-calendar/ki-calendar.tsx::KiCalendarRange": {
+      "declaration": "export interface KiCalendarRange {\n  start: string;\n  /** Exclusive end date. */\n  end: string;\n}",
+      "docstring": "",
+      "path": "src/components/ki-calendar/ki-calendar.tsx"
     },
     "src/components/ki-carousel/ki-carousel.tsx::CarouselLayout": {
       "declaration": "export type CarouselLayout = 'single' | 'multi-browse' | 'uncontained' | 'hero' | 'full-screen';",
@@ -59659,6 +62740,11 @@
       "declaration": "export type ComboboxFilter = 'contains' | 'starts-with' | 'none';",
       "docstring": "",
       "path": "src/components/ki-combobox/ki-combobox.options.ts"
+    },
+    "src/components/ki-lightbox/ki-lightbox.tsx::KiLightboxImage": {
+      "declaration": "export interface KiLightboxImage {\n  src: string;\n  alt: string;\n  caption?: string | undefined;\n}",
+      "docstring": "",
+      "path": "src/components/ki-lightbox/ki-lightbox.tsx"
     },
     "src/components/ki-timeline/ki-timeline.time.ts::TimelineOrder": {
       "declaration": "export type TimelineOrder = 'newest-first' | 'oldest-first';",

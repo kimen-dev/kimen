@@ -1,0 +1,23 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Docs/Components/ki-board-column" />
+
+# ki-board-column
+
+Place the column directly in a `ki-board`. Its heading and card count identify the stage. Set `wip-limit` to show capacity. Set `addable` to request creation through `ki-card-add` with the column ID.
+
+```html
+<ki-board label="Sprint">
+  <ki-board-column column-id="todo" label="To do" addable>
+    <ki-board-card card-id="plan" heading="Plan the release">
+      <ki-badge slot="labels" size="xs">Docs</ki-badge>
+      <ki-avatar slot="assignee" size="xxs" label="Ana García" initials="AG"></ki-avatar>
+    </ki-board-card>
+  </ki-board-column>
+  <ki-board-column column-id="doing" label="Doing" wip-limit="1">
+    <ki-board-card card-id="build" heading="Build the release"></ki-board-card>
+    <ki-board-card card-id="check" heading="Check the packages"></ki-board-card>
+  </ki-board-column>
+  <ki-board-column column-id="done" label="Done"></ki-board-column>
+</ki-board>
+```

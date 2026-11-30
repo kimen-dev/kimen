@@ -10,9 +10,11 @@ import { KiAlertTone } from "./components/ki-alert/ki-alert.tone.js";
 import { KiAvatarSize } from "./components/ki-avatar/ki-avatar";
 import { KiAvatarSize as KiAvatarSize1 } from "./components/ki-avatar/ki-avatar";
 import { KiBadgeSize, KiBadgeTone } from "./components/ki-badge/ki-badge";
+import { KiBoardCardData, KiBoardColumnData, KiBoardMoveDetail } from "./components/ki-board/ki-board";
 import { KiButtonSize, KiButtonTone, KiButtonType, KiButtonVariant } from "./components/ki-button/ki-button";
 import { KiDialogCommand } from "./utils/dialog-invoker";
 import { KiButtonSize as KiButtonSize1 } from "./components/ki-button/ki-button";
+import { KiCalendarEventData, KiCalendarRange, KiCalendarView } from "./components/ki-calendar/ki-calendar";
 import { CarouselLayout, CarouselSlideChangeDetail } from "./components/ki-carousel/ki-carousel";
 import { KiCheckboxSize } from "./components/ki-checkbox/ki-checkbox";
 import { KiCheckboxGroupChangeDetail, KiCheckboxGroupOrientation } from "./components/ki-checkbox-group/ki-checkbox-group";
@@ -41,6 +43,7 @@ import { KiIconSize } from "./components/ki-icon/ki-icon";
 import { KiIconButtonSize, KiIconButtonTone, KiIconButtonVariant } from "./components/ki-icon-button/ki-icon-button";
 import { KiImageFit, KiImageLoading, KiImageRadius, KiImageRatio } from "./components/ki-image/ki-image";
 import { KiInputSize, KiInputType } from "./components/ki-input/ki-input";
+import { KiLightboxImage } from "./components/ki-lightbox/ki-lightbox";
 import { KiLinkUnderline, KiLinkVariant } from "./components/ki-link/ki-link";
 import { KiListChangeDetail, KiListSelection, KiListValue } from "./components/ki-list/ki-list";
 import { KiListItemSize } from "./components/ki-list-item/ki-list-item";
@@ -87,9 +90,11 @@ export { KiAlertTone } from "./components/ki-alert/ki-alert.tone.js";
 export { KiAvatarSize } from "./components/ki-avatar/ki-avatar";
 export { KiAvatarSize as KiAvatarSize1 } from "./components/ki-avatar/ki-avatar";
 export { KiBadgeSize, KiBadgeTone } from "./components/ki-badge/ki-badge";
+export { KiBoardCardData, KiBoardColumnData, KiBoardMoveDetail } from "./components/ki-board/ki-board";
 export { KiButtonSize, KiButtonTone, KiButtonType, KiButtonVariant } from "./components/ki-button/ki-button";
 export { KiDialogCommand } from "./utils/dialog-invoker";
 export { KiButtonSize as KiButtonSize1 } from "./components/ki-button/ki-button";
+export { KiCalendarEventData, KiCalendarRange, KiCalendarView } from "./components/ki-calendar/ki-calendar";
 export { CarouselLayout, CarouselSlideChangeDetail } from "./components/ki-carousel/ki-carousel";
 export { KiCheckboxSize } from "./components/ki-checkbox/ki-checkbox";
 export { KiCheckboxGroupChangeDetail, KiCheckboxGroupOrientation } from "./components/ki-checkbox-group/ki-checkbox-group";
@@ -118,6 +123,7 @@ export { KiIconSize } from "./components/ki-icon/ki-icon";
 export { KiIconButtonSize, KiIconButtonTone, KiIconButtonVariant } from "./components/ki-icon-button/ki-icon-button";
 export { KiImageFit, KiImageLoading, KiImageRadius, KiImageRatio } from "./components/ki-image/ki-image";
 export { KiInputSize, KiInputType } from "./components/ki-input/ki-input";
+export { KiLightboxImage } from "./components/ki-lightbox/ki-lightbox";
 export { KiLinkUnderline, KiLinkVariant } from "./components/ki-link/ki-link";
 export { KiListChangeDetail, KiListSelection, KiListValue } from "./components/ki-list/ki-list";
 export { KiListItemSize } from "./components/ki-list-item/ki-list-item";
@@ -439,6 +445,132 @@ export namespace Components {
         "tone": KiBadgeTone;
     }
     /**
+     * Displays work items in lanes and requests ordered card moves.
+     * @whenToUse Track items through stages of a workflow.
+     * @whenNotToUse Use a data table for records with many fields or a stepper for a single sequence.
+     */
+    interface KiBoard {
+        /**
+          * Localized cancellation announcement.
+          * @default 'Move cancelled: {card}'
+         */
+        "cancelLabel": string;
+        /**
+          * Card data in insertion order. Use stable IDs within the board.
+         */
+        "cards"?: KiBoardCardData[];
+        /**
+          * Lane data. Takes precedence over slotted columns when supplied.
+         */
+        "columns"?: KiBoardColumnData[];
+        /**
+          * Localized destination announcement.
+          * @default '{column}, position {position}'
+         */
+        "destinationLabel": string;
+        /**
+          * Accessible name of the board.
+          * @catalogRequired 
+          * @default 'Board'
+         */
+        "label": string;
+        /**
+          * Localized pickup announcement.
+          * @default 'Picked up {card}'
+         */
+        "pickupLabel": string;
+        /**
+          * Localized move request announcement.
+          * @default 'Move requested: {card} to {column}, position {position}'
+         */
+        "requestLabel": string;
+    }
+    /**
+     * A work item with keyboard, drag, and menu movement controls.
+     * @whenToUse Place a work item inside a ki-board-column.
+     * @whenNotToUse For a standalone container or a regular list item.
+     */
+    interface KiBoardCard {
+        /**
+          * Stable application ID. In HTML, the host id also works.
+          * @catalogRequired
+         */
+        "cardId"?: string;
+        /**
+          * Visible card title and movement control name.
+          * @catalogRequired
+         */
+        "heading"?: string;
+        /**
+          * Localized keyboard instructions.
+          * @default 'Use Space to pick up, arrows to choose a position, Space to drop, or Escape to cancel.'
+         */
+        "instructionsLabel": string;
+        /**
+          * Localized menu trigger and popover label.
+          * @default 'Move to: {card}'
+         */
+        "menuLabel": string;
+        /**
+          * Localized keyboard and pointer handle name.
+          * @default 'Move {card}'
+         */
+        "moveLabel": string;
+        /**
+          * Localized message when there are no other positions.
+          * @default 'No other positions'
+         */
+        "noMovesLabel": string;
+    }
+    /**
+     * A named workflow lane with a count and optional work-in-progress limit.
+     * @whenToUse Group direct ki-board-card children under a workflow stage.
+     * @whenNotToUse For an independent panel outside a ki-board.
+     */
+    interface KiBoardColumn {
+        /**
+          * Localized add action.
+          * @default 'Add to {column}'
+         */
+        "addLabel": string;
+        /**
+          * Show the add action.
+          * @default false
+         */
+        "addable": boolean;
+        /**
+          * Stable application ID. In HTML, the host id also works.
+          * @catalogRequired
+         */
+        "columnId"?: string;
+        /**
+          * Localized count.
+          * @default '{count} cards'
+         */
+        "countLabel": string;
+        /**
+          * Workflow stage name.
+          * @catalogRequired 
+          * @default ''
+         */
+        "label": string;
+        /**
+          * Localized count with a limit.
+          * @default '{count} cards, limit {limit}'
+         */
+        "limitLabel": string;
+        /**
+          * Localized count above the limit.
+          * @default '{count} cards, limit {limit}, over limit'
+         */
+        "overLimitLabel": string;
+        /**
+          * Advisory work-in-progress limit.
+          * @minimum 0
+         */
+        "wipLimit"?: number;
+    }
+    /**
      * A path of ancestor links ending at the current page, with optional overflow.
      * @whenToUse show the current page in a deeper hierarchy using direct ki-breadcrumb-item children ordered from root to current.
      * @whenNotToUse switch between peer routes, toggle peer panels, or display progress through a form.
@@ -601,6 +733,113 @@ export namespace Components {
           * @default false
          */
         "toolbar": boolean;
+    }
+    /**
+     * Shows scheduled events in a locale-aware month, week, or day view.
+     * @whenToUse Browse events and activate an event to inspect or edit it.
+     * @whenNotToUse Use ki-date-picker for date entry or selection.
+     */
+    interface KiCalendar {
+        /**
+          * Localized name of an all-day event.
+          * @default 'All day'
+         */
+        "allDayLabel": string;
+        /**
+          * Local Gregorian ISO date shown in the view. Defaults to today.
+         */
+        "date"?: string;
+        /**
+          * Localized day option.
+          * @default 'Day'
+         */
+        "dayLabel": string;
+        /**
+          * Scheduled events. Takes precedence over declarative children.
+         */
+        "events"?: KiCalendarEventData[];
+        /**
+          * First weekday, from 0 (Sunday) to 6 (Saturday).
+          * @minimum 0
+          * @maximum 6
+         */
+        "firstDayOfWeek"?: number;
+        /**
+          * Language tag for days, months, numbers and times.
+         */
+        "locale"?: string;
+        /**
+          * Localized month option.
+          * @default 'Month'
+         */
+        "monthLabel": string;
+        /**
+          * Localized overflow template.
+          * @default '+{count} more'
+         */
+        "moreLabel": string;
+        /**
+          * Localized next-period action.
+          * @default 'Next period'
+         */
+        "nextLabel": string;
+        /**
+          * Localized previous-period action.
+          * @default 'Previous period'
+         */
+        "previousLabel": string;
+        /**
+          * Localized shortcut to the current date.
+          * @default 'Today'
+         */
+        "todayLabel": string;
+        /**
+          * Calendar density and navigation period.
+          * @default 'month'
+         */
+        "view": KiCalendarView;
+        /**
+          * Localized name of the view selector.
+          * @default 'View'
+         */
+        "viewLabel": string;
+        /**
+          * Localized week option.
+          * @default 'Week'
+         */
+        "weekLabel": string;
+    }
+    /**
+     * Declares one event in a ki-calendar.
+     * @whenToUse Supply calendar events in HTML or in a guarded UI spec.
+     * @whenNotToUse Use a ki-calendar for the interactive schedule itself.
+     */
+    interface KiCalendarEvent {
+        /**
+          * Calendar name shared by events in the same category.
+         */
+        "calendar"?: string;
+        /**
+          * Exclusive end date or timestamp.
+         */
+        "end"?: string;
+        /**
+          * Stable application ID. In HTML, the host id also works.
+          * @catalogRequired
+         */
+        "eventId"?: string;
+        /**
+          * Event title.
+          * @catalogRequired 
+          * @default ''
+         */
+        "heading": string;
+        /**
+          * A Gregorian ISO date or timestamp.
+          * @catalogRequired 
+          * @default ''
+         */
+        "start": string;
     }
     /**
      * A card surface for grouping related content, with an optional primary link or action.
@@ -2175,7 +2414,7 @@ export namespace Components {
      * layout. Supply task-relevant alt text, or mark purely decorative media as
      * decorative. Set an explicit ratio when the layout must stay fixed.
      * @whenNotToUse for a background decoration, a video, or an interactive
-     * control. Use a separate control to open or otherwise act on an image.
+     * control unrelated to viewing an image. Use lightbox to open a gallery.
      */
     interface KiImage {
         /**
@@ -2199,10 +2438,20 @@ export namespace Components {
          */
         "fit": KiImageFit;
         /**
+          * Same-tree ki-lightbox ID. A named, informative image becomes its invoker.
+          * @format idref
+         */
+        "lightbox"?: string;
+        /**
           * Native loading hint. Use eager for a critical image above the fold.
           * @default 'lazy'
          */
         "loading": KiImageLoading;
+        /**
+          * Localizable invoker name. The image description replaces {alt}.
+          * @default 'Open image: {alt}'
+         */
+        "openImageLabel": string;
         /**
           * Corner radius of the media frame.
           * @default 'lg'
@@ -2368,6 +2617,105 @@ export namespace Components {
           * @default ''
          */
         "value": string;
+    }
+    /**
+     * A modal viewer for a gallery of images.
+     * @whenToUse Show the full image and let people navigate, zoom, and download it.
+     * @whenNotToUse Use ki-image for inline media or ki-carousel to browse content in place.
+     */
+    interface KiLightbox {
+        /**
+          * Localized close action.
+          * @default 'Close viewer'
+         */
+        "closeLabel": string;
+        /**
+          * Localized counter. Supply {index} and {count}.
+          * @default '{index} of {count}'
+         */
+        "counterLabel": string;
+        /**
+          * Localized download action.
+          * @default 'Download image'
+         */
+        "downloadLabel": string;
+        /**
+          * Dismiss the viewer and return focus.
+         */
+        "hide": () => Promise<void>;
+        /**
+          * Zero-based index of the active image.
+          * @minimum 0
+          * @default 0
+         */
+        "index": number;
+        /**
+          * Gallery images. Takes precedence over declarative children.
+         */
+        "items"?: KiLightboxImage[];
+        /**
+          * Accessible fallback when the image has no description.
+          * @default 'Image viewer'
+         */
+        "label": string;
+        /**
+          * Localized next action.
+          * @default 'Next image'
+         */
+        "nextLabel": string;
+        /**
+          * Show the modal viewer.
+          * @default false
+         */
+        "open": boolean;
+        /**
+          * Localized previous action.
+          * @default 'Previous image'
+         */
+        "previousLabel": string;
+        /**
+          * Open a gallery image and optionally name the control that receives focus on close.
+         */
+        "show": (index?: number, invoker?: HTMLElement) => Promise<void>;
+        /**
+          * Localized name of the image strip.
+          * @default 'Gallery images'
+         */
+        "thumbnailsLabel": string;
+        /**
+          * Localized zoom-in action.
+          * @default 'Zoom in'
+         */
+        "zoomInLabel": string;
+        /**
+          * Localized zoom-out action.
+          * @default 'Zoom out'
+         */
+        "zoomOutLabel": string;
+    }
+    /**
+     * Declares an image and caption in a ki-lightbox.
+     * @whenToUse Supply a gallery image in HTML or in a guarded UI spec.
+     * @whenNotToUse Use ki-image when the image belongs inline on the page.
+     */
+    interface KiLightboxItem {
+        /**
+          * Image description and modal name.
+          * @catalogRequired 
+          * @default ''
+         */
+        "alt": string;
+        /**
+          * Optional plain-text caption.
+         */
+        "caption"?: string;
+        /**
+          * Relative or HTTP(S) image URL.
+          * @format url
+          * @catalogRequired 
+          * @default ''
+         */
+        "src": string;
     }
     /**
      * A native navigation link with Kimen ink, underline, and focus styles.
@@ -5029,9 +5377,21 @@ export interface KiAudioCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiAudioElement;
 }
+export interface KiBoardCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiBoardElement;
+}
+export interface KiBoardColumnCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiBoardColumnElement;
+}
 export interface KiButtonCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiButtonElement;
+}
+export interface KiCalendarCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiCalendarElement;
 }
 export interface KiCardCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -5108,6 +5468,10 @@ export interface KiIconButtonCustomEvent<T> extends CustomEvent<T> {
 export interface KiImageCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiImageElement;
+}
+export interface KiLightboxCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiLightboxElement;
 }
 export interface KiListCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -5336,6 +5700,61 @@ declare global {
         prototype: HTMLKiBadgeElement;
         new (): HTMLKiBadgeElement;
     };
+    interface HTMLKiBoardElementEventMap {
+        "ki-card-move": KiBoardMoveDetail;
+    }
+    /**
+     * Displays work items in lanes and requests ordered card moves.
+     * @whenToUse Track items through stages of a workflow.
+     * @whenNotToUse Use a data table for records with many fields or a stepper for a single sequence.
+     */
+    interface HTMLKiBoardElement extends Components.KiBoard, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiBoardElementEventMap>(type: K, listener: (this: HTMLKiBoardElement, ev: KiBoardCustomEvent<HTMLKiBoardElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiBoardElementEventMap>(type: K, listener: (this: HTMLKiBoardElement, ev: KiBoardCustomEvent<HTMLKiBoardElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiBoardElement: {
+        prototype: HTMLKiBoardElement;
+        new (): HTMLKiBoardElement;
+    };
+    /**
+     * A work item with keyboard, drag, and menu movement controls.
+     * @whenToUse Place a work item inside a ki-board-column.
+     * @whenNotToUse For a standalone container or a regular list item.
+     */
+    interface HTMLKiBoardCardElement extends Components.KiBoardCard, HTMLStencilElement {
+    }
+    var HTMLKiBoardCardElement: {
+        prototype: HTMLKiBoardCardElement;
+        new (): HTMLKiBoardCardElement;
+    };
+    interface HTMLKiBoardColumnElementEventMap {
+        "ki-card-add": { column: string };
+    }
+    /**
+     * A named workflow lane with a count and optional work-in-progress limit.
+     * @whenToUse Group direct ki-board-card children under a workflow stage.
+     * @whenNotToUse For an independent panel outside a ki-board.
+     */
+    interface HTMLKiBoardColumnElement extends Components.KiBoardColumn, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiBoardColumnElementEventMap>(type: K, listener: (this: HTMLKiBoardColumnElement, ev: KiBoardColumnCustomEvent<HTMLKiBoardColumnElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiBoardColumnElementEventMap>(type: K, listener: (this: HTMLKiBoardColumnElement, ev: KiBoardColumnCustomEvent<HTMLKiBoardColumnElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiBoardColumnElement: {
+        prototype: HTMLKiBoardColumnElement;
+        new (): HTMLKiBoardColumnElement;
+    };
     /**
      * A path of ancestor links ending at the current page, with optional overflow.
      * @whenToUse show the current page in a deeper hierarchy using direct ki-breadcrumb-item children ordered from root to current.
@@ -5403,6 +5822,40 @@ declare global {
     var HTMLKiButtonGroupElement: {
         prototype: HTMLKiButtonGroupElement;
         new (): HTMLKiButtonGroupElement;
+    };
+    interface HTMLKiCalendarElementEventMap {
+        "ki-event-activate": { id: string };
+        "ki-range-change": KiCalendarRange;
+    }
+    /**
+     * Shows scheduled events in a locale-aware month, week, or day view.
+     * @whenToUse Browse events and activate an event to inspect or edit it.
+     * @whenNotToUse Use ki-date-picker for date entry or selection.
+     */
+    interface HTMLKiCalendarElement extends Components.KiCalendar, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiCalendarElementEventMap>(type: K, listener: (this: HTMLKiCalendarElement, ev: KiCalendarCustomEvent<HTMLKiCalendarElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiCalendarElementEventMap>(type: K, listener: (this: HTMLKiCalendarElement, ev: KiCalendarCustomEvent<HTMLKiCalendarElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiCalendarElement: {
+        prototype: HTMLKiCalendarElement;
+        new (): HTMLKiCalendarElement;
+    };
+    /**
+     * Declares one event in a ki-calendar.
+     * @whenToUse Supply calendar events in HTML or in a guarded UI spec.
+     * @whenNotToUse Use a ki-calendar for the interactive schedule itself.
+     */
+    interface HTMLKiCalendarEventElement extends Components.KiCalendarEvent, HTMLStencilElement {
+    }
+    var HTMLKiCalendarEventElement: {
+        prototype: HTMLKiCalendarEventElement;
+        new (): HTMLKiCalendarEventElement;
     };
     interface HTMLKiCardElementEventMap {
         "ki-activate": void;
@@ -6074,7 +6527,7 @@ declare global {
      * layout. Supply task-relevant alt text, or mark purely decorative media as
      * decorative. Set an explicit ratio when the layout must stay fixed.
      * @whenNotToUse for a background decoration, a video, or an interactive
-     * control. Use a separate control to open or otherwise act on an image.
+     * control unrelated to viewing an image. Use lightbox to open a gallery.
      */
     interface HTMLKiImageElement extends Components.KiImage, HTMLStencilElement {
         addEventListener<K extends keyof HTMLKiImageElementEventMap>(type: K, listener: (this: HTMLKiImageElement, ev: KiImageCustomEvent<HTMLKiImageElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -6135,6 +6588,39 @@ declare global {
     var HTMLKiInputElement: {
         prototype: HTMLKiInputElement;
         new (): HTMLKiInputElement;
+    };
+    interface HTMLKiLightboxElementEventMap {
+        "ki-image-change": { index: number };
+    }
+    /**
+     * A modal viewer for a gallery of images.
+     * @whenToUse Show the full image and let people navigate, zoom, and download it.
+     * @whenNotToUse Use ki-image for inline media or ki-carousel to browse content in place.
+     */
+    interface HTMLKiLightboxElement extends Components.KiLightbox, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiLightboxElementEventMap>(type: K, listener: (this: HTMLKiLightboxElement, ev: KiLightboxCustomEvent<HTMLKiLightboxElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiLightboxElementEventMap>(type: K, listener: (this: HTMLKiLightboxElement, ev: KiLightboxCustomEvent<HTMLKiLightboxElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiLightboxElement: {
+        prototype: HTMLKiLightboxElement;
+        new (): HTMLKiLightboxElement;
+    };
+    /**
+     * Declares an image and caption in a ki-lightbox.
+     * @whenToUse Supply a gallery image in HTML or in a guarded UI spec.
+     * @whenNotToUse Use ki-image when the image belongs inline on the page.
+     */
+    interface HTMLKiLightboxItemElement extends Components.KiLightboxItem, HTMLStencilElement {
+    }
+    var HTMLKiLightboxItemElement: {
+        prototype: HTMLKiLightboxItemElement;
+        new (): HTMLKiLightboxItemElement;
     };
     /**
      * A native navigation link with Kimen ink, underline, and focus styles.
@@ -7331,10 +7817,15 @@ declare global {
         "ki-avatar": HTMLKiAvatarElement;
         "ki-avatar-group": HTMLKiAvatarGroupElement;
         "ki-badge": HTMLKiBadgeElement;
+        "ki-board": HTMLKiBoardElement;
+        "ki-board-card": HTMLKiBoardCardElement;
+        "ki-board-column": HTMLKiBoardColumnElement;
         "ki-breadcrumb": HTMLKiBreadcrumbElement;
         "ki-breadcrumb-item": HTMLKiBreadcrumbItemElement;
         "ki-button": HTMLKiButtonElement;
         "ki-button-group": HTMLKiButtonGroupElement;
+        "ki-calendar": HTMLKiCalendarElement;
+        "ki-calendar-event": HTMLKiCalendarEventElement;
         "ki-card": HTMLKiCardElement;
         "ki-carousel": HTMLKiCarouselElement;
         "ki-carousel-item": HTMLKiCarouselItemElement;
@@ -7369,6 +7860,8 @@ declare global {
         "ki-image": HTMLKiImageElement;
         "ki-indicator": HTMLKiIndicatorElement;
         "ki-input": HTMLKiInputElement;
+        "ki-lightbox": HTMLKiLightboxElement;
+        "ki-lightbox-item": HTMLKiLightboxItemElement;
         "ki-link": HTMLKiLinkElement;
         "ki-list": HTMLKiListElement;
         "ki-list-item": HTMLKiListItemElement;
@@ -7739,6 +8232,140 @@ declare namespace LocalJSX {
         "tone"?: KiBadgeTone;
     }
     /**
+     * Displays work items in lanes and requests ordered card moves.
+     * @whenToUse Track items through stages of a workflow.
+     * @whenNotToUse Use a data table for records with many fields or a stepper for a single sequence.
+     */
+    interface KiBoard {
+        /**
+          * Localized cancellation announcement.
+          * @default 'Move cancelled: {card}'
+         */
+        "cancelLabel"?: string;
+        /**
+          * Card data in insertion order. Use stable IDs within the board.
+         */
+        "cards"?: KiBoardCardData[];
+        /**
+          * Lane data. Takes precedence over slotted columns when supplied.
+         */
+        "columns"?: KiBoardColumnData[];
+        /**
+          * Localized destination announcement.
+          * @default '{column}, position {position}'
+         */
+        "destinationLabel"?: string;
+        /**
+          * Accessible name of the board.
+          * @catalogRequired 
+          * @default 'Board'
+         */
+        "label"?: string;
+        /**
+          * Requests a zero-based insertion after excluding the moving card. Update data or markup to confirm.
+         */
+        "onKi-card-move"?: (event: KiBoardCustomEvent<KiBoardMoveDetail>) => void;
+        /**
+          * Localized pickup announcement.
+          * @default 'Picked up {card}'
+         */
+        "pickupLabel"?: string;
+        /**
+          * Localized move request announcement.
+          * @default 'Move requested: {card} to {column}, position {position}'
+         */
+        "requestLabel"?: string;
+    }
+    /**
+     * A work item with keyboard, drag, and menu movement controls.
+     * @whenToUse Place a work item inside a ki-board-column.
+     * @whenNotToUse For a standalone container or a regular list item.
+     */
+    interface KiBoardCard {
+        /**
+          * Stable application ID. In HTML, the host id also works.
+          * @catalogRequired
+         */
+        "cardId"?: string;
+        /**
+          * Visible card title and movement control name.
+          * @catalogRequired
+         */
+        "heading"?: string;
+        /**
+          * Localized keyboard instructions.
+          * @default 'Use Space to pick up, arrows to choose a position, Space to drop, or Escape to cancel.'
+         */
+        "instructionsLabel"?: string;
+        /**
+          * Localized menu trigger and popover label.
+          * @default 'Move to: {card}'
+         */
+        "menuLabel"?: string;
+        /**
+          * Localized keyboard and pointer handle name.
+          * @default 'Move {card}'
+         */
+        "moveLabel"?: string;
+        /**
+          * Localized message when there are no other positions.
+          * @default 'No other positions'
+         */
+        "noMovesLabel"?: string;
+    }
+    /**
+     * A named workflow lane with a count and optional work-in-progress limit.
+     * @whenToUse Group direct ki-board-card children under a workflow stage.
+     * @whenNotToUse For an independent panel outside a ki-board.
+     */
+    interface KiBoardColumn {
+        /**
+          * Localized add action.
+          * @default 'Add to {column}'
+         */
+        "addLabel"?: string;
+        /**
+          * Show the add action.
+          * @default false
+         */
+        "addable"?: boolean;
+        /**
+          * Stable application ID. In HTML, the host id also works.
+          * @catalogRequired
+         */
+        "columnId"?: string;
+        /**
+          * Localized count.
+          * @default '{count} cards'
+         */
+        "countLabel"?: string;
+        /**
+          * Workflow stage name.
+          * @catalogRequired 
+          * @default ''
+         */
+        "label"?: string;
+        /**
+          * Localized count with a limit.
+          * @default '{count} cards, limit {limit}'
+         */
+        "limitLabel"?: string;
+        /**
+          * Requests a new card in this column.
+         */
+        "onKi-card-add"?: (event: KiBoardColumnCustomEvent<{ column: string }>) => void;
+        /**
+          * Localized count above the limit.
+          * @default '{count} cards, limit {limit}, over limit'
+         */
+        "overLimitLabel"?: string;
+        /**
+          * Advisory work-in-progress limit.
+          * @minimum 0
+         */
+        "wipLimit"?: number;
+    }
+    /**
      * A path of ancestor links ending at the current page, with optional overflow.
      * @whenToUse show the current page in a deeper hierarchy using direct ki-breadcrumb-item children ordered from root to current.
      * @whenNotToUse switch between peer routes, toggle peer panels, or display progress through a form.
@@ -7909,6 +8536,121 @@ declare namespace LocalJSX {
           * @default false
          */
         "toolbar"?: boolean;
+    }
+    /**
+     * Shows scheduled events in a locale-aware month, week, or day view.
+     * @whenToUse Browse events and activate an event to inspect or edit it.
+     * @whenNotToUse Use ki-date-picker for date entry or selection.
+     */
+    interface KiCalendar {
+        /**
+          * Localized name of an all-day event.
+          * @default 'All day'
+         */
+        "allDayLabel"?: string;
+        /**
+          * Local Gregorian ISO date shown in the view. Defaults to today.
+         */
+        "date"?: string;
+        /**
+          * Localized day option.
+          * @default 'Day'
+         */
+        "dayLabel"?: string;
+        /**
+          * Scheduled events. Takes precedence over declarative children.
+         */
+        "events"?: KiCalendarEventData[];
+        /**
+          * First weekday, from 0 (Sunday) to 6 (Saturday).
+          * @minimum 0
+          * @maximum 6
+         */
+        "firstDayOfWeek"?: number;
+        /**
+          * Language tag for days, months, numbers and times.
+         */
+        "locale"?: string;
+        /**
+          * Localized month option.
+          * @default 'Month'
+         */
+        "monthLabel"?: string;
+        /**
+          * Localized overflow template.
+          * @default '+{count} more'
+         */
+        "moreLabel"?: string;
+        /**
+          * Localized next-period action.
+          * @default 'Next period'
+         */
+        "nextLabel"?: string;
+        /**
+          * Reports the chosen event ID.
+         */
+        "onKi-event-activate"?: (event: KiCalendarCustomEvent<{ id: string }>) => void;
+        /**
+          * Reports the visible interval when it changes. The end is exclusive.
+         */
+        "onKi-range-change"?: (event: KiCalendarCustomEvent<KiCalendarRange>) => void;
+        /**
+          * Localized previous-period action.
+          * @default 'Previous period'
+         */
+        "previousLabel"?: string;
+        /**
+          * Localized shortcut to the current date.
+          * @default 'Today'
+         */
+        "todayLabel"?: string;
+        /**
+          * Calendar density and navigation period.
+          * @default 'month'
+         */
+        "view"?: KiCalendarView;
+        /**
+          * Localized name of the view selector.
+          * @default 'View'
+         */
+        "viewLabel"?: string;
+        /**
+          * Localized week option.
+          * @default 'Week'
+         */
+        "weekLabel"?: string;
+    }
+    /**
+     * Declares one event in a ki-calendar.
+     * @whenToUse Supply calendar events in HTML or in a guarded UI spec.
+     * @whenNotToUse Use a ki-calendar for the interactive schedule itself.
+     */
+    interface KiCalendarEvent {
+        /**
+          * Calendar name shared by events in the same category.
+         */
+        "calendar"?: string;
+        /**
+          * Exclusive end date or timestamp.
+         */
+        "end"?: string;
+        /**
+          * Stable application ID. In HTML, the host id also works.
+          * @catalogRequired
+         */
+        "eventId"?: string;
+        /**
+          * Event title.
+          * @catalogRequired 
+          * @default ''
+         */
+        "heading"?: string;
+        /**
+          * A Gregorian ISO date or timestamp.
+          * @catalogRequired 
+          * @default ''
+         */
+        "start"?: string;
     }
     /**
      * A card surface for grouping related content, with an optional primary link or action.
@@ -9595,7 +10337,7 @@ declare namespace LocalJSX {
      * layout. Supply task-relevant alt text, or mark purely decorative media as
      * decorative. Set an explicit ratio when the layout must stay fixed.
      * @whenNotToUse for a background decoration, a video, or an interactive
-     * control. Use a separate control to open or otherwise act on an image.
+     * control unrelated to viewing an image. Use lightbox to open a gallery.
      */
     interface KiImage {
         /**
@@ -9619,6 +10361,11 @@ declare namespace LocalJSX {
          */
         "fit"?: KiImageFit;
         /**
+          * Same-tree ki-lightbox ID. A named, informative image becomes its invoker.
+          * @format idref
+         */
+        "lightbox"?: string;
+        /**
           * Native loading hint. Use eager for a critical image above the fold.
           * @default 'lazy'
          */
@@ -9627,6 +10374,11 @@ declare namespace LocalJSX {
           * Reports a load failure or rejected URL once per source attempt. Bubbles and crosses shadow boundaries so consumers can observe it on a surface.
          */
         "onKi-error"?: (event: KiImageCustomEvent<void>) => void;
+        /**
+          * Localizable invoker name. The image description replaces {alt}.
+          * @default 'Open image: {alt}'
+         */
+        "openImageLabel"?: string;
         /**
           * Corner radius of the media frame.
           * @default 'lg'
@@ -9796,6 +10548,101 @@ declare namespace LocalJSX {
           * @default ''
          */
         "value"?: string;
+    }
+    /**
+     * A modal viewer for a gallery of images.
+     * @whenToUse Show the full image and let people navigate, zoom, and download it.
+     * @whenNotToUse Use ki-image for inline media or ki-carousel to browse content in place.
+     */
+    interface KiLightbox {
+        /**
+          * Localized close action.
+          * @default 'Close viewer'
+         */
+        "closeLabel"?: string;
+        /**
+          * Localized counter. Supply {index} and {count}.
+          * @default '{index} of {count}'
+         */
+        "counterLabel"?: string;
+        /**
+          * Localized download action.
+          * @default 'Download image'
+         */
+        "downloadLabel"?: string;
+        /**
+          * Zero-based index of the active image.
+          * @minimum 0
+          * @default 0
+         */
+        "index"?: number;
+        /**
+          * Gallery images. Takes precedence over declarative children.
+         */
+        "items"?: KiLightboxImage[];
+        /**
+          * Accessible fallback when the image has no description.
+          * @default 'Image viewer'
+         */
+        "label"?: string;
+        /**
+          * Localized next action.
+          * @default 'Next image'
+         */
+        "nextLabel"?: string;
+        /**
+          * Reports the active index when the person navigates.
+         */
+        "onKi-image-change"?: (event: KiLightboxCustomEvent<{ index: number }>) => void;
+        /**
+          * Show the modal viewer.
+          * @default false
+         */
+        "open"?: boolean;
+        /**
+          * Localized previous action.
+          * @default 'Previous image'
+         */
+        "previousLabel"?: string;
+        /**
+          * Localized name of the image strip.
+          * @default 'Gallery images'
+         */
+        "thumbnailsLabel"?: string;
+        /**
+          * Localized zoom-in action.
+          * @default 'Zoom in'
+         */
+        "zoomInLabel"?: string;
+        /**
+          * Localized zoom-out action.
+          * @default 'Zoom out'
+         */
+        "zoomOutLabel"?: string;
+    }
+    /**
+     * Declares an image and caption in a ki-lightbox.
+     * @whenToUse Supply a gallery image in HTML or in a guarded UI spec.
+     * @whenNotToUse Use ki-image when the image belongs inline on the page.
+     */
+    interface KiLightboxItem {
+        /**
+          * Image description and modal name.
+          * @catalogRequired 
+          * @default ''
+         */
+        "alt"?: string;
+        /**
+          * Optional plain-text caption.
+         */
+        "caption"?: string;
+        /**
+          * Relative or HTTP(S) image URL.
+          * @format url
+          * @catalogRequired 
+          * @default ''
+         */
+        "src"?: string;
     }
     /**
      * A native navigation link with Kimen ink, underline, and focus styles.
@@ -12672,6 +13519,31 @@ declare namespace LocalJSX {
         "tone": KiBadgeTone;
         "size": KiBadgeSize;
     }
+    interface KiBoardAttributes {
+        "label": string;
+        "pickupLabel": string;
+        "destinationLabel": string;
+        "requestLabel": string;
+        "cancelLabel": string;
+    }
+    interface KiBoardCardAttributes {
+        "cardId": string;
+        "heading": string;
+        "moveLabel": string;
+        "instructionsLabel": string;
+        "menuLabel": string;
+        "noMovesLabel": string;
+    }
+    interface KiBoardColumnAttributes {
+        "columnId": string;
+        "label": string;
+        "wipLimit": number;
+        "addable": boolean;
+        "addLabel": string;
+        "countLabel": string;
+        "limitLabel": string;
+        "overLimitLabel": string;
+    }
     interface KiBreadcrumbAttributes {
         "label": string;
         "maxItems": number;
@@ -12705,6 +13577,28 @@ declare namespace LocalJSX {
         "attached": boolean;
         "toolbar": boolean;
         "size": KiButtonSize;
+    }
+    interface KiCalendarAttributes {
+        "view": KiCalendarView;
+        "date": string;
+        "locale": string;
+        "firstDayOfWeek": number;
+        "todayLabel": string;
+        "previousLabel": string;
+        "nextLabel": string;
+        "viewLabel": string;
+        "monthLabel": string;
+        "weekLabel": string;
+        "dayLabel": string;
+        "moreLabel": string;
+        "allDayLabel": string;
+    }
+    interface KiCalendarEventAttributes {
+        "eventId": string;
+        "heading": string;
+        "start": string;
+        "end": string;
+        "calendar": string;
     }
     interface KiCardAttributes {
         "variant": 'default' | 'elevated' | 'filled' | 'outlined';
@@ -13031,6 +13925,8 @@ declare namespace LocalJSX {
         "ratio": KiImageRatio;
         "fit": KiImageFit;
         "radius": KiImageRadius;
+        "lightbox": string;
+        "openImageLabel": string;
         "loading": KiImageLoading;
         "fallbackLabel": string;
     }
@@ -13060,6 +13956,24 @@ declare namespace LocalJSX {
         "aiSuggestionText": string;
         "errorText": string;
         "customError": string;
+    }
+    interface KiLightboxAttributes {
+        "open": boolean;
+        "index": number;
+        "label": string;
+        "counterLabel": string;
+        "closeLabel": string;
+        "previousLabel": string;
+        "nextLabel": string;
+        "zoomInLabel": string;
+        "zoomOutLabel": string;
+        "downloadLabel": string;
+        "thumbnailsLabel": string;
+    }
+    interface KiLightboxItemAttributes {
+        "src": string;
+        "alt": string;
+        "caption": string;
     }
     interface KiLinkAttributes {
         "href": string;
@@ -13591,10 +14505,15 @@ declare namespace LocalJSX {
         "ki-avatar": Omit<KiAvatar, keyof KiAvatarAttributes> & { [K in keyof KiAvatar & keyof KiAvatarAttributes]?: KiAvatar[K] } & { [K in keyof KiAvatar & keyof KiAvatarAttributes as `attr:${K}`]?: KiAvatarAttributes[K] } & { [K in keyof KiAvatar & keyof KiAvatarAttributes as `prop:${K}`]?: KiAvatar[K] };
         "ki-avatar-group": Omit<KiAvatarGroup, keyof KiAvatarGroupAttributes> & { [K in keyof KiAvatarGroup & keyof KiAvatarGroupAttributes]?: KiAvatarGroup[K] } & { [K in keyof KiAvatarGroup & keyof KiAvatarGroupAttributes as `attr:${K}`]?: KiAvatarGroupAttributes[K] } & { [K in keyof KiAvatarGroup & keyof KiAvatarGroupAttributes as `prop:${K}`]?: KiAvatarGroup[K] };
         "ki-badge": Omit<KiBadge, keyof KiBadgeAttributes> & { [K in keyof KiBadge & keyof KiBadgeAttributes]?: KiBadge[K] } & { [K in keyof KiBadge & keyof KiBadgeAttributes as `attr:${K}`]?: KiBadgeAttributes[K] } & { [K in keyof KiBadge & keyof KiBadgeAttributes as `prop:${K}`]?: KiBadge[K] };
+        "ki-board": Omit<KiBoard, keyof KiBoardAttributes> & { [K in keyof KiBoard & keyof KiBoardAttributes]?: KiBoard[K] } & { [K in keyof KiBoard & keyof KiBoardAttributes as `attr:${K}`]?: KiBoardAttributes[K] } & { [K in keyof KiBoard & keyof KiBoardAttributes as `prop:${K}`]?: KiBoard[K] };
+        "ki-board-card": Omit<KiBoardCard, keyof KiBoardCardAttributes> & { [K in keyof KiBoardCard & keyof KiBoardCardAttributes]?: KiBoardCard[K] } & { [K in keyof KiBoardCard & keyof KiBoardCardAttributes as `attr:${K}`]?: KiBoardCardAttributes[K] } & { [K in keyof KiBoardCard & keyof KiBoardCardAttributes as `prop:${K}`]?: KiBoardCard[K] };
+        "ki-board-column": Omit<KiBoardColumn, keyof KiBoardColumnAttributes> & { [K in keyof KiBoardColumn & keyof KiBoardColumnAttributes]?: KiBoardColumn[K] } & { [K in keyof KiBoardColumn & keyof KiBoardColumnAttributes as `attr:${K}`]?: KiBoardColumnAttributes[K] } & { [K in keyof KiBoardColumn & keyof KiBoardColumnAttributes as `prop:${K}`]?: KiBoardColumn[K] };
         "ki-breadcrumb": Omit<KiBreadcrumb, keyof KiBreadcrumbAttributes> & { [K in keyof KiBreadcrumb & keyof KiBreadcrumbAttributes]?: KiBreadcrumb[K] } & { [K in keyof KiBreadcrumb & keyof KiBreadcrumbAttributes as `attr:${K}`]?: KiBreadcrumbAttributes[K] } & { [K in keyof KiBreadcrumb & keyof KiBreadcrumbAttributes as `prop:${K}`]?: KiBreadcrumb[K] };
         "ki-breadcrumb-item": Omit<KiBreadcrumbItem, keyof KiBreadcrumbItemAttributes> & { [K in keyof KiBreadcrumbItem & keyof KiBreadcrumbItemAttributes]?: KiBreadcrumbItem[K] } & { [K in keyof KiBreadcrumbItem & keyof KiBreadcrumbItemAttributes as `attr:${K}`]?: KiBreadcrumbItemAttributes[K] } & { [K in keyof KiBreadcrumbItem & keyof KiBreadcrumbItemAttributes as `prop:${K}`]?: KiBreadcrumbItem[K] };
         "ki-button": Omit<KiButton, keyof KiButtonAttributes> & { [K in keyof KiButton & keyof KiButtonAttributes]?: KiButton[K] } & { [K in keyof KiButton & keyof KiButtonAttributes as `attr:${K}`]?: KiButtonAttributes[K] } & { [K in keyof KiButton & keyof KiButtonAttributes as `prop:${K}`]?: KiButton[K] };
         "ki-button-group": Omit<KiButtonGroup, keyof KiButtonGroupAttributes> & { [K in keyof KiButtonGroup & keyof KiButtonGroupAttributes]?: KiButtonGroup[K] } & { [K in keyof KiButtonGroup & keyof KiButtonGroupAttributes as `attr:${K}`]?: KiButtonGroupAttributes[K] } & { [K in keyof KiButtonGroup & keyof KiButtonGroupAttributes as `prop:${K}`]?: KiButtonGroup[K] } & OneOf<"label", KiButtonGroup["label"], KiButtonGroupAttributes["label"]>;
+        "ki-calendar": Omit<KiCalendar, keyof KiCalendarAttributes> & { [K in keyof KiCalendar & keyof KiCalendarAttributes]?: KiCalendar[K] } & { [K in keyof KiCalendar & keyof KiCalendarAttributes as `attr:${K}`]?: KiCalendarAttributes[K] } & { [K in keyof KiCalendar & keyof KiCalendarAttributes as `prop:${K}`]?: KiCalendar[K] };
+        "ki-calendar-event": Omit<KiCalendarEvent, keyof KiCalendarEventAttributes> & { [K in keyof KiCalendarEvent & keyof KiCalendarEventAttributes]?: KiCalendarEvent[K] } & { [K in keyof KiCalendarEvent & keyof KiCalendarEventAttributes as `attr:${K}`]?: KiCalendarEventAttributes[K] } & { [K in keyof KiCalendarEvent & keyof KiCalendarEventAttributes as `prop:${K}`]?: KiCalendarEvent[K] };
         "ki-card": Omit<KiCard, keyof KiCardAttributes> & { [K in keyof KiCard & keyof KiCardAttributes]?: KiCard[K] } & { [K in keyof KiCard & keyof KiCardAttributes as `attr:${K}`]?: KiCardAttributes[K] } & { [K in keyof KiCard & keyof KiCardAttributes as `prop:${K}`]?: KiCard[K] };
         "ki-carousel": Omit<KiCarousel, keyof KiCarouselAttributes> & { [K in keyof KiCarousel & keyof KiCarouselAttributes]?: KiCarousel[K] } & { [K in keyof KiCarousel & keyof KiCarouselAttributes as `attr:${K}`]?: KiCarouselAttributes[K] } & { [K in keyof KiCarousel & keyof KiCarouselAttributes as `prop:${K}`]?: KiCarousel[K] } & OneOf<"label", KiCarousel["label"], KiCarouselAttributes["label"]>;
         "ki-carousel-item": KiCarouselItem;
@@ -13629,6 +14548,8 @@ declare namespace LocalJSX {
         "ki-image": Omit<KiImage, keyof KiImageAttributes> & { [K in keyof KiImage & keyof KiImageAttributes]?: KiImage[K] } & { [K in keyof KiImage & keyof KiImageAttributes as `attr:${K}`]?: KiImageAttributes[K] } & { [K in keyof KiImage & keyof KiImageAttributes as `prop:${K}`]?: KiImage[K] } & OneOf<"src", KiImage["src"], KiImageAttributes["src"]>;
         "ki-indicator": Omit<KiIndicator, keyof KiIndicatorAttributes> & { [K in keyof KiIndicator & keyof KiIndicatorAttributes]?: KiIndicator[K] } & { [K in keyof KiIndicator & keyof KiIndicatorAttributes as `attr:${K}`]?: KiIndicatorAttributes[K] } & { [K in keyof KiIndicator & keyof KiIndicatorAttributes as `prop:${K}`]?: KiIndicator[K] } & OneOf<"label", KiIndicator["label"], KiIndicatorAttributes["label"]>;
         "ki-input": Omit<KiInput, keyof KiInputAttributes> & { [K in keyof KiInput & keyof KiInputAttributes]?: KiInput[K] } & { [K in keyof KiInput & keyof KiInputAttributes as `attr:${K}`]?: KiInputAttributes[K] } & { [K in keyof KiInput & keyof KiInputAttributes as `prop:${K}`]?: KiInput[K] } & OneOf<"label", KiInput["label"], KiInputAttributes["label"]>;
+        "ki-lightbox": Omit<KiLightbox, keyof KiLightboxAttributes> & { [K in keyof KiLightbox & keyof KiLightboxAttributes]?: KiLightbox[K] } & { [K in keyof KiLightbox & keyof KiLightboxAttributes as `attr:${K}`]?: KiLightboxAttributes[K] } & { [K in keyof KiLightbox & keyof KiLightboxAttributes as `prop:${K}`]?: KiLightbox[K] };
+        "ki-lightbox-item": Omit<KiLightboxItem, keyof KiLightboxItemAttributes> & { [K in keyof KiLightboxItem & keyof KiLightboxItemAttributes]?: KiLightboxItem[K] } & { [K in keyof KiLightboxItem & keyof KiLightboxItemAttributes as `attr:${K}`]?: KiLightboxItemAttributes[K] } & { [K in keyof KiLightboxItem & keyof KiLightboxItemAttributes as `prop:${K}`]?: KiLightboxItem[K] };
         "ki-link": Omit<KiLink, keyof KiLinkAttributes> & { [K in keyof KiLink & keyof KiLinkAttributes]?: KiLink[K] } & { [K in keyof KiLink & keyof KiLinkAttributes as `attr:${K}`]?: KiLinkAttributes[K] } & { [K in keyof KiLink & keyof KiLinkAttributes as `prop:${K}`]?: KiLink[K] };
         "ki-list": Omit<KiList, keyof KiListAttributes> & { [K in keyof KiList & keyof KiListAttributes]?: KiList[K] } & { [K in keyof KiList & keyof KiListAttributes as `attr:${K}`]?: KiListAttributes[K] } & { [K in keyof KiList & keyof KiListAttributes as `prop:${K}`]?: KiList[K] };
         "ki-list-item": Omit<KiListItem, keyof KiListItemAttributes> & { [K in keyof KiListItem & keyof KiListItemAttributes]?: KiListItem[K] } & { [K in keyof KiListItem & keyof KiListItemAttributes as `attr:${K}`]?: KiListItemAttributes[K] } & { [K in keyof KiListItem & keyof KiListItemAttributes as `prop:${K}`]?: KiListItem[K] };
@@ -13777,6 +14698,24 @@ declare module "@stencil/core" {
              */
             "ki-badge": LocalJSX.IntrinsicElements["ki-badge"] & JSXBase.HTMLAttributes<HTMLKiBadgeElement>;
             /**
+             * Displays work items in lanes and requests ordered card moves.
+             * @whenToUse Track items through stages of a workflow.
+             * @whenNotToUse Use a data table for records with many fields or a stepper for a single sequence.
+             */
+            "ki-board": LocalJSX.IntrinsicElements["ki-board"] & JSXBase.HTMLAttributes<HTMLKiBoardElement>;
+            /**
+             * A work item with keyboard, drag, and menu movement controls.
+             * @whenToUse Place a work item inside a ki-board-column.
+             * @whenNotToUse For a standalone container or a regular list item.
+             */
+            "ki-board-card": LocalJSX.IntrinsicElements["ki-board-card"] & JSXBase.HTMLAttributes<HTMLKiBoardCardElement>;
+            /**
+             * A named workflow lane with a count and optional work-in-progress limit.
+             * @whenToUse Group direct ki-board-card children under a workflow stage.
+             * @whenNotToUse For an independent panel outside a ki-board.
+             */
+            "ki-board-column": LocalJSX.IntrinsicElements["ki-board-column"] & JSXBase.HTMLAttributes<HTMLKiBoardColumnElement>;
+            /**
              * A path of ancestor links ending at the current page, with optional overflow.
              * @whenToUse show the current page in a deeper hierarchy using direct ki-breadcrumb-item children ordered from root to current.
              * @whenNotToUse switch between peer routes, toggle peer panels, or display progress through a form.
@@ -13813,6 +14752,18 @@ declare module "@stencil/core" {
              * Use a segmented control for a single-choice setting and links for navigation.
              */
             "ki-button-group": LocalJSX.IntrinsicElements["ki-button-group"] & JSXBase.HTMLAttributes<HTMLKiButtonGroupElement>;
+            /**
+             * Shows scheduled events in a locale-aware month, week, or day view.
+             * @whenToUse Browse events and activate an event to inspect or edit it.
+             * @whenNotToUse Use ki-date-picker for date entry or selection.
+             */
+            "ki-calendar": LocalJSX.IntrinsicElements["ki-calendar"] & JSXBase.HTMLAttributes<HTMLKiCalendarElement>;
+            /**
+             * Declares one event in a ki-calendar.
+             * @whenToUse Supply calendar events in HTML or in a guarded UI spec.
+             * @whenNotToUse Use a ki-calendar for the interactive schedule itself.
+             */
+            "ki-calendar-event": LocalJSX.IntrinsicElements["ki-calendar-event"] & JSXBase.HTMLAttributes<HTMLKiCalendarEventElement>;
             /**
              * A card surface for grouping related content, with an optional primary link or action.
              * @whenToUse group related media, a title, supporting text and actions into
@@ -14112,7 +15063,7 @@ declare module "@stencil/core" {
              * layout. Supply task-relevant alt text, or mark purely decorative media as
              * decorative. Set an explicit ratio when the layout must stay fixed.
              * @whenNotToUse for a background decoration, a video, or an interactive
-             * control. Use a separate control to open or otherwise act on an image.
+             * control unrelated to viewing an image. Use lightbox to open a gallery.
              */
             "ki-image": LocalJSX.IntrinsicElements["ki-image"] & JSXBase.HTMLAttributes<HTMLKiImageElement>;
             /**
@@ -14151,6 +15102,18 @@ declare module "@stencil/core" {
              * `input` event carries those.
              */
             "ki-input": LocalJSX.IntrinsicElements["ki-input"] & JSXBase.HTMLAttributes<HTMLKiInputElement>;
+            /**
+             * A modal viewer for a gallery of images.
+             * @whenToUse Show the full image and let people navigate, zoom, and download it.
+             * @whenNotToUse Use ki-image for inline media or ki-carousel to browse content in place.
+             */
+            "ki-lightbox": LocalJSX.IntrinsicElements["ki-lightbox"] & JSXBase.HTMLAttributes<HTMLKiLightboxElement>;
+            /**
+             * Declares an image and caption in a ki-lightbox.
+             * @whenToUse Supply a gallery image in HTML or in a guarded UI spec.
+             * @whenNotToUse Use ki-image when the image belongs inline on the page.
+             */
+            "ki-lightbox-item": LocalJSX.IntrinsicElements["ki-lightbox-item"] & JSXBase.HTMLAttributes<HTMLKiLightboxItemElement>;
             /**
              * A native navigation link with Kimen ink, underline, and focus styles.
              * For script-free HTML, author a direct `<a href>` in the default slot.
