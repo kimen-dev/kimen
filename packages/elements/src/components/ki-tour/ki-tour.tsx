@@ -1,17 +1,13 @@
 import '../../../icons/x.js';
 import { Component, Element, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
 import {
-  activeOverlayModal,
   AnchoredOverlay,
-  isWithinOverlay,
-  overlayActiveElement,
-  overlayAncestors,
   resolveOverlayAnchor,
   setOverlayOpen,
-  watchOverlayDismissal,
 } from '../../utils/anchored-overlay';
+import { isWithinOverlay, overlayParent, topOverlayModal } from '../../utils/overlay-dismissal';
 import { anchoredOverlayPosition } from '../../utils/anchored-overlay-layout';
-import { focusThroughShadow } from '../../utils/shadow-focus';
+import { activeElementThroughShadow, focusThroughShadow } from '../../utils/shadow-focus';
 
 export interface KiTourEntry {
   /** Literal ID of the element this step explains. */
@@ -125,8 +121,7 @@ export class KiTour {
         this.spotlight.style.blockSize = `${String(height)}px`;
       },
     }),
-    escape: 'bubble' as const,
-    watchDismissal: watchOverlayDismissal,
+    escape: true,
     onDismiss: (reason: string) => {
       if (reason === 'escape') this.end('escape');
       else this.reconcile();
@@ -142,11 +137,19 @@ export class KiTour {
     this.showStep();
   }
 
+  private activeModal(): Element | null {
+    const doc = this.host.ownerDocument;
+    for (let node = activeElementThroughShadow(doc); node; node = overlayParent(node)) {
+      if (node.matches(':modal')) return node;
+    }
+    return topOverlayModal(doc) ?? doc.querySelector(':modal');
+  }
+
   private showStep(): void {
     const { panel } = this;
     if (!this.open || !panel?.isConnected) return;
     const step = this.resolved.find((candidate) => candidate.index === this.current);
-    const modal = activeOverlayModal(this.host.ownerDocument);
+    const modal = this.activeModal();
     if (
       !step ||
       (modal && (!isWithinOverlay(panel, modal) || !isWithinOverlay(step.anchor, modal)))
@@ -219,7 +222,7 @@ export class KiTour {
     }
     const root = this.host.getRootNode();
     if (!(root instanceof Document || root instanceof ShadowRoot)) return;
-    const activeElement = overlayActiveElement(this.host.ownerDocument);
+    const activeElement = activeElementThroughShadow(this.host.ownerDocument);
     if (activeElement instanceof HTMLElement) this.invoker = activeElement;
     this.observer = new MutationObserver(this.reconcile);
     this.observer.observe(root, {
@@ -246,7 +249,7 @@ export class KiTour {
       !anchor.checkVisibility({ opacityProperty: true, visibilityProperty: true })
     )
       return false;
-    for (const ancestor of overlayAncestors(anchor)) {
+    for (let ancestor: Element | null = anchor; ancestor; ancestor = overlayParent(ancestor)) {
       if (ancestor.hasAttribute('inert')) return false;
     }
     const { width, height } = anchor.getBoundingClientRect();

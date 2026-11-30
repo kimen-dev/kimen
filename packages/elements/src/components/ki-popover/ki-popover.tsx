@@ -1,11 +1,7 @@
 import { Component, Element, Event, type EventEmitter, Prop, State, Watch, h } from '@stencil/core';
 import { anchoredOverlayPosition } from '../../utils/anchored-overlay-layout';
 import type { OverlayPlacement } from '../../utils/anchored-overlay-position';
-import {
-  AnchoredOverlay,
-  resolveOverlayAnchor,
-  watchOverlayDismissal,
-} from '../../utils/anchored-overlay';
+import { AnchoredOverlay, resolveOverlayAnchor } from '../../utils/anchored-overlay';
 import { shadowFocusTarget } from '../../utils/shadow-focus';
 import { resolvePopoverFocus } from './ki-popover.focus';
 import { normalizePopoverPlacement } from './ki-popover.placement';
@@ -264,8 +260,7 @@ export class KiPopover {
     this.overlay.show(popup, trigger, {
       source,
       outsidePointer: true,
-      escape: 'bubble',
-      watchDismissal: watchOverlayDismissal,
+      escape: true,
       position: anchoredOverlayPosition({
         placement: normalizePopoverPlacement(this.placement),
         offset: (panel) => Number.parseFloat(getComputedStyle(panel).scrollMarginBlockStart) || 0,

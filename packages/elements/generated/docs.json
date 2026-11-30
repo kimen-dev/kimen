@@ -14000,7 +14000,13 @@
       "dependents": [],
       "dependencies": [],
       "dependencyGraph": {},
-      "cssProperties": []
+      "cssProperties": [
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
+        }
+      ]
     },
     {
       "filePath": "src/components/ki-command-palette/ki-command-palette.tsx",
@@ -14788,6 +14794,11 @@
           "description": "semantic color for text med em.",
           "default": "light-dark(#5e5953,#bfbcb6)",
           "material3Default": "light-dark(#49454f,#cac4d0)"
+        },
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
         },
         {
           "name": "--ki-typography-letter-spacing-spaced-out",
@@ -35922,7 +35933,13 @@
       "dependents": [],
       "dependencies": [],
       "dependencyGraph": {},
-      "cssProperties": []
+      "cssProperties": [
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
+        }
+      ]
     },
     {
       "filePath": "src/components/ki-notification-center/ki-notification-center.tsx",
@@ -61111,7 +61128,13 @@
       "dependents": [],
       "dependencies": [],
       "dependencyGraph": {},
-      "cssProperties": []
+      "cssProperties": [
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
+        }
+      ]
     },
     {
       "filePath": "src/components/ki-tree/ki-tree.tsx",
@@ -62572,6 +62595,11 @@
           "description": "semantic color for text med em.",
           "default": "light-dark(#5e5953,#bfbcb6)",
           "material3Default": "light-dark(#49454f,#cac4d0)"
+        },
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
         },
         {
           "name": "--ki-typography-line-height-para",

@@ -10,8 +10,8 @@ import {
   State,
   Watch,
 } from '@stencil/core';
-import { overlayActiveElement, overlayFocusFallback } from '../../utils/anchored-overlay';
-import { focusThroughShadow } from '../../utils/shadow-focus';
+import { overlayParent, overlayTrigger } from '../../utils/overlay-dismissal';
+import { activeElementThroughShadow, focusThroughShadow } from '../../utils/shadow-focus';
 import { getVerticalKeyboardIntent } from '../../utils/keyboard-intent';
 import {
   endKeyboardPress,
@@ -169,9 +169,9 @@ export class KiCommandPalette {
     this.resetSelection();
     if (!this.open || this.dialog?.open) return;
     this.pendingCommand = undefined;
-    const active = overlayActiveElement(this.host.ownerDocument);
+    const active = activeElementThroughShadow(this.host.ownerDocument);
     this.invoker = active instanceof HTMLElement ? active : undefined;
-    this.focusFallback = active ? overlayFocusFallback(active) : undefined;
+    this.focusFallback = this.findInvokerFallback(active);
   }
 
   @Watch('commands')
@@ -187,6 +187,16 @@ export class KiCommandPalette {
       block: 'nearest',
       inline: 'nearest',
     });
+  }
+
+  /** A popup's trigger stays available if the focused command invoker is removed. */
+  private findInvokerFallback(active: Element | null): HTMLElement | undefined {
+    for (let node = active; node; node = overlayParent(node)) {
+      if (!node.matches(':popover-open')) continue;
+      const trigger = overlayTrigger(node);
+      if (trigger instanceof HTMLElement) return trigger;
+    }
+    return undefined;
   }
 
   private readCommands = (): void => {

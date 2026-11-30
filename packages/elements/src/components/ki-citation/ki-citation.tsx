@@ -47,7 +47,7 @@ export class KiCitation {
   private readonly overlay = new AnchoredOverlay();
   private readonly overlayOptions = {
     position: anchoredOverlayPosition({ placement: 'top' }),
-    escape: 'bubble' as const,
+    escape: true,
     onDismiss: () => {
       this.dismissPreview();
     },

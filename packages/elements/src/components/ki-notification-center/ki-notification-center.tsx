@@ -3,11 +3,7 @@ import '../../../icons/bot.js';
 import '../../../icons/check-check.js';
 import '../../../icons/settings.js';
 import { Component, Element, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
-import {
-  AnchoredOverlay,
-  resolveOverlayAnchor,
-  watchOverlayDismissal,
-} from '../../utils/anchored-overlay';
+import { AnchoredOverlay, resolveOverlayAnchor } from '../../utils/anchored-overlay';
 import { anchoredOverlayPosition } from '../../utils/anchored-overlay-layout';
 import {
   endKeyboardPress,
@@ -148,8 +144,7 @@ export class KiNotificationCenter {
   private itemsObserver: MutationObserver | undefined;
   private overlayOptions = {
     outsidePointer: true as const,
-    escape: 'bubble' as const,
-    watchDismissal: watchOverlayDismissal,
+    escape: true,
     position: anchoredOverlayPosition({
       placement: 'bottom-end',
       offset: (popup) => Number.parseFloat(getComputedStyle(popup).scrollMarginBlock) || 0,

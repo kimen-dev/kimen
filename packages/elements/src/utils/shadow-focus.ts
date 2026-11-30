@@ -23,3 +23,10 @@ export function shadowFocusTarget(element: Element): HTMLElement | null {
 export function focusThroughShadow(element: HTMLElement): void {
   (shadowFocusTarget(element) ?? element).focus();
 }
+
+/** The focused element inside any open shadow roots. */
+export function activeElementThroughShadow(doc: Document): Element | null {
+  let active = doc.activeElement;
+  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+  return active;
+}

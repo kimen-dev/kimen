@@ -18,7 +18,16 @@
         "type": "string"
       }
     },
-    "cssProperties": {},
+    "cssProperties": {
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
     "description": "An authored step in a feature tour.",
     "events": {},
     "methods": {},

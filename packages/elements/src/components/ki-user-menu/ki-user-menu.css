@@ -1,5 +1,6 @@
 :host {
   display: inline-block;
+  font-family: var(--ki-typography-family-body);
 }
 
 :host([hidden]) {
@@ -15,6 +16,7 @@
   padding: 0;
   background: transparent;
   color: inherit;
+  font: inherit;
   border: 0;
   border-radius: var(--ki-button-xs-radius);
   cursor: pointer;

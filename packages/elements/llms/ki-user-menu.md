@@ -105,6 +105,7 @@ None.
 - `--ki-radio-selected-rest-bg`: Resting fill of a selected radio. Uses brand color behind the contrasting dot. Default: onmars `var(--ki-surface-primary-med-em)`, material3 `var(--ki-surface-s0)`.
 - `--ki-radio-selected-rest-fg`: Color of the 8px selected dot. Default: onmars `var(--ki-text-primary-on-primary)`, material3 `var(--ki-surface-primary-high-em)`.
 - `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
+- `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-line-height-para`: semantic dimension for typography line height para. Default: `var(--ki-font-line-height-para)`.
 - `--ki-typography-size-caption-1`: semantic dimension for typography size caption 1. Default: `var(--ki-font-size-caption-1)`.
 - `--ki-user-menu-panel-bg`: Account panel fill. Default: `var(--ki-menu-bg)`.

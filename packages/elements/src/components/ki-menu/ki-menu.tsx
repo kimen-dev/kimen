@@ -12,11 +12,8 @@ import {
   Watch,
 } from '@stencil/core';
 
-import {
-  resolveOverlayAnchor,
-  setOverlayOpen,
-  watchOverlayDismissal,
-} from '../../utils/anchored-overlay';
+import { resolveOverlayAnchor, setOverlayOpen } from '../../utils/anchored-overlay';
+import { watchOverlayDismissal } from '../../utils/overlay-dismissal';
 import { resolveOverlayPosition } from '../../utils/anchored-overlay-position';
 import { getVerticalKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
 import { focusThroughShadow, shadowFocusTarget } from '../../utils/shadow-focus';
@@ -300,7 +297,7 @@ export class KiMenu {
     this.refreshItems();
     this.stopDismissal = watchOverlayDismissal(this.panel, this.trigger, {
       outsidePointer: true,
-      escape: 'bubble',
+      escape: true,
       onDismiss: (reason) => {
         this.close(reason === 'escape');
       },

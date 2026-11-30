@@ -37,16 +37,15 @@ its open state, ARIA, keyboard commands, and initial focus.
   layout changes. Call `hide()` on close and from `disconnectedCallback`.
   The utility also closes and reports `disconnect` if it detects that a
   managed trigger or popup has left the document.
-- Enable `outsidePointer: true` and `escape: 'bubble'` as the contract needs.
+- Enable `outsidePointer: true` and `escape: true` as the contract needs.
   An element passed as `outsidePointer` adds an inside boundary, such as a
   host containing the trigger label. Handle `onDismiss` by updating the
   component's state and calling `hide()`. Use `hide(true)` on Escape to focus
   the trigger, or `hide(field)` to return focus to a separate field. Use plain
   `hide()` for outside pointer dismissal or Tab. A combobox can handle Escape
-  at the input to distinguish closing the list from clearing its text. Handle
-  Escape in the component when the pattern has nested overlays. For pointer
-  paths retargeted by a closed shadow root, pass its exposed host as the
-  inside boundary.
+  at the input to distinguish closing the list from clearing its text. Shared
+  dismissal chooses the topmost eligible surface in the document and respects
+  active modal boundaries. Closed shadow roots participate in pointer dismissal.
 
 The Playwright Chromium, Firefox, and WebKit builds used for #430 support
 manual popovers, `anchor()`, `anchor-size()`, and `position-try-fallbacks`.

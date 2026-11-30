@@ -6,7 +6,7 @@ import {
   hasDialogAncestor,
   isDialogCommand,
 } from '../../utils/dialog-invoker';
-import { registerOverlayModal } from '../../utils/anchored-overlay';
+import { registerOverlayModal } from '../../utils/overlay-dismissal';
 import { focusThroughShadow } from '../../utils/shadow-focus';
 import { isOutsideRect } from './ki-dialog.backdrop';
 import {

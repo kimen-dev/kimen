@@ -1,3 +1,7 @@
+:host {
+  font-family: var(--ki-typography-family-body);
+}
+
 :host([hidden]) {
   display: none;
 }
@@ -77,6 +81,8 @@ ki-dialog::part(body) {
   border: 0;
   border-radius: var(--ki-button-xs-radius);
   background: none;
+  color: inherit;
+  font: inherit;
   cursor: pointer;
 }
 

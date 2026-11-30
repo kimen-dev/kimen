@@ -11545,7 +11545,13 @@
             }
           ],
           "cssParts": [],
-          "cssProperties": []
+          "cssProperties": [
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            }
+          ]
         }
       ],
       "exports": [
@@ -12136,6 +12142,11 @@
               "description": "semantic color for text med em.",
               "default": "light-dark(#5e5953,#bfbcb6)",
               "material3Default": "light-dark(#49454f,#cac4d0)"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
             },
             {
               "name": "--ki-typography-letter-spacing-spaced-out",
@@ -29271,7 +29282,13 @@
             }
           ],
           "cssParts": [],
-          "cssProperties": []
+          "cssProperties": [
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            }
+          ]
         }
       ],
       "exports": [
@@ -49361,7 +49378,13 @@
             }
           ],
           "cssParts": [],
-          "cssProperties": []
+          "cssProperties": [
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
+            }
+          ]
         }
       ],
       "exports": [
@@ -50448,6 +50471,11 @@
               "description": "semantic color for text med em.",
               "default": "light-dark(#5e5953,#bfbcb6)",
               "material3Default": "light-dark(#49454f,#cac4d0)"
+            },
+            {
+              "name": "--ki-typography-family-body",
+              "description": "semantic font family for typography family body.",
+              "default": "var(--ki-font-family-body)"
             },
             {
               "name": "--ki-typography-line-height-para",
