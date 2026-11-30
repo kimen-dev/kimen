@@ -20,6 +20,7 @@ import { DEFAULT_RATES, formatPlaybackTime, parsePlaybackRates } from './ki-audi
 const DEFAULT_TITLE = 'Audio player';
 const DEFAULT_TIME_LABEL = '{elapsed} of {duration}';
 const SEEK_SECONDS = 5;
+const HAVE_METADATA = 1;
 
 function safeUrl(value?: string): string | undefined {
   const url = value?.trim();
@@ -126,6 +127,7 @@ export class KiAudio {
   private playRequest: Promise<void> | undefined;
   private choices: number[] = [];
   private transcriptObserver?: MutationObserver;
+  private pendingSeeks: { seconds: number; resolve: () => void }[] = [];
 
   connectedCallback(): void {
     this.syncTranscript();
@@ -143,6 +145,7 @@ export class KiAudio {
 
   disconnectedCallback(): void {
     this.transcriptObserver?.disconnect();
+    this.finishSeeks();
     this.playRequest = undefined;
     if (this.media && !this.media.paused) this.media.pause();
     this.playing = false;
@@ -157,6 +160,7 @@ export class KiAudio {
   protected resetSource(value: string, previous: string): void {
     const source = safeUrl(value);
     if (source === safeUrl(previous)) return;
+    this.finishSeeks();
     this.playRequest = undefined;
     const media = this.media;
     if (media && !media.paused) media.pause();
@@ -236,6 +240,7 @@ export class KiAudio {
     if (!media) return;
     this.duration = Number.isFinite(media.duration) ? Math.max(0, media.duration) : 0;
     this.elapsed = media.currentTime;
+    if (media.readyState >= HAVE_METADATA) this.finishSeeks(media);
   };
 
   private readonly forwardMediaEvent = (event: globalThis.Event): void => {
@@ -262,6 +267,7 @@ export class KiAudio {
 
   private readonly reportError = (): void => {
     if (!this.activeMedia) return;
+    this.finishSeeks();
     this.playing = false;
     this.failed = true;
     this.duration = 0;
@@ -273,15 +279,37 @@ export class KiAudio {
     return Promise.resolve(this.activeMedia?.currentTime ?? 0);
   }
 
-  /** Seek to seconds without changing whether the recording is playing. */
+  /**
+   * Seek to seconds without changing playback state. Waits for the current
+   * source's metadata; settles without seeking if the source changes, fails,
+   * or the player disconnects.
+   */
   @Method()
   seek(seconds: number): Promise<void> {
-    this.seekTo(seconds);
-    return Promise.resolve();
+    if (!Number.isFinite(seconds) || !safeUrl(this.src) || !this.host.isConnected) {
+      return Promise.resolve();
+    }
+    const media = this.activeMedia;
+    if (media?.error) return Promise.resolve();
+    if (media && media.readyState >= HAVE_METADATA) {
+      this.seekTo(seconds, media);
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      this.pendingSeeks.push({ seconds, resolve });
+    });
   }
 
-  private seekTo(seconds: number): void {
-    const media = this.activeMedia;
+  private finishSeeks(media?: HTMLAudioElement): void {
+    const pending = this.pendingSeeks;
+    this.pendingSeeks = [];
+    for (const seek of pending) {
+      if (media) this.seekTo(seek.seconds, media);
+      seek.resolve();
+    }
+  }
+
+  private seekTo(seconds: number, media = this.activeMedia): void {
     if (!media || !Number.isFinite(seconds)) return;
     const end = Number.isFinite(media.duration) ? media.duration : seconds;
     media.currentTime = Math.max(0, Math.min(end, seconds));

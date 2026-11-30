@@ -620,3 +620,14 @@ it('S12 paints the configured speed selector border', async () => {
     await browser.emulateReducedMotion('no-preference');
   }
 });
+
+it('settles a queued seek when its replacement source is removed', async () => {
+  const { host } = await mountRecording();
+  const audio = host as HTMLKiAudioElement;
+  audio.src = '/replacement.mp3';
+  const queued = audio.seek(10);
+  audio.removeAttribute('src');
+  await queued;
+  expect(await audio.getCurrentTime()).toBe(0);
+  await expect.element(seek()).toBeDisabled();
+});
