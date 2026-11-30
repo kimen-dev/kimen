@@ -160,6 +160,8 @@ slot[name="end"]::slotted(ki-switch) {
     (var(--_ki-switch-control-width) + var(--_ki-switch-track-width)) /
     2
   );
+
+  vertical-align: middle;
 }
 
 [part="content"] {
