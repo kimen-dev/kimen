@@ -9,5 +9,41 @@
   "catalogAction": "ki-finish",
   "budgetGroup": {
     "members": ["ki-wizard", "ki-wizard-step"]
+  },
+  "sizeBudget": {
+    "mcpApps": {
+      "raw": 7800,
+      "gzip": 1751,
+      "brotli": 1145
+    },
+    "mcpAppsData": {
+      "raw": 106,
+      "gzip": 20,
+      "brotli": 1
+    },
+    "mcpAppsForm": {
+      "raw": 106,
+      "gzip": 18
+    },
+    "mcpServer": {
+      "raw": 11212,
+      "gzip": 2432,
+      "brotli": 1734
+    },
+    "fullSheetPages": {
+      "button": 13,
+      "tenComponents": 31
+    },
+    "genuiHost": {
+      "raw": 1022,
+      "gzip": 83,
+      "brotli": 92
+    },
+    "marginal": {
+      "brotli": 30832
+    },
+    "worstCase": {
+      "brotli": 38919
+    }
   }
 }

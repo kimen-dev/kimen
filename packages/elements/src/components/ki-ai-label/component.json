@@ -27,6 +27,9 @@
     },
     "mcpAppsForm": {
       "raw": 173
+    },
+    "worstCase": {
+      "brotli": 12866
     }
   }
 }

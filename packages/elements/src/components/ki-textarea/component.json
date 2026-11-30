@@ -17,6 +17,9 @@
       "raw": 2238,
       "gzip": 386,
       "brotli": 147
+    },
+    "worstCase": {
+      "brotli": 12753
     }
   }
 }
