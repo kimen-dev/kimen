@@ -240,7 +240,8 @@ const INTEGRATOR_072_SHARED_DELTAS = {
   mcpAppsData: { raw: 84, gzip: 122, brotli: 102 },
   mcpAppsForm: { raw: 106, gzip: 184, brotli: 108 },
   mcpServer: { raw: 12_651, brotli: 1_149 },
-  genuiHost: { raw: 37 },
+  // Lot Z2 adds 69 B for Y9: a measured 5 B overrun plus 64 B of headroom.
+  genuiHost: { raw: 106 },
   tokenStylesheets: { base: -22 },
 };
 
