@@ -123,6 +123,7 @@ methods, CSS custom properties and examples.
 - [ki-rating](https://kimen.dev/llms/ki-rating.md): Show an average review score in readonly mode or ask people to rate an answer, experience, or product on a small scale.
 - [ki-reasoning](https://kimen.dev/llms/ki-reasoning.md): present assistant-supplied steps, progress or a completed plan alongside the answer.
 - [ki-relative-time](https://kimen.dev/llms/ki-relative-time.md): For timestamps whose distance from the present matters, such as timeline entries or recent changes.
+- [ki-rich-text-editor](https://kimen.dev/llms/ki-rich-text-editor.md): collect release notes, comments, or descriptions with marks, headings, lists, and links.
 - [ki-scroller](https://kimen.dev/llms/ki-scroller.md): a bounded region inside a view whose content can outgrow it: chat or message panes, code and log blocks, tag rows, sidebar navigation, tall menus inside cards.
 - [ki-search](https://kimen.dev/llms/ki-search.md): accept free-text searches and let the user run a typed or suggested query.
 - [ki-search-suggestion](https://kimen.dev/llms/ki-search-suggestion.md): supply one suggested or recent query as a direct ki-search child.

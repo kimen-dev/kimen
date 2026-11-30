@@ -70,6 +70,7 @@ export const DIRECTIVES = [
   d.KiRating,
   d.KiReasoning,
   d.KiRelativeTime,
+  d.KiRichTextEditor,
   d.KiScroller,
   d.KiSearch,
   d.KiSearchSuggestion,

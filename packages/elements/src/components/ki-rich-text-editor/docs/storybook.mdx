@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Docs/Components/ki-rich-text-editor" />
+
+# ki-rich-text-editor
+
+A labelled form field for formatted drafts. The value comes from the
+`value` attribute initially and from the live `value` property after editing.
+
+```html
+<ki-rich-text-editor
+  label="Release notes"
+  name="notes"
+  format="markdown"
+  placeholder="Summarize the changes…"
+  toolbar="bold italic | h2 ul link | undo redo"
+></ki-rich-text-editor>
+```
+
+Select text to apply a mark, or toggle a mark at the caret before typing.
+The toolbar uses one Tab stop and arrow-key navigation. Buttons announce
+their active format as pressed. Paste keeps the allowed formats and filters
+link destinations through the URL policy. Use `--ki-rich-text-editor-radius`
+and `--ki-rich-text-editor-editable-min-size` to adjust the frame and writing area.
+
+`input` reports live edits, including formatting and undo. `change` reports
+an edit when focus leaves the editor. Form data includes the selected value
+format. Required and length errors are announced through the field message.

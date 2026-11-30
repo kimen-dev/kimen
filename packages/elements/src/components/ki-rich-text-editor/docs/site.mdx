@@ -1,0 +1,33 @@
+---
+title: ki-rich-text-editor
+description: Write and submit formatted text as sanitized HTML or Markdown.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Use the rich-text editor for release notes, comments, or descriptions that need structure.
+
+<Demo layout="block" code={`<ki-rich-text-editor label="Release notes" placeholder="Write the release notes…" format="markdown" value="## Highlights&#10;&#10;- **New** draft editor"></ki-rich-text-editor>`} />
+
+## Form value
+
+Give the editor a visible `label` and set `name` to include its value in form data. The `value` attribute sets the reset default. Assign the `value` property to replace the live draft. The editor takes and returns sanitized HTML by default. Set `format="markdown"` for Markdown input, output, and form data. Changing the format converts the current draft.
+
+Listen for `input` for live edits or `change` when focus leaves the editor after an edit. Both events carry the updated `value` on the editor element. Programmatic assignments and form resets are silent.
+
+`required` requires text. `maxlength` counts UTF-16 code units in the plain text, including line breaks. Over-limit drafts remain editable and block submission. Use `help-text` for an instruction and `error-text` to explain how to fix an invalid answer. A readonly editor stays available for selection and form submission. A disabled editor is omitted from form data.
+
+## Formatting
+
+The editor supports paragraphs, six heading levels, bold, italic, inline code, links, ordered and unordered lists, and quotes. Lists are flat. Pasted HTML is rebuilt using these formats. Plain clipboard text is inserted literally. Link destinations use HTTP, HTTPS, or relative references. A guarded surface can narrow destinations to an explicit list of absolute origins.
+
+The toolbar accepts space- or comma-separated action names. Use `|` to separate groups and an empty value to hide the toolbar. For example, `toolbar="bold italic | h2 ul link | undo redo"`. Move between tools with the arrow keys and activate with Space or Enter. A formatting action returns focus to the draft.
+
+Use Ctrl or Command with B, I, K, and Z for bold, italic, links, and undo. Add Shift to Z to redo, or use Ctrl+Y. Open Link to set a destination for the selection or remove an existing link. Use the label properties to translate the toolbar, link editor, validation messages, and footer.
+
+## API reference
+
+<CemApi tag="ki-rich-text-editor" />
+
+[Open ki-rich-text-editor in Storybook](/storybook/?path=/docs/docs-components-ki-rich-text-editor--docs)

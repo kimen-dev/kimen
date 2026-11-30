@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 571 semantic and 2647
+The value tables list 571 semantic and 2655
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -2860,6 +2860,19 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-reasoning-shimmer-fg` | `#181613` | Readable highlight at the midpoint of the thinking shimmer. |
 | `--ki-reasoning-summary-gap` | `0.25rem` | Space between the summary text and glyphs and between separate step blocks. |
 
+### `ki-rich-text-editor`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-contrast-more-rich-text-editor-divider-color` | `rgba(0, 0, 0, 0.48)` | Rule with more contrast. |
+| `--ki-rich-text-editor-divider-color` | `rgba(24, 22, 19, 0.1)` | Toolbar and footer rule. |
+| `--ki-rich-text-editor-editable-min-size` | `7.5rem` | Minimum editor body height. |
+| `--ki-rich-text-editor-inline-code-radius` | `4px` | Inline code corner. |
+| `--ki-rich-text-editor-radius` | `10px` | Editor frame corner. |
+| `--ki-rich-text-editor-rest-bg` | `#ffffff` | Resting fill. |
+| `--ki-rich-text-editor-rest-border` | `#86827b` | Resting frame outline. |
+| `--ki-rich-text-editor-rest-fg` | `#181613` | Resting text ink. |
+
 ### `ki-scroller`
 
 | Token | Value (onmars light) | Description |
@@ -4023,6 +4036,7 @@ carrying, `[data-ki-contrast='more']`.
 | `--ki-list-item-divider-color` | `--ki-contrast-more-list-item-divider-color` | `var(--ki-outline-strong)` |
 | `--ki-outline-control` | `--ki-contrast-more-outline-control` | `var(--ki-inverse-white-alpha-64)` |
 | `--ki-outline-control-hover` | `--ki-contrast-more-outline-control-hover` | `var(--ki-inverse-white-alpha-72)` |
+| `--ki-rich-text-editor-divider-color` | `--ki-contrast-more-rich-text-editor-divider-color` | `var(--ki-outline-strong)` |
 | `--ki-select-placeholder-fg` | `--ki-contrast-more-select-placeholder-fg` | `light-dark(var(--ki-text-supporting), var(--ki-inverse-white-alpha-80))` |
 | `--ki-tabs-divider-color` | `--ki-contrast-more-tabs-divider-color` | `var(--ki-outline-strong)` |
 | `--ki-text-supporting` | `--ki-contrast-more-text-supporting` | `var(--ki-inverse-white-alpha-72)` |

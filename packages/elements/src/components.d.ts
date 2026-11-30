@@ -56,6 +56,7 @@ import { KiPromptInputStatus, KiPromptInputSubmitDetail, KiPromptInputSubmitOn }
 import { KiRadioGroupSize } from "./components/ki-radio-group/ki-radio-group";
 import { KiRatingTone } from "./components/ki-rating/ki-rating";
 import { KiReasoningStatus, KiReasoningToggleDetail } from "./components/ki-reasoning/ki-reasoning";
+import { KiRichTextEditorFormat } from "./components/ki-rich-text-editor/ki-rich-text-editor";
 import { KiScrollerOrientation } from "./components/ki-scroller/ki-scroller";
 import { KiSearchMode, KiSearchValueDetail } from "./components/ki-search/ki-search";
 import { KiSegmentedControlSize } from "./components/ki-segmented-control/ki-segmented-control";
@@ -133,6 +134,7 @@ export { KiPromptInputStatus, KiPromptInputSubmitDetail, KiPromptInputSubmitOn }
 export { KiRadioGroupSize } from "./components/ki-radio-group/ki-radio-group";
 export { KiRatingTone } from "./components/ki-rating/ki-rating";
 export { KiReasoningStatus, KiReasoningToggleDetail } from "./components/ki-reasoning/ki-reasoning";
+export { KiRichTextEditorFormat } from "./components/ki-rich-text-editor/ki-rich-text-editor";
 export { KiScrollerOrientation } from "./components/ki-scroller/ki-scroller";
 export { KiSearchMode, KiSearchValueDetail } from "./components/ki-search/ki-search";
 export { KiSegmentedControlSize } from "./components/ki-segmented-control/ki-segmented-control";
@@ -3406,6 +3408,187 @@ export namespace Components {
         "threshold"?: number;
     }
     /**
+     * A form field for writing formatted text with a compact keyboard-accessible toolbar.
+     * @whenToUse collect release notes, comments, or descriptions with marks, headings, lists, and links.
+     * @whenNotToUse collect plain multi-line text (ki-textarea) or an agent prompt (ki-prompt-input).
+     * @event input - Bubbles after a user edit with the current value already available.
+     * @event change - Bubbles when focus leaves the editor after a user edit.
+     */
+    interface KiRichTextEditor {
+        /**
+          * Text of the action that applies the link.
+          * @default 'Apply link'
+         */
+        "applyLinkLabel": string;
+        /**
+          * Accessible label of the bold toggle.
+          * @default 'Bold'
+         */
+        "boldLabel": string;
+        /**
+          * Accessible label of the bulleted list toggle.
+          * @default 'Bulleted list'
+         */
+        "bulletListLabel": string;
+        /**
+          * Text of the action that closes the link editor.
+          * @default 'Cancel'
+         */
+        "cancelLinkLabel": string;
+        /**
+          * Accessible label of the inline code toggle.
+          * @default 'Inline code'
+         */
+        "codeLabel": string;
+        /**
+          * Prevents all editing, removes focus and omits the value from forms.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * Replaces the default constraint message when an invalid answer is reported.
+         */
+        "errorText"?: string;
+        /**
+          * Format used to read, write and submit value. Changing it converts the live draft.
+          * @default 'html'
+         */
+        "format": KiRichTextEditorFormat;
+        /**
+          * Accessible heading action label. The placeholder {level} is replaced with the heading level.
+          * @default 'Heading {level}'
+         */
+        "headingLabel": string;
+        /**
+          * Text shown beneath the editor and read as its description.
+         */
+        "helpText"?: string;
+        /**
+          * Footer label when the field serializes HTML.
+          * @default 'Value: HTML'
+         */
+        "htmlLabel": string;
+        /**
+          * Accessible label of the italic toggle.
+          * @default 'Italic'
+         */
+        "italicLabel": string;
+        /**
+          * Visible label and accessible name of the multiline textbox.
+          * @catalogRequired
+         */
+        "label": string;
+        /**
+          * Error shown when a link address is unavailable under the URL policy.
+          * @default 'Enter an allowed link address.'
+         */
+        "linkErrorLabel": string;
+        /**
+          * Accessible label of the link action.
+          * @default 'Link'
+         */
+        "linkLabel": string;
+        /**
+          * Visible label of the link URL input.
+          * @default 'Link address'
+         */
+        "linkUrlLabel": string;
+        /**
+          * Footer label when the field serializes Markdown.
+          * @default 'Value: Markdown'
+         */
+        "markdownLabel": string;
+        /**
+          * Soft maximum measured in UTF-16 code units of plain text, including line breaks. Longer drafts stay editable and fail form validation.
+          * @minimum 0
+          * @maximum 2147483647
+         */
+        "maxlength"?: number;
+        /**
+          * Validation message for too much text.
+          * @default 'Shorten the text to fit the character limit.'
+         */
+        "maxlengthLabel": string;
+        /**
+          * Key used in form data.
+         */
+        "name"?: string;
+        /**
+          * Accessible label of the numbered list toggle.
+          * @default 'Numbered list'
+         */
+        "orderedListLabel": string;
+        /**
+          * Accessible label of the paragraph action.
+          * @default 'Paragraph'
+         */
+        "paragraphLabel": string;
+        /**
+          * Example or hint displayed in an empty editor.
+         */
+        "placeholder"?: string;
+        /**
+          * Accessible label of the quote toggle.
+          * @default 'Quote'
+         */
+        "quoteLabel": string;
+        /**
+          * Keeps content focusable and selectable and submits it without validation.
+          * @default false
+         */
+        "readonly": boolean;
+        /**
+          * Accessible label of the redo action.
+          * @default 'Redo'
+         */
+        "redoLabel": string;
+        /**
+          * Text of the action that removes the link.
+          * @default 'Remove link'
+         */
+        "removeLinkLabel": string;
+        /**
+          * Requires visible text before submitting the form.
+          * @default false
+         */
+        "required": boolean;
+        /**
+          * Required-field validation message.
+          * @default 'Enter text.'
+         */
+        "requiredLabel": string;
+        /**
+          * Ordered tools (bold, italic, code, p, h1–h6, ul, ol, blockquote, link, undo, redo), separated by spaces or commas. Use | to divide groups or an empty string to hide the toolbar.
+          * @default 'bold italic | p h2 ul ol blockquote | link code | undo redo'
+         */
+        "toolbar": string;
+        /**
+          * Accessible name of the toolbar.
+          * @default 'Formatting'
+         */
+        "toolbarLabel": string;
+        /**
+          * Accessible label of the undo action.
+          * @default 'Undo'
+         */
+        "undoLabel": string;
+        /**
+          * Live sanitized document in the selected format. The value attribute supplies the reset default.
+          * @default ''
+         */
+        "value": string;
+        /**
+          * Footer word count template. The placeholder {count} is replaced with the localized count.
+          * @default '{count} words'
+         */
+        "wordCountLabel": string;
+        /**
+          * Singular footer word count template. The placeholder {count} is replaced with the localized count.
+          * @default '{count} word'
+         */
+        "wordCountSingularLabel": string;
+    }
+    /**
      * A bounded scroll container that clips its content along one declared axis
      * and replaces platform scrollbar chrome with a token-resolved indicator.
      * @whenToUse a bounded region inside a view whose content can outgrow it:
@@ -6560,6 +6743,19 @@ declare global {
         new (): HTMLKiRelativeTimeElement;
     };
     /**
+     * A form field for writing formatted text with a compact keyboard-accessible toolbar.
+     * @whenToUse collect release notes, comments, or descriptions with marks, headings, lists, and links.
+     * @whenNotToUse collect plain multi-line text (ki-textarea) or an agent prompt (ki-prompt-input).
+     * @event input - Bubbles after a user edit with the current value already available.
+     * @event change - Bubbles when focus leaves the editor after a user edit.
+     */
+    interface HTMLKiRichTextEditorElement extends Components.KiRichTextEditor, HTMLStencilElement {
+    }
+    var HTMLKiRichTextEditorElement: {
+        prototype: HTMLKiRichTextEditorElement;
+        new (): HTMLKiRichTextEditorElement;
+    };
+    /**
      * A bounded scroll container that clips its content along one declared axis
      * and replaces platform scrollbar chrome with a token-resolved indicator.
      * @whenToUse a bounded region inside a view whose content can outgrow it:
@@ -7392,6 +7588,7 @@ declare global {
         "ki-rating": HTMLKiRatingElement;
         "ki-reasoning": HTMLKiReasoningElement;
         "ki-relative-time": HTMLKiRelativeTimeElement;
+        "ki-rich-text-editor": HTMLKiRichTextEditorElement;
         "ki-scroller": HTMLKiScrollerElement;
         "ki-search": HTMLKiSearchElement;
         "ki-search-suggestion": HTMLKiSearchSuggestionElement;
@@ -10912,6 +11109,191 @@ declare namespace LocalJSX {
         "threshold"?: number;
     }
     /**
+     * A form field for writing formatted text with a compact keyboard-accessible toolbar.
+     * @whenToUse collect release notes, comments, or descriptions with marks, headings, lists, and links.
+     * @whenNotToUse collect plain multi-line text (ki-textarea) or an agent prompt (ki-prompt-input).
+     * @event input - Bubbles after a user edit with the current value already available.
+     * @event change - Bubbles when focus leaves the editor after a user edit.
+     */
+    interface KiRichTextEditor {
+        /**
+          * Text of the action that applies the link.
+          * @default 'Apply link'
+         */
+        "applyLinkLabel"?: string;
+        /**
+          * Accessible label of the bold toggle.
+          * @default 'Bold'
+         */
+        "boldLabel"?: string;
+        /**
+          * Accessible label of the bulleted list toggle.
+          * @default 'Bulleted list'
+         */
+        "bulletListLabel"?: string;
+        /**
+          * Text of the action that closes the link editor.
+          * @default 'Cancel'
+         */
+        "cancelLinkLabel"?: string;
+        /**
+          * Accessible label of the inline code toggle.
+          * @default 'Inline code'
+         */
+        "codeLabel"?: string;
+        /**
+          * Prevents all editing, removes focus and omits the value from forms.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * Replaces the default constraint message when an invalid answer is reported.
+         */
+        "errorText"?: string;
+        /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
+        /**
+          * Format used to read, write and submit value. Changing it converts the live draft.
+          * @default 'html'
+         */
+        "format"?: KiRichTextEditorFormat;
+        /**
+          * Accessible heading action label. The placeholder {level} is replaced with the heading level.
+          * @default 'Heading {level}'
+         */
+        "headingLabel"?: string;
+        /**
+          * Text shown beneath the editor and read as its description.
+         */
+        "helpText"?: string;
+        /**
+          * Footer label when the field serializes HTML.
+          * @default 'Value: HTML'
+         */
+        "htmlLabel"?: string;
+        /**
+          * Accessible label of the italic toggle.
+          * @default 'Italic'
+         */
+        "italicLabel"?: string;
+        /**
+          * Visible label and accessible name of the multiline textbox.
+          * @catalogRequired
+         */
+        "label": string;
+        /**
+          * Error shown when a link address is unavailable under the URL policy.
+          * @default 'Enter an allowed link address.'
+         */
+        "linkErrorLabel"?: string;
+        /**
+          * Accessible label of the link action.
+          * @default 'Link'
+         */
+        "linkLabel"?: string;
+        /**
+          * Visible label of the link URL input.
+          * @default 'Link address'
+         */
+        "linkUrlLabel"?: string;
+        /**
+          * Footer label when the field serializes Markdown.
+          * @default 'Value: Markdown'
+         */
+        "markdownLabel"?: string;
+        /**
+          * Soft maximum measured in UTF-16 code units of plain text, including line breaks. Longer drafts stay editable and fail form validation.
+          * @minimum 0
+          * @maximum 2147483647
+         */
+        "maxlength"?: number;
+        /**
+          * Validation message for too much text.
+          * @default 'Shorten the text to fit the character limit.'
+         */
+        "maxlengthLabel"?: string;
+        /**
+          * Key used in form data.
+         */
+        "name"?: string;
+        /**
+          * Accessible label of the numbered list toggle.
+          * @default 'Numbered list'
+         */
+        "orderedListLabel"?: string;
+        /**
+          * Accessible label of the paragraph action.
+          * @default 'Paragraph'
+         */
+        "paragraphLabel"?: string;
+        /**
+          * Example or hint displayed in an empty editor.
+         */
+        "placeholder"?: string;
+        /**
+          * Accessible label of the quote toggle.
+          * @default 'Quote'
+         */
+        "quoteLabel"?: string;
+        /**
+          * Keeps content focusable and selectable and submits it without validation.
+          * @default false
+         */
+        "readonly"?: boolean;
+        /**
+          * Accessible label of the redo action.
+          * @default 'Redo'
+         */
+        "redoLabel"?: string;
+        /**
+          * Text of the action that removes the link.
+          * @default 'Remove link'
+         */
+        "removeLinkLabel"?: string;
+        /**
+          * Requires visible text before submitting the form.
+          * @default false
+         */
+        "required"?: boolean;
+        /**
+          * Required-field validation message.
+          * @default 'Enter text.'
+         */
+        "requiredLabel"?: string;
+        /**
+          * Ordered tools (bold, italic, code, p, h1–h6, ul, ol, blockquote, link, undo, redo), separated by spaces or commas. Use | to divide groups or an empty string to hide the toolbar.
+          * @default 'bold italic | p h2 ul ol blockquote | link code | undo redo'
+         */
+        "toolbar"?: string;
+        /**
+          * Accessible name of the toolbar.
+          * @default 'Formatting'
+         */
+        "toolbarLabel"?: string;
+        /**
+          * Accessible label of the undo action.
+          * @default 'Undo'
+         */
+        "undoLabel"?: string;
+        /**
+          * Live sanitized document in the selected format. The value attribute supplies the reset default.
+          * @default ''
+         */
+        "value"?: string;
+        /**
+          * Footer word count template. The placeholder {count} is replaced with the localized count.
+          * @default '{count} words'
+         */
+        "wordCountLabel"?: string;
+        /**
+          * Singular footer word count template. The placeholder {count} is replaced with the localized count.
+          * @default '{count} word'
+         */
+        "wordCountSingularLabel"?: string;
+    }
+    /**
      * A bounded scroll container that clips its content along one declared axis
      * and replaces platform scrollbar chrome with a token-resolved indicator.
      * @whenToUse a bounded region inside a view whose content can outgrow it:
@@ -13271,6 +13653,43 @@ declare namespace LocalJSX {
         "sync": boolean;
         "threshold": number;
     }
+    interface KiRichTextEditorAttributes {
+        "label": string;
+        "value": string;
+        "format": KiRichTextEditorFormat;
+        "toolbar": string;
+        "placeholder": string;
+        "name": string;
+        "required": boolean;
+        "maxlength": number;
+        "disabled": boolean;
+        "readonly": boolean;
+        "helpText": string;
+        "errorText": string;
+        "toolbarLabel": string;
+        "paragraphLabel": string;
+        "headingLabel": string;
+        "boldLabel": string;
+        "italicLabel": string;
+        "codeLabel": string;
+        "bulletListLabel": string;
+        "orderedListLabel": string;
+        "quoteLabel": string;
+        "linkLabel": string;
+        "undoLabel": string;
+        "redoLabel": string;
+        "linkUrlLabel": string;
+        "applyLinkLabel": string;
+        "removeLinkLabel": string;
+        "cancelLinkLabel": string;
+        "linkErrorLabel": string;
+        "requiredLabel": string;
+        "maxlengthLabel": string;
+        "htmlLabel": string;
+        "markdownLabel": string;
+        "wordCountLabel": string;
+        "wordCountSingularLabel": string;
+    }
     interface KiScrollerAttributes {
         "orientation": KiScrollerOrientation;
         "label": string;
@@ -13652,6 +14071,7 @@ declare namespace LocalJSX {
         "ki-rating": Omit<KiRating, keyof KiRatingAttributes> & { [K in keyof KiRating & keyof KiRatingAttributes]?: KiRating[K] } & { [K in keyof KiRating & keyof KiRatingAttributes as `attr:${K}`]?: KiRatingAttributes[K] } & { [K in keyof KiRating & keyof KiRatingAttributes as `prop:${K}`]?: KiRating[K] } & OneOf<"label", KiRating["label"], KiRatingAttributes["label"]>;
         "ki-reasoning": Omit<KiReasoning, keyof KiReasoningAttributes> & { [K in keyof KiReasoning & keyof KiReasoningAttributes]?: KiReasoning[K] } & { [K in keyof KiReasoning & keyof KiReasoningAttributes as `attr:${K}`]?: KiReasoningAttributes[K] } & { [K in keyof KiReasoning & keyof KiReasoningAttributes as `prop:${K}`]?: KiReasoning[K] };
         "ki-relative-time": Omit<KiRelativeTime, keyof KiRelativeTimeAttributes> & { [K in keyof KiRelativeTime & keyof KiRelativeTimeAttributes]?: KiRelativeTime[K] } & { [K in keyof KiRelativeTime & keyof KiRelativeTimeAttributes as `attr:${K}`]?: KiRelativeTimeAttributes[K] } & { [K in keyof KiRelativeTime & keyof KiRelativeTimeAttributes as `prop:${K}`]?: KiRelativeTime[K] };
+        "ki-rich-text-editor": Omit<KiRichTextEditor, keyof KiRichTextEditorAttributes> & { [K in keyof KiRichTextEditor & keyof KiRichTextEditorAttributes]?: KiRichTextEditor[K] } & { [K in keyof KiRichTextEditor & keyof KiRichTextEditorAttributes as `attr:${K}`]?: KiRichTextEditorAttributes[K] } & { [K in keyof KiRichTextEditor & keyof KiRichTextEditorAttributes as `prop:${K}`]?: KiRichTextEditor[K] } & OneOf<"label", KiRichTextEditor["label"], KiRichTextEditorAttributes["label"]>;
         "ki-scroller": Omit<KiScroller, keyof KiScrollerAttributes> & { [K in keyof KiScroller & keyof KiScrollerAttributes]?: KiScroller[K] } & { [K in keyof KiScroller & keyof KiScrollerAttributes as `attr:${K}`]?: KiScrollerAttributes[K] } & { [K in keyof KiScroller & keyof KiScrollerAttributes as `prop:${K}`]?: KiScroller[K] } & OneOf<"label", KiScroller["label"], KiScrollerAttributes["label"]>;
         "ki-search": Omit<KiSearch, keyof KiSearchAttributes> & { [K in keyof KiSearch & keyof KiSearchAttributes]?: KiSearch[K] } & { [K in keyof KiSearch & keyof KiSearchAttributes as `attr:${K}`]?: KiSearchAttributes[K] } & { [K in keyof KiSearch & keyof KiSearchAttributes as `prop:${K}`]?: KiSearch[K] };
         "ki-search-suggestion": Omit<KiSearchSuggestion, keyof KiSearchSuggestionAttributes> & { [K in keyof KiSearchSuggestion & keyof KiSearchSuggestionAttributes]?: KiSearchSuggestion[K] } & { [K in keyof KiSearchSuggestion & keyof KiSearchSuggestionAttributes as `attr:${K}`]?: KiSearchSuggestionAttributes[K] } & { [K in keyof KiSearchSuggestion & keyof KiSearchSuggestionAttributes as `prop:${K}`]?: KiSearchSuggestion[K] };
@@ -14364,6 +14784,14 @@ declare module "@stencil/core" {
              * @cssprop --ki-relative-time-font-family - Font family for the formatted text. Defaults to the body family.
              */
             "ki-relative-time": LocalJSX.IntrinsicElements["ki-relative-time"] & JSXBase.HTMLAttributes<HTMLKiRelativeTimeElement>;
+            /**
+             * A form field for writing formatted text with a compact keyboard-accessible toolbar.
+             * @whenToUse collect release notes, comments, or descriptions with marks, headings, lists, and links.
+             * @whenNotToUse collect plain multi-line text (ki-textarea) or an agent prompt (ki-prompt-input).
+             * @event input - Bubbles after a user edit with the current value already available.
+             * @event change - Bubbles when focus leaves the editor after a user edit.
+             */
+            "ki-rich-text-editor": LocalJSX.IntrinsicElements["ki-rich-text-editor"] & JSXBase.HTMLAttributes<HTMLKiRichTextEditorElement>;
             /**
              * A bounded scroll container that clips its content along one declared axis
              * and replaces platform scrollbar chrome with a token-resolved indicator.

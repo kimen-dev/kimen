@@ -27,7 +27,7 @@ import {
   writeDialogId,
 } from './dialog-commands.js';
 import { catalogStructure } from './generated/catalog-structure.js';
-import { MARKDOWN_ORIGINS_ATTRIBUTE } from './generated/url-scheme.js';
+import { MARKDOWN_ORIGINS_ATTRIBUTE, RICH_TEXT_ORIGINS_ATTRIBUTE } from './generated/url-scheme.js';
 import { pinNative, writeNativeLayout } from './primitives.js';
 import { type PropNameViolation, propNameViolation } from './prop-names.js';
 import { compatibleRange, isCompatibleSchemaVersion } from './schema-version.js';
@@ -761,10 +761,13 @@ export function createNodeElement(
   if (sourceTags.has(component)) {
     Object.defineProperty(element, sourceScopeKey, { value: sourceScope });
   }
-  if (component === 'ki-markdown' && allowedUrlOrigins !== undefined) {
+  if (
+    (component === 'ki-markdown' || component === 'ki-rich-text-editor') &&
+    allowedUrlOrigins !== undefined
+  ) {
     const origins = Array.isArray(allowedUrlOrigins) ? Array.from<unknown>(allowedUrlOrigins) : [];
     element.setAttribute(
-      MARKDOWN_ORIGINS_ATTRIBUTE,
+      component === 'ki-markdown' ? MARKDOWN_ORIGINS_ATTRIBUTE : RICH_TEXT_ORIGINS_ATTRIBUTE,
       JSON.stringify(origins.every((origin) => typeof origin === 'string') ? origins : []),
     );
   }

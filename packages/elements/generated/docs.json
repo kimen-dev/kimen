@@ -40602,6 +40602,1643 @@
       ]
     },
     {
+      "filePath": "src/components/ki-rich-text-editor/ki-rich-text-editor.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-rich-text-editor",
+      "docs": "A form field for writing formatted text with a compact keyboard-accessible toolbar.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "collect release notes, comments, or descriptions with marks, headings, lists, and links."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "collect plain multi-line text (ki-textarea) or an agent prompt (ki-prompt-input)."
+        },
+        {
+          "name": "part",
+          "text": "label - Visible field label."
+        },
+        {
+          "name": "part",
+          "text": "field - Editor frame."
+        },
+        {
+          "name": "part",
+          "text": "toolbar - Formatting toolbar."
+        },
+        {
+          "name": "part",
+          "text": "editor - Multiline editing surface."
+        },
+        {
+          "name": "part",
+          "text": "footer - Active value format and word count."
+        },
+        {
+          "name": "part",
+          "text": "link-editor - Inline link destination controls."
+        },
+        {
+          "name": "part",
+          "text": "help - Instruction beneath the field."
+        },
+        {
+          "name": "part",
+          "text": "error - Live validation error beneath the field."
+        },
+        {
+          "name": "event",
+          "text": "input - Bubbles after a user edit with the current value already available."
+        },
+        {
+          "name": "event",
+          "text": "change - Bubbles when focus leaves the editor after a user edit."
+        }
+      ],
+      "usage": {
+        "examples": "# Using ki-rich-text-editor\n\nCollect a formatted draft and submit Markdown with the form.\n\n```html\n<form>\n  <ki-rich-text-editor\n    label=\"Release notes\"\n    name=\"notes\"\n    format=\"markdown\"\n    placeholder=\"Summarize the changes…\"\n    value=\"## Highlights\"\n    required\n    maxlength=\"500\"\n    help-text=\"Use up to 500 characters.\"\n  ></ki-rich-text-editor>\n  <ki-button type=\"submit\">Save draft</ki-button>\n</form>\n```\n\nSet `format=\"html\"` for sanitized HTML. Pass drafts to the `value` property\nand read the property in an `input` listener for live preview. Listen for\n`change` to save a draft when the writer leaves the editor.\n\n```js\neditor.addEventListener('input', () => {\n  preview.srcText = editor.value; // The editor above uses Markdown.\n});\n```\n\nTo offer fewer actions, set `toolbar=\"bold italic | link | undo redo\"`.\nSupply a visible label even when you include a placeholder. Use `readonly`\nwhen the draft should still submit and `disabled` to omit it from the form.\n"
+      },
+      "props": [
+        {
+          "name": "applyLinkLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "apply-link-label",
+          "reflectToAttr": false,
+          "docs": "Text of the action that applies the link.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Apply link'"
+            }
+          ],
+          "default": "'Apply link'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "boldLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "bold-label",
+          "reflectToAttr": false,
+          "docs": "Accessible label of the bold toggle.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Bold'"
+            }
+          ],
+          "default": "'Bold'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "bulletListLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "bullet-list-label",
+          "reflectToAttr": false,
+          "docs": "Accessible label of the bulleted list toggle.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Bulleted list'"
+            }
+          ],
+          "default": "'Bulleted list'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "cancelLinkLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "cancel-link-label",
+          "reflectToAttr": false,
+          "docs": "Text of the action that closes the link editor.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Cancel'"
+            }
+          ],
+          "default": "'Cancel'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "codeLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "code-label",
+          "reflectToAttr": false,
+          "docs": "Accessible label of the inline code toggle.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Inline code'"
+            }
+          ],
+          "default": "'Inline code'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "disabled",
+          "reflectToAttr": true,
+          "docs": "Prevents all editing, removes focus and omits the value from forms.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "errorText",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "error-text",
+          "reflectToAttr": false,
+          "docs": "Replaces the default constraint message when an invalid answer is reported.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "format",
+          "type": "\"html\" | \"markdown\"",
+          "complexType": {
+            "original": "KiRichTextEditorFormat",
+            "resolved": "\"html\" | \"markdown\"",
+            "references": {
+              "KiRichTextEditorFormat": {
+                "location": "local",
+                "path": "src/components/ki-rich-text-editor/ki-rich-text-editor.tsx",
+                "id": "src/components/ki-rich-text-editor/ki-rich-text-editor.tsx::KiRichTextEditorFormat"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "format",
+          "reflectToAttr": true,
+          "docs": "Format used to read, write and submit value. Changing it converts the live draft.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'html'"
+            }
+          ],
+          "default": "'html'",
+          "values": [
+            {
+              "value": "html",
+              "type": "string"
+            },
+            {
+              "value": "markdown",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "headingLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "heading-label",
+          "reflectToAttr": false,
+          "docs": "Accessible heading action label. The placeholder {level} is replaced with the heading level.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Heading {level}'"
+            }
+          ],
+          "default": "'Heading {level}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "helpText",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "help-text",
+          "reflectToAttr": false,
+          "docs": "Text shown beneath the editor and read as its description.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "htmlLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "html-label",
+          "reflectToAttr": false,
+          "docs": "Footer label when the field serializes HTML.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Value: HTML'"
+            }
+          ],
+          "default": "'Value: HTML'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "italicLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "italic-label",
+          "reflectToAttr": false,
+          "docs": "Accessible label of the italic toggle.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Italic'"
+            }
+          ],
+          "default": "'Italic'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "label",
+          "reflectToAttr": true,
+          "docs": "Visible label and accessible name of the multiline textbox.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": true,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "linkErrorLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "link-error-label",
+          "reflectToAttr": false,
+          "docs": "Error shown when a link address is unavailable under the URL policy.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Enter an allowed link address.'"
+            }
+          ],
+          "default": "'Enter an allowed link address.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "linkLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "link-label",
+          "reflectToAttr": false,
+          "docs": "Accessible label of the link action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Link'"
+            }
+          ],
+          "default": "'Link'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "linkUrlLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "link-url-label",
+          "reflectToAttr": false,
+          "docs": "Visible label of the link URL input.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Link address'"
+            }
+          ],
+          "default": "'Link address'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "markdownLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "markdown-label",
+          "reflectToAttr": false,
+          "docs": "Footer label when the field serializes Markdown.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Value: Markdown'"
+            }
+          ],
+          "default": "'Value: Markdown'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "maxlength",
+          "type": "number | undefined",
+          "complexType": {
+            "original": "number",
+            "resolved": "number | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "maxlength",
+          "reflectToAttr": true,
+          "docs": "Soft maximum measured in UTF-16 code units of plain text, including line breaks.\nLonger drafts stay editable and fail form validation.",
+          "docsTags": [
+            {
+              "name": "minimum",
+              "text": "0"
+            },
+            {
+              "name": "maximum",
+              "text": "2147483647"
+            }
+          ],
+          "values": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "maxlengthLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "maxlength-label",
+          "reflectToAttr": false,
+          "docs": "Validation message for too much text.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Shorten the text to fit the character limit.'"
+            }
+          ],
+          "default": "'Shorten the text to fit the character limit.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "name",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "name",
+          "reflectToAttr": true,
+          "docs": "Key used in form data.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "orderedListLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "ordered-list-label",
+          "reflectToAttr": false,
+          "docs": "Accessible label of the numbered list toggle.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Numbered list'"
+            }
+          ],
+          "default": "'Numbered list'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "paragraphLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "paragraph-label",
+          "reflectToAttr": false,
+          "docs": "Accessible label of the paragraph action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Paragraph'"
+            }
+          ],
+          "default": "'Paragraph'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "placeholder",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "placeholder",
+          "reflectToAttr": false,
+          "docs": "Example or hint displayed in an empty editor.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "quoteLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "quote-label",
+          "reflectToAttr": false,
+          "docs": "Accessible label of the quote toggle.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Quote'"
+            }
+          ],
+          "default": "'Quote'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "readonly",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "readonly",
+          "reflectToAttr": true,
+          "docs": "Keeps content focusable and selectable and submits it without validation.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "redoLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "redo-label",
+          "reflectToAttr": false,
+          "docs": "Accessible label of the redo action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Redo'"
+            }
+          ],
+          "default": "'Redo'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "removeLinkLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "remove-link-label",
+          "reflectToAttr": false,
+          "docs": "Text of the action that removes the link.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Remove link'"
+            }
+          ],
+          "default": "'Remove link'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "required",
+          "reflectToAttr": true,
+          "docs": "Requires visible text before submitting the form.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "requiredLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "required-label",
+          "reflectToAttr": false,
+          "docs": "Required-field validation message.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Enter text.'"
+            }
+          ],
+          "default": "'Enter text.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "toolbar",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "toolbar",
+          "reflectToAttr": false,
+          "docs": "Ordered tools (bold, italic, code, p, h1–h6, ul, ol, blockquote, link, undo, redo), separated by spaces or commas. Use | to divide groups or an empty string to hide the toolbar.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'bold italic | p h2 ul ol blockquote | link code | undo redo'"
+            }
+          ],
+          "default": "'bold italic | p h2 ul ol blockquote | link code | undo redo'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "toolbarLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "toolbar-label",
+          "reflectToAttr": false,
+          "docs": "Accessible name of the toolbar.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Formatting'"
+            }
+          ],
+          "default": "'Formatting'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "undoLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "undo-label",
+          "reflectToAttr": false,
+          "docs": "Accessible label of the undo action.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Undo'"
+            }
+          ],
+          "default": "'Undo'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": true,
+          "attr": "value",
+          "reflectToAttr": false,
+          "docs": "Live sanitized document in the selected format. The value attribute supplies the reset default.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "wordCountLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "word-count-label",
+          "reflectToAttr": false,
+          "docs": "Footer word count template. The placeholder {count} is replaced with the localized count.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'{count} words'"
+            }
+          ],
+          "default": "'{count} words'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "wordCountSingularLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "word-count-singular-label",
+          "reflectToAttr": false,
+          "docs": "Singular footer word count template. The placeholder {count} is replaced with the localized count.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'{count} word'"
+            }
+          ],
+          "default": "'{count} word'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [],
+      "listeners": [
+        {
+          "event": "invalid",
+          "capture": false,
+          "passive": false
+        },
+        {
+          "event": "selectionchange",
+          "target": "document",
+          "capture": false,
+          "passive": false
+        },
+        {
+          "event": "beforeinput",
+          "capture": false,
+          "passive": false
+        },
+        {
+          "event": "keydown",
+          "capture": false,
+          "passive": false
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "parts": [
+        {
+          "name": "editor",
+          "docs": "Multiline editing surface."
+        },
+        {
+          "name": "error",
+          "docs": "Live validation error beneath the field."
+        },
+        {
+          "name": "field",
+          "docs": "Editor frame."
+        },
+        {
+          "name": "footer",
+          "docs": "Active value format and word count."
+        },
+        {
+          "name": "help",
+          "docs": "Instruction beneath the field."
+        },
+        {
+          "name": "label",
+          "docs": "Visible field label."
+        },
+        {
+          "name": "link-editor",
+          "docs": "Inline link destination controls."
+        },
+        {
+          "name": "toolbar",
+          "docs": "Formatting toolbar."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [
+        "ki-toolbar"
+      ],
+      "dependencyGraph": {
+        "ki-rich-text-editor": [
+          "ki-toolbar"
+        ]
+      },
+      "cssProperties": [
+        {
+          "name": "--ki-button-primary-neutral-hover-bg",
+          "description": "Fill of the neutral primary button on hover. The overlay supplies the visible hover change.",
+          "default": "var(--ki-surface-primary-med-em-hover)",
+          "material3Default": "var(--ki-surface-primary-med-em)"
+        },
+        {
+          "name": "--ki-button-primary-neutral-rest-bg",
+          "description": "Resting fill of the neutral primary button. Uses the brand color by default.",
+          "default": "var(--ki-surface-primary-med-em)"
+        },
+        {
+          "name": "--ki-button-primary-neutral-rest-fg",
+          "description": "color used by the button component for primary neutral rest foreground.",
+          "default": "var(--ki-text-primary-on-primary)"
+        },
+        {
+          "name": "--ki-button-quaternary-neutral-active-bg",
+          "description": "Fill of a pressed quaternary neutral button.",
+          "default": "var(--ki-surface-pressed-overlay-inverse)",
+          "material3Default": "var(--ki-surface-primary-low-em)"
+        },
+        {
+          "name": "--ki-button-quaternary-neutral-disabled-fg",
+          "description": "Disabled text color of the neutral quaternary button. The color alone signals the disabled state.",
+          "default": "var(--ki-text-base-em)",
+          "material3Default": "var(--ki-text-muted)"
+        },
+        {
+          "name": "--ki-button-quaternary-neutral-hover-bg",
+          "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+          "default": "var(--ki-surface-hover-overlay-inverse)",
+          "material3Default": "var(--ki-surface-primary-base-em-alpha)"
+        },
+        {
+          "name": "--ki-button-quaternary-neutral-rest-bg",
+          "description": "color used by the button component for quaternary neutral rest background.",
+          "default": "var(--ki-transparent-inverse)"
+        },
+        {
+          "name": "--ki-button-quaternary-neutral-rest-fg",
+          "description": "Neutral quaternary button text color at rest.",
+          "default": "var(--ki-text-supporting)",
+          "material3Default": "var(--ki-text-primary-high-em)"
+        },
+        {
+          "name": "--ki-button-sm-font-size",
+          "description": "dimension used by the button component for sm font size.",
+          "default": "var(--ki-typography-size-body-1)"
+        },
+        {
+          "name": "--ki-button-sm-height",
+          "description": "dimension used by the button component for sm height.",
+          "default": "var(--ki-space-10xl)"
+        },
+        {
+          "name": "--ki-button-sm-icon-size",
+          "description": "dimension used by the button component for sm icon size.",
+          "default": "var(--ki-space-3xl)"
+        },
+        {
+          "name": "--ki-button-sm-padding-inline",
+          "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
+          "default": "var(--ki-space-md)"
+        },
+        {
+          "name": "--ki-button-sm-radius",
+          "description": "Corner radius for sm buttons, linked to the component radius scale.",
+          "default": "var(--ki-radius-component-sm)",
+          "material3Default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-density-target-min",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "default": "var(--ki-size-target-min)"
+        },
+        {
+          "name": "--ki-divider-color",
+          "description": "Divider color, shared with list separators by default.",
+          "default": "var(--ki-outline-base-em)",
+          "material3Default": "var(--ki-outline-med-em)"
+        },
+        {
+          "name": "--ki-divider-thickness",
+          "description": "1px thickness of the divider rule.",
+          "default": "var(--ki-size-border-hairline)"
+        },
+        {
+          "name": "--ki-effect-component-no-backdrop-filter",
+          "description": "An unadorned surface applies no backdrop filter.",
+          "default": "none"
+        },
+        {
+          "name": "--ki-icon-button-quaternary-selected-bg",
+          "description": "Background of the selected quaternary icon button toggle.",
+          "default": "var(--ki-surface-primary-high-em)"
+        },
+        {
+          "name": "--ki-icon-button-quaternary-selected-fg",
+          "description": "Foreground of the selected quaternary icon button toggle.",
+          "default": "var(--ki-text-primary-on-primary)"
+        },
+        {
+          "name": "--ki-input-border-width",
+          "description": "1px field border. Keep its color visible against the surrounding surface.",
+          "default": "var(--ki-size-border-hairline)",
+          "material3Default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-input-font-size",
+          "description": "dimension used by the input component for font size.",
+          "default": "var(--ki-typography-size-body-1)"
+        },
+        {
+          "name": "--ki-input-font-size-touch",
+          "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step.",
+          "default": "var(--ki-space-3xl)",
+          "material3Default": "var(--ki-typography-size-body-2)"
+        },
+        {
+          "name": "--ki-input-rest-bg",
+          "description": "Resting field fill. It separates the input area from the page.",
+          "default": "var(--ki-surface-special-light-s0-dark-s1)",
+          "material3Default": "var(--ki-surface-s1)"
+        },
+        {
+          "name": "--ki-input-rest-border",
+          "description": "color used by the input component for rest border.",
+          "default": "var(--ki-outline-control)"
+        },
+        {
+          "name": "--ki-input-rest-fg",
+          "description": "color used by the input component for rest foreground.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-layout-spacing-19xl",
+          "description": "The 19xl spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-19xl)"
+        },
+        {
+          "name": "--ki-layout-spacing-3xl",
+          "description": "The 3xl spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-3xl)"
+        },
+        {
+          "name": "--ki-layout-spacing-4xl",
+          "description": "The 4xl spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-4xl)"
+        },
+        {
+          "name": "--ki-layout-spacing-md",
+          "description": "The md spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-md)"
+        },
+        {
+          "name": "--ki-layout-spacing-sm",
+          "description": "The sm spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-sm)"
+        },
+        {
+          "name": "--ki-layout-spacing-xl",
+          "description": "The xl spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-xl)"
+        },
+        {
+          "name": "--ki-layout-spacing-xs",
+          "description": "The xs spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-xs)"
+        },
+        {
+          "name": "--ki-layout-spacing-xxs",
+          "description": "The xxs spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-link-fg",
+          "description": "Accent ink for primary links.",
+          "default": "var(--ki-text-primary-high-em)"
+        },
+        {
+          "name": "--ki-markdown-inline-code-bg",
+          "description": "Solid backing of an inline code span.",
+          "default": "var(--ki-surface-s2)"
+        },
+        {
+          "name": "--ki-markdown-inline-code-fg",
+          "description": "Ink for source within an inline code span.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-markdown-quote-border",
+          "description": "Logical start rule of a quotation.",
+          "default": "var(--ki-outline-med-em)"
+        },
+        {
+          "name": "--ki-motion-duration-fast",
+          "description": "Fast interaction transition duration.",
+          "default": "var(--ki-duration-fast)",
+          "material3Default": "100ms"
+        },
+        {
+          "name": "--ki-motion-easing-standard",
+          "description": "Standard interaction transition easing curve.",
+          "default": "var(--ki-easing-standard)",
+          "material3Default": "cubic-bezier(0.2,0,0,1)"
+        },
+        {
+          "name": "--ki-outline-hairline-width",
+          "description": "Width of a hairline component surface edge.",
+          "default": "var(--ki-size-border-hairline)"
+        },
+        {
+          "name": "--ki-rich-text-editor-divider-color",
+          "description": "Toolbar and footer rule.",
+          "default": "var(--ki-outline-low-em)"
+        },
+        {
+          "name": "--ki-rich-text-editor-editable-min-size",
+          "description": "Minimum editor body height.",
+          "default": "var(--ki-layout-spacing-24xl)"
+        },
+        {
+          "name": "--ki-rich-text-editor-inline-code-radius",
+          "description": "Inline code corner.",
+          "default": "var(--ki-radius-component-xxs)"
+        },
+        {
+          "name": "--ki-rich-text-editor-radius",
+          "description": "Editor frame corner.",
+          "default": "var(--ki-textarea-radius)"
+        },
+        {
+          "name": "--ki-rich-text-editor-rest-bg",
+          "description": "Resting fill.",
+          "default": "var(--ki-textarea-rest-bg)"
+        },
+        {
+          "name": "--ki-rich-text-editor-rest-border",
+          "description": "Resting frame outline.",
+          "default": "var(--ki-textarea-rest-border)"
+        },
+        {
+          "name": "--ki-rich-text-editor-rest-fg",
+          "description": "Resting text ink.",
+          "default": "var(--ki-textarea-rest-fg)"
+        },
+        {
+          "name": "--ki-surface-hover-overlay",
+          "description": "semantic color for surface hover overlay.",
+          "default": "light-dark(var(--ki-color-white-5),var(--ki-color-black-5))",
+          "material3Default": "light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))"
+        },
+        {
+          "name": "--ki-surface-image-none",
+          "description": "An unadorned surface has no background image.",
+          "default": "none"
+        },
+        {
+          "name": "--ki-surface-transparent",
+          "description": "Transparent surface backing for a background image that carries its own opacity.",
+          "default": "var(--ki-color-transparent-black)"
+        },
+        {
+          "name": "--ki-text-danger-high-em",
+          "description": "semantic color for text danger high em.",
+          "default": "light-dark(#c21a45,var(--ki-color-danger-300))",
+          "material3Default": "light-dark(#8c1d18,#f2b8b5)"
+        },
+        {
+          "name": "--ki-text-supporting",
+          "description": "Supporting text of an enabled control: field labels, placeholders, list secondary lines, quiet button labels and unselected tabs. A role, distinct from the med-em emphasis step it resolves to, so a mode can strengthen enabled supporting text without touching the disabled ink that also draws from med-em (directly, or through text.muted).",
+          "default": "var(--ki-text-med-em)"
+        },
+        {
+          "name": "--ki-textarea-border-width",
+          "description": "1px field border. Keep its color visible against the surrounding surface.",
+          "default": "var(--ki-size-border-hairline)",
+          "material3Default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-textarea-disabled-bg",
+          "description": "Muted fill of the disabled field.",
+          "default": "var(--ki-surface-disabled-base-em)"
+        },
+        {
+          "name": "--ki-textarea-disabled-border",
+          "description": "color used by the textarea component for disabled border.",
+          "default": "var(--ki-outline-med-em)"
+        },
+        {
+          "name": "--ki-textarea-disabled-fg",
+          "description": "color used by the textarea component for disabled foreground.",
+          "default": "var(--ki-text-base-em)"
+        },
+        {
+          "name": "--ki-textarea-disabled-label-fg",
+          "description": "color used by the textarea component for disabled label foreground.",
+          "default": "var(--ki-text-base-em)"
+        },
+        {
+          "name": "--ki-textarea-disabled-placeholder-fg",
+          "description": "color used by the textarea component for disabled placeholder foreground.",
+          "default": "var(--ki-text-base-em)"
+        },
+        {
+          "name": "--ki-textarea-focus-ring-color",
+          "description": "color used by the textarea component for focus ring color.",
+          "default": "var(--ki-focus-ring-color)"
+        },
+        {
+          "name": "--ki-textarea-focus-ring-offset",
+          "description": "dimension used by the textarea component for focus ring offset.",
+          "default": "var(--ki-focus-ring-offset)"
+        },
+        {
+          "name": "--ki-textarea-focus-ring-shadow",
+          "description": "3px focus glow. Pair it with the opaque focus indicator.",
+          "default": "var(--ki-focus-primary)"
+        },
+        {
+          "name": "--ki-textarea-focus-ring-width",
+          "description": "dimension used by the textarea component for focus ring width.",
+          "default": "var(--ki-focus-ring-width)"
+        },
+        {
+          "name": "--ki-textarea-font-size",
+          "description": "dimension used by the textarea component for font size.",
+          "default": "var(--ki-typography-size-body-1)"
+        },
+        {
+          "name": "--ki-textarea-font-size-touch",
+          "description": "dimension used by the textarea component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step.",
+          "default": "var(--ki-space-3xl)",
+          "material3Default": "var(--ki-typography-size-body-2)"
+        },
+        {
+          "name": "--ki-textarea-font-weight",
+          "description": "font weight used by the textarea component for font weight.",
+          "default": "var(--ki-typography-weight-body-normal)"
+        },
+        {
+          "name": "--ki-textarea-hover-border",
+          "description": "color used by the textarea component for hover border.",
+          "default": "var(--ki-outline-control-hover)"
+        },
+        {
+          "name": "--ki-textarea-invalid-bg",
+          "description": "Fill of the invalid field. The ring and message carry the error cue.",
+          "default": "var(--ki-surface-s0)",
+          "material3Default": "var(--ki-surface-danger-base-em)"
+        },
+        {
+          "name": "--ki-textarea-invalid-border",
+          "description": "color used by the textarea component for invalid border.",
+          "default": "var(--ki-outline-danger-high-em)"
+        },
+        {
+          "name": "--ki-textarea-invalid-fg",
+          "description": "color used by the textarea component for invalid foreground.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-textarea-invalid-label-fg",
+          "description": "Field label color when invalid.",
+          "default": "var(--ki-text-supporting)",
+          "material3Default": "var(--ki-text-danger-high-em)"
+        },
+        {
+          "name": "--ki-textarea-label-font-size",
+          "description": "Label font size (13px).",
+          "default": "var(--ki-typography-size-body-1)",
+          "material3Default": "var(--ki-typography-size-caption-2)"
+        },
+        {
+          "name": "--ki-textarea-label-font-weight",
+          "description": "font weight used by the textarea component for label font weight.",
+          "default": "var(--ki-typography-weight-body-medium)"
+        },
+        {
+          "name": "--ki-textarea-label-gap",
+          "description": "dimension used by the textarea component for label gap.",
+          "default": "var(--ki-space-xs)"
+        },
+        {
+          "name": "--ki-textarea-label-line-height",
+          "description": "Label line height (20px).",
+          "default": "var(--ki-typography-line-height-para)",
+          "material3Default": "var(--ki-typography-line-height-caption-2)"
+        },
+        {
+          "name": "--ki-textarea-label-padding-inline",
+          "description": "2px inline label inset, aligning the text with the field edge.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-textarea-line-height",
+          "description": "dimension used by the textarea component for line height.",
+          "default": "var(--ki-typography-line-height-body-1)"
+        },
+        {
+          "name": "--ki-textarea-padding-inline",
+          "description": "12px inline padding of the medium text area.",
+          "default": "var(--ki-space-xl)"
+        },
+        {
+          "name": "--ki-textarea-readonly-bg",
+          "description": "color used by the textarea component for readonly background.",
+          "default": "var(--ki-surface-s0)"
+        },
+        {
+          "name": "--ki-textarea-readonly-border",
+          "description": "color used by the textarea component for readonly border.",
+          "default": "var(--ki-outline-control)"
+        },
+        {
+          "name": "--ki-textarea-readonly-fg",
+          "description": "color used by the textarea component for readonly foreground.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-textarea-rest-label-fg",
+          "description": "Field label color at rest.",
+          "default": "var(--ki-text-supporting)"
+        },
+        {
+          "name": "--ki-textarea-rest-placeholder-fg",
+          "description": "Placeholder color while the field is at rest. Keep at least 4.5:1 contrast with the field fill.",
+          "default": "var(--ki-text-supporting)"
+        },
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
+        },
+        {
+          "name": "--ki-typography-family-mono",
+          "description": "semantic font family for typography family mono.",
+          "default": "var(--ki-font-family-mono)"
+        },
+        {
+          "name": "--ki-typography-line-height-body-2",
+          "description": "semantic dimension for typography line height body 2.",
+          "default": "var(--ki-font-line-height-body-2)"
+        },
+        {
+          "name": "--ki-typography-line-height-caption-2",
+          "description": "semantic dimension for typography line height caption 2.",
+          "default": "var(--ki-font-line-height-caption-2)"
+        },
+        {
+          "name": "--ki-typography-line-height-title-2",
+          "description": "semantic dimension for typography line height title 2.",
+          "default": "var(--ki-font-line-height-title-2)"
+        },
+        {
+          "name": "--ki-typography-size-body-2",
+          "description": "semantic dimension for typography size body 2.",
+          "default": "var(--ki-font-size-body-2)"
+        },
+        {
+          "name": "--ki-typography-size-caption-2",
+          "description": "semantic dimension for typography size caption 2.",
+          "default": "var(--ki-font-size-caption-2)"
+        },
+        {
+          "name": "--ki-typography-size-title-2",
+          "description": "semantic dimension for typography size title 2.",
+          "default": "var(--ki-font-size-title-2)"
+        },
+        {
+          "name": "--ki-typography-weight-body-bold",
+          "description": "semantic font weight for typography weight body bold.",
+          "default": "var(--ki-font-weight-body-bold)"
+        },
+        {
+          "name": "--ki-typography-weight-body-normal",
+          "description": "semantic font weight for typography weight body normal.",
+          "default": "var(--ki-font-weight-body-normal)"
+        },
+        {
+          "name": "--ki-typography-weight-body-semibold",
+          "description": "semantic font weight for typography weight body semibold.",
+          "default": "var(--ki-font-weight-body-semibold)"
+        }
+      ]
+    },
+    {
       "filePath": "src/components/ki-scroller/ki-scroller.tsx",
       "encapsulation": "shadow",
       "tag": "ki-scroller",
@@ -56663,9 +58300,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-rich-text-editor"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-rich-text-editor": [
+          "ki-toolbar"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-density-target-min",
@@ -59469,6 +61112,11 @@
       "declaration": "export interface KiReasoningToggleDetail {\n  open: boolean;\n}",
       "docstring": "The resulting open state of the disclosure.",
       "path": "src/components/ki-reasoning/ki-reasoning.tsx"
+    },
+    "src/components/ki-rich-text-editor/ki-rich-text-editor.tsx::KiRichTextEditorFormat": {
+      "declaration": "export type KiRichTextEditorFormat = 'html' | 'markdown';",
+      "docstring": "",
+      "path": "src/components/ki-rich-text-editor/ki-rich-text-editor.tsx"
     },
     "src/components/ki-scroller/ki-scroller.tsx::KiScrollerOrientation": {
       "declaration": "export type KiScrollerOrientation = 'vertical' | 'horizontal';",

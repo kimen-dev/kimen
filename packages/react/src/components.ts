@@ -72,6 +72,7 @@ export { KiRadioGroup } from './ki-radio-group.js';
 export { KiRating } from './ki-rating.js';
 export { KiReasoning } from './ki-reasoning.js';
 export { KiRelativeTime } from './ki-relative-time.js';
+export { KiRichTextEditor } from './ki-rich-text-editor.js';
 export { KiScroller } from './ki-scroller.js';
 export { KiSearch } from './ki-search.js';
 export { KiSearchSuggestion } from './ki-search-suggestion.js';

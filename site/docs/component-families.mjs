@@ -44,6 +44,7 @@ export const componentFamilies = [
       'radio',
       'radio-group',
       'rating',
+      'rich-text-editor',
       'search',
       'search-suggestion',
       'segment',

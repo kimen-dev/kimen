@@ -950,6 +950,7 @@
   --ki-contrast-more-image-fallback-fg:var(--ki-text-supporting);
   --ki-contrast-more-indicator-dot-color:var(--ki-outline-strong);
   --ki-contrast-more-list-item-divider-color:var(--ki-outline-strong);
+  --ki-contrast-more-rich-text-editor-divider-color:var(--ki-outline-strong);
   --ki-contrast-more-select-placeholder-fg:light-dark(var(--ki-text-supporting),var(--ki-inverse-white-alpha-80));
   --ki-contrast-more-tabs-divider-color:var(--ki-outline-strong);
   --ki-contrast-more-timeline-dot-fg:var(--ki-text-supporting);
@@ -2639,6 +2640,13 @@
   --ki-reasoning-shimmer-fg:var(--ki-text-high-em);
   --ki-reasoning-shimmer-duration:var(--ki-motion-duration-activity-pulse);
   --ki-reasoning-shimmer-easing:var(--ki-motion-easing-activity-pulse);
+  --ki-rich-text-editor-radius:var(--ki-textarea-radius);
+  --ki-rich-text-editor-editable-min-size:var(--ki-layout-spacing-24xl);
+  --ki-rich-text-editor-rest-bg:var(--ki-textarea-rest-bg);
+  --ki-rich-text-editor-rest-fg:var(--ki-textarea-rest-fg);
+  --ki-rich-text-editor-rest-border:var(--ki-textarea-rest-border);
+  --ki-rich-text-editor-divider-color:var(--ki-outline-low-em);
+  --ki-rich-text-editor-inline-code-radius:var(--ki-radius-component-xxs);
   --ki-scroller-thumb-color:var(--ki-inverse-white-alpha-48);
   --ki-scroller-thumb-thickness:var(--ki-space-xs);
   --ki-scroller-thumb-radius:var(--ki-radius-round);
@@ -3679,6 +3687,7 @@
     --ki-image-fallback-fg:var(--ki-contrast-more-image-fallback-fg) !important;
     --ki-indicator-dot-color:var(--ki-contrast-more-indicator-dot-color) !important;
     --ki-list-item-divider-color:var(--ki-contrast-more-list-item-divider-color) !important;
+    --ki-rich-text-editor-divider-color:var(--ki-contrast-more-rich-text-editor-divider-color) !important;
     --ki-select-placeholder-fg:var(--ki-contrast-more-select-placeholder-fg) !important;
     --ki-tabs-divider-color:var(--ki-contrast-more-tabs-divider-color) !important;
     --ki-timeline-dot-fg:var(--ki-contrast-more-timeline-dot-fg) !important;
@@ -3710,6 +3719,7 @@
   --ki-image-fallback-fg:var(--ki-contrast-more-image-fallback-fg) !important;
   --ki-indicator-dot-color:var(--ki-contrast-more-indicator-dot-color) !important;
   --ki-list-item-divider-color:var(--ki-contrast-more-list-item-divider-color) !important;
+  --ki-rich-text-editor-divider-color:var(--ki-contrast-more-rich-text-editor-divider-color) !important;
   --ki-select-placeholder-fg:var(--ki-contrast-more-select-placeholder-fg) !important;
   --ki-tabs-divider-color:var(--ki-contrast-more-tabs-divider-color) !important;
   --ki-timeline-dot-fg:var(--ki-contrast-more-timeline-dot-fg) !important;

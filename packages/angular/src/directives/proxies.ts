@@ -74,6 +74,7 @@ import { defineCustomElement as defineKiRadioGroup } from '@kimen/elements/compo
 import { defineCustomElement as defineKiRating } from '@kimen/elements/components/ki-rating.js';
 import { defineCustomElement as defineKiReasoning } from '@kimen/elements/components/ki-reasoning.js';
 import { defineCustomElement as defineKiRelativeTime } from '@kimen/elements/components/ki-relative-time.js';
+import { defineCustomElement as defineKiRichTextEditor } from '@kimen/elements/components/ki-rich-text-editor.js';
 import { defineCustomElement as defineKiScroller } from '@kimen/elements/components/ki-scroller.js';
 import { defineCustomElement as defineKiSearch } from '@kimen/elements/components/ki-search.js';
 import { defineCustomElement as defineKiSearchSuggestion } from '@kimen/elements/components/ki-search-suggestion.js';
@@ -1740,6 +1741,29 @@ export class KiRelativeTime {
 
 
 export declare interface KiRelativeTime extends Components.KiRelativeTime {}
+
+
+@ProxyCmp({
+  defineCustomElementFn: defineKiRichTextEditor,
+  inputs: ['applyLinkLabel', 'boldLabel', 'bulletListLabel', 'cancelLinkLabel', 'codeLabel', 'disabled', 'errorText', 'format', 'headingLabel', 'helpText', 'htmlLabel', 'italicLabel', 'label', 'linkErrorLabel', 'linkLabel', 'linkUrlLabel', 'markdownLabel', 'maxlength', 'maxlengthLabel', 'name', 'orderedListLabel', 'paragraphLabel', 'placeholder', 'quoteLabel', 'readonly', 'redoLabel', 'removeLinkLabel', 'required', 'requiredLabel', 'toolbar', 'toolbarLabel', 'undoLabel', 'value', 'wordCountLabel', 'wordCountSingularLabel']
+})
+@Component({
+  selector: 'ki-rich-text-editor',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['applyLinkLabel', 'boldLabel', 'bulletListLabel', 'cancelLinkLabel', 'codeLabel', 'disabled', 'errorText', 'format', 'headingLabel', 'helpText', 'htmlLabel', 'italicLabel', { name: 'label', required: true }, 'linkErrorLabel', 'linkLabel', 'linkUrlLabel', 'markdownLabel', 'maxlength', 'maxlengthLabel', 'name', 'orderedListLabel', 'paragraphLabel', 'placeholder', 'quoteLabel', 'readonly', 'redoLabel', 'removeLinkLabel', 'required', 'requiredLabel', 'toolbar', 'toolbarLabel', 'undoLabel', 'value', 'wordCountLabel', 'wordCountSingularLabel'],
+})
+export class KiRichTextEditor {
+  protected el: HTMLKiRichTextEditorElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+export declare interface KiRichTextEditor extends Components.KiRichTextEditor {}
 
 
 @ProxyCmp({

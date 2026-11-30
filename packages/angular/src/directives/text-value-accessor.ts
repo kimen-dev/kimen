@@ -5,7 +5,7 @@ import { ValueAccessor } from './value-accessor';
 
 @Directive({
   /* tslint:disable-next-line:directive-selector */
-  selector: 'ki-code-input, ki-input, ki-prompt-input, ki-slider, ki-textarea',
+  selector: 'ki-code-input, ki-input, ki-prompt-input, ki-rich-text-editor, ki-slider, ki-textarea',
   host: {
     '(input)': 'handleChangeEvent($event.target?.["value"])'
   },
