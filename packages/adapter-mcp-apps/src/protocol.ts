@@ -183,25 +183,6 @@ export interface MessageRequest {
   };
 }
 
-/** View → Host download of the diagram the reader chose to save. */
-interface DownloadFileRequest {
-  readonly jsonrpc: '2.0';
-  readonly id: RequestId;
-  readonly method: typeof METHOD_DOWNLOAD_FILE;
-  readonly params: {
-    readonly contents: readonly [
-      {
-        readonly type: 'resource';
-        readonly resource: {
-          readonly uri: 'file:///diagram.svg';
-          readonly mimeType: 'image/svg+xml';
-          readonly text: string;
-        };
-      },
-    ];
-  };
-}
-
 /** `ui/notifications/size-changed` (apps.mdx:1206-1214). */
 export interface SizeChangedNotification {
   readonly jsonrpc: '2.0';
@@ -225,12 +206,28 @@ export type ViewResponse =
 /** Every message the surface may emit: lifecycle, declared actions and their relay, size, responses. */
 export type SurfaceOutboundMessage =
   | ActionCallRequest
-  | DownloadFileRequest
   | InitializedNotification
   | InitializeRequest
   | MessageRequest
   | SizeChangedNotification
-  | ViewResponse;
+  | ViewResponse
+  | {
+      readonly jsonrpc: '2.0';
+      readonly id: RequestId;
+      readonly method: 'ui/download-file';
+      readonly params: {
+        readonly contents: readonly [
+          {
+            readonly type: 'resource';
+            readonly resource: {
+              readonly uri: 'file:///diagram.svg';
+              readonly mimeType: 'image/svg+xml';
+              readonly text: string;
+            };
+          },
+        ];
+      };
+    };
 
 /** One inbound JSON-RPC 2.0 message, classified; anything else is not protocol traffic. */
 export type JsonRpcMessage =
