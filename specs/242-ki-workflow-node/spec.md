@@ -18,7 +18,7 @@ Use `step-id` (or native `id`), `type`, `heading`, `status`, `status-text`, `ico
 
 ## API decisions
 
-The HTML heading uses `heading` to avoid the native `title` tooltip. The graph's JavaScript node record retains `title`. The element uses `icon-name` for the glyph, leaving `icon` as the JavaScript graph field. This avoids a collision with the boolean `icon` attribute on `ki-note`. The workflow reads declarative step data and projects its own interactive cards, so the authored example also reads as static markup before registration.
+The HTML heading uses `heading` to avoid the native `title` tooltip. The graph's JavaScript node record retains `title`. The element uses `icon-name` for the glyph, leaving `icon` as the JavaScript graph field. This avoids a collision with the boolean `icon` attribute on `ki-note`. The neutral default glyph is `square-dashed`, which keeps the step glyph independent of the stop control used by `ki-prompt-input`. The workflow reads declarative step data and projects its own interactive cards, so the authored example also reads as static markup before registration.
 
 ## Scenario Family Coverage
 

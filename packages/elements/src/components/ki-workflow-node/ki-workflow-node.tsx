@@ -1,5 +1,5 @@
-import '../../../icons/circle-check.js';
-import '../../../icons/square.js';
+import '../../../icons/check-circle-2.js';
+import '../../../icons/square-dashed.js';
 import { Component, h, Prop } from '@stencil/core';
 
 import { type KiWorkflowNodeStatus, workflowStatus } from './workflow-node-status';
@@ -41,7 +41,7 @@ export class KiWorkflowNode {
   @Prop({ reflect: true }) statusText?: string;
 
   /** Registered Kimen icon name for the step type. */
-  @Prop({ reflect: true }) iconName = 'square';
+  @Prop({ reflect: true }) iconName = 'square-dashed';
 
   /** Horizontal position in canvas coordinates. */
   @Prop({ reflect: true }) x?: number;
@@ -84,7 +84,7 @@ export class KiWorkflowNode {
         <bdi part="heading">{this.heading || <slot />}</bdi>
         {status && (
           <span part="status" data-status={this.status}>
-            {this.status === 'done' && <ki-icon aria-hidden="true" name="circle-check" />}
+            {this.status === 'done' && <ki-icon aria-hidden="true" name="check-circle-2" />}
             {this.status === 'running' && (
               <ki-spinner aria-hidden="true" size="sm" label={status} />
             )}

@@ -1,4 +1,4 @@
-import '../../../icons/ellipsis.js';
+import '../../../icons/ellipsis-vertical.js';
 import '../../../icons/list.js';
 import '../../../icons/maximize-2.js';
 import '../../../icons/plus.js';
@@ -1126,6 +1126,7 @@ export class KiWorkflow {
                 <button
                   type="button"
                   class="list-step"
+                  tabIndex={0}
                   data-step={node.id}
                   aria-current={this.selected === node.id ? 'true' : undefined}
                   onClick={() => {
@@ -1187,7 +1188,7 @@ export class KiWorkflow {
           <ki-icon slot="start" name="plus" />
           {this.addLabel}
         </ki-button>
-        {this.toolButton(EDIT_ANCHOR, 'ellipsis', this.actionsLabel, 'sm')}
+        {this.toolButton(EDIT_ANCHOR, 'ellipsis-vertical', this.actionsLabel, 'sm')}
         <ki-menu anchor={EDIT_ANCHOR} onKi-select={this.chooseAction}>
           <ki-menu-item value="add">{this.addLabel}</ki-menu-item>
           {selected && (

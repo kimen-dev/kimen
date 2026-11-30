@@ -5224,7 +5224,7 @@ export namespace Components {
         "heading": string;
         /**
           * Registered Kimen icon name for the step type.
-          * @default 'square'
+          * @default 'square-dashed'
          */
         "iconName": string;
         /**
@@ -13125,7 +13125,7 @@ declare namespace LocalJSX {
         "heading"?: string;
         /**
           * Registered Kimen icon name for the step type.
-          * @default 'square'
+          * @default 'square-dashed'
          */
         "iconName"?: string;
         /**

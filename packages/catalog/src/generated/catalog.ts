@@ -5475,7 +5475,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "icon-name": {
           readonly type: "string";
           readonly description: "Registered Kimen icon name for the step type.";
-          readonly default: "square";
+          readonly default: "square-dashed";
         };
         readonly "running-label": {
           readonly type: "string";

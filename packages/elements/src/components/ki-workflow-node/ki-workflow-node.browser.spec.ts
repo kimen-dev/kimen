@@ -1,4 +1,5 @@
 // @spec:242-ki-workflow-node
+import '../../../icons/circle-check.js';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page } from 'vitest/browser';

@@ -49093,7 +49093,7 @@
               "type": {
                 "text": "string"
               },
-              "default": "'square'",
+              "default": "'square-dashed'",
               "description": "Registered Kimen icon name for the step type."
             },
             {
@@ -49221,7 +49221,7 @@
               "type": {
                 "text": "string"
               },
-              "default": "'square'",
+              "default": "'square-dashed'",
               "description": "Registered Kimen icon name for the step type.",
               "attribute": "icon-name",
               "reflects": true

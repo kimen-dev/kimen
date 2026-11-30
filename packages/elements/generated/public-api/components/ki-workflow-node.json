@@ -26,7 +26,7 @@
         "type": "string"
       },
       "icon-name": {
-        "default": "'square'",
+        "default": "'square-dashed'",
         "deprecatedSince": null,
         "description": "Registered Kimen icon name for the step type.",
         "replacement": null,
@@ -491,7 +491,7 @@
         "type": "string"
       },
       "iconName": {
-        "default": "'square'",
+        "default": "'square-dashed'",
         "deprecatedSince": null,
         "description": "Registered Kimen icon name for the step type.",
         "replacement": null,

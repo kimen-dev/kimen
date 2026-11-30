@@ -60795,10 +60795,10 @@
           "docsTags": [
             {
               "name": "default",
-              "text": "'square'"
+              "text": "'square-dashed'"
             }
           ],
-          "default": "'square'",
+          "default": "'square-dashed'",
           "values": [
             {
               "type": "string"

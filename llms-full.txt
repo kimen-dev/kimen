@@ -13071,7 +13071,7 @@ Attributes:
 - `done-label` (string, default 'Done'): Default text for status done.
 - `failed-label` (string, default 'Failed'): Default text for status failed.
 - `heading` (string, required, default ''): Step title. HTML authors can alternatively supply plain text in the default slot.
-- `icon-name` (string, default 'square'): Registered Kimen icon name for the step type.
+- `icon-name` (string, default 'square-dashed'): Registered Kimen icon name for the step type.
 - `running-label` (string, default 'Running'): Default text for status running.
 - `selected` (boolean, default false): Marks this step as selected.
 - `status` ("done" | "failed" | "running" | "waiting" | undefined): Live execution status.

@@ -2319,7 +2319,7 @@ export const catalogStructure: Catalog = {
         "done-label": {"type":"string","description":"","default":"Done"},
         "failed-label": {"type":"string","description":"","default":"Failed"},
         "heading": {"type":"string","description":"","default":"","required":true},
-        "icon-name": {"type":"string","description":"","default":"square"},
+        "icon-name": {"type":"string","description":"","default":"square-dashed"},
         "running-label": {"type":"string","description":"","default":"Running"},
         "selected": {"type":"boolean","description":"","default":false},
         "status": {"type":"enum","values":["done","failed","running","waiting"],"description":""},
