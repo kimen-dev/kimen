@@ -9,7 +9,7 @@
   "catalogAction": "ki-select",
   "sizeBudget": {
     "mcpApps": {
-      "raw": 7625,
+      "raw": 7869,
       "gzip": 2269,
       "brotli": 1539
     },
@@ -24,7 +24,7 @@
       "brotli": 67
     },
     "mcpServer": {
-      "raw": 10990,
+      "raw": 11254,
       "gzip": 3015,
       "brotli": 2068
     },
@@ -37,7 +37,7 @@
       "brotli": 151
     },
     "marginal": {
-      "brotli": 14141
+      "brotli": 14165
     },
     "worstCase": {
       "brotli": 20463

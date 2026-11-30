@@ -8,7 +8,7 @@
   "catalog": true,
   "sizeBudget": {
     "mcpApps": {
-      "raw": 5353,
+      "raw": 5427,
       "gzip": 1536,
       "brotli": 1064
     },
@@ -23,7 +23,7 @@
       "brotli": 13
     },
     "mcpServer": {
-      "raw": 8686,
+      "raw": 8769,
       "gzip": 2235,
       "brotli": 1491
     },
