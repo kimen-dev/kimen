@@ -13,7 +13,7 @@
 import axe from 'axe-core';
 import { expect } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { svgTextMeasurement } from './contracts';
+import { svgTextMeasurement, textMeasurements } from './contracts';
 
 /**
  * Upper bound on waiting for entry micro-motion, not an assertion: on expiry
@@ -195,6 +195,22 @@ function hasVerifiedChartTextContrast(element: Element | undefined): boolean {
   return ratio >= required;
 }
 
+function hasVerifiedKeycapContrast(glyph: HTMLElement | undefined): boolean {
+  const root = glyph?.getRootNode();
+  if (
+    !glyph?.matches('kbd[part="key"] > span[aria-hidden="true"]') ||
+    !(root instanceof ShadowRoot) ||
+    root.host.localName !== 'ki-kbd' ||
+    !/^[⌘⌃⌥⇧↵]$/u.test(glyph.textContent)
+  ) {
+    return false;
+  }
+  // Axe stops before measuring a symbol-only text run. Measure the painted
+  // glyph against the keycap and the surfaces behind it.
+  const [ink] = textMeasurements(glyph);
+  return ink !== undefined && ink.ratio >= ink.required;
+}
+
 function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
   return results.incomplete.flatMap((finding) =>
     finding.nodes.flatMap((node) =>
@@ -211,7 +227,8 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
           (key === 'aria-valid-attr-value/controlsWithinPopup' &&
             hasVerifiedMenuPopup(node.element)) ||
           ((key === 'color-contrast/imgNode' || key === 'color-contrast/shortTextContent') &&
-            hasVerifiedChartTextContrast(node.element));
+            hasVerifiedChartTextContrast(node.element)) ||
+          (key === 'color-contrast/nonBmp' && hasVerifiedKeycapContrast(node.element));
         return { key, target: String(node.target), allowed: verified || key in UNDECIDABLE };
       }),
     ),

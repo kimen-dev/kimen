@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 596 semantic and 2689
+The value tables list 571 semantic and 2690
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -132,29 +132,6 @@ every component at once.
 | `--ki-anchored-surface-radius` | `12px` | Corner radius for a small anchored surface. |
 | `--ki-anchored-surface-rich-max-width` | `19rem` | Maximum inline size of an anchored help card. |
 
-### `ki.chart`
-
-| Token | Value (onmars light) | Description |
-| --- | --- | --- |
-| `--ki-chart-1` | `light-dark(#bc4c26, #dd6f48)` | Rust series. |
-| `--ki-chart-2` | `light-dark(#1a9a8a, #33b3a1)` | Petrol series. |
-| `--ki-chart-3` | `light-dark(#4a63c7, #7088de)` | Indigo series. |
-| `--ki-chart-4` | `light-dark(#d35d86, #d46d92)` | Rose series. |
-| `--ki-chart-5` | `light-dark(#b98717, #bf8c2c)` | Gold series. 2.8:1 on white. Provide exact values. |
-| `--ki-chart-6` | `light-dark(#1b7bb0, #3d95c8)` | Sky series. |
-| `--ki-chart-7` | `light-dark(#2f8f4e, #4caa6a)` | Green series. |
-| `--ki-chart-8` | `light-dark(#7b4fa6, #9b74c6)` | Violet series. |
-| `--ki-chart-div-above` | `light-dark(#bc4c26, #dd6f48)` | Above the midpoint. |
-| `--ki-chart-div-below` | `light-dark(#1a9a8a, #33b3a1)` | Below the midpoint. |
-| `--ki-chart-div-mid` | `light-dark(#767676, #808080)` | Neutral midpoint. |
-| `--ki-chart-neutral` | `light-dark(#8a847c, #7d776f)` | Neutral series. |
-| `--ki-chart-seq-1` | `light-dark(#fde1d8, #3a221a)` | Lowest magnitude. |
-| `--ki-chart-seq-2` | `light-dark(#f1b8a6, #5c2f20)` | Sequential step 2. |
-| `--ki-chart-seq-3` | `light-dark(#e59279, #8a3d24)` | Sequential step 3. |
-| `--ki-chart-seq-4` | `light-dark(#d6613c, #b9522f)` | Sequential step 4. |
-| `--ki-chart-seq-5` | `light-dark(#bc4c26, #dd6f48)` | Sequential step 5. |
-| `--ki-chart-seq-6` | `light-dark(#8e2a01, #f0a184)` | Highest magnitude. |
-
 ### `ki.contrast-more`
 
 | Token | Value (onmars light) | Description |
@@ -225,18 +202,6 @@ every component at once.
 | `--ki-corner-search-bar` | `1000px` | Pill corner for a search bar. |
 | `--ki-corner-search-view` | `20px` | Corner for a docked search view. |
 | `--ki-corner-sheet` | `16px` | Inner corner radius of an edge-aligned sheet. |
-
-### `ki.data-graphic`
-
-| Token | Value (onmars light) | Description |
-| --- | --- | --- |
-| `--ki-data-graphic-area-opacity` | `0.14` | Data graphic area opacity. |
-| `--ki-data-graphic-dim-opacity` | `0.35` | Data graphic dim opacity. |
-| `--ki-data-graphic-dot` | `10px` | Data graphic dot. |
-| `--ki-data-graphic-hairline` | `1px` | Data graphic hairline. |
-| `--ki-data-graphic-sparkline-stroke` | `1.75px` | Data graphic sparkline stroke. |
-| `--ki-data-graphic-stroke` | `2px` | Data graphic stroke. |
-| `--ki-data-graphic-swatch-radius` | `3px` | Data graphic swatch radius. |
 
 ### `ki.density`
 
@@ -1560,34 +1525,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-carousel-item-min-block-size` | `6rem` | Minimum block size of a full slide. |
 | `--ki-carousel-item-padding` | `1rem` | Inset of full slide content. |
 
-### `ki-chart`
-
-| Token | Value (onmars light) | Description |
-| --- | --- | --- |
-| `--ki-chart-area-opacity` | `0.14` | Area fill opacity. |
-| `--ki-chart-axis` | `rgba(24, 22, 19, 0.16)` | Baseline ink. |
-| `--ki-chart-bg` | `#ffffff` | Chart surface. |
-| `--ki-chart-border-color` | `rgba(24, 22, 19, 0.1)` | Chart hairline. |
-| `--ki-chart-border-width` | `1px` | Chart edge width. |
-| `--ki-chart-description-gap` | `0.125rem` | Chart description gap. |
-| `--ki-chart-dot-size` | `10px` | Scatter mark size. |
-| `--ki-chart-fg` | `#181613` | Chart heading ink. |
-| `--ki-chart-gap` | `0.5rem` | Chart gap. |
-| `--ki-chart-grid` | `rgba(24, 22, 19, 0.1)` | Grid ink. |
-| `--ki-chart-label` | `#5e5953` | Label ink. |
-| `--ki-chart-label-gap` | `0.375rem` | Chart label gap. |
-| `--ki-chart-line-width` | `2px` | Line and ring width. |
-| `--ki-chart-padding` | `1.25rem` | Card inset. |
-| `--ki-chart-radius` | `14px` | Chart corner. |
-| `--ki-chart-ranked-radius` | `8px` | Ranked row corner. |
-| `--ki-chart-ranked-row-size` | `2rem` | Ranked row height. |
-| `--ki-chart-section-gap` | `0.75rem` | Chart section gap. |
-| `--ki-chart-swatch-radius` | `3px` | Swatch corner. |
-| `--ki-chart-swatch-size` | `10px` | Legend swatch size. |
-| `--ki-chart-tooltip-width` | `18rem` | Tooltip width. |
-| `--ki-contrast-more-chart-axis` | `rgba(0, 0, 0, 0.48)` | Read the baseline under more contrast. |
-| `--ki-contrast-more-chart-grid` | `rgba(0, 0, 0, 0.48)` | Read the grid under more contrast. |
-
 ### `ki-checkbox`
 
 | Token | Value (onmars light) | Description |
@@ -1889,6 +1826,25 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-date-picker-today-border` | `#bc4c26` | Outline of the current date. |
 | `--ki-date-picker-weekday-bg` | `#f9f7f4` | Fill behind weekday names. |
 | `--ki-date-picker-weekday-fg` | `#5e5953` | Ink of weekday names. |
+
+### `ki-description`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-description-value-gap` | `0.25rem` | Gap between value items. |
+
+### `ki-description-list`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-contrast-more-description-list-row-divider-color` | `rgba(0, 0, 0, 0.48)` | Rule between rows in more contrast. |
+| `--ki-description-list-column-width` | `7.5rem` | Minimum field width in columns. |
+| `--ki-description-list-row-compact-padding` | `0.25rem` | Compact row inset. |
+| `--ki-description-list-row-divider-color` | `rgba(24, 22, 19, 0.1)` | Rule between rows. |
+| `--ki-description-list-row-gap` | `0.75rem` | Gap between name and value. |
+| `--ki-description-list-row-padding` | `0.5rem` | Row inset. |
+| `--ki-description-list-term-fg` | `#5e5953` | Field name ink. |
+| `--ki-description-list-value-fg` | `#181613` | Field value ink. |
 
 ### `ki-details`
 
@@ -2425,6 +2381,17 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-input-xs-radius` | `6px` | Radius at size xs. |
 | `--ki-input-xs-text-padding-inline` | `0.125rem` | 2px inset between the xs field text and its adornments. The medium size uses the field gap token. |
 
+### `ki-kbd`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-kbd-cap-bg` | `#ffffff` | Keycap surface. |
+| `--ki-kbd-cap-border` | `#86827b` | Keycap outline. |
+| `--ki-kbd-cap-fg` | `#5e5953` | Keycap ink. |
+| `--ki-kbd-cap-min-size` | `1.375rem` | Medium keycap minimum size. |
+| `--ki-kbd-cap-radius` | `6px` | Keycap corner. |
+| `--ki-kbd-cap-sm-min-size` | `1.125rem` | Small keycap minimum size. |
+
 ### `ki-layout`
 
 | Token | Value (onmars light) | Description |
@@ -2591,26 +2558,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-menu-shadow` | `0 2px 6px 0 rgba(24, 22, 19, 0.05), 0 12px 28px 0 rgba(24, 22, 19, 0.09), 0 10px 24px 0 transparent` | Popup elevation shadow. |
 | `--ki-menu-touch-target` | `44px` | Minimum action and filter height for coarse pointers. |
 
-### `ki-meter`
-
-| Token | Value (onmars light) | Description |
-| --- | --- | --- |
-| `--ki-meter-bullet-radius` | `4px` | Bullet corners. |
-| `--ki-meter-bullet-size` | `0.75rem` | Bullet track thickness. |
-| `--ki-meter-danger-color` | `#c21a45` | Danger fill. |
-| `--ki-meter-gauge-size` | `2.5rem` | Gauge width unit. |
-| `--ki-meter-indicator-color` | `light-dark(#bc4c26, #dd6f48)` | Meter fill. |
-| `--ki-meter-label-gap` | `0.375rem` | Meter row gap. |
-| `--ki-meter-marker-inset` | `0.125rem` | Bullet marker inset. |
-| `--ki-meter-reading-gap` | `0.75rem` | Gap between label and reading. |
-| `--ki-meter-status-gap` | `0.25rem` | Status icon gap. |
-| `--ki-meter-success-color` | `#2c6a2b` | Success fill. |
-| `--ki-meter-target-color` | `#181613` | Reference marker. |
-| `--ki-meter-target-width` | `2px` | Reference marker width. |
-| `--ki-meter-track-color` | `#ebe7e1` | Meter track. |
-| `--ki-meter-track-size` | `0.5rem` | Bar thickness. |
-| `--ki-meter-warning-color` | `#945b05` | Warning fill. |
-
 ### `ki-mobile-nav`
 
 | Token | Value (onmars light) | Description |
@@ -2751,6 +2698,19 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-option-rest-fg` | `#181613` | color used by the option component for rest foreground. |
 | `--ki-option-selected-bg` | `#ffebe5` | color used by the option component for selected background. |
 | `--ki-option-selected-fg` | `#181613` | color used by the option component for selected foreground. |
+
+### `ki-page-header`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-page-header-action-gap` | `0.5rem` | Gap between header actions. |
+| `--ki-page-header-detail-fg` | `#5e5953` | Description and detail ink. |
+| `--ki-page-header-heading-family` | `'Newsreader', Georgia, serif` | Title typeface. |
+| `--ki-page-header-heading-fg` | `#181613` | Title ink. |
+| `--ki-page-header-heading-leading` | `2.25rem` | Title line spacing. |
+| `--ki-page-header-heading-size` | `1.75rem` | Title font size. |
+| `--ki-page-header-heading-weight` | `500` | Title weight. |
+| `--ki-page-header-section-gap` | `0.75rem` | Gap between header groups. |
 
 ### `ki-pagination`
 
@@ -3156,6 +3116,15 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-select-xs-padding-inline` | `0.375rem` | Inline padding at size xs (6px). |
 | `--ki-select-xs-radius` | `6px` | Radius at size xs. |
 
+### `ki-show-more`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-show-more-code-line-height` | `1.5rem` | Code line spacing. |
+| `--ki-show-more-content-fg` | `#181613` | Prose ink. |
+| `--ki-show-more-content-line-height` | `1.5rem` | Prose line spacing. |
+| `--ki-show-more-control-gap` | `0.5rem` | Gap above the disclosure control. |
+
 ### `ki-sidebar`
 
 | Token | Value (onmars light) | Description |
@@ -3315,15 +3284,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-sources-summary-pressed-scale` | `0.98` | Scale of the source-count control while pressed. |
 | `--ki-sources-summary-radius` | `8px` | Corner radius of the source-count control. |
 
-### `ki-sparkline`
-
-| Token | Value (onmars light) | Description |
-| --- | --- | --- |
-| `--ki-sparkline-area-opacity` | `0.14` | Area fill opacity. |
-| `--ki-sparkline-line-width` | `1.75px` | Trend stroke width. |
-| `--ki-sparkline-neutral-ink` | `light-dark(#8a847c, #7d776f)` | Neutral trend ink. |
-| `--ki-sparkline-primary-ink` | `light-dark(#bc4c26, #dd6f48)` | Primary trend ink. |
-
 ### `ki-spinner`
 
 | Token | Value (onmars light) | Description |
@@ -3351,6 +3311,19 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-spinner-stroke` | `2px` | Stroke width of the small and medium rings. |
 | `--ki-spinner-stroke-lg` | `3px` | Stroke width of the large ring. |
 | `--ki-spinner-track` | `rgba(0, 0, 0, 0.48)` | Ink of the ring track. |
+
+### `ki-split-panel`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-split-panel-divider-color` | `#86827b` | Separator rule. |
+| `--ki-split-panel-grip-active-color` | `#181613` | Active grip surface. |
+| `--ki-split-panel-grip-border` | `#86827b` | Grip boundary. |
+| `--ki-split-panel-grip-color` | `#ebe7e1` | Grip surface. |
+| `--ki-split-panel-grip-length` | `2rem` | Grip length. |
+| `--ki-split-panel-grip-radius` | `6px` | Grip corner. |
+| `--ki-split-panel-grip-width` | `0.375rem` | Grip thickness. |
+| `--ki-split-panel-separator-size` | `1.5rem` | Separator target size. |
 
 ### `ki-stat`
 
@@ -3863,6 +3836,19 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-toaster-inset-block` | `1rem` | dimension used by the toaster component for the distance between the stack and the top or bottom edge of the viewport (spec 049 FR-014). |
 | `--ki-toaster-inset-inline` | `1rem` | dimension used by the toaster component for the distance between the stack and the end edge of the viewport (spec 049 FR-014). |
 
+### `ki-toc`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-toc-caption-fg` | `#5e5953` | Landmark caption ink. |
+| `--ki-toc-current-bg` | `#ffebe5` | Current section tint. |
+| `--ki-toc-current-fg` | `#9a3715` | Current section ink and marker. |
+| `--ki-toc-current-width` | `0.125rem` | Current section marker width. |
+| `--ki-toc-link-fg` | `#5e5953` | Resting entry ink. |
+| `--ki-toc-link-hover-fg` | `#181613` | Hovered entry ink. |
+| `--ki-toc-link-radius` | `10px` | Entry corner. |
+| `--ki-toc-section-indent` | `0.5rem` | Indent per nested level. |
+
 ### `ki-tool-call`
 
 | Token | Value (onmars light) | Description |
@@ -4105,8 +4091,7 @@ carrying, `[data-ki-contrast='more']`.
 | `--ki-alert-warning-border` | `--ki-contrast-more-alert-warning-border` | `var(--ki-outline-strong)` |
 | `--ki-card-border-color` | `--ki-contrast-more-card-border-color` | `var(--ki-outline-strong)` |
 | `--ki-card-border-width` | `--ki-contrast-more-card-border-width` | `var(--ki-size-border-hairline)` |
-| `--ki-chart-axis` | `--ki-contrast-more-chart-axis` | `var(--ki-outline-strong)` |
-| `--ki-chart-grid` | `--ki-contrast-more-chart-grid` | `var(--ki-outline-strong)` |
+| `--ki-description-list-row-divider-color` | `--ki-contrast-more-description-list-row-divider-color` | `var(--ki-outline-strong)` |
 | `--ki-details-border` | `--ki-contrast-more-details-border` | `var(--ki-outline-strong)` |
 | `--ki-dialog-border` | `--ki-contrast-more-dialog-border` | `var(--ki-size-border-hairline) var(--ki-border-style-solid) var(--ki-outline-strong)` |
 | `--ki-dialog-divider-color` | `--ki-contrast-more-dialog-divider-color` | `var(--ki-outline-strong)` |

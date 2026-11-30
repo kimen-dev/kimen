@@ -263,58 +263,6 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "present a standalone card or a layout container outside a carousel.",
     "whenToUse": "supply a single slide to a ki-carousel. Put the full slide in the\ndefault slot and optional decorative preview media in the preview slot."
   },
-  "ki-chart": {
-    "description": "Displays data in a responsive SVG with keyboard inspection and a data table.",
-    "events": {
-      "ki-select": "Picks a datum using the mouse or Enter, with its scalar category, series and value."
-    },
-    "props": {
-      "axes": "Ordered radar score names. List each of the five to eight x categories once.",
-      "bin-width": "Positive histogram interval width. Takes precedence over bins.",
-      "bins": "Histogram bin count when bin-width is omitted. Defaults to 10.",
-      "center-label": "Optional caption underneath the donut total.",
-      "chart-role-label": "Accessible description of the group role. Defaults to chart.",
-      "color": "Field that identifies the series. Omit for a single series.",
-      "conversion-label": "Funnel conversion label.",
-      "count-label": "Histogram count column label.",
-      "data": "Inline rows or the name of a dataset supplied by the host.",
-      "description": "Finding the chart communicates.",
-      "domain": "Fixed, increasing histogram endpoints. Values outside are excluded.",
-      "drop-off-label": "Funnel drop-off label.",
-      "empty-label": "Message when no rows can be plotted. Defaults to No data to display.",
-      "heading": "Name of the chart.",
-      "heading-level": "Heading level in the surrounding document. Defaults to 3.",
-      "hide-data-label": "Open data action label. Defaults to Hide data.",
-      "highlight": "Bar or funnel category to emphasize, or Sankey node ID or name.",
-      "keyboard-label": "Screen reader instructions for value inspection.",
-      "label": "Scatter field for the item name in the tooltip and table.",
-      "legend-label": "Accessible name of the legend. Defaults to Legend.",
-      "line": "Combo overlay field and label. It inherits the bar measure’s unit and format.",
-      "links": "Positive Sankey flows between IDs in increasing column order.",
-      "markers": "Histogram reference values with short labels.",
-      "max": "Positive upper endpoint of the radar scale. Defaults to 100.",
-      "missing-value-label": "Fallback for missing or unrepresentable values. Defaults to an em dash.",
-      "nodes": "Sankey nodes with unique IDs, names and zero-based columns.",
-      "orientation": "Bar direction. Use horizontal for long category labels. Defaults to vertical.",
-      "other-label": "Label for combined categories. Defaults to Other.",
-      "range-label": "Histogram range column label.",
-      "reference-label": "Histogram reference measurement column label.",
-      "share-label": "Share label for donut, funnel and Sankey. Defaults to Share.",
-      "size": "Scatter field for dot area. Omit for fixed-size dots.",
-      "source-label": "Sankey source column label.",
-      "stacked": "Stack bar segments within a category. Defaults to false.",
-      "target-label": "Sankey destination column label.",
-      "total-label": "Combined stack value label. Defaults to Total.",
-      "type": "Plot form.",
-      "value-label": "Sankey flow volume column label.",
-      "view-data-label": "Disclosed data action label. Defaults to View data.",
-      "x": "Category, time or numeric position channel.",
-      "y": "Measure channel. Use the same unit across every series."
-    },
-    "slots": {},
-    "whenNotToUse": "For a single statistic or measures requiring different y scales.",
-    "whenToUse": "Compare categories, trends, relationships, distributions, scores or flows."
-  },
   "ki-checkbox": {
     "description": "A form-associated checkbox for selecting independent options.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.",
     "events": {
@@ -605,6 +553,32 @@ export const catalogGuidance: CatalogGuidance = {
     "slots": {},
     "whenNotToUse": "Enter a known distant date, such as a birth date, or choose a time.",
     "whenToUse": "Choose a nearby date or date range when the weekday matters, such as\na booking, a deadline or a schedule."
+  },
+  "ki-description": {
+    "description": "Supplies a named value to a description list.",
+    "events": {},
+    "props": {
+      "name": "Visible field name, rendered as the term by the parent description list."
+    },
+    "slots": {
+      "": "The field value, including any links, status badges or copy actions."
+    },
+    "whenNotToUse": "render a standalone term or a row in a multi-record table.",
+    "whenToUse": "place a name and a text or rich value inside ki-description-list."
+  },
+  "ki-description-list": {
+    "description": "Displays the named fields of a single record as a native description list.",
+    "events": {},
+    "props": {
+      "density": "Reduce the vertical space between fields with compact density.",
+      "label": "Accessible name for the list. Use the same text as the visible record heading.",
+      "layout": "Rows align field names. Columns stack each name above its value."
+    },
+    "slots": {
+      "": "Direct ki-description children, in reading order."
+    },
+    "whenNotToUse": "compare multiple records or collect input.",
+    "whenToUse": "present details of one deployment, invoice, person or tool call."
   },
   "ki-details": {
     "description": "A native disclosure for supporting information that can stay collapsed.",
@@ -961,6 +935,25 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "multiline text, predefined choices, boolean state, numeric\nstepper entry, or placeholder-only labeling.",
     "whenToUse": "collect one line of free text from a person, always with a\nvisible `label`; choose the `type` and `autocomplete` that match the entry\npurpose."
   },
+  "ki-kbd": {
+    "description": "Displays the keys in a keyboard shortcut using native keyboard-input markup.",
+    "events": {},
+    "props": {
+      "alt-label": "Spoken name for the Alt key.",
+      "command-label": "Spoken name for the Command glyph.",
+      "control-label": "Spoken name for the Control key.",
+      "enter-label": "Spoken name for the Return glyph.",
+      "escape-label": "Spoken name for the Escape key.",
+      "keys": "A key or plus-separated chord. Mod resolves to Command on Apple platforms\nand Control elsewhere. Use Ctrl++ for Control and the plus key.",
+      "meta-label": "Spoken name for the Meta key on non-Apple platforms.",
+      "option-label": "Spoken name for the Option glyph.",
+      "shift-label": "Spoken name for the Shift key.",
+      "size": "Use sm in menus and tooltips or md in running text."
+    },
+    "slots": {},
+    "whenNotToUse": "display source code or offer a clickable control.",
+    "whenToUse": "name shortcuts in instructions, menus or tooltips."
+  },
   "ki-link": {
     "description": "A native navigation link with Kimen ink, underline, and focus styles.\nFor script-free HTML, author a direct `<a href>` in the default slot.\nIt supplies all navigation attributes and content, including any trailing\nicon or new-tab announcement. `variant` and `underline` still apply.",
     "events": {},
@@ -1198,6 +1191,23 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "`ki-option` standalone, authoring selection\non an option, or expecting it to paint its own row.",
     "whenToUse": "declare one choice inside a `ki-select` or `ki-combobox`; its text is the\nhuman-facing label and its `value` is the submitted value."
+  },
+  "ki-page-header": {
+    "description": "Arranges a page title with its location, supporting details and actions.",
+    "events": {},
+    "props": {
+      "description": "Supporting copy below the heading.",
+      "heading": "Visible page title.",
+      "heading-level": "Use 1 for the page title and 2 or 3 for an embedded section."
+    },
+    "slots": {
+      "actions": "Page actions in keyboard order, with at most one primary action.",
+      "breadcrumb": "Named breadcrumb navigation, such as ki-breadcrumb.",
+      "meta": "Supporting details such as owners, timestamps and status.",
+      "tabs": "Optional ki-tabs or other authored section navigation."
+    },
+    "whenNotToUse": "title dialogs or cards. Use their own heading APIs.",
+    "whenToUse": "give a page a consistent heading and place for navigation and actions."
   },
   "ki-pagination": {
     "description": "Controls for moving among pages of results or appending the next batch.",
@@ -1524,6 +1534,26 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "`ki-radio-group` for a few always-visible choices,\n`ki-input` for free or searchable text, `ki-checkbox`/`ki-switch` for\nbinary decisions, or multiselect and command menus.",
     "whenToUse": "choose exactly one value from a known closed list, especially\nwhen there are roughly five or more choices or space is limited."
   },
+  "ki-show-more": {
+    "description": "Shortens long prose or code in place with a disclosure control.",
+    "events": {
+      "ki-toggle": "Reports the open state after the reader activates the toggle."
+    },
+    "props": {
+      "all-lines-label": "Localized label template for expanding code. {count} is the total line count.",
+      "code-preview-label": "Accessible name of the scrollable code preview.",
+      "less-label": "Localized label for collapsing the expanded output.",
+      "lines": "Lines shown while collapsed. Defaults to three for prose and six for code.",
+      "more-label": "Localized label for expanding prose.",
+      "open": "Whether the full content is visible.",
+      "variant": "Use code for newline-separated text with monospaced styling."
+    },
+    "slots": {
+      "": "Noninteractive prose or literal plain text for the code variant."
+    },
+    "whenNotToUse": "hide required instructions or interactive content. Use a disclosure with a heading for rich interactive content.",
+    "whenToUse": "preview long answers, notes or tool output until the reader asks for more."
+  },
   "ki-sidebar": {
     "description": "Side navigation with an expanded panel and an optional icon rail.",
     "events": {
@@ -1644,23 +1674,6 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "For ordinary navigation, unrelated links, or form controls.",
     "whenToUse": "To show the evidence behind an answer. Add direct `ki-source`\nchildren and place `ki-citation` markers next to the claims they support."
   },
-  "ki-sparkline": {
-    "description": "Displays a small inline trend with a named endpoint.",
-    "events": {},
-    "props": {
-      "area": "Fill below the trend line. Defaults to false.",
-      "description": "Finding to announce with an agent-generated trend.",
-      "heading": "Subject of an agent-generated trend. Used as the name when label is omitted.",
-      "height": "Height in pixels. Defaults to 28.",
-      "label": "Name the trend and its period.",
-      "tone": "Ink for the trend. Defaults to primary, the rust categorical mark.",
-      "values": "Finite observations, oldest first, as a number array or comma-separated attribute.",
-      "width": "Width in pixels. Omit to fill the available space."
-    },
-    "slots": {},
-    "whenNotToUse": "When readers need exact values, selection or axes.",
-    "whenToUse": "Add recent shape to a statistic, table cell or short piece of text."
-  },
   "ki-spinner": {
     "description": "A compact status for an indeterminate wait.",
     "events": {},
@@ -1673,6 +1686,38 @@ export const catalogGuidance: CatalogGuidance = {
     "slots": {},
     "whenNotToUse": "use ki-progress for page-level work or a known fraction of\na task. Use ki-alert for persistent notices.",
     "whenToUse": "show brief inline activity such as saving a change or running a\ntool. Choose typing dots for an assistant that is thinking. Set a localized\nlabel that names the activity and mount the spinner when the wait starts."
+  },
+  "ki-split-panel": {
+    "description": "Displays two panes separated by a user-resizable handle.",
+    "events": {
+      "ki-resize": "User-committed resize or collapse. Persist position and collapsed in the application."
+    },
+    "props": {
+      "collapse-end-label": "Action label for hiding the end pane.",
+      "collapse-start-label": "Action label for hiding the start pane.",
+      "collapsed": "Hides the start pane while retaining its expanded position.",
+      "end-collapsed": "Hides the end pane while retaining the expanded position. The start pane takes precedence if both collapse props are set.",
+      "handle-label": "Accessible name of the separator. Use the start pane's name where possible.",
+      "max": "Largest expanded start-pane percentage.",
+      "maximum-label": "Label for the maximum expanded position.",
+      "menu-label": "Accessible name of the resize menu button.",
+      "min": "Smallest expanded start-pane percentage.",
+      "minimum-label": "Label for the minimum expanded position.",
+      "orientation": "Horizontal arranges the panes side by side. Vertical stacks them.",
+      "position": "Expanded start-pane size as a percentage of the space available to the panes.",
+      "position-25-label": "Label for the 25 percent preset.",
+      "position-50-label": "Label for the 50 percent preset.",
+      "position-75-label": "Label for the 75 percent preset.",
+      "restore-end-label": "Action label for restoring the end pane.",
+      "restore-start-label": "Action label for restoring the start pane."
+    },
+    "slots": {
+      "": "Two unnamed elements in start then end order, or only the start pane when the end is named.",
+      "end": "Explicit end pane content.",
+      "start": "Explicit start pane content."
+    },
+    "whenNotToUse": "render fixed columns or the main navigation of an application.",
+    "whenToUse": "let a reader balance a list and detail view or an editor and preview."
   },
   "ki-stack": {
     "description": "An invisible flex container for one row or column with Kimen spacing steps.",

@@ -845,6 +845,17 @@ const emitters: readonly EventCase[] = [
     },
   },
   {
+    tag: 'ki-show-more',
+    type: 'ki-toggle',
+    flags: notice,
+    trigger: async () => {
+      await mount(
+        '<ki-show-more variant="code">one\ntwo\nthree\nfour\nfive\nsix\nseven\neight</ki-show-more>',
+      );
+      await button('Show all 8 lines').click();
+    },
+  },
+  {
     tag: 'ki-sidebar',
     type: 'ki-sidebar-change',
     flags: notice,
@@ -854,6 +865,18 @@ const emitters: readonly EventCase[] = [
           '<ki-sidebar-item href="#home" current>Home</ki-sidebar-item></ki-sidebar>',
       );
       await button('Collapse sidebar').click();
+    },
+  },
+  {
+    tag: 'ki-split-panel',
+    type: 'ki-resize',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-split-panel><div>Queue</div><div>Details</div></ki-split-panel>');
+      const handle = page.getByRole('separator', { name: 'Resize panels' });
+      await expect.element(handle).toBeVisible();
+      (handle.element() as HTMLElement).focus();
+      await userEvent.keyboard('{ArrowRight}');
     },
   },
   {

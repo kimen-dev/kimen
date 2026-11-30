@@ -179,11 +179,17 @@ export async function runSizeLimit({ workspaceRoot, onlyTag }) {
       metadataByTag: readComponentMetadataByTag(join(projectRoot, 'src/components')),
     });
     await writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`, 'utf8');
-    const result = spawnSync('pnpm', ['exec', 'size-limit', '--config', configPath], {
-      cwd: projectRoot,
-      stdio: 'inherit',
-      env: process.env,
-    });
+    // Keep overruns visible in CI even when Nx truncates a long task log.
+    const reporterArgs = process.env.CI ? ['--hide-passed'] : [];
+    const result = spawnSync(
+      'pnpm',
+      ['exec', 'size-limit', '--config', configPath, ...reporterArgs],
+      {
+        cwd: projectRoot,
+        stdio: 'inherit',
+        env: process.env,
+      },
+    );
     if (result.error) {
       throw result.error;
     }

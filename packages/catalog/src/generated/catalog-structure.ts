@@ -9,7 +9,7 @@ import type { Catalog } from '../validate.js';
  * custom element's guidance prose blank (catalog-guidance.ts holds it).
  */
 export const catalogStructure: Catalog = {
-  "catalogSchemaVersion": "1.10.0",
+  "catalogSchemaVersion": "1.9.0",
   "components": {
     "caption": {
       "description": "The native caption of a table (`<caption>`): its title, which names the table for assistive technology.",
@@ -368,60 +368,6 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
-    "ki-chart": {
-      "description": "",
-      "activationEvent": "ki-select",
-      "events": {
-        "ki-select": ""
-      },
-      "props": {
-        "axes": {"type":"string","structured":"chart-axes","description":""},
-        "bin-width": {"type":"number","description":""},
-        "bins": {"type":"number","description":""},
-        "center-label": {"type":"string","description":""},
-        "chart-role-label": {"type":"string","description":"","default":"chart"},
-        "color": {"type":"string","structured":"chart-field","description":""},
-        "conversion-label": {"type":"string","description":"","default":"Continue"},
-        "count-label": {"type":"string","description":"","default":"Count"},
-        "data": {"type":"string","structured":"chart-data","format":"text","description":""},
-        "description": {"type":"string","description":"","required":true},
-        "domain": {"type":"string","structured":"chart-domain","description":""},
-        "drop-off-label": {"type":"string","description":"","default":"Drop-off"},
-        "empty-label": {"type":"string","description":"","default":"No data to display"},
-        "heading": {"type":"string","description":"","required":true},
-        "heading-level": {"type":"number","description":"","default":3},
-        "hide-data-label": {"type":"string","description":"","default":"Hide data"},
-        "highlight": {"type":"string","description":""},
-        "keyboard-label": {"type":"string","description":"","default":"Use the arrow keys to inspect values. Press Enter to select a value."},
-        "label": {"type":"string","structured":"chart-field","description":""},
-        "legend-label": {"type":"string","description":"","default":"Legend"},
-        "line": {"type":"string","structured":"chart-line","description":""},
-        "links": {"type":"string","structured":"chart-links","description":""},
-        "markers": {"type":"string","structured":"chart-markers","description":""},
-        "max": {"type":"number","description":""},
-        "missing-value-label": {"type":"string","description":"","default":"—"},
-        "nodes": {"type":"string","structured":"chart-nodes","description":""},
-        "orientation": {"type":"enum","values":["horizontal","vertical"],"description":"","default":"vertical"},
-        "other-label": {"type":"string","description":"","default":"Other"},
-        "range-label": {"type":"string","description":"","default":"Range"},
-        "reference-label": {"type":"string","description":"","default":"Reference value"},
-        "share-label": {"type":"string","description":"","default":"Share"},
-        "size": {"type":"string","structured":"chart-field","description":""},
-        "source-label": {"type":"string","description":"","default":"Source"},
-        "stacked": {"type":"boolean","description":"","default":false},
-        "target-label": {"type":"string","description":"","default":"Target"},
-        "total-label": {"type":"string","description":"","default":"Total"},
-        "type": {"type":"enum","values":["area","bar","combo","donut","funnel","histogram","line","radar","sankey","scatter"],"description":"","required":true},
-        "value-label": {"type":"string","description":"","default":"Value"},
-        "view-data-label": {"type":"string","description":"","default":"View data"},
-        "x": {"type":"string","structured":"chart-channel","description":""},
-        "y": {"type":"string","structured":"chart-scale-measure","description":""}
-      },
-      "slots": {},
-      "tag": "ki-chart",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
     "ki-checkbox": {
       "description": "",
       "events": {
@@ -724,6 +670,34 @@ export const catalogStructure: Catalog = {
       },
       "slots": {},
       "tag": "ki-date-picker",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-description": {
+      "description": "",
+      "events": {},
+      "props": {
+        "name": {"type":"string","description":"","default":"","required":true}
+      },
+      "slots": {
+        "": ""
+      },
+      "tag": "ki-description",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-description-list": {
+      "description": "",
+      "events": {},
+      "props": {
+        "density": {"type":"enum","values":["compact","default"],"description":"","default":"default"},
+        "label": {"type":"string","description":"","default":"","required":true},
+        "layout": {"type":"enum","values":["columns","rows"],"description":"","default":"rows"}
+      },
+      "slots": {
+        "": ""
+      },
+      "tag": "ki-description-list",
       "whenNotToUse": "",
       "whenToUse": ""
     },
@@ -1100,6 +1074,26 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
+    "ki-kbd": {
+      "description": "",
+      "events": {},
+      "props": {
+        "alt-label": {"type":"string","description":"","default":"Alt"},
+        "command-label": {"type":"string","description":"","default":"Command"},
+        "control-label": {"type":"string","description":"","default":"Control"},
+        "enter-label": {"type":"string","description":"","default":"Enter"},
+        "escape-label": {"type":"string","description":"","default":"Escape"},
+        "keys": {"type":"string","description":"","default":"","required":true},
+        "meta-label": {"type":"string","description":"","default":"Meta"},
+        "option-label": {"type":"string","description":"","default":"Option"},
+        "shift-label": {"type":"string","description":"","default":"Shift"},
+        "size": {"type":"enum","values":["md","sm"],"description":"","default":"md"}
+      },
+      "slots": {},
+      "tag": "ki-kbd",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
     "ki-link": {
       "description": "",
       "events": {},
@@ -1348,6 +1342,24 @@ export const catalogStructure: Catalog = {
         "start": ""
       },
       "tag": "ki-option",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-page-header": {
+      "description": "",
+      "events": {},
+      "props": {
+        "description": {"type":"string","description":""},
+        "heading": {"type":"string","description":"","default":"","required":true},
+        "heading-level": {"type":"enum","values":["1","2","3"],"description":"","default":"1"}
+      },
+      "slots": {
+        "actions": "",
+        "breadcrumb": "",
+        "meta": "",
+        "tabs": ""
+      },
+      "tag": "ki-page-header",
       "whenNotToUse": "",
       "whenToUse": ""
     },
@@ -1693,6 +1705,27 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
+    "ki-show-more": {
+      "description": "",
+      "events": {
+        "ki-toggle": ""
+      },
+      "props": {
+        "all-lines-label": {"type":"string","description":"","default":"Show all {count} lines"},
+        "code-preview-label": {"type":"string","description":"","default":"Code preview"},
+        "less-label": {"type":"string","description":"","default":"Show less"},
+        "lines": {"type":"number","description":""},
+        "more-label": {"type":"string","description":"","default":"Show more"},
+        "open": {"type":"boolean","description":"","default":false},
+        "variant": {"type":"enum","values":["code","text"],"description":"","default":"text"}
+      },
+      "slots": {
+        "": ""
+      },
+      "tag": "ki-show-more",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
     "ki-sidebar": {
       "description": "",
       "events": {
@@ -1820,24 +1853,6 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
-    "ki-sparkline": {
-      "description": "",
-      "events": {},
-      "props": {
-        "area": {"type":"boolean","description":"","default":false},
-        "description": {"type":"string","description":"","required":true},
-        "heading": {"type":"string","description":"","required":true},
-        "height": {"type":"number","description":"","default":28,"minimum":1},
-        "label": {"type":"string","description":""},
-        "tone": {"type":"enum","values":["neutral","primary"],"description":"","default":"primary"},
-        "values": {"type":"string","structured":"sparkline-values","description":"","required":true},
-        "width": {"type":"number","description":"","minimum":1}
-      },
-      "slots": {},
-      "tag": "ki-sparkline",
-      "whenNotToUse": "",
-      "whenToUse": ""
-    },
     "ki-spinner": {
       "description": "",
       "events": {},
@@ -1849,6 +1864,39 @@ export const catalogStructure: Catalog = {
       },
       "slots": {},
       "tag": "ki-spinner",
+      "whenNotToUse": "",
+      "whenToUse": ""
+    },
+    "ki-split-panel": {
+      "description": "",
+      "events": {
+        "ki-resize": ""
+      },
+      "props": {
+        "collapse-end-label": {"type":"string","description":"","default":"Collapse end pane"},
+        "collapse-start-label": {"type":"string","description":"","default":"Collapse start pane"},
+        "collapsed": {"type":"boolean","description":"","default":false},
+        "end-collapsed": {"type":"boolean","description":"","default":false},
+        "handle-label": {"type":"string","description":"","default":"Resize panels"},
+        "max": {"type":"number","description":"","default":80},
+        "maximum-label": {"type":"string","description":"","default":"Maximum"},
+        "menu-label": {"type":"string","description":"","default":"Resize options"},
+        "min": {"type":"number","description":"","default":20},
+        "minimum-label": {"type":"string","description":"","default":"Minimum"},
+        "orientation": {"type":"enum","values":["horizontal","vertical"],"description":"","default":"horizontal"},
+        "position": {"type":"number","description":"","default":40},
+        "position-25-label": {"type":"string","description":"","default":"25%"},
+        "position-50-label": {"type":"string","description":"","default":"50%"},
+        "position-75-label": {"type":"string","description":"","default":"75%"},
+        "restore-end-label": {"type":"string","description":"","default":"Restore end pane"},
+        "restore-start-label": {"type":"string","description":"","default":"Restore start pane"}
+      },
+      "slots": {
+        "": "",
+        "end": "",
+        "start": ""
+      },
+      "tag": "ki-split-panel",
       "whenNotToUse": "",
       "whenToUse": ""
     },

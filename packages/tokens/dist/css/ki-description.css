@@ -1,0 +1,4 @@
+:where(:root),
+:where([data-ki-theme]) {
+  --ki-description-value-gap:var(--ki-layout-spacing-xs);
+}

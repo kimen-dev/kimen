@@ -1,0 +1,72 @@
+{
+  "component": {
+    "attributes": {
+      "name": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Visible field name, rendered as the term by the parent description list.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-description-value-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between value items.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "Supplies a named value to a description list.",
+    "events": {},
+    "methods": {},
+    "parts": {},
+    "properties": {
+      "name": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Visible field name, rendered as the term by the parent description list.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The field value, including any links, status badges or copy actions.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-description.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-description.d.ts",
+    "symbols": {
+      "KiDescription": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiDescription extends Components.KiDescription, HTMLElement {\n}\nexport const KiDescription: {\n    prototype: KiDescription;\n    new (): KiDescription;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-description.js"
+  }
+}

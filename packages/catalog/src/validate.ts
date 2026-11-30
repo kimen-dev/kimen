@@ -543,6 +543,7 @@ interface CheckContext {
   readonly allowedUrlOrigins: readonly string[] | undefined;
   /** Whether the node sits below a table cell, at any depth (158 D3). */
   readonly insideCell?: boolean;
+  readonly insideProsePreview?: boolean;
 }
 
 /**
@@ -1093,6 +1094,33 @@ function checkChartPlot(node: UiSpecNode, path: string, context: CheckContext): 
   }
 }
 
+const PROSE_PREVIEW_CHILDREN: ReadonlySet<string> = new Set([
+  'div',
+  'p',
+  'h2',
+  'h3',
+  'h4',
+  'strong',
+  'em',
+]);
+
+function displayChildViolation(
+  parent: UiSpecNode,
+  child: string,
+  context: CheckContext,
+): string | null {
+  if (parent.component === 'ki-description-list' && child !== 'ki-description') {
+    return 'ki-description-list accepts only ki-description children; put the field name and value in a ki-description';
+  }
+  if (parent.component === 'ki-show-more' && ownEntry(parent.props, 'variant') === 'code') {
+    return 'ki-show-more in code mode accepts only literal text; supply the code as a string';
+  }
+  if (context.insideProsePreview === true && !PROSE_PREVIEW_CHILDREN.has(child)) {
+    return 'ki-show-more accepts only noninteractive prose; use text or simple prose elements and move controls outside the preview';
+  }
+  return null;
+}
+
 function checkNode(node: UiSpecNode, path: string, context: CheckContext): void {
   const { entries, issues, scope } = context;
   checkId(node, path, scope.ids, issues);
@@ -1150,9 +1178,10 @@ function checkNode(node: UiSpecNode, path: string, context: CheckContext): void 
   checkAction(node, entry, path, context);
   checkCollect(node, entry, path, context);
   // Below a cell, at any depth, no table sits: tables never nest (158 D3).
-  const childContext: CheckContext =
-    context.insideCell !== true && isTableCell(node.component)
-      ? { ...context, insideCell: true }
+  const childContext: CheckContext = isTableCell(node.component)
+    ? { ...context, insideCell: true }
+    : node.component === 'ki-show-more'
+      ? { ...context, insideProsePreview: true }
       : context;
   for (const [slotName, children] of Object.entries(node.slots ?? {})) {
     if (entry !== undefined && !Object.hasOwn(entry.slots, slotName)) {
@@ -1168,13 +1197,17 @@ function checkNode(node: UiSpecNode, path: string, context: CheckContext): void 
     children.forEach((child, index) => {
       const childPath = `${path}.slots.${slotName}[${String(index)}]`;
       if (typeof child === 'string') {
-        const textual = textViolation(node.component);
+        const textual =
+          node.component === 'ki-description-list'
+            ? displayChildViolation(node, 'text', childContext)
+            : textViolation(node.component);
         if (textual !== null) {
           issues.push({ code: 'invalid-child', message: textual, path: childPath });
         }
         return;
       }
       const misplaced =
+        displayChildViolation(node, child.component, childContext) ??
         contentModelViolation(node.component, child.component, previous) ??
         (childContext.insideCell === true ? belowCellViolation(child.component) : null);
       if (misplaced === null) {
