@@ -1,4 +1,4 @@
-type ActionScalar = boolean | number | string;
+export type ActionScalar = boolean | number | string;
 
 /** A guarded action can carry scalars and bounded arrays of scalars. */
 export type ActionData = Readonly<Record<string, ActionScalar | readonly ActionScalar[]>>;
