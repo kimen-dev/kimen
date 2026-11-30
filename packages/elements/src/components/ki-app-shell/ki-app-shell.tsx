@@ -59,12 +59,21 @@ export class KiAppShell {
   @Event({ eventName: 'ki-app-shell-change', cancelable: false })
   shellChange!: EventEmitter<{ collapsed: boolean }>;
 
-  @State() private compact = false;
+  @State() private resizedCompact?: boolean;
   @State() private drawerOpen = false;
   @State() private nativeMain = false;
   @State() private nativeAside = false;
   @State() private plainHeader = false;
   @State() private hasNavigation = false;
+
+  private initialCompact: boolean | undefined;
+  private asideFallback: { element: HTMLElement; label: string } | undefined;
+  private trigger: HTMLKiIconButtonElement | undefined;
+  private restoreResizeFocus = false;
+
+  private get compact(): boolean {
+    return this.resizedCompact ?? this.initialCompact ?? false;
+  }
 
   private probe: HTMLElement | undefined;
   private observer: ResizeObserver | undefined;
@@ -90,6 +99,7 @@ export class KiAppShell {
     this.observer = undefined;
     this.drawerOpen = false;
     this.focusAfterResize = undefined;
+    this.restoreResizeFocus = false;
   }
 
   componentDidLoad(): void {
@@ -127,14 +137,35 @@ export class KiAppShell {
     this.syncWidth();
   }
 
+  private isNarrowerThan(probe: HTMLElement): boolean {
+    const measure = probe.parentElement;
+    return (
+      measure !== null &&
+      Number.parseFloat(getComputedStyle(measure).inlineSize) <
+        Number.parseFloat(getComputedStyle(probe).inlineSize)
+    );
+  }
+
+  private measureInitialWidth(breakpoint: string): boolean {
+    const root = this.host.shadowRoot;
+    if (!root) return false;
+    // Render runs with the host's stylesheet attached. A temporary probe can
+    // resolve percentages and custom properties before choosing the first frame.
+    const measure = this.host.ownerDocument.createElement('div');
+    measure.className = 'measure';
+    const probe = this.host.ownerDocument.createElement('div');
+    probe.style.inlineSize = breakpoint;
+    measure.append(probe);
+    root.append(measure);
+    const compact = this.isNarrowerThan(probe);
+    measure.remove();
+    return compact;
+  }
+
   private readonly syncWidth = (): void => {
     const probe = this.probe;
     if (!probe) return;
-    const measure = probe.parentElement;
-    if (!measure) return;
-    const compact =
-      Number.parseFloat(getComputedStyle(measure).inlineSize) <
-      Number.parseFloat(getComputedStyle(probe).inlineSize);
+    const compact = this.isNarrowerThan(probe);
     if (compact === this.compact) return;
 
     const nav = this.navigation;
@@ -160,18 +191,40 @@ export class KiAppShell {
       this.focusAfterResize = this.authoredMain ?? this.main;
     }
     this.drawerOpen = compact && this.focusAfterResize !== undefined;
-    this.compact = compact;
+    this.restoreResizeFocus = this.drawerOpen;
+    this.resizedCompact = compact;
   };
 
   private readonly syncSlots = (): void => {
     this.nativeMain = this.authoredMain !== null;
-    this.nativeAside = this.host.querySelector(':scope > aside[slot="aside"]') !== null;
+    this.syncAsideLabel();
     this.hasNavigation = this.navigation !== null;
     this.syncSidebar();
     this.plainHeader = [...this.host.children].some(
       (child) => child.slot === 'header' && !child.matches('header, ki-top-nav, [role="banner"]'),
     );
   };
+
+  @Watch('asideLabel')
+  protected syncAsideLabel(): void {
+    const aside = this.host.querySelector<HTMLElement>(':scope > aside[slot="aside"]');
+    this.nativeAside = aside !== null;
+    const fallback = this.asideFallback;
+    if (fallback && fallback.element.getAttribute('aria-label') === fallback.label) {
+      if (fallback.element === aside && fallback.label === this.asideLabel) return;
+      fallback.element.removeAttribute('aria-label');
+    }
+    this.asideFallback = undefined;
+    if (
+      aside &&
+      !aside.hasAttribute('aria-label') &&
+      !aside.getAttribute('aria-labelledby')?.trim() &&
+      this.asideLabel
+    ) {
+      aside.setAttribute('aria-label', this.asideLabel);
+      this.asideFallback = { element: aside, label: this.asideLabel };
+    }
+  }
 
   private readonly skipToMain = (event: MouseEvent): void => {
     const main = this.authoredMain ?? this.main;
@@ -192,7 +245,10 @@ export class KiAppShell {
   protected onDrawerClose(event: CustomEvent): void {
     if (event.composedPath()[0] !== this.drawer) return;
     queueMicrotask(() => {
-      if (!event.defaultPrevented && !this.drawer?.open) this.drawerOpen = false;
+      if (event.defaultPrevented || this.drawer?.open) return;
+      this.drawerOpen = false;
+      if (this.restoreResizeFocus && this.trigger) focusThroughShadow(this.trigger);
+      this.restoreResizeFocus = false;
     });
   }
 
@@ -225,6 +281,7 @@ export class KiAppShell {
     const breakpoint = CSS.supports('inline-size', `max(0px, ${length})`)
       ? length
       : DEFAULT_BREAKPOINT;
+    this.initialCompact ??= this.measureInitialWidth(breakpoint);
     const Header = this.plainHeader ? 'header' : 'div';
     const Aside = this.nativeAside ? 'div' : 'aside';
     return (
@@ -271,13 +328,16 @@ export class KiAppShell {
                 expanded={this.drawerOpen}
                 aria-haspopup="dialog"
                 onClick={this.openNavigation}
+                ref={(trigger) => {
+                  this.trigger = trigger;
+                }}
               >
                 <ki-icon name="menu" />
               </ki-icon-button>
             )}
             <Header class="header-content">
               <slot name="header" onSlotchange={this.syncSlots}>
-                <ki-top-nav variant="app-bar" scrollBehavior="none" />
+                <ki-top-nav class="fallback-header" variant="app-bar" scrollBehavior="none" />
               </slot>
             </Header>
           </div>

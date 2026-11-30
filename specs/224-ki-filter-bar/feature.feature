@@ -44,10 +44,10 @@ Feature: ki-filter-bar edits filters for a data view
 
   # S7
   Scenario: Narrow layouts keep every control available
-    Given a bar with search, several menus, time ranges and applied filters
+    Given a bar with search, several menus, twelve time ranges and applied filters
     When the surrounding column becomes narrow
     Then the controls wrap within the column
-    And the user can still open each filter menu
+    And the user can still open each filter menu and choose any time range
 
   # S8
   Scenario: Search edits report the whole filter state
@@ -61,3 +61,10 @@ Feature: ki-filter-bar edits filters for a data view
     When the user removes "Failed"
     Then "Succeeded" remains applied
     And the menu shows only that choice checked
+
+  # S10
+  Scenario: Application updates resolve against the latest filter choices
+    Given a data view with a filter bar
+    When the application updates its filter choices and selections
+    Then the bar exposes the same resolved selections to the application and the user
+    And the bar emits no user change event

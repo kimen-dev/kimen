@@ -123,3 +123,9 @@ Feature: Chips expose filters, picked values and contextual actions
     When the user selects it
     Then it changes from small button corners to a pill
     And its fill and ink match a selected secondary toggle
+
+  # S19
+  Scenario: An application names the remove action in full
+    Given a removable chip for "Luis" with a localized remove action name
+    When assistive technology inspects the action
+    Then it exposes the full localized name once

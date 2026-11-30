@@ -29,3 +29,5 @@
 `updateRuns` is the application's data filter and returns the number of matches. Clearing restores an empty search and the first time range.
 
 In HTML and guarded specs, provide the same data in the `filters`, `time-ranges` and `value` attributes as JSON strings.
+
+Five or fewer time ranges use a segmented track. Use the same options format for longer lists, which render as a select.

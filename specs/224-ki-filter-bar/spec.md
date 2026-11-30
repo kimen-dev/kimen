@@ -5,9 +5,9 @@ Use spec 224 for the search, filters and active choices of a data view.
 ## Public API
 
 - Set `filters` to an array of `{ key, label, options, multiple? }` definitions, with options shaped as `{ value, label }`.
-- Set `timeRanges` to an array of `{ value, label }`. Its first choice is the default.
+- Set `timeRanges` to an array of `{ value, label }`. Its first choice is the default. Up to five choices appear in a segmented track. Six or more use a select.
 - Set `value` to an object with `search`, `timeRange` and an entry per selected menu. The two built-in keys are reserved. Single-choice values are strings and multi-choice values are arrays of strings. The public value and each `ki-filter-change` detail expose the complete current state. Application writes are silent.
-- The `filters`, `time-ranges` and `value` attributes accept JSON strings so HTML and guarded specs can describe filter state using string props. JavaScript consumers can use the typed properties. Malformed input and unknown options are ignored.
+- The `filters`, `time-ranges` and `value` attributes accept JSON strings so HTML and guarded specs can describe filter state using string props. JavaScript consumers can use the typed properties. Malformed input and unknown options are ignored. Guarded actions carry the live state as a bounded JSON string in `data.value`.
 - Set `results` to the count computed by the application. `results-label` interpolates `{count}`. The search landmark, search field, applied group, range, clear and remove actions have overridable labels. `remove-label` interpolates `{label}`.
 - The controls and applied summary wrap within the available width. The first time range represents the unfiltered state, so it has no chip.
 
@@ -17,12 +17,12 @@ The card's icon-only view control becomes a named time range segment group for t
 
 | Part | Source |
 | --- | --- |
-| Surface and separator | `ki-card` surface, edge and corner |
+| Surface and separator | `ki-card` surface, edge and corner with a 16px onmars inset |
 | Search | `ki-input` sm with its accessible label visually hidden |
 | Menu triggers | `ki-button` outline sm with a trailing chevron |
 | Floating choices | `ki-menu` checkbox and radio items |
 | Applied filters | `ki-chip-group` input with removable `ki-chip` items |
-| Time range | `ki-segmented-control` sm |
+| Time range | `ki-segmented-control` sm for up to five choices and `ki-select` sm for longer lists |
 | Clear action | `ki-button` quaternary sm |
 | Result count | Body typography and supporting ink |
 
@@ -30,7 +30,7 @@ The card's icon-only view control becomes a named time range segment group for t
 
 | Family | Scenarios | Justification if N/A |
 | --- | --- | --- |
-| Core behavior | S1, S5, S7, S8, S9 | |
+| Core behavior | S1, S5, S7, S8, S9, S10 | |
 | Keyboard path | S2, S4, S5 | |
 | Assistive-tech outcome | S3, S4 | |
 | Form participation | N/A | The bar edits a live data view and submits no form value. |
@@ -85,10 +85,10 @@ Feature: ki-filter-bar edits filters for a data view
 
   # S7
   Scenario: Narrow layouts keep every control available
-    Given a bar with search, several menus, time ranges and applied filters
+    Given a bar with search, several menus, twelve time ranges and applied filters
     When the surrounding column becomes narrow
     Then the controls wrap within the column
-    And the user can still open each filter menu
+    And the user can still open each filter menu and choose any time range
 
   # S8
   Scenario: Search edits report the whole filter state
@@ -102,4 +102,11 @@ Feature: ki-filter-bar edits filters for a data view
     When the user removes "Failed"
     Then "Succeeded" remains applied
     And the menu shows only that choice checked
+
+  # S10
+  Scenario: Application updates resolve against the latest filter choices
+    Given a data view with a filter bar
+    When the application updates its filter choices and selections
+    Then the bar exposes the same resolved selections to the application and the user
+    And the bar emits no user change event
 ```

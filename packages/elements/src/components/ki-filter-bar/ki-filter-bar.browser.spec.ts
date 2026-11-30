@@ -145,9 +145,35 @@ it('S6 inherits a reassigned card surface token', async () => {
   }
 });
 
+it('S6 gives the onmars card a 16px inset on both axes', async () => {
+  const { bar } = mount();
+  bar.setAttribute('data-ki-theme', 'onmars');
+  await expect.element(search()).toBeVisible();
+  const surface = bar.shadowRoot?.querySelector('[part="bar"]');
+  if (!surface) throw new Error('Filter card did not render');
+  const paint = getComputedStyle(surface);
+  const rootFont = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+  expect(Number.parseFloat(paint.paddingBlockStart)).toBeCloseTo(rootFont);
+  expect(Number.parseFloat(paint.paddingInlineStart)).toBeCloseTo(rootFont);
+});
+
 it('S7 wraps the rows without obscuring an anchored menu', async () => {
   const { bar } = mount({ owner: 'ana', status: ['failed'] });
+  await expect.element(page.getByRole('radio', { name: 'Any time' })).toBeVisible();
+  bar.timeRanges = [
+    ...ranges,
+    ...Array.from({ length: 10 }, (_, index) => ({
+      value: `range-${String(index)}`,
+      label: `Range ${String(index)}`,
+    })),
+  ];
   bar.style.inlineSize = '245px';
+  const rangePicker = page.getByRole('combobox', { name: 'Time range' });
+  await expect.element(rangePicker).toBeVisible();
+  await rangePicker.click();
+  await page.getByRole('option', { name: 'Range 9', exact: true }).click();
+  await expect.element(rangePicker).toHaveTextContent('Range 9');
+  expect(bar.value?.timeRange).toBe('range-9');
   await expect.element(statusMenu()).toBeVisible();
   await expect.poll(() => bar.scrollWidth).toBeLessThanOrEqual(245);
   for (const [name, role, option] of [
@@ -173,4 +199,50 @@ it('S9 removes one checked choice from a multi-select filter', async () => {
   await statusMenu().click();
   await expect.element(page.getByRole('menuitemcheckbox', { name: 'Succeeded' })).toBeChecked();
   await expect.element(page.getByRole('menuitemcheckbox', { name: 'Failed' })).not.toBeChecked();
+});
+
+it.each([true, false])(
+  'S10 reconciles value and filter definitions in either order (%s)',
+  async (valueFirst) => {
+    const bar = document.createElement('ki-filter-bar');
+    fixture.append(bar);
+    await expect.element(search()).toBeVisible();
+    const definitions = JSON.stringify(menus);
+    if (valueFirst) bar.setAttribute('value', '{"status":"failed"}');
+    else bar.setAttribute('filters', definitions);
+    if (valueFirst) bar.setAttribute('filters', definitions);
+    else bar.setAttribute('value', '{"status":"failed"}');
+
+    await statusMenu().click();
+    await expect.element(page.getByRole('menuitemcheckbox', { name: 'Failed' })).toBeChecked();
+    expect(bar.value).toEqual({ status: ['failed'], search: '', timeRange: '' });
+  },
+);
+
+it('S10 exposes the same normalized snapshot through the property, control and event', async () => {
+  const { bar, lastValue, changed } = mount();
+  await expect.element(search()).toBeVisible();
+  bar.value = { search: 'logs' };
+
+  await expect.element(search()).toHaveValue('logs');
+  await expect.element(page.getByRole('radio', { name: 'Any time' })).toBeChecked();
+  expect(bar.value).toEqual({ search: 'logs', timeRange: 'all' });
+  expect(changed).not.toHaveBeenCalled();
+
+  await search().fill('disk quota');
+  expect(lastValue()).toEqual(bar.value);
+});
+
+it('S4 preserves the full localized remove name template', async () => {
+  const { bar } = mount({ status: ['failed'] });
+  bar.removeLabel = '{label} entfernen';
+
+  await expect
+    .element(
+      page.getByRole('button', {
+        name: 'Status: Failed entfernen',
+        exact: true,
+      }),
+    )
+    .toBeVisible();
 });

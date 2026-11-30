@@ -1,7 +1,7 @@
-import '../../../icons/chevron-down.js';
 import '../../../icons/search.js';
-import { Component, Event, h, Prop, Watch } from '@stencil/core';
+import { Component, Event, h, Prop, State, Watch } from '@stencil/core';
 import { focusThroughShadow } from '../../utils/shadow-focus';
+import { focusAfterChipRemoval, isChip, parentChipGroup } from '../ki-chip/ki-chip.dom';
 import type { KiMenuSelectDetail } from '../ki-menu/ki-menu';
 import {
   isSelected,
@@ -13,6 +13,25 @@ import {
   readFilters,
   readOptions,
 } from './ki-filter-bar.state';
+
+const SEGMENT_LIMIT = 5;
+
+// Stencil eagerly wires literal JSX tags into the direct registration entry.
+// These tags register through their own modules only when a configuration needs them.
+const Menu = 'ki-menu';
+const MenuItem = 'ki-menu-item';
+const Segment = 'ki-segment';
+const SegmentedControl = 'ki-segmented-control';
+const Select = 'ki-select';
+const Option = 'ki-option';
+const Chip = 'ki-chip';
+const ChipGroup = 'ki-chip-group';
+const Button = 'ki-button';
+
+function register(module: object): void {
+  const { defineCustomElement } = module as { defineCustomElement?: () => void };
+  defineCustomElement?.();
+}
 
 interface EventEmitter<T> {
   emit(detail: T): CustomEvent<T>;
@@ -46,14 +65,20 @@ export class KiFilterBar {
   /** JSON array of menu definitions: key, label, options (value and label), and optional multiple. */
   @Prop({ attribute: 'filters' }) filtersJson?: string;
 
-  /** Segmented time choices. The first is the unfiltered range. */
+  /** Time choices. Up to five use a segmented track. The first is the unfiltered range. */
   @Prop({ attribute: null }) timeRanges?: readonly KiFilterOption[];
 
   /** JSON array of time-range choices with value and label. */
   @Prop({ attribute: 'time-ranges' }) timeRangesJson?: string;
 
-  /** Applied search, timeRange and menu values. User edits replace this snapshot. */
-  @Prop({ attribute: null, mutable: true }) value: KiFilterValue | undefined;
+  /** Applied search, timeRange and menu values. Reads resolve against the latest choices. */
+  @Prop({ attribute: null, mutable: true }) get value(): KiFilterValue | undefined {
+    return this.snapshot();
+  }
+
+  set value(value: KiFilterValue | undefined) {
+    this.authoredValue = value;
+  }
 
   /** Initial or programmatic filter state as a JSON object. */
   @Prop({ attribute: 'value' }) valueJson?: string;
@@ -89,7 +114,10 @@ export class KiFilterBar {
   @Event({ eventName: 'ki-filter-change', cancelable: false })
   filterChange!: EventEmitter<{ value: KiFilterState }>;
 
+  @State() private authoredValue: KiFilterValue | string | undefined;
+
   private search: HTMLKiInputElement | undefined;
+  private menuGlyphReady = false;
 
   private get menus(): KiFilterDefinition[] {
     return readFilters(this.filters ?? this.filtersJson);
@@ -99,26 +127,73 @@ export class KiFilterBar {
     return readOptions(this.timeRanges ?? this.timeRangesJson);
   }
 
-  componentWillLoad(): void {
-    this.value = this.snapshot();
+  componentWillRender(): Promise<void> | void {
+    const menus = this.menus;
+    const ranges = this.ranges;
+    const hasApplied = this.applied(this.snapshot(), menus, ranges).length > 0;
+    const pending: Promise<unknown>[] = [];
+    if ((menus.length || hasApplied) && !customElements.get(Button)) {
+      pending.push(import('../ki-button/ki-button').then(register));
+    }
+    if (menus.length) {
+      if (!customElements.get(Menu)) pending.push(import('../ki-menu/ki-menu').then(register));
+      if (!customElements.get(MenuItem)) {
+        pending.push(import('../ki-menu-item/ki-menu-item').then(register));
+      }
+      if (!this.menuGlyphReady) {
+        pending.push(
+          import('../../../icons/chevron-down.js').then(() => {
+            this.menuGlyphReady = true;
+          }),
+        );
+      }
+    }
+    if (ranges.length > SEGMENT_LIMIT) {
+      if (!customElements.get(Select))
+        pending.push(import('../ki-select/ki-select').then(register));
+      if (!customElements.get(Option))
+        pending.push(import('../ki-option/ki-option').then(register));
+    } else if (ranges.length) {
+      if (!customElements.get(SegmentedControl)) {
+        pending.push(import('../ki-segmented-control/ki-segmented-control').then(register));
+      }
+      if (!customElements.get(Segment))
+        pending.push(import('../ki-segment/ki-segment').then(register));
+    }
+    if (hasApplied) {
+      if (!customElements.get(ChipGroup))
+        pending.push(import('../ki-chip-group/ki-chip-group').then(register));
+      if (!customElements.get(Chip)) pending.push(import('../ki-chip/ki-chip').then(register));
+    }
+    if (pending.length) {
+      return Promise.all(pending).then(() => {
+        const updatedMenus = this.menus;
+        const updatedRanges = this.ranges;
+        if (
+          menus.length !== updatedMenus.length ||
+          ranges.length !== updatedRanges.length ||
+          hasApplied !== this.applied(this.snapshot(), updatedMenus, updatedRanges).length > 0
+        ) {
+          return this.componentWillRender();
+        }
+      });
+    }
   }
 
   @Watch('valueJson')
   protected readValueAttribute(value: string | undefined): void {
-    this.value = normalizeFilterState(value, this.menus, this.ranges);
+    this.authoredValue = value;
   }
 
   private snapshot(): KiFilterState {
-    return normalizeFilterState(this.value ?? this.valueJson, this.menus, this.ranges);
+    return normalizeFilterState(this.authoredValue ?? this.valueJson, this.menus, this.ranges);
   }
 
   private write(next: KiFilterValue): void {
-    const menus = this.menus;
-    const ranges = this.ranges;
-    const value = normalizeFilterState(next, menus, ranges);
+    const value = normalizeFilterState(next, this.menus, this.ranges);
     if (JSON.stringify(value) === JSON.stringify(this.snapshot())) return;
-    this.value = value;
-    this.filterChange.emit({ value: normalizeFilterState(value, menus, ranges) });
+    this.authoredValue = value;
+    this.filterChange.emit({ value: this.snapshot() });
   }
 
   private readonly onSearch = (event: InputEvent): void => {
@@ -129,6 +204,11 @@ export class KiFilterBar {
 
   private readonly onRange = (event: CustomEvent<{ value: string }>): void => {
     this.write({ ...this.snapshot(), timeRange: event.detail.value });
+  };
+
+  private readonly onSelectRange = (event: Event): void => {
+    const select = event.currentTarget as HTMLKiSelectElement;
+    this.write({ ...this.snapshot(), timeRange: select.value });
   };
 
   private select(filter: KiFilterDefinition, detail: KiMenuSelectDetail): void {
@@ -147,10 +227,11 @@ export class KiFilterBar {
     // Chip normally removes itself. This list is owned by Stencil's render.
     event.preventDefault();
     const current = event.currentTarget as HTMLKiChipElement;
-    const next =
-      current.nextElementSibling?.shadowRoot?.querySelector<HTMLElement>('[part="remove"]');
-    if (next) next.focus();
-    else if (this.search) focusThroughShadow(this.search);
+    const group = parentChipGroup(current);
+    if (group) {
+      const siblings = Array.from(group.children).filter(isChip);
+      focusAfterChipRemoval(group, siblings, siblings.indexOf(current));
+    }
     const state = this.snapshot();
     const selected = choice(state, chip.key);
     this.write({
@@ -187,7 +268,7 @@ export class KiFilterBar {
   render() {
     const menus = this.menus;
     const ranges = this.ranges;
-    const state = normalizeFilterState(this.value ?? this.valueJson, menus, ranges);
+    const state = normalizeFilterState(this.authoredValue ?? this.valueJson, menus, ranges);
     const applied = this.applied(state, menus, ranges);
     const count = this.results;
     const hasCount = typeof count === 'number' && Number.isFinite(count) && count >= 0;
@@ -213,75 +294,88 @@ export class KiFilterBar {
             const id = `filter-${String(index)}`;
             return (
               <div class="filter" key={menu.key}>
-                <ki-button id={id} type="button" size="sm" variant="outline">
+                <Button id={id} type="button" size="sm" variant="outline">
                   {menu.label}
                   <ki-icon slot="end" name="chevron-down" size="sm" />
-                </ki-button>
-                <ki-menu
+                </Button>
+                <Menu
                   anchor={id}
                   onKi-select={(event) => {
                     this.select(menu, event.detail);
                   }}
                 >
                   {menu.options.map((option) => (
-                    <ki-menu-item
+                    <MenuItem
                       key={option.value}
                       value={option.value}
                       type={menu.multiple ? 'checkbox' : 'radio'}
                       checked={isSelected(choice(state, menu.key), option.value)}
                     >
                       {option.label}
-                    </ki-menu-item>
+                    </MenuItem>
                   ))}
-                </ki-menu>
+                </Menu>
               </div>
             );
           })}
-          {ranges.length > 0 && (
-            <ki-segmented-control
+          {ranges.length > SEGMENT_LIMIT && (
+            <Select
+              size="sm"
+              label={this.timeRangeLabel}
+              value={state.timeRange}
+              onChange={this.onSelectRange}
+            >
+              {ranges.map((range) => (
+                <Option key={range.value} value={range.value}>
+                  {range.label}
+                </Option>
+              ))}
+            </Select>
+          )}
+          {ranges.length > 0 && ranges.length <= SEGMENT_LIMIT && (
+            <SegmentedControl
               size="sm"
               label={this.timeRangeLabel}
               value={state.timeRange}
               onKi-change={this.onRange}
             >
               {ranges.map((range) => (
-                <ki-segment key={range.value} value={range.value}>
+                <Segment key={range.value} value={range.value}>
                   {range.label}
-                </ki-segment>
+                </Segment>
               ))}
-            </ki-segmented-control>
+            </SegmentedControl>
           )}
         </div>
         <div part="applied" class={{ empty: !applied.length && !hasCount }}>
           {applied.length > 0 && [
-            <ki-chip-group key="chips" label={this.appliedLabel} type="input">
+            <ChipGroup
+              key="chips"
+              label={this.appliedLabel}
+              type="input"
+              focusTarget="filter-search"
+            >
               {applied.map((chip) => {
                 const key = JSON.stringify([chip.key, chip.value]);
                 return (
-                  <ki-chip
+                  <Chip
                     key={key}
                     value={key}
                     size="sm"
                     removable={true}
-                    removeLabel={this.removeLabel.replaceAll('{label}', () => chip.label)}
+                    removeAriaLabel={this.removeLabel.replaceAll('{label}', () => chip.label)}
                     onKi-remove={(event) => {
                       this.remove(event, chip);
                     }}
                   >
                     {chip.label}
-                  </ki-chip>
+                  </Chip>
                 );
               })}
-            </ki-chip-group>,
-            <ki-button
-              key="clear"
-              type="button"
-              size="sm"
-              variant="quaternary"
-              onClick={this.clear}
-            >
+            </ChipGroup>,
+            <Button key="clear" type="button" size="sm" variant="quaternary" onClick={this.clear}>
               {this.clearLabel}
-            </ki-button>,
+            </Button>,
           ]}
           <span part="results" role="status">
             {hasCount ? this.resultsLabel.replaceAll('{count}', String(Math.floor(count))) : ''}

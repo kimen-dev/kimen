@@ -1,0 +1,9 @@
+{
+  "ki": {
+    "app-shell": {
+      "fallback-header-height": {
+        "$value": "{ki.app-bar.height}"
+      }
+    }
+  }
+}

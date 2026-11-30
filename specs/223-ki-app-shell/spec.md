@@ -24,6 +24,8 @@ The reflected sidebar state, its event, mobile and static skip slots, and label 
 | Main and aside | Base page surface, `ki-card` hairline, display typography for page headings |
 | Skip action | Native anchor using `ki-link` ink and the standard focus ring |
 
+The built-in onmars top bar uses the 56px shell header height. The skip action uses the link tokens for its color, type and pointer states. When an authored aside has no accessible name of its own, the shell supplies its `aside-label`.
+
 ## Scenario family coverage
 
 | Family | Scenarios | Justification if N/A |

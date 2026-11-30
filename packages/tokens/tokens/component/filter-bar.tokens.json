@@ -20,7 +20,7 @@
       },
       "padding-block": {
         "$type": "dimension",
-        "$value": "{ki.space.xl}",
+        "$value": "{ki.space.3xl}",
         "$description": "Block inset."
       },
       "padding-inline": {

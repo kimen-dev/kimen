@@ -16,6 +16,11 @@
         "$value": "{ki.card.border-color}",
         "$description": "Region divider."
       },
+      "fallback-header-height": {
+        "$type": "dimension",
+        "$value": "{ki.app-shell.header.height}",
+        "$description": "Built-in top bar height."
+      },
       "header": {
         "height": {
           "$type": "dimension",

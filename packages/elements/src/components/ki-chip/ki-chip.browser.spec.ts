@@ -206,3 +206,11 @@ it('keeps the check and boundary in forced colors', async ({ skip }) => {
     await media.emulateForcedColors(null);
   }
 });
+
+it('S19 uses the explicitly named remove action without appending the chip label', async () => {
+  fixture.innerHTML =
+    '<ki-chip type="input" removable remove-aria-label="Luis entfernen">Luis</ki-chip>';
+  await expect
+    .element(page.getByRole('button', { name: 'Luis entfernen', exact: true }))
+    .toBeVisible();
+});

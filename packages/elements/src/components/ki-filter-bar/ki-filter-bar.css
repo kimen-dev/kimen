@@ -25,6 +25,7 @@
 
 ki-input,
 ki-segmented-control,
+ki-select,
 .filter,
 ki-chip-group {
   min-inline-size: 0;
@@ -35,8 +36,13 @@ ki-input {
   inline-size: min(100%, calc(5 * var(--ki-button-md-height)));
 }
 
-ki-segmented-control {
+ki-segmented-control,
+ki-select {
   margin-inline-start: auto;
+}
+
+ki-segmented-control::part(track) {
+  flex-wrap: wrap;
 }
 
 [part="applied"]:not(.empty) {
