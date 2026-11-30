@@ -377,6 +377,24 @@ it('S7 focuses a slotted field, wraps Tab and restores the trigger on Escape', a
   await expect.element(trigger).toHaveFocus();
 });
 
+it('S7 enters a forwarded field and wraps at both ends of the forwarded slot', async () => {
+  const wrapper = document.createElement('div');
+  wrapper.innerHTML = '<input slot="field" aria-label="Forwarded field">';
+  const root = wrapper.attachShadow({ mode: 'open' });
+  root.innerHTML = `<ki-drawer heading="Edit incident"><slot name="field"></slot></ki-drawer>`;
+  fixture.append(wrapper);
+  const drawer = root.querySelector('ki-drawer') as Drawer;
+
+  await open(drawer);
+
+  const field = page.getByRole('textbox', { name: 'Forwarded field' });
+  await expect.element(field).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(closeButton()).toHaveFocus();
+  await userEvent.tab({ shift: true });
+  await expect.element(field).toHaveFocus();
+});
+
 it('S7 honors an autofocus footer action on an initially open drawer', async () => {
   mount({ open: '' }, '<button slot="footer" type="button" autofocus tabindex="0">Cancel</button>');
 
