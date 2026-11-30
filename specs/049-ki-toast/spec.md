@@ -1,6 +1,6 @@
 # Feature Specification: ki-toast and ki-toaster
 
-**2026-11-30 founder amendment (Y9).** The dismiss control uses quaternary paint and its glyph keeps the toast’s dismiss ink.
+**2026-11-30 founder amendment (Y9).** The dismiss control matches a quaternary icon button's fill, border and shadow at rest and on hover. Its glyph keeps the toast's dismiss ink.
 
 **2026-11-27 founder decision (F4).** The gate-driven.dev integrator report led to one boolean attribute rule. An absent attribute uses the property default. A present attribute is true unless its value is exactly `"false"`.
 
@@ -549,7 +549,7 @@ Feature: Toast
   Scenario: The toast dismiss control uses quaternary paint
     Given a dismissible toast beside a quaternary icon button
     When the person compares the controls at rest and while hovering each one
-    Then both controls use the same foreground, fill, border and shadow at each state
+    Then both controls use the same fill, border and shadow at each state, and the dismiss glyph keeps the toast's dismiss ink.
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*

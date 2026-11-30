@@ -337,4 +337,4 @@ Feature: Toast
   Scenario: The toast dismiss control uses quaternary paint
     Given a dismissible toast beside a quaternary icon button
     When the person compares the controls at rest and while hovering each one
-    Then both controls use the same foreground, fill, border and shadow at each state
+    Then both controls use the same fill, border and shadow at each state, and the dismiss glyph keeps the toast's dismiss ink.
