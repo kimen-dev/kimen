@@ -36,7 +36,7 @@ export default [
   {
     name: 'native anchor button stylesheet',
     path: 'css/anchor-button.css',
-    limit: '1700 B',
+    limit: '1691 B',
   },
   {
     name: 'core tokens stylesheet',

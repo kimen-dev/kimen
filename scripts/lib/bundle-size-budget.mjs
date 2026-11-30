@@ -231,6 +231,19 @@ const ENGINE_FIXES_071_SHARED_DELTAS = {
   mcpAppsData: { gzip: 80 },
 };
 
+// Lot Z combines the eight 0.7.2 lots. These are the overruns left after the
+// component allowances, with 64 B of CI compression margin per raised limit.
+// Gzip uses Node's bundled zlib 1.3.1. The merged page contract measures
+// 397 B Brotli, so it needs less than the sum of the separate CSS allowances.
+const INTEGRATOR_072_SHARED_DELTAS = {
+  mcpApps: { raw: 50, gzip: 160, brotli: 246 },
+  mcpAppsData: { raw: 84, gzip: 122, brotli: 102 },
+  mcpAppsForm: { raw: 106, gzip: 184, brotli: 108 },
+  mcpServer: { raw: 12_651, brotli: 1_149 },
+  genuiHost: { raw: 37 },
+  tokenStylesheets: { base: -22 },
+};
+
 export function deriveBundleSizeBudgets(components) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -250,6 +263,7 @@ export function deriveBundleSizeBudgets(components) {
     ONMARS_ESSENCE_SHARED_DELTAS,
     FORM_DISABLED_STATE_SHARED_DELTAS,
     ENGINE_FIXES_071_SHARED_DELTAS,
+    INTEGRATOR_072_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
