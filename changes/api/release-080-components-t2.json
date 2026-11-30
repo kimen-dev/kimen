@@ -1,0 +1,18 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "37040b311ced71003a34c5c19cc88e32045cde855403b88b16d9ef15404b043e",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "815811d7259120bcfa222b40bd5c7b925250a44864d958cdb7d7191b6b66c57c",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "d3ca2393cd00736af68574b7ae6f0e2c910fe030eb7fb9409676ac3f86ca510c",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "3f1f3a43047763b729b5d760a5fae04d694bf9e2ed074b5d09a90f4e87bfe7f5"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Refresh the integrated chart and meter API after the reviewed lot updates.",
+  "release": "major",
+  "schemaVersion": 2
+}

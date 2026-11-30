@@ -1065,6 +1065,7 @@ export const catalogStructure: Catalog = {
     "ki-data-table": {
       "actionDetails": {
         "ki-bulk-action": {"action":{"type":"string","maxLength":128},"keys":{"type":"string","maxLength":128,"maxItems":100}},
+        "ki-query-change": {"q":{"type":"string","maxLength":1024},"filters":{"type":"string","maxLength":128,"maxItems":100},"sort":{"type":"object","nullable":true,"fields":{"key":{"type":"string","maxLength":128},"direction":{"type":"string","maxLength":10,"values":["ascending","descending"]}}},"page":{"type":"positive-integer"}},
         "ki-row-action": {"action":{"type":"string","maxLength":128},"key":{"type":"string","maxLength":128}},
         "ki-row-activate": {"key":{"type":"string","maxLength":128}},
         "ki-selection-change": {"keys":{"type":"string","maxLength":128,"maxItems":100}}
