@@ -5,5 +5,38 @@
   "pointer": {
     "hoverWitness": true
   },
-  "catalog": true
+  "catalog": true,
+  "sizeBudget": {
+    "mcpApps": {
+      "raw": 7429,
+      "gzip": 1527,
+      "brotli": 1165
+    },
+    "mcpAppsData": {
+      "raw": 454,
+      "gzip": 72,
+      "brotli": 75
+    },
+    "mcpAppsForm": {
+      "raw": 454,
+      "gzip": 74
+    },
+    "mcpServer": {
+      "raw": 11043,
+      "gzip": 2168,
+      "brotli": 1811
+    },
+    "genuiHost": {
+      "raw": 507,
+      "gzip": 67,
+      "brotli": 75
+    },
+    "tokenStylesheets": {
+      "onmars": 59
+    },
+    "fullSheetPages": {
+      "button": 48,
+      "tenComponents": 48
+    }
+  }
 }

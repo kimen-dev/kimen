@@ -8,5 +8,39 @@
   "catalog": true,
   "budgetGroup": {
     "members": ["ki-description-list", "ki-description"]
+  },
+  "sizeBudget": {
+    "mcpApps": {
+      "raw": 4958,
+      "gzip": 979,
+      "brotli": 598
+    },
+    "mcpAppsData": {
+      "raw": 787,
+      "gzip": 109,
+      "brotli": 2
+    },
+    "mcpAppsForm": {
+      "raw": 787,
+      "gzip": 114,
+      "brotli": 165
+    },
+    "mcpServer": {
+      "raw": 8720,
+      "gzip": 1732,
+      "brotli": 889
+    },
+    "genuiHost": {
+      "raw": 522,
+      "gzip": 59,
+      "brotli": 33
+    },
+    "tokenStylesheets": {
+      "onmars": 87
+    },
+    "fullSheetPages": {
+      "button": 69,
+      "tenComponents": 69
+    }
   }
 }

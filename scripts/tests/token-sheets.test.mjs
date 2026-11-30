@@ -302,7 +302,7 @@ test('S10 the size gate measures the approved budgets of the split', async () =>
   const configPath = fileURLToPath(new URL('packages/tokens/.size-limit.mjs', root));
   const { default: entries } = await import(configPath);
   const limitOf = (name) => entries.find((entry) => entry.name === name)?.limit;
-  assert.equal(limitOf('onmars tokens stylesheet'), '20173 B');
+  assert.equal(limitOf('onmars tokens stylesheet'), '20501 B');
   assert.equal(limitOf('material3 tokens stylesheet'), '6652 B');
   assert.equal(limitOf('page contract stylesheet'), '400 B');
   assert.equal(limitOf('native anchor button stylesheet'), '1691 B');

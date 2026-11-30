@@ -5,5 +5,34 @@
   "pointer": {
     "hoverWitness": true
   },
-  "catalog": false
+  "catalog": false,
+  "sizeBudget": {
+    "mcpApps": {
+      "raw": 335,
+      "gzip": 57,
+      "brotli": 145
+    },
+    "mcpAppsData": {
+      "raw": 335,
+      "gzip": 59,
+      "brotli": 11
+    },
+    "mcpAppsForm": {
+      "raw": 335,
+      "gzip": 59,
+      "brotli": 137
+    },
+    "mcpServer": {
+      "raw": 3030,
+      "gzip": 538,
+      "brotli": 446
+    },
+    "tokenStylesheets": {
+      "onmars": 92
+    },
+    "fullSheetPages": {
+      "button": 34,
+      "tenComponents": 34
+    }
+  }
 }
