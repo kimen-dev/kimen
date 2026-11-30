@@ -60,3 +60,27 @@ describe('Sankey layout', () => {
     }
   });
 });
+
+it('keeps an isolated node inspectable at zero flow in its own column', () => {
+  const [a, b, isolated] = nodes;
+  if (!a || !b || !isolated) throw new Error('Missing fixture nodes');
+  const result = layout([a, b, { ...isolated, column: 2 }], links.slice(0, 1), 400, 200);
+  expect(result?.nodes.at(-1)).toMatchObject({ id: 'c', value: 0, size: 0, last: true });
+  expect(result?.nodes.at(-1)?.height).toBeGreaterThan(0);
+  expect(result?.links).toHaveLength(1);
+});
+
+it('counts additional inflow at an intermediate node in the original total', () => {
+  const [a, b, c] = nodes;
+  if (!a || !b || !c) throw new Error('Missing fixture nodes');
+  const result = layout(
+    [a, b, { ...c, column: 2 }],
+    [
+      { source: 'a', target: 'b', value: 100 },
+      { source: 'b', target: 'c', value: 200 },
+    ],
+    400,
+    200,
+  );
+  expect(result?.total).toBe(200);
+});

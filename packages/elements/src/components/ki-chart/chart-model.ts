@@ -1,4 +1,4 @@
-import { chartLimits } from './chart-contract';
+import { chartLimits, radarAxesMatch } from './chart-contract';
 import {
   prepareData,
   readDatum,
@@ -43,6 +43,7 @@ export interface ChartInputs {
   bins?: number | undefined;
   binWidth?: number | undefined;
   markers?: readonly ChartMarker[] | undefined;
+  axes?: readonly string[] | undefined;
   max?: number | undefined;
   nodes?: readonly ChartSankeyNode[] | undefined;
   links?: readonly ChartSankeyLink[] | undefined;
@@ -169,11 +170,12 @@ export function prepareChart(
   if (type === 'radar') {
     const max = input.max ?? 100;
     const { bands, series } = model;
+    const { axes } = input;
+    const byCategory = new Map(bands.map((band) => [band.category, band]));
     if (
       !Number.isFinite(max) ||
       max <= 0 ||
-      bands.length < 5 ||
-      bands.length > 8 ||
+      !radarAxesMatch(axes, byCategory.keys()) ||
       series.length < 2 ||
       series.length > 3 ||
       series.some(({ label }) => !label.trim()) ||
@@ -184,7 +186,7 @@ export function prepareChart(
     )
       return undefined;
     for (const band of bands) band.values.sort((a, b) => a.series.slot - b.series.slot);
-    return { ...model, radarMax: max };
+    return { ...model, bands: axes.flatMap((axis) => byCategory.get(axis) ?? []), radarMax: max };
   }
   return model;
 }

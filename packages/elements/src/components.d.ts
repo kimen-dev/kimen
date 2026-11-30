@@ -756,6 +756,11 @@ export namespace Components {
      */
     interface KiChart {
         /**
+          * Ordered radar score names. List each of the five to eight x categories once.
+          * @catalogStructured chart-axes
+         */
+        "axes"?: readonly string[];
+        /**
           * Positive histogram interval width. Takes precedence over bins.
          */
         "binWidth"?: number;
@@ -8359,6 +8364,11 @@ declare namespace LocalJSX {
      * @catalogAction ki-select
      */
     interface KiChart {
+        /**
+          * Ordered radar score names. List each of the five to eight x categories once.
+          * @catalogStructured chart-axes
+         */
+        "axes"?: readonly string[];
         /**
           * Positive histogram interval width. Takes precedence over bins.
          */

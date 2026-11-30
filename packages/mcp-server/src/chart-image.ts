@@ -21,7 +21,7 @@ import type {
 import { chartPalette } from './generated/chart-palette.js';
 
 const STYLE =
-  '.tick,.direct{fill:#4d4d4d;font-size:12px}.total{font-weight:bold;font-size:22px}.grid{stroke:#ddd}.axis{stroke:#999}.line{fill:none;stroke-width:2}.area{opacity:.14}.marker,.slice{stroke:white;stroke-width:2}.forced-label,.hatch,.flow-hit{display:none}.radar-ring{fill:none}.flow{fill-opacity:.28}.flow-highlight{fill-opacity:.56}.chart-halo{paint-order:stroke;stroke:white;stroke-width:2}.reference{stroke:#4d4d4d;stroke-dasharray:4 3}';
+  '.tick,.direct{fill:#4d4d4d;font-size:12px}.total{font-weight:bold;font-size:22px}.grid{stroke:#ddd}.axis{stroke:#999}.line{fill:none;stroke-width:2}.area{opacity:.14}.marker,.slice{stroke:white;stroke-width:2}.forced-label,.hatch,.flow-hit,.flow-route{display:none}.radar-ring{fill:none}.flow{fill-opacity:.28}.flow-highlight{fill-opacity:.56}.chart-halo{paint-order:stroke;stroke:white;stroke-width:2}.reference{stroke:#4d4d4d;stroke-dasharray:4 3}';
 
 const xmlEntities: Readonly<Record<string, string>> = {
   '&': '&amp;',
@@ -70,7 +70,7 @@ function chartImage(props: ChartProps): string | undefined {
   const input = {
     type,
     ...Object.fromEntries(
-      ['x', 'y', 'color', 'line', 'domain', 'markers', 'nodes', 'links'].map((name) => [
+      ['x', 'y', 'color', 'line', 'domain', 'markers', 'axes', 'nodes', 'links'].map((name) => [
         name,
         read(props[name]),
       ]),

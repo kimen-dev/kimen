@@ -13,8 +13,8 @@
 - Funnel uses category and measure channels, with stage order taken from first appearance. Nonnegative amounts use a zero baseline. It shows the share of the first stage and conversion from the previous stage. A zero denominator has no percentage. The stage highlight uses the existing highlight prop.
 - Histogram takes raw quantitative x values. The engine counts values in equal-width intervals, including the final upper edge. Set `bins` (1–100, default 10) or `bin-width`, with width taking precedence. A fixed `domain` is an increasing pair of endpoints and excludes outside measurements. The last interval may be shorter when width does not divide the range. Explicit widths that need more than 100 intervals are invalid. Optional `markers` annotate reference values and appear in View data.
 - Combo takes category x, quantitative y and a required `line` with a field and label. Both measurements inherit the y unit and formatter, using one scale that includes zero. A missing line value leaves a gap. Repeated line observations in a category are averaged. Optional `stacked` and `color` apply to the bars, and an ungrouped bar uses the neutral palette slot.
-- Radar uses category x for score names, quantitative y for values and color for item names. This replaces a second axes list with the existing channels. It requires two or three named items across five to eight complete scores in the range from zero to `max` (default 100). Navigation follows the score order and reads the scores across all visible items.
-- Sankey takes `nodes` and `links` directly. Up to 64 nodes have unique IDs, names and nonnegative integer columns. Up to 200 positive links run to a later column. Nodes use the larger of their incoming and outgoing totals; links use one linear thickness scale. Navigation follows reading order through columns and includes flows and nodes. Flow shares use the total outgoing volume of source nodes. A highlight matches a node ID or label.
+- Radar uses category x for score names, quantitative y for values and color for item names. The required ordered `axes` list names each of the five to eight string categories once. It sets the spoke, table and keyboard order independently of row order. Two or three named items supply complete scores from zero to `max` (default 100).
+- Sankey takes `nodes` and `links` directly. Up to 64 nodes have unique IDs, names and nonnegative integer columns. Up to 200 positive links run to a later column. Nodes use the larger of their incoming and outgoing totals; links use one linear thickness scale. Navigation follows reading order through columns and includes flows and nodes. Flow shares use the total volume introduced at all nodes, including additions downstream. Isolated nodes remain inspectable with a zero-flow marker. A highlight matches a node ID or label and uses a route pattern in forced colours.
 - Structured settings are properties on the element and closed records or bounded arrays in the guarded contract. Computed labels use overridable label props. The added types use the shared chart frame, tooltip, data disclosure, keyboard model and static SVG render path.
 
 ## Derived from
@@ -136,9 +136,9 @@ Feature: Read and select chart values
 
   # S18
   Scenario: Compare item scores by dimension
-    Given two models with five scores each on a scale from 0 to 100
-    When the reader moves to a score with the keyboard
-    Then the chart announces both models’ values for that score
+    Given two models with five complete scores in a declared axis order
+    When the reader moves to the next axis with the keyboard
+    Then the chart follows the declared order and announces both models’ scores
 
   # S19
   Scenario: Traverse Sankey nodes and flows

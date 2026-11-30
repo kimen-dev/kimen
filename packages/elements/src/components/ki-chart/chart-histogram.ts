@@ -1,11 +1,11 @@
 import { plotFrame, XTicks, YGrid } from './chart-axes';
 import { barPath } from './chart-bar';
-import { chartLimits } from './chart-contract';
+import { histogramScale } from './chart-contract';
 import { chartColor } from './chart-data';
 import type { PlotContext, PlotTarget } from './chart-layout';
 import { extent, linear } from './chart-math';
 import type { ChartPlot } from './chart-plot';
-import { svg } from './chart-svg';
+import { svg, type SvgNode } from './chart-svg';
 import type { ChartDomain, ChartMarker } from './chart-types';
 
 interface Bin {
@@ -32,30 +32,25 @@ export function histogramBins(
     else low -= delta;
     count = 1;
   }
-  const span = high - low;
-  if (binWidth !== undefined) {
-    if (!Number.isFinite(binWidth) || binWidth <= 0) return [];
-    const size = Number.isFinite(span) ? span / binWidth : high / binWidth - low / binWidth;
-    count = Math.max(1, Math.ceil(Number(size.toPrecision(15))));
-  }
-  if (!Number.isInteger(count) || count < 1 || count > chartLimits.bins) return [];
+  const scale = histogramScale(low, high, binWidth, count);
+  if (!scale) return [];
 
   const bins: Bin[] = [];
+  const divisor = BigInt(scale.count);
+  const precision = 10n ** 20n;
   let start = low;
-  for (let index = 1; index <= count; index++) {
-    // Decimal widths that should meet an input value (0.1 * 3 and 0.3)
-    // can differ by one ULP. Use their shared decimal precision for edges.
-    const delta = binWidth === undefined ? undefined : index * binWidth;
-    const edge =
-      delta === undefined || binWidth === undefined
-        ? low * (1 - index / count) + high * (index / count)
-        : Number(
-            (Number.isFinite(delta)
-              ? low + delta
-              : (low / 2 + (binWidth / 2) * index) * 2
-            ).toPrecision(15),
-          );
-    const end = index === count ? high : Math.min(high, edge);
+  for (let index = 1; index <= scale.count; index++) {
+    let end = high;
+    if (index < scale.count) {
+      // Convert to a double only after decimal interpolation, preserving nearby edges.
+      const offset = BigInt(index);
+      const digits =
+        binWidth === undefined
+          ? ((scale.start * divisor + scale.span * offset) * precision) / divisor
+          : scale.start + scale.step * offset;
+      const exponent = binWidth === undefined ? scale.exponent - 20 : scale.exponent;
+      end = Number(`${String(digits)}e${String(exponent)}`);
+    }
     if (end > start) {
       bins.push({ start, end, count: 0 });
       start = end;
@@ -80,6 +75,7 @@ export function drawHistogram(
   bins: readonly Bin[],
   markers: readonly ChartMarker[],
   active: number,
+  rangeText: PlotContext['xTick'],
 ): ChartPlot | undefined {
   const first = bins[0];
   const last = bins.at(-1);
@@ -95,16 +91,36 @@ export function drawHistogram(
   const frame = plotFrame({ ...context, width }, domain, 34, top);
   const x = linear([first.start, last.end], [frame.start, frame.end]);
   const targets: PlotTarget[] = [];
+  const extensions: SvgNode[] = [];
   const marks = bins.map((bin, index) => {
     const start = x(bin.start);
     const end = x(bin.end);
     const left = Math.min(start, end);
     const size = Math.abs(end - start);
+    const plotStart = Math.min(frame.start, frame.end);
+    const plotEnd = Math.max(frame.start, frame.end);
+    const center = left + size / 2;
+    const inset = Math.min(1, size / 4);
+    const markWidth = Math.max(1, size - 2 * inset);
+    const markStart = Math.max(plotStart, Math.min(center - markWidth / 2, plotEnd - markWidth));
     const y = frame.y.at(bin.count);
+    if (size < 24) {
+      extensions.push(
+        svg('rect', {
+          key: `hit-${String(index)}`,
+          x: Math.max(plotStart, Math.min(center - 12, plotEnd - 24)),
+          y: frame.top,
+          width: 24,
+          height: frame.lower - frame.top,
+          fill: 'transparent',
+          'data-target': index,
+        }),
+      );
+    }
     const values = context.bands[index]?.values ?? [];
     targets.push({
-      point: [left + size / 2, y],
-      title: histogramRange(bin, xTick),
+      point: [center, y],
+      title: histogramRange(bin, rangeText),
       values,
       box: [left, frame.top, size, frame.lower - frame.top],
     });
@@ -114,8 +130,9 @@ export function drawHistogram(
       svg('path', {
         class: 'bar',
         fill: chartColor(1),
-        d: barPath(size - 2, frame.lower - y, true),
-        transform: `translate(${String(left + 1)} ${String(frame.lower)})`,
+        d: barPath(markWidth, frame.lower - y, true),
+        'data-target': index,
+        transform: `translate(${String(markStart)} ${String(frame.lower)})`,
       }),
     );
   });
@@ -133,6 +150,7 @@ export function drawHistogram(
   return {
     width,
     marks: [
+      extensions,
       marks,
       markerRows.map(({ label, value }, index) => {
         const at = x(value);

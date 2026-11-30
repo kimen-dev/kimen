@@ -58,7 +58,7 @@ as element properties or pass them in the guarded catalog props.
 | `funnel` | Ordinal or nominal x stages and nonnegative quantitative y amounts. The first occurrence orders the stages. `highlight` emphasizes a stage. View data includes the share of the first stage, conversion from the previous stage and drop-off. |
 | `histogram` | Raw quantitative x measurements. Set `bins` (1–100, default 10) or `bin-width`. A fixed `domain` is an increasing pair of endpoints. Each interval includes its lower bound and the last includes its upper bound. Up to eight `markers` annotate reference values and appear in View data. |
 | `combo` | Category x, quantitative y and `line: { field, label }`. Both marks inherit the y unit and use the same zero-based scale. A missing line value leaves a gap. Repeated observations of the line field in a category are averaged. |
-| `radar` | Category x names scores and `color.field` identifies two or three items. Supply five to eight complete quantitative y scores per item. The range is zero to `max`, which defaults to 100. |
+| `radar` | Category x names scores and `color.field` identifies two or three items. Supply five to eight complete quantitative y scores per item and list each score name once in `axes`, in display order. The range is zero to `max`, which defaults to 100. |
 | `sankey` | Up to 64 `nodes` with `id`, `label` and integer `column`, and up to 200 positive `links` with `source`, `target` and `value`. Links flow to later columns. `highlight` names a node by ID or label. The keyboard reaches both nodes and links. |
 
 ```js

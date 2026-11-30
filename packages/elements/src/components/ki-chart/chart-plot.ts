@@ -130,7 +130,13 @@ export function drawPlot(
     case 'histogram':
       return (
         model?.histogram &&
-        drawHistogram(context, model.histogram.bins, model.histogram.markers, active)
+        drawHistogram(
+          context,
+          model.histogram.bins,
+          model.histogram.markers,
+          active,
+          channelFormatter(x, context.locale, 'precise'),
+        )
       );
     case 'combo':
       return (

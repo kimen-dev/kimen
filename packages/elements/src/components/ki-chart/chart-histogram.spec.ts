@@ -41,3 +41,18 @@ describe('histogram binning', () => {
     ]);
   });
 });
+
+it('places a decimal boundary sample in the next equal-count bin', () => {
+  expect(histogramBins([0.3], [0.2, 1.2], undefined, 10).slice(0, 2)).toEqual([
+    { start: 0.2, end: 0.3, count: 0 },
+    { start: 0.3, end: 0.4, count: 1 },
+  ]);
+});
+
+it('keeps representable fixed-width edges at large offsets', () => {
+  const low = 1e15;
+  expect(histogramBins([low, low + 1], [low, low + 2], 1)).toEqual([
+    { start: low, end: low + 1, count: 1 },
+    { start: low + 1, end: low + 2, count: 1 },
+  ]);
+});

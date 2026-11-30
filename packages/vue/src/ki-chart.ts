@@ -25,6 +25,7 @@ export const KiChart: StencilVueComponent<JSX.KiChart> = /*@__PURE__*/ defineCon
   'binWidth',
   'domain',
   'markers',
+  'axes',
   'max',
   'nodes',
   'links',

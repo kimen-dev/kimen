@@ -827,6 +827,14 @@
       }
     },
     "properties": {
+      "axes": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ordered radar score names. List each of the five to eight x categories once.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly string[] | undefined"
+      },
       "binWidth": {
         "default": null,
         "deprecatedSince": null,

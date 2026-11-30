@@ -1,4 +1,4 @@
-import { chartLimits } from './chart-contract';
+import { sankeyProblem } from './chart-contract';
 import { linear, magnitudeOf, type Point } from './chart-math';
 import type { ChartSankeyLink, ChartSankeyNode } from './chart-types';
 
@@ -20,42 +20,21 @@ export function sankeyGraph(
   nodes: readonly ChartSankeyNode[],
   links: readonly ChartSankeyLink[],
 ): SankeyGraph | undefined {
-  if (
-    nodes.length < 2 ||
-    nodes.length > chartLimits.nodes ||
-    !links.length ||
-    links.length > chartLimits.links
-  )
-    return undefined;
+  if (sankeyProblem(nodes, links)) return undefined;
 
-  const byId = new Map<string, SankeyNode>();
-  for (const node of nodes) {
-    if (
-      typeof node.id !== 'string' ||
-      !node.id.trim() ||
-      typeof node.label !== 'string' ||
-      !node.label.trim() ||
-      byId.has(node.id) ||
-      !Number.isSafeInteger(node.column) ||
-      node.column < 0
-    )
-      return undefined;
-    byId.set(node.id, { ...node, incoming: 0, outgoing: 0, size: 0, value: undefined });
-  }
-
+  const byId = new Map<string, SankeyNode>(
+    nodes.map((node) => [
+      node.id,
+      { ...node, incoming: 0, outgoing: 0, size: 0, value: undefined },
+    ]),
+  );
   const values = links.map((link) => link.value);
-  if (values.some((value) => !Number.isFinite(value) || value <= 0)) return undefined;
   const sum = values.reduce((total, value) => total + value, 0);
   const divisor = Number.isFinite(sum) && sum >= 1 ? 1 : magnitudeOf(values);
-  const connected = new Set<string>();
-  const destinations = new Set<string>();
   for (const link of links) {
     const source = byId.get(link.source);
     const target = byId.get(link.target);
-    if (!source || !target || source.column >= target.column) return undefined;
-    connected.add(source.id);
-    connected.add(target.id);
-    destinations.add(target.id);
+    if (!source || !target) return undefined;
     source.outgoing += link.value / divisor;
     target.incoming += link.value / divisor;
   }
@@ -64,10 +43,9 @@ export function sankeyGraph(
   let total = 0;
   for (const node of byId.values()) {
     node.size = Math.max(node.incoming, node.outgoing);
-    if (!connected.has(node.id)) continue;
     const value = node.size * divisor;
     node.value = Number.isFinite(value) ? value : undefined;
-    if (!destinations.has(node.id)) total += node.outgoing;
+    total += Math.max(0, node.outgoing - node.incoming);
     const column = byColumn.get(node.column) ?? [];
     column.push(node);
     byColumn.set(node.column, column);
@@ -105,11 +83,12 @@ export function layoutSankey(
   const tall = Math.max(...columns.map((column) => column.length));
   const usableHeight = Math.max(height, tall * (gap + 10));
   const scale = Math.min(
-    ...columns.map(
-      (column) =>
-        (usableHeight - gap * (column.length - 1)) /
-        column.reduce((sum, node) => sum + node.size, 0),
-    ),
+    ...columns.map((column) => {
+      const flow = column.reduce((sum, node) => sum + node.size, 0);
+      if (!flow) return Infinity;
+      const isolated = column.filter(({ size }) => size === 0).length;
+      return (usableHeight - gap * (column.length - 1) - nodeWidth * isolated) / flow;
+    }),
   );
   const inline = Math.max(width, nodeWidth * columns.length);
   const x = linear(
@@ -117,7 +96,7 @@ export function layoutSankey(
     rtl ? [inline - nodeWidth, 0] : [0, inline - nodeWidth],
   );
   const nodes = columns.flatMap((column, index) => {
-    const sizes = column.map(({ size }) => size * scale);
+    const sizes = column.map(({ size }) => (size ? size * scale : nodeWidth));
     const occupied = sizes.reduce((sum, size) => sum + size, 0) + gap * (sizes.length - 1);
     let y = Math.max(0, (usableHeight - occupied) / 2);
     return column.map((node, at) => {

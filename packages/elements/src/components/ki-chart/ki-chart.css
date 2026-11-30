@@ -201,6 +201,11 @@ svg {
   stroke-width: var(--ki-density-target-min);
 }
 
+.flow-route {
+  display: none;
+  pointer-events: none;
+}
+
 .marker,
 .slice {
   stroke: var(--ki-chart-bg);
@@ -377,6 +382,22 @@ th {
   .flow,
   .flow-node {
     fill: CanvasText;
+  }
+
+  .flow-highlight,
+  .flow-node-highlight {
+    fill: Canvas;
+    fill-opacity: 1;
+    stroke: CanvasText;
+    stroke-width: var(--ki-chart-border-width);
+  }
+
+  .flow-route {
+    display: inline;
+    fill: none;
+    stroke: CanvasText;
+    stroke-width: var(--ki-chart-line-width);
+    stroke-dasharray: calc(var(--ki-chart-line-width) * 2);
   }
 
   .marker,

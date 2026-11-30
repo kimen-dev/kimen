@@ -74,6 +74,8 @@ function exampleValue(constraint: CatalogPropConstraint): boolean | number | str
       return '{"field":"value","type":"quantitative"}';
     case 'chart-field':
       return '{"field":"category"}';
+    case 'chart-axes':
+      return '["Speed","Quality","Cost","Coverage","Reliability"]';
     case 'chart-domain':
       return '[0,100]';
     case 'chart-line':

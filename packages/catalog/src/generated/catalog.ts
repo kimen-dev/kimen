@@ -767,6 +767,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "ki-select": "Picks a datum using the mouse or Enter, with its scalar category, series and value.";
       };
       readonly props: {
+        readonly axes: {
+          readonly type: "string";
+          readonly structured: "chart-axes";
+          readonly description: "Ordered radar score names. List each of the five to eight x categories once.";
+        };
         readonly "bin-width": {
           readonly type: "number";
           readonly description: "Positive histogram interval width. Takes precedence over bins.";

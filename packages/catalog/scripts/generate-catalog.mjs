@@ -319,6 +319,7 @@ export function deriveCatalog(
             'chart-measure',
             'chart-scale-measure',
             'chart-field',
+            'chart-axes',
             'chart-domain',
             'chart-line',
             'chart-links',

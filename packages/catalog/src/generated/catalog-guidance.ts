@@ -269,6 +269,7 @@ export const catalogGuidance: CatalogGuidance = {
       "ki-select": "Picks a datum using the mouse or Enter, with its scalar category, series and value."
     },
     "props": {
+      "axes": "Ordered radar score names. List each of the five to eight x categories once.",
       "bin-width": "Positive histogram interval width. Takes precedence over bins.",
       "bins": "Histogram bin count when bin-width is omitted. Defaults to 10.",
       "center-label": "Optional caption underneath the donut total.",

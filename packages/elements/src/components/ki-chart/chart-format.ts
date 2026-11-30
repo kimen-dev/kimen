@@ -1,5 +1,5 @@
 import { parseFormatDate } from '../../utils/format-date';
-import type { ChartChannel, ChartDateFormat, ChartNumberFormat, ChartValue } from './chart-types';
+import type { ChartChannel, ChartValue } from './chart-types';
 
 export function chartValue(
   value: ChartValue | undefined,
@@ -22,12 +22,22 @@ export function positionValue(value: ChartValue): number {
 export function channelFormatter(
   channel: ChartChannel,
   locale?: string,
-  compact = false,
+  compact: boolean | 'precise' = false,
 ): (value: ChartValue, interval?: number) => string {
   try {
     if (channel.type === 'quantitative') {
-      const options: ChartNumberFormat | undefined = channel.format;
+      const options = channel.format;
       const style = options?.style ?? (options?.currency ? 'currency' : 'decimal');
+      if (compact === 'precise') {
+        const exact = { ...options, style, maximumSignificantDigits: 17 } as const;
+        const standard = new Intl.NumberFormat(locale, { ...exact, notation: 'standard' });
+        const scientific = new Intl.NumberFormat(locale, { ...exact, notation: 'scientific' });
+        return (value) => {
+          const number = Number(value);
+          const abs = Math.abs(number);
+          return (abs >= 1e21 || (abs > 0 && abs < 1e-6) ? scientific : standard).format(number);
+        };
+      }
       const create = (interval = 1) => {
         const adjusted = interval * (style === 'percent' ? 100 : 1);
         const precision = Math.max(0, -Math.floor(Math.log10(adjusted)));
@@ -57,7 +67,7 @@ export function channelFormatter(
       };
     }
     if (channel.type === 'temporal') {
-      const { dateStyle, timeStyle, timeZone }: ChartDateFormat = channel.format ?? {};
+      const { dateStyle, timeStyle, timeZone } = channel.format ?? {};
       const options = { dateStyle: dateStyle ?? (timeStyle ? undefined : 'medium'), timeStyle };
       const date = new Intl.DateTimeFormat(locale, { ...options, timeZone });
       const day = new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' });

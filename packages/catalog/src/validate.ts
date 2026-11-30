@@ -32,6 +32,7 @@ import {
   acceptsChartProp,
   acceptsChartPlotProp,
   chartPlotContract,
+  chartPlotProblem,
   isChartPlotField,
   type ChartPlotProfile,
   normalizeChartProps,
@@ -1017,6 +1018,7 @@ function checkChartPlot(node: UiSpecNode, path: string, issues: ValidationIssue[
   const type = ownEntry(node.props, 'type');
   const plot = chartPlotContract(type);
   if (!plot) return;
+  const priorIssues = issues.length;
   const allowed: Readonly<Record<string, ChartPlotProfile>> = {
     ...plot.required,
     ...plot.optional,
@@ -1039,6 +1041,16 @@ function checkChartPlot(node: UiSpecNode, path: string, issues: ValidationIssue[
       message: `ki-chart requires "${name}" for the selected plot type`,
       path: `${path}.props.${name}`,
       value: name,
+    });
+  }
+  if (issues.length !== priorIssues) return;
+  const problem = chartPlotProblem(type, node.props ?? {});
+  if (problem) {
+    issues.push({
+      code: 'invalid-prop-type',
+      message: problem.message,
+      path: `${path}.props.${problem.name}`,
+      value: problem.name,
     });
   }
 }

@@ -105,9 +105,9 @@ Feature: Read and select chart values
 
   # S18
   Scenario: Compare item scores by dimension
-    Given two models with five scores each on a scale from 0 to 100
-    When the reader moves to a score with the keyboard
-    Then the chart announces both models’ values for that score
+    Given two models with five complete scores in a declared axis order
+    When the reader moves to the next axis with the keyboard
+    Then the chart follows the declared order and announces both models’ scores
 
   # S19
   Scenario: Traverse Sankey nodes and flows

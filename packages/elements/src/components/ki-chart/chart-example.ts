@@ -18,8 +18,8 @@ const scatter = [
   { duration: 190, value: 83, team: 'Fine-tuned', name: 'Router FT' },
 ] satisfies ChartDatum[];
 
-const x: ChartChannel = { field: 'period', type: 'ordinal' };
-const y: ChartChannel = { field: 'value', type: 'quantitative' };
+const x = { field: 'period', type: 'ordinal' } as const satisfies ChartChannel;
+const y = { field: 'value', type: 'quantitative' } as const satisfies ChartChannel;
 
 const scores = ['Reasoning', 'Coding', 'Tool use', 'Retrieval', 'Writing'] as const;
 
@@ -70,6 +70,7 @@ export const advancedCharts = {
         { score, item: 'Model B', value: 85 - index * 2 },
       ]),
     },
+    axes: scores,
     x: { field: 'score', type: 'ordinal' } as const,
     y,
     color: { field: 'item' },

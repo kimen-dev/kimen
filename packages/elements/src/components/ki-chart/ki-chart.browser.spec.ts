@@ -518,13 +518,22 @@ it('S16 bins the raw measurements and discloses the reference value', async () =
 });
 
 it('S17 gives equal bar and line values the same height on one scale', async () => {
-  const chart = mount('combo');
+  const chart = mount('combo', {
+    data: {
+      rows: chartExamples.combo.data.rows.map((row) =>
+        row.period === 'Tue' ? { ...row, average: 75 } : row,
+      ),
+    },
+  });
   await count(chart, 'path.line').toBe(1);
   const plot = part(chart, 'plot');
   expect(plot.querySelectorAll('line.axis')).toHaveLength(1);
   const path = plot.querySelector<SVGPathElement>('path.line');
   if (!path) throw new Error('Missing moving average');
+  const start = path.getPointAtLength(0);
   const end = path.getPointAtLength(path.getTotalLength());
+  expect(start.y).toBeGreaterThanOrEqual(0);
+  expect(start.y).toBeLessThan(end.y);
   const bar = plot.querySelectorAll('path.bar')[2];
   const svgRect = plot.querySelector('svg')?.getBoundingClientRect();
   expect(end.y).toBeCloseTo((bar?.getBoundingClientRect().top ?? 0) - (svgRect?.top ?? 0), 1);
@@ -540,13 +549,14 @@ it('S17 gives equal bar and line values the same height on one scale', async () 
 });
 
 it('S18 announces both radar scores at each spoke', async () => {
-  const chart = mount('radar');
+  const chart = mount('radar', {
+    data: { source: 'scores' },
+    resolveSource: () => [...chartExamples.radar.data.rows].reverse(),
+  });
   await count(chart, 'polygon.line').toBe(2);
   part(chart, 'plot').focus();
   await userEvent.keyboard('{Home}{ArrowRight}');
-  expect(chart.shadowRoot?.querySelector('[aria-live]')?.textContent).toBe(
-    'Coding: Model A 84, Model B 83',
-  );
+  await announcement(chart).toMatch(/^Coding: (?=.*Model A 84)(?=.*Model B 83)/u);
   await expectAccessible(fixture);
 });
 
@@ -609,4 +619,112 @@ it('S23 shows the finding and empty state when radar scores are incomplete', asy
   await expect.element(page.elementLocator(chart).getByText('No data to display')).toBeVisible();
   expect(part(chart, 'description').textContent).toBe(chartExamples.radar.description);
   expect(part(chart, 'plot').tabIndex).toBe(-1);
+});
+
+it('shows and selects the last populated histogram bin at a 320px width', async () => {
+  const chart = mount('histogram', {
+    data: { rows: [{ ms: 1 }] },
+    binWidth: 0.333,
+    domain: [0, 1],
+    markers: [],
+  });
+  chart.style.inlineSize = '320px';
+  const selected = vi.fn<(event: Event) => void>();
+  chart.addEventListener('ki-select', selected);
+  await count(chart, 'path.bar').toBe(4);
+  const mark = part(chart, 'plot').querySelectorAll('path.bar')[3];
+  if (!mark) throw new Error('Missing final bin');
+  expect(mark.getBoundingClientRect().width).toBeGreaterThan(0.9);
+  const target = part(chart, 'plot').querySelector('rect[data-target="3"]');
+  if (!target) throw new Error('Missing final bin pointer target');
+  await page.elementLocator(target).click();
+  expect(selected.mock.calls[0]?.[0]).toMatchObject({ detail: { datum: { count: 1 } } });
+});
+
+it('discloses distinct large histogram boundaries in the table and on the keyboard', async () => {
+  const chart = mount('histogram', {
+    data: { rows: [{ ms: 1000000 }, { ms: 1000002 }] },
+    binWidth: 1,
+    domain: [1000000, 1000002],
+    markers: [],
+  });
+  await openTable(chart);
+  expect(tableRows(chart)).toEqual([
+    ['1,000,000–1,000,001', '1'],
+    ['1,000,001–1,000,002', '1'],
+  ]);
+  part(chart, 'plot').focus();
+  await userEvent.keyboard('{End}');
+  await announcement(chart).toBe('1,000,001–1,000,002: 1');
+});
+
+it('selects the wide visible Sankey band where a narrow neighbor has an enlarged pointer target', async () => {
+  const chart = mount('sankey', {
+    links: chartExamples.sankey.links.map((link, index) => ({
+      ...link,
+      value: index === 0 ? 99 : 1,
+    })),
+    highlight: '',
+  });
+  const selected = vi.fn<(event: Event) => void>();
+  chart.addEventListener('ki-select', selected);
+  await count(chart, '.flow').toBe(2);
+  const plot = part(chart, 'plot');
+  const narrow = plot.querySelectorAll<SVGPathElement>('.flow-hit')[1];
+  if (!narrow) throw new Error('Missing second flow');
+  const mid = narrow.getPointAtLength(narrow.getTotalLength() / 2);
+  const matrix = narrow.getScreenCTM();
+  if (!matrix) throw new Error('Missing screen transform');
+  const client = mid.matrixTransform(matrix);
+  const rect = plot.getBoundingClientRect();
+  await page
+    .elementLocator(plot)
+    .click({ position: { x: client.x - rect.left, y: client.y - rect.top - 4 } });
+  expect(selected.mock.calls[0]?.[0]).toMatchObject({ detail: { datum: { value: 99 } } });
+});
+
+it('announces an isolated Sankey node and accounts for new inflow downstream', async () => {
+  const chart = mount('sankey', {
+    nodes: [
+      { id: 'a', label: 'Intake', column: 0 },
+      { id: 'b', label: 'Joined', column: 1 },
+      { id: 'c', label: 'Resolved', column: 2 },
+      { id: 'd', label: 'Isolated', column: 3 },
+    ],
+    links: [
+      { source: 'a', target: 'b', value: 100 },
+      { source: 'b', target: 'c', value: 200 },
+    ],
+  });
+  await openTable(chart);
+  expect(tableRows(chart)).toContainEqual(['Joined', 'Resolved', '200', '100%']);
+  part(chart, 'plot').focus();
+  await userEvent.keyboard('{End}');
+  await announcement(chart).toBe('Isolated: 0');
+  await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
+  await announcement(chart).toBe('Joined → Resolved: 200 · 100%');
+});
+
+it('keeps Sankey boundaries and a route highlight visible without color', async () => {
+  fixture.setAttribute('data-ki-theme', 'onmars');
+  fixture.setAttribute('data-ki-color-scheme', 'light');
+  const chart = mount('sankey', { highlight: 'Escalated' });
+  await count(chart, '.flow').toBe(2);
+  const plot = part(chart, 'plot');
+  const neutral = plot.querySelector('.flow:not(.flow-highlight)');
+  if (!neutral) throw new Error('Missing neutral flow');
+  const { fill, fillOpacity, stroke } = getComputedStyle(neutral);
+  const bg = parseColor(getComputedStyle(part(chart, 'card')).backgroundColor);
+  const blended = over({ ...parseColor(fill), a: Number(fillOpacity) }, bg);
+  expect(contrast(parseColor(stroke), blended)).toBeGreaterThanOrEqual(3);
+  try {
+    await media.emulateForcedColors('active');
+    if (!matchMedia('(forced-colors: active)').matches) return;
+    const route = plot.querySelector('.flow-route');
+    if (!route) throw new Error('Missing highlight pattern');
+    expect(getComputedStyle(route).strokeDasharray).not.toBe('none');
+    expect(getComputedStyle(route).stroke).not.toBe('none');
+  } finally {
+    await media.emulateForcedColors(null);
+  }
 });

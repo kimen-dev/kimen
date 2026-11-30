@@ -46,22 +46,25 @@ export function drawSankey(
     };
     return {
       target: targetData,
+      hit: (index: number) =>
+        svg('path', {
+          key: `hit-${String(key)}`,
+          class: 'flow-hit',
+          d: `M${middle}`,
+          'data-target': index,
+        }),
       draw: (index: number) =>
         svg(
           'g',
           { key },
           svg('path', {
-            class: 'flow-hit',
-            d: `M${middle}`,
-            'data-target': index,
-          }),
-          svg('path', {
-            class: index === active ? 'flow flow-active' : hot ? 'flow flow-highlight' : 'flow',
+            class: `flow${hot ? ' flow-highlight' : ''}${index === active ? ' flow-active' : ''}`,
             d: `M${upper}L${lower}Z`,
             fill: ink,
-            stroke: ink,
+            stroke: 'var(--ki-chart-fg)',
             'data-target': index,
           }),
+          hot && svg('path', { class: 'flow-route', d: `M${middle}` }),
         ),
     };
   });
@@ -92,7 +95,7 @@ export function drawSankey(
             fill: 'transparent',
           }),
           svg('rect', {
-            class: index === active ? 'flow-node flow-active' : 'flow-node',
+            class: `flow-node${id === highlighted ? ' flow-node-highlight' : ''}${index === active ? ' flow-active' : ''}`,
             x,
             y: y + 6,
             width: nodeWidth,
@@ -121,7 +124,11 @@ export function drawSankey(
   const indices = new Map(items.map((item, index) => [item, index]));
   return {
     width,
-    marks: [flows, blocks].map((group) => group.map((item) => item.draw(indices.get(item) ?? -1))),
+    marks: [
+      flows.map((item) => item.hit(indices.get(item) ?? -1)),
+      flows.map((item) => item.draw(indices.get(item) ?? -1)),
+      blocks.map((item) => item.draw(indices.get(item) ?? -1)),
+    ],
     targets: items.map(({ target }) => target),
   };
 }

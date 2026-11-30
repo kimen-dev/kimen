@@ -375,6 +375,7 @@ export const catalogStructure: Catalog = {
         "ki-select": ""
       },
       "props": {
+        "axes": {"type":"string","structured":"chart-axes","description":""},
         "bin-width": {"type":"number","description":""},
         "bins": {"type":"number","description":""},
         "center-label": {"type":"string","description":""},

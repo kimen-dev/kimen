@@ -166,10 +166,24 @@ it('S12 reserves the selected value fields for the chart action', () => {
 
 const advancedProps = { heading: 'Agent activity', description: 'Activity increased.' };
 
+const radarAxes = ['Reasoning', 'Coding', 'Writing', 'Retrieval', 'Tool use'];
+const radarProps = {
+  ...props,
+  type: 'radar',
+  color: { field: 'model' },
+  axes: radarAxes,
+  data: {
+    rows: [...radarAxes].reverse().flatMap((day) => [
+      { day, model: 'A', runs: 40 },
+      { day, model: 'B', runs: 70 },
+    ]),
+  },
+};
+
 it.each([
   { ...props, type: 'funnel', highlight: 'Thu' },
   { ...props, type: 'combo', line: { field: 'average', label: 'Moving average' } },
-  { ...props, type: 'radar', color: { field: 'model' }, max: 100 },
+  { ...radarProps, max: 100 },
   {
     ...advancedProps,
     type: 'histogram',
@@ -201,7 +215,9 @@ it.each([
   { ...props, type: 'combo' },
   { ...props, type: 'combo', line: { field: 'time', label: 'Time', unit: 'second' } },
   { ...props, type: 'combo', line: { field: 'avg', label: 'Average' }, 'second-axis': true },
-  { ...props, type: 'radar', color: { field: 'model' }, max: 0 },
+  { ...radarProps, max: 0 },
+  { ...radarProps, axes: undefined },
+  { ...props, axes: radarAxes },
   { ...props, type: 'funnel', bins: 10 },
   { ...advancedProps, type: 'histogram', data: props.data, x: props.x },
   {
@@ -222,4 +238,59 @@ it.each([
   },
 ])('S21 rejects an advanced chart outside its plot contract (%j)', (invalid) => {
   expect(validateUiSpec(spec(invalid)).ok).toBe(false);
+});
+
+const sankeyNodes = [
+  { id: 'A', label: 'Intake', column: 0 },
+  { id: 'B', label: 'Resolved', column: 1 },
+];
+
+it.each([
+  {
+    links: [
+      { source: 'A', target: 'B', value: 1 },
+      { source: 'B', target: 'A', value: 1 },
+    ],
+  },
+  { links: [{ source: 'A', target: 'unknown', value: 1 }] },
+])('reports invalid Sankey endpoints or column direction on links (%j)', ({ links }) => {
+  const result = validateUiSpec(
+    spec({ ...advancedProps, type: 'sankey', nodes: sankeyNodes, links }),
+  );
+  expect(result.issues).toContainEqual(
+    expect.objectContaining({ code: 'invalid-prop-type', path: 'root.props.links' }),
+  );
+});
+
+it('reports a histogram width requiring more than 100 bins', () => {
+  const result = validateUiSpec(
+    spec({
+      ...advancedProps,
+      type: 'histogram',
+      data: props.data,
+      x: props.y,
+      domain: [0, 1000],
+      'bin-width': 1,
+    }),
+  );
+  expect(result.issues).toContainEqual(
+    expect.objectContaining({ code: 'invalid-prop-type', path: 'root.props.bin-width' }),
+  );
+});
+
+it('accepts and assigns ordered radar axes for inline or named datasets', () => {
+  const surface = document.createElement('div');
+  expect(renderUiSpec(spec(radarProps), { surface }).ok).toBe(true);
+  expect(Reflect.get(surface.firstElementChild ?? {}, 'axes')).toEqual(radarAxes);
+  expect(validateUiSpec(spec({ ...radarProps, data: { source: 'scores' } })).ok).toBe(true);
+});
+
+it.each([
+  { axes: [...radarAxes.slice(0, -1), 'Unknown'] },
+  { axes: [...radarAxes.slice(0, -1), radarAxes[0]] },
+])('reports radar axes that fail to name each inline category once (%j)', ({ axes }) => {
+  const result = validateUiSpec(spec({ ...radarProps, axes }));
+  expect(result.issues).toContainEqual(
+    expect.objectContaining({ code: 'invalid-prop-type', path: 'root.props.axes' }),
+  );
 });

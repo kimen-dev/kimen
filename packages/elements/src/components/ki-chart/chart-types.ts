@@ -92,6 +92,7 @@ interface ChartProfiles {
   'chart-quantity': NumberChannel;
   'chart-line': ChartLine;
   'chart-domain': ChartDomain;
+  'chart-axes': readonly string[];
   'chart-markers': readonly ChartMarker[];
   'chart-nodes': readonly ChartSankeyNode[];
   'chart-links': readonly ChartSankeyLink[];

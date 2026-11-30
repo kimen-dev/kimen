@@ -157,6 +157,11 @@ export class KiChart {
    */
   @Prop({ attribute: null }) markers?: readonly ChartMarker[];
 
+  /** Ordered radar score names. List each of the five to eight x categories once.
+   * @catalogStructured chart-axes
+   */
+  @Prop({ attribute: null }) axes?: readonly string[];
+
   /** Positive upper endpoint of the radar scale. Defaults to 100. */
   @Prop() max?: number;
 
@@ -329,6 +334,7 @@ export class KiChart {
   @Watch('binWidth')
   @Watch('domain')
   @Watch('markers')
+  @Watch('axes')
   @Watch('max')
   @Watch('nodes')
   @Watch('links')
@@ -387,7 +393,7 @@ export class KiChart {
     const ratio = (value: number | undefined) =>
       value === undefined ? this.missingValueLabel : percent.format(value);
     if (histogram) {
-      const tick = channelFormatter(x, locale, true);
+      const range = channelFormatter(x, locale, 'precise');
       const format = channelFormatter(x, locale);
       return {
         columns: [
@@ -397,7 +403,7 @@ export class KiChart {
         ],
         rows: [
           ...histogram.bins.map((bin) => [
-            histogramRange(bin, tick),
+            histogramRange(bin, range),
             value(bin.count),
             ...(histogram.markers.length ? [this.missingValueLabel] : []),
           ]),
