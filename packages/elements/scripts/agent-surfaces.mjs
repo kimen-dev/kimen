@@ -201,6 +201,8 @@ export function buildManifest(docs, inputs = {}) {
               default: prop.default,
               description: prop.docs ?? '',
               required: requiredFlag(prop),
+              catalogExclude:
+                prop.docsTags?.some((tag) => tag.name === 'catalogExclude') || undefined,
               catalogRequired:
                 prop.docsTags?.some((tag) => tag.name === 'catalogRequired') || undefined,
               deprecatedValues: deprecatedValues(prop),

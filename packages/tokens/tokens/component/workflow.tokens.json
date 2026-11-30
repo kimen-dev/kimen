@@ -1,0 +1,66 @@
+{
+  "ki": {
+    "workflow": {
+      "canvas-bg": {
+        "$value": "{ki.card.bg}",
+        "$description": "Canvas surface."
+      },
+      "canvas-border": {
+        "$value": "{ki.card.outlined-border}",
+        "$description": "Canvas hairline."
+      },
+      "canvas-radius": {
+        "$value": "{ki.radius.component.xl}",
+        "$description": "Canvas corner."
+      },
+      "grid-color": {
+        "$value": "{ki.outline.med-em}",
+        "$description": "Canvas grid dots."
+      },
+      "grid-gap": {
+        "$value": "{ki.space.3xl}",
+        "$description": "Grid pitch."
+      },
+      "grid-dot": {
+        "$value": "{ki.size.border.hairline}",
+        "$description": "Grid dot radius."
+      },
+      "edge-color": {
+        "$value": "{ki.outline.control}",
+        "$description": "Idle edge stroke."
+      },
+      "edge-done-color": {
+        "$value": "{ki.text.med-em}",
+        "$description": "Completed edge stroke."
+      },
+      "edge-active-color": {
+        "$value": "{ki.text.primary-high-em}",
+        "$description": "Active and selected edge stroke."
+      },
+      "edge-width": {
+        "$value": "{ki.size.border.thin}",
+        "$description": "Edge stroke width."
+      },
+      "edge-selected-width": {
+        "$value": "{ki.size.border.medium}",
+        "$description": "Selected edge stroke width."
+      },
+      "controls-surface": {
+        "$value": "{ki.toolbar.bg}",
+        "$description": "Control tray surface."
+      },
+      "controls-radius": {
+        "$value": "{ki.toolbar.radius}",
+        "$description": "Control tray corner."
+      },
+      "edge-label-bg": {
+        "$value": "{ki.card.bg}",
+        "$description": "Edge label surface."
+      },
+      "edge-label-fg": {
+        "$value": "{ki.text.high-em}",
+        "$description": "Edge label ink."
+      }
+    }
+  }
+}

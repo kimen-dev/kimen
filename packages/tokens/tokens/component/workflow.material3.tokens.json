@@ -1,0 +1,15 @@
+{
+  "ki": {
+    "workflow": {
+      "canvas-bg": {
+        "$value": "{ki.surface.base}"
+      },
+      "canvas-border": {
+        "$value": "{ki.card.border-color}"
+      },
+      "canvas-radius": {
+        "$value": "{ki.card.radius}"
+      }
+    }
+  }
+}

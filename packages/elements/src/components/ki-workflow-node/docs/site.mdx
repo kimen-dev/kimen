@@ -1,0 +1,22 @@
+---
+title: ki-workflow-node
+description: Declare a workflow step with a type, title, status, and connection ports.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Use `ki-workflow-node` directly inside `ki-workflow` to describe a step. Give it a stable `step-id` or native HTML `id` and a heading. The workflow manages the focus, selection, and connections of its steps.
+
+<Demo code={`<ki-workflow-node step-id="classify" type="Agent" heading="Classify ticket"
+  status="done" status-text="Done · 1.2 s"></ki-workflow-node>`} />
+
+Set `x` and `y` to place a step. Omit them to let the workflow lay out the direct children in a row. Use `icon-name` for the step glyph. Status is visible as text. Use `status-text` to include additional run detail.
+
+## API reference
+
+<CemApi tag="ki-workflow-node" />
+
+## Workshop
+
+[Open ki-workflow-node in Storybook](/storybook/?path=/docs/docs-components-ki-workflow-node--docs)

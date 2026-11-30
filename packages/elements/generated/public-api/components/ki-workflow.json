@@ -1,0 +1,1138 @@
+{
+  "component": {
+    "attributes": {
+      "actions-label": {
+        "default": "'Workflow actions'",
+        "deprecatedSince": null,
+        "description": "Menu trigger label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "active-label": {
+        "default": "'Active'",
+        "deprecatedSince": null,
+        "description": "Label qualifying an active connection in the list.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "add-label": {
+        "default": "'Add step'",
+        "deprecatedSince": null,
+        "description": "Step creation action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "canvas-label": {
+        "default": "'Show canvas'",
+        "deprecatedSince": null,
+        "description": "Switch-to-canvas control label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "connect-label": {
+        "default": "'Connect to'",
+        "deprecatedSince": null,
+        "description": "Label of the menu group for adding connections.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "connections-label": {
+        "default": "'Connections'",
+        "deprecatedSince": null,
+        "description": "Prefix for outgoing connections in the list.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "delete-connection-label": {
+        "default": "'Delete connection'",
+        "deprecatedSince": null,
+        "description": "Connection deletion action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "delete-step-label": {
+        "default": "'Delete step'",
+        "deprecatedSince": null,
+        "description": "Step deletion action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "disconnect-label": {
+        "default": "'Remove connection to'",
+        "deprecatedSince": null,
+        "description": "Label of the menu group for removing connections.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "done-label": {
+        "default": "'Done'",
+        "deprecatedSince": null,
+        "description": "Status label for a completed step.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "edges": {
+        "default": "[]",
+        "deprecatedSince": null,
+        "description": "Directed links by step ID. In HTML and guarded specs use a JSON array.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "edit-controls-label": {
+        "default": "'Edit workflow'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the editing controls.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "editable": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Enables edit proposals for use by a host application.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "empty-label": {
+        "default": "'No steps'",
+        "deprecatedSince": null,
+        "description": "Text shown when the workflow has no steps.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "failed-label": {
+        "default": "'Failed'",
+        "deprecatedSince": null,
+        "description": "Status label for a failed step.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "fit-label": {
+        "default": "'Fit to view'",
+        "deprecatedSince": null,
+        "description": "Fit control label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": "'Workflow'",
+        "deprecatedSince": null,
+        "description": "Stable accessible name of the workflow.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "list-label": {
+        "default": "'Show list'",
+        "deprecatedSince": null,
+        "description": "Switch-to-list control label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "move-down-label": {
+        "default": "'Move down'",
+        "deprecatedSince": null,
+        "description": "Move-down action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "move-label": {
+        "default": "'Move step'",
+        "deprecatedSince": null,
+        "description": "Label of the menu group for moving a step.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "move-left-label": {
+        "default": "'Move left'",
+        "deprecatedSince": null,
+        "description": "Move-left action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "move-right-label": {
+        "default": "'Move right'",
+        "deprecatedSince": null,
+        "description": "Move-right action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "move-up-label": {
+        "default": "'Move up'",
+        "deprecatedSince": null,
+        "description": "Move-up action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "new-step-label": {
+        "default": "'New step {number}'",
+        "deprecatedSince": null,
+        "description": "Title of a proposed new step. Replaces {number} with its sequence number.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "new-step-type": {
+        "default": "'Action'",
+        "deprecatedSince": null,
+        "description": "Type caption of a proposed new step.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "running-label": {
+        "default": "'Running'",
+        "deprecatedSince": null,
+        "description": "Status label for a running step.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "selected": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "ID of the selected step. Changes when a step is opened.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "updated-label": {
+        "default": "'Workflow updated: {action}'",
+        "deprecatedSince": null,
+        "description": "Polite edit confirmation. Replaces {action} with the localized action name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "view-controls-label": {
+        "default": "'Workflow view'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the view controls.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "waiting-label": {
+        "default": "'Waiting'",
+        "deprecatedSince": null,
+        "description": "Status label for a waiting step.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "zoom-in-label": {
+        "default": "'Zoom in'",
+        "deprecatedSince": null,
+        "description": "Zoom-in control label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "zoom-label": {
+        "default": "'Zoom {percent}%'",
+        "deprecatedSince": null,
+        "description": "Polite zoom announcement. Replaces {percent} with the current percent.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "zoom-out-label": {
+        "default": "'Zoom out'",
+        "deprecatedSince": null,
+        "description": "Zoom-out control label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-badge-sm-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the badge component for sm font size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-badge-sm-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inline padding at size sm (8px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-badge-sm-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Radius at size sm (8px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for sm font size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for sm height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for sm buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-control-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-elevation-e2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Elevation e2 shadow for raised controls and cards.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-3xl": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The 3xl spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-md": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The md spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xl": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xl spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-list-item-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Background of an unselected hovered interactive list row.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-list-item-hover-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Text and indicator on an unselected hovered interactive list row.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-duration-activity-rotation": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Period of an indeterminate activity rotation.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-control": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-hairline-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of a hairline component surface edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-hover-overlay": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface hover overlay.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-high-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text high em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-med-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text med em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-toolbar-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between toolbar actions.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-toolbar-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Toolbar surface padding.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-visually-hidden-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Nonzero edge for clipped text available to assistive technology.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-semibold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body semibold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-canvas-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Canvas surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-canvas-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Canvas hairline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-canvas-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Canvas corner.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-controls-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Control tray corner.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-controls-surface": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Control tray surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-edge-active-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Active and selected edge stroke.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-edge-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Idle edge stroke.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-edge-done-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Completed edge stroke.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-edge-label-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Edge label surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-edge-label-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Edge label ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-edge-selected-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Selected edge stroke width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-edge-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Edge stroke width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-grid-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Canvas grid dots.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-grid-dot": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Grid dot radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-grid-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Grid pitch.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-node-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Step corner.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-node-selected-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Selected step surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-node-selected-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Selected step ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "An inspectable workflow graph with step status, connections, and a list view.",
+    "events": {
+      "ki-change": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Reports proposed graph data. Apply nodes and edges to confirm the edit.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiWorkflowChangeDetail>"
+      },
+      "ki-node-activate": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Reports a step opened from the canvas or list.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ id: string }>"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "canvas": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The named viewport.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "connection": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "A visible edge path.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "connection-label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "A visible edge label.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "edit-controls": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Add, actions, and delete controls.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "input-port": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The rendered step input port.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "list": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The ordered workflow steps in list view.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "output-port": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The rendered step output port.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "step": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The focusable group wrapping a card.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "step-card": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The surface of each rendered step card.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "step-heading": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The rendered step title.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "step-status": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The rendered step status.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "step-type": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The rendered step category.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "view-controls": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Zoom and list controls.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "actionsLabel": {
+        "default": "'Workflow actions'",
+        "deprecatedSince": null,
+        "description": "Menu trigger label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "activeLabel": {
+        "default": "'Active'",
+        "deprecatedSince": null,
+        "description": "Label qualifying an active connection in the list.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "addLabel": {
+        "default": "'Add step'",
+        "deprecatedSince": null,
+        "description": "Step creation action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "canvasLabel": {
+        "default": "'Show canvas'",
+        "deprecatedSince": null,
+        "description": "Switch-to-canvas control label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "connectLabel": {
+        "default": "'Connect to'",
+        "deprecatedSince": null,
+        "description": "Label of the menu group for adding connections.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "connectionsLabel": {
+        "default": "'Connections'",
+        "deprecatedSince": null,
+        "description": "Prefix for outgoing connections in the list.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "deleteConnectionLabel": {
+        "default": "'Delete connection'",
+        "deprecatedSince": null,
+        "description": "Connection deletion action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "deleteStepLabel": {
+        "default": "'Delete step'",
+        "deprecatedSince": null,
+        "description": "Step deletion action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "disconnectLabel": {
+        "default": "'Remove connection to'",
+        "deprecatedSince": null,
+        "description": "Label of the menu group for removing connections.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "doneLabel": {
+        "default": "'Done'",
+        "deprecatedSince": null,
+        "description": "Status label for a completed step.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "edges": {
+        "default": "[]",
+        "deprecatedSince": null,
+        "description": "Directed links by step ID. In HTML and guarded specs use a JSON array.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly KiWorkflowEdge[]"
+      },
+      "editControlsLabel": {
+        "default": "'Edit workflow'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the editing controls.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "editable": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Enables edit proposals for use by a host application.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "emptyLabel": {
+        "default": "'No steps'",
+        "deprecatedSince": null,
+        "description": "Text shown when the workflow has no steps.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "failedLabel": {
+        "default": "'Failed'",
+        "deprecatedSince": null,
+        "description": "Status label for a failed step.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "fitLabel": {
+        "default": "'Fit to view'",
+        "deprecatedSince": null,
+        "description": "Fit control label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": "'Workflow'",
+        "deprecatedSince": null,
+        "description": "Stable accessible name of the workflow.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "listLabel": {
+        "default": "'Show list'",
+        "deprecatedSince": null,
+        "description": "Switch-to-list control label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "moveDownLabel": {
+        "default": "'Move down'",
+        "deprecatedSince": null,
+        "description": "Move-down action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "moveLabel": {
+        "default": "'Move step'",
+        "deprecatedSince": null,
+        "description": "Label of the menu group for moving a step.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "moveLeftLabel": {
+        "default": "'Move left'",
+        "deprecatedSince": null,
+        "description": "Move-left action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "moveRightLabel": {
+        "default": "'Move right'",
+        "deprecatedSince": null,
+        "description": "Move-right action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "moveUpLabel": {
+        "default": "'Move up'",
+        "deprecatedSince": null,
+        "description": "Move-up action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "newStepLabel": {
+        "default": "'New step {number}'",
+        "deprecatedSince": null,
+        "description": "Title of a proposed new step. Replaces {number} with its sequence number.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "newStepType": {
+        "default": "'Action'",
+        "deprecatedSince": null,
+        "description": "Type caption of a proposed new step.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "nodes": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Steps in reading order. Omit to use direct ki-workflow-node children.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly KiWorkflowNodeData[] | undefined"
+      },
+      "runningLabel": {
+        "default": "'Running'",
+        "deprecatedSince": null,
+        "description": "Status label for a running step.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "selected": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "ID of the selected step. Changes when a step is opened.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "updatedLabel": {
+        "default": "'Workflow updated: {action}'",
+        "deprecatedSince": null,
+        "description": "Polite edit confirmation. Replaces {action} with the localized action name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "viewControlsLabel": {
+        "default": "'Workflow view'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the view controls.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "waitingLabel": {
+        "default": "'Waiting'",
+        "deprecatedSince": null,
+        "description": "Status label for a waiting step.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "zoomInLabel": {
+        "default": "'Zoom in'",
+        "deprecatedSince": null,
+        "description": "Zoom-in control label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "zoomLabel": {
+        "default": "'Zoom {percent}%'",
+        "deprecatedSince": null,
+        "description": "Polite zoom announcement. Replaces {percent} with the current percent.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "zoomOutLabel": {
+        "default": "'Zoom out'",
+        "deprecatedSince": null,
+        "description": "Zoom-out control label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Direct ki-workflow-node declarations in reading order.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "action": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "An optional host-owned action, such as Run.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-workflow.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-workflow.d.ts",
+    "symbols": {
+      "KiWorkflow": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiWorkflow extends Components.KiWorkflow, HTMLElement {\n}\nexport const KiWorkflow: {\n    prototype: KiWorkflow;\n    new (): KiWorkflow;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-workflow.js"
+  }
+}

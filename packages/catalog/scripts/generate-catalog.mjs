@@ -262,6 +262,7 @@ export function deriveCatalog(
       }
       const props = new Map();
       for (const attribute of declaration.attributes ?? []) {
+        if (attribute.catalogExclude === true) continue;
         const typeText = attribute.type?.text;
         const constraint = isBlank(typeText) ? null : parseTypeText(typeText);
         if (constraint === null) {

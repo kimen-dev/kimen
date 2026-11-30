@@ -26,6 +26,7 @@ interface ManifestDeclaration {
     minimum?: number;
     required?: boolean;
     catalogRequired?: boolean;
+    catalogExclude?: boolean;
     type?: { text?: string };
   }[];
   members?: { name: string; catalogStructured?: string }[];
@@ -77,7 +78,11 @@ describe('catalog derivation', () => {
       const entry =
         catalogData.components[declaration.tagName as keyof typeof catalogData.components];
       expect(entry.tag).toBe(declaration.tagName);
-      const names = new Set((declaration.attributes ?? []).map((attribute) => attribute.name));
+      const names = new Set(
+        (declaration.attributes ?? [])
+          .filter((attribute) => attribute.catalogExclude !== true)
+          .map((attribute) => attribute.name),
+      );
       for (const member of declaration.members ?? []) {
         if (member.catalogStructured !== undefined) {
           const attribute = member.name.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`);

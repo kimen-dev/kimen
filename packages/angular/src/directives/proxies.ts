@@ -74,7 +74,6 @@ import { defineCustomElement as defineKiRadioGroup } from '@kimen/elements/compo
 import { defineCustomElement as defineKiRating } from '@kimen/elements/components/ki-rating.js';
 import { defineCustomElement as defineKiReasoning } from '@kimen/elements/components/ki-reasoning.js';
 import { defineCustomElement as defineKiRelativeTime } from '@kimen/elements/components/ki-relative-time.js';
-import { defineCustomElement as defineKiRichTextEditor } from '@kimen/elements/components/ki-rich-text-editor.js';
 import { defineCustomElement as defineKiScroller } from '@kimen/elements/components/ki-scroller.js';
 import { defineCustomElement as defineKiSearch } from '@kimen/elements/components/ki-search.js';
 import { defineCustomElement as defineKiSearchSuggestion } from '@kimen/elements/components/ki-search-suggestion.js';
@@ -114,6 +113,8 @@ import { defineCustomElement as defineKiTopNav } from '@kimen/elements/component
 import { defineCustomElement as defineKiTree } from '@kimen/elements/components/ki-tree.js';
 import { defineCustomElement as defineKiTreeItem } from '@kimen/elements/components/ki-tree-item.js';
 import { defineCustomElement as defineKiVideo } from '@kimen/elements/components/ki-video.js';
+import { defineCustomElement as defineKiWorkflow } from '@kimen/elements/components/ki-workflow.js';
+import { defineCustomElement as defineKiWorkflowNode } from '@kimen/elements/components/ki-workflow-node.js';
 @ProxyCmp({
   defineCustomElementFn: defineKiAccordion,
   inputs: ['exclusive']
@@ -1744,29 +1745,6 @@ export declare interface KiRelativeTime extends Components.KiRelativeTime {}
 
 
 @ProxyCmp({
-  defineCustomElementFn: defineKiRichTextEditor,
-  inputs: ['applyLinkLabel', 'boldLabel', 'bulletListLabel', 'cancelLinkLabel', 'codeLabel', 'disabled', 'errorText', 'format', 'headingLabel', 'helpText', 'htmlLabel', 'italicLabel', 'label', 'linkErrorLabel', 'linkLabel', 'linkUrlLabel', 'markdownLabel', 'maxlength', 'maxlengthLabel', 'name', 'orderedListLabel', 'paragraphLabel', 'placeholder', 'quoteLabel', 'readonly', 'redoLabel', 'removeLinkLabel', 'required', 'requiredLabel', 'toolbar', 'toolbarLabel', 'undoLabel', 'value', 'wordCountLabel', 'wordCountSingularLabel']
-})
-@Component({
-  selector: 'ki-rich-text-editor',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<ng-content></ng-content>',
-  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['applyLinkLabel', 'boldLabel', 'bulletListLabel', 'cancelLinkLabel', 'codeLabel', 'disabled', 'errorText', 'format', 'headingLabel', 'helpText', 'htmlLabel', 'italicLabel', { name: 'label', required: true }, 'linkErrorLabel', 'linkLabel', 'linkUrlLabel', 'markdownLabel', 'maxlength', 'maxlengthLabel', 'name', 'orderedListLabel', 'paragraphLabel', 'placeholder', 'quoteLabel', 'readonly', 'redoLabel', 'removeLinkLabel', 'required', 'requiredLabel', 'toolbar', 'toolbarLabel', 'undoLabel', 'value', 'wordCountLabel', 'wordCountSingularLabel'],
-})
-export class KiRichTextEditor {
-  protected el: HTMLKiRichTextEditorElement;
-  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
-    c.detach();
-    this.el = r.nativeElement;
-  }
-}
-
-
-export declare interface KiRichTextEditor extends Components.KiRichTextEditor {}
-
-
-@ProxyCmp({
   defineCustomElementFn: defineKiScroller,
   inputs: ['label', 'orientation']
 })
@@ -2684,5 +2662,53 @@ export class KiVideo {
 
 
 export declare interface KiVideo extends Components.KiVideo {}
+
+
+@ProxyCmp({
+  defineCustomElementFn: defineKiWorkflow,
+  inputs: ['actionsLabel', 'activeLabel', 'addLabel', 'canvasLabel', 'connectLabel', 'connectionsLabel', 'deleteConnectionLabel', 'deleteStepLabel', 'disconnectLabel', 'doneLabel', 'edges', 'editControlsLabel', 'editable', 'emptyLabel', 'failedLabel', 'fitLabel', 'label', 'listLabel', 'moveDownLabel', 'moveLabel', 'moveLeftLabel', 'moveRightLabel', 'moveUpLabel', 'newStepLabel', 'newStepType', 'nodes', 'runningLabel', 'selected', 'updatedLabel', 'viewControlsLabel', 'waitingLabel', 'zoomInLabel', 'zoomLabel', 'zoomOutLabel']
+})
+@Component({
+  selector: 'ki-workflow',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['actionsLabel', 'activeLabel', 'addLabel', 'canvasLabel', 'connectLabel', 'connectionsLabel', 'deleteConnectionLabel', 'deleteStepLabel', 'disconnectLabel', 'doneLabel', 'edges', 'editControlsLabel', 'editable', 'emptyLabel', 'failedLabel', 'fitLabel', 'label', 'listLabel', 'moveDownLabel', 'moveLabel', 'moveLeftLabel', 'moveRightLabel', 'moveUpLabel', 'newStepLabel', 'newStepType', 'nodes', 'runningLabel', 'selected', 'updatedLabel', 'viewControlsLabel', 'waitingLabel', 'zoomInLabel', 'zoomLabel', 'zoomOutLabel'],
+})
+export class KiWorkflow {
+  protected el: HTMLKiWorkflowElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+
+export declare interface KiWorkflow extends Components.KiWorkflow {
+}
+
+
+@ProxyCmp({
+  defineCustomElementFn: defineKiWorkflowNode,
+  inputs: ['doneLabel', 'failedLabel', 'heading', 'iconName', 'runningLabel', 'selected', 'status', 'statusText', 'stepId', 'type', 'waitingLabel', 'x', 'y']
+})
+@Component({
+  selector: 'ki-workflow-node',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['doneLabel', 'failedLabel', 'heading', 'iconName', 'runningLabel', 'selected', 'status', 'statusText', 'stepId', 'type', 'waitingLabel', 'x', 'y'],
+})
+export class KiWorkflowNode {
+  protected el: HTMLKiWorkflowNodeElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+export declare interface KiWorkflowNode extends Components.KiWorkflowNode {}
 
 

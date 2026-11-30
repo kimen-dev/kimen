@@ -190,6 +190,8 @@ export const componentFamilies = [
       'timeline-item',
       'transcript',
       'video',
+      'workflow',
+      'workflow-node',
     ],
   },
 ];

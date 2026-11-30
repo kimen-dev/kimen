@@ -56,6 +56,7 @@ import {
 import { sourceTags } from './source-reference.js';
 import { validTimeSlots } from './time-slot-validation.js';
 import { isUrlProp, urlViolation } from './url-policy.js';
+import { checkWorkflow } from './workflow.js';
 import { useClassicZodDefaults } from './zod-defaults.js';
 
 /** One prop constraint, exactly as narrow as the manifest documents. */
@@ -1335,6 +1336,7 @@ function checkNode(node: UiSpecNode, path: string, context: CheckContext): void 
         value: 'segments',
       });
     }
+    if (node.component === 'ki-workflow') checkWorkflow(node, path, issues);
     if (issues.length === priorIssues) {
       checkDialogCommand(node, path, context);
       checkChartPlot(node, path, context);

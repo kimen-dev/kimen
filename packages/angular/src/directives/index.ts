@@ -70,7 +70,6 @@ export const DIRECTIVES = [
   d.KiRating,
   d.KiReasoning,
   d.KiRelativeTime,
-  d.KiRichTextEditor,
   d.KiScroller,
   d.KiSearch,
   d.KiSearchSuggestion,
@@ -109,5 +108,7 @@ export const DIRECTIVES = [
   d.KiTopNav,
   d.KiTree,
   d.KiTreeItem,
-  d.KiVideo
+  d.KiVideo,
+  d.KiWorkflow,
+  d.KiWorkflowNode
 ];
