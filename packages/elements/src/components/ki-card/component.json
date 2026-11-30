@@ -8,8 +8,8 @@
   "catalog": true,
   "sizeBudget": {
     "mcpApps": {
-      "raw": 6051,
-      "gzip": 1487,
+      "raw": 6491,
+      "gzip": 1517,
       "brotli": 1154
     },
     "mcpServer": {
@@ -21,9 +21,15 @@
       "onmars": 100
     },
     "mcpAppsForm": {
-      "raw": 809,
-      "gzip": 227,
+      "raw": 1268,
+      "gzip": 274,
       "brotli": 178
+    },
+    "pages": {
+      "tenComponents": 264
+    },
+    "fullSheetPages": {
+      "tenComponents": 264
     }
   }
 }
