@@ -1568,6 +1568,54 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenNotToUse: "Enter a known distant date, such as a birth date, or choose a time.";
       readonly whenToUse: "Choose a nearby date or date range when the weekday matters, such as\na booking, a deadline or a schedule.";
     };
+    readonly "ki-description": {
+      readonly description: "Supplies a named value to a description list.";
+      readonly events: {};
+      readonly props: {
+        readonly name: {
+          readonly type: "string";
+          readonly description: "Visible field name, rendered as the term by the parent description list.";
+          readonly default: "";
+          readonly required: true;
+        };
+      };
+      readonly slots: {
+        readonly "": "The field value, including any links, status badges or copy actions.";
+      };
+      readonly tag: "ki-description";
+      readonly whenNotToUse: "render a standalone term or a row in a multi-record table.";
+      readonly whenToUse: "place a name and a text or rich value inside ki-description-list.";
+    };
+    readonly "ki-description-list": {
+      readonly description: "Displays the named fields of a single record as a native description list.";
+      readonly events: {};
+      readonly props: {
+        readonly density: {
+          readonly type: "enum";
+          readonly values: readonly ["compact", "default"];
+          readonly description: "Reduce the vertical space between fields with compact density.";
+          readonly default: "default";
+        };
+        readonly label: {
+          readonly type: "string";
+          readonly description: "Accessible name for the list. Use the same text as the visible record heading.";
+          readonly default: "";
+          readonly required: true;
+        };
+        readonly layout: {
+          readonly type: "enum";
+          readonly values: readonly ["columns", "rows"];
+          readonly description: "Rows align field names. Columns stack each name above its value.";
+          readonly default: "rows";
+        };
+      };
+      readonly slots: {
+        readonly "": "Direct ki-description children, in reading order.";
+      };
+      readonly tag: "ki-description-list";
+      readonly whenNotToUse: "compare multiple records or collect input.";
+      readonly whenToUse: "present details of one deployment, invoice, person or tool call.";
+    };
     readonly "ki-details": {
       readonly description: "A native disclosure for supporting information that can stay collapsed.";
       readonly events: {
@@ -2476,6 +2524,68 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenNotToUse: "multiline text, predefined choices, boolean state, numeric\nstepper entry, or placeholder-only labeling.";
       readonly whenToUse: "collect one line of free text from a person, always with a\nvisible `label`; choose the `type` and `autocomplete` that match the entry\npurpose.";
     };
+    readonly "ki-kbd": {
+      readonly description: "Displays the keys in a keyboard shortcut using native keyboard-input markup.";
+      readonly events: {};
+      readonly props: {
+        readonly "alt-label": {
+          readonly type: "string";
+          readonly description: "Spoken name for the Alt key.";
+          readonly default: "Alt";
+        };
+        readonly "command-label": {
+          readonly type: "string";
+          readonly description: "Spoken name for the Command glyph.";
+          readonly default: "Command";
+        };
+        readonly "control-label": {
+          readonly type: "string";
+          readonly description: "Spoken name for the Control key.";
+          readonly default: "Control";
+        };
+        readonly "enter-label": {
+          readonly type: "string";
+          readonly description: "Spoken name for the Return glyph.";
+          readonly default: "Enter";
+        };
+        readonly "escape-label": {
+          readonly type: "string";
+          readonly description: "Spoken name for the Escape key.";
+          readonly default: "Escape";
+        };
+        readonly keys: {
+          readonly type: "string";
+          readonly description: "A key or plus-separated chord. Mod resolves to Command on Apple platforms\nand Control elsewhere. Use Ctrl++ for Control and the plus key.";
+          readonly default: "";
+          readonly required: true;
+        };
+        readonly "meta-label": {
+          readonly type: "string";
+          readonly description: "Spoken name for the Meta key on non-Apple platforms.";
+          readonly default: "Meta";
+        };
+        readonly "option-label": {
+          readonly type: "string";
+          readonly description: "Spoken name for the Option glyph.";
+          readonly default: "Option";
+        };
+        readonly "shift-label": {
+          readonly type: "string";
+          readonly description: "Spoken name for the Shift key.";
+          readonly default: "Shift";
+        };
+        readonly size: {
+          readonly type: "enum";
+          readonly values: readonly ["md", "sm"];
+          readonly description: "Use sm in menus and tooltips or md in running text.";
+          readonly default: "md";
+        };
+      };
+      readonly slots: {};
+      readonly tag: "ki-kbd";
+      readonly whenNotToUse: "display source code or offer a clickable control.";
+      readonly whenToUse: "name shortcuts in instructions, menus or tooltips.";
+    };
     readonly "ki-link": {
       readonly description: "A native navigation link with Kimen ink, underline, and focus styles.\nFor script-free HTML, author a direct `<a href>` in the default slot.\nIt supplies all navigation attributes and content, including any trailing\nicon or new-tab announcement. `variant` and `underline` still apply.";
       readonly events: {};
@@ -3027,6 +3137,37 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly tag: "ki-option";
       readonly whenNotToUse: "`ki-option` standalone, authoring selection\non an option, or expecting it to paint its own row.";
       readonly whenToUse: "declare one choice inside a `ki-select` or `ki-combobox`; its text is the\nhuman-facing label and its `value` is the submitted value.";
+    };
+    readonly "ki-page-header": {
+      readonly description: "Arranges a page title with its location, supporting details and actions.";
+      readonly events: {};
+      readonly props: {
+        readonly description: {
+          readonly type: "string";
+          readonly description: "Supporting copy below the heading.";
+        };
+        readonly heading: {
+          readonly type: "string";
+          readonly description: "Visible page title.";
+          readonly default: "";
+          readonly required: true;
+        };
+        readonly "heading-level": {
+          readonly type: "enum";
+          readonly values: readonly ["1", "2", "3"];
+          readonly description: "Use 1 for the page title and 2 or 3 for an embedded section.";
+          readonly default: "1";
+        };
+      };
+      readonly slots: {
+        readonly actions: "Page actions in keyboard order, with at most one primary action.";
+        readonly breadcrumb: "Named breadcrumb navigation, such as ki-breadcrumb.";
+        readonly meta: "Supporting details such as owners, timestamps and status.";
+        readonly tabs: "Optional ki-tabs or other authored section navigation.";
+      };
+      readonly tag: "ki-page-header";
+      readonly whenNotToUse: "title dialogs or cards. Use their own heading APIs.";
+      readonly whenToUse: "give a page a consistent heading and place for navigation and actions.";
     };
     readonly "ki-pagination": {
       readonly description: "Controls for moving among pages of results or appending the next batch.";
@@ -3875,6 +4016,50 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenNotToUse: "`ki-radio-group` for a few always-visible choices,\n`ki-input` for free or searchable text, `ki-checkbox`/`ki-switch` for\nbinary decisions, or multiselect and command menus.";
       readonly whenToUse: "choose exactly one value from a known closed list, especially\nwhen there are roughly five or more choices or space is limited.";
     };
+    readonly "ki-show-more": {
+      readonly description: "Shortens long prose or code in place with a disclosure control.";
+      readonly events: {
+        readonly "ki-toggle": "Reports the open state after the reader activates the toggle.";
+      };
+      readonly props: {
+        readonly "all-lines-label": {
+          readonly type: "string";
+          readonly description: "Localized label template for expanding code. {count} is the total line count.";
+          readonly default: "Show all {count} lines";
+        };
+        readonly "less-label": {
+          readonly type: "string";
+          readonly description: "Localized label for collapsing the expanded output.";
+          readonly default: "Show less";
+        };
+        readonly lines: {
+          readonly type: "number";
+          readonly description: "Lines shown while collapsed. Defaults to three for prose and six for code.";
+        };
+        readonly "more-label": {
+          readonly type: "string";
+          readonly description: "Localized label for expanding prose.";
+          readonly default: "Show more";
+        };
+        readonly open: {
+          readonly type: "boolean";
+          readonly description: "Whether the full content is visible.";
+          readonly default: false;
+        };
+        readonly variant: {
+          readonly type: "enum";
+          readonly values: readonly ["code", "text"];
+          readonly description: "Use code for newline-separated text with monospaced styling.";
+          readonly default: "text";
+        };
+      };
+      readonly slots: {
+        readonly "": "Noninteractive prose or literal plain text for the code variant.";
+      };
+      readonly tag: "ki-show-more";
+      readonly whenNotToUse: "hide required instructions or interactive content. Use a disclosure with a heading for rich interactive content.";
+      readonly whenToUse: "preview long answers, notes or tool output until the reader asks for more.";
+    };
     readonly "ki-sidebar": {
       readonly description: "Side navigation with an expanded panel and an optional icon rail.";
       readonly events: {
@@ -4191,6 +4376,53 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly tag: "ki-spinner";
       readonly whenNotToUse: "use ki-progress for page-level work or a known fraction of\na task. Use ki-alert for persistent notices.";
       readonly whenToUse: "show brief inline activity such as saving a change or running a\ntool. Choose typing dots for an assistant that is thinking. Set a localized\nlabel that names the activity and mount the spinner when the wait starts.";
+    };
+    readonly "ki-split-panel": {
+      readonly description: "Displays two panes separated by a user-resizable handle.";
+      readonly events: {
+        readonly "ki-resize": "User-committed resize or collapse. Persist position and collapsed in the application.";
+      };
+      readonly props: {
+        readonly collapsed: {
+          readonly type: "boolean";
+          readonly description: "Hides the start pane while retaining its expanded position.";
+          readonly default: false;
+        };
+        readonly "handle-label": {
+          readonly type: "string";
+          readonly description: "Accessible name of the separator. Use the start pane's name where possible.";
+          readonly default: "Resize panels";
+        };
+        readonly max: {
+          readonly type: "number";
+          readonly description: "Largest expanded start-pane percentage.";
+          readonly default: 80;
+        };
+        readonly min: {
+          readonly type: "number";
+          readonly description: "Smallest expanded start-pane percentage.";
+          readonly default: 20;
+        };
+        readonly orientation: {
+          readonly type: "enum";
+          readonly values: readonly ["horizontal", "vertical"];
+          readonly description: "Horizontal arranges the panes side by side. Vertical stacks them.";
+          readonly default: "horizontal";
+        };
+        readonly position: {
+          readonly type: "number";
+          readonly description: "Expanded start-pane size as a percentage of the space available to the panes.";
+          readonly default: 40;
+        };
+      };
+      readonly slots: {
+        readonly "": "Two unnamed elements in start then end order, or only the start pane when the end is named.";
+        readonly end: "Explicit end pane content.";
+        readonly start: "Explicit start pane content.";
+      };
+      readonly tag: "ki-split-panel";
+      readonly whenNotToUse: "render fixed columns or the main navigation of an application.";
+      readonly whenToUse: "let a reader balance a list and detail view or an editor and preview.";
     };
     readonly "ki-stack": {
       readonly description: "An invisible flex container for one row or column with Kimen spacing steps.";

@@ -60,7 +60,9 @@ import { KiScrollerOrientation } from "./components/ki-scroller/ki-scroller";
 import { KiSearchMode, KiSearchValueDetail } from "./components/ki-search/ki-search";
 import { KiSegmentedControlSize } from "./components/ki-segmented-control/ki-segmented-control";
 import { KiSelectSize } from "./components/ki-select/ki-select";
+import { KiShowMoreToggleDetail } from "./components/ki-show-more/ki-show-more";
 import { KiSliderFormat, KiSliderOrientation } from "./components/ki-slider/ki-slider";
+import { KiSplitPanelResizeDetail } from "./components/ki-split-panel/ki-split-panel";
 import { KiStackAlign, KiStackDirection, KiStackJustify } from "./components/ki-stack/ki-stack";
 import { KiStatusTone } from "./components/ki-status/ki-status";
 import { KiStepState } from "./components/ki-step/ki-step";
@@ -137,7 +139,9 @@ export { KiScrollerOrientation } from "./components/ki-scroller/ki-scroller";
 export { KiSearchMode, KiSearchValueDetail } from "./components/ki-search/ki-search";
 export { KiSegmentedControlSize } from "./components/ki-segmented-control/ki-segmented-control";
 export { KiSelectSize } from "./components/ki-select/ki-select";
+export { KiShowMoreToggleDetail } from "./components/ki-show-more/ki-show-more";
 export { KiSliderFormat, KiSliderOrientation } from "./components/ki-slider/ki-slider";
+export { KiSplitPanelResizeDetail } from "./components/ki-split-panel/ki-split-panel";
 export { KiStackAlign, KiStackDirection, KiStackJustify } from "./components/ki-stack/ki-stack";
 export { KiStatusTone } from "./components/ki-status/ki-status";
 export { KiStepState } from "./components/ki-step/ki-step";
@@ -1501,6 +1505,42 @@ export namespace Components {
         "value": string;
     }
     /**
+     * Supplies a named value to a description list.
+     * @whenToUse place a name and a text or rich value inside ki-description-list.
+     * @whenNotToUse render a standalone term or a row in a multi-record table.
+     */
+    interface KiDescription {
+        /**
+          * Visible field name, rendered as the term by the parent description list.
+          * @catalogRequired 
+          * @default ''
+         */
+        "name": string;
+    }
+    /**
+     * Displays the named fields of a single record as a native description list.
+     * @whenToUse present details of one deployment, invoice, person or tool call.
+     * @whenNotToUse compare multiple records or collect input.
+     */
+    interface KiDescriptionList {
+        /**
+          * Reduce the vertical space between fields with compact density.
+          * @default 'default'
+         */
+        "density": 'default' | 'compact';
+        /**
+          * Accessible name for the list. Use the same text as the visible record heading.
+          * @catalogRequired 
+          * @default ''
+         */
+        "label": string;
+        /**
+          * Rows align field names. Columns stack each name above its value.
+          * @default 'rows'
+         */
+        "layout": 'rows' | 'columns';
+    }
+    /**
      * A native disclosure for supporting information that can stay collapsed.
      * @whenToUse reveal a short explanation, FAQ answer, settings section or tool
      * output on demand. Use ki-accordion for related disclosures.
@@ -2370,6 +2410,64 @@ export namespace Components {
         "value": string;
     }
     /**
+     * Displays the keys in a keyboard shortcut using native keyboard-input markup.
+     * @whenToUse name shortcuts in instructions, menus or tooltips.
+     * @whenNotToUse display source code or offer a clickable control.
+     */
+    interface KiKbd {
+        /**
+          * Spoken name for the Alt key.
+          * @default 'Alt'
+         */
+        "altLabel": string;
+        /**
+          * Spoken name for the Command glyph.
+          * @default 'Command'
+         */
+        "commandLabel": string;
+        /**
+          * Spoken name for the Control key.
+          * @default 'Control'
+         */
+        "controlLabel": string;
+        /**
+          * Spoken name for the Return glyph.
+          * @default 'Enter'
+         */
+        "enterLabel": string;
+        /**
+          * Spoken name for the Escape key.
+          * @default 'Escape'
+         */
+        "escapeLabel": string;
+        /**
+          * A key or plus-separated chord. Mod resolves to Command on Apple platforms and Control elsewhere. Use Ctrl++ for Control and the plus key.
+          * @catalogRequired 
+          * @default ''
+         */
+        "keys": string;
+        /**
+          * Spoken name for the Meta key on non-Apple platforms.
+          * @default 'Meta'
+         */
+        "metaLabel": string;
+        /**
+          * Spoken name for the Option glyph.
+          * @default 'Option'
+         */
+        "optionLabel": string;
+        /**
+          * Spoken name for the Shift key.
+          * @default 'Shift'
+         */
+        "shiftLabel": string;
+        /**
+          * Use sm in menus and tooltips or md in running text.
+          * @default 'md'
+         */
+        "size": 'sm' | 'md';
+    }
+    /**
      * A native navigation link with Kimen ink, underline, and focus styles.
      * For script-free HTML, author a direct `<a href>` in the default slot.
      * It supplies all navigation attributes and content, including any trailing
@@ -2859,6 +2957,28 @@ export namespace Components {
           * Submission and selection value for this option. When omitted, the value falls back to the trimmed option text, matching native `<option>` parity. When NOT to use: do not use this as selection state; set `ki-select.value`.
          */
         "value"?: string;
+    }
+    /**
+     * Arranges a page title with its location, supporting details and actions.
+     * @whenToUse give a page a consistent heading and place for navigation and actions.
+     * @whenNotToUse title dialogs or cards. Use their own heading APIs.
+     */
+    interface KiPageHeader {
+        /**
+          * Supporting copy below the heading.
+         */
+        "description"?: string;
+        /**
+          * Visible page title.
+          * @catalogRequired 
+          * @default ''
+         */
+        "heading": string;
+        /**
+          * Use 1 for the page title and 2 or 3 for an embedded section.
+          * @default '1'
+         */
+        "headingLevel": '1' | '2' | '3';
     }
     /**
      * Controls for moving among pages of results or appending the next batch.
@@ -3657,6 +3777,42 @@ export namespace Components {
         "value": string;
     }
     /**
+     * Shortens long prose or code in place with a disclosure control.
+     * @whenToUse preview long answers, notes or tool output until the reader asks for more.
+     * @whenNotToUse hide required instructions or interactive content. Use a disclosure with a heading for rich interactive content.
+     */
+    interface KiShowMore {
+        /**
+          * Localized label template for expanding code. {count} is the total line count.
+          * @default 'Show all {count} lines'
+         */
+        "allLinesLabel": string;
+        /**
+          * Localized label for collapsing the expanded output.
+          * @default 'Show less'
+         */
+        "lessLabel": string;
+        /**
+          * Lines shown while collapsed. Defaults to three for prose and six for code.
+         */
+        "lines"?: number;
+        /**
+          * Localized label for expanding prose.
+          * @default 'Show more'
+         */
+        "moreLabel": string;
+        /**
+          * Whether the full content is visible.
+          * @default false
+         */
+        "open": boolean;
+        /**
+          * Use code for newline-separated text with monospaced styling.
+          * @default 'text'
+         */
+        "variant": 'text' | 'code';
+    }
+    /**
      * Side navigation with an expanded panel and an optional icon rail.
      * @whenToUse navigate more than five top-level destinations or organize
      * application destinations in named groups.
@@ -3954,6 +4110,43 @@ export namespace Components {
           * @default 'ring'
          */
         "variant": 'ring' | 'dots';
+    }
+    /**
+     * Displays two panes separated by a user-resizable handle.
+     * @whenToUse let a reader balance a list and detail view or an editor and preview.
+     * @whenNotToUse render fixed columns or the main navigation of an application.
+     */
+    interface KiSplitPanel {
+        /**
+          * Hides the start pane while retaining its expanded position.
+          * @default false
+         */
+        "collapsed": boolean;
+        /**
+          * Accessible name of the separator. Use the start pane's name where possible.
+          * @default 'Resize panels'
+         */
+        "handleLabel": string;
+        /**
+          * Largest expanded start-pane percentage.
+          * @default 80
+         */
+        "max": number;
+        /**
+          * Smallest expanded start-pane percentage.
+          * @default 20
+         */
+        "min": number;
+        /**
+          * Horizontal arranges the panes side by side. Vertical stacks them.
+          * @default 'horizontal'
+         */
+        "orientation": 'horizontal' | 'vertical';
+        /**
+          * Expanded start-pane size as a percentage of the space available to the panes.
+          * @default 40
+         */
+        "position": number;
     }
     /**
      * An invisible flex container for one row or column with Kimen spacing steps.
@@ -4705,6 +4898,28 @@ export namespace Components {
         "show": (options: KiToastShowOptions) => Promise<HTMLElement>;
     }
     /**
+     * Builds section navigation and follows the current section as the reader scrolls.
+     * @whenToUse help readers jump through a report, guide or long article.
+     * @whenNotToUse navigate between pages or between the steps of a task.
+     */
+    interface KiToc {
+        /**
+          * ID of the content region in the same document or shadow root.
+          * @default ''
+         */
+        "htmlFor": string;
+        /**
+          * Visible caption and accessible name of the navigation.
+          * @default 'On this page'
+         */
+        "label": string;
+        /**
+          * A heading level or an inclusive range, such as 2-3.
+          * @default '2-3'
+         */
+        "levels": string;
+    }
+    /**
      * A disclosure for one assistant tool call, with a status and optional payloads.
      * @whenToUse show which tool ran, its state and duration, and let the reader
      * inspect the supplied input, output or error. Use a conversation log for status updates.
@@ -5149,9 +5364,17 @@ export interface KiSegmentedControlCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiSegmentedControlElement;
 }
+export interface KiShowMoreCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiShowMoreElement;
+}
 export interface KiSidebarCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiSidebarElement;
+}
+export interface KiSplitPanelCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiSplitPanelElement;
 }
 export interface KiSuggestionsCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -5761,6 +5984,28 @@ declare global {
         prototype: HTMLKiDatePickerElement;
         new (): HTMLKiDatePickerElement;
     };
+    /**
+     * Supplies a named value to a description list.
+     * @whenToUse place a name and a text or rich value inside ki-description-list.
+     * @whenNotToUse render a standalone term or a row in a multi-record table.
+     */
+    interface HTMLKiDescriptionElement extends Components.KiDescription, HTMLStencilElement {
+    }
+    var HTMLKiDescriptionElement: {
+        prototype: HTMLKiDescriptionElement;
+        new (): HTMLKiDescriptionElement;
+    };
+    /**
+     * Displays the named fields of a single record as a native description list.
+     * @whenToUse present details of one deployment, invoice, person or tool call.
+     * @whenNotToUse compare multiple records or collect input.
+     */
+    interface HTMLKiDescriptionListElement extends Components.KiDescriptionList, HTMLStencilElement {
+    }
+    var HTMLKiDescriptionListElement: {
+        prototype: HTMLKiDescriptionListElement;
+        new (): HTMLKiDescriptionListElement;
+    };
     interface HTMLKiDetailsElementEventMap {
         "ki-toggle": KiDetailsToggleDetail;
     }
@@ -6137,6 +6382,17 @@ declare global {
         new (): HTMLKiInputElement;
     };
     /**
+     * Displays the keys in a keyboard shortcut using native keyboard-input markup.
+     * @whenToUse name shortcuts in instructions, menus or tooltips.
+     * @whenNotToUse display source code or offer a clickable control.
+     */
+    interface HTMLKiKbdElement extends Components.KiKbd, HTMLStencilElement {
+    }
+    var HTMLKiKbdElement: {
+        prototype: HTMLKiKbdElement;
+        new (): HTMLKiKbdElement;
+    };
+    /**
      * A native navigation link with Kimen ink, underline, and focus styles.
      * For script-free HTML, author a direct `<a href>` in the default slot.
      * It supplies all navigation attributes and content, including any trailing
@@ -6341,6 +6597,17 @@ declare global {
     var HTMLKiOptionElement: {
         prototype: HTMLKiOptionElement;
         new (): HTMLKiOptionElement;
+    };
+    /**
+     * Arranges a page title with its location, supporting details and actions.
+     * @whenToUse give a page a consistent heading and place for navigation and actions.
+     * @whenNotToUse title dialogs or cards. Use their own heading APIs.
+     */
+    interface HTMLKiPageHeaderElement extends Components.KiPageHeader, HTMLStencilElement {
+    }
+    var HTMLKiPageHeaderElement: {
+        prototype: HTMLKiPageHeaderElement;
+        new (): HTMLKiPageHeaderElement;
     };
     interface HTMLKiPaginationElementEventMap {
         "ki-page-change": {
@@ -6677,6 +6944,28 @@ declare global {
         prototype: HTMLKiSelectElement;
         new (): HTMLKiSelectElement;
     };
+    interface HTMLKiShowMoreElementEventMap {
+        "ki-toggle": KiShowMoreToggleDetail;
+    }
+    /**
+     * Shortens long prose or code in place with a disclosure control.
+     * @whenToUse preview long answers, notes or tool output until the reader asks for more.
+     * @whenNotToUse hide required instructions or interactive content. Use a disclosure with a heading for rich interactive content.
+     */
+    interface HTMLKiShowMoreElement extends Components.KiShowMore, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiShowMoreElementEventMap>(type: K, listener: (this: HTMLKiShowMoreElement, ev: KiShowMoreCustomEvent<HTMLKiShowMoreElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiShowMoreElementEventMap>(type: K, listener: (this: HTMLKiShowMoreElement, ev: KiShowMoreCustomEvent<HTMLKiShowMoreElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiShowMoreElement: {
+        prototype: HTMLKiShowMoreElement;
+        new (): HTMLKiShowMoreElement;
+    };
     interface HTMLKiSidebarElementEventMap {
         "ki-sidebar-change": { collapsed: boolean };
     }
@@ -6799,6 +7088,28 @@ declare global {
     var HTMLKiSpinnerElement: {
         prototype: HTMLKiSpinnerElement;
         new (): HTMLKiSpinnerElement;
+    };
+    interface HTMLKiSplitPanelElementEventMap {
+        "ki-resize": KiSplitPanelResizeDetail;
+    }
+    /**
+     * Displays two panes separated by a user-resizable handle.
+     * @whenToUse let a reader balance a list and detail view or an editor and preview.
+     * @whenNotToUse render fixed columns or the main navigation of an application.
+     */
+    interface HTMLKiSplitPanelElement extends Components.KiSplitPanel, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiSplitPanelElementEventMap>(type: K, listener: (this: HTMLKiSplitPanelElement, ev: KiSplitPanelCustomEvent<HTMLKiSplitPanelElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiSplitPanelElementEventMap>(type: K, listener: (this: HTMLKiSplitPanelElement, ev: KiSplitPanelCustomEvent<HTMLKiSplitPanelElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiSplitPanelElement: {
+        prototype: HTMLKiSplitPanelElement;
+        new (): HTMLKiSplitPanelElement;
     };
     /**
      * An invisible flex container for one row or column with Kimen spacing steps.
@@ -7175,6 +7486,17 @@ declare global {
         prototype: HTMLKiToasterElement;
         new (): HTMLKiToasterElement;
     };
+    /**
+     * Builds section navigation and follows the current section as the reader scrolls.
+     * @whenToUse help readers jump through a report, guide or long article.
+     * @whenNotToUse navigate between pages or between the steps of a task.
+     */
+    interface HTMLKiTocElement extends Components.KiToc, HTMLStencilElement {
+    }
+    var HTMLKiTocElement: {
+        prototype: HTMLKiTocElement;
+        new (): HTMLKiTocElement;
+    };
     interface HTMLKiToolCallElementEventMap {
         "ki-tool-status-change": { name: string; status: string; label: string };
         "ki-tool-retry": { name: string };
@@ -7351,6 +7673,8 @@ declare global {
         "ki-copy-button": HTMLKiCopyButtonElement;
         "ki-counter": HTMLKiCounterElement;
         "ki-date-picker": HTMLKiDatePickerElement;
+        "ki-description": HTMLKiDescriptionElement;
+        "ki-description-list": HTMLKiDescriptionListElement;
         "ki-details": HTMLKiDetailsElement;
         "ki-dialog": HTMLKiDialogElement;
         "ki-divider": HTMLKiDividerElement;
@@ -7369,6 +7693,7 @@ declare global {
         "ki-image": HTMLKiImageElement;
         "ki-indicator": HTMLKiIndicatorElement;
         "ki-input": HTMLKiInputElement;
+        "ki-kbd": HTMLKiKbdElement;
         "ki-link": HTMLKiLinkElement;
         "ki-list": HTMLKiListElement;
         "ki-list-item": HTMLKiListItemElement;
@@ -7382,6 +7707,7 @@ declare global {
         "ki-note": HTMLKiNoteElement;
         "ki-number-input": HTMLKiNumberInputElement;
         "ki-option": HTMLKiOptionElement;
+        "ki-page-header": HTMLKiPageHeaderElement;
         "ki-pagination": HTMLKiPaginationElement;
         "ki-popover": HTMLKiPopoverElement;
         "ki-progress": HTMLKiProgressElement;
@@ -7398,6 +7724,7 @@ declare global {
         "ki-segment": HTMLKiSegmentElement;
         "ki-segmented-control": HTMLKiSegmentedControlElement;
         "ki-select": HTMLKiSelectElement;
+        "ki-show-more": HTMLKiShowMoreElement;
         "ki-sidebar": HTMLKiSidebarElement;
         "ki-sidebar-group": HTMLKiSidebarGroupElement;
         "ki-sidebar-item": HTMLKiSidebarItemElement;
@@ -7406,6 +7733,7 @@ declare global {
         "ki-source": HTMLKiSourceElement;
         "ki-sources": HTMLKiSourcesElement;
         "ki-spinner": HTMLKiSpinnerElement;
+        "ki-split-panel": HTMLKiSplitPanelElement;
         "ki-stack": HTMLKiStackElement;
         "ki-stat": HTMLKiStatElement;
         "ki-status": HTMLKiStatusElement;
@@ -7424,6 +7752,7 @@ declare global {
         "ki-timeline-item": HTMLKiTimelineItemElement;
         "ki-toast": HTMLKiToastElement;
         "ki-toaster": HTMLKiToasterElement;
+        "ki-toc": HTMLKiTocElement;
         "ki-tool-call": HTMLKiToolCallElement;
         "ki-toolbar": HTMLKiToolbarElement;
         "ki-tooltip": HTMLKiTooltipElement;
@@ -8885,6 +9214,42 @@ declare namespace LocalJSX {
         "value"?: string;
     }
     /**
+     * Supplies a named value to a description list.
+     * @whenToUse place a name and a text or rich value inside ki-description-list.
+     * @whenNotToUse render a standalone term or a row in a multi-record table.
+     */
+    interface KiDescription {
+        /**
+          * Visible field name, rendered as the term by the parent description list.
+          * @catalogRequired 
+          * @default ''
+         */
+        "name"?: string;
+    }
+    /**
+     * Displays the named fields of a single record as a native description list.
+     * @whenToUse present details of one deployment, invoice, person or tool call.
+     * @whenNotToUse compare multiple records or collect input.
+     */
+    interface KiDescriptionList {
+        /**
+          * Reduce the vertical space between fields with compact density.
+          * @default 'default'
+         */
+        "density"?: 'default' | 'compact';
+        /**
+          * Accessible name for the list. Use the same text as the visible record heading.
+          * @catalogRequired 
+          * @default ''
+         */
+        "label"?: string;
+        /**
+          * Rows align field names. Columns stack each name above its value.
+          * @default 'rows'
+         */
+        "layout"?: 'rows' | 'columns';
+    }
+    /**
      * A native disclosure for supporting information that can stay collapsed.
      * @whenToUse reveal a short explanation, FAQ answer, settings section or tool
      * output on demand. Use ki-accordion for related disclosures.
@@ -9798,6 +10163,64 @@ declare namespace LocalJSX {
         "value"?: string;
     }
     /**
+     * Displays the keys in a keyboard shortcut using native keyboard-input markup.
+     * @whenToUse name shortcuts in instructions, menus or tooltips.
+     * @whenNotToUse display source code or offer a clickable control.
+     */
+    interface KiKbd {
+        /**
+          * Spoken name for the Alt key.
+          * @default 'Alt'
+         */
+        "altLabel"?: string;
+        /**
+          * Spoken name for the Command glyph.
+          * @default 'Command'
+         */
+        "commandLabel"?: string;
+        /**
+          * Spoken name for the Control key.
+          * @default 'Control'
+         */
+        "controlLabel"?: string;
+        /**
+          * Spoken name for the Return glyph.
+          * @default 'Enter'
+         */
+        "enterLabel"?: string;
+        /**
+          * Spoken name for the Escape key.
+          * @default 'Escape'
+         */
+        "escapeLabel"?: string;
+        /**
+          * A key or plus-separated chord. Mod resolves to Command on Apple platforms and Control elsewhere. Use Ctrl++ for Control and the plus key.
+          * @catalogRequired 
+          * @default ''
+         */
+        "keys"?: string;
+        /**
+          * Spoken name for the Meta key on non-Apple platforms.
+          * @default 'Meta'
+         */
+        "metaLabel"?: string;
+        /**
+          * Spoken name for the Option glyph.
+          * @default 'Option'
+         */
+        "optionLabel"?: string;
+        /**
+          * Spoken name for the Shift key.
+          * @default 'Shift'
+         */
+        "shiftLabel"?: string;
+        /**
+          * Use sm in menus and tooltips or md in running text.
+          * @default 'md'
+         */
+        "size"?: 'sm' | 'md';
+    }
+    /**
      * A native navigation link with Kimen ink, underline, and focus styles.
      * For script-free HTML, author a direct `<a href>` in the default slot.
      * It supplies all navigation attributes and content, including any trailing
@@ -10319,6 +10742,28 @@ declare namespace LocalJSX {
           * Submission and selection value for this option. When omitted, the value falls back to the trimmed option text, matching native `<option>` parity. When NOT to use: do not use this as selection state; set `ki-select.value`.
          */
         "value"?: string;
+    }
+    /**
+     * Arranges a page title with its location, supporting details and actions.
+     * @whenToUse give a page a consistent heading and place for navigation and actions.
+     * @whenNotToUse title dialogs or cards. Use their own heading APIs.
+     */
+    interface KiPageHeader {
+        /**
+          * Supporting copy below the heading.
+         */
+        "description"?: string;
+        /**
+          * Visible page title.
+          * @catalogRequired 
+          * @default ''
+         */
+        "heading"?: string;
+        /**
+          * Use 1 for the page title and 2 or 3 for an embedded section.
+          * @default '1'
+         */
+        "headingLevel"?: '1' | '2' | '3';
     }
     /**
      * Controls for moving among pages of results or appending the next batch.
@@ -11195,6 +11640,46 @@ declare namespace LocalJSX {
         "value"?: string;
     }
     /**
+     * Shortens long prose or code in place with a disclosure control.
+     * @whenToUse preview long answers, notes or tool output until the reader asks for more.
+     * @whenNotToUse hide required instructions or interactive content. Use a disclosure with a heading for rich interactive content.
+     */
+    interface KiShowMore {
+        /**
+          * Localized label template for expanding code. {count} is the total line count.
+          * @default 'Show all {count} lines'
+         */
+        "allLinesLabel"?: string;
+        /**
+          * Localized label for collapsing the expanded output.
+          * @default 'Show less'
+         */
+        "lessLabel"?: string;
+        /**
+          * Lines shown while collapsed. Defaults to three for prose and six for code.
+         */
+        "lines"?: number;
+        /**
+          * Localized label for expanding prose.
+          * @default 'Show more'
+         */
+        "moreLabel"?: string;
+        /**
+          * Reports the open state after the reader activates the toggle.
+         */
+        "onKi-toggle"?: (event: KiShowMoreCustomEvent<KiShowMoreToggleDetail>) => void;
+        /**
+          * Whether the full content is visible.
+          * @default false
+         */
+        "open"?: boolean;
+        /**
+          * Use code for newline-separated text with monospaced styling.
+          * @default 'text'
+         */
+        "variant"?: 'text' | 'code';
+    }
+    /**
      * Side navigation with an expanded panel and an optional icon rail.
      * @whenToUse navigate more than five top-level destinations or organize
      * application destinations in named groups.
@@ -11500,6 +11985,47 @@ declare namespace LocalJSX {
           * @default 'ring'
          */
         "variant"?: 'ring' | 'dots';
+    }
+    /**
+     * Displays two panes separated by a user-resizable handle.
+     * @whenToUse let a reader balance a list and detail view or an editor and preview.
+     * @whenNotToUse render fixed columns or the main navigation of an application.
+     */
+    interface KiSplitPanel {
+        /**
+          * Hides the start pane while retaining its expanded position.
+          * @default false
+         */
+        "collapsed"?: boolean;
+        /**
+          * Accessible name of the separator. Use the start pane's name where possible.
+          * @default 'Resize panels'
+         */
+        "handleLabel"?: string;
+        /**
+          * Largest expanded start-pane percentage.
+          * @default 80
+         */
+        "max"?: number;
+        /**
+          * Smallest expanded start-pane percentage.
+          * @default 20
+         */
+        "min"?: number;
+        /**
+          * User-committed resize or collapse. Persist position and collapsed in the application.
+         */
+        "onKi-resize"?: (event: KiSplitPanelCustomEvent<KiSplitPanelResizeDetail>) => void;
+        /**
+          * Horizontal arranges the panes side by side. Vertical stacks them.
+          * @default 'horizontal'
+         */
+        "orientation"?: 'horizontal' | 'vertical';
+        /**
+          * Expanded start-pane size as a percentage of the space available to the panes.
+          * @default 40
+         */
+        "position"?: number;
     }
     /**
      * An invisible flex container for one row or column with Kimen spacing steps.
@@ -12283,6 +12809,28 @@ declare namespace LocalJSX {
         "placement"?: KiToasterPlacement | (string & {});
     }
     /**
+     * Builds section navigation and follows the current section as the reader scrolls.
+     * @whenToUse help readers jump through a report, guide or long article.
+     * @whenNotToUse navigate between pages or between the steps of a task.
+     */
+    interface KiToc {
+        /**
+          * ID of the content region in the same document or shadow root.
+          * @default ''
+         */
+        "htmlFor"?: string;
+        /**
+          * Visible caption and accessible name of the navigation.
+          * @default 'On this page'
+         */
+        "label"?: string;
+        /**
+          * A heading level or an inclusive range, such as 2-3.
+          * @default '2-3'
+         */
+        "levels"?: string;
+    }
+    /**
      * A disclosure for one assistant tool call, with a status and optional payloads.
      * @whenToUse show which tool ran, its state and duration, and let the reader
      * inspect the supplied input, output or error. Use a conversation log for status updates.
@@ -12886,6 +13434,14 @@ declare namespace LocalJSX {
         "applyLabel": string;
         "invalidDateLabel": string;
     }
+    interface KiDescriptionAttributes {
+        "name": string;
+    }
+    interface KiDescriptionListAttributes {
+        "layout": 'rows' | 'columns';
+        "label": string;
+        "density": 'default' | 'compact';
+    }
     interface KiDetailsAttributes {
         "summary": string;
         "open": boolean;
@@ -13061,6 +13617,18 @@ declare namespace LocalJSX {
         "errorText": string;
         "customError": string;
     }
+    interface KiKbdAttributes {
+        "keys": string;
+        "size": 'sm' | 'md';
+        "commandLabel": string;
+        "controlLabel": string;
+        "optionLabel": string;
+        "altLabel": string;
+        "shiftLabel": string;
+        "metaLabel": string;
+        "enterLabel": string;
+        "escapeLabel": string;
+    }
     interface KiLinkAttributes {
         "href": string;
         "variant": KiLinkVariant;
@@ -13162,6 +13730,11 @@ declare namespace LocalJSX {
     interface KiOptionAttributes {
         "value": string;
         "disabled": boolean;
+        "description": string;
+    }
+    interface KiPageHeaderAttributes {
+        "heading": string;
+        "headingLevel": '1' | '2' | '3';
         "description": string;
     }
     interface KiPaginationAttributes {
@@ -13322,6 +13895,14 @@ declare namespace LocalJSX {
         "errorText": string;
         "customError": string;
     }
+    interface KiShowMoreAttributes {
+        "lines": number;
+        "open": boolean;
+        "variant": 'text' | 'code';
+        "moreLabel": string;
+        "lessLabel": string;
+        "allLinesLabel": string;
+    }
     interface KiSidebarAttributes {
         "label": string;
         "collapsible": boolean;
@@ -13381,6 +13962,14 @@ declare namespace LocalJSX {
         "variant": 'ring' | 'dots';
         "size": 'sm' | 'md' | 'lg';
         "showLabel": boolean;
+    }
+    interface KiSplitPanelAttributes {
+        "position": number;
+        "min": number;
+        "max": number;
+        "orientation": 'horizontal' | 'vertical';
+        "handleLabel": string;
+        "collapsed": boolean;
     }
     interface KiStackAttributes {
         "direction": KiStackDirection;
@@ -13521,6 +14110,11 @@ declare namespace LocalJSX {
         "max": number;
         "label": string;
     }
+    interface KiTocAttributes {
+        "htmlFor": string;
+        "levels": string;
+        "label": string;
+    }
     interface KiToolCallAttributes {
         "name": string;
         "toolTitle": string;
@@ -13611,6 +14205,8 @@ declare namespace LocalJSX {
         "ki-copy-button": Omit<KiCopyButton, keyof KiCopyButtonAttributes> & { [K in keyof KiCopyButton & keyof KiCopyButtonAttributes]?: KiCopyButton[K] } & { [K in keyof KiCopyButton & keyof KiCopyButtonAttributes as `attr:${K}`]?: KiCopyButtonAttributes[K] } & { [K in keyof KiCopyButton & keyof KiCopyButtonAttributes as `prop:${K}`]?: KiCopyButton[K] };
         "ki-counter": Omit<KiCounter, keyof KiCounterAttributes> & { [K in keyof KiCounter & keyof KiCounterAttributes]?: KiCounter[K] } & { [K in keyof KiCounter & keyof KiCounterAttributes as `attr:${K}`]?: KiCounterAttributes[K] } & { [K in keyof KiCounter & keyof KiCounterAttributes as `prop:${K}`]?: KiCounter[K] };
         "ki-date-picker": Omit<KiDatePicker, keyof KiDatePickerAttributes> & { [K in keyof KiDatePicker & keyof KiDatePickerAttributes]?: KiDatePicker[K] } & { [K in keyof KiDatePicker & keyof KiDatePickerAttributes as `attr:${K}`]?: KiDatePickerAttributes[K] } & { [K in keyof KiDatePicker & keyof KiDatePickerAttributes as `prop:${K}`]?: KiDatePicker[K] } & OneOf<"label", KiDatePicker["label"], KiDatePickerAttributes["label"]>;
+        "ki-description": Omit<KiDescription, keyof KiDescriptionAttributes> & { [K in keyof KiDescription & keyof KiDescriptionAttributes]?: KiDescription[K] } & { [K in keyof KiDescription & keyof KiDescriptionAttributes as `attr:${K}`]?: KiDescriptionAttributes[K] } & { [K in keyof KiDescription & keyof KiDescriptionAttributes as `prop:${K}`]?: KiDescription[K] };
+        "ki-description-list": Omit<KiDescriptionList, keyof KiDescriptionListAttributes> & { [K in keyof KiDescriptionList & keyof KiDescriptionListAttributes]?: KiDescriptionList[K] } & { [K in keyof KiDescriptionList & keyof KiDescriptionListAttributes as `attr:${K}`]?: KiDescriptionListAttributes[K] } & { [K in keyof KiDescriptionList & keyof KiDescriptionListAttributes as `prop:${K}`]?: KiDescriptionList[K] };
         "ki-details": Omit<KiDetails, keyof KiDetailsAttributes> & { [K in keyof KiDetails & keyof KiDetailsAttributes]?: KiDetails[K] } & { [K in keyof KiDetails & keyof KiDetailsAttributes as `attr:${K}`]?: KiDetailsAttributes[K] } & { [K in keyof KiDetails & keyof KiDetailsAttributes as `prop:${K}`]?: KiDetails[K] };
         "ki-dialog": Omit<KiDialog, keyof KiDialogAttributes> & { [K in keyof KiDialog & keyof KiDialogAttributes]?: KiDialog[K] } & { [K in keyof KiDialog & keyof KiDialogAttributes as `attr:${K}`]?: KiDialogAttributes[K] } & { [K in keyof KiDialog & keyof KiDialogAttributes as `prop:${K}`]?: KiDialog[K] } & OneOf<"heading", KiDialog["heading"], KiDialogAttributes["heading"]>;
         "ki-divider": Omit<KiDivider, keyof KiDividerAttributes> & { [K in keyof KiDivider & keyof KiDividerAttributes]?: KiDivider[K] } & { [K in keyof KiDivider & keyof KiDividerAttributes as `attr:${K}`]?: KiDividerAttributes[K] } & { [K in keyof KiDivider & keyof KiDividerAttributes as `prop:${K}`]?: KiDivider[K] };
@@ -13629,6 +14225,7 @@ declare namespace LocalJSX {
         "ki-image": Omit<KiImage, keyof KiImageAttributes> & { [K in keyof KiImage & keyof KiImageAttributes]?: KiImage[K] } & { [K in keyof KiImage & keyof KiImageAttributes as `attr:${K}`]?: KiImageAttributes[K] } & { [K in keyof KiImage & keyof KiImageAttributes as `prop:${K}`]?: KiImage[K] } & OneOf<"src", KiImage["src"], KiImageAttributes["src"]>;
         "ki-indicator": Omit<KiIndicator, keyof KiIndicatorAttributes> & { [K in keyof KiIndicator & keyof KiIndicatorAttributes]?: KiIndicator[K] } & { [K in keyof KiIndicator & keyof KiIndicatorAttributes as `attr:${K}`]?: KiIndicatorAttributes[K] } & { [K in keyof KiIndicator & keyof KiIndicatorAttributes as `prop:${K}`]?: KiIndicator[K] } & OneOf<"label", KiIndicator["label"], KiIndicatorAttributes["label"]>;
         "ki-input": Omit<KiInput, keyof KiInputAttributes> & { [K in keyof KiInput & keyof KiInputAttributes]?: KiInput[K] } & { [K in keyof KiInput & keyof KiInputAttributes as `attr:${K}`]?: KiInputAttributes[K] } & { [K in keyof KiInput & keyof KiInputAttributes as `prop:${K}`]?: KiInput[K] } & OneOf<"label", KiInput["label"], KiInputAttributes["label"]>;
+        "ki-kbd": Omit<KiKbd, keyof KiKbdAttributes> & { [K in keyof KiKbd & keyof KiKbdAttributes]?: KiKbd[K] } & { [K in keyof KiKbd & keyof KiKbdAttributes as `attr:${K}`]?: KiKbdAttributes[K] } & { [K in keyof KiKbd & keyof KiKbdAttributes as `prop:${K}`]?: KiKbd[K] };
         "ki-link": Omit<KiLink, keyof KiLinkAttributes> & { [K in keyof KiLink & keyof KiLinkAttributes]?: KiLink[K] } & { [K in keyof KiLink & keyof KiLinkAttributes as `attr:${K}`]?: KiLinkAttributes[K] } & { [K in keyof KiLink & keyof KiLinkAttributes as `prop:${K}`]?: KiLink[K] };
         "ki-list": Omit<KiList, keyof KiListAttributes> & { [K in keyof KiList & keyof KiListAttributes]?: KiList[K] } & { [K in keyof KiList & keyof KiListAttributes as `attr:${K}`]?: KiListAttributes[K] } & { [K in keyof KiList & keyof KiListAttributes as `prop:${K}`]?: KiList[K] };
         "ki-list-item": Omit<KiListItem, keyof KiListItemAttributes> & { [K in keyof KiListItem & keyof KiListItemAttributes]?: KiListItem[K] } & { [K in keyof KiListItem & keyof KiListItemAttributes as `attr:${K}`]?: KiListItemAttributes[K] } & { [K in keyof KiListItem & keyof KiListItemAttributes as `prop:${K}`]?: KiListItem[K] };
@@ -13642,6 +14239,7 @@ declare namespace LocalJSX {
         "ki-note": Omit<KiNote, keyof KiNoteAttributes> & { [K in keyof KiNote & keyof KiNoteAttributes]?: KiNote[K] } & { [K in keyof KiNote & keyof KiNoteAttributes as `attr:${K}`]?: KiNoteAttributes[K] } & { [K in keyof KiNote & keyof KiNoteAttributes as `prop:${K}`]?: KiNote[K] };
         "ki-number-input": Omit<KiNumberInput, keyof KiNumberInputAttributes> & { [K in keyof KiNumberInput & keyof KiNumberInputAttributes]?: KiNumberInput[K] } & { [K in keyof KiNumberInput & keyof KiNumberInputAttributes as `attr:${K}`]?: KiNumberInputAttributes[K] } & { [K in keyof KiNumberInput & keyof KiNumberInputAttributes as `prop:${K}`]?: KiNumberInput[K] } & OneOf<"label", KiNumberInput["label"], KiNumberInputAttributes["label"]>;
         "ki-option": Omit<KiOption, keyof KiOptionAttributes> & { [K in keyof KiOption & keyof KiOptionAttributes]?: KiOption[K] } & { [K in keyof KiOption & keyof KiOptionAttributes as `attr:${K}`]?: KiOptionAttributes[K] } & { [K in keyof KiOption & keyof KiOptionAttributes as `prop:${K}`]?: KiOption[K] };
+        "ki-page-header": Omit<KiPageHeader, keyof KiPageHeaderAttributes> & { [K in keyof KiPageHeader & keyof KiPageHeaderAttributes]?: KiPageHeader[K] } & { [K in keyof KiPageHeader & keyof KiPageHeaderAttributes as `attr:${K}`]?: KiPageHeaderAttributes[K] } & { [K in keyof KiPageHeader & keyof KiPageHeaderAttributes as `prop:${K}`]?: KiPageHeader[K] };
         "ki-pagination": Omit<KiPagination, keyof KiPaginationAttributes> & { [K in keyof KiPagination & keyof KiPaginationAttributes]?: KiPagination[K] } & { [K in keyof KiPagination & keyof KiPaginationAttributes as `attr:${K}`]?: KiPaginationAttributes[K] } & { [K in keyof KiPagination & keyof KiPaginationAttributes as `prop:${K}`]?: KiPagination[K] };
         "ki-popover": Omit<KiPopover, keyof KiPopoverAttributes> & { [K in keyof KiPopover & keyof KiPopoverAttributes]?: KiPopover[K] } & { [K in keyof KiPopover & keyof KiPopoverAttributes as `attr:${K}`]?: KiPopoverAttributes[K] } & { [K in keyof KiPopover & keyof KiPopoverAttributes as `prop:${K}`]?: KiPopover[K] };
         "ki-progress": Omit<KiProgress, keyof KiProgressAttributes> & { [K in keyof KiProgress & keyof KiProgressAttributes]?: KiProgress[K] } & { [K in keyof KiProgress & keyof KiProgressAttributes as `attr:${K}`]?: KiProgressAttributes[K] } & { [K in keyof KiProgress & keyof KiProgressAttributes as `prop:${K}`]?: KiProgress[K] } & OneOf<"label", KiProgress["label"], KiProgressAttributes["label"]>;
@@ -13658,6 +14256,7 @@ declare namespace LocalJSX {
         "ki-segment": Omit<KiSegment, keyof KiSegmentAttributes> & { [K in keyof KiSegment & keyof KiSegmentAttributes]?: KiSegment[K] } & { [K in keyof KiSegment & keyof KiSegmentAttributes as `attr:${K}`]?: KiSegmentAttributes[K] } & { [K in keyof KiSegment & keyof KiSegmentAttributes as `prop:${K}`]?: KiSegment[K] } & OneOf<"value", KiSegment["value"], KiSegmentAttributes["value"]>;
         "ki-segmented-control": Omit<KiSegmentedControl, keyof KiSegmentedControlAttributes> & { [K in keyof KiSegmentedControl & keyof KiSegmentedControlAttributes]?: KiSegmentedControl[K] } & { [K in keyof KiSegmentedControl & keyof KiSegmentedControlAttributes as `attr:${K}`]?: KiSegmentedControlAttributes[K] } & { [K in keyof KiSegmentedControl & keyof KiSegmentedControlAttributes as `prop:${K}`]?: KiSegmentedControl[K] } & OneOf<"label", KiSegmentedControl["label"], KiSegmentedControlAttributes["label"]>;
         "ki-select": Omit<KiSelect, keyof KiSelectAttributes> & { [K in keyof KiSelect & keyof KiSelectAttributes]?: KiSelect[K] } & { [K in keyof KiSelect & keyof KiSelectAttributes as `attr:${K}`]?: KiSelectAttributes[K] } & { [K in keyof KiSelect & keyof KiSelectAttributes as `prop:${K}`]?: KiSelect[K] } & OneOf<"label", KiSelect["label"], KiSelectAttributes["label"]>;
+        "ki-show-more": Omit<KiShowMore, keyof KiShowMoreAttributes> & { [K in keyof KiShowMore & keyof KiShowMoreAttributes]?: KiShowMore[K] } & { [K in keyof KiShowMore & keyof KiShowMoreAttributes as `attr:${K}`]?: KiShowMoreAttributes[K] } & { [K in keyof KiShowMore & keyof KiShowMoreAttributes as `prop:${K}`]?: KiShowMore[K] };
         "ki-sidebar": Omit<KiSidebar, keyof KiSidebarAttributes> & { [K in keyof KiSidebar & keyof KiSidebarAttributes]?: KiSidebar[K] } & { [K in keyof KiSidebar & keyof KiSidebarAttributes as `attr:${K}`]?: KiSidebarAttributes[K] } & { [K in keyof KiSidebar & keyof KiSidebarAttributes as `prop:${K}`]?: KiSidebar[K] };
         "ki-sidebar-group": Omit<KiSidebarGroup, keyof KiSidebarGroupAttributes> & { [K in keyof KiSidebarGroup & keyof KiSidebarGroupAttributes]?: KiSidebarGroup[K] } & { [K in keyof KiSidebarGroup & keyof KiSidebarGroupAttributes as `attr:${K}`]?: KiSidebarGroupAttributes[K] } & { [K in keyof KiSidebarGroup & keyof KiSidebarGroupAttributes as `prop:${K}`]?: KiSidebarGroup[K] } & OneOf<"label", KiSidebarGroup["label"], KiSidebarGroupAttributes["label"]>;
         "ki-sidebar-item": Omit<KiSidebarItem, keyof KiSidebarItemAttributes> & { [K in keyof KiSidebarItem & keyof KiSidebarItemAttributes]?: KiSidebarItem[K] } & { [K in keyof KiSidebarItem & keyof KiSidebarItemAttributes as `attr:${K}`]?: KiSidebarItemAttributes[K] } & { [K in keyof KiSidebarItem & keyof KiSidebarItemAttributes as `prop:${K}`]?: KiSidebarItem[K] };
@@ -13666,6 +14265,7 @@ declare namespace LocalJSX {
         "ki-source": Omit<KiSource, keyof KiSourceAttributes> & { [K in keyof KiSource & keyof KiSourceAttributes]?: KiSource[K] } & { [K in keyof KiSource & keyof KiSourceAttributes as `attr:${K}`]?: KiSourceAttributes[K] } & { [K in keyof KiSource & keyof KiSourceAttributes as `prop:${K}`]?: KiSource[K] };
         "ki-sources": Omit<KiSources, keyof KiSourcesAttributes> & { [K in keyof KiSources & keyof KiSourcesAttributes]?: KiSources[K] } & { [K in keyof KiSources & keyof KiSourcesAttributes as `attr:${K}`]?: KiSourcesAttributes[K] } & { [K in keyof KiSources & keyof KiSourcesAttributes as `prop:${K}`]?: KiSources[K] };
         "ki-spinner": Omit<KiSpinner, keyof KiSpinnerAttributes> & { [K in keyof KiSpinner & keyof KiSpinnerAttributes]?: KiSpinner[K] } & { [K in keyof KiSpinner & keyof KiSpinnerAttributes as `attr:${K}`]?: KiSpinnerAttributes[K] } & { [K in keyof KiSpinner & keyof KiSpinnerAttributes as `prop:${K}`]?: KiSpinner[K] } & OneOf<"label", KiSpinner["label"], KiSpinnerAttributes["label"]>;
+        "ki-split-panel": Omit<KiSplitPanel, keyof KiSplitPanelAttributes> & { [K in keyof KiSplitPanel & keyof KiSplitPanelAttributes]?: KiSplitPanel[K] } & { [K in keyof KiSplitPanel & keyof KiSplitPanelAttributes as `attr:${K}`]?: KiSplitPanelAttributes[K] } & { [K in keyof KiSplitPanel & keyof KiSplitPanelAttributes as `prop:${K}`]?: KiSplitPanel[K] };
         "ki-stack": Omit<KiStack, keyof KiStackAttributes> & { [K in keyof KiStack & keyof KiStackAttributes]?: KiStack[K] } & { [K in keyof KiStack & keyof KiStackAttributes as `attr:${K}`]?: KiStackAttributes[K] } & { [K in keyof KiStack & keyof KiStackAttributes as `prop:${K}`]?: KiStack[K] };
         "ki-stat": Omit<KiStat, keyof KiStatAttributes> & { [K in keyof KiStat & keyof KiStatAttributes]?: KiStat[K] } & { [K in keyof KiStat & keyof KiStatAttributes as `attr:${K}`]?: KiStatAttributes[K] } & { [K in keyof KiStat & keyof KiStatAttributes as `prop:${K}`]?: KiStat[K] } & OneOf<"label", KiStat["label"], KiStatAttributes["label"]> & OneOf<"value", KiStat["value"], KiStatAttributes["value"]>;
         "ki-status": Omit<KiStatus, keyof KiStatusAttributes> & { [K in keyof KiStatus & keyof KiStatusAttributes]?: KiStatus[K] } & { [K in keyof KiStatus & keyof KiStatusAttributes as `attr:${K}`]?: KiStatusAttributes[K] } & { [K in keyof KiStatus & keyof KiStatusAttributes as `prop:${K}`]?: KiStatus[K] };
@@ -13684,6 +14284,7 @@ declare namespace LocalJSX {
         "ki-timeline-item": Omit<KiTimelineItem, keyof KiTimelineItemAttributes> & { [K in keyof KiTimelineItem & keyof KiTimelineItemAttributes]?: KiTimelineItem[K] } & { [K in keyof KiTimelineItem & keyof KiTimelineItemAttributes as `attr:${K}`]?: KiTimelineItemAttributes[K] } & { [K in keyof KiTimelineItem & keyof KiTimelineItemAttributes as `prop:${K}`]?: KiTimelineItem[K] };
         "ki-toast": Omit<KiToast, keyof KiToastAttributes> & { [K in keyof KiToast & keyof KiToastAttributes]?: KiToast[K] } & { [K in keyof KiToast & keyof KiToastAttributes as `attr:${K}`]?: KiToastAttributes[K] } & { [K in keyof KiToast & keyof KiToastAttributes as `prop:${K}`]?: KiToast[K] };
         "ki-toaster": Omit<KiToaster, keyof KiToasterAttributes> & { [K in keyof KiToaster & keyof KiToasterAttributes]?: KiToaster[K] } & { [K in keyof KiToaster & keyof KiToasterAttributes as `attr:${K}`]?: KiToasterAttributes[K] } & { [K in keyof KiToaster & keyof KiToasterAttributes as `prop:${K}`]?: KiToaster[K] };
+        "ki-toc": Omit<KiToc, keyof KiTocAttributes> & { [K in keyof KiToc & keyof KiTocAttributes]?: KiToc[K] } & { [K in keyof KiToc & keyof KiTocAttributes as `attr:${K}`]?: KiTocAttributes[K] } & { [K in keyof KiToc & keyof KiTocAttributes as `prop:${K}`]?: KiToc[K] };
         "ki-tool-call": Omit<KiToolCall, keyof KiToolCallAttributes> & { [K in keyof KiToolCall & keyof KiToolCallAttributes]?: KiToolCall[K] } & { [K in keyof KiToolCall & keyof KiToolCallAttributes as `attr:${K}`]?: KiToolCallAttributes[K] } & { [K in keyof KiToolCall & keyof KiToolCallAttributes as `prop:${K}`]?: KiToolCall[K] } & OneOf<"name", KiToolCall["name"], KiToolCallAttributes["name"]>;
         "ki-toolbar": Omit<KiToolbar, keyof KiToolbarAttributes> & { [K in keyof KiToolbar & keyof KiToolbarAttributes]?: KiToolbar[K] } & { [K in keyof KiToolbar & keyof KiToolbarAttributes as `attr:${K}`]?: KiToolbarAttributes[K] } & { [K in keyof KiToolbar & keyof KiToolbarAttributes as `prop:${K}`]?: KiToolbar[K] } & OneOf<"label", KiToolbar["label"], KiToolbarAttributes["label"]>;
         "ki-tooltip": Omit<KiTooltip, keyof KiTooltipAttributes> & { [K in keyof KiTooltip & keyof KiTooltipAttributes]?: KiTooltip[K] } & { [K in keyof KiTooltip & keyof KiTooltipAttributes as `attr:${K}`]?: KiTooltipAttributes[K] } & { [K in keyof KiTooltip & keyof KiTooltipAttributes as `prop:${K}`]?: KiTooltip[K] };
@@ -13960,6 +14561,18 @@ declare module "@stencil/core" {
              */
             "ki-date-picker": LocalJSX.IntrinsicElements["ki-date-picker"] & JSXBase.HTMLAttributes<HTMLKiDatePickerElement>;
             /**
+             * Supplies a named value to a description list.
+             * @whenToUse place a name and a text or rich value inside ki-description-list.
+             * @whenNotToUse render a standalone term or a row in a multi-record table.
+             */
+            "ki-description": LocalJSX.IntrinsicElements["ki-description"] & JSXBase.HTMLAttributes<HTMLKiDescriptionElement>;
+            /**
+             * Displays the named fields of a single record as a native description list.
+             * @whenToUse present details of one deployment, invoice, person or tool call.
+             * @whenNotToUse compare multiple records or collect input.
+             */
+            "ki-description-list": LocalJSX.IntrinsicElements["ki-description-list"] & JSXBase.HTMLAttributes<HTMLKiDescriptionListElement>;
+            /**
              * A native disclosure for supporting information that can stay collapsed.
              * @whenToUse reveal a short explanation, FAQ answer, settings section or tool
              * output on demand. Use ki-accordion for related disclosures.
@@ -14152,6 +14765,12 @@ declare module "@stencil/core" {
              */
             "ki-input": LocalJSX.IntrinsicElements["ki-input"] & JSXBase.HTMLAttributes<HTMLKiInputElement>;
             /**
+             * Displays the keys in a keyboard shortcut using native keyboard-input markup.
+             * @whenToUse name shortcuts in instructions, menus or tooltips.
+             * @whenNotToUse display source code or offer a clickable control.
+             */
+            "ki-kbd": LocalJSX.IntrinsicElements["ki-kbd"] & JSXBase.HTMLAttributes<HTMLKiKbdElement>;
+            /**
              * A native navigation link with Kimen ink, underline, and focus styles.
              * For script-free HTML, author a direct `<a href>` in the default slot.
              * It supplies all navigation attributes and content, including any trailing
@@ -14257,6 +14876,12 @@ declare module "@stencil/core" {
              * on an option, or expecting it to paint its own row.
              */
             "ki-option": LocalJSX.IntrinsicElements["ki-option"] & JSXBase.HTMLAttributes<HTMLKiOptionElement>;
+            /**
+             * Arranges a page title with its location, supporting details and actions.
+             * @whenToUse give a page a consistent heading and place for navigation and actions.
+             * @whenNotToUse title dialogs or cards. Use their own heading APIs.
+             */
+            "ki-page-header": LocalJSX.IntrinsicElements["ki-page-header"] & JSXBase.HTMLAttributes<HTMLKiPageHeaderElement>;
             /**
              * Controls for moving among pages of results or appending the next batch.
              * @whenToUse paged tables, search results or long lists. Use compact for
@@ -14428,6 +15053,12 @@ declare module "@stencil/core" {
              */
             "ki-select": LocalJSX.IntrinsicElements["ki-select"] & JSXBase.HTMLAttributes<HTMLKiSelectElement>;
             /**
+             * Shortens long prose or code in place with a disclosure control.
+             * @whenToUse preview long answers, notes or tool output until the reader asks for more.
+             * @whenNotToUse hide required instructions or interactive content. Use a disclosure with a heading for rich interactive content.
+             */
+            "ki-show-more": LocalJSX.IntrinsicElements["ki-show-more"] & JSXBase.HTMLAttributes<HTMLKiShowMoreElement>;
+            /**
              * Side navigation with an expanded panel and an optional icon rail.
              * @whenToUse navigate more than five top-level destinations or organize
              * application destinations in named groups.
@@ -14499,6 +15130,12 @@ declare module "@stencil/core" {
              * a task. Use ki-alert for persistent notices.
              */
             "ki-spinner": LocalJSX.IntrinsicElements["ki-spinner"] & JSXBase.HTMLAttributes<HTMLKiSpinnerElement>;
+            /**
+             * Displays two panes separated by a user-resizable handle.
+             * @whenToUse let a reader balance a list and detail view or an editor and preview.
+             * @whenNotToUse render fixed columns or the main navigation of an application.
+             */
+            "ki-split-panel": LocalJSX.IntrinsicElements["ki-split-panel"] & JSXBase.HTMLAttributes<HTMLKiSplitPanelElement>;
             /**
              * An invisible flex container for one row or column with Kimen spacing steps.
              * @whenToUse keep the same spacing in hand-written and generated layouts.
@@ -14728,6 +15365,12 @@ declare module "@stencil/core" {
              * covers nothing.
              */
             "ki-toaster": LocalJSX.IntrinsicElements["ki-toaster"] & JSXBase.HTMLAttributes<HTMLKiToasterElement>;
+            /**
+             * Builds section navigation and follows the current section as the reader scrolls.
+             * @whenToUse help readers jump through a report, guide or long article.
+             * @whenNotToUse navigate between pages or between the steps of a task.
+             */
+            "ki-toc": LocalJSX.IntrinsicElements["ki-toc"] & JSXBase.HTMLAttributes<HTMLKiTocElement>;
             /**
              * A disclosure for one assistant tool call, with a status and optional payloads.
              * @whenToUse show which tool ran, its state and duration, and let the reader

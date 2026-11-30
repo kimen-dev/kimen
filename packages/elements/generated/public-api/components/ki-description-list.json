@@ -1,0 +1,241 @@
+{
+  "component": {
+    "attributes": {
+      "density": {
+        "default": "'default'",
+        "deprecatedSince": null,
+        "description": "Reduce the vertical space between fields with compact density.",
+        "replacement": null,
+        "required": false,
+        "type": "\"compact\" | \"default\""
+      },
+      "label": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Accessible name for the list. Use the same text as the visible record heading.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "layout": {
+        "default": "'rows'",
+        "deprecatedSince": null,
+        "description": "Rows align field names. Columns stack each name above its value.",
+        "replacement": null,
+        "required": false,
+        "type": "\"columns\" | \"rows\""
+      }
+    },
+    "cssProperties": {
+      "--ki-description-list-column-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Minimum field width in columns.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-description-list-row-compact-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Compact row inset.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-description-list-row-divider-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Rule between rows.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-description-list-row-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between name and value.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-description-list-row-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Row inset.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-description-list-term-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Field name ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-description-list-value-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Field value ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-divider-thickness": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "1px thickness of the divider rule.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-3xl": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The 3xl spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xxs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xxs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-list-item-primary-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the list component for item primary font size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-list-item-primary-font-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "font weight used by the list component for item primary font weight.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "Displays the named fields of a single record as a native description list.",
+    "events": {},
+    "methods": {},
+    "parts": {
+      "list": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The native description list.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "row": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "A single term and definition pair.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "term": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The visible field name.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "value": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The field value.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "density": {
+        "default": "'default'",
+        "deprecatedSince": null,
+        "description": "Reduce the vertical space between fields with compact density.",
+        "replacement": null,
+        "required": false,
+        "type": "\"compact\" | \"default\""
+      },
+      "label": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Accessible name for the list. Use the same text as the visible record heading.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "layout": {
+        "default": "'rows'",
+        "deprecatedSince": null,
+        "description": "Rows align field names. Columns stack each name above its value.",
+        "replacement": null,
+        "required": false,
+        "type": "\"columns\" | \"rows\""
+      }
+    },
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Direct ki-description children, in reading order.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-description-list.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-description-list.d.ts",
+    "symbols": {
+      "KiDescriptionList": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiDescriptionList extends Components.KiDescriptionList, HTMLElement {\n}\nexport const KiDescriptionList: {\n    prototype: KiDescriptionList;\n    new (): KiDescriptionList;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-description-list.js"
+  }
+}

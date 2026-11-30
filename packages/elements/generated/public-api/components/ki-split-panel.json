@@ -1,0 +1,328 @@
+{
+  "component": {
+    "attributes": {
+      "collapsed": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Hides the start pane while retaining its expanded position.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "handle-label": {
+        "default": "'Resize panels'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the separator. Use the start pane's name where possible.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "max": {
+        "default": "80",
+        "deprecatedSince": null,
+        "description": "Largest expanded start-pane percentage.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "min": {
+        "default": "20",
+        "deprecatedSince": null,
+        "description": "Smallest expanded start-pane percentage.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "orientation": {
+        "default": "'horizontal'",
+        "deprecatedSince": null,
+        "description": "Horizontal arranges the panes side by side. Vertical stacks them.",
+        "replacement": null,
+        "required": false,
+        "type": "\"horizontal\" | \"vertical\""
+      },
+      "position": {
+        "default": "40",
+        "deprecatedSince": null,
+        "description": "Expanded start-pane size as a percentage of the space available to the panes.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      }
+    },
+    "cssProperties": {
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-divider-thickness": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "1px thickness of the divider rule.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-hairline-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of a hairline component surface edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-split-panel-divider-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Separator rule.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-split-panel-grip-active-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Active grip surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-split-panel-grip-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Grip boundary.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-split-panel-grip-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Grip surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-split-panel-grip-length": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Grip length.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-split-panel-grip-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Grip corner.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-split-panel-grip-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Grip thickness.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-split-panel-separator-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Separator target size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "Displays two panes separated by a user-resizable handle.",
+    "events": {
+      "ki-resize": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "User-committed resize or collapse. Persist position and collapsed in the application.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiSplitPanelResizeDetail>"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "end": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The end pane.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "grip": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The decorative resize grip.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "separator": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The focusable resize and collapse handle.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "start": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The start pane, controlled by the separator.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "collapsed": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Hides the start pane while retaining its expanded position.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "handleLabel": {
+        "default": "'Resize panels'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the separator. Use the start pane's name where possible.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "max": {
+        "default": "80",
+        "deprecatedSince": null,
+        "description": "Largest expanded start-pane percentage.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "min": {
+        "default": "20",
+        "deprecatedSince": null,
+        "description": "Smallest expanded start-pane percentage.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "orientation": {
+        "default": "'horizontal'",
+        "deprecatedSince": null,
+        "description": "Horizontal arranges the panes side by side. Vertical stacks them.",
+        "replacement": null,
+        "required": false,
+        "type": "\"horizontal\" | \"vertical\""
+      },
+      "position": {
+        "default": "40",
+        "deprecatedSince": null,
+        "description": "Expanded start-pane size as a percentage of the space available to the panes.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      }
+    },
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Two unnamed elements in start then end order, or only the start pane when the end is named.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "end": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Explicit end pane content.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "start": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Explicit start pane content.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-split-panel.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-split-panel.d.ts",
+    "symbols": {
+      "KiSplitPanel": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiSplitPanel extends Components.KiSplitPanel, HTMLElement {\n}\nexport const KiSplitPanel: {\n    prototype: KiSplitPanel;\n    new (): KiSplitPanel;\n};"
+      },
+      "KiSplitPanelResizeDetail": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface KiSplitPanelResizeDetail {\n    position: number;\n    collapsed: boolean;\n}"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-split-panel.js"
+  }
+}

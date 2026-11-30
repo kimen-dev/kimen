@@ -1,0 +1,385 @@
+{
+  "component": {
+    "attributes": {
+      "for": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "ID of the content region in the same document or shadow root.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": "'On this page'",
+        "deprecatedSince": null,
+        "description": "Visible caption and accessible name of the navigation.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "levels": {
+        "default": "'2-3'",
+        "deprecatedSince": null,
+        "description": "A heading level or an inclusive range, such as 2-3.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-divider-thickness": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "1px thickness of the divider rule.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-3xl": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The 3xl spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-md": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The md spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xxs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xxs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-control": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-low-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for outline low em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-sidebar-font-family": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Typeface of sidebar controls and copy.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-sidebar-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Font size of navigation labels.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-sidebar-item-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inline inset of an expanded row.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-sidebar-item-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Weight of the navigation label.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-sidebar-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Line height of navigation labels.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-hover-overlay": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface hover overlay.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-pressed-overlay-inverse": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed overlay for light-toned fills such as secondary buttons. It strengthens the hover overlay from 3% to 5% in either scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-toc-caption-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Landmark caption ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-toc-current-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Current section ink and marker.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-toc-current-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Current section marker width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-toc-link-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting entry ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-toc-link-hover-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Hovered entry ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-toc-link-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Entry corner.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-toc-section-indent": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Indent per nested level.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-letter-spacing-spaced-out": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Expanded letter spacing for overlines (0.02em).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-caption-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height caption 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-caption-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-semibold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body semibold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "Builds section navigation and follows the current section as the reader scrolls.",
+    "events": {},
+    "methods": {},
+    "parts": {
+      "caption": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The visible name of the navigation.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "link": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "A section link.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "list": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The list of section links.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "navigation": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The generated navigation landmark.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "htmlFor": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "ID of the content region in the same document or shadow root.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": "'On this page'",
+        "deprecatedSince": null,
+        "description": "Visible caption and accessible name of the navigation.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "levels": {
+        "default": "'2-3'",
+        "deprecatedSince": null,
+        "description": "A heading level or an inclusive range, such as 2-3.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Optional authored navigation for script-free pages or missing targets.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-toc.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-toc.d.ts",
+    "symbols": {
+      "KiToc": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiToc extends Components.KiToc, HTMLElement {\n}\nexport const KiToc: {\n    prototype: KiToc;\n    new (): KiToc;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-toc.js"
+  }
+}

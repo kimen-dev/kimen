@@ -1,0 +1,19 @@
+---
+title: ki-show-more
+description: Preview long text or code with an accessible disclosure.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Use the default slot for prose or literal code. For code, `all-lines-label` accepts the `{count}` placeholder. The control appears when the output is longer than the preview. Expansion is immediate and preserves keyboard focus. Keep interactive content and essential instructions outside the preview.
+
+<Demo code={`<ki-show-more lines="3">The billing rollout is complete. All three regions are serving the new release. The smoke checks passed and the support team has the updated runbook. The release report contains timestamps, owners and the rollback procedure.</ki-show-more>`} />
+
+## API reference
+
+<CemApi tag="ki-show-more" />
+
+## Workshop
+
+[Open ki-show-more in Storybook](/storybook/?path=/docs/docs-components-ki-show-more--docs)

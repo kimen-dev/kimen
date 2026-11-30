@@ -554,6 +554,32 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "Enter a known distant date, such as a birth date, or choose a time.",
     "whenToUse": "Choose a nearby date or date range when the weekday matters, such as\na booking, a deadline or a schedule."
   },
+  "ki-description": {
+    "description": "Supplies a named value to a description list.",
+    "events": {},
+    "props": {
+      "name": "Visible field name, rendered as the term by the parent description list."
+    },
+    "slots": {
+      "": "The field value, including any links, status badges or copy actions."
+    },
+    "whenNotToUse": "render a standalone term or a row in a multi-record table.",
+    "whenToUse": "place a name and a text or rich value inside ki-description-list."
+  },
+  "ki-description-list": {
+    "description": "Displays the named fields of a single record as a native description list.",
+    "events": {},
+    "props": {
+      "density": "Reduce the vertical space between fields with compact density.",
+      "label": "Accessible name for the list. Use the same text as the visible record heading.",
+      "layout": "Rows align field names. Columns stack each name above its value."
+    },
+    "slots": {
+      "": "Direct ki-description children, in reading order."
+    },
+    "whenNotToUse": "compare multiple records or collect input.",
+    "whenToUse": "present details of one deployment, invoice, person or tool call."
+  },
   "ki-details": {
     "description": "A native disclosure for supporting information that can stay collapsed.",
     "events": {
@@ -909,6 +935,25 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "multiline text, predefined choices, boolean state, numeric\nstepper entry, or placeholder-only labeling.",
     "whenToUse": "collect one line of free text from a person, always with a\nvisible `label`; choose the `type` and `autocomplete` that match the entry\npurpose."
   },
+  "ki-kbd": {
+    "description": "Displays the keys in a keyboard shortcut using native keyboard-input markup.",
+    "events": {},
+    "props": {
+      "alt-label": "Spoken name for the Alt key.",
+      "command-label": "Spoken name for the Command glyph.",
+      "control-label": "Spoken name for the Control key.",
+      "enter-label": "Spoken name for the Return glyph.",
+      "escape-label": "Spoken name for the Escape key.",
+      "keys": "A key or plus-separated chord. Mod resolves to Command on Apple platforms\nand Control elsewhere. Use Ctrl++ for Control and the plus key.",
+      "meta-label": "Spoken name for the Meta key on non-Apple platforms.",
+      "option-label": "Spoken name for the Option glyph.",
+      "shift-label": "Spoken name for the Shift key.",
+      "size": "Use sm in menus and tooltips or md in running text."
+    },
+    "slots": {},
+    "whenNotToUse": "display source code or offer a clickable control.",
+    "whenToUse": "name shortcuts in instructions, menus or tooltips."
+  },
   "ki-link": {
     "description": "A native navigation link with Kimen ink, underline, and focus styles.\nFor script-free HTML, author a direct `<a href>` in the default slot.\nIt supplies all navigation attributes and content, including any trailing\nicon or new-tab announcement. `variant` and `underline` still apply.",
     "events": {},
@@ -1146,6 +1191,23 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "whenNotToUse": "`ki-option` standalone, authoring selection\non an option, or expecting it to paint its own row.",
     "whenToUse": "declare one choice inside a `ki-select` or `ki-combobox`; its text is the\nhuman-facing label and its `value` is the submitted value."
+  },
+  "ki-page-header": {
+    "description": "Arranges a page title with its location, supporting details and actions.",
+    "events": {},
+    "props": {
+      "description": "Supporting copy below the heading.",
+      "heading": "Visible page title.",
+      "heading-level": "Use 1 for the page title and 2 or 3 for an embedded section."
+    },
+    "slots": {
+      "actions": "Page actions in keyboard order, with at most one primary action.",
+      "breadcrumb": "Named breadcrumb navigation, such as ki-breadcrumb.",
+      "meta": "Supporting details such as owners, timestamps and status.",
+      "tabs": "Optional ki-tabs or other authored section navigation."
+    },
+    "whenNotToUse": "title dialogs or cards. Use their own heading APIs.",
+    "whenToUse": "give a page a consistent heading and place for navigation and actions."
   },
   "ki-pagination": {
     "description": "Controls for moving among pages of results or appending the next batch.",
@@ -1472,6 +1534,25 @@ export const catalogGuidance: CatalogGuidance = {
     "whenNotToUse": "`ki-radio-group` for a few always-visible choices,\n`ki-input` for free or searchable text, `ki-checkbox`/`ki-switch` for\nbinary decisions, or multiselect and command menus.",
     "whenToUse": "choose exactly one value from a known closed list, especially\nwhen there are roughly five or more choices or space is limited."
   },
+  "ki-show-more": {
+    "description": "Shortens long prose or code in place with a disclosure control.",
+    "events": {
+      "ki-toggle": "Reports the open state after the reader activates the toggle."
+    },
+    "props": {
+      "all-lines-label": "Localized label template for expanding code. {count} is the total line count.",
+      "less-label": "Localized label for collapsing the expanded output.",
+      "lines": "Lines shown while collapsed. Defaults to three for prose and six for code.",
+      "more-label": "Localized label for expanding prose.",
+      "open": "Whether the full content is visible.",
+      "variant": "Use code for newline-separated text with monospaced styling."
+    },
+    "slots": {
+      "": "Noninteractive prose or literal plain text for the code variant."
+    },
+    "whenNotToUse": "hide required instructions or interactive content. Use a disclosure with a heading for rich interactive content.",
+    "whenToUse": "preview long answers, notes or tool output until the reader asks for more."
+  },
   "ki-sidebar": {
     "description": "Side navigation with an expanded panel and an optional icon rail.",
     "events": {
@@ -1604,6 +1685,27 @@ export const catalogGuidance: CatalogGuidance = {
     "slots": {},
     "whenNotToUse": "use ki-progress for page-level work or a known fraction of\na task. Use ki-alert for persistent notices.",
     "whenToUse": "show brief inline activity such as saving a change or running a\ntool. Choose typing dots for an assistant that is thinking. Set a localized\nlabel that names the activity and mount the spinner when the wait starts."
+  },
+  "ki-split-panel": {
+    "description": "Displays two panes separated by a user-resizable handle.",
+    "events": {
+      "ki-resize": "User-committed resize or collapse. Persist position and collapsed in the application."
+    },
+    "props": {
+      "collapsed": "Hides the start pane while retaining its expanded position.",
+      "handle-label": "Accessible name of the separator. Use the start pane's name where possible.",
+      "max": "Largest expanded start-pane percentage.",
+      "min": "Smallest expanded start-pane percentage.",
+      "orientation": "Horizontal arranges the panes side by side. Vertical stacks them.",
+      "position": "Expanded start-pane size as a percentage of the space available to the panes."
+    },
+    "slots": {
+      "": "Two unnamed elements in start then end order, or only the start pane when the end is named.",
+      "end": "Explicit end pane content.",
+      "start": "Explicit start pane content."
+    },
+    "whenNotToUse": "render fixed columns or the main navigation of an application.",
+    "whenToUse": "let a reader balance a list and detail view or an editor and preview."
   },
   "ki-stack": {
     "description": "An invisible flex container for one row or column with Kimen spacing steps.",

@@ -1,0 +1,10 @@
+import { expect, it } from 'vitest';
+
+import { parseShortcut } from './shortcut';
+
+it('accepts single keys, chords and a literal plus key', () => {
+  expect(parseShortcut(' Mod + K ')).toEqual(['Mod', 'K']);
+  expect(parseShortcut('Ctrl++')).toEqual(['Ctrl', '+']);
+  expect(parseShortcut('+')).toEqual(['+']);
+  expect(parseShortcut('  ')).toEqual([]);
+});

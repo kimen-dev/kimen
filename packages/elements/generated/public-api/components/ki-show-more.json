@@ -1,0 +1,496 @@
+{
+  "component": {
+    "attributes": {
+      "all-lines-label": {
+        "default": "'Show all {count} lines'",
+        "deprecatedSince": null,
+        "description": "Localized label template for expanding code. {count} is the total line count.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "less-label": {
+        "default": "'Show less'",
+        "deprecatedSince": null,
+        "description": "Localized label for collapsing the expanded output.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "lines": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Lines shown while collapsed. Defaults to three for prose and six for code.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "more-label": {
+        "default": "'Show more'",
+        "deprecatedSince": null,
+        "description": "Localized label for expanding prose.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "open": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Whether the full content is visible.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "variant": {
+        "default": "'text'",
+        "deprecatedSince": null,
+        "description": "Use code for newline-separated text with monospaced styling.",
+        "replacement": null,
+        "required": false,
+        "type": "\"code\" | \"text\""
+      }
+    },
+    "cssProperties": {
+      "--ki-button-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the button component for focus ring color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for focus ring offset.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-focus-ring-shadow": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px focus glow. Pair it with the opaque focus indicator.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for focus ring width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-font-family": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "font family used by the button component for font family.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-font-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "font weight used by the button component for font weight.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a pressed quaternary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-hover-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary button text color on hover.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the button component for quaternary neutral rest background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-rest-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary button text color at rest.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "12px text for the extra-small size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "4px gap between the icon and label on xs buttons.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for xs height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-icon-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Icon size at size xs (14px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for xs line height (caption_2 16px, the same height as caption_1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-min-target": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for xs min target.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for xs buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Solid backing for the header and source.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Frame and header divider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of the frame and header divider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Default source ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-font-family": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Typeface for source and line numbers.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Compact text size for caption and source.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inset of the source and leading caption edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-code-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius of the figure.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-md": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The md spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xxs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xxs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-show-more-code-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Code line spacing.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-show-more-content-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Prose ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-show-more-content-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Prose line spacing.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-show-more-control-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap above the disclosure control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "Shortens long prose or code in place with a disclosure control.",
+    "events": {
+      "ki-toggle": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Reports the open state after the reader activates the toggle.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiShowMoreToggleDetail>"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The full content, including the lines below the fold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "content": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The clipping boundary.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "toggle": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The button that expands or collapses the content.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "allLinesLabel": {
+        "default": "'Show all {count} lines'",
+        "deprecatedSince": null,
+        "description": "Localized label template for expanding code. {count} is the total line count.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "lessLabel": {
+        "default": "'Show less'",
+        "deprecatedSince": null,
+        "description": "Localized label for collapsing the expanded output.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "lines": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Lines shown while collapsed. Defaults to three for prose and six for code.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "moreLabel": {
+        "default": "'Show more'",
+        "deprecatedSince": null,
+        "description": "Localized label for expanding prose.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "open": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Whether the full content is visible.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "variant": {
+        "default": "'text'",
+        "deprecatedSince": null,
+        "description": "Use code for newline-separated text with monospaced styling.",
+        "replacement": null,
+        "required": false,
+        "type": "\"code\" | \"text\""
+      }
+    },
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Noninteractive prose or literal plain text for the code variant.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-show-more.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-show-more.d.ts",
+    "symbols": {
+      "KiShowMore": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiShowMore extends Components.KiShowMore, HTMLElement {\n}\nexport const KiShowMore: {\n    prototype: KiShowMore;\n    new (): KiShowMore;\n};"
+      },
+      "KiShowMoreToggleDetail": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface KiShowMoreToggleDetail {\n    open: boolean;\n}"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-show-more.js"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "ki": {
+    "toc": {
+      "caption-fg": {
+        "$type": "color",
+        "$value": "{ki.sidebar.group.fg}",
+        "$description": "Landmark caption ink."
+      },
+      "link-fg": {
+        "$type": "color",
+        "$value": "{ki.sidebar.item.fg}",
+        "$description": "Resting entry ink."
+      },
+      "link-hover-fg": {
+        "$type": "color",
+        "$value": "{ki.sidebar.item.hover.fg}",
+        "$description": "Hovered entry ink."
+      },
+      "link-radius": {
+        "$type": "dimension",
+        "$value": "{ki.badge.xs.radius}",
+        "$description": "Entry corner."
+      },
+      "current-fg": {
+        "$type": "color",
+        "$value": "{ki.link.fg}",
+        "$description": "Current section ink and marker."
+      },
+      "current-width": {
+        "$type": "dimension",
+        "$value": "{ki.focus.ring-width}",
+        "$description": "Current section marker width."
+      },
+      "section-indent": {
+        "$type": "dimension",
+        "$value": "{ki.sidebar.item.padding}",
+        "$description": "Indent per nested level."
+      }
+    }
+  }
+}

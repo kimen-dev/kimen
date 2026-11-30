@@ -1,0 +1,273 @@
+{
+  "component": {
+    "attributes": {
+      "description": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Supporting copy below the heading.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "heading": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Visible page title.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "heading-level": {
+        "default": "'1'",
+        "deprecatedSince": null,
+        "description": "Use 1 for the page title and 2 or 3 for an embedded section.",
+        "replacement": null,
+        "required": false,
+        "type": "\"1\" | \"2\" | \"3\""
+      }
+    },
+    "cssProperties": {
+      "--ki-layout-spacing-26xl": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The 26xl spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xxs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xxs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-page-header-action-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between header actions.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-page-header-detail-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Description and detail ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-page-header-heading-family": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Title typeface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-page-header-heading-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Title ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-page-header-heading-leading": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Title line spacing.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-page-header-heading-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Title font size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-page-header-heading-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Title weight.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-page-header-section-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between header groups.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "Arranges a page title with its location, supporting details and actions.",
+    "events": {},
+    "methods": {},
+    "parts": {
+      "actions": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The action group.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "description": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Supporting copy below the title.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "header": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The entire page header.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "heading": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The native page heading.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "meta": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The supporting detail group.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "title-row": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The title, description and actions.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "description": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Supporting copy below the heading.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "heading": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Visible page title.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "headingLevel": {
+        "default": "'1'",
+        "deprecatedSince": null,
+        "description": "Use 1 for the page title and 2 or 3 for an embedded section.",
+        "replacement": null,
+        "required": false,
+        "type": "\"1\" | \"2\" | \"3\""
+      }
+    },
+    "slots": {
+      "actions": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Page actions in keyboard order, with at most one primary action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "breadcrumb": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Named breadcrumb navigation, such as ki-breadcrumb.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "meta": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Supporting details such as owners, timestamps and status.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "tabs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Optional ki-tabs or other authored section navigation.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-page-header.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-page-header.d.ts",
+    "symbols": {
+      "KiPageHeader": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiPageHeader extends Components.KiPageHeader, HTMLElement {\n}\nexport const KiPageHeader: {\n    prototype: KiPageHeader;\n    new (): KiPageHeader;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-page-header.js"
+  }
+}
