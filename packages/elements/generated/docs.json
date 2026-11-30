@@ -60055,7 +60055,7 @@
           "mutable": false,
           "attr": "src",
           "reflectToAttr": false,
-          "docs": "WebVTT source to load when segments are omitted. Use inline segments in offline MCP Apps.",
+          "docs": "WebVTT source. Offline surfaces require inline segments.",
           "docsTags": [
             {
               "name": "format",

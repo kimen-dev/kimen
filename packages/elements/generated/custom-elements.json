@@ -48335,7 +48335,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "WebVTT source to load when segments are omitted. Use inline segments in offline MCP Apps.",
+              "description": "WebVTT source. Offline surfaces require inline segments.",
               "format": "url"
             },
             {
@@ -48511,7 +48511,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "WebVTT source to load when segments are omitted. Use inline segments in offline MCP Apps.",
+              "description": "WebVTT source. Offline surfaces require inline segments.",
               "attribute": "src",
               "reflects": false,
               "format": "url"

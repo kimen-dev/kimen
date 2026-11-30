@@ -5165,7 +5165,7 @@ export namespace Components {
          */
         "segments"?: readonly KiTranscriptSegment[] | string;
         /**
-          * WebVTT source to load when segments are omitted. Use inline segments in offline MCP Apps.
+          * WebVTT source. Offline surfaces require inline segments.
           * @format url
          */
         "src"?: string;
@@ -13363,7 +13363,7 @@ declare namespace LocalJSX {
          */
         "segments"?: readonly KiTranscriptSegment[] | string;
         /**
-          * WebVTT source to load when segments are omitted. Use inline segments in offline MCP Apps.
+          * WebVTT source. Offline surfaces require inline segments.
           * @format url
          */
         "src"?: string;

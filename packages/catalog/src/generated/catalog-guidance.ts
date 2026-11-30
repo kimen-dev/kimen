@@ -2080,7 +2080,7 @@ export const catalogGuidance: CatalogGuidance = {
       "searchable": "Offer a search field for speaker names and words.",
       "seek-label": "Accessible cue action name. The timestamp replaces {time}.",
       "segments": "Ordered cue data with times in seconds. HTML accepts a JSON array.",
-      "src": "WebVTT source to load when segments are omitted. Use inline segments in offline MCP Apps."
+      "src": "WebVTT source. Offline surfaces require inline segments."
     },
     "slots": {},
     "whenNotToUse": "closed captions over a video or a conversation thread.",

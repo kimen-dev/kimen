@@ -5410,7 +5410,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly src: {
           readonly type: "string";
-          readonly description: "WebVTT source to load when segments are omitted. Use inline segments in offline MCP Apps.";
+          readonly description: "WebVTT source. Offline surfaces require inline segments.";
           readonly format: "url";
         };
       };

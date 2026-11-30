@@ -51,7 +51,7 @@ For a guarded MCP Apps surface, supply inline `segments`.
 - `searchable` (boolean, default false): Offer a search field for speaker names and words.
 - `seek-label` (string, default 'Play from {time}'): Accessible cue action name. The timestamp replaces {time}.
 - `segments` (string): Ordered cue data with times in seconds. HTML accepts a JSON array.
-- `src` (string | undefined, URL): WebVTT source to load when segments are omitted. Use inline segments in offline MCP Apps.
+- `src` (string | undefined, URL): WebVTT source. Offline surfaces require inline segments.
 - `for` (string | undefined, ID of another element of the same spec): ID of a same-root ki-audio or ki-video. Video uses its authored native video.
 
 ## Slots

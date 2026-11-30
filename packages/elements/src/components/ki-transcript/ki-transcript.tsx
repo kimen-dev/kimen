@@ -45,7 +45,7 @@ export class KiTranscript {
   @Prop({ attribute: 'segments' }) segments?: readonly KiTranscriptSegment[] | string;
 
   /**
-   * WebVTT source to load when segments are omitted. Use inline segments in offline MCP Apps.
+   * WebVTT source. Offline surfaces require inline segments.
    * @format url
    */
   @Prop() src?: string;
