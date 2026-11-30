@@ -128,6 +128,7 @@ export class KiTreeItem {
   private loadRequested = false;
 
   componentDidLoad(): void {
+    this.syncAnchorDisabled(defaultSlotAnchor(this.host.children));
     const tree = this.host.closest<HTMLElement>('ki-tree');
     if (tree) rowReady.get(tree)?.(this.host);
     this.requestChildren();
