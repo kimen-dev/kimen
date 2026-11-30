@@ -130,11 +130,11 @@ ki-tooltip {
 
 @media (forced-colors: active) {
   a[part="item"],
-  a[part="item"]:not([aria-current]):is(:hover, :active),
+  a[part="item"]:not([aria-current]):active,
   a[part="item"][aria-current="page"],
   .native-link,
   .native-link.native-current,
-  .native-link:not(.native-current):is(:hover, :active) {
+  .native-link:not(.native-current):active {
     color: LinkText;
   }
 
@@ -147,6 +147,13 @@ ki-tooltip {
   .native-link.native-current {
     text-decoration: underline;
     border: var(--ki-sidebar-border-width) solid Highlight;
+  }
+}
+
+@media (forced-colors: active) and (hover: hover) {
+  a[part="item"]:not([aria-current]):hover,
+  .native-link:not(.native-current):hover {
+    color: LinkText;
   }
 }
 

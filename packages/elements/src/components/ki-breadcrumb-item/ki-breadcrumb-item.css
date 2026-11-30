@@ -50,11 +50,17 @@
 
 @media (forced-colors: active) {
   ::slotted(a[href]),
-  ::slotted(a[href]:is(:hover, :active, :focus-visible)) {
+  ::slotted(a[href]:is(:active, :focus-visible)) {
     color: LinkText;
   }
 
   ::slotted(a[href]:focus-visible) {
     outline-color: Highlight;
+  }
+}
+
+@media (forced-colors: active) and (hover: hover) {
+  ::slotted(a[href]:hover) {
+    color: LinkText;
   }
 }
