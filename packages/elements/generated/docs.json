@@ -48086,6 +48086,11 @@
           "name": "--ki-sparkline-primary-ink",
           "description": "Primary trend ink.",
           "default": "var(--ki-chart-1)"
+        },
+        {
+          "name": "--ki-typography-family-body",
+          "description": "semantic font family for typography family body.",
+          "default": "var(--ki-font-family-body)"
         }
       ]
     },

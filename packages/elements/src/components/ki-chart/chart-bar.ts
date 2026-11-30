@@ -5,7 +5,7 @@ import { chartColor } from './chart-data';
 import { numericAxis, type PlotContext, type PlotTarget } from './chart-layout';
 import { extent, magnitudeOf, stackSegments } from './chart-math';
 
-export function barPath(width: number, length: number, rounded: boolean): string {
+function barPath(width: number, length: number, rounded: boolean): string {
   const radius = rounded ? Math.min(4, width / 2, length) : 0;
   if (length <= 0 || width <= 0) return '';
   return `M0,0V${String(-length + radius)}Q0,${String(-length)} ${String(radius)},${String(-length)}H${String(width - radius)}Q${String(width)},${String(-length)} ${String(width)},${String(-length + radius)}V0Z`;

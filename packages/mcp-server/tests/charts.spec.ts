@@ -44,7 +44,7 @@ it('S14 returns a static chart image for a plain MCP client', async () => {
             component: 'ki-chart',
             props: {
               type: 'donut',
-              heading: 'Runs <this week>',
+              heading: 'Runs <this week> & "last week"',
               description: 'Both teams ran equally often.',
               'center-label': 'This week',
               data: {
@@ -65,7 +65,8 @@ it('S14 returns a static chart image for a plain MCP client', async () => {
     const image = blocks.find((block) => block.type === 'image');
     expect(image?.mimeType).toBe('image/svg+xml');
     const svg = Buffer.from(image?.data ?? '', 'base64').toString();
-    expect(svg).toContain('<title>Runs &lt;this week&gt;</title>');
+    expect(svg).toContain('<title>Runs &lt;this week&gt; &amp; &quot;last week&quot;</title>');
+    expect(svg).toContain('A &amp; B');
     expect(svg).toContain('This week');
     expect(svg.match(/class="slice[^"]*"[^>]+d="M/g)).toHaveLength(2);
     expect(svg).not.toMatch(/NaN|Infinity|<script/);
