@@ -15,7 +15,7 @@
   },
   "sizeBudget": {
     "mcpApps": {
-      "raw": 15390,
+      "raw": 15443,
       "gzip": 3758,
       "brotli": 2540
     },
@@ -30,7 +30,7 @@
       "brotli": 88
     },
     "mcpServer": {
-      "raw": 20917,
+      "raw": 20979,
       "gzip": 4464,
       "brotli": 3061
     },
@@ -43,10 +43,10 @@
       "onmars": 54
     },
     "marginal": {
-      "brotli": 12883
+      "brotli": 12905
     },
     "worstCase": {
-      "brotli": 19258
+      "brotli": 19279
     },
     "tokenTagSheet": {
       "brotli": 202
