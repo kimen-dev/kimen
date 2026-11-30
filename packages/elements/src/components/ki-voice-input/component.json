@@ -18,16 +18,6 @@
       "gzip": 3341,
       "brotli": 2576
     },
-    "mcpAppsData": {
-      "raw": 413,
-      "gzip": 69,
-      "brotli": 95
-    },
-    "mcpAppsForm": {
-      "raw": 413,
-      "gzip": 75,
-      "brotli": 26
-    },
     "tokenStylesheets": {
       "onmars": 33
     },

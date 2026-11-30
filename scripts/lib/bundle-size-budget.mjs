@@ -254,6 +254,18 @@ const PROFILE_TOKEN_SHARED_DELTAS = {
   mcpAppsForm: { raw: -104_223, gzip: -10_869, brotli: -9_495 },
 };
 
+// Lot L9 on fb8b3ad3, measured with bundled zlib to match Linux CI.
+// The full document and server entries cover the difference between the
+// assembled artifacts and the earlier component allowances, preserving main's
+// headroom. The split profiles contain none of the new components. Their
+// measured deltas cover the shared offline transcript validation.
+const AI_MEDIA_SHARED_DELTAS = {
+  mcpApps: { raw: 8, gzip: 108, brotli: 39 },
+  mcpAppsData: { raw: 743, gzip: 181, brotli: 152 },
+  mcpAppsForm: { raw: 743, gzip: 179, brotli: 198 },
+  mcpServer: { raw: -25, gzip: 1_028, brotli: -170 },
+};
+
 export function deriveBundleSizeBudgets(components) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -275,6 +287,7 @@ export function deriveBundleSizeBudgets(components) {
     ENGINE_FIXES_071_SHARED_DELTAS,
     INTEGRATOR_072_SHARED_DELTAS,
     PROFILE_TOKEN_SHARED_DELTAS,
+    AI_MEDIA_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
