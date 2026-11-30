@@ -36,7 +36,7 @@ Feature: Native primitives in generated UI
         | template |
         | svg      |
         | a        |
-        | h1       |
+        | header   |
         | ul       |
         | span     |
         | Img      |

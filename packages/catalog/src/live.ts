@@ -20,6 +20,7 @@
  */
 import * as z from 'zod/mini';
 
+import { installBlockStyles } from './blocks/styles.js';
 import { createActionGate } from './action-budget.js';
 import {
   allocateDialogId,
@@ -909,6 +910,7 @@ function applySet(
     const current = ownEntry(node.props, name);
     // A native layout element's props are CSSOM layout (spec 037 D4): the
     // whole layout is re-derived and only changed style properties written.
+    installBlockStyles(element, node.props);
     if (previous !== current && !writeNativeLayout(element, node.component, node.props)) {
       writeProp(element, node.component, name, current, ctx.dom.dialogIdFor, entry);
     }
@@ -1227,6 +1229,7 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
       touched: false,
     };
     const entry = ownEntry(components, node.component);
+    installBlockStyles(surface, model.props);
     writeProps(element, node.component, model.props, dialogIdFor, entry);
     writeDialogId(element, node.id, dialogIdFor);
     if (node.component === 'ki-chip') {

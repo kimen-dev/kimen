@@ -1,0 +1,30 @@
+---
+title: States
+description: Show first use, no results, no access, or a recoverable error.
+---
+
+Use States in the area that would normally hold content. Choose `first-use`
+to offer a first action and optionally a template. Choose `no-results` to
+help refine a search or clear filters, `no-access` to explain who can see the
+content, or `error` to offer a retry and expose a copyable error identifier.
+Use field error text for input problems and a toast for a passing problem.
+
+```json
+{
+  "block": "states",
+  "kind": "no-results",
+  "pageTitle": "Search",
+  "heading": "No results for “{query}”",
+  "description": "Check the spelling or remove a filter.",
+  "query": "webhok",
+  "actionLabel": "Clear filters",
+  "action": "clear-filters",
+  "actions": ["clear-filters"]
+}
+```
+
+Supply `pageTitle` for a standalone page. In a slot, omit it when the
+surrounding content has a heading. Use `{query}` to place the supplied query
+in a no-results heading. For an error, supply `errorId`, `errorIdLabel`, and
+`copyLabel`. The copy control uses the exact ID. Set `copiedLabel` and
+`copyErrorLabel` to localize its feedback.

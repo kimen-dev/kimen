@@ -65,8 +65,9 @@ import { NATIVE_PRIMITIVES } from './primitives.mjs';
  * (table, caption, thead, tbody, tr, th, td) under a strict content model.
  * Additive: a 1.8.0 spec keeps its meaning, and a 1.8.0 boundary refuses a
  * 1.9.0 spec rather than reading table tags it cannot guard.
+ * 1.10.0 (spec 256): page pattern inputs, native landmarks, and closed pattern layouts.
  */
-export const CATALOG_SCHEMA_VERSION = '1.9.0';
+export const CATALOG_SCHEMA_VERSION = '1.10.0';
 
 /**
  * A spec owns no form, so a submit or reset button in it could only act on

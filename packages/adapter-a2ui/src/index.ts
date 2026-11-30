@@ -18,6 +18,7 @@ export type {
   A2uiApplyResult,
   A2uiDegradationReport,
   A2uiDiagnostic,
+  A2uiSpecAdapter,
   GuardedRender,
 } from './adapter.js';
 export { createA2uiAdapter } from './adapter.js';

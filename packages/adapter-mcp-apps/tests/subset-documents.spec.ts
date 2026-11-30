@@ -335,8 +335,26 @@ describe('the server’s verdict on glyphs is the document’s', () => {
     { document: 'full', icons: (): readonly string[] => defineKimenSurface().icons },
     { document: '«form»', icons: (): readonly string[] => FORM_PROFILE.icons },
     { document: '«data»', icons: (): readonly string[] => DATA_PROFILE.icons },
-  ])('S8 the $document document declares the glyphs it offers', ({ icons }) => {
-    expect(icons()).toEqual(['circle-check']);
+  ])('S8 the $document document declares the glyphs it offers', ({ document, icons }) => {
+    if (document === 'full') {
+      expect(icons()).toEqual([
+        'bell',
+        'bot',
+        'check',
+        'circle-check',
+        'credit-card',
+        'key-round',
+        'layout-dashboard',
+        'lock',
+        'search',
+        'settings',
+        'star',
+        'triangle-alert',
+        'users',
+      ]);
+    } else {
+      expect(icons()).toEqual(['circle-check']);
+    }
   });
 });
 

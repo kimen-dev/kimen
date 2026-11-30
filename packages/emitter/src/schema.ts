@@ -10,6 +10,7 @@
 import type { Catalog, CatalogEntry, CatalogPropConstraint } from '@kimen/catalog';
 import { COLLECT_MAX_ENTRIES, NATIVE_PRIMITIVE_TAGS, NODE_ID_GRAMMAR } from '@kimen/catalog';
 
+import { emissionBlocks, strictBlockSchema } from './blocks.js';
 import type { Derivation, EmitterIssue, ResolvedEntry } from './issues.js';
 import {
   failure,
@@ -471,6 +472,12 @@ export function uiSpecJsonSchema(
   const collection = resolveCollection(strict ? options.collect : undefined);
   if (!collection.ok) return collection;
   const definitions = recursiveDefinitions(resolved.artifact, strict, collection.artifact);
+  const nodes = definitions['node'] as { anyOf: { $ref: string }[] };
+  for (const block of emissionBlocks(resolved.artifact, options.icons)) {
+    const name = `block:${block.id}`;
+    definitions[name] = strict ? strictBlockSchema(block.slotSchema) : block.slotSchema;
+    nodes.anyOf.push({ $ref: `#/$defs/${name}` });
+  }
   const artifact = schemaDocument(
     catalog,
     target,

@@ -29,10 +29,34 @@ const heading = (level, use) => ({
   props: {},
   slots: { '': PHRASING_SLOT },
   tag: `h${String(level)}`,
-  whenNotToUse:
-    'Do not use a heading to make text bigger or bolder, do not skip levels, and never emit h1: the page outline above the generated UI belongs to the host. Never bind an action.',
+  whenNotToUse: 'Use headings for document structure. Do not skip levels or bind an action.',
   whenToUse: use,
 });
+
+const blockLayout = (...values) => ({
+  description: 'A named layout used in an expanded Kimen page pattern.',
+  type: 'enum',
+  values,
+});
+
+const ariaLabel = {
+  description: 'The accessible name for this region.',
+  type: 'string',
+};
+
+const pageLayouts = ['states', 'settings-group', 'settings-groups', 'pricing'];
+
+function region(tag, use, layouts) {
+  return {
+    description: `A native ${tag} landmark for catalog content.`,
+    events: {},
+    props: { 'aria-label': ariaLabel, 'data-ki-block-layout': blockLayout(...layouts) },
+    slots: { '': 'The content of this region.' },
+    tag,
+    whenNotToUse: 'Use a div for layout without a landmark. Never bind an action.',
+    whenToUse: use,
+  };
+}
 
 /** @type {Readonly<Record<string, unknown>>} */
 export const NATIVE_PRIMITIVES = {
@@ -52,6 +76,21 @@ export const NATIVE_PRIMITIVES = {
       'A native layout container (`<div>`) that lays its children out as a flex column or row, separated by a spacing token. It has no visual identity of its own: no background, border or padding.',
     events: {},
     props: {
+      'aria-current': {
+        description: 'Marks the current settings destination.',
+        type: 'enum',
+        values: ['page'],
+      },
+      'data-ki-block-layout': blockLayout(
+        'state-content',
+        'settings-grid',
+        'settings-content',
+        'settings-back',
+        'settings-item',
+        'pricing-header',
+        'plan-grid',
+        'visually-hidden',
+      ),
       align: {
         default: 'stretch',
         description:
@@ -105,6 +144,7 @@ export const NATIVE_PRIMITIVES = {
       'Do not use it for whole paragraphs, for headings or merely to italicize. Never bind an action.',
     whenToUse: 'Stress one word or phrase so a sentence reads with its intended emphasis.',
   },
+  h1: heading(1, 'Title a standalone generated page. Use h2 or lower within a host page.'),
   h2: heading(
     2,
     'Title a generated panel or one of its main sections; use h3 and h4 for subsections, in order.',
@@ -152,6 +192,8 @@ export const NATIVE_PRIMITIVES = {
     whenToUse:
       'Show a chart, a photo or an illustration that carries content (describe it in alt) or decoration (alt "").',
   },
+  main: region('main', 'Contain the main content of a standalone generated page.', pageLayouts),
+  nav: region('nav', 'Group controls for navigating this surface.', ['settings-nav']),
   p: {
     description:
       "A native paragraph (`<p>`) of running text that takes the host page's typography.",
@@ -163,6 +205,13 @@ export const NATIVE_PRIMITIVES = {
       'Do not use it as a heading, to hold layout, images or components, or for a status message (use ki-alert or ki-status). Never bind an action.',
     whenToUse: 'Write one paragraph of explanatory text in a generated panel.',
   },
+  section: region('section', 'Group content with its own accessible name.', [
+    ...pageLayouts,
+    'settings-card',
+    'danger-zone',
+    'plan',
+    'plan-recommended',
+  ]),
   strong: {
     description:
       'Native strong importance (`<strong>`) inside a heading, a paragraph or another emphasis element.',

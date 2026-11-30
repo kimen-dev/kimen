@@ -47,7 +47,12 @@ import type {
   RenderBudgets,
   RenderDiagnostic,
 } from '@kimen/catalog';
-import { createLiveSurface, DEFAULT_RENDER_BUDGETS, preflightUiSpec } from '@kimen/catalog';
+import {
+  createLiveSurface,
+  DEFAULT_RENDER_BUDGETS,
+  prepareUiSpec,
+  type UiSpec,
+} from '@kimen/catalog';
 
 import type {
   Implementation,
@@ -206,16 +211,6 @@ function advertisesTextMessages(capabilities: unknown): boolean {
   }
   const message = capabilities['message'];
   return isRecord(message) && isRecord(message['text']);
-}
-
-/** The declared action set the surface spec commits to (the outbound allowlist). */
-function declaredActionsOf(spec: unknown): ReadonlySet<string> {
-  if (isRecord(spec) && Array.isArray(spec['actions'])) {
-    return new Set(
-      spec['actions'].filter((action): action is string => typeof action === 'string'),
-    );
-  }
-  return new Set();
 }
 
 function sameActions(left: ReadonlySet<string>, right: ReadonlySet<string>): boolean {
@@ -435,7 +430,7 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
    * node in a detached container that then replaces the previous content in
    * one operation. A refused paint leaves the previous content intact.
    */
-  const paint = (spec: unknown, actions: ReadonlySet<string>): ReceiveResult => {
+  const paint = (spec: UiSpec, actions: ReadonlySet<string>): ReceiveResult => {
     const mount = options.surface.ownerDocument.createElement('div');
     const shown: PageRevisions = { left: new Map(), live: 0 };
     const next = createLiveSurface({
@@ -450,7 +445,7 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
       surface: mount,
       ...budgets,
     });
-    const root = isRecord(spec) ? spec['root'] : undefined;
+    const root = spec.root;
     const painted = next.apply({ ops: [{ node: root, op: 'insert' }] });
     if (!painted.ok) {
       return refuseAll(painted.diagnostics);
@@ -537,11 +532,11 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
         : ACCEPTED;
     }
     const spec = payload['spec'];
-    const verdict = preflightUiSpec(spec, preflightOptions);
+    const verdict = prepareUiSpec(spec, preflightOptions);
     if (!verdict.ok) {
       return refuseAll(verdict.diagnostics);
     }
-    const actions = declaredActionsOf(spec);
+    const actions = new Set(verdict.spec.actions ?? []);
     if (payload['update'] !== undefined) {
       const withheld = applyUpdate(payload['update'], actions);
       if (withheld === undefined) {
@@ -549,7 +544,7 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
       }
       report(withheld);
     }
-    return paint(spec, actions);
+    return paint(verdict.spec, actions);
   };
 
   /**

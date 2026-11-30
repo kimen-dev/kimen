@@ -88,8 +88,8 @@ describe('Kimen MCP server: render (038 S9-S11)', () => {
   it.each([
     ['ki-icon name x', { component: 'ki-icon', props: { name: 'x' } }, 'root.props.name'],
     [
-      'ki-icon name triangle-alert',
-      { component: 'ki-icon', props: { name: 'triangle-alert' } },
+      'ki-icon name chevron-down',
+      { component: 'ki-icon', props: { name: 'chevron-down' } },
       'root.props.name',
     ],
     [

@@ -26,7 +26,7 @@ import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { catalogData, NATIVE_PRIMITIVE_TAGS } from '@kimen/catalog';
+import { catalogData, listBlocks, NATIVE_PRIMITIVE_TAGS } from '@kimen/catalog';
 import { build, transform } from 'esbuild';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -53,8 +53,8 @@ const { bundledNpmPackages } = await import(
 );
 const {
   STOCK_SURFACE_ICON_SELECTION,
-  stockSurfaceIconModules,
-  stockSurfaceIconNames,
+  stockSurfaceIcons,
+  stockSurfaceModules,
   stockSurfaceIconSelectionPlugin,
 } = await import(new URL('../../../scripts/lib/stock-surface-icons.mjs', import.meta.url).href);
 const { readComponentMetadataByTag } = await import(
@@ -124,10 +124,10 @@ function definitionModules(tags) {
 // The document entry. Import order is evaluation order: the validator is
 // configured before the catalog module that builds its schemas is evaluated.
 const VALIDATOR_CONFIG = 'kimen-surface:validator-config';
-const entryOf = (componentModules) =>
+const entryOf = (componentModules, icons) =>
   [
     `import ${JSON.stringify(VALIDATOR_CONFIG)};`,
-    ...stockSurfaceIconModules.map((file) => `import ${JSON.stringify(file)};`),
+    ...stockSurfaceModules(icons).map((file) => `import ${JSON.stringify(file)};`),
     // Spec 069 S14: specs may name the stock glyphs only, never the glyphs the
     // components below import to draw themselves.
     `import ${JSON.stringify(STOCK_SURFACE_ICON_SELECTION)};`,
@@ -214,10 +214,16 @@ const isRecord = (value) => typeof value === 'object' && value !== null && !Arra
  * replacements.
  */
 function subsetCatalogPlugin(effective, loaded) {
+  const hasBlocks = listBlocks().some((block) =>
+    block.components.every((tag) => effective.has(tag)),
+  );
   return {
     name: 'subset-catalog',
     setup(pluginBuild) {
       pluginBuild.onLoad({ filter: /\.js$/ }, async (args) => {
+        if (!hasBlocks && args.path === resolve(catalogDist, 'blocks/registered.js')) {
+          return { contents: 'export const blocks = new Map();', loader: 'js' };
+        }
         if (dirname(args.path) !== generatedCatalogDir) {
           return undefined;
         }
@@ -287,7 +293,7 @@ function assertInlinable(tag, text) {
   }
 }
 
-async function bundleScript(tags, effective) {
+async function bundleScript(tags, effective, icons) {
   const loaded = { count: 0 };
   const result = await build({
     absWorkingDir: packageRoot,
@@ -308,10 +314,10 @@ async function bundleScript(tags, effective) {
       tsExtensionPlugin,
       ...(effective === undefined ? [] : [subsetCatalogPlugin(effective, loaded)]),
       validatorPlugin,
-      stockSurfaceIconSelectionPlugin(packageRoot),
+      stockSurfaceIconSelectionPlugin(packageRoot, icons),
     ],
     stdin: {
-      contents: entryOf(definitionModules(tags)),
+      contents: entryOf(definitionModules(tags), icons),
       loader: 'js',
       resolveDir: packageRoot,
       sourcefile: 'surface-entry.js',
@@ -388,8 +394,9 @@ export async function generateSurfaceDocument({ subset } = {}) {
       ]),
     ].sort();
   }
+  const icons = stockSurfaceIcons(effective);
   const [{ script, packages }, style] = await Promise.all([
-    bundleScript(tags, effective),
+    bundleScript(tags, effective, icons),
     bundleStyle(),
   ]);
 
@@ -424,5 +431,5 @@ export async function generateSurfaceDocument({ subset } = {}) {
 `;
   // Every document imports the stock glyphs and declares them as the only
   // names a spec may use (spec 069 S14), so those names are what it offers.
-  return { catalog, components, html, icons: [...stockSurfaceIconNames], packages, tags };
+  return { catalog, components, html, icons, packages, tags };
 }

@@ -12,7 +12,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
   catalogGuidance,
   "0.7.2",
 ) as {
-  readonly catalogSchemaVersion: "1.9.0";
+  readonly catalogSchemaVersion: "1.10.0";
   readonly components: {
     readonly caption: {
       readonly description: "The native caption of a table (`<caption>`): its title, which names the table for assistive technology.";
@@ -34,6 +34,16 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Cross-axis alignment of the children (flow-relative: `start` follows the writing direction).";
           readonly type: "enum";
           readonly values: readonly ["start", "center", "end", "stretch"];
+        };
+        readonly "aria-current": {
+          readonly description: "Marks the current settings destination.";
+          readonly type: "enum";
+          readonly values: readonly ["page"];
+        };
+        readonly "data-ki-block-layout": {
+          readonly description: "A named layout used in an expanded Kimen page pattern.";
+          readonly type: "enum";
+          readonly values: readonly ["state-content", "settings-grid", "settings-content", "settings-back", "settings-item", "pricing-header", "plan-grid", "visually-hidden"];
         };
         readonly direction: {
           readonly default: "column";
@@ -77,6 +87,17 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenNotToUse: "Do not use it for whole paragraphs, for headings or merely to italicize. Never bind an action.";
       readonly whenToUse: "Stress one word or phrase so a sentence reads with its intended emphasis.";
     };
+    readonly h1: {
+      readonly description: "A native level-1 heading (`<h1>`) that takes the host page's typography.";
+      readonly events: {};
+      readonly props: {};
+      readonly slots: {
+        readonly "": "Text, with optional `strong` and `em` children. No other element: headings, paragraphs, layout, images and components are rejected as invalid-child.";
+      };
+      readonly tag: "h1";
+      readonly whenNotToUse: "Use headings for document structure. Do not skip levels or bind an action.";
+      readonly whenToUse: "Title a standalone generated page. Use h2 or lower within a host page.";
+    };
     readonly h2: {
       readonly description: "A native level-2 heading (`<h2>`) that takes the host page's typography.";
       readonly events: {};
@@ -85,7 +106,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "": "Text, with optional `strong` and `em` children. No other element: headings, paragraphs, layout, images and components are rejected as invalid-child.";
       };
       readonly tag: "h2";
-      readonly whenNotToUse: "Do not use a heading to make text bigger or bolder, do not skip levels, and never emit h1: the page outline above the generated UI belongs to the host. Never bind an action.";
+      readonly whenNotToUse: "Use headings for document structure. Do not skip levels or bind an action.";
       readonly whenToUse: "Title a generated panel or one of its main sections; use h3 and h4 for subsections, in order.";
     };
     readonly h3: {
@@ -96,7 +117,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "": "Text, with optional `strong` and `em` children. No other element: headings, paragraphs, layout, images and components are rejected as invalid-child.";
       };
       readonly tag: "h3";
-      readonly whenNotToUse: "Do not use a heading to make text bigger or bolder, do not skip levels, and never emit h1: the page outline above the generated UI belongs to the host. Never bind an action.";
+      readonly whenNotToUse: "Use headings for document structure. Do not skip levels or bind an action.";
       readonly whenToUse: "Title a subsection under an h2, such as the heading of one card or group.";
     };
     readonly h4: {
@@ -107,7 +128,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "": "Text, with optional `strong` and `em` children. No other element: headings, paragraphs, layout, images and components are rejected as invalid-child.";
       };
       readonly tag: "h4";
-      readonly whenNotToUse: "Do not use a heading to make text bigger or bolder, do not skip levels, and never emit h1: the page outline above the generated UI belongs to the host. Never bind an action.";
+      readonly whenNotToUse: "Use headings for document structure. Do not skip levels or bind an action.";
       readonly whenToUse: "Title a subsection under an h3, the deepest level a generated panel may use.";
     };
     readonly img: {
@@ -5276,6 +5297,48 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenNotToUse: "decorative background or ambient loops (plain CSS and\n`<video>` are the tool), audio-only recordings (use ki-audio),\nembeds from streaming platforms that ship their own player chrome (use\ntheir embed), or static imagery (use an image, not a video). `autoplay`\non the slotted media is unsupported: the facade's contract is that\nplayback begins only by explicit user activation — never on scroll,\nhover or visibility — so preexisting `autoplay` and `controls` on the\nslotted media are cleared when it arrives, and any playback already\nrunning is paused (FR-003; the native chrome returns at activation).";
       readonly whenToUse: "playable content the person deliberately chooses to watch —\nproduct tours, talks, tutorials, announcements — presented as a poster\nwith one play control. Slot exactly one native `<video>` carrying its own\n`poster`, sources and `<track>` captions, omit `controls` (the component\nenables the native chrome the moment the facade yields, FR-002), and give\nthe control a `label` (required: the accessible name of the play button).";
     };
+    readonly main: {
+      readonly description: "A native main landmark for catalog content.";
+      readonly events: {};
+      readonly props: {
+        readonly "aria-label": {
+          readonly description: "The accessible name for this region.";
+          readonly type: "string";
+        };
+        readonly "data-ki-block-layout": {
+          readonly description: "A named layout used in an expanded Kimen page pattern.";
+          readonly type: "enum";
+          readonly values: readonly ["states", "settings-group", "settings-groups", "pricing"];
+        };
+      };
+      readonly slots: {
+        readonly "": "The content of this region.";
+      };
+      readonly tag: "main";
+      readonly whenNotToUse: "Use a div for layout without a landmark. Never bind an action.";
+      readonly whenToUse: "Contain the main content of a standalone generated page.";
+    };
+    readonly nav: {
+      readonly description: "A native nav landmark for catalog content.";
+      readonly events: {};
+      readonly props: {
+        readonly "aria-label": {
+          readonly description: "The accessible name for this region.";
+          readonly type: "string";
+        };
+        readonly "data-ki-block-layout": {
+          readonly description: "A named layout used in an expanded Kimen page pattern.";
+          readonly type: "enum";
+          readonly values: readonly ["settings-nav"];
+        };
+      };
+      readonly slots: {
+        readonly "": "The content of this region.";
+      };
+      readonly tag: "nav";
+      readonly whenNotToUse: "Use a div for layout without a landmark. Never bind an action.";
+      readonly whenToUse: "Group controls for navigating this surface.";
+    };
     readonly p: {
       readonly description: "A native paragraph (`<p>`) of running text that takes the host page's typography.";
       readonly events: {};
@@ -5286,6 +5349,27 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly tag: "p";
       readonly whenNotToUse: "Do not use it as a heading, to hold layout, images or components, or for a status message (use ki-alert or ki-status). Never bind an action.";
       readonly whenToUse: "Write one paragraph of explanatory text in a generated panel.";
+    };
+    readonly section: {
+      readonly description: "A native section landmark for catalog content.";
+      readonly events: {};
+      readonly props: {
+        readonly "aria-label": {
+          readonly description: "The accessible name for this region.";
+          readonly type: "string";
+        };
+        readonly "data-ki-block-layout": {
+          readonly description: "A named layout used in an expanded Kimen page pattern.";
+          readonly type: "enum";
+          readonly values: readonly ["states", "settings-group", "settings-groups", "pricing", "settings-card", "danger-zone", "plan", "plan-recommended"];
+        };
+      };
+      readonly slots: {
+        readonly "": "The content of this region.";
+      };
+      readonly tag: "section";
+      readonly whenNotToUse: "Use a div for layout without a landmark. Never bind an action.";
+      readonly whenToUse: "Group content with its own accessible name.";
     };
     readonly strong: {
       readonly description: "Native strong importance (`<strong>`) inside a heading, a paragraph or another emphasis element.";

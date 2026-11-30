@@ -12,6 +12,7 @@
  * layer (Art. I, one source of truth). It is client-side (touches `document`);
  * SSR/DSD is a deferred bet.
  */
+import { installBlockStyles } from './blocks/styles.js';
 import {
   type ActionGate,
   createActionGate,
@@ -1042,6 +1043,7 @@ function buildNode(node: UiSpecNode, path: string, scope: BuildScope): Element {
     scope.nodes.set(node.id, element);
   }
   const props = node.props ?? {};
+  installBlockStyles(scope.surface, props);
   writeProps(element, node.component, props, idFor, ownEntry(entries, node.component));
   writeDialogId(element, node.id, idFor);
   const { id } = node;
@@ -1187,7 +1189,9 @@ function prepare(
       spec: undefined as unknown as UiSpec,
     };
   }
-  const report = validatePlainData(data, context);
+  const report = validatePlainData(data, context, undefined, {
+    maxExpandedBytes: budgets.maxBytes,
+  });
   if (!report.ok || report.spec === undefined) {
     return {
       diagnostics: report.issues.map(toDiagnostic),
@@ -1232,7 +1236,13 @@ export type PreflightOptions = Omit<
  * selection (`selectSpecIcons`). Nothing is rendered, and the input is
  * never mutated.
  */
-export function preflightUiSpec(input: unknown, options: PreflightOptions = {}): RenderResult {
+/** Runs the renderer's guards and returns the expanded, validated tree for host integration. */
+export function prepareUiSpec(
+  input: unknown,
+  options: PreflightOptions = {},
+):
+  | { readonly ok: true; readonly diagnostics: readonly []; readonly spec: UiSpec }
+  | { readonly ok: false; readonly diagnostics: readonly RenderDiagnostic[] } {
   const prepared = prepare(
     input,
     { ...DEFAULT_RENDER_BUDGETS, ...options.budgets },
@@ -1241,7 +1251,13 @@ export function preflightUiSpec(input: unknown, options: PreflightOptions = {}):
   );
   return prepared.diagnostics.length > 0
     ? { diagnostics: prepared.diagnostics, ok: false }
-    : { diagnostics: [], ok: true };
+    : { diagnostics: [], ok: true, spec: prepared.spec };
+}
+
+/** Reports the renderer's verdict without exposing its prepared tree. */
+export function preflightUiSpec(input: unknown, options: PreflightOptions = {}): RenderResult {
+  const { diagnostics, ok } = prepareUiSpec(input, options);
+  return { diagnostics, ok };
 }
 
 /**
@@ -1362,7 +1378,10 @@ export function createStreamingRenderer(
         };
         return { diagnostics: [halted], ok: false };
       }
-      const report = validatePlainData(data, context);
+      const report = validatePlainData(data, context, undefined, {
+        blockPage: false,
+        maxExpandedBytes: budgets.maxBytes,
+      });
       if (!report.ok || report.spec === undefined) {
         // FR-008: an invalid chunk halts the stream fail-closed; its subtree
         // never attaches and previously validated content remains.
@@ -1389,7 +1408,17 @@ export function createStreamingRenderer(
         halted = state.diagnostics[0] ?? null;
         return { diagnostics: state.diagnostics, ok: false };
       }
-      accumulatedBytes += chunkBytes;
+      const chargedBytes = Math.max(chunkBytes, payloadBytes(report.spec.root));
+      if (accumulatedBytes + chargedBytes > budgets.maxBytes) {
+        halted = {
+          message: `accumulated stream payload exceeds the ${String(budgets.maxBytes)}-byte budget`,
+          path: 'stream',
+          rule: 'size-budget',
+          value: String(accumulatedBytes + chargedBytes),
+        };
+        return { diagnostics: [halted], ok: false };
+      }
+      accumulatedBytes += chargedBytes;
       accumulatedNodes += state.nodes;
       // Each chunk is its own top-level subtree on the surface: it dispatches
       // actions at `stream[<n>]` (descendants keep renderUiSpec's path

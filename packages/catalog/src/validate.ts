@@ -28,6 +28,7 @@
 // weight gate (scripts/host-weight.mjs) fails if either creeps back.
 import * as z from 'zod/mini';
 
+import { expandBlocks } from './blocks/expand.js';
 import { DIALOG_TAG, isDialogCommand, isDialogInvoker } from './dialog-commands.js';
 import { catalogStructure } from './generated/catalog-structure.js';
 import {
@@ -1157,9 +1158,24 @@ export function validatePlainData(
   {
     fragment = false,
     rootPath = 'root',
-  }: { readonly fragment?: boolean; readonly rootPath?: string } = {},
+    blockPage = !fragment,
+    maxExpandedBytes = VALIDATION_MAX_BYTES,
+  }: {
+    readonly fragment?: boolean;
+    readonly rootPath?: string;
+    readonly blockPage?: boolean;
+    readonly maxExpandedBytes?: number;
+  } = {},
 ): ValidationReport & { spec?: UiSpec } {
-  const parsed = uiSpecSchema.safeParse(data);
+  const expanded = expandBlocks(data, blockPage, rootPath);
+  if (expanded.issues.length > 0) return { issues: expanded.issues, ok: false };
+  if (expanded.expanded) {
+    // Expansion can repeat copy and synthesize nodes. Charge the ordinary
+    // output independently of the already bounded authored input.
+    const wall = toPlainData(expanded.data, maxExpandedBytes);
+    if (wall.issues.length > 0) return { issues: wall.issues, ok: false };
+  }
+  const parsed = uiSpecSchema.safeParse(expanded.data);
   if (!parsed.success) {
     return {
       issues: parsed.error.issues.map((issue) => ({
@@ -1214,6 +1230,8 @@ export function validateUiSpec(
   if (issues.length > 0) {
     return { issues, ok: false };
   }
-  const report = validatePlainData(data, options);
+  const report = validatePlainData(data, options, undefined, {
+    maxExpandedBytes: options.maxBytes ?? VALIDATION_MAX_BYTES,
+  });
   return { issues: report.issues, ok: report.ok };
 }

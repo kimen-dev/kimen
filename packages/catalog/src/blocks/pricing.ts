@@ -1,0 +1,208 @@
+import * as z from 'zod/mini';
+
+import {
+  actionName,
+  control,
+  type BlockMetadata,
+  defineBlock,
+  node,
+  pageTitle,
+  shell,
+  text,
+} from './definition.js';
+
+const plan = z.strictObject({
+  name: text,
+  price: text,
+  per: text,
+  description: text,
+  recommendation: z.optional(text),
+  action: actionName,
+  actionLabel: text,
+});
+const schema = z.strictObject({
+  block: z.literal('pricing'),
+  title: text,
+  billing: z.enum(['month', 'year']),
+  period: z.strictObject({ label: text, month: text, year: text, action: actionName }),
+  plans: z.array(plan).check(z.length(3)),
+  compare: z.strictObject({
+    source: z.literal('plans.features'),
+    title: text,
+    featureLabel: text,
+    includedLabel: text,
+    absentLabel: text,
+    rows: z
+      .array(
+        z.strictObject({
+          feature: text,
+          values: z.array(z.union([text, z.boolean()])).check(z.length(3)),
+        }),
+      )
+      .check(z.minLength(1), z.maxLength(16)),
+  }),
+});
+
+export const pricingInfo = {
+  description: 'Three plan cards, a billing period selector and a feature comparison.',
+  whenToUse: 'Help someone choose or change a plan.',
+  whenNotToUse: 'Use a payment form for checkout and a tour for feature discovery.',
+  tags: [
+    'main',
+    'section',
+    'div',
+    'h1',
+    'h2',
+    'h3',
+    'p',
+    'strong',
+    'ki-button',
+    'ki-icon',
+    'ki-segment',
+    'ki-segmented-control',
+    'ki-table',
+    'table',
+    'caption',
+    'thead',
+    'tbody',
+    'tr',
+    'th',
+    'td',
+  ],
+  icons: ['check', 'star'],
+  example: {
+    actions: ['billing.period', 'plan.free', 'plan.pro', 'plan.enterprise'],
+    root: {
+      billing: 'month',
+      block: 'pricing',
+      compare: {
+        absentLabel: 'Not included',
+        featureLabel: 'Feature',
+        includedLabel: 'Included',
+        rows: [
+          { feature: 'Apps', values: ['3', 'Unlimited', 'Unlimited'] },
+          { feature: 'MCP server access', values: [false, true, true] },
+          { feature: 'Single sign-on', values: [false, false, true] },
+        ],
+        source: 'plans.features',
+        title: 'Compare plans',
+      },
+      period: { action: 'billing.period', label: 'Billing', month: 'Monthly', year: 'Yearly' },
+      plans: [
+        {
+          action: 'plan.free',
+          actionLabel: 'Start free',
+          description: 'Try agents on one app.',
+          name: 'Free',
+          per: 'forever',
+          price: '€0',
+        },
+        {
+          action: 'plan.pro',
+          actionLabel: 'Start a trial',
+          description: 'For teams that ship apps every week.',
+          name: 'Pro',
+          per: 'per member a month',
+          price: '€24',
+          recommendation: 'Most teams pick this',
+        },
+        {
+          action: 'plan.enterprise',
+          actionLabel: 'Talk to us',
+          description: 'SSO, audit logs and a named contact.',
+          name: 'Enterprise',
+          per: 'billed yearly',
+          price: 'Custom',
+        },
+      ],
+      title: 'Plans',
+    },
+    version: 1,
+  },
+} satisfies BlockMetadata<typeof schema>;
+
+export const pricingBlock = /* @__PURE__ */ defineBlock(schema, (data, context) => {
+  const recommended = data.plans.filter((item) => item.recommendation !== undefined);
+  if (recommended.length !== 1 || new Set(data.plans.map((item) => item.name)).size !== 3) {
+    return 'Give three distinct plan names and one recommendation';
+  }
+  const periods = {
+    ...node(
+      'ki-segmented-control',
+      [
+        node('ki-segment', [data.period.month], { value: 'month' }),
+        node('ki-segment', [data.period.year], { value: 'year' }),
+      ],
+      { label: data.period.label, size: 'sm', value: data.billing },
+    ),
+    action: data.period.action,
+  };
+  const planCards = [
+    ...recommended,
+    ...data.plans.filter((item) => item.recommendation === undefined),
+  ].map((item) =>
+    node(
+      'section',
+      [
+        ...(item.recommendation === undefined
+          ? []
+          : [
+              node(
+                'div',
+                [node('ki-icon', [], { name: 'star', size: 'sm' }), item.recommendation],
+                { align: 'center', direction: 'row' },
+              ),
+            ]),
+        node(context.page ? 'h2' : 'h3', [item.name]),
+        node('p', [node('strong', [item.price]), ` ${item.per}`]),
+        node('p', [item.description]),
+        control(
+          item.actionLabel,
+          item.action,
+          item.recommendation === undefined ? 'secondary' : 'primary',
+        ),
+      ],
+      {
+        'aria-label': item.name,
+        'data-ki-block-layout': item.recommendation === undefined ? 'plan' : 'plan-recommended',
+      },
+    ),
+  );
+  const { compare } = data;
+  const header = [compare.featureLabel, ...data.plans.map((item) => item.name)].map((title) =>
+    node('th', [title], { scope: 'col' }),
+  );
+  const body = compare.rows.map(({ feature, values }) =>
+    node('tr', [
+      node('th', [feature], { scope: 'row' }),
+      ...values.map((value) =>
+        node(
+          'td',
+          typeof value === 'string'
+            ? [value]
+            : value
+              ? [node('ki-icon', [], { label: compare.includedLabel, name: 'check' })]
+              : [
+                  '—',
+                  node('div', [compare.absentLabel], {
+                    'data-ki-block-layout': 'visually-hidden',
+                  }),
+                ],
+        ),
+      ),
+    ]),
+  );
+  return shell(context, data.title, 'pricing', [
+    node('div', [pageTitle(context.page, data.title), periods], {
+      'data-ki-block-layout': 'pricing-header',
+    }),
+    node('div', planCards, { 'data-ki-block-layout': 'plan-grid' }),
+    node('ki-table', [
+      node('table', [
+        node('caption', [compare.title]),
+        node('thead', [node('tr', header)]),
+        node('tbody', body),
+      ]),
+    ]),
+  ]);
+});

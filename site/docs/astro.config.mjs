@@ -124,6 +124,10 @@ export default defineConfig({
           items: componentSidebarGroups(),
         },
         {
+          label: 'Blocks',
+          items: ['blocks', 'blocks/states', 'blocks/settings', 'blocks/pricing'],
+        },
+        {
           label: 'Design Tokens',
           items: ['tokens/reference'],
         },

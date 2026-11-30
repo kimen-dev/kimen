@@ -1,0 +1,53 @@
+---
+title: Settings
+description: Build a settings surface with grouped fields and a confirmation for destructive actions.
+---
+
+Use Settings for workspace, account, and agent preferences across several
+destinations. It exposes a named navigation landmark and marks the active
+group. At narrow widths, the `groups` view shows the menu and the `group`
+view shows its content and a Back button.
+
+Call `kimen_get_block` with `{"id":"settings"}` for the full contract and
+example. Fill `groups` with labeled keys and icons, `current` with the active
+key, and `cards` with the active group’s fields. A choice field supplies its
+options inline. A switch supplies a label and a description of its effect.
+
+- `navigate` receives the chosen key in `data.value`. Respond with the
+  requested group’s cards, its `current` key, and `view: "group"`.
+- `back.action` returns the person to `view: "groups"` at narrow widths.
+- Each card’s Save action carries only its own valid field values, keyed by
+  the field keys. Persist those values in the host.
+- The danger action fires after approval. Wire `denyAction` to redisplay the
+  group without the open confirmation. Escape or the dialog’s close control
+  dismisses the prompt locally.
+
+Keep inline settings in their own content and use an onboarding flow for
+first-time setup.
+
+## Example
+
+```json
+{
+  "block": "settings",
+  "title": "Settings",
+  "navLabel": "Workspace settings",
+  "groups": [{ "key": "general", "label": "General", "icon": "settings" }],
+  "current": "general",
+  "navigate": "settings.group",
+  "view": "group",
+  "back": { "label": "All settings", "action": "settings.back" },
+  "cards": [{
+    "heading": "Workspace",
+    "fields": [{
+      "type": "switch",
+      "key": "summary",
+      "label": "Weekly summary",
+      "help": "Get an email every Monday with runs, spend and failures.",
+      "checked": true
+    }],
+    "save": { "label": "Save workspace", "action": "workspace.save" }
+  }],
+  "actions": ["settings.group", "settings.back", "workspace.save"]
+}
+```
