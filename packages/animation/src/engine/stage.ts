@@ -690,6 +690,11 @@ export class Stage<Data = unknown> {
     if (options.display)
       text.style.fontFamily = 'var(--ki-scene-font-display, var(--ki-typography-family-display))';
     if (options.weight !== undefined) text.style.fontVariantNumeric = 'tabular-nums';
+    const measureWidth = (fontSize: number) => {
+      text.setAttribute('font-size', String(fontSize));
+      // SVG advance and glyph bounds can differ, particularly after font hinting.
+      return Math.max(text.getComputedTextLength(), text.isConnected ? text.getBBox().width : 0);
+    };
     this.#register(
       text,
       options,
@@ -705,18 +710,25 @@ export class Stage<Data = unknown> {
         const display = (format.format as (value: number | `${number}`) => string)(value);
         const label = options.template?.replace(/\{n\}/u, () => display) ?? display;
         if (text.textContent !== label) text.textContent = label;
-        if (options.width !== undefined) {
-          let fitted = size;
-          text.setAttribute('font-size', String(fitted));
-          // SVG advance and glyph bounds can differ, particularly after font hinting.
-          for (let attempt = 0; attempt < 5; attempt += 1) {
-            const width = Math.max(
-              text.getComputedTextLength(),
-              text.isConnected ? text.getBBox().width : 0,
-            );
-            if (width <= options.width) break;
-            fitted *= Math.min(0.99, options.width / width);
-            text.setAttribute('font-size', String(fitted));
+        const limit = options.width;
+        if (limit !== undefined) {
+          const width = measureWidth(size);
+          if (width > limit) {
+            // Fixed letter spacing and rounded glyph advances need a bounded search.
+            let fits = 0;
+            let tooWide = size;
+            let candidate = (size * limit) / width;
+            for (let attempt = 0; attempt < 11; attempt += 1) {
+              const measured = measureWidth(candidate);
+              if (measured <= limit) {
+                fits = candidate;
+                if (limit - measured <= 0.01) break;
+              } else {
+                tooWide = candidate;
+              }
+              candidate = (fits + tooWide) / 2;
+            }
+            text.setAttribute('font-size', String(fits));
           }
         }
         text.style.fill = tonePaint(options.ink ?? 'ink', 'text', frame);

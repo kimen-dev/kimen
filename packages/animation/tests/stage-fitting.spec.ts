@@ -44,6 +44,16 @@ it('fits the same held value with the current metrics regardless of seek history
   expect(held?.attributes.get('font-size')).toBe(direct);
 });
 
+it('fits a number whose letter spacing does not shrink with its glyphs', () => {
+  const end = sample(definition, null, {
+    measureText: (text, size) => ({ width: text.length * (size * 0.6 + 9), lineHeight: size }),
+  }).render(0);
+  const value = end.find('value');
+  expect(value?.textContent).toBe('12,345');
+  expect(value?.getComputedTextLength()).toBeLessThanOrEqual(60);
+  expect(value?.getComputedTextLength()).toBeGreaterThan(59.9);
+});
+
 it('preserves inherited numeric weight and the original single template substitution', () => {
   const legacy = sample(definition, null).render(0).find('legacy');
   expect(legacy?.attributes.has('font-weight')).toBe(false);
