@@ -185,7 +185,12 @@ function checkPercentCrossing(
       issues.push(
         issue('percent-limit', `${path}.limit`, 'must state one integer percentage from 1% to 99%'),
       );
-    if (limit === undefined || typeof value !== 'number' || !Number.isFinite(value)) continue;
+    if (typeof value !== 'number' || !Number.isFinite(value)) continue;
+    if (value !== Math.round(value * 100) / 100)
+      issues.push(
+        issue('percent-precision', `${path}.value`, 'must have at most two decimal places'),
+      );
+    if (limit === undefined) continue;
     if (index === 0 && (value <= limit || value / 2 > limit))
       issues.push(issue(rule.code, `${path}.value`, rule.message));
     if (index === 1 && value >= limit)
