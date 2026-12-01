@@ -45,10 +45,13 @@ it('S5 S6 matches the browser Stage geometry and paint at every Process cue end'
         expect(getComputedStyle(standalone.querySelector('rect') ?? standalone).fill).toBe(
           getComputedStyle(browser).backgroundColor,
         );
+        // The Process card and storyboard use the same authored stage units.
+        // Screen CTMs give the shadow Stage and each SVG's parts a common
+        // coordinate space before removing the responsive viewport transform.
         expect(
-          scenePaintRecords(standalone),
+          scenePaintRecords(standalone, 'part', 'screen'),
           `Frame ${String(index + 1)} at ${String(time)}s`,
-        ).toEqual(scenePaintRecords(browser));
+        ).toEqual(scenePaintRecords(browser, 'part', 'screen'));
       } finally {
         standalone.remove();
       }

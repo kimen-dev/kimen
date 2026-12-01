@@ -11,7 +11,7 @@ import { defineScene } from '../dist/index.js';
 import { checkout, checkoutSpec } from '../src/components/ki-scene-custom/gallery.js';
 import { caption, changed } from './fixture.js';
 
-function mount(type: string): HTMLElement {
+function mount(type: string, parent: HTMLElement = document.body): HTMLElement {
   const sheet = document.createElement('style');
   sheet.textContent = base;
   document.body.append(sheet);
@@ -20,7 +20,7 @@ function mount(type: string): HTMLElement {
   scene.setAttribute('autoplay', 'false');
   scene.setAttribute('motion', 'reduced');
   scene.setAttribute('spec', JSON.stringify(checkoutSpec(type)));
-  document.body.append(scene);
+  parent.append(scene);
   return scene;
 }
 
@@ -34,7 +34,11 @@ afterEach(() => {
 });
 
 it('S10 plays a registered scene with a named stage and keyboard-operable captions', async () => {
-  const scene = mount(checkout.id);
+  // S10 mounts the player inside an application. The scene card defines the
+  // named stage and controls, while the host page supplies the main landmark.
+  const main = document.createElement('main');
+  document.body.append(main);
+  const scene = mount(checkout.id, main);
   await expect.element(page.getByRole('img', { name: 'Checkout flow' })).toBeVisible();
   expect(caption(scene)).toBe('Check the cart.');
   expect(scene.shadowRoot?.querySelector('[aria-live="polite"]')?.textContent).toBe(
