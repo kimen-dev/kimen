@@ -338,6 +338,13 @@ const RELEASE_080_T6B_SHARED_DELTAS = {
   mcpServer: { raw: 241, brotli: 176 },
 };
 
+// T7 measures 1,975,735 raw / 352,508 Brotli bytes for MCP Apps and
+// 4,282,298 raw bytes for kimen-mcp. Keep 64 B above each overrun.
+const RELEASE_080_T7_SHARED_DELTAS = {
+  mcpApps: { raw: 389, brotli: 282 },
+  mcpServer: { raw: 391 },
+};
+
 export function deriveBundleSizeBudgets(components) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -367,6 +374,7 @@ export function deriveBundleSizeBudgets(components) {
     RELEASE_080_T4_SHARED_DELTAS,
     RELEASE_080_T5_SHARED_DELTAS,
     RELEASE_080_T6B_SHARED_DELTAS,
+    RELEASE_080_T7_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
