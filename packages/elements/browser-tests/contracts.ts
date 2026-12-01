@@ -5,6 +5,8 @@
 // so the same assertion holds for all 29 components without knowing their
 // internals or their token names.
 
+import { settleFrames } from './visual/fixtures';
+
 interface Rgba {
   a: number;
   b: number;
@@ -289,21 +291,32 @@ export function textMeasurements(
  * stale: once such a node renders after a live switch, it paints exactly as
  * in a fresh mount. Whether a node renders must still match.
  */
-export function fingerprint(root: Element): string[] {
+export async function fingerprint(root: Element): Promise<string[]> {
   const elements = deepElements(root);
   // Activity indicators can keep moving in reduced motion. Compare them
   // at one phase so a rotating square does not look like stale geometry.
   const cycles = elements
     .flatMap((element) => element.getAnimations())
-    .filter(
-      (motion) => motion.currentTime !== null && motion.effect?.getTiming().iterations === Infinity,
-    )
-    .map((motion) => ({ motion, time: motion.currentTime }));
-  for (const { motion } of cycles) motion.currentTime = 0;
+    .filter((motion) => motion.effect?.getTiming().iterations === Infinity)
+    .map((motion) => ({
+      motion,
+      time: motion.currentTime,
+      running: motion.playState === 'running',
+    }));
+  if (cycles.length === 0) return elements.map(fingerprintElement);
+
   try {
+    for (const { motion } of cycles) motion.pause();
+    await Promise.all(cycles.map(({ motion }) => motion.ready));
+    for (const { motion } of cycles) motion.currentTime = 0;
+    // Let WebKit apply the fixed transform before reading the bounding box.
+    await settleFrames(2);
     return elements.map(fingerprintElement);
   } finally {
-    for (const { motion, time } of cycles) motion.currentTime = time;
+    for (const { motion, time, running } of cycles) {
+      if (time !== null) motion.currentTime = time;
+      if (running) motion.play();
+    }
   }
 }
 

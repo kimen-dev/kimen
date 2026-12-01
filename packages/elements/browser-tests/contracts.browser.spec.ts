@@ -196,7 +196,8 @@ describe('contracts when the theme or scheme changes at runtime', () => {
         const fresh = new Map<string, string[]>();
         for (const combination of combinations) {
           applyCombination(combination);
-          fresh.set(nameOf(combination), fingerprint(await mountGallery(component)));
+          const wrapper = await mountGallery(component);
+          fresh.set(nameOf(combination), await fingerprint(wrapper));
         }
 
         applyCombination(defaultCombination);
@@ -206,8 +207,11 @@ describe('contracts when the theme or scheme changes at runtime', () => {
           // Poll for the finished restyle on loaded runners.
           await expect
             .poll(
-              () =>
-                fingerprintDifferences(fresh.get(nameOf(combination)) ?? [], fingerprint(wrapper)),
+              async () =>
+                fingerprintDifferences(
+                  fresh.get(nameOf(combination)) ?? [],
+                  await fingerprint(wrapper),
+                ),
               { message: `after switching live to ${nameOf(combination)}`, timeout: 2000 },
             )
             .toEqual([]);
