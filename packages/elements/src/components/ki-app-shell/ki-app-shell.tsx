@@ -70,7 +70,7 @@ export class KiAppShell {
   @State() private drawerOpen = false;
   @State() private nativeMain = false;
   @State() private nativeAside = false;
-  @State() private plainHeader = false;
+  @State() private headerKind: 'default' | 'plain' | 'landmark' = 'default';
   @State() private hasNavigation = false;
 
   private initialCompact: boolean | undefined;
@@ -207,9 +207,12 @@ export class KiAppShell {
     this.syncAsideLabel();
     this.hasNavigation = this.navigation !== null;
     this.syncSidebar();
-    this.plainHeader = [...this.host.children].some(
-      (child) => child.slot === 'header' && !child.matches('header, ki-top-nav, [role="banner"]'),
-    );
+    const header = this.host.querySelector(':scope > [slot="header"]');
+    this.headerKind = !header
+      ? 'default'
+      : header.matches('header, ki-top-nav, [role="banner"]')
+        ? 'landmark'
+        : 'plain';
   };
 
   @Watch('asideLabel')
@@ -289,7 +292,7 @@ export class KiAppShell {
       ? length
       : DEFAULT_BREAKPOINT;
     this.initialCompact ??= this.measureInitialWidth(breakpoint);
-    const Header = this.plainHeader && !this.embedded ? 'header' : 'div';
+    const Header = this.headerKind === 'plain' && !this.embedded ? 'header' : 'div';
     const Aside = this.nativeAside ? 'div' : 'aside';
     return (
       <Host role={this.label ? 'group' : undefined} aria-label={this.label || undefined}>
@@ -346,7 +349,9 @@ export class KiAppShell {
             )}
             <Header class="header-content">
               <slot name="header" onSlotchange={this.syncSlots}>
-                <ki-top-nav class="fallback-header" variant="app-bar" scrollBehavior="none" />
+                {this.headerKind === 'default' && (
+                  <ki-top-nav class="fallback-header" variant="app-bar" scrollBehavior="none" />
+                )}
               </slot>
             </Header>
           </div>

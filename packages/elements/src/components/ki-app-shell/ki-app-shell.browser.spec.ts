@@ -231,12 +231,14 @@ it('S6 inherits a reassigned base surface token', async () => {
 
 it('S7 uses the container breakpoint and shows the supplied mobile navigation', async () => {
   const shell = mount({ collapseAt: '560px', width: 560, mobile: true });
-  await expect.element(page.getByRole('navigation', { name: 'Workspace routes' })).toBeVisible();
+  const desktop = page.getByRole('navigation', { name: 'Workspace routes' });
+  await expect.element(desktop).toBeVisible();
+  const sidebar = desktop.element();
   shell.style.inlineSize = '559px';
   await expect.element(page.getByRole('navigation', { name: 'Primary routes' })).toBeVisible();
-  await expect
-    .element(page.getByRole('navigation', { name: 'Workspace routes' }))
-    .not.toBeInTheDocument();
+  // The sidebar remains mounted in the closed drawer. The link Tab path
+  // below proves that closed, forwarded slot content stays out of reach.
+  await expect.poll(() => sidebar.checkVisibility()).toBe(false);
   const after = document.createElement('input');
   fixture.append(after);
   const skip = page.getByRole('link', { name: 'Skip to main content' });
