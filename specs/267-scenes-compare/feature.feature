@@ -51,7 +51,7 @@ Feature: Compare two states, values or groups with a narrated scene
   Scenario: Before and after lays out its data at both supported count limits
     Given the before and after states of a Buy button at the smallest or largest supported count
     When the viewer examines the completed scene
-    Then one subject moves between the two states inside the same layout
+    Then the same subject label stays visible on the button inside the same layout
     And the comparison stays inside the stage
 
   # S9
@@ -65,7 +65,7 @@ Feature: Compare two states, values or groups with a narrated scene
   Scenario: Before and after holds its step ends in reduced motion
     Given the before and after states of a Buy button with reduced motion enabled
     When the viewer selects each step in turn
-    Then the button is already at its final size and position for each cue
+    Then the button and its label have already reached their final size and position for each cue
     And each held frame has its corresponding caption
 
   # S11
@@ -131,13 +131,13 @@ Feature: Compare two states, values or groups with a narrated scene
   Scenario: Slope chart lays out its data at both supported count limits
     Given the load times of two moments at the smallest or largest supported count
     When the viewer examines the completed scene
-    Then each pair of endpoints uses a shared scale and remains labeled
+    Then the plotted measurements remain readable and linked to their endpoints on one scale
     And the comparison stays inside the stage
 
   # S21
   Scenario: Slope chart reports the errors in a malformed comparison
     Given the load times of two moments is playing
-    When one comparison has seven rows, malformed values on both sides, and too few captions is submitted
+    When a comparison with seven rows, unsupported precision, inconsistent units and too few captions is submitted
     Then the stage and playback controls disappear
     And every independent input error is reported
 

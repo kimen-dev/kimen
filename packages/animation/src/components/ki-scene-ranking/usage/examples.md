@@ -2,7 +2,7 @@
 
 Show a scoreboard, an update and the resulting order. Use Versus for two options compared by criteria or Part and whole for shares of a total.
 
-Supply 2–5 row labels and four captions. For actual scores, provide `values.before` and `values.after` with one whole, nonnegative score per row in each. The order is descending with ties in input order. The label-only example uses illustrative scores.
+Supply 2–5 row labels and four captions. Provide one whole, nonnegative score per row in both `values.before` and `values.after`. The order is descending with ties in input order.
 
 ```html
 <ki-scene-ranking autoplay="false">
@@ -17,7 +17,23 @@ Supply 2–5 row labels and four captions. For actual scores, provide `values.be
           "South",
           "Center"
         ],
-        "note": "Sample data"
+        "note": "Sample data",
+        "values": {
+          "before": [
+            42,
+            38,
+            33,
+            30,
+            25
+          ],
+          "after": [
+            45,
+            41,
+            33,
+            48,
+            34
+          ]
+        }
       },
       "say": [
         "Five teams, ranked by points.",

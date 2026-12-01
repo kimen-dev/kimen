@@ -88,6 +88,7 @@ export const definition: SceneDefinition<BeforeAfterData> = {
       weight: 500,
       width: 62,
       ink: 'on-ink',
+      onAccent: true,
       hidden: true,
     });
     stage.appear(0.2, ['ta', 'ph']);
@@ -99,8 +100,7 @@ export const definition: SceneDefinition<BeforeAfterData> = {
     stage.morph(2.7, 'btn', { x: 240, y: 82, width: 160, height: 40 }, { duration: 1 });
     stage.move(2.7, 'bt', { x: 44, y: -198, duration: 1 });
     stage.resize(2.7, 'bt', 1.18, { duration: 1 });
-    stage.exit(3.7, 'bt', { duration: 0 });
-    stage.highlight(3.4, 'btn', { duration: 0.5 });
+    stage.highlight(3.4, ['btn', 'bt'], { duration: 0.5 });
     stage.focus(5.3, ['btn', 'bt', 'tb', 'ph']);
   },
 };

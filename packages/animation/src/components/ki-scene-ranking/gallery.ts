@@ -1,5 +1,5 @@
 import type { Components } from '../../components.js';
-import spec from '../../../browser-tests/fixtures/references/ranking/five-rows/spec.json';
+import spec from '../../../browser-tests/fixtures/references/ranking/five-rows/playback.json';
 
 const example = `<ki-scene-ranking autoplay="false" motion="reduced"><script type="application/json">${JSON.stringify(spec)}</script></ki-scene-ranking>`;
 

@@ -1,5 +1,5 @@
 import type { Components } from '../../components.js';
-import spec from '../../../browser-tests/fixtures/references/quadrant/six-items/spec.json';
+import spec from '../../../browser-tests/fixtures/references/quadrant/six-items/playback.json';
 
 const example = `<ki-scene-quadrant autoplay="false" motion="reduced"><script type="application/json">${JSON.stringify(spec)}</script></ki-scene-quadrant>`;
 

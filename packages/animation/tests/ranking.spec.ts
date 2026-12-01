@@ -1,7 +1,8 @@
 // @spec:267-scenes-compare
 import { expect, it } from 'vitest';
 
-import sample from '../browser-tests/fixtures/references/ranking/five-rows/spec.json';
+import sample from '../browser-tests/fixtures/references/ranking/five-rows/playback.json';
+import missingData from '../browser-tests/fixtures/references/ranking/five-rows/spec.json';
 import { validateScene } from '../src/contracts/scene-validation.js';
 import { definition } from '../src/scenes/ranking.js';
 import { testStage } from './fixtures/stage.js';
@@ -47,4 +48,10 @@ it('S15 rejects negative scores, unmatched scores and missing narration together
     ['score-count', 'data.values.before'],
     ['caption-count', 'say'],
   ]);
+});
+
+it('S15 rejects input without its authored values', () => {
+  expect(validateScene(definition.descriptor, missingData).issues).toContainEqual(
+    expect.objectContaining({ code: 'required', path: 'data.values' }),
+  );
 });

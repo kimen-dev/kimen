@@ -6,7 +6,7 @@ interface QuadrantData {
   readonly y: string;
   readonly quadrants: readonly string[];
   readonly items: readonly string[];
-  readonly placements?: readonly number[];
+  readonly placements: readonly number[];
 }
 
 const text = (pattern: string): SceneField => ({
@@ -24,12 +24,16 @@ const quadrants = [
   [448, 286],
 ] as const;
 const authored = [
-  [150, 112],
-  [220, 142],
-  [450, 98],
-  [500, 140],
-  [170, 236],
-  [470, 250],
+  [
+    [150, 112],
+    [220, 142],
+  ],
+  [
+    [450, 98],
+    [500, 140],
+  ],
+  [[170, 236]],
+  [[470, 250]],
 ] as const;
 
 export const definition: SceneDefinition<QuadrantData> = {
@@ -45,7 +49,13 @@ export const definition: SceneDefinition<QuadrantData> = {
       y: text('ly'),
       quadrants: { kind: 'list', min: 4, max: 4, required: true, item: text('q{i}') },
       items: { kind: 'list', min: 2, max: 6, required: true, item: text('t{i}') },
-      placements: { kind: 'list', min: 2, max: 6, item: { kind: 'integer', enum: [0, 1, 2, 3] } },
+      placements: {
+        kind: 'list',
+        min: 2,
+        max: 6,
+        required: true,
+        item: { kind: 'integer', enum: [0, 1, 2, 3] },
+      },
     },
     rules: [
       {
@@ -126,15 +136,18 @@ export const definition: SceneDefinition<QuadrantData> = {
     const occupied = [0, 0, 0, 0];
     const selected = ['q0'];
     data.items.forEach((text, index) => {
-      const placement = data.placements?.[index];
-      const rank = placement === undefined ? 0 : (occupied[placement] ?? 0);
-      if (placement !== undefined) occupied[placement] = rank + 1;
-      const [x, y] =
-        placement === undefined
-          ? (authored[index] ?? authored[0])
-          : [placement % 2 === 0 ? 132 : 355, (placement < 2 ? 83 : 190) + 16 * rank];
+      const placement = data.placements[index] ?? 0;
+      const rank = occupied[placement] ?? 0;
+      occupied[placement] = rank + 1;
+      const slots = authored[placement] ?? authored[0];
+      const count = data.placements.filter((region) => region === placement).length;
+      const slot = count <= slots.length ? slots[rank] : undefined;
+      const [x, y] = slot ?? [
+        placement % 2 === 0 ? 132 : 355,
+        (placement < 2 ? 83 : 190) + 16 * rank,
+      ];
       const ids = [`d${String(index)}`, `t${String(index)}`] as const;
-      const width = (x < 335 ? 331 : 566) - (x + 13);
+      const width = (x < 335 ? 331 : 616) - (x + 13);
       stage.dot({ id: ids[0], x, y, radius: 7, hidden: true });
       stage.text({
         id: ids[1],

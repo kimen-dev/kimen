@@ -2,7 +2,7 @@
 
 Place items into four groups defined by two axes. Use Ranking for a single criterion or Relationship for exact numeric positions.
 
-Supply four quadrant names in reading order, 2–6 item labels and four captions. Provide one optional `placements` index per item to choose the quadrant. The indexes 0, 1, 2 and 3 mean top left, top right, bottom left and bottom right. The example uses the built-in layout order.
+Supply four quadrant names in reading order, 2–6 item labels and four captions. Provide one `placements` index per item to choose the quadrant. The indexes 0, 1, 2 and 3 mean top left, top right, bottom left and bottom right.
 
 ```html
 <ki-scene-quadrant autoplay="false">
@@ -25,6 +25,14 @@ Supply four quadrant names in reading order, 2–6 item labels and four captions
           "Migration",
           "Icons",
           "Rewrite it all"
+        ],
+        "placements": [
+          0,
+          0,
+          1,
+          1,
+          2,
+          3
         ]
       },
       "say": [

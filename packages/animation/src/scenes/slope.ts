@@ -12,8 +12,13 @@ interface SlopeData {
   readonly note?: string;
 }
 
-const readValue = (text: string, pattern: RegExp) =>
-  Number(pattern.exec(text)?.[1]?.replace('−', '-'));
+function readEndpoint(text: string, pattern: RegExp) {
+  const groups = pattern.exec(text)?.groups;
+  return {
+    amount: groups?.['amount'] ?? '',
+    value: Math.round(Number(groups?.['value']?.replace('−', '-')) * 100_000_000),
+  };
+}
 
 const text = (pattern: string): SceneField & { kind: 'text' } => ({
   kind: 'text',
@@ -80,6 +85,17 @@ export const definition: SceneDefinition<SlopeData> = {
       },
       note: { kind: 'text', max: 60, target: { pattern: 'note', slot: 'text' } },
     },
+    rules: [
+      {
+        kind: 'measurement-unit',
+        source: 'rows',
+        path: 'rows',
+        left: 'left',
+        right: 'right',
+        code: 'endpoint-unit',
+        message: 'must use the same unit across all endpoints',
+      },
+    ],
     parts: [
       { pattern: 'al' },
       { pattern: 'ar' },
@@ -90,6 +106,8 @@ export const definition: SceneDefinition<SlopeData> = {
       { pattern: 'q{i}', list: 'rows' },
       { pattern: 'tl{i}', list: 'rows' },
       { pattern: 'tr{i}', list: 'rows' },
+      { pattern: 'leader-left{i}', list: 'rows' },
+      { pattern: 'leader-right{i}', list: 'rows' },
       { pattern: 'note' },
     ],
     schedule: {
@@ -105,11 +123,13 @@ export const definition: SceneDefinition<SlopeData> = {
     },
   },
   build(stage, data) {
-    const left = data.rows.map((row) => readValue(row.left, measurementLast));
-    const right = data.rows.map((row) => readValue(row.right, measurementFirst));
+    const start = data.rows.map((row) => readEndpoint(row.left, measurementLast));
+    const end = data.rows.map((row) => readEndpoint(row.right, measurementFirst));
+    const left = start.map(({ value }) => value);
+    const right = end.map(({ value }) => value);
     const low = Math.min(...left, ...right);
     const high = Math.max(...left, ...right);
-    const tick = high === low ? 1 : 0.5 * 10 ** Math.floor(Math.log10(high - low));
+    const tick = high === low ? 1 : Math.max(1, 0.5 * 10 ** Math.floor(Math.log10(high - low)));
     const min = Math.floor(low / tick) * tick;
     const max = Math.ceil(high / tick) * tick;
     const toY = (measurement: number) =>
@@ -143,6 +163,7 @@ export const definition: SceneDefinition<SlopeData> = {
     const incoming: string[] = [];
     const outgoing: string[] = [];
     const lines: string[] = [];
+    const leaders: { id: string; time: number }[] = [];
     const groups = data.rows.map((row, index) => {
       const suffix = String(index);
       const [line, first, last, labelLeft, labelRight] = [
@@ -163,11 +184,29 @@ export const definition: SceneDefinition<SlopeData> = {
       });
       stage.dot({ id: first, x: 220, y: y0, radius: 5, hidden: true });
       stage.dot({ id: last, x: 420, y: y1, radius: 5, hidden: true });
+      const leftCenter = leftText[index] ?? y0;
+      const rightCenter = rightText[index] ?? y1;
+      const displaced: string[] = [];
+      for (const [side, x, toX, y, center, time] of [
+        ['left', 220, 210, y0, leftCenter, 0.46],
+        ['right', 420, 430, y1, rightCenter, 2.98],
+      ] as const) {
+        if (center === y) continue;
+        const id = `leader-${side}${suffix}`;
+        stage.line({
+          id,
+          d: `M${String(x)} ${String(y)}L${String(toX)} ${String(center)}`,
+          hidden: true,
+        });
+        leaders.push({ id, time: time + index * 0.16 });
+        displaced.push(id);
+      }
       stage.text({
         id: labelLeft,
         x: 208,
-        y: (leftText[index] ?? y0) + 5,
+        y: leftCenter + 5,
         text: row.left,
+        preserve: { value: `  ${start[index]?.amount ?? ''}`, side: 'end' },
         size: 13,
         weight: 500,
         width: 184,
@@ -177,8 +216,9 @@ export const definition: SceneDefinition<SlopeData> = {
       stage.text({
         id: labelRight,
         x: 432,
-        y: (rightText[index] ?? y1) + 5,
+        y: rightCenter + 5,
         text: row.right,
+        preserve: { value: `${end[index]?.amount ?? ''}  `, side: 'start' },
         size: 13,
         weight: 500,
         width: 184,
@@ -188,7 +228,7 @@ export const definition: SceneDefinition<SlopeData> = {
       incoming.push(first, labelLeft);
       outgoing.push(last, labelRight);
       lines.push(line);
-      return [line, first, last, labelLeft, labelRight];
+      return [line, first, last, labelLeft, labelRight, ...displaced];
     });
     const axes = ['al', 'ar', 'hl', 'hr'];
     if (data.note?.trim()) {
@@ -220,6 +260,7 @@ export const definition: SceneDefinition<SlopeData> = {
     stage.appear(2.3, 'hr', { rise: 0 });
     stage.draw(2.4, lines, { stagger: 0.15, duration: 0.6 });
     stage.appear(2.9, outgoing, { stagger: 0.08, rise: 0 });
+    for (const { id, time } of leaders) stage.draw(time, id, { duration: 0.25 });
     stage.focus(4.7, [...remaining, ...axes]);
     stage.unfocus(6.2);
     stage.highlight(6.3, selected);

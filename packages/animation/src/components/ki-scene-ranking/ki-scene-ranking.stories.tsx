@@ -1,7 +1,7 @@
 import { h } from '@stencil/core';
 
 import { defineCustomElement } from '../../../dist/components/ki-scene-ranking.js';
-import example from '../../../browser-tests/fixtures/references/ranking/five-rows/spec.json';
+import example from '../../../browser-tests/fixtures/references/ranking/five-rows/playback.json';
 
 defineCustomElement();
 

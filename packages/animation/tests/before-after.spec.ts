@@ -40,3 +40,27 @@ it('S9 rejects a third state, a blank subject and a wrong caption count together
     ['caption-count', 'say'],
   ]);
 });
+
+it('S8 keeps the same subject centered on its button at every settled cue', () => {
+  const { stage, svg } = testStage(definition, sample.data);
+  const label = svg.querySelector<SVGElement>('[part="bt"]');
+  for (const [time, transform, paint] of [
+    [2.399, 'translate(0 0)', 'var(--_scene-on-ink)'],
+    [
+      5.199,
+      'translate(44 -198) translate(276 305) scale(1.18 1.18) translate(-276 -305)',
+      'var(--_scene-on-accent)',
+    ],
+    [
+      7.8,
+      'translate(44 -198) translate(276 305) scale(1.18 1.18) translate(-276 -305)',
+      'var(--_scene-on-accent)',
+    ],
+  ] as const) {
+    stage.render(time);
+    expect(label?.style.opacity).toBe('1');
+    expect(label?.textContent).toBe(sample.data.subject);
+    expect(label?.getAttribute('transform')).toBe(transform);
+    expect(label?.querySelector<SVGTextElement>('text')?.style.fill).toBe(paint);
+  }
+});

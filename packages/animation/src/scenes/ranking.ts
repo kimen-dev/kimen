@@ -4,7 +4,7 @@ import type { SceneDefinition } from '../engine/stage.js';
 interface RankingData {
   readonly rows: readonly string[];
   readonly note?: string;
-  readonly values?: { before: readonly number[]; after: readonly number[] };
+  readonly values: { before: readonly number[]; after: readonly number[] };
 }
 
 const scoreList: SceneField = {
@@ -41,7 +41,7 @@ export const definition: SceneDefinition<RankingData> = {
         },
       },
       note: { kind: 'text', max: 60, target: { pattern: 'note', slot: 'text' } },
-      values: { kind: 'object', fields: { before: scoreList, after: scoreList } },
+      values: { kind: 'object', required: true, fields: { before: scoreList, after: scoreList } },
     },
     rules: ['before', 'after'].map((state) => ({
       kind: 'list-length-offset',
@@ -71,8 +71,7 @@ export const definition: SceneDefinition<RankingData> = {
   },
   build(stage, data) {
     const count = data.rows.length;
-    const before = data.values?.before ?? [42, 38, 33, 30, 25].slice(0, count);
-    const after = data.values?.after ?? [45, 41, 33, 48, 34].slice(0, count);
+    const { before, after } = data.values;
     const initial = order(before);
     const final = order(after);
     const widthPerPoint = 364.8 / Math.max(48, ...before, ...after);

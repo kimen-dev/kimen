@@ -1,7 +1,7 @@
 import { h } from '@stencil/core';
 
 import { defineCustomElement } from '../../../dist/components/ki-scene-quadrant.js';
-import example from '../../../browser-tests/fixtures/references/quadrant/six-items/spec.json';
+import example from '../../../browser-tests/fixtures/references/quadrant/six-items/playback.json';
 
 defineCustomElement();
 

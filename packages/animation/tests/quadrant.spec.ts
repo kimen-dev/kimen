@@ -1,7 +1,8 @@
 // @spec:267-scenes-compare
 import { expect, it } from 'vitest';
 
-import sample from '../browser-tests/fixtures/references/quadrant/six-items/spec.json';
+import sample from '../browser-tests/fixtures/references/quadrant/six-items/playback.json';
+import missingData from '../browser-tests/fixtures/references/quadrant/six-items/spec.json';
 import { validateScene } from '../src/contracts/scene-validation.js';
 import { definition } from '../src/scenes/quadrant.js';
 import { testStage } from './fixtures/stage.js';
@@ -50,4 +51,10 @@ it('S33 rejects the wrong quadrant count and out-of-range and unmatched placemen
     ['enum', 'data.placements[1]'],
     ['placement-count', 'data.placements'],
   ]);
+});
+
+it('S33 rejects input without its authored placements', () => {
+  expect(validateScene(definition.descriptor, missingData).issues).toContainEqual(
+    expect.objectContaining({ code: 'required', path: 'data.placements' }),
+  );
 });
