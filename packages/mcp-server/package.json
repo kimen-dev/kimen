@@ -26,6 +26,7 @@
   "scripts": {
     "build": "node scripts/build.mjs && tsc -p tsconfig.json --noEmit --pretty false",
     "test": "vitest run",
+    "test-browser": "vitest run tests/animation-browser.spec.ts",
     "size": "node scripts/size.mjs"
   },
   "peerDependencies": {
@@ -66,6 +67,11 @@
           "default",
           "^default",
           "componentBudget"
+        ]
+      },
+      "test-browser": {
+        "dependsOn": [
+          "build"
         ]
       },
       "test": {
