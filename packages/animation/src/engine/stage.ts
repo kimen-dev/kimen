@@ -5,7 +5,7 @@ import {
   type Step,
 } from '../contracts/scene-definition.js';
 import { evaluateFrame, type Operation } from './frame.js';
-import { fitText, type MeasureText } from './metrics.js';
+import { fitText, type MeasureText, sceneMonoFont } from './metrics.js';
 
 const namespace = 'http://www.w3.org/2000/svg';
 const cameraId = '$camera';
@@ -64,6 +64,10 @@ export interface BoxOptions extends PositionOptions {
   width: number;
   height: number;
   label?: string;
+  labelSize?: number;
+  labelWeight?: number;
+  font?: 'mono';
+  fill?: 'node' | 'node-muted' | 'surface';
   note?: string;
   radius?: number;
 }
@@ -81,6 +85,8 @@ export interface TextOptions extends PositionOptions {
   size: number;
   weight?: number;
   lines?: number;
+  anchor?: 'start' | 'middle' | 'end';
+  font?: 'mono';
   words?: boolean;
   ink?: 'ink' | 'ink-muted' | 'ink-subtle' | 'on-ink';
 }
@@ -258,26 +264,35 @@ export class Stage<Data = unknown> {
     const mid = y + height / 2;
     const textWidth = width - 16;
     const scale = this.#options.fontScale;
-    const labelWeight = this.#options.labelWeight ?? 600;
+    const labelWeight = options.labelWeight ?? this.#options.labelWeight ?? 600;
     const noteWeight = this.#options.noteWeight ?? 450;
-    const heightFor = (text: string, size: number, weight: number) =>
-      this.#options.measureText(text, size * scale, weight).lineHeight;
+    const heightFor = (text: string, size: number, weight: number, font?: 'mono') =>
+      this.#options.measureText(text, size * scale, weight, font).lineHeight;
     const inset = 4;
     const usable = height - 2 * inset;
-    const fitSize = (text: string, size: number, weight: number, maxHeight: number) =>
-      Math.min(size, (size * maxHeight) / heightFor(text, size, weight));
+    const fitSize = (
+      text: string,
+      size: number,
+      weight: number,
+      maxHeight: number,
+      font?: 'mono',
+    ) => Math.min(size, (size * maxHeight) / heightFor(text, size, weight, font));
     const labelSize = fitSize(
       label ?? '',
-      this.#options.labelSize ?? 16,
+      options.labelSize ?? this.#options.labelSize ?? 16,
       labelWeight,
       note ? usable * 0.75 : height - 12,
+      options.font,
     );
-    const labelLine = heightFor(label ?? '', labelSize, labelWeight);
+    const labelLine = heightFor(label ?? '', labelSize, labelWeight, options.font);
     const labelBounds = note ? Math.max(height * 0.52, labelLine) : height - 12;
     const noteBounds = usable - labelBounds;
     const noteSize = fitSize(note ?? '', this.#options.detailSize ?? 13, noteWeight, noteBounds);
     const noteLine = heightFor(note ?? '', noteSize, noteWeight);
-    const labelY = Math.max(y + inset + labelLine * 0.8, note ? mid - 2 : mid + 5.6 * scale);
+    const labelY = Math.max(
+      y + inset + labelLine * 0.8,
+      note ? mid - 2 : mid + (options.labelSize === undefined ? 5.6 : labelSize * 0.35) * scale,
+    );
     const noteY = Math.min(
       y + height - inset - noteLine * 0.2,
       Math.max(mid + 16, labelY + labelLine * 0.2 + noteLine * 0.8),
@@ -293,6 +308,7 @@ export class Stage<Data = unknown> {
             height: labelBounds,
             size: labelSize,
             weight: labelWeight,
+            ...(options.font ? { font: options.font } : {}),
             lines: 2,
           },
           true,
@@ -326,7 +342,7 @@ export class Stage<Data = unknown> {
       group,
       options,
       (frame) => {
-        rect.style.fill = tonePaint('node', 'soft', frame);
+        rect.style.fill = tonePaint(options.fill ?? 'node', 'soft', frame);
         rect.style.stroke = tonePaint('border', 'strong', frame);
         rect.style.strokeWidth = `calc(var(--_scene-stroke) + ${String(frame.emphasis)} * var(--_scene-stroke-emphasis))`;
         for (const row of labels) row.style.fill = 'var(--_scene-ink)';
@@ -650,8 +666,13 @@ export class Stage<Data = unknown> {
   }
 
   /** Register a callout and its connector. */
-  callout(options: TextOptions & { d: string }): void {
-    this.line({ id: `${options.id}-line`, d: options.d, hidden: true, arrow: true });
+  callout(options: TextOptions & { d: string; arrow?: boolean }): void {
+    this.line({
+      id: `${options.id}-line`,
+      d: options.d,
+      hidden: true,
+      arrow: options.arrow ?? true,
+    });
     this.text({ ...options, hidden: true });
   }
 
@@ -668,11 +689,12 @@ export class Stage<Data = unknown> {
   /** Register and paint a trusted, frame-driven graphic. */
   custom(
     id: string,
-    node: SVGGraphicsElement,
+    graphic: SVGGraphicsElement | ((document: Document) => SVGGraphicsElement),
     base: Partial<FrameState>,
     paint: (write: (attribute: string, value: string) => void, frame: Readonly<FrameState>) => void,
   ): void {
     this.#checkId(id);
+    const node = typeof graphic === 'function' ? graphic(this.#svg.ownerDocument) : graphic;
     this.#layer.append(node);
     this.#register(
       node,
@@ -1184,7 +1206,7 @@ export class Stage<Data = unknown> {
   ): SVGTextElement[] {
     const size = options.size * this.#options.fontScale;
     const weight = options.weight ?? this.#options.labelWeight ?? 600;
-    const measure = (value: string) => this.#options.measureText(value, size, weight);
+    const measure = (value: string) => this.#options.measureText(value, size, weight, options.font);
     const { lineHeight } = measure(options.text);
     const lines = fitText(
       options.text,
@@ -1195,16 +1217,21 @@ export class Stage<Data = unknown> {
       measure,
     );
     if (lines.join(' ') !== options.text) this.#node(parent, 'title').textContent = options.text;
+    const direction = this.#options.direction ?? 'ltr';
+    const edge = options.anchor ?? 'middle';
+    const anchor =
+      direction === 'rtl' && edge !== 'middle' ? (edge === 'start' ? 'end' : 'start') : edge;
     return lines.map((line, index) => {
       const offset = (index - (endAtBaseline ? lines.length - 1 : 0)) * lineHeight;
       const element = this.#node(parent, 'text', {
         x: options.x,
         y: options.y + offset,
-        'text-anchor': 'middle',
-        direction: this.#options.direction ?? 'ltr',
+        'text-anchor': anchor,
+        direction,
         'font-size': size,
         'font-weight': weight,
       });
+      if (options.font === 'mono') element.style.fontFamily = sceneMonoFont;
       element.style.fill = `var(--_scene-${options.ink ?? 'ink'})`;
       element.textContent = line;
       return element;
