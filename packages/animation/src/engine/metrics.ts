@@ -18,6 +18,8 @@ export function textFamily(family: 'mono' | 'display'): string {
   return `var(--ki-scene-font-${family}, var(--ki-typography-family-${family}))`;
 }
 
+const closingPunctuation = /^[\p{Pe}\p{Pf}!?,.:;…،؛؟、。！，．：；？]/u;
+
 /** Fit text to both bounds. Prefer word boundaries and truncate at graphemes. */
 export function fitText(
   value: string,
@@ -45,6 +47,8 @@ export function fitText(
       for (const segment of segments) {
         const candidate = segment.index + segment.segment.length;
         if (measure(remaining.slice(0, candidate).trimEnd() + suffix).width > width) break;
+        // A word boundary can also be the gap immediately before its punctuation.
+        if (!last && closingPunctuation.test(remaining.slice(candidate).trimStart())) continue;
         end = candidate;
       }
       return end;
