@@ -105,7 +105,7 @@ for (const theme of ['onmars', 'material3']) {
       document.body.append(wrapper);
 
       for (const [path, sample] of samples) {
-        const profile = profiles[path.replace('spec.json', 'profile.json')];
+        const profile = profiles[`${path.slice(0, -'spec.json'.length)}profile.json`];
         if (!profile) throw new Error(`No held times for ${sample.type}`);
         const scene = await mountCompare(sample, wrapper);
         for (const mode of ['standard', 'more-contrast', 'reduced-transparency']) {

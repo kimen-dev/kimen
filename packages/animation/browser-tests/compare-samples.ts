@@ -11,5 +11,5 @@ const playback = import.meta.glob<CompareSample>(
 
 export const samples = Object.entries(authored).map(
   ([path, sample]) =>
-    [path, playback[path.replace('spec.json', 'playback.json')] ?? sample] as const,
+    [path, playback[`${path.slice(0, -'spec.json'.length)}playback.json`] ?? sample] as const,
 );
