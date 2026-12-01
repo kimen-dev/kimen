@@ -40,7 +40,7 @@ const sampleAfter = [
 const sampleAdded = [row(0, 108, 12), row(16, 108, 30), row(13, 176, 3)];
 
 function grid(index: number, y: number): Position {
-  return { x: 70 + (index % 2) * 260, y: y + Math.floor(index / 2) * 23, width: 246 };
+  return { x: 70 + (index % 2) * 260, y: y + Math.floor(index / 2) * 26, width: 246 };
 }
 
 export const definition: SceneDefinition<CodeMorphData> = {
@@ -74,7 +74,7 @@ export const definition: SceneDefinition<CodeMorphData> = {
     const sample = data.tokens.length === 5 && data.added.length === 3;
     const tokenIds = originals.slice(0, data.tokens.length);
     const addedIds = additions.slice(0, data.added.length);
-    const font = { family: 'mono', size: 18, weight: 600 } as const;
+    const font = { family: 'mono', size: sample ? 18 : 16, weight: 600 } as const;
     const advance = sample ? stage.textWidth('M', { ...font, width: 100 }) : 0;
     const textStyle = {
       ...font,
@@ -125,7 +125,7 @@ export const definition: SceneDefinition<CodeMorphData> = {
       });
     });
     addedIds.forEach((id, index) => {
-      const position = (sample ? sampleAdded[index] : undefined) ?? grid(index, 101);
+      const position = (sample ? sampleAdded[index] : undefined) ?? grid(index, 97);
       stage.text({
         id,
         text: data.added[index] ?? '',

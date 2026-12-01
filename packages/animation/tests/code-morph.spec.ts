@@ -34,3 +34,26 @@ it('S2 keeps the moving number intact with a wider monospace face', () => {
     expect(part('c').children.find((node) => node.localName === 'text')?.textContent).toBe('1.21');
   }
 });
+
+it('S2 reserves six distinct line boxes for the largest before-and-after grid', () => {
+  const fragments = Array.from({ length: 6 }, (_, index) => `W${String(index)}${'W'.repeat(58)}`);
+  const { stage, part } = paintScene(
+    definition,
+    { ...example.data, tokens: fragments, added: fragments },
+    { measureText: (text, size) => ({ width: text.length * size * 0.6, lineHeight: size * 1.5 }) },
+  );
+  stage.render(6.399);
+  const lines = ['n1', 'n3', 'n5', 'a', 'c', 'e'].map((id) => {
+    const group = part(id);
+    const text = group.children.find((child) => child.localName === 'text');
+    const move = /^translate\(0 (.+)\)$/u.exec(group.getAttribute('transform') ?? '')?.[1];
+    const y = Number(text?.getAttribute('y')) + Number(move);
+    const size = Number(text?.getAttribute('font-size'));
+    return [y - size * 1.15, y + size * 0.35] as const;
+  });
+  const upper = [72, ...lines.map(([, bottom]) => bottom)];
+  lines.forEach(([top, bottom], index) => {
+    expect(top).toBeGreaterThan(upper[index] ?? 0);
+    expect(bottom).toBeLessThan(248);
+  });
+});
