@@ -109,9 +109,10 @@ it('S3 exposes a named multiline textbox and toolbar and tracks the selected mar
   const { editor } = await mount({}, '<p><strong>Release</strong> notes</p>');
   await expect.element(textbox()).toHaveAttribute('aria-multiline', 'true');
   await expect.element(page.getByRole('toolbar', { name: 'Formatting' })).toBeVisible();
-  select(editor, 2);
+  select(editor, 6);
   await expect.element(button('Bold')).toHaveAttribute('aria-pressed', 'true');
-  await userEvent.keyboard('{End}');
+  // Move into the plain text past the mark boundary on every platform.
+  await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}');
   await expect.element(button('Bold')).toHaveAttribute('aria-pressed', 'false');
   await expectAccessible(fixture);
 });
