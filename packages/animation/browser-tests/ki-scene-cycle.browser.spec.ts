@@ -54,7 +54,7 @@ it('refits a held value when its display font changes while paused', async () =>
   await scene.seek(9);
   const metric = () => stage(scene).querySelector<SVGTextElement>('[part="mv"]');
   const original = metric();
-  stylesheet('ki-scene-cycle::part(mv) { letter-spacing: 25px; }');
+  stylesheet('ki-scene-cycle::part(mv) { letter-spacing: 44px; }');
   scene.style.setProperty('--ki-scene-font-display', 'monospace');
   await changed(() => metric() !== original);
   expect(metric()?.textContent).toBe(original?.textContent);

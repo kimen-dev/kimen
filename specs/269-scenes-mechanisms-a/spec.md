@@ -33,17 +33,27 @@ mark roles follow the shared Animation tokens.
   wider routes divide the space into narrower nodes, with a second row for
   the longest routes. Static branch labels fit within a bounded local region.
   The decision's accent clears when the no branch takes focus. Held dimming
-  stops at the contrast floor.
+  stops at the contrast floor. The 1.7-second retry and 1.6-second accepted
+  travel are exceptions to the 1.4-second primitive limit. They keep each
+  route continuous and aligned with its narration cue. The decision outline
+  thickens while highlighted, matching the card's other nodes.
 - **Cycle** keeps the clockwise ring, two laps and closing metric accent.
   Ring geometry is count-aware, with more vertical clearance for dense rings.
   The metric counts from the final value minus 15 to minus 6 and then to the
   final value, clamped to zero. This preserves the example's 72 → 81 → 87.
+  The two 2.6-second laps exceed the primitive limit to keep each marker
+  aligned with the stage accents for one uninterrupted circuit. Fractional
+  metrics retain the supplied decimal digits at the hold.
 - **Exchange** keeps three card routes: middle to right, left to right, and
   right to middle. Additional messages repeat that routing pattern. With two
   actors, messages alternate from left to right and back. The authored data
   remains message labels, so use a different scene for arbitrary routes. Long
   message text fits between lifelines. For a six-message exchange, the last
-  two transfers follow one narration cue in quick succession.
+  two transfers follow one narration cue in quick succession. The card's
+  three-message profile retains its 0.4-second message fades. The Stage
+  fills each arrowhead from its stroke throughout a fade, so the two
+  transition frames use a blended head where the card switches discretely.
+  Labels with a tight height budget shrink before wrapping at enlarged scales.
 - **Cause and Effect** keeps the forward signed links and feedback from the
   last cause toward the chain. For two causes the feedback returns to the
   first, and for three or more to the second. The last cue moves from 6.6 to
@@ -53,13 +63,27 @@ mark roles follow the shared Animation tokens.
   by the final hold. The feedback accent replaces the final cause's accent.
 - **Funnel** keeps the descent, proportional widths, count-ups and drop
   labels. It highlights the largest absolute loss, resolving ties at the
-  first drop. A minimum visible mark remains for very small counts as in
+  first drop. The closing frame adds a bracket at the right edge between
+  the two affected rows, giving the accent a visible shape in forced colours.
+  The image description names both authored stages and the authored drop.
+  Fractional counts keep their supplied decimal digits. A minimum visible
+  mark remains for very small counts as in
   the card. Six stages share the last reveal beat to preserve the closing
   summary and total running time.
 
 All five inherit the foundation's `spec` input, labeling props, events and
 methods. Extra drawable elements have stable parts. Accent moves with the
 current beat, and held focus uses the foundation's paint contrast floor.
+
+The held-frame comparison uses drawing order, transform matrices, shape
+geometry, typography and paint. A polygon expresses the same Flow diamond
+vertices as the card's path. During Flow's retry, the inactive path and
+labels use a contrast-clamped opacity and the decision has cleared its
+accent. Cause and Effect uses the neutral final-cause paint and clears the
+five travelling particles at the final hold. Exchange's two transitioning
+arrowheads follow the line's blend. Funnel adds the closing loss bracket
+described above. The comparator checks these specific exceptions alongside
+the captured geometry and typography.
 
 ## Scenario Family Coverage
 
@@ -230,7 +254,7 @@ Feature: Explain mechanisms with narrated scenes
   Scenario: Funnel lays out its count boundaries
     Given valid data with two and six stages
     When the viewer reaches the final frame
-    Then the stage shows one proportional bar per count with its value and the largest loss highlighted
+    Then the stage shows proportional bars with their values and marks and describes the largest loss
 
   # S27
   Scenario: Funnel rejects invalid data

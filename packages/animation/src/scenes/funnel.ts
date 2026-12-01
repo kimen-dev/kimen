@@ -69,6 +69,7 @@ export const definition: SceneDefinition<FunnelData> = {
       ...['t{i}', 'b{i}', 'v{i}'].map((pattern) => ({ pattern, list: 'stages' })),
       { pattern: 'l{i}', list: 'drops' },
       { pattern: 'note' },
+      { pattern: 'loss' },
     ],
     rules: [
       {
@@ -152,6 +153,8 @@ export const definition: SceneDefinition<FunnelData> = {
         height: 24,
         value: 0,
         size: 16,
+        weight: 600,
+        fractional: !Number.isInteger(value),
         anchor: 'end',
         hidden: true,
       });
@@ -204,6 +207,18 @@ export const definition: SceneDefinition<FunnelData> = {
       if (index) stage.appear(time + 0.4, part('l', index - 1), { rise: 0 });
     });
     const summary = schedule.steps[closing]?.[0] ?? 0;
+    const from = data.stages[largest];
+    const to = data.stages[largest + 1];
+    if (from && to) {
+      const top = 50 + largest * stride + height / 2;
+      stage.line({
+        id: 'loss',
+        d: `M624 ${String(top)}H632V${String(top + stride)}H624`,
+        hidden: true,
+      });
+      stage.draw(summary + 0.1, 'loss');
+      stage.describe(summary + 0.1, `${from.label} → ${to.label} (${data.drops[largest] ?? ''})`);
+    }
     stage.highlight(summary + 0.1, [part('l', largest), part('b', largest + 1)]);
   },
 };

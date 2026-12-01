@@ -666,6 +666,14 @@
         "required": false,
         "type": null
       },
+      "loss": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part loss.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "note": {
         "default": null,
         "deprecatedSince": null,

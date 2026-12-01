@@ -91,6 +91,7 @@ export const definition: SceneDefinition<CycleData> = {
       text: data.metric,
       width: 160,
       size: 14,
+      weight: 500,
       ink: 'ink-muted',
       hidden: true,
     });
@@ -100,6 +101,7 @@ export const definition: SceneDefinition<CycleData> = {
       y: 196,
       value: Math.max(0, data.value - 15),
       percent: true,
+      fractional: !Number.isInteger(data.value),
       display: true,
       size: 48,
       weight: 500,
@@ -116,6 +118,7 @@ export const definition: SceneDefinition<CycleData> = {
       width: 156,
       height: 23,
       size: 13,
+      weight: 500,
       ink: 'ink-muted',
       hidden: true,
     });

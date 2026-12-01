@@ -3801,7 +3801,7 @@
         }
       ],
       "usage": {
-        "examples": "# Funnel\n\nShow two to six successive counts and where the largest absolute drop occurs. Use Part–whole for unordered shares, or Flow volume when branches split and join.\n\nUse nonnegative counts in descending or equal order. Supply one formatted drop between adjacent stages and a closing narration line. At six stages, describe the last two in one line.\n\n```json\n{\n  \"type\": \"funnel\",\n  \"data\": {\n    \"stages\": [\n      {\n        \"label\": \"Visits\",\n        \"value\": 10000\n      },\n      {\n        \"label\": \"Sign-ups\",\n        \"value\": 2400\n      },\n      {\n        \"label\": \"Active\",\n        \"value\": 900\n      },\n      {\n        \"label\": \"Paying\",\n        \"value\": 180\n      }\n    ],\n    \"drops\": [\n      \"−76%\",\n      \"−63%\",\n      \"−80%\"\n    ],\n    \"note\": \"Sample data\"\n  },\n  \"say\": [\n    \"Ten thousand visits come in at the top.\",\n    \"2,400 sign up...\",\n    \"...900 become active...\",\n    \"...and 180 pay.\",\n    \"The biggest loss, in people, is the first step.\"\n  ]\n}\n```\n"
+        "examples": "# Funnel\n\nShow two to six successive counts and where the largest absolute drop occurs. Use Part–whole for unordered shares, or Flow volume when branches split and join.\n\nUse nonnegative counts in descending or equal order. Supply one formatted drop between adjacent stages and a closing narration line. At six stages, describe the last two in one line.\n\n```json\n{\n  \"type\": \"funnel\",\n  \"data\": {\n    \"stages\": [\n      {\n        \"label\": \"Visits\",\n        \"value\": 10000\n      },\n      {\n        \"label\": \"Sign-ups\",\n        \"value\": 2400\n      },\n      {\n        \"label\": \"Active\",\n        \"value\": 900\n      },\n      {\n        \"label\": \"Paying\",\n        \"value\": 180\n      }\n    ],\n    \"drops\": [\n      \"−76%\",\n      \"−63%\",\n      \"−80%\"\n    ],\n    \"note\": \"Sample data\"\n  },\n  \"say\": [\n    \"Ten thousand visits come in at the top.\",\n    \"2,400 sign up...\",\n    \"...900 become active...\",\n    \"...and 180 pay.\",\n    \"The biggest loss, in people, is the first step.\"\n  ]\n}\n```\n\nThe closing step brackets the two stages with the largest absolute drop. The\nstage description names the pair and reads the supplied drop label.\nFractional stage values keep their precision in the held frame.\n\n"
       },
       "props": [
         {
@@ -4737,6 +4737,10 @@
         {
           "name": "note",
           "docs": "Scene part note."
+        },
+        {
+          "name": "loss",
+          "docs": "Scene part loss."
         }
       ],
       "states": [],

@@ -154,7 +154,7 @@ Feature: Explain mechanisms with narrated scenes
   Scenario: Funnel lays out its count boundaries
     Given valid data with two and six stages
     When the viewer reaches the final frame
-    Then the stage shows one proportional bar per count with its value and the largest loss highlighted
+    Then the stage shows proportional bars with their values and marks and describes the largest loss
 
   # S27
   Scenario: Funnel rejects invalid data

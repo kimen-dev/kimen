@@ -7,7 +7,10 @@ import input from '../browser-tests/fixtures/references/cycle/four-stages/spec.j
 import { sample } from './fixtures/stage-sample.js';
 
 it.each([2, 4, 6])('S8 paints deterministic step ends with %i items', (count) => {
-  const data = { ...input.data, stages: Array.from({ length: count }, () => 'Stage') };
+  const data = {
+    ...input.data,
+    stages: Array.from({ length: count }, (_, index) => `Stage ${String(index + 1)}`),
+  };
   const scene = sample(definition, data);
   expect(scene.starts).toEqual([0, 2.2, 5.2, 8.2]);
   expect(scene.render(2.199).find('mv')?.textContent).toBe('72%');
@@ -17,7 +20,36 @@ it.each([2, 4, 6])('S8 paints deterministic step ends with %i items', (count) =>
   expect(end.find('lap')?.textContent).toBe('Lap 2');
   expect(end.find(`n${String(count - 1)}`)?.style.opacity).toBe('1');
   expect(end.find(`n${String(count)}`)).toBeUndefined();
-  if (count === 4) expect(end.find('n1')?.children[0]?.attributes.get('x')).toBe('342');
+  const expectedCenters = {
+    2: [
+      [290, 78],
+      [290, 286],
+    ],
+    4: [
+      [290, 78],
+      [394, 182],
+      [290, 286],
+      [186, 182],
+    ],
+    6: [
+      [290, 58],
+      [380, 120],
+      [380, 244],
+      [290, 306],
+      [200, 244],
+      [200, 120],
+    ],
+  };
+  const centers = data.stages.map((label, index) => {
+    const node = end.find(`n${String(index)}`);
+    const [box, text] = node?.children ?? [];
+    expect(text?.textContent).toBe(label);
+    return [
+      Number(box?.attributes.get('x')) + Number(box?.attributes.get('width')) / 2,
+      Number(box?.attributes.get('y')) + Number(box?.attributes.get('height')) / 2,
+    ];
+  });
+  expect(centers).toEqual(expectedCenters[count as keyof typeof expectedCenters]);
 
   const starts = [...scene.starts, scene.duration];
   for (const [index, time] of scene.starts.entries()) {
@@ -43,4 +75,10 @@ it('S9 aggregates independent validation errors', () => {
     'data.lap',
     'say',
   ]);
+});
+
+it('S8 preserves a fractional metric at the held final step', () => {
+  const data = { ...input.data, value: 99.6 };
+  expect(validateScene(definition.descriptor, { ...input, data }).ok).toBe(true);
+  expect(sample(definition, data).render(10).find('mv')?.textContent).toBe('99.6%');
 });

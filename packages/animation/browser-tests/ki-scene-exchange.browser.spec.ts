@@ -17,6 +17,7 @@ import {
 
 const fixture = { descriptor: definition.descriptor, input, define: defineCustomElement };
 const long = 'A detailed label with several words that need fitting';
+const arabic = 'شرح مفصل لمسار الرسالة بين المشاركين في المراحل';
 
 beforeAll(defineCustomElement);
 beforeEach(() => {
@@ -38,6 +39,18 @@ it.each([2, 6])('S14 contains the text and draws the parts with %i items', async
     fixture,
     data,
     Array.from({ length: count }, (_, index) => `m${String(index + 1)}t`),
+  );
+});
+it.each([2, 6])('S14 keeps all %i long RTL message labels at double font scale', async (count) => {
+  const data = {
+    actors: input.data.actors.slice(0, count === 2 ? 2 : 3),
+    messages: Array.from({ length: count }, () => arabic),
+  };
+  await checkBounds(
+    fixture,
+    data,
+    data.messages.map((_, index) => `m${String(index + 1)}t`),
+    true,
   );
 });
 it('S15 reports all errors and clears the previous stage', () =>

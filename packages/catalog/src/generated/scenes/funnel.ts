@@ -184,6 +184,9 @@ export const descriptor: SceneDescriptor = {
     },
     {
       "pattern": "note"
+    },
+    {
+      "pattern": "loss"
     }
   ],
   "question": "Where is it lost along the way?",

@@ -101,8 +101,16 @@ export async function checkBounds(
   { descriptor }: SceneCase,
   data: unknown,
   ids: readonly string[],
+  largeRtl = false,
 ): Promise<void> {
-  const scene = await mountScene(descriptor.id, specWithData(descriptor, data));
+  const parent = document.createElement('div');
+  if (largeRtl) {
+    parent.dir = 'rtl';
+    parent.lang = 'ar';
+    parent.style.setProperty('--ki-scene-font-scale', '2');
+  }
+  document.body.append(parent);
+  const scene = await mountScene(descriptor.id, specWithData(descriptor, data), parent);
   const schedule = sceneSchedule(descriptor, data);
   await scene.seek(schedule.duration);
   const svg = stage(scene);
@@ -111,6 +119,12 @@ export async function checkBounds(
     const node = svg.querySelector(`[part="${id}"]`);
     expect(node, id).not.toBeNull();
     expect(getComputedStyle(node ?? svg).opacity, id).toBe('1');
+    if (largeRtl) {
+      const label = node?.querySelector('text');
+      expect(label?.textContent.trim(), id).toMatch(/\S/u);
+      expect(label?.getAttribute('direction'), id).toBe('rtl');
+      expect(label?.getBBox().width, id).toBeGreaterThan(0);
+    }
   }
   for (const text of svg.querySelectorAll('text')) {
     const box = text.getBoundingClientRect();
@@ -119,7 +133,7 @@ export async function checkBounds(
     expect(box.top, text.textContent).toBeGreaterThanOrEqual(bounds.top - 0.1);
     expect(box.bottom, text.textContent).toBeLessThanOrEqual(bounds.bottom + 0.1);
   }
-  scene.remove();
+  parent.remove();
 }
 
 export async function checkInvalid({ descriptor, input }: SceneCase, data: unknown): Promise<void> {

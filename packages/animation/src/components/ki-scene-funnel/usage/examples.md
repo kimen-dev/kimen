@@ -42,3 +42,7 @@ Use nonnegative counts in descending or equal order. Supply one formatted drop b
   ]
 }
 ```
+
+The closing step brackets the two stages with the largest absolute drop. The
+stage description names the pair and reads the supplied drop label.
+Fractional stage values keep their precision in the held frame.

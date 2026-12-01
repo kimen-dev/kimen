@@ -157,7 +157,7 @@ export const definition: SceneDefinition<ExchangeData> = {
       stage.appear(time + 0.4, text, { rise: 0 });
       stage.highlight(time, [id, text], { duration: 0.2 });
       stage.unhl(time + (count === 3 ? 1.8 : 0.94), [id, text], {
-        duration: count === 3 ? 0.35 : 0.18,
+        duration: count === 3 ? 0.4 : 0.18,
       });
       if (index >= count - 2) {
         stage.highlight(time + duration - (count === 3 && index === 2 ? 0.1 : 0.2), receiver);

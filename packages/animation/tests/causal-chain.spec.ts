@@ -21,8 +21,24 @@ it.each([2, 4, 6])('S20 paints deterministic step ends with %i items', (count) =
   expect(end.find('r')?.children[1]?.textContent).toBe('B');
   expect(end.find(`p${String(count - 2)}`)?.children[0]?.textContent).toBe('−');
   expect(end.find(`p${String(count - 1)}`)).toBeUndefined();
-  if (count === 4)
-    expect(end.find('l2')?.children[0]?.attributes.get('d')).toBe('M328 269H238V164');
+  const boxes = data.causes.map(
+    (_, index) => end.find(`n${String(index)}`)?.children[0]?.attributes,
+  );
+  const center = (i: number) => Number(boxes[i]?.get('x')) + Number(boxes[i]?.get('width')) / 2;
+  const target = center(count === 2 ? 0 : 1);
+  const last = center(count - 1);
+  const feedback = end.find('rt')?.children[0]?.attributes;
+  const left = Number(feedback?.get('x'));
+  const width = Number(feedback?.get('width'));
+  expect(left + width / 2).toBeCloseTo((target + last) / 2);
+  expect(left).toBeGreaterThan(target);
+  expect(left + width).toBeLessThan(last);
+  expect(end.find('l1')?.children[0]?.attributes.get('d')).toBe(
+    `M${String(last)} 164V269H${String(left + width)}`,
+  );
+  expect(end.find('l2')?.children[0]?.attributes.get('d')).toBe(
+    `M${String(left)} 269H${String(target)}V164`,
+  );
 
   const starts = [...scene.starts, scene.duration];
   for (const [index, time] of scene.starts.entries()) {

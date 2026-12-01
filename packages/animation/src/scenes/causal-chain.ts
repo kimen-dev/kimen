@@ -159,6 +159,7 @@ export const definition: SceneDefinition<CausalChainData> = {
       text: data.loopLabel,
       width: 152,
       size: 12,
+      weight: 500,
       ink: 'ink-muted',
       hidden: true,
     });

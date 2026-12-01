@@ -3604,6 +3604,10 @@
             {
               "name": "note",
               "description": "Scene part note."
+            },
+            {
+              "name": "loss",
+              "description": "Scene part loss."
             }
           ],
           "cssProperties": [
