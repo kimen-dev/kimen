@@ -4,10 +4,11 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { type SceneDescriptor, sceneCatalog } from '@kimen/catalog/animation';
-import { expect, it } from 'vitest';
+import { type SceneDescriptor, sceneCatalog, validateSceneSpec } from '@kimen/catalog/animation';
+import type { McpServer } from '@modelcontextprotocol/server';
+import { expect, it, vi } from 'vitest';
 
-it('S1 S2 builds examples and renderer bindings for a second opted-in scene with a JSON gallery', async () => {
+it('S1 S2 builds and serves an example for a second opted-in scene with a JSON gallery', async () => {
   const root = await mkdtemp(join(tmpdir(), 'kimen-storyboard-build-'));
   const source = new URL('../scripts/storyboard-inputs.mjs', import.meta.url);
   const write = async (path: string, value: unknown) => {
@@ -65,16 +66,62 @@ it('S1 S2 builds examples and renderer bindings for a second opted-in scene with
     expect(compiled).toContain("from '../../../animation/src/scenes/aggregate.js'");
     expect(compiled).toContain("from '../../../animation/src/scenes/process.js'");
     expect(compiled).not.toContain('excluded');
-    const examples = /sceneExamples:[^=]+= (.*);/u.exec(compiled)?.[1];
-    expect(JSON.parse(examples ?? 'null')).toEqual({
-      aggregate: { type: 'aggregate', data: { total: 14 }, say: ['Combine the values.'] },
+    const sourceExamples = /sceneExamples:[^=]+= (.*);/u.exec(compiled)?.[1];
+    const examples: unknown = JSON.parse(sourceExamples ?? 'null');
+    const aggregateExample = {
+      type: 'aggregate',
+      data: { total: 14 },
+      say: ['Combine the values.'],
+    };
+    expect(examples).toEqual({
+      aggregate: aggregateExample,
       process: {
         type: 'process',
         data: { items: [{ label: 'First' }, { label: 'Second' }] },
         say: processTiming.profiles[2].steps.map(([, say]) => say),
       },
     });
+
+    vi.doMock('@kimen/catalog/animation', () => ({
+      validateSceneSpec,
+      sceneCatalog: Object.fromEntries(
+        fixtures
+          .filter(({ optIn }) => optIn)
+          .map(({ descriptor }) => [descriptor.id, { descriptor, schema: {} }]),
+      ),
+    }));
+    vi.doMock('../src/generated/scene-tools.js', () => ({
+      sceneExamples: examples,
+      sceneDefinitions: {},
+      storyboardThemes: {},
+    }));
+    const { registerSceneTools } = await import('../src/scene-tools.js');
+    type Handler = (args?: { type: string }) => unknown;
+    const tools = new Map<string, Handler>();
+    registerSceneTools({
+      registerTool(name: string, _schema: unknown, handler: Handler) {
+        tools.set(name, handler);
+      },
+    } as unknown as McpServer);
+    expect(tools.get('list_scenes')?.()).toMatchObject({
+      structuredContent: {
+        scenes: [
+          {
+            type: 'process',
+            family: processDescriptor.family,
+            question: processDescriptor.question,
+          },
+          { type: 'aggregate', family: 'quantities', question: 'What adds up?' },
+        ],
+      },
+    });
+    const { id, ...descriptor } = aggregate;
+    expect(tools.get('describe_scene')?.({ type: id })).toMatchObject({
+      structuredContent: { type: id, ...descriptor, rules: [], example: aggregateExample },
+    });
   } finally {
+    vi.doUnmock('@kimen/catalog/animation');
+    vi.doUnmock('../src/generated/scene-tools.js');
     await rm(root, { force: true, recursive: true });
   }
 });
