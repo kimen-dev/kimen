@@ -21,7 +21,7 @@ it('S5 renders every authored step-end frame and narration without controls', as
   expect(frames).toHaveLength(5);
   expect(
     frames.map((frame, index) => {
-      const svg = frame.querySelector('svg[role="img"]');
+      const svg = frame.querySelector<SVGSVGElement>('svg[role="img"]');
       if (!svg) throw new Error('Missing storyboard frame');
       expect(svg.getAttribute('aria-label')).toBe(`Step ${String(index + 1)}`);
       return scenePaintRecords(svg);

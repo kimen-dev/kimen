@@ -94,7 +94,13 @@ it.each([
     (host: InstanceType<typeof KiExplainer>) => host.goToStep(1),
     [process.say[1]],
   ],
-  ['disconnect', (host: InstanceType<typeof KiExplainer>) => { host.remove(); }, []],
+  [
+    'disconnect',
+    (host: InstanceType<typeof KiExplainer>) => {
+      host.remove();
+    },
+    [],
+  ],
 ] as const)(
   'S1 suppresses superseded narration after a scene listener triggers %s',
   async (_name, interrupt, expected) => {
