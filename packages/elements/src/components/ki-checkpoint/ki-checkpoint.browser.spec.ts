@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
 import { expectAccessible } from '../../../browser-tests/axe';
+import { expectFocused } from '../../../browser-tests/release-focus';
 import { defineCustomElement } from '../../../dist/components/ki-checkpoint.js';
 
 const styles = document.createElement('style');
@@ -48,14 +49,12 @@ it('S2: restores only after keyboard approval', async () => {
   (trigger.element() as HTMLElement).focus();
   await userEvent.keyboard('{Enter}');
   expect(restore).not.toHaveBeenCalled();
-  await expect
-    .element(page.getByRole('dialog', { name: 'Restore this checkpoint?' }))
-    .toBeVisible();
-  const approve = page
-    .getByRole('group', { name: 'Before edits' })
-    .getByRole('button', { name: 'Restore', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Restore this checkpoint?' });
+  await expect.element(dialog).toBeVisible();
+  const approve = dialog.getByRole('button', { name: 'Restore', exact: true });
   await expect.element(approve).toBeVisible();
   (approve.element() as HTMLElement).focus();
+  await expectFocused(approve);
   await userEvent.keyboard('{Enter}');
   await expect.poll(() => restore.mock.calls.length).toBe(1);
   expect((restore.mock.calls[0]?.[0] as CustomEvent<unknown> | undefined)?.detail).toEqual({
