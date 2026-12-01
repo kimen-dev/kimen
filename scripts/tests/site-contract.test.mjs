@@ -9,7 +9,7 @@ import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { componentFamilies } from '../../site/docs/component-families.mjs';
-import { componentSidebarItems } from '../../site/docs/component-docs.mjs';
+import { componentSidebarGroups, componentSidebarItems } from '../../site/docs/component-docs.mjs';
 
 const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
 const siteRoot = join(repositoryRoot, 'site');
@@ -156,6 +156,13 @@ test('the public pages retain the approved desktop design structure and density'
     10,
     'the no-JavaScript playground inspector keeps its ten sample rows (playground.js lists the full semantic set)',
   );
+});
+
+test('groups the explainer and the scene pages under Animation', () => {
+  const sidebar = componentSidebarGroups();
+  const animation = sidebar.find(({ label }) => label === 'Animation');
+  assert.ok(animation?.items.includes('components/explainer'));
+  assert.ok(animation.items.includes('components/scene-process'));
 });
 
 // The live review of kimen.dev (#520), items 17, 18 and 21.
