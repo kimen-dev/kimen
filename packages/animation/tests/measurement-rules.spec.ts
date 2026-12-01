@@ -104,3 +104,47 @@ it('reports allocation errors for each mismatched row and column', () => {
     ['flow-column-total', 'data.ends[1]'],
   ]);
 });
+
+it('validates fractional output percentages and their crossing', () => {
+  const descriptor: SceneDescriptor = {
+    ...base,
+    fields: {
+      outputs: {
+        kind: 'list',
+        min: 2,
+        max: 2,
+        item: {
+          kind: 'object',
+          fields: {
+            limit: label,
+            value: { kind: 'number', required: true, min: 0, max: 100 },
+          },
+        },
+      },
+    },
+    rules: [
+      {
+        kind: 'percent-crossing',
+        source: 'outputs',
+        path: 'outputs',
+        code: 'percent-crossing',
+        message: 'must cross the limit',
+      },
+    ],
+  };
+  expect(sceneSchema(descriptor)['$comment']).toContain('percent-crossing');
+  const spec = (value: number) => ({
+    type: base.id,
+    say: ['Amounts.'],
+    data: {
+      outputs: [
+        { limit: '80%', value },
+        { limit: '80%', value: 59.5 },
+      ],
+    },
+  });
+  expect(validateScene(descriptor, spec(80.25)).issues).toEqual([]);
+  expect(validateScene(descriptor, spec(79.75)).issues).toMatchObject([
+    { code: 'percent-crossing', path: 'data.outputs[0].value' },
+  ]);
+});

@@ -201,7 +201,8 @@ export function assertSceneDescriptor(descriptor: SceneDescriptor): void {
             source.max === 2 &&
             source.item.kind === 'object' &&
             source.item.fields['limit']?.kind === 'text' &&
-            source.item.fields['value']?.kind === 'integer'
+            (source.item.fields['value']?.kind === 'number' ||
+              source.item.fields['value']?.kind === 'integer')
           );
         case 'conserved-flow':
           return (
