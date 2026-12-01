@@ -191,16 +191,18 @@ function receive(
   catalogId: string | undefined,
   base: string,
   catalog: Catalog | undefined,
-): A2uiDiagnostic | null {
+): readonly A2uiDiagnostic[] {
   for (const [index, instance] of components.entries()) {
     const reason = forbiddenReason(instance.component, dialect.protocol.coverage);
     if (reason !== null) {
-      return {
-        message: `A2UI type "${instance.component}" is forbidden for security (${reason})`,
-        path: `${base}/${String(index)}/component`,
-        rule: 'forbidden-type',
-        value: instance.component,
-      };
+      return [
+        {
+          message: `A2UI type "${instance.component}" is forbidden for security (${reason})`,
+          path: `${base}/${String(index)}/component`,
+          rule: 'forbidden-type',
+          value: instance.component,
+        },
+      ];
     }
   }
   if (dialect.reservedNamespace) {
@@ -208,51 +210,58 @@ function receive(
     for (const [index, instance] of components.entries()) {
       const at = `${base}/${String(index)}`;
       if (instance.component === A2UI_V1_RESERVED_TYPE) {
-        return {
-          message: `A2UI type "${instance.component}" is reserved for the implicit surface container`,
-          path: `${at}/component`,
-          rule: 'reserved-type',
-          value: instance.component,
-        };
+        return [
+          {
+            message: `A2UI type "${instance.component}" is reserved for the implicit surface container`,
+            path: `${at}/component`,
+            rule: 'reserved-type',
+            value: instance.component,
+          },
+        ];
       }
       const own = instance['@catalogId'];
       if (own !== undefined && typeof own !== 'string') {
-        return {
-          message: '@catalogId must be a string',
-          path: `${at}/@catalogId`,
-          rule: 'malformed-message',
-        };
+        return [
+          {
+            message: '@catalogId must be a string',
+            path: `${at}/@catalogId`,
+            rule: 'malformed-message',
+          },
+        ];
       }
       const resolved = own ?? catalogId;
       if (resolved === undefined) {
-        return {
-          message: `component "${instance.id}" names no catalog and the surface has no default catalogId`,
-          path: `${at}/@catalogId`,
-          rule: 'unresolved-catalog',
-          value: instance.id,
-        };
+        return [
+          {
+            message: `component "${instance.id}" names no catalog and the surface has no default catalogId`,
+            path: `${at}/@catalogId`,
+            rule: 'unresolved-catalog',
+            value: instance.id,
+          },
+        ];
       }
       if (!supported.includes(resolved)) {
-        return {
-          message: `catalog "${resolved}" is not supported (${supported.join(', ')})`,
-          path: `${at}/@catalogId`,
-          rule: 'unsupported-catalog',
-          value: resolved,
-        };
+        return [
+          {
+            message: `catalog "${resolved}" is not supported (${supported.join(', ')})`,
+            path: `${at}/@catalogId`,
+            rule: 'unsupported-catalog',
+            value: resolved,
+          },
+        ];
       }
     }
   }
+  const sceneIssues: A2uiDiagnostic[] = [];
   for (const instance of components) {
     const selected = componentCatalog(instance, dialect, catalogId);
     const entryFor = resolveKimenCatalog(selected, dialect, catalog);
     const undeclared = entryFor
-      ? checkKimenComponent(instance, dialect, catalogId, entryFor)
+      ? checkKimenComponent(instance, dialect, catalogId, entryFor, sceneIssues)
       : undeclaredProperty(instance.id, instance, dialect);
-    if (undeclared !== null) {
-      return undeclared;
-    }
+    if (undeclared !== null) sceneIssues.push(undeclared);
   }
-  return null;
+  return sceneIssues;
 }
 
 export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiSpecAdapter {
@@ -530,9 +539,7 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiSpecAdapter 
       '/createSurface/components',
       options.catalog,
     );
-    if (received !== null) {
-      return failure(received);
-    }
+    if (received.length) return { ok: false, diagnostics: received, degradations: [] };
     let dataModel: Record<string, unknown> = {};
     if (classified.dataModel !== undefined) {
       const written = writeAt(dataModel, [], classified.dataModel);
@@ -656,8 +663,9 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiSpecAdapter 
         '/updateComponents/components',
         options.catalog,
       );
-      if (received !== null) {
-        return reject(received, surfaceId);
+      if (received.length) {
+        for (const diagnostic of received) reportError(diagnostic, surfaceId);
+        return { ok: false, diagnostics: received, degradations: [] };
       }
       const components = new Map(state.components);
       for (const instance of classified.components) {

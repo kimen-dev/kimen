@@ -48,18 +48,56 @@ it('S16 rejects a binding and aggregates the four errors without replacing the m
       version: '1.0',
       updateComponents: { surfaceId: 'mixed', components: [scene(input)] },
     });
-  const errors = update(
-    JSON.stringify({
-      type: 'process',
-      data: { color: 'red', items: [{ label: 7 }] },
-      say: ['Hello'],
-    }),
-  );
+  const errors = update(invalidSpec);
   expect(errors.ok).toBe(false);
-  for (const path of ['data.color', 'data.items', 'data.items[0].label', 'say']) {
-    expect(errors.diagnostics[0]?.message).toContain(path);
-  }
+  expect(errors.diagnostics).toMatchObject(sceneIssues('scene'));
   expect(update({ '@path': '/scene' }).diagnostics[0]?.message).toContain('literal');
   expect(surface.querySelector('ki-scene-process')).toBe(mounted);
   expect(mounted?.getAttribute('spec')).toBe(JSON.stringify(spec));
+});
+
+const invalidSpec = JSON.stringify({
+  type: 'process',
+  data: { color: 'red', items: [{ label: 7 }] },
+  say: ['Hello'],
+});
+const sceneIssues = (id: string) =>
+  (
+    [
+      ['unknown-field', 'data.color'],
+      ['list-length', 'data.items'],
+      ['type', 'data.items[0].label'],
+      ['caption-count', 'say'],
+    ] as const
+  ).map(([rule, field]) => ({ rule, path: `/components/${id}/props/spec/${field}` }));
+
+it('S21 aggregates nested scene issues across a rejected update and inline create', () => {
+  const valid = [scene(JSON.stringify(spec)), { ...scene(JSON.stringify(spec)), id: 'later' }];
+  const invalid = [scene(invalidSpec), { ...scene(invalidSpec), id: 'later' }];
+  const root = { id: 'root', component: 'KiCard', slots: { default: ['scene', 'later'] } };
+  const creation = (components: typeof valid) => ({
+    ...create,
+    createSurface: { ...create.createSurface, components: [root, ...components] },
+  });
+  const errors = [...sceneIssues('scene'), ...sceneIssues('later')];
+  const surface = document.createElement('main');
+  const adapter = createA2uiAdapter({ surface, catalog: animationCatalog });
+  const rejected = adapter.apply(creation(invalid));
+  expect(rejected.ok).toBe(false);
+  expect(rejected.diagnostics).toMatchObject(errors);
+  expect(surface.childElementCount).toBe(0);
+  expect(adapter.apply(creation(valid)).ok).toBe(true);
+  const mounted = Array.from(surface.querySelectorAll('ki-scene-process'));
+  expect(mounted).toHaveLength(2);
+  const update = adapter.apply({
+    version: '1.0',
+    updateComponents: { surfaceId: 'mixed', components: invalid },
+  });
+  expect(update.ok).toBe(false);
+  expect(update.diagnostics).toMatchObject(errors);
+  expect(Array.from(surface.querySelectorAll('ki-scene-process'))).toEqual(mounted);
+  expect(mounted.map((node) => node.getAttribute('spec'))).toEqual([
+    JSON.stringify(spec),
+    JSON.stringify(spec),
+  ]);
 });

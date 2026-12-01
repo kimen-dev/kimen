@@ -53,6 +53,7 @@ export function checkKimenComponent(
   dialect: Dialect,
   catalogId: string | undefined,
   entryFor: (tag: string) => CatalogEntry | undefined,
+  sceneIssues: A2uiDiagnostic[],
 ): A2uiDiagnostic | null {
   const { id, component } = body;
   const rejected = (key: string, rule: string, message: string): A2uiDiagnostic => ({
@@ -172,13 +173,10 @@ export function checkKimenComponent(
     if (constraint.scene !== undefined) {
       if (typeof raw !== 'string')
         return rejected(key, 'invalid-prop-type', 'expected a literal scene spec string');
-      const issues = constraint.scene.issues(raw);
-      if (issues.length)
-        return rejected(
-          key,
-          'invalid-scene',
-          issues.map(({ path, message }) => (path ? `${path} ${message}` : message)).join(' | '),
-        );
+      for (const { path, code, message } of constraint.scene.issues(raw)) {
+        const field = path.replaceAll('~', '~0').replaceAll('/', '~1');
+        sceneIssues.push(rejected(field ? `${key}/${field}` : key, code, message));
+      }
       continue;
     }
     if (typeof raw === 'string' || typeof raw === 'number' || typeof raw === 'boolean') {
