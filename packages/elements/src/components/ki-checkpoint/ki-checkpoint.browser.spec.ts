@@ -51,7 +51,10 @@ it('S2: restores only after keyboard approval', async () => {
   expect(restore).not.toHaveBeenCalled();
   const dialog = page.getByRole('dialog', { name: 'Restore this checkpoint?' });
   await expect.element(dialog).toBeVisible();
-  const approve = dialog.getByRole('button', { name: 'Restore', exact: true });
+  // The confirmation is slotted into the native dialog from its host.
+  const approve = page
+    .getByRole('group', { name: 'Before edits', exact: true })
+    .getByRole('button', { name: 'Restore', exact: true });
   await expect.element(approve).toBeVisible();
   (approve.element() as HTMLElement).focus();
   await expectFocused(approve);

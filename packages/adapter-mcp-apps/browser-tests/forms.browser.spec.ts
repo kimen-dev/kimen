@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { createKimenSurfaceResource } from '../src/index.js';
 import { type Fixture, initializeResult, toolResult } from '../tests/spec-messages.js';
+import { expectFocused } from './focus.js';
 
 interface FormOwner extends HTMLElement {
   getFormData(): Promise<FormData>;
@@ -120,7 +121,7 @@ it.each(['click', 'Enter'])(
       })
       .toBe(2);
     await submit.click();
-    await expect.element(cityField).toHaveFocus();
+    await expectFocused(cityField);
     expect(host.calls()).toHaveLength(0);
 
     await cityField.fill('Madrid');
@@ -299,12 +300,12 @@ it('focuses an available time first for both the form summary and standalone col
   ).toBe(true);
   const available = frame.getByRole('button', { name: '09:00', exact: true });
   await frame.getByRole('button', { name: 'Submit' }).click();
-  await expect.element(available).toHaveFocus();
+  await expectFocused(available);
   await frame.getByRole('button', { name: 'City', exact: true }).click();
-  await expect.element(frame.getByRole('textbox', { name: /City/ })).toHaveFocus();
+  await expectFocused(frame.getByRole('textbox', { name: /City/ }));
   await frame.getByRole('button', { name: 'Appointment', exact: true }).click();
-  await expect.element(available).toHaveFocus();
+  await expectFocused(available);
   await frame.getByRole('button', { name: 'Send' }).click();
-  await expect.element(available).toHaveFocus();
+  await expectFocused(available);
   expect(onAction).not.toHaveBeenCalled();
 });
