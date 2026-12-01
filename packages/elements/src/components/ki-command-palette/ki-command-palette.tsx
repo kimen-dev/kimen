@@ -11,7 +11,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
-import { overlayParent, overlayTrigger } from '../../utils/overlay-dismissal';
+import { isWithinOverlay, overlayParent, overlayTrigger } from '../../utils/overlay-dismissal';
 import { activeElementThroughShadow, focusThroughShadow } from '../../utils/shadow-focus';
 import { getVerticalKeyboardIntent } from '../../utils/keyboard-intent';
 import {
@@ -117,7 +117,7 @@ export class KiCommandPalette {
   private shortcutInEditable = false;
   private dialog: HTMLKiDialogElement | undefined;
   private invoker: HTMLElement | undefined;
-  private focusFallback: HTMLElement | undefined;
+  private focusFallback: { popup: Element; trigger: HTMLElement } | undefined;
   private pendingCommand: string | undefined;
   private shortcutListener: AbortController | undefined;
   private scrollSelection = false;
@@ -191,11 +191,11 @@ export class KiCommandPalette {
   }
 
   /** A popup's trigger stays available if the focused command invoker is removed. */
-  private findInvokerFallback(active: Element | null): HTMLElement | undefined {
+  private findInvokerFallback(active: Element | null) {
     for (let node = active; node; node = overlayParent(node)) {
       if (!node.matches(':popover-open')) continue;
       const trigger = overlayTrigger(node);
-      if (trigger instanceof HTMLElement) return trigger;
+      if (trigger instanceof HTMLElement) return { popup: node, trigger };
     }
     return undefined;
   }
@@ -253,11 +253,21 @@ export class KiCommandPalette {
     if (!this.dialog || event.target !== this.dialog || this.dialog.open) return;
     this.open = false;
     const doc = this.host.ownerDocument;
-    if (doc.activeElement === doc.body) {
-      for (const target of [this.invoker, this.focusFallback]) {
+    const active = activeElementThroughShadow(doc);
+    const fallback = this.focusFallback;
+    if (
+      active === null ||
+      active === doc.body ||
+      active === doc.documentElement ||
+      this.host.matches(':focus-within') ||
+      active === fallback?.popup ||
+      active.shadowRoot?.contains(fallback?.popup ?? null)
+    ) {
+      for (const target of [this.invoker, fallback?.trigger]) {
         if (!target?.isConnected || !target.checkVisibility({ visibilityProperty: true })) continue;
         focusThroughShadow(target);
-        if (doc.activeElement !== doc.body) break;
+        const now = activeElementThroughShadow(doc);
+        if (now && isWithinOverlay(now, target)) break;
       }
     }
     this.invoker = undefined;
