@@ -80,7 +80,7 @@ async function embed() {
   };
 }
 
-it.each(['click', 'Enter'])(
+it.each(['click', 'Enter in City', 'Enter in Boxes'])(
   'S1, S5: %s collects once over MCP Apps in the standard sandbox',
   async (gesture) => {
     const host = await embed();
@@ -120,13 +120,25 @@ it.each(['click', 'Enter'])(
           : 0;
       })
       .toBe(2);
-    await submit.click();
+    if (gesture === 'Enter in City') {
+      (cityField.element() as HTMLElement).focus();
+      await userEvent.keyboard('{Enter}');
+      await expect.element(host.frame.getByText('Check the following fields')).toBeVisible();
+    } else await submit.click();
     await expectFocused(cityField);
     expect(host.calls()).toHaveLength(0);
 
     await cityField.fill('Madrid');
-    if (gesture === 'Enter') await userEvent.keyboard('{Enter}');
-    else await submit.click();
+    if (gesture === 'click') await submit.click();
+    else {
+      const field =
+        gesture === 'Enter in City'
+          ? cityField
+          : host.frame.getByRole('spinbutton', { name: 'Boxes' });
+      (field.element() as HTMLElement).focus();
+      await expectFocused(field);
+      await userEvent.keyboard('{Enter}');
+    }
     await expect.poll(host.calls).toHaveLength(1);
     expect(host.calls()[0]?.['params']).toMatchObject({
       arguments: { action: 'save', id: 'address', data: { destination: 'Madrid', count: 2 } },

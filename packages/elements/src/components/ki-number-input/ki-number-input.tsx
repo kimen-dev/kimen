@@ -18,6 +18,7 @@ import {
   fieldText,
   fieldValidationMessage,
 } from '../../utils/field-message';
+import { implicitSubmitHandlers } from '../../utils/implicit-submit';
 import {
   clampNumber,
   createNumberCodec,
@@ -477,6 +478,7 @@ export class KiNumberInput {
           this.commit();
           const form = this.internals.form;
           if (form) {
+            if (implicitSubmitHandlers.get(form)?.(event)) break;
             event.preventDefault();
             const submitter = Array.from(form.elements).find(
               (control): control is HTMLButtonElement | HTMLInputElement =>
