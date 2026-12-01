@@ -1,0 +1,13 @@
+{
+  "type": "lens",
+  "data": {
+    "finding": "Error 500",
+    "note": "Sample data"
+  },
+  "say": [
+    "240 requests at a glance: each square is one.",
+    "The lens magnifies one area without losing the rest.",
+    "As it sweeps, it finds the one that failed...",
+    "...one 500 error among them all."
+  ]
+}

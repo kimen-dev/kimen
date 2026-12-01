@@ -1,6 +1,917 @@
 [
   {
     "descriptor": {
+      "avoid": "For steps in time (Process) or dependent layers (Stack).",
+      "family": "things",
+      "fields": {
+        "block": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        },
+        "body": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        },
+        "chips": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true
+          },
+          "kind": "list",
+          "max": 2,
+          "min": 2,
+          "required": true
+        },
+        "parts": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true
+          },
+          "kind": "list",
+          "max": 4,
+          "min": 4,
+          "required": true
+        }
+      },
+      "id": "anatomy",
+      "name": "Anatomy",
+      "parts": [
+        {
+          "pattern": "card"
+        },
+        {
+          "pattern": "m"
+        },
+        {
+          "pattern": "r"
+        },
+        {
+          "pattern": "h"
+        },
+        {
+          "pattern": "b"
+        },
+        {
+          "pattern": "cm"
+        },
+        {
+          "pattern": "cm-line"
+        },
+        {
+          "pattern": "cr"
+        },
+        {
+          "pattern": "cr-line"
+        },
+        {
+          "pattern": "ch"
+        },
+        {
+          "pattern": "ch-line"
+        },
+        {
+          "pattern": "cb"
+        },
+        {
+          "pattern": "cb-line"
+        },
+        {
+          "pattern": "h1"
+        },
+        {
+          "pattern": "b1"
+        },
+        {
+          "pattern": "h2"
+        },
+        {
+          "pattern": "b2"
+        },
+        {
+          "pattern": "h3"
+        },
+        {
+          "pattern": "b3"
+        },
+        {
+          "pattern": "h4"
+        },
+        {
+          "pattern": "b4"
+        },
+        {
+          "pattern": "h5"
+        },
+        {
+          "pattern": "b5"
+        },
+        {
+          "pattern": "h6"
+        },
+        {
+          "pattern": "b6"
+        }
+      ],
+      "question": "What is it made of, part by part?",
+      "schedule": {
+        "profile": {
+          "duration": 10.8,
+          "steps": [
+            [
+              0,
+              "An HTTP request has four parts."
+            ],
+            [
+              1.8,
+              "The method says what you want to do."
+            ],
+            [
+              3.6,
+              "The path, which resource it acts on."
+            ],
+            [
+              5.4,
+              "Headers carry context: who you are and how you talk."
+            ],
+            [
+              7.2,
+              "The body carries the data."
+            ],
+            [
+              9,
+              "Together they make the whole request."
+            ]
+          ]
+        }
+      },
+      "use": "To name the visible regions of an object such as a request, card or document."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "What is it made of, part by part?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "block": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            },
+            "body": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            },
+            "chips": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "parts": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 4,
+              "minItems": 4,
+              "type": "array"
+            }
+          },
+          "required": [
+            "parts",
+            "chips",
+            "block",
+            "body"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 6,
+          "minItems": 6,
+          "type": "array"
+        },
+        "type": {
+          "const": "anatomy"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Anatomy",
+      "type": "object"
+    },
+    "tag": "ki-scene-anatomy"
+  },
+  {
+    "descriptor": {
+      "avoid": "For visible parts (Anatomy) or layers that carry a request (Stack).",
+      "family": "things",
+      "fields": {
+        "face": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "facet",
+            "slot": "text"
+          }
+        },
+        "inner": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        },
+        "outside": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "tag",
+            "slot": "text"
+          }
+        },
+        "side": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "st",
+            "slot": "label"
+          }
+        }
+      },
+      "id": "cutaway",
+      "name": "Cutaway",
+      "parts": [
+        {
+          "pattern": "tag"
+        },
+        {
+          "pattern": "facet"
+        },
+        {
+          "pattern": "face"
+        },
+        {
+          "pattern": "shell"
+        },
+        {
+          "pattern": "slv"
+        },
+        {
+          "pattern": "st"
+        },
+        {
+          "pattern": "sr"
+        },
+        {
+          "pattern": "bt"
+        },
+        {
+          "pattern": "sl"
+        },
+        {
+          "pattern": "in0"
+        },
+        {
+          "pattern": "in1"
+        },
+        {
+          "pattern": "srt"
+        },
+        {
+          "pattern": "btt"
+        },
+        {
+          "pattern": "slt"
+        },
+        {
+          "pattern": "inner0"
+        },
+        {
+          "pattern": "inner1"
+        }
+      ],
+      "question": "What is inside, under the surface?",
+      "schedule": {
+        "profile": {
+          "duration": 9,
+          "steps": [
+            [
+              0,
+              "From outside, a button: Save."
+            ],
+            [
+              2.2,
+              "Cut the casing open and what you cannot see appears."
+            ],
+            [
+              4.4,
+              "The shadow root keeps its styles apart from the page."
+            ],
+            [
+              6.4,
+              "The slot takes your text, and part lets you style it from outside."
+            ]
+          ]
+        }
+      },
+      "use": "To open an object and reveal its hidden wrappers and innermost value."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "What is inside, under the surface?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "face": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "inner": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            },
+            "outside": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "side": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "outside",
+            "face",
+            "inner",
+            "side"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
+        "type": {
+          "const": "cutaway"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Cutaway",
+      "type": "object"
+    },
+    "tag": "ki-scene-cutaway"
+  },
+  {
+    "descriptor": {
+      "avoid": "For a few distinct objects or a detail that needs a scene of its own (Anatomy).",
+      "family": "things",
+      "fields": {
+        "finding": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "co",
+            "slot": "text"
+          }
+        },
+        "note": {
+          "kind": "text",
+          "max": 60,
+          "target": {
+            "pattern": "note",
+            "slot": "text"
+          }
+        }
+      },
+      "id": "lens",
+      "name": "Lens",
+      "parts": [
+        {
+          "pattern": "field"
+        },
+        {
+          "pattern": "lens"
+        },
+        {
+          "pattern": "co"
+        },
+        {
+          "pattern": "co-line"
+        },
+        {
+          "pattern": "note"
+        }
+      ],
+      "question": "Where is the detail inside the whole?",
+      "schedule": {
+        "profile": {
+          "duration": 8.6,
+          "steps": [
+            [
+              0,
+              "240 requests at a glance: each square is one."
+            ],
+            [
+              2,
+              "The lens magnifies one area without losing the rest."
+            ],
+            [
+              4.2,
+              "As it sweeps, it finds the one that failed..."
+            ],
+            [
+              6.4,
+              "...one 500 error among them all."
+            ]
+          ]
+        }
+      },
+      "use": "To single out a detail with a moving magnifier while keeping the surrounding field in view."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "Where is the detail inside the whole?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "finding": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "note": {
+              "maxLength": 60,
+              "type": "string"
+            }
+          },
+          "required": [
+            "finding"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
+        "type": {
+          "const": "lens"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Lens",
+      "type": "object"
+    },
+    "tag": "ki-scene-lens"
+  },
+  {
+    "descriptor": {
+      "avoid": "For positions that carry no meaning (Network), measured amounts or exact geography.",
+      "family": "things",
+      "fields": {
+        "note": {
+          "kind": "text",
+          "max": 60,
+          "target": {
+            "pattern": "note",
+            "slot": "text"
+          }
+        },
+        "places": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        }
+      },
+      "id": "map",
+      "name": "Map",
+      "parts": [
+        {
+          "pattern": "land"
+        },
+        {
+          "pattern": "n"
+        },
+        {
+          "pattern": "nt"
+        },
+        {
+          "pattern": "c"
+        },
+        {
+          "pattern": "ct"
+        },
+        {
+          "pattern": "s"
+        },
+        {
+          "pattern": "st"
+        },
+        {
+          "pattern": "rt"
+        },
+        {
+          "pattern": "tk"
+        },
+        {
+          "pattern": "note"
+        },
+        {
+          "pattern": "site1"
+        },
+        {
+          "pattern": "site1t"
+        },
+        {
+          "pattern": "site2"
+        },
+        {
+          "pattern": "site2t"
+        },
+        {
+          "pattern": "site3"
+        },
+        {
+          "pattern": "site3t"
+        },
+        {
+          "pattern": "site4"
+        },
+        {
+          "pattern": "site4t"
+        }
+      ],
+      "question": "Where is it, and how much is there?",
+      "schedule": {
+        "list": "places",
+        "profiles": {
+          "2": {
+            "duration": 8.4,
+            "steps": [
+              [
+                0,
+                "Three sites on a map."
+              ],
+              [
+                2,
+                "Each dot is sized by its order volume."
+              ],
+              [
+                4,
+                "The camera moves in on the route that matters..."
+              ],
+              [
+                5.8,
+                "...and the shipment travels from Center to South."
+              ]
+            ]
+          },
+          "3": {
+            "duration": 8.6,
+            "steps": [
+              [
+                0,
+                "Three sites on a map."
+              ],
+              [
+                2,
+                "Each dot is sized by its order volume."
+              ],
+              [
+                4,
+                "The camera moves in on the route that matters..."
+              ],
+              [
+                5.8,
+                "...and the shipment travels from Center to South."
+              ]
+            ]
+          },
+          "4": {
+            "duration": 8.6,
+            "steps": [
+              [
+                0,
+                "Three sites on a map."
+              ],
+              [
+                2,
+                "Each dot is sized by its order volume."
+              ],
+              [
+                4,
+                "The camera moves in on the route that matters..."
+              ],
+              [
+                5.9,
+                "...and the shipment travels from Center to South."
+              ]
+            ]
+          },
+          "5": {
+            "duration": 8.7,
+            "steps": [
+              [
+                0,
+                "Three sites on a map."
+              ],
+              [
+                2,
+                "Each dot is sized by its order volume."
+              ],
+              [
+                4,
+                "The camera moves in on the route that matters..."
+              ],
+              [
+                6,
+                "...and the shipment travels from Center to South."
+              ]
+            ]
+          },
+          "6": {
+            "duration": 8.8,
+            "steps": [
+              [
+                0,
+                "Three sites on a map."
+              ],
+              [
+                2,
+                "Each dot is sized by its order volume."
+              ],
+              [
+                4,
+                "The camera moves in on the route that matters..."
+              ],
+              [
+                6,
+                "...and the shipment travels from Center to South."
+              ]
+            ]
+          }
+        }
+      },
+      "use": "To situate named places on a schematic and follow the route between the final two."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "places": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "places": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "places": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "places": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "places": {
+                      "maxItems": 6,
+                      "minItems": 6
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Where is it, and how much is there?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "note": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "places": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "places"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "const": "map"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Map",
+      "type": "object"
+    },
+    "tag": "ki-scene-map"
+  },
+  {
+    "descriptor": {
       "avoid": "For branching, concurrent or cyclic relationships.",
       "family": "mechanisms",
       "fields": {
@@ -355,5 +1266,317 @@
       "type": "object"
     },
     "tag": "ki-scene-process"
+  },
+  {
+    "descriptor": {
+      "avoid": "For unordered peers (Network) or a sequence in time (Process).",
+      "family": "things",
+      "fields": {
+        "layers": {
+          "item": {
+            "fields": {
+              "label": {
+                "kind": "text",
+                "max": 60,
+                "min": 1,
+                "nonblank": true,
+                "required": true,
+                "target": {
+                  "pattern": "l{i}",
+                  "slot": "label"
+                }
+              },
+              "note": {
+                "kind": "text",
+                "max": 60,
+                "target": {
+                  "pattern": "d{i}",
+                  "slot": "text"
+                }
+              }
+            },
+            "kind": "object"
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        }
+      },
+      "id": "stack",
+      "name": "Stack of layers",
+      "parts": [
+        {
+          "list": "layers",
+          "pattern": "l{i}"
+        },
+        {
+          "list": "layers",
+          "pattern": "d{i}"
+        },
+        {
+          "pattern": "tk"
+        }
+      ],
+      "question": "How is it organized, from top to bottom?",
+      "schedule": {
+        "list": "layers",
+        "profiles": {
+          "2": {
+            "duration": 8.6,
+            "steps": [
+              [
+                0,
+                "An app is organized in layers."
+              ],
+              [
+                2,
+                "Pulled apart, each one shows what it does."
+              ],
+              [
+                4,
+                "A request goes down, layer by layer..."
+              ],
+              [
+                6.2,
+                "...and the response comes back up the same way."
+              ]
+            ]
+          },
+          "3": {
+            "duration": 9,
+            "steps": [
+              [
+                0,
+                "An app is organized in layers."
+              ],
+              [
+                2.1,
+                "Pulled apart, each one shows what it does."
+              ],
+              [
+                4.2,
+                "A request goes down, layer by layer..."
+              ],
+              [
+                6.6,
+                "...and the response comes back up the same way."
+              ]
+            ]
+          },
+          "4": {
+            "duration": 9.4,
+            "steps": [
+              [
+                0,
+                "An app is organized in layers."
+              ],
+              [
+                2.2,
+                "Pulled apart, each one shows what it does."
+              ],
+              [
+                4.4,
+                "A request goes down, layer by layer..."
+              ],
+              [
+                6.9,
+                "...and the response comes back up the same way."
+              ]
+            ]
+          },
+          "5": {
+            "duration": 9.8,
+            "steps": [
+              [
+                0,
+                "An app is organized in layers."
+              ],
+              [
+                2.2,
+                "Pulled apart, each one shows what it does."
+              ],
+              [
+                4.4,
+                "A request goes down, layer by layer..."
+              ],
+              [
+                7,
+                "...and the response comes back up the same way."
+              ]
+            ]
+          },
+          "6": {
+            "duration": 10.4,
+            "steps": [
+              [
+                0,
+                "An app is organized in layers."
+              ],
+              [
+                2.2,
+                "Pulled apart, each one shows what it does."
+              ],
+              [
+                4.6,
+                "A request goes down, layer by layer..."
+              ],
+              [
+                7.4,
+                "...and the response comes back up the same way."
+              ]
+            ]
+          }
+        }
+      },
+      "use": "To show dependent layers and follow a request down and its response back up."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "layers": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "layers": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "layers": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "layers": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "layers": {
+                      "maxItems": 6,
+                      "minItems": 6
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "description": "How is it organized, from top to bottom?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "layers": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "note": {
+                    "maxLength": 60,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "label"
+                ],
+                "type": "object"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "layers"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "const": "stack"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Stack of layers",
+      "type": "object"
+    },
+    "tag": "ki-scene-stack"
   }
 ]

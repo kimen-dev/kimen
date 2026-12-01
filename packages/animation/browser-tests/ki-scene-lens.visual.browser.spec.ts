@@ -1,0 +1,7 @@
+ 
+import { runVisualSuite } from '../../elements/browser-tests/visual/harness.js';
+import { defineCustomElement } from '../dist/components/ki-scene-lens.js';
+import gallery from '../src/components/ki-scene-lens/gallery.js';
+
+runVisualSuite({ name: 'ki-scene-lens', gallery, define: [defineCustomElement], scheme: 'light' });
+runVisualSuite({ name: 'ki-scene-lens', gallery, define: [defineCustomElement], scheme: 'dark' });

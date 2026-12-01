@@ -1,0 +1,10 @@
+{
+  "spec": "265-scenes-things",
+  "catalog": true,
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  }
+}

@@ -1,0 +1,22 @@
+---
+title: ki-scene-cutaway
+description: Use Cutaway to open an object and reveal its hidden structure.
+---
+
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Use Cutaway to open an object and reveal its hidden structure. Pick Anatomy for visible parts or Stack for layers that carry a request.
+
+Supply the outside name, face label, two to six inner entries ordered outermost first with the value last, and one side block. Supply four captions.
+
+<Demo layout="block" code={`<ki-scene-cutaway autoplay="false" motion="reduced"><script type="application/json">{"type": "cutaway", "data": {"outside": "\\u003cki-button>", "face": "Save", "inner": ["#shadow-root", "\\u003cbutton part=\"base\">", "\\u003cslot>", "Save"], "side": "\\u003cstyle>"}, "say": ["From outside, a button: Save.", "Cut the casing open and what you cannot see appears.", "The shadow root keeps its styles apart from the page.", "The slot takes your text, and part lets you style it from outside."]}</script></ki-scene-cutaway>`} />
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-scene-cutaway';
+
+defineCustomElement();
+```
+
+Set `motion="reduced"` for held steps. To style one mark, set
+`--ki-scene-ink-muted` on `ki-scene-cutaway::part(tag)`.

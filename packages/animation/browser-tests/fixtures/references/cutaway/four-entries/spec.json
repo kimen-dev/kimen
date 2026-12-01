@@ -1,0 +1,15 @@
+{
+  "type": "cutaway",
+  "data": {
+    "outside": "<ki-button>",
+    "face": "Save",
+    "inner": ["#shadow-root", "<button part=\"base\">", "<slot>", "Save"],
+    "side": "<style>"
+  },
+  "say": [
+    "From outside, a button: Save.",
+    "Cut the casing open and what you cannot see appears.",
+    "The shadow root keeps its styles apart from the page.",
+    "The slot takes your text, and part lets you style it from outside."
+  ]
+}
