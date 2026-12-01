@@ -6,6 +6,29 @@ const source = fileURLToPath(new URL('../src/components/', import.meta.url));
 const sceneTag = /^ki-scene-[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
 const packageNames = new Set(['@kimen/animation', '@kimen/catalog', '@kimen/adapter-a2ui']);
 
+/** Follow static chunk dependencies and one lazy scene route per playback fixture. */
+export function explainerTransfers(outputs, entry) {
+  const lazy = new Set();
+  function collect(path, chunks, discover) {
+    if (chunks.has(path)) return;
+    chunks.add(path);
+    for (const dependency of outputs[path].imports) {
+      if (dependency.external) continue;
+      if (dependency.kind === 'dynamic-import') {
+        if (discover) lazy.add(dependency.path);
+      } else collect(dependency.path, chunks, discover);
+    }
+  }
+  const registration = new Set();
+  collect(entry, registration, true);
+  const playback = [...lazy].map((path) => {
+    const chunks = new Set(registration);
+    collect(path, chunks, false);
+    return [...chunks];
+  });
+  return { registration: [...registration], playback };
+}
+
 /** Add only the reviewed allowances relevant to a delivery surface. */
 export function animationDeliveryBudget(scenes, scope, base, packageName) {
   const limits = { ...base };
