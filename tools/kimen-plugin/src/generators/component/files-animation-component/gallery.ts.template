@@ -1,1 +1,5 @@
-export const gallery = [];
+const example = { type: '<%= id %>', data: {}, say: ['Example caption'] };
+export default {
+  html: `<<%= name %> autoplay="false" motion="reduced"><script type="application/json">${JSON.stringify(example)}</script></<%= name %>>`,
+  width: 640,
+};

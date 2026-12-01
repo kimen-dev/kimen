@@ -9,7 +9,7 @@ export const collections = {
     // A single loader reconciles both locations together in Astro's store.
     loader: glob({
       base: workspace,
-      pattern: [localDocsPattern, componentDocs],
+      pattern: [localDocsPattern, ...componentDocs],
       generateId: ({ entry, data }) => String(data.slug ?? docsEntryId(entry)),
     }),
     schema: docsSchema(),

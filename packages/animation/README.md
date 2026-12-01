@@ -1,0 +1,59 @@
+# Kimen Animation
+
+`@kimen/animation` renders narrated SVG scenes with theme tokens and
+keyboard playback controls. Process depicts an ordered sequence with two to six
+stages. Agents can author its content against `@kimen/catalog/animation`.
+
+```sh
+npm install @kimen/animation @kimen/tokens
+```
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-scene-process';
+
+defineCustomElement();
+const scene = document.createElement('ki-scene-process');
+scene.autoplay = false;
+scene.spec = JSON.stringify({
+  type: 'process',
+  data: { items: [{ label: 'Code' }, { label: 'Build' }] },
+  say: ['Write the code.', 'Build the output.', 'The output is ready.'],
+});
+document.body.append(scene);
+```
+
+The loader registers scenes as they appear in the document. Use this entry
+point in place of the direct registration above when the page loads scene tags
+dynamically.
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElements, observeRoot } from '@kimen/animation/loader';
+
+await defineCustomElements();
+// Use await observeRoot(root) for an application-owned shadow root.
+```
+
+The `spec` property accepts JSON text. A direct child
+`<script type="application/json">` can supply the same text in authored HTML.
+The property takes precedence when both are supplied. For a compact install, load
+`@kimen/tokens/css/core` and `@kimen/tokens/css/ki-scene`. Add the Material 3
+stylesheet when the host uses that theme.
+
+Agents can read the Process schema and validation guidance from
+`@kimen/catalog/animation`. Hosts enable `animationCatalog` explicitly when
+creating a guarded render surface.
+
+Use `play()`, `pause()`, `seek(seconds)` and `goToStep(index)` on a registered
+element. The last two take authored seconds and a zero-based step index.
+`ki-step` reports the index and caption. `ki-end` follows the final hold.
+The `--ki-scene-tempo` token sets the playback time multiplier from 0.25 to 4.
+`--ki-scene-hold` adds 0 to 10 seconds after the final authored frame.
+The stage respects the host's motion preference by default. Localize the
+button and stage names with the label props.
+
+Override `--ki-scene-*` tokens on the host. Node and connector parts expose paint
+overrides for individual scene elements. Shape and motion tokens belong on
+the host or an ancestor. React, Vue and Angular use the custom
+elements directly. Animation has no generated framework wrappers.

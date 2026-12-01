@@ -377,3 +377,12 @@ attempts each missing tarball. Never rebuild candidate
 bytes or advance the tag to recover a partial release. An integrity conflict
 requires investigation and the constitutional roll-forward procedure, not an
 overwrite (npm versions are immutable).
+
+### First Animation publication
+
+Before publishing the first candidate that contains `@kimen/animation`,
+enroll the npm name and configure its trusted publisher for
+`kimen-dev/kimen`, workflow `release.yml`, environment `npm`.
+Animation publishes after Tokens in the fixed release group. The browser
+matrix requires Animation evidence and Linux visual baselines for
+Chromium, Firefox and WebKit.

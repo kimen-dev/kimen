@@ -56,10 +56,10 @@ and a single founder merges.
 - `/sandbox/`: Art. XI unattended-loop sandbox (credential-free, egress
   allowlist); see `sandbox/README.md`
 - `/scripts/gates/`: the deterministic gate suite (Art. X)
-- `packages/`: `tokens`, `elements`, `catalog`, `emitter`, `adapter-a2ui`,
+- `packages/`: `tokens`, `elements`, `animation`, `catalog`, `emitter`, `adapter-a2ui`,
   `adapter-mcp-apps`, `mcp-server` (the `kimen-mcp` stdio binary), the
   generated framework wrappers `react`, `vue` and `angular`, and `kimen`
-  (private placeholder; npm refuses the unscoped name). The first ten publish
+  (private placeholder; npm refuses the unscoped name). The first eleven publish
   to npm at one shared version through `release.yml`
 - `/DESIGN.md`: the visual rules of the default onmars v2 theme (accent roles,
   surfaces and hairlines, type scale, contrast floors); the tokens are the
@@ -95,3 +95,12 @@ and a single founder merges.
 5. Set bare-page and pointer expectations in `component.json`. Direct imports, wrappers and docs discover the tag. Agent catalog inclusion requires a separate reviewed opt-in (Art. VIII).
 6. Keep a component within its individual budget. Add a reviewed marginal `sizeBudget` entry only when its emitted artifacts need more headroom. Declare `budgetGroup.members` for a composite measured together. See `scripts/lib/bundle-size-budget.mjs` for the re-base rule.
 7. Run `pnpm regen`, declare any public API additions with `pnpm api:declare`, and run `bash scripts/gates/gates-suite.sh`.
+
+## Adding an animation scene
+
+Run `pnpm component:new ki-scene-<id> --project=animation --spec <spec>`.
+Keep the descriptor and builder in `packages/animation/src/scenes/` and the
+facade, metadata, gallery and usage under that scene's tag. The Animation build
+regenerates its public inventory, loader and API facets. Catalog opt-in is
+explicit in the component metadata. Regenerate the shared outputs and keep
+the API declaration and measured scene budget with the lot.

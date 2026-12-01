@@ -9,6 +9,8 @@ const config: StorybookConfig & { title: string } = {
     '../docs/**/*.mdx',
     '../src/components/ki-*/docs/storybook.mdx',
     '../src/**/*.stories.@(ts|tsx)',
+    '../../animation/src/components/ki-*/docs/storybook.mdx',
+    '../../animation/src/**/*.stories.@(ts|tsx)',
   ],
   addons: [
     {

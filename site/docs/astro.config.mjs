@@ -83,7 +83,9 @@ const siteHead = [
 export default defineConfig({
   site: 'https://kimen.dev',
   base: '/docs',
-  vite: { plugins: [componentRegistrationPlugin({ usePackageExports: true })] },
+  vite: {
+    plugins: [componentRegistrationPlugin({ usePackageExports: true, includeAnimation: true })],
+  },
   integrations: [
     preserveBuildServerDirAdapter,
     starlight({

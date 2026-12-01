@@ -64,6 +64,8 @@ cp -R packages/elements/dist/kimen "$OUT/assets/elements/kimen"
 cp packages/elements/icons/{circle-check.js,_registry.mjs} "$OUT/assets/elements/icons/"
 # The generated manifest, for api viewers and machine consumers.
 cp packages/elements/generated/custom-elements.json "$OUT/assets/elements/custom-elements.json"
+mkdir -p "$OUT/assets/animation"
+cp packages/animation/generated/custom-elements.json "$OUT/assets/animation/custom-elements.json"
 # Agent surfaces (spec 017): the repository llms.txt is the index this site
 # serves at /llms.txt, and it links every document by its address here. The
 # documents have two generated sources — one per component plus the theming
@@ -81,6 +83,7 @@ find "$OUT/assets/elements" -name '*.js.bak' -delete
 # Keep these schema URLs identical to those advertised by the adapter.
 mkdir -p "$OUT/a2ui/catalogs/kimen"
 cp packages/adapter-a2ui/generated/{v1,v1-v0.9.1}.json "$OUT/a2ui/catalogs/kimen/"
+cp packages/adapter-a2ui/generated/animation-v1*.json "$OUT/a2ui/catalogs/kimen/"
 
 # The landing's component count (#520, item 15) is written at build time from
 # the manifest the wall renders, so it reads as a number on first paint, and

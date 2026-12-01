@@ -331,7 +331,15 @@ test('the built documentation keeps its code islands, index, demos and metadata'
   const families = [...home.matchAll(/<h3 id="docs-components-([a-z]+)">([^<]+)<\/h3>/gu)].map(
     ([, , label]) => label,
   );
-  assert.deepEqual(families, ['Actions', 'Forms', 'Navigation', 'Feedback', 'Layout', 'Data']);
+  assert.deepEqual(families, [
+    'Actions',
+    'Forms',
+    'Navigation',
+    'Feedback',
+    'Layout',
+    'Data',
+    'Animation',
+  ]);
 
   const demoBar = between(button, '<form class="ki-demo-bar">', '</form>', 'the first demo bar');
   assert.deepEqual(
@@ -467,10 +475,15 @@ async function assembleSite(marker) {
   return output;
 }
 
-test('the Pages artifact serves both generated Kimen A2UI schemas at their schema IDs', async (t) => {
+test('the Pages artifact serves the base and Animation A2UI schemas at their schema IDs', async (t) => {
   const output = await assembleSite(undefined);
   t.after(() => rm(output, { force: true, recursive: true }));
-  for (const name of ['v1.json', 'v1-v0.9.1.json']) {
+  for (const name of [
+    'v1.json',
+    'v1-v0.9.1.json',
+    'animation-v1.json',
+    'animation-v1-v0.9.1.json',
+  ]) {
     const path = `a2ui/catalogs/kimen/${name}`;
     const served = await readFile(join(output, path), 'utf8');
     assert.equal(
