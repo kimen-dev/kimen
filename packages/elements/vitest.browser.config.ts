@@ -139,13 +139,24 @@ async function dropGeckoLabelledByCache<T>(page: Page, read: () => Promise<T>): 
 // annotation, so the bundle keeps whatever the unbundled modules execute: the
 // reference a production bundle has to match.
 const elementsRoot = fileURLToPath(new URL('.', import.meta.url));
+interface BundleEntry {
+  tag: string;
+  packageName: 'elements' | 'animation';
+}
+
 async function bundleComponents(
-  tags: readonly string[],
+  entries: readonly BundleEntry[],
   honourSideEffects: boolean,
 ): Promise<{ code: string; warnings: string[] }> {
-  if (tags.length === 0 || tags.some((tag) => !/^ki-[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(tag))) {
-    throw new Error(`bundleComponents: expected ki-* tags, received ${tags.join(', ')}`);
-  }
+  if (
+    !entries.length ||
+    entries.some(
+      ({ tag, packageName }) =>
+        !/^ki-[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(tag) ||
+        !['elements', 'animation'].includes(packageName),
+    )
+  )
+    throw new Error('bundleComponents: expected package-owned ki-* entries');
   const require = createRequire(join(elementsRoot, 'package.json'));
   const preset = createRequire(require.resolve('@size-limit/preset-small-lib'));
   const sizeLimitEsbuild = createRequire(preset.resolve('@size-limit/esbuild'));
@@ -156,32 +167,45 @@ async function bundleComponents(
       warnings: { id: string; text: string }[];
     }>;
   };
-  const result = await build({
-    absWorkingDir: elementsRoot,
-    bundle: true,
-    format: 'iife',
-    ignoreAnnotations: !honourSideEffects,
-    logLevel: 'silent',
-    minify: true,
-    platform: 'browser',
-    stdin: {
-      contents: [
-        ...tags.map(
-          (tag, index) =>
-            `import { defineCustomElement as define${index} } from '@kimen/elements/${tag}';`,
-        ),
-        ...tags.map((_, index) => `define${index}();`),
-      ].join('\n'),
-      loader: 'js',
-      resolveDir: elementsRoot,
-      sourcefile: 'consumer-entry.js',
-    },
-    target: 'es2022',
-    write: false,
-  });
+  const results = await Promise.all(
+    ['elements', 'animation'].map(async (packageName) => {
+      const tags = entries
+        .filter((entry) => entry.packageName === packageName)
+        .map(({ tag }) => tag);
+      if (!tags.length) return { code: '', warnings: [] };
+      const resolveDir = join(elementsRoot, '..', packageName);
+      const result = await build({
+        absWorkingDir: resolveDir,
+        bundle: true,
+        format: 'iife',
+        ignoreAnnotations: !honourSideEffects,
+        logLevel: 'silent',
+        minify: true,
+        platform: 'browser',
+        stdin: {
+          contents: [
+            ...tags.map(
+              (tag, index) =>
+                `import { defineCustomElement as define${index} } from '@kimen/${packageName}/${tag}';`,
+            ),
+            ...tags.map((_, index) => `define${index}();`),
+          ].join('\n'),
+          loader: 'js',
+          resolveDir,
+          sourcefile: 'consumer-entry.js',
+        },
+        target: 'es2022',
+        write: false,
+      });
+      return {
+        code: result.outputFiles?.[0]?.text ?? '',
+        warnings: result.warnings.map(({ id, text }) => `${id}: ${text}`),
+      };
+    }),
+  );
   return {
-    code: result.outputFiles?.[0]?.text ?? '',
-    warnings: result.warnings.map(({ id, text }) => `${id}: ${text}`),
+    code: results.map(({ code }) => code).join('\n'),
+    warnings: results.flatMap(({ warnings }) => warnings),
   };
 }
 
@@ -309,8 +333,8 @@ export default defineConfig({
           },
         ),
         bundleComponents: defineBrowserCommand(
-          async (_context, tags: readonly string[], honourSideEffects: boolean) =>
-            bundleComponents(tags, honourSideEffects),
+          async (_context, entries: readonly BundleEntry[], honourSideEffects: boolean) =>
+            bundleComponents(entries, honourSideEffects),
         ),
         measureThemeFonts: defineBrowserCommand(
           async ({ page }, theme: 'onmars' | 'material3', withFonts: boolean) =>

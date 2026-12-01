@@ -29,6 +29,7 @@ export function componentRegistrationPlugin({
       const components = (await discoverComponents({ workspaceRoot })).map((entry) => ({
         ...entry,
         packageName: 'elements',
+        tokenSheet: entry.tag,
       }));
       if (includeAnimation) {
         const { sceneInventory } = await import(
@@ -38,6 +39,7 @@ export function componentRegistrationPlugin({
           components.push({
             ...scene,
             packageName: 'animation',
+            tokenSheet: 'ki-scene',
             sourceModule: resolve(scene.directory, `${scene.tag}.tsx`),
           });
         }
@@ -70,7 +72,10 @@ export function componentRegistrationPlugin({
       return [
         ...imports,
         `const registrations = [${definitions.join(',\n')}];`,
-        'export const componentTags = registrations.map(([tag]) => tag);',
+        `export const componentEntries = ${JSON.stringify(
+          components.map(({ tag, packageName, tokenSheet }) => ({ tag, packageName, tokenSheet })),
+        )};`,
+        'export const componentTags = componentEntries.map(({ tag }) => tag);',
         'export function defineAllComponents() {',
         '  for (const [tag, define] of registrations) {',
         '    define();',

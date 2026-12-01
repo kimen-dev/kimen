@@ -16,7 +16,7 @@ import fullCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
 
-import { componentTags, defineAllComponents } from './all-components';
+import { componentEntries, defineAllComponents } from './all-components';
 import { fixtureFor } from './visual/galleries';
 
 const browserCommands = commands as unknown as {
@@ -256,15 +256,19 @@ describe('a page loads only the token CSS its components need', () => {
   // Allow for roughly 2× runner variance and reserve the deadline for hangs.
   const SWEEP_TIMEOUT_MS = 120_000;
 
-  it.each(componentTags)(
-    'S2 %s renders with the core and its own sheet as it does with the full sheet',
-    async (tag) => {
+  const sheetsByTag = new Map(componentEntries.map(({ tag, tokenSheet }) => [tag, tokenSheet]));
+  it.each(componentEntries)(
+    'S2 $tag renders with the core and its own sheet as it does with the full sheet',
+    async ({ tag, tokenSheet }) => {
       const { html, prepare } = fixtureFor(tag).gallery;
       loadSheets(fullCss);
       const withFull = await mount(html, { prepare });
       const full = await paint(withFull);
       // The page imports one sheet for every tag its own markup uses.
-      const used = new Set([tag, ...lightDomTags(withFull)]);
+      const used = new Set([
+        tokenSheet,
+        ...lightDomTags(withFull).map((child) => sheetsByTag.get(child as `ki-${string}`) ?? child),
+      ]);
       loadSheets(coreCss, ...[...used].map(sheetFor));
       const split = await paint(await mount(html, { prepare }));
 

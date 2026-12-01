@@ -17,11 +17,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
 
-import { componentTags } from './all-components';
+import { componentEntries } from './all-components';
 
 const bundler = commands as unknown as {
   bundleComponents: (
-    tags: readonly string[],
+    entries: typeof componentEntries,
     honourSideEffects: boolean,
   ) => Promise<{ code: string; warnings: string[] }>;
 };
@@ -63,7 +63,10 @@ const droppedImports = (warnings: readonly string[]): string[] =>
 
 describe('production bundles keep the glyphs components draw for themselves', () => {
   it('a bundle of ki-ai-label registers and draws its sparkles glyph', async () => {
-    const bundle = await bundler.bundleComponents(['ki-ai-label'], true);
+    const bundle = await bundler.bundleComponents(
+      componentEntries.filter(({ tag }) => tag === 'ki-ai-label'),
+      true,
+    );
     const realm = evaluateInFreshRealm(bundle.code);
     expect(glyphsOf(realm)).toContain('sparkles');
 
@@ -83,13 +86,15 @@ describe('production bundles keep the glyphs components draw for themselves', ()
 
   it('a bundle of every component registers every glyph the unbundled modules register', async () => {
     const [reference, production] = await Promise.all([
-      bundler.bundleComponents(componentTags, false),
-      bundler.bundleComponents(componentTags, true),
+      bundler.bundleComponents(componentEntries, false),
+      bundler.bundleComponents(componentEntries, true),
     ]);
     const expected = glyphsOf(evaluateInFreshRealm(reference.code));
     // The reference has to contain shared glyphs, or the comparison proves nothing.
     expect(expected).toEqual(expect.arrayContaining(['chevron-down', 'sparkles', 'x']));
-    expect(glyphsOf(evaluateInFreshRealm(production.code))).toEqual(expected);
+    const realm = evaluateInFreshRealm(production.code);
+    expect(glyphsOf(realm)).toEqual(expected);
+    expect(realm.customElements.get('ki-scene-process')).toBeDefined();
     expect(droppedImports(production.warnings)).toEqual([]);
   }, 60_000);
 });
