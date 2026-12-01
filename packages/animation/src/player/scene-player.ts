@@ -567,8 +567,12 @@ export class ScenePlayer<Data> {
           ease: sceneEase(easing),
           measureText: textMeasurer(svg, direction),
         });
-      this.#stages.clear();
-      view.layers.replaceChildren();
+      for (const [index, paint] of this.#stages) {
+        const entry = piece.scenes[index];
+        if (!entry) continue;
+        paint.stage = this.#makeStage(paint.svg, entry);
+        paint.time = -1;
+      }
       this.#storyDirty = true;
       this.#buildKey = buildKey;
       this.#fontWidth = view.fontProbe.offsetWidth;

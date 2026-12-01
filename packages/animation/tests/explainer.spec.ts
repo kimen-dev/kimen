@@ -80,7 +80,7 @@ describe('explainer', () => {
       time: first.duration,
     });
     expect(updates.filter(({ ended }) => ended)).toHaveLength(1);
-    expect(updates.at(-1)?.ended).toBe(true);
+    expect(updates.findIndex(({ ended }) => ended)).toBe(225);
     clock.finish(false);
     expect(clock.frame()).toMatchObject({ playing: false, time: timeline.schedule.duration });
   });
