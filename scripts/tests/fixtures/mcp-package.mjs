@@ -42,6 +42,7 @@ for await (const line of createInterface({ input: process.stdin })) {
         'kimen_render_spec',
         'kimen_surface_action',
         'kimen_validate_spec',
+        'validate_explainer',
       ].map((name) => ({ name })),
     };
   }

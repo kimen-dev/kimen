@@ -23,6 +23,7 @@ const toolNames = [
   'kimen_render_spec',
   'kimen_surface_action',
   'kimen_validate_spec',
+  'validate_explainer',
 ];
 
 export function validateMcpPackage(manifest, { packed = false } = {}) {
