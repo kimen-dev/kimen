@@ -3299,6 +3299,7 @@ export const catalogGuidance: CatalogGuidance = {
       "fit-label": "Fit control label.",
       "label": "Stable accessible name of the workflow.",
       "list-label": "Switch-to-list control label.",
+      "list-view": "Shows the ordered list.",
       "move-down-label": "Move-down action.",
       "move-label": "Label of the menu group for moving a step.",
       "move-left-label": "Move-left action.",

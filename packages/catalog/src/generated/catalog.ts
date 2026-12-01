@@ -9529,6 +9529,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Switch-to-list control label.";
           readonly default: "Show list";
         };
+        readonly "list-view": {
+          readonly type: "boolean";
+          readonly description: "Shows the ordered list.";
+          readonly default: false;
+        };
         readonly "move-down-label": {
           readonly type: "string";
           readonly description: "Move-down action.";

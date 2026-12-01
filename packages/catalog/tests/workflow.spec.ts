@@ -28,9 +28,11 @@ const root = {
 
 it('S15 validates and renders the declarative read-only workflow', () => {
   const surface = document.createElement('main');
-  expect(renderUiSpec({ version: 1, root }, { surface }).ok).toBe(true);
+  const list = { ...root, props: { ...root.props, 'list-view': true } };
+  expect(renderUiSpec({ version: 1, root: list }, { surface }).ok).toBe(true);
   const workflow = surface.querySelector('ki-workflow');
   expect(workflow?.getAttribute('edges')).toBe(root.props.edges);
+  expect(workflow?.hasAttribute('list-view')).toBe(true);
   expect(workflow?.querySelectorAll('ki-workflow-node')).toHaveLength(2);
   expect(workflow?.querySelector('[step-id="classify"]')?.getAttribute('heading')).toBe(
     'Classify ticket',

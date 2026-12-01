@@ -15,6 +15,7 @@ export const KiWorkflow: StencilVueComponent<JSX.KiWorkflow> = /*@__PURE__*/ def
   'edges',
   'editable',
   'selected',
+  'listView',
   'viewControlsLabel',
   'editControlsLabel',
   'zoomInLabel',

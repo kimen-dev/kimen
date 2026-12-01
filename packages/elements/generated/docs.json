@@ -92832,6 +92832,35 @@
           "setter": false
         },
         {
+          "name": "listView",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": true,
+          "attr": "list-view",
+          "reflectToAttr": true,
+          "docs": "Shows the ordered list.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "moveDownLabel",
           "type": "string",
           "complexType": {

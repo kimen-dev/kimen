@@ -8930,6 +8930,11 @@ export namespace Components {
          */
         "listLabel": string;
         /**
+          * Shows the ordered list.
+          * @default false
+         */
+        "listView": boolean;
+        /**
           * Move-down action.
           * @default 'Move down'
          */
@@ -21985,6 +21990,11 @@ declare namespace LocalJSX {
          */
         "listLabel"?: string;
         /**
+          * Shows the ordered list.
+          * @default false
+         */
+        "listView"?: boolean;
+        /**
           * Move-down action.
           * @default 'Move down'
          */
@@ -23998,6 +24008,7 @@ declare namespace LocalJSX {
         "edges": string;
         "editable": boolean;
         "selected": string;
+        "listView": boolean;
         "viewControlsLabel": string;
         "editControlsLabel": string;
         "zoomInLabel": string;

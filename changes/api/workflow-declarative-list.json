@@ -1,0 +1,20 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-workflow/attributes/list-view": "b19d1adc3e33c9dcf4f8a491421c229fdafafaf6d0a37032dd2c0b57d6cbc94a",
+    "/packages/@kimen~1elements/components/ki-workflow/properties/listView": "b19d1adc3e33c9dcf4f8a491421c229fdafafaf6d0a37032dd2c0b57d6cbc94a",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "5be75d47f98be8c25761dd742fafe207cefa402041d3c3266231fd3cae15fceb",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "54ec30782e30ae9b7a9f78be660fc59af04fe122af80f9c0c7fafa0577e9fa3e",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "0d8066654327fd31a3bb5f214648bdfe5f8ef55fc772631fe0354a10cd23cd23",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "eec60f62732c474c561d8e992eed109631dcd0ab1379d68e2d2f7228a6286799"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Add the optional ki-workflow list-view attribute and listView property. The API gate classifies the changed loader Components and JSX namespaces as major.",
+  "release": "major",
+  "schemaVersion": 2
+}
