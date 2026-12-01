@@ -213,7 +213,8 @@ export const definition: SceneDefinition<TermData> = {
       hidden: true,
     });
     if (data.note?.trim()) {
-      stage.onHud(() => { layout.text(stage, {
+      stage.onHud(() => {
+        layout.text(stage, {
           id: 'note',
           x: 626,
           y: 348,
@@ -225,8 +226,8 @@ export const definition: SceneDefinition<TermData> = {
           height: 20,
           fit: 'shrink',
           ink: 'ink-muted',
-        }); },
-      );
+        });
+      });
     }
 
     stage.appear(0.2, 't');
