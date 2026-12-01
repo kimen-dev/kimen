@@ -206,11 +206,15 @@ export function mechanismContract(options: Case): void {
 
   it(`${ids[5]} exposes the stage and polite narration`, async () => {
     paintStyles(base);
-    const scene = await mountMechanism(example);
+    const fixture = document.createElement('main');
+    document.body.append(fixture);
+    const scene = await mountMechanism(example, { parent: fixture });
     await expect.element(page.getByRole('img', { name })).toBeVisible();
     const description = scene.shadowRoot?.querySelector('[aria-live="polite"]');
     expect(description?.textContent).toBe(example.say[0]);
-    await expectAccessible(scene);
+    await scene.goToStep(1);
+    expect(description?.textContent).toBe(example.say[1]);
+    await expectAccessible(fixture);
   });
 
   it(`${ids[6]} restyles only the selected scene part`, async () => {
