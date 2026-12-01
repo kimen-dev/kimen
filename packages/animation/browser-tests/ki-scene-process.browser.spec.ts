@@ -317,6 +317,26 @@ it('fits and repaints label and note after typography overrides and late font lo
     expect(scene.shadowRoot?.querySelector('input')?.valueAsNumber).toBe(4.5);
     expect(scene.shadowRoot?.querySelector('button')?.textContent).toBe('Play');
   };
+  const checkFit = () => {
+    const labels = text().filter((row) => row.getAttribute('font-weight') === '700');
+    const notes = text().filter((row) => row.getAttribute('font-weight') === '550');
+    const box = scene.shadowRoot
+      ?.querySelector<SVGRectElement>('[part="b1"] rect')
+      ?.getBoundingClientRect();
+    if (!box) throw new Error('Missing fitted text box');
+    expect(labels.map((row) => row.textContent)).toEqual(['Build']);
+    expect(notes.map((row) => row.textContent).join(' ')).toMatch(/.{2}/u);
+    for (const row of [...labels, ...notes]) {
+      const bounds = row.getBoundingClientRect();
+      expect(bounds.left).toBeGreaterThanOrEqual(box.left - 0.01);
+      expect(bounds.right).toBeLessThanOrEqual(box.right + 0.01);
+      expect(bounds.top).toBeGreaterThanOrEqual(box.top - 0.01);
+      expect(bounds.bottom).toBeLessThanOrEqual(box.bottom + 0.01);
+    }
+    const labelBottom = Math.max(...labels.map((row) => row.getBoundingClientRect().bottom));
+    const noteTop = Math.min(...notes.map((row) => row.getBoundingClientRect().top));
+    expect(noteTop).toBeGreaterThanOrEqual(labelBottom - 0.01);
+  };
   parent.style.setProperty('--ki-scene-font-scale', '2');
   parent.style.setProperty('--ki-scene-label-size', '17');
   parent.style.setProperty('--ki-scene-detail-size', '12');
@@ -324,23 +344,8 @@ it('fits and repaints label and note after typography overrides and late font lo
   parent.style.setProperty('--ki-scene-note-weight', '550');
   await changed(() => text()[0]?.getAttribute('font-weight') === '700');
   const label = text()[0];
-  const note = text().find((row) => row.getAttribute('font-weight') === '550');
-  const box = scene.shadowRoot
-    ?.querySelector<SVGRectElement>('[part="b1"] rect')
-    ?.getBoundingClientRect();
-  if (!label || !note || !box) throw new Error('Missing fitted label, note or box');
-  expect(label.textContent).toBe('Build');
-  expect(note.textContent).toMatch(/.{2}/u);
-  for (const row of [label, note]) {
-    const bounds = row.getBoundingClientRect();
-    expect(bounds.left).toBeGreaterThanOrEqual(box.left - 0.01);
-    expect(bounds.right).toBeLessThanOrEqual(box.right + 0.01);
-    expect(bounds.top).toBeGreaterThanOrEqual(box.top - 0.01);
-    expect(bounds.bottom).toBeLessThanOrEqual(box.bottom + 0.01);
-  }
-  expect(note.getBoundingClientRect().top).toBeGreaterThanOrEqual(
-    label.getBoundingClientRect().bottom - 0.01,
-  );
+  if (!label) throw new Error('Missing fitted label');
+  checkFit();
   checkFrame();
 
   const before = label.getComputedTextLength();
@@ -350,7 +355,7 @@ it('fits and repaints label and note after typography overrides and late font lo
     await document.fonts.load('700 34px "Late Scene Font"', 'Build');
     await document.fonts.ready;
     await changed(() => text()[0] !== label && text()[0]?.getComputedTextLength() !== before);
-    expect(text()[0]?.textContent).toBe('Build');
+    checkFit();
     checkFrame();
   } finally {
     document.fonts.delete(alternate);

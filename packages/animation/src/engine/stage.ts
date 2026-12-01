@@ -262,7 +262,8 @@ export class Stage<Data = unknown> {
     const noteWeight = this.#options.noteWeight ?? 450;
     const heightFor = (text: string, size: number, weight: number) =>
       this.#options.measureText(text, size * scale, weight).lineHeight;
-    const usable = height - 8;
+    const inset = 4;
+    const usable = height - 2 * inset;
     const fitSize = (text: string, size: number, weight: number, maxHeight: number) =>
       Math.min(size, (size * maxHeight) / heightFor(text, size, weight));
     const labelSize = fitSize(
@@ -276,9 +277,9 @@ export class Stage<Data = unknown> {
     const noteBounds = usable - labelBounds;
     const noteSize = fitSize(note ?? '', this.#options.detailSize ?? 13, noteWeight, noteBounds);
     const noteLine = heightFor(note ?? '', noteSize, noteWeight);
-    const labelY = Math.max(y + 4 + labelLine * 0.8, note ? mid - 2 : mid + 5.6 * scale);
+    const labelY = Math.max(y + inset + labelLine * 0.8, note ? mid - 2 : mid + 5.6 * scale);
     const noteY = Math.min(
-      y + height - 4 - noteLine * 0.2,
+      y + height - inset - noteLine * 0.2,
       Math.max(mid + 16, labelY + labelLine * 0.2 + noteLine * 0.8),
     );
     const labels = label
@@ -310,9 +311,17 @@ export class Stage<Data = unknown> {
           lines: 2,
         })
       : [];
-    const lower = y + height - 4;
-    const labelBottom = this.#fitRows(labels, y + 4, notes.length ? lower - noteLine : lower);
-    this.#fitRows(notes, labelBottom, lower);
+    // Keep a gap when the rows compete for height. Touching SVG bounds can
+    // overlap after the browser lays out the scaled text.
+    const rowsHeight = labels.length * labelLine + notes.length * noteLine;
+    const gap = labels.length && notes.length && rowsHeight > usable - inset ? inset : 0;
+    const lower = y + height - inset;
+    const labelBottom = this.#fitRows(
+      labels,
+      y + inset,
+      notes.length ? lower - noteLine - gap : lower,
+    );
+    this.#fitRows(notes, labelBottom + gap, lower);
     this.#register(
       group,
       options,
