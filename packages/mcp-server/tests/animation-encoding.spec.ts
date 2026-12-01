@@ -50,7 +50,7 @@ it('S1: preserves non-encoder errors without replaying the render', async () => 
   expect(attempt).toHaveBeenCalledTimes(1);
 });
 
-it('S1: WebCodecs config uses quality mode and bounds submissions between flushes', async () => {
+it('S1 S2: bounds quality-mode encoding and reports when AVC is unavailable', async () => {
   const submitted: number[] = [];
   const configured: VideoEncoderConfig[] = [];
   const flushSizes: number[] = [];
@@ -115,7 +115,10 @@ it('S1: WebCodecs config uses quality mode and bounds submissions between flushe
         submitted.push(...track.packets.map(({ timestamp }) => timestamp));
       }
     };
-    capture(await beginEncoding({ width: 160, height: 90, fps: 24 }, '', 41_667, 'vp8'));
+    const first = await beginEncoding({ width: 160, height: 90, fps: 24 }, '', 41_667, 'vp8');
+    expect(first.batches.map(({ codec }) => codec)).toEqual(['vp8']);
+    expect(first.mp4Unavailable).toMatch(/no usable H\.264/iu);
+    capture(first);
     for (let frame = 1; frame <= 13; frame += 1)
       capture(await encodeStill('', Math.round((frame * 1_000_000) / 24), 41_667, false));
     capture(await finishEncoding());
