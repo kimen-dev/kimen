@@ -16,13 +16,13 @@ import questionInput from './fixtures/references/question-answer/two-lines/spec.
 import termInput from './fixtures/references/term/three-examples/spec.json';
 import { mountIdea, stageSvg, stylesheet, visibleOpacity } from './ideas-fixture.js';
 
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import base from '../../tokens/dist/css/tokens.css?raw';
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import core from '../../tokens/dist/css/core.css?raw';
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import material3 from '../../tokens/dist/css/tokens.material3.css?raw';
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import sceneCss from '../../tokens/dist/css/ki-scene.css?raw';
 
 const scenes = [
@@ -34,9 +34,11 @@ const scenes = [
   questionInput,
   termInput,
 ];
-beforeAll(() => { [analogy, checklist, keyPhrase, ladder, mythFact, questionAnswer, term].forEach((define) => { define(); },
-  ); },
-);
+beforeAll(() => {
+  [analogy, checklist, keyPhrase, ladder, mythFact, questionAnswer, term].forEach((define) => {
+    define();
+  });
+});
 afterEach(() => {
   document.body.replaceChildren();
 });

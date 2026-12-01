@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import base from '../../tokens/dist/css/tokens.css?raw';
 import type { SceneDescriptor } from '../src/contracts/scene-definition.js';
 import { sceneSchedule } from '../src/contracts/scene-definition.js';
@@ -99,7 +99,13 @@ export function runIdeaTests(options: Tests): void {
     const visited = [caption(scene)];
     scene.addEventListener('ki-step', () => visited.push(caption(scene)));
     const done = new Promise<void>((resolve) => {
-      scene.addEventListener('ki-end', () => { resolve(); }, { once: true });
+      scene.addEventListener(
+        'ki-end',
+        () => {
+          resolve();
+        },
+        { once: true },
+      );
     });
     await scene.play();
     await done;
