@@ -29,7 +29,6 @@ interface ExplainerTimeline {
 }
 
 const epsilon = 1e-8;
-const seconds = (value: number) => Math.round(value * 1000) / 1000;
 
 /** Assemble one authored timeline without creating scene clocks. */
 export function explainerTimeline(
@@ -44,13 +43,13 @@ export function explainerTimeline(
     const schedule = sceneSchedule(descriptor, scene.data);
     const start = duration;
     const transition = index > 0 && scene.transition === 'fade' ? fade : 0;
-    const contentStart = seconds(start + transition);
+    const contentStart = start + transition;
     const firstStep = steps.length;
     schedule.steps.forEach(([time, example], step) => {
-      steps.push([step === 0 ? start : seconds(contentStart + time), scene.say[step] ?? example]);
-      stepEnds.push(seconds(contentStart + stepEnd(schedule, step)));
+      steps.push([step === 0 ? start : contentStart + time, scene.say[step] ?? example]);
+      stepEnds.push(contentStart + stepEnd(schedule, step));
     });
-    duration = seconds(contentStart + schedule.duration + hold);
+    duration = contentStart + schedule.duration + hold;
     return { start, contentStart, duration: schedule.duration, firstStep, schedule };
   });
 

@@ -1,6 +1,9 @@
+import type { ExplainerScene } from '../contracts/explainer-validation.js';
 import { sceneSchedule, type Schedule } from '../contracts/scene-definition.js';
 import { sceneIssueText, validateScene } from '../contracts/scene-validation.js';
 import { type SceneDefinition, Stage } from '../engine/stage.js';
+import { storyboardFrames } from '../engine/storyboard.js';
+import { explainerTimeline } from './explainer-timeline.js';
 import { PlayerClock, playbackTiming, stepEnd } from './player-clock.js';
 import { sceneContrastLimit } from './scene-contrast.js';
 import { sceneLoop } from './scene-loop.js';
@@ -26,10 +29,42 @@ export interface SceneProps {
   timelineLabel: string;
   errorLabel: string;
   missingSpecLabel: string;
+  sceneLabel?: string;
+}
+
+interface PreparedScene<Data> {
+  readonly definition: SceneDefinition<Data>;
+  readonly scene: Omit<ExplainerScene, 'data'> & { readonly data: Data };
+}
+
+export interface PreparedPiece<Data> {
+  readonly title?: string;
+  readonly locale: string;
+  readonly scenes: readonly PreparedScene<Data>[];
+}
+
+type PreparedInput<Data> = PreparedPiece<Data> | readonly string[];
+type PieceSource<Data> = (
+  raw: string,
+  locale: (requested?: string) => string,
+) => Promise<PreparedInput<Data>>;
+
+function isPiece<Data>(input: PreparedInput<Data>): input is PreparedPiece<Data> {
+  return 'scenes' in input;
+}
+
+interface StepDetail {
+  index: number;
+  say: string;
+}
+interface SceneDetail {
+  index: number;
+  type: string;
 }
 
 interface SceneView {
-  svg: SVGSVGElement;
+  layers: HTMLElement;
+  position?: HTMLElement;
   caption: HTMLElement;
   controls: HTMLElement;
   fontProbe: HTMLSpanElement;
@@ -59,15 +94,27 @@ function element<Tag extends keyof HTMLElementTagNameMap>(
 export class ScenePlayer<Data> {
   readonly host: HTMLElement;
   readonly #root: HTMLElement;
-  readonly #definition: SceneDefinition<Data>;
+  readonly #source: SceneDefinition<Data> | PieceSource<Data>;
   readonly #props: SceneProps;
-  readonly #events: { step(detail: { index: number; say: string }): void; end(): void };
+  readonly #events: {
+    step(detail: StepDetail): void;
+    end(): void;
+    scene?(detail: SceneDetail): void;
+  };
   #view: SceneView | undefined;
-  #stage: Stage<Data> | undefined;
+  #stages = new Map<number, { svg: SVGSVGElement; stage: Stage<Data>; time: number }>();
+  #makeStage: ((svg: SVGSVGElement, scene: PreparedScene<Data>) => Stage<Data>) | undefined;
   #clock: PlayerClock | undefined;
   #schedule: Schedule | undefined;
-  #data: Data | undefined;
-  #say: readonly string[] = [];
+  #piece: PreparedPiece<Data> | undefined;
+  #timeline: ReturnType<typeof explainerTimeline> | undefined;
+  #timingKey = '';
+  #storyboard = false;
+  #storyDirty = true;
+  #lastScene = -1;
+  #requestedLocale = '';
+  #pending: { ready?: Promise<void> } | undefined;
+  #initialCue = false;
   #script: MutationObserver | undefined;
   #loop: ReturnType<typeof sceneLoop> | undefined;
   #fontObserver: ResizeObserver | undefined;
@@ -80,22 +127,22 @@ export class ScenePlayer<Data> {
   #controlsDirty = true;
   #parsed: string | undefined;
   #locale = 'en';
+  #number = new Intl.NumberFormat('en');
   #inputReady = false;
   #buildKey = '';
   #reduced = false;
   #connected = false;
-  #paintKey = '';
 
   constructor(
     host: HTMLElement,
     root: HTMLElement,
-    definition: SceneDefinition<Data>,
+    source: SceneDefinition<Data> | PieceSource<Data>,
     props: SceneProps,
-    events: { step(detail: { index: number; say: string }): void; end(): void },
+    events: { step(detail: StepDetail): void; end(): void; scene?(detail: SceneDetail): void },
   ) {
     this.host = host;
     this.#root = root;
-    this.#definition = definition;
+    this.#source = source;
     this.#props = props;
     this.#events = events;
   }
@@ -139,6 +186,11 @@ export class ScenePlayer<Data> {
   disconnect(): void {
     if (!this.#connected) return;
     this.#connected = false;
+    if (this.#pending) {
+      this.#pending = undefined;
+      this.#inputReady = false;
+    }
+    this.#clock?.sleep();
     this.#loop?.disconnect(this);
     this.#loop = undefined;
     this.#fontObserver?.disconnect();
@@ -156,6 +208,11 @@ export class ScenePlayer<Data> {
     this.#themeDirty = true;
     this.#controlsDirty = true;
     this.#request();
+  }
+
+  whenReady(): Promise<void> | undefined {
+    this.#refresh();
+    return this.#pending?.ready?.then(() => this.whenReady());
   }
 
   autoplayChanged(): void {
@@ -231,73 +288,121 @@ export class ScenePlayer<Data> {
   #refresh(): void {
     if (!this.#connected) return;
     const requestedLocale = sceneLocale(this.host, this.#props.locale);
-    if (this.#specDirty || requestedLocale !== this.#locale) {
+    if (this.#specDirty || requestedLocale !== this.#requestedLocale) {
       const raw = readSpec(this.host, this.#props.spec);
       const replace = !this.#inputReady || raw !== this.#parsed;
+      const localeChanged = this.#requestedLocale !== requestedLocale;
       this.#inputReady = true;
       this.#parsed = raw;
       this.#specDirty = false;
-      const localeChanged = this.#locale !== requestedLocale;
-      this.#locale = requestedLocale;
-      if (replace || localeChanged) {
-        this.#validate(raw, replace);
-        if (!this.#clock) return;
-        this.#themeDirty = true;
-        this.#controlsDirty = true;
-        this.#build();
-        this.#present(replace ? [0] : []);
-      }
+      this.#requestedLocale = requestedLocale;
+      if (replace || localeChanged) this.#prepare(raw, replace, requestedLocale);
     }
+    if (!this.#piece || this.#pending) return;
+    const storyboard = this.#props.motion === 'storyboard';
+    if (!this.#view || storyboard !== this.#storyboard) this.#mountView(storyboard);
     if (this.#themeDirty || this.#fontDirty || this.#controlsDirty) {
       this.#build();
-      this.#present([]);
+      if (this.#storyboard) this.#showStoryboard();
+      else {
+        const first = this.#initialCue;
+        this.#initialCue = false;
+        this.#present(first ? [0] : []);
+      }
     }
   }
 
-  #validate(raw: string | undefined, replace: boolean): void {
-    const result =
-      raw === undefined
-        ? undefined
-        : validateScene<Data>(this.#definition.descriptor, raw, this.#locale);
-    if (!result?.ok) {
-      this.#clock = undefined;
-      this.#view = undefined;
-      this.#fontObserver?.disconnect();
-      this.#stage = undefined;
-      this.#data = undefined;
-      this.#schedule = undefined;
-      const errors = result?.issues.map(sceneIssueText) ?? [this.#props.missingSpecLabel];
+  #prepare(raw: string | undefined, replace: boolean, requestedLocale: string): void {
+    const source = this.#source;
+    if (raw === undefined) {
+      this.#pending = undefined;
+      this.#accept([this.#props.missingSpecLabel], replace);
+    } else if (typeof source !== 'function') {
+      const result = validateScene<Data>(source.descriptor, raw, requestedLocale);
+      this.#accept(
+        result.ok
+          ? {
+              locale: requestedLocale,
+              scenes: [{ definition: source, scene: { ...result.value, transition: 'cut' } }],
+            }
+          : result.issues.map(sceneIssueText),
+        replace,
+      );
+    } else {
+      const pending: { ready?: Promise<void> } = {};
+      this.#pending = pending;
+      if (replace) {
+        this.#clearView();
+        this.#root.replaceChildren();
+      }
+      const locale = (preferred?: string) =>
+        sceneLocale(this.host, this.#props.locale ?? preferred);
+      const apply = (input: PreparedInput<Data>) => {
+        if (this.#pending !== pending) return;
+        this.#pending = undefined;
+        // A script or prop can change before the scheduled observer refresh.
+        if (raw !== readSpec(this.host, this.#props.spec)) {
+          this.#inputReady = false;
+          this.inputsChanged();
+          return;
+        }
+        this.#accept(input, replace);
+        this.#refresh();
+      };
+      pending.ready = source(raw, locale).then(apply, () => {
+        apply([]);
+      });
+    }
+  }
+
+  #clearView(): void {
+    this.#clock = undefined;
+    this.#view = undefined;
+    this.#piece = undefined;
+    this.#schedule = undefined;
+    this.#timeline = undefined;
+    this.#fontObserver?.disconnect();
+    this.#stages.clear();
+    this.#makeStage = undefined;
+  }
+
+  #accept(input: PreparedInput<Data>, replace: boolean): void {
+    if (!isPiece(input)) {
+      this.#clearView();
       const doc = this.host.ownerDocument;
       const alert = element(doc, 'div', { role: 'alert', class: 'error' });
       const heading = element(doc, 'strong', {});
       heading.textContent = this.#props.errorLabel;
       const list = element(doc, 'ul', {});
-      for (const message of errors) {
+      for (const message of input) {
         const row = element(doc, 'li', {});
         row.textContent = message;
         list.append(row);
       }
-      alert.append(heading, list);
+      alert.append(heading);
+      if (input.length) alert.append(list);
       this.#root.replaceChildren(alert);
       return;
     }
-    const { data, say } = result.value;
-    this.#data = data;
-    this.#say = say;
-    this.#schedule = sceneSchedule(this.#definition.descriptor, data);
-    if (!replace && this.#clock) return;
-    this.#clock = new PlayerClock(this.#schedule, playbackTiming(1, 1.4));
-    if (this.#props.autoplay) this.#clock.play();
-    this.#buildKey = '';
-    this.#paintKey = '';
+    if (replace) this.#clearView();
+    this.#piece = input;
+    this.#locale = input.locale;
+    this.#number = new Intl.NumberFormat(input.locale);
+    this.#themeDirty = true;
+    this.#controlsDirty = true;
+  }
+
+  #mountView(storyboard: boolean): void {
+    this.#storyboard = storyboard;
+    this.#stages.clear();
+    this.#clock = undefined;
+    this.#lastScene = -1;
+    this.#initialCue = !storyboard;
+    this.#themeDirty = true;
+    this.#controlsDirty = true;
+    this.#storyDirty = true;
     const doc = this.host.ownerDocument;
-    const svg = doc.createElementNS(namespace, 'svg');
-    svg.classList.add('stage');
-    svg.setAttribute('part', 'stage');
-    svg.setAttribute('role', 'img');
-    svg.addEventListener('click', () => {
-      if (this.#props.controls) this.#toggle();
-    });
+    const layers = element(doc, 'div', { class: storyboard ? 'storyboard' : 'scene-layers' });
     const caption = element(doc, 'div', {
       class: 'caption',
       part: 'caption',
@@ -309,17 +414,51 @@ export class ScenePlayer<Data> {
     fontProbe.textContent = 'Hamburgefontsiv 0123456789';
     const fontClip = element(doc, 'span', { class: 'font-probe-clip' });
     fontClip.append(fontProbe);
-    this.#view = { svg, caption, controls, fontProbe };
-    this.#root.replaceChildren(svg, caption, controls, fontClip);
+    const title = this.#piece?.title;
+    const container =
+      title === undefined ? this.#root : element(doc, 'section', { 'aria-label': title });
+    this.#view = { layers, caption, controls, fontProbe };
+    if (container !== this.#root) {
+      const header = element(doc, 'header', { class: 'piece-header' });
+      const name = element(doc, 'strong', {});
+      name.textContent = title ?? '';
+      header.append(name);
+      if (!storyboard) {
+        const position = element(doc, 'span', {
+          'aria-live': 'polite',
+          'aria-atomic': 'true',
+          part: 'scene-position',
+        });
+        this.#view.position = position;
+        header.append(position);
+      }
+      container.append(header);
+      this.#root.replaceChildren(container);
+    } else container.replaceChildren();
+    container.append(layers);
+    if (!storyboard) {
+      container.append(caption, controls);
+      layers.addEventListener('click', () => {
+        if (this.#props.controls) this.#toggle();
+      });
+    }
+    container.append(fontClip);
     this.#watchFont(fontProbe);
+  }
+
+  #svg(): SVGSVGElement {
+    const svg = this.host.ownerDocument.createElementNS(namespace, 'svg');
+    svg.classList.add('stage');
+    svg.setAttribute('part', 'stage');
+    svg.setAttribute('role', 'img');
+    return svg;
   }
 
   #build(): void {
     const view = this.#view;
-    const data = this.#data;
-    const schedule = this.#schedule;
-    const clock = this.#clock;
-    if (!view || data === undefined || !schedule || !clock) return;
+    const piece = this.#piece;
+    const first = piece?.scenes[0];
+    if (!view || !piece || !first) return;
     const win = this.host.ownerDocument.defaultView;
     if (!win) return;
     const computed = win.getComputedStyle(this.host);
@@ -345,7 +484,36 @@ export class ScenePlayer<Data> {
       number('tempo', 1, 'motion-narrative-tempo'),
       number('hold', 1.4, 'motion-narrative-hold'),
     );
-    clock.configure(timing);
+    if (!this.#storyboard) {
+      const isPiece = piece.title !== undefined;
+      const rawFade = setting('transition', 'motion-narrative-transition');
+      const duration = Number.parseFloat(rawFade);
+      const fade = rawFade.endsWith('ms') ? duration / 1000 : duration;
+      const timingKey = JSON.stringify([timing.hold, fade]);
+      if (isPiece && (!this.#timeline || this.#timingKey !== timingKey)) {
+        this.#timeline = explainerTimeline(
+          piece.scenes.map(({ definition, scene }) => ({
+            descriptor: definition.descriptor,
+            scene,
+          })),
+          timing.hold,
+          fade >= 0 && fade <= 10 ? fade : 0.45,
+        );
+        this.#timingKey = timingKey;
+        this.#controlsDirty = true;
+      }
+      const schedule =
+        this.#timeline?.schedule ??
+        this.#schedule ??
+        sceneSchedule(first.definition.descriptor, first.scene.data);
+      this.#schedule = schedule;
+      const clockTiming = isPiece ? { tempo: timing.tempo, hold: 0 } : timing;
+      if (!this.#clock) {
+        this.#clock = new PlayerClock(schedule, clockTiming);
+        if (this.#props.autoplay) this.#clock.play();
+      } else this.#clock.configure(clockTiming, schedule);
+      if (this.#controlsDirty) this.#makeControls(view, schedule);
+    }
     this.#reduced =
       this.#props.motion === 'reduced' ||
       (this.#props.motion !== 'full' && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -379,28 +547,30 @@ export class ScenePlayer<Data> {
       noteWeight,
       dim,
     ]);
-    if (buildKey !== this.#buildKey || this.#fontDirty) {
-      this.#stage = new Stage(view.svg, this.#definition, data, {
-        locale: this.#locale,
-        direction,
-        fontScale,
-        radiusScale,
-        rise,
-        dim,
-        contrastLimit: sceneContrastLimit(view.svg),
-        labelSize,
-        detailSize,
-        labelWeight,
-        noteWeight,
-        ease: sceneEase(easing),
-        measureText: textMeasurer(view.svg, direction),
-      });
-      this.#paintKey = '';
+    if (!this.#makeStage || buildKey !== this.#buildKey || this.#fontDirty) {
+      this.#makeStage = (svg, { definition, scene }) =>
+        new Stage(svg, definition, scene.data, {
+          locale: this.#locale,
+          direction,
+          fontScale,
+          radiusScale,
+          rise,
+          dim,
+          contrastLimit: sceneContrastLimit(svg),
+          labelSize,
+          detailSize,
+          labelWeight,
+          noteWeight,
+          ease: sceneEase(easing),
+          measureText: textMeasurer(svg, direction),
+        });
+      this.#stages.clear();
+      view.layers.replaceChildren();
+      this.#storyDirty = true;
       this.#buildKey = buildKey;
       this.#fontWidth = view.fontProbe.offsetWidth;
     }
-    view.svg.setAttribute('aria-label', this.#props.stageLabel);
-    if (this.#controlsDirty) this.#makeControls(view, schedule);
+    if (this.#controlsDirty) this.#storyDirty = true;
     this.#themeDirty = false;
     this.#fontDirty = false;
     this.#controlsDirty = false;
@@ -410,7 +580,6 @@ export class ScenePlayer<Data> {
     const doc = this.host.ownerDocument;
     view.controls.replaceChildren();
     view.controls.hidden = !this.#props.controls;
-    view.svg.toggleAttribute('data-playable', this.#props.controls);
     view.controls.setAttribute('aria-label', this.#props.controlsLabel);
     if (!this.#props.controls) {
       delete view.playButton;
@@ -429,9 +598,8 @@ export class ScenePlayer<Data> {
       role: 'group',
       'aria-label': this.#props.stepsLabel,
     });
-    const number = new Intl.NumberFormat(this.#locale);
     const stepButtons = schedule.steps.map((_, index) =>
-      button(this.#props.stepLabel.replace('{step}', number.format(index + 1)), () => {
+      button(this.#props.stepLabel.replace('{step}', this.#number.format(index + 1)), () => {
         this.goToStep(index);
       }),
     );
@@ -466,39 +634,139 @@ export class ScenePlayer<Data> {
     else this.play();
   }
 
-  #paint(time: number, index: number): void {
+  #numberedScene(index: number, count: number): string {
+    return (this.#props.sceneLabel ?? '')
+      .replaceAll('{scene}', this.#number.format(index + 1))
+      .replaceAll('{total}', this.#number.format(count));
+  }
+
+  #showStoryboard(): void {
     const view = this.#view;
-    const schedule = this.#schedule;
-    if (!view || !schedule) return;
-    const frame = this.#reduced ? stepEnd(schedule, index) : time;
-    const paint = String(frame);
-    if (paint !== this.#paintKey) {
-      this.#stage?.render(frame);
-      this.#paintKey = paint;
+    const piece = this.#piece;
+    if (!view || !piece || !this.#makeStage || !this.#storyDirty) return;
+    this.#storyDirty = false;
+    const doc = this.host.ownerDocument;
+    view.layers.replaceChildren();
+    piece.scenes.forEach((entry, index) => {
+      const group = piece.title === undefined ? view.layers : element(doc, 'section', {});
+      if (group !== view.layers) {
+        const position = element(doc, 'div', { part: 'scene-position' });
+        position.textContent = this.#numberedScene(index, piece.scenes.length);
+        group.setAttribute('aria-label', position.textContent);
+        group.append(position);
+        view.layers.append(group);
+      }
+      storyboardFrames(entry.definition, entry.scene.data, entry.scene.say).forEach(
+        ({ time, say }, step) => {
+          const figure = element(doc, 'figure', { class: 'storyboard-frame', part: 'frame' });
+          const svg = this.#svg();
+          svg.setAttribute(
+            'aria-label',
+            this.#props.stepLabel.replace('{step}', this.#number.format(step + 1)),
+          );
+          const caption = element(doc, 'figcaption', { class: 'caption', part: 'caption' });
+          caption.textContent = say;
+          figure.append(svg, caption);
+          group.append(figure);
+          this.#makeStage?.(svg, entry).render(time);
+        },
+      );
+    });
+  }
+
+  #paintStage(index: number, time: number, outgoing: boolean, progress: number): void {
+    const view = this.#view;
+    const entry = this.#piece?.scenes[index];
+    if (!view || !entry || !this.#makeStage) return;
+    let paint = this.#stages.get(index);
+    if (!paint) {
+      const svg = this.#svg();
+      if (outgoing) view.layers.prepend(svg);
+      else view.layers.append(svg);
+      paint = { svg, stage: this.#makeStage(svg, entry), time: -1 };
+      this.#stages.set(index, paint);
     }
-    const say = this.#say[index] ?? '';
+    const { svg, stage } = paint;
+    svg.toggleAttribute('data-outgoing', outgoing);
+    if (outgoing) svg.setAttribute('aria-hidden', 'true');
+    else svg.removeAttribute('aria-hidden');
+    const label =
+      this.#piece?.title === undefined
+        ? this.#props.stageLabel
+        : this.#props.stageLabel || entry.definition.descriptor.name;
+    svg.setAttribute('aria-label', label);
+    if (!outgoing && svg !== view.layers.lastElementChild) view.layers.append(svg);
+    svg.toggleAttribute('data-playable', this.#props.controls);
+    // Keep an opaque outgoing layer underneath the incoming layer. Compositing
+    // the incoming layer at progress gives a complementary mix over the stage.
+    const opacity = String(progress);
+    if (svg.style.opacity !== opacity) svg.style.opacity = opacity;
+    if (time !== paint.time) {
+      stage.render(time);
+      paint.time = time;
+    }
+  }
+
+  #paint(time: number, index: number): number {
+    const view = this.#view;
+    const piece = this.#piece;
+    const schedule = this.#schedule;
+    if (!view || !piece || !schedule) return 0;
+    const sample = this.#timeline?.sample(time, index) ?? { scene: 0, time, progress: 1 };
+    const interval = this.#timeline?.scenes[sample.scene];
+    const localIndex = index - (interval?.firstStep ?? 0);
+    const frame = this.#reduced ? stepEnd(interval?.schedule ?? schedule, localIndex) : sample.time;
+    const outgoing = !this.#reduced && sample.progress < 1 ? sample.scene - 1 : -1;
+    for (const [key, { svg }] of this.#stages) {
+      if (key === sample.scene || key === outgoing) continue;
+      svg.remove();
+      this.#stages.delete(key);
+    }
+    const previous = this.#timeline?.scenes[outgoing];
+    if (previous) this.#paintStage(outgoing, previous.duration, true, 1);
+    this.#paintStage(sample.scene, frame, false, previous ? sample.progress : 1);
+    const say = piece.scenes[sample.scene]?.scene.say[localIndex] ?? '';
     if (view.caption.textContent !== say) view.caption.textContent = say;
+    if (view.position) {
+      const position = this.#numberedScene(sample.scene, piece.scenes.length);
+      if (view.position.textContent !== position) view.position.textContent = position;
+    }
     view.stepButtons?.forEach((button, step) => {
       if (step === index) button.setAttribute('aria-current', 'step');
       else button.removeAttribute('aria-current');
     });
     if (view.timeline) view.timeline.valueAsNumber = time;
+    return sample.scene;
   }
 
   #present(steps: readonly number[]): void {
     const clock = this.#clock;
     if (!clock) return;
     const { time, index, playing } = clock.frame();
-    this.#paint(time, index);
     const button = this.#view?.playButton;
     const label = playing ? this.#props.pauseLabel : this.#props.playLabel;
     if (button && button.textContent !== label) button.textContent = label;
+    const announce = (scene: number) => {
+      if (this.#lastScene === scene) return;
+      this.#lastScene = scene;
+      const type = this.#piece?.scenes[scene]?.scene.type;
+      if (type !== undefined) this.#events.scene?.({ index: scene, type });
+    };
     for (const entered of steps) {
-      // A stalled display can cross several very short authored cues at once.
-      if (entered !== index) this.#paint(this.#schedule?.steps[entered]?.[0] ?? time, entered);
-      else this.#paint(time, index);
-      this.#events.step({ index: entered, say: this.#say[entered] ?? '' });
-      if (clock !== this.#clock) break;
+      const scene = this.#paint(
+        entered === index ? time : (this.#schedule?.steps[entered]?.[0] ?? time),
+        entered,
+      );
+      announce(scene);
+      if (clock !== this.#clock) return;
+      const firstStep = this.#timeline?.scenes[scene]?.firstStep ?? 0;
+      const localIndex = entered - firstStep;
+      this.#events.step({
+        index: localIndex,
+        say: this.#piece?.scenes[scene]?.scene.say[localIndex] ?? '',
+      });
+      if (clock !== this.#clock) return;
     }
+    if (steps.at(-1) !== index) announce(this.#paint(time, index));
   }
 }
