@@ -1,0 +1,79 @@
+{
+  "$comment": "",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "What keeps repeating, and what improves each lap?",
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "lap": {
+          "allOf": [
+            {
+              "pattern": "\\S"
+            },
+            {
+              "pattern": "\\{n\\}"
+            }
+          ],
+          "maxLength": 60,
+          "minLength": 1,
+          "type": "string"
+        },
+        "metric": {
+          "maxLength": 60,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "note": {
+          "maxLength": 60,
+          "type": "string"
+        },
+        "stages": {
+          "items": {
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 6,
+          "minItems": 2,
+          "type": "array"
+        },
+        "value": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "stages",
+        "metric",
+        "value",
+        "lap"
+      ],
+      "type": "object"
+    },
+    "say": {
+      "items": {
+        "maxLength": 280,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "maxItems": 4,
+      "minItems": 4,
+      "type": "array"
+    },
+    "type": {
+      "const": "cycle"
+    }
+  },
+  "required": [
+    "type",
+    "data",
+    "say"
+  ],
+  "title": "Cycle",
+  "type": "object"
+}

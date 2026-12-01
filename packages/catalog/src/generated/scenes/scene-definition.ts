@@ -44,6 +44,7 @@ export type SceneRule = {
 } & (
   | { readonly kind: 'list-length-offset'; readonly offset: number }
   | { readonly kind: 'word-index' }
+  | { readonly kind: 'nonincreasing' }
 );
 
 /** Serializable description of a scene that is safe to consume without the SVG engine. */
@@ -177,12 +178,16 @@ export function assertSceneDescriptor(descriptor: SceneDescriptor): void {
   for (const rule of descriptor.rules ?? []) {
     const source = fieldAt(descriptor.fields, rule.source);
     const target = fieldAt(descriptor.fields, rule.path);
-    if (
+    const numericItem =
+      target?.kind === 'list' && target.item.kind === 'object'
+        ? fieldAt(target.item.fields, rule.source)
+        : undefined;
+    const valid =
       rule.kind === 'list-length-offset'
-        ? source?.kind !== 'list' || target?.kind !== 'list' || !Number.isInteger(rule.offset)
-        : source?.kind !== 'text' || target?.kind !== 'integer'
-    ) {
-      throw new Error(`Invalid operands for ${rule.code}`);
-    }
+        ? source?.kind === 'list' && target?.kind === 'list' && Number.isInteger(rule.offset)
+        : rule.kind === 'word-index'
+          ? source?.kind === 'text' && target?.kind === 'integer'
+          : numericItem?.kind === 'number' || numericItem?.kind === 'integer';
+    if (!valid) throw new Error(`Invalid operands for ${rule.code}`);
   }
 }

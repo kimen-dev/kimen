@@ -1,0 +1,62 @@
+---
+title: ki-scene-funnel
+description: Show two to six successive counts and where the largest absolute drop occurs.
+---
+
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Show two to six successive counts and where the largest absolute drop occurs. Use Part–whole for unordered shares, or Flow volume when branches split and join.
+
+Use nonnegative counts in descending or equal order. Supply one formatted drop between adjacent stages and a closing narration line. At six stages, describe the last two in one line.
+
+<Demo layout="block" code={`<ki-scene-funnel autoplay="false" motion="reduced">
+  <script type="application/json">
+    {
+      "type": "funnel",
+      "data": {
+        "stages": [
+          {
+            "label": "Visits",
+            "value": 10000
+          },
+          {
+            "label": "Sign-ups",
+            "value": 2400
+          },
+          {
+            "label": "Active",
+            "value": 900
+          },
+          {
+            "label": "Paying",
+            "value": 180
+          }
+        ],
+        "drops": [
+          "−76%",
+          "−63%",
+          "−80%"
+        ],
+        "note": "Sample data"
+      },
+      "say": [
+        "Ten thousand visits come in at the top.",
+        "2,400 sign up...",
+        "...900 become active...",
+        "...and 180 pay.",
+        "The biggest loss, in people, is the first step."
+      ]
+    }
+  </script>
+</ki-scene-funnel>`} />
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-scene-funnel';
+
+defineCustomElement();
+```
+
+Pass the JSON through the `spec` property or the direct script shown above.
+Use `motion="reduced"` for held step ends. Set `--ki-scene-mark` on
+`::part(b0)` to change the fill of that part.

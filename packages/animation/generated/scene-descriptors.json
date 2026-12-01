@@ -1,6 +1,1653 @@
 [
   {
     "descriptor": {
+      "avoid": "For an ordered procedure or a ring of repeated stages.",
+      "family": "mechanisms",
+      "fields": {
+        "causes": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true,
+            "required": true,
+            "target": {
+              "pattern": "n{i}",
+              "slot": "label"
+            }
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        },
+        "feedback": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "rt",
+            "slot": "label"
+          }
+        },
+        "links": {
+          "item": {
+            "enum": [
+              "+",
+              "−"
+            ],
+            "kind": "text",
+            "target": {
+              "pattern": "p{i}",
+              "slot": "text"
+            }
+          },
+          "kind": "list",
+          "max": 5,
+          "min": 1,
+          "required": true
+        },
+        "loop": {
+          "enum": [
+            "R",
+            "B"
+          ],
+          "kind": "text",
+          "required": true,
+          "target": {
+            "pattern": "r",
+            "slot": "label"
+          }
+        },
+        "loopLabel": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "rt-label",
+            "slot": "text"
+          }
+        }
+      },
+      "id": "causal-chain",
+      "name": "Cause and effect",
+      "parts": [
+        {
+          "list": "causes",
+          "pattern": "n{i}"
+        },
+        {
+          "list": "causes",
+          "offset": -1,
+          "pattern": "a{i}"
+        },
+        {
+          "list": "links",
+          "pattern": "p{i}"
+        },
+        {
+          "pattern": "rt"
+        },
+        {
+          "pattern": "l1"
+        },
+        {
+          "pattern": "l2"
+        },
+        {
+          "pattern": "r"
+        },
+        {
+          "pattern": "rt-label"
+        },
+        {
+          "pattern": "lp"
+        },
+        {
+          "pattern": "feedback-0"
+        },
+        {
+          "pattern": "feedback-1"
+        },
+        {
+          "pattern": "feedback-2"
+        },
+        {
+          "pattern": "feedback-3"
+        },
+        {
+          "pattern": "feedback-4"
+        }
+      ],
+      "question": "Why does it happen?",
+      "rules": [
+        {
+          "code": "link-count",
+          "kind": "list-length-offset",
+          "message": "needs one sign between each pair of causes",
+          "offset": -1,
+          "path": "links",
+          "source": "causes"
+        }
+      ],
+      "schedule": {
+        "profile": {
+          "duration": 10.4,
+          "steps": [
+            [
+              0,
+              "A chain of causes."
+            ],
+            [
+              2.2,
+              "More users make more requests, which fill the queue..."
+            ],
+            [
+              5,
+              "...and latency goes up."
+            ],
+            [
+              7.4,
+              "If users retry, the effect feeds itself: it is a loop."
+            ]
+          ]
+        }
+      },
+      "use": "To explain signed causal relationships and reinforcing or balancing feedback."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "causes": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    },
+                    "links": {
+                      "maxItems": 1,
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "causes": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    },
+                    "links": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "causes": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    },
+                    "links": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "causes": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    },
+                    "links": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "causes": {
+                      "maxItems": 6,
+                      "minItems": 6
+                    },
+                    "links": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Why does it happen?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "causes": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            },
+            "feedback": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "links": {
+              "items": {
+                "enum": [
+                  "+",
+                  "−"
+                ],
+                "type": "string"
+              },
+              "maxItems": 5,
+              "minItems": 1,
+              "type": "array"
+            },
+            "loop": {
+              "enum": [
+                "R",
+                "B"
+              ],
+              "type": "string"
+            },
+            "loopLabel": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "causes",
+            "links",
+            "feedback",
+            "loop",
+            "loopLabel"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
+        "type": {
+          "const": "causal-chain"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Cause and effect",
+      "type": "object"
+    },
+    "tag": "ki-scene-causal-chain"
+  },
+  {
+    "descriptor": {
+      "avoid": "For a sequence that ends or for feedback between causes.",
+      "family": "mechanisms",
+      "fields": {
+        "lap": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "lap",
+            "slot": "number"
+          },
+          "template": "{n}"
+        },
+        "metric": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "ml",
+            "slot": "text"
+          }
+        },
+        "note": {
+          "kind": "text",
+          "max": 60,
+          "target": {
+            "pattern": "note",
+            "slot": "text"
+          }
+        },
+        "stages": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true,
+            "required": true,
+            "target": {
+              "pattern": "n{i}",
+              "slot": "label"
+            }
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        },
+        "value": {
+          "kind": "number",
+          "max": 100,
+          "min": 0,
+          "required": true,
+          "target": {
+            "pattern": "mv",
+            "slot": "number"
+          }
+        }
+      },
+      "id": "cycle",
+      "name": "Cycle",
+      "parts": [
+        {
+          "list": "stages",
+          "pattern": "n{i}"
+        },
+        {
+          "pattern": "ring"
+        },
+        {
+          "pattern": "ml"
+        },
+        {
+          "pattern": "mv"
+        },
+        {
+          "pattern": "lap"
+        },
+        {
+          "pattern": "note"
+        },
+        {
+          "pattern": "tk"
+        }
+      ],
+      "question": "What keeps repeating, and what improves each lap?",
+      "schedule": {
+        "profile": {
+          "duration": 10,
+          "steps": [
+            [
+              0,
+              "Four stages in a ring."
+            ],
+            [
+              2.2,
+              "The model goes round once..."
+            ],
+            [
+              5.2,
+              "...and again; each lap improves the result."
+            ],
+            [
+              8.2,
+              "The cycle repeats until the result is good enough."
+            ]
+          ]
+        }
+      },
+      "use": "To show a ring of repeated stages and a metric that improves over two laps."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "What keeps repeating, and what improves each lap?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "lap": {
+              "allOf": [
+                {
+                  "pattern": "\\S"
+                },
+                {
+                  "pattern": "\\{n\\}"
+                }
+              ],
+              "maxLength": 60,
+              "minLength": 1,
+              "type": "string"
+            },
+            "metric": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "note": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "stages": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            },
+            "value": {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "stages",
+            "metric",
+            "value",
+            "lap"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
+        "type": {
+          "const": "cycle"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Cycle",
+      "type": "object"
+    },
+    "tag": "ki-scene-cycle"
+  },
+  {
+    "descriptor": {
+      "avoid": "For a single actor progressing through steps or an exchange with arbitrary routes.",
+      "family": "mechanisms",
+      "fields": {
+        "actors": {
+          "item": {
+            "fields": {
+              "label": {
+                "kind": "text",
+                "max": 60,
+                "min": 1,
+                "nonblank": true,
+                "required": true,
+                "target": {
+                  "pattern": "a{i}",
+                  "slot": "label"
+                }
+              },
+              "note": {
+                "kind": "text",
+                "max": 60,
+                "target": {
+                  "pattern": "a{i}",
+                  "slot": "note"
+                }
+              }
+            },
+            "kind": "object"
+          },
+          "kind": "list",
+          "max": 3,
+          "min": 2,
+          "required": true
+        },
+        "messages": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true,
+            "required": true
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        }
+      },
+      "id": "exchange",
+      "name": "Exchange",
+      "parts": [
+        {
+          "list": "actors",
+          "pattern": "a{i}"
+        },
+        {
+          "list": "actors",
+          "pattern": "v{i}"
+        },
+        {
+          "pattern": "m1"
+        },
+        {
+          "pattern": "m1t"
+        },
+        {
+          "pattern": "m2"
+        },
+        {
+          "pattern": "m2t"
+        },
+        {
+          "pattern": "m3"
+        },
+        {
+          "pattern": "m3t"
+        },
+        {
+          "pattern": "m4"
+        },
+        {
+          "pattern": "m4t"
+        },
+        {
+          "pattern": "m5"
+        },
+        {
+          "pattern": "m5t"
+        },
+        {
+          "pattern": "m6"
+        },
+        {
+          "pattern": "m6t"
+        },
+        {
+          "pattern": "tk"
+        }
+      ],
+      "question": "Who sends what to whom, and in what order?",
+      "schedule": {
+        "list": "messages",
+        "profiles": {
+          "2": {
+            "duration": 6.4,
+            "steps": [
+              [
+                0,
+                "Introduce the actors."
+              ],
+              [
+                2.2,
+                "Follow the next message."
+              ],
+              [
+                4.4,
+                "Follow the next message."
+              ]
+            ]
+          },
+          "3": {
+            "duration": 8.8,
+            "steps": [
+              [
+                0,
+                "Three actors: you, the app and the authorization server."
+              ],
+              [
+                2.2,
+                "The app never asks for your password: it sends you to the server."
+              ],
+              [
+                4.4,
+                "Only there do you sign in."
+              ],
+              [
+                6.4,
+                "In the end, the app gets a token with limited permissions."
+              ]
+            ]
+          },
+          "4": {
+            "duration": 9.4,
+            "steps": [
+              [
+                0,
+                "Introduce the actors."
+              ],
+              [
+                2.2,
+                "Follow the next message."
+              ],
+              [
+                4,
+                "Follow the next message."
+              ],
+              [
+                5.8,
+                "Follow the next message."
+              ],
+              [
+                7.6,
+                "Follow the next message."
+              ]
+            ]
+          },
+          "5": {
+            "duration": 10.2,
+            "steps": [
+              [
+                0,
+                "Introduce the actors."
+              ],
+              [
+                1.9,
+                "Follow the next message."
+              ],
+              [
+                3.5,
+                "Follow the next message."
+              ],
+              [
+                5.1,
+                "Follow the next message."
+              ],
+              [
+                6.7,
+                "Follow the next message."
+              ],
+              [
+                8.3,
+                "The exchange closes with its final messages."
+              ]
+            ]
+          },
+          "6": {
+            "duration": 10.8,
+            "steps": [
+              [
+                0,
+                "Introduce the actors."
+              ],
+              [
+                1.9,
+                "Follow the next message."
+              ],
+              [
+                3.5,
+                "Follow the next message."
+              ],
+              [
+                5.1,
+                "Follow the next message."
+              ],
+              [
+                6.7,
+                "Follow the next message."
+              ],
+              [
+                8.3,
+                "The exchange closes with its final messages."
+              ]
+            ]
+          }
+        }
+      },
+      "use": "To narrate messages between two or three actors along fixed lifelines."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "messages": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 3,
+                  "minItems": 3
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "messages": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "messages": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 5,
+                  "minItems": 5
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "messages": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 6,
+                  "minItems": 6
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "messages": {
+                      "maxItems": 6,
+                      "minItems": 6
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 6,
+                  "minItems": 6
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Who sends what to whom, and in what order?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "actors": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "note": {
+                    "maxLength": 60,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "label"
+                ],
+                "type": "object"
+              },
+              "maxItems": 3,
+              "minItems": 2,
+              "type": "array"
+            },
+            "messages": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "actors",
+            "messages"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "const": "exchange"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Exchange",
+      "type": "object"
+    },
+    "tag": "ki-scene-exchange"
+  },
+  {
+    "descriptor": {
+      "avoid": "For a sequence with no decisions or a system with several states.",
+      "family": "mechanisms",
+      "fields": {
+        "decision": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "d",
+            "slot": "label"
+          }
+        },
+        "fix": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "c",
+            "slot": "label"
+          }
+        },
+        "noLabel": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "no",
+            "slot": "text"
+          }
+        },
+        "start": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "o",
+            "slot": "label"
+          }
+        },
+        "yes": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true,
+            "required": true
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        },
+        "yesLabel": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "ys",
+            "slot": "text"
+          }
+        }
+      },
+      "id": "flow",
+      "name": "Flow with decisions",
+      "parts": [
+        {
+          "pattern": "o"
+        },
+        {
+          "pattern": "d"
+        },
+        {
+          "pattern": "r"
+        },
+        {
+          "pattern": "f"
+        },
+        {
+          "pattern": "c"
+        },
+        {
+          "pattern": "a1"
+        },
+        {
+          "pattern": "a2"
+        },
+        {
+          "pattern": "a3"
+        },
+        {
+          "pattern": "a4"
+        },
+        {
+          "pattern": "a5"
+        },
+        {
+          "pattern": "ys"
+        },
+        {
+          "pattern": "no"
+        },
+        {
+          "pattern": "p1"
+        },
+        {
+          "pattern": "pn"
+        },
+        {
+          "pattern": "py"
+        },
+        {
+          "pattern": "tk"
+        },
+        {
+          "list": "yes",
+          "offset": -2,
+          "pattern": "y{i}"
+        },
+        {
+          "list": "yes",
+          "offset": -2,
+          "pattern": "ya{i}"
+        }
+      ],
+      "question": "What happens in each case?",
+      "schedule": {
+        "profile": {
+          "duration": 9.4,
+          "steps": [
+            [
+              0,
+              "A flow with one decision."
+            ],
+            [
+              2.2,
+              "The pull request reaches the decision: do the tests pass?"
+            ],
+            [
+              4,
+              "If not, it gets fixed and starts again."
+            ],
+            [
+              6.6,
+              "When they pass, it goes to review and gets merged."
+            ]
+          ]
+        }
+      },
+      "use": "To show one yes/no decision, a path forward, and a correction that returns to the start."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "What happens in each case?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "decision": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "fix": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "noLabel": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "start": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "yes": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            },
+            "yesLabel": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "start",
+            "decision",
+            "yes",
+            "fix",
+            "yesLabel",
+            "noLabel"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
+        "type": {
+          "const": "flow"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Flow with decisions",
+      "type": "object"
+    },
+    "tag": "ki-scene-flow"
+  },
+  {
+    "descriptor": {
+      "avoid": "For unordered shares or for flows that split and join.",
+      "family": "mechanisms",
+      "fields": {
+        "drops": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true,
+            "required": true,
+            "target": {
+              "pattern": "l{i}",
+              "slot": "text"
+            }
+          },
+          "kind": "list",
+          "max": 5,
+          "min": 1,
+          "required": true
+        },
+        "note": {
+          "kind": "text",
+          "max": 60,
+          "target": {
+            "pattern": "note",
+            "slot": "text"
+          }
+        },
+        "stages": {
+          "item": {
+            "fields": {
+              "label": {
+                "kind": "text",
+                "max": 60,
+                "min": 1,
+                "nonblank": true,
+                "required": true,
+                "target": {
+                  "pattern": "t{i}",
+                  "slot": "text"
+                }
+              },
+              "value": {
+                "kind": "number",
+                "min": 0,
+                "required": true,
+                "target": {
+                  "pattern": "v{i}",
+                  "slot": "number"
+                }
+              }
+            },
+            "kind": "object"
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        }
+      },
+      "id": "funnel",
+      "name": "Funnel",
+      "parts": [
+        {
+          "list": "stages",
+          "pattern": "t{i}"
+        },
+        {
+          "list": "stages",
+          "pattern": "b{i}"
+        },
+        {
+          "list": "stages",
+          "pattern": "v{i}"
+        },
+        {
+          "list": "drops",
+          "pattern": "l{i}"
+        },
+        {
+          "pattern": "note"
+        }
+      ],
+      "question": "Where is it lost along the way?",
+      "rules": [
+        {
+          "code": "drop-count",
+          "kind": "list-length-offset",
+          "message": "needs one drop label between each pair of stages",
+          "offset": -1,
+          "path": "drops",
+          "source": "stages"
+        },
+        {
+          "code": "stage-order",
+          "kind": "nonincreasing",
+          "message": "must not exceed the previous stage count",
+          "path": "stages",
+          "source": "value"
+        }
+      ],
+      "schedule": {
+        "list": "stages",
+        "profiles": {
+          "2": {
+            "duration": 6,
+            "steps": [
+              [
+                0,
+                "The first group enters the funnel."
+              ],
+              [
+                2,
+                "See how many remain."
+              ],
+              [
+                4,
+                "Compare the largest loss in absolute terms."
+              ]
+            ]
+          },
+          "3": {
+            "duration": 7.4,
+            "steps": [
+              [
+                0,
+                "The first group enters the funnel."
+              ],
+              [
+                1.8,
+                "See how many remain."
+              ],
+              [
+                3.6,
+                "See how many remain."
+              ],
+              [
+                5.4,
+                "Compare the largest loss in absolute terms."
+              ]
+            ]
+          },
+          "4": {
+            "duration": 9.2,
+            "steps": [
+              [
+                0,
+                "Ten thousand visits come in at the top."
+              ],
+              [
+                1.8,
+                "2,400 sign up..."
+              ],
+              [
+                3.6,
+                "...900 become active..."
+              ],
+              [
+                5.4,
+                "...and 180 pay."
+              ],
+              [
+                7.2,
+                "The biggest loss, in people, is the first step."
+              ]
+            ]
+          },
+          "5": {
+            "duration": 10.4,
+            "steps": [
+              [
+                0,
+                "The first group enters the funnel."
+              ],
+              [
+                1.7,
+                "See how many remain."
+              ],
+              [
+                3.4,
+                "See how many remain."
+              ],
+              [
+                5.1,
+                "See how many remain."
+              ],
+              [
+                6.8,
+                "See how many remain."
+              ],
+              [
+                8.5,
+                "Compare the largest loss in absolute terms."
+              ]
+            ]
+          },
+          "6": {
+            "duration": 10.8,
+            "steps": [
+              [
+                0,
+                "The first group enters the funnel."
+              ],
+              [
+                1.7,
+                "See how many remain."
+              ],
+              [
+                3.4,
+                "See how many remain."
+              ],
+              [
+                5.1,
+                "See how many remain."
+              ],
+              [
+                6.8,
+                "See how many remain."
+              ],
+              [
+                8.9,
+                "Compare the largest loss in absolute terms."
+              ]
+            ]
+          }
+        }
+      },
+      "use": "To show how many remain at each successive stage and where the largest loss occurs."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "stage-order: data.stages must not exceed the previous stage count",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "stages": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 3,
+                  "minItems": 3
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "stages": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "stages": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 5,
+                  "minItems": 5
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "stages": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 6,
+                  "minItems": 6
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "stages": {
+                      "maxItems": 6,
+                      "minItems": 6
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 6,
+                  "minItems": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "drops": {
+                      "maxItems": 1,
+                      "minItems": 1
+                    },
+                    "stages": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "drops": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    },
+                    "stages": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "drops": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    },
+                    "stages": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "drops": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    },
+                    "stages": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "drops": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    },
+                    "stages": {
+                      "maxItems": 6,
+                      "minItems": 6
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Where is it lost along the way?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "drops": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 5,
+              "minItems": 1,
+              "type": "array"
+            },
+            "note": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "stages": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "value": {
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "label",
+                  "value"
+                ],
+                "type": "object"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "stages",
+            "drops"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "const": "funnel"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Funnel",
+      "type": "object"
+    },
+    "tag": "ki-scene-funnel"
+  },
+  {
+    "descriptor": {
       "avoid": "For branching, concurrent or cyclic relationships.",
       "family": "mechanisms",
       "fields": {

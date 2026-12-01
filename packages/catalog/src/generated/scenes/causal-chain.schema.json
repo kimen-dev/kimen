@@ -1,0 +1,169 @@
+{
+  "$comment": "",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "causes": {
+                  "maxItems": 2,
+                  "minItems": 2
+                },
+                "links": {
+                  "maxItems": 1,
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "causes": {
+                  "maxItems": 3,
+                  "minItems": 3
+                },
+                "links": {
+                  "maxItems": 2,
+                  "minItems": 2
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "causes": {
+                  "maxItems": 4,
+                  "minItems": 4
+                },
+                "links": {
+                  "maxItems": 3,
+                  "minItems": 3
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "causes": {
+                  "maxItems": 5,
+                  "minItems": 5
+                },
+                "links": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "causes": {
+                  "maxItems": 6,
+                  "minItems": 6
+                },
+                "links": {
+                  "maxItems": 5,
+                  "minItems": 5
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "description": "Why does it happen?",
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "causes": {
+          "items": {
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 6,
+          "minItems": 2,
+          "type": "array"
+        },
+        "feedback": {
+          "maxLength": 60,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "links": {
+          "items": {
+            "enum": [
+              "+",
+              "−"
+            ],
+            "type": "string"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "type": "array"
+        },
+        "loop": {
+          "enum": [
+            "R",
+            "B"
+          ],
+          "type": "string"
+        },
+        "loopLabel": {
+          "maxLength": 60,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        }
+      },
+      "required": [
+        "causes",
+        "links",
+        "feedback",
+        "loop",
+        "loopLabel"
+      ],
+      "type": "object"
+    },
+    "say": {
+      "items": {
+        "maxLength": 280,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "maxItems": 4,
+      "minItems": 4,
+      "type": "array"
+    },
+    "type": {
+      "const": "causal-chain"
+    }
+  },
+  "required": [
+    "type",
+    "data",
+    "say"
+  ],
+  "title": "Cause and effect",
+  "type": "object"
+}

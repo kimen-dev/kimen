@@ -1,0 +1,10 @@
+{
+  "spec": "269-scenes-mechanisms-a",
+  "catalog": true,
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  }
+}
