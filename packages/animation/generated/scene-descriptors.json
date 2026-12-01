@@ -551,7 +551,8 @@
           },
           "kind": "list",
           "max": 6,
-          "min": 2
+          "min": 2,
+          "required": true
         },
         "quadrants": {
           "item": {
@@ -667,103 +668,88 @@
       "additionalProperties": false,
       "allOf": [
         {
-          "if": {
-            "properties": {
-              "data": {
-                "allOf": [
-                  {
-                    "required": [
-                      "placements"
-                    ]
+          "oneOf": [
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "items": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    },
+                    "placements": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    }
                   }
-                ]
+                }
               }
-            }
-          },
-          "then": {
-            "oneOf": [
-              {
-                "properties": {
-                  "data": {
-                    "properties": {
-                      "items": {
-                        "maxItems": 2,
-                        "minItems": 2
-                      },
-                      "placements": {
-                        "maxItems": 2,
-                        "minItems": 2
-                      }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "items": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    },
+                    "placements": {
+                      "maxItems": 3,
+                      "minItems": 3
                     }
                   }
                 }
-              },
-              {
-                "properties": {
-                  "data": {
-                    "properties": {
-                      "items": {
-                        "maxItems": 3,
-                        "minItems": 3
-                      },
-                      "placements": {
-                        "maxItems": 3,
-                        "minItems": 3
-                      }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "items": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    },
+                    "placements": {
+                      "maxItems": 4,
+                      "minItems": 4
                     }
                   }
                 }
-              },
-              {
-                "properties": {
-                  "data": {
-                    "properties": {
-                      "items": {
-                        "maxItems": 4,
-                        "minItems": 4
-                      },
-                      "placements": {
-                        "maxItems": 4,
-                        "minItems": 4
-                      }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "items": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    },
+                    "placements": {
+                      "maxItems": 5,
+                      "minItems": 5
                     }
                   }
                 }
-              },
-              {
-                "properties": {
-                  "data": {
-                    "properties": {
-                      "items": {
-                        "maxItems": 5,
-                        "minItems": 5
-                      },
-                      "placements": {
-                        "maxItems": 5,
-                        "minItems": 5
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                "properties": {
-                  "data": {
-                    "properties": {
-                      "items": {
-                        "maxItems": 6,
-                        "minItems": 6
-                      },
-                      "placements": {
-                        "maxItems": 6,
-                        "minItems": 6
-                      }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "items": {
+                      "maxItems": 6,
+                      "minItems": 6
+                    },
+                    "placements": {
+                      "maxItems": 6,
+                      "minItems": 6
                     }
                   }
                 }
               }
-            ]
-          }
+            }
+          ]
         }
       ],
       "description": "Where does each option fall on two criteria?",
@@ -824,7 +810,8 @@
             "x",
             "y",
             "quadrants",
-            "items"
+            "items",
+            "placements"
           ],
           "type": "object"
         },
@@ -914,7 +901,8 @@
               "required": true
             }
           },
-          "kind": "object"
+          "kind": "object",
+          "required": true
         }
       },
       "id": "ranking",
@@ -987,216 +975,172 @@
       "additionalProperties": false,
       "allOf": [
         {
-          "if": {
-            "properties": {
-              "data": {
-                "allOf": [
-                  {
-                    "properties": {
-                      "values": {
-                        "required": [
-                          "before"
-                        ]
-                      }
+          "oneOf": [
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "rows": {
+                      "maxItems": 2,
+                      "minItems": 2
                     },
-                    "required": [
-                      "values"
-                    ]
+                    "values": {
+                      "properties": {
+                        "before": {
+                          "maxItems": 2,
+                          "minItems": 2
+                        }
+                      }
+                    }
                   }
-                ]
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "rows": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    },
+                    "values": {
+                      "properties": {
+                        "before": {
+                          "maxItems": 3,
+                          "minItems": 3
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "rows": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    },
+                    "values": {
+                      "properties": {
+                        "before": {
+                          "maxItems": 4,
+                          "minItems": 4
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "rows": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    },
+                    "values": {
+                      "properties": {
+                        "before": {
+                          "maxItems": 5,
+                          "minItems": 5
+                        }
+                      }
+                    }
+                  }
+                }
               }
             }
-          },
-          "then": {
-            "oneOf": [
-              {
-                "properties": {
-                  "data": {
-                    "properties": {
-                      "rows": {
-                        "maxItems": 2,
-                        "minItems": 2
-                      },
-                      "values": {
-                        "properties": {
-                          "before": {
-                            "maxItems": 2,
-                            "minItems": 2
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                "properties": {
-                  "data": {
-                    "properties": {
-                      "rows": {
-                        "maxItems": 3,
-                        "minItems": 3
-                      },
-                      "values": {
-                        "properties": {
-                          "before": {
-                            "maxItems": 3,
-                            "minItems": 3
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                "properties": {
-                  "data": {
-                    "properties": {
-                      "rows": {
-                        "maxItems": 4,
-                        "minItems": 4
-                      },
-                      "values": {
-                        "properties": {
-                          "before": {
-                            "maxItems": 4,
-                            "minItems": 4
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                "properties": {
-                  "data": {
-                    "properties": {
-                      "rows": {
-                        "maxItems": 5,
-                        "minItems": 5
-                      },
-                      "values": {
-                        "properties": {
-                          "before": {
-                            "maxItems": 5,
-                            "minItems": 5
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
+          ]
         },
         {
-          "if": {
-            "properties": {
-              "data": {
-                "allOf": [
-                  {
-                    "properties": {
-                      "values": {
-                        "required": [
-                          "after"
-                        ]
-                      }
+          "oneOf": [
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "rows": {
+                      "maxItems": 2,
+                      "minItems": 2
                     },
-                    "required": [
-                      "values"
-                    ]
+                    "values": {
+                      "properties": {
+                        "after": {
+                          "maxItems": 2,
+                          "minItems": 2
+                        }
+                      }
+                    }
                   }
-                ]
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "rows": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    },
+                    "values": {
+                      "properties": {
+                        "after": {
+                          "maxItems": 3,
+                          "minItems": 3
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "rows": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    },
+                    "values": {
+                      "properties": {
+                        "after": {
+                          "maxItems": 4,
+                          "minItems": 4
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "rows": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    },
+                    "values": {
+                      "properties": {
+                        "after": {
+                          "maxItems": 5,
+                          "minItems": 5
+                        }
+                      }
+                    }
+                  }
+                }
               }
             }
-          },
-          "then": {
-            "oneOf": [
-              {
-                "properties": {
-                  "data": {
-                    "properties": {
-                      "rows": {
-                        "maxItems": 2,
-                        "minItems": 2
-                      },
-                      "values": {
-                        "properties": {
-                          "after": {
-                            "maxItems": 2,
-                            "minItems": 2
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                "properties": {
-                  "data": {
-                    "properties": {
-                      "rows": {
-                        "maxItems": 3,
-                        "minItems": 3
-                      },
-                      "values": {
-                        "properties": {
-                          "after": {
-                            "maxItems": 3,
-                            "minItems": 3
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                "properties": {
-                  "data": {
-                    "properties": {
-                      "rows": {
-                        "maxItems": 4,
-                        "minItems": 4
-                      },
-                      "values": {
-                        "properties": {
-                          "after": {
-                            "maxItems": 4,
-                            "minItems": 4
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                "properties": {
-                  "data": {
-                    "properties": {
-                      "rows": {
-                        "maxItems": 5,
-                        "minItems": 5
-                      },
-                      "values": {
-                        "properties": {
-                          "after": {
-                            "maxItems": 5,
-                            "minItems": 5
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
+          ]
         }
       ],
       "description": "Who comes first, and how did the order change?",
@@ -1251,7 +1195,8 @@
             }
           },
           "required": [
-            "rows"
+            "rows",
+            "values"
           ],
           "type": "object"
         },
@@ -1325,7 +1270,7 @@
                 "pattern": {
                   "code": "endpoint-format",
                   "message": "must contain a label, two spaces and a decimal value with an optional unit",
-                  "source": "^\\S(?:[^\\r\\n]{0,58}\\S)? {2,}([+−-]?(?:[0-9]{1,12}(?:\\.[0-9]{1,8})?|\\.[0-9]{1,8}))(?: ?[^\\s.0-9][^\\s0-9]*)?$"
+                  "source": "^\\S(?:[^\\r\\n]{0,58}\\S)? {2,}(?<amount>(?<value>[+−-]?(?:[0-9]{1,7}(?:\\.[0-9]{1,8})?|\\.[0-9]{1,8}))(?: ?(?<unit>[^\\s.0-9][^\\s0-9]*))?)$"
                 },
                 "required": true,
                 "target": {
@@ -1341,7 +1286,7 @@
                 "pattern": {
                   "code": "endpoint-format",
                   "message": "must contain a decimal value with an optional unit, two spaces and a label",
-                  "source": "^([+−-]?(?:[0-9]{1,12}(?:\\.[0-9]{1,8})?|\\.[0-9]{1,8}))(?: ?[^\\s.0-9][^\\s0-9]*)? {2,}\\S(?:[^\\r\\n]{0,58}\\S)?$"
+                  "source": "^(?<amount>(?<value>[+−-]?(?:[0-9]{1,7}(?:\\.[0-9]{1,8})?|\\.[0-9]{1,8}))(?: ?(?<unit>[^\\s.0-9][^\\s0-9]*))?) {2,}\\S(?:[^\\r\\n]{0,58}\\S)?$"
                 },
                 "required": true,
                 "target": {
@@ -1394,10 +1339,29 @@
           "pattern": "tr{i}"
         },
         {
+          "list": "rows",
+          "pattern": "leader-left{i}"
+        },
+        {
+          "list": "rows",
+          "pattern": "leader-right{i}"
+        },
+        {
           "pattern": "note"
         }
       ],
       "question": "What went up and what went down?",
+      "rules": [
+        {
+          "code": "endpoint-unit",
+          "kind": "measurement-unit",
+          "left": "left",
+          "message": "must use the same unit across all endpoints",
+          "path": "rows",
+          "right": "right",
+          "source": "rows"
+        }
+      ],
       "schedule": {
         "profile": {
           "duration": 8.4,
@@ -1425,7 +1389,7 @@
     },
     "optIn": true,
     "schema": {
-      "$comment": "",
+      "$comment": "endpoint-unit: data.rows must use the same unit across all endpoints",
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
       "description": "What went up and what went down?",
@@ -1459,7 +1423,7 @@
                         "pattern": "\\S"
                       },
                       {
-                        "pattern": "^\\S(?:[^\\r\\n]{0,58}\\S)? {2,}([+−-]?(?:[0-9]{1,12}(?:\\.[0-9]{1,8})?|\\.[0-9]{1,8}))(?: ?[^\\s.0-9][^\\s0-9]*)?$"
+                        "pattern": "^\\S(?:[^\\r\\n]{0,58}\\S)? {2,}(?<amount>(?<value>[+−-]?(?:[0-9]{1,7}(?:\\.[0-9]{1,8})?|\\.[0-9]{1,8}))(?: ?(?<unit>[^\\s.0-9][^\\s0-9]*))?)$"
                       }
                     ],
                     "maxLength": 60,
@@ -1472,7 +1436,7 @@
                         "pattern": "\\S"
                       },
                       {
-                        "pattern": "^([+−-]?(?:[0-9]{1,12}(?:\\.[0-9]{1,8})?|\\.[0-9]{1,8}))(?: ?[^\\s.0-9][^\\s0-9]*)? {2,}\\S(?:[^\\r\\n]{0,58}\\S)?$"
+                        "pattern": "^(?<amount>(?<value>[+−-]?(?:[0-9]{1,7}(?:\\.[0-9]{1,8})?|\\.[0-9]{1,8}))(?: ?(?<unit>[^\\s.0-9][^\\s0-9]*))?) {2,}\\S(?:[^\\r\\n]{0,58}\\S)?$"
                       }
                     ],
                     "maxLength": 60,

@@ -1,5 +1,5 @@
 {
-  "$comment": "",
+  "$comment": "endpoint-unit: data.rows must use the same unit across all endpoints",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "description": "What went up and what went down?",
@@ -33,7 +33,7 @@
                     "pattern": "\\S"
                   },
                   {
-                    "pattern": "^\\S(?:[^\\r\\n]{0,58}\\S)? {2,}([+−-]?(?:[0-9]{1,12}(?:\\.[0-9]{1,8})?|\\.[0-9]{1,8}))(?: ?[^\\s.0-9][^\\s0-9]*)?$"
+                    "pattern": "^\\S(?:[^\\r\\n]{0,58}\\S)? {2,}(?<amount>(?<value>[+−-]?(?:[0-9]{1,7}(?:\\.[0-9]{1,8})?|\\.[0-9]{1,8}))(?: ?(?<unit>[^\\s.0-9][^\\s0-9]*))?)$"
                   }
                 ],
                 "maxLength": 60,
@@ -46,7 +46,7 @@
                     "pattern": "\\S"
                   },
                   {
-                    "pattern": "^([+−-]?(?:[0-9]{1,12}(?:\\.[0-9]{1,8})?|\\.[0-9]{1,8}))(?: ?[^\\s.0-9][^\\s0-9]*)? {2,}\\S(?:[^\\r\\n]{0,58}\\S)?$"
+                    "pattern": "^(?<amount>(?<value>[+−-]?(?:[0-9]{1,7}(?:\\.[0-9]{1,8})?|\\.[0-9]{1,8}))(?: ?(?<unit>[^\\s.0-9][^\\s0-9]*))?) {2,}\\S(?:[^\\r\\n]{0,58}\\S)?$"
                   }
                 ],
                 "maxLength": 60,

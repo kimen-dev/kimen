@@ -163,7 +163,8 @@ export const descriptor: SceneDescriptor = {
           "required": true
         }
       },
-      "kind": "object"
+      "kind": "object",
+      "required": true
     }
   },
   "id": "ranking",
@@ -235,216 +236,172 @@ export const schema: Readonly<Record<string, unknown>> = {
   "additionalProperties": false,
   "allOf": [
     {
-      "if": {
-        "properties": {
-          "data": {
-            "allOf": [
-              {
-                "properties": {
-                  "values": {
-                    "required": [
-                      "before"
-                    ]
-                  }
+      "oneOf": [
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "rows": {
+                  "maxItems": 2,
+                  "minItems": 2
                 },
-                "required": [
-                  "values"
-                ]
+                "values": {
+                  "properties": {
+                    "before": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    }
+                  }
+                }
               }
-            ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "rows": {
+                  "maxItems": 3,
+                  "minItems": 3
+                },
+                "values": {
+                  "properties": {
+                    "before": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "rows": {
+                  "maxItems": 4,
+                  "minItems": 4
+                },
+                "values": {
+                  "properties": {
+                    "before": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "rows": {
+                  "maxItems": 5,
+                  "minItems": 5
+                },
+                "values": {
+                  "properties": {
+                    "before": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    }
+                  }
+                }
+              }
+            }
           }
         }
-      },
-      "then": {
-        "oneOf": [
-          {
-            "properties": {
-              "data": {
-                "properties": {
-                  "rows": {
-                    "maxItems": 2,
-                    "minItems": 2
-                  },
-                  "values": {
-                    "properties": {
-                      "before": {
-                        "maxItems": 2,
-                        "minItems": 2
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          {
-            "properties": {
-              "data": {
-                "properties": {
-                  "rows": {
-                    "maxItems": 3,
-                    "minItems": 3
-                  },
-                  "values": {
-                    "properties": {
-                      "before": {
-                        "maxItems": 3,
-                        "minItems": 3
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          {
-            "properties": {
-              "data": {
-                "properties": {
-                  "rows": {
-                    "maxItems": 4,
-                    "minItems": 4
-                  },
-                  "values": {
-                    "properties": {
-                      "before": {
-                        "maxItems": 4,
-                        "minItems": 4
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          {
-            "properties": {
-              "data": {
-                "properties": {
-                  "rows": {
-                    "maxItems": 5,
-                    "minItems": 5
-                  },
-                  "values": {
-                    "properties": {
-                      "before": {
-                        "maxItems": 5,
-                        "minItems": 5
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        ]
-      }
+      ]
     },
     {
-      "if": {
-        "properties": {
-          "data": {
-            "allOf": [
-              {
-                "properties": {
-                  "values": {
-                    "required": [
-                      "after"
-                    ]
-                  }
+      "oneOf": [
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "rows": {
+                  "maxItems": 2,
+                  "minItems": 2
                 },
-                "required": [
-                  "values"
-                ]
+                "values": {
+                  "properties": {
+                    "after": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    }
+                  }
+                }
               }
-            ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "rows": {
+                  "maxItems": 3,
+                  "minItems": 3
+                },
+                "values": {
+                  "properties": {
+                    "after": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "rows": {
+                  "maxItems": 4,
+                  "minItems": 4
+                },
+                "values": {
+                  "properties": {
+                    "after": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "rows": {
+                  "maxItems": 5,
+                  "minItems": 5
+                },
+                "values": {
+                  "properties": {
+                    "after": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    }
+                  }
+                }
+              }
+            }
           }
         }
-      },
-      "then": {
-        "oneOf": [
-          {
-            "properties": {
-              "data": {
-                "properties": {
-                  "rows": {
-                    "maxItems": 2,
-                    "minItems": 2
-                  },
-                  "values": {
-                    "properties": {
-                      "after": {
-                        "maxItems": 2,
-                        "minItems": 2
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          {
-            "properties": {
-              "data": {
-                "properties": {
-                  "rows": {
-                    "maxItems": 3,
-                    "minItems": 3
-                  },
-                  "values": {
-                    "properties": {
-                      "after": {
-                        "maxItems": 3,
-                        "minItems": 3
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          {
-            "properties": {
-              "data": {
-                "properties": {
-                  "rows": {
-                    "maxItems": 4,
-                    "minItems": 4
-                  },
-                  "values": {
-                    "properties": {
-                      "after": {
-                        "maxItems": 4,
-                        "minItems": 4
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          {
-            "properties": {
-              "data": {
-                "properties": {
-                  "rows": {
-                    "maxItems": 5,
-                    "minItems": 5
-                  },
-                  "values": {
-                    "properties": {
-                      "after": {
-                        "maxItems": 5,
-                        "minItems": 5
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        ]
-      }
+      ]
     }
   ],
   "description": "Who comes first, and how did the order change?",
@@ -499,7 +456,8 @@ export const schema: Readonly<Record<string, unknown>> = {
         }
       },
       "required": [
-        "rows"
+        "rows",
+        "values"
       ],
       "type": "object"
     },

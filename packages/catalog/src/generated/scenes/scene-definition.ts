@@ -10,9 +10,9 @@ export interface Schedule {
 
 /** Endpoint formats shared by validation, schema generation and layout. */
 export const measurementFirst =
-  /^([+−-]?(?:[0-9]{1,12}(?:\.[0-9]{1,8})?|\.[0-9]{1,8}))(?: ?[^\s.0-9][^\s0-9]*)? {2,}\S(?:[^\r\n]{0,58}\S)?$/u;
+  /^(?<amount>(?<value>[+−-]?(?:[0-9]{1,7}(?:\.[0-9]{1,8})?|\.[0-9]{1,8}))(?: ?(?<unit>[^\s.0-9][^\s0-9]*))?) {2,}\S(?:[^\r\n]{0,58}\S)?$/u;
 export const measurementLast =
-  /^\S(?:[^\r\n]{0,58}\S)? {2,}([+−-]?(?:[0-9]{1,12}(?:\.[0-9]{1,8})?|\.[0-9]{1,8}))(?: ?[^\s.0-9][^\s0-9]*)?$/u;
+  /^\S(?:[^\r\n]{0,58}\S)? {2,}(?<amount>(?<value>[+−-]?(?:[0-9]{1,7}(?:\.[0-9]{1,8})?|\.[0-9]{1,8}))(?: ?(?<unit>[^\s.0-9][^\s0-9]*))?)$/u;
 
 /** Recognize a declared format without constructing an expression from data. */
 export function sceneTextPattern(source: string): RegExp | undefined {
@@ -60,6 +60,7 @@ export type SceneRule = {
 } & (
   | { readonly kind: 'list-length-offset'; readonly offset: number }
   | { readonly kind: 'word-index' }
+  | { readonly kind: 'measurement-unit'; readonly left: string; readonly right: string }
 );
 
 /** Serializable description of a scene that is safe to consume without the SVG engine. */
@@ -193,11 +194,32 @@ export function assertSceneDescriptor(descriptor: SceneDescriptor): void {
   for (const rule of descriptor.rules ?? []) {
     const source = fieldAt(descriptor.fields, rule.source);
     const target = fieldAt(descriptor.fields, rule.path);
-    if (
-      rule.kind === 'list-length-offset'
-        ? source?.kind !== 'list' || target?.kind !== 'list' || !Number.isInteger(rule.offset)
-        : source?.kind !== 'text' || target?.kind !== 'integer'
-    ) {
+    let valid: boolean;
+    switch (rule.kind) {
+      case 'list-length-offset':
+        valid = source?.kind === 'list' && target?.kind === 'list' && Number.isInteger(rule.offset);
+        break;
+      case 'word-index':
+        valid = source?.kind === 'text' && target?.kind === 'integer';
+        break;
+      case 'measurement-unit': {
+        const fields =
+          source?.kind === 'list' && source.item.kind === 'object' && source.item.fields;
+        valid =
+          !!fields &&
+          source === target &&
+          (
+            [
+              [rule.left, measurementLast],
+              [rule.right, measurementFirst],
+            ] as const
+          ).every(([key, pattern]) => {
+            const field = fieldAt(fields, key);
+            return field?.kind === 'text' && field.pattern?.source === pattern.source;
+          });
+      }
+    }
+    if (!valid) {
       throw new Error(`Invalid operands for ${rule.code}`);
     }
   }

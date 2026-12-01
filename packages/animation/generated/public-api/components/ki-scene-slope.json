@@ -658,6 +658,102 @@
         "required": false,
         "type": null
       },
+      "leader-left0": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part leader-left0.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "leader-left1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part leader-left1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "leader-left2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part leader-left2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "leader-left3": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part leader-left3.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "leader-left4": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part leader-left4.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "leader-left5": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part leader-left5.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "leader-right0": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part leader-right0.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "leader-right1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part leader-right1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "leader-right2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part leader-right2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "leader-right3": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part leader-right3.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "leader-right4": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part leader-right4.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "leader-right5": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part leader-right5.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "note": {
         "default": null,
         "deprecatedSince": null,

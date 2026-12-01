@@ -1891,7 +1891,7 @@
         }
       ],
       "usage": {
-        "examples": "# 2×2 matrix\n\nPlace items into four groups defined by two axes. Use Ranking for a single criterion or Relationship for exact numeric positions.\n\nSupply four quadrant names in reading order, 2–6 item labels and four captions. Provide one optional `placements` index per item to choose the quadrant. The indexes 0, 1, 2 and 3 mean top left, top right, bottom left and bottom right. The example uses the built-in layout order.\n\n```html\n<ki-scene-quadrant autoplay=\"false\">\n  <script type=\"application/json\">\n    {\n      \"type\": \"quadrant\",\n      \"data\": {\n        \"x\": \"Effort\",\n        \"y\": \"Impact\",\n        \"quadrants\": [\n          \"Quick wins\",\n          \"Big bets\",\n          \"Fill-ins\",\n          \"Avoid\"\n        ],\n        \"items\": [\n          \"Cache\",\n          \"Shortcuts\",\n          \"Redesign\",\n          \"Migration\",\n          \"Icons\",\n          \"Rewrite it all\"\n        ]\n      },\n      \"say\": [\n        \"Two axes: effort and impact.\",\n        \"Four quadrants, four decisions.\",\n        \"Each task lands in its place.\",\n        \"Start top left: high impact, low effort.\"\n      ]\n    }\n  </script>\n</ki-scene-quadrant>\n```\n"
+        "examples": "# 2×2 matrix\n\nPlace items into four groups defined by two axes. Use Ranking for a single criterion or Relationship for exact numeric positions.\n\nSupply four quadrant names in reading order, 2–6 item labels and four captions. Provide one `placements` index per item to choose the quadrant. The indexes 0, 1, 2 and 3 mean top left, top right, bottom left and bottom right.\n\n```html\n<ki-scene-quadrant autoplay=\"false\">\n  <script type=\"application/json\">\n    {\n      \"type\": \"quadrant\",\n      \"data\": {\n        \"x\": \"Effort\",\n        \"y\": \"Impact\",\n        \"quadrants\": [\n          \"Quick wins\",\n          \"Big bets\",\n          \"Fill-ins\",\n          \"Avoid\"\n        ],\n        \"items\": [\n          \"Cache\",\n          \"Shortcuts\",\n          \"Redesign\",\n          \"Migration\",\n          \"Icons\",\n          \"Rewrite it all\"\n        ],\n        \"placements\": [\n          0,\n          0,\n          1,\n          1,\n          2,\n          3\n        ]\n      },\n      \"say\": [\n        \"Two axes: effort and impact.\",\n        \"Four quadrants, four decisions.\",\n        \"Each task lands in its place.\",\n        \"Start top left: high impact, low effort.\"\n      ]\n    }\n  </script>\n</ki-scene-quadrant>\n```\n"
       },
       "props": [
         {
@@ -2838,7 +2838,7 @@
         }
       ],
       "usage": {
-        "examples": "# Ranking\n\nShow a scoreboard, an update and the resulting order. Use Versus for two options compared by criteria or Part and whole for shares of a total.\n\nSupply 2–5 row labels and four captions. For actual scores, provide `values.before` and `values.after` with one whole, nonnegative score per row in each. The order is descending with ties in input order. The label-only example uses illustrative scores.\n\n```html\n<ki-scene-ranking autoplay=\"false\">\n  <script type=\"application/json\">\n    {\n      \"type\": \"ranking\",\n      \"data\": {\n        \"rows\": [\n          \"North\",\n          \"East\",\n          \"West\",\n          \"South\",\n          \"Center\"\n        ],\n        \"note\": \"Sample data\"\n      },\n      \"say\": [\n        \"Five teams, ranked by points.\",\n        \"A round goes by and the values change...\",\n        \"...and the table reorders.\",\n        \"South climbs from fourth to first.\"\n      ]\n    }\n  </script>\n</ki-scene-ranking>\n```\n"
+        "examples": "# Ranking\n\nShow a scoreboard, an update and the resulting order. Use Versus for two options compared by criteria or Part and whole for shares of a total.\n\nSupply 2–5 row labels and four captions. Provide one whole, nonnegative score per row in both `values.before` and `values.after`. The order is descending with ties in input order.\n\n```html\n<ki-scene-ranking autoplay=\"false\">\n  <script type=\"application/json\">\n    {\n      \"type\": \"ranking\",\n      \"data\": {\n        \"rows\": [\n          \"North\",\n          \"East\",\n          \"West\",\n          \"South\",\n          \"Center\"\n        ],\n        \"note\": \"Sample data\",\n        \"values\": {\n          \"before\": [\n            42,\n            38,\n            33,\n            30,\n            25\n          ],\n          \"after\": [\n            45,\n            41,\n            33,\n            48,\n            34\n          ]\n        }\n      },\n      \"say\": [\n        \"Five teams, ranked by points.\",\n        \"A round goes by and the values change...\",\n        \"...and the table reorders.\",\n        \"South climbs from fourth to first.\"\n      ]\n    }\n  </script>\n</ki-scene-ranking>\n```\n"
       },
       "props": [
         {
@@ -3765,7 +3765,7 @@
         }
       ],
       "usage": {
-        "examples": "# Slope chart\n\nCompare measurements for the same items at two moments. Use Trend for a series of moments or Before and after for a single qualitative change.\n\nSupply two headers, 2–6 pairs and four captions. Write a left endpoint as `Home  3.2 s` and a right endpoint as `1.2 s  Home`. Separate the label and signed or unsigned decimal by at least two spaces and use the same unit for all measurements.\n\n```html\n<ki-scene-slope autoplay=\"false\">\n  <script type=\"application/json\">\n    {\n      \"type\": \"slope\",\n      \"data\": {\n        \"left\": \"Before\",\n        \"right\": \"After\",\n        \"rows\": [\n          {\n            \"left\": \"Home  3.2 s\",\n            \"right\": \"1.2 s  Home\"\n          },\n          {\n            \"left\": \"Catalog  2.8 s\",\n            \"right\": \"1.5 s  Catalog\"\n          },\n          {\n            \"left\": \"Product  2.4 s\",\n            \"right\": \"0.9 s  Product\"\n          },\n          {\n            \"left\": \"Cart  2.0 s\",\n            \"right\": \"1.8 s  Cart\"\n          },\n          {\n            \"left\": \"Checkout  1.6 s\",\n            \"right\": \"2.4 s  Checkout\"\n          },\n          {\n            \"left\": \"Profile  1.2 s\",\n            \"right\": \"0.6 s  Profile\"\n          }\n        ],\n        \"note\": \"Sample data\"\n      },\n      \"say\": [\n        \"Load time of six pages, before optimizing.\",\n        \"After: each line joins the before with the after.\",\n        \"Almost all go down.\",\n        \"Checkout, though, gets worse.\"\n      ]\n    }\n  </script>\n</ki-scene-slope>\n```\n"
+        "examples": "# Slope chart\n\nCompare measurements for the same items at two moments. Use Trend for a series of moments or Before and after for a single qualitative change.\n\nSupply two headers, 2–6 pairs and four captions. Write a left endpoint as `Home  3.2 s` and a right endpoint as `1.2 s  Home`. Separate the label and signed or unsigned decimal by at least two spaces. Use the same unit throughout or omit it throughout. Each number can have up to seven integer digits and eight fractional digits.\n\n```html\n<ki-scene-slope autoplay=\"false\">\n  <script type=\"application/json\">\n    {\n      \"type\": \"slope\",\n      \"data\": {\n        \"left\": \"Before\",\n        \"right\": \"After\",\n        \"rows\": [\n          {\n            \"left\": \"Home  3.2 s\",\n            \"right\": \"1.2 s  Home\"\n          },\n          {\n            \"left\": \"Catalog  2.8 s\",\n            \"right\": \"1.5 s  Catalog\"\n          },\n          {\n            \"left\": \"Product  2.4 s\",\n            \"right\": \"0.9 s  Product\"\n          },\n          {\n            \"left\": \"Cart  2.0 s\",\n            \"right\": \"1.8 s  Cart\"\n          },\n          {\n            \"left\": \"Checkout  1.6 s\",\n            \"right\": \"2.4 s  Checkout\"\n          },\n          {\n            \"left\": \"Profile  1.2 s\",\n            \"right\": \"0.6 s  Profile\"\n          }\n        ],\n        \"note\": \"Sample data\"\n      },\n      \"say\": [\n        \"Load time of six pages, before optimizing.\",\n        \"After: each line joins the before with the after.\",\n        \"Almost all go down.\",\n        \"Checkout, though, gets worse.\"\n      ]\n    }\n  </script>\n</ki-scene-slope>\n```\n"
       },
       "props": [
         {
@@ -4741,6 +4741,54 @@
         {
           "name": "tr5",
           "docs": "Scene part tr5."
+        },
+        {
+          "name": "leader-left0",
+          "docs": "Scene part leader-left0."
+        },
+        {
+          "name": "leader-left1",
+          "docs": "Scene part leader-left1."
+        },
+        {
+          "name": "leader-left2",
+          "docs": "Scene part leader-left2."
+        },
+        {
+          "name": "leader-left3",
+          "docs": "Scene part leader-left3."
+        },
+        {
+          "name": "leader-left4",
+          "docs": "Scene part leader-left4."
+        },
+        {
+          "name": "leader-left5",
+          "docs": "Scene part leader-left5."
+        },
+        {
+          "name": "leader-right0",
+          "docs": "Scene part leader-right0."
+        },
+        {
+          "name": "leader-right1",
+          "docs": "Scene part leader-right1."
+        },
+        {
+          "name": "leader-right2",
+          "docs": "Scene part leader-right2."
+        },
+        {
+          "name": "leader-right3",
+          "docs": "Scene part leader-right3."
+        },
+        {
+          "name": "leader-right4",
+          "docs": "Scene part leader-right4."
+        },
+        {
+          "name": "leader-right5",
+          "docs": "Scene part leader-right5."
         },
         {
           "name": "note",

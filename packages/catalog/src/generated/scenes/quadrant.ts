@@ -135,7 +135,8 @@ export const descriptor: SceneDescriptor = {
       },
       "kind": "list",
       "max": 6,
-      "min": 2
+      "min": 2,
+      "required": true
     },
     "quadrants": {
       "item": {
@@ -250,103 +251,88 @@ export const schema: Readonly<Record<string, unknown>> = {
   "additionalProperties": false,
   "allOf": [
     {
-      "if": {
-        "properties": {
-          "data": {
-            "allOf": [
-              {
-                "required": [
-                  "placements"
-                ]
+      "oneOf": [
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "items": {
+                  "maxItems": 2,
+                  "minItems": 2
+                },
+                "placements": {
+                  "maxItems": 2,
+                  "minItems": 2
+                }
               }
-            ]
+            }
           }
-        }
-      },
-      "then": {
-        "oneOf": [
-          {
-            "properties": {
-              "data": {
-                "properties": {
-                  "items": {
-                    "maxItems": 2,
-                    "minItems": 2
-                  },
-                  "placements": {
-                    "maxItems": 2,
-                    "minItems": 2
-                  }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "items": {
+                  "maxItems": 3,
+                  "minItems": 3
+                },
+                "placements": {
+                  "maxItems": 3,
+                  "minItems": 3
                 }
               }
             }
-          },
-          {
-            "properties": {
-              "data": {
-                "properties": {
-                  "items": {
-                    "maxItems": 3,
-                    "minItems": 3
-                  },
-                  "placements": {
-                    "maxItems": 3,
-                    "minItems": 3
-                  }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "items": {
+                  "maxItems": 4,
+                  "minItems": 4
+                },
+                "placements": {
+                  "maxItems": 4,
+                  "minItems": 4
                 }
               }
             }
-          },
-          {
-            "properties": {
-              "data": {
-                "properties": {
-                  "items": {
-                    "maxItems": 4,
-                    "minItems": 4
-                  },
-                  "placements": {
-                    "maxItems": 4,
-                    "minItems": 4
-                  }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "items": {
+                  "maxItems": 5,
+                  "minItems": 5
+                },
+                "placements": {
+                  "maxItems": 5,
+                  "minItems": 5
                 }
               }
             }
-          },
-          {
-            "properties": {
-              "data": {
-                "properties": {
-                  "items": {
-                    "maxItems": 5,
-                    "minItems": 5
-                  },
-                  "placements": {
-                    "maxItems": 5,
-                    "minItems": 5
-                  }
-                }
-              }
-            }
-          },
-          {
-            "properties": {
-              "data": {
-                "properties": {
-                  "items": {
-                    "maxItems": 6,
-                    "minItems": 6
-                  },
-                  "placements": {
-                    "maxItems": 6,
-                    "minItems": 6
-                  }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "items": {
+                  "maxItems": 6,
+                  "minItems": 6
+                },
+                "placements": {
+                  "maxItems": 6,
+                  "minItems": 6
                 }
               }
             }
           }
-        ]
-      }
+        }
+      ]
     }
   ],
   "description": "Where does each option fall on two criteria?",
@@ -407,7 +393,8 @@ export const schema: Readonly<Record<string, unknown>> = {
         "x",
         "y",
         "quadrants",
-        "items"
+        "items",
+        "placements"
       ],
       "type": "object"
     },

@@ -147,7 +147,7 @@ export const descriptor: SceneDescriptor = {
             "pattern": {
               "code": "endpoint-format",
               "message": "must contain a label, two spaces and a decimal value with an optional unit",
-              "source": "^\\S(?:[^\\r\\n]{0,58}\\S)? {2,}([+−-]?(?:[0-9]{1,12}(?:\\.[0-9]{1,8})?|\\.[0-9]{1,8}))(?: ?[^\\s.0-9][^\\s0-9]*)?$"
+              "source": "^\\S(?:[^\\r\\n]{0,58}\\S)? {2,}(?<amount>(?<value>[+−-]?(?:[0-9]{1,7}(?:\\.[0-9]{1,8})?|\\.[0-9]{1,8}))(?: ?(?<unit>[^\\s.0-9][^\\s0-9]*))?)$"
             },
             "required": true,
             "target": {
@@ -163,7 +163,7 @@ export const descriptor: SceneDescriptor = {
             "pattern": {
               "code": "endpoint-format",
               "message": "must contain a decimal value with an optional unit, two spaces and a label",
-              "source": "^([+−-]?(?:[0-9]{1,12}(?:\\.[0-9]{1,8})?|\\.[0-9]{1,8}))(?: ?[^\\s.0-9][^\\s0-9]*)? {2,}\\S(?:[^\\r\\n]{0,58}\\S)?$"
+              "source": "^(?<amount>(?<value>[+−-]?(?:[0-9]{1,7}(?:\\.[0-9]{1,8})?|\\.[0-9]{1,8}))(?: ?(?<unit>[^\\s.0-9][^\\s0-9]*))?) {2,}\\S(?:[^\\r\\n]{0,58}\\S)?$"
             },
             "required": true,
             "target": {
@@ -216,10 +216,29 @@ export const descriptor: SceneDescriptor = {
       "pattern": "tr{i}"
     },
     {
+      "list": "rows",
+      "pattern": "leader-left{i}"
+    },
+    {
+      "list": "rows",
+      "pattern": "leader-right{i}"
+    },
+    {
       "pattern": "note"
     }
   ],
   "question": "What went up and what went down?",
+  "rules": [
+    {
+      "code": "endpoint-unit",
+      "kind": "measurement-unit",
+      "left": "left",
+      "message": "must use the same unit across all endpoints",
+      "path": "rows",
+      "right": "right",
+      "source": "rows"
+    }
+  ],
   "schedule": {
     "profile": {
       "duration": 8.4,
@@ -246,7 +265,7 @@ export const descriptor: SceneDescriptor = {
   "use": "To connect the same measurements across two moments on one scale."
 };
 export const schema: Readonly<Record<string, unknown>> = {
-  "$comment": "",
+  "$comment": "endpoint-unit: data.rows must use the same unit across all endpoints",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "description": "What went up and what went down?",
@@ -280,7 +299,7 @@ export const schema: Readonly<Record<string, unknown>> = {
                     "pattern": "\\S"
                   },
                   {
-                    "pattern": "^\\S(?:[^\\r\\n]{0,58}\\S)? {2,}([+−-]?(?:[0-9]{1,12}(?:\\.[0-9]{1,8})?|\\.[0-9]{1,8}))(?: ?[^\\s.0-9][^\\s0-9]*)?$"
+                    "pattern": "^\\S(?:[^\\r\\n]{0,58}\\S)? {2,}(?<amount>(?<value>[+−-]?(?:[0-9]{1,7}(?:\\.[0-9]{1,8})?|\\.[0-9]{1,8}))(?: ?(?<unit>[^\\s.0-9][^\\s0-9]*))?)$"
                   }
                 ],
                 "maxLength": 60,
@@ -293,7 +312,7 @@ export const schema: Readonly<Record<string, unknown>> = {
                     "pattern": "\\S"
                   },
                   {
-                    "pattern": "^([+−-]?(?:[0-9]{1,12}(?:\\.[0-9]{1,8})?|\\.[0-9]{1,8}))(?: ?[^\\s.0-9][^\\s0-9]*)? {2,}\\S(?:[^\\r\\n]{0,58}\\S)?$"
+                    "pattern": "^(?<amount>(?<value>[+−-]?(?:[0-9]{1,7}(?:\\.[0-9]{1,8})?|\\.[0-9]{1,8}))(?: ?(?<unit>[^\\s.0-9][^\\s0-9]*))?) {2,}\\S(?:[^\\r\\n]{0,58}\\S)?$"
                   }
                 ],
                 "maxLength": 60,

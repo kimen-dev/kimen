@@ -73,7 +73,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "export type SceneRule = {\n    readonly path: string;\n    readonly source: string;\n    readonly code: string;\n    readonly message: string;\n} & ({\n    readonly kind: 'list-length-offset';\n    readonly offset: number;\n} | {\n    readonly kind: 'word-index';\n});"
+          "signature": "export type SceneRule = {\n    readonly path: string;\n    readonly source: string;\n    readonly code: string;\n    readonly message: string;\n} & ({\n    readonly kind: 'list-length-offset';\n    readonly offset: number;\n} | {\n    readonly kind: 'word-index';\n} | {\n    readonly kind: 'measurement-unit';\n    readonly left: string;\n    readonly right: string;\n});"
         },
         "SceneSpec": {
           "kinds": [
@@ -128,7 +128,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface TextOptions extends PositionOptions {\n    text: string;\n    width: number;\n    height?: number;\n    size: number;\n    weight?: number;\n    lines?: number;\n    words?: boolean;\n    anchor?: 'start' | 'middle' | 'end';\n    ink?: 'ink' | 'ink-muted' | 'ink-subtle' | 'on-ink';\n}"
+          "signature": "interface TextOptions extends PositionOptions {\n    text: string;\n    width: number;\n    height?: number;\n    size: number;\n    weight?: number;\n    lines?: number;\n    words?: boolean;\n    preserve?: {\n        readonly value: string;\n        readonly side: 'start' | 'end';\n    };\n    onAccent?: boolean;\n    anchor?: 'start' | 'middle' | 'end';\n    ink?: 'ink' | 'ink-muted' | 'ink-subtle' | 'on-ink';\n}"
         },
         "Timed": {
           "kinds": [

@@ -3610,6 +3610,54 @@
               "description": "Scene part tr5."
             },
             {
+              "name": "leader-left0",
+              "description": "Scene part leader-left0."
+            },
+            {
+              "name": "leader-left1",
+              "description": "Scene part leader-left1."
+            },
+            {
+              "name": "leader-left2",
+              "description": "Scene part leader-left2."
+            },
+            {
+              "name": "leader-left3",
+              "description": "Scene part leader-left3."
+            },
+            {
+              "name": "leader-left4",
+              "description": "Scene part leader-left4."
+            },
+            {
+              "name": "leader-left5",
+              "description": "Scene part leader-left5."
+            },
+            {
+              "name": "leader-right0",
+              "description": "Scene part leader-right0."
+            },
+            {
+              "name": "leader-right1",
+              "description": "Scene part leader-right1."
+            },
+            {
+              "name": "leader-right2",
+              "description": "Scene part leader-right2."
+            },
+            {
+              "name": "leader-right3",
+              "description": "Scene part leader-right3."
+            },
+            {
+              "name": "leader-right4",
+              "description": "Scene part leader-right4."
+            },
+            {
+              "name": "leader-right5",
+              "description": "Scene part leader-right5."
+            },
+            {
               "name": "note",
               "description": "Scene part note."
             }
