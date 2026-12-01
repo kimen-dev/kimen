@@ -64,7 +64,8 @@ export const packageContentRules = Object.freeze({
     // Shared engine, player and package overhead. Scene allowances are added at verification.
     // Measurement fitting, unit validation and enhanced contrast add 14,036 B
     // of shared emitted code, declarations and maps to the unpacked package.
-    budget: Object.freeze({ packed: 185_000, unpacked: 714_036 }),
+    // Fitting to SVG bounds adds another 8,808 B across those shared outputs.
+    budget: Object.freeze({ packed: 185_000, unpacked: 722_844 }),
   }),
   '@kimen/mcp-server': Object.freeze({
     mapsEveryModule: false,
