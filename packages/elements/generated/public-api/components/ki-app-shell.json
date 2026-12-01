@@ -41,6 +41,14 @@
         "required": false,
         "type": "boolean"
       },
+      "embedded": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Use inside a page that already owns its main landmark and skip link.\nKeep the default for a top-level application shell.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
       "label": {
         "default": "''",
         "deprecatedSince": null,
@@ -423,6 +431,14 @@
         "default": "false",
         "deprecatedSince": null,
         "description": "Collapsed state of the supplied sidebar. Programmatic updates are silent.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "embedded": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Use inside a page that already owns its main landmark and skip link.\nKeep the default for a top-level application shell.",
         "replacement": null,
         "required": false,
         "type": "boolean"

@@ -253,7 +253,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface SurfaceBridgeOptions {\n    readonly surface: Element;\n    readonly send: (message: SurfaceOutboundMessage) => void;\n    readonly onRefusal?: (refusal: BridgeRefusal) => void;\n    readonly onColorScheme?: (scheme: SurfaceColorScheme) => void;\n    readonly supportedVersions?: readonly string[];\n    readonly budgets?: Partial<RenderBudgets>;\n    readonly catalogSchemaVersion?: string;\n    readonly appInfo?: Implementation;\n}"
+          "signature": "interface SurfaceBridgeOptions {\n    readonly resolveSource?: PreflightOptions['resolveSource'];\n    readonly surface: Element;\n    readonly send: (message: SurfaceOutboundMessage) => void;\n    readonly onRefusal?: (refusal: BridgeRefusal) => void;\n    readonly onColorScheme?: (scheme: SurfaceColorScheme) => void;\n    readonly supportedVersions?: readonly string[];\n    readonly budgets?: Partial<RenderBudgets>;\n    readonly catalogSchemaVersion?: string;\n    readonly appInfo?: Implementation;\n}"
         },
         "SurfaceColorScheme": {
           "kinds": [

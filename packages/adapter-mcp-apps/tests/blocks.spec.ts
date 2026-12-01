@@ -92,3 +92,37 @@ it.each(['groups', 'group'])(
     await expect.poll(() => document.activeElement).toBe(restored);
   },
 );
+
+it('carries a user-resized List Detail split into a full filter response', async () => {
+  const surface = document.createElement('div');
+  document.body.append(surface);
+  const { bridge } = connect(surface);
+  const spec = getBlock('list-detail')?.example;
+  if (spec === undefined) throw new Error('Missing List Detail example');
+  expect(bridge.receive(toolResult(spec)).ok).toBe(true);
+  const split = control(surface, 'ki-split-panel');
+  split.setAttribute('position', '55');
+  split.dispatchEvent(
+    new CustomEvent('ki-resize', {
+      detail: { position: 55, collapsed: false },
+    }),
+  );
+  // The actual upgraded filter and selection are exercised in the browser suite.
+  const input = document.createElement('input');
+  control(surface, 'ki-filter-bar').attachShadow({ mode: 'open' }).append(input);
+  input.focus();
+  expect(bridge.receive(toolResult(spec)).ok).toBe(true);
+  await expect.poll(() => control(surface, 'ki-split-panel').getAttribute('position')).toBe('55');
+});
+
+it('carries an open Workspace dialog into a full artifact response', async () => {
+  const surface = document.createElement('div');
+  document.body.append(surface);
+  const { bridge } = connect(surface);
+  const spec = getBlock('agent-workspace')?.example;
+  if (spec === undefined) throw new Error('Missing Agent Workspace example');
+  expect(bridge.receive(toolResult(spec)).ok).toBe(true);
+  control(surface, 'ki-dialog').setAttribute('open', '');
+  expect(bridge.receive(toolResult(spec)).ok).toBe(true);
+  await expect.poll(() => control(surface, 'ki-dialog').hasAttribute('open')).toBe(true);
+});

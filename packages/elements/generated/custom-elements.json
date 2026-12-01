@@ -1286,6 +1286,15 @@
               "description": "Collapsed state of the supplied sidebar. Programmatic updates are silent."
             },
             {
+              "name": "embedded",
+              "fieldName": "embedded",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Use inside a page that already owns its main landmark and skip link.\nKeep the default for a top-level application shell."
+            },
+            {
               "name": "label",
               "fieldName": "label",
               "type": {
@@ -1373,6 +1382,18 @@
               "description": "Collapsed state of the supplied sidebar. Programmatic updates are silent.",
               "attribute": "collapsed",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "embedded",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Use inside a page that already owns its main landmark and skip link.\nKeep the default for a top-level application shell.",
+              "attribute": "embedded",
+              "reflects": false
             },
             {
               "kind": "field",
@@ -1738,6 +1759,15 @@
               "catalogRequired": true
             },
             {
+              "name": "hide-open",
+              "fieldName": "hideOpen",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Hide Open when the artifact is already in its final panel or the host has\nno open action. Leave false when the host can reveal it in another panel."
+            },
+            {
               "name": "kind",
               "fieldName": "kind",
               "type": {
@@ -1781,6 +1811,15 @@
               },
               "default": "'Preview'",
               "description": "Label of the preview option and prefix of the iframe title."
+            },
+            {
+              "name": "preview-only",
+              "fieldName": "previewOnly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Use for artifacts with a preview and no source, hiding the view switch\nand keeping Preview active. Leave false when source inspection is available."
             },
             {
               "name": "previous-label",
@@ -1944,6 +1983,18 @@
             },
             {
               "kind": "field",
+              "name": "hideOpen",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Hide Open when the artifact is already in its final panel or the host has\nno open action. Leave false when the host can reveal it in another panel.",
+              "attribute": "hide-open",
+              "reflects": false
+            },
+            {
+              "kind": "field",
               "name": "kind",
               "privacy": "public",
               "type": {
@@ -2000,6 +2051,18 @@
               "default": "'Preview'",
               "description": "Label of the preview option and prefix of the iframe title.",
               "attribute": "preview-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "previewOnly",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Use for artifacts with a preview and no source, hiding the view switch\nand keeping Preview active. Leave false when source inspection is available.",
+              "attribute": "preview-only",
               "reflects": false
             },
             {
@@ -11142,9 +11205,9 @@
               "name": "statuses",
               "privacy": "public",
               "type": {
-                "text": "ChartStatuses | undefined"
+                "text": "readonly ChartStatus[] | undefined"
               },
-              "description": "Record of tracker statuses keyed by data value, each with a label and tone.",
+              "description": "Tracker status keys, visible labels and semantic tones.",
               "reflects": false,
               "catalogStructured": "chart-statuses"
             },
@@ -11573,12 +11636,6 @@
               "name": "--ki-table-row-height-compact",
               "description": "Compact data row height.",
               "default": "var(--ki-layout-spacing-12xl)"
-            },
-            {
-              "name": "--ki-text-med-em",
-              "description": "semantic color for text med em.",
-              "default": "light-dark(#5e5953,#bfbcb6)",
-              "material3Default": "light-dark(#49454f,#cac4d0)"
             },
             {
               "name": "--ki-text-tooltip-inverse",
@@ -13931,7 +13988,7 @@
           "name": "KiCitation",
           "customElement": true,
           "tagName": "ki-citation",
-          "description": "A numbered inline link from an answer to a source card.",
+          "description": "A numbered inline reference from an answer to a source card.",
           "whenToUse": "Next to a claim supported by a `ki-source` in the same document\nor shadow root. Repeat the same reference for subsequent mentions.",
           "whenNotToUse": "To cite a source outside this tree or replace a standalone\nlink. Use `ki-link` for direct navigation.",
           "attributes": [
@@ -13985,7 +14042,7 @@
           "cssParts": [
             {
               "name": "link",
-              "description": "Focusable citation link."
+              "description": "Focusable citation link or button for a local excerpt."
             },
             {
               "name": "marker",
@@ -16714,7 +16771,7 @@
                 "text": "string"
               },
               "default": "'Close'",
-              "description": "Close action and legend label. The button name also includes the Escape keycap."
+              "description": "Accessible name of the close button and legend label."
             },
             {
               "name": "empty-label",
@@ -16834,7 +16891,7 @@
                 "text": "string"
               },
               "default": "'Close'",
-              "description": "Close action and legend label. The button name also includes the Escape keycap.",
+              "description": "Accessible name of the close button and legend label.",
               "attribute": "close-label",
               "reflects": false
             },
@@ -18814,6 +18871,15 @@
               "description": "Caption for pinned conversations."
             },
             {
+              "name": "read-only",
+              "fieldName": "readOnly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Use when the host only supports opening conversations. Hides rename, pin\nand delete actions. Leave false for editable history."
+            },
+            {
               "name": "recent-label",
               "fieldName": "recentLabel",
               "type": {
@@ -19048,6 +19114,18 @@
               "default": "'Pinned'",
               "description": "Caption for pinned conversations.",
               "attribute": "pinned-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "readOnly",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Use when the host only supports opening conversations. Hides rename, pin\nand delete actions. Leave false for editable history.",
+              "attribute": "read-only",
               "reflects": false
             },
             {
@@ -40850,11 +40928,6 @@
           ],
           "cssProperties": [
             {
-              "name": "--ki-data-graphic-hairline",
-              "description": "Data graphic hairline.",
-              "default": "var(--ki-chart-metric-hairline)"
-            },
-            {
               "name": "--ki-meter-bullet-radius",
               "description": "Bullet corners.",
               "default": "var(--ki-radius-component-xxs)"
@@ -40933,12 +41006,6 @@
               "name": "--ki-progress-linear-radius",
               "description": "dimension used by the progress component for linear radius.",
               "default": "var(--ki-radius-round)"
-            },
-            {
-              "name": "--ki-surface-s0",
-              "description": "semantic color for surface s0.",
-              "default": "light-dark(var(--ki-color-white-100),var(--ki-color-dark-950))",
-              "material3Default": "light-dark(#fef7ff,#141218)"
             },
             {
               "name": "--ki-surface-s2",
@@ -42251,7 +42318,7 @@
                 "text": "string"
               },
               "default": "'{title}, unread'",
-              "description": "Accessible name for an unread row. The component replaces {title} with the visible row text."
+              "description": "Accessible name for an unread row. The component replaces {title}."
             },
             {
               "name": "value",
@@ -42447,7 +42514,7 @@
                 "text": "string"
               },
               "default": "'{title}, unread'",
-              "description": "Accessible name for an unread row. The component replaces {title} with the visible row text.",
+              "description": "Accessible name for an unread row. The component replaces {title}.",
               "attribute": "unread-label",
               "reflects": false
             },
@@ -54905,8 +54972,8 @@
           "name": "KiSource",
           "customElement": true,
           "tagName": "ki-source",
-          "description": "Declares one named web source for a `ki-sources` list.",
-          "whenToUse": "As a direct child of `ki-sources`. In HTML provide an `id`,\n`href` and `title`; in guarded specs provide `source-id`, `href` and\n`title`. Use the same identifier on any citation of the source.",
+          "description": "Declares one named source for a `ki-sources` list.",
+          "whenToUse": "As a direct child of `ki-sources`. In HTML provide an `id`,\n`title` and either a destination or a local excerpt. In guarded specs\nuse `source-id` as the identifier on both the source and its citations.",
           "whenNotToUse": "For standalone links outside a source list; use `ki-link`.\nFor static pages, search engines and agents, give the source an id and a\ndirect `<a href=\"https://example.org/study\">Study</a>`. Its name and\ndestination take precedence over the title and href on ki-source.",
           "attributes": [
             {
@@ -54915,9 +54982,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.",
-              "required": true,
-              "catalogRequired": true,
+              "description": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.\nOmit for a local excerpt with no navigation destination.",
               "format": "url"
             },
             {
@@ -54926,7 +54991,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Optional plain-text excerpt displayed in the source card."
+              "description": "Plain-text excerpt displayed in the source card. Required when there is no destination."
             },
             {
               "name": "source-id",
@@ -54955,11 +55020,9 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.",
+              "description": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.\nOmit for a local excerpt with no navigation destination.",
               "attribute": "href",
               "reflects": true,
-              "required": true,
-              "catalogRequired": true,
               "format": "url"
             },
             {
@@ -54969,7 +55032,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Optional plain-text excerpt displayed in the source card.",
+              "description": "Plain-text excerpt displayed in the source card. Required when there is no destination.",
               "attribute": "snippet",
               "reflects": true
             },
@@ -55169,7 +55232,7 @@
             },
             {
               "name": "source",
-              "description": "Source card link."
+              "description": "Source card with a link or a local excerpt."
             },
             {
               "name": "summary",
@@ -69760,7 +69823,7 @@
                 "text": "string"
               },
               "default": "'Account: {name}'",
-              "description": "Accessible trigger label. The component replaces {name} and includes any avatar initials."
+              "description": "Accessible trigger label. The component replaces {name} with the account name."
             },
             {
               "name": "value",
@@ -69945,7 +70008,7 @@
                 "text": "string"
               },
               "default": "'Account: {name}'",
-              "description": "Accessible trigger label. The component replaces {name} and includes any avatar initials.",
+              "description": "Accessible trigger label. The component replaces {name} with the account name.",
               "attribute": "trigger-label",
               "reflects": false
             },

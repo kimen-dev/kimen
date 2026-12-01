@@ -579,7 +579,9 @@ function checkUrl(
     urlViolation(value, context.allowedUrlOrigins) ??
     (artifactSrc && artifactPreviewUrl(value) === undefined
       ? { code: 'url-scheme' as const, reason: 'must be an absolute HTTPS URL without credentials' }
-      : null);
+      : component === 'ki-source' && name === 'href' && value.trim() === ''
+        ? { code: 'url-scheme' as const, reason: 'must be non-blank when supplied' }
+        : null);
   if (violation !== null) {
     context.issues.push({
       code: violation.code,
@@ -1390,6 +1392,17 @@ function checkNode(node: UiSpecNode, path: string, context: CheckContext): void 
         value: 'segments',
       });
     }
+    if (node.component === 'ki-source' && ownEntry(node.props, 'href') === undefined) {
+      const excerpt = ownEntry(node.props, 'snippet');
+      if (typeof excerpt !== 'string' || excerpt.trim() === '') {
+        issues.push({
+          code: 'missing-required-prop',
+          message: 'ki-source requires an excerpt when there is no destination',
+          path: `${path}.props.snippet`,
+          value: 'snippet',
+        });
+      }
+    }
     if (node.component === 'ki-workflow') checkWorkflow(node, path, issues);
     if (issues.length === priorIssues) {
       checkDialogCommand(node, path, context);
@@ -1514,6 +1527,8 @@ export function toPlainData(
 
 /** What one validation run is checked against, beyond the spec itself. */
 export interface ValidationContext {
+  /** Trusted synchronous lookup for named page-pattern datasets. Unknown names return undefined. */
+  readonly resolveSource?: ((name: string) => unknown) | undefined;
   /** The catalog in use (spec 032); absent, the built-in generated catalog. */
   readonly catalog?: Catalog | undefined;
   /**
@@ -1557,7 +1572,7 @@ export function validatePlainData(
     readonly maxExpandedBytes?: number;
   } = {},
 ): ValidationReport & { spec?: UiSpec } {
-  const expanded = expandBlocks(data, blockPage, rootPath, requireBlockIds);
+  const expanded = expandBlocks(data, blockPage, rootPath, requireBlockIds, context.resolveSource);
   if (expanded.issues.length > 0) return { issues: expanded.issues, ok: false };
   if (expanded.expanded) {
     // Expansion can repeat copy and synthesize nodes. Charge the ordinary

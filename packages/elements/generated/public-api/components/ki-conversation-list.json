@@ -105,6 +105,14 @@
         "required": false,
         "type": "string"
       },
+      "read-only": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Use when the host only supports opening conversations. Hides rename, pin\nand delete actions. Leave false for editable history.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
       "recent-label": {
         "default": "'Previous 7 days'",
         "deprecatedSince": null,
@@ -586,6 +594,14 @@
         "replacement": null,
         "required": false,
         "type": "string"
+      },
+      "readOnly": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Use when the host only supports opening conversations. Hides rename, pin\nand delete actions. Leave false for editable history.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
       },
       "recentLabel": {
         "default": "'Previous 7 days'",

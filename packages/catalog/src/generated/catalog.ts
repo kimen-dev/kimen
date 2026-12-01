@@ -12,8 +12,50 @@ export const catalogData = /* @__PURE__ */ withGuidance(
   catalogGuidance,
   "0.7.2",
 ) as {
-  readonly catalogSchemaVersion: "1.12.0";
+  readonly catalogSchemaVersion: "1.11.0";
   readonly components: {
+    readonly article: {
+      readonly description: "A native article landmark for catalog content.";
+      readonly events: {};
+      readonly props: {
+        readonly "aria-label": {
+          readonly description: "The accessible name for this region.";
+          readonly type: "string";
+        };
+        readonly "data-ki-block-layout": {
+          readonly description: "A named layout used in an expanded Kimen page pattern.";
+          readonly type: "enum";
+          readonly values: readonly ["reading"];
+        };
+      };
+      readonly slots: {
+        readonly "": "The content of this region.";
+      };
+      readonly tag: "article";
+      readonly whenNotToUse: "Use a div for layout without a landmark. Never bind an action.";
+      readonly whenToUse: "Contain a self-contained document or a report.";
+    };
+    readonly aside: {
+      readonly description: "A native aside landmark for catalog content.";
+      readonly events: {};
+      readonly props: {
+        readonly "aria-label": {
+          readonly description: "The accessible name for this region.";
+          readonly type: "string";
+        };
+        readonly "data-ki-block-layout": {
+          readonly description: "A named layout used in an expanded Kimen page pattern.";
+          readonly type: "enum";
+          readonly values: readonly ["panel"];
+        };
+      };
+      readonly slots: {
+        readonly "": "The content of this region.";
+      };
+      readonly tag: "aside";
+      readonly whenNotToUse: "Use a div for layout without a landmark. Never bind an action.";
+      readonly whenToUse: "Provide supporting content such as help for the current page.";
+    };
     readonly caption: {
       readonly description: "The native caption of a table (`<caption>`): its title, which names the table for assistive technology.";
       readonly events: {};
@@ -38,7 +80,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "data-ki-block-layout": {
           readonly description: "A named layout used in an expanded Kimen page pattern.";
           readonly type: "enum";
-          readonly values: readonly ["body", "state-content", "settings-grid", "settings-content", "settings-back", "settings-item", "pricing-header", "plan-grid", "visually-hidden"];
+          readonly values: readonly ["body", "state-content", "settings-grid", "settings-content", "settings-back", "settings-item", "pricing-header", "plan-grid", "visually-hidden", "metrics", "plots", "panel", "pane", "bar", "compact-only", "workspace-fixed", "welcome-content", "fields", "form-actions", "record-row", "record-back", "onboarding-grid"];
         };
         readonly direction: {
           readonly default: "column";
@@ -290,13 +332,6 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "show a persistent inline message about the state of a page or\nsection, such as a failed save, completed operation, or service notice, that\nremains until the condition is resolved or the person dismisses it. Express\nseverity with `tone`, never custom styling.";
     };
     readonly "ki-app-shell": {
-      readonly actionDetails: {
-        readonly "ki-app-shell-change": {
-          readonly collapsed: {
-            readonly type: "boolean";
-          };
-        };
-      };
       readonly description: "Responsive application frame with navigation, header, main and an optional aside.";
       readonly events: {
         readonly "ki-app-shell-change": "Reports the reflected collapsed state after the sidebar is toggled by the user.";
@@ -325,6 +360,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly collapsed: {
           readonly type: "boolean";
           readonly description: "Collapsed state of the supplied sidebar. Programmatic updates are silent.";
+          readonly default: false;
+        };
+        readonly embedded: {
+          readonly type: "boolean";
+          readonly description: "Use inside a page that already owns its main landmark and skip link.\nKeep the default for a top-level application shell.";
           readonly default: false;
         };
         readonly label: {
@@ -441,6 +481,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly default: "";
           readonly required: true;
         };
+        readonly "hide-open": {
+          readonly type: "boolean";
+          readonly description: "Hide Open when the artifact is already in its final panel or the host has\nno open action. Leave false when the host can reveal it in another panel.";
+          readonly default: false;
+        };
         readonly kind: {
           readonly type: "string";
           readonly description: "Visible artifact type, such as HTML, Markdown or Chart. Also hints at the source grammar.";
@@ -465,6 +510,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Label of the preview option and prefix of the iframe title.";
           readonly default: "Preview";
+        };
+        readonly "preview-only": {
+          readonly type: "boolean";
+          readonly description: "Use for artifacts with a preview and no source, hiding the view switch\nand keeping Preview active. Leave false when source inspection is available.";
+          readonly default: false;
         };
         readonly "previous-label": {
           readonly type: "string";
@@ -1512,7 +1562,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly statuses: {
           readonly type: "string";
           readonly structured: "chart-statuses";
-          readonly description: "Record of tracker statuses keyed by data value, each with a label and tone.";
+          readonly description: "Tracker status keys, visible labels and semantic tones.";
         };
         readonly summary: {
           readonly type: "string";
@@ -1856,7 +1906,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "label related chips or let people change their reading order.";
     };
     readonly "ki-citation": {
-      readonly description: "A numbered inline link from an answer to a source card.";
+      readonly description: "A numbered inline reference from an answer to a source card.";
       readonly events: {};
       readonly props: {
         readonly "label-template": {
@@ -2260,14 +2310,6 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "Declare commands as children of ki-command-palette in HTML or a guarded spec.";
     };
     readonly "ki-command-palette": {
-      readonly actionDetails: {
-        readonly "ki-command": {
-          readonly id: {
-            readonly type: "string";
-            readonly maxLength: 1024;
-          };
-        };
-      };
       readonly description: "A modal keyboard entry point to application commands.";
       readonly activationEvent: "ki-command";
       readonly events: {
@@ -2276,7 +2318,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly props: {
         readonly "close-label": {
           readonly type: "string";
-          readonly description: "Close action and legend label. The button name also includes the Escape keycap.";
+          readonly description: "Accessible name of the close button and legend label.";
           readonly default: "Close";
         };
         readonly "empty-label": {
@@ -2610,6 +2652,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Caption for pinned conversations.";
           readonly default: "Pinned";
         };
+        readonly "read-only": {
+          readonly type: "boolean";
+          readonly description: "Use when the host only supports opening conversations. Hides rename, pin\nand delete actions. Leave false for editable history.";
+          readonly default: false;
+        };
         readonly "recent-label": {
           readonly type: "string";
           readonly description: "Caption for the other conversations from the last seven days.";
@@ -2758,35 +2805,6 @@ export const catalogData = /* @__PURE__ */ withGuidance(
             readonly type: "string";
             readonly maxLength: 128;
             readonly maxItems: 100;
-          };
-        };
-        readonly "ki-query-change": {
-          readonly q: {
-            readonly type: "string";
-            readonly maxLength: 1024;
-          };
-          readonly filters: {
-            readonly type: "string";
-            readonly maxLength: 128;
-            readonly maxItems: 100;
-          };
-          readonly sort: {
-            readonly type: "object";
-            readonly nullable: true;
-            readonly fields: {
-              readonly key: {
-                readonly type: "string";
-                readonly maxLength: 128;
-              };
-              readonly direction: {
-                readonly type: "string";
-                readonly maxLength: 10;
-                readonly values: readonly ["ascending", "descending"];
-              };
-            };
-          };
-          readonly page: {
-            readonly type: "positive-integer";
           };
         };
         readonly "ki-row-action": {
@@ -4057,13 +4075,6 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "collect local attachments, media or imports, and optionally show\napplication-managed upload progress and results.";
     };
     readonly "ki-filter-bar": {
-      readonly actionDetails: {
-        readonly "ki-filter-change": {
-          readonly value: {
-            readonly type: "filter-state";
-          };
-        };
-      };
       readonly description: "Search and filter toolbar with removable applied choices and a result count.";
       readonly events: {
         readonly "ki-filter-change": "Reports the full applied filter state after a user edit.";
@@ -5427,25 +5438,6 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "Declare notification rows in HTML or a guarded spec.";
     };
     readonly "ki-notification-center": {
-      readonly actionDetails: {
-        readonly "ki-select": {
-          readonly value: {
-            readonly type: "string";
-            readonly maxLength: 1024;
-          };
-          readonly id: {
-            readonly type: "string";
-            readonly maxLength: 1024;
-            readonly optional: true;
-          };
-          readonly readIds: {
-            readonly type: "string";
-            readonly maxLength: 1024;
-            readonly maxItems: 100;
-            readonly optional: true;
-          };
-        };
-      };
       readonly description: "An anchored history of notifications with an unread count and item actions.";
       readonly activationEvent: "ki-select";
       readonly events: {
@@ -5520,7 +5512,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly "unread-label": {
           readonly type: "string";
-          readonly description: "Accessible name for an unread row. The component replaces {title} with the visible row text.";
+          readonly description: "Accessible name for an unread row. The component replaces {title}.";
           readonly default: "{title}, unread";
         };
         readonly value: {
@@ -7163,18 +7155,17 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "coarse adjustments such as volume, balance or a price filter,\nwith a descriptive label.";
     };
     readonly "ki-source": {
-      readonly description: "Declares one named web source for a `ki-sources` list.";
+      readonly description: "Declares one named source for a `ki-sources` list.";
       readonly events: {};
       readonly props: {
         readonly href: {
           readonly type: "string";
-          readonly description: "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.";
-          readonly required: true;
+          readonly description: "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.\nOmit for a local excerpt with no navigation destination.";
           readonly format: "url";
         };
         readonly snippet: {
           readonly type: "string";
-          readonly description: "Optional plain-text excerpt displayed in the source card.";
+          readonly description: "Plain-text excerpt displayed in the source card. Required when there is no destination.";
         };
         readonly "source-id": {
           readonly type: "string";
@@ -7191,7 +7182,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       };
       readonly tag: "ki-source";
       readonly whenNotToUse: "For standalone links outside a source list; use `ki-link`.\nFor static pages, search engines and agents, give the source an id and a\ndirect `<a href=\"https://example.org/study\">Study</a>`. Its name and\ndestination take precedence over the title and href on ki-source.";
-      readonly whenToUse: "As a direct child of `ki-sources`. In HTML provide an `id`,\n`href` and `title`; in guarded specs provide `source-id`, `href` and\n`title`. Use the same identifier on any citation of the source.";
+      readonly whenToUse: "As a direct child of `ki-sources`. In HTML provide an `id`,\n`title` and either a destination or a local excerpt. In guarded specs\nuse `source-id` as the identifier on both the source and its citations.";
     };
     readonly "ki-sources": {
       readonly description: "A disclosure with the ordered sources behind an answer.";
@@ -8725,27 +8716,6 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "group a brand, up to five primary sections and global controls,\nor set a screen title, leading control and screen actions in app-bar mode.";
     };
     readonly "ki-tour": {
-      readonly actionDetails: {
-        readonly "ki-step-change": {
-          readonly current: {
-            readonly type: "nonnegative-integer";
-          };
-          readonly target: {
-            readonly type: "string";
-            readonly maxLength: 1024;
-          };
-        };
-        readonly "ki-tour-end": {
-          readonly current: {
-            readonly type: "nonnegative-integer";
-          };
-          readonly reason: {
-            readonly type: "string";
-            readonly maxLength: 11;
-            readonly values: readonly ["finish", "skip", "escape", "unavailable"];
-          };
-        };
-      };
       readonly description: "A non-modal tour of features anchored to controls on the page.";
       readonly activationEvent: "ki-tour-end";
       readonly events: {
@@ -9001,14 +8971,6 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "label a file, category or destination in a hierarchy. Nest more\nki-tree-item children for a branch.";
     };
     readonly "ki-user-menu": {
-      readonly actionDetails: {
-        readonly "ki-select": {
-          readonly value: {
-            readonly type: "string";
-            readonly maxLength: 1024;
-          };
-        };
-      };
       readonly description: "An avatar-triggered menu for account actions and appearance preferences.";
       readonly activationEvent: "ki-select";
       readonly events: {
@@ -9077,7 +9039,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly "trigger-label": {
           readonly type: "string";
-          readonly description: "Accessible trigger label. The component replaces {name} and includes any avatar initials.";
+          readonly description: "Accessible trigger label. The component replaces {name} with the account name.";
           readonly default: "Account: {name}";
         };
         readonly value: {
@@ -9794,6 +9756,28 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenNotToUse: "chat with an assistant or submit a prompt.";
       readonly whenToUse: "offer writing help within a text field while keeping acceptance and history in the writer’s hands.";
     };
+    readonly li: {
+      readonly description: "One item in an ordered list.";
+      readonly events: {};
+      readonly props: {
+        readonly "data-ki-block-layout": {
+          readonly description: "A named layout used in an expanded Kimen page pattern.";
+          readonly type: "enum";
+          readonly values: readonly ["step-done", "step-current", "step-todo"];
+        };
+        readonly tabindex: {
+          readonly description: "Programmatic focus target for an onboarding tour step.";
+          readonly type: "enum";
+          readonly values: readonly ["-1"];
+        };
+      };
+      readonly slots: {
+        readonly "": "The content of this list item.";
+      };
+      readonly tag: "li";
+      readonly whenToUse: "Present a step or recommendation inside an ordered list.";
+      readonly whenNotToUse: "Use only inside ol. Never bind an action.";
+    };
     readonly main: {
       readonly description: "A native main landmark for catalog content.";
       readonly events: {};
@@ -9805,7 +9789,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "data-ki-block-layout": {
           readonly description: "A named layout used in an expanded Kimen page pattern.";
           readonly type: "enum";
-          readonly values: readonly ["states", "settings-group", "settings-groups", "pricing"];
+          readonly values: readonly ["states", "settings-group", "settings-groups", "pricing", "dashboard", "report", "agent-workspace", "chat-welcome", "create-record", "list-detail-list", "list-detail-record", "onboarding"];
         };
       };
       readonly slots: {
@@ -9826,7 +9810,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "data-ki-block-layout": {
           readonly description: "A named layout used in an expanded Kimen page pattern.";
           readonly type: "enum";
-          readonly values: readonly ["settings-nav"];
+          readonly values: readonly ["settings-nav", "pane"];
         };
       };
       readonly slots: {
@@ -9836,15 +9820,43 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenNotToUse: "Use a div for layout without a landmark. Never bind an action.";
       readonly whenToUse: "Group controls for navigating this surface.";
     };
+    readonly ol: {
+      readonly description: "A native list of items in meaningful order.";
+      readonly events: {};
+      readonly props: {
+        readonly "data-ki-block-layout": {
+          readonly description: "A named layout used in an expanded Kimen page pattern.";
+          readonly type: "enum";
+          readonly values: readonly ["checklist"];
+        };
+      };
+      readonly slots: {
+        readonly "": "Only li children, in reading order.";
+      };
+      readonly tag: "ol";
+      readonly whenToUse: "Present steps or numbered recommendations.";
+      readonly whenNotToUse: "Use a region for independent groups of content. Never bind an action.";
+    };
     readonly p: {
       readonly description: "A native paragraph (`<p>`) of running text that takes the host page's typography.";
       readonly events: {};
-      readonly props: {};
+      readonly props: {
+        readonly "data-ki-block-layout": {
+          readonly description: "A named layout used in an expanded Kimen page pattern.";
+          readonly type: "enum";
+          readonly values: readonly ["visually-hidden"];
+        };
+        readonly role: {
+          readonly type: "enum";
+          readonly values: readonly ["status"];
+          readonly description: "Announce updated status text politely.";
+        };
+      };
       readonly slots: {
-        readonly "": "Text, with optional `strong` and `em` children. No other element: headings, paragraphs, layout, images and components are rejected as invalid-child.";
+        readonly "": "Text with optional strong, em and inline ki-citation children.";
       };
       readonly tag: "p";
-      readonly whenNotToUse: "Do not use it as a heading, to hold layout, images or components, or for a status message (use ki-alert or ki-status). Never bind an action.";
+      readonly whenNotToUse: "Do not use it as a heading, to hold layout, images or interactive controls beyond citations. Never bind an action.";
       readonly whenToUse: "Write one paragraph of explanatory text in a generated panel.";
     };
     readonly section: {
@@ -9858,7 +9870,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "data-ki-block-layout": {
           readonly description: "A named layout used in an expanded Kimen page pattern.";
           readonly type: "enum";
-          readonly values: readonly ["states", "settings-group", "settings-groups", "pricing", "settings-card", "danger-zone", "plan", "plan-recommended"];
+          readonly values: readonly ["states", "settings-group", "settings-groups", "pricing", "dashboard", "report", "agent-workspace", "chat-welcome", "create-record", "list-detail-list", "list-detail-record", "onboarding", "settings-card", "danger-zone", "plan", "plan-recommended", "pane", "form-section", "record-detail"];
         };
       };
       readonly slots: {

@@ -68,7 +68,7 @@ import { NATIVE_PRIMITIVES } from './primitives.mjs';
  * 1.9.0 spec rather than reading table tags it cannot guard.
  * 1.10.0 (spec 185): entries can allow bounded action event fields explicitly.
  * 1.10.0 (specs 180–181): closed structured chart inputs augment the scalar props.
- * 1.11.0 (spec 256): page pattern inputs, native landmarks, and closed pattern layouts.
+ * 1.11.0 (specs 256–262): page patterns, native landmarks and ordered lists, and closed pattern layouts.
  * 1.12.0 (specs 199, 224): action reports can bound a zero-based index and
  * project dynamic filter keys onto the declared JSON string channel.
  */

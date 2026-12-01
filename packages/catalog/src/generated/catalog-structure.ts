@@ -9,8 +9,36 @@ import type { Catalog } from '../validate.js';
  * custom element's guidance prose blank (catalog-guidance.ts holds it).
  */
 export const catalogStructure: Catalog = {
-  "catalogSchemaVersion": "1.12.0",
+  "catalogSchemaVersion": "1.11.0",
   "components": {
+    "article": {
+      "description": "A native article landmark for catalog content.",
+      "events": {},
+      "props": {
+        "aria-label": {"description":"The accessible name for this region.","type":"string"},
+        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["reading"]}
+      },
+      "slots": {
+        "": "The content of this region."
+      },
+      "tag": "article",
+      "whenNotToUse": "Use a div for layout without a landmark. Never bind an action.",
+      "whenToUse": "Contain a self-contained document or a report."
+    },
+    "aside": {
+      "description": "A native aside landmark for catalog content.",
+      "events": {},
+      "props": {
+        "aria-label": {"description":"The accessible name for this region.","type":"string"},
+        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["panel"]}
+      },
+      "slots": {
+        "": "The content of this region."
+      },
+      "tag": "aside",
+      "whenNotToUse": "Use a div for layout without a landmark. Never bind an action.",
+      "whenToUse": "Provide supporting content such as help for the current page."
+    },
     "caption": {
       "description": "The native caption of a table (`<caption>`): its title, which names the table for assistive technology.",
       "events": {},
@@ -27,7 +55,7 @@ export const catalogStructure: Catalog = {
       "events": {},
       "props": {
         "align": {"default":"stretch","description":"Cross-axis alignment of the children (flow-relative: `start` follows the writing direction).","type":"enum","values":["start","center","end","stretch"]},
-        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["body","state-content","settings-grid","settings-content","settings-back","settings-item","pricing-header","plan-grid","visually-hidden"]},
+        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["body","state-content","settings-grid","settings-content","settings-back","settings-item","pricing-header","plan-grid","visually-hidden","metrics","plots","panel","pane","bar","compact-only","workspace-fixed","welcome-content","fields","form-actions","record-row","record-back","onboarding-grid"]},
         "direction": {"default":"column","description":"Main axis: `column` stacks the children in the block direction, `row` lines them up in the inline direction.","type":"enum","values":["column","row"]},
         "gap": {"default":"md","description":"Space between the children, one of the spacing token steps (`--ki-space-<step>`): zero, xs, sm, md, lg, xl, 3xl or 7xl.","type":"enum","values":["zero","xs","sm","md","lg","xl","3xl","7xl"]},
         "justify": {"default":"start","description":"Main-axis distribution of the children (flow-relative).","type":"enum","values":["start","center","end","space-between"]},
@@ -168,9 +196,6 @@ export const catalogStructure: Catalog = {
       "whenToUse": ""
     },
     "ki-app-shell": {
-      "actionDetails": {
-        "ki-app-shell-change": {"collapsed":{"type":"boolean"}}
-      },
       "description": "",
       "events": {
         "ki-app-shell-change": ""
@@ -181,6 +206,7 @@ export const catalogStructure: Catalog = {
         "close-navigation-label": {"type":"string","description":"","default":"Close navigation"},
         "collapse-at": {"type":"string","description":"","default":"760px"},
         "collapsed": {"type":"boolean","description":"","default":false},
+        "embedded": {"type":"boolean","description":"","default":false},
         "label": {"type":"string","description":"","default":""},
         "navigation-label": {"type":"string","description":"","default":"Navigation"},
         "skip-label": {"type":"string","description":"","default":"Skip to main content"}
@@ -218,11 +244,13 @@ export const catalogStructure: Catalog = {
         "download-label": {"type":"string","description":"","default":"Download"},
         "empty-label": {"type":"string","description":"","default":"No content available"},
         "heading": {"type":"string","description":"","default":"","required":true},
+        "hide-open": {"type":"boolean","description":"","default":false},
         "kind": {"type":"string","description":"","default":""},
         "label": {"type":"string","description":"","default":"Artifact"},
         "next-label": {"type":"string","description":"","default":"Next version"},
         "open-label": {"type":"string","description":"","default":"Open in a panel"},
         "preview-label": {"type":"string","description":"","default":"Preview"},
+        "preview-only": {"type":"boolean","description":"","default":false},
         "previous-label": {"type":"string","description":"","default":"Previous version"},
         "src": {"type":"string","description":"","format":"url"},
         "srcdoc": {"type":"string","description":"","format":"text"},
@@ -895,9 +923,6 @@ export const catalogStructure: Catalog = {
       "whenToUse": ""
     },
     "ki-command-palette": {
-      "actionDetails": {
-        "ki-command": {"id":{"type":"string","maxLength":1024}}
-      },
       "description": "",
       "activationEvent": "ki-command",
       "events": {
@@ -1017,6 +1042,7 @@ export const catalogStructure: Catalog = {
         "options-label": {"type":"string","description":"","default":"Options for"},
         "pin-label": {"type":"string","description":"","default":"Pin"},
         "pinned-label": {"type":"string","description":"","default":"Pinned"},
+        "read-only": {"type":"boolean","description":"","default":false},
         "recent-label": {"type":"string","description":"","default":"Previous 7 days"},
         "rename-label": {"type":"string","description":"","default":"Rename"},
         "running-label": {"type":"string","description":"","default":"Agent working"},
@@ -1071,7 +1097,6 @@ export const catalogStructure: Catalog = {
     "ki-data-table": {
       "actionDetails": {
         "ki-bulk-action": {"action":{"type":"string","maxLength":128},"keys":{"type":"string","maxLength":128,"maxItems":100}},
-        "ki-query-change": {"q":{"type":"string","maxLength":1024},"filters":{"type":"string","maxLength":128,"maxItems":100},"sort":{"type":"object","nullable":true,"fields":{"key":{"type":"string","maxLength":128},"direction":{"type":"string","maxLength":10,"values":["ascending","descending"]}}},"page":{"type":"positive-integer"}},
         "ki-row-action": {"action":{"type":"string","maxLength":128},"key":{"type":"string","maxLength":128}},
         "ki-row-activate": {"key":{"type":"string","maxLength":128}},
         "ki-selection-change": {"keys":{"type":"string","maxLength":128,"maxItems":100}}
@@ -1523,9 +1548,6 @@ export const catalogStructure: Catalog = {
       "whenToUse": ""
     },
     "ki-filter-bar": {
-      "actionDetails": {
-        "ki-filter-change": {"value":{"type":"filter-state"}}
-      },
       "description": "",
       "events": {
         "ki-filter-change": ""
@@ -2070,9 +2092,6 @@ export const catalogStructure: Catalog = {
       "whenToUse": ""
     },
     "ki-notification-center": {
-      "actionDetails": {
-        "ki-select": {"value":{"type":"string","maxLength":1024},"id":{"type":"string","maxLength":1024,"optional":true},"readIds":{"type":"string","maxLength":1024,"maxItems":100,"optional":true}}
-      },
       "description": "",
       "activationEvent": "ki-select",
       "events": {
@@ -2733,7 +2752,7 @@ export const catalogStructure: Catalog = {
       "description": "",
       "events": {},
       "props": {
-        "href": {"type":"string","description":"","required":true,"format":"url"},
+        "href": {"type":"string","description":"","format":"url"},
         "snippet": {"type":"string","description":""},
         "source-id": {"type":"string","description":""},
         "title": {"type":"string","description":"","required":true}
@@ -3360,10 +3379,6 @@ export const catalogStructure: Catalog = {
       "whenToUse": ""
     },
     "ki-tour": {
-      "actionDetails": {
-        "ki-step-change": {"current":{"type":"nonnegative-integer"},"target":{"type":"string","maxLength":1024}},
-        "ki-tour-end": {"current":{"type":"nonnegative-integer"},"reason":{"type":"string","maxLength":11,"values":["finish","skip","escape","unavailable"]}}
-      },
       "description": "",
       "activationEvent": "ki-tour-end",
       "events": {
@@ -3473,9 +3488,6 @@ export const catalogStructure: Catalog = {
       "whenToUse": ""
     },
     "ki-user-menu": {
-      "actionDetails": {
-        "ki-select": {"value":{"type":"string","maxLength":1024}}
-      },
       "description": "",
       "activationEvent": "ki-select",
       "events": {
@@ -3720,12 +3732,26 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "",
       "whenToUse": ""
     },
+    "li": {
+      "description": "One item in an ordered list.",
+      "events": {},
+      "props": {
+        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["step-done","step-current","step-todo"]},
+        "tabindex": {"description":"Programmatic focus target for an onboarding tour step.","type":"enum","values":["-1"]}
+      },
+      "slots": {
+        "": "The content of this list item."
+      },
+      "tag": "li",
+      "whenToUse": "Present a step or recommendation inside an ordered list.",
+      "whenNotToUse": "Use only inside ol. Never bind an action."
+    },
     "main": {
       "description": "A native main landmark for catalog content.",
       "events": {},
       "props": {
         "aria-label": {"description":"The accessible name for this region.","type":"string"},
-        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["states","settings-group","settings-groups","pricing"]}
+        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["states","settings-group","settings-groups","pricing","dashboard","report","agent-workspace","chat-welcome","create-record","list-detail-list","list-detail-record","onboarding"]}
       },
       "slots": {
         "": "The content of this region."
@@ -3739,7 +3765,7 @@ export const catalogStructure: Catalog = {
       "events": {},
       "props": {
         "aria-label": {"description":"The accessible name for this region.","type":"string"},
-        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["settings-nav"]}
+        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["settings-nav","pane"]}
       },
       "slots": {
         "": "The content of this region."
@@ -3748,15 +3774,31 @@ export const catalogStructure: Catalog = {
       "whenNotToUse": "Use a div for layout without a landmark. Never bind an action.",
       "whenToUse": "Group controls for navigating this surface."
     },
+    "ol": {
+      "description": "A native list of items in meaningful order.",
+      "events": {},
+      "props": {
+        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["checklist"]}
+      },
+      "slots": {
+        "": "Only li children, in reading order."
+      },
+      "tag": "ol",
+      "whenToUse": "Present steps or numbered recommendations.",
+      "whenNotToUse": "Use a region for independent groups of content. Never bind an action."
+    },
     "p": {
       "description": "A native paragraph (`<p>`) of running text that takes the host page's typography.",
       "events": {},
-      "props": {},
+      "props": {
+        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["visually-hidden"]},
+        "role": {"type":"enum","values":["status"],"description":"Announce updated status text politely."}
+      },
       "slots": {
-        "": "Text, with optional `strong` and `em` children. No other element: headings, paragraphs, layout, images and components are rejected as invalid-child."
+        "": "Text with optional strong, em and inline ki-citation children."
       },
       "tag": "p",
-      "whenNotToUse": "Do not use it as a heading, to hold layout, images or components, or for a status message (use ki-alert or ki-status). Never bind an action.",
+      "whenNotToUse": "Do not use it as a heading, to hold layout, images or interactive controls beyond citations. Never bind an action.",
       "whenToUse": "Write one paragraph of explanatory text in a generated panel."
     },
     "section": {
@@ -3764,7 +3806,7 @@ export const catalogStructure: Catalog = {
       "events": {},
       "props": {
         "aria-label": {"description":"The accessible name for this region.","type":"string"},
-        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["states","settings-group","settings-groups","pricing","settings-card","danger-zone","plan","plan-recommended"]}
+        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["states","settings-group","settings-groups","pricing","dashboard","report","agent-workspace","chat-welcome","create-record","list-detail-list","list-detail-record","onboarding","settings-card","danger-zone","plan","plan-recommended","pane","form-section","record-detail"]}
       },
       "slots": {
         "": "The content of this region."

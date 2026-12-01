@@ -37,7 +37,6 @@ it('declares Sources props, default slot and native navigation without component
   expect(catalogData.components['ki-citation'].props.ref).toMatchObject({ required: true });
   expect(catalogData.components['ki-source'].props.href).toMatchObject({
     format: 'url',
-    required: true,
   });
   expect(catalogData.components['ki-sources'].slots['']).toBeTruthy();
   expect(catalogData.components['ki-citation'].events).toEqual({});
@@ -51,6 +50,13 @@ it('S4 validates each source destination with the renderer URL policy', () => {
   expect(validateUiSpec(answer('https://other.example.org'), options).issues).toEqual([
     expect.objectContaining({ code: 'url-origin' }),
   ]);
+});
+
+it.each(['', '   '])('refuses a supplied blank source URL (%j)', (href) => {
+  const { issues } = validateUiSpec(answer(href));
+  expect(issues).toHaveLength(1);
+  expect(issues[0]?.code).toBe('url-scheme');
+  expect(issues[0]?.path).toMatch(/\.props\.href$/u);
 });
 
 it('S15 gives each guarded render its own reference scope', () => {
@@ -120,4 +126,25 @@ it('rejects action bindings on the source navigation tags', () => {
     });
     expect(result.issues).toEqual([expect.objectContaining({ code: 'action-not-allowed' })]);
   }
+});
+
+it('accepts a source with a local excerpt without granting a navigation destination', () => {
+  const local = {
+    version: 1,
+    root: {
+      component: 'ki-sources',
+      slots: {
+        '': [
+          {
+            component: 'ki-source',
+            props: { 'source-id': 'local', title: 'Run history', snippet: 'Monday: 12 runs.' },
+          },
+        ],
+      },
+    },
+  };
+  expect(validateUiSpec(local, { allowedUrlOrigins: [] }).ok).toBe(true);
+  expect(validateUiSpec(list('https://example.org/runs'), { allowedUrlOrigins: [] }).ok).toBe(
+    false,
+  );
 });

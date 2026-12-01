@@ -95,6 +95,8 @@ describe('037 — the closed set renders as native elements', () => {
     expect(catalogData.catalogSchemaVersion).toBe('1.12.0');
     // Includes the native landmarks and h1 from 256.
     expect([...NATIVE_PRIMITIVE_TAGS].sort()).toEqual([
+      'article',
+      'aside',
       'caption',
       'div',
       'em',
@@ -103,8 +105,10 @@ describe('037 — the closed set renders as native elements', () => {
       'h3',
       'h4',
       'img',
+      'li',
       'main',
       'nav',
+      'ol',
       'p',
       'section',
       'strong',

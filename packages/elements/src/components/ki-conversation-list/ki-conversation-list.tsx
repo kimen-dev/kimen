@@ -4,7 +4,7 @@ import '../../../icons/pin.js';
 import '../../../icons/search.js';
 import '../../../icons/square-pen.js';
 import '../../../icons/trash-2.js';
-import { Component, Element, Event, type EventEmitter, h, Prop, State } from '@stencil/core';
+import { Component, Element, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
 import {
   endKeyboardPress,
   releaseKeyboardPress,
@@ -73,6 +73,13 @@ export class KiConversationList {
 
   /** Name and placeholder for the inline title editor. */
   @Prop() nameLabel = 'Chat name';
+
+  /**
+   * Use when the host only supports opening conversations. Hides rename, pin
+   * and delete actions. Leave false for editable history.
+   * @default false
+   */
+  @Prop() readOnly = false;
 
   /** Visible rename action label. */
   @Prop() renameLabel = 'Rename';
@@ -217,6 +224,13 @@ export class KiConversationList {
     if (destination) focusThroughShadow(destination);
   };
 
+  @Watch('readOnly')
+  protected resetManagement(readOnly: boolean): void {
+    if (!readOnly) return;
+    this.renaming = undefined;
+    this.deleting = undefined;
+  }
+
   private row(item: KiConversationHistoryItem, anchor: string) {
     const current = this.current === item.id;
     return (
@@ -257,36 +271,38 @@ export class KiConversationList {
           </button>
         )}
         {item.running && <ki-spinner size="sm" label={this.runningLabel} />}
-        <ki-icon-button
-          id={anchor}
-          class="options"
-          data-conversation-id={item.id}
-          size="xs"
-          variant="quaternary"
-          label={`${this.optionsLabel} ${item.title}`}
-        >
-          <ki-icon name="ellipsis" />
-        </ki-icon-button>
-        <ki-menu
-          anchor={anchor}
-          placement="bottom-end"
-          onKi-select={(event) => {
-            this.selectOption(event, item);
-          }}
-        >
-          <ki-menu-item value="rename">
-            <ki-icon name="pencil" slot="start" />
-            {this.renameLabel}
-          </ki-menu-item>
-          <ki-menu-item value="pin">
-            <ki-icon name="pin" slot="start" />
-            {item.pinned ? this.unpinLabel : this.pinLabel}
-          </ki-menu-item>
-          <ki-menu-item value="delete" tone="danger">
-            <ki-icon name="trash-2" slot="start" />
-            {this.deleteLabel}
-          </ki-menu-item>
-        </ki-menu>
+        {!this.readOnly && [
+          <ki-icon-button
+            id={anchor}
+            class="options"
+            data-conversation-id={item.id}
+            size="xs"
+            variant="quaternary"
+            label={`${this.optionsLabel} ${item.title}`}
+          >
+            <ki-icon name="ellipsis" />
+          </ki-icon-button>,
+          <ki-menu
+            anchor={anchor}
+            placement="bottom-end"
+            onKi-select={(event) => {
+              this.selectOption(event, item);
+            }}
+          >
+            <ki-menu-item value="rename">
+              <ki-icon name="pencil" slot="start" />
+              {this.renameLabel}
+            </ki-menu-item>
+            <ki-menu-item value="pin">
+              <ki-icon name="pin" slot="start" />
+              {item.pinned ? this.unpinLabel : this.pinLabel}
+            </ki-menu-item>
+            <ki-menu-item value="delete" tone="danger">
+              <ki-icon name="trash-2" slot="start" />
+              {this.deleteLabel}
+            </ki-menu-item>
+          </ki-menu>,
+        ]}
       </li>
     );
   }
@@ -352,26 +368,28 @@ export class KiConversationList {
             </section>
           );
         })}
-        <ki-dialog
-          heading={this.confirmDeleteLabel}
-          open={this.deleting !== undefined}
-          ref={(element) => {
-            this.dialog = element;
-          }}
-          onKi-close={this.restoreDeleteFocus}
-        >
-          {this.deleting && (
-            <ki-confirmation
-              heading={this.deleting.title}
-              action={this.deleting.id}
-              approveLabel={this.deleteLabel}
-              denyLabel={this.cancelLabel}
-              tone="danger"
-              onKi-approve={this.confirmDelete}
-              onKi-deny={this.closeConfirmation}
-            />
-          )}
-        </ki-dialog>
+        {!this.readOnly && (
+          <ki-dialog
+            heading={this.confirmDeleteLabel}
+            open={this.deleting !== undefined}
+            ref={(element) => {
+              this.dialog = element;
+            }}
+            onKi-close={this.restoreDeleteFocus}
+          >
+            {this.deleting && (
+              <ki-confirmation
+                heading={this.deleting.title}
+                action={this.deleting.id}
+                approveLabel={this.deleteLabel}
+                denyLabel={this.cancelLabel}
+                tone="danger"
+                onKi-approve={this.confirmDelete}
+                onKi-deny={this.closeConfirmation}
+              />
+            )}
+          </ki-dialog>
+        )}
       </nav>
     );
   }

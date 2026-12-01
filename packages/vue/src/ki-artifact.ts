@@ -29,6 +29,8 @@ export const KiArtifact: StencilVueComponent<JSX.KiArtifact> = /*@__PURE__*/ def
   'copyErrorLabel',
   'downloadLabel',
   'openLabel',
+  'previewOnly',
+  'hideOpen',
   'emptyLabel',
   'ki-version-change',
   'ki-copy',

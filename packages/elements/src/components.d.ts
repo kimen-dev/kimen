@@ -17,7 +17,7 @@ import { KiDialogCommand } from "./utils/dialog-invoker";
 import { KiButtonSize as KiButtonSize1 } from "./components/ki-button/ki-button";
 import { KiCalendarEventData, KiCalendarRange, KiCalendarView } from "./components/ki-calendar/ki-calendar";
 import { CarouselLayout, CarouselSlideChangeDetail } from "./components/ki-carousel/ki-carousel";
-import { ChartChannel, ChartData, ChartDatum, ChartDomain, ChartField, ChartLine, ChartMarker, ChartOrientation, ChartSankeyLink, ChartSankeyNode, ChartSourceResolver, ChartStatuses, ChartType, ChartValue, MeasureChannel } from "./components/ki-chart/chart-types";
+import { ChartChannel, ChartData, ChartDatum, ChartDomain, ChartField, ChartLine, ChartMarker, ChartOrientation, ChartSankeyLink, ChartSankeyNode, ChartSourceResolver, ChartStatus, ChartType, ChartValue, MeasureChannel } from "./components/ki-chart/chart-types";
 import { KiCheckboxSize } from "./components/ki-checkbox/ki-checkbox";
 import { KiCheckboxGroupChangeDetail, KiCheckboxGroupOrientation } from "./components/ki-checkbox-group/ki-checkbox-group";
 import { KiChipType } from "./components/ki-chip/ki-chip.dom.js";
@@ -135,7 +135,7 @@ export { KiDialogCommand } from "./utils/dialog-invoker";
 export { KiButtonSize as KiButtonSize1 } from "./components/ki-button/ki-button";
 export { KiCalendarEventData, KiCalendarRange, KiCalendarView } from "./components/ki-calendar/ki-calendar";
 export { CarouselLayout, CarouselSlideChangeDetail } from "./components/ki-carousel/ki-carousel";
-export { ChartChannel, ChartData, ChartDatum, ChartDomain, ChartField, ChartLine, ChartMarker, ChartOrientation, ChartSankeyLink, ChartSankeyNode, ChartSourceResolver, ChartStatuses, ChartType, ChartValue, MeasureChannel } from "./components/ki-chart/chart-types";
+export { ChartChannel, ChartData, ChartDatum, ChartDomain, ChartField, ChartLine, ChartMarker, ChartOrientation, ChartSankeyLink, ChartSankeyNode, ChartSourceResolver, ChartStatus, ChartType, ChartValue, MeasureChannel } from "./components/ki-chart/chart-types";
 export { KiCheckboxSize } from "./components/ki-checkbox/ki-checkbox";
 export { KiCheckboxGroupChangeDetail, KiCheckboxGroupOrientation } from "./components/ki-checkbox-group/ki-checkbox-group";
 export { KiChipType } from "./components/ki-chip/ki-chip.dom.js";
@@ -398,6 +398,11 @@ export namespace Components {
          */
         "collapsed": boolean;
         /**
+          * Use inside a page that already owns its main landmark and skip link. Keep the default for a top-level application shell.
+          * @default false
+         */
+        "embedded": boolean;
+        /**
           * Optional accessible name of the application group.
           * @default ''
          */
@@ -456,6 +461,11 @@ export namespace Components {
          */
         "heading": string;
         /**
+          * Hide Open when the artifact is already in its final panel or the host has no open action. Leave false when the host can reveal it in another panel.
+          * @default false
+         */
+        "hideOpen": boolean;
+        /**
           * Visible artifact type, such as HTML, Markdown or Chart. Also hints at the source grammar.
           * @default ''
          */
@@ -480,6 +490,11 @@ export namespace Components {
           * @default 'Preview'
          */
         "previewLabel": string;
+        /**
+          * Use for artifacts with a preview and no source, hiding the view switch and keeping Preview active. Leave false when source inspection is available.
+          * @default false
+         */
+        "previewOnly": boolean;
         /**
           * Name of the previous revision control.
           * @default 'Previous version'
@@ -1443,10 +1458,10 @@ export namespace Components {
          */
         "stacked": boolean;
         /**
-          * Record of tracker statuses keyed by data value, each with a label and tone.
+          * Tracker status keys, visible labels and semantic tones.
           * @catalogStructured chart-statuses
          */
-        "statuses"?: ChartStatuses;
+        "statuses"?: readonly ChartStatus[];
         /**
           * Tracker field containing a short summary for each row.
           * @catalogStructured chart-field
@@ -1753,7 +1768,7 @@ export namespace Components {
         "type": KiChipType;
     }
     /**
-     * A numbered inline link from an answer to a source card.
+     * A numbered inline reference from an answer to a source card.
      * @whenToUse Next to a claim supported by a `ki-source` in the same document
      * or shadow root. Repeat the same reference for subsequent mentions.
      * @whenNotToUse To cite a source outside this tree or replace a standalone
@@ -2134,7 +2149,7 @@ export namespace Components {
      */
     interface KiCommandPalette {
         /**
-          * Close action and legend label. The button name also includes the Escape keycap.
+          * Accessible name of the close button and legend label.
           * @default 'Close'
          */
         "closeLabel": string;
@@ -2456,6 +2471,11 @@ export namespace Components {
           * @default 'Pinned'
          */
         "pinnedLabel": string;
+        /**
+          * Use when the host only supports opening conversations. Hides rename, pin and delete actions. Leave false for editable history.
+          * @default false
+         */
+        "readOnly": boolean;
         /**
           * Caption for the other conversations from the last seven days.
           * @default 'Previous 7 days'
@@ -5141,7 +5161,7 @@ export namespace Components {
          */
         "unreadFilterLabel": string;
         /**
-          * Accessible name for an unread row. The component replaces {title} with the visible row text.
+          * Accessible name for an unread row. The component replaces {title}.
           * @default '{title}, unread'
          */
         "unreadLabel": string;
@@ -6679,10 +6699,10 @@ export namespace Components {
         "value": number | string | undefined;
     }
     /**
-     * Declares one named web source for a `ki-sources` list.
+     * Declares one named source for a `ki-sources` list.
      * @whenToUse As a direct child of `ki-sources`. In HTML provide an `id`,
-     * `href` and `title`; in guarded specs provide `source-id`, `href` and
-     * `title`. Use the same identifier on any citation of the source.
+     * `title` and either a destination or a local excerpt. In guarded specs
+     * use `source-id` as the identifier on both the source and its citations.
      * @whenNotToUse For standalone links outside a source list; use `ki-link`.
      * For static pages, search engines and agents, give the source an id and a
      * direct `<a href="https://example.org/study">Study</a>`. Its name and
@@ -6690,13 +6710,12 @@ export namespace Components {
      */
     interface KiSource {
         /**
-          * Source destination. Accepts HTTP(S) URLs and relative web references. The source list shows the resolved hostname. The attribute form links after registration. A direct child anchor owns its own URL and link attributes.
-          * @catalogRequired Required for the generated control in guarded specs.
+          * Source destination. Accepts HTTP(S) URLs and relative web references. The source list shows the resolved hostname. The attribute form links after registration. A direct child anchor owns its own URL and link attributes. Omit for a local excerpt with no navigation destination.
           * @format url
          */
         "href"?: string;
         /**
-          * Optional plain-text excerpt displayed in the source card.
+          * Plain-text excerpt displayed in the source card. Required when there is no destination.
           * @default undefined
          */
         "snippet"?: string;
@@ -8519,7 +8538,7 @@ export namespace Components {
          */
         "themeLabel": string;
         /**
-          * Accessible trigger label. The component replaces {name} and includes any avatar initials.
+          * Accessible trigger label. The component replaces {name} with the account name.
           * @default 'Account: {name}'
          */
         "triggerLabel": string;
@@ -10070,7 +10089,7 @@ declare global {
         new (): HTMLKiChipGroupElement;
     };
     /**
-     * A numbered inline link from an answer to a source card.
+     * A numbered inline reference from an answer to a source card.
      * @whenToUse Next to a claim supported by a `ki-source` in the same document
      * or shadow root. Repeat the same reference for subsequent mentions.
      * @whenNotToUse To cite a source outside this tree or replace a standalone
@@ -11732,10 +11751,10 @@ declare global {
         new (): HTMLKiSliderElement;
     };
     /**
-     * Declares one named web source for a `ki-sources` list.
+     * Declares one named source for a `ki-sources` list.
      * @whenToUse As a direct child of `ki-sources`. In HTML provide an `id`,
-     * `href` and `title`; in guarded specs provide `source-id`, `href` and
-     * `title`. Use the same identifier on any citation of the source.
+     * `title` and either a destination or a local excerpt. In guarded specs
+     * use `source-id` as the identifier on both the source and its citations.
      * @whenNotToUse For standalone links outside a source list; use `ki-link`.
      * For static pages, search engines and agents, give the source an id and a
      * direct `<a href="https://example.org/study">Study</a>`. Its name and
@@ -12943,6 +12962,11 @@ declare namespace LocalJSX {
          */
         "collapsed"?: boolean;
         /**
+          * Use inside a page that already owns its main landmark and skip link. Keep the default for a top-level application shell.
+          * @default false
+         */
+        "embedded"?: boolean;
+        /**
           * Optional accessible name of the application group.
           * @default ''
          */
@@ -13005,6 +13029,11 @@ declare namespace LocalJSX {
          */
         "heading"?: string;
         /**
+          * Hide Open when the artifact is already in its final panel or the host has no open action. Leave false when the host can reveal it in another panel.
+          * @default false
+         */
+        "hideOpen"?: boolean;
+        /**
           * Visible artifact type, such as HTML, Markdown or Chart. Also hints at the source grammar.
           * @default ''
          */
@@ -13045,6 +13074,11 @@ declare namespace LocalJSX {
           * @default 'Preview'
          */
         "previewLabel"?: string;
+        /**
+          * Use for artifacts with a preview and no source, hiding the view switch and keeping Preview active. Leave false when source inspection is available.
+          * @default false
+         */
+        "previewOnly"?: boolean;
         /**
           * Name of the previous revision control.
           * @default 'Previous version'
@@ -14045,10 +14079,10 @@ declare namespace LocalJSX {
          */
         "stacked"?: boolean;
         /**
-          * Record of tracker statuses keyed by data value, each with a label and tone.
+          * Tracker status keys, visible labels and semantic tones.
           * @catalogStructured chart-statuses
          */
-        "statuses"?: ChartStatuses;
+        "statuses"?: readonly ChartStatus[];
         /**
           * Tracker field containing a short summary for each row.
           * @catalogStructured chart-field
@@ -14391,7 +14425,7 @@ declare namespace LocalJSX {
         "type"?: KiChipType;
     }
     /**
-     * A numbered inline link from an answer to a source card.
+     * A numbered inline reference from an answer to a source card.
      * @whenToUse Next to a claim supported by a `ki-source` in the same document
      * or shadow root. Repeat the same reference for subsequent mentions.
      * @whenNotToUse To cite a source outside this tree or replace a standalone
@@ -14808,7 +14842,7 @@ declare namespace LocalJSX {
      */
     interface KiCommandPalette {
         /**
-          * Close action and legend label. The button name also includes the Escape keycap.
+          * Accessible name of the close button and legend label.
           * @default 'Close'
          */
         "closeLabel"?: string;
@@ -15158,6 +15192,11 @@ declare namespace LocalJSX {
           * @default 'Pinned'
          */
         "pinnedLabel"?: string;
+        /**
+          * Use when the host only supports opening conversations. Hides rename, pin and delete actions. Leave false for editable history.
+          * @default false
+         */
+        "readOnly"?: boolean;
         /**
           * Caption for the other conversations from the last seven days.
           * @default 'Previous 7 days'
@@ -17971,7 +18010,7 @@ declare namespace LocalJSX {
          */
         "unreadFilterLabel"?: string;
         /**
-          * Accessible name for an unread row. The component replaces {title} with the visible row text.
+          * Accessible name for an unread row. The component replaces {title}.
           * @default '{title}, unread'
          */
         "unreadLabel"?: string;
@@ -19623,10 +19662,10 @@ declare namespace LocalJSX {
         "value"?: number | string | undefined;
     }
     /**
-     * Declares one named web source for a `ki-sources` list.
+     * Declares one named source for a `ki-sources` list.
      * @whenToUse As a direct child of `ki-sources`. In HTML provide an `id`,
-     * `href` and `title`; in guarded specs provide `source-id`, `href` and
-     * `title`. Use the same identifier on any citation of the source.
+     * `title` and either a destination or a local excerpt. In guarded specs
+     * use `source-id` as the identifier on both the source and its citations.
      * @whenNotToUse For standalone links outside a source list; use `ki-link`.
      * For static pages, search engines and agents, give the source an id and a
      * direct `<a href="https://example.org/study">Study</a>`. Its name and
@@ -19634,13 +19673,12 @@ declare namespace LocalJSX {
      */
     interface KiSource {
         /**
-          * Source destination. Accepts HTTP(S) URLs and relative web references. The source list shows the resolved hostname. The attribute form links after registration. A direct child anchor owns its own URL and link attributes.
-          * @catalogRequired Required for the generated control in guarded specs.
+          * Source destination. Accepts HTTP(S) URLs and relative web references. The source list shows the resolved hostname. The attribute form links after registration. A direct child anchor owns its own URL and link attributes. Omit for a local excerpt with no navigation destination.
           * @format url
          */
         "href"?: string;
         /**
-          * Optional plain-text excerpt displayed in the source card.
+          * Plain-text excerpt displayed in the source card. Required when there is no destination.
           * @default undefined
          */
         "snippet"?: string;
@@ -21555,7 +21593,7 @@ declare namespace LocalJSX {
          */
         "themeLabel"?: string;
         /**
-          * Accessible trigger label. The component replaces {name} and includes any avatar initials.
+          * Accessible trigger label. The component replaces {name} with the account name.
           * @default 'Account: {name}'
          */
         "triggerLabel"?: string;
@@ -22299,6 +22337,7 @@ declare namespace LocalJSX {
         "collapsed": boolean;
         "asideLabel": string;
         "skipLabel": string;
+        "embedded": boolean;
         "navigationLabel": string;
         "closeNavigationLabel": string;
     }
@@ -22322,6 +22361,8 @@ declare namespace LocalJSX {
         "copyErrorLabel": string;
         "downloadLabel": string;
         "openLabel": string;
+        "previewOnly": boolean;
+        "hideOpen": boolean;
         "emptyLabel": string;
     }
     interface KiAudioAttributes {
@@ -22694,6 +22735,7 @@ declare namespace LocalJSX {
         "newLabel": string;
         "optionsLabel": string;
         "nameLabel": string;
+        "readOnly": boolean;
         "renameLabel": string;
         "pinLabel": string;
         "unpinLabel": string;
@@ -24437,7 +24479,7 @@ declare module "@stencil/core" {
              */
             "ki-chip-group": LocalJSX.IntrinsicElements["ki-chip-group"] & JSXBase.HTMLAttributes<HTMLKiChipGroupElement>;
             /**
-             * A numbered inline link from an answer to a source card.
+             * A numbered inline reference from an answer to a source card.
              * @whenToUse Next to a claim supported by a `ki-source` in the same document
              * or shadow root. Repeat the same reference for subsequent mentions.
              * @whenNotToUse To cite a source outside this tree or replace a standalone
@@ -25203,10 +25245,10 @@ declare module "@stencil/core" {
              */
             "ki-slider": LocalJSX.IntrinsicElements["ki-slider"] & JSXBase.HTMLAttributes<HTMLKiSliderElement>;
             /**
-             * Declares one named web source for a `ki-sources` list.
+             * Declares one named source for a `ki-sources` list.
              * @whenToUse As a direct child of `ki-sources`. In HTML provide an `id`,
-             * `href` and `title`; in guarded specs provide `source-id`, `href` and
-             * `title`. Use the same identifier on any citation of the source.
+             * `title` and either a destination or a local excerpt. In guarded specs
+             * use `source-id` as the identifier on both the source and its citations.
              * @whenNotToUse For standalone links outside a source list; use `ki-link`.
              * For static pages, search engines and agents, give the source an id and a
              * direct `<a href="https://example.org/study">Study</a>`. Its name and

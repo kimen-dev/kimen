@@ -13,7 +13,11 @@
  * SSR/DSD is a deferred bet.
  */
 import { type ActionData, projectActionDetail, serializeFilterState } from './action-detail.js';
-import { settingsFocusAfterPaint, wireBlockInteractions } from './blocks/interactions.js';
+import {
+  blockFocusAfterPaint,
+  blockStateAfterPaint,
+  wireBlockInteractions,
+} from './blocks/interactions.js';
 import { createFocusRepair } from './focus-repair.js';
 import { installBlockStyles } from './blocks/styles.js';
 import {
@@ -152,6 +156,8 @@ export const DEFAULT_RENDER_BUDGETS: RenderBudgets = {
 export const ABSOLUTE_MAX_BYTES = 8 * 1_024 * 1_024;
 
 export interface RenderOptions {
+  /** Trusted synchronous lookup for named page-pattern datasets. */
+  readonly resolveSource?: ValidationContext['resolveSource'];
   readonly surface: Element;
   readonly onAction?: (event: ActionEvent) => void;
   /**
@@ -1308,6 +1314,7 @@ export function prepareUiSpec(
       allowedUrlOrigins: options.allowedUrlOrigins,
       catalog: options.catalog ?? builtInCatalog,
       inlineTranscriptsOnly: options.inlineTranscriptsOnly,
+      resolveSource: options.resolveSource,
     },
     options.requireBlockIds,
   );
@@ -1338,12 +1345,14 @@ export function renderUiSpec(input: unknown, options: RenderOptions): RenderResu
     allowedUrlOrigins: options.allowedUrlOrigins,
     catalog,
     inlineTranscriptsOnly: options.inlineTranscriptsOnly,
+    resolveSource: options.resolveSource,
   });
   if (prepared.diagnostics.length > 0) {
     return { diagnostics: prepared.diagnostics, ok: false };
   }
   const doc = ownerDocument(options.surface);
-  const blockFocus = settingsFocusAfterPaint(options.surface, options.surface);
+  const blockFocus = blockFocusAfterPaint(options.surface, options.surface);
+  const restoreBlockState = blockStateAfterPaint(options.surface, options.surface);
   options.surface.replaceChildren(
     buildNode(prepared.spec.root, 'root', {
       allowedUrlOrigins: options.allowedUrlOrigins,
@@ -1361,6 +1370,7 @@ export function renderUiSpec(input: unknown, options: RenderOptions): RenderResu
       surface: options.surface,
     }),
   );
+  restoreBlockState();
   if (blockFocus !== undefined) createFocusRepair(doc).request(blockFocus);
   return { diagnostics: [], ok: true };
 }
@@ -1397,6 +1407,7 @@ export function createStreamingRenderer(
     allowedUrlOrigins: options.allowedUrlOrigins,
     catalog,
     inlineTranscriptsOnly: options.inlineTranscriptsOnly,
+    resolveSource: options.resolveSource,
   };
   const doc = ownerDocument(options.surface);
   const declaredActions = options.actions ?? [];

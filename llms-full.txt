@@ -500,6 +500,7 @@ Attributes:
 - `close-navigation-label` (string, default 'Close navigation'): Accessible name of the drawer's dismissal button.
 - `collapse-at` (string, default '760px'): CSS inline size below which the full navigation moves to the drawer.
 - `collapsed` (boolean, default false): Collapsed state of the supplied sidebar. Programmatic updates are silent.
+- `embedded` (boolean, default false): Use inside a page that already owns its main landmark and skip link. Keep the default for a top-level application shell.
 - `label` (string, default ''): Optional accessible name of the application group.
 - `navigation-label` (string, default 'Navigation'): Name of the navigation drawer and its trigger.
 - `skip-label` (string, default 'Skip to main content'): Label for the built-in skip link.
@@ -598,11 +599,13 @@ Attributes:
 - `download-label` (string, default 'Download'): Name of the download control.
 - `empty-label` (string, default 'No content available'): Message when the selected pane has no supplied content.
 - `heading` (string, required, default ''): Artifact title displayed in the header and used to name the region.
+- `hide-open` (boolean, default false): Hide Open when the artifact is already in its final panel or the host has no open action. Leave false when the host can reveal it in another panel.
 - `kind` (string, default ''): Visible artifact type, such as HTML, Markdown or Chart. Also hints at the source grammar.
 - `label` (string, default 'Artifact'): Localized name when the artifact has no heading.
 - `next-label` (string, default 'Next version'): Name of the next revision control.
 - `open-label` (string, default 'Open in a panel'): Name of the open control.
 - `preview-label` (string, default 'Preview'): Label of the preview option and prefix of the iframe title.
+- `preview-only` (boolean, default false): Use for artifacts with a preview and no source, hiding the view switch and keeping Preview active. Leave false when source inspection is available.
 - `previous-label` (string, default 'Previous version'): Name of the previous revision control.
 - `src` (string | undefined, URL): Optional absolute HTTPS URL without credentials for a sandboxed preview.
 - `srcdoc` (string | undefined): Original source displayed literally in Code and as sandboxed, offline HTML in Preview.
@@ -2657,7 +2660,7 @@ Object.assign(chart, {
 
 For a tracker, use the same row and column channels with
 `color: { field: 'state' }`. Declare `statuses`, for example
-`{ up: { label: 'Operational', tone: 'success' } }`. A row can
+`[{ key: 'up', label: 'Operational', tone: 'success' }]`. A row can
 also carry a short summary selected by the `summary` field.
 
 For a bar list, use a category in `x` and a quantity in `y`. Add
@@ -2804,7 +2807,6 @@ CSS custom properties:
 - `--ki-table-header-bg`: Column header surface, including when sticky. Default: `var(--ki-surface-s1)`.
 - `--ki-table-header-fg`: Column header ink. Default: `var(--ki-text-supporting)`.
 - `--ki-table-row-height-compact`: Compact data row height. Default: `var(--ki-layout-spacing-12xl)`.
-- `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
 - `--ki-text-tooltip-inverse`: Content ink on the inverse tooltip surface. Default: onmars `light-dark(var(--ki-color-gray-50),var(--ki-color-gray-950))`, material3 `var(--ki-color-gray-50)`.
 - `--ki-tooltip-font-size`: Font size (13px). Default: onmars `var(--ki-typography-size-caption-2)`, material3 `var(--ki-font-size-caption-2)`.
 - `--ki-tooltip-line-height`: Line height (20px). Default: onmars `var(--ki-font-line-height-para)`, material3 `var(--ki-font-line-height-caption-2)`.
@@ -3385,7 +3387,7 @@ CSS custom properties:
 
 ### ki-citation
 
-A numbered inline link from an answer to a source card.
+A numbered inline reference from an answer to a source card.
 
 When to use: Next to a claim supported by a `ki-source` in the same document
 or shadow root. Repeat the same reference for subsequent mentions.
@@ -3415,7 +3417,7 @@ Attributes:
 Slots: none
 
 Parts:
-- `link`: Focusable citation link.
+- `link`: Focusable citation link or button for a local excerpt.
 - `marker`: Visible citation number.
 - `preview`: Anchored title and hostname preview.
 - `preview-domain`: Hostname in the preview.
@@ -4029,7 +4031,7 @@ The search matches characters in order, even when letters are omitted. Up and Do
 ```
 
 Attributes:
-- `close-label` (string, default 'Close'): Close action and legend label. The button name also includes the Escape keycap.
+- `close-label` (string, default 'Close'): Accessible name of the close button and legend label.
 - `empty-label` (string, default 'No commands match.'): Status message shown when no commands match.
 - `escape-label` (string, default 'Esc'): Keycap label for the Escape key.
 - `heading` (string, default 'Command palette'): Accessible name of the modal.
@@ -4495,6 +4497,7 @@ Attributes:
 - `options-label` (string, default 'Options for'): Prefix of the options control name, followed by the conversation title.
 - `pin-label` (string, default 'Pin'): Visible pin action label.
 - `pinned-label` (string, default 'Pinned'): Caption for pinned conversations.
+- `read-only` (boolean, default false): Use when the host only supports opening conversations. Hides rename, pin and delete actions. Leave false for editable history.
 - `recent-label` (string, default 'Previous 7 days'): Caption for the other conversations from the last seven days.
 - `rename-label` (string, default 'Rename'): Visible rename action label.
 - `running-label` (string, default 'Agent working'): Accessible label of an in-progress conversation.
@@ -9494,7 +9497,6 @@ Events: none
 Methods: none
 
 CSS custom properties:
-- `--ki-data-graphic-hairline`: Data graphic hairline. Default: `var(--ki-chart-metric-hairline)`.
 - `--ki-meter-bullet-radius`: Bullet corners. Default: `var(--ki-radius-component-xxs)`.
 - `--ki-meter-bullet-size`: Bullet track thickness. Default: `var(--ki-space-xl)`.
 - `--ki-meter-danger-color`: Danger fill. Default: `var(--ki-text-danger-high-em)`.
@@ -9511,7 +9513,6 @@ CSS custom properties:
 - `--ki-meter-track-size`: Bar thickness. Default: `var(--ki-space-md)`.
 - `--ki-meter-warning-color`: Warning fill. Default: `var(--ki-text-warning-high-em)`.
 - `--ki-progress-linear-radius`: dimension used by the progress component for linear radius. Default: `var(--ki-radius-round)`.
-- `--ki-surface-s0`: semantic color for surface s0. Default: onmars `light-dark(var(--ki-color-white-100),var(--ki-color-dark-950))`, material3 `light-dark(#fef7ff,#141218)`.
 - `--ki-surface-s2`: semantic color for surface s2. Default: onmars `light-dark(var(--ki-color-gray-100),var(--ki-color-dark-800))`, material3 `light-dark(#f3edf7,#211f26)`.
 - `--ki-surface-s3`: semantic color for surface s3. Default: onmars `light-dark(var(--ki-color-gray-200),var(--ki-color-dark-700))`, material3 `light-dark(#ece6f0,#2b2930)`.
 - `--ki-surface-s4`: semantic color for surface s4. Default: onmars `light-dark(var(--ki-color-gray-300),var(--ki-color-dark-600))`, material3 `light-dark(#e6e0e9,#36343b)`.
@@ -9872,7 +9873,7 @@ Attributes:
 - `settings-label` (string, default ''): Name of the optional settings action. Omit to hide it.
 - `trigger-label` (string, default '{heading}, {count} unread'): Unread trigger label. The component replaces {heading} and {count}.
 - `unread-filter-label` (string, default 'Unread · {count}'): Visible name of the unread filter. The component replaces {count}.
-- `unread-label` (string, default '{title}, unread'): Accessible name for an unread row. The component replaces {title} with the visible row text.
+- `unread-label` (string, default '{title}, unread'): Accessible name for an unread row. The component replaces {title}.
 - `value` (string, default ''): Last selection as JSON. It uses the same fields as the selection event.
 - `view-all-label` (string, default ''): Label of the optional action for opening the full feed.
 
@@ -12923,11 +12924,11 @@ CSS custom properties:
 
 ### ki-source
 
-Declares one named web source for a `ki-sources` list.
+Declares one named source for a `ki-sources` list.
 
 When to use: As a direct child of `ki-sources`. In HTML provide an `id`,
-`href` and `title`; in guarded specs provide `source-id`, `href` and
-`title`. Use the same identifier on any citation of the source.
+`title` and either a destination or a local excerpt. In guarded specs
+use `source-id` as the identifier on both the source and its citations.
 When NOT to use: For standalone links outside a source list; use `ki-link`.
 For static pages, search engines and agents, give the source an id and a
 direct `<a href="https://example.org/study">Study</a>`. Its name and
@@ -12964,8 +12965,8 @@ Put native link attributes such as `target`, `rel` and `download` on the anchor 
 ```
 
 Attributes:
-- `href` (string | undefined, required, URL): Source destination. Accepts HTTP(S) URLs and relative web references. The source list shows the resolved hostname. The attribute form links after registration. A direct child anchor owns its own URL and link attributes.
-- `snippet` (string | undefined): Optional plain-text excerpt displayed in the source card.
+- `href` (string | undefined, URL): Source destination. Accepts HTTP(S) URLs and relative web references. The source list shows the resolved hostname. The attribute form links after registration. A direct child anchor owns its own URL and link attributes. Omit for a local excerpt with no navigation destination.
+- `snippet` (string | undefined): Plain-text excerpt displayed in the source card. Required when there is no destination.
 - `source-id` (string | undefined): Source identifier in this document or shadow root. Overrides the native HTML `id` when set. Use this value in guarded specs and in citation refs.
 - `title` (string | undefined, required): Plain-text title of the generated source link. In HTML use the `title` attribute. A direct anchor supplies its own visible and accessible name.
 
@@ -13044,7 +13045,7 @@ Parts:
 - `list`: Ordered list of sources.
 - `number`: Source order marker inside the card.
 - `snippet`: Optional excerpt.
-- `source`: Source card link.
+- `source`: Source card with a link or a local excerpt.
 - `summary`: Disclosure control with the localized source count.
 - `title`: Visible title of the link.
 
@@ -16825,7 +16826,7 @@ Attributes:
 - `system-label` (string, default 'System'): Accessible label of the system scheme action.
 - `theme` ("dark" | "light" | "system" | undefined): Current appearance choice. Omit to hide the theme controls.
 - `theme-label` (string, default 'Theme'): Visible and accessible label for the appearance choice group.
-- `trigger-label` (string, default 'Account: {name}'): Accessible trigger label. The component replaces {name} and includes any avatar initials.
+- `trigger-label` (string, default 'Account: {name}'): Accessible trigger label. The component replaces {name} with the account name.
 - `value` (string, default ''): Last selected action value. Writing it does not activate an action.
 - `workspace` (string, default ''): Workspace name. Omit to hide the workspace switcher action.
 

@@ -1,5 +1,5 @@
 import { anchorChild } from '../../utils/anchor-child';
-import { orderSources, readSourceUrl, type SourceDestination } from './sources-model';
+import { orderSources, readSourceUrl } from './sources-model';
 
 const SOURCE = 'ki-source';
 const SOURCES = 'ki-sources';
@@ -14,7 +14,9 @@ function referenceGroup(element: ScopedElement): ReferenceGroup {
   return element[sourceScopeKey];
 }
 
-interface SourceDefinition extends SourceDestination {
+interface SourceDefinition {
+  href?: string;
+  domain?: string;
   id: string;
   title: string;
   snippet: string;
@@ -80,17 +82,21 @@ function definitionFor(element: HTMLElement): SourceDefinition | undefined {
   const anchor = anchorChild(element);
   const label = anchor?.getAttribute('aria-label')?.trim();
   const title = label?.length ? label : (anchor?.text ?? element.getAttribute('title'))?.trim();
-  const destination = readSourceUrl(
-    anchor?.href ?? element.getAttribute('href') ?? '',
-    element.baseURI,
-  );
-  if (!id || !title || !destination || (anchor && element.hidden)) {
+  const href = anchor?.href ?? element.getAttribute('href');
+  const snippet = element.getAttribute('snippet') ?? '';
+  const destination = href === null ? undefined : readSourceUrl(href, element.baseURI);
+  if (
+    !id ||
+    !title ||
+    (href === null ? !snippet.trim() : destination === undefined) ||
+    (anchor && element.hidden)
+  ) {
     return undefined;
   }
   return {
     id,
     title,
-    snippet: element.getAttribute('snippet') ?? '',
+    snippet,
     ...destination,
     ...(anchor ? { authored: { element, anchor } } : {}),
   };

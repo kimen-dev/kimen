@@ -72,6 +72,7 @@ export const catalogGuidance: CatalogGuidance = {
       "close-navigation-label": "Accessible name of the drawer's dismissal button.",
       "collapse-at": "CSS inline size below which the full navigation moves to the drawer.",
       "collapsed": "Collapsed state of the supplied sidebar. Programmatic updates are silent.",
+      "embedded": "Use inside a page that already owns its main landmark and skip link.\nKeep the default for a top-level application shell.",
       "label": "Optional accessible name of the application group.",
       "navigation-label": "Name of the navigation drawer and its trigger.",
       "skip-label": "Label for the built-in skip link."
@@ -103,11 +104,13 @@ export const catalogGuidance: CatalogGuidance = {
       "download-label": "Name of the download control.",
       "empty-label": "Message when the selected pane has no supplied content.",
       "heading": "Artifact title displayed in the header and used to name the region.",
+      "hide-open": "Hide Open when the artifact is already in its final panel or the host has\nno open action. Leave false when the host can reveal it in another panel.",
       "kind": "Visible artifact type, such as HTML, Markdown or Chart. Also hints at the source grammar.",
       "label": "Localized name when the artifact has no heading.",
       "next-label": "Name of the next revision control.",
       "open-label": "Name of the open control.",
       "preview-label": "Label of the preview option and prefix of the iframe title.",
+      "preview-only": "Use for artifacts with a preview and no source, hiding the view switch\nand keeping Preview active. Leave false when source inspection is available.",
       "previous-label": "Name of the previous revision control.",
       "src": "Optional absolute HTTPS URL without credentials for a sandboxed preview.",
       "srcdoc": "Original source displayed literally in Code and as sandboxed, offline HTML in Preview.",
@@ -471,7 +474,7 @@ export const catalogGuidance: CatalogGuidance = {
       "size": "Scatter field for dot area. Omit for fixed-size dots.",
       "source-label": "Sankey source column label.",
       "stacked": "Stack bar segments within a category. Defaults to false.",
-      "statuses": "Record of tracker statuses keyed by data value, each with a label and tone.",
+      "statuses": "Tracker status keys, visible labels and semantic tones.",
       "summary": "Tracker field containing a short summary for each row.",
       "target-label": "Sankey destination column label.",
       "total-label": "Combined stack value label. Defaults to Total.",
@@ -599,7 +602,7 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "label related chips or let people change their reading order."
   },
   "ki-citation": {
-    "description": "A numbered inline link from an answer to a source card.",
+    "description": "A numbered inline reference from an answer to a source card.",
     "events": {},
     "props": {
       "label-template": "Localized link name with `{number}` and `{title}` placeholders.",
@@ -740,7 +743,7 @@ export const catalogGuidance: CatalogGuidance = {
       "ki-command": "Reports the selected command after the native modal closes and focus returns."
     },
     "props": {
-      "close-label": "Close action and legend label. The button name also includes the Escape keycap.",
+      "close-label": "Accessible name of the close button and legend label.",
       "empty-label": "Status message shown when no commands match.",
       "escape-label": "Keycap label for the Escape key.",
       "heading": "Accessible name of the modal.",
@@ -844,6 +847,7 @@ export const catalogGuidance: CatalogGuidance = {
       "options-label": "Prefix of the options control name, followed by the conversation title.",
       "pin-label": "Visible pin action label.",
       "pinned-label": "Caption for pinned conversations.",
+      "read-only": "Use when the host only supports opening conversations. Hides rename, pin\nand delete actions. Leave false for editable history.",
       "recent-label": "Caption for the other conversations from the last seven days.",
       "rename-label": "Visible rename action label.",
       "running-label": "Accessible label of an in-progress conversation.",
@@ -1854,7 +1858,7 @@ export const catalogGuidance: CatalogGuidance = {
       "settings-label": "Name of the optional settings action. Omit to hide it.",
       "trigger-label": "Unread trigger label. The component replaces {heading} and {count}.",
       "unread-filter-label": "Visible name of the unread filter. The component replaces {count}.",
-      "unread-label": "Accessible name for an unread row. The component replaces {title} with the visible row text.",
+      "unread-label": "Accessible name for an unread row. The component replaces {title}.",
       "value": "Last selection as JSON. It uses the same fields as the selection event.",
       "view-all-label": "Label of the optional action for opening the full feed."
     },
@@ -2462,11 +2466,11 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "coarse adjustments such as volume, balance or a price filter,\nwith a descriptive label."
   },
   "ki-source": {
-    "description": "Declares one named web source for a `ki-sources` list.",
+    "description": "Declares one named source for a `ki-sources` list.",
     "events": {},
     "props": {
-      "href": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.",
-      "snippet": "Optional plain-text excerpt displayed in the source card.",
+      "href": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.\nOmit for a local excerpt with no navigation destination.",
+      "snippet": "Plain-text excerpt displayed in the source card. Required when there is no destination.",
       "source-id": "Source identifier in this document or shadow root. Overrides the native\nHTML `id` when set. Use this value in guarded specs and in citation refs.",
       "title": "Plain-text title of the generated source link. In HTML use the `title`\nattribute. A direct anchor supplies its own visible and accessible name."
     },
@@ -2474,7 +2478,7 @@ export const catalogGuidance: CatalogGuidance = {
       "": "Direct native source link. Use a named HTTP(S) or relative web link."
     },
     "whenNotToUse": "For standalone links outside a source list; use `ki-link`.\nFor static pages, search engines and agents, give the source an id and a\ndirect `<a href=\"https://example.org/study\">Study</a>`. Its name and\ndestination take precedence over the title and href on ki-source.",
-    "whenToUse": "As a direct child of `ki-sources`. In HTML provide an `id`,\n`href` and `title`; in guarded specs provide `source-id`, `href` and\n`title`. Use the same identifier on any citation of the source."
+    "whenToUse": "As a direct child of `ki-sources`. In HTML provide an `id`,\n`title` and either a destination or a local excerpt. In guarded specs\nuse `source-id` as the identifier on both the source and its citations."
   },
   "ki-sources": {
     "description": "A disclosure with the ordered sources behind an answer.",
@@ -3175,7 +3179,7 @@ export const catalogGuidance: CatalogGuidance = {
       "system-label": "Accessible label of the system scheme action.",
       "theme": "Current appearance choice. Omit to hide the theme controls.",
       "theme-label": "Visible and accessible label for the appearance choice group.",
-      "trigger-label": "Accessible trigger label. The component replaces {name} and includes any avatar initials.",
+      "trigger-label": "Accessible trigger label. The component replaces {name} with the account name.",
       "value": "Last selected action value. Writing it does not activate an action.",
       "workspace": "Workspace name. Omit to hide the workspace switcher action."
     },

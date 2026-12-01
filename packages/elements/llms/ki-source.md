@@ -1,12 +1,12 @@
 # ki-source
 
-> Declares one named web source for a `ki-sources` list.
+> Declares one named source for a `ki-sources` list.
 
 ## When to use
 
 As a direct child of `ki-sources`. In HTML provide an `id`,
-`href` and `title`; in guarded specs provide `source-id`, `href` and
-`title`. Use the same identifier on any citation of the source.
+`title` and either a destination or a local excerpt. In guarded specs
+use `source-id` as the identifier on both the source and its citations.
 
 ## When not to use
 
@@ -54,8 +54,8 @@ Put native link attributes such as `target`, `rel` and `download` on the anchor 
 
 ## Attributes
 
-- `href` (string | undefined, required, URL): Source destination. Accepts HTTP(S) URLs and relative web references. The source list shows the resolved hostname. The attribute form links after registration. A direct child anchor owns its own URL and link attributes.
-- `snippet` (string | undefined): Optional plain-text excerpt displayed in the source card.
+- `href` (string | undefined, URL): Source destination. Accepts HTTP(S) URLs and relative web references. The source list shows the resolved hostname. The attribute form links after registration. A direct child anchor owns its own URL and link attributes. Omit for a local excerpt with no navigation destination.
+- `snippet` (string | undefined): Plain-text excerpt displayed in the source card. Required when there is no destination.
 - `source-id` (string | undefined): Source identifier in this document or shadow root. Overrides the native HTML `id` when set. Use this value in guarded specs and in citation refs.
 - `title` (string | undefined, required): Plain-text title of the generated source link. In HTML use the `title` attribute. A direct anchor supplies its own visible and accessible name.
 

@@ -185,14 +185,14 @@ describe('validateUiSpec', () => {
   });
 
   it.each([
-    ['ki-mobile-nav-item', { 'icon-name': 'house' }],
-    ['ki-source', { title: 'Study' }],
-  ])('rejects an omitted href on %s in a guarded spec', (component, props) => {
+    ['ki-mobile-nav-item', { 'icon-name': 'house' }, 'href'],
+    ['ki-source', { title: 'Study' }, 'snippet'],
+  ])('rejects a missing destination or excerpt on %s', (component, props, required) => {
     const report = validateUiSpec({ version: 1, root: { component, props } });
 
     expect(report.ok).toBe(false);
     expect(report.issues).toMatchObject([
-      { code: 'missing-required-prop', path: 'root.props.href', value: 'href' },
+      { code: 'missing-required-prop', path: `root.props.${required}`, value: required },
     ]);
   });
 

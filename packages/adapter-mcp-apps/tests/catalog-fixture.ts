@@ -27,6 +27,7 @@ const sampleProps: Readonly<Record<string, UiSpecNode['props']>> = {
   },
   'ki-file-tree': { 'files-json': '[{"path":"src/main.ts"}]' },
   'ki-json-viewer': { json: '{"status":"Ready"}' },
+  'ki-source': { 'source-id': 'sample-source', snippet: 'Local evidence for the sample.' },
   'ki-sparkline': { values: '1,2' },
   'ki-time-slot-picker': {
     'slots-json': '[{"start":"2026-12-01T10:00:00Z","available":true}]',

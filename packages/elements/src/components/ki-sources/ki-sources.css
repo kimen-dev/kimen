@@ -156,7 +156,7 @@ slot:not([name]) {
     );
   }
 
-  [part="source"]:hover {
+  a[part="source"]:hover {
     background-color: var(--ki-source-card-hover-bg);
     color: var(--ki-source-card-hover-fg);
   }

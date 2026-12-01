@@ -123,11 +123,11 @@ test('packaging type-checks all elements and representative glyph entrypoints', 
 
 test('S4: a component with no size allowance leaves every shipped limit unchanged', () => {
   assert.deepEqual(deriveBundleSizeBudgets([{ tag: 'ki-alpha', metadata: {} }]), {
-    mcpApps: { raw: 515_042, gzip: 97_763, brotli: 76_369 },
+    mcpApps: { raw: 549_063, gzip: 107_679, brotli: 77_715 },
     mcpAppsData: { raw: 201_948, gzip: 58_496, brotli: 50_283 },
     mcpAppsForm: { raw: 335_623, gzip: 78_276, brotli: 64_699 },
-    mcpServer: { raw: 1_826_091, gzip: 372_574, brotli: 342_155 },
-    genuiHost: { raw: 157_113, gzip: 39_080, brotli: 33_581 },
+    mcpServer: { raw: 1_909_413, gzip: 395_618, brotli: 353_516 },
+    genuiHost: { raw: 193_752, gzip: 48_497, brotli: 41_767 },
     tokenStylesheets: { onmars: 11_960, material3: 5_243, base: 228 },
     tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },
     pages: { button: 19_361, tenComponents: 48_111 },
@@ -159,11 +159,11 @@ test('S4: each metric receives only its explicitly declared marginal byte allowa
   };
 
   assert.deepEqual(deriveBundleSizeBudgets([first, second]), {
-    mcpApps: { raw: 517_242, gzip: 97_943, brotli: 76_534 },
+    mcpApps: { raw: 551_263, gzip: 107_859, brotli: 77_880 },
     mcpAppsData: { raw: 202_298, gzip: 58_496, brotli: 50_283 },
     mcpAppsForm: { raw: 336_323, gzip: 78_276, brotli: 64_699 },
-    mcpServer: { raw: 1_827_391, gzip: 372_764, brotli: 342_330 },
-    genuiHost: { raw: 157_194, gzip: 39_080, brotli: 33_581 },
+    mcpServer: { raw: 1_910_713, gzip: 395_808, brotli: 353_691 },
+    genuiHost: { raw: 193_833, gzip: 48_497, brotli: 41_767 },
     tokenStylesheets: { onmars: 12_130, material3: 5_293, base: 286 },
     tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },
     pages: { button: 19_361, tenComponents: 48_151 },

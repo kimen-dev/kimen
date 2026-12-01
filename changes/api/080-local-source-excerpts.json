@@ -1,0 +1,22 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-citation/description": "b5f3959332b61e2e3e1d7c50663b7b4980cfed30685ff382898427c8e9fb0ac1",
+    "/packages/@kimen~1elements/components/ki-citation/parts/link": "4e2743e7c6f5a9b7c9ed393fc1fc39a0b8f5f52464bebac1007b943d506227de",
+    "/packages/@kimen~1elements/components/ki-source/attributes/href": "5d8e35b234e678b176da6f7a10fde6c4e3d30a07e30c763f332ff9a54313599f",
+    "/packages/@kimen~1elements/components/ki-source/attributes/snippet": "651e879d2390480af74398b2833aebc736933ed8ce5a477c4de622a8a63c5bf7",
+    "/packages/@kimen~1elements/components/ki-source/description": "2e70dcf1a0cf618d5d4a8e324c1758c3952d3faccd2c32455c03322a22393e11",
+    "/packages/@kimen~1elements/components/ki-source/properties/href": "5d8e35b234e678b176da6f7a10fde6c4e3d30a07e30c763f332ff9a54313599f",
+    "/packages/@kimen~1elements/components/ki-source/properties/snippet": "651e879d2390480af74398b2833aebc736933ed8ce5a477c4de622a8a63c5bf7",
+    "/packages/@kimen~1elements/components/ki-sources/parts/source": "16babae758d78869f54d892da5ae41b75ba937ca3119d24c14d82117bff21869"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Add local source excerpts for citational reports in offline surfaces.",
+  "release": "minor",
+  "schemaVersion": 2
+}

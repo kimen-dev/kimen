@@ -4,7 +4,7 @@
       "href": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.",
+        "description": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.\nOmit for a local excerpt with no navigation destination.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -12,7 +12,7 @@
       "snippet": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Optional plain-text excerpt displayed in the source card.",
+        "description": "Plain-text excerpt displayed in the source card. Required when there is no destination.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -84,7 +84,7 @@
         "type": null
       }
     },
-    "description": "Declares one named web source for a `ki-sources` list.",
+    "description": "Declares one named source for a `ki-sources` list.",
     "events": {},
     "methods": {},
     "parts": {},
@@ -92,7 +92,7 @@
       "href": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.",
+        "description": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.\nOmit for a local excerpt with no navigation destination.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -100,7 +100,7 @@
       "snippet": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Optional plain-text excerpt displayed in the source card.",
+        "description": "Plain-text excerpt displayed in the source card. Required when there is no destination.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"

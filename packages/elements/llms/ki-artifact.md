@@ -50,11 +50,13 @@ Give the frame a heading and kind. Provide `srcdoc` for literal source and an of
 - `download-label` (string, default 'Download'): Name of the download control.
 - `empty-label` (string, default 'No content available'): Message when the selected pane has no supplied content.
 - `heading` (string, required, default ''): Artifact title displayed in the header and used to name the region.
+- `hide-open` (boolean, default false): Hide Open when the artifact is already in its final panel or the host has no open action. Leave false when the host can reveal it in another panel.
 - `kind` (string, default ''): Visible artifact type, such as HTML, Markdown or Chart. Also hints at the source grammar.
 - `label` (string, default 'Artifact'): Localized name when the artifact has no heading.
 - `next-label` (string, default 'Next version'): Name of the next revision control.
 - `open-label` (string, default 'Open in a panel'): Name of the open control.
 - `preview-label` (string, default 'Preview'): Label of the preview option and prefix of the iframe title.
+- `preview-only` (boolean, default false): Use for artifacts with a preview and no source, hiding the view switch and keeping Preview active. Leave false when source inspection is available.
 - `previous-label` (string, default 'Previous version'): Name of the previous revision control.
 - `src` (string | undefined, URL): Optional absolute HTTPS URL without credentials for a sandboxed preview.
 - `srcdoc` (string | undefined): Original source displayed literally in Code and as sandboxed, offline HTML in Preview.

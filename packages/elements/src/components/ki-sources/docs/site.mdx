@@ -7,7 +7,7 @@ import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
 import Demo from '../../../../../../site/docs/src/components/Demo.astro';
 
 Use `ki-sources` to show the evidence behind an answer. Give every direct
-`ki-source` a unique identifier, destination and title. Place a `ki-citation`
+`ki-source` a unique identifier and title, plus a link destination or a local excerpt. Place a `ki-citation`
 immediately after the supported claim and set its `ref` to that identifier.
 
 <Demo code={`<p>The study design<ki-citation ref="methods"></ki-citation> explains the results.</p>
@@ -21,8 +21,7 @@ without citations follow in declaration order.
 
 Hover or focus a citation to preview its title and hostname. Escape
 dismisses the preview. Activating the citation expands the disclosure
-and focuses its source link. The links in the ordered list have their
-source titles as names.
+and focuses the named source card. Each source with a destination has a native link.
 
 Use `label-template`, `source-count-label`, and `sources-count-label`
 to localize the labels. Set `source-id` instead of `id` in a guarded spec.

@@ -1,6 +1,6 @@
 import { offendingScheme } from '../../utils/url-scheme';
 
-export interface SourceDestination {
+interface SourceDestination {
   href: string;
   domain: string;
 }

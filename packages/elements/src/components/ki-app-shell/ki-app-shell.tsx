@@ -49,6 +49,13 @@ export class KiAppShell {
   /** Label for the built-in skip link. */
   @Prop() skipLabel = 'Skip to main content';
 
+  /**
+   * Use inside a page that already owns its main landmark and skip link.
+   * Keep the default for a top-level application shell.
+   * @default false
+   */
+  @Prop() embedded = false;
+
   /** Name of the navigation drawer and its trigger. */
   @Prop() navigationLabel = 'Navigation';
 
@@ -282,7 +289,7 @@ export class KiAppShell {
       ? length
       : DEFAULT_BREAKPOINT;
     this.initialCompact ??= this.measureInitialWidth(breakpoint);
-    const Header = this.plainHeader ? 'header' : 'div';
+    const Header = this.plainHeader && !this.embedded ? 'header' : 'div';
     const Aside = this.nativeAside ? 'div' : 'aside';
     return (
       <Host role={this.label ? 'group' : undefined} aria-label={this.label || undefined}>
@@ -295,11 +302,13 @@ export class KiAppShell {
             }}
           />
         </div>
-        <slot name="skip">
-          <a part="skip" href="#main" onClick={this.skipToMain}>
-            {this.skipLabel}
-          </a>
-        </slot>
+        {!this.embedded && (
+          <slot name="skip">
+            <a part="skip" href="#main" onClick={this.skipToMain}>
+              {this.skipLabel}
+            </a>
+          </slot>
+        )}
         <div part="frame" class={{ compact: this.compact }}>
           {this.compact ? (
             <ki-drawer
@@ -344,7 +353,7 @@ export class KiAppShell {
           <div
             id="main"
             part="main"
-            {...(this.nativeMain ? {} : { role: 'main', tabIndex: -1 })}
+            {...(this.nativeMain || this.embedded ? {} : { role: 'main', tabIndex: -1 })}
             ref={(main) => {
               this.main = main;
             }}

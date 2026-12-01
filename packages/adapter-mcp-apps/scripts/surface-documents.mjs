@@ -229,7 +229,7 @@ function subsetCatalogPlugin(effective, loaded) {
           if (args.path === resolve(catalogDist, 'blocks/interactions.js')) {
             return {
               contents:
-                'export function wireBlockInteractions() {} export function settingsFocusAfterPaint() {}',
+                'export function wireBlockInteractions() {} export function blockFocusAfterPaint() {} export function blockStateAfterPaint() { return () => {}; }',
               loader: 'js',
             };
           }

@@ -25,6 +25,7 @@ export const KiConversationList: StencilVueComponent<JSX.KiConversationList> = /
   'newLabel',
   'optionsLabel',
   'nameLabel',
+  'readOnly',
   'renameLabel',
   'pinLabel',
   'unpinLabel',
