@@ -153,7 +153,8 @@ function colors(svg: SVGSVGElement) {
     if (paint === 'none') return paint;
     context.clearRect(0, 0, 1, 1);
     context.fillStyle = 'transparent';
-    context.fillStyle = paint;
+    // The paint collector canonicalizes legacy RGBA separators to spaces.
+    context.fillStyle = paint.replace(/^rgba\((\S+) (\S+) (\S+) (\S+)\)$/u, 'rgba($1, $2, $3, $4)');
     context.fillRect(0, 0, 1, 1);
     return context.getImageData(0, 0, 1, 1).data.join(',');
   };
@@ -243,13 +244,7 @@ function checkPath(svg: SVGSVGElement, expected: Paint, actual: Paint): void {
   }
 }
 
-function checkText(
-  svg: SVGSVGElement,
-  scene: string,
-  expected: Paint,
-  actual: Paint,
-  row: number,
-): void {
+function checkText(svg: SVGSVGElement, expected: Paint, actual: Paint, row: number): void {
   const { part } = actual;
   const node = svg.querySelectorAll<SVGTextElement>(`[part="${part}"] text`)[row];
   if (!node) throw new Error(`Missing text row for ${part}`);
@@ -283,13 +278,6 @@ function checkText(
     expect(y, part).toBeLessThanOrEqual(box.y + 0.01);
     expect(x + width, part).toBeGreaterThanOrEqual(box.x + box.width - 0.01);
     expect(y + height, part).toBeGreaterThanOrEqual(box.y + box.height - 0.01);
-  }
-  if (scene === 'key-phrase' && part === 'ph') {
-    const emphasized = (record: Paint) =>
-      (record.spans ?? [])
-        .filter(({ paint }) => paint['fill'] !== record.paint['fill'])
-        .map(({ text }) => text.trim());
-    expect(emphasized(actual), part).toEqual(emphasized(expected));
   }
 }
 
@@ -365,7 +353,16 @@ export function compareIdeaReference(input: IdeaSpec, reference: string): void {
               }
               if (to.kind === 'text') {
                 const row = rows.get(to.part) ?? 0;
-                checkText(svg, input.type, from, to, row);
+                checkText(svg, from, to, row);
+                const spanInk = (from.spans ?? []).map(({ paint }) => {
+                  const role = capturedRoles[paint['fill'] ?? ''];
+                  if (!role) throw new Error(`Unknown captured word ink in ${id(from)}`);
+                  return palette.resolve(role);
+                });
+                expect(
+                  (to.spans ?? []).map(({ paint }) => palette.canonical(paint['fill'] ?? 'none')),
+                  `${key} ${id(from)} word ink`,
+                ).toEqual(spanInk);
                 rows.set(to.part, row + 1);
               }
             }
