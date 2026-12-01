@@ -441,7 +441,9 @@ export class Stage<Data = unknown> {
       };
       // Keep plain punctuation beside the measured word spans until a write cue needs it.
       if (words.length > 0) segment(false);
-      this.#prepareWrite.set(options.id, () => { segment(true); });
+      this.#prepareWrite.set(options.id, () => {
+        segment(true);
+      });
       this.#words.set(options.id, spans);
     }
     this.#register(
