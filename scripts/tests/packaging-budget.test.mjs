@@ -62,7 +62,18 @@ test('S1: packaging invokes publint once per publishable package and checks ever
     ({ args }) => args[1] === 'attw' && args[3] === 'packages/animation',
   );
   assert.equal(animationAttw.length, 1);
-  assert.deepEqual(animationAttw[0].args.slice(-3), ['.', './loader', './ki-scene-process']);
+  const expectedAnimationSubpaths = (
+    await readdir(`${workspaceRoot}/packages/animation/src/components`, { withFileTypes: true })
+  )
+    .filter((entry) => entry.isDirectory() && entry.name.startsWith('ki-scene-'))
+    .map(({ name }) => `./${name}`)
+    .sort();
+  const { args } = animationAttw[0];
+  assert.deepEqual(args.slice(args.indexOf('--entrypoints') + 1), [
+    '.',
+    './loader',
+    ...expectedAnimationSubpaths,
+  ]);
   assert.ok(
     calls.some(
       ({ command, args }) =>
