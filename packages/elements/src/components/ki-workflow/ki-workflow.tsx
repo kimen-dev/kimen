@@ -256,7 +256,7 @@ export class KiWorkflow {
   private world: HTMLElement | undefined;
   private directionProbe: HTMLElement | undefined;
   private observer?: MutationObserver;
-  private resize?: ResizeObserver;
+  private resize: ResizeObserver | undefined;
   private observed = new Set<HTMLElement>();
   private autoFit = true;
   private gesture: Gesture | undefined;
@@ -294,19 +294,14 @@ export class KiWorkflow {
       characterData: true,
       subtree: true,
     });
-    if (this.viewport) {
-      this.syncGraph();
-      this.observeLayout();
-    }
+    if (this.graph !== EMPTY_GRAPH) this.syncGraph();
   }
 
   disconnectedCallback() {
     this.observer?.disconnect();
-    this.resize?.disconnect();
-    this.viewport?.removeEventListener('wheel', this.onWheel);
-    this.observed.clear();
-    this.pending.clear();
     this.cancelGesture();
+    this.unobserveLayout();
+    this.pending.clear();
   }
 
   @AttrDeserialize('edges')
@@ -377,6 +372,10 @@ export class KiWorkflow {
   @Watch('listView')
   private onListView() {
     this.cancelGesture();
+    if (this.listView) {
+      this.unobserveLayout();
+      this.drawn = [];
+    }
     this.layoutDirty = true;
   }
 
@@ -397,10 +396,6 @@ export class KiWorkflow {
     this.syncGraph();
   }
 
-  componentDidLoad() {
-    this.observeLayout();
-  }
-
   componentDidRender() {
     if (this.graphDirty) {
       this.graphDirty = false;
@@ -419,7 +414,7 @@ export class KiWorkflow {
     if (!this.listView && this.layoutDirty) {
       // Only a render can consume an invalidation for pending graph or view state.
       this.layoutDirty = false;
-      this.observeSteps();
+      this.observeLayout();
       this.layout();
     }
   }
@@ -449,19 +444,12 @@ export class KiWorkflow {
 
   private observeLayout() {
     if (!this.viewport) return;
-    this.resize = new ResizeObserver(this.layout);
-    this.resize.observe(this.viewport);
-    if (this.directionProbe) this.resize.observe(this.directionProbe);
-    this.viewport.addEventListener('wheel', this.onWheel, { passive: false });
-    this.observeSteps();
-  }
-
-  private steps() {
-    return [...(this.world?.querySelectorAll<HTMLElement>('[data-step]') ?? [])];
-  }
-
-  private observeSteps() {
-    if (!this.resize) return;
+    if (!this.resize) {
+      this.resize = new ResizeObserver(this.layout);
+      this.resize.observe(this.viewport);
+      if (this.directionProbe) this.resize.observe(this.directionProbe);
+      this.viewport.addEventListener('wheel', this.onWheel, { passive: false });
+    }
     const steps = new Set(this.steps());
     for (const step of this.observed) {
       if (!steps.has(step)) this.resize.unobserve(step);
@@ -470,6 +458,17 @@ export class KiWorkflow {
       if (!this.observed.has(step)) this.resize.observe(step);
     }
     this.observed = steps;
+  }
+
+  private unobserveLayout() {
+    this.resize?.disconnect();
+    this.resize = undefined;
+    this.viewport?.removeEventListener('wheel', this.onWheel);
+    this.observed.clear();
+  }
+
+  private steps() {
+    return [...(this.world?.querySelectorAll<HTMLElement>('[data-step]') ?? [])];
   }
 
   private get rtl() {
@@ -878,8 +877,8 @@ export class KiWorkflow {
     const id = `step${String(number)}`;
     const centre = pointInWorld(
       {
-        x: (this.viewport?.clientWidth ?? NODE_INTERVAL) / 2,
-        y: (this.viewport?.clientHeight ?? GRID * 10) / 2,
+        x: (this.viewport?.clientWidth ?? 0) / 2,
+        y: (this.viewport?.clientHeight ?? 0) / 2,
       },
       this.view,
     );
@@ -999,13 +998,13 @@ export class KiWorkflow {
     return (
       // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- The named canvas region handles keyboard panning and pointer gestures.
       <div
+        key="canvas"
         part="canvas"
         class="viewport"
         role="region"
         aria-label={this.label}
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Pan and zoom are available when the canvas region has focus.
         tabIndex={0}
-        hidden={this.listView}
         ref={(element) => {
           this.viewport = element;
         }}
@@ -1121,7 +1120,7 @@ export class KiWorkflow {
 
   private renderList() {
     return (
-      <div class="list">
+      <div key="list" class="list">
         {!this.graph.nodes.length && <p class="empty">{this.emptyLabel}</p>}
         <ol part="list" aria-label={this.label}>
           {this.graph.nodes.map((node) => {
@@ -1276,8 +1275,7 @@ export class KiWorkflow {
           <slot name="action" />
           {this.editable && this.renderEditor()}
         </div>
-        {this.renderGraph()}
-        {this.listView && this.renderList()}
+        {this.listView ? this.renderList() : this.renderGraph()}
         <div class="view">
           <div
             part="view-controls"

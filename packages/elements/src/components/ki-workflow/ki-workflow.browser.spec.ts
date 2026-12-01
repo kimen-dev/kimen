@@ -262,9 +262,10 @@ it('S4 selects and activates a step with Enter and a pointer', async () => {
 });
 
 it('S5 exposes ordered steps and annotated connections in an accessible list', async () => {
-  const { activate } = mount();
+  const { activate, element } = mount();
+  await expect.poll(() => separation(element, true)).toBeLessThan(1);
   await showList();
-  await expect.element(viewport()).not.toBeInTheDocument();
+  expect(view(element).querySelector('[part="canvas"]')).toBeNull();
   const list = page.getByRole('list', { name: 'Urgent tickets' });
   await expect
     .element(list.getByText('Classify ticket · Urgent · Active', { exact: true }))
@@ -286,7 +287,7 @@ it('S16 starts in the declared list and measures connections when the canvas ope
   const element = one(fixture, 'ki-workflow') as HTMLKiWorkflowElement;
   const list = page.getByRole('list', { name: 'Urgent tickets' });
   await expect.element(list).toBeVisible();
-  await expect.element(viewport()).not.toBeInTheDocument();
+  expect(view(element).querySelector('[part="canvas"]')).toBeNull();
   expect(
     [...list.element().children].map((row) => row.querySelector('button')?.textContent.trim()),
   ).toEqual(['New ticket', 'Classify ticket']);
@@ -297,22 +298,51 @@ it('S16 starts in the declared list and measures connections when the canvas ope
   await expect.poll(() => separation(element, true)).toBeLessThan(1);
   expect(element.hasAttribute('list-view')).toBe(false);
 
+  const scale = (path(element)?.getScreenCTM()?.a ?? 0) * 1.25;
+  await button('Zoom in').click();
+  await expect
+    .element(announcement(`Zoom ${String(Math.round(scale * 100))}%`))
+    .toBeInTheDocument();
   element.setAttribute('list-view', '');
   await expect.element(list).toBeVisible();
+  await button('Show canvas').click();
+  await expect.poll(() => separation(element, true)).toBeLessThan(1);
+  expect(path(element)?.getScreenCTM()?.a).toBeCloseTo(scale);
+  // The wheel listener belongs to the replacement canvas.
+  viewport()
+    .element()
+    .dispatchEvent(new WheelEvent('wheel', { ctrlKey: true, deltaY: -1, cancelable: true }));
+  await expect
+    .element(announcement(`Zoom ${String(Math.round(scale * 110))}%`))
+    .toBeInTheDocument();
 });
 
 it('S6 proposes a snapped drag and waits for host confirmation', async () => {
-  const { element, edit } = mount(true);
-  await expect.poll(() => path(element)).toBeTruthy();
-  const start = centre(node(element, 'classify'));
-  await browser.pressAndReleasePointer(start, { x: start.x + 29, y: start.y + 12 });
+  const { element, edit } = mount(true, [...edges, { from: 'classify', to: 'page' }]);
+  // Edges touching all three cards wait for the full initial fit.
+  await document.fonts.ready;
+  await expect.poll(() => view(element).querySelectorAll('[part="connection"]').length).toBe(2);
+  await expect.poll(() => separation(element, true)).toBeLessThan(1);
+  const card = node(element, 'classify');
+  const start = centre(card);
+  const scale = path(element)?.getScreenCTM()?.a ?? 0;
+  expect(scale).toBeGreaterThan(0);
+  // Use world-space offsets clear of either snap midpoint after pointer rounding.
+  await browser.pressAndReleasePointer(start, {
+    x: start.x + 31 * scale,
+    y: start.y + 17 * scale,
+  });
+  await expect.poll(() => edit.mock.calls.length).toBe(1);
   const proposal = edit.mock.calls[0]?.[0];
-  expect(proposal?.nodes[1]?.x).toBeGreaterThan(240);
-  expect((proposal?.nodes[1]?.x ?? -1) % 8).toBe(0);
-  expect(element.nodes?.[1]?.x).toBe(240);
-  await expect.poll(() => centre(node(element, 'classify')).x).toBeCloseTo(start.x, 0);
+  expect(proposal?.nodes[1]).toMatchObject({ x: 272, y: 80 });
+  expect(element.nodes?.[1]).toMatchObject({ x: 240, y: 64 });
+  const position = () => {
+    const matrix = new DOMMatrixReadOnly(getComputedStyle(card).transform);
+    return { x: matrix.m41, y: matrix.m42 };
+  };
+  await expect.poll(position).toEqual({ x: 240, y: 64 });
   element.nodes = proposal?.nodes ?? [];
-  await expect.poll(() => centre(node(element, 'classify')).x).toBeGreaterThan(start.x);
+  await expect.poll(position).toEqual({ x: 272, y: 80 });
   await expect.poll(() => separation(element, true)).toBeLessThan(1);
   await expect.element(announcement('Workflow updated: Move step')).toBeInTheDocument();
 });
