@@ -316,6 +316,13 @@ const REMAINING_PAGE_PATTERNS_SHARED_DELTAS = {
   genuiHost: { raw: 36_639, gzip: 9_417, brotli: 8_186 },
 };
 
+// 0.8.0 train T4 measured the integrated page patterns and browser fixes.
+// Add 64 B above the measured raw and Brotli overruns.
+const RELEASE_080_T4_SHARED_DELTAS = {
+  mcpApps: { raw: 1_661, brotli: 1_916 },
+  mcpServer: { raw: 3_772, brotli: 439 },
+};
+
 export function deriveBundleSizeBudgets(components) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -342,6 +349,7 @@ export function deriveBundleSizeBudgets(components) {
     AI_MEDIA_SHARED_DELTAS,
     RELEASE_080_T2_SHARED_DELTAS,
     REMAINING_PAGE_PATTERNS_SHARED_DELTAS,
+    RELEASE_080_T4_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
