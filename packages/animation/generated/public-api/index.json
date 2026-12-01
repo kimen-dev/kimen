@@ -33,7 +33,7 @@
                 "kinds": [
                   "type"
                 ],
-                "signature": "interface BoxOptions extends PositionOptions {\n    width: number;\n    height: number;\n    label?: string;\n    note?: string;\n    radius?: number;\n}"
+                "signature": "interface BoxOptions extends PositionOptions {\n    width: number;\n    height: number;\n    label?: string;\n    font?: TextOptions['font'];\n    note?: string;\n    radius?: number;\n}"
               },
               "CustomSceneDefinition": {
                 "kinds": [
@@ -69,7 +69,7 @@
                 "kinds": [
                   "type"
                 ],
-                "signature": "export type MeasureText = (text: string, size: number, weight: number) => TextMetrics;"
+                "signature": "export type MeasureText = (text: string, size: number, weight: number, font?: 'display' | 'mono') => TextMetrics;"
               },
               "PaintRole": {
                 "kinds": [
@@ -166,7 +166,7 @@
                 "kinds": [
                   "type"
                 ],
-                "signature": "interface TextOptions extends PositionOptions {\n    text: string;\n    width: number;\n    height?: number;\n    size: number;\n    weight?: number;\n    lines?: number;\n    words?: boolean;\n    ink?: 'ink' | 'ink-muted' | 'ink-subtle' | 'on-ink';\n}"
+                "signature": "interface TextOptions extends PositionOptions {\n    text: string;\n    width: number;\n    height?: number;\n    size: number;\n    weight?: number;\n    font?: 'display' | 'mono';\n    lines?: number;\n    words?: boolean;\n    ink?: 'ink' | 'ink-muted' | 'ink-subtle' | 'on-ink';\n}"
               },
               "Timed": {
                 "kinds": [
@@ -248,5 +248,5 @@
       }
     }
   },
-  "surfaceSha256": "1dad1cf013157c36456b95031c63777e0cc9e989b5ae0f4331b71de2370d2dd3"
+  "surfaceSha256": "8fde140eed8fc5b073a9522e6b32679fa2f87580cf0513afe5fcd8fa31cedfce"
 }
