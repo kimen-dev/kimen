@@ -234,6 +234,21 @@ export function svgTextMeasurement(element: SVGTextElement): TextMeasurement {
       ground = style.stroke;
     }
   }
+  if (root instanceof ShadowRoot && root.host.localName.startsWith('ki-scene-')) {
+    const part = element.parentElement?.getAttribute('part');
+    const target =
+      part === 'era-t'
+        ? 'era'
+        : root.host.localName === 'ki-scene-part-whole' &&
+            part &&
+            /^p[0-4]$/u.test(part) &&
+            element.style.fill.includes('--_scene-on-ink')
+          ? `s${part.slice(1)}`
+          : undefined;
+    const box = part ? element.parentElement?.querySelector(':scope > rect') : null;
+    const rect = box ?? (target ? root.querySelector(`rect[part="${target}"]`) : null);
+    if (rect) ground = getComputedStyle(rect).fill;
+  }
   return measure(element, style.fill, element.textContent, 'text', ground);
 }
 

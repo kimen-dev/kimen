@@ -5,6 +5,8 @@ class SvgStyle {
   rx = '';
   stroke = '';
   strokeDasharray = '';
+  strokeDashoffset = '';
+  strokeOpacity = '';
   fontFamily = '';
   opacity = '';
 
