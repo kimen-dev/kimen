@@ -14,7 +14,10 @@ declare module '*?url' {
 }
 
 interface ImportMeta {
-  glob<Value>(pattern: string, options: { import: string; eager: true }): Record<string, Value>;
+  glob<Value>(
+    pattern: string,
+    options: { import: string; eager: true; query?: string },
+  ): Record<string, Value>;
 }
 
 declare module 'virtual:kimen-component-registrations' {

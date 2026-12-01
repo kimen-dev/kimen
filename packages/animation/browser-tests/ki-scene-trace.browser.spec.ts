@@ -2,7 +2,7 @@
 import { defineCustomElement } from '../dist/components/ki-scene-trace.js';
 import { example } from '../src/components/ki-scene-trace/gallery.js';
 import { definition } from '../src/scenes/trace.js';
-import { runCodeAiSceneTests } from './code-ai-scene-fixture.js';
+import { inside, runCodeAiSceneTests, separates } from './code-ai-scene-fixture.js';
 
 const repeated = (count: number) =>
   Array.from({ length: count }, (_, i) => `W${String(i)}${'W'.repeat(58)}`);
@@ -11,15 +11,47 @@ runCodeAiSceneTests({
   define: defineCustomElement,
   descriptor: definition.descriptor,
   example,
-  boundaries: [2, 6].map((count) => ({
-    ...example.data,
-    code: repeated(count),
-    vars: repeated(count),
-    snapshots: Array.from({ length: 4 }, (_, line) => ({
-      line: Math.min(line, count - 1),
-      values: repeated(count),
+  boundaries: [2, 6].flatMap((lines) =>
+    [2, 6].map((count) => ({
+      ...example.data,
+      code: repeated(lines),
+      vars: repeated(count),
+      snapshots: Array.from({ length: 4 }, (_, line) => ({
+        line: Math.min(line, lines - 1),
+        values: repeated(count),
+      })),
     })),
-  })),
+  ),
+  checkFrame(frame, data, step) {
+    const codePanel = frame.box('code');
+    const varsPanel = frame.box('vars');
+    const code = data.code.map((_, index) => frame.text(`lc${String(index)}`));
+    for (const bounds of code) inside(bounds, codePanel);
+    separates(code);
+    const snapshot = data.snapshots[Math.min(step, 3)];
+    if (!snapshot) throw new Error('Missing test snapshot');
+    if (step < 4) {
+      const active = code[snapshot.line];
+      if (!active) throw new Error('Missing active line');
+      inside(active, frame.box('cur'));
+      frame.hidden('out');
+    } else {
+      frame.hidden('cur');
+      inside(frame.text('out', data.output), frame.box('outb'));
+    }
+    const names = ['vt', 'vp', 'v2', 'v3', 'v4', 'v5'];
+    const values = snapshot.values.flatMap((value, index) => {
+      const name = names[index] ?? '';
+      const id = `v${String(index)}s${String(Math.min(step, 3))}`;
+      if (!value) {
+        frame.hidden(id);
+        return [];
+      }
+      return [frame.text(name), frame.text(id, value.length < 10 ? value : undefined)];
+    });
+    for (const bounds of values) inside(bounds, varsPanel);
+    separates(values);
+  },
   invalid: {
     ...example.data,
     snapshots: [{ line: 12, values: ['1', '2', '3'] }, ...example.data.snapshots.slice(1)],

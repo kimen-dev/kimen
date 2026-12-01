@@ -1,17 +1,35 @@
 // @spec:272-scenes-code-ai
+import { expect } from 'vitest';
 import { defineCustomElement } from '../dist/components/ki-scene-sorting.js';
 import { example } from '../src/components/ki-scene-sorting/gallery.js';
 import { definition } from '../src/scenes/sorting.js';
-import { runCodeAiSceneTests } from './code-ai-scene-fixture.js';
+import { runCodeAiSceneTests, separates } from './code-ai-scene-fixture.js';
 
 runCodeAiSceneTests({
   define: defineCustomElement,
   descriptor: definition.descriptor,
   example,
-  boundaries: [
-    { values: ['-1.1', '2'] },
-    { values: ['-7', '16.1234', '-20', '0', '77', '1', '77'] },
-  ],
+  boundaries: [{ values: ['-1.1', '2'] }, { values: ['-7', '16.12', '-20', '0', '77', '1', '77'] }],
+  checkFrame(frame, data, step) {
+    const bars = data.values.map((_, index) => frame.box(`b${String(index)}`));
+    const labels = data.values.map((value, index) => frame.text(`t${String(index)}`, value));
+    separates(bars);
+    separates(labels);
+    const order = data.values
+      .map((value, index) => ({ value, x: labels[index]?.left ?? 0 }))
+      .sort((a, b) => a.x - b.x)
+      .map(({ value }) => value);
+    const expected = [...data.values];
+    const passes = (expected.length === 2 ? [0, 1, 1] : [0, 2, 5, 6, 6])[step] ?? 0;
+    for (let slot = 0; slot < passes; slot += 1) {
+      let smallest = slot;
+      for (let index = slot + 1; index < expected.length; index += 1) {
+        if (Number(expected[index]) < Number(expected[smallest])) smallest = index;
+      }
+      [expected[smallest], expected[slot]] = [expected[slot] ?? '', expected[smallest] ?? ''];
+    }
+    expect(order).toEqual(expected);
+  },
   invalid: { values: ['x', '2', '3', '4', '5', '6', '7', '8'] },
   errors: ['data.values needs 2 to 7 items (got 8)', 'data.values[0] must be a decimal number'],
   landmarks: ['b0', 's5', 's3', 's4', 's2'],

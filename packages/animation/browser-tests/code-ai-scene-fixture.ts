@@ -25,11 +25,12 @@ interface SceneElement extends HTMLElement {
   seek(seconds: number): Promise<void>;
 }
 
-interface SceneCase {
+interface SceneCase<Data> {
   readonly define: () => void;
   readonly descriptor: SceneDescriptor;
-  readonly example: SceneInput;
-  readonly boundaries: readonly unknown[];
+  readonly example: SceneInput & { readonly data: Data };
+  readonly boundaries: readonly Data[];
+  readonly checkFrame: (frame: SceneFrame, data: Data, step: number) => void;
   readonly invalid: unknown;
   readonly errors: readonly string[];
   readonly landmarks: readonly string[];
@@ -59,13 +60,13 @@ export async function mountCodeAi(
   return scene;
 }
 
-function stage(scene: SceneElement): SVGSVGElement {
+export function stage(scene: SceneElement): SVGSVGElement {
   const svg = scene.shadowRoot?.querySelector('svg');
   if (!svg) throw new Error('Missing stage');
   return svg;
 }
 
-function part(scene: SceneElement, name: string): SVGElement {
+export function part(scene: SceneElement, name: string): SVGElement {
   const node = stage(scene).querySelector<SVGElement>(`[part="${name}"]`);
   if (!node) throw new Error(`Missing part ${name}`);
   return node;
@@ -83,6 +84,60 @@ export function paintOpacity(node: Element, boundary: Element): number {
   return opacity;
 }
 
+export function inside(inner: DOMRect, outer: DOMRect): void {
+  expect(inner.left).toBeGreaterThanOrEqual(outer.left - 0.1);
+  expect(inner.right).toBeLessThanOrEqual(outer.right + 0.1);
+  expect(inner.top).toBeGreaterThanOrEqual(outer.top - 0.1);
+  expect(inner.bottom).toBeLessThanOrEqual(outer.bottom + 0.1);
+}
+
+export function separates(rows: readonly DOMRect[]): void {
+  for (const [index, a] of rows.entries()) {
+    for (const b of rows.slice(index + 1)) {
+      expect(
+        Math.min(a.right, b.right) - Math.max(a.left, b.left) <= 0.5 ||
+          Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) <= 0.5,
+      ).toBe(true);
+    }
+  }
+}
+
+class SceneFrame {
+  constructor(readonly scene: SceneElement) {}
+
+  shown(id: string): SVGElement {
+    const node = part(this.scene, id);
+    expect(paintOpacity(node, stage(this.scene)), id).toBeCloseTo(1);
+    return node;
+  }
+
+  hidden(id: string): void {
+    expect(paintOpacity(part(this.scene, id), stage(this.scene)), id).toBe(0);
+  }
+
+  box(id: string): DOMRect {
+    const node = this.shown(id);
+    return (node.querySelector('rect') ?? node).getBoundingClientRect();
+  }
+
+  text(id: string, expected?: string): DOMRect {
+    const node = this.shown(id);
+    const rows = [...node.querySelectorAll('text')];
+    expect(rows.length, id).toBeGreaterThan(0);
+    const visible = rows.map((row) => row.textContent).join(' ');
+    expect(visible.trim(), id).not.toBe('');
+    if (expected !== undefined) expect(visible, id).toBe(expected);
+    const bounds = node.getBoundingClientRect();
+    const [first, ...rest] = rows.map((row) => row.getBoundingClientRect());
+    if (!first) return bounds;
+    const left = Math.min(first.left, ...rest.map((row) => row.left));
+    const top = Math.min(first.top, ...rest.map((row) => row.top));
+    const right = Math.max(first.right, ...rest.map((row) => row.right));
+    const bottom = Math.max(first.bottom, ...rest.map((row) => row.bottom));
+    return new DOMRect(left, top, right - left, bottom - top);
+  }
+}
+
 function heldTimes(descriptor: SceneDescriptor, data: unknown): readonly number[] {
   const { duration, steps } = sceneSchedule(descriptor, data);
   return steps.map((_, index) => {
@@ -98,15 +153,26 @@ function install(css: string): HTMLStyleElement {
   return style;
 }
 
-export function runCodeAiSceneTests(config: SceneCase): void {
-  const { define, descriptor, example, boundaries, invalid, errors, landmarks, theme, titles } =
-    config;
+export function runCodeAiSceneTests<Data>(config: SceneCase<Data>): void {
+  const {
+    define,
+    descriptor,
+    example,
+    boundaries,
+    invalid,
+    errors,
+    landmarks,
+    theme,
+    titles,
+    checkFrame,
+  } = config;
   beforeAll(define);
   afterEach(() => {
     document.body.replaceChildren();
   });
 
   it(titles[0], async () => {
+    install(base);
     const scene = await mountCodeAi(example);
     scene.style.setProperty('--ki-scene-tempo', '0.25');
     scene.style.setProperty('--ki-scene-hold', '0');
@@ -128,7 +194,10 @@ export function runCodeAiSceneTests(config: SceneCase): void {
     await scene.play();
     await changed(() => ended, 5000);
     expect(narration).toEqual(example.say);
-    expect(paintOpacity(part(scene, landmarks.at(-1) ?? ''), stage(scene))).toBeCloseTo(1);
+    for (const [step, time] of heldTimes(descriptor, example.data).entries()) {
+      await scene.seek(time);
+      checkFrame(new SceneFrame(scene), example.data, step);
+    }
   });
 
   it(titles[1], async () => {
@@ -138,22 +207,16 @@ export function runCodeAiSceneTests(config: SceneCase): void {
       const scene = await mountCodeAi({ ...example, data, say });
       scene.motion = 'full';
       try {
-        for (const time of heldTimes(descriptor, data)) {
+        for (const [step, time] of heldTimes(descriptor, data).entries()) {
           await scene.seek(time);
           const svg = stage(scene);
           const bounds = svg.getBoundingClientRect();
-          let count = 0;
+          checkFrame(new SceneFrame(scene), data, step);
           for (const shape of svg.querySelectorAll('rect, text, circle')) {
             if (paintOpacity(shape, svg) < 0.98 || shape.closest('defs, marker')) continue;
             const rect = shape.getBoundingClientRect();
-            if (rect.width === 0 || rect.height === 0) continue;
-            expect(rect.left).toBeGreaterThanOrEqual(bounds.left - 0.1);
-            expect(rect.right).toBeLessThanOrEqual(bounds.right + 0.1);
-            expect(rect.top).toBeGreaterThanOrEqual(bounds.top - 0.1);
-            expect(rect.bottom).toBeLessThanOrEqual(bounds.bottom + 0.1);
-            count += 1;
+            if (rect.width && rect.height) inside(rect, bounds);
           }
-          expect(count).toBeGreaterThan(0);
         }
       } finally {
         scene.remove();
@@ -189,11 +252,13 @@ export function runCodeAiSceneTests(config: SceneCase): void {
     for (const [index, [time]] of steps.entries()) {
       await scene.seek(time + 0.002);
       expect(paintOpacity(part(scene, landmarks[index] ?? ''), stage(scene))).toBeCloseTo(1);
+      checkFrame(new SceneFrame(scene), example.data, index);
       expect(
         scene.shadowRoot?.querySelector('[part="caption"][aria-live="polite"]')?.textContent,
       ).toBe(example.say[index]);
     }
-    await expectAccessible(scene);
+    // Scan the iframe body so axe traverses the scene host and its shadow root.
+    await expectAccessible();
   });
 
   it(titles[4], async () => {
