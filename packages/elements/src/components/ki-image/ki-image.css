@@ -107,8 +107,10 @@
   cursor: zoom-in;
 }
 
-[part="invoker"]:hover {
-  background: var(--ki-surface-hover-overlay-inverse);
+@media (hover: hover) {
+  [part="invoker"]:hover {
+    background: var(--ki-surface-hover-overlay-inverse);
+  }
 }
 
 [part="invoker"]:is(:active, [data-ki-pressed]) {
