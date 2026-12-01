@@ -41,7 +41,8 @@ export type SceneRule = {
   readonly code: string;
   readonly message: string;
 } & (
-  | { readonly kind: 'list-length-offset' | 'number-max-offset'; readonly offset: number }
+  | { readonly kind: 'list-length-offset'; readonly offset: number }
+  | { readonly kind: 'number-max-offset'; readonly offset: number }
   | { readonly kind: 'word-index' }
 );
 

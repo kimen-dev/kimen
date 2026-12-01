@@ -1,10 +1,16 @@
 // @spec:264-kimen-animation-foundation
 import { createRequire } from 'node:module';
-import { expect, it } from 'vitest';
+import { expect, expectTypeOf, it } from 'vitest';
 
-import { sceneParts, type SceneDescriptor } from '../src/contracts/scene-definition.js';
+import {
+  sceneParts,
+  type SceneDescriptor,
+  type SceneRule,
+} from '../src/contracts/scene-definition.js';
 import { sceneSchema } from '../src/contracts/scene-schema.js';
 import { validateScene } from '../src/contracts/scene-validation.js';
+import { definition as unitChart } from '../src/scenes/unit-chart.js';
+import unitChartExample from './fixtures/quantities/unit-chart.json';
 import { causalChain, keyPhrase } from './fixtures/descriptors.js';
 
 const require = createRequire(import.meta.url);
@@ -133,4 +139,26 @@ it('S20 agrees with JSON Schema for optional lists inside an optional object', (
       rules: [],
     }),
   ).toThrow('required list');
+});
+
+it('preserves extracted relative-rule discriminants', () => {
+  expectTypeOf<Extract<SceneRule, { kind: 'list-length-offset' }>>().not.toBeNever();
+  expectTypeOf<Extract<SceneRule, { kind: 'number-max-offset' }>>().not.toBeNever();
+});
+
+it('agrees with runtime validation for every bounded integer split', () => {
+  const schema = sceneSchema(unitChart.descriptor);
+  delete schema['$schema'];
+  const check = new Ajv().compile(schema);
+  for (let total = 2; total <= 40; total += 1) {
+    for (let markedCount = 1; markedCount < 40; markedCount += 1) {
+      const input = {
+        ...unitChartExample,
+        data: { ...unitChartExample.data, total, markedCount },
+      };
+      expect(check(input), `${String(markedCount)}/${String(total)}`).toBe(
+        validateScene(unitChart.descriptor, input).ok,
+      );
+    }
+  }
 });
