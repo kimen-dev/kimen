@@ -1,3 +1,4 @@
+// @spec:224-ki-filter-bar
 import { describe, expect, it, vi } from 'vitest';
 import { type ActionEvent, renderUiSpec } from '../src/index.js';
 
