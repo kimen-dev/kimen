@@ -114,7 +114,10 @@ test('@spec:018 S3 each Stryker runner has an independently scoped Vitest config
   }
 
   assert.equal(nodeConfig.test?.name, 'node-mutation');
-  assert.deepEqual(nodeConfig.test?.include, ['scripts/mutation-tests/**/*.spec.mjs']);
+  assert.deepEqual(nodeConfig.test?.include, [
+    'scripts/mutation-tests/**/*.spec.mjs',
+    'packages/animation/tests/*.spec.ts',
+  ]);
   assert.equal(nodeConfig.test?.environment, 'node');
 
   const [unit, browser] = elementsConfig.test.projects;

@@ -12,6 +12,7 @@ test('fast core keeps high-signal integrity checks and excludes release or sched
     'run_core_gate format pnpm run format:check',
     'run_core_gate build pnpm exec nx run-many -t build',
     'run_core_gate public-api pnpm run check:api',
+    'run_core_gate animation-packaging node scripts/gates/check-packaging.mjs --animation',
     'run_core_gate token-contract pnpm run check:tokens',
     'run_core_gate lint pnpm run lint',
     'run_core_gate typecheck pnpm run typecheck',
@@ -19,7 +20,10 @@ test('fast core keeps high-signal integrity checks and excludes release or sched
     'run_core_gate test pnpm exec nx run-many -t test',
   ];
   for (const marker of required) assert.match(core, new RegExp(marker.replaceAll('/', '\\/')));
-  assert.doesNotMatch(core, /test:mutation|test:sandbox|packaging|test:consumer-contract/u);
+  assert.doesNotMatch(
+    core,
+    /test:mutation|test:sandbox|pnpm (?:run )?packaging|test:consumer-contract/u,
+  );
 });
 
 test('consolidated suite adds Chromium exactly once', async () => {
