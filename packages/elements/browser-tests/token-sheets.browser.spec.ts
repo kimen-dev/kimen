@@ -137,7 +137,8 @@ async function paint(root: Element): Promise<string[]> {
       const style = getComputedStyle(element);
       const label = `${String(index)} ${element.localName}${element.getAttribute('part') === null ? '' : `::part(${element.getAttribute('part') ?? ''})`}`;
       const lines: string[] = [];
-      for (let property = 0; property < style.length; property += 1) {
+      const propertyCount = style.length;
+      for (let property = 0; property < propertyCount; property += 1) {
         const name = style.item(property);
         if (name.startsWith('--')) continue;
         lines.push(`${label} ${name}: ${style.getPropertyValue(name)}`);
@@ -245,9 +246,15 @@ describe('a page loads only the token CSS its components need', () => {
     expect(root.getPropertyValue('--ki-button-md-height')).not.toBe('');
   });
 
-  // Reading every computed property of a large gallery twice takes WebKit
-  // several seconds on a loaded machine; the default 15 s is not about this.
-  const SWEEP_TIMEOUT_MS = 60_000;
+  // S2 reads every computed property of every painted element twice. After X6,
+  // ki-workflow paints 644 elements per mount (ki-workflow-node paints 129).
+  // Release CI took 25.4 s in Firefox and 35.0 s in WebKit after X6 (run
+  // 46621758293). WebKit on main hit the 60 s deadline (62.8 s reported,
+  // run 46630186991).
+  // Before X6 it took 51.9 s in Firefox and 54.0 s in WebKit (46581440140).
+  // Linux Firefox also took 37.6 s for ki-data-table and 28.2 s for ki-app-shell.
+  // Allow for roughly 2× runner variance and reserve the deadline for hangs.
+  const SWEEP_TIMEOUT_MS = 120_000;
 
   it.each(componentTags)(
     'S2 %s renders with the core and its own sheet as it does with the full sheet',
