@@ -106,9 +106,10 @@ export function sceneContrastLimit(
     }
     const graphic = element.querySelector('circle, path, rect, polygon');
     const painted = graphic ? win.getComputedStyle(graphic) : style;
-    const minimum = moreContrast() ? 4.5 : 3;
+    // Enhanced control boundaries use stronger tokens. Narrative marks and
+    // connectors keep the scene's graphic floor, including status colors.
     return role === 'connector'
-      ? limit(painted.stroke, 'none', minimum)
-      : Math.max(limit(painted.fill, 'none', minimum), limit(painted.stroke, 'none', minimum));
+      ? limit(painted.stroke, 'none', 3)
+      : Math.max(limit(painted.fill, 'none', 3), limit(painted.stroke, 'none', 3));
   };
 }
