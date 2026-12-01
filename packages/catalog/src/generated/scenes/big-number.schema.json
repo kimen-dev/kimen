@@ -1,0 +1,164 @@
+{
+  "$comment": "",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "factors": {
+                  "maxItems": 2,
+                  "minItems": 2
+                },
+                "operators": {
+                  "maxItems": 1,
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "factors": {
+                  "maxItems": 3,
+                  "minItems": 3
+                },
+                "operators": {
+                  "maxItems": 2,
+                  "minItems": 2
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "factors": {
+                  "maxItems": 4,
+                  "minItems": 4
+                },
+                "operators": {
+                  "maxItems": 3,
+                  "minItems": 3
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "factors": {
+                  "maxItems": 5,
+                  "minItems": 5
+                },
+                "operators": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "factors": {
+                  "maxItems": 6,
+                  "minItems": 6
+                },
+                "operators": {
+                  "maxItems": 5,
+                  "minItems": 5
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "description": "How much is it?",
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "factors": {
+          "items": {
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 6,
+          "minItems": 2,
+          "type": "array"
+        },
+        "operators": {
+          "items": {
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "type": "array"
+        },
+        "question": {
+          "maxLength": 60,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "unit": {
+          "maxLength": 60,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "value": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "question",
+        "value",
+        "unit",
+        "factors",
+        "operators"
+      ],
+      "type": "object"
+    },
+    "say": {
+      "items": {
+        "maxLength": 280,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "maxItems": 4,
+      "minItems": 4,
+      "type": "array"
+    },
+    "type": {
+      "const": "big-number"
+    }
+  },
+  "required": [
+    "type",
+    "data",
+    "say"
+  ],
+  "title": "Key figure",
+  "type": "object"
+}

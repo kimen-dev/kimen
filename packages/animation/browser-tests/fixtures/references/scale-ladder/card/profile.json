@@ -1,0 +1,7 @@
+{
+  "locale": "en",
+  "times": [1.799, 3.599, 5.399, 7.199, 9.8],
+  "requiredParts": ["q0", "q4", "a0", "a4", "b0", "b4", "me", "house", "pitch", "city"],
+  "bodyFont": "Instrument Sans",
+  "bodyFontFile": "InstrumentSansVariable.woff2"
+}

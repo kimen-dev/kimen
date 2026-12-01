@@ -58,6 +58,7 @@ export type SceneRule = {
   readonly message: string;
 } & (
   | { readonly kind: 'list-length-offset'; readonly offset: number }
+  | { readonly kind: 'number-max-offset'; readonly offset: number }
   | { readonly kind: 'word-index' }
   | { readonly kind: 'nonincreasing' }
   | { readonly kind: 'percent-crossing' }
@@ -223,6 +224,12 @@ export function assertSceneDescriptor(descriptor: SceneDescriptor): void {
     const target = fieldAt(descriptor.fields, rule.path);
     const valid = (() => {
       switch (rule.kind) {
+        case 'number-max-offset':
+          return (
+            (source?.kind === 'number' || source?.kind === 'integer') &&
+            (target?.kind === 'number' || target?.kind === 'integer') &&
+            Number.isFinite(rule.offset)
+          );
         case 'list-length-offset':
           return (
             source?.kind === 'list' && target?.kind === 'list' && Number.isInteger(rule.offset)

@@ -1,0 +1,18 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/animation": null
+  },
+  "deltas": {
+    "/packages/@kimen~1animation/modules/./symbols/LineOptions": "64f8ad1dac18d4a4f4eb126a29837cea7f46933c834892bf7ee010a7db24fadc",
+    "/packages/@kimen~1animation/modules/./symbols/SceneRule": "45cd3791912e064d5206183cbc088cdb8644d4f696f6622ba83fc4253c8e5222",
+    "/packages/@kimen~1animation/modules/./symbols/Stage": "a6e610e625a1a49b0e70df9625259e7a7f64cb277af318fdf712990c1835c0fe",
+    "/packages/@kimen~1animation/modules/./symbols/TextOptions": "9ba82dee70cb7e57d1b5ba53e9581f013518c2cf46d9416606c9192cd033ab47"
+  },
+  "packages": [
+    "@kimen/animation"
+  ],
+  "reason": "Add bounded numeric relations, number formatting and scaled label spacing",
+  "release": "minor",
+  "schemaVersion": 2
+}

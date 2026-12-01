@@ -251,13 +251,18 @@ function detailsOf(
         // Axe asks for manual review whenever an invoker has both popup and
         // controls semantics, even when the reference is valid. Verify the
         // actual menu reference and expanded state on the reported control.
+        const measuredSvgText =
+          (key === 'color-contrast/imgNode' ||
+            key === 'color-contrast/shortTextContent' ||
+            key === 'color-contrast/equalRatio') &&
+          node.element instanceof SVGTextElement &&
+          verifySvgTextContrast?.(node.element) === true;
         const verified =
+          measuredSvgText ||
           (key === 'aria-valid-attr-value/controlsWithinPopup' &&
             hasVerifiedMenuPopup(node.element)) ||
           ((key === 'color-contrast/imgNode' || key === 'color-contrast/shortTextContent') &&
-            (hasVerifiedSvgTextContrast(node.element) ||
-              (node.element instanceof SVGTextElement &&
-                verifySvgTextContrast?.(node.element) === true))) ||
+            hasVerifiedSvgTextContrast(node.element)) ||
           (key === 'color-contrast/nonBmp' && hasVerifiedKeycapContrast(node.element)) ||
           (key === 'frame-tested/unspecified' && isNamedArtifactPreview(node.element));
         return { key, target: String(node.target), allowed: verified || key in UNDECIDABLE };

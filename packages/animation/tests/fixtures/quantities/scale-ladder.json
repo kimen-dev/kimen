@@ -1,0 +1,39 @@
+{
+  "type": "scale-ladder",
+  "data": {
+    "rungs": [
+      {
+        "size": "1 m",
+        "label": "A person",
+        "illustration": "person"
+      },
+      {
+        "size": "10 m",
+        "label": "A house",
+        "illustration": "house"
+      },
+      {
+        "size": "100 m",
+        "label": "A football field",
+        "illustration": "field"
+      },
+      {
+        "size": "1 km",
+        "label": "A neighborhood",
+        "illustration": "neighborhood"
+      },
+      {
+        "size": "10 km",
+        "label": "A city",
+        "illustration": "city"
+      }
+    ]
+  },
+  "say": [
+    "A person: one meter.",
+    "A house: ten meters.",
+    "A football field: a hundred meters.",
+    "A neighborhood: one kilometer.",
+    "A city: ten kilometers. Each jump multiplies by ten."
+  ]
+}

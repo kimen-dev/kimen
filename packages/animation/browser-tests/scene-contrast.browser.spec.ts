@@ -333,3 +333,18 @@ for (const [id, descriptor] of scenes) {
     }
   }
 }
+
+it('uses a current-step boundary with 4.5:1 contrast on the selected button surface in more contrast', async () => {
+  const styles = document.createElement('style');
+  styles.textContent = base;
+  const parent = document.createElement('section');
+  parent.dataset['kiTheme'] = 'onmars';
+  parent.dataset['kiColorScheme'] = 'light';
+  parent.dataset['kiContrast'] = 'more';
+  document.body.append(styles, parent);
+  const scene = await mount(undefined, parent);
+  const current = scene.shadowRoot?.querySelector<HTMLButtonElement>('[aria-current="step"]');
+  if (!current) throw new Error('Missing selected step control');
+  const paint = getComputedStyle(current);
+  expect(ratio(paint.borderBlockStartColor, paint.backgroundColor)).toBeGreaterThanOrEqual(4.5);
+});

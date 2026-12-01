@@ -19,6 +19,16 @@ export type MeasureText = (
   family?: TextFamily,
 ) => TextMetrics;
 
+/** Reduce a glyph run to fit the usable width and height in authored stage units. */
+export function fitFontSize(
+  size: number,
+  width: number,
+  height: number,
+  metrics: TextMetrics,
+): number {
+  return size * Math.min(1, width / (metrics.width || 1), height / (metrics.lineHeight || 1));
+}
+
 /** Fit text to both bounds. Prefer word boundaries and truncate at graphemes. */
 export function fitText(
   value: string,

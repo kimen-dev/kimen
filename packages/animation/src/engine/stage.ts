@@ -6,6 +6,7 @@ import {
 } from '../contracts/scene-definition.js';
 import { evaluateFrame, type Operation } from './frame.js';
 import {
+  fitFontSize,
   fitNumberLabel,
   fitText,
   type MeasureText,
@@ -92,6 +93,7 @@ export interface LineOptions extends ElementOptions {
   ink?: 'connector' | 'mark' | SeriesInk;
   cap?: 'butt' | 'round';
   dashed?: boolean;
+  fixedStroke?: boolean;
   /** Paint a stage-surface stroke underneath the line. */
   backing?: boolean;
 }
@@ -110,6 +112,7 @@ export interface TextOptions extends PositionOptions {
   /** Keep this prefix or suffix intact when fitting a single line. */
   preserve?: { readonly value: string; readonly side: 'start' | 'end' };
   onAccent?: boolean;
+  halo?: boolean;
 }
 
 export interface Timed {
@@ -522,6 +525,10 @@ export class Stage<Data = unknown> {
       ...(!options.dashed ? { pathLength: 1 } : {}),
       fill: 'none',
     });
+    if (options.fixedStroke) {
+      path.setAttribute('vector-effect', 'non-scaling-stroke');
+      backing?.setAttribute('vector-effect', 'non-scaling-stroke');
+    }
     this.#paths.set(options.id, path);
     const markerId = `${this.#idPrefix}-${options.id}`;
     const marker = options.arrow
@@ -623,12 +630,24 @@ export class Stage<Data = unknown> {
   shape(
     options: PositionOptions & {
       d: string;
-      ink?: 'mark' | 'connector' | SeriesInk;
+      ink?: 'mark' | 'connector' | 'node' | 'node-muted' | SeriesInk;
+      outline?: boolean;
+      fixedStroke?: boolean;
       accent?: boolean;
     },
   ): void {
     this.#checkId(options.id);
     const path = this.#node(this.#layer, 'path', { d: options.d });
+    if (options.fixedStroke) path.setAttribute('vector-effect', 'non-scaling-stroke');
+    if (options.outline) {
+      path.style.stroke = 'var(--_scene-connector)';
+      path.style.strokeWidth = 'var(--_scene-stroke-connector)';
+    }
+    if (options.fixedStroke) path.setAttribute('vector-effect', 'non-scaling-stroke');
+    if (options.outline) {
+      path.style.stroke = 'var(--_scene-connector)';
+      path.style.strokeWidth = 'var(--_scene-stroke-connector)';
+    }
     this.#register(
       path,
       options,
@@ -677,7 +696,7 @@ export class Stage<Data = unknown> {
         const frameRadius = frame.attributes['rx'];
         if (frameRadius)
           rect.style.rx = `calc(var(--ki-scene-radius-mark, var(--ki-radius-xs)) * ${String(frameRadius / 4)})`;
-        else rect.style.removeProperty('rx');
+        else rect.style.rx = '';
         rect.style.fill = tonePaint(options.ink ?? 'mark', 'strong', frame);
       },
       [ox, oy],
@@ -728,11 +747,17 @@ export class Stage<Data = unknown> {
   }
 
   /** Register a simple person mark with shape-based status. */
-  person(options: PositionOptions): void {
+  person(options: PositionOptions & { silhouette?: boolean }): void {
     this.#checkId(options.id);
     const group = this.#node(this.#layer, 'g');
-    this.#node(group, 'circle', { cx: options.x, cy: options.y - 7, r: 4 });
-    this.#node(group, 'rect', { x: options.x - 6, y: options.y, width: 12, height: 10, rx: 2 });
+    const { x, y } = options;
+    if (options.silhouette) {
+      this.#node(group, 'circle', { cx: x, cy: y - 9, r: 5.5 });
+      this.#node(group, 'path', { d: `M${String(x - 8)} ${String(y + 12)}v-6a8 8 0 0 1 16 0v6z` });
+    } else {
+      this.#node(group, 'circle', { cx: x, cy: y - 7, r: 4 });
+      this.#node(group, 'rect', { x: x - 6, y, width: 12, height: 10, rx: 2 });
+    }
     this.#register(
       group,
       options,
@@ -778,6 +803,13 @@ export class Stage<Data = unknown> {
         : { maximumSignificantDigits: options.significantDigits }),
       style: options.percent ? 'percent' : 'decimal',
     });
+    const scientific =
+      options.width === undefined || options.percent
+        ? undefined
+        : new Intl.NumberFormat(this.#options.locale, {
+            notation: 'scientific',
+            maximumSignificantDigits: options.significantDigits ?? 16,
+          });
     const requested = options.size * this.#options.fontScale;
     const weight = options.weight ?? 400;
     const text = this.#node(this.#layer, 'text', {
@@ -813,7 +845,12 @@ export class Stage<Data = unknown> {
           if (options.significantDigits === undefined && digits === 0) value = Math.round(value);
           if (options.percent) value /= 100;
         }
-        const number = (format.format as (value: number | `${number}`) => string)(value);
+        const magnitude = typeof value === 'number' ? Math.abs(value) : 0;
+        const formatter =
+          scientific && magnitude !== 0 && (magnitude >= 1e15 || magnitude < 1e-6)
+            ? scientific
+            : format;
+        const number = (formatter.format as (value: number | `${number}`) => string)(value);
         const label =
           options.repeatNumber && template !== undefined
             ? template.replaceAll('{n}', () => number)
@@ -823,8 +860,9 @@ export class Stage<Data = unknown> {
         if (label !== previous || options.width !== undefined) {
           const measureAt = (value: string, size: number) =>
             this.#options.measureText(value, size, weight, options.family);
-          const height = measureAt(label, requested).lineHeight;
-          let size = Math.min(requested, (requested * (options.height ?? height)) / height);
+          const metrics = measureAt(label, requested);
+          const height = metrics.lineHeight;
+          let size = fitFontSize(requested, Infinity, options.height ?? height, metrics);
           let fitted = label;
           if (!refit && options.width !== undefined) {
             const width = options.width;
@@ -978,6 +1016,26 @@ export class Stage<Data = unknown> {
     } finally {
       this.#layer = previous;
     }
+  }
+
+  /** At enlarged type scales, keep two measured labels in the same layer clear of each other. */
+  spaceScaledLabels(upper: string, lower: string, gap: number): void {
+    if (this.#options.fontScale <= 1 || !this.#svg.isConnected) return;
+    const above = this.#elements.get(upper);
+    const below = this.#elements.get(lower);
+    if (!above || !below) throw new RangeError('Label spacing requires two registered parts');
+    const scale = above.getScreenCTM()?.d ?? 0;
+    if (scale <= 0) return;
+    const boxes = (label: SVGGraphicsElement) => {
+      const rows = label.localName === 'text' ? [label] : [...label.querySelectorAll('text')];
+      return rows.map((row) => row.getBoundingClientRect()).filter(({ height }) => height > 0);
+    };
+    // A group box can miss line-box extents reported for its text in Firefox.
+    // Read the rendered text edges and convert their CSS gap into stage units.
+    const bottom = Math.max(...boxes(above).map((box) => box.bottom));
+    const top = Math.min(...boxes(below).map((box) => box.top));
+    const overlap = (bottom - top) / scale + gap;
+    if (overlap > 0) this.move(0, upper, { x: 0, y: -overlap, duration: 0 });
   }
 
   /** Appear and settle from the resolved rise distance. */
@@ -1515,7 +1573,7 @@ export class Stage<Data = unknown> {
     const height = options.height ?? lineHeight;
     if (height > 0) {
       for (let attempt = 0; attempt < 5 && lineHeight > height; attempt += 1) {
-        size *= Math.min(0.99, height / lineHeight);
+        size = Math.min(size * 0.99, fitFontSize(size, Infinity, height, { width: 0, lineHeight }));
         ({ lineHeight } = measure(options.text));
       }
     }
@@ -1553,6 +1611,12 @@ export class Stage<Data = unknown> {
       });
       if (options.family && options.family !== 'body')
         element.style.fontFamily = sceneFont(options.family);
+      if (options.halo) {
+        element.style.paintOrder = 'stroke';
+        element.style.stroke = 'var(--_scene-surface)';
+        element.style.strokeWidth = 'calc(3 * var(--_scene-stroke-connector))';
+        element.style.strokeLinejoin = 'round';
+      }
       element.style.fill = `var(--_scene-${options.ink ?? 'ink'})`;
       element.textContent = line;
       return element;

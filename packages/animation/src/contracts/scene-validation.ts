@@ -496,6 +496,15 @@ export function validateScene<Data>(
         invalid = target.length !== source.length + rule.offset;
       }
       if (
+        rule.kind === 'number-max-offset' &&
+        typeof source === 'number' &&
+        Number.isFinite(source) &&
+        typeof target === 'number' &&
+        Number.isFinite(target)
+      ) {
+        invalid = target > source + rule.offset;
+      }
+      if (
         rule.kind === 'word-index' &&
         typeof source === 'string' &&
         typeof target === 'number' &&

@@ -107,9 +107,39 @@ export function sceneSchema(descriptor: SceneDescriptor): JsonSchema & {
     });
   }
   for (const rule of rules) {
-    if (rule.kind !== 'list-length-offset') continue;
+    if (rule.kind !== 'number-max-offset' && rule.kind !== 'list-length-offset') continue;
     const source = fieldAt(descriptor.fields, rule.source);
     const target = fieldAt(descriptor.fields, rule.path);
+    if (rule.kind === 'number-max-offset') {
+      if (source?.kind !== 'integer') continue;
+      const { min, max } = source;
+      // Keep the emitted schema bounded. Wider integer or continuous domains use runtime validation.
+      if (
+        min === undefined ||
+        max === undefined ||
+        !Number.isSafeInteger(min) ||
+        !Number.isSafeInteger(max) ||
+        max - min >= 128
+      )
+        continue;
+      const required = requiredFieldAt(descriptor.fields, rule.source);
+      for (let count = min; count <= max; count += 1) {
+        const maximum = count + rule.offset;
+        if (
+          target &&
+          (target.kind === 'number' || target.kind === 'integer') &&
+          target.max !== undefined &&
+          maximum >= target.max
+        )
+          break;
+        const match = dataChecks([[rule.source, { const: count }]]);
+        allOf.push({
+          if: { properties: { data: required ? match : { allOf: [present(rule.source), match] } } },
+          then: { properties: { data: dataChecks([[rule.path, { maximum }]]) } },
+        });
+      }
+      continue;
+    }
     if (source?.kind !== 'list' || target?.kind !== 'list') continue;
     const branches: JsonSchema[] = [];
     for (let count = source.min; count <= source.max; count += 1) {

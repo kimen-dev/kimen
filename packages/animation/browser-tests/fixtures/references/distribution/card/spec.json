@@ -1,0 +1,14 @@
+{
+  "type": "distribution",
+  "data": {
+    "axis": ["0", "200", "400", "600", "800 ms"],
+    "outlier": "Outlier: 750 ms",
+    "note": "Sample data"
+  },
+  "say": [
+    "Each dot is one API request.",
+    "Each falls into its time bin and stacks up.",
+    "Most take between 100 and 300 ms.",
+    "And one takes 750 ms: the outlier."
+  ]
+}

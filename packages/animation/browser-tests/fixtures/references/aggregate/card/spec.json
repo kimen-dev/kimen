@@ -1,0 +1,14 @@
+{
+  "type": "aggregate",
+  "data": {
+    "label": "mean",
+    "result": "Mean = {n}"
+  },
+  "say": [
+    "Eight values.",
+    "The mean is the height where they balance.",
+    "Each value leaves its distance to the mean...",
+    "...those above and below cancel out...",
+    "...and a single number is left: 5."
+  ]
+}

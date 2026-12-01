@@ -1,0 +1,49 @@
+{
+  "spec": "266-scenes-quantities",
+  "catalog": true,
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  },
+  "sizeBudget": {
+    "marginal": {
+      "brotli": 2117
+    },
+    "worstCase": {
+      "brotli": 20171
+    },
+    "inventory": {
+      "loader": {
+        "raw": 80,
+        "gzip": 15,
+        "brotli": 11
+      },
+      "catalogOptIn": {
+        "raw": 4046,
+        "gzip": 458,
+        "brotli": 471
+      },
+      "adapterOptIn": {
+        "raw": 4048,
+        "gzip": 505,
+        "brotli": 496
+      },
+      "tarballs": {
+        "@kimen/animation": {
+          "packed": 10381,
+          "unpacked": 46750
+        },
+        "@kimen/catalog": {
+          "packed": 4335,
+          "unpacked": 21948
+        },
+        "@kimen/adapter-a2ui": {
+          "packed": 1222,
+          "unpacked": 10469
+        }
+      }
+    }
+  }
+}

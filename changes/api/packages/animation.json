@@ -25,7 +25,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface LineOptions extends ElementOptions {\n    d: string;\n    arrow?: boolean;\n    weight?: number;\n    ink?: 'connector' | 'mark' | SeriesInk;\n    cap?: 'butt' | 'round';\n    dashed?: boolean;\n    backing?: boolean;\n}"
+          "signature": "interface LineOptions extends ElementOptions {\n    d: string;\n    arrow?: boolean;\n    weight?: number;\n    ink?: 'connector' | 'mark' | SeriesInk;\n    cap?: 'butt' | 'round';\n    dashed?: boolean;\n    fixedStroke?: boolean;\n    backing?: boolean;\n}"
         },
         "MeasureText": {
           "kinds": [
@@ -73,7 +73,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "export type SceneRule = {\n    readonly path: string;\n    readonly source: string;\n    readonly code: string;\n    readonly message: string;\n} & ({\n    readonly kind: 'list-length-offset';\n    readonly offset: number;\n} | {\n    readonly kind: 'word-index';\n} | {\n    readonly kind: 'nonincreasing';\n} | {\n    readonly kind: 'percent-crossing';\n} | {\n    readonly kind: 'conserved-flow';\n    readonly destination: string;\n    readonly example?: {\n        readonly sources: readonly number[];\n        readonly destinations: readonly number[];\n    };\n} | {\n    readonly kind: 'stock-balance';\n    readonly before: string;\n} | {\n    readonly kind: 'measurement-unit';\n    readonly left: string;\n    readonly right: string;\n});"
+          "signature": "export type SceneRule = {\n    readonly path: string;\n    readonly source: string;\n    readonly code: string;\n    readonly message: string;\n} & ({\n    readonly kind: 'list-length-offset';\n    readonly offset: number;\n} | {\n    readonly kind: 'number-max-offset';\n    readonly offset: number;\n} | {\n    readonly kind: 'word-index';\n} | {\n    readonly kind: 'nonincreasing';\n} | {\n    readonly kind: 'percent-crossing';\n} | {\n    readonly kind: 'conserved-flow';\n    readonly destination: string;\n    readonly example?: {\n        readonly sources: readonly number[];\n        readonly destinations: readonly number[];\n    };\n} | {\n    readonly kind: 'stock-balance';\n    readonly before: string;\n} | {\n    readonly kind: 'measurement-unit';\n    readonly left: string;\n    readonly right: string;\n});"
         },
         "SceneSpec": {
           "kinds": [
@@ -98,7 +98,7 @@
             "type",
             "value"
           ],
-          "signature": "export declare class Stage<Data = unknown> {\n    readonly duration: number;\n    readonly steps: readonly Step[];\n    constructor(svg: SVGSVGElement, definition: SceneDefinition<Data> | StageDefinition<Data>, data: Data, options: StageOptions);\n    render(seconds: number): void;\n    describe(start: number, text: string): void;\n    dispose(): void;\n    numberLabel(value: number): string;\n    box(options: BoxOptions): void;\n    text(options: TextOptions): void;\n    wordBounds(target: string, word: number): WordBounds | undefined;\n    highlightWord(t: number, target: string, word: number, options?: Timed): this;\n    underlineWord(t: number, target: string, word: number, id: string, options?: Timed): this;\n    circumscribeWord(t: number, target: string, word: number, id: string, options?: Timed): this;\n    line(options: LineOptions): void;\n    path(options: LineOptions): void;\n    token(options: ElementOptions & {\n        radius?: number;\n        ink?: 'mark' | 'accent';\n    }): void;\n    dot(options: PositionOptions & {\n        radius?: number;\n    }): void;\n    shape(options: PositionOptions & {\n        d: string;\n        ink?: 'mark' | 'connector' | SeriesInk;\n        accent?: boolean;\n    }): void;\n    rect(options: PositionOptions & {\n        width: number;\n        height: number;\n        radius?: number;\n        origin?: 'left' | 'top' | 'bottom';\n        ink?: 'mark' | 'accent' | 'positive' | 'negative' | 'node-muted' | 'border' | SeriesInk;\n    }): void;\n    diamond(options: PositionOptions & {\n        halfWidth: number;\n        halfHeight: number;\n        label?: string;\n        labelScale?: number;\n    }): void;\n    person(options: PositionOptions): void;\n    num(options: PositionOptions & Pick<TextOptions, 'anchor' | 'family' | 'height' | 'ink' | 'size' | 'weight'> & {\n        value: number;\n        width?: number;\n        percent?: boolean;\n        digits?: number;\n        significantDigits?: number;\n        trimLabel?: boolean;\n        watchPartTypography?: boolean;\n        repeatNumber?: boolean;\n        template?: string | readonly [\n            before: string,\n            after?: string\n        ];\n    }): void;\n    callout(options: TextOptions & {\n        d: string;\n        arrow?: boolean;\n    }): void;\n    cursor(options: ElementOptions): void;\n    custom(id: string, graphic: SVGGraphicsElement | ((document: Document) => SVGGraphicsElement), base: Partial<FrameState>, paint: (write: (attribute: string, value: string) => void, frame: Readonly<FrameState>) => void): void;\n    onHud(build: () => void): void;\n    appear(t: number, targets: Target, options?: Timed & {\n        rise?: number;\n    }): this;\n    exit(t: number, targets: Target, options?: Timed): this;\n    fade(t: number, targets: Target, opacity: number, options?: Timed): this;\n    draw(t: number, targets: Target, options?: Timed): this;\n    undraw(t: number, targets: Target, options?: Timed): this;\n    highlight(t: number, targets: Target, options?: Timed): this;\n    unhl(t: number, targets: Target, options?: Timed): this;\n    move(t: number, targets: Target, options: Timed & {\n        x: number;\n        y: number;\n    }): this;\n    moveEach(t: number, positions: readonly (readonly [\n        string,\n        number,\n        number\n    ])[], options?: Timed): this;\n    resize(t: number, targets: Target, scale: number, options?: Timed & {\n        axis?: 'x' | 'y';\n    }): this;\n    place(t: number, target: string, x: number, y: number): this;\n    travel(t: number, target: string, pathId: string, options?: TravelOptions): this;\n    grow(t: number, targets: Target, options?: Timed & {\n        axis?: 'x' | 'y';\n    }): this;\n    write(t: number, targets: Target, options?: Timed): this;\n    reveal(t: number, targets: Target, options?: Timed): this;\n    unreveal(t: number, targets: Target, options?: Timed): this;\n    focus(t: number, targets: Target, options?: Timed): this;\n    unfocus(t: number, options?: Timed): this;\n    wiggle(t: number, targets: Target, options?: Timed): this;\n    flash(t: number, targets: Target, options?: Timed): this;\n    good(t: number, targets: Target, options?: Timed): this;\n    ungood(t: number, targets: Target, options?: Timed): this;\n    bad(t: number, targets: Target, options?: Timed): this;\n    unbad(t: number, targets: Target, options?: Timed): this;\n    morph(t: number, targets: Target, attrs: Readonly<Record<string, number>>, options?: Timed): this;\n    count(t: number, targets: Target, value: number, options?: Timed): this;\n    glide(t: number, cursor: string, x: number, y: number, options?: Timed): this;\n    click(t: number, x: number, y: number): this;\n    point(t: number, id: string): this;\n    unpoint(t: number, id: string): this;\n    flip(t: number, front: string, back: string, options?: Timed): this;\n    circumscribe(t: number, target: string, options?: Timed): this;\n    strike(t: number, target: string, options?: Timed): this;\n    stream(t: number, path: string, options?: Timed & {\n        count?: number;\n        period?: number;\n        radius?: number;\n        continuous?: boolean;\n    }): this;\n    camera(t: number, options: Timed & {\n        x: number;\n        y: number;\n        zoom: number;\n    }): this;\n    follow(t: number, target: string, options?: Timed): this;\n    loop(t: number, count: number, period: number, build: (time: number, index: number) => void): this;\n}"
+          "signature": "export declare class Stage<Data = unknown> {\n    readonly duration: number;\n    readonly steps: readonly Step[];\n    constructor(svg: SVGSVGElement, definition: SceneDefinition<Data> | StageDefinition<Data>, data: Data, options: StageOptions);\n    render(seconds: number): void;\n    describe(start: number, text: string): void;\n    dispose(): void;\n    numberLabel(value: number): string;\n    box(options: BoxOptions): void;\n    text(options: TextOptions): void;\n    wordBounds(target: string, word: number): WordBounds | undefined;\n    highlightWord(t: number, target: string, word: number, options?: Timed): this;\n    underlineWord(t: number, target: string, word: number, id: string, options?: Timed): this;\n    circumscribeWord(t: number, target: string, word: number, id: string, options?: Timed): this;\n    line(options: LineOptions): void;\n    path(options: LineOptions): void;\n    token(options: ElementOptions & {\n        radius?: number;\n        ink?: 'mark' | 'accent';\n    }): void;\n    dot(options: PositionOptions & {\n        radius?: number;\n    }): void;\n    shape(options: PositionOptions & {\n        d: string;\n        ink?: 'mark' | 'connector' | 'node' | 'node-muted' | SeriesInk;\n        outline?: boolean;\n        fixedStroke?: boolean;\n        accent?: boolean;\n    }): void;\n    rect(options: PositionOptions & {\n        width: number;\n        height: number;\n        radius?: number;\n        origin?: 'left' | 'top' | 'bottom';\n        ink?: 'mark' | 'accent' | 'positive' | 'negative' | 'node-muted' | 'border' | SeriesInk;\n    }): void;\n    diamond(options: PositionOptions & {\n        halfWidth: number;\n        halfHeight: number;\n        label?: string;\n        labelScale?: number;\n    }): void;\n    person(options: PositionOptions & {\n        silhouette?: boolean;\n    }): void;\n    num(options: PositionOptions & Pick<TextOptions, 'anchor' | 'family' | 'height' | 'ink' | 'size' | 'weight'> & {\n        value: number;\n        width?: number;\n        percent?: boolean;\n        digits?: number;\n        significantDigits?: number;\n        trimLabel?: boolean;\n        watchPartTypography?: boolean;\n        repeatNumber?: boolean;\n        template?: string | readonly [\n            before: string,\n            after?: string\n        ];\n    }): void;\n    callout(options: TextOptions & {\n        d: string;\n        arrow?: boolean;\n    }): void;\n    cursor(options: ElementOptions): void;\n    custom(id: string, graphic: SVGGraphicsElement | ((document: Document) => SVGGraphicsElement), base: Partial<FrameState>, paint: (write: (attribute: string, value: string) => void, frame: Readonly<FrameState>) => void): void;\n    onHud(build: () => void): void;\n    spaceScaledLabels(upper: string, lower: string, gap: number): void;\n    appear(t: number, targets: Target, options?: Timed & {\n        rise?: number;\n    }): this;\n    exit(t: number, targets: Target, options?: Timed): this;\n    fade(t: number, targets: Target, opacity: number, options?: Timed): this;\n    draw(t: number, targets: Target, options?: Timed): this;\n    undraw(t: number, targets: Target, options?: Timed): this;\n    highlight(t: number, targets: Target, options?: Timed): this;\n    unhl(t: number, targets: Target, options?: Timed): this;\n    move(t: number, targets: Target, options: Timed & {\n        x: number;\n        y: number;\n    }): this;\n    moveEach(t: number, positions: readonly (readonly [\n        string,\n        number,\n        number\n    ])[], options?: Timed): this;\n    resize(t: number, targets: Target, scale: number, options?: Timed & {\n        axis?: 'x' | 'y';\n    }): this;\n    place(t: number, target: string, x: number, y: number): this;\n    travel(t: number, target: string, pathId: string, options?: TravelOptions): this;\n    grow(t: number, targets: Target, options?: Timed & {\n        axis?: 'x' | 'y';\n    }): this;\n    write(t: number, targets: Target, options?: Timed): this;\n    reveal(t: number, targets: Target, options?: Timed): this;\n    unreveal(t: number, targets: Target, options?: Timed): this;\n    focus(t: number, targets: Target, options?: Timed): this;\n    unfocus(t: number, options?: Timed): this;\n    wiggle(t: number, targets: Target, options?: Timed): this;\n    flash(t: number, targets: Target, options?: Timed): this;\n    good(t: number, targets: Target, options?: Timed): this;\n    ungood(t: number, targets: Target, options?: Timed): this;\n    bad(t: number, targets: Target, options?: Timed): this;\n    unbad(t: number, targets: Target, options?: Timed): this;\n    morph(t: number, targets: Target, attrs: Readonly<Record<string, number>>, options?: Timed): this;\n    count(t: number, targets: Target, value: number, options?: Timed): this;\n    glide(t: number, cursor: string, x: number, y: number, options?: Timed): this;\n    click(t: number, x: number, y: number): this;\n    point(t: number, id: string): this;\n    unpoint(t: number, id: string): this;\n    flip(t: number, front: string, back: string, options?: Timed): this;\n    circumscribe(t: number, target: string, options?: Timed): this;\n    strike(t: number, target: string, options?: Timed): this;\n    stream(t: number, path: string, options?: Timed & {\n        count?: number;\n        period?: number;\n        radius?: number;\n        continuous?: boolean;\n    }): this;\n    camera(t: number, options: Timed & {\n        x: number;\n        y: number;\n        zoom: number;\n    }): this;\n    follow(t: number, target: string, options?: Timed): this;\n    loop(t: number, count: number, period: number, build: (time: number, index: number) => void): this;\n}"
         },
         "StageDefinition": {
           "kinds": [
@@ -152,7 +152,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface TextOptions extends PositionOptions {\n    text: string;\n    width: number;\n    height?: number;\n    size: number;\n    weight?: number;\n    lines?: number;\n    words?: boolean;\n    ink?: TextInk;\n    anchor?: TextAnchor;\n    family?: TextFamily;\n    preserve?: {\n        readonly value: string;\n        readonly side: 'start' | 'end';\n    };\n    onAccent?: boolean;\n}"
+          "signature": "interface TextOptions extends PositionOptions {\n    text: string;\n    width: number;\n    height?: number;\n    size: number;\n    weight?: number;\n    lines?: number;\n    words?: boolean;\n    ink?: TextInk;\n    anchor?: TextAnchor;\n    family?: TextFamily;\n    preserve?: {\n        readonly value: string;\n        readonly side: 'start' | 'end';\n    };\n    onAccent?: boolean;\n    halo?: boolean;\n}"
         },
         "Timed": {
           "kinds": [
@@ -179,6 +179,25 @@
       "declaration": null,
       "symbols": {},
       "target": "./generated/custom-elements.json"
+    },
+    "./ki-scene-aggregate": {
+      "declaration": "./dist/components/ki-scene-aggregate.d.ts",
+      "symbols": {
+        "KiSceneAggregate": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneAggregate extends Components.KiSceneAggregate, HTMLElement {\n}\nexport const KiSceneAggregate: {\n    prototype: KiSceneAggregate;\n    new (): KiSceneAggregate;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-aggregate.js"
     },
     "./ki-scene-anatomy": {
       "declaration": "./dist/components/ki-scene-anatomy.d.ts",
@@ -217,6 +236,25 @@
         }
       },
       "target": "./dist/components/ki-scene-before-after.js"
+    },
+    "./ki-scene-big-number": {
+      "declaration": "./dist/components/ki-scene-big-number.d.ts",
+      "symbols": {
+        "KiSceneBigNumber": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneBigNumber extends Components.KiSceneBigNumber, HTMLElement {\n}\nexport const KiSceneBigNumber: {\n    prototype: KiSceneBigNumber;\n    new (): KiSceneBigNumber;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-big-number.js"
     },
     "./ki-scene-causal-chain": {
       "declaration": "./dist/components/ki-scene-causal-chain.d.ts",
@@ -274,6 +312,25 @@
         }
       },
       "target": "./dist/components/ki-scene-cycle.js"
+    },
+    "./ki-scene-distribution": {
+      "declaration": "./dist/components/ki-scene-distribution.d.ts",
+      "symbols": {
+        "KiSceneDistribution": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneDistribution extends Components.KiSceneDistribution, HTMLElement {\n}\nexport const KiSceneDistribution: {\n    prototype: KiSceneDistribution;\n    new (): KiSceneDistribution;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-distribution.js"
     },
     "./ki-scene-exchange": {
       "declaration": "./dist/components/ki-scene-exchange.d.ts",
@@ -503,6 +560,44 @@
       },
       "target": "./dist/components/ki-scene-ranking.js"
     },
+    "./ki-scene-relationship": {
+      "declaration": "./dist/components/ki-scene-relationship.d.ts",
+      "symbols": {
+        "KiSceneRelationship": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneRelationship extends Components.KiSceneRelationship, HTMLElement {\n}\nexport const KiSceneRelationship: {\n    prototype: KiSceneRelationship;\n    new (): KiSceneRelationship;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-relationship.js"
+    },
+    "./ki-scene-scale-ladder": {
+      "declaration": "./dist/components/ki-scene-scale-ladder.d.ts",
+      "symbols": {
+        "KiSceneScaleLadder": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneScaleLadder extends Components.KiSceneScaleLadder, HTMLElement {\n}\nexport const KiSceneScaleLadder: {\n    prototype: KiSceneScaleLadder;\n    new (): KiSceneScaleLadder;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-scale-ladder.js"
+    },
     "./ki-scene-slope": {
       "declaration": "./dist/components/ki-scene-slope.d.ts",
       "symbols": {
@@ -635,6 +730,25 @@
         }
       },
       "target": "./dist/components/ki-scene-trend.js"
+    },
+    "./ki-scene-unit-chart": {
+      "declaration": "./dist/components/ki-scene-unit-chart.d.ts",
+      "symbols": {
+        "KiSceneUnitChart": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneUnitChart extends Components.KiSceneUnitChart, HTMLElement {\n}\nexport const KiSceneUnitChart: {\n    prototype: KiSceneUnitChart;\n    new (): KiSceneUnitChart;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-unit-chart.js"
     },
     "./ki-scene-venn": {
       "declaration": "./dist/components/ki-scene-venn.d.ts",
