@@ -44,6 +44,10 @@ test('S9 a hand-edited committed catalog artifact fails the catalog sync gate', 
     'packages/catalog/src/generated/scenes/index.ts',
     'packages/catalog/src/generated/scenes/scene-definition.ts',
     'packages/catalog/src/generated/scenes/scene-validation.ts',
+    ...(await readdir(join(repoRoot, 'packages/catalog/src/generated/scenes')))
+      .filter((file) => !['index.ts', 'scene-definition.ts', 'scene-validation.ts'].includes(file))
+      .sort()
+      .map((file) => `packages/catalog/src/generated/scenes/${file}`),
     'packages/adapter-a2ui/generated/animation-v1.json',
     'packages/adapter-a2ui/generated/animation-v1-v0.9.1.json',
     'packages/adapter-a2ui/generated/v1-v0.9.1.json',
@@ -102,15 +106,20 @@ test('S10 catalog regeneration from checkouts at different paths is byte-identic
       await mkdir(join(checkout, dirname(path)), { recursive: true });
       await copyFile(join(repoRoot, path), join(checkout, path));
     }
+    const obsolete = ['.d.ts', '.js', '.js.map'].map(
+      (extension) => `packages/catalog/dist/generated/scenes/retired-probe${extension}`,
+    );
+    await Promise.all(obsolete.map((path) => put(checkout, path)));
     execFileSync(
       'node',
       [join(checkout, 'packages/catalog/scripts/generate-catalog.mjs'), checkout],
       { encoding: 'utf8', stdio: 'pipe' },
     );
-    const paths = GENERATED;
+    for (const path of obsolete)
+      await assert.rejects(readFile(join(checkout, path)), { code: 'ENOENT' });
     outputs.push(
       await Promise.all(
-        paths.map((file) =>
+        GENERATED.map((file) =>
           readFile(join(checkout, 'packages/catalog/src/generated', file), 'utf8'),
         ),
       ),

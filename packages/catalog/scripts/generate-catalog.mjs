@@ -24,7 +24,15 @@
 // two-space indent and one trailing newline; no timestamps, no absolute
 // paths, no machine state. Byte-identical output from any checkout location
 // follows by construction — nothing here reads the environment.
-import { mkdirSync, readFileSync, realpathSync, writeFileSync, readdirSync, rmSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  writeFileSync,
+  readdirSync,
+  rmSync,
+} from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -686,6 +694,21 @@ if (
       `\nexport const scenes = [${scenes.map((_, i) => `scene${i}`).join(', ')}] as const;\n`,
     'utf8',
   );
+  // Incremental TypeScript emits current scenes without removing deleted inputs.
+  // Keep the published generated directory consistent after scene removal.
+  const sceneDist = join(repoRoot, 'packages/catalog/dist/generated/scenes');
+  if (existsSync(sceneDist)) {
+    const current = new Set(
+      readdirSync(sceneOutput)
+        .filter((name) => name.endsWith('.ts'))
+        .map((name) => name.slice(0, -3)),
+    );
+    for (const file of readdirSync(sceneDist)) {
+      const match = /^([a-z][a-z0-9-]*)\.(?:d\.ts|js)(?:\.map)?$/u.exec(file);
+      if (match && !current.has(match[1])) rmSync(join(sceneDist, file));
+    }
+  }
+
   process.stdout.write(
     `catalog: generated src/generated/{catalog,catalog-structure,catalog-guidance}.ts (schema ${CATALOG_SCHEMA_VERSION})\n`,
   );
