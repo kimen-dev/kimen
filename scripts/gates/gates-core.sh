@@ -169,6 +169,9 @@ run_core_gate design-provenance node scripts/gates/check-design-provenance.mjs
 run_core_gate public-api pnpm run check:api
 run_core_gate token-contract pnpm run check:tokens
 run_core_gate component-inventory pnpm run check:component-inventory
+if [ "$SCOPE" = full ] || [[ ",${KIMEN_AFFECTED_PROJECTS:-}," == *,@kimen/animation,* ]]; then
+  run_core_gate animation-packaging node scripts/gates/check-packaging.mjs --animation
+fi
 (
   kimen_use_worktree_nx_graph
   if [ "$SCOPE" = full ]; then

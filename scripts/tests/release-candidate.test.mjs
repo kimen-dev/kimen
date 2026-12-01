@@ -1344,6 +1344,13 @@ test('S7 publication accepts complete same-artifact evidence and npm 11.5.1', as
   );
 });
 
+test('S7 requires Animation enrollment before publishing the frozen candidate', async () => {
+  const input = publicationInput();
+  input.registry['@kimen/animation'] = { exists: false, versions: {} };
+
+  await assert.rejects(evaluate(input), /First publication for @kimen\/animation is ineligible/u);
+});
+
 test('S7 first publication of a generative package fails closed until its name exists', async () => {
   const input = publicationInput();
   input.registry['@kimen/emitter'] = { exists: false, versions: {} };

@@ -116,7 +116,7 @@ export function paintContrast(foreground: string, background: string): number {
  * its worst stop instead of being skipped (the case axe reports as
  * `bgGradient` and cannot decide).
  */
-function backdrops(element: Element): Rgba[] {
+function backdrops(element: Element, canvas = WHITE): Rgba[] {
   const layers: { color: Rgba; stops: Rgba[] }[] = [];
   let node: Element | null = element;
   while (node !== null) {
@@ -132,7 +132,7 @@ function backdrops(element: Element): Rgba[] {
     }
     node = flatParent(node);
   }
-  let candidates: Rgba[] = [WHITE];
+  let candidates: Rgba[] = [canvas];
   for (const layer of layers.reverse()) {
     const next: Rgba[] = [];
     for (const base of candidates) {
@@ -202,11 +202,12 @@ function measure(
   text: string,
   kind: TextMeasurement['kind'],
   svgGround?: string,
+  canvas?: Rgba,
 ): TextMeasurement {
   const style = getComputedStyle(styled);
   const foreground = parseColor(color);
   const opacity = opacityOf(styled);
-  const ratios = backdrops(styled).map((backdrop) => {
+  const ratios = backdrops(styled, canvas).map((backdrop) => {
     const ground = svgGround === undefined ? backdrop : over(parseColor(svgGround), backdrop);
     return contrast(over(foreground, ground, opacity), ground);
   });
@@ -223,7 +224,7 @@ function measure(
 }
 
 /** SVG text gets its visible ink from fill, independently of CSS color. */
-export function svgTextMeasurement(element: SVGTextElement): TextMeasurement {
+export function svgTextMeasurement(element: SVGTextElement, canvas?: Rgba): TextMeasurement {
   const style = getComputedStyle(element);
   let ground: string | undefined;
   const root = element.getRootNode();
@@ -234,7 +235,12 @@ export function svgTextMeasurement(element: SVGTextElement): TextMeasurement {
       ground = style.stroke;
     }
   }
-  return measure(element, style.fill, element.textContent, 'text', ground);
+  if (root instanceof ShadowRoot && root.host.localName.startsWith('ki-scene-')) {
+    // The Stage box primitive paints its face before its label and note.
+    const face = element.parentElement?.querySelector(':scope > rect:first-child');
+    if (face) ground = getComputedStyle(face).fill;
+  }
+  return measure(element, style.fill, element.textContent, 'text', ground, canvas);
 }
 
 /**

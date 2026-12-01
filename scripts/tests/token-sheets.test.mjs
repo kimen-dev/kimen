@@ -203,7 +203,7 @@ test('every split declaration carries the expression the full sheet gives it', (
       declarations,
     ]),
   );
-  for (const file of ['core.css', ...tags.map((tag) => `${tag}.css`)]) {
+  for (const file of ['core.css', 'ki-scene.css', ...tags.map((tag) => `${tag}.css`)]) {
     for (const { media, selector, declarations } of rules(sheet(file))) {
       const key = `${media}|${selector === COMPONENT_SELECTOR ? FULL_SELECTOR : selector}`;
       const expected = fullByRule.get(key);
@@ -218,6 +218,7 @@ test('every split declaration carries the expression the full sheet gives it', (
 test('the core and the tag sheets together declare the full sheet’s tokens, foundations aside', () => {
   const split = new Set([
     ...customProperties(sheet('core.css')),
+    ...customProperties(sheet('ki-scene.css')),
     ...tags.flatMap((tag) => [...customProperties(sheet(`${tag}.css`))]),
   ]);
   const expected = [...fullNames].filter((name) => !name.startsWith('--ki-foundation-'));
@@ -246,6 +247,7 @@ test('S6 material3 reads only tokens the core, the tag sheets and itself declare
   const material3 = sheet('tokens.material3.css');
   const declared = new Set([
     ...customProperties(sheet('core.css')),
+    ...customProperties(sheet('ki-scene.css')),
     ...tags.flatMap((tag) => [...customProperties(sheet(`${tag}.css`))]),
     ...customProperties(material3),
   ]);
@@ -309,8 +311,8 @@ test('S10 the size gate measures the approved budgets of the split', async () =>
   );
   const allowances = new Map(tags.map((tag) => [tag, metadata.get(tag)?.sizeBudget]));
   for (const [artifact, metric, sharedLimit] of [
-    ['onmars tokens stylesheet', 'onmars', 11960],
-    ['material3 tokens stylesheet', 'material3', 5243],
+    ['onmars tokens stylesheet', 'onmars', 12264],
+    ['material3 tokens stylesheet', 'material3', 5354],
     ['page contract stylesheet', 'base', 228],
   ]) {
     const componentBytes = [...allowances.values()].reduce(
@@ -320,6 +322,7 @@ test('S10 the size gate measures the approved budgets of the split', async () =>
     assert.equal(limitOf(artifact), `${sharedLimit + componentBytes} B`);
   }
   assert.equal(limitOf('native anchor button stylesheet'), '1691 B');
+  assert.equal(limitOf('compact Animation scene sheet'), '3384 B');
   const { tokenSheets } = readBundleSizeBudgets();
   assert.equal(limitOf('core tokens stylesheet'), `${tokenSheets.core} B`);
   assert.equal(

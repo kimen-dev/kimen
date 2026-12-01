@@ -44,11 +44,45 @@ const run = (command, args, cwd) => {
   }
 };
 
+async function animationEntrypoints() {
+  const { sceneInventory } = await import('../../packages/animation/scripts/inventory.mjs');
+  return (await sceneInventory()).map(({ publicSubpath }) => publicSubpath);
+}
+
+export async function checkAnimationPackaging({
+  workspaceRoot,
+  execute = run,
+  discoverAnimationEntrypoints = animationEntrypoints,
+}) {
+  const root = resolve(workspaceRoot);
+  execute('pnpm', ['exec', 'publint', 'packages/animation'], root);
+  execute('node', ['scripts/gates/check-packed-manifest.mjs', '--animation'], root);
+  const componentEntrypoints = await discoverAnimationEntrypoints(root);
+  execute(
+    'pnpm',
+    [
+      'exec',
+      'attw',
+      '--pack',
+      'packages/animation',
+      '--profile',
+      'esm-only',
+      '--entrypoints',
+      '.',
+      './loader',
+      ...componentEntrypoints,
+    ],
+    root,
+  );
+  return { componentEntrypoints };
+}
+
 export async function checkPackaging({
   workspaceRoot,
   execute = run,
   checkInventory = checkComponentInventory,
   discoverInventory = discoverComponentInventory,
+  discoverAnimationEntrypoints = animationEntrypoints,
 }) {
   const root = resolve(workspaceRoot);
   await checkInventory({ workspaceRoot: root });
@@ -97,6 +131,7 @@ export async function checkPackaging({
     ],
     root,
   );
+  await checkAnimationPackaging({ workspaceRoot: root, execute, discoverAnimationEntrypoints });
   execute('pnpm', ['exec', 'attw', '--pack', 'packages/catalog', '--profile', 'esm-only'], root);
   // Single-entrypoint ESM packages: type-resolution correctness for the
   // emitter kit and both protocol adapters (review finding).
@@ -160,8 +195,10 @@ export async function runPackagingCli({
   workspaceRoot = process.cwd(),
   stdout = process.stdout,
   dependencies = {},
+  animationOnly = false,
 } = {}) {
-  const plan = await checkPackaging({ workspaceRoot, ...dependencies });
+  const check = animationOnly ? checkAnimationPackaging : checkPackaging;
+  const plan = await check({ workspaceRoot, ...dependencies });
   stdout.write(
     `GATE packaging: PASS (${plan.componentEntrypoints.length} source-derived component entrypoints)\n`,
   );
@@ -169,7 +206,7 @@ export async function runPackagingCli({
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  runPackagingCli().catch((error) => {
+  runPackagingCli({ animationOnly: process.argv[2] === '--animation' }).catch((error) => {
     process.stderr.write(`GATE packaging: FAIL — ${error.message}\n`);
     process.exitCode = 1;
   });

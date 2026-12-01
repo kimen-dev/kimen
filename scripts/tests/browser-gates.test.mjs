@@ -358,6 +358,7 @@ test('S6 browser gate typechecks then runs only the requested prepared engine', 
   assert.deepEqual(commands, [
     'firefox|exec tsc -p packages/elements/scripts/tsconfig.json --noEmit --pretty false',
     'firefox|exec nx run @kimen/elements:test-browser --skipNxCache',
+    'firefox|exec nx run @kimen/animation:test-browser --skipNxCache',
   ]);
   assert.match(evidence, /^browser\tconfig-typecheck\tgreen$/m);
   assert.match(evidence, /^browser\ttest-browser:firefox\tgreen$/m);
@@ -391,6 +392,7 @@ test('S6 the last browser shard also runs the Chromium-only suites, once', async
     'chromium|exec tsc -p packages/elements/scripts/tsconfig.json --noEmit --pretty false',
     'chromium|exec nx run @kimen/elements:test-browser --skipNxCache -- --shard=2/2',
     'chromium|exec nx run-many -t test-browser-wrapper --skipNxCache',
+    'chromium|exec nx run @kimen/animation:test-browser --skipNxCache',
     'chromium|exec nx run @kimen/catalog:test-browser --skipNxCache',
     'chromium|exec nx run @kimen/adapter-mcp-apps:test-browser --skipNxCache',
   ]);
@@ -431,13 +433,16 @@ function planBrowserGate(fixture, environment = {}) {
 test('S6 every suite is planned for every shard of the complete gate', async (t) => {
   const fixture = await browserFixture(t);
 
-  assert.equal(planBrowserGate(fixture), 'suites=elements,wrappers,catalog,adapter-mcp-apps\n');
+  assert.equal(
+    planBrowserGate(fixture),
+    'suites=elements,animation,wrappers,catalog,adapter-mcp-apps\n',
+  );
   for (const shard of ['1/4', '2/4', '3/4']) {
     assert.equal(planBrowserGate(fixture, { KIMEN_BROWSER_SHARD: shard }), 'suites=elements\n');
   }
   assert.equal(
     planBrowserGate(fixture, { KIMEN_BROWSER_SHARD: '4/4' }),
-    'suites=elements,wrappers,catalog,adapter-mcp-apps\n',
+    'suites=elements,animation,wrappers,catalog,adapter-mcp-apps\n',
   );
   await assert.rejects(readFile(fixture.commandLog, 'utf8'), /ENOENT/u);
 });
@@ -553,6 +558,7 @@ test('S6 every workspace browser target belongs to a suite the gate runs', async
   }
   assert.deepEqual([...owners].sort(), [
     '@kimen/adapter-mcp-apps',
+    '@kimen/animation',
     '@kimen/catalog',
     '@kimen/elements',
     '@kimen/react',
@@ -561,5 +567,27 @@ test('S6 every workspace browser target belongs to a suite the gate runs', async
   assert.match(gate, /^WRAPPER_PROJECTS=\(@kimen\/react @kimen\/vue\)$/mu);
   for (const owner of ['@kimen/elements', '@kimen/catalog', '@kimen/adapter-mcp-apps']) {
     assert.match(gate, new RegExp(`^ *affected ${owner} && SUITES\\+=`, 'mu'), owner);
+  }
+});
+
+test('Animation is selected once for a token-only change on each engine', () => {
+  for (const engine of ['chromium', 'firefox', 'webkit']) {
+    for (const [shard, suites] of [
+      ['1/2', ''],
+      ['2/2', 'animation'],
+    ]) {
+      const result = spawnSync('bash', [browserGate, engine, '--plan'], {
+        cwd: repositoryRoot,
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          KIMEN_GATE_SCOPE: 'affected',
+          KIMEN_BROWSER_SHARD: shard,
+          KIMEN_AFFECTED_PROJECTS: '@kimen/tokens',
+        },
+      });
+      assert.equal(result.status, 0, diagnostic(result));
+      assert.equal(result.stdout, `suites=${suites}\n`);
+    }
   }
 });

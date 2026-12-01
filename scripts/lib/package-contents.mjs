@@ -19,6 +19,8 @@
 // 4. The tarball and its unpacked contents stay within the package's budget.
 import { posix } from 'node:path';
 
+import { animationTarballBudget } from '../../packages/animation/scripts/scene-budgets.mjs';
+
 // Each package's source-map shape, metadata assets and size budget.
 // - mapsEveryModule: its build maps every module, so a module without a map
 //   is refused. Stencil maps no re-export module and the elements icons and
@@ -52,7 +54,15 @@ export const packageContentRules = Object.freeze({
     // The 0.6.0 batch measures +6,603 B packed and -63,740 B unpacked.
     // Spec 171 adds 4,212 B unpacked. Typed CSS exports add another 1,494 B.
     // The combined 0.7.2 styles and theme-checker inventory need 7,407 B unpacked.
-    budget: Object.freeze({ packed: 339_504, unpacked: 2_581_018 }),
+    // Spec 264 measures 2,618,490 B unpacked with the separate scene sheet.
+    budget: Object.freeze({ packed: 339_504, unpacked: 2_624_000 }),
+  }),
+  '@kimen/animation': Object.freeze({
+    mapsEveryModule: false,
+    unmappedModules: Object.freeze([]),
+    assets: Object.freeze(['generated/custom-elements.json']),
+    // Shared engine, player and package overhead. Scene allowances are added at verification.
+    budget: Object.freeze({ packed: 185_000, unpacked: 700_000 }),
   }),
   '@kimen/mcp-server': Object.freeze({
     mapsEveryModule: false,
@@ -77,7 +87,8 @@ export const packageContentRules = Object.freeze({
     // The 0.6.0 batch measures +91 B packed and +612 B unpacked.
     // Spec 263 adds 1,089 B packed for the shared guardrail entry points.
     // The full page-pattern train measures 527,279 B packed and 2,408,851 B unpacked.
-    budget: Object.freeze({ packed: 543_098, unpacked: 2_411_260 }),
+    // The opt-in runtime is shared. Each opted-in scene adds its own allowance.
+    budget: Object.freeze({ packed: 548_000, unpacked: 2_500_000 }),
   }),
   '@kimen/emitter': Object.freeze({
     mapsEveryModule: true,
@@ -92,7 +103,8 @@ export const packageContentRules = Object.freeze({
     assets: Object.freeze([]),
     // Spec 263 adds 49,087 B packed and 349,541 B unpacked. The two
     // generated schemas are standalone exports, outside the JS bundle.
-    budget: Object.freeze({ packed: 156_920, unpacked: 898_763 }),
+    // The two opt-in catalog files grow through scene-local allowances.
+    budget: Object.freeze({ packed: 186_000, unpacked: 1_305_000 }),
   }),
   '@kimen/adapter-mcp-apps': Object.freeze({
     mapsEveryModule: true,
@@ -577,11 +589,12 @@ export function packageContentViolation(name, entries, packedSize) {
   }
 
   const unpackedSize = [...files.values()].reduce((total, bytes) => total + bytes.length, 0);
-  if (packedSize > rules.budget.packed) {
-    return `${name} tarball is ${packedSize} B, over its ${rules.budget.packed} B budget; raising it needs the founder's approval`;
+  const budget = animationTarballBudget(name, rules.budget);
+  if (packedSize > budget.packed) {
+    return `${name} tarball is ${packedSize} B, over its ${budget.packed} B budget; raising it needs the founder's approval`;
   }
-  if (unpackedSize > rules.budget.unpacked) {
-    return `${name} unpacks to ${unpackedSize} B, over its ${rules.budget.unpacked} B budget; raising it needs the founder's approval`;
+  if (unpackedSize > budget.unpacked) {
+    return `${name} unpacks to ${unpackedSize} B, over its ${budget.unpacked} B budget; raising it needs the founder's approval`;
   }
   return undefined;
 }

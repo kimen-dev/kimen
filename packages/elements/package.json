@@ -88,7 +88,19 @@
           "{workspaceRoot}/site/assets/**/*",
           "{workspaceRoot}/site/playground/**/*",
           "{workspaceRoot}/site/privacy/**/*",
-          "{workspaceRoot}/packages/catalog/browser-tests/fixtures/**/*"
+          "{workspaceRoot}/packages/catalog/browser-tests/fixtures/**/*",
+          "{workspaceRoot}/packages/animation/generated/docs.json",
+          "{workspaceRoot}/packages/animation/src/components/**/*",
+          "{workspaceRoot}/packages/animation/src/player/**/*"
+        ],
+        "dependsOn": [
+          "build",
+          {
+            "projects": [
+              "@kimen/animation"
+            ],
+            "target": "build"
+          }
         ]
       },
       "size": {

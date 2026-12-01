@@ -743,3 +743,33 @@ describe.for(THEMES)('forced colors under the %s theme', (theme) => {
     ).not.toBeNull();
   });
 });
+
+describe.each(THEMES)('Animation under the %s forced palette', (theme) => {
+  it('distinguishes the held Process marker and caption from the stage', async (context) => {
+    const fixture = await mount('<ki-scene-process autoplay="false"></ki-scene-process>');
+    fixture.dataset.kiTheme = theme;
+    const scene = fixture.firstElementChild as HTMLElement & {
+      seek(seconds: number): Promise<void>;
+    };
+    scene.setAttribute(
+      'spec',
+      JSON.stringify({
+        type: 'process',
+        data: { items: [{ label: 'Code' }, { label: 'Build' }] },
+        say: ['Code is ready', 'The code gets built', 'Done'],
+      }),
+    );
+    const stage = await partOf(fixture, 'ki-scene-process', '[part="stage"]');
+    await underForcedColors(context);
+    await scene.seek(4.199);
+    const line = stage.querySelector('[part="rail"]');
+    const marker = stage.querySelector('[part="tk"] circle');
+    const caption = scene.shadowRoot?.querySelector('[part="caption"]');
+    if (!line || !marker || !caption) throw new Error('Missing held stage parts');
+    expect(inkOnCanvas(getComputedStyle(line).stroke)).not.toBeNull();
+    expect(inkOnCanvas(getComputedStyle(marker).fill)).not.toBeNull();
+    expect(getComputedStyle(marker.parentElement ?? marker).opacity).toBe('1');
+    expect(inkOnCanvas(getComputedStyle(caption).color)).not.toBeNull();
+    expect(caption.textContent).toBe('The code gets built');
+  });
+});

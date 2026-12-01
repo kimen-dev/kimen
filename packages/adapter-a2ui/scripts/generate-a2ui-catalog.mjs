@@ -4,8 +4,11 @@ import { fileURLToPath } from 'node:url';
 
 import { catalogData, contentModelViolation, textViolation } from '@kimen/catalog';
 
+import { animationCatalog } from '@kimen/catalog/animation';
+
 import { A2UI_PROTOCOLS } from '../dist/index.js';
 import {
+  animationCatalogId,
   ARIA_LIVE_VALUES,
   kimenCatalogId,
   kimenWireField,
@@ -41,8 +44,7 @@ const scheme = `${controls}[A-Za-z](?:${controls}[A-Za-z0-9+.-])*${controls}:`;
 const http = [...'http'].map((char) => `${controls}[${char}${char.toUpperCase()}]`).join('');
 const url = { ...string, pattern: `^(?!${scheme})|^${http}(?:${controls}[sS])?${controls}:` };
 
-const tags = Object.keys(catalogData.components).sort();
-function contentModel(tag) {
+function contentModel(tag, tags) {
   const parents = tags.filter((parent) => contentModelViolation(parent, tag) === null);
   const children = tags.filter((child) => contentModelViolation(tag, child) === null);
   return {
@@ -52,6 +54,12 @@ function contentModel(tag) {
 }
 
 function dynamicProp(name, prop, v1) {
+  if (prop.scene !== undefined)
+    return {
+      ...string,
+      contentMediaType: 'application/json',
+      contentSchema: prop.scene.schema,
+    };
   const base = {
     boolean: 'DynamicBoolean',
     number: 'DynamicNumber',
@@ -91,7 +99,7 @@ function dynamicProp(name, prop, v1) {
   return ref(base);
 }
 
-function componentSchema(tag, entry, v1) {
+function componentSchema(tag, entry, v1, tags) {
   const required = sorted(entry.props)
     .filter(([, prop]) => prop.required === true)
     .map(([name]) => kimenWireField(name));
@@ -117,16 +125,19 @@ function componentSchema(tag, entry, v1) {
   };
   return {
     type: 'object',
-    ...(v1 ? contentModel(tag) : { allOf: [ref('ComponentCommon')], unevaluatedProperties: false }),
+    ...(v1
+      ? contentModel(tag, tags)
+      : { allOf: [ref('ComponentCommon')], unevaluatedProperties: false }),
     properties,
     required: [...(v1 ? [] : ['id']), 'component', ...(required.length > 0 ? ['props'] : [])],
     ...(defaultAction && events.length > 0 ? { not: { required: ['action', 'events'] } } : {}),
   };
 }
 
-function documentFor(protocol) {
+function documentFor(protocol, catalog, animation = false) {
   const v1 = protocol.family === '1.0';
-  const id = kimenCatalogId(protocol.family);
+  const id = animation ? animationCatalogId(protocol.family) : kimenCatalogId(protocol.family);
+  const tags = Object.keys(catalog.components).sort();
   const bindingKey = v1 ? '@path' : 'path';
   const callKey = v1 ? '@call' : 'call';
   const template = closed({ componentId: ref('ComponentId'), path: pointer }, [
@@ -135,7 +146,10 @@ function documentFor(protocol) {
   ]);
   const refs = (keys, prefix) => keys.map((name) => ({ $ref: `${prefix}/${name}` }));
   const components = Object.fromEntries(
-    tags.map((tag) => [kimenWireName(tag), componentSchema(tag, catalogData.components[tag], v1)]),
+    tags.map((tag) => [
+      kimenWireName(tag),
+      componentSchema(tag, catalog.components[tag], v1, tags),
+    ]),
   );
   const dynamicBoolean = dynamic({ type: 'boolean' });
   const dynamicNumber = dynamic({ type: 'number' }, v1 ? 'IndexFunction' : undefined);
@@ -267,5 +281,9 @@ const directory = process.argv[2] ?? fileURLToPath(new URL('../generated/', impo
 mkdirSync(directory, { recursive: true });
 for (const protocol of A2UI_PROTOCOLS) {
   const name = protocol.family === '1.0' ? 'v1.json' : 'v1-v0.9.1.json';
-  writeFileSync(join(directory, name), JSON.stringify(documentFor(protocol)) + '\n');
+  writeFileSync(join(directory, name), JSON.stringify(documentFor(protocol, catalogData)) + '\n');
+  writeFileSync(
+    join(directory, `animation-${name}`),
+    JSON.stringify(documentFor(protocol, animationCatalog, true)) + '\n',
+  );
 }

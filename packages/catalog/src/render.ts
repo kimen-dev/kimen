@@ -770,8 +770,7 @@ export function writeProp(
     element.removeAttribute(name);
   } else if (attributeValue === false) {
     // Preserve explicit false for default-on props and for ToolCall’s automatic disclosure.
-    // Registered components continue to use boolean attribute presence.
-    const entry = ownEntry(builtInCatalog.components, component);
+    // Other boolean props continue to use presence semantics.
     if (
       ownEntry(entry?.props, name)?.default === true ||
       (component === 'ki-tool-call' && name === 'open')

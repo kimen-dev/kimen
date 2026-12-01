@@ -52,10 +52,23 @@ test('S1: packaging invokes publint once per publishable package and checks ever
       'packages/adapter-a2ui',
       'packages/adapter-mcp-apps',
       'packages/mcp-server',
+      'packages/animation',
       'packages/react',
       'packages/vue',
       'packages/angular/dist',
     ],
+  );
+  const animationAttw = calls.filter(
+    ({ args }) => args[1] === 'attw' && args[3] === 'packages/animation',
+  );
+  assert.equal(animationAttw.length, 1);
+  assert.deepEqual(animationAttw[0].args.slice(-3), ['.', './loader', './ki-scene-process']);
+  assert.ok(
+    calls.some(
+      ({ command, args }) =>
+        command === 'node' &&
+        args.join(' ') === 'scripts/gates/check-packed-manifest.mjs --animation',
+    ),
   );
   // Each wrapper is checked as it packs, at its root and one per-component subpath.
   for (const directory of ['packages/react', 'packages/vue']) {
@@ -128,10 +141,10 @@ test('S4: a component with no size allowance leaves every shipped limit unchange
     mcpAppsForm: { raw: 335_623, gzip: 78_276, brotli: 64_699 },
     mcpServer: { raw: 1_918_530, gzip: 397_892, brotli: 361_491 },
     genuiHost: { raw: 193_752, gzip: 48_723, brotli: 42_028 },
-    tokenStylesheets: { onmars: 11_960, material3: 5_243, base: 228 },
+    tokenStylesheets: { onmars: 12_264, material3: 5_354, base: 228 },
     tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },
     pages: { button: 19_361, tenComponents: 48_111 },
-    fullSheetPages: { button: 30_935, tenComponents: 56_375 },
+    fullSheetPages: { button: 31_158, tenComponents: 56_375 },
   });
 });
 
@@ -164,10 +177,10 @@ test('S4: each metric receives only its explicitly declared marginal byte allowa
     mcpAppsForm: { raw: 336_323, gzip: 78_276, brotli: 64_699 },
     mcpServer: { raw: 1_919_830, gzip: 398_082, brotli: 361_666 },
     genuiHost: { raw: 193_833, gzip: 48_723, brotli: 42_028 },
-    tokenStylesheets: { onmars: 12_130, material3: 5_293, base: 286 },
+    tokenStylesheets: { onmars: 12_434, material3: 5_404, base: 286 },
     tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },
     pages: { button: 19_361, tenComponents: 48_151 },
-    fullSheetPages: { button: 30_965, tenComponents: 56_375 },
+    fullSheetPages: { button: 31_188, tenComponents: 56_375 },
   });
 });
 
@@ -260,6 +273,7 @@ test('no release package writes TypeScript build info into what it packs, and Nx
     );
   }
   assert.deepEqual(writers, [
+    '@kimen/animation',
     '@kimen/catalog',
     '@kimen/emitter',
     '@kimen/adapter-a2ui',
@@ -307,11 +321,12 @@ test('each release package has its pinned tarball and unpacked size budget', () 
     {
       // Release-train measurements with packed and unpacked headroom.
       '@kimen/elements': { packed: 2_958_682, unpacked: 12_901_850 },
-      '@kimen/tokens': { packed: 339_504, unpacked: 2_581_018 },
+      '@kimen/tokens': { packed: 339_504, unpacked: 2_624_000 },
+      '@kimen/animation': { packed: 185_000, unpacked: 700_000 },
       '@kimen/mcp-server': { packed: 951_472, unpacked: 4_344_161 },
-      '@kimen/catalog': { packed: 543_098, unpacked: 2_411_260 },
+      '@kimen/catalog': { packed: 548_000, unpacked: 2_500_000 },
       '@kimen/emitter': { packed: 58_220, unpacked: 198_773 },
-      '@kimen/adapter-a2ui': { packed: 156_920, unpacked: 898_763 },
+      '@kimen/adapter-a2ui': { packed: 186_000, unpacked: 1_305_000 },
       '@kimen/adapter-mcp-apps': { packed: 697_500, unpacked: 2_884_010 },
       '@kimen/react': { packed: 65_571, unpacked: 494_916 },
       '@kimen/vue': { packed: 55_595, unpacked: 356_754 },

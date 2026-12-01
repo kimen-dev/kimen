@@ -1,0 +1,235 @@
+{
+  "ki": {
+    "scene": {
+      "surface": {
+        "$type": "color",
+        "$value": "{ki.surface.base}",
+        "$description": "Scene surface."
+      },
+      "node": {
+        "$type": "color",
+        "$value": "{ki.surface.special.light-s0-dark-s1}",
+        "$description": "Scene node."
+      },
+      "node-muted": {
+        "$type": "color",
+        "$value": "{ki.surface.s2}",
+        "$description": "Scene node muted."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{ki.outline.med-em}",
+        "$description": "Scene border."
+      },
+      "connector": {
+        "$type": "color",
+        "$value": "{ki.outline.control}",
+        "$description": "Scene connector."
+      },
+      "ink": {
+        "$type": "color",
+        "$value": "{ki.text.high-em}",
+        "$description": "Scene ink."
+      },
+      "ink-muted": {
+        "$type": "color",
+        "$value": "{ki.text.med-em}",
+        "$description": "Scene ink muted."
+      },
+      "ink-subtle": {
+        "$type": "color",
+        "$value": "{ki.text.low-em}",
+        "$description": "Scene ink subtle."
+      },
+      "on-ink": {
+        "$type": "color",
+        "$value": "{ki.foundation.narrative.on-ink-context}",
+        "$description": "Ink on solid scene marks, resolved from the painted part’s local scene surface."
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "{ki.outline.primary-high-em}",
+        "$description": "Scene accent."
+      },
+      "accent-text": {
+        "$type": "color",
+        "$value": "{ki.text.primary-high-em}",
+        "$description": "Scene accent text."
+      },
+      "accent-soft": {
+        "$type": "color",
+        "$value": "{ki.surface.primary-low-em}",
+        "$description": "Scene accent soft."
+      },
+      "on-accent": {
+        "$type": "color",
+        "$value": "{ki.text.primary-on-primary}",
+        "$description": "Scene on accent."
+      },
+      "positive": {
+        "$type": "color",
+        "$value": "{ki.outline.success-high-em}",
+        "$description": "Scene positive."
+      },
+      "positive-text": {
+        "$type": "color",
+        "$value": "{ki.text.success-high-em}",
+        "$description": "Scene positive text."
+      },
+      "positive-soft": {
+        "$type": "color",
+        "$value": "{ki.surface.success-low-em}",
+        "$description": "Scene positive soft."
+      },
+      "negative": {
+        "$type": "color",
+        "$value": "{ki.outline.danger-high-em}",
+        "$description": "Scene negative."
+      },
+      "negative-text": {
+        "$type": "color",
+        "$value": "{ki.text.danger-high-em}",
+        "$description": "Scene negative text."
+      },
+      "negative-soft": {
+        "$type": "color",
+        "$value": "{ki.surface.danger-low-em}",
+        "$description": "Scene negative soft."
+      },
+      "mark": {
+        "$type": "color",
+        "$value": "{ki.graphic.neutral-mark}",
+        "$description": "Scene mark."
+      },
+      "series-1": {
+        "$type": "color",
+        "$value": "{ki.graphic.neutral-series-1}",
+        "$description": "Scene series 1."
+      },
+      "series-2": {
+        "$type": "color",
+        "$value": "{ki.graphic.neutral-series-2}",
+        "$description": "Scene series 2."
+      },
+      "series-3": {
+        "$type": "color",
+        "$value": "{ki.graphic.neutral-series-3}",
+        "$description": "Scene series 3."
+      },
+      "series-4": {
+        "$type": "color",
+        "$value": "{ki.graphic.neutral-series-4}",
+        "$description": "Scene series 4."
+      },
+      "font-body": {
+        "$type": "fontFamily",
+        "$value": "{ki.typography.family.body}",
+        "$description": "Scene font body."
+      },
+      "font-display": {
+        "$type": "fontFamily",
+        "$value": "{ki.typography.family.display}",
+        "$description": "Scene font display."
+      },
+      "font-mono": {
+        "$type": "fontFamily",
+        "$value": "{ki.typography.family.mono}",
+        "$description": "Scene font mono."
+      },
+      "font-scale": {
+        "$type": "number",
+        "$value": "{ki.typography.narrative-scale}",
+        "$description": "Scene font scale."
+      },
+      "label-size": {
+        "$type": "number",
+        "$value": "{ki.typography.narrative.label-size}",
+        "$description": "Scene label size."
+      },
+      "detail-size": {
+        "$type": "number",
+        "$value": "{ki.typography.narrative.detail-size}",
+        "$description": "Scene detail size."
+      },
+      "label-weight": {
+        "$type": "fontWeight",
+        "$value": "{ki.typography.narrative.label-weight}",
+        "$description": "Scene label weight."
+      },
+      "note-weight": {
+        "$type": "fontWeight",
+        "$value": "{ki.typography.narrative.note-weight}",
+        "$description": "Scene note weight."
+      },
+      "radius": {
+        "$type": "dimension",
+        "$value": "{ki.radius.lg}",
+        "$description": "Scene radius."
+      },
+      "radius-mark": {
+        "$type": "dimension",
+        "$value": "{ki.radius.xs}",
+        "$description": "Scene radius mark."
+      },
+      "stroke": {
+        "$type": "dimension",
+        "$value": "{ki.graphic.stroke.node}",
+        "$description": "Scene stroke."
+      },
+      "stroke-connector": {
+        "$type": "dimension",
+        "$value": "{ki.graphic.stroke.connector}",
+        "$description": "Scene stroke connector."
+      },
+      "stroke-emphasis": {
+        "$type": "dimension",
+        "$value": "{ki.graphic.stroke.emphasis}",
+        "$description": "Scene stroke emphasis."
+      },
+      "tempo": {
+        "$type": "number",
+        "$value": "{ki.motion.narrative.tempo}",
+        "$description": "Scene tempo."
+      },
+      "easing": {
+        "$type": "cubicBezier",
+        "$value": "{ki.motion.narrative.easing}",
+        "$description": "Scene easing."
+      },
+      "rise": {
+        "$type": "number",
+        "$value": "{ki.motion.narrative.rise}",
+        "$description": "Scene rise."
+      },
+      "dim": {
+        "$type": "number",
+        "$value": "{ki.motion.narrative.dim}",
+        "$description": "Scene dim."
+      },
+      "hold": {
+        "$type": "number",
+        "$value": "{ki.motion.narrative.hold}",
+        "$description": "Scene hold."
+      },
+      "transition": {
+        "$type": "duration",
+        "$value": "{ki.motion.narrative.transition}",
+        "$description": "Scene transition."
+      }
+    },
+    "contrast-more": {
+      "scene": {
+        "ink-muted": {
+          "$type": "color",
+          "$value": "{ki.text.high-em}",
+          "$description": "Scene supporting ink under more contrast."
+        },
+        "ink-subtle": {
+          "$type": "color",
+          "$value": "{ki.text.high-em}",
+          "$description": "Scene secondary ink under more contrast."
+        }
+      }
+    }
+  }
+}

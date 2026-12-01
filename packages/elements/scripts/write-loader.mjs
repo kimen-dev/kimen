@@ -11,8 +11,10 @@ const observeDeclaration = `/** Watches an application-owned shadow root or elem
 export declare function observeRoot(root: ShadowRoot | Element): Promise<void>;
 `;
 
-export function runtimeExportName(barrel) {
-  const exports = /export\s*\{([^}]+)\}\s*from\s*['"]\.\/stencil-client\.js['"]/u.exec(barrel);
+export function runtimeExportName(barrel, runtimeChunk = RUNTIME_CHUNK) {
+  const exports = [...barrel.matchAll(/export\s*\{([^}]+)\}\s*from\s*['"]\.\/([^'"]+)['"]/gu)].find(
+    (entry) => entry[2] === runtimeChunk,
+  );
   const entry = exports?.[1]
     .split(',')
     .map((part) => part.trim().split(/\s+as\s+/u))
@@ -25,7 +27,12 @@ export function runtimeExportName(barrel) {
   return entry[0];
 }
 
-export async function writeLoader({ packageRoot, components, values }) {
+export async function writeLoader({
+  packageRoot,
+  components,
+  values,
+  runtimeChunk = RUNTIME_CHUNK,
+}) {
   const loader = join(packageRoot, 'loader');
   const registry = join(loader, 'register');
   const declarations = join(loader, 'index.d.ts');
@@ -35,9 +42,9 @@ export async function writeLoader({ packageRoot, components, values }) {
     readFile(join(dist, 'components/index.js'), 'utf8'),
     readFile(declarations, 'utf8'),
   ]);
-  const nonce = runtimeExportName(barrel);
+  const nonce = runtimeExportName(barrel, runtimeChunk);
   await Promise.all([
-    access(join(dist, 'components', RUNTIME_CHUNK)),
+    access(join(dist, 'components', runtimeChunk)),
     ...components.map(({ distModule }) => access(join(packageRoot, distModule))),
   ]);
 
@@ -62,7 +69,7 @@ export async function writeLoader({ packageRoot, components, values }) {
     .map(({ tag }) => `  ${JSON.stringify(tag)}: () => import("./register/${tag}.js"),`)
     .join('\n');
   const facade = values
-    .map(
+    ?.map(
       ({ name, replacement }) =>
         `export { ${name} } from "./components/${replacement.split('/').at(-1)}.js";`,
     )
@@ -71,9 +78,13 @@ export async function writeLoader({ packageRoot, components, values }) {
   await Promise.all([
     writeFile(
       join(loader, 'index.js'),
-      template.replace('  /* MODULES */', modules).replaceAll('/* NONCE */', nonce),
+      template
+        .replace('  /* MODULES */', modules)
+        .replaceAll('/* NONCE */', nonce)
+        .replace('./../dist/components/stencil-client.js', `./../dist/components/${runtimeChunk}`)
+        .replace('../dist/components/stencil-client.js', `../dist/components/${runtimeChunk}`),
     ),
-    writeFile(join(dist, 'index.js'), `${generated}${facade}\n`),
+    ...(facade === undefined ? [] : [writeFile(join(dist, 'index.js'), `${generated}${facade}\n`)]),
     writeFile(
       declarations,
       types.includes(observeDeclaration) ? types : `${types.trimEnd()}\n\n${observeDeclaration}`,

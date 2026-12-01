@@ -42,6 +42,7 @@ export {
   A2UI_EVALUATED_FUNCTIONS,
   A2UI_PROTOCOLS,
   A2UI_RENDERER_CAPABILITIES,
+  a2uiRendererCapabilities,
   A2UI_SPEC_COMMIT,
   A2UI_SPEC_VERSION,
   A2UI_V1_BASIC_CATALOG_IDS,
@@ -60,7 +61,12 @@ export {
   ROOT_CONTAINER_TAG,
   SUPPORTED_A2UI_VERSIONS,
 } from './coverage.js';
-export { KIMEN_A2UI_CATALOG_ID, KIMEN_A2UI_V091_CATALOG_ID } from './kimen-wire.js';
+export {
+  KIMEN_A2UI_CATALOG_ID,
+  KIMEN_A2UI_V091_CATALOG_ID,
+  KIMEN_A2UI_ANIMATION_CATALOG_ID,
+  KIMEN_A2UI_ANIMATION_V091_CATALOG_ID,
+} from './kimen-wire.js';
 export type {
   A2uiAction,
   A2uiActionMessage,

@@ -246,10 +246,15 @@ test('a data export that names no exported value is rejected', async (t) => {
   );
 });
 
-test('the gate covers the four generative packages and nothing else', () => {
+test('the gate covers Animation and the four generative packages', () => {
   assert.deepEqual(
     GENERATIVE_PACKAGES.map(({ name, directory, snapshot }) => ({ name, directory, snapshot })),
     [
+      {
+        name: '@kimen/animation',
+        directory: 'packages/animation',
+        snapshot: 'changes/api/packages/animation.json',
+      },
       {
         name: '@kimen/catalog',
         directory: 'packages/catalog',

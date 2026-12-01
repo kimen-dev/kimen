@@ -187,6 +187,7 @@ test('the Stencil notice reproduces the licence the installed runtime ships with
 for (const [name, directory] of [
   ['@kimen/elements', 'packages/elements'],
   ['@kimen/tokens', 'packages/tokens'],
+  ['@kimen/animation', 'packages/animation'],
   ['@kimen/catalog', 'packages/catalog'],
   ['@kimen/emitter', 'packages/emitter'],
   ['@kimen/adapter-a2ui', 'packages/adapter-a2ui'],

@@ -1,0 +1,37 @@
+{
+  "engine": {
+    "raw": 17700,
+    "gzip": 6650,
+    "brotli": 5970
+  },
+  "loader": {
+    "raw": 2420,
+    "gzip": 971,
+    "brotli": 830
+  },
+  "sceneSheet": {
+    "raw": 36161,
+    "gzip": 4022,
+    "brotli": 3384
+  },
+  "compactCss": {
+    "raw": 92785,
+    "gzip": 12121,
+    "brotli": 9849
+  },
+  "catalogOptIn": {
+    "raw": 408560,
+    "gzip": 107799,
+    "brotli": 84787
+  },
+  "adapterOptIn": {
+    "raw": 593282,
+    "gzip": 163631,
+    "brotli": 133035
+  },
+  "player": {
+    "raw": 29154,
+    "gzip": 7974,
+    "brotli": 7156
+  }
+}

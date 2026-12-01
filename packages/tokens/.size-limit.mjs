@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const budgetScript = fileURLToPath(
@@ -14,6 +15,9 @@ const { readComponentMetadataByTag } = await import(
 );
 const components = readComponentMetadataByTag(
   fileURLToPath(new URL('../elements/src/components/', import.meta.url)),
+);
+const { sceneSheet } = JSON.parse(
+  readFileSync(new URL('../animation/size-budgets.json', import.meta.url), 'utf8'),
 );
 const sheet = (tag) => `dist/css/${tag}.css`;
 
@@ -55,6 +59,11 @@ export default [
     name: 'ten-component page: core and their sheets',
     path: 'size-limit/ten-component-page.css',
     limit: `${tokenSheets.tenComponentPage} B`,
+  },
+  {
+    name: 'compact Animation scene sheet',
+    path: sheet('ki-scene'),
+    limit: `${sceneSheet.brotli} B`,
   },
   ...Array.from(components, ([tag, metadata]) => ({
     name: `tag sheet ${tag}`,

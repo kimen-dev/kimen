@@ -87,5 +87,7 @@ export function visualGalleryThemes(
   name: string,
   scheme: 'light' | 'dark',
 ): readonly ('onmars' | 'material3')[] {
-  return scheme === 'light' || MATERIAL3_DARK.has(name) ? ['onmars', 'material3'] : ['onmars'];
+  return scheme === 'light' || MATERIAL3_DARK.has(name) || name.startsWith('ki-scene-')
+    ? ['onmars', 'material3']
+    : ['onmars'];
 }

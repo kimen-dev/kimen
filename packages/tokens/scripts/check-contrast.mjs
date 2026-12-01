@@ -1515,6 +1515,52 @@ function sweepFocusRingWidths(theme, scheme, declarations) {
     );
 }
 
+function sweepScenePaint(theme, scheme, declarations, mode) {
+  const role = (name) => {
+    const property = `--ki-scene-${name}`;
+    return resolveColour(
+      name === 'on-ink' && declarations.get(property) === 'currentColor'
+        ? '--ki-scene-surface'
+        : property,
+      declarations,
+    );
+  };
+  if (!declarations.has('--ki-scene-surface')) return [];
+  const page = resolveColour('--ki-surface-base', declarations);
+  const scene = compositeOver(role('surface'), page);
+  const pairs = [
+    ...['ink', 'ink-muted', 'ink-subtle'].flatMap((ink) =>
+      ['surface', 'node', 'node-muted', 'accent-soft'].map((fill) => [
+        ink,
+        fill,
+        mode === 'contrast-more' && fill !== 'accent-soft' ? 7 : MIN_RATIO,
+      ]),
+    ),
+    ['accent-text', 'surface', MIN_RATIO],
+    ['accent-text', 'accent-soft', MIN_RATIO],
+    ['on-accent', 'accent', MIN_RATIO],
+    ...['positive', 'negative'].flatMap((tone) => [
+      [`${tone}-text`, 'surface', MIN_RATIO],
+      [`${tone}-text`, `${tone}-soft`, MIN_RATIO],
+    ]),
+    ...['mark', 'connector', 'accent', 'series-1', 'series-2', 'series-3', 'series-4'].map(
+      (mark) => [mark, 'surface', NON_TEXT_MIN_RATIO],
+    ),
+    ...['series-1', 'series-2', 'series-3', 'series-4'].map((fill) => ['on-ink', fill, MIN_RATIO]),
+  ];
+  const failures = [];
+  for (const [ink, fill, minimum] of pairs) {
+    const back = fill === 'surface' ? scene : compositeOver(role(fill), scene);
+    const front = compositeOver(role(ink), back);
+    const contrast = contrastRatio(front, back);
+    if (contrast < minimum)
+      failures.push(
+        `${theme}/${scheme} scene ${ink} on ${fill}: ${contrast.toFixed(2)}:1 (min ${minimum}:1)`,
+      );
+  }
+  return failures;
+}
+
 export function evaluateCss(theme, css) {
   const failures = [];
   const standard = collectSchemeDeclarations(css);
@@ -1525,6 +1571,7 @@ export function evaluateCss(theme, css) {
 
     for (const [scheme, declarations] of Object.entries(schemes)) {
       failures.push(...evaluateContext(label, scheme, declarations));
+      failures.push(...sweepScenePaint(label, scheme, declarations, context.name));
       if (context.activation !== null) {
         failures.push(...sweepOpaqueSurfaces(label, scheme, declarations));
         failures.push(...sweepDisabledUnchanged(label, scheme, declarations, standard[scheme]));

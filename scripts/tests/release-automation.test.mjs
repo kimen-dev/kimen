@@ -95,7 +95,7 @@ test('S2 the dated entry folds in Unreleased notes and keeps previous versions',
   const proposal = releaseProposal(result, '0.2.0');
   assert.ok(
     proposal.body.startsWith(
-      'Release `@kimen/elements`, `@kimen/tokens`, `@kimen/mcp-server`, `@kimen/catalog`, `@kimen/emitter`, `@kimen/adapter-a2ui`, `@kimen/adapter-mcp-apps`, `@kimen/react`, `@kimen/vue` and `@kimen/angular` at `0.2.0`.',
+      'Release `@kimen/elements`, `@kimen/tokens`, `@kimen/animation`, `@kimen/mcp-server`, `@kimen/catalog`, `@kimen/emitter`, `@kimen/adapter-a2ui`, `@kimen/adapter-mcp-apps`, `@kimen/react`, `@kimen/vue` and `@kimen/angular` at `0.2.0`.',
     ),
   );
   assert.equal(proposal.title, 'chore(release): v0.2.0');
@@ -231,6 +231,7 @@ test('S6 only the release manifests can be prepared and their runtime ranges sta
   for (const name of [
     'elements',
     'tokens',
+    'animation',
     'mcp-server',
     'catalog',
     'emitter',
@@ -248,6 +249,7 @@ test('S6 only the release manifests can be prepared and their runtime ranges sta
     [
       '@kimen/elements',
       '@kimen/tokens',
+      '@kimen/animation',
       '@kimen/mcp-server',
       '@kimen/catalog',
       '@kimen/emitter',

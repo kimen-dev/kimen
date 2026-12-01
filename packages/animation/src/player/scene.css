@@ -1,0 +1,336 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  color: var(--ki-text-high-em);
+  font-family: var(--ki-scene-font-body, var(--ki-typography-family-body));
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+.stage,
+.stage [part] {
+  --_scene-surface: var(--ki-scene-surface, var(--ki-surface-base));
+  --_scene-node: var(--ki-scene-node, var(--ki-surface-special-light-s0-dark-s1));
+  --_scene-node-muted: var(--ki-scene-node-muted, var(--ki-surface-s2));
+  --_scene-border: var(--ki-scene-border, var(--ki-outline-med-em));
+  --_scene-connector: var(--ki-scene-connector, var(--ki-outline-control));
+  --_scene-ink: var(--ki-scene-ink, var(--ki-text-high-em));
+  --_scene-ink-muted: var(--ki-scene-ink-muted, var(--ki-text-med-em));
+  --_scene-ink-subtle: var(--ki-scene-ink-subtle, var(--ki-text-low-em));
+  --_scene-accent: var(--ki-scene-accent, var(--ki-outline-primary-high-em));
+  --_scene-accent-text: var(--ki-scene-accent-text, var(--ki-text-primary-high-em));
+  --_scene-accent-soft: var(--ki-scene-accent-soft, var(--ki-surface-primary-low-em));
+  --_scene-on-accent: var(--ki-scene-on-accent, var(--ki-text-primary-on-primary));
+  --_scene-positive: var(--ki-scene-positive, var(--ki-outline-success-high-em));
+  --_scene-positive-text: var(--ki-scene-positive-text, var(--ki-text-success-high-em));
+  --_scene-positive-soft: var(--ki-scene-positive-soft, var(--ki-surface-success-low-em));
+  --_scene-negative: var(--ki-scene-negative, var(--ki-outline-danger-high-em));
+  --_scene-negative-text: var(--ki-scene-negative-text, var(--ki-text-danger-high-em));
+  --_scene-negative-soft: var(--ki-scene-negative-soft, var(--ki-surface-danger-low-em));
+  --_scene-mark: var(--ki-scene-mark, var(--ki-graphic-neutral-mark));
+  --_scene-series-1: var(--ki-scene-series-1, var(--ki-graphic-neutral-series-1));
+  --_scene-series-2: var(--ki-scene-series-2, var(--ki-graphic-neutral-series-2));
+  --_scene-series-3: var(--ki-scene-series-3, var(--ki-graphic-neutral-series-3));
+  --_scene-series-4: var(--ki-scene-series-4, var(--ki-graphic-neutral-series-4));
+  --_scene-on-ink: var(--ki-scene-on-ink, currentColor);
+
+  color: var(--_scene-surface);
+}
+
+.stage {
+  --_scene-stroke: var(--ki-scene-stroke, var(--ki-graphic-stroke-node));
+  --_scene-stroke-connector: var(--ki-scene-stroke-connector, var(--ki-graphic-stroke-connector));
+  --_scene-stroke-emphasis: var(--ki-scene-stroke-emphasis, var(--ki-graphic-stroke-emphasis));
+
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: var(--ki-outline-hairline-width) solid var(--_scene-border);
+  border-radius: var(--ki-scene-radius, var(--ki-corner-panel));
+  background: var(--_scene-surface);
+}
+
+.stage * {
+  animation: none;
+  transition: none;
+}
+
+.caption {
+  min-block-size: calc(2 * var(--ki-typography-line-height-body-1));
+  margin-block: var(--ki-layout-spacing-xl) var(--ki-layout-spacing-md);
+  overflow-wrap: anywhere;
+}
+
+.controls {
+  --_target: var(--ki-density-target-min);
+  --_icon-target: max(var(--_target), var(--ki-icon-button-sm-size, var(--ki-control-size-sm)));
+  --_minimum-row: calc(3 * var(--_icon-target) + (var(--_step-count) + 1) * var(--_target));
+  --_dot: var(--ki-outline-control);
+  --_current-dot: var(--ki-text-high-em);
+
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  /* The timeline gives up space first, then the four gaps. Larger targets
+     can flow to another row when their combined minimum exceeds the width. */
+  gap: var(--ki-layout-spacing-md)
+    clamp(0px, calc((100% - var(--_minimum-row)) / 4), var(--ki-layout-spacing-md));
+}
+
+.controls button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  appearance: none;
+  box-sizing: border-box;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+}
+
+.steps button {
+  inline-size: var(--_target);
+  block-size: var(--_icon-target);
+  border: 0;
+  border-radius: var(--ki-control-radius-item);
+  background-color: transparent;
+}
+
+.steps button::before {
+  content: "";
+  inline-size: var(--ki-layout-spacing-md);
+  block-size: var(--ki-layout-spacing-md);
+  border-radius: var(--ki-corner-activity-mark);
+  background-color: var(--_dot);
+}
+
+.steps button[aria-current="step"]::before {
+  inline-size: var(--ki-layout-spacing-lg);
+  block-size: var(--ki-layout-spacing-lg);
+  background-color: var(--_current-dot);
+}
+
+.controls > button {
+  inline-size: var(--_icon-target);
+  block-size: var(--_icon-target);
+  border: var(--ki-outline-hairline-width) solid
+    var(--ki-icon-button-outline-rest-border, var(--ki-outline-control));
+  border-radius: var(--ki-button-sm-radius, var(--ki-control-radius-item));
+  background-color: var(--ki-icon-button-outline-rest-bg, var(--ki-surface-transparent));
+  color: var(--ki-icon-button-outline-rest-fg, var(--ki-text-high-em));
+}
+
+.controls > button:disabled {
+  border-color: var(--ki-button-secondary-neutral-disabled-border, var(--ki-outline-none));
+  background-color: var(
+    --ki-button-secondary-neutral-disabled-bg,
+    var(--ki-surface-disabled-low-em)
+  );
+  color: var(--ki-button-secondary-neutral-disabled-fg, var(--ki-text-muted));
+  cursor: default;
+}
+
+.controls > button svg {
+  inline-size: var(--ki-icon-button-sm-icon-size, var(--ki-layout-spacing-4xl));
+  block-size: var(--ki-icon-button-sm-icon-size, var(--ki-layout-spacing-4xl));
+  stroke-width: var(--ki-icon-stroke-width, var(--ki-glyph-stroke-width));
+}
+
+.controls:dir(rtl) .direction svg {
+  scale: -1 1;
+}
+
+@media (hover: hover) {
+  .steps button:hover {
+    background-color: var(--ki-icon-button-outline-hover-bg, var(--ki-surface-s1));
+  }
+
+  .controls > button:enabled:hover:not(:active, [data-ki-pressed]) {
+    border-color: var(--ki-icon-button-outline-hover-border, var(--ki-outline-control-hover));
+    background-color: var(--ki-icon-button-outline-hover-bg, var(--ki-surface-s1));
+    color: var(--ki-icon-button-outline-hover-fg, var(--ki-text-high-em));
+  }
+}
+
+.controls button:enabled:is(:active, [data-ki-pressed]) {
+  background-color: var(--ki-surface-s3);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .controls button {
+    transition: background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-out);
+  }
+
+  .controls button:enabled:is(:active, [data-ki-pressed]) svg,
+  .steps button:enabled:is(:active, [data-ki-pressed])::before {
+    transform: var(--ki-motion-transform-control-icon-press);
+  }
+}
+
+.controls :is(button, input):focus-visible {
+  z-index: 1;
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
+}
+
+.timeline {
+  --_track-direction: to right;
+  --_track-size: var(--ki-slider-track-height, var(--ki-scale-control-track-height));
+  --_track-radius: var(--ki-slider-radius, var(--ki-corner-activity-mark));
+  --_track-bg: var(--ki-slider-track-bg, var(--ki-surface-s3));
+  --_track-fill: var(--ki-text-low-em);
+  --_track-border: var(--ki-outline-control);
+  --_track-paint: linear-gradient(
+    var(--_track-direction),
+    var(--_track-fill) var(--_timeline-progress),
+    var(--_track-bg) var(--_timeline-progress)
+  );
+
+  flex: 1 1 0;
+  box-sizing: border-box;
+  min-inline-size: var(--_target);
+  block-size: var(--_icon-target);
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--_track-radius);
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.timeline:dir(rtl) {
+  --_track-direction: to left;
+}
+
+.timeline::-webkit-slider-runnable-track {
+  box-sizing: border-box;
+  block-size: var(--_track-size);
+  border: var(--ki-outline-hairline-width) solid var(--_track-border);
+  border-radius: var(--_track-radius);
+  background: var(--_track-paint);
+}
+
+.timeline::-moz-range-track {
+  box-sizing: border-box;
+  block-size: var(--_track-size);
+  border: var(--ki-outline-hairline-width) solid var(--_track-border);
+  border-radius: var(--_track-radius);
+  background: var(--_track-paint);
+}
+
+.timeline::-webkit-slider-thumb {
+  inline-size: var(--_track-size);
+  block-size: var(--_track-size);
+  appearance: none;
+  border: 0;
+  background: none;
+}
+
+.timeline::-moz-range-thumb {
+  inline-size: var(--_track-size);
+  block-size: var(--_track-size);
+  border: 0;
+  background: none;
+}
+
+.timeline::-moz-range-progress {
+  background: none;
+}
+
+@media (prefers-contrast: more) {
+  .timeline {
+    --_track-fill: var(--ki-text-high-em);
+  }
+}
+
+.error {
+  color: var(--ki-alert-danger-fg);
+  background: var(--ki-alert-danger-bg);
+  padding: var(--ki-layout-spacing-md);
+  overflow-wrap: anywhere;
+}
+
+.controls[hidden] {
+  display: none;
+}
+
+.stage[data-playable] {
+  cursor: pointer;
+}
+
+.font-probe-clip {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.font-probe {
+  display: inline-block;
+  inline-size: max-content;
+  white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+  .steps {
+    --_dot: CanvasText;
+    --_current-dot: Highlight;
+
+    forced-color-adjust: none;
+  }
+
+  .steps button:is(:active, [data-ki-pressed]) {
+    background-color: Canvas;
+  }
+
+  @media (hover: hover) {
+    .steps button:hover {
+      background-color: Canvas;
+    }
+  }
+
+  .timeline {
+    --_track-bg: Canvas;
+    --_track-fill: Highlight;
+    --_track-border: CanvasText;
+
+    forced-color-adjust: none;
+  }
+
+  .controls :is(button, input):focus-visible,
+  .controls button:enabled:is(:active, [data-ki-pressed]) {
+    outline: var(--ki-focus-ring-width) solid Highlight;
+    outline-offset: var(--ki-focus-ring-offset);
+    box-shadow: none;
+  }
+
+  .stage,
+  .stage [part] {
+    --_scene-surface: Canvas;
+    --_scene-node: Canvas;
+    --_scene-border: CanvasText;
+    --_scene-connector: CanvasText;
+    --_scene-ink: CanvasText;
+    --_scene-ink-muted: CanvasText;
+    --_scene-ink-subtle: CanvasText;
+    --_scene-mark: CanvasText;
+    --_scene-accent: Highlight;
+    --_scene-accent-text: CanvasText;
+    --_scene-accent-soft: Canvas;
+  }
+}

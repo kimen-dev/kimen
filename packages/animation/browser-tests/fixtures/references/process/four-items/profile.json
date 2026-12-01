@@ -1,0 +1,8 @@
+{
+  "locale": "en",
+  "times": [2.199, 3.899, 5.599, 7.399, 9.2],
+  "requiredParts": ["b0", "b1", "b2", "b3", "n0", "n1", "n2", "n3", "a0", "a1", "a2", "rail", "tk"],
+  "railRole": "connector",
+  "bodyFont": "Instrument Sans",
+  "bodyFontFile": "InstrumentSansVariable.woff2"
+}

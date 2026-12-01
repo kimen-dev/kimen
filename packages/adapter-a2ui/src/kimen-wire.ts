@@ -12,6 +12,17 @@ export function kimenCatalogId(dialect: Dialect | A2uiProtocolFamily): string {
   return family === '1.0' ? KIMEN_A2UI_CATALOG_ID : KIMEN_A2UI_V091_CATALOG_ID;
 }
 
+/** Opt-in Animation feeds for the two wire families. */
+export const KIMEN_A2UI_ANIMATION_CATALOG_ID =
+  'https://kimen.dev/a2ui/catalogs/kimen/animation-v1.json';
+export const KIMEN_A2UI_ANIMATION_V091_CATALOG_ID =
+  'https://kimen.dev/a2ui/catalogs/kimen/animation-v1-v0.9.1.json';
+
+export function animationCatalogId(dialect: Dialect | A2uiProtocolFamily): string {
+  const family = typeof dialect === 'string' ? dialect : dialect.protocol.family;
+  return family === '1.0' ? KIMEN_A2UI_ANIMATION_CATALOG_ID : KIMEN_A2UI_ANIMATION_V091_CATALOG_ID;
+}
+
 /** Component names are identifiers on the wire and tags inside the renderer. */
 export function kimenWireName(tag: string): string {
   return tag

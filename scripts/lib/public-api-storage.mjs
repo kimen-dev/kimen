@@ -8,9 +8,9 @@ const elementsPackage = '@kimen/elements';
 const componentTag = /^ki-[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const directFacets = ['exports', 'modules'];
 
-export function splitPublicApiSnapshot(snapshot) {
+export function splitPublicApiSnapshot(snapshot, packageName = elementsPackage) {
   const { surface } = snapshot;
-  const packageSurface = surface.packages[elementsPackage];
+  const packageSurface = surface.packages[packageName];
   const { components, ...elements } = packageSurface;
   const componentSubpaths = new Set(Object.keys(components).map((tag) => `./${tag}`));
   for (const facet of directFacets) {
@@ -21,7 +21,7 @@ export function splitPublicApiSnapshot(snapshot) {
   }
   const index = {
     ...snapshot,
-    surface: { ...surface, packages: { ...surface.packages, [elementsPackage]: elements } },
+    surface: { ...surface, packages: { ...surface.packages, [packageName]: elements } },
   };
   const shards = [];
   for (const [tag, component] of Object.entries(components)) {
@@ -46,13 +46,13 @@ async function readCanonicalPart(path) {
   return value;
 }
 
-export async function readDirectoryPublicApiSnapshot(directory) {
+export async function readDirectoryPublicApiSnapshot(directory, packageName = elementsPackage) {
   const componentDirectory = join(directory, 'components');
   const [index, entries] = await Promise.all([
     readCanonicalPart(join(directory, 'index.json')),
     readdir(componentDirectory, { withFileTypes: true }),
   ]);
-  const elements = index.surface.packages[elementsPackage];
+  const elements = index.surface.packages[packageName];
   if (Object.hasOwn(elements, 'components')) {
     throw new Error('Public API snapshot index must only store non-component facets');
   }

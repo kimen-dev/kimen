@@ -1,0 +1,43 @@
+---
+title: ki-scene-process
+description: Explain an ordered sequence with a moving marker and captions.
+---
+
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Use Process for a build, a recipe or a sequence of two to six stages. Give
+each stage a label and supply one introduction, one narration line for each
+transfer, and a closing line. The player pauses when scrolled off screen.
+
+<Demo layout="block" code={`<ki-scene-process autoplay="false" motion="reduced">
+  <script type="application/json">
+    {
+      "type": "process",
+      "data": {"items": [{"label": "Code"}, {"label": "Build"}]},
+      "say": ["Write the change.", "Compile the output.", "The output is ready."]
+    }
+  </script>
+</ki-scene-process>`} />
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-scene-process';
+
+defineCustomElement();
+```
+
+```html
+<ki-scene-process autoplay="false">
+  <script type="application/json">
+    {
+      "type": "process",
+      "data": {"items": [{"label": "Code"}, {"label": "Build"}]},
+      "say": ["Write the change.", "Compile the output.", "The output is ready."]
+    }
+  </script>
+</ki-scene-process>
+```
+
+Use `motion="reduced"` for held step ends. Set `--ki-scene-node` on a node
+part such as `::part(b1)` to change its fill. The `rail` part uses
+`--ki-scene-connector`.

@@ -353,6 +353,15 @@ const RELEASE_080_T7_SHARED_DELTAS = {
   mcpServer: { raw: 391 },
 };
 
+// Spec 264. Only the full token sheets carry the Animation palette and
+// defaults. The compact Elements sheets and the base GenUI host retain their
+// existing limits. Measured full sheets are 23,318 B onmars and 6,912 B Material 3.
+// The button page that embeds the full sheet measures 34,516 B Brotli.
+const ANIMATION_FULL_SHEET_DELTAS = {
+  tokenStylesheets: { onmars: 304, material3: 111 },
+  fullSheetPages: { button: 223 },
+};
+
 export function deriveBundleSizeBudgets(components) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -383,6 +392,7 @@ export function deriveBundleSizeBudgets(components) {
     RELEASE_080_T5_SHARED_DELTAS,
     RELEASE_080_T6B_SHARED_DELTAS,
     RELEASE_080_T7_SHARED_DELTAS,
+    ANIMATION_FULL_SHEET_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

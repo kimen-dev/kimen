@@ -25,6 +25,8 @@ export default tseslint.config(
       'internal/**',
       '**/loader/**',
       '**/generated/**',
+      'packages/animation/loader/**',
+      'packages/animation/src/components.d.ts',
       // Generated per-icon package modules. Lint their source generator.
       'packages/elements/icons/**',
       // Generated framework wrappers (spec 034, Art. I): produced by the
@@ -96,6 +98,10 @@ export default tseslint.config(
             },
             {
               sourceTag: 'scope:elements',
+              onlyDependOnLibsWithTags: ['scope:tokens'],
+            },
+            {
+              sourceTag: 'scope:animation',
               onlyDependOnLibsWithTags: ['scope:tokens'],
             },
             {

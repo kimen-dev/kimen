@@ -98,10 +98,13 @@ const themes = {
 // varied (a density level) in both.
 async function theme(name, variant = (config) => config) {
   const { light, dark } = themes[name];
-  return combineSchemes({
+  const declarations = combineSchemes({
     light: await composition(variant(light)),
     dark: await composition(variant(dark)),
   });
+  return expandReferences(declarations, declarations, (token) =>
+    token.startsWith('--ki-foundation-narrative-'),
+  );
 }
 
 const onmars = await theme('onmars');
@@ -241,12 +244,16 @@ const sourceOf = new Map(
 );
 // Build-only workspace tooling, outside the published package graph: resolved
 // from the workspace root at run time, as @kimen/elements' surface build does.
-const { readComponentTokenUsage } = await import(
+const { readComponentTokenUsage, readSceneTokenUsage } = await import(
   new URL('../../scripts/lib/component-token-usage.mjs', import.meta.url).href
 );
 const usage = await readComponentTokenUsage({
   componentsRoot: fileURLToPath(new URL('../elements/src/components/', import.meta.url)),
 });
+usage.set(
+  'ki-scene',
+  await readSceneTokenUsage(fileURLToPath(new URL('../animation/src/player/', import.meta.url))),
+);
 const sourcesByTag = tagSources({ usage, sourceOf, expressions: [onmars, material3Theme] });
 const needed = new Set([...sourcesByTag.values()].flat());
 for (const source of new Set(sourceOf.values())) {

@@ -7,25 +7,50 @@ const inventoryModule = new URL('../../../scripts/lib/component-inventory.mjs', 
   .href;
 const registrations = 'virtual:kimen-component-registrations';
 const fixtures = 'virtual:kimen-component-fixtures';
+const animationDocs = 'virtual:kimen-animation-docs';
 
 /** Emit static per-component imports for the browser gate and the docs demos. */
 export function componentRegistrationPlugin({
   workspaceRoot = repositoryRoot,
   usePackageExports = false,
+  includeAnimation = false,
 } = {}) {
   return {
     name: 'kimen-component-registration',
     /** @param {string} id */
     resolveId(id) {
+      if (includeAnimation && id === animationDocs) return `\0${id}`;
       return id === registrations || id === fixtures ? `\0${id}` : null;
     },
     /** @param {string} id */
     async load(id) {
+      if (id === `\0${animationDocs}`) {
+        // Keep this test-only import out of the Nx package build graph.
+        const path = resolve(workspaceRoot, 'packages/animation/generated/docs.json');
+        return `export { default } from ${JSON.stringify(path)};`;
+      }
       if (id !== `\0${registrations}` && id !== `\0${fixtures}`) return null;
 
       // The mutation config also loads this plugin from a CommonJS bundle.
       const { discoverComponents } = await import(inventoryModule);
-      const components = await discoverComponents({ workspaceRoot });
+      const components = (await discoverComponents({ workspaceRoot })).map((entry) => ({
+        ...entry,
+        packageName: 'elements',
+        tokenSheet: entry.tag,
+      }));
+      if (includeAnimation) {
+        const { sceneInventory } = await import(
+          new URL('../../animation/scripts/inventory.mjs', import.meta.url).href
+        );
+        for (const scene of await sceneInventory()) {
+          components.push({
+            ...scene,
+            packageName: 'animation',
+            tokenSheet: 'ki-scene',
+            sourceModule: resolve(scene.directory, `${scene.tag}.tsx`),
+          });
+        }
+      }
       if (id === `\0${fixtures}`) {
         const imports = components.map(({ sourceModule }, index) => {
           const gallery = resolve(workspaceRoot, dirname(sourceModule), 'gallery.ts');
@@ -41,10 +66,11 @@ export function componentRegistrationPlugin({
         );
       }
 
-      const imports = components.map(({ tag, distModule }, index) => {
-        const specifier = usePackageExports
-          ? `@kimen/elements/${tag}`
-          : resolve(workspaceRoot, 'packages/elements', distModule);
+      const imports = components.map(({ tag, distModule, packageName }, index) => {
+        const specifier =
+          usePackageExports && packageName === 'elements'
+            ? `@kimen/${packageName}/${tag}`
+            : resolve(workspaceRoot, 'packages', packageName, distModule);
         return `import { defineCustomElement as define${index} } from ${JSON.stringify(specifier)};`;
       });
       const definitions = components.map(
@@ -53,7 +79,10 @@ export function componentRegistrationPlugin({
       return [
         ...imports,
         `const registrations = [${definitions.join(',\n')}];`,
-        'export const componentTags = registrations.map(([tag]) => tag);',
+        `export const componentEntries = ${JSON.stringify(
+          components.map(({ tag, packageName, tokenSheet }) => ({ tag, packageName, tokenSheet })),
+        )};`,
+        'export const componentTags = componentEntries.map(({ tag }) => tag);',
         'export function defineAllComponents() {',
         '  for (const [tag, define] of registrations) {',
         '    define();',

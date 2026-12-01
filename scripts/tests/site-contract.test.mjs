@@ -261,6 +261,7 @@ test('every component page is titled by its tag and belongs to at most one famil
     const name = id.slice('components/'.length);
     const candidates = [
       join(repositoryRoot, `packages/elements/src/components/ki-${name}/docs/site.mdx`),
+      join(repositoryRoot, `packages/animation/src/components/ki-${name}/docs/site.mdx`),
       join(siteRoot, `docs/src/content/docs/components/${name}.mdx`),
       join(siteRoot, `docs/src/content/docs/components/${name}.md`),
     ];

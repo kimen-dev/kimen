@@ -133,7 +133,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface A2uiAdapterOptions {\n    readonly surface: Element | ((surfaceId: string) => Element | null);\n    readonly onAction?: (event: A2uiActionMessage, metadata?: A2uiActionMetadata) => void;\n    readonly onError?: (error: A2uiErrorMessage) => void;\n    readonly onFunctionResponse?: (response: A2uiRendererFunctionResponse) => void;\n    readonly onDegradation?: (report: A2uiDegradationReport) => void;\n    readonly actions?: readonly string[];\n    readonly locale?: string;\n    readonly now?: () => Date;\n    readonly budgets?: Partial<RenderBudgets>;\n    readonly catalogSchemaVersion?: string;\n    readonly render?: GuardedRender;\n}"
+          "signature": "interface A2uiAdapterOptions {\n    readonly surface: Element | ((surfaceId: string) => Element | null);\n    readonly onAction?: (event: A2uiActionMessage, metadata?: A2uiActionMetadata) => void;\n    readonly onError?: (error: A2uiErrorMessage) => void;\n    readonly onFunctionResponse?: (response: A2uiRendererFunctionResponse) => void;\n    readonly onDegradation?: (report: A2uiDegradationReport) => void;\n    readonly actions?: readonly string[];\n    readonly locale?: string;\n    readonly now?: () => Date;\n    readonly budgets?: Partial<RenderBudgets>;\n    readonly catalog?: Catalog;\n    readonly catalogSchemaVersion?: string;\n    readonly render?: GuardedRender;\n}"
         },
         "A2uiApplyResult": {
           "kinds": [
@@ -417,6 +417,18 @@
           ],
           "signature": "export type GuardedRender = (input: unknown, options: RenderOptions) => RenderResult;"
         },
+        "KIMEN_A2UI_ANIMATION_CATALOG_ID": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const KIMEN_A2UI_ANIMATION_CATALOG_ID = \"https://kimen.dev/a2ui/catalogs/kimen/animation-v1.json\";"
+        },
+        "KIMEN_A2UI_ANIMATION_V091_CATALOG_ID": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const KIMEN_A2UI_ANIMATION_V091_CATALOG_ID = \"https://kimen.dev/a2ui/catalogs/kimen/animation-v1-v0.9.1.json\";"
+        },
         "KIMEN_A2UI_CATALOG_ID": {
           "kinds": [
             "value"
@@ -447,6 +459,12 @@
           ],
           "signature": "export declare const SUPPORTED_A2UI_VERSIONS: readonly string[];"
         },
+        "a2uiRendererCapabilities": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function a2uiRendererCapabilities(catalog?: Catalog): readonly A2uiRendererCapabilities[];"
+        },
         "createA2uiAdapter": {
           "kinds": [
             "value"
@@ -455,6 +473,16 @@
         }
       },
       "target": "./dist/index.js"
+    },
+    "./animation-catalog-v0.9.1.json": {
+      "declaration": null,
+      "symbols": {},
+      "target": "./generated/animation-v1-v0.9.1.json"
+    },
+    "./animation-catalog.json": {
+      "declaration": null,
+      "symbols": {},
+      "target": "./generated/animation-v1.json"
     },
     "./catalog-v0.9.1.json": {
       "declaration": null,

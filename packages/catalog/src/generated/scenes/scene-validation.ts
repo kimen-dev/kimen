@@ -1,0 +1,254 @@
+// GENERATED from packages/animation/src/contracts/scene-validation.ts.
+import {
+  fieldValue,
+  type SceneDescriptor,
+  type SceneField,
+  type SceneFields,
+  sceneSchedule,
+  type SceneSpec,
+} from './scene-definition.js';
+
+export interface SceneIssue {
+  readonly code: string;
+  readonly path: string;
+  readonly message: string;
+}
+
+export type SceneValidation<Data> =
+  | { readonly ok: true; readonly value: SceneSpec<Data>; readonly issues: readonly [] }
+  | { readonly ok: false; readonly issues: readonly SceneIssue[] };
+
+const bytes = 65_536;
+const maxDepth = 16;
+const forbidden = new Set(['__proto__', 'constructor', 'prototype']);
+const encoder = new TextEncoder();
+const childPath = (path: string, key: string) => (path ? `${path}.${key}` : key);
+
+const issue = (code: string, path: string, message: string): SceneIssue => ({
+  code,
+  path,
+  message,
+});
+const oversized = issue('size', '', 'spec is larger than 65536 UTF-8 bytes');
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const prototype: unknown = Object.getPrototypeOf(value);
+  return prototype === null || prototype === Object.prototype;
+}
+
+function safeInput(value: unknown): SceneIssue | undefined {
+  const seen = new Set<object>();
+  let nodes = 0;
+  let textBudget = 0;
+  function verify(current: unknown, path: string, depth: number): SceneIssue | undefined {
+    nodes += 1;
+    if (nodes > bytes || depth > maxDepth)
+      return issue('unsafe-data', path, 'exceeds the scene structure limit');
+    if (typeof current === 'string') {
+      textBudget += encoder.encode(current).length;
+      return textBudget > bytes ? oversized : undefined;
+    }
+    if (current === null || typeof current === 'boolean' || typeof current === 'number')
+      return undefined;
+    if (!(Array.isArray(current) || isRecord(current)) || seen.has(current)) {
+      return issue('unsafe-data', path, 'must be plain JSON data');
+    }
+    seen.add(current);
+    const array = Array.isArray(current);
+    const keys = Reflect.ownKeys(current).filter((key) => !array || key !== 'length');
+    if (array && keys.length !== current.length)
+      return issue('unsafe-data', path, 'must be a dense list');
+    for (const [index, key] of keys.entries()) {
+      if (typeof key !== 'string' || (array && key !== String(index))) {
+        return issue('unsafe-data', path, 'must contain plain JSON keys');
+      }
+      const next = array ? `${path}[${key}]` : childPath(path, key);
+      const property = Object.getOwnPropertyDescriptor(current, key);
+      if (forbidden.has(key) || !property?.enumerable || !Object.hasOwn(property, 'value')) {
+        return issue('unsafe-data', next, 'must be an own JSON data property');
+      }
+      textBudget += encoder.encode(key).length;
+      if (textBudget > bytes) return oversized;
+      const invalid = verify(property.value, next, depth + 1);
+      if (invalid) return invalid;
+    }
+    seen.delete(current);
+    return undefined;
+  }
+  return verify(value, '', 0);
+}
+
+/** Convert the same structured issue to the public element and scene-tool text. */
+export function sceneIssueText({ path, message }: SceneIssue): string {
+  return path ? `${path} ${message}` : message;
+}
+
+function checkObject(
+  fields: SceneFields,
+  value: Record<string, unknown>,
+  path: string,
+  id: string,
+  issues: SceneIssue[],
+): void {
+  const reject = (key: string) =>
+    issues.push(issue('unknown-field', childPath(path, key), `is not a field of ${id}`));
+  for (const key of Object.keys(value).sort()) {
+    if (!Object.hasOwn(fields, key)) reject(key);
+  }
+  for (const [key, field] of Object.entries(fields)) {
+    const next = childPath(path, key);
+    if (Object.hasOwn(value, key)) checkField(field, value[key], next, id, issues);
+    else if (field.required) issues.push(issue('required', next, 'is required'));
+  }
+}
+
+function checkField(
+  field: SceneField,
+  value: unknown,
+  path: string,
+  id: string,
+  issues: SceneIssue[],
+): void {
+  const add = (code: string, message: string) => issues.push(issue(code, path, message));
+  if (field.kind === 'object') {
+    if (isRecord(value)) checkObject(field.fields, value, path, id, issues);
+    else add('type', 'must be an object');
+    return;
+  }
+  if (field.kind === 'list') {
+    if (!Array.isArray(value)) {
+      add('type', 'must be a list');
+      return;
+    }
+    if (value.length < field.min || value.length > field.max) {
+      const expected =
+        field.min === field.max
+          ? String(field.min)
+          : `${String(field.min)} to ${String(field.max)}`;
+      add('list-length', `needs ${expected} items (got ${String(value.length)})`);
+    }
+    value.forEach((item, index) => {
+      checkField(field.item, item, `${path}[${String(index)}]`, id, issues);
+    });
+    return;
+  }
+  if (field.kind === 'text') {
+    if (typeof value !== 'string') {
+      add('type', 'must be text');
+      return;
+    }
+    const length = Array.from(value).length;
+    if (field.min !== undefined && length < field.min && !(field.nonblank && length === 0))
+      add('min-length', `must contain at least ${String(field.min)} characters`);
+    if (field.max !== undefined && length > field.max)
+      add('max-length', `is longer than ${String(field.max)} characters`);
+    if (field.nonblank && !/\S/u.test(value)) add('blank', 'must not be blank');
+    if (field.enum && !field.enum.includes(value))
+      add('enum', `must be one of: ${field.enum.join(', ')}`);
+    if (field.template && !value.includes(field.template))
+      add('template', `must contain ${field.template}`);
+    return;
+  }
+  if (
+    typeof value !== 'number' ||
+    !Number.isFinite(value) ||
+    (field.kind === 'integer' && !Number.isInteger(value))
+  ) {
+    add('type', field.kind === 'integer' ? 'must be an integer' : 'must be a finite number');
+    return;
+  }
+  if (field.min !== undefined && value < field.min)
+    add('minimum', `must be at least ${String(field.min)}`);
+  if (field.max !== undefined && value > field.max)
+    add('maximum', `must be at most ${String(field.max)}`);
+  if (field.enum && !field.enum.includes(value))
+    add('enum', `must be one of: ${field.enum.join(', ')}`);
+}
+
+/** Validate plain scene data without touching the DOM or invoking scene builders. */
+export function validateScene<Data>(
+  descriptor: SceneDescriptor,
+  input: unknown,
+  locale = 'en',
+): SceneValidation<Data> {
+  let value = input;
+  if (typeof input === 'string') {
+    if (input.length > bytes || encoder.encode(input).length > bytes)
+      return { ok: false, issues: [oversized] };
+    try {
+      value = JSON.parse(input) as unknown;
+    } catch {
+      return { ok: false, issues: [issue('json', '', 'spec must be valid JSON')] };
+    }
+  }
+  if (!isRecord(value)) return { ok: false, issues: [issue('type', '', 'spec must be an object')] };
+  const unsafe = safeInput(value);
+  if (unsafe) return { ok: false, issues: [unsafe] };
+  if (encoder.encode(JSON.stringify(value)).length > bytes)
+    return { ok: false, issues: [oversized] };
+  const issues: SceneIssue[] = [];
+  if (value['type'] !== descriptor.id) {
+    issues.push(
+      issue('scene-type', 'type', `must be "${descriptor.id}" for ki-scene-${descriptor.id}`),
+    );
+  }
+  for (const key of Object.keys(value).sort()) {
+    if (key !== 'type' && key !== 'data' && key !== 'say')
+      issues.push(issue('unknown-field', key, `is not a field of ${descriptor.id}`));
+  }
+  const data = value['data'];
+  if (!isRecord(data)) issues.push(issue('type', 'data', 'must be an object'));
+  else {
+    checkObject(descriptor.fields, data, 'data', descriptor.id, issues);
+    for (const rule of descriptor.rules ?? []) {
+      const source = fieldValue(data, rule.source);
+      const target = fieldValue(data, rule.path);
+      let invalid = false;
+      if (rule.kind === 'list-length-offset' && Array.isArray(source) && Array.isArray(target)) {
+        invalid = target.length !== source.length + rule.offset;
+      }
+      if (
+        rule.kind === 'word-index' &&
+        typeof source === 'string' &&
+        typeof target === 'number' &&
+        Number.isInteger(target)
+      ) {
+        let segmenter: Intl.Segmenter;
+        try {
+          segmenter = new Intl.Segmenter(locale, { granularity: 'word' });
+        } catch {
+          segmenter = new Intl.Segmenter('en', { granularity: 'word' });
+        }
+        const count = Array.from(segmenter.segment(source)).filter(
+          ({ isWordLike }) => isWordLike,
+        ).length;
+        invalid = target < 0 || target >= count;
+      }
+      if (invalid) issues.push(issue(rule.code, `data.${rule.path}`, rule.message));
+    }
+  }
+  const captions = value['say'];
+  if (!Array.isArray(captions)) {
+    issues.push(issue('type', 'say', 'must be a list of strings, one per step'));
+  } else {
+    const expected = sceneSchedule(descriptor, data).steps.length;
+    if (captions.length !== expected)
+      issues.push(
+        issue(
+          'caption-count',
+          'say',
+          `needs ${String(expected)} lines, one per step (got ${String(captions.length)})`,
+        ),
+      );
+    captions.forEach((caption, index) => {
+      const path = `say[${String(index)}]`;
+      if (typeof caption !== 'string' || !/\S/u.test(caption))
+        issues.push(issue('caption', path, 'must be a sentence'));
+      else if (Array.from(caption).length > 280)
+        issues.push(issue('max-length', path, 'is longer than 280 characters'));
+    });
+  }
+  if (issues.length) return { ok: false, issues };
+  return { ok: true, value: structuredClone(value) as unknown as SceneSpec<Data>, issues: [] };
+}

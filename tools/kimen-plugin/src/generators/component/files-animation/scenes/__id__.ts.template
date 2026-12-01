@@ -1,0 +1,18 @@
+import type { SceneDefinition } from '../engine/stage.js';
+
+type Data = Record<string, never>;
+
+export const definition: SceneDefinition<Data> = {
+  descriptor: {
+    id: '<%= id %>',
+    name: '<%= title %>',
+    family: 'mechanisms',
+    question: 'What does this scene explain?',
+    use: 'To explain a concept.',
+    avoid: 'For unrelated concepts.',
+    fields: {},
+    parts: [],
+    schedule: { profile: { duration: 1, steps: [[0, 'Example caption']] } },
+  },
+  build() {},
+};

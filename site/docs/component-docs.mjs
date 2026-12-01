@@ -6,7 +6,10 @@ export const workspace = new URL('../../', import.meta.url);
 const localDocs = 'site/docs/src/content/docs';
 const docsExtensions = '{markdown,mdown,mkdn,mkd,mdwn,md,mdx}';
 export const localDocsPattern = `${localDocs}/**/[^_]*.${docsExtensions}`;
-export const componentDocs = 'packages/elements/src/components/ki-*/docs/site.mdx';
+export const componentDocs = [
+  'packages/elements/src/components/ki-*/docs/site.mdx',
+  'packages/animation/src/components/ki-*/docs/site.mdx',
+];
 
 export function docsEntryId(entry) {
   const relativePath = entry.replaceAll('\\', '/');
@@ -23,7 +26,7 @@ export function docsEntryId(entry) {
 export function componentSidebarItems(root = workspace) {
   // Starlight's autogenerate option uses paths inside its content directory.
   // Derive the same component routes from both supported source locations.
-  const entries = globSync([`${localDocs}/components/[^_]*.${docsExtensions}`, componentDocs], {
+  const entries = globSync([`${localDocs}/components/[^_]*.${docsExtensions}`, ...componentDocs], {
     cwd: fileURLToPath(root),
   });
   const pathsById = new Map();

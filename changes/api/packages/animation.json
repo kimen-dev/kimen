@@ -1,0 +1,216 @@
+{
+  "modules": {
+    ".": {
+      "declaration": "./dist/index.d.ts",
+      "symbols": {
+        "BoxOptions": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface BoxOptions extends PositionOptions {\n    width: number;\n    height: number;\n    label?: string;\n    note?: string;\n    radius?: number;\n}"
+        },
+        "ElementOptions": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface ElementOptions {\n    id: string;\n    hidden?: boolean;\n}"
+        },
+        "FrameState": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface FrameState {\n    x: number;\n    y: number;\n    px: number;\n    py: number;\n    opacity: number;\n    emphasis: number;\n    draw: number;\n    scaleX: number;\n    scaleY: number;\n    rotation: number;\n    number: number;\n    dim: number;\n    words: number;\n    wordEmphasis?: Record<number, number>;\n    reveal: number;\n    positive: number;\n    negative: number;\n    attributes: Record<string, number>;\n}"
+        },
+        "LineOptions": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface LineOptions extends ElementOptions {\n    d: string;\n    arrow?: boolean;\n    weight?: number;\n}"
+        },
+        "MeasureText": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type MeasureText = (text: string, size: number, weight: number) => TextMetrics;"
+        },
+        "PaintRole": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type PaintRole = 'text' | 'mark' | 'connector' | 'composite';"
+        },
+        "PositionOptions": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface PositionOptions extends ElementOptions {\n    x: number;\n    y: number;\n}"
+        },
+        "SceneDefinition": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface SceneDefinition<Data> {\n    readonly descriptor: SceneDescriptor;\n    build(stage: Stage<Data>, data: Data, timing: Schedule): void;\n}"
+        },
+        "SceneDescriptor": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface SceneDescriptor {\n    readonly id: string;\n    readonly name: string;\n    readonly family: string;\n    readonly question: string;\n    readonly use: string;\n    readonly avoid: string;\n    readonly fields: SceneFields;\n    readonly parts: readonly {\n        readonly pattern: string;\n        readonly list?: string;\n        readonly offset?: number;\n    }[];\n    readonly schedule: {\n        readonly profile: Schedule;\n    } | {\n        readonly list: string;\n        readonly profiles: Readonly<Record<number, Schedule>>;\n    };\n    readonly rules?: readonly SceneRule[];\n}"
+        },
+        "SceneField": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type SceneField = {\n    readonly required?: boolean;\n    readonly target?: {\n        readonly pattern: string;\n        readonly slot: 'label' | 'note' | 'text' | 'number';\n    };\n} & ({\n    readonly kind: 'text';\n    readonly min?: number;\n    readonly max?: number;\n    readonly nonblank?: boolean;\n    readonly enum?: readonly string[];\n    readonly template?: '{n}';\n} | {\n    readonly kind: 'number' | 'integer';\n    readonly min?: number;\n    readonly max?: number;\n    readonly enum?: readonly number[];\n} | {\n    readonly kind: 'list';\n    readonly min: number;\n    readonly max: number;\n    readonly item: SceneField;\n} | {\n    readonly kind: 'object';\n    readonly fields: SceneFields;\n});"
+        },
+        "SceneFields": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type SceneFields = Readonly<Record<string, SceneField>>;"
+        },
+        "SceneRule": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type SceneRule = {\n    readonly path: string;\n    readonly source: string;\n    readonly code: string;\n    readonly message: string;\n} & ({\n    readonly kind: 'list-length-offset';\n    readonly offset: number;\n} | {\n    readonly kind: 'word-index';\n});"
+        },
+        "SceneSpec": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface SceneSpec<Data> {\n    readonly type: string;\n    readonly data: Data;\n    readonly say: readonly string[];\n}"
+        },
+        "Schedule": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface Schedule {\n    readonly duration: number;\n    readonly steps: readonly Step[];\n}"
+        },
+        "Stage": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "export declare class Stage<Data = unknown> {\n    readonly duration: number;\n    readonly steps: readonly Step[];\n    constructor(svg: SVGSVGElement, definition: SceneDefinition<Data> | StageDefinition<Data>, data: Data, options: StageOptions);\n    render(seconds: number): void;\n    numberLabel(value: number): string;\n    box(options: BoxOptions): void;\n    text(options: TextOptions): void;\n    wordBounds(target: string, word: number): WordBounds | undefined;\n    highlightWord(t: number, target: string, word: number, options?: Timed): this;\n    underlineWord(t: number, target: string, word: number, id: string, options?: Timed): this;\n    circumscribeWord(t: number, target: string, word: number, id: string, options?: Timed): this;\n    line(options: LineOptions): void;\n    path(options: LineOptions): void;\n    token(options: ElementOptions): void;\n    dot(options: PositionOptions & {\n        radius?: number;\n    }): void;\n    shape(options: PositionOptions & {\n        d: string;\n    }): void;\n    rect(options: PositionOptions & {\n        width: number;\n        height: number;\n        radius?: number;\n    }): void;\n    diamond(options: PositionOptions & {\n        halfWidth: number;\n        halfHeight: number;\n        label?: string;\n    }): void;\n    person(options: PositionOptions): void;\n    num(options: PositionOptions & {\n        value: number;\n        size: number;\n        percent?: boolean;\n        template?: string;\n    }): void;\n    callout(options: TextOptions & {\n        d: string;\n    }): void;\n    cursor(options: ElementOptions): void;\n    custom(id: string, node: SVGGraphicsElement, base: Partial<FrameState>, paint: (write: (attribute: string, value: string) => void, frame: Readonly<FrameState>) => void): void;\n    onHud(build: () => void): void;\n    appear(t: number, targets: Target, options?: Timed & {\n        rise?: number;\n    }): this;\n    exit(t: number, targets: Target, options?: Timed): this;\n    fade(t: number, targets: Target, opacity: number, options?: Timed): this;\n    draw(t: number, targets: Target, options?: Timed): this;\n    undraw(t: number, targets: Target, options?: Timed): this;\n    highlight(t: number, targets: Target, options?: Timed): this;\n    unhl(t: number, targets: Target, options?: Timed): this;\n    move(t: number, targets: Target, options: Timed & {\n        x: number;\n        y: number;\n    }): this;\n    moveEach(t: number, positions: readonly (readonly [\n        string,\n        number,\n        number\n    ])[], options?: Timed): this;\n    resize(t: number, targets: Target, scale: number, options?: Timed & {\n        axis?: 'x' | 'y';\n    }): this;\n    place(t: number, target: string, x: number, y: number): this;\n    travel(t: number, target: string, pathId: string, options?: TravelOptions): this;\n    grow(t: number, targets: Target, options?: Timed): this;\n    write(t: number, targets: Target, options?: Timed): this;\n    reveal(t: number, targets: Target, options?: Timed): this;\n    unreveal(t: number, targets: Target, options?: Timed): this;\n    focus(t: number, targets: Target, options?: Timed): this;\n    unfocus(t: number, options?: Timed): this;\n    wiggle(t: number, targets: Target, options?: Timed): this;\n    flash(t: number, targets: Target, options?: Timed): this;\n    good(t: number, targets: Target, options?: Timed): this;\n    ungood(t: number, targets: Target, options?: Timed): this;\n    bad(t: number, targets: Target, options?: Timed): this;\n    unbad(t: number, targets: Target, options?: Timed): this;\n    morph(t: number, targets: Target, attrs: Readonly<Record<string, number>>, options?: Timed): this;\n    count(t: number, targets: Target, value: number, options?: Timed): this;\n    glide(t: number, cursor: string, x: number, y: number, options?: Timed): this;\n    click(t: number, x: number, y: number): this;\n    point(t: number, id: string): this;\n    unpoint(t: number, id: string): this;\n    flip(t: number, front: string, back: string, options?: Timed): this;\n    circumscribe(t: number, target: string, options?: Timed): this;\n    strike(t: number, target: string, options?: Timed): this;\n    stream(t: number, path: string, options?: Timed & {\n        count?: number;\n        period?: number;\n    }): this;\n    camera(t: number, options: Timed & {\n        x: number;\n        y: number;\n        zoom: number;\n    }): this;\n    follow(t: number, target: string, options?: Timed): this;\n    loop(t: number, count: number, period: number, build: (time: number, index: number) => void): this;\n}"
+        },
+        "StageDefinition": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface StageDefinition<Data> {\n    schedule(data: Data): Schedule;\n    build(stage: Stage<Data>, data: Data, timing: Schedule): void;\n}"
+        },
+        "StageOptions": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface StageOptions {\n    readonly locale: string;\n    readonly direction?: 'ltr' | 'rtl';\n    readonly fontScale: number;\n    readonly radiusScale: number;\n    readonly rise: number;\n    readonly dim?: number;\n    readonly minimumOpacity?: number;\n    readonly contrastLimits?: Readonly<Record<PaintRole, number>>;\n    readonly contrastLimit?: (part: SVGElement, role: PaintRole) => number;\n    readonly labelSize?: number;\n    readonly detailSize?: number;\n    readonly labelWeight?: number;\n    readonly noteWeight?: number;\n    readonly ease: (progress: number) => number;\n    readonly measureText: MeasureText;\n    readonly pointOnPath?: (path: SVGPathElement, fraction: number) => readonly [\n        number,\n        number\n    ];\n}"
+        },
+        "Step": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type Step = readonly [\n    seconds: number,\n    say: string\n];"
+        },
+        "Target": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type Target = string | readonly string[];"
+        },
+        "TextMetrics": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface TextMetrics {\n    width: number;\n    lineHeight: number;\n}"
+        },
+        "TextOptions": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface TextOptions extends PositionOptions {\n    text: string;\n    width: number;\n    height?: number;\n    size: number;\n    weight?: number;\n    lines?: number;\n    words?: boolean;\n    ink?: 'ink' | 'ink-muted' | 'ink-subtle' | 'on-ink';\n}"
+        },
+        "Timed": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface Timed {\n    duration?: number;\n    stagger?: number;\n}"
+        },
+        "TravelOptions": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface TravelOptions extends Timed {\n    reverse?: boolean;\n    fade?: boolean;\n}"
+        },
+        "WordBounds": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface WordBounds {\n    readonly x: number;\n    readonly y: number;\n    readonly width: number;\n    readonly height: number;\n}"
+        }
+      },
+      "target": "./dist/index.js"
+    },
+    "./custom-elements.json": {
+      "declaration": null,
+      "symbols": {},
+      "target": "./generated/custom-elements.json"
+    },
+    "./ki-scene-process": {
+      "declaration": "./dist/components/ki-scene-process.d.ts",
+      "symbols": {
+        "KiSceneProcess": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneProcess extends Components.KiSceneProcess, HTMLElement {\n}\nexport const KiSceneProcess: {\n    prototype: KiSceneProcess;\n    new (): KiSceneProcess;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-process.js"
+    },
+    "./loader": {
+      "declaration": "./loader/index.d.ts",
+      "symbols": {
+        "AnimationLoaderOptions": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface AnimationLoaderOptions {\n    exclude?: readonly string[];\n}"
+        },
+        "applyPolyfills": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function applyPolyfills(): Promise<void>;"
+        },
+        "defineCustomElements": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function defineCustomElements(window?: Window, options?: AnimationLoaderOptions): Promise<void>;"
+        },
+        "observeRoot": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function observeRoot(root: ShadowRoot | Element): Promise<void>;"
+        },
+        "setNonce": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function setNonce(nonce: string): void;"
+        }
+      },
+      "target": "./loader/index.js"
+    }
+  },
+  "package": "@kimen/animation"
+}

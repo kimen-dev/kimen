@@ -59,6 +59,10 @@ async function fixture(t) {
     join(gates, 'check-design-provenance.mjs'),
     "import { appendFileSync } from 'node:fs';\nappendFileSync(process.env.KIMEN_TEST_COMMAND_LOG, 'design-provenance\\n');\n",
   );
+  await writeFile(
+    join(gates, 'check-packaging.mjs'),
+    "import { appendFileSync } from 'node:fs';\nappendFileSync(process.env.KIMEN_TEST_COMMAND_LOG, `packaging ${process.argv[2]}\\n`);\n",
+  );
   const pnpm = join(bin, 'pnpm');
   await writeFile(
     pnpm,
@@ -129,6 +133,7 @@ test('with no scope the core gate is complete', async (t) => {
   assert.equal(result.status, 0, diagnostic(result));
   assert.deepEqual(result.commands, [
     ...repositoryWide,
+    'packaging --animation',
     'pnpm run lint',
     'pnpm run lint:styles',
     'pnpm run typecheck',
@@ -166,6 +171,21 @@ test('the affected scope narrows lint, budgets and unit tests and nothing else',
   assert.match(
     result.stdout,
     /CORE QUALITY GREEN \(affected scope: @kimen\/catalog,@kimen\/emitter\)/u,
+  );
+});
+
+test('an affected Animation project verifies the packed scene entry points', async (t) => {
+  const core = await fixture(t);
+  const result = await core.run({
+    KIMEN_GATE_SCOPE: 'affected',
+    KIMEN_AFFECTED_PROJECTS: '@kimen/animation',
+    KIMEN_AFFECTED_LINT_PATHS: 'packages/animation',
+  });
+
+  assert.equal(result.status, 0, diagnostic(result));
+  assert.deepEqual(
+    result.commands.filter((line) => line.startsWith('packaging')),
+    ['packaging --animation'],
   );
 });
 

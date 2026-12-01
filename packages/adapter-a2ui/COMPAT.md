@@ -437,3 +437,20 @@ arrays, or JSON array text. Optional `pageSize` and `selectable` configure
 the view. An `action` binds to row activation. The neutral validator checks
 the column and record shapes before rendering. The extension adds no
 catalog ID or client functions.
+
+## Animation catalogs
+
+Register the Animation elements and pass `animationCatalog` from
+`@kimen/catalog/animation` as the adapter's `catalog` option. Use
+`a2uiRendererCapabilities(animationCatalog)` to advertise the opt-in IDs.
+Load `@kimen/tokens/css` on the host for the scene and playback controls.
+For a compact install, load `@kimen/tokens/css/core` and
+`@kimen/tokens/css/ki-scene`.
+
+A2UI 1.0 selects a catalog per component. A2UI 0.9.1 selects one through the
+surface's catalog ID.
+
+Pass `KiSceneProcess.props.spec` as a literal JSON string. The animation
+catalog files include the standalone content schema in that property's
+`contentSchema`. The neutral guard rejects invalid scene data before a
+surface update is applied.

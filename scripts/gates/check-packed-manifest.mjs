@@ -151,8 +151,9 @@ function run(command, args, options = {}) {
 export async function checkPackedManifest({
   workspaceRoot = process.cwd(),
   environment = process.env,
+  directory = 'packages/elements',
 } = {}) {
-  const packageRoot = join(workspaceRoot, 'packages/elements');
+  const packageRoot = join(workspaceRoot, directory);
   const temporaryDirectory = await mkdtemp(join(tmpdir(), 'kimen-packed-manifest-'));
   try {
     const packOutput = run(
@@ -180,23 +181,59 @@ export async function checkPackedManifest({
       return ['generated/custom-elements.json: missing from packed package'];
     }
     const manifest = JSON.parse(run('tar', ['-xOzf', tarballPath, manifestEntry]));
-    return validatePackedManifest({ manifest, packedFiles: tarEntries });
+    const violations = validatePackedManifest({ manifest, packedFiles: tarEntries });
+    if (violations.length === 0 && directory === 'packages/animation') {
+      run('tar', ['-xzf', tarballPath, '-C', temporaryDirectory]);
+      run(
+        process.execPath,
+        [
+          '--input-type=module',
+          '--eval',
+          [
+            "const { Stage } = await import('./package/dist/index.js');",
+            "const { defineCustomElements } = await import('./package/loader/index.js');",
+            "if (typeof Stage !== 'function' || typeof defineCustomElements !== 'function') {",
+            "  throw new Error('Missing Animation engine or loader export');",
+            '}',
+            'for (const path of process.argv.slice(1)) {',
+            "  const { defineCustomElement } = await import('./package/' + path);",
+            "  if (typeof defineCustomElement !== 'function') throw new Error('Missing registration for ' + path);",
+            '}',
+          ].join('\n'),
+          ...manifest.modules.map(({ path }) => path),
+        ],
+        { cwd: temporaryDirectory },
+      );
+    }
+    return violations;
   } finally {
     await rm(temporaryDirectory, { recursive: true, force: true });
   }
 }
 
 async function main() {
-  if (process.argv.length !== 2) {
+  const animationOnly = process.argv[2] === '--animation';
+  if (process.argv.length !== (animationOnly ? 3 : 2)) {
     process.stderr.write(
-      'check-packed-manifest: usage: node scripts/gates/check-packed-manifest.mjs\n',
+      'check-packed-manifest: usage: node scripts/gates/check-packed-manifest.mjs [--animation]\n',
     );
     process.exitCode = 1;
     return;
   }
 
   const workspaceRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-  const violations = await checkPackedManifest({ workspaceRoot });
+  const directories = animationOnly
+    ? ['packages/animation']
+    : ['packages/elements', 'packages/animation'];
+  const violations = (
+    await Promise.all(
+      directories.map(async (directory) =>
+        (
+          await checkPackedManifest({ workspaceRoot, directory })
+        ).map((violation) => `${directory}: ${violation}`),
+      ),
+    )
+  ).flat();
   if (violations.length > 0) {
     for (const violation of violations) {
       process.stderr.write(`check-packed-manifest: ${violation}\n`);

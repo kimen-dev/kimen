@@ -170,7 +170,7 @@ test('@spec:018-project-integrity-hardening S6 prerelease runs the full browser 
   const browserGate = 'bash scripts/gates/gates-browser.sh "${{ matrix.engine }}"';
   const candidateConsumer = 'node scripts/consumer-contract.mjs';
   const gateStep =
-    /^ {6}- name: [^\n]+\n {8}env:\n {10}KIMEN_BROWSER_SHARD: [^\n]+\n {8}run: ([^\n]+)$/mu;
+    /^ {6}- name: [^\n]+\n {8}env:\n {10}KIMEN_BROWSER_SHARD: [^\n]+\n {10}KIMEN_REQUIRE_ANIMATION_BASELINES: 1\n {8}run: ([^\n]+)$/mu;
 
   // One invocation per job, of the complete gate's own command, given its
   // shard: no narrower scope and no other gate.
@@ -211,7 +211,7 @@ test('@spec:018-project-integrity-hardening S6 the shards of every engine togeth
     }
     assert.deepEqual(
       plans.flatMap((suites) => suites.filter((suite) => suite !== 'elements')).toSorted(),
-      engine === 'chromium' ? chromiumOnly.toSorted() : [],
+      engine === 'chromium' ? chromiumOnly.toSorted() : ['animation'],
       `${engine} shards must run each Chromium-only suite exactly once`,
     );
   }

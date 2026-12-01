@@ -1,0 +1,18 @@
+{
+  "type": "process",
+  "data": {
+    "items": [
+      { "label": "Code", "note": "You write it", "index": "1" },
+      { "label": "Build", "note": "It's translated", "index": "2" },
+      { "label": "Test", "note": "It's checked", "index": "3" },
+      { "label": "Release", "note": "It ships", "index": "4" }
+    ]
+  },
+  "say": [
+    "Four steps, left to right.",
+    "The code gets built...",
+    "...tested...",
+    "...and released.",
+    "The marker always shows which step we are on."
+  ]
+}

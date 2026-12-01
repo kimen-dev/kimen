@@ -16,7 +16,7 @@ import fullCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
 
-import { componentTags, defineAllComponents } from './all-components';
+import { componentEntries, defineAllComponents } from './all-components';
 import { fixtureFor } from './visual/galleries';
 
 const browserCommands = commands as unknown as {
@@ -94,6 +94,17 @@ function lightDomTags(root: Element): string[] {
   ].filter((tag) => tag.startsWith('ki-'));
 }
 
+function markerReference(element: Element, value: string, elements: Element[]): string {
+  const id = /^url\(["']?#([^"')]+)["']?\)$/u.exec(value)?.[1];
+  if (!id) return value;
+  const tree = element.getRootNode();
+  if (!(tree instanceof ShadowRoot || tree instanceof Document)) return value;
+  const marker = tree.getElementById(id);
+  const index = marker?.localName === 'marker' ? elements.indexOf(marker) : -1;
+  // Match the actual marker in each mount's paint order. Scene IDs vary by instance.
+  return index < 0 ? value : `marker at ${String(index)}`;
+}
+
 async function waitForShadowRender(root: ParentNode): Promise<void> {
   const hosts = hostsIn(root);
   await Promise.all(
@@ -141,7 +152,11 @@ async function paint(root: Element): Promise<string[]> {
       for (let property = 0; property < propertyCount; property += 1) {
         const name = style.item(property);
         if (name.startsWith('--')) continue;
-        lines.push(`${label} ${name}: ${style.getPropertyValue(name)}`);
+        const value = style.getPropertyValue(name);
+        const painted = name.startsWith('marker-')
+          ? markerReference(element, value, elements)
+          : value;
+        lines.push(`${label} ${name}: ${painted}`);
       }
       return lines;
     });
@@ -256,15 +271,19 @@ describe('a page loads only the token CSS its components need', () => {
   // Allow for roughly 2× runner variance and reserve the deadline for hangs.
   const SWEEP_TIMEOUT_MS = 120_000;
 
-  it.each(componentTags)(
-    'S2 %s renders with the core and its own sheet as it does with the full sheet',
-    async (tag) => {
+  const sheetsByTag = new Map(componentEntries.map(({ tag, tokenSheet }) => [tag, tokenSheet]));
+  it.each(componentEntries)(
+    'S2 $tag renders with the core and its own sheet as it does with the full sheet',
+    async ({ tag, tokenSheet }) => {
       const { html, prepare } = fixtureFor(tag).gallery;
       loadSheets(fullCss);
       const withFull = await mount(html, { prepare });
       const full = await paint(withFull);
       // The page imports one sheet for every tag its own markup uses.
-      const used = new Set([tag, ...lightDomTags(withFull)]);
+      const used = new Set([
+        tokenSheet,
+        ...lightDomTags(withFull).map((child) => sheetsByTag.get(child as `ki-${string}`) ?? child),
+      ]);
       loadSheets(coreCss, ...[...used].map(sheetFor));
       const split = await paint(await mount(html, { prepare }));
 

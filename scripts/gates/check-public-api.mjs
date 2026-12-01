@@ -1,13 +1,17 @@
 #!/usr/bin/env node
 // @spec:018-project-integrity-hardening#S10
 import { readFile, readdir } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 
 import { canonicalJson, canonicalJsonSha256 } from '../lib/canonical-json.mjs';
 import { readDirectoryPublicApiSnapshot } from '../lib/public-api-storage.mjs';
-import { createAcceptedPublicApiDeclaration, evaluatePublicApiChange } from '../lib/public-api.mjs';
+import {
+  createAcceptedPublicApiDeclaration,
+  createPublicApiSnapshot,
+  evaluatePublicApiChange,
+} from '../lib/public-api.mjs';
 
 const OPTIONS = Object.freeze(['--baseline', '--candidate', '--declarations', '--declaration']);
 const USAGE =
@@ -69,10 +73,25 @@ async function optionalContract(label, path, readText) {
   return path === 'none' ? null : readCanonicalJson(label, path, { readText });
 }
 
-export function readPublicApiCandidate(path, options) {
-  return path.endsWith('.json')
-    ? readCanonicalJson('candidate', path, options)
-    : readDirectoryPublicApiSnapshot(path);
+export async function readPublicApiCandidate(path, options) {
+  if (path.endsWith('.json')) return readCanonicalJson('candidate', path, options);
+  const elements = await readDirectoryPublicApiSnapshot(path);
+  const generated = dirname(resolve(path));
+  const animationRoot = resolve(generated, '../../animation');
+  try {
+    await readFile(resolve(animationRoot, 'package.json'), 'utf8');
+  } catch (error) {
+    if (error?.code === 'ENOENT') return elements;
+    throw error;
+  }
+  const animation = await readDirectoryPublicApiSnapshot(
+    resolve(animationRoot, 'generated/public-api'),
+    '@kimen/animation',
+  );
+  return createPublicApiSnapshot({
+    ...elements.surface,
+    packages: { ...elements.surface.packages, ...animation.surface.packages },
+  });
 }
 
 /** Token deprecations extracted from the public API snapshot at tag v0.6.0. */

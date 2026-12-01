@@ -1,0 +1,49 @@
+{
+  "spec": "264-kimen-animation-foundation",
+  "catalog": true,
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  },
+  "sizeBudget": {
+    "marginal": {
+      "brotli": 2167
+    },
+    "worstCase": {
+      "brotli": 21129
+    },
+    "inventory": {
+      "loader": {
+        "raw": 83,
+        "gzip": 24,
+        "brotli": 24
+      },
+      "catalogOptIn": {
+        "raw": 5600,
+        "gzip": 900,
+        "brotli": 650
+      },
+      "adapterOptIn": {
+        "raw": 6000,
+        "gzip": 1000,
+        "brotli": 800
+      },
+      "tarballs": {
+        "@kimen/animation": {
+          "packed": 10000,
+          "unpacked": 67000
+        },
+        "@kimen/catalog": {
+          "packed": 8000,
+          "unpacked": 26000
+        },
+        "@kimen/adapter-a2ui": {
+          "packed": 2000,
+          "unpacked": 8000
+        }
+      }
+    }
+  }
+}

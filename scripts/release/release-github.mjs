@@ -23,6 +23,10 @@ const mainBranch = 'main';
 // package.json is included via releasePackages.
 const generatedFiles = [
   'packages/elements/generated/public-api/index.json',
+  'packages/animation/generated/public-api/index.json',
+  'changes/api/packages/adapter-a2ui.json',
+  'changes/api/packages/animation.json',
+  'changes/api/packages/catalog.json',
   'packages/catalog/src/generated/catalog.ts',
 ];
 export const releaseCommitFiles = [

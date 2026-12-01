@@ -235,6 +235,7 @@ jobs:
       - name: Run this shard of the browser gate
         env:
           KIMEN_BROWSER_SHARD: ${{ matrix.shard }}/4
+          KIMEN_REQUIRE_ANIMATION_BASELINES: 1
         run: bash scripts/gates/gates-browser.sh "${{ matrix.engine }}"
 
       # Uploaded only when the gate above exited 0; capability-claims needs
@@ -279,6 +280,7 @@ jobs:
           NPM_CONFIG_OFFLINE=true npm_config_offline=true node scripts/consumer-contract.mjs \
             --elements-tarball "$content/kimen-elements-$version.tgz" \
             --tokens-tarball "$content/kimen-tokens-$version.tgz" \
+            --animation-tarball "$content/kimen-animation-$version.tgz" \
             --llms "$metadata/package/llms.txt" \
             --consumer-dir "$RUNNER_TEMP/kimen-consumer" \
             --cache-dir "$consumer_cache" \
@@ -290,6 +292,9 @@ jobs:
             const verification = JSON.parse(readFileSync(process.argv[3], "utf8"));
             const expectedPackages = ["@kimen/elements", "@kimen/tokens", "@kimen/mcp-server"];
             const browser = report.browser;
+            if (report.animation?.engine !== expectedEngine || report.animation.compiled !== true ||
+                report.animation.direct !== true || report.animation.loader !== true ||
+                report.animation.source !== "tarball") throw new Error("Missing packed Animation consumer evidence");
             const installationEvidence =
               Array.isArray(report.installationExamples) &&
               report.installationExamples.length > 0 &&
@@ -504,7 +509,7 @@ jobs:
             import { join } from "node:path";
             const root = process.argv[1];
             const manifest = JSON.parse(readFileSync(join(root, "manifest.json"), "utf8"));
-            const expected = ["@kimen/elements", "@kimen/tokens", "@kimen/mcp-server", "@kimen/catalog", "@kimen/emitter", "@kimen/adapter-a2ui", "@kimen/adapter-mcp-apps", "@kimen/react", "@kimen/vue", "@kimen/angular"];
+            const expected = ["@kimen/elements", "@kimen/tokens", "@kimen/animation", "@kimen/mcp-server", "@kimen/catalog", "@kimen/emitter", "@kimen/adapter-a2ui", "@kimen/adapter-mcp-apps", "@kimen/react", "@kimen/vue", "@kimen/angular"];
             if (manifest.mode !== "release" || manifest.sourceSha !== process.env.CANDIDATE_SOURCE_SHA || manifest.tag !== process.env.GITHUB_REF_NAME || manifest.tag !== "v" + manifest.version) throw new Error("release manifest binding mismatch");
             if (manifest.packages.length !== expected.length || manifest.packages.some((entry, index) => entry.name !== expected[index])) throw new Error("release package set mismatch");
             for (const entry of manifest.packages) {

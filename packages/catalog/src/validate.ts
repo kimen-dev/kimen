@@ -61,11 +61,22 @@ import { isUrlProp, urlViolation } from './url-policy.js';
 import { checkWorkflow } from './workflow.js';
 import { useClassicZodDefaults } from './zod-defaults.js';
 
+/** Closed scene contract supplied by an opted-in catalog. */
+export interface CatalogSceneConstraint {
+  readonly schema: Readonly<Record<string, unknown>>;
+  readonly issues: (value: string) => readonly {
+    readonly code: string;
+    readonly path: string;
+    readonly message: string;
+  }[];
+}
+
 /** One prop constraint, exactly as narrow as the manifest documents. */
 export interface CatalogPropConstraint {
   readonly type: 'boolean' | 'enum' | 'number' | 'number-or-string' | 'string';
   /** Closed structured data carried as JSON in the internal prop transport. */
   readonly structured?: ChartPropKind;
+  readonly scene?: CatalogSceneConstraint;
   /** Closed value set offered to authors (present exactly when `type` is `enum`). */
   readonly values?: readonly string[];
   /** Deprecated enum values accepted when validating existing specs. */
@@ -197,7 +208,9 @@ export interface UiSpec {
 }
 
 export interface ValidationIssue {
+  readonly sceneCode?: string;
   readonly code:
+    | 'invalid-scene'
     | 'action-not-allowed'
     | 'collect-budget'
     | 'collect-key-conflict'
@@ -635,6 +648,17 @@ function checkProp(
   path: string,
   issues: ValidationIssue[],
 ): void {
+  if (constraint.scene !== undefined && typeof value === 'string') {
+    for (const detail of constraint.scene.issues(value)) {
+      issues.push({
+        code: 'invalid-scene',
+        sceneCode: detail.code,
+        message: detail.message,
+        path: detail.path ? `${path}.${detail.path}` : path,
+      });
+    }
+    return;
+  }
   if (constraint.structured !== undefined) {
     if (
       typeof value !== 'string' ||

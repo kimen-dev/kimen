@@ -38,6 +38,7 @@ const NO_THIRD_PARTY_NOTICES = Object.freeze([]);
 export const PACKAGE_NOTICE_SECTIONS = Object.freeze({
   '@kimen/elements': ELEMENT_BUNDLE_NOTICES,
   '@kimen/tokens': Object.freeze(['onmars theme fonts (SIL OFL 1.1)']),
+  '@kimen/animation': Object.freeze(['@stencil/core (MIT)']),
   '@kimen/catalog': NO_THIRD_PARTY_NOTICES,
   '@kimen/emitter': NO_THIRD_PARTY_NOTICES,
   '@kimen/adapter-a2ui': NO_THIRD_PARTY_NOTICES,

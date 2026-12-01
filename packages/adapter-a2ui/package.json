@@ -24,7 +24,9 @@
       "import": "./dist/index.js"
     },
     "./catalog.json": "./generated/v1.json",
-    "./catalog-v0.9.1.json": "./generated/v1-v0.9.1.json"
+    "./catalog-v0.9.1.json": "./generated/v1-v0.9.1.json",
+    "./animation-catalog.json": "./generated/animation-v1.json",
+    "./animation-catalog-v0.9.1.json": "./generated/animation-v1-v0.9.1.json"
   },
   "scripts": {
     "build": "tsc -b --pretty false && node scripts/generate-a2ui-catalog.mjs",

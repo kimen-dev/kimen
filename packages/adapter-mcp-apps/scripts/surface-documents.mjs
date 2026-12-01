@@ -359,7 +359,15 @@ async function bundleStyle(subsetTags) {
       : ['core.css', ...subsetTags.map((tag) => `${tag}.css`)];
   files.push('base.css');
   const sheets = await Promise.all(
-    files.map((file) => readFile(resolve(tokenStylesheetDir, file), 'utf8')),
+    files.map(async (file) => {
+      const css = await readFile(resolve(tokenStylesheetDir, file), 'utf8');
+      if (file !== 'tokens.css') return css;
+      // The standalone host only registers the base Elements catalog.
+      return css.replace(
+        /^\s*--ki-(?:scene-|graphic-(?:neutral-|stroke-)|typography-narrative|motion-narrative-)[^\r\n]+$/gmu,
+        '',
+      );
+    }),
   );
   // The page contract follows the tokens, then the document's own layout resets.
   const source = [...sheets, 'body{margin:0}#kimen-surface{display:block}'].join('\n');

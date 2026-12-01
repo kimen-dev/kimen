@@ -1582,6 +1582,48 @@
           "$value": "{ki.font.letter-spacing.lg}",
           "$description": "semantic dimension for typography letter spacing lg."
         }
+      },
+      "narrative-scale": {
+        "$type": "number",
+        "$value": "{ki.foundation.narrative.type-scale}",
+        "$extensions": {
+          "dev.kimen.sheet-group": "scene"
+        },
+        "$description": "Narrative type scale."
+      },
+      "narrative": {
+        "label-size": {
+          "$type": "number",
+          "$value": "{ki.foundation.narrative.label-size}",
+          "$extensions": {
+            "dev.kimen.sheet-group": "scene"
+          },
+          "$description": "Narrative label size."
+        },
+        "detail-size": {
+          "$type": "number",
+          "$value": "{ki.foundation.narrative.detail-size}",
+          "$extensions": {
+            "dev.kimen.sheet-group": "scene"
+          },
+          "$description": "Narrative detail size."
+        },
+        "label-weight": {
+          "$type": "fontWeight",
+          "$value": "{ki.foundation.narrative.label-weight}",
+          "$extensions": {
+            "dev.kimen.sheet-group": "scene"
+          },
+          "$description": "Narrative label weight."
+        },
+        "note-weight": {
+          "$type": "fontWeight",
+          "$value": "{ki.foundation.narrative.note-weight}",
+          "$extensions": {
+            "dev.kimen.sheet-group": "scene"
+          },
+          "$description": "Narrative note weight."
+        }
       }
     },
     "glyph": {
@@ -2071,6 +2113,56 @@
         "control-icon-press": {
           "$value": "{ki.transform.control-icon-press}",
           "$description": "Transform of the glyph inside a small control that dips on press."
+        }
+      },
+      "narrative": {
+        "tempo": {
+          "$type": "number",
+          "$value": "{ki.foundation.narrative.tempo}",
+          "$extensions": {
+            "dev.kimen.sheet-group": "scene"
+          },
+          "$description": "Narrative tempo."
+        },
+        "easing": {
+          "$type": "cubicBezier",
+          "$value": "{ki.foundation.narrative.easing}",
+          "$extensions": {
+            "dev.kimen.sheet-group": "scene"
+          },
+          "$description": "Narrative easing."
+        },
+        "rise": {
+          "$type": "number",
+          "$value": "{ki.foundation.narrative.rise}",
+          "$extensions": {
+            "dev.kimen.sheet-group": "scene"
+          },
+          "$description": "Narrative rise."
+        },
+        "dim": {
+          "$type": "number",
+          "$value": "{ki.foundation.narrative.dim}",
+          "$extensions": {
+            "dev.kimen.sheet-group": "scene"
+          },
+          "$description": "Narrative dim."
+        },
+        "hold": {
+          "$type": "number",
+          "$value": "{ki.foundation.narrative.hold}",
+          "$extensions": {
+            "dev.kimen.sheet-group": "scene"
+          },
+          "$description": "Narrative hold."
+        },
+        "transition": {
+          "$type": "duration",
+          "$value": "{ki.foundation.narrative.transition}",
+          "$extensions": {
+            "dev.kimen.sheet-group": "scene"
+          },
+          "$description": "Narrative transition."
         }
       }
     },
@@ -2994,6 +3086,74 @@
         "$description": "Data graphic hairline.",
         "$extensions": {
           "dev.kimen.sheet-group": "chart-palette"
+        }
+      }
+    },
+    "graphic": {
+      "neutral-mark": {
+        "$type": "color",
+        "$value": "{ki.foundation.narrative.neutral-mark}",
+        "$extensions": {
+          "dev.kimen.sheet-group": "scene"
+        },
+        "$description": "Narrative neutral mark."
+      },
+      "neutral-series-1": {
+        "$type": "color",
+        "$value": "{ki.foundation.narrative.neutral-series-1}",
+        "$extensions": {
+          "dev.kimen.sheet-group": "scene"
+        },
+        "$description": "Narrative neutral series 1."
+      },
+      "neutral-series-2": {
+        "$type": "color",
+        "$value": "{ki.foundation.narrative.neutral-series-2}",
+        "$extensions": {
+          "dev.kimen.sheet-group": "scene"
+        },
+        "$description": "Narrative neutral series 2."
+      },
+      "neutral-series-3": {
+        "$type": "color",
+        "$value": "{ki.foundation.narrative.neutral-series-3}",
+        "$extensions": {
+          "dev.kimen.sheet-group": "scene"
+        },
+        "$description": "Narrative neutral series 3."
+      },
+      "neutral-series-4": {
+        "$type": "color",
+        "$value": "{ki.foundation.narrative.neutral-series-4}",
+        "$extensions": {
+          "dev.kimen.sheet-group": "scene"
+        },
+        "$description": "Narrative neutral series 4."
+      },
+      "stroke": {
+        "node": {
+          "$type": "dimension",
+          "$value": "{ki.foundation.narrative.stroke-node}",
+          "$extensions": {
+            "dev.kimen.sheet-group": "scene"
+          },
+          "$description": "Narrative stroke node."
+        },
+        "connector": {
+          "$type": "dimension",
+          "$value": "{ki.foundation.narrative.stroke-connector}",
+          "$extensions": {
+            "dev.kimen.sheet-group": "scene"
+          },
+          "$description": "Narrative stroke connector."
+        },
+        "emphasis": {
+          "$type": "dimension",
+          "$value": "{ki.foundation.narrative.stroke-emphasis}",
+          "$extensions": {
+            "dev.kimen.sheet-group": "scene"
+          },
+          "$description": "Narrative stroke emphasis."
         }
       }
     }
