@@ -3,6 +3,7 @@ import tokensCss from '@kimen/tokens/css?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, server, userEvent } from 'vitest/browser';
+import { simulateRecording } from '../../../browser-tests/audio-recording';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-audio.js';
 
@@ -104,49 +105,6 @@ function seekInput(host: HTMLElement): HTMLInputElement {
   return required(host.shadowRoot?.querySelector<HTMLInputElement>('input[part~="seek"]'));
 }
 
-/** Substitute only the media resource and its timeline. Controls, focus, and events run in the browser. */
-function simulateRecording(media: HTMLAudioElement, duration: number) {
-  let paused = true;
-  let ended = false;
-  let currentTime = 0;
-  const signal = (type: string) => media.dispatchEvent(new Event(type));
-  const play = vi.fn(() => {
-    paused = false;
-    ended = false;
-    signal('play');
-    return Promise.resolve();
-  });
-  const pause = vi.fn(() => {
-    paused = true;
-    signal('pause');
-  });
-  Object.defineProperties(media, {
-    duration: { get: () => duration },
-    paused: { get: () => paused },
-    ended: { get: () => ended },
-    currentTime: {
-      get: () => currentTime,
-      set: (seconds: number) => {
-        currentTime = seconds;
-        signal('timeupdate');
-      },
-    },
-    play: { value: play },
-    pause: { value: pause },
-  });
-
-  return {
-    play,
-    pause,
-    finish: () => {
-      paused = true;
-      ended = true;
-      media.currentTime = duration;
-      signal('ended');
-    },
-  };
-}
-
 async function mountRecording({
   currentTime = 0,
   duration = 725,
@@ -161,12 +119,9 @@ async function mountRecording({
   await expect.poll(findAudio).toBeInstanceOf(HTMLAudioElement);
   const media = required(findAudio());
   const recording = simulateRecording(media, duration);
-  // The shim supplies metadata and playback. Keep the placeholder URL from
-  // triggering a request while leaving source selection under test.
-  media.preload = 'none';
   host.setAttribute('src', '/ep4.mp3');
   await expect.poll(() => media.getAttribute('src')).toBe('/ep4.mp3');
-  media.dispatchEvent(new Event('loadedmetadata'));
+  recording.setMetadataLoaded(true);
   media.currentTime = currentTime;
   await expect.element(playButton()).toBeEnabled();
   await expect.element(seek()).toHaveAttribute('max', String(duration));
@@ -619,4 +574,15 @@ it('S12 paints the configured speed selector border', async () => {
   } finally {
     await browser.emulateReducedMotion('no-preference');
   }
+});
+
+it('settles a queued seek when its replacement source is removed', async () => {
+  const { host } = await mountRecording();
+  const audio = host as HTMLKiAudioElement;
+  audio.src = '/replacement.mp3';
+  const queued = audio.seek(10);
+  audio.removeAttribute('src');
+  await queued;
+  expect(await audio.getCurrentTime()).toBe(0);
+  await expect.element(seek()).toBeDisabled();
 });

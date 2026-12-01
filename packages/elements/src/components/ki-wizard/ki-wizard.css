@@ -1,0 +1,35 @@
+:host {
+  display: block;
+  font-family: var(--ki-typography-family-body);
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+.wizard {
+  display: grid;
+  gap: var(--ki-wizard-gap);
+  padding: calc(var(--ki-card-body-padding) * var(--ki-density-space-scale));
+  border: var(--ki-card-border-width) solid var(--ki-card-border-color);
+  border-radius: var(--ki-card-radius);
+  background-color: var(--ki-card-bg);
+  color: var(--ki-card-fg);
+}
+
+[part="footer"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ki-layout-spacing-md);
+  padding-block-start: calc(var(--ki-card-footer-padding) * var(--ki-density-space-scale));
+  border-block-start: var(--ki-outline-hairline-width) solid var(--ki-wizard-footer-border);
+}
+
+.wizard-status {
+  flex: 1 1 auto;
+  color: var(--ki-text-med-em);
+  font:
+    var(--ki-typography-size-body-1) / var(--ki-typography-line-height-body-1)
+    var(--ki-typography-family-body);
+}

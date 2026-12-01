@@ -61,7 +61,7 @@ Use `open` to drive visibility and listen for `ki-open` and `ki-close` to observ
 - `for` (string | undefined, ID of another element of the same spec): ID of the button in the same document or shadow tree.
 - `kind` ("dialog" | "toggletip", default 'dialog'): Use dialog for controls or toggletip for supplemental information. Rich toggletips can contain actions.
 - `label` (string | undefined, default 'Popover'): Accessible name of a dialog popover.
-- `open` (boolean, default false): Visibility. Reflects activation and native dismissal.
+- `open` (boolean, default false): Visibility. Reflects activation and dismissal.
 - `placement` ("bottom" | "bottom-end" | "bottom-start" | "end" | "end-end" | "end-start" | "start" | "start-end" | "start-start" | "top" | "top-end" | "top-start", default 'bottom-start'): Preferred side and logical alignment. Flips when room is limited.
 
 ## Slots

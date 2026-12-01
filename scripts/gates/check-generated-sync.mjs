@@ -28,7 +28,11 @@ const catalog = Object.freeze([
   'packages/catalog/src/generated/catalog-guidance.ts',
   'packages/catalog/src/generated/catalog-structure.ts',
   'packages/catalog/src/generated/catalog.ts',
+  'packages/catalog/src/generated/chart-contract.ts',
+  'packages/catalog/src/generated/file-tree-input.ts',
   'packages/catalog/src/generated/url-scheme.ts',
+  'packages/adapter-a2ui/generated/v1-v0.9.1.json',
+  'packages/adapter-a2ui/generated/v1.json',
 ]);
 
 /**
@@ -139,7 +143,7 @@ export const generatedGroups = Object.freeze({
   catalog: Object.freeze({
     required: catalog,
     handWritten: Object.freeze([]),
-    scopes: Object.freeze(['packages/catalog/src/generated']),
+    scopes: Object.freeze(['packages/catalog/src/generated', 'packages/adapter-a2ui/generated']),
   }),
   wrappers: Object.freeze({
     required: wrappers,

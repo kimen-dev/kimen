@@ -70,6 +70,9 @@ export const METHOD_TOOLS_CALL = 'tools/call';
  */
 export const METHOD_MESSAGE = 'ui/message';
 
+/** View → Host request to save an embedded resource. */
+export const METHOD_DOWNLOAD_FILE = 'ui/download-file';
+
 /** Connection health check, valid in either direction (apps.mdx:508). */
 export const METHOD_PING = 'ping';
 
@@ -209,7 +212,24 @@ export type SurfaceOutboundMessage =
   | InitializeRequest
   | MessageRequest
   | SizeChangedNotification
-  | ViewResponse;
+  | ViewResponse
+  | {
+      readonly jsonrpc: '2.0';
+      readonly id: RequestId;
+      readonly method: 'ui/download-file';
+      readonly params: {
+        readonly contents: readonly [
+          {
+            readonly type: 'resource';
+            readonly resource: {
+              readonly uri: 'file:///diagram.svg';
+              readonly mimeType: 'image/svg+xml';
+              readonly text: string;
+            };
+          },
+        ];
+      };
+    };
 
 /** One inbound JSON-RPC 2.0 message, classified; anything else is not protocol traffic. */
 export type JsonRpcMessage =

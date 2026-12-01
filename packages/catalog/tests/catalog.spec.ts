@@ -26,8 +26,10 @@ interface ManifestDeclaration {
     minimum?: number;
     required?: boolean;
     catalogRequired?: boolean;
+    catalogExclude?: boolean;
     type?: { text?: string };
   }[];
+  members?: { name: string; catalogStructured?: string }[];
   slots?: { name?: string }[];
   events?: { name: string }[];
 }
@@ -76,18 +78,32 @@ describe('catalog derivation', () => {
       const entry =
         catalogData.components[declaration.tagName as keyof typeof catalogData.components];
       expect(entry.tag).toBe(declaration.tagName);
-      expect(Object.keys(entry.props).sort()).toEqual(
-        (declaration.attributes ?? []).map((attribute) => attribute.name).sort(),
+      const names = new Set(
+        (declaration.attributes ?? [])
+          .filter((attribute) => attribute.catalogExclude !== true)
+          .map((attribute) => attribute.name),
       );
+      for (const member of declaration.members ?? []) {
+        if (member.catalogStructured !== undefined) {
+          const attribute = member.name.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`);
+          names.add(attribute);
+        }
+      }
+      expect(Object.keys(entry.props).sort()).toEqual([...names].sort());
       expect(Object.keys(entry.slots).sort()).toEqual(
         (declaration.slots ?? []).map((slot) => slot.name ?? '').sort(),
       );
       const publicEvents = (declaration.events ?? []).map((event) => event.name).sort();
       const catalogAction = componentMetadata.get(declaration.tagName)?.catalogAction;
       if (catalogAction !== undefined) expect(publicEvents).toContain(catalogAction);
-      expect(Object.keys(entry.events).sort()).toEqual(
-        catalogAction === undefined ? publicEvents : [catalogAction],
-      );
+      if (declaration.tagName === 'ki-prompt-input') {
+        expect(publicEvents).toContain('ki-suggest');
+        expect(Object.keys(entry.events).sort()).toEqual(['ki-stop', 'ki-submit']);
+      } else {
+        expect(Object.keys(entry.events).sort()).toEqual(
+          catalogAction === undefined ? publicEvents : [catalogAction],
+        );
+      }
       for (const constraint of Object.values<{ type: string }>(entry.props)) {
         expect(['boolean', 'number', 'number-or-string', 'string', 'enum']).toContain(
           constraint.type,

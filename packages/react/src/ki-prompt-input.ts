@@ -10,10 +10,11 @@
 import { createComponent } from './runtime.js';
 import type { Components } from '@kimen/elements/components';
 import { KiPromptInput as KiPromptInputElement, defineCustomElement as defineKiPromptInput } from '@kimen/elements/components/ki-prompt-input.js';
-import type { KiPromptInputSubmitDetail, KiPromptInputCustomEvent } from '@kimen/elements/components';
+import type { KiPromptSuggestDetail, KiPromptInputSubmitDetail, KiPromptInputCustomEvent } from '@kimen/elements/components';
 import type { StencilReactComponent, EventName } from './runtime.js';
 
 export type KiPromptInputEvents = {
+  onKiSuggest: EventName<KiPromptInputCustomEvent<KiPromptSuggestDetail>>,
   onKiSubmit: EventName<KiPromptInputCustomEvent<KiPromptInputSubmitDetail>>,
   onKiStop: EventName<KiPromptInputCustomEvent<void>>
 };
@@ -22,6 +23,7 @@ export const KiPromptInput: StencilReactComponent<KiPromptInputElement, KiPrompt
     tagName: 'ki-prompt-input',
     elementClass: KiPromptInputElement,
     events: {
+      onKiSuggest: 'ki-suggest',
       onKiSubmit: 'ki-submit',
       onKiStop: 'ki-stop'
     } as KiPromptInputEvents,

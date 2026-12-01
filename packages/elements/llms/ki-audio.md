@@ -110,7 +110,8 @@ player?.addEventListener('ended', () => {
 
 ## Methods
 
-None.
+- `getCurrentTime()` (Promise<number>): Read the current playback position in seconds for synchronized controls.
+- `seek(seconds)` (Promise<void>): Seek to seconds without changing playback state. Waits for the current source's metadata; settles without seeking if the source changes, fails, or the player disconnects.
 
 ## CSS custom properties
 

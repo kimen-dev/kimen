@@ -1,0 +1,11 @@
+:where(:root),
+:where([data-ki-theme]) {
+  --ki-page-header-heading-fg:var(--ki-text-high-em);
+  --ki-page-header-heading-size:var(--ki-layout-spacing-9xl);
+  --ki-page-header-heading-leading:var(--ki-layout-spacing-11xl);
+  --ki-page-header-heading-family:var(--ki-typography-family-display);
+  --ki-page-header-heading-weight:var(--ki-typography-weight-display-normal);
+  --ki-page-header-detail-fg:var(--ki-text-supporting);
+  --ki-page-header-section-gap:var(--ki-layout-spacing-xl);
+  --ki-page-header-action-gap:var(--ki-layout-spacing-md);
+}

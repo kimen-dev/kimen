@@ -48,7 +48,12 @@ import type {
   RenderBudgets,
   RenderDiagnostic,
 } from '@kimen/catalog';
-import { createLiveSurface, DEFAULT_RENDER_BUDGETS, preflightUiSpec } from '@kimen/catalog';
+import {
+  createLiveSurface,
+  DEFAULT_RENDER_BUDGETS,
+  prepareUiSpec,
+  type UiSpec,
+} from '@kimen/catalog';
 
 import type {
   Implementation,
@@ -63,6 +68,7 @@ import {
   KIMEN_ACTION_TOOL,
   KIMEN_SURFACE_KEY,
   MCP_APPS_PROTOCOL_VERSIONS,
+  METHOD_DOWNLOAD_FILE,
   METHOD_HOST_CONTEXT_CHANGED,
   METHOD_INITIALIZE,
   METHOD_INITIALIZED,
@@ -152,6 +158,8 @@ export interface SurfaceBridge {
 }
 
 export interface SurfaceBridgeOptions {
+  /** Local integration lookup for named page-pattern datasets. */
+  readonly resolveSource?: PreflightOptions['resolveSource'];
   readonly surface: Element;
   /** Sends one JSON-RPC message to the host (the postMessage channel). */
   readonly send: (message: SurfaceOutboundMessage) => void;
@@ -202,16 +210,6 @@ function advertisesTextMessages(capabilities: unknown): boolean {
   }
   const message = capabilities['message'];
   return isRecord(message) && isRecord(message['text']);
-}
-
-/** The declared action set the surface spec commits to (the outbound allowlist). */
-function declaredActionsOf(spec: unknown): ReadonlySet<string> {
-  if (isRecord(spec) && Array.isArray(spec['actions'])) {
-    return new Set(
-      spec['actions'].filter((action): action is string => typeof action === 'string'),
-    );
-  }
-  return new Set();
 }
 
 function sameActions(left: ReadonlySet<string>, right: ReadonlySet<string>): boolean {
@@ -276,6 +274,8 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
   // result before anything paints or applies, with the spec's own declaration
   // first and this option as the fallback, exactly as the guarded renderer.
   const preflightOptions: PreflightOptions = {
+    resolveSource: options.resolveSource,
+    inlineTranscriptsOnly: true,
     ...budgets,
     ...(options.catalogSchemaVersion !== undefined
       ? { catalogSchemaVersion: options.catalogSchemaVersion }
@@ -300,12 +300,37 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
   let initializeId: RequestId | undefined;
   /** Whether the host advertised text messages in its handshake result (spec 040 D3). */
   let acceptsTextMessages = false;
+  let acceptsFileDownloads = false;
   /** Outstanding `tools/call` requests, by id: only their responses are accepted. */
   const pendingActions = new Map<RequestId, PendingAction>();
   /** Outstanding `ui/message` relays, by id, naming the action each relays. */
   const pendingRelays = new Map<RequestId, string>();
   let lastSize: { width: number; height: number } | undefined;
   let sentSize: { width: number; height: number } | undefined;
+
+  const saveDiagram = (text: string): void => {
+    if (state !== 'ready' || !acceptsFileDownloads) return;
+    options.send({
+      id: nextId++,
+      jsonrpc: JSONRPC_VERSION,
+      method: METHOD_DOWNLOAD_FILE,
+      params: {
+        contents: [
+          {
+            type: 'resource',
+            resource: { uri: 'file:///diagram.svg', mimeType: 'image/svg+xml', text },
+          },
+        ],
+      },
+    });
+  };
+
+  options.surface.addEventListener('ki-diagram-save-context', (event) => {
+    const { detail } = event as CustomEvent<unknown>;
+    if (!isRecord(detail)) return;
+    event.stopPropagation();
+    detail['save'] = state === 'ready' && acceptsFileDownloads ? saveDiagram : null;
+  });
 
   const report = (refusal: BridgeRefusal): void => {
     options.onRefusal?.(refusal);
@@ -372,12 +397,7 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
     const id = nextId++;
     // A copy: the relay (spec 040) carries exactly what this request carried,
     // even if the caller changes its object before the server answers.
-    const snapshot = Object.fromEntries(
-      Object.entries(data).map(([name, value]) => [
-        name,
-        typeof value === 'object' ? [...value] : value,
-      ]),
-    );
+    const snapshot = structuredClone(data);
     pendingActions.set(id, { action, data: snapshot });
     // `tools/call` (apps.mdx:493-495): the host proxies it to the server and
     // MUST reject it unless the tool's visibility includes "app" (:399-400).
@@ -437,7 +457,7 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
    * node in a detached container that then replaces the previous content in
    * one operation. A refused paint leaves the previous content intact.
    */
-  const paint = (spec: unknown, actions: ReadonlySet<string>): ReceiveResult => {
+  const paint = (spec: UiSpec, actions: ReadonlySet<string>): ReceiveResult => {
     const mount = options.surface.ownerDocument.createElement('div');
     const shown: PageRevisions = { left: new Map(), live: 0 };
     const next = createLiveSurface({
@@ -450,9 +470,12 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
         report({ detail: diagnostic.message, reason: diagnostic.rule, value: diagnostic.value });
       },
       surface: mount,
+      inlineTranscriptsOnly: true,
+      mountParent: options.surface,
+      resolveSource: options.resolveSource,
       ...budgets,
     });
-    const root = isRecord(spec) ? spec['root'] : undefined;
+    const root = spec.root;
     const painted = next.apply({ ops: [{ node: root, op: 'insert' }] });
     if (!painted.ok) {
       return refuseAll(painted.diagnostics);
@@ -539,11 +562,11 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
         : ACCEPTED;
     }
     const spec = payload['spec'];
-    const verdict = preflightUiSpec(spec, preflightOptions);
+    const verdict = prepareUiSpec(spec, { ...preflightOptions, requireBlockIds: true });
     if (!verdict.ok) {
       return refuseAll(verdict.diagnostics);
     }
-    const actions = declaredActionsOf(spec);
+    const actions = new Set(verdict.spec.actions ?? []);
     if (payload['update'] !== undefined) {
       const withheld = applyUpdate(payload['update'], actions);
       if (withheld === undefined) {
@@ -551,7 +574,7 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
       }
       report(withheld);
     }
-    return paint(spec, actions);
+    return paint(verdict.spec, actions);
   };
 
   /**
@@ -679,7 +702,9 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
     }
     const context = message.result['hostContext'];
     hostContext = isRecord(context) ? { ...context } : {};
-    acceptsTextMessages = advertisesTextMessages(message.result['hostCapabilities']);
+    const capabilities = message.result['hostCapabilities'];
+    acceptsTextMessages = advertisesTextMessages(capabilities);
+    acceptsFileDownloads = isRecord(capabilities) && isRecord(capabilities['downloadFile']);
     state = 'ready';
     // Before the confirmation leaves: the document is in the host's scheme by
     // the time the host may send it anything to render.

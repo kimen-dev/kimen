@@ -1,0 +1,18 @@
+{
+  "ki": {
+    "diagram": {
+      "border-color": {
+        "$value": "{ki.card.outlined-border}",
+        "$description": "Material 3 frame hairline color."
+      },
+      "border-width": {
+        "$value": "{ki.card.outlined-border-width}",
+        "$description": "Material 3 frame hairline width."
+      },
+      "gap": {
+        "$value": "{ki.space.xl}",
+        "$description": "Gap between diagram regions."
+      }
+    }
+  }
+}

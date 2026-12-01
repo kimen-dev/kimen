@@ -229,7 +229,11 @@ console.log(
 // sheet's own, compacted the same way.
 const sourceOf = new Map(
   sharedTokens
-    .filter(({ filePath }) => componentSourceOf(filePath) !== null)
+    .filter(
+      ({ filePath, $extensions }) =>
+        componentSourceOf(filePath) !== null ||
+        $extensions?.['dev.kimen.sheet-group'] !== undefined,
+    )
     .map(({ name, filePath, $extensions }) => [
       `--${name}`,
       $extensions?.['dev.kimen.sheet-group'] ?? componentSourceOf(filePath),

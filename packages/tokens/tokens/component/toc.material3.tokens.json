@@ -1,0 +1,15 @@
+{
+  "ki": {
+    "toc": {
+      "link-radius": {
+        "$value": "{ki.badge.xs.radius}"
+      },
+      "current-fg": {
+        "$value": "{ki.link.fg}"
+      },
+      "current-bg": {
+        "$value": "{ki.surface.transparent}"
+      }
+    }
+  }
+}

@@ -46,6 +46,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { commands, userEvent } from 'vitest/browser';
 
 import { componentTags, defineAllComponents } from './all-components';
+import { whenRendered } from './rendered';
 import type { VisualComponent } from './visual/galleries';
 import { fixtureFor } from './visual/galleries';
 
@@ -56,7 +57,6 @@ const browserCommands = commands as unknown as {
 
 const TOKENS_STYLE_ID = 'pointer-capability-tokens';
 const WITNESS_STYLE_ID = 'pointer-capability-witness-style';
-const SHADOW_RENDER_DEADLINE_MS = 1500;
 const EMULATION_SETTLE_DEADLINE_MS = 2000;
 // Bounds the wait on entry micro-motion (medium-1 runs plus the avatar-group
 // stagger), not any assertion: on expiry the measurement proceeds and, if the
@@ -113,22 +113,6 @@ function shadowHosts(root: ParentNode): HTMLElement[] {
   return hosts;
 }
 
-async function waitForShadowRender(root: ParentNode): Promise<void> {
-  const pending = (): boolean =>
-    [...root.querySelectorAll('*')].some(
-      (element) =>
-        element.tagName.startsWith('KI-') &&
-        element.shadowRoot !== null &&
-        !element.shadowRoot.hasChildNodes() &&
-        getComputedStyle(element).display !== 'none',
-    );
-  const deadline = Date.now() + SHADOW_RENDER_DEADLINE_MS;
-  while (pending() && Date.now() < deadline) {
-    await nextFrame();
-  }
-  await nextFrame();
-}
-
 function ensureStyles(): void {
   if (!document.getElementById(TOKENS_STYLE_ID)) {
     const style = document.createElement('style');
@@ -158,9 +142,9 @@ async function mount(component: VisualComponent): Promise<HTMLElement> {
   const fixture = fixtureFor(component).gallery;
   gallery.innerHTML = fixture.html;
   document.body.append(gallery);
-  await waitForShadowRender(gallery);
+  await whenRendered(gallery);
   await fixture.prepare?.(gallery);
-  await nextFrame();
+  await whenRendered(gallery);
   return gallery;
 }
 
@@ -212,6 +196,7 @@ function isHoverable(element: HTMLElement): boolean {
   ) {
     return false;
   }
+  if (getComputedStyle(element).pointerEvents === 'none') return false;
   const rect = element.getBoundingClientRect();
   return rect.width > 0 && rect.height > 0;
 }
@@ -452,10 +437,15 @@ async function repaintingSubjects(
   try {
     for (const animation of runningLoops) animation.pause();
     await Promise.all(runningLoops.map((animation) => animation.ready));
-    const resting = paintSignature(gallery);
     const repainting: string[] = [];
     const unreached: string[] = [];
     for (const [subject, label] of subjects) {
+      // Playwright scrolls a subject into view before hovering it. Compare
+      // at that scroll position and after the preceding hover has settled.
+      subject.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+      await park();
+      await settleEntryMotion(gallery);
+      const resting = paintSignature(gallery);
       try {
         await userEvent.hover(subject);
       } catch {

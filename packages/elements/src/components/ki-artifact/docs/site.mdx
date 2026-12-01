@@ -1,0 +1,21 @@
+---
+title: ki-artifact
+description: Frame an artifact with preview, code and revision controls.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Give the frame a heading and kind. Provide `srcdoc` for literal source and an offline HTML preview, or an HTTPS `src` for a sandboxed external preview. An application-authored preview slot takes precedence. After `ki-version-change`, supply the requested content and set `version` in the same update or after the content. Handle `ki-copy`, `ki-download` and `ki-open` to integrate the controls with your application. The preview frame is titled and revision changes are announced.
+
+<Demo code={`<ki-artifact heading="Launch week" kind="html" version="3" versions="3" srcdoc="&lt;h1&gt;Launch week&lt;/h1&gt;"><p slot="preview">Five new components, one a day.</p></ki-artifact>`} />
+
+Use `--ki-artifact-bg` and `--ki-artifact-fg` to theme the viewer surface and text.
+
+## API reference
+
+<CemApi tag="ki-artifact" />
+
+## Workshop
+
+[Open ki-artifact in Storybook](/storybook/?path=/docs/docs-components-ki-artifact--docs)

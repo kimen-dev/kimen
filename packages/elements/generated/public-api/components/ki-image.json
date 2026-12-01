@@ -33,6 +33,22 @@
         "required": false,
         "type": "\"contain\" | \"cover\""
       },
+      "lightbox": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Same-tree ki-lightbox ID. Use with lightbox-item on a named, informative image.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "lightbox-item": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stable ID of the item within the referenced gallery.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
       "loading": {
         "default": "'lazy'",
         "deprecatedSince": null,
@@ -40,6 +56,14 @@
         "replacement": null,
         "required": false,
         "type": "\"eager\" | \"lazy\""
+      },
+      "open-image-label": {
+        "default": "'Open image: {alt}'",
+        "deprecatedSince": null,
+        "description": "Localizable invoker name. The image description replaces {alt}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
       },
       "radius": {
         "default": "'lg'",
@@ -67,6 +91,46 @@
       }
     },
     "cssProperties": {
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-image-caption-fg": {
         "default": null,
         "deprecatedSince": null,
@@ -171,6 +235,46 @@
         "required": false,
         "type": null
       },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-scale-pressed": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scale of a held action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-hover-overlay-inverse": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface hover overlay inverse.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-pressed-overlay-inverse": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed overlay for light-toned fills such as secondary buttons. It strengthens the hover overlay from 3% to 5% in either scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-typography-family-body": {
         "default": null,
         "deprecatedSince": null,
@@ -232,6 +336,14 @@
         "replacement": null,
         "required": false,
         "type": null
+      },
+      "invoker": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The optional button that opens the image viewer.",
+        "replacement": null,
+        "required": false,
+        "type": null
       }
     },
     "properties": {
@@ -267,6 +379,22 @@
         "required": false,
         "type": "\"contain\" | \"cover\""
       },
+      "lightbox": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Same-tree ki-lightbox ID. Use with lightbox-item on a named, informative image.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "lightboxItem": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stable ID of the item within the referenced gallery.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
       "loading": {
         "default": "'lazy'",
         "deprecatedSince": null,
@@ -274,6 +402,14 @@
         "replacement": null,
         "required": false,
         "type": "\"eager\" | \"lazy\""
+      },
+      "openImageLabel": {
+        "default": "'Open image: {alt}'",
+        "deprecatedSince": null,
+        "description": "Localizable invoker name. The image description replaces {alt}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
       },
       "radius": {
         "default": "'lg'",

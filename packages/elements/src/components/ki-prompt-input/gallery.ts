@@ -1,3 +1,4 @@
+import type { KiPromptSuggestDetail } from './ki-prompt-input.mentions';
 import { settleFrames } from '../../../browser-tests/visual/fixtures';
 import type { VisualGallery } from '../../../browser-tests/visual/galleries';
 
@@ -9,6 +10,7 @@ export default {
     '<ki-prompt-input data-gallery-focus label="Focused draft" value="Compare the latest results"></ki-prompt-input>',
     '<ki-prompt-input label="Next message" accept=".csv" status="streaming" placeholder="Prepare your next message"></ki-prompt-input>',
     '<ki-prompt-input label="Right-to-left draft" value="Review the report" accept=".csv" dir="rtl"></ki-prompt-input>',
+    '<ki-prompt-input data-gallery-mention label="Draft with a file mention"></ki-prompt-input>',
     '<ki-prompt-input label="Unavailable composer" placeholder="Message assistant" disabled></ki-prompt-input>',
   ].join(''),
   prepare: async (wrapper) => {
@@ -25,6 +27,20 @@ export default {
       .querySelector('[data-gallery-focus]')
       ?.shadowRoot?.querySelector('textarea');
     if (!editor) throw new Error('PromptInput gallery is missing the focused editor');
+    const composer = wrapper.querySelector('[data-gallery-mention]');
+    const mentionField = composer?.shadowRoot?.querySelector('textarea');
+    if (!composer || !mentionField)
+      throw new Error('PromptInput gallery is missing the mention editor');
+    composer.addEventListener('ki-suggest', (event) => {
+      const { respond } = (event as CustomEvent<KiPromptSuggestDetail>).detail;
+      respond([{ id: 'report', kind: 'file', label: 'report.csv' }]);
+    });
+    mentionField.focus({ preventScroll: true });
+    mentionField.value = 'Compare @r';
+    mentionField.setSelectionRange(10, 10);
+    mentionField.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));
+    await settleFrames(3);
+    mentionField.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     editor.focus({ preventScroll: true });
     await settleFrames(3);
   },

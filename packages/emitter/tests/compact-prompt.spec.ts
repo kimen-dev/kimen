@@ -68,7 +68,7 @@ describe('compact catalog guidance', () => {
     // catalog guidance and schema-version changes.
     const normalized = standard.replace(/; elements [^\n]+\.\n/u, '; elements 0.4.0.\n');
     expect(createHash('sha256').update(normalized).digest('hex')).toBe(
-      '9cde3b510b5965026067be9fae5b370eeec78c0e3c18d403dce824825a949f66',
+      '4ce456b2dd5e8363d83a2d4a027765ba24d7916051023c2e28ad651017068ed4',
     );
   });
 });

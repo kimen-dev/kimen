@@ -32,6 +32,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const packageRoot = resolve(here, '..');
 const manifestFile = resolve(packageRoot, '../elements/generated/custom-elements.json');
 const generatedFile = resolve(packageRoot, 'src/generated/manifest.ts');
+const chartPaletteFile = resolve(packageRoot, 'src/generated/chart-palette.ts');
 const outFile = resolve(packageRoot, 'dist/kimen-mcp.mjs');
 const surfaceInventory = resolve(
   packageRoot,
@@ -183,10 +184,43 @@ async function same(file, expected) {
   }
 }
 
+const chartCss = await readFile(resolve(packageRoot, '../tokens/dist/css/tokens.css'), 'utf8');
+const chartDeclarations = new Map();
+for (const [, name, value] of chartCss.matchAll(/(--ki-[\w-]+):([^;]+);/gu)) {
+  if (!chartDeclarations.has(name)) chartDeclarations.set(name, value.trim());
+}
+function lightChartColor(name) {
+  const declaration = chartDeclarations.get(name);
+  if (!declaration) throw new Error(`mcp-server: missing chart color ${name}`);
+  const light = declaration.startsWith('light-dark(')
+    ? declaration.slice('light-dark('.length).split(',')[0]
+    : declaration;
+  const alias = /^var\((--ki-[\w-]+)\)$/u.exec(light);
+  if (alias) return lightChartColor(alias[1]);
+  if (!/^#[a-f\d]{6}$/iu.test(light)) throw new Error(`mcp-server: invalid chart color ${name}`);
+  return light;
+}
+const chartColorNames = [
+  ...Array.from({ length: 8 }, (_, index) => `--ki-chart-${index + 1}`),
+  '--ki-chart-neutral',
+  ...Array.from({ length: 6 }, (_, index) => `--ki-chart-seq-${index + 1}`),
+  '--ki-surface-s2',
+  '--ki-text-success-high-em',
+  '--ki-text-warning-high-em',
+  '--ki-text-danger-high-em',
+];
+const chartColors = Object.fromEntries(
+  chartColorNames.map((name) => [name, lightChartColor(name)]),
+);
+const chartPaletteSource = `// Generated from the onmars chart token stylesheet.\nexport const chartPalette: Readonly<Record<string, string>> = ${JSON.stringify(chartColors)};\n`;
+
 const manifestSource = await manifestModuleSource();
 if (CHECK) {
   if (!(await same(generatedFile, Buffer.from(manifestSource)))) {
     throw new Error('mcp-server: src/generated/manifest.ts is stale — run the build');
+  }
+  if (!(await same(chartPaletteFile, Buffer.from(chartPaletteSource)))) {
+    throw new Error('mcp-server: src/generated/chart-palette.ts is stale — run the build');
   }
   if (!(await same(outFile, await bundle()))) {
     throw new Error('mcp-server: dist/kimen-mcp.mjs differs from a fresh build');
@@ -194,6 +228,7 @@ if (CHECK) {
 } else {
   await mkdir(dirname(generatedFile), { recursive: true });
   await writeFile(generatedFile, manifestSource);
+  await writeFile(chartPaletteFile, chartPaletteSource);
   const binary = await bundle();
   await mkdir(dirname(outFile), { recursive: true });
   await writeFile(outFile, binary, { mode: 0o755 });

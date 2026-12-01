@@ -1,0 +1,19 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-chart/properties/axes": "504c127e3f5b7fcf30c07b0a1957ecb3b21afedc6423934f52abd66f2774bf74",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "7618fe5992b9a036f99bd6cede1bb2250802dec74e69ae02376ce19d17d10f74",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "6792b3c786f6b5104edf062d5f3b015a9c613dd5b6b564d53899cbd49c90db75",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "5852a9750af2780b57370d2218972caf978c0fa92996b0513b54694bfd435637",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "69f1e2babd97d042c9498db5fd8275a3a35a72e9c6e4d5976e480d442b4bf75b"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Restore ordered radar axes on ki-chart and refresh its generated loader component and JSX signatures.",
+  "release": "major",
+  "schemaVersion": 2
+}

@@ -51,6 +51,10 @@ const checkbox = (name: string) => grid().getByRole('checkbox', { name, exact: t
 const selectAll = 'Select all rows on this page';
 const search = () => page.getByRole('searchbox', { name: 'Search records' });
 const rowActions = () => grid().getByRole('button', { name: 'Actions for Billing API' });
+const billingAction = () =>
+  grid()
+    .getByRole('row', { name: /Billing API/ })
+    .getByRole('menuitem', { name: 'Inspect' });
 
 async function expectFocus(locator: Locator): Promise<void> {
   // The document reports ki-data-table as the active element for focus inside it.
@@ -218,7 +222,8 @@ it('S12: opens a row menu with F2, chooses an action and returns focus', async (
   await expect.element(rowActions()).toHaveAttribute('aria-expanded', 'false');
   firstHeader(element).focus();
   await userEvent.keyboard('{ArrowDown}{End}{F2}');
-  const inspect = page.getByRole('menuitem', { name: 'Inspect' });
+  await expect.element(rowActions()).toHaveAttribute('aria-expanded', 'true');
+  const inspect = billingAction();
   await expectFocus(inspect);
   await userEvent.keyboard('{Enter}');
   expect(action).toHaveBeenCalledExactlyOnceWith({ action: 'Inspect', key: 'api' });
@@ -401,14 +406,15 @@ it('S12: Escape returns to the row menu trigger and Tab leaves the grid', async 
   await expect.element(rowActions()).toHaveAttribute('aria-expanded', 'false');
   firstHeader(element).focus();
   await userEvent.keyboard('{ArrowDown}{End}{F2}');
-  const inspect = page.getByRole('menuitem', { name: 'Inspect' });
+  await expect.element(rowActions()).toHaveAttribute('aria-expanded', 'true');
+  const inspect = billingAction();
   await expectFocus(inspect);
   await userEvent.keyboard('{Escape}');
   await expectFocus(rowActions());
   await userEvent.keyboard('{F2}');
   await expectFocus(inspect);
   await userEvent.keyboard('{Tab}');
-  await expect.element(inspect).not.toBeInTheDocument();
+  await expect.element(rowActions()).toHaveAttribute('aria-expanded', 'false');
   expect(document.activeElement).toBe(after);
 });
 

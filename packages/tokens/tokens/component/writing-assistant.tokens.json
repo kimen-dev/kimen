@@ -1,0 +1,34 @@
+{
+  "ki": {
+    "writing-assistant": {
+      "toolbar-bg": {
+        "$value": "{ki.card.bg}",
+        "$description": "Toolbar bg."
+      },
+      "toolbar-fg": {
+        "$value": "{ki.card.fg}",
+        "$description": "Toolbar fg."
+      },
+      "hairline-color": {
+        "$value": "{ki.outline.low-em}",
+        "$description": "Hairline color."
+      },
+      "original-bg": {
+        "$value": "{ki.surface.s2}",
+        "$description": "Original bg."
+      },
+      "original-fg": {
+        "$value": "{ki.text.high-em}",
+        "$description": "Original fg."
+      },
+      "rewrite-bg": {
+        "$value": "{ki.list.item.selected-bg}",
+        "$description": "Rewrite bg."
+      },
+      "rewrite-fg": {
+        "$value": "{ki.list.item.selected-fg}",
+        "$description": "Rewrite fg."
+      }
+    }
+  }
+}

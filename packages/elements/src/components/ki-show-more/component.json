@@ -1,0 +1,43 @@
+{
+  "barePage": {
+    "keyboardPressed": true
+  },
+  "pointer": {
+    "hoverWitness": true
+  },
+  "catalog": true,
+  "sizeBudget": {
+    "mcpApps": {
+      "raw": 7951,
+      "gzip": 1920,
+      "brotli": 1227
+    },
+    "mcpAppsData": {
+      "raw": 424,
+      "gzip": 153,
+      "brotli": 206
+    },
+    "mcpAppsForm": {
+      "raw": 424,
+      "gzip": 138,
+      "brotli": 201
+    },
+    "mcpServer": {
+      "raw": 11889,
+      "gzip": 2175,
+      "brotli": 1693
+    },
+    "genuiHost": {
+      "raw": 995,
+      "gzip": 234,
+      "brotli": 174
+    },
+    "tokenStylesheets": {
+      "onmars": 26
+    },
+    "fullSheetPages": {
+      "button": 31,
+      "tenComponents": 31
+    }
+  }
+}

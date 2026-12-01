@@ -1,0 +1,48 @@
+{
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  },
+  "catalog": true,
+  "catalogAction": "ki-restore",
+  "catalogActionDetails": {
+    "ki-restore": {
+      "id": {
+        "type": "string",
+        "maxLength": 128
+      }
+    }
+  },
+  "sizeBudget": {
+    "mcpApps": {
+      "raw": 4127,
+      "gzip": 646,
+      "brotli": 700
+    },
+    "mcpAppsData": {
+      "raw": 93,
+      "gzip": 24
+    },
+    "mcpAppsForm": {
+      "raw": 93,
+      "gzip": 25,
+      "brotli": 38
+    },
+    "mcpServer": {
+      "raw": 7139,
+      "gzip": 1304,
+      "brotli": 977
+    },
+    "marginal": {
+      "brotli": 12507
+    },
+    "worstCase": {
+      "brotli": 18925
+    },
+    "tokenTagSheet": {
+      "brotli": 372
+    }
+  }
+}

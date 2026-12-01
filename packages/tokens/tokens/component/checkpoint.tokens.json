@@ -1,0 +1,16 @@
+{
+  "ki": {
+    "checkpoint": {
+      "fg": {
+        "$type": "color",
+        "$value": "{ki.text.med-em}",
+        "$description": "Checkpoint label ink."
+      },
+      "line-color": {
+        "$type": "color",
+        "$value": "{ki.outline.med-em}",
+        "$description": "Checkpoint rule color."
+      }
+    }
+  }
+}

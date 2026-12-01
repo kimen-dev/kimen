@@ -112,7 +112,7 @@ export class KiAiLabel {
     this.open = this.overlay.show(popover, trigger, {
       position: anchoredOverlayPosition({ placement: 'bottom-start', offset: gap || 0 }),
       outsidePointer: this.hostElement,
-      escape: 'bubble',
+      escape: true,
       onDismiss: (reason) => {
         this.close(reason === 'escape');
       },

@@ -41,3 +41,19 @@ export const Streaming: Story = {
 export const ModifierEnter: Story = {
   args: { submitOn: 'mod-enter', value: 'Enter adds a line. Control or Command with Enter sends.' },
 };
+
+export const Mentions: Story = {
+  args: { placeholder: 'Type @ for files or / for commands' },
+  render: (args) => (
+    <ki-prompt-input
+      {...args}
+      onKi-suggest={({ detail: { trigger, query, respond } }) => {
+        const choices =
+          trigger === '@'
+            ? [{ id: 'report', kind: 'file', label: 'report.csv', group: 'Files' }]
+            : [{ id: 'chart', kind: 'command', label: 'Chart', group: 'Commands' }];
+        respond(choices.filter(({ label }) => label.toLowerCase().includes(query.toLowerCase())));
+      }}
+    />
+  ),
+};

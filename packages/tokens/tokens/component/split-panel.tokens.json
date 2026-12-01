@@ -1,0 +1,46 @@
+{
+  "ki": {
+    "split-panel": {
+      "separator-size": {
+        "$type": "dimension",
+        "$value": "{ki.layout.spacing.7xl}",
+        "$description": "Separator target size."
+      },
+      "divider-color": {
+        "$type": "color",
+        "$value": "{ki.outline.control}",
+        "$description": "Separator rule."
+      },
+      "grip-color": {
+        "$type": "color",
+        "$value": "{ki.surface.s3}",
+        "$description": "Grip surface."
+      },
+      "grip-border": {
+        "$type": "color",
+        "$value": "{ki.outline.control}",
+        "$description": "Grip boundary."
+      },
+      "grip-active-color": {
+        "$type": "color",
+        "$value": "{ki.text.high-em}",
+        "$description": "Active grip surface."
+      },
+      "grip-radius": {
+        "$type": "dimension",
+        "$value": "{ki.switch.thumb-radius}",
+        "$description": "Grip corner."
+      },
+      "grip-length": {
+        "$type": "dimension",
+        "$value": "{ki.layout.spacing.10xl}",
+        "$description": "Grip length."
+      },
+      "grip-width": {
+        "$type": "dimension",
+        "$value": "{ki.layout.spacing.sm}",
+        "$description": "Grip thickness."
+      }
+    }
+  }
+}

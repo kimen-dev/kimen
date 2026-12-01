@@ -285,6 +285,12 @@
           ],
           "signature": "export type A2uiServerMessage = A2uiCreateSurface | A2uiUpdateComponents | A2uiUpdateDataModel | A2uiDeleteSurface;"
         },
+        "A2uiSpecAdapter": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface A2uiSpecAdapter extends A2uiAdapter {\n    applySpec(surfaceId: string, spec: unknown): A2uiApplyResult;\n}"
+        },
         "A2uiUnmappedEntry": {
           "kinds": [
             "type"
@@ -411,6 +417,18 @@
           ],
           "signature": "export type GuardedRender = (input: unknown, options: RenderOptions) => RenderResult;"
         },
+        "KIMEN_A2UI_CATALOG_ID": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const KIMEN_A2UI_CATALOG_ID = \"https://kimen.dev/a2ui/catalogs/kimen/v1.json\";"
+        },
+        "KIMEN_A2UI_V091_CATALOG_ID": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const KIMEN_A2UI_V091_CATALOG_ID = \"https://kimen.dev/a2ui/catalogs/kimen/v1-v0.9.1.json\";"
+        },
         "PREFERRED_A2UI_VERSION": {
           "kinds": [
             "value"
@@ -433,10 +451,20 @@
           "kinds": [
             "value"
           ],
-          "signature": "export declare function createA2uiAdapter(options: A2uiAdapterOptions): A2uiAdapter;"
+          "signature": "export declare function createA2uiAdapter(options: A2uiAdapterOptions): A2uiSpecAdapter;"
         }
       },
       "target": "./dist/index.js"
+    },
+    "./catalog-v0.9.1.json": {
+      "declaration": null,
+      "symbols": {},
+      "target": "./generated/v1-v0.9.1.json"
+    },
+    "./catalog.json": {
+      "declaration": null,
+      "symbols": {},
+      "target": "./generated/v1.json"
     }
   },
   "package": "@kimen/adapter-a2ui"

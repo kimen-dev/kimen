@@ -1,0 +1,258 @@
+// @spec:196-ki-command-palette
+import tokensCss from '@kimen/tokens/css?raw';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
+import { commands, page, userEvent } from 'vitest/browser';
+import { expectFocused } from '../../../browser-tests/release-focus';
+import { expectAccessible } from '../../../browser-tests/axe';
+import { contrast, parseColor, surfaceOf } from '../../../browser-tests/modes';
+import { defineCustomElement as define0 } from '../../../dist/components/ki-command-palette.js';
+import { defineCustomElement as define1 } from '../../../dist/components/ki-command.js';
+import { defineCustomElement as defineMenu } from '../../../dist/components/ki-menu.js';
+import { defineCustomElement as defineMenuItem } from '../../../dist/components/ki-menu-item.js';
+
+import type { KiCommandDetail } from './ki-command-palette';
+
+const styles = document.createElement('style');
+const fixture = document.createElement('main');
+const media = commands as unknown as {
+  emulateReducedMotion: (value: 'reduce' | null) => Promise<void>;
+};
+
+beforeAll(() => {
+  define0();
+  define1();
+  defineMenu();
+  defineMenuItem();
+  styles.textContent = tokensCss;
+  document.head.append(styles);
+  document.body.append(fixture);
+});
+afterEach(() => {
+  fixture.replaceChildren();
+});
+afterAll(() => {
+  fixture.remove();
+  styles.remove();
+});
+
+const combobox = () => page.getByRole('combobox', { name: 'Command' });
+const paletteDialog = () => page.getByRole('dialog', { name: 'Command palette' });
+
+function mount() {
+  fixture.innerHTML = `<button type="button">Search commands</button><ki-command-palette>
+    <ki-command value="overview" group="Go to">Overview</ki-command>
+    <ki-command value="settings" group="Go to" shortcut="Mod+,">Settings</ki-command>
+  </ki-command-palette>`;
+  const palette = fixture.querySelector('ki-command-palette');
+  if (!palette) throw new Error('Missing fixture palette.');
+  const trigger = fixture.querySelector('button');
+  if (!trigger) throw new Error('Missing fixture trigger.');
+  trigger.addEventListener('click', () => {
+    palette.open = true;
+  });
+  return palette;
+}
+
+it('S1: shows the only fuzzy match', async () => {
+  const palette = mount();
+  palette.open = true;
+  await combobox().fill('stng');
+  await expect.element(page.getByRole('option', { name: 'Settings' })).toBeVisible();
+  await expect.element(page.getByRole('option', { name: 'Overview' })).not.toBeInTheDocument();
+});
+
+it('S2: runs the keyboard-selected action and closes', async () => {
+  const palette = mount();
+  const report = vi.fn();
+  palette.addEventListener('ki-command', (event: CustomEvent<KiCommandDetail>) => {
+    report(event.detail);
+  });
+  palette.open = true;
+  await expectFocused(combobox());
+  await userEvent.keyboard('{ArrowDown}{Enter}');
+  await expect.poll(() => report.mock.calls).toEqual([[{ id: 'settings' }]]);
+  await expect.element(paletteDialog()).not.toBeInTheDocument();
+});
+
+it('S3: names the modal, group and active option', async () => {
+  const palette = mount();
+  palette.open = true;
+  await expect.element(paletteDialog()).toBeVisible();
+  await expect.element(page.getByRole('listbox', { name: 'Commands' })).toBeVisible();
+  await expect.element(page.getByRole('group', { name: 'Go to' })).toBeVisible();
+  const option = page.getByRole('option', { name: 'Overview', selected: true });
+  await expect.element(combobox()).toHaveAttribute('aria-activedescendant', option.element().id);
+  await expect.element(page.getByRole('button', { name: 'Close, Esc' })).toBeVisible();
+  await expectAccessible(fixture);
+});
+
+it('S4: follows the selected background token', async () => {
+  const palette = mount();
+  const color = 'rgb(225, 238, 241)';
+  palette.style.setProperty('--ki-command-palette-option-selected-bg', color);
+  try {
+    await media.emulateReducedMotion('reduce');
+    palette.open = true;
+    const option = page.getByRole('option', { name: 'Overview' });
+    await expect.element(option).toBeVisible();
+    expect(getComputedStyle(option.element()).backgroundColor).toBe(color);
+  } finally {
+    await media.emulateReducedMotion(null);
+  }
+});
+
+it('S5: ignores the default document shortcut after hydration without opt-in', async () => {
+  const palette = mount();
+  await expect
+    .poll(() => palette.shadowRoot?.querySelector('ki-dialog')?.shadowRoot?.querySelector('dialog'))
+    .toBeTruthy();
+  const apple = /Mac|iPhone|iPad|iPod/.test(navigator.platform);
+  const event = new KeyboardEvent('keydown', {
+    key: 'k',
+    ctrlKey: !apple,
+    metaKey: apple,
+    bubbles: true,
+    cancelable: true,
+  });
+  fixture.querySelector('button')?.dispatchEvent(event);
+  expect(event.defaultPrevented).toBe(false);
+  expect(palette.open).toBe(false);
+});
+
+it('S6: opens with the opted-in shortcut and focuses search', async () => {
+  const palette = mount();
+  palette.shortcut = 'Ctrl+Shift+K';
+  await palette.setGlobalShortcut();
+  await expect.element(page.getByRole('button', { name: 'Search commands' })).toBeVisible();
+  await userEvent.keyboard('{Control>}{Shift>}k{/Shift}{/Control}');
+  await expectFocused(combobox());
+});
+
+it('S7: Escape restores focus to the invoker', async () => {
+  mount();
+  const trigger = page.getByRole('button', { name: 'Search commands' });
+  (trigger.element() as HTMLElement).focus();
+  await userEvent.keyboard('{Enter}');
+  await expectFocused(combobox());
+  await userEvent.keyboard('{Escape}');
+  await expectFocused(trigger);
+});
+
+it('S8: shows a previously used command in Recent', async () => {
+  const palette = mount();
+  palette.open = true;
+  await page.getByRole('option', { name: 'Settings' }).click();
+  await expect.poll(() => palette.value).toBe('settings');
+  await expect.element(paletteDialog()).not.toBeInTheDocument();
+  palette.open = true;
+  const recent = page.getByRole('group', { name: 'Recent' });
+  await expect.element(recent.getByRole('option', { name: 'Settings' })).toBeVisible();
+});
+
+it('S9: exposes the empty-search message in a live status', async () => {
+  const palette = mount();
+  palette.open = true;
+  await combobox().fill('billing');
+  await expect.element(page.getByRole('status')).toHaveTextContent('No commands match.');
+});
+
+it('S11: hands off focus synchronously after a selected command closes the modal', async () => {
+  const palette = mount();
+  const destination = document.createElement('input');
+  fixture.append(destination);
+  const focusAtDispatch = vi.fn();
+  palette.addEventListener('ki-command', () => {
+    destination.focus();
+    focusAtDispatch(document.activeElement);
+  });
+  palette.open = true;
+  await expectFocused(combobox());
+  await userEvent.keyboard('{Enter}');
+  await expect.poll(() => focusAtDispatch.mock.calls).toEqual([[destination]]);
+  await expect.element(destination).toHaveFocus();
+});
+
+it('S10: leaves opted-in shortcuts to shadow editors and ignores IME keys', async () => {
+  const palette = mount();
+  const editorHost = document.createElement('div');
+  const root = editorHost.attachShadow({ mode: 'open' });
+  root.innerHTML = '<div contenteditable="true"><span>Link text</span></div><input>';
+  fixture.append(editorHost);
+  palette.shortcut = 'Ctrl+K';
+  await palette.setGlobalShortcut();
+
+  const editor = root.querySelector('div');
+  editor?.focus();
+  for (const target of [root.querySelector('span'), root.querySelector('input'), fixture]) {
+    const event = new KeyboardEvent('keydown', {
+      key: 'k',
+      ctrlKey: true,
+      bubbles: true,
+      composed: true,
+      cancelable: true,
+    });
+    if (target === fixture) Object.defineProperty(event, 'keyCode', { value: 229 });
+    target?.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+    expect(palette.open).toBe(false);
+  }
+  expect(root.activeElement).toBe(editor);
+
+  await palette.setGlobalShortcut(true, { inEditable: true });
+  root.querySelector('span')?.dispatchEvent(
+    new KeyboardEvent('keydown', {
+      key: 'k',
+      ctrlKey: true,
+      bubbles: true,
+      composed: true,
+      cancelable: true,
+    }),
+  );
+  await expectFocused(combobox());
+});
+
+it('marks original matching text without interpreting command labels as HTML', async () => {
+  const palette = mount();
+  palette.commands = [{ id: 'unsafe', label: '<b>Sét</b>tings' }];
+  palette.open = true;
+  await combobox().fill('set');
+  const option = page.getByRole('option', { name: '<b>Sét</b>tings' });
+  await expect.poll(() => option.query()?.querySelector('mark')?.textContent).toBe('Sét');
+  expect(option.element().querySelector('b')).toBeNull();
+});
+
+it.each(['light', 'dark'])('draws a persistent active outline in %s', async (scheme) => {
+  const palette = mount();
+  palette.setAttribute('data-ki-color-scheme', scheme);
+  palette.open = true;
+  try {
+    await media.emulateReducedMotion('reduce');
+    await expectFocused(combobox());
+    const option = page.getByRole('option', { name: 'Overview', selected: true });
+    await expect.element(option).toBeVisible();
+    const element = option.element();
+    const style = getComputedStyle(element);
+    expect(style.outlineStyle).toBe('solid');
+    expect(contrast(parseColor(style.outlineColor), surfaceOf(element))).toBeGreaterThanOrEqual(3);
+  } finally {
+    await media.emulateReducedMotion(null);
+  }
+});
+
+it('returns to the connected menu trigger when the focused row disappears under the palette', async () => {
+  const palette = mount();
+  fixture.insertAdjacentHTML(
+    'beforeend',
+    `<button id="actions" type="button">Actions</button>
+    <ki-menu anchor="actions"><ki-menu-item value="edit">Edit</ki-menu-item></ki-menu>`,
+  );
+  const trigger = page.getByRole('button', { name: 'Actions' });
+  await trigger.click();
+  const row = page.getByRole('menuitem', { name: 'Edit' });
+  await expectFocused(row);
+  palette.open = true;
+  await expectFocused(combobox());
+  fixture.querySelector('ki-menu-item')?.remove();
+  await page.getByRole('button', { name: 'Close, Esc', exact: true }).click();
+  await expectFocused(trigger);
+});

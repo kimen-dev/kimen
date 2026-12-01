@@ -1,0 +1,16 @@
+{
+  "ki": {
+    "artifact": {
+      "bg": {
+        "$type": "color",
+        "$value": "{ki.card.bg}",
+        "$description": "Artifact surface."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{ki.card.fg}",
+        "$description": "Artifact text."
+      }
+    }
+  }
+}

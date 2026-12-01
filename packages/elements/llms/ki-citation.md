@@ -1,6 +1,6 @@
 # ki-citation
 
-> A numbered inline link from an answer to a source card.
+> A numbered inline reference from an answer to a source card.
 
 ## When to use
 
@@ -46,7 +46,7 @@ None.
 
 ## Parts
 
-- `link`: Focusable citation link.
+- `link`: Focusable citation link or button for a local excerpt.
 - `marker`: Visible citation number.
 - `preview`: Anchored title and hostname preview.
 - `preview-domain`: Hostname in the preview.

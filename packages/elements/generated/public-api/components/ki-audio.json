@@ -623,7 +623,36 @@
         "type": "CustomEvent<void>"
       }
     },
-    "methods": {},
+    "methods": {
+      "getCurrentTime": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Read the current playback position in seconds for synchronized controls.",
+        "parameters": [],
+        "replacement": null,
+        "required": false,
+        "signature": "getCurrentTime() => Promise<number>",
+        "type": "Promise<number>"
+      },
+      "seek": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Seek to seconds without changing playback state. Waits for the current\nsource's metadata; settles without seeking if the source changes, fails,\nor the player disconnects.",
+        "parameters": [
+          {
+            "default": null,
+            "name": "seconds",
+            "optional": false,
+            "rest": false,
+            "type": "number"
+          }
+        ],
+        "replacement": null,
+        "required": false,
+        "signature": "seek(seconds: number) => Promise<void>",
+        "type": "Promise<void>"
+      }
+    },
     "parts": {
       "mute": {
         "default": null,

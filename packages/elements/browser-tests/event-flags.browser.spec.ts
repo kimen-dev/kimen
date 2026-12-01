@@ -12,13 +12,15 @@
 // other test triggers one event through its public interaction and reads the
 // event a listener actually receives.
 import tokensCss from '@kimen/tokens/css?raw';
-import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
 import docs from '../generated/docs.json';
+import { chartExamples } from '../src/components/ki-chart/chart-example';
 import { defineAllComponents } from './all-components';
 import { parkPointer } from './axe';
 import { whenRendered } from './rendered';
+import { fixtureFor } from './visual/galleries';
 
 interface Flags {
   readonly bubbles: boolean;
@@ -95,6 +97,19 @@ function inShadow<T extends Element>(
 }
 
 const button = (name: string) => page.getByRole('button', { name, exact: true });
+
+const wizardStep = (label: string) => `<ki-wizard-step label="${label}"></ki-wizard-step>`;
+
+const appointmentPicker =
+  '<ki-time-slot-picker label="Book a demo" locale="en-GB" time-zone="UTC" ' +
+  'slots-json=\'[{"start":"2026-12-01T09:00:00Z","available":true}]\'></ki-time-slot-picker>';
+
+async function mountWritingAssistant(attributes = ''): Promise<void> {
+  await mount(
+    '<ki-textarea id="draft" label="Draft" value="Original text"></ki-textarea>' +
+      `<ki-writing-assistant for="draft" ${attributes}></ki-writing-assistant>`,
+  );
+}
 
 /** Clipboard writes resolve or reject on demand; the real clipboard needs a permission CI lacks. */
 function stubClipboard(writeText: (text: string) => Promise<void>): void {
@@ -215,7 +230,179 @@ async function clickDisclosure(selector: string): Promise<void> {
 const tree = (branch: string) =>
   `<ki-tree label="Files"><ki-tree-item ${branch}>Tokens<ki-tree-item>Preview</ki-tree-item></ki-tree-item></ki-tree>`;
 
+const conversation = `<ki-conversation-list current="release" items='[{"id":"release","title":"Release notes","updated":0,"pinned":true}]'></ki-conversation-list>`;
+const checkpoint =
+  '<ki-checkpoint checkpoint-id="c42" label="Before edits" restorable></ki-checkpoint>';
+const proposedPlan = `<ki-plan heading="Migration" state="proposed" steps='[{"text":"Read","state":"pending"}]'></ki-plan>`;
+
+async function conversationOption(name: string): Promise<void> {
+  await mount(conversation);
+  await button('Options for Release notes').click();
+  await page.getByRole('menuitem', { name, exact: true }).click();
+}
+
 const emitters: readonly EventCase[] = [
+  {
+    tag: 'ki-checkpoint',
+    type: 'ki-restore',
+    flags: notice,
+    trigger: async () => {
+      await mount(checkpoint);
+      await button('Restore').click();
+      await page
+        .getByRole('group', { name: 'Before edits' })
+        .getByRole('button', { name: 'Restore', exact: true })
+        .click();
+    },
+  },
+  {
+    tag: 'ki-context-meter',
+    type: 'ki-compact',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-context-meter used="64" max="100" compactable></ki-context-meter>');
+      await page.getByRole('button', { name: /Context used/ }).click();
+      await button('Compact conversation').click();
+    },
+  },
+  {
+    tag: 'ki-conversation-list',
+    type: 'ki-delete',
+    flags: notice,
+    trigger: async () => {
+      await conversationOption('Delete');
+      await button('Delete').click();
+    },
+  },
+  {
+    tag: 'ki-conversation-list',
+    type: 'ki-new-conversation',
+    flags: notice,
+    trigger: async () => {
+      await mount(conversation);
+      await button('New chat').click();
+    },
+  },
+  {
+    tag: 'ki-conversation-list',
+    type: 'ki-open-conversation',
+    flags: notice,
+    trigger: async () => {
+      await mount(conversation);
+      await button('Release notes').click();
+    },
+  },
+  {
+    tag: 'ki-conversation-list',
+    type: 'ki-pin',
+    flags: notice,
+    trigger: () => conversationOption('Unpin'),
+  },
+  {
+    tag: 'ki-conversation-list',
+    type: 'ki-rename',
+    flags: notice,
+    trigger: async () => {
+      await conversationOption('Rename');
+      await page.getByRole('textbox', { name: 'Chat name' }).fill('Release draft');
+      await userEvent.keyboard('{Enter}');
+    },
+  },
+  {
+    tag: 'ki-file-card',
+    type: 'ki-file-action',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-file-card name="report.csv" action="remove"></ki-file-card>');
+      await button('Remove report.csv').click();
+    },
+  },
+  ...(
+    [
+      ['ki-plan-approve', 'Approve Migration'],
+      ['ki-plan-edit', 'Edit Migration'],
+      ['ki-plan-reject', 'Reject Migration'],
+    ] as const
+  ).map(
+    ([type, label]): EventCase => ({
+      tag: 'ki-plan',
+      type,
+      flags: notice,
+      trigger: async () => {
+        await mount(proposedPlan);
+        await button(label).click();
+      },
+    }),
+  ),
+  {
+    tag: 'ki-color-picker',
+    type: 'ki-change',
+    flags: notice,
+    trigger: async () => {
+      await mount(
+        '<ki-color-picker inline label="Accent" value="#bc4c26" swatches="#1a9a8a"></ki-color-picker>',
+      );
+      await button('#1a9a8a').click();
+    },
+  },
+  {
+    tag: 'ki-form',
+    type: 'ki-respond',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-form heading="Contact details"></ki-form>');
+      Object.assign(element('ki-form'), { schema: { type: 'object', properties: {} } });
+      await button('Decline').click();
+    },
+  },
+  {
+    tag: 'ki-form',
+    type: 'ki-submit',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-form heading="Contact details"><input name="name" value="Alex"></ki-form>');
+      await button('Submit').click();
+    },
+  },
+  {
+    tag: 'ki-time-slot-picker',
+    type: 'ki-change',
+    flags: notice,
+    trigger: async () => {
+      await mount(appointmentPicker);
+      await button('09:00').click();
+    },
+  },
+  {
+    tag: 'ki-time-slot-picker',
+    type: 'ki-confirm',
+    flags: notice,
+    trigger: async () => {
+      await mount(appointmentPicker);
+      await button('09:00').click();
+      await button('Confirm').click();
+    },
+  },
+  {
+    tag: 'ki-wizard',
+    type: 'ki-finish',
+    flags: notice,
+    trigger: async () => {
+      await mount(`<ki-wizard label="Setup">${wizardStep('Review')}</ki-wizard>`);
+      await button('Finish').click();
+    },
+  },
+  {
+    tag: 'ki-wizard',
+    type: 'ki-step-change',
+    flags: notice,
+    trigger: async () => {
+      await mount(
+        `<ki-wizard label="Setup">${wizardStep('Details')}${wizardStep('Review')}</ki-wizard>`,
+      );
+      await button('Next').click();
+    },
+  },
   {
     tag: 'ki-ai-label',
     type: 'ki-revert',
@@ -235,6 +422,58 @@ const emitters: readonly EventCase[] = [
     trigger: async () => {
       await mount('<ki-alert dismissible>Backup completed</ki-alert>');
       await button('Dismiss').click();
+    },
+  },
+  {
+    tag: 'ki-artifact',
+    type: 'ki-copy',
+    flags: notice,
+    trigger: async () => {
+      stubClipboard(() => Promise.resolve());
+      await mount('<ki-artifact view="code" srcdoc="Source"></ki-artifact>');
+      await button('Copy code').click();
+    },
+  },
+  {
+    tag: 'ki-artifact',
+    type: 'ki-download',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-artifact></ki-artifact>');
+      await button('Download').click();
+    },
+  },
+  {
+    tag: 'ki-artifact',
+    type: 'ki-open',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-artifact></ki-artifact>');
+      await button('Open in a panel').click();
+    },
+  },
+  {
+    tag: 'ki-artifact',
+    type: 'ki-version-change',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-artifact versions="2"></ki-artifact>');
+      await button('Next version').click();
+    },
+  },
+  {
+    tag: 'ki-app-shell',
+    type: 'ki-app-shell-change',
+    flags: notice,
+    trigger: async () => {
+      await mount(`
+        <ki-app-shell collapse-at="0px">
+          <ki-sidebar slot="nav" label="Workspace routes" collapsible>
+            <ki-sidebar-item><a href="#runs">Runs</a></ki-sidebar-item>
+          </ki-sidebar>
+          <p id="runs">Run history</p>
+        </ki-app-shell>`);
+      await button('Collapse sidebar').click();
     },
   },
   {
@@ -278,12 +517,51 @@ const emitters: readonly EventCase[] = [
     },
   },
   {
+    tag: 'ki-board',
+    type: 'ki-card-move',
+    flags: notice,
+    trigger: async () => {
+      await mount(fixtureFor('ki-board').gallery.html);
+      const handle = button('Move Plan the release');
+      await expect.element(handle).toBeVisible();
+      (handle.element() as HTMLElement).focus();
+      await userEvent.keyboard(' [ArrowRight] ');
+    },
+  },
+  {
+    tag: 'ki-board-column',
+    type: 'ki-card-add',
+    flags: notice,
+    trigger: async () => {
+      await mount(fixtureFor('ki-board-column').gallery.html);
+      await button('Add to To do').click();
+    },
+  },
+  {
     tag: 'ki-button',
     type: 'ki-change',
     flags: notice,
     trigger: async () => {
       await mount('<ki-button toggle>Bookmark</ki-button>');
       await button('Bookmark').click();
+    },
+  },
+  {
+    tag: 'ki-calendar',
+    type: 'ki-event-activate',
+    flags: notice,
+    trigger: async () => {
+      await mount(fixtureFor('ki-calendar-event').gallery.html);
+      await button('Design review, 14:30, Design').click();
+    },
+  },
+  {
+    tag: 'ki-calendar',
+    type: 'ki-range-change',
+    flags: notice,
+    trigger: async () => {
+      await mount(fixtureFor('ki-calendar').gallery.html);
+      await button('Next period').click();
     },
   },
   {
@@ -310,6 +588,24 @@ const emitters: readonly EventCase[] = [
           '</ki-carousel>',
       );
       await button('Next slide').click();
+    },
+  },
+  {
+    tag: 'ki-chart',
+    type: 'ki-select',
+    flags: cancelableNotice,
+    trigger: async () => {
+      const chart = document.createElement('ki-chart');
+      Object.assign(chart, {
+        type: 'bar',
+        heading: 'Agent runs',
+        description: 'Thursday had the most runs.',
+        ...chartExamples.single,
+      });
+      fixture.replaceChildren(chart);
+      await expect.poll(() => chart.shadowRoot?.querySelectorAll('path.bar').length).toBe(4);
+      inShadow(chart, '[part="plot"]', HTMLDivElement).focus();
+      await userEvent.keyboard('{End}{Enter}');
     },
   },
   {
@@ -398,6 +694,17 @@ const emitters: readonly EventCase[] = [
       },
     }),
   ),
+  {
+    tag: 'ki-command-palette',
+    type: 'ki-command',
+    flags: notice,
+    trigger: async () => {
+      await mount(
+        '<ki-command-palette open><ki-command value="deploy">Deploy</ki-command></ki-command-palette>',
+      );
+      await page.getByRole('option', { name: 'Deploy' }).click();
+    },
+  },
   {
     tag: 'ki-combobox',
     type: 'ki-input',
@@ -522,6 +829,24 @@ const emitters: readonly EventCase[] = [
   },
   {
     // A programmatic dismissal reports after close, even in fullscreen.
+    tag: 'ki-diff',
+    type: 'ki-accept',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-diff old="before" new="after" actions></ki-diff>');
+      await button('Accept').click();
+    },
+  },
+  {
+    tag: 'ki-diff',
+    type: 'ki-reject',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-diff old="before" new="after" actions></ki-diff>');
+      await button('Reject').click();
+    },
+  },
+  {
     tag: 'ki-dialog',
     type: 'ki-close',
     flags: cancelableNotice,
@@ -589,6 +914,15 @@ const emitters: readonly EventCase[] = [
     },
   },
   {
+    tag: 'ki-file-tree',
+    type: 'ki-select',
+    flags: notice,
+    trigger: async () => {
+      await mount(`<ki-file-tree files-json='[{"path":"README.md"}]'></ki-file-tree>`);
+      await page.getByRole('treeitem', { name: 'README.md', exact: true }).click();
+    },
+  },
+  {
     tag: 'ki-file-upload',
     type: 'ki-files-add',
     flags: notice,
@@ -622,6 +956,15 @@ const emitters: readonly EventCase[] = [
     },
   },
   {
+    tag: 'ki-filter-bar',
+    type: 'ki-filter-change',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-filter-bar search-label="Search runs"></ki-filter-bar>');
+      await page.getByRole('searchbox', { name: 'Search runs' }).fill('deploy');
+    },
+  },
+  {
     tag: 'ki-icon-button',
     type: 'ki-change',
     flags: notice,
@@ -639,6 +982,15 @@ const emitters: readonly EventCase[] = [
     trigger: async () => {
       // A refused scheme fails without a network request.
       await mount('<ki-image src="data:image/png;base64,AA==" alt="Low green hills"></ki-image>');
+    },
+  },
+  {
+    tag: 'ki-lightbox',
+    type: 'ki-image-change',
+    flags: notice,
+    trigger: async () => {
+      await mount(fixtureFor('ki-lightbox').gallery.html);
+      await button('Previous image').click();
     },
   },
   {
@@ -696,6 +1048,17 @@ const emitters: readonly EventCase[] = [
     },
   },
   {
+    tag: 'ki-notification-center',
+    type: 'ki-select',
+    flags: notice,
+    trigger: async () => {
+      await mount(
+        '<ki-notification-center open><ki-notification value="deploy" heading="Deploy failed" read></ki-notification></ki-notification-center>',
+      );
+      await button('Deploy failed').click();
+    },
+  },
+  {
     tag: 'ki-pagination',
     type: 'ki-load-more',
     flags: notice,
@@ -750,6 +1113,15 @@ const emitters: readonly EventCase[] = [
     trigger: async () => {
       await mount('<ki-prompt-input label="Message" value="Hello"></ki-prompt-input>');
       await button('Send').click();
+    },
+  },
+  {
+    tag: 'ki-prompt-input',
+    type: 'ki-suggest',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-prompt-input label="Message"></ki-prompt-input>');
+      await page.getByRole('textbox', { name: 'Message' }).fill('@q');
     },
   },
   {
@@ -826,6 +1198,17 @@ const emitters: readonly EventCase[] = [
     },
   },
   {
+    tag: 'ki-show-more',
+    type: 'ki-toggle',
+    flags: notice,
+    trigger: async () => {
+      await mount(
+        '<ki-show-more variant="code">one\ntwo\nthree\nfour\nfive\nsix\nseven\neight</ki-show-more>',
+      );
+      await button('Show all 8 lines').click();
+    },
+  },
+  {
     tag: 'ki-sidebar',
     type: 'ki-sidebar-change',
     flags: notice,
@@ -835,6 +1218,18 @@ const emitters: readonly EventCase[] = [
           '<ki-sidebar-item href="#home" current>Home</ki-sidebar-item></ki-sidebar>',
       );
       await button('Collapse sidebar').click();
+    },
+  },
+  {
+    tag: 'ki-split-panel',
+    type: 'ki-resize',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-split-panel><div>Queue</div><div>Details</div></ki-split-panel>');
+      const handle = page.getByRole('separator', { name: 'Resize panels' });
+      await expect.element(handle).toBeVisible();
+      (handle.element() as HTMLElement).focus();
+      await userEvent.keyboard('{ArrowRight}');
     },
   },
   {
@@ -921,6 +1316,34 @@ const emitters: readonly EventCase[] = [
     },
   },
   {
+    tag: 'ki-tour',
+    type: 'ki-step-change',
+    flags: notice,
+    trigger: async () => {
+      await mount(
+        '<button type="button" id="tour-first">Create</button>' +
+          '<button type="button" id="tour-second">Import</button>' +
+          '<ki-tour><ki-tour-step for="tour-first" heading="Create a run"></ki-tour-step>' +
+          '<ki-tour-step for="tour-second" heading="Import data"></ki-tour-step></ki-tour>',
+      );
+      element('ki-tour').setAttribute('open', '');
+      await button('Next').click();
+    },
+  },
+  {
+    tag: 'ki-tour',
+    type: 'ki-tour-end',
+    flags: notice,
+    trigger: async () => {
+      await mount(
+        '<button type="button" id="tour-first">Create</button>' +
+          '<ki-tour><ki-tour-step for="tour-first" heading="Create a run"></ki-tour-step></ki-tour>',
+      );
+      element('ki-tour').setAttribute('open', '');
+      await button('Skip tour').click();
+    },
+  },
+  {
     tag: 'ki-tree',
     type: 'ki-selection-change',
     flags: notice,
@@ -958,6 +1381,154 @@ const emitters: readonly EventCase[] = [
       await clickDisclosure('ki-tree-item');
     },
   },
+  {
+    tag: 'ki-user-menu',
+    type: 'ki-select',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-user-menu name="Mars"></ki-user-menu>');
+      await button('Account: Mars, M').click();
+      await page.getByRole('menuitem', { name: 'Sign out' }).click();
+    },
+  },
+  {
+    tag: 'ki-test-results',
+    type: 'ki-rerun-failed',
+    flags: notice,
+    trigger: async () => {
+      await mount(
+        `<ki-test-results suites='[{"name":"Build","tests":[{"name":"Compiles","status":"failed"}]}]'></ki-test-results>`,
+      );
+      await button('Re-run failed').click();
+    },
+  },
+  {
+    tag: 'ki-transcript',
+    type: 'ki-seek',
+    flags: notice,
+    trigger: async () => {
+      await mount(
+        '<ki-video id="recording" label="Play recording" hidden><video></video></ki-video>' +
+          `<ki-transcript for="recording" segments='[{"start":0,"end":4,"text":"Hello"}]'></ki-transcript>`,
+      );
+      await button('Play from 0:00').click();
+    },
+  },
+  {
+    tag: 'ki-voice-input',
+    type: 'ki-record-request',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-voice-input capture="host"></ki-voice-input>');
+      await button('Start dictation').click();
+    },
+  },
+  {
+    tag: 'ki-voice-input',
+    type: 'ki-recording',
+    flags: notice,
+    trigger: async () => {
+      const microphone = vi.spyOn(navigator.mediaDevices, 'getUserMedia').mockResolvedValue({
+        getTracks: () => [],
+      } as unknown as MediaStream);
+      vi.stubGlobal(
+        'MediaRecorder',
+        class extends EventTarget {
+          state = 'inactive';
+          mimeType = 'audio/webm';
+
+          start() {
+            this.state = 'recording';
+          }
+
+          stop() {
+            this.state = 'inactive';
+            this.dispatchEvent(
+              Object.assign(new Event('dataavailable'), { data: new Blob(['voice']) }),
+            );
+            this.dispatchEvent(new Event('stop'));
+          }
+        },
+      );
+      try {
+        await mount('<ki-voice-input></ki-voice-input>');
+        await button('Start dictation').click();
+        await button('Stop dictation').click();
+      } finally {
+        vi.unstubAllGlobals();
+        microphone.mockRestore();
+      }
+    },
+  },
+  {
+    tag: 'ki-writing-assistant',
+    type: 'ki-writing-action',
+    flags: notice,
+    trigger: async () => {
+      await mountWritingAssistant();
+      await button('Writing assistant').click();
+      await page.getByRole('menuitem', { name: 'Improve writing' }).click();
+    },
+  },
+  {
+    tag: 'ki-writing-assistant',
+    type: 'ki-writing-stop',
+    flags: notice,
+    trigger: async () => {
+      await mountWritingAssistant('loading');
+      await button('Stop').click();
+    },
+  },
+  {
+    tag: 'ki-writing-assistant',
+    type: 'ki-writing-accept',
+    flags: notice,
+    trigger: async () => {
+      await mountWritingAssistant('suggestion="Revised text"');
+      await button('Accept suggestion').click();
+    },
+  },
+  {
+    tag: 'ki-writing-assistant',
+    type: 'ki-writing-reject',
+    flags: notice,
+    trigger: async () => {
+      await mountWritingAssistant('suggestion="Revised text"');
+      await button('Reject suggestion').click();
+    },
+  },
+  {
+    tag: 'ki-writing-assistant',
+    type: 'ki-writing-version',
+    flags: notice,
+    trigger: async () => {
+      await mountWritingAssistant('versions="2"');
+      await button('Previous version').click();
+    },
+  },
+  {
+    tag: 'ki-workflow',
+    type: 'ki-node-activate',
+    flags: notice,
+    trigger: async () => {
+      await mount(
+        '<ki-workflow label="Ticket routing">' +
+          '<ki-workflow-node step-id="ticket" type="Trigger" heading="New ticket"></ki-workflow-node>' +
+          '</ki-workflow>',
+      );
+      await button('Show list').click();
+      await button('New ticket').click();
+    },
+  },
+  {
+    tag: 'ki-workflow',
+    type: 'ki-change',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-workflow label="Ticket routing" editable></ki-workflow>');
+      await button('Add step').click();
+    },
+  },
 ];
 
 interface Observed {
@@ -978,8 +1549,10 @@ async function firstDispatch(
 ): Promise<Observed> {
   const captured: Event[] = [];
   const bubbled = new Set<Event>();
-  const fromTag = (event: Event): boolean =>
-    event.target instanceof Element && event.target.localName === tag;
+  const fromTag = (event: Event): boolean => {
+    const [emitter] = event.composedPath();
+    return emitter instanceof Element && emitter.localName === tag;
+  };
   const capture = (event: Event): void => {
     if (fromTag(event)) captured.push(event);
   };

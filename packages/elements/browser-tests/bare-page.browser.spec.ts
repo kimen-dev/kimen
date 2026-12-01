@@ -21,6 +21,7 @@ import { commands, userEvent } from 'vitest/browser';
 import { userAgentControls } from './axe';
 import { componentTags, defineAllComponents } from './all-components';
 import type { VisualComponent } from './visual/galleries';
+import { isShadowRenderPending } from './rendered';
 import { fixtureFor } from './visual/galleries';
 
 const TEXT_MIN_RATIO = 4.5;
@@ -243,13 +244,7 @@ async function waitForShadowRender(wrapper: HTMLElement): Promise<void> {
       customElements.whenDefined(tag),
     ),
   );
-  const pending = (): boolean =>
-    hosts.some(
-      (element) =>
-        element.shadowRoot !== null &&
-        !element.shadowRoot.hasChildNodes() &&
-        getComputedStyle(element).display !== 'none',
-    );
+  const pending = (): boolean => hosts.some(isShadowRenderPending);
   const deadline = Date.now() + SHADOW_RENDER_DEADLINE_MS;
   while (pending() && Date.now() < deadline) {
     await nextFrame();
@@ -384,6 +379,8 @@ describe('bare-page typography contract', () => {
       expect(expected, 'the token stylesheet must publish a body family').not.toBe('');
 
       const offenders = shadowHosts(wrapper)
+        // A data declaration with no slot cannot inherit through the flat tree.
+        .filter((host) => host.assignedSlot !== null || !host.parentElement?.shadowRoot)
         .filter((host) => normalizeFamily(getComputedStyle(host).fontFamily) !== expected)
         .map((host) => `${host.tagName.toLowerCase()}: ${getComputedStyle(host).fontFamily}`);
 
@@ -776,12 +773,13 @@ describe('bare-page state-delta contract', () => {
         );
       };
 
-      // Focus the inner control, not the host: ki-radio ships inside a
-      // ki-radio-group whose roster sets `tabIndex = -1` on every input that is
-      // not the group's single tab stop, so focusing the host lands nowhere and
-      // the key press never reaches anything.
+      // Focus the inner control. Native radios can have tabIndex = -1 in a
+      // roving group. A non-native tabIndex = -1 can be a validation focus
+      // fallback, like the time picker's slot group, with no press behavior.
       const focusable =
-        host.shadowRoot?.querySelector<HTMLElement>('input, button, [tabindex]') ?? host;
+        host.shadowRoot?.querySelector<HTMLElement>(
+          'input, button, [tabindex]:not([tabindex="-1"])',
+        ) ?? host;
       focusable.focus();
       await nextFrame();
       const focused = painted();

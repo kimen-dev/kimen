@@ -1,0 +1,11 @@
+{
+  "ki": {
+    "description": {
+      "value-gap": {
+        "$type": "dimension",
+        "$value": "{ki.layout.spacing.xs}",
+        "$description": "Gap between value items."
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+---
+title: Pricing
+description: Present three plans, a billing period, and a feature comparison.
+---
+
+Use Pricing to help someone choose or change a plan. The recommended plan
+leads the cards and the comparison columns and has the primary action.
+Below 760 px of available width, the cards stack in reading order. For payment details, use a checkout form.
+
+Call `kimen_get_block` with `{"id":"pricing"}` for the full contract and
+example. Supply three distinct plans, with recommendation text on exactly
+one. Include localized price and billing unit text on each plan. Set
+`billing` to `month` or `year`. The period action reports the user’s choice
+in `data.value`. Render a fresh spec with prices for the chosen period.
+
+Set `compare.source` to `plans.features` and include `compare.rows` inline.
+Each row holds three values in the original `plans` order. Text appears as
+given, `true` shows a named check icon, and `false` shows a dash with an
+accessible label. Supply the included and absent labels in the comparison.
+
+## Example
+
+```json
+{
+  "block": "pricing",
+  "id": "plans",
+  "title": "Plans",
+  "billing": "month",
+  "period": { "label": "Billing", "month": "Monthly", "year": "Yearly", "action": "billing.period" },
+  "plans": [
+    { "name": "Free", "price": "€0", "per": "forever", "description": "Try one app.", "action": "plan.free", "actionLabel": "Start free" },
+    { "name": "Pro", "price": "€24", "per": "per member a month", "description": "Build with your team.", "recommendation": "Most teams pick this", "action": "plan.pro", "actionLabel": "Start a trial" },
+    { "name": "Enterprise", "price": "Custom", "per": "billed yearly", "description": "Get a named contact.", "action": "plan.enterprise", "actionLabel": "Talk to us" }
+  ],
+  "compare": {
+    "source": "plans.features",
+    "title": "Compare plans",
+    "featureLabel": "Feature",
+    "includedLabel": "Included",
+    "absentLabel": "Not included",
+    "rows": [{ "feature": "Single sign-on", "values": [false, false, true] }]
+  },
+  "actions": ["billing.period", "plan.free", "plan.pro", "plan.enterprise"]
+}
+```

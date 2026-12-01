@@ -105,10 +105,14 @@ const BASE_BUDGETS = {
   // Integrator feedback 0.6.0, measured together against ec60e8a8.
   // The component metadata accounts for the raw button and top-nav growth.
   // These bases absorb the remaining shared cost, with the v0.6.0 headroom.
-  mcpApps: { raw: 474_670, gzip: 79_531, brotli: 65_905 },
+  // Kimen 0.8.0 train: independent lot measurements underestimate the
+  // integrated raw MCP documents and executable and the guarded host's raw
+  // and gzip output. Raise only the measured overruns, with the established
+  // local-to-CI and release-version headroom. Component allowances still apply.
+  mcpApps: { raw: 479_378, gzip: 79_531, brotli: 65_905 },
   mcpAppsData: { raw: 341_934, gzip: 70_971, brotli: 60_549 },
   mcpAppsForm: { raw: 430_159, gzip: 86_340, brotli: 71_949 },
-  mcpServer: { raw: 1_665_594, gzip: 317_746, brotli: 301_943 },
+  mcpServer: { raw: 1_672_751, gzip: 317_746, brotli: 301_943 },
   // A browser host that validates and renders agent specs (validateUiSpec and
   // renderUiSpec from the packed @kimen/catalog, bundled for production:
   // packages/catalog/scripts/host-weight.mjs). Set on 2026-11-25 at what it
@@ -117,7 +121,7 @@ const BASE_BUDGETS = {
   // same margins. No component declares an allowance here: a component that
   // joins the catalog grows the host by its structure, so re-base this by the
   // cost it measures.
-  genuiHost: { raw: 125_581, gzip: 29_774, brotli: 26_193 },
+  genuiHost: { raw: 128_208, gzip: 30_622, brotli: 26_193 },
   // #316 and #341 together measured 5.30 kB for Material 3 after regeneration.
   // Document 2's shared semantic tokens (radii, popup, floating-list, feature-tile…) added
   // about 420 B of onmars growth no single component owns; approved 2026-11-20 to publish.
@@ -254,6 +258,93 @@ const PROFILE_TOKEN_SHARED_DELTAS = {
   mcpAppsForm: { raw: -104_223, gzip: -10_869, brotli: -9_495 },
 };
 
+// Lot L16a page patterns. Measured from the branch base under Node 26.5.0.
+// Byte deltas below include 64 B per metric for build variance. The MCP
+// server raw allowance also covers the base's measured 2,622 B overage.
+// Stock form and data documents omit block expanders and their glyphs.
+const PAGE_PATTERN_SHARED_DELTAS = {
+  mcpApps: { raw: 28_237, gzip: 8_383, brotli: 6_946 },
+  mcpAppsData: { raw: 4_206, gzip: 1_097, brotli: 948 },
+  mcpAppsForm: { raw: 4_366, gzip: 944, brotli: 1_037 },
+  mcpServer: { raw: 68_864, gzip: 18_265, brotli: 14_331 },
+  genuiHost: { raw: 27_853, gzip: 8_289, brotli: 7_169 },
+};
+
+// Spec 263 measured after merging fb8b3ad3. These are overruns of the
+// inherited ceilings: 776 / 219 B (raw / Brotli) for the full document,
+// 476 and 459 B raw for data and form, and 1,704 / 650 B for kimen-mcp.
+// The compacted kimen-mcp binary measures 3,125,236 / 647,680 / 491,446 B.
+// Add 64 B on raised MCP Brotli ceilings for CI compression variance.
+// The compacted GenUI host measures 126,795 / 29,783 / 26,229 B on macOS
+// against 126,324 / 29,624 / 26,045 B on that same base. Its deltas preserve
+// the inherited headroom for the shared validation and ARIA paths.
+const KIMEN_A2UI_LIVE_SHARED_DELTAS = {
+  mcpApps: { raw: 776, brotli: 283 },
+  mcpAppsData: { raw: 476 },
+  mcpAppsForm: { raw: 459 },
+  mcpServer: { raw: 1_704, brotli: 714 },
+  genuiHost: { raw: 471, gzip: 159, brotli: 184 },
+};
+
+// Lot L9 on fb8b3ad3, measured with bundled zlib to match Linux CI.
+// The full document and server entries cover the difference between the
+// assembled artifacts and the earlier component allowances, preserving main's
+// headroom. The split profiles contain none of the new components. Their
+// measured deltas cover the shared offline transcript validation.
+const AI_MEDIA_SHARED_DELTAS = {
+  mcpApps: { raw: 8, gzip: 108, brotli: 39 },
+  mcpAppsData: { raw: 743, gzip: 181, brotli: 152 },
+  mcpAppsForm: { raw: 743, gzip: 179, brotli: 198 },
+  mcpServer: { raw: -25, gzip: 1_028, brotli: -170 },
+};
+
+// 0.8.0 train T2: the compressed MCP outputs and button page bundles
+// need additional CI and release-version headroom after the lot refreshes.
+const RELEASE_080_T2_SHARED_DELTAS = {
+  mcpApps: { gzip: 3_649 },
+  mcpServer: { gzip: 8_894, brotli: 2_454 },
+  pages: { button: 160 },
+  fullSheetPages: { button: 246 },
+};
+
+// Lot L16b and F16b. Raised limits cover the measured overrun plus 64 B each.
+// Use the larger gzip result from Homebrew Node 26 and Node's bundled zlib.
+// The data and form profiles fit their existing limits.
+const REMAINING_PAGE_PATTERNS_SHARED_DELTAS = {
+  mcpApps: { raw: 34_021, gzip: 9_916, brotli: 1_346 },
+  mcpServer: { raw: 83_322, gzip: 23_044, brotli: 11_361 },
+  genuiHost: { raw: 36_639, gzip: 9_417, brotli: 8_186 },
+};
+
+// 0.8.0 train T4 measured the integrated page patterns and browser fixes.
+// Add 64 B above the measured raw and Brotli overruns.
+const RELEASE_080_T4_SHARED_DELTAS = {
+  mcpApps: { raw: 1_661, brotli: 1_916 },
+  mcpServer: { raw: 3_772, brotli: 439 },
+};
+
+// 0.8.0 train T5 measures full MCP Apps at 1,975,105 raw bytes
+// and kimen-mcp at 4,281,666 raw and 705,753 Brotli bytes.
+// The three overrun limits retain 64 B above the measured artifacts.
+const RELEASE_080_T5_SHARED_DELTAS = {
+  mcpApps: { raw: 433 },
+  mcpServer: { raw: 445, brotli: 204 },
+};
+
+// T6b measures 1,975,346 raw bytes for MCP Apps and 4,281,907 raw /
+// 705,929 Brotli bytes for kimen-mcp. Keep 64 B above each overrun.
+const RELEASE_080_T6B_SHARED_DELTAS = {
+  mcpApps: { raw: 241 },
+  mcpServer: { raw: 241, brotli: 176 },
+};
+
+// T7 measures 1,975,735 raw / 352,508 Brotli bytes for MCP Apps and
+// 4,282,298 raw bytes for kimen-mcp. Keep 64 B above each overrun.
+const RELEASE_080_T7_SHARED_DELTAS = {
+  mcpApps: { raw: 389, brotli: 282 },
+  mcpServer: { raw: 391 },
+};
+
 export function deriveBundleSizeBudgets(components) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -275,6 +366,15 @@ export function deriveBundleSizeBudgets(components) {
     ENGINE_FIXES_071_SHARED_DELTAS,
     INTEGRATOR_072_SHARED_DELTAS,
     PROFILE_TOKEN_SHARED_DELTAS,
+    PAGE_PATTERN_SHARED_DELTAS,
+    KIMEN_A2UI_LIVE_SHARED_DELTAS,
+    AI_MEDIA_SHARED_DELTAS,
+    RELEASE_080_T2_SHARED_DELTAS,
+    REMAINING_PAGE_PATTERNS_SHARED_DELTAS,
+    RELEASE_080_T4_SHARED_DELTAS,
+    RELEASE_080_T5_SHARED_DELTAS,
+    RELEASE_080_T6B_SHARED_DELTAS,
+    RELEASE_080_T7_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

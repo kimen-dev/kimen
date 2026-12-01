@@ -18,6 +18,7 @@ export type {
   A2uiApplyResult,
   A2uiDegradationReport,
   A2uiDiagnostic,
+  A2uiSpecAdapter,
   GuardedRender,
 } from './adapter.js';
 export { createA2uiAdapter } from './adapter.js';
@@ -59,6 +60,7 @@ export {
   ROOT_CONTAINER_TAG,
   SUPPORTED_A2UI_VERSIONS,
 } from './coverage.js';
+export { KIMEN_A2UI_CATALOG_ID, KIMEN_A2UI_V091_CATALOG_ID } from './kimen-wire.js';
 export type {
   A2uiAction,
   A2uiActionMessage,

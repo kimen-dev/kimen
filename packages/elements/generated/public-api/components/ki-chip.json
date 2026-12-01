@@ -17,6 +17,14 @@
         "required": false,
         "type": "boolean"
       },
+      "remove-aria-label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Full accessible name for the remove button. Omit to use removeLabel followed by the chip label.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
       "remove-label": {
         "default": "'Remove'",
         "deprecatedSince": null,
@@ -522,6 +530,14 @@
         "replacement": null,
         "required": false,
         "type": "boolean"
+      },
+      "removeAriaLabel": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Full accessible name for the remove button. Omit to use removeLabel followed by the chip label.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
       },
       "removeLabel": {
         "default": "'Remove'",

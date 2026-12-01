@@ -1,0 +1,50 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  font-family: var(--ki-typography-family-body);
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+[part="frame"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ki-layout-spacing-md);
+  padding: var(--ki-code-padding);
+  border: var(--ki-code-border-width) solid var(--ki-code-border);
+  border-radius: var(--ki-card-radius);
+  background: var(--ki-file-tree-bg);
+  color: var(--ki-file-tree-fg);
+}
+
+[part="files"],
+[part="preview"] {
+  min-inline-size: 0;
+  flex: 1 1 var(--ki-menu-max-block-size);
+  overflow-wrap: anywhere;
+}
+
+[part="preview"] {
+  flex-grow: 2;
+}
+
+header {
+  margin-block-end: var(--ki-layout-spacing-xs);
+  font-size: var(--ki-button-sm-font-size);
+  font-weight: var(--ki-typography-weight-body-semibold);
+}
+
+ki-badge {
+  margin-inline-start: var(--ki-layout-spacing-xs);
+}
+
+.sr {
+  position: absolute;
+  inline-size: var(--ki-typography-visually-hidden-size);
+  block-size: var(--ki-typography-visually-hidden-size);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

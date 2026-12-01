@@ -116,8 +116,8 @@ describe('158 — a table renders as native elements', () => {
     }
   });
 
-  it('S1 the built-in catalog carries the seven table elements at the current catalog schema', () => {
-    expect(catalogData.catalogSchemaVersion).toBe('1.10.0');
+  it('S1 the built-in catalog carries the seven table elements at catalog schema 1.12.0', () => {
+    expect(catalogData.catalogSchemaVersion).toBe('1.12.0');
     for (const tag of TABLE_TAGS) {
       expect(NATIVE_PRIMITIVE_TAGS).toContain(tag);
       const entry = catalogData.components[tag];

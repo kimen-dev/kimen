@@ -9,6 +9,7 @@
  */
 import type { ValidationReport } from '@kimen/catalog';
 
+import { normalizeBlock } from './blocks.js';
 import { isRecord } from './issues.js';
 
 /**
@@ -22,6 +23,43 @@ import { isRecord } from './issues.js';
  */
 function cloneRecord(): Record<string, unknown> {
   return Object.create(null) as Record<string, unknown>;
+}
+
+const channelOptions = new Set(['aggregate', 'title', 'zero', 'format']);
+const numberOptions = new Set([
+  'style',
+  'currency',
+  'unit',
+  'notation',
+  'minimumFractionDigits',
+  'maximumFractionDigits',
+]);
+const dateOptions = new Set(['dateStyle', 'timeStyle', 'timeZone']);
+
+function channelPlaceholders(value: unknown): unknown {
+  if (!isRecord(value)) return value;
+  const formatOptions =
+    value['type'] === 'temporal'
+      ? dateOptions
+      : value['type'] === 'quantitative'
+        ? numberOptions
+        : undefined;
+  const clean = cloneRecord();
+  for (const [name, field] of Object.entries(value)) {
+    if (field === null && channelOptions.has(name)) continue;
+    clean[name] =
+      name === 'format' && isRecord(field) && formatOptions
+        ? Object.assign(
+            cloneRecord(),
+            Object.fromEntries(
+              Object.entries(field).filter(
+                ([option, setting]) => setting !== null || !formatOptions.has(option),
+              ),
+            ),
+          )
+        : field;
+  }
+  return clean;
 }
 
 /**
@@ -41,6 +79,10 @@ function normalizeTree(root: unknown): unknown {
     const source = siblings[index];
     if (!isRecord(source) || seen.has(source)) continue;
     seen.add(source);
+    if (Object.hasOwn(source, 'block')) {
+      siblings[index] = normalizeBlock(source);
+      continue;
+    }
     const clean = cloneRecord();
     siblings[index] = clean;
     for (const [key, value] of Object.entries(source)) {
@@ -54,7 +96,18 @@ function normalizeTree(root: unknown): unknown {
         const fields = Object.entries(value);
         const present = fields.filter(([, field]) => field !== null);
         if (present.length > 0 || (key === 'action' && fields.length === 0)) {
-          clean[key] = Object.assign(cloneRecord(), Object.fromEntries(present));
+          const chartChannels = key === 'props' && source['component'] === 'ki-chart';
+          clean[key] = Object.assign(
+            cloneRecord(),
+            Object.fromEntries(
+              chartChannels
+                ? present.map(([name, value]) => [
+                    name,
+                    name === 'x' || name === 'y' ? channelPlaceholders(value) : value,
+                  ])
+                : present,
+            ),
+          );
         }
         continue;
       }

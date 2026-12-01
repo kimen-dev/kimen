@@ -5,6 +5,8 @@
 // so the same assertion holds for all 29 components without knowing their
 // internals or their token names.
 
+import { settleFrames } from './visual/fixtures';
+
 interface Rgba {
   a: number;
   b: number;
@@ -24,7 +26,7 @@ function deepElements(root: Element): HTMLElement[] {
     for (const child of node.shadowRoot?.children ?? []) {
       walk(child);
     }
-    for (const child of node.children) {
+    for (let child = node.firstElementChild; child !== null; child = child.nextElementSibling) {
       walk(child);
     }
   };
@@ -195,17 +197,19 @@ function describe(element: Element): string {
 }
 
 function measure(
-  styled: HTMLElement,
+  styled: Element,
   color: string,
   text: string,
   kind: TextMeasurement['kind'],
+  svgGround?: string,
 ): TextMeasurement {
   const style = getComputedStyle(styled);
   const foreground = parseColor(color);
   const opacity = opacityOf(styled);
-  const ratios = backdrops(styled).map((backdrop) =>
-    contrast(over(foreground, backdrop, opacity), backdrop),
-  );
+  const ratios = backdrops(styled).map((backdrop) => {
+    const ground = svgGround === undefined ? backdrop : over(parseColor(svgGround), backdrop);
+    return contrast(over(foreground, ground, opacity), ground);
+  });
   const size = Number.parseFloat(style.fontSize);
   const weight = Number(style.fontWeight);
   const large = size >= 24 || (size >= 18.66 && weight >= 700);
@@ -216,6 +220,21 @@ function measure(
     text: text.trim().slice(0, 32),
     where: describe(styled),
   };
+}
+
+/** SVG text gets its visible ink from fill, independently of CSS color. */
+export function svgTextMeasurement(element: SVGTextElement): TextMeasurement {
+  const style = getComputedStyle(element);
+  let ground: string | undefined;
+  const root = element.getRootNode();
+  if (root instanceof ShadowRoot && root.host.localName === 'ki-diagram') {
+    const shape = element.parentElement?.querySelector(':scope > :is(rect, polygon, circle)');
+    if (element.matches('.node-label') && shape) ground = getComputedStyle(shape).fill;
+    if (element.matches('.edge-label') && Number.parseFloat(style.strokeWidth) > 0) {
+      ground = style.stroke;
+    }
+  }
+  return measure(element, style.fill, element.textContent, 'text', ground);
 }
 
 /**
@@ -240,7 +259,11 @@ export function textMeasurements(
         continue;
       }
       seen.add(styled);
-      measurements.push(measure(styled, getComputedStyle(styled).color, node.data, 'text'));
+      measurements.push(
+        styled instanceof SVGTextElement
+          ? svgTextMeasurement(styled)
+          : measure(styled, getComputedStyle(styled).color, node.data, 'text'),
+      );
     }
     if (
       (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) &&
@@ -268,38 +291,65 @@ export function textMeasurements(
  * stale: once such a node renders after a live switch, it paints exactly as
  * in a fresh mount. Whether a node renders must still match.
  */
-export function fingerprint(root: Element): string[] {
-  return deepElements(root).map((element) => {
-    if (!element.checkVisibility()) {
-      return `${element.localName} | unrendered`;
+export async function fingerprint(root: Element): Promise<string[]> {
+  const elements = deepElements(root);
+  // Activity indicators can keep moving in reduced motion. Compare them
+  // at one phase so a rotating square does not look like stale geometry.
+  const cycles = elements
+    .flatMap((element) => element.getAnimations())
+    .filter((motion) => motion.effect?.getTiming().iterations === Infinity)
+    .map((motion) => ({
+      motion,
+      time: motion.currentTime,
+      running: motion.playState === 'running',
+    }));
+  if (cycles.length === 0) return elements.map(fingerprintElement);
+
+  try {
+    for (const { motion } of cycles) motion.pause();
+    await Promise.all(cycles.map(({ motion }) => motion.ready));
+    for (const { motion } of cycles) motion.currentTime = 0;
+    // Let WebKit apply the fixed transform before reading the bounding box.
+    await settleFrames(2);
+    return elements.map(fingerprintElement);
+  } finally {
+    for (const { motion, time, running } of cycles) {
+      if (time !== null) motion.currentTime = time;
+      if (running) motion.play();
     }
-    const style = getComputedStyle(element);
-    const box = element.getBoundingClientRect();
-    const half = (value: number): number => Math.round(value * 2) / 2;
-    return [
-      element.localName,
-      half(box.x),
-      half(box.y),
-      half(box.width),
-      half(box.height),
-      style.color,
-      style.backgroundColor,
-      style.backgroundImage,
-      style.borderTopColor,
-      style.borderBottomColor,
-      style.borderTopWidth,
-      style.boxShadow,
-      style.outlineColor,
-      style.fill,
-      style.stroke,
-      style.opacity,
-      style.borderTopLeftRadius,
-      style.fontFamily,
-      style.fontSize,
-      style.fontWeight,
-      style.lineHeight,
-    ].join(' | ');
-  });
+  }
+}
+
+function fingerprintElement(element: Element): string {
+  if (!element.checkVisibility()) {
+    return `${element.localName} | unrendered`;
+  }
+  const style = getComputedStyle(element);
+  const box = element.getBoundingClientRect();
+  const half = (value: number): number => Math.round(value * 2) / 2;
+  return [
+    element.localName,
+    half(box.x),
+    half(box.y),
+    half(box.width),
+    half(box.height),
+    style.color,
+    style.backgroundColor,
+    style.backgroundImage,
+    style.borderTopColor,
+    style.borderBottomColor,
+    style.borderTopWidth,
+    style.boxShadow,
+    style.outlineColor,
+    style.fill,
+    style.stroke,
+    style.opacity,
+    style.borderTopLeftRadius,
+    style.fontFamily,
+    style.fontSize,
+    style.fontWeight,
+    style.lineHeight,
+  ].join(' | ');
 }
 
 /** The first few nodes whose fingerprint differs, for a readable failure. */

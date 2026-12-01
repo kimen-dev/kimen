@@ -1,0 +1,39 @@
+---
+title: ki-calendar
+description: Browse scheduled events in month, week and day views.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Use Gregorian ISO dates. All-day events use a date alone. Timed events accept local wall time or an explicit offset, and the calendar displays times in the viewer's time zone. End dates and times are exclusive. Set the JavaScript `events` property or declare `ki-calendar-event` children.
+
+The calendar starts weeks according to `locale`. Override the start with `first-day-of-week` from 0 for Sunday to 6 for Saturday. Arrow keys move between days. Home and End go to the ends of the week. Page Up and Page Down move by the visible period. The grid has one Tab stop. Enter or F2 enters a day’s event actions. Up and Down move between actions, including the overflow control. Escape returns focus to the day. Event actions show the time and calendar name. Use `continues-label` and `continues-until-label` to localize events that continue to another day.
+
+Use `ki-range-change` to load a visible interval. It reports inclusive `start` and exclusive `end` dates. `ki-event-activate` reports the selected event ID.
+
+<Demo code={`<ki-calendar date="2026-11-18" view="month" locale="en-GB">
+  <ki-calendar-event event-id="review" heading="Design review" start="2026-11-18T14:30" calendar="Design"></ki-calendar-event>
+  <ki-calendar-event event-id="deploy" heading="Deploy window" start="2026-11-18T15:00" calendar="Engineering"></ki-calendar-event>
+  <ki-calendar-event event-id="retro" heading="Sprint retrospective" start="2026-11-18T16:00" calendar="Team"></ki-calendar-event>
+  <ki-calendar-event event-id="offsite" heading="Offsite" start="2026-11-24" end="2026-11-26" calendar="Team"></ki-calendar-event>
+</ki-calendar>`} />
+
+## Example
+
+```html
+<ki-calendar date="2026-11-18" view="month" locale="en-GB">
+  <ki-calendar-event event-id="review" heading="Design review" start="2026-11-18T14:30" calendar="Design"></ki-calendar-event>
+  <ki-calendar-event event-id="deploy" heading="Deploy window" start="2026-11-18T15:00" calendar="Engineering"></ki-calendar-event>
+  <ki-calendar-event event-id="retro" heading="Sprint retrospective" start="2026-11-18T16:00" calendar="Team"></ki-calendar-event>
+  <ki-calendar-event event-id="offsite" heading="Offsite" start="2026-11-24" end="2026-11-26" calendar="Team"></ki-calendar-event>
+</ki-calendar>
+```
+
+## API reference
+
+<CemApi tag="ki-calendar" />
+
+## Workshop
+
+[Open ki-calendar in Storybook](/storybook/?path=/docs/docs-components-ki-calendar--docs)

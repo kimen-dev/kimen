@@ -1,0 +1,38 @@
+{
+  "ki": {
+    "color-picker": {
+      "trigger-border": {
+        "$value": "{ki.select.rest.border}",
+        "$description": "Colour field outline."
+      },
+      "gap": {
+        "$value": "{ki.layout.spacing.xl}",
+        "$description": "Colour editor spacing."
+      },
+      "editor-width": {
+        "$value": "{ki.popover.max-width}",
+        "$description": "Colour editor width."
+      },
+      "area-block-size": {
+        "$value": "{ki.scale-control.vertical-length}",
+        "$description": "Colour area height."
+      },
+      "swatch-size": {
+        "$value": "{ki.layout.spacing.7xl}",
+        "$description": "Palette tile size."
+      },
+      "thumb-radius": {
+        "$value": "{ki.switch.thumb-radius}",
+        "$description": "Hue grip corners."
+      },
+      "black": {
+        "$value": "{ki.surface.black}",
+        "$description": "Opaque black for the colour area."
+      },
+      "white": {
+        "$value": "{ki.surface.white}",
+        "$description": "Opaque white for the colour area."
+      }
+    }
+  }
+}

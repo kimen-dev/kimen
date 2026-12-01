@@ -1,0 +1,18 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "bf9819b92445974393f4e797ba0c67f04627c52690b351c6b3b08659772e2c84",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "4e3a884e315bed0cbb83faef8c2b1c1470e5985bd69b2ad504fe547e792c1a5a",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "3a4968686acc3f28377857024631e0d0d53e41fc979ab8cabc08267b5e4ba027",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "8dc9a37f73db103f1cad64f870c33afc7de18ca281599dac74e05307b90360e0"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Compose application shell and filter bar loader declarations with the data table additions.",
+  "release": "major",
+  "schemaVersion": 2
+}

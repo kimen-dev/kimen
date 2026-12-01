@@ -1,0 +1,15 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-meter/cssProperties/--ki-typography-line-height-heading-1": "b4efa9868d12d24ac5f5d59faf5d95a0be726699bcc4fa6fa862e109839cf8c4"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Use the existing heading line-height token to keep gauge values readable.",
+  "release": "minor",
+  "schemaVersion": 2
+}

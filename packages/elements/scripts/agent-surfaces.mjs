@@ -12,6 +12,17 @@ export function normalizeDocs(docs, options = {}) {
   const normalized = JSON.parse(JSON.stringify(docs));
   delete normalized.timestamp;
 
+  // The compiler inserts type references in discovery order. Canonicalize
+  // the dictionary so a clean build and an incremental build emit the same bytes.
+  const typeLibrary = normalized.typeLibrary;
+  if (typeLibrary) {
+    normalized.typeLibrary = Object.fromEntries(
+      Object.keys(typeLibrary)
+        .sort()
+        .map((key) => [key, typeLibrary[key]]),
+    );
+  }
+
   for (const component of normalized.components ?? []) {
     for (const key of ['filePath', 'dirPath', 'readmePath', 'usagesDir']) {
       if (component[key]) {
@@ -190,6 +201,8 @@ export function buildManifest(docs, inputs = {}) {
               default: prop.default,
               description: prop.docs ?? '',
               required: requiredFlag(prop),
+              catalogExclude:
+                prop.docsTags?.some((tag) => tag.name === 'catalogExclude') || undefined,
               catalogRequired:
                 prop.docsTags?.some((tag) => tag.name === 'catalogRequired') || undefined,
               deprecatedValues: deprecatedValues(prop),
@@ -209,6 +222,11 @@ export function buildManifest(docs, inputs = {}) {
               attribute: prop.attr,
               reflects: Boolean(prop.reflectToAttr),
               required: requiredFlag(prop),
+              catalogRequired:
+                prop.docsTags?.some((tag) => tag.name === 'catalogRequired') || undefined,
+              catalogStructured: prop.docsTags
+                ?.find((tag) => tag.name === 'catalogStructured')
+                ?.text.trim(),
               deprecatedValues: deprecatedValues(prop),
               ...numericBounds(prop),
               format: propFormat(prop),
@@ -329,8 +347,9 @@ export function buildLlmsTxt(docs, pkg, preamble, inputs = {}) {
  * anything. A test holds both committed indexes to it.
  */
 // Raised from 16 KiB on 2026-11-20 when document 2 roughly doubled the component
-// count (approved to publish): about six thousand tokens still fit an agent's first read.
-export const LLMS_INDEX_MAX_BYTES = 24_576;
+// count (approved to publish). The 0.8.0 train adds 52 element links.
+// The integrated root index measures 27,442 bytes and keeps the full notes.
+export const LLMS_INDEX_MAX_BYTES = 28_672;
 
 // The names the indexes link. They are part of the published contract: the
 // package ships the documents at these paths and the site serves them, with

@@ -1,0 +1,76 @@
+{
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  },
+  "tokenDependencies": [
+    "ki-button",
+    "ki-chip",
+    "ki-chip-group",
+    "ki-menu",
+    "ki-menu-item",
+    "ki-option",
+    "ki-segment",
+    "ki-segmented-control",
+    "ki-select"
+  ],
+  "catalog": true,
+  "catalogAction": "ki-filter-change",
+  "catalogActionDetails": {
+    "ki-filter-change": {
+      "value": {
+        "type": "filter-state"
+      }
+    }
+  },
+  "sizeBudget": {
+    "marginal": {
+      "brotli": 33857
+    },
+    "worstCase": {
+      "brotli": 40804
+    },
+    "mcpApps": {
+      "raw": 12337,
+      "gzip": 3313,
+      "brotli": 2873
+    },
+    "mcpAppsData": {
+      "raw": 815,
+      "gzip": 202,
+      "brotli": 160
+    },
+    "mcpAppsForm": {
+      "raw": 815,
+      "gzip": 197,
+      "brotli": 61
+    },
+    "mcpServer": {
+      "raw": 16412,
+      "gzip": 3914,
+      "brotli": 3354
+    },
+    "genuiHost": {
+      "raw": 1637,
+      "gzip": 299,
+      "brotli": 295
+    },
+    "tokenStylesheets": {
+      "onmars": 21,
+      "material3": 14
+    },
+    "pages": {
+      "button": 6,
+      "tenComponents": 8
+    },
+    "fullSheetPages": {
+      "button": 37,
+      "tenComponents": 39
+    },
+    "tokenTagSheet": {
+      "brotli": 1705
+    }
+  }
+}

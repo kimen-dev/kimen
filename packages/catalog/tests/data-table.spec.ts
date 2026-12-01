@@ -10,6 +10,68 @@ const props = {
   selectable: true,
 };
 
+const serverQuery = {
+  q: 'billing',
+  filters: ['Healthy'],
+  sort: { key: 'name', direction: 'descending' },
+  page: 2,
+};
+
+function reportServerQuery(detail: unknown) {
+  const surface = document.createElement('main');
+  const onAction = vi.fn<(event: ActionEvent) => void>();
+  const root = {
+    component: 'ki-data-table',
+    props: { ...props, server: true },
+    action: { 'ki-query-change': 'query' },
+  };
+  expect(renderUiSpec({ version: 1, root, actions: ['query'] }, { surface, onAction }).ok).toBe(
+    true,
+  );
+  surface
+    .querySelector('ki-data-table')
+    ?.dispatchEvent(new CustomEvent('ki-query-change', { detail }));
+  return onAction;
+}
+
+it('S16 forwards the complete server query through its declared action', () => {
+  const detail = {
+    ...serverQuery,
+    filters: [...serverQuery.filters],
+    sort: { ...serverQuery.sort, rows: ['ignored'] },
+    rows: ['ignored'],
+  };
+  const onAction = reportServerQuery(detail);
+  detail.filters.push('later');
+  detail.sort.key = 'later';
+  expect(onAction.mock.calls.map(([event]) => [event.action, event.data, event.detail])).toEqual([
+    ['query', serverQuery, serverQuery],
+  ]);
+});
+
+it('S16 preserves the cleared server query', () => {
+  const query = { q: '', filters: [], sort: null, page: 1 };
+  expect(reportServerQuery(query)).toHaveBeenCalledWith(
+    expect.objectContaining({ action: 'query', data: query, detail: query }),
+  );
+});
+
+it.each([
+  ['overlong search', { q: 'x'.repeat(1_025) }],
+  ['overlong filter', { filters: ['x'.repeat(129)] }],
+  ['too many filters', { filters: Array.from({ length: 101 }, () => 'Healthy') }],
+  ['a query beyond the relay cap', { filters: Array.from({ length: 70 }, () => 'x'.repeat(128)) }],
+  ['overlong sort key', { sort: { ...serverQuery.sort, key: 'x'.repeat(129) } }],
+  ['inherited sort key', { sort: Object.create(serverQuery.sort) as object }],
+  ['unknown sort direction', { sort: { ...serverQuery.sort, direction: 'sideways' } }],
+  ['nonfinite page', { page: Infinity }],
+  ['unsafe page', { page: Number.MAX_SAFE_INTEGER + 1 }],
+  ['fractional page', { page: 1.5 }],
+  ['zero page', { page: 0 }],
+])('S19 withholds a server query with %s', (_name, invalid) => {
+  expect(reportServerQuery({ ...serverQuery, ...invalid })).not.toHaveBeenCalled();
+});
+
 it('S16 renders JSON data props and reports only explicitly bound selection and activation', () => {
   const surface = document.createElement('main');
   const onAction = vi.fn<(event: ActionEvent) => void>();

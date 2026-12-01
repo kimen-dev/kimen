@@ -11,13 +11,44 @@
  * renders untrusted specs into the DOM through this same catalog.
  */
 import { catalogStructure } from './generated/catalog-structure.js';
+import { deepFreeze } from './register.js';
+import type { CatalogEntry, ValidationIssue } from './validate.js';
+import { toPlainData } from './validate.js';
+
+/** Looks up a built-in component's structural contract without loading authoring guidance. */
+export function getCatalogEntry(tag: string): CatalogEntry | undefined {
+  return Object.hasOwn(catalogStructure.components, tag)
+    ? deepFreeze(catalogStructure.components[tag])
+    : undefined;
+}
+
+/** Applies the spec purity wall to a data envelope before a protocol adapter reads it. */
+export function snapshotUiData(
+  input: unknown,
+  maxBytes?: number,
+  inertData?: Readonly<Record<string, string>>,
+): { data: unknown; issues: readonly ValidationIssue[] } {
+  return toPlainData(input, maxBytes, {
+    root: 'spec',
+    surface: 'a UI spec',
+    ...(inertData === undefined ? {} : { inertData }),
+  });
+}
 
 export type {
   ActionData,
   ActionDetailField,
   ActionDetails,
   ActionScalar,
+  ActionScalarValue,
+  ScalarDetailField,
 } from './action-detail.js';
+export {
+  type BlockDescription,
+  type BlockSummary,
+  getBlock,
+  listBlocks,
+} from './blocks/registry.js';
 export { catalogData } from './generated/catalog.js';
 export {
   createLiveSurface,
@@ -37,7 +68,7 @@ export {
   type LiveSurfaceOptions,
   type LiveTextOp,
 } from './live.js';
-export { NATIVE_PRIMITIVE_TAGS } from './primitives.js';
+export { contentModelViolation, NATIVE_PRIMITIVE_TAGS, textViolation } from './primitives.js';
 export {
   type CatalogCreationOptions,
   type CatalogCreationResult,
@@ -52,6 +83,7 @@ export {
   DEFAULT_RENDER_BUDGETS,
   type PreflightOptions,
   preflightUiSpec,
+  prepareUiSpec,
   type RenderBudgets,
   type RenderDiagnostic,
   type RenderOptions,
@@ -74,6 +106,7 @@ export {
   type ValidationContext,
   type ValidationIssue,
   type ValidationReport,
+  validateCatalogProp,
   validateUiSpec,
 } from './validate.js';
 
@@ -83,3 +116,14 @@ export {
  * version the catalog derives from travels in `catalogData.elementsVersion`.
  */
 export const CATALOG_SCHEMA_VERSION: string = catalogStructure.catalogSchemaVersion;
+
+export {
+  chartPlotContracts,
+  chartPlotProfile,
+  isChartPlotField,
+  chartPropSchema,
+  type ChartPlotContract,
+  type ChartPlotProfile,
+  type ChartPropKind,
+  type ChartPropShape,
+} from './chart-props.js';

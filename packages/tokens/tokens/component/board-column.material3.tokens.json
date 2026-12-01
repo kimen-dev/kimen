@@ -1,0 +1,18 @@
+{
+  "ki": {
+    "board-column": {
+      "bg": {
+        "$value": "{ki.card.filled-bg}",
+        "$description": "Lane surface."
+      },
+      "fg": {
+        "$value": "{ki.card.filled-fg}",
+        "$description": "Lane text."
+      },
+      "padding": {
+        "$value": "{ki.space.md}",
+        "$description": "Lane inset."
+      }
+    }
+  }
+}

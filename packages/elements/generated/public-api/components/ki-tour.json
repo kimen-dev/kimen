@@ -1,0 +1,492 @@
+{
+  "component": {
+    "attributes": {
+      "back-label": {
+        "default": "'Back'",
+        "deprecatedSince": null,
+        "description": "Label for the previous-step action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "current": {
+        "default": "0",
+        "deprecatedSince": null,
+        "description": "Current zero-based index in the authored steps.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "finish-label": {
+        "default": "'Finish'",
+        "deprecatedSince": null,
+        "description": "Label for the final-step action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "indicator-label": {
+        "default": "'Tour progress'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the progress graphic.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "next-label": {
+        "default": "'Next'",
+        "deprecatedSince": null,
+        "description": "Label for the next-step action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "open": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Whether the tour is active. Opening with no available target ends it.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "progress-label": {
+        "default": "'Step {step} of {total}'",
+        "deprecatedSince": null,
+        "description": "Visible step count. The component replaces {step} and {total}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "skip-label": {
+        "default": "'Skip tour'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the skip button.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "value": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "ID selected by the last navigation, or the reason the tour last ended.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-button-sm-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for sm buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-3xl": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The 3xl spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-md": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The md spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-popover-arrow-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Side length of an anchored surface pointer before rotation.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-popover-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Popover outline colour.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-popover-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Outline thickness for a small anchored surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-popover-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Space between a floating surface and its trigger.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-popover-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for a small anchored surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-popover-shadow": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Popover elevation.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-med-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text med em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-tour-panel-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Step panel fill.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-tour-panel-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Step panel text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-tour-panel-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Step panel width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-tour-spotlight-ring": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ring around the current target.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-para": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height para.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-caption-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-title-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size title 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-semibold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body semibold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "A non-modal tour of features anchored to controls on the page.",
+    "events": {
+      "ki-step-change": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Reports a successful user navigation to another target.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiTourStepChangeDetail>"
+      },
+      "ki-tour-end": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Reports completion, dismissal, or loss of the targets. Can fire without a gesture.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiTourEndDetail>"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "actions": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Navigation and completion actions.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "arrow": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pointer toward the active target.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Instructions for the current step.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "heading": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Heading of the current step.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "panel": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Non-modal step popover.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "progress": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Step indicator and progress label.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "spotlight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Focus ring drawn around the active target.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "backLabel": {
+        "default": "'Back'",
+        "deprecatedSince": null,
+        "description": "Label for the previous-step action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "current": {
+        "default": "0",
+        "deprecatedSince": null,
+        "description": "Current zero-based index in the authored steps.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "finishLabel": {
+        "default": "'Finish'",
+        "deprecatedSince": null,
+        "description": "Label for the final-step action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "indicatorLabel": {
+        "default": "'Tour progress'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the progress graphic.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "nextLabel": {
+        "default": "'Next'",
+        "deprecatedSince": null,
+        "description": "Label for the next-step action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "open": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Whether the tour is active. Opening with no available target ends it.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "progressLabel": {
+        "default": "'Step {step} of {total}'",
+        "deprecatedSince": null,
+        "description": "Visible step count. The component replaces {step} and {total}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "skipLabel": {
+        "default": "'Skip tour'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the skip button.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "steps": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Application-provided steps. Omit to use direct ki-tour-step children.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly KiTourEntry[] | undefined"
+      },
+      "value": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "ID selected by the last navigation, or the reason the tour last ended.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "ki-tour-step declarations when the steps property is omitted.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-tour.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-tour.d.ts",
+    "symbols": {
+      "KiTour": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiTour extends Components.KiTour, HTMLElement {\n}\nexport const KiTour: {\n    prototype: KiTour;\n    new (): KiTour;\n};"
+      },
+      "KiTourEndDetail": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface KiTourEndDetail {\n    reason: 'finish' | 'skip' | 'escape' | 'unavailable';\n    current: number;\n}"
+      },
+      "KiTourEntry": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface KiTourEntry {\n    target: string;\n    heading: string;\n    body: string;\n}"
+      },
+      "KiTourStepChangeDetail": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface KiTourStepChangeDetail {\n    current: number;\n    target: string;\n}"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-tour.js"
+  }
+}

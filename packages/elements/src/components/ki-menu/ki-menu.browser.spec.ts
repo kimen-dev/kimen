@@ -3,12 +3,15 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
+import { expectFocused } from '../../../browser-tests/release-focus';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement as defineButton } from '../../../dist/components/ki-button.js';
 import { defineCustomElement as defineDivider } from '../../../dist/components/ki-divider.js';
 import { defineCustomElement as defineGroup } from '../../../dist/components/ki-menu-group.js';
 import { defineCustomElement as defineItem } from '../../../dist/components/ki-menu-item.js';
 import { defineCustomElement as defineMenu } from '../../../dist/components/ki-menu.js';
+
+import { defineCustomElement as defineOverlay0 } from '../../../dist/components/ki-command-palette.js';
 
 const style = document.createElement('style');
 const fixture = document.createElement('main');
@@ -24,6 +27,7 @@ const browserCommands = commands as unknown as {
 };
 
 beforeAll(() => {
+  defineOverlay0();
   defineButton();
   defineDivider();
   defineGroup();
@@ -263,7 +267,7 @@ it('S20 Tab reaches the localized clear control and Enter clears the filter', as
   await userEvent.tab();
   await userEvent.tab();
   await expectClosed(menu);
-  await expect.element(page.getByRole('textbox', { name: 'After' })).toHaveFocus();
+  await expectFocused(page.getByRole('textbox', { name: 'After' }));
 });
 
 it('S20 a Tab typed in the same burst as the query reaches the clear control', async () => {
@@ -561,4 +565,22 @@ it('S18 the menu themes action, shortcut, filter and group label backgrounds', a
   } finally {
     await browserCommands.emulateReducedMotion(null);
   }
+});
+
+it('lets the higher surface own dismissal and keeps the lower surface usable', async () => {
+  mount();
+  fixture.insertAdjacentHTML('beforeend', '<ki-command-palette></ki-command-palette>');
+  const palette = fixture.querySelector('ki-command-palette');
+  if (!palette) throw new Error('Missing palette fixture');
+  await palette.setGlobalShortcut();
+  await openMenu();
+  await expectFocused(action('Rename'));
+  const apple = /Mac|iPhone|iPad|iPod/.test(navigator.platform);
+  await userEvent.keyboard(apple ? '{Meta>}k{/Meta}' : '{Control>}k{/Control}');
+  const dialog = page.getByRole('dialog', { name: 'Command palette' });
+  await expect.element(dialog).toBeVisible();
+  await page.getByRole('button', { name: 'Close, Esc', exact: true }).click();
+  await expectFocused(action('Rename'));
+  await userEvent.keyboard('{Escape}');
+  await expect.element(popup()).not.toBeInTheDocument();
 });

@@ -74,10 +74,12 @@ The binary takes no arguments.
 
 | Tool | Use it to | Answer |
 | --- | --- | --- |
+| `kimen_list_blocks` | choose a page pattern | block IDs and usage guidance |
+| `kimen_get_block` | fill a block | `{ id }` → a closed slot schema and a validated example |
 | `kimen_list_components` | choose components | every catalog component with its description and when to use it, and when not |
 | `kimen_describe_component` | write a node for one component | `{ tag }` → its props (types, allowed values, defaults, required), slots, events, `--ki-*` tokens and parts; the text is the emitter's authoring block for it |
 | `kimen_validate_spec` | draft and correct a spec | `{ spec }` → `{ ok, issueCount, issues[] }`, each issue `{ code, path, message, value? }`; at most 50 issues listed, values cut to 256 characters |
-| `kimen_render_spec` | show the spec to the person | `{ spec }` → the MCP Apps surface result and a text outline; an invalid spec is never rendered, the issues come back instead |
+| `kimen_render_spec` | show the spec to the person | `{ spec }` → the MCP Apps surface result, a text outline and static inline charts for plain MCP clients. Invalid specs return issues |
 | `kimen_surface_action` | — (app-only) | the surface's declared actions (with the node `id` and page `revision` the surface adds, accepted and ignored); acknowledged only when a surface rendered on the same connection declared them; each acknowledgment asks the surface to relay the action to the model |
 
 `spec` is a UI spec object, or the same JSON as text. The catalog, the

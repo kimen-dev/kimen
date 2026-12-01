@@ -17,7 +17,7 @@ const DEFAULT_MANY = '{count} sources';
  * @part disclosure - Native expandable section.
  * @part summary - Disclosure control with the localized source count.
  * @part list - Ordered list of sources.
- * @part source - Source card link.
+ * @part source - Source card with a link or a local excerpt.
  * @part number - Source order marker inside the card.
  * @part title - Visible title of the link.
  * @part domain - Hostname derived from the link destination.
@@ -90,7 +90,7 @@ export class KiSources {
     const disclosure = this.disclosure;
     const target =
       this.sources.find((source) => source.id === id)?.authored?.anchor ??
-      disclosure?.querySelector<HTMLAnchorElement>(`[data-source-id="${CSS.escape(id)}"]`);
+      disclosure?.querySelector<HTMLElement>(`[data-source-id="${CSS.escape(id)}"]`);
     if (!disclosure || !target || this.host.hidden) {
       return false;
     }
@@ -126,6 +126,7 @@ export class KiSources {
         {source.number}
       </span>
     );
+    const Card = source.href === undefined ? 'div' : 'a';
     const descriptionId = `details-${String(source.number)}`;
     const description = (
       <span class="description">
@@ -133,7 +134,7 @@ export class KiSources {
           {source.authored ? <slot name={`source-${source.id}`} /> : source.title}
         </span>
         <span class="details" id={descriptionId} aria-hidden={source.authored ? undefined : 'true'}>
-          <span part="domain">{source.domain}</span>
+          {source.domain !== undefined && <span part="domain">{source.domain}</span>}
           {source.snippet && <span part="snippet">{source.snippet}</span>}
         </span>
       </span>
@@ -146,16 +147,17 @@ export class KiSources {
             {description}
           </div>
         ) : (
-          <a
+          <Card
             part="source"
+            {...(source.href === undefined
+              ? { role: 'group', 'aria-label': source.title, tabIndex: -1 }
+              : { href: source.href, tabIndex: 0 })}
             data-source-id={source.id}
-            href={source.href}
             aria-describedby={descriptionId}
-            tabIndex={0}
           >
             {number}
             {description}
-          </a>
+          </Card>
         )}
       </li>
     );

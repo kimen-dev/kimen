@@ -13,6 +13,7 @@ import {
 } from '@stencil/core';
 
 import { resolveOverlayAnchor, setOverlayOpen } from '../../utils/anchored-overlay';
+import { watchOverlayDismissal } from '../../utils/overlay-dismissal';
 import { resolveOverlayPosition } from '../../utils/anchored-overlay-position';
 import { getVerticalKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
 import { focusThroughShadow, shadowFocusTarget } from '../../utils/shadow-focus';
@@ -92,6 +93,7 @@ export class KiMenu {
   private triggerEvents?: AbortController;
   private anchorObserver?: MutationObserver;
   private itemObserver: MutationObserver | undefined;
+  private stopDismissal: (() => void) | undefined;
   private popupEvents: AbortController | undefined;
   private resize: ResizeObserver | undefined;
   private restoreTrigger: (() => void) | undefined;
@@ -264,10 +266,6 @@ export class KiMenu {
         if (this.open && intent === 'activate') this.close(true);
         else this.openAt(intent === 'previous' ? 'last' : 'first');
       }
-    } else if (this.open && intent === 'close') {
-      event.preventDefault();
-      event.stopPropagation();
-      this.close(true);
     }
   };
 
@@ -297,6 +295,13 @@ export class KiMenu {
     });
     this.shown = true;
     this.refreshItems();
+    this.stopDismissal = watchOverlayDismissal(this.panel, this.trigger, {
+      outsidePointer: true,
+      escape: true,
+      onDismiss: (reason) => {
+        this.close(reason === 'escape');
+      },
+    });
     setOverlayOpen(this.panel, true);
     this.position();
 
@@ -304,12 +309,8 @@ export class KiMenu {
     const signal = this.popupEvents.signal;
     const root = this.host.getRootNode();
     const doc = this.host.ownerDocument;
-    doc.addEventListener('pointerdown', this.onOutsidePointer, { signal });
     if (root instanceof ShadowRoot) {
       root.addEventListener('scroll', this.position, { signal, capture: true });
-      if (root.mode === 'closed') {
-        root.addEventListener('pointerdown', this.onOutsidePointer, { signal });
-      }
     }
     doc.defaultView?.addEventListener('resize', this.position, { signal });
     doc.defaultView?.addEventListener('scroll', this.position, { signal, capture: true });
@@ -331,23 +332,6 @@ export class KiMenu {
     else this.list?.removeAttribute('aria-label');
   }
 
-  private onOutsidePointer = (event: globalThis.Event): void => {
-    const path = event.composedPath();
-    if (!this.trigger || !this.panel || path.includes(this.trigger) || path.includes(this.panel)) {
-      return;
-    }
-    const root = this.host.getRootNode();
-    if (
-      event.currentTarget === this.host.ownerDocument &&
-      root instanceof ShadowRoot &&
-      root.mode === 'closed' &&
-      path.includes(root.host)
-    ) {
-      return;
-    }
-    this.close();
-  };
-
   private position = (): void => {
     const { trigger, panel } = this;
     const view = this.host.ownerDocument.defaultView;
@@ -367,6 +351,8 @@ export class KiMenu {
   private hide(): void {
     if (!this.shown) return;
     this.shown = false;
+    this.stopDismissal?.();
+    this.stopDismissal = undefined;
     setOverlayOpen(this.panel, false);
     this.popupEvents?.abort();
     this.resize?.disconnect();
@@ -446,12 +432,6 @@ export class KiMenu {
       return;
     }
     const intent = getVerticalKeyboardIntent(event.key);
-    if (intent === 'close') {
-      event.preventDefault();
-      event.stopPropagation();
-      this.close(true);
-      return;
-    }
     const fromFilter = this.filter !== undefined && path.includes(this.filter);
     const fromFilterControls =
       !!this.filter?.parentElement && path.includes(this.filter.parentElement);

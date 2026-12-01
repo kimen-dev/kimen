@@ -1,0 +1,786 @@
+{
+  "component": {
+    "attributes": {
+      "all-label": {
+        "default": "'All'",
+        "deprecatedSince": null,
+        "description": "Visible name of the all filter.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "empty-label": {
+        "default": "'No notifications.'",
+        "deprecatedSince": null,
+        "description": "Text shown when the selected filter has no matches.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "filter": {
+        "default": "'all'",
+        "deprecatedSince": null,
+        "description": "Active notification filter.",
+        "replacement": null,
+        "required": false,
+        "type": "\"all\" | \"mentions\" | \"unread\""
+      },
+      "filter-label": {
+        "default": "'Show notifications'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the filter controls.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "for": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "ID of an external trigger in the same tree. Omit for the built-in bell.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "heading": {
+        "default": "'Notifications'",
+        "deprecatedSince": null,
+        "description": "Visible heading and accessible name of the panel.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "mark-all-label": {
+        "default": "'Mark all as read'",
+        "deprecatedSince": null,
+        "description": "Visible label for the bulk read action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "marked-label": {
+        "default": "'Notifications marked as read: {count}.'",
+        "deprecatedSince": null,
+        "description": "Announced after marking unread notifications read. The component replaces {count}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "mentions-label": {
+        "default": "'Mentions'",
+        "deprecatedSince": null,
+        "description": "Visible name of the mentions filter.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "open": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Whether the anchored panel is open.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "settings-label": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Name of the optional settings action. Omit to hide it.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "trigger-label": {
+        "default": "'{heading}, {count} unread'",
+        "deprecatedSince": null,
+        "description": "Unread trigger label. The component replaces {heading} and {count}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "unread-filter-label": {
+        "default": "'Unread · {count}'",
+        "deprecatedSince": null,
+        "description": "Visible name of the unread filter. The component replaces {count}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "unread-label": {
+        "default": "'{title}, unread'",
+        "deprecatedSince": null,
+        "description": "Accessible name for an unread row. The component replaces {title} with the visible row text.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "value": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Last selection as JSON. It uses the same fields as the selection event.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "view-all-label": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Label of the optional action for opening the full feed.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-button-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a pressed quaternary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-disabled-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Disabled text color of the neutral quaternary button. The color alone signals the disabled state.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the button component for quaternary neutral rest background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-rest-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary button text color at rest.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-secondary-neutral-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of the neutral secondary button on hover. The overlay supplies the visible hover change.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-secondary-neutral-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting fill of the neutral secondary button. Onmars v2 uses white.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-secondary-neutral-rest-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Top and inline border color of the neutral secondary button at rest.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-secondary-neutral-rest-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral secondary button text color at rest.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "12px text for the extra-small size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "4px gap between the icon and label on xs buttons.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for xs height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for xs buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-corner-activity-mark": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Round corners for rings and typing dots.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-3xl": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The 3xl spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-md": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The md spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xl": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xl spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-list-item-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Background of an unselected hovered interactive list row.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-list-item-interactive-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius of link and option rows.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-scale-pressed": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scale of a held action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-notification-center-panel-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Feed panel fill.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-notification-center-panel-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Feed panel text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-notification-center-panel-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Feed panel width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-notification-center-unread-mark": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Unread mark ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-popover-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Popover outline colour.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-popover-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Outline thickness for a small anchored surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-popover-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Space between a floating surface and its trigger.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-popover-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for a small anchored surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-popover-shadow": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Popover elevation.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-s3": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface s3.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-high-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text high em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-med-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text med em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-para": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height para.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-caption-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-title-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size title 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-semibold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body semibold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "An anchored history of notifications with an unread count and item actions.",
+    "events": {
+      "ki-select": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Reports row, inline, or feed actions. The application handles their effect.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiNotificationSelectDetail>"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "feed": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scrollable notification groups.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "filters": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Notification filters.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "header": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Panel heading and global actions.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "item": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Notification row.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "panel": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Non-modal dialog surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "row-action": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Opens a notification and marks it read.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "trigger": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Built-in bell invoker.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "allLabel": {
+        "default": "'All'",
+        "deprecatedSince": null,
+        "description": "Visible name of the all filter.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "emptyLabel": {
+        "default": "'No notifications.'",
+        "deprecatedSince": null,
+        "description": "Text shown when the selected filter has no matches.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "filter": {
+        "default": "'all'",
+        "deprecatedSince": null,
+        "description": "Active notification filter.",
+        "replacement": null,
+        "required": false,
+        "type": "\"all\" | \"mentions\" | \"unread\""
+      },
+      "filterLabel": {
+        "default": "'Show notifications'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the filter controls.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "for": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "ID of an external trigger in the same tree. Omit for the built-in bell.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "heading": {
+        "default": "'Notifications'",
+        "deprecatedSince": null,
+        "description": "Visible heading and accessible name of the panel.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "items": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Notification data. When omitted, direct ki-notification children supply the list.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly KiNotificationItem[] | undefined"
+      },
+      "markAllLabel": {
+        "default": "'Mark all as read'",
+        "deprecatedSince": null,
+        "description": "Visible label for the bulk read action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "markedLabel": {
+        "default": "'Notifications marked as read: {count}.'",
+        "deprecatedSince": null,
+        "description": "Announced after marking unread notifications read. The component replaces {count}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "mentionsLabel": {
+        "default": "'Mentions'",
+        "deprecatedSince": null,
+        "description": "Visible name of the mentions filter.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "open": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Whether the anchored panel is open.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "settingsLabel": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Name of the optional settings action. Omit to hide it.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "triggerLabel": {
+        "default": "'{heading}, {count} unread'",
+        "deprecatedSince": null,
+        "description": "Unread trigger label. The component replaces {heading} and {count}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "unreadFilterLabel": {
+        "default": "'Unread · {count}'",
+        "deprecatedSince": null,
+        "description": "Visible name of the unread filter. The component replaces {count}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "unreadLabel": {
+        "default": "'{title}, unread'",
+        "deprecatedSince": null,
+        "description": "Accessible name for an unread row. The component replaces {title} with the visible row text.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "value": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Last selection as JSON. It uses the same fields as the selection event.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "viewAllLabel": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Label of the optional action for opening the full feed.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "ki-notification declarations when the items property is omitted.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-notification-center.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-notification-center.d.ts",
+    "symbols": {
+      "KiNotificationAction": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface KiNotificationAction {\n    id: string;\n    label: string;\n}"
+      },
+      "KiNotificationCenter": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiNotificationCenter extends Components.KiNotificationCenter, HTMLElement {\n}\nexport const KiNotificationCenter: {\n    prototype: KiNotificationCenter;\n    new (): KiNotificationCenter;\n};"
+      },
+      "KiNotificationFilter": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "export type KiNotificationFilter = 'all' | 'mentions' | 'unread';"
+      },
+      "KiNotificationItem": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface KiNotificationItem {\n    id: string;\n    title: string;\n    time?: string;\n    read: boolean;\n    actor?: string;\n    icon?: string;\n    body?: string;\n    group?: string;\n    mention?: boolean;\n    actions?: readonly KiNotificationAction[];\n}"
+      },
+      "KiNotificationSelectDetail": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface KiNotificationSelectDetail {\n    value: string;\n    id?: string;\n    readIds?: string[];\n}"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-notification-center.js"
+  }
+}

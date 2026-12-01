@@ -1,0 +1,64 @@
+{
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  },
+  "catalog": true,
+  "catalogAction": "ki-event-activate",
+  "catalogActionDetails": {
+    "ki-event-activate": {
+      "id": {
+        "type": "string",
+        "maxLength": 128
+      }
+    }
+  },
+  "visual": {
+    "material3Dark": true
+  },
+  "budgetGroup": {
+    "members": ["ki-calendar", "ki-calendar-event"]
+  },
+  "sizeBudget": {
+    "mcpApps": {
+      "raw": 15613,
+      "gzip": 3875,
+      "brotli": 2802
+    },
+    "mcpAppsData": {
+      "raw": 850,
+      "gzip": 118,
+      "brotli": 86
+    },
+    "mcpAppsForm": {
+      "raw": 850,
+      "gzip": 118,
+      "brotli": 128
+    },
+    "mcpServer": {
+      "raw": 22782,
+      "gzip": 5049,
+      "brotli": 3965
+    },
+    "genuiHost": {
+      "raw": 1452,
+      "gzip": 179,
+      "brotli": 174
+    },
+    "tokenStylesheets": {
+      "onmars": 71,
+      "material3": 20
+    },
+    "marginal": {
+      "brotli": 16656
+    },
+    "worstCase": {
+      "brotli": 22964
+    },
+    "tokenTagSheet": {
+      "brotli": 663
+    }
+  }
+}

@@ -20,6 +20,12 @@
     "tokenStylesheets": {
       "onmars": 120,
       "material3": 6
+    },
+    "marginal": {
+      "brotli": 6449
+    },
+    "worstCase": {
+      "brotli": 12674
     }
   },
   "budgetGroup": {

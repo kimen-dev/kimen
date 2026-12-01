@@ -1,0 +1,21 @@
+---
+title: ki-stack-trace
+description: Read and copy a Node stack trace with internal frames folded.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Provide raw text in `trace`. Runtime and dependency frames start folded. The copy control copies the full original trace, including hidden lines.
+
+Set the JavaScript `resolveFrameHref` callback to route a parsed `{ file, line, column }` to a source viewer. Return a relative or HTTP(S) URL. Frame paths and invalid destinations are displayed as text.
+
+<Demo layout="block" code={`<ki-stack-trace trace="Error: failed to load
+    at load (src/tasks.ts:14:2)
+    at run (node:internal/task:2:5)"></ki-stack-trace>`} />
+
+## API reference
+
+<CemApi tag="ki-stack-trace" />
+
+[Open ki-stack-trace in Storybook](/storybook/?path=/docs/docs-components-ki-stack-trace--docs)

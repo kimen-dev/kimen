@@ -11,8 +11,13 @@ and point the person to that guide instead of guessing component names.
 
 ## The workflow
 
+For a page pattern, start with `kimen_list_blocks`. Call
+`kimen_get_block` with its `id`, adapt the example, and proceed to validation.
+
+For individual components, use this sequence.
+
 1. `kimen_list_components`: read the when-to-use guidance and pick the
-   components. Native primitives (`h2`, `h3`, `h4`, `p`, `strong`, `em`,
+   components. Native primitives (`h1`–`h4`, `main`, `nav`, `section`, `p`, `strong`, `em`,
    `div`, `img`) are listed too and are often the right choice for text and
    layout, and so are the read-only table elements (`table`, `caption`,
    `thead`, `tbody`, `tr`, `th`, `td`) for records that share fields.

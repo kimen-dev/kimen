@@ -1,0 +1,26 @@
+{
+  "ki": {
+    "show-more": {
+      "content-fg": {
+        "$type": "color",
+        "$value": "{ki.text.high-em}",
+        "$description": "Prose ink."
+      },
+      "content-line-height": {
+        "$type": "dimension",
+        "$value": "{ki.typography.line-height.body-1}",
+        "$description": "Prose line spacing."
+      },
+      "code-line-height": {
+        "$type": "dimension",
+        "$value": "{ki.typography.line-height.body-1}",
+        "$description": "Code line spacing."
+      },
+      "control-gap": {
+        "$type": "dimension",
+        "$value": "{ki.layout.spacing.md}",
+        "$description": "Gap above the disclosure control."
+      }
+    }
+  }
+}

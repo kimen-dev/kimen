@@ -30,8 +30,23 @@ import * as z from 'zod/mini';
 
 import type { ActionDetails } from './action-detail.js';
 import { validDataTableProp } from './data-table-props.js';
+import {
+  acceptsChartProp,
+  acceptsChartPlotProp,
+  chartPlotContract,
+  chartPlotProblem,
+  isChartPlotField,
+  type ChartPlotProfile,
+  normalizeChartProps,
+  readChartProp,
+  type ChartPropKind,
+} from './chart-props.js';
 import { DIALOG_TAG, isDialogCommand, isDialogInvoker } from './dialog-commands.js';
 import { catalogStructure } from './generated/catalog-structure.js';
+import { isFile } from './generated/file-tree-input.js';
+import { artifactPreviewUrl } from './generated/url-scheme.js';
+import { expandBlocks } from './blocks/expand.js';
+import { FORBIDDEN_KEYS, NODE_ID_GRAMMAR } from './identifiers.js';
 import {
   belowCellViolation,
   contentModelViolation,
@@ -41,12 +56,16 @@ import {
   textViolation,
 } from './primitives.js';
 import { sourceTags } from './source-reference.js';
+import { validTimeSlots } from './time-slot-validation.js';
 import { isUrlProp, urlViolation } from './url-policy.js';
+import { checkWorkflow } from './workflow.js';
 import { useClassicZodDefaults } from './zod-defaults.js';
 
 /** One prop constraint, exactly as narrow as the manifest documents. */
 export interface CatalogPropConstraint {
   readonly type: 'boolean' | 'enum' | 'number' | 'number-or-string' | 'string';
+  /** Closed structured data carried as JSON in the internal prop transport. */
+  readonly structured?: ChartPropKind;
   /** Closed value set offered to authors (present exactly when `type` is `enum`). */
   readonly values?: readonly string[];
   /** Deprecated enum values accepted when validating existing specs. */
@@ -105,7 +124,7 @@ export interface CatalogEntry {
   readonly events: Readonly<Record<string, string>>;
   /** Which declared event dispatches an action when the component has several events. */
   readonly activationEvent?: string;
-  /** Allowlisted event fields, with scalar and array bounds. Opts out of prop-derived action data. */
+  /** Bounded data fields that replace the prop-derived payload for the declared events. */
   readonly actionDetails?: ActionDetails;
 }
 
@@ -124,6 +143,8 @@ export interface Catalog {
   /** The elements version a generated catalog derives from; absent on standalone consumer catalogs. */
   readonly elementsVersion?: string | undefined;
 }
+
+export { FORBIDDEN_KEYS, NODE_ID_GRAMMAR };
 
 // The built-in catalog the boundary checks against: the generated structure,
 // whose annotation holds it to the Catalog value shape (and, through it, the
@@ -244,19 +265,6 @@ export function collectedValueProp(
   return undefined;
 }
 
-export const FORBIDDEN_KEYS: ReadonlySet<string> = new Set([
-  '__proto__',
-  'constructor',
-  'prototype',
-]);
-
-/**
- * The node id grammar (spec 035 FR-001): lowercase ASCII letters and digits,
- * then up to 63 of those, `-` or `_`. Narrow on purpose — ids are agent
- * data used for lookups in the neutral UI spec, never as DOM ids or selectors.
- */
-export const NODE_ID_GRAMMAR = /^[a-z0-9][a-z0-9_-]{0,63}$/u;
-
 /**
  * The declared validation depth budget (FR-014 hardening): a byte budget
  * bounds total node count but not call-stack depth — a few kilobytes of
@@ -282,6 +290,8 @@ interface WallLabels {
   readonly root: string;
   /** Human noun for the forbidden-key message (e.g. `a UI spec`). */
   readonly surface: string;
+  /** Names of opaque data fields within top-level envelope messages. */
+  readonly inertData?: Readonly<Record<string, string>>;
 }
 
 const SPEC_LABELS: WallLabels = { root: 'spec', surface: 'a UI spec' };
@@ -315,6 +325,7 @@ function snapshotPlainData(
     value: unknown;
     path: string;
     depth: number;
+    inert: boolean;
     assign: (clone: unknown) => void;
   }[] = [
     {
@@ -322,6 +333,7 @@ function snapshotPlainData(
         rootHolder.data = clone;
       },
       depth: 0,
+      inert: false,
       path: labels.root,
       value: input,
     },
@@ -332,7 +344,7 @@ function snapshotPlainData(
     if (item === undefined) {
       break;
     }
-    const { value, path, depth, assign } = item;
+    const { value, path, depth, inert, assign } = item;
     if (approxBytes > maxBytes) {
       issues.push({
         code: 'size-budget',
@@ -415,6 +427,7 @@ function snapshotPlainData(
             clone[childIndex] = childClone;
           },
           depth: depth + 1,
+          inert,
           path: `${path}[${String(index)}]`,
           value: child ?? null,
         });
@@ -442,7 +455,7 @@ function snapshotPlainData(
           });
           break;
         }
-        if (FORBIDDEN_KEYS.has(key)) {
+        if (FORBIDDEN_KEYS.has(key) && !inert) {
           issues.push({
             code: 'forbidden-key',
             message: `forbidden key "${key}" is not allowed in ${labels.surface}`,
@@ -463,9 +476,21 @@ function snapshotPlainData(
         approxBytes += key.length + 4;
         stack.push({
           assign: (childClone) => {
-            clone[key] = childClone;
+            if (key === '__proto__') {
+              Object.defineProperty(clone, key, {
+                configurable: true,
+                enumerable: true,
+                value: childClone,
+                writable: true,
+              });
+            } else {
+              clone[key] = childClone;
+            }
           },
           depth: depth + 1,
+          inert:
+            inert ||
+            (depth === 1 && ownEntry(labels.inertData, path.slice(labels.root.length + 1)) === key),
           path: `${path}.${key}`,
           value: descriptor.value,
         });
@@ -530,6 +555,8 @@ interface CheckContext {
   readonly allowedUrlOrigins: readonly string[] | undefined;
   /** Whether the node sits below a table cell, at any depth (158 D3). */
   readonly insideCell?: boolean;
+  readonly insideProsePreview?: boolean;
+  readonly inlineTranscriptsOnly?: boolean | undefined;
 }
 
 /**
@@ -544,10 +571,17 @@ function checkUrl(
   path: string,
   context: CheckContext,
 ): void {
-  if (typeof value !== 'string' || !isUrlProp(name, constraint)) {
+  const artifactSrc = component === 'ki-artifact' && name === 'src';
+  if (typeof value !== 'string' || (!artifactSrc && !isUrlProp(name, constraint))) {
     return;
   }
-  const violation = urlViolation(value, context.allowedUrlOrigins);
+  const violation =
+    urlViolation(value, context.allowedUrlOrigins) ??
+    (artifactSrc && artifactPreviewUrl(value) === undefined
+      ? { code: 'url-scheme' as const, reason: 'must be an absolute HTTPS URL without credentials' }
+      : component === 'ki-source' && name === 'href' && value.trim() === ''
+        ? { code: 'url-scheme' as const, reason: 'must be non-blank when supplied' }
+        : null);
   if (violation !== null) {
     context.issues.push({
       code: violation.code,
@@ -556,6 +590,29 @@ function checkUrl(
       value,
     });
   }
+}
+
+function checkSerializedViewerInput(
+  component: string,
+  name: string,
+  value: string,
+  path: string,
+  issues: ValidationIssue[],
+): void {
+  const json = component === 'ki-json-viewer' && name === 'json';
+  const files = component === 'ki-file-tree' && name === 'files-json';
+  if (!json && !files) return;
+  try {
+    const data: unknown = JSON.parse(value);
+    if (json || (Array.isArray(data) && data.every(isFile))) return;
+  } catch {
+    // Invalid JSON and invalid file records both reject the prop.
+  }
+  issues.push({
+    code: 'invalid-prop-type',
+    message: `${component} prop "${name}" expects ${json ? 'serialized JSON' : 'a serialized array of valid file records'}`,
+    path,
+  });
 }
 
 export function acceptsNumberOrString(value: unknown): value is number | string {
@@ -578,6 +635,19 @@ function checkProp(
   path: string,
   issues: ValidationIssue[],
 ): void {
+  if (constraint.structured !== undefined) {
+    if (
+      typeof value !== 'string' ||
+      !acceptsChartProp(readChartProp(value, constraint.structured), constraint.structured)
+    ) {
+      issues.push({
+        code: 'invalid-prop-type',
+        message: `${component} prop "${name}" does not match the ${constraint.structured} schema`,
+        path,
+      });
+    }
+    return;
+  }
   switch (constraint.type) {
     case 'boolean':
     case 'number':
@@ -603,6 +673,8 @@ function checkProp(
         });
         return;
       }
+      if (typeof value === 'string')
+        checkSerializedViewerInput(component, name, value, path, issues);
       const range = typeof value === 'number' ? rangeViolation(value, constraint) : null;
       if (range !== null) {
         issues.push({
@@ -919,10 +991,13 @@ function checkCollect(
     return;
   }
   for (const [name, id] of entries) {
-    if (entry !== undefined && ownEntry(entry.props, name) !== undefined) {
+    const detailField = Object.values(entry?.actionDetails ?? {}).some((fields) =>
+      Object.hasOwn(fields, name),
+    );
+    if (entry !== undefined && (ownEntry(entry.props, name) !== undefined || detailField)) {
       context.issues.push({
         code: 'collect-key-conflict',
-        message: `${node.component} declares a prop "${name}"; a collected value may not take its name`,
+        message: `${node.component} reserves "${name}"; a collected value may not take its name`,
         path: `${at}.${name}`,
         value: name,
       });
@@ -987,6 +1062,74 @@ function checkFormAction(
   }
 }
 
+function checkDecisionTargets(node: UiSpecNode, path: string, issues: ValidationIssue[]): void {
+  if (node.component === 'ki-checkpoint' && ownEntry(node.props, 'restorable') === true) {
+    const id = ownEntry(node.props, 'checkpoint-id');
+    if (id === undefined || (typeof id === 'string' && id.trim() === '')) {
+      issues.push({
+        code: 'missing-required-prop',
+        message: 'ki-checkpoint requires a nonblank checkpoint-id when restorable is true',
+        path: `${path}.props.checkpoint-id`,
+      });
+    }
+  }
+  if (node.component !== 'ki-plan') return;
+
+  const source = ownEntry(node.props, 'steps');
+  const proposed = ownEntry(node.props, 'state') === 'proposed';
+  if (source === undefined) {
+    const children = node.slots?.[''];
+    if (
+      proposed &&
+      (!children?.length ||
+        children.some((child) => typeof child === 'string' || child.component !== 'ki-plan-step'))
+    ) {
+      issues.push({
+        code: 'missing-required-prop',
+        message: 'a proposed ki-plan requires steps or ki-plan-step children',
+        path: `${path}.props.steps`,
+      });
+    }
+    return;
+  }
+  if (typeof source !== 'string') return;
+
+  let steps: unknown;
+  try {
+    steps = JSON.parse(source);
+  } catch {
+    // The same diagnostic covers malformed JSON and a misplaced JSON value.
+  }
+  const state = builtInCatalog.components['ki-plan-step']?.props['state'];
+  if (
+    !Array.isArray(steps) ||
+    (proposed && steps.length === 0) ||
+    steps.some((step: unknown) => {
+      if (step === null || typeof step !== 'object' || Array.isArray(step)) return true;
+      const fields = step as Record<string, unknown>;
+      const text = ownEntry(fields, 'text');
+      const status = ownEntry(fields, 'state');
+      const detail = ownEntry(fields, 'detail');
+      return (
+        typeof text !== 'string' ||
+        !text.trim() ||
+        typeof status !== 'string' ||
+        !state ||
+        !acceptsEnumValue(status, state) ||
+        (detail !== undefined && typeof detail !== 'string') ||
+        Object.keys(fields).some((key) => key !== 'text' && key !== 'state' && key !== 'detail')
+      );
+    })
+  ) {
+    issues.push({
+      code: 'invalid-prop-type',
+      message:
+        'ki-plan steps must be a JSON array of named steps with a declared state and optional text detail',
+      path: `${path}.props.steps`,
+    });
+  }
+}
+
 /**
  * The value an untrusted name resolves to in a catalog record, by OWN
  * property only. Catalogs are plain objects: `in` or bare indexing would
@@ -999,6 +1142,191 @@ export function ownEntry<T>(
   name: string,
 ): T | undefined {
   return record !== undefined && Object.hasOwn(record, name) ? record[name] : undefined;
+}
+
+function checkChartPlot(node: UiSpecNode, path: string, context: CheckContext): void {
+  const { issues } = context;
+  if (node.component !== 'ki-chart') return;
+  const type = ownEntry(node.props, 'type');
+  const plot = chartPlotContract(type);
+  if (!plot) return;
+  const priorIssues = issues.length;
+  const allowed: Readonly<Record<string, ChartPlotProfile>> = {
+    ...plot.required,
+    ...plot.optional,
+  };
+  for (const [name, value] of Object.entries(node.props ?? {})) {
+    if (!isChartPlotField(name)) continue;
+    const profile = ownEntry(allowed, name);
+    if (profile !== undefined && acceptsChartPlotProp(value, profile)) continue;
+    issues.push({
+      code: 'invalid-prop-type',
+      message: `ki-chart prop "${name}" is incompatible with the selected plot type`,
+      path: `${path}.props.${name}`,
+      value: String(value),
+    });
+  }
+  for (const name of Object.keys(plot.required)) {
+    if (ownEntry(node.props, name) !== undefined) continue;
+    issues.push({
+      code: 'missing-required-prop',
+      message: `ki-chart requires "${name}" for the selected plot type`,
+      path: `${path}.props.${name}`,
+      value: name,
+    });
+  }
+  if (issues.length !== priorIssues) return;
+  const problem = chartPlotProblem(type, node.props ?? {});
+  if (problem) {
+    issues.push({
+      code: 'invalid-prop-type',
+      message: problem.message,
+      path: `${path}.props.${problem.name}`,
+      value: problem.name,
+    });
+  }
+  if (type !== 'bar-list') return;
+  const href = ownEntry(node.props, 'href-field');
+  const data = ownEntry(node.props, 'data');
+  if (typeof href !== 'string' || typeof data !== 'string') return;
+  const field = (readChartProp(href, 'chart-field') as { field: string } | undefined)?.field;
+  const rows = (
+    readChartProp(data, 'chart-data') as { rows?: Record<string, unknown>[] } | undefined
+  )?.rows;
+  if (!field) return;
+  for (const [index, row] of (rows ?? []).entries()) {
+    const destination = ownEntry(row, field);
+    if (typeof destination !== 'string' || !destination.trim()) continue;
+    checkUrl(
+      node.component,
+      'href',
+      destination,
+      { type: 'string', description: '' },
+      `${path}.props.data.rows[${String(index)}]`,
+      context,
+    );
+  }
+}
+
+const PROSE_PREVIEW_CHILDREN: ReadonlySet<string> = new Set([
+  'div',
+  'p',
+  'h2',
+  'h3',
+  'h4',
+  'strong',
+  'em',
+]);
+
+function displayChildViolation(
+  parent: UiSpecNode,
+  child: string,
+  context: CheckContext,
+): string | null {
+  if (parent.component === 'ki-description-list' && child !== 'ki-description') {
+    return 'ki-description-list accepts only ki-description children; put the field name and value in a ki-description';
+  }
+  if (parent.component === 'ki-show-more' && ownEntry(parent.props, 'variant') === 'code') {
+    return 'ki-show-more in code mode accepts only literal text; supply the code as a string';
+  }
+  if (context.insideProsePreview === true && !PROSE_PREVIEW_CHILDREN.has(child)) {
+    return 'ki-show-more accepts only noninteractive prose; use text or simple prose elements and move controls outside the preview';
+  }
+  return null;
+}
+
+const overlayChildren: Readonly<Record<string, string>> = {
+  'ki-command-palette': 'ki-command',
+  'ki-user-menu': 'ki-menu-item',
+  'ki-notification-center': 'ki-notification',
+  'ki-tour': 'ki-tour-step',
+};
+
+function overlayChildViolation(parent: string, child: UiSpecNode | string): string | null {
+  const allowed = ownEntry(overlayChildren, parent);
+  if (!allowed) {
+    return parent === 'ki-command' && typeof child !== 'string'
+      ? 'ki-command accepts only plain text'
+      : null;
+  }
+  if (typeof child === 'string') {
+    return child.trim() ? `${parent} accepts only direct ${allowed} children` : null;
+  }
+  if (child.component !== allowed) return `${parent} accepts only direct ${allowed} children`;
+  const type = ownEntry(child.props, 'type');
+  return parent === 'ki-user-menu' && type !== undefined && type !== 'item'
+    ? 'ki-user-menu accepts only plain ki-menu-item actions'
+    : null;
+}
+
+function hasInlineTranscript(value: unknown): boolean {
+  if (typeof value !== 'string') return false;
+  try {
+    const segments: unknown = JSON.parse(value);
+    return (
+      Array.isArray(segments) &&
+      segments.some((segment: unknown) => {
+        if (segment === null || typeof segment !== 'object') return false;
+        const { start, end, text } = segment as Record<string, unknown>;
+        return (
+          typeof start === 'number' &&
+          Number.isFinite(start) &&
+          start >= 0 &&
+          typeof end === 'number' &&
+          Number.isFinite(end) &&
+          end > start &&
+          typeof text === 'string'
+        );
+      })
+    );
+  } catch {
+    return false;
+  }
+}
+
+const ARIA_TEXT: CatalogPropConstraint = { type: 'string', description: '' };
+const ARIA_PROPS: Readonly<Record<string, CatalogPropConstraint>> = {
+  'aria-label': ARIA_TEXT,
+  'aria-description': ARIA_TEXT,
+  'aria-hidden': { type: 'enum', values: ['true', 'false'], description: '' },
+  'aria-live': { type: 'enum', values: ['off', 'polite', 'assertive'], description: '' },
+};
+
+/** Global accessibility semantics written only as guarded ARIA attributes. */
+export function ariaProp(name: string): CatalogPropConstraint | undefined {
+  return ownEntry(ARIA_PROPS, name);
+}
+
+/** Validates a catalog prop before any bindings or component references are resolved. */
+export function validateCatalogProp(
+  tag: string,
+  name: string,
+  value: string | number | boolean,
+  constraint: CatalogPropConstraint,
+): ValidationIssue | undefined {
+  const issues: ValidationIssue[] = [];
+  const path = `props.${name}`;
+  checkProp(tag, name, value, constraint, path, issues);
+  checkFormAction(tag, name, value, constraint, path, issues);
+  if (typeof value === 'string') {
+    if (
+      constraint.required === true &&
+      value.trim() === '' &&
+      !(constraint.allowEmpty === true && value === '')
+    ) {
+      return { code: 'missing-required-prop', message: `${tag} requires "${name}"`, path };
+    }
+    const violation = isUrlProp(name, constraint) ? urlViolation(value, undefined) : null;
+    if (violation !== null) {
+      return {
+        code: violation.code,
+        message: `${tag} URL prop "${name}" ${violation.reason}`,
+        path,
+        value,
+      };
+    }
+  }
+  return issues[0];
 }
 
 function checkNode(node: UiSpecNode, path: string, context: CheckContext): void {
@@ -1018,7 +1346,7 @@ function checkNode(node: UiSpecNode, path: string, context: CheckContext): void 
   }
   const priorIssues = issues.length;
   for (const [name, value] of Object.entries(node.props ?? {})) {
-    const constraint = ownEntry(entry?.props, name);
+    const constraint = ownEntry(entry?.props, name) ?? ariaProp(name);
     if (entry !== undefined && constraint === undefined) {
       issues.push({
         code: 'unknown-prop',
@@ -1031,6 +1359,19 @@ function checkNode(node: UiSpecNode, path: string, context: CheckContext): void 
     if (constraint !== undefined) {
       const propPath = `${path}.props.${name}`;
       checkProp(node.component, name, value, constraint, propPath, issues);
+      if (
+        node.component === 'ki-time-slot-picker' &&
+        name === 'slots-json' &&
+        typeof value === 'string' &&
+        !validTimeSlots(value)
+      ) {
+        issues.push({
+          code: 'invalid-prop-type',
+          message:
+            'slots-json expects a JSON array with unique offset-qualified starts, ordered ends and boolean availability',
+          path: propPath,
+        });
+      }
       checkFormAction(node.component, name, value, constraint, propPath, issues);
       checkUrl(node.component, name, value, constraint, propPath, context);
       checkReference(value, constraint, propPath, context);
@@ -1038,8 +1379,34 @@ function checkNode(node: UiSpecNode, path: string, context: CheckContext): void 
   }
   if (entry !== undefined) {
     checkRequiredProps(node, entry, path, issues);
+    checkDecisionTargets(node, path, issues);
+    if (
+      context.inlineTranscriptsOnly === true &&
+      node.component === 'ki-transcript' &&
+      !hasInlineTranscript(ownEntry(node.props, 'segments'))
+    ) {
+      issues.push({
+        code: 'missing-required-prop',
+        message: 'ki-transcript requires inline segments on this offline surface',
+        path: `${path}.props.segments`,
+        value: 'segments',
+      });
+    }
+    if (node.component === 'ki-source' && ownEntry(node.props, 'href') === undefined) {
+      const excerpt = ownEntry(node.props, 'snippet');
+      if (typeof excerpt !== 'string' || excerpt.trim() === '') {
+        issues.push({
+          code: 'missing-required-prop',
+          message: 'ki-source requires an excerpt when there is no destination',
+          path: `${path}.props.snippet`,
+          value: 'snippet',
+        });
+      }
+    }
+    if (node.component === 'ki-workflow') checkWorkflow(node, path, issues);
     if (issues.length === priorIssues) {
       checkDialogCommand(node, path, context);
+      checkChartPlot(node, path, context);
     }
     // The image contract requires a description only for informative media.
     if (node.component === 'ki-image' && ownEntry(node.props, 'decorative') !== true) {
@@ -1054,12 +1421,23 @@ function checkNode(node: UiSpecNode, path: string, context: CheckContext): void 
       }
     }
   }
+  if (
+    node.component === 'ki-command' &&
+    !ownEntry(node.slots, '')?.some((child) => typeof child === 'string' && child.trim())
+  ) {
+    issues.push({
+      code: 'invalid-child',
+      message: 'ki-command requires nonblank default-slot text',
+      path: `${path}.slots.`,
+    });
+  }
   checkAction(node, entry, path, context);
   checkCollect(node, entry, path, context);
   // Below a cell, at any depth, no table sits: tables never nest (158 D3).
-  const childContext: CheckContext =
-    context.insideCell !== true && isTableCell(node.component)
-      ? { ...context, insideCell: true }
+  const childContext: CheckContext = isTableCell(node.component)
+    ? { ...context, insideCell: true }
+    : node.component === 'ki-show-more'
+      ? { ...context, insideProsePreview: true }
       : context;
   for (const [slotName, children] of Object.entries(node.slots ?? {})) {
     if (entry !== undefined && !Object.hasOwn(entry.slots, slotName)) {
@@ -1075,13 +1453,19 @@ function checkNode(node: UiSpecNode, path: string, context: CheckContext): void 
     children.forEach((child, index) => {
       const childPath = `${path}.slots.${slotName}[${String(index)}]`;
       if (typeof child === 'string') {
-        const textual = textViolation(node.component);
+        const textual =
+          overlayChildViolation(node.component, child) ??
+          (node.component === 'ki-description-list'
+            ? displayChildViolation(node, 'text', childContext)
+            : textViolation(node.component));
         if (textual !== null) {
           issues.push({ code: 'invalid-child', message: textual, path: childPath });
         }
         return;
       }
       const misplaced =
+        displayChildViolation(node, child.component, childContext) ??
+        overlayChildViolation(node.component, child) ??
         contentModelViolation(node.component, child.component, previous) ??
         (childContext.insideCell === true ? belowCellViolation(child.component) : null);
       if (misplaced === null) {
@@ -1143,6 +1527,8 @@ export function toPlainData(
 
 /** What one validation run is checked against, beyond the spec itself. */
 export interface ValidationContext {
+  /** Trusted synchronous lookup for named page-pattern datasets. Unknown names return undefined. */
+  readonly resolveSource?: ((name: string) => unknown) | undefined;
   /** The catalog in use (spec 032); absent, the built-in generated catalog. */
   readonly catalog?: Catalog | undefined;
   /**
@@ -1153,6 +1539,8 @@ export interface ValidationContext {
    * are rejected, and an entry in any other form matches nothing.
    */
   readonly allowedUrlOrigins?: readonly string[] | undefined;
+  /** Require inline cues when transcripts cannot fetch their source. */
+  readonly inlineTranscriptsOnly?: boolean | undefined;
 }
 
 /**
@@ -1173,9 +1561,27 @@ export function validatePlainData(
   {
     fragment = false,
     rootPath = 'root',
-  }: { readonly fragment?: boolean; readonly rootPath?: string } = {},
+    blockPage = !fragment,
+    requireBlockIds = fragment,
+    maxExpandedBytes = VALIDATION_MAX_BYTES,
+  }: {
+    readonly fragment?: boolean;
+    readonly rootPath?: string;
+    readonly blockPage?: boolean;
+    readonly requireBlockIds?: boolean;
+    readonly maxExpandedBytes?: number;
+  } = {},
 ): ValidationReport & { spec?: UiSpec } {
-  const parsed = uiSpecSchema.safeParse(data);
+  const expanded = expandBlocks(data, blockPage, rootPath, requireBlockIds, context.resolveSource);
+  if (expanded.issues.length > 0) return { issues: expanded.issues, ok: false };
+  if (expanded.expanded) {
+    // Expansion can repeat copy and synthesize nodes. Charge the ordinary
+    // output independently of the already bounded authored input.
+    const wall = toPlainData(expanded.data, maxExpandedBytes);
+    if (wall.issues.length > 0) return { issues: wall.issues, ok: false };
+  }
+  normalizeChartProps(expanded.data);
+  const parsed = uiSpecSchema.safeParse(expanded.data);
   if (!parsed.success) {
     return {
       issues: parsed.error.issues.map((issue) => ({
@@ -1204,6 +1610,7 @@ export function validatePlainData(
     declaredActions: new Set(parsed.data.actions ?? []),
     entries: (context.catalog ?? builtInCatalog).components,
     issues,
+    inlineTranscriptsOnly: context.inlineTranscriptsOnly,
     scope: nodeScope,
   });
   if (scope === undefined) {
@@ -1230,6 +1637,8 @@ export function validateUiSpec(
   if (issues.length > 0) {
     return { issues, ok: false };
   }
-  const report = validatePlainData(data, options);
+  const report = validatePlainData(data, options, undefined, {
+    maxExpandedBytes: options.maxBytes ?? VALIDATION_MAX_BYTES,
+  });
   return { issues: report.issues, ok: report.ok };
 }

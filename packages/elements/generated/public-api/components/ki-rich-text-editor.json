@@ -1,0 +1,1479 @@
+{
+  "component": {
+    "attributes": {
+      "apply-link-label": {
+        "default": "'Apply link'",
+        "deprecatedSince": null,
+        "description": "Text of the action that applies the link.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "bold-label": {
+        "default": "'Bold'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the bold toggle.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "bullet-list-label": {
+        "default": "'Bulleted list'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the bulleted list toggle.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "cancel-link-label": {
+        "default": "'Cancel'",
+        "deprecatedSince": null,
+        "description": "Text of the action that closes the link editor.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "code-label": {
+        "default": "'Inline code'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the inline code toggle.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "disabled": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Prevents all editing, removes focus and omits the value from forms.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "error-text": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Replaces the default constraint message when an invalid answer is reported.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "format": {
+        "default": "'html'",
+        "deprecatedSince": null,
+        "description": "Format used to read, write and submit value. Changing it converts the live draft.",
+        "replacement": null,
+        "required": false,
+        "type": "\"html\" | \"markdown\""
+      },
+      "heading-label": {
+        "default": "'Heading {level}'",
+        "deprecatedSince": null,
+        "description": "Accessible heading action label. The placeholder {level} is replaced with the heading level.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "help-text": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Text shown beneath the editor and read as its description.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "html-label": {
+        "default": "'Value: HTML'",
+        "deprecatedSince": null,
+        "description": "Footer label when the field serializes HTML.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "italic-label": {
+        "default": "'Italic'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the italic toggle.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Visible label and accessible name of the multiline textbox.",
+        "replacement": null,
+        "required": true,
+        "type": "string"
+      },
+      "link-error-label": {
+        "default": "'Enter an allowed link address.'",
+        "deprecatedSince": null,
+        "description": "Error shown when a link address is unavailable under the URL policy.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "link-label": {
+        "default": "'Link'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the link action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "link-url-label": {
+        "default": "'Link address'",
+        "deprecatedSince": null,
+        "description": "Visible label of the link URL input.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "markdown-label": {
+        "default": "'Value: Markdown'",
+        "deprecatedSince": null,
+        "description": "Footer label when the field serializes Markdown.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "maxlength": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Soft maximum measured in UTF-16 code units of plain text, including line breaks.\nLonger drafts stay editable and fail form validation.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "maxlength-label": {
+        "default": "'Shorten the text to fit the character limit.'",
+        "deprecatedSince": null,
+        "description": "Validation message for too much text.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "name": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Key used in form data.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "ordered-list-label": {
+        "default": "'Numbered list'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the numbered list toggle.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "paragraph-label": {
+        "default": "'Paragraph'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the paragraph action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "placeholder": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Example or hint displayed in an empty editor.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "quote-label": {
+        "default": "'Quote'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the quote toggle.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "readonly": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Keeps content focusable and selectable and submits it without validation.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "redo-label": {
+        "default": "'Redo'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the redo action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "remove-link-label": {
+        "default": "'Remove link'",
+        "deprecatedSince": null,
+        "description": "Text of the action that removes the link.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "required": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Requires visible text before submitting the form.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "required-label": {
+        "default": "'Enter text.'",
+        "deprecatedSince": null,
+        "description": "Required-field validation message.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "toolbar": {
+        "default": "'bold italic | p h2 ul ol blockquote | link code | undo redo'",
+        "deprecatedSince": null,
+        "description": "Ordered tools (bold, italic, code, p, h1–h6, ul, ol, blockquote, link, undo, redo), separated by spaces or commas. Use | to divide groups or an empty string to hide the toolbar.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "toolbar-label": {
+        "default": "'Formatting'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the toolbar.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "undo-label": {
+        "default": "'Undo'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the undo action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "value": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Live sanitized document in the selected format. The value attribute supplies the reset default.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "word-count-label": {
+        "default": "'{count} words'",
+        "deprecatedSince": null,
+        "description": "Footer word count template. The placeholder {count} is replaced with the localized count.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "word-count-singular-label": {
+        "default": "'{count} word'",
+        "deprecatedSince": null,
+        "description": "Singular footer word count template. The placeholder {count} is replaced with the localized count.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-button-font-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "font weight used by the button component for font weight.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-primary-active-overlay": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed overlay on primary buttons. Use a stronger wash than hover so pressing stays visible with reduced motion.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-primary-neutral-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a pressed primary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-primary-neutral-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of the neutral primary button on hover. The overlay supplies the visible hover change.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-primary-neutral-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting fill of the neutral primary button. Uses the brand color by default.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-primary-neutral-rest-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the button component for primary neutral rest foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a pressed quaternary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-disabled-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the button component for quaternary neutral disabled background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-disabled-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Disabled text color of the neutral quaternary button. The color alone signals the disabled state.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the button component for quaternary neutral rest background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-rest-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary button text color at rest.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for sm font size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for sm height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-icon-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for sm icon size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for sm buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-toggle-selected-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pill shape for a selected text toggle button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-control-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-divider-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Divider color, shared with list separators by default.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-divider-thickness": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "1px thickness of the divider rule.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-effect-component-no-backdrop-filter": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "An unadorned surface applies no backdrop filter.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-icon-button-quaternary-selected-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Background of the selected quaternary icon button toggle.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-icon-button-quaternary-selected-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Foreground of the selected quaternary icon button toggle.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "1px field border. Keep its color visible against the surrounding surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the input component for font size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-font-size-touch": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-font-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "font weight used by the input component for font weight.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-hover-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the input component for hover border.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the input component for line height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting field fill. It separates the input area from the page.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-rest-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the input component for rest border.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-rest-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the input component for rest foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-19xl": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The 19xl spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-3xl": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The 3xl spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-4xl": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The 4xl spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-md": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The md spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xl": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xl spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-touch-target": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Minimum target dimension for navigation controls on a coarse pointer.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-link-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Accent ink for primary links.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-link-hover-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Primary hover ink. Defaults to the resting ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-markdown-inline-code-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Solid backing of an inline code span.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-markdown-inline-code-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ink for source within an inline code span.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-hairline-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of a hairline component surface edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-rich-text-editor-divider-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Toolbar and footer rule.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-rich-text-editor-editable-min-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Minimum editor body height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-rich-text-editor-inline-code-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inline code corner.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-rich-text-editor-quote-divider-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Quote rule.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-rich-text-editor-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Editor frame corner.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-rich-text-editor-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting fill.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-rich-text-editor-rest-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting frame outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-rich-text-editor-rest-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting text ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-hover-overlay": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface hover overlay.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-image-none": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "An unadorned surface has no background image.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-transparent": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Transparent surface backing for a background image that carries its own opacity.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-danger-high-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text danger high em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-supporting": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Supporting text of an enabled control: field labels, placeholders, list secondary lines, quiet button labels and unselected tabs. A role, distinct from the med-em emphasis step it resolves to, so a mode can strengthen enabled supporting text without touching the disabled ink that also draws from med-em (directly, or through text.muted).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "1px field border. Keep its color visible against the surrounding surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-disabled-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Muted fill of the disabled field.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-disabled-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the textarea component for disabled border.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-disabled-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the textarea component for disabled foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-disabled-label-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the textarea component for disabled label foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-disabled-placeholder-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the textarea component for disabled placeholder foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the textarea component for focus ring color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the textarea component for focus ring offset.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-focus-ring-shadow": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px focus glow. Pair it with the opaque focus indicator.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the textarea component for focus ring width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the textarea component for font size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-font-size-touch": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the textarea component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-font-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "font weight used by the textarea component for font weight.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-hover-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the textarea component for hover border.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-invalid-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of the invalid field. The ring and message carry the error cue.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-invalid-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the textarea component for invalid border.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-invalid-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the textarea component for invalid foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-invalid-label-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Field label color when invalid.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-label-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Label font size (13px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-label-font-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "font weight used by the textarea component for label font weight.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-label-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the textarea component for label gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-label-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Label line height (20px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-label-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "2px inline label inset, aligning the text with the field edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the textarea component for line height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-readonly-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the textarea component for readonly background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-readonly-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the textarea component for readonly border.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-readonly-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the textarea component for readonly foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-rest-label-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Field label color at rest.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-textarea-rest-placeholder-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Placeholder color while the field is at rest. Keep at least 4.5:1 contrast with the field fill.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-mono": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family mono.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-body-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height body 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-caption-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height caption 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-title-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height title 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-caption-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-title-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size title 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-bold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body bold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-normal": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body normal.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "A form field for writing formatted text with a compact keyboard-accessible toolbar.",
+    "events": {
+      "change": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Bubbles when focus leaves the editor after a user edit.",
+        "replacement": null,
+        "required": false,
+        "type": "Event"
+      },
+      "input": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Bubbles after a user edit with the current value already available.",
+        "replacement": null,
+        "required": false,
+        "type": "Event"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "editor": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Multiline editing surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "error": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Live validation error beneath the field.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "field": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Editor frame.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "footer": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Active value format and word count.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "help": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Instruction beneath the field.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Visible field label.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "link-editor": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inline link destination controls.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "toolbar": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Formatting toolbar.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "applyLinkLabel": {
+        "default": "'Apply link'",
+        "deprecatedSince": null,
+        "description": "Text of the action that applies the link.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "boldLabel": {
+        "default": "'Bold'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the bold toggle.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "bulletListLabel": {
+        "default": "'Bulleted list'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the bulleted list toggle.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "cancelLinkLabel": {
+        "default": "'Cancel'",
+        "deprecatedSince": null,
+        "description": "Text of the action that closes the link editor.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "codeLabel": {
+        "default": "'Inline code'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the inline code toggle.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "disabled": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Prevents all editing, removes focus and omits the value from forms.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "errorText": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Replaces the default constraint message when an invalid answer is reported.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "format": {
+        "default": "'html'",
+        "deprecatedSince": null,
+        "description": "Format used to read, write and submit value. Changing it converts the live draft.",
+        "replacement": null,
+        "required": false,
+        "type": "\"html\" | \"markdown\""
+      },
+      "headingLabel": {
+        "default": "'Heading {level}'",
+        "deprecatedSince": null,
+        "description": "Accessible heading action label. The placeholder {level} is replaced with the heading level.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "helpText": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Text shown beneath the editor and read as its description.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "htmlLabel": {
+        "default": "'Value: HTML'",
+        "deprecatedSince": null,
+        "description": "Footer label when the field serializes HTML.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "italicLabel": {
+        "default": "'Italic'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the italic toggle.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Visible label and accessible name of the multiline textbox.",
+        "replacement": null,
+        "required": true,
+        "type": "string"
+      },
+      "linkErrorLabel": {
+        "default": "'Enter an allowed link address.'",
+        "deprecatedSince": null,
+        "description": "Error shown when a link address is unavailable under the URL policy.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "linkLabel": {
+        "default": "'Link'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the link action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "linkUrlLabel": {
+        "default": "'Link address'",
+        "deprecatedSince": null,
+        "description": "Visible label of the link URL input.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "markdownLabel": {
+        "default": "'Value: Markdown'",
+        "deprecatedSince": null,
+        "description": "Footer label when the field serializes Markdown.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "maxlength": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Soft maximum measured in UTF-16 code units of plain text, including line breaks.\nLonger drafts stay editable and fail form validation.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "maxlengthLabel": {
+        "default": "'Shorten the text to fit the character limit.'",
+        "deprecatedSince": null,
+        "description": "Validation message for too much text.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "name": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Key used in form data.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "orderedListLabel": {
+        "default": "'Numbered list'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the numbered list toggle.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "paragraphLabel": {
+        "default": "'Paragraph'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the paragraph action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "placeholder": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Example or hint displayed in an empty editor.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "quoteLabel": {
+        "default": "'Quote'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the quote toggle.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "readonly": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Keeps content focusable and selectable and submits it without validation.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "redoLabel": {
+        "default": "'Redo'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the redo action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "removeLinkLabel": {
+        "default": "'Remove link'",
+        "deprecatedSince": null,
+        "description": "Text of the action that removes the link.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "required": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Requires visible text before submitting the form.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "requiredLabel": {
+        "default": "'Enter text.'",
+        "deprecatedSince": null,
+        "description": "Required-field validation message.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "toolbar": {
+        "default": "'bold italic | p h2 ul ol blockquote | link code | undo redo'",
+        "deprecatedSince": null,
+        "description": "Ordered tools (bold, italic, code, p, h1–h6, ul, ol, blockquote, link, undo, redo), separated by spaces or commas. Use | to divide groups or an empty string to hide the toolbar.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "toolbarLabel": {
+        "default": "'Formatting'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the toolbar.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "undoLabel": {
+        "default": "'Undo'",
+        "deprecatedSince": null,
+        "description": "Accessible label of the undo action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "value": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Live sanitized document in the selected format. The value attribute supplies the reset default.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "wordCountLabel": {
+        "default": "'{count} words'",
+        "deprecatedSince": null,
+        "description": "Footer word count template. The placeholder {count} is replaced with the localized count.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "wordCountSingularLabel": {
+        "default": "'{count} word'",
+        "deprecatedSince": null,
+        "description": "Singular footer word count template. The placeholder {count} is replaced with the localized count.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {}
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-rich-text-editor.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-rich-text-editor.d.ts",
+    "symbols": {
+      "KiRichTextEditor": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiRichTextEditor extends Components.KiRichTextEditor, HTMLElement {\n}\nexport const KiRichTextEditor: {\n    prototype: KiRichTextEditor;\n    new (): KiRichTextEditor;\n};"
+      },
+      "KiRichTextEditorFormat": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "export type KiRichTextEditorFormat = 'html' | 'markdown';"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-rich-text-editor.js"
+  }
+}

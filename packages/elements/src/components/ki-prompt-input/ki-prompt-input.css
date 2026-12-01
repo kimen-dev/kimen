@@ -28,11 +28,15 @@
   outline-offset: var(--ki-prompt-input-focus-ring-offset);
 }
 
+.sizer {
+  anchor-name: --ki-prompt-editor;
+}
+
 .sizer::before,
-textarea {
+textarea,
+.token-mirror {
   grid-area: 1 / 1;
   box-sizing: border-box;
-  min-block-size: min(var(--ki-prompt-input-min-height), var(--ki-prompt-input-max-height));
   max-block-size: var(--ki-prompt-input-max-height);
   padding-block: var(--ki-prompt-input-editor-padding-block);
   padding-inline: var(--ki-prompt-input-editor-padding-inline);
@@ -43,6 +47,11 @@ textarea {
   overflow-wrap: anywhere;
 }
 
+.sizer::before,
+textarea {
+  min-block-size: min(var(--ki-prompt-input-min-height), var(--ki-prompt-input-max-height));
+}
+
 .sizer::before {
   content: attr(data-draft) "\200b";
   contain: inline-size;
@@ -51,6 +60,7 @@ textarea {
 }
 
 textarea {
+  z-index: 1;
   inline-size: 100%;
   margin: 0;
   border: 0;
@@ -118,6 +128,7 @@ button {
 button:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
 }
 
 button ki-icon {
@@ -139,18 +150,56 @@ button ki-icon {
   color: var(--ki-button-primary-neutral-rest-fg);
 }
 
-@media (hover: hover) {
-  [part="attach"]:not(:disabled):hover {
-    background-color: var(--ki-button-ghost-neutral-hover-bg);
-    color: var(--ki-button-ghost-neutral-hover-fg);
-  }
-}
-
 button:disabled {
   border-color: var(--ki-button-primary-neutral-disabled-border);
   background-color: var(--ki-button-primary-neutral-disabled-bg);
   color: var(--ki-button-primary-neutral-disabled-fg);
   cursor: default;
+}
+
+@media (hover: hover) {
+  button:not(:disabled):hover {
+    background-color: var(--ki-button-secondary-neutral-hover-bg);
+    color: var(--ki-button-secondary-neutral-hover-fg);
+  }
+
+  [part="attach"]:not(:disabled):hover {
+    background-color: var(--ki-button-ghost-neutral-hover-bg);
+    color: var(--ki-button-ghost-neutral-hover-fg);
+  }
+
+  [part="send"]:not(:disabled):hover {
+    background-color: var(--ki-button-primary-neutral-hover-bg);
+    color: var(--ki-button-primary-neutral-hover-fg);
+  }
+}
+
+button:not(:disabled):is(:active, [data-ki-pressed]) {
+  background-color: var(--ki-button-secondary-neutral-active-bg);
+}
+
+[part="attach"]:not(:disabled):is(:active, [data-ki-pressed]) {
+  background-color: var(--ki-button-ghost-neutral-active-bg);
+}
+
+[part="send"]:not(:disabled):is(:active, [data-ki-pressed]) {
+  background-color: var(--ki-button-primary-neutral-active-bg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  [part="suggestion"] {
+    transition:
+      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      box-shadow var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+  }
+
+  button:not(:disabled):is(:active, [data-ki-pressed]),
+  [part="suggestion"]:active {
+    transform: scale(var(--ki-motion-scale-pressed));
+  }
 }
 
 [part="tools"] {
@@ -186,5 +235,106 @@ button:disabled {
   [part="field"]:has(textarea:focus),
   button:focus-visible {
     outline-color: Highlight;
+  }
+}
+
+.token-mirror {
+  min-inline-size: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mirror-text {
+  visibility: hidden;
+}
+
+[part="token"] {
+  border-radius: var(--ki-button-xs-radius);
+  background-color: var(--ki-prompt-input-token-bg);
+}
+
+[part="token"][data-command] {
+  outline: var(--ki-outline-hairline-width) solid var(--ki-prompt-input-token-outline);
+  background-color: transparent;
+}
+
+[part="suggestions"] {
+  position: fixed;
+  position-anchor: --ki-prompt-editor;
+  position-area: block-end span-inline-end;
+  position-try-fallbacks:
+    flip-block,
+    flip-inline,
+    flip-block flip-inline;
+  position-try-order: most-block-size;
+  inset: auto;
+  box-sizing: border-box;
+  inline-size: min(var(--ki-popover-max-width), anchor-size(inline));
+  max-block-size: min(var(--ki-spacing-floating-surface-max-block), 100%);
+  margin: 0;
+  margin-block-start: var(--ki-spacing-action-inset);
+  padding: var(--ki-menu-padding);
+  overflow: auto;
+  border: var(--ki-menu-border-width) solid var(--ki-menu-border);
+  border-radius: var(--ki-menu-radius);
+  background-color: var(--ki-menu-bg);
+  box-shadow: var(--ki-menu-shadow);
+  color: var(--ki-menu-fg);
+  font-size: var(--ki-typography-size-body-1);
+}
+
+[part="suggestion"] {
+  display: flex;
+  align-items: center;
+  min-block-size: max(var(--ki-menu-item-height), var(--ki-density-target-min));
+  padding-inline: var(--ki-spacing-action-gap);
+  border-radius: var(--ki-menu-item-radius);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  [part="suggestion"]:hover {
+    background-color: var(--ki-menu-item-hover-bg);
+    color: var(--ki-menu-item-hover-fg);
+  }
+}
+
+[part="suggestion"][aria-selected="true"] {
+  background-color: var(--ki-combobox-option-active-bg);
+  color: var(--ki-combobox-option-active-fg);
+}
+
+[part="suggestion"] > span {
+  min-inline-size: 0;
+}
+
+.mention-group,
+.mention-keys {
+  padding: var(--ki-spacing-action-inset) var(--ki-spacing-action-gap);
+  color: var(--ki-text-med-em);
+  font-size: var(--ki-typography-size-caption-1);
+}
+
+.mention-keys {
+  border-block-start: var(--ki-menu-border-width) solid var(--ki-menu-border);
+}
+
+.mention-status {
+  position: absolute;
+  inline-size: var(--ki-typography-visually-hidden-size);
+  block-size: var(--ki-typography-visually-hidden-size);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+  [part="token"] {
+    outline: var(--ki-outline-hairline-width) solid CanvasText;
+  }
+
+  [part="suggestion"][aria-selected="true"] {
+    outline: var(--ki-outline-hairline-width) solid Highlight;
   }
 }

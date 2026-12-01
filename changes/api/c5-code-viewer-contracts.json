@@ -1,0 +1,20 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-artifact/cssProperties/--ki-typography-family-body": "9dc2a246d0c50e3774e07844f740e07aef585630b2df7c0d5bc0535a06954ae8",
+    "/packages/@kimen~1elements/components/ki-diff/cssProperties/--ki-typography-family-body": "9dc2a246d0c50e3774e07844f740e07aef585630b2df7c0d5bc0535a06954ae8",
+    "/packages/@kimen~1elements/components/ki-file-tree/cssProperties/--ki-typography-family-body": "9dc2a246d0c50e3774e07844f740e07aef585630b2df7c0d5bc0535a06954ae8",
+    "/packages/@kimen~1elements/components/ki-file-tree/cssProperties/--ki-typography-visually-hidden-size": "ad8571e91a13c3a99852daa3355d57c2f575056919c68110b8c367340ea7950e",
+    "/packages/@kimen~1elements/components/ki-json-viewer/cssProperties/--ki-typography-family-body": "9dc2a246d0c50e3774e07844f740e07aef585630b2df7c0d5bc0535a06954ae8",
+    "/packages/@kimen~1elements/components/ki-terminal/cssProperties/--ki-typography-family-body": "9dc2a246d0c50e3774e07844f740e07aef585630b2df7c0d5bc0535a06954ae8"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Record the existing semantic typeface and visually hidden text tokens used by the code viewer accessibility fixes.",
+  "release": "minor",
+  "schemaVersion": 2
+}

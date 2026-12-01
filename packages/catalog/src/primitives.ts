@@ -23,14 +23,22 @@ type Scalar = boolean | number | string;
 
 /** The closed set of native elements (037 D1, 158 D1), in sorted order. */
 export const NATIVE_PRIMITIVE_TAGS: readonly string[] = Object.freeze([
+  'article',
+  'aside',
   'caption',
   'div',
   'em',
+  'h1',
   'h2',
   'h3',
   'h4',
   'img',
+  'li',
+  'main',
+  'nav',
+  'ol',
   'p',
+  'section',
   'strong',
   'table',
   'tbody',
@@ -51,6 +59,7 @@ export function isNativePrimitive(tag: string): boolean {
 const PHRASING_PARENTS: ReadonlySet<string> = new Set([
   'caption',
   'em',
+  'h1',
   'h2',
   'h3',
   'h4',
@@ -62,11 +71,11 @@ const PHRASING_PARENTS: ReadonlySet<string> = new Set([
 const PHRASING_CHILDREN: ReadonlySet<string> = new Set(['em', 'strong']);
 
 /**
- * The table parts and the only parents each sits in (158 D3): never in a
- * `div`, a cell, a catalog component's slot, or at a root.
+ * Table parts and list items sit only in their declared parents.
  */
-const TABLE_PART_PARENTS: ReadonlyMap<string, readonly string[]> = new Map([
+const STRUCTURAL_PARENTS: ReadonlyMap<string, readonly string[]> = new Map([
   ['caption', ['table']],
+  ['li', ['ol']],
   ['tbody', ['table']],
   ['td', ['tr']],
   ['th', ['tr']],
@@ -74,8 +83,9 @@ const TABLE_PART_PARENTS: ReadonlyMap<string, readonly string[]> = new Map([
   ['tr', ['thead', 'tbody']],
 ]);
 
-/** The table elements that hold only their own parts and no text (158 D3). */
-const TABLE_STRUCTURE: ReadonlyMap<string, readonly string[]> = new Map([
+/** Table groups and the ordered list hold only their own parts. */
+const STRUCTURED_CHILDREN: ReadonlyMap<string, readonly string[]> = new Map([
+  ['ol', ['li']],
   ['table', ['caption', 'thead', 'tbody']],
   ['tbody', ['tr']],
   ['thead', ['tr']],
@@ -119,14 +129,18 @@ export function contentModelViolation(
   child: string,
   previous?: string,
 ): string | null {
-  const homes = TABLE_PART_PARENTS.get(child);
+  const homes = STRUCTURAL_PARENTS.get(child);
   if (homes !== undefined && !homes.includes(parent)) {
     return `${child} belongs only in ${listOf(homes, 'or')}; it cannot be a child of ${parent}`;
   }
-  if (PHRASING_PARENTS.has(parent) && !PHRASING_CHILDREN.has(child)) {
-    return `${parent} accepts only text, strong and em; "${child}" cannot be its child`;
+  if (
+    PHRASING_PARENTS.has(parent) &&
+    !PHRASING_CHILDREN.has(child) &&
+    !(parent === 'p' && child === 'ki-citation')
+  ) {
+    return `${parent} accepts only text, strong and em${parent === 'p' ? ', and inline ki-citation' : ''}; "${child}" cannot be its child`;
   }
-  const parts = TABLE_STRUCTURE.get(parent);
+  const parts = STRUCTURED_CHILDREN.get(parent);
   if (parts !== undefined && !parts.includes(child)) {
     return `${parent} accepts only ${listOf(parts, 'and')}; "${child}" cannot be its child`;
   }
@@ -153,7 +167,7 @@ export function belowCellViolation(child: string): string | null {
 
 /** Why `parent` may not hold text, or null when it may (158 D3). */
 export function textViolation(parent: string): string | null {
-  const parts = TABLE_STRUCTURE.get(parent);
+  const parts = STRUCTURED_CHILDREN.get(parent);
   return parts === undefined
     ? null
     : `${parent} accepts only ${listOf(parts, 'and')}; text cannot be its child`;
@@ -164,7 +178,7 @@ export function textViolation(parent: string): string | null {
  * live surface's top-level nodes — or null when it may (158 D3).
  */
 export function rootViolation(tag: string): string | null {
-  const homes = TABLE_PART_PARENTS.get(tag);
+  const homes = STRUCTURAL_PARENTS.get(tag);
   return homes === undefined
     ? null
     : `${tag} belongs only in ${listOf(homes, 'or')}; it cannot be a root`;
@@ -284,6 +298,22 @@ export function writeNativeLayout(
   if (tag !== 'div') {
     return false;
   }
-  applyLayout(element, props);
+  const layout = props['data-ki-block-layout'];
+  if (typeof layout === 'string') {
+    element.setAttribute('data-ki-block-layout', layout);
+    for (const name of [
+      'display',
+      'flex-direction',
+      'gap',
+      'align-items',
+      'justify-content',
+      'flex-wrap',
+    ]) {
+      (element as HTMLElement).style.removeProperty(name);
+    }
+  } else {
+    element.removeAttribute('data-ki-block-layout');
+    applyLayout(element, props);
+  }
   return true;
 }

@@ -13,6 +13,7 @@
 import axe from 'axe-core';
 import { expect } from 'vitest';
 import { userEvent } from 'vitest/browser';
+import { svgTextMeasurement, textMeasurements } from './contracts';
 
 /**
  * Upper bound on waiting for entry micro-motion, not an assertion: on expiry
@@ -179,6 +180,55 @@ function hasVerifiedMenuPopup(control: HTMLElement | undefined): boolean {
   );
 }
 
+function hasVerifiedSvgTextContrast(element: Element | undefined): boolean {
+  if (!(element instanceof SVGTextElement)) return false;
+  const root = element.getRootNode();
+  if (!(root instanceof ShadowRoot)) return false;
+  const plotLabel =
+    root.host.localName === 'ki-chart' &&
+    element.matches(
+      '[part="plot"] svg[aria-hidden="true"] :is(.tick, .direct, .total, .cell-status, .cell-step)',
+    );
+  const diagramLabel =
+    root.host.localName === 'ki-diagram' &&
+    element.matches('svg[part="diagram"] :is(.node-label, .edge-label)');
+  if (!plotLabel && !diagramLabel) return false;
+  // Axe cannot infer the background of SVG text or judge single-character
+  // ticks. Cell labels use the chart surface as a halo over the cell fill.
+  const { ratio, required } = svgTextMeasurement(element);
+  return ratio >= required;
+}
+
+function hasVerifiedKeycapContrast(glyph: HTMLElement | undefined): boolean {
+  const root = glyph?.getRootNode();
+  if (
+    !glyph?.matches('kbd[part="key"] > span[aria-hidden="true"]') ||
+    !(root instanceof ShadowRoot) ||
+    root.host.localName !== 'ki-kbd' ||
+    !/^[⌘⌃⌥⇧↵]$/u.test(glyph.textContent)
+  ) {
+    return false;
+  }
+  // Axe stops before measuring a symbol-only text run. Measure the painted
+  // glyph against the keycap and the surfaces behind it.
+  const [ink] = textMeasurements(glyph);
+  return ink !== undefined && ink.ratio >= ink.required;
+}
+
+function isNamedArtifactPreview(frame: HTMLElement | undefined): boolean {
+  if (!(frame instanceof HTMLIFrameElement)) return false;
+  const root = frame.getRootNode();
+  // Axe can audit the frame element, while the empty sandbox makes its
+  // document opaque to the parent. Artifact S3 and S7 pin this boundary.
+  return (
+    root instanceof ShadowRoot &&
+    root.host.localName === 'ki-artifact' &&
+    frame.closest('[part="body"]') !== null &&
+    frame.getAttribute('sandbox') === '' &&
+    frame.title.trim().length > 0
+  );
+}
+
 function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
   return results.incomplete.flatMap((finding) =>
     finding.nodes.flatMap((node) =>
@@ -192,7 +242,12 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
         // controls semantics, even when the reference is valid. Verify the
         // actual menu reference and expanded state on the reported control.
         const verified =
-          key === 'aria-valid-attr-value/controlsWithinPopup' && hasVerifiedMenuPopup(node.element);
+          (key === 'aria-valid-attr-value/controlsWithinPopup' &&
+            hasVerifiedMenuPopup(node.element)) ||
+          ((key === 'color-contrast/imgNode' || key === 'color-contrast/shortTextContent') &&
+            hasVerifiedSvgTextContrast(node.element)) ||
+          (key === 'color-contrast/nonBmp' && hasVerifiedKeycapContrast(node.element)) ||
+          (key === 'frame-tested/unspecified' && isNamedArtifactPreview(node.element));
         return { key, target: String(node.target), allowed: verified || key in UNDECIDABLE };
       }),
     ),

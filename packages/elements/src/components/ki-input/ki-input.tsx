@@ -6,6 +6,7 @@ import {
 } from '../../utils/counted-field-message';
 import { fieldCountAnnouncement, normalizeLengthLimit } from '../../utils/field-count';
 import { fieldInvalid, fieldText, fieldValidationMessage } from '../../utils/field-message';
+import { implicitSubmitHandlers } from '../../utils/implicit-submit';
 import { LabelHint } from '../../utils/label-hint';
 import { normalizeKiInputType } from './ki-input.form';
 
@@ -448,6 +449,8 @@ export class KiInput {
     if (!form) {
       return;
     }
+    // Managed actions work even in an iframe that blocks native submission.
+    if (implicitSubmitHandlers.get(form)?.(event)) return;
     event.preventDefault();
     // Native implicit submission activates the form's default (first) submit
     // control, carrying its name/value and formaction/formnovalidate. A bare

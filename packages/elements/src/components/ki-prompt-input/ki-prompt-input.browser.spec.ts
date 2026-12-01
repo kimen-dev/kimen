@@ -411,10 +411,12 @@ it('S19 keeps the border and keyboard focus visible in forced colours', async ({
 });
 
 it('S20 exposes writing in reduced motion without animating the state change', async () => {
-  await media.emulateReducedMotion('reduce');
+  const host = await mount();
   try {
+    // WebKit refreshes the media query on shadow roots present during the change.
+    await media.emulateReducedMotion('reduce');
     await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
-    const host = await mount();
+    await expect.poll(() => getComputedStyle(part(host, 'send')).transitionDuration).toBe('0s');
     host.status = 'streaming';
     await expect.element(stopButton()).toBeVisible();
     expect(part(host, 'status').textContent).toBe('Writing…');
@@ -587,4 +589,280 @@ it('S25 paints the enclosure ring with the large button corner', async () => {
   );
   expect(getComputedStyle(field).outlineStyle).toBe('solid');
   expect(getComputedStyle(draft).outlineStyle).toBe('none');
+});
+
+describe('prompt mentions', () => {
+  const csv = { id: 'release-csv', kind: 'file', label: 'q3-runs.csv' };
+  const editor = () => page.getByRole('textbox', { name: 'Message Kimen Assistant' });
+  const listbox = () => page.getByRole('listbox');
+  interface Suggest {
+    trigger: string;
+    query: string;
+    respond: (matches: { id: string; kind: string; label: string; group?: string }[]) => void;
+  }
+  function offer(host: Composer) {
+    const listener = vi.fn((event: Event) => {
+      const { trigger, respond } = (event as CustomEvent<Suggest>).detail;
+      respond(
+        trigger === '@'
+          ? [csv]
+          : [
+              { id: 'chart', kind: 'command', label: 'Chart' },
+              { id: 'compare', kind: 'command', label: 'Compare' },
+            ],
+      );
+    });
+    host.addEventListener('ki-suggest', listener);
+    return listener;
+  }
+
+  async function insertMention(host: Composer) {
+    offer(host);
+    await editor().click();
+    await userEvent.keyboard('@q');
+    await expect.element(listbox()).toBeVisible();
+    await userEvent.keyboard('{Enter}');
+  }
+
+  it('S26 reports the mention query and offers matching options in a named group', async () => {
+    const host = await mount();
+    const listener = vi.fn((event: Event) => {
+      const { query, respond } = (event as CustomEvent<Suggest>).detail;
+      respond(
+        [
+          { id: 'ana', label: 'Ana', kind: 'person', group: 'People' },
+          { id: 'andrew', label: 'Andrew', kind: 'person', group: 'People' },
+          { id: 'beatriz', label: 'Beatriz', kind: 'person', group: 'People' },
+        ].filter(({ label }) => label.toLowerCase().startsWith(query)),
+      );
+    });
+    host.addEventListener('ki-suggest', listener);
+    await editor().click();
+    await userEvent.keyboard('@an');
+    expect((listener.mock.lastCall?.[0] as CustomEvent<Suggest>).detail).toMatchObject({
+      trigger: '@',
+      query: 'an',
+    });
+    const people = page
+      .getByRole('listbox', { name: 'Mention' })
+      .getByRole('group', { name: 'People' });
+    await expect.element(people.getByRole('option', { name: 'Ana' })).toBeVisible();
+    expect(people.getByRole('option').all()).toHaveLength(2);
+    await userEvent.keyboard('{ArrowDown}');
+    const andrew = people.getByRole('option', { name: 'Andrew' });
+    await expect.element(andrew).toHaveAttribute('aria-selected', 'true');
+    await expect.element(editor()).toHaveAttribute('aria-activedescendant', andrew.element().id);
+    await expect.poll(() => host.shadowRoot?.activeElement).toBe(textbox(host));
+    expect(page.getByRole('combobox').query()).toBeNull();
+    await expectAccessible(requiredElement('main'));
+  });
+
+  it('S27 inserts the highlighted command with Enter instead of sending', async () => {
+    const host = await mount();
+    offer(host);
+    const submit = requests(host);
+    await editor().click();
+    await userEvent.keyboard('/c');
+    await expect.element(listbox()).toBeVisible();
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await expect.element(editor()).toHaveValue('/Compare');
+    expect(submit).not.toHaveBeenCalled();
+    await sendButton().click();
+    expect((submit.mock.lastCall?.[0] as CustomEvent<unknown>).detail).toEqual({
+      text: '/Compare',
+      files: [],
+      tokens: [{ id: 'compare', kind: 'command', label: 'Compare' }],
+    });
+  });
+
+  it('S28 deletes the entire inserted mention with Backspace', async () => {
+    const host = await mount();
+    await insertMention(host);
+    await userEvent.keyboard('{Backspace}');
+    await expect.element(editor()).toHaveValue('');
+  });
+
+  it('S29 sends structured tokens with the original plain draft', async () => {
+    const host = await mount();
+    const submit = requests(host);
+    await insertMention(host);
+    await sendButton().click();
+    expect((submit.mock.lastCall?.[0] as CustomEvent<unknown>).detail).toEqual({
+      text: '@q3-runs.csv',
+      files: [],
+      tokens: [csv],
+    });
+  });
+
+  it('S30 Escape closes the list and keeps draft focus', async () => {
+    const host = await mount();
+    offer(host);
+    await editor().click();
+    await userEvent.keyboard('@an');
+    await expect.element(listbox()).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await expect.element(listbox()).not.toBeInTheDocument();
+    await expect.element(editor()).toHaveValue('@an');
+    await expect.poll(() => host.shadowRoot?.activeElement).toBe(textbox(host));
+  });
+
+  it.each(['Backspace', 'Delete'])(
+    'undoes and redoes typing, mention insertion and %s together',
+    async (key) => {
+      const host = await mount();
+      const submit = requests(host);
+      await insertMention(host);
+      const field = textbox(host);
+      const undo = '{Control>}z{/Control}';
+      const redo = '{Control>}{Shift>}z{/Shift}{/Control}';
+      await userEvent.keyboard(undo);
+      expect(field.value).toBe('@q');
+      expect(field.selectionStart).toBe(2);
+      await userEvent.keyboard(undo);
+      expect(field.value).toBe('@');
+      await userEvent.keyboard(redo);
+      expect(field.value).toBe('@q');
+      await userEvent.keyboard(redo);
+      expect(field.value).toBe('@q3-runs.csv');
+      const edge = key === 'Delete' ? 0 : field.value.length;
+      field.setSelectionRange(edge, edge);
+      await userEvent.keyboard(`{${key}}`);
+      expect(field.value).toBe('');
+      await userEvent.keyboard(undo);
+      expect(field.value).toBe('@q3-runs.csv');
+      expect(field.selectionStart).toBe(edge);
+      await userEvent.keyboard(redo);
+      expect(field.value).toBe('');
+      await userEvent.keyboard(undo);
+      await sendButton().click();
+      expect((submit.mock.lastCall?.[0] as CustomEvent<unknown>).detail).toMatchObject({
+        tokens: [csv],
+      });
+    },
+  );
+
+  it.each(['Look at @an', '@an'])(
+    'drops the selected token when pasting plain %s',
+    async (paste) => {
+      const host = await mount();
+      const submit = requests(host);
+      host.addEventListener('ki-suggest', (event) => {
+        (event as CustomEvent<Suggest>).detail.respond([
+          { id: 'ana', label: 'an', kind: 'person' },
+        ]);
+      });
+      await editor().click();
+      await userEvent.keyboard('@a{Enter}');
+      const field = textbox(host);
+      expect(field.value).toBe('@an');
+      field.select();
+      const allowed = field.dispatchEvent(
+        new InputEvent('beforeinput', {
+          inputType: 'insertFromPaste',
+          bubbles: true,
+          composed: true,
+          cancelable: true,
+        }),
+      );
+      expect(allowed).toBe(true);
+      field.setRangeText(paste, field.selectionStart, field.selectionEnd, 'end');
+      field.dispatchEvent(
+        new InputEvent('input', { inputType: 'insertFromPaste', bubbles: true, composed: true }),
+      );
+      await sendButton().click();
+      expect((submit.mock.lastCall?.[0] as CustomEvent<unknown>).detail).toEqual({
+        text: paste,
+        files: [],
+      });
+    },
+  );
+
+  it('keeps composition and repeated Enter away from an open list and dismisses stale results', async () => {
+    const host = await mount();
+    const listener = offer(host);
+    const submit = requests(host);
+    await editor().click();
+    await userEvent.keyboard('@q');
+    await expect.element(listbox()).toBeVisible();
+    const respond = (listener.mock.lastCall?.[0] as CustomEvent<Suggest>).detail.respond;
+    const field = textbox(host);
+    for (const options of [{ isComposing: true }, { keyCode: 229 }, { repeat: true }]) {
+      const event = new KeyboardEvent('keydown', {
+        key: 'Enter',
+        bubbles: true,
+        cancelable: true,
+        ...options,
+      });
+      if ('keyCode' in options) Object.defineProperty(event, 'keyCode', { value: options.keyCode });
+      field.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+      expect(field.value).toBe('@q');
+    }
+    field.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+    respond([csv]);
+    await expect.element(listbox()).not.toBeInTheDocument();
+    expect(submit).not.toHaveBeenCalled();
+    field.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }));
+    await expect.element(listbox()).toBeVisible();
+    expect(field.value).toBe('@q');
+  });
+
+  it('preserves punctuation when inserting into the middle of a draft', async () => {
+    const host = await mount('value=", thanks"');
+    host.addEventListener('ki-suggest', (event) => {
+      (event as CustomEvent<Suggest>).detail.respond([{ id: 'ana', label: 'Ana', kind: 'person' }]);
+    });
+    await editor().click();
+    textbox(host).setSelectionRange(0, 0);
+    await userEvent.keyboard('@an{Enter}');
+    await expect.element(editor()).toHaveValue('@Ana, thanks');
+  });
+
+  it('follows native visual movement at a Latin token in an RTL draft', async () => {
+    const host = await mount('dir="rtl" value="בדוק compare "');
+    offer(host);
+    await editor().click();
+    const field = textbox(host);
+    const prefix = field.value.length;
+    field.setSelectionRange(prefix, prefix);
+    await userEvent.keyboard('@q{Enter}');
+    const draft = 'בדוק compare @q3-runs.csv';
+    await expect.element(editor()).toHaveValue(draft);
+    const end = draft.length;
+    const native = document.createElement('textarea');
+    native.dir = 'rtl';
+    native.value = draft;
+    native.style.inlineSize = getComputedStyle(field).inlineSize;
+    requiredElement('main').append(native);
+
+    let entersToken = false;
+    try {
+      for (const boundary of [prefix, end]) {
+        for (const key of ['{ArrowLeft}', '{ArrowRight}']) {
+          native.focus();
+          native.setSelectionRange(boundary, boundary);
+          await userEvent.keyboard(key);
+          const position = native.selectionStart;
+          const inside = prefix < position && position < end;
+          entersToken ||= inside;
+          const expected = inside ? (boundary === prefix ? end : prefix) : position;
+
+          field.focus();
+          field.setSelectionRange(boundary, boundary);
+          await userEvent.keyboard(key);
+          await expect.poll(() => field.selectionStart).toBe(expected);
+          expect(field.selectionEnd).toBe(expected);
+        }
+      }
+      expect(entersToken).toBe(true);
+    } finally {
+      native.remove();
+    }
+  });
+
+  it('S31 keeps native form data text-only', async () => {
+    const host = await mount('name="message"', '<main><form>CONTENT</form></main>');
+    await insertMention(host);
+    expect(new FormData(requiredElement('form')).get('message')).toBe('@q3-runs.csv');
+  });
 });

@@ -9,6 +9,7 @@ import {
   KIMEN_ACTION_TOOL,
   surfaceResourceUri,
 } from '@kimen/adapter-mcp-apps';
+import type { ActionData } from '@kimen/catalog';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { type Connection, connect, INVENTORY_SPEC, textOf } from './harness.js';
@@ -28,7 +29,7 @@ async function open(): Promise<Connection> {
 async function sendAction(
   connection: Connection,
   action: string,
-  data?: Record<string, boolean | number | string>,
+  data?: ActionData,
 ): Promise<Awaited<ReturnType<Connection['client']['callTool']>>> {
   return connection.client.callTool({
     arguments: data === undefined ? { action } : { action, data },
@@ -50,6 +51,22 @@ describe('Kimen MCP server: surface actions (038 S12-S14)', () => {
     });
     expect(textOf(result)).toContain('"refresh"');
   });
+
+  it.each([{ key: 'name', direction: 'ascending' }, null])(
+    'S12: a declared server query with sort %j is acknowledged',
+    async (sort) => {
+      const connection = await open();
+      const rendered = await connection.client.callTool({
+        arguments: { spec: INVENTORY_SPEC },
+        name: 'kimen_render_spec',
+      });
+      expect(rendered.isError).not.toBe(true);
+      const query = { q: 'billing', filters: ['Healthy'], sort, page: 2 };
+      expect((await sendAction(connection, 'refresh', query)).structuredContent).toEqual({
+        [KIMEN_ACTION_KEY]: { action: 'refresh', relay: true },
+      });
+    },
+  );
 
   it('S12: every action an accepted spec can declare is acknowledged, however long its name', async () => {
     const connection = await open();

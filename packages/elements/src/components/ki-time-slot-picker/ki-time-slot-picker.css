@@ -1,0 +1,140 @@
+:host {
+  display: block;
+  font-family: var(--ki-typography-family-body);
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+.picker {
+  display: grid;
+  gap: var(--ki-layout-spacing-3xl);
+  padding: calc(var(--ki-card-body-padding) * var(--ki-density-space-scale));
+  border: var(--ki-card-border-width) solid var(--ki-card-border-color);
+  border-radius: var(--ki-card-radius);
+  background-color: var(--ki-card-bg);
+  color: var(--ki-card-fg);
+}
+
+header,
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ki-layout-spacing-md);
+}
+
+header h2 {
+  flex: 1 1 auto;
+  margin: 0;
+  font:
+    var(--ki-typography-weight-body-semibold) var(--ki-typography-size-title-2) /
+    var(--ki-typography-line-height-title-2) var(--ki-typography-family-body);
+}
+
+.zone {
+  color: var(--ki-text-med-em);
+  font-size: var(--ki-typography-size-body-1);
+}
+
+[part="slots"] {
+  display: grid;
+  grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, var(--ki-time-slot-picker-slot-width)), 1fr)
+    );
+  gap: var(--ki-time-slot-picker-gap);
+}
+
+[part="slot"] {
+  min-inline-size: 0;
+  min-block-size: max(
+    calc(var(--ki-button-sm-height) + var(--ki-density-control-offset)),
+    var(--ki-density-target-min)
+  );
+  padding-inline: calc(var(--ki-button-sm-padding-inline) * var(--ki-density-space-scale));
+  border: var(--ki-button-border-width) solid var(--ki-button-outline-rest-border);
+  border-radius: var(--ki-button-sm-radius);
+  background-color: var(--ki-button-outline-rest-bg);
+  color: var(--ki-button-outline-rest-fg);
+  font:
+    var(--ki-button-font-weight) var(--ki-button-sm-font-size) / var(--ki-button-sm-line-height)
+    var(--ki-button-font-family);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  [part="slot"]:hover:not(:disabled, [aria-pressed="true"]) {
+    border-color: var(--ki-button-outline-hover-border);
+    background-color: var(--ki-button-outline-hover-bg);
+    color: var(--ki-button-outline-hover-fg);
+  }
+
+  [part="slot"][aria-pressed="true"]:hover:not(:disabled) {
+    background-image: linear-gradient(
+      var(--ki-surface-hover-overlay),
+      var(--ki-surface-hover-overlay)
+    );
+  }
+}
+
+[part="slot"][aria-pressed="true"] {
+  border-radius: var(--ki-button-toggle-selected-radius);
+  border-color: var(--ki-button-outline-selected-border);
+  background-color: var(--ki-button-outline-selected-bg);
+  color: var(--ki-button-outline-selected-fg);
+}
+
+[part="slot"]:disabled {
+  border-color: var(--ki-button-secondary-neutral-disabled-border);
+  background-color: var(--ki-button-secondary-neutral-disabled-bg);
+  color: var(--ki-button-secondary-neutral-disabled-fg);
+  text-decoration: line-through;
+  cursor: default;
+}
+
+[part="slots"]:focus-visible,
+[part="slot"]:focus-visible {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
+}
+
+[part="summary"] {
+  flex: 1 1 auto;
+  font-size: var(--ki-typography-size-body-1);
+  font-weight: var(--ki-typography-weight-body-semibold);
+}
+
+[part="slot"]:is(:active, [data-ki-pressed]):not(:disabled, [aria-pressed="true"]),
+[part="slot"][aria-pressed="true"]:is(:active, [data-ki-pressed]):not(:disabled) {
+  background-image: linear-gradient(
+    var(--ki-surface-pressed-overlay-inverse),
+    var(--ki-surface-pressed-overlay-inverse)
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [part="slot"] {
+    transition:
+      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      box-shadow var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+  }
+
+  [part="slot"]:is(:active, [data-ki-pressed]):not(:disabled) {
+    transform: scale(var(--ki-motion-scale-pressed));
+  }
+}
+
+@media (forced-colors: active) {
+  [part="slot"][aria-pressed="true"] {
+    border-color: Highlight;
+    background-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

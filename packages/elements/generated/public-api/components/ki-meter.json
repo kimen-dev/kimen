@@ -1,0 +1,548 @@
+{
+  "component": {
+    "attributes": {
+      "bands": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Up to two distinct interior bullet band edges, separated by commas.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Visible and accessible name of the measurement.",
+        "replacement": null,
+        "required": true,
+        "type": "string"
+      },
+      "max": {
+        "default": "100",
+        "deprecatedSince": null,
+        "description": "Upper bound. Defaults to 100. An invalid range falls back to 0–100.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "min": {
+        "default": "0",
+        "deprecatedSince": null,
+        "description": "Lower bound. Defaults to zero.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "status": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Explicit state words. Overrides a computed threshold and displays with an icon.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "target": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Reference value for a bullet or gauge, clamped to the range.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "target-label": {
+        "default": "'Target'",
+        "deprecatedSince": null,
+        "description": "Caption for a bullet or gauge target. Defaults to Target.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "tone": {
+        "default": "'primary'",
+        "deprecatedSince": null,
+        "description": "State tone for explicit status words. Defaults to primary.",
+        "replacement": null,
+        "required": false,
+        "type": "\"danger\" | \"primary\" | \"success\" | \"warning\""
+      },
+      "unit": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Unit printed beside the current level and target.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "value": {
+        "default": "0",
+        "deprecatedSince": null,
+        "description": "Current measurement, clamped to the range.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "variant": {
+        "default": "'bar'",
+        "deprecatedSince": null,
+        "description": "Presentation of the measurement. Defaults to bar.",
+        "replacement": null,
+        "required": false,
+        "type": "\"bar\" | \"bullet\" | \"gauge\""
+      }
+    },
+    "cssProperties": {
+      "--ki-data-graphic-hairline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Data graphic hairline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-meter-bullet-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Bullet corners.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-meter-bullet-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Bullet track thickness.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-meter-danger-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Danger fill.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-meter-gauge-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gauge width unit.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-meter-indicator-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Meter fill.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-meter-label-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Meter row gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-meter-marker-inset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Bullet marker inset.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-meter-reading-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between label and reading.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-meter-status-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Status icon gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-meter-success-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Success fill.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-meter-target-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Reference marker.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-meter-target-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Reference marker width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-meter-track-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Meter track.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-meter-track-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Bar thickness.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-meter-warning-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Warning fill.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-progress-linear-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the progress component for linear radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-s0": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface s0.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-s2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface s2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-s3": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface s3.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-s4": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface s4.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-danger-high-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text danger high em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-high-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text high em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-med-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text med em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-success-high-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text success high em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-warning-high-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Darkened 600->800 in the light-scheme SOURCES (badge AA on the base-em tint; 010 D2 contingency, founder sign-off at merge). Reaches three of four contexts: onmars light, material3 light AND material3 dark — m3 defines no info/warning overrides, so its dark inherits these values by cascade; only onmars dark is pinned by the dark-mode file.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-heading-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height heading 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-caption-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-heading-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size heading 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-medium": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body medium.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "Displays a measured level within known limits.",
+    "events": {},
+    "methods": {},
+    "parts": {
+      "band": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "A neutral reference interval in bullet form.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "indicator": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Filled portion showing the current level.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Visible name of the measurement.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "status": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "State icon and words.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "target": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Marker for a reference value.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "track": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Full range of the measurement.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "value": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Formatted measurement with its unit.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "bands": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Up to two distinct interior bullet band edges, separated by commas.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Visible and accessible name of the measurement.",
+        "replacement": null,
+        "required": true,
+        "type": "string"
+      },
+      "max": {
+        "default": "100",
+        "deprecatedSince": null,
+        "description": "Upper bound. Defaults to 100. An invalid range falls back to 0–100.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "min": {
+        "default": "0",
+        "deprecatedSince": null,
+        "description": "Lower bound. Defaults to zero.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "status": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Explicit state words. Overrides a computed threshold and displays with an icon.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "target": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Reference value for a bullet or gauge, clamped to the range.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "targetLabel": {
+        "default": "'Target'",
+        "deprecatedSince": null,
+        "description": "Caption for a bullet or gauge target. Defaults to Target.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "thresholds": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inclusive lower thresholds with a tone and visible status words.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly MeterThreshold[] | undefined"
+      },
+      "tone": {
+        "default": "'primary'",
+        "deprecatedSince": null,
+        "description": "State tone for explicit status words. Defaults to primary.",
+        "replacement": null,
+        "required": false,
+        "type": "\"danger\" | \"primary\" | \"success\" | \"warning\""
+      },
+      "unit": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Unit printed beside the current level and target.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "value": {
+        "default": "0",
+        "deprecatedSince": null,
+        "description": "Current measurement, clamped to the range.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "variant": {
+        "default": "'bar'",
+        "deprecatedSince": null,
+        "description": "Presentation of the measurement. Defaults to bar.",
+        "replacement": null,
+        "required": false,
+        "type": "\"bar\" | \"bullet\" | \"gauge\""
+      }
+    },
+    "slots": {}
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-meter.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-meter.d.ts",
+    "symbols": {
+      "KiMeter": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiMeter extends Components.KiMeter, HTMLElement {\n}\nexport const KiMeter: {\n    prototype: KiMeter;\n    new (): KiMeter;\n};"
+      },
+      "KiMeterTone": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "export type KiMeterTone = 'primary' | 'success' | 'warning' | 'danger';"
+      },
+      "KiMeterVariant": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "export type KiMeterVariant = 'bar' | 'bullet' | 'gauge';"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-meter.js"
+  }
+}

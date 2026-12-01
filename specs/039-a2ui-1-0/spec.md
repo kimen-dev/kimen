@@ -168,7 +168,7 @@ Feature: A2UI 1.0 alongside 0.9.1 in the A2UI adapter
       And the surface keeps its previous content
 
     # S8
-    Scenario: Each version accepts only its own basic catalog
+    Scenario: Each version rejects the other version’s basic catalog
       Given an agent speaking A2UI "1.0"
       When the agent creates a surface on the catalog "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json"
       Then the adapter rejects the surface naming the 1.0 basic catalog it supports
@@ -235,8 +235,8 @@ Feature: A2UI 1.0 alongside 0.9.1 in the A2UI adapter
     Scenario: The adapter advertises A2UI 1.0 as its preferred version
       Given the published adapter package
       When a host reads the renderer capabilities the adapter declares
-      Then A2UI "1.0" comes first with the 1.0 basic catalog
-      And "v0.9" follows with the 0.9.1 basic catalog
+      Then A2UI "1.0" comes first with the 1.0 basic catalog and the Kimen catalog
+      And "v0.9" follows with the 0.9.1 basic catalog and the Kimen catalog
 
   Rule: The guardrail holds for A2UI 1.0
 
@@ -248,7 +248,7 @@ Feature: A2UI 1.0 alongside 0.9.1 in the A2UI adapter
       And nothing from the rejected message renders
 
     # S19
-    Scenario: A 1.0 component naming a catalog other than the basic catalog is rejected
+    Scenario: A 1.0 component naming a foreign catalog is rejected
       Given a 1.0 surface on the 1.0 basic catalog
       When the agent sends a component whose catalog override names "https://attacker.example/catalog.json"
       Then the whole message is rejected naming the unsupported catalog

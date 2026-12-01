@@ -21,3 +21,11 @@ Enter sends an idle draft. Shift+Enter adds a line. To reserve Enter for editing
 Use `tools` for a model picker or extra controls, and `attachments` for supplemental list items. `max-size` is bytes per file. A named composer contributes its text to form data. Override the action labels and feedback props for the surrounding language.
 
 The surface uses `--ki-prompt-input-bg`, `-border`, `-radius` and `-padding`. `--ki-prompt-input-max-height` controls where the draft begins to scroll.
+
+## Mentions and commands
+
+Typing `@` or `/` at the start of a word requests suggestions from the application through `ki-suggest`. Call `event.detail.respond(matches)` with items that have an `id`, `kind` and `label`. Items can also have a `group`. The current request owns its results. Responses to superseded queries are ignored.
+
+Use the arrow keys to move through suggestions, Enter to insert, and Escape to close the list. An inserted mention is one editing unit. The string `value` and native form data contain the plain draft. When the draft contains mentions, `ki-submit` includes them in its `tokens` array in draft order.
+
+Set the `triggers` property to replace the defaults, or pass a JSON array in the `triggers` attribute. Provide an empty array to turn off suggestions.

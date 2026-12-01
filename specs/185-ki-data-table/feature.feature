@@ -131,3 +131,11 @@ Feature: Data table
     When the person activates the bound action
     Then the host receives only the declared fields from the event
     And a report exceeding its bounds is withheld
+
+  # S20
+  Scenario: Guarded reports keep their own bounded fields
+    Given a bound action declares required and optional event fields
+    When the component reports an interaction
+    Then the host receives the approved values that are present
+    And a malformed approved value suppresses the report
+    And other events keep their own action data

@@ -10,7 +10,9 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { readComponentMetadataByTag } from '../../packages/elements/scripts/component-metadata.mjs';
 import { MODES, modeValueName } from '../../packages/tokens/scripts/theme-stylesheet.mjs';
+import { readBundleSizeBudgets } from '../lib/bundle-size-budget.mjs';
 import { buildPublicStylesheetSurface } from '../lib/css-token-surface.mjs';
 
 const root = new URL('../../', import.meta.url);
@@ -302,25 +304,42 @@ test('S10 the size gate measures the approved budgets of the split', async () =>
   const configPath = fileURLToPath(new URL('packages/tokens/.size-limit.mjs', root));
   const { default: entries } = await import(configPath);
   const limitOf = (name) => entries.find((entry) => entry.name === name)?.limit;
-  assert.equal(limitOf('onmars tokens stylesheet'), '20289 B');
-  assert.equal(limitOf('material3 tokens stylesheet'), '6652 B');
-  assert.equal(limitOf('page contract stylesheet'), '400 B');
+  const metadata = readComponentMetadataByTag(
+    fileURLToPath(new URL('packages/elements/src/components/', root)),
+  );
+  const allowances = new Map(tags.map((tag) => [tag, metadata.get(tag)?.sizeBudget]));
+  for (const [artifact, metric, sharedLimit] of [
+    ['onmars tokens stylesheet', 'onmars', 11960],
+    ['material3 tokens stylesheet', 'material3', 5243],
+    ['page contract stylesheet', 'base', 228],
+  ]) {
+    const componentBytes = [...allowances.values()].reduce(
+      (total, sizeBudget) => total + (sizeBudget?.tokenStylesheets?.[metric] ?? 0),
+      0,
+    );
+    assert.equal(limitOf(artifact), `${sharedLimit + componentBytes} B`);
+  }
   assert.equal(limitOf('native anchor button stylesheet'), '1691 B');
-  assert.equal(limitOf('core tokens stylesheet'), '7000 B');
-  assert.equal(limitOf('page with ki-button: core and ki-button sheets'), '8373 B');
-  assert.equal(limitOf('ten-component page: core and their sheets'), '11479 B');
+  const { tokenSheets } = readBundleSizeBudgets();
+  assert.equal(limitOf('core tokens stylesheet'), `${tokenSheets.core} B`);
+  assert.equal(
+    limitOf('page with ki-button: core and ki-button sheets'),
+    `${tokenSheets.buttonPage} B`,
+  );
+  assert.equal(
+    limitOf('ten-component page: core and their sheets'),
+    `${tokenSheets.tenComponentPage} B`,
+  );
   const tagEntries = entries.filter((entry) => entry.name.startsWith('tag sheet '));
   assert.deepEqual(
     tagEntries.map((entry) => entry.name),
     tags.map((tag) => `tag sheet ${tag}`),
   );
   assert.equal(limitOf('tag sheet ki-markdown'), '2547 B');
-  assert.equal(limitOf('tag sheet ki-data-table'), '4869 B');
-  assert.ok(
-    tagEntries
-      .filter(({ name }) => !['tag sheet ki-markdown', 'tag sheet ki-data-table'].includes(name))
-      .every(({ limit }) => limit === '2200 B'),
-  );
+  for (const [tag, sizeBudget] of allowances) {
+    const limit = 2200 + (sizeBudget?.tokenTagSheet?.brotli ?? 0);
+    assert.equal(limitOf(`tag sheet ${tag}`), `${limit} B`);
+  }
   // A page is measured as one bundle of exactly the sheets it loads.
   const imports = (entryName) => {
     const { path } = entries.find((entry) => entry.name === entryName);

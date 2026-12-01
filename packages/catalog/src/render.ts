@@ -12,13 +12,21 @@
  * layer (Art. I, one source of truth). It is client-side (touches `document`);
  * SSR/DSD is a deferred bet.
  */
-import { type ActionData, projectActionDetail } from './action-detail.js';
+import { type ActionData, projectActionDetail, serializeFilterState } from './action-detail.js';
+import {
+  blockFocusAfterPaint,
+  blockStateAfterPaint,
+  wireBlockInteractions,
+} from './blocks/interactions.js';
+import { createFocusRepair } from './focus-repair.js';
+import { installBlockStyles } from './blocks/styles.js';
 import {
   type ActionGate,
   createActionGate,
   DEFAULT_ACTION_BURST,
   DEFAULT_ACTION_REFILL_MS,
 } from './action-budget.js';
+import { chartProperty, readChartProp } from './chart-props.js';
 import {
   allocateDialogId,
   DIALOG_TAG,
@@ -28,7 +36,7 @@ import {
   writeDialogId,
 } from './dialog-commands.js';
 import { catalogStructure } from './generated/catalog-structure.js';
-import { MARKDOWN_ORIGINS_ATTRIBUTE } from './generated/url-scheme.js';
+import { MARKDOWN_ORIGINS_ATTRIBUTE, RICH_TEXT_ORIGINS_ATTRIBUTE } from './generated/url-scheme.js';
 import { pinNative, writeNativeLayout } from './primitives.js';
 import { type PropNameViolation, propNameViolation } from './prop-names.js';
 import { compatibleRange, isCompatibleSchemaVersion } from './schema-version.js';
@@ -47,6 +55,7 @@ import {
   acceptsEnumValue,
   acceptsNumberOrString,
   collectedValueProp,
+  ariaProp,
   ownEntry,
   toPlainData,
   validatePlainData,
@@ -147,6 +156,8 @@ export const DEFAULT_RENDER_BUDGETS: RenderBudgets = {
 export const ABSOLUTE_MAX_BYTES = 8 * 1_024 * 1_024;
 
 export interface RenderOptions {
+  /** Trusted synchronous lookup for named page-pattern datasets. */
+  readonly resolveSource?: ValidationContext['resolveSource'];
   readonly surface: Element;
   readonly onAction?: (event: ActionEvent) => void;
   /**
@@ -186,6 +197,8 @@ export interface RenderOptions {
    * references are rejected, and an entry in any other form matches nothing.
    */
   readonly allowedUrlOrigins?: readonly string[];
+  /** Require inline cues when transcripts cannot fetch their source. */
+  readonly inlineTranscriptsOnly?: boolean;
 }
 
 // The fixed reason of each renderer prop-name rejection: never derived from
@@ -463,7 +476,7 @@ export function payloadBytes(data: unknown): number {
  * the prop and only when the live value has the declared type, so nothing
  * undeclared or mistyped ever crosses the action channel.
  */
-const LIVE_STATE_PROPS = ['checked', 'selected', 'value'] as const;
+const LIVE_STATE_PROPS = ['checked', 'selected', 'value', 'collapsed'] as const;
 
 function matchesConstraint(
   value: unknown,
@@ -496,6 +509,9 @@ export function readLiveScalar(
   constraint: CatalogPropConstraint,
 ): Scalar | undefined {
   const value: unknown = Reflect.get(element, name);
+  if (constraint.type === 'string' && name === 'value' && element.localName === 'ki-filter-bar') {
+    return serializeFilterState(value);
+  }
   if (matchesConstraint(value, constraint)) return value;
   if (
     constraint.type === 'string' &&
@@ -579,7 +595,9 @@ function detailDispatch(
   event: Event,
   dispatch: ActionDispatch,
 ): boolean {
-  if (entry?.actionDetails === undefined) return false;
+  if (entry?.actionDetails === undefined || !Object.hasOwn(entry.actionDetails, event.type)) {
+    return false;
+  }
   const detail = projectActionDetail(entry.actionDetails, event);
   if (detail !== null) dispatch(detail, detail);
   return true;
@@ -607,11 +625,11 @@ function checksValid(element: Element): boolean {
  * the field that has the focus.
  */
 function reportAndFocus(element: Element): void {
-  for (const method of ['reportValidity', 'focus']) {
-    const call: unknown = Reflect.get(element, method);
-    if (typeof call === 'function') {
-      Reflect.apply(call, element, []);
-    }
+  const report: unknown = Reflect.get(element, 'reportValidity');
+  if (typeof report === 'function') Reflect.apply(report, element, []);
+  if (!element.matches(':focus-within')) {
+    const focus: unknown = Reflect.get(element, 'focus');
+    if (typeof focus === 'function') Reflect.apply(focus, element, []);
   }
 }
 
@@ -732,6 +750,15 @@ export function writeProp(
   idFor?: DialogIdFor,
   entry?: CatalogEntry,
 ): void {
+  const profile = chartProperty(component, name);
+  if (profile !== undefined && ownEntry(entry?.props, name)?.structured === profile) {
+    Reflect.set(
+      element,
+      name.replace(/-([a-z])/gu, (_, letter: string) => letter.toUpperCase()),
+      typeof value === 'string' ? readChartProp(value, profile) : undefined,
+    );
+    return;
+  }
   let attributeValue = value;
   if (
     (name === 'commandfor' && isDialogInvoker(component)) ||
@@ -775,10 +802,18 @@ export function createNodeElement(
   if (sourceTags.has(component)) {
     Object.defineProperty(element, sourceScopeKey, { value: sourceScope });
   }
-  if (component === 'ki-markdown' && allowedUrlOrigins !== undefined) {
+  if (component === 'ki-chart' && allowedUrlOrigins !== undefined) {
+    Object.assign(element, {
+      allowedUrlOrigins: Array.isArray(allowedUrlOrigins) ? Array.from(allowedUrlOrigins) : [],
+    });
+  }
+  if (
+    (component === 'ki-markdown' || component === 'ki-rich-text-editor') &&
+    allowedUrlOrigins !== undefined
+  ) {
     const origins = Array.isArray(allowedUrlOrigins) ? Array.from<unknown>(allowedUrlOrigins) : [];
     element.setAttribute(
-      MARKDOWN_ORIGINS_ATTRIBUTE,
+      component === 'ki-markdown' ? MARKDOWN_ORIGINS_ATTRIBUTE : RICH_TEXT_ORIGINS_ATTRIBUTE,
       JSON.stringify(origins.every((origin) => typeof origin === 'string') ? origins : []),
     );
   }
@@ -797,12 +832,13 @@ export function writeProps(
   idFor: DialogIdFor,
   entry?: CatalogEntry,
 ): void {
-  if (writeNativeLayout(element, component, props)) {
-    return;
-  }
+  const layout = writeNativeLayout(element, component, props);
   for (const [name, value] of Object.entries(props)) {
-    writeProp(element, component, name, value, idFor, entry);
+    if (!layout || ariaProp(name) !== undefined) {
+      writeProp(element, component, name, value, idFor, entry);
+    }
   }
+  if (layout) return;
   // A spec owns no form (spec 152 FR-007): a form-action type the spec left
   // unset is pinned to "button" on every node, bound to an action or not.
   pinButtonType(element, entry, props);
@@ -988,8 +1024,8 @@ function wireEventActions(
     const dispatch = dispatchOf(action);
     element.addEventListener(name, (event: Event) => {
       if (event.target !== element || !claim(event)) return;
-      if (!detailDispatch(entry, event, dispatch))
-        dispatch(liveData(element, currentProps(), entry, event));
+      if (detailDispatch(entry, event, dispatch)) return;
+      dispatch(liveData(element, currentProps(), entry, event));
     });
   }
   element.addEventListener(DEFAULT_ACTIVATION_EVENT, (event: Event) => {
@@ -1058,8 +1094,10 @@ function buildNode(node: UiSpecNode, path: string, scope: BuildScope): Element {
     scope.nodes.set(node.id, element);
   }
   const props = node.props ?? {};
+  installBlockStyles(scope.surface, props);
   writeProps(element, node.component, props, idFor, ownEntry(entries, node.component));
   writeDialogId(element, node.id, idFor);
+  wireBlockInteractions(element, node);
   const { id } = node;
   wireAction(
     element,
@@ -1169,6 +1207,7 @@ function prepare(
   budgets: RenderBudgets,
   optionsVersion: string | undefined,
   context: ValidationContext & { readonly catalog: Catalog },
+  requireBlockIds?: boolean,
 ): PreparedSpec {
   const { catalog } = context;
   const { data, issues } = toPlainData(input, ABSOLUTE_MAX_BYTES);
@@ -1209,7 +1248,10 @@ function prepare(
       spec: undefined as unknown as UiSpec,
     };
   }
-  const report = validatePlainData(data, context);
+  const report = validatePlainData(data, context, undefined, {
+    maxExpandedBytes: budgets.maxBytes,
+    ...(requireBlockIds === undefined ? {} : { requireBlockIds }),
+  });
   if (!report.ok || report.spec === undefined) {
     return {
       diagnostics: report.issues.map(toDiagnostic),
@@ -1242,7 +1284,10 @@ export function toDiagnostic(issue: {
 export type PreflightOptions = Omit<
   RenderOptions,
   'isLocalAction' | 'onAction' | 'onDiagnostic' | 'surface'
->;
+> & {
+  /** Require authored IDs on block inputs destined for a live surface. */
+  readonly requireBlockIds?: boolean;
+};
 
 /**
  * The guarded renderer's verdict on an untrusted UI spec, without a DOM
@@ -1254,16 +1299,34 @@ export type PreflightOptions = Omit<
  * selection (`selectSpecIcons`). Nothing is rendered, and the input is
  * never mutated.
  */
-export function preflightUiSpec(input: unknown, options: PreflightOptions = {}): RenderResult {
+/** Runs the renderer's guards and returns the expanded, validated tree for host integration. */
+export function prepareUiSpec(
+  input: unknown,
+  options: PreflightOptions = {},
+):
+  | { readonly ok: true; readonly diagnostics: readonly []; readonly spec: UiSpec }
+  | { readonly ok: false; readonly diagnostics: readonly RenderDiagnostic[] } {
   const prepared = prepare(
     input,
     { ...DEFAULT_RENDER_BUDGETS, ...options.budgets },
     options.catalogSchemaVersion,
-    { allowedUrlOrigins: options.allowedUrlOrigins, catalog: options.catalog ?? builtInCatalog },
+    {
+      allowedUrlOrigins: options.allowedUrlOrigins,
+      catalog: options.catalog ?? builtInCatalog,
+      inlineTranscriptsOnly: options.inlineTranscriptsOnly,
+      resolveSource: options.resolveSource,
+    },
+    options.requireBlockIds,
   );
   return prepared.diagnostics.length > 0
     ? { diagnostics: prepared.diagnostics, ok: false }
-    : { diagnostics: [], ok: true };
+    : { diagnostics: [], ok: true, spec: prepared.spec };
+}
+
+/** Reports the renderer's verdict without exposing its prepared tree. */
+export function preflightUiSpec(input: unknown, options: PreflightOptions = {}): RenderResult {
+  const { diagnostics, ok } = prepareUiSpec(input, options);
+  return { diagnostics, ok };
 }
 
 /**
@@ -1281,11 +1344,15 @@ export function renderUiSpec(input: unknown, options: RenderOptions): RenderResu
   const prepared = prepare(input, budgets, options.catalogSchemaVersion, {
     allowedUrlOrigins: options.allowedUrlOrigins,
     catalog,
+    inlineTranscriptsOnly: options.inlineTranscriptsOnly,
+    resolveSource: options.resolveSource,
   });
   if (prepared.diagnostics.length > 0) {
     return { diagnostics: prepared.diagnostics, ok: false };
   }
   const doc = ownerDocument(options.surface);
+  const blockFocus = blockFocusAfterPaint(options.surface, options.surface);
+  const restoreBlockState = blockStateAfterPaint(options.surface, options.surface);
   options.surface.replaceChildren(
     buildNode(prepared.spec.root, 'root', {
       allowedUrlOrigins: options.allowedUrlOrigins,
@@ -1303,6 +1370,8 @@ export function renderUiSpec(input: unknown, options: RenderOptions): RenderResu
       surface: options.surface,
     }),
   );
+  restoreBlockState();
+  if (blockFocus !== undefined) createFocusRepair(doc).request(blockFocus);
   return { diagnostics: [], ok: true };
 }
 
@@ -1334,7 +1403,12 @@ export function createStreamingRenderer(
   // The catalog in use is fixed at creation (032 S16): every pushed chunk
   // validates and renders against the same catalog for the stream's life.
   const catalog = options.catalog ?? builtInCatalog;
-  const context: ValidationContext = { allowedUrlOrigins: options.allowedUrlOrigins, catalog };
+  const context: ValidationContext = {
+    allowedUrlOrigins: options.allowedUrlOrigins,
+    catalog,
+    inlineTranscriptsOnly: options.inlineTranscriptsOnly,
+    resolveSource: options.resolveSource,
+  };
   const doc = ownerDocument(options.surface);
   const declaredActions = options.actions ?? [];
   const sourceScope = Symbol();
@@ -1384,7 +1458,10 @@ export function createStreamingRenderer(
         };
         return { diagnostics: [halted], ok: false };
       }
-      const report = validatePlainData(data, context);
+      const report = validatePlainData(data, context, undefined, {
+        blockPage: false,
+        maxExpandedBytes: budgets.maxBytes,
+      });
       if (!report.ok || report.spec === undefined) {
         // FR-008: an invalid chunk halts the stream fail-closed; its subtree
         // never attaches and previously validated content remains.
@@ -1411,7 +1488,17 @@ export function createStreamingRenderer(
         halted = state.diagnostics[0] ?? null;
         return { diagnostics: state.diagnostics, ok: false };
       }
-      accumulatedBytes += chunkBytes;
+      const chargedBytes = Math.max(chunkBytes, payloadBytes(report.spec.root));
+      if (accumulatedBytes + chargedBytes > budgets.maxBytes) {
+        halted = {
+          message: `accumulated stream payload exceeds the ${String(budgets.maxBytes)}-byte budget`,
+          path: 'stream',
+          rule: 'size-budget',
+          value: String(accumulatedBytes + chargedBytes),
+        };
+        return { diagnostics: [halted], ok: false };
+      }
+      accumulatedBytes += chargedBytes;
       accumulatedNodes += state.nodes;
       // Each chunk is its own top-level subtree on the surface: it dispatches
       // actions at `stream[<n>]` (descendants keep renderUiSpec's path

@@ -1,0 +1,38 @@
+{
+  "ki": {
+    "transcript": {
+      "panel-bg": {
+        "$value": "{ki.card.bg}",
+        "$description": "Panel bg."
+      },
+      "panel-fg": {
+        "$value": "{ki.card.fg}",
+        "$description": "Panel fg."
+      },
+      "panel-radius": {
+        "$value": "{ki.card.radius}",
+        "$description": "Panel radius."
+      },
+      "current-bg": {
+        "$value": "{ki.list.item.selected-bg}",
+        "$description": "Current bg."
+      },
+      "current-fg": {
+        "$value": "{ki.list.item.selected-fg}",
+        "$description": "Current fg."
+      },
+      "cue-hover-color": {
+        "$value": "{ki.list.item.hover-bg}",
+        "$description": "Cue hover color."
+      },
+      "time-link-color": {
+        "$value": "{ki.link.fg}",
+        "$description": "Time link color."
+      },
+      "current-marker-color": {
+        "$description": "Current marker color.",
+        "$value": "{ki.list.item.selected-fg}"
+      }
+    }
+  }
+}

@@ -112,11 +112,14 @@ nothing.
 ### Native primitives
 
 Next to catalog components a spec may carry a closed set of native HTML
-elements (spec 037), listed in `NATIVE_PRIMITIVE_TAGS`:
+elements, listed in `NATIVE_PRIMITIVE_TAGS`:
 
-- **Text**: `h2`, `h3`, `h4`, `p`, and `strong`/`em` inside them. No
+- **Text**: `h1` through `h4`, `p`, and `strong`/`em` inside them. No
   attributes; the text takes the host page's typography (the renderer
-  writes none). `h1` is the host's.
+  writes none). Reserve `h1` for a standalone generated page and use
+  `h2` or lower inside the host’s outline.
+- **Landmarks**: `main`, `nav`, and `section` can carry an accessible name.
+  Expanded blocks use these landmarks and a closed set of layout recipes.
 - **Image**: `img` with `src` (held to the URL policy below), `alt`
   (required: a description, or exactly `""` for a decorative image; white
   space alone is rejected) and optional `width`/`height` hints. The
@@ -409,6 +412,30 @@ import { preflightUiSpec } from '@kimen/catalog';
 const verdict = preflightUiSpec(spec, { allowedUrlOrigins: [] });
 if (!verdict.ok) console.warn(verdict.diagnostics); // same diagnostics renderUiSpec would return
 ```
+
+## Named data in page patterns
+
+Use `listBlocks()` and `getBlock(id)` for the slot contracts and runnable examples.
+Dashboard, Report, Agent Workspace and List Detail can reference host datasets.
+Pass a synchronous `resolveSource` to `prepareUiSpec`, `renderUiSpec` or
+`createLiveSurface`. A bridge created with `createSurfaceBridge` accepts the
+same option. Populate the map in your application and return `undefined` for
+a name it does not expose.
+
+```ts
+const data = new Map([
+  ['runs.by_day', [{ day: 'Mon', runs: 12 }, { day: 'Tue', runs: 9 }]],
+]);
+
+const result = prepareUiSpec(spec, { resolveSource: (name) => data.get(name) });
+```
+
+In this example the chart names `runs.by_day` and sets `x: "day"` and
+`y: "runs"`. For a Dashboard metric the source returns one row with a numeric
+`value`. For a table or record list the rows include `id` and the agreed
+columns. Expansion validates and bounds the rows before painting. Standalone
+MCP Apps use inline rows. A trusted host can also prepare a named spec locally
+and send the expanded result.
 
 ## Live surface
 

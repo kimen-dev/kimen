@@ -80,6 +80,9 @@ export class KiButton {
    */
   @Prop({ reflect: true }) variant: KiButtonVariant = 'secondary';
 
+  /** Mark the internal control as the current page when it represents a navigation destination. */
+  @Prop({ reflect: true }) current = false;
+
   /**
    * Semantic intent for the action, independent of hierarchy. Use `success`
    * for confirming actions and `danger` for destructive actions. Toggle
@@ -255,10 +258,11 @@ export class KiButton {
     }
   }
 
+  @Watch('aria-label')
   @Watch('aria-description')
   @Watch('aria-haspopup')
   protected forwardButtonAria(): void {
-    syncButtonAria(this.host, this.button);
+    syncButtonAria(this.host, this.button, this.host.ariaLabel);
   }
 
   // A disabled native button never dispatches a real click, but an
@@ -371,6 +375,7 @@ export class KiButton {
         ref={ref}
         part="button"
         {...link}
+        aria-current={this.current ? 'page' : undefined}
         aria-disabled={disabled || loading ? 'true' : undefined}
         onClick={this.handleClick}
         // A middle click navigates through auxclick: loading cancels it too.
@@ -389,6 +394,7 @@ export class KiButton {
         tabIndex={disabled ? -1 : 0}
         disabled={disabled}
         aria-disabled={loading ? 'true' : undefined}
+        aria-current={this.current ? 'page' : undefined}
         aria-pressed={this.toggle ? (this.selected ? 'true' : 'false') : undefined}
         onClick={this.handleClick}
         onKeyDown={startKeyboardPress}

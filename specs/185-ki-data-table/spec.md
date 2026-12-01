@@ -82,13 +82,13 @@ its own table markup.
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S15, S16, S17, S18, S19 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S15, S16, S17, S18, S19, S20 | |
 | Keyboard path | S9, S10, S11, S12 | |
 | Assistive-tech outcome | S1, S3, S8, S13 | |
 | Form participation | | The unnamed search and selection controls contribute no form values. |
 | Theming | S14 | |
 
-S16–S19 exercise the requested catalog boundary and are flagged for
+S16–S20 exercise the requested catalog boundary and are flagged for
 founder review.
 
 ## Behavior contract
@@ -227,4 +227,12 @@ Feature: Data table
     When the person activates the bound action
     Then the host receives only the declared fields from the event
     And a report exceeding its bounds is withheld
+
+  # S20
+  Scenario: Guarded reports keep their own bounded fields
+    Given a bound action declares required and optional event fields
+    When the component reports an interaction
+    Then the host receives the approved values that are present
+    And a malformed approved value suppresses the report
+    And other events keep their own action data
 ```

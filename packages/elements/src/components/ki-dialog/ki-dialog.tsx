@@ -6,7 +6,8 @@ import {
   hasDialogAncestor,
   isDialogCommand,
 } from '../../utils/dialog-invoker';
-import { focusThroughShadow } from '../../utils/shadow-focus';
+import { isWithinOverlay, registerOverlayModal } from '../../utils/overlay-dismissal';
+import { activeElementThroughShadow, focusThroughShadow } from '../../utils/shadow-focus';
 import { isOutsideRect } from './ki-dialog.backdrop';
 import {
   isNativePlayer,
@@ -141,6 +142,7 @@ export class KiDialog {
   private closeRequestInProgress = false;
   private closeEventAlreadyEmitted = false;
   private dialog: HTMLDialogElement | undefined;
+  private releaseModal: (() => void) | undefined;
   private body: HTMLDivElement | undefined;
   private bodyObserver?: ResizeObserver;
   private backdropArmed = false;
@@ -193,6 +195,8 @@ export class KiDialog {
   }
 
   disconnectedCallback(): void {
+    this.releaseModal?.();
+    this.releaseModal = undefined;
     this.stopWatchingCompactViewport();
     this.disconnectInvokers?.();
     this.disconnectInvokers = undefined;
@@ -369,6 +373,8 @@ export class KiDialog {
     const reopened = this.dialog?.open === true;
 
     if (!reopened) {
+      this.releaseModal?.();
+      this.releaseModal = undefined;
       if (this.open) {
         this.open = false;
       }
@@ -539,6 +545,8 @@ export class KiDialog {
       // close that never happened, so the stale attribute is dropped first.
       this.dialog.removeAttribute('open');
       this.dialog.showModal();
+      this.releaseModal?.();
+      this.releaseModal = registerOverlayModal(this.dialog);
       this.observeBody();
       this.assistFocusEntry();
       return;
@@ -550,9 +558,11 @@ export class KiDialog {
   }
 
   private assistFocusEntry(): void {
-    if (!this.dialog) {
+    const dialog = this.dialog;
+    if (!dialog) {
       return;
     }
+    const nativeEntry = activeElementThroughShadow(dialog.ownerDocument);
 
     // Native showModal() focuses the dialog surface when it cannot find a
     // focusable in its flat-tree traversal — which happens for slotted actions
@@ -567,16 +577,19 @@ export class KiDialog {
     // the target exists in the tree while its box is still display:none. One
     // retry frame lost that race deterministically; the run keeps correcting
     // until the target actually holds focus or the budget ends.
-    const deepActive = (): Element | null => {
-      let active: Element | null = document.activeElement;
-      while (active?.shadowRoot?.activeElement) {
-        active = active.shadowRoot.activeElement;
-      }
-      return active;
-    };
     const apply = (allowInternalFallback = false): boolean => {
-      const dialog = this.dialog;
-      if (!dialog?.open) {
+      if (!dialog.open) {
+        return true;
+      }
+      // An application or keyboard gesture may already have focused a child
+      // while the default entry target was still rendering.
+      const active = activeElementThroughShadow(dialog.ownerDocument);
+      if (
+        active &&
+        active !== nativeEntry &&
+        active !== dialog &&
+        isWithinOverlay(active, dialog)
+      ) {
         return true;
       }
       const fullscreen = dialog.hasAttribute('data-fullscreen');
@@ -584,24 +597,20 @@ export class KiDialog {
       const target = resolveEntryFocusTarget(this.host, fullscreen || Boolean(confirm));
       const fallback = confirm ?? dialog.querySelector<HTMLButtonElement>('button[data-close]');
       if (!target && fallback) {
-        // Slotted custom fields may still be upgrading when the generated
-        // actions can already take focus. Give the fields the entry window.
-        if (allowInternalFallback) {
-          focusThroughShadow(fallback);
-        }
+        // Slotted custom fields may still be upgrading. Give them the entry window.
+        if (allowInternalFallback) focusThroughShadow(fallback);
         return allowInternalFallback;
       }
       if (!target) {
-        if (deepActive() !== dialog) {
-          dialog.focus();
-        }
+        // Nested shadow controls can hold focus without appearing among the
+        // dialog's light-DOM focus targets.
+        if (dialog.matches(':focus-within')) return active !== dialog;
+        dialog.focus();
         return false;
       }
-      if (deepActive() === target) {
-        return true;
-      }
+      if (active === target) return true;
       target.focus();
-      return deepActive() === target;
+      return activeElementThroughShadow(dialog.ownerDocument) === target;
     };
 
     if (apply()) {

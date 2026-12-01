@@ -15,6 +15,7 @@ import axe from 'axe-core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { commands, page } from 'vitest/browser';
 
+import { applicationPages } from '../src/components/ki-app-shell/gallery';
 import { componentTags, defineAllComponents } from './all-components';
 import { expectAccessible, parkPointer, userAgentControls } from './axe';
 import {
@@ -24,6 +25,7 @@ import {
   fingerprintDifferences,
   textMeasurements,
 } from './contracts';
+import { isShadowRenderPending } from './rendered';
 import type { VisualComponent } from './visual/galleries';
 import { fixtureFor } from './visual/galleries';
 
@@ -74,13 +76,7 @@ async function waitForShadowRender(wrapper: HTMLElement): Promise<void> {
   await Promise.all(
     [...new Set(hosts.map((host) => host.localName))].map((tag) => customElements.whenDefined(tag)),
   );
-  const pending = (): boolean =>
-    hosts.some(
-      (host) =>
-        host.shadowRoot !== null &&
-        !host.shadowRoot.hasChildNodes() &&
-        getComputedStyle(host).display !== 'none',
-    );
+  const pending = (): boolean => hosts.some(isShadowRenderPending);
   const deadline = Date.now() + SHADOW_RENDER_DEADLINE_MS;
   while (pending() && Date.now() < deadline) {
     await nextFrame();
@@ -90,11 +86,14 @@ async function waitForShadowRender(wrapper: HTMLElement): Promise<void> {
 }
 
 /** One component's state gallery on a consumer page, popups opened. */
-async function mountGallery(component: VisualComponent, fluid = false): Promise<HTMLElement> {
+async function mountGallery(
+  component: VisualComponent,
+  { fluid = false, applicationPage }: { fluid?: boolean; applicationPage?: string } = {},
+): Promise<HTMLElement> {
   document.body.replaceChildren();
   const gallery = fixtureFor(component).gallery;
-  const wrapper = document.createElement('section');
-  wrapper.setAttribute('aria-label', component);
+  const wrapper = document.createElement(applicationPage === undefined ? 'section' : 'div');
+  if (applicationPage === undefined) wrapper.setAttribute('aria-label', component);
   wrapper.style.cssText = [
     'display:flex',
     'flex-direction:column',
@@ -104,7 +103,7 @@ async function mountGallery(component: VisualComponent, fluid = false): Promise<
     fluid ? 'max-inline-size:100%' : `inline-size:${String(gallery.width ?? 640)}px`,
     ...(gallery.minHeight === undefined ? [] : [`min-block-size:${String(gallery.minHeight)}px`]),
   ].join(';');
-  wrapper.innerHTML = gallery.html;
+  wrapper.innerHTML = applicationPage ?? gallery.html;
   if (wrapper.querySelector(component) === null) {
     throw new Error(`${component}/gallery.ts must mount <${component}> for the shared checks`);
   }
@@ -142,16 +141,26 @@ afterAll(async () => {
 describe.each(combinations)('contracts in %s / %s', (...combination) => {
   it.each(componentTags)('%s passes the automated accessibility audit', async (component) => {
     applyCombination(combination);
-    const wrapper = await mountGallery(component);
+    // Each application shell owns a page's landmarks. Audit the gallery's
+    // examples one at a time in a neutral wrapper.
+    const examples = component === 'ki-app-shell' ? applicationPages : [undefined];
+    for (const applicationPage of examples) {
+      const wrapper = await mountGallery(
+        component,
+        applicationPage === undefined ? {} : { applicationPage },
+      );
 
-    // The gallery's own native buttons are the user agent's paint, not the
-    // component's (userAgentControls): the audit covers what Kimen paints.
-    await expectAccessible({ include: [wrapper], exclude: userAgentControls(wrapper) });
-    // WCAG 2.5.8 (AA since 2.2): axe ships this rule disabled by default.
-    const targets = await axe.run(wrapper, { runOnly: { type: 'rule', values: ['target-size'] } });
-    expect(
-      targets.violations.flatMap((violation) => violation.nodes.map((node) => node.html)),
-    ).toEqual([]);
+      // The gallery's own native buttons are the user agent's paint, not the
+      // component's (userAgentControls): the audit covers what Kimen paints.
+      await expectAccessible({ include: [wrapper], exclude: userAgentControls(wrapper) });
+      // WCAG 2.5.8 (AA since 2.2): axe ships this rule disabled by default.
+      const targets = await axe.run(wrapper, {
+        runOnly: { type: 'rule', values: ['target-size'] },
+      });
+      expect(
+        targets.violations.flatMap((violation) => violation.nodes.map((node) => node.html)),
+      ).toEqual([]);
+    }
   });
 
   it.each(componentTags)('%s keeps every active text run at AA contrast', async (component) => {
@@ -187,7 +196,8 @@ describe('contracts when the theme or scheme changes at runtime', () => {
         const fresh = new Map<string, string[]>();
         for (const combination of combinations) {
           applyCombination(combination);
-          fresh.set(nameOf(combination), fingerprint(await mountGallery(component)));
+          const wrapper = await mountGallery(component);
+          fresh.set(nameOf(combination), await fingerprint(wrapper));
         }
 
         applyCombination(defaultCombination);
@@ -197,8 +207,11 @@ describe('contracts when the theme or scheme changes at runtime', () => {
           // Poll for the finished restyle on loaded runners.
           await expect
             .poll(
-              () =>
-                fingerprintDifferences(fresh.get(nameOf(combination)) ?? [], fingerprint(wrapper)),
+              async () =>
+                fingerprintDifferences(
+                  fresh.get(nameOf(combination)) ?? [],
+                  await fingerprint(wrapper),
+                ),
               { message: `after switching live to ${nameOf(combination)}`, timeout: 2000 },
             )
             .toEqual([]);
@@ -221,7 +234,7 @@ describe('contracts under user-controlled layout', () => {
 
   it.each(componentTags)('%s reflows at 320px with no page-level scroll', async (component) => {
     await page.viewport(REFLOW_VIEWPORT.width, REFLOW_VIEWPORT.height);
-    await mountGallery(component, true);
+    await mountGallery(component, { fluid: true });
 
     // WCAG 1.4.10: content fits a 320 CSS px viewport without two-dimensional
     // scrolling.

@@ -1,0 +1,216 @@
+{
+  "component": {
+    "attributes": {
+      "area": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Fill below the trend line. Defaults to false.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "description": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Finding to announce with an agent-generated trend.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "heading": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Subject of an agent-generated trend. Used as the name when label is omitted.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "height": {
+        "default": "28",
+        "deprecatedSince": null,
+        "description": "Height in pixels. Defaults to 28.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Name the trend and its period.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "tone": {
+        "default": "'primary'",
+        "deprecatedSince": null,
+        "description": "Ink for the trend. Defaults to primary, the rust categorical mark.",
+        "replacement": null,
+        "required": false,
+        "type": "\"neutral\" | \"primary\""
+      },
+      "values": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Finite observations, oldest first, as a number array or comma-separated attribute.",
+        "replacement": null,
+        "required": true,
+        "type": "string"
+      },
+      "width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width in pixels. Omit to fill the available space.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      }
+    },
+    "cssProperties": {
+      "--ki-sparkline-area-opacity": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Area fill opacity.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-sparkline-line-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Trend stroke width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-sparkline-neutral-ink": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral trend ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-sparkline-primary-ink": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Primary trend ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "Displays a small inline trend with a named endpoint.",
+    "events": {},
+    "methods": {},
+    "parts": {
+      "image": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "SVG containing the trend.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "area": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Fill below the trend line. Defaults to false.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "description": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Finding to announce with an agent-generated trend.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "heading": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Subject of an agent-generated trend. Used as the name when label is omitted.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "height": {
+        "default": "28",
+        "deprecatedSince": null,
+        "description": "Height in pixels. Defaults to 28.",
+        "replacement": null,
+        "required": false,
+        "type": "number"
+      },
+      "label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Name the trend and its period.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "tone": {
+        "default": "'primary'",
+        "deprecatedSince": null,
+        "description": "Ink for the trend. Defaults to primary, the rust categorical mark.",
+        "replacement": null,
+        "required": false,
+        "type": "\"neutral\" | \"primary\""
+      },
+      "values": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Finite observations, oldest first, as a number array or comma-separated attribute.",
+        "replacement": null,
+        "required": true,
+        "type": "readonly number[] | string"
+      },
+      "width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width in pixels. Omit to fill the available space.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      }
+    },
+    "slots": {}
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-sparkline.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-sparkline.d.ts",
+    "symbols": {
+      "KiSparkline": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiSparkline extends Components.KiSparkline, HTMLElement {\n}\nexport const KiSparkline: {\n    prototype: KiSparkline;\n    new (): KiSparkline;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-sparkline.js"
+  }
+}

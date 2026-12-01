@@ -1,0 +1,10 @@
+{
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  },
+  "visual": { "coveredBy": "ki-notification-center" },
+  "catalog": true
+}

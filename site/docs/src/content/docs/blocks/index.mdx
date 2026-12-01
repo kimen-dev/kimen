@@ -1,0 +1,43 @@
+---
+title: Blocks
+description: Compose a generative UI surface from a registered page pattern.
+---
+
+A block is a page pattern in `@kimen/catalog`. An agent provides the content and
+action names. The catalog expands the block into ordinary nodes and validates
+the resulting tree through the same guardrails it uses for component specs.
+
+| Block | Use it for |
+| --- | --- |
+| [States](./states/) | First use, no results, no access, and recoverable errors |
+| [Settings](./settings/) | Groups of settings with a separate Save per card |
+| [Pricing](./pricing/) | Plan selection with a billing period and feature comparison |
+
+List patterns with `kimen_list_blocks`. Call `kimen_get_block` with an `id`
+to get its closed schema and a validated example. In JavaScript, the
+corresponding catalog exports are `listBlocks()` and `getBlock(id)`.
+
+## Put a block in a spec
+
+Use a block object as the root of a version 1 document or in a compatible
+component slot. Declare every action in the enclosing document’s `actions`.
+For a standalone block, put `actions` alongside `block` and omit the
+envelope. A root block owns the page heading and main landmark. Embed the
+block in a component slot when the host already supplies the page outline.
+
+`validateUiSpec`, `renderUiSpec`, and the MCP validate and render tools
+accept block inputs. Give live blocks an authored `id` and reuse it for
+updates to that block. The renderer installs the scoped layout styles
+when needed. Load Kimen tokens and register the component and glyph
+dependencies listed by discovery when you mount a block in your own app.
+The stock MCP Apps document already includes those dependencies.
+
+An MCP Apps tool result can carry a block in
+`structuredContent.kimenSurface.spec`. An A2UI host can call
+`adapter.applySpec(surfaceId, spec)` after creating its A2UI surface. This
+entry point applies neutral Kimen input and reports actions in the surface’s
+A2UI version.
+
+Slots use bounded inline data. A named source is valid only where the block
+contract declares it. The renderer reads supplied data and performs no
+requests to resolve sources.

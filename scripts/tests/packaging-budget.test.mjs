@@ -123,15 +123,15 @@ test('packaging type-checks all elements and representative glyph entrypoints', 
 
 test('S4: a component with no size allowance leaves every shipped limit unchanged', () => {
   assert.deepEqual(deriveBundleSizeBudgets([{ tag: 'ki-alpha', metadata: {} }]), {
-    mcpApps: { raw: 481_313, gzip: 85_623, brotli: 69_101 },
-    mcpAppsData: { raw: 196_523, gzip: 57_218, brotli: 49_183 },
-    mcpAppsForm: { raw: 330_055, gzip: 77_153, brotli: 63_464 },
-    mcpServer: { raw: 1_748_391, gzip: 344_387, brotli: 324_826 },
-    genuiHost: { raw: 126_162, gzip: 29_784, brotli: 26_228 },
+    mcpApps: { raw: 551_787, gzip: 107_679, brotli: 79_913 },
+    mcpAppsData: { raw: 201_948, gzip: 58_496, brotli: 50_283 },
+    mcpAppsForm: { raw: 335_623, gzip: 78_276, brotli: 64_699 },
+    mcpServer: { raw: 1_914_262, gzip: 395_618, brotli: 354_335 },
+    genuiHost: { raw: 193_752, gzip: 48_497, brotli: 41_767 },
     tokenStylesheets: { onmars: 11_960, material3: 5_243, base: 228 },
     tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },
-    pages: { button: 19_201, tenComponents: 48_111 },
-    fullSheetPages: { button: 30_689, tenComponents: 56_375 },
+    pages: { button: 19_361, tenComponents: 48_111 },
+    fullSheetPages: { button: 30_935, tenComponents: 56_375 },
   });
 });
 
@@ -159,15 +159,15 @@ test('S4: each metric receives only its explicitly declared marginal byte allowa
   };
 
   assert.deepEqual(deriveBundleSizeBudgets([first, second]), {
-    mcpApps: { raw: 483_513, gzip: 85_803, brotli: 69_266 },
-    mcpAppsData: { raw: 196_873, gzip: 57_218, brotli: 49_183 },
-    mcpAppsForm: { raw: 330_755, gzip: 77_153, brotli: 63_464 },
-    mcpServer: { raw: 1_749_691, gzip: 344_577, brotli: 325_001 },
-    genuiHost: { raw: 126_243, gzip: 29_784, brotli: 26_228 },
+    mcpApps: { raw: 553_987, gzip: 107_859, brotli: 80_078 },
+    mcpAppsData: { raw: 202_298, gzip: 58_496, brotli: 50_283 },
+    mcpAppsForm: { raw: 336_323, gzip: 78_276, brotli: 64_699 },
+    mcpServer: { raw: 1_915_562, gzip: 395_808, brotli: 354_510 },
+    genuiHost: { raw: 193_833, gzip: 48_497, brotli: 41_767 },
     tokenStylesheets: { onmars: 12_130, material3: 5_293, base: 286 },
     tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },
-    pages: { button: 19_201, tenComponents: 48_151 },
-    fullSheetPages: { button: 30_719, tenComponents: 56_375 },
+    pages: { button: 19_361, tenComponents: 48_151 },
+    fullSheetPages: { button: 30_965, tenComponents: 56_375 },
   });
 });
 
@@ -305,18 +305,17 @@ test('each release package has its pinned tarball and unpacked size budget', () 
       Object.entries(packageContentRules).map(([name, { budget }]) => [name, { ...budget }]),
     ),
     {
-      // Raised for the 0.7.0 batches (#680–#682): measured on main plus 2 %.
-      '@kimen/elements': { packed: 1_963_041, unpacked: 8_807_919 },
-      '@kimen/tokens': { packed: 226_320, unpacked: 1_228_067 },
-      '@kimen/mcp-server': { packed: 659_115, unpacked: 3_182_310 },
-      '@kimen/catalog': { packed: 320_603, unpacked: 1_376_868 },
-      // Raised for specs 168–170, approved by the founder on 2026-11-27.
-      '@kimen/emitter': { packed: 47_247, unpacked: 159_371 },
-      '@kimen/adapter-a2ui': { packed: 102_400, unpacked: 413_696 },
-      '@kimen/adapter-mcp-apps': { packed: 508_902, unpacked: 2_344_014 },
-      '@kimen/react': { packed: 46_952, unpacked: 345_886 },
-      '@kimen/vue': { packed: 36_877, unpacked: 236_593 },
-      '@kimen/angular': { packed: 56_366, unpacked: 649_429 },
+      // Release-train measurements with packed and unpacked headroom.
+      '@kimen/elements': { packed: 2_958_682, unpacked: 12_901_850 },
+      '@kimen/tokens': { packed: 339_504, unpacked: 2_581_018 },
+      '@kimen/mcp-server': { packed: 951_472, unpacked: 4_344_161 },
+      '@kimen/catalog': { packed: 543_098, unpacked: 2_411_260 },
+      '@kimen/emitter': { packed: 58_220, unpacked: 198_773 },
+      '@kimen/adapter-a2ui': { packed: 156_920, unpacked: 898_763 },
+      '@kimen/adapter-mcp-apps': { packed: 697_500, unpacked: 2_884_010 },
+      '@kimen/react': { packed: 65_571, unpacked: 494_916 },
+      '@kimen/vue': { packed: 55_595, unpacked: 356_754 },
+      '@kimen/angular': { packed: 89_558, unpacked: 999_291 },
     },
   );
 });

@@ -6,6 +6,7 @@
  */
 import type { Catalog, CatalogEntry, CatalogPropConstraint, UiSpecNode } from '@kimen/catalog';
 import { COLLECT_MAX_ENTRIES, NATIVE_PRIMITIVE_TAGS, validateUiSpec } from '@kimen/catalog';
+import { emissionBlocks, promptBlockExample } from './blocks.js';
 import type { Derivation, ResolvedEntry } from './issues.js';
 import { invalidOption, resolveEntries, success, versionStamp } from './issues.js';
 import type { DerivationOptions } from './schema.js';
@@ -44,9 +45,10 @@ function propLine(
   quoteValues: boolean,
 ): string {
   const kind =
-    constraint.type === 'enum'
+    constraint.structured ??
+    (constraint.type === 'enum'
       ? `enum: ${(constraint.values ?? []).map((value) => (quoteValues ? JSON.stringify(value) : `"${value}"`)).join(' | ')}`
-      : `${constraint.type}${rangeText(constraint)}`;
+      : `${constraint.type}${rangeText(constraint)}`);
   const url =
     constraint.format === 'url' ? ', URL' : constraint.format === 'idref' ? ', node id' : '';
   const emptiable = constraint.allowEmpty === true ? ', may be empty' : '';
@@ -60,6 +62,40 @@ function propLine(
 
 /** A value that satisfies a prop constraint, for the embedded example. */
 function exampleValue(constraint: CatalogPropConstraint): boolean | number | string {
+  switch (constraint.structured) {
+    case 'chart-data':
+      return '{"rows":[{"category":"A","value":12}]}';
+    case 'chart-channel':
+    case 'chart-category':
+    case 'chart-position':
+    case 'chart-period':
+      return 'a structured chart position channel';
+    case 'chart-scale-measure':
+    case 'chart-measure':
+    case 'chart-quantity':
+      return '{"field":"value","type":"quantitative"}';
+    case 'chart-color':
+    case 'chart-field':
+      return '{"field":"category"}';
+    case 'chart-statuses':
+      return '{"ok":{"label":"Operational","tone":"success"}}';
+    case 'meter-thresholds':
+      return '[{"at":90,"tone":"warning","status":"Near limit"}]';
+    case 'chart-axes':
+      return '["Speed","Quality","Cost","Coverage","Reliability"]';
+    case 'chart-domain':
+      return '[0,100]';
+    case 'chart-line':
+      return '{"field":"average","label":"Moving average"}';
+    case 'chart-markers':
+      return '[{"label":"Median","value":50}]';
+    case 'chart-nodes':
+      return '[{"id":"a","label":"Intake","column":0},{"id":"b","label":"Resolved","column":1}]';
+    case 'chart-links':
+      return '[{"source":"a","target":"b","value":12}]';
+    case 'sparkline-values':
+      return '1,2,3';
+  }
   switch (constraint.type) {
     case 'boolean':
       return true;
@@ -162,9 +198,9 @@ function exampleNode([tag, entry]: ResolvedEntry): UiSpecNode {
 /**
  * The deterministic example spec: the first entry, in sorted order, whose
  * example node validates on its own against the catalog in use (S8), so the
- * example can never drift from the boundary. A table part never stands
- * alone (spec 158): a subset of table parts only gets no example rather
- * than an invalid one.
+ * example can never drift from the boundary. Structural elements such as list or table parts may
+ * require another selected component. Such a subset only gets an example
+ * if one of its nodes validates on its own.
  */
 function exampleSpec(
   catalog: Catalog,
@@ -217,6 +253,24 @@ export function catalogPrompt(
     lines.push(
       '- For bound actions, use type "button" on ki-button, omit "href-template" on ki-pagination, and set "removable" to true on input chips.',
     );
+  }
+  const blocks = emissionBlocks(resolved.artifact, options.icons);
+  if (blocks.length > 0) {
+    lines.push(
+      '',
+      '## Blocks',
+      'A block node has a "block" name and the fields in its contract. Give every live block a stable "id". Declare its actions in the document.',
+    );
+    for (const block of blocks) {
+      lines.push(
+        `### ${block.id}`,
+        block.description,
+        block.rules,
+        '```json',
+        promptBlockExample(block),
+        '```',
+      );
+    }
   }
   lines.push('', '## Components');
   for (const [tag, entry] of resolved.artifact) {

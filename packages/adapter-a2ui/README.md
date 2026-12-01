@@ -90,8 +90,8 @@ result.ok; // true — or false with inert diagnostics naming each offender
 ```
 
 The adapter implements A2UI **1.0** (preferred; envelope `version` `1.0`) and
-A2UI **v0.9.1** (envelope `version` `v0.9.1` or `v0.9`), each over its own basic
-catalog (`createSurface`, `updateComponents`, `updateDataModel`,
+A2UI **v0.9.1** (envelope `version` `v0.9.1` or `v0.9`), each with its
+basic catalog and the Kimen extension (`createSurface`, `updateComponents`, `updateDataModel`,
 `deleteSurface`). The envelope `version` selects the validator, so a message
 can only use its own version's vocabulary (`{ "@path" }` in 1.0, `{ path }` in
 0.9.1), and a surface accepts only the version that created it. A 1.0
@@ -109,6 +109,14 @@ action is a report, never the person's consent (spec 161): confirm a
 consequential effect outside the spec. `A2UI_RENDERER_CAPABILITIES` lists
 what to advertise per version, 1.0 first.
 
+For the full set of Kimen catalog components, select
+`KIMEN_A2UI_CATALOG_ID` in 1.0 or `KIMEN_A2UI_V091_CATALOG_ID` in 0.9.1
+as `createSurface.catalogId`. A 1.0 component can select it with `@catalogId`. Use the schema for your protocol dialect:
+[1.0](https://kimen.dev/a2ui/catalogs/kimen/v1.json) or [0.9.1](https://kimen.dev/a2ui/catalogs/kimen/v1-v0.9.1.json).
+The schema and the [compatibility contract](./COMPAT.md#kimen-extension-catalog)
+describe how to send props, slots and actions. Stable data-model updates on
+these surfaces preserve existing elements and their focus.
+
 The basic catalog maps content `Text` to `ki-markdown`, `Image` to `ki-image`,
 `Icon` to `ki-icon`, `Slider` to `ki-slider`, and `Modal` to a `ki-button`
 linked to a `ki-dialog`.
@@ -124,10 +132,8 @@ The surface's declared action set is fixed (pass `actions`, or it freezes at
 the first render that binds one) so no later update can bind an undeclared
 action.
 [`COMPAT.md`](https://github.com/kimen-dev/kimen/blob/main/packages/adapter-a2ui/COMPAT.md)
-lists every mapping, the lossy ones and the declared gaps (two-way binding
-covers text fields, checkboxes, sliders and single-selection pickers, not
-multiple selection or date and time; every update re-renders the whole
-surface).
+lists the basic mappings, their two-way binding coverage and the extension
+rendering contract.
 
 Transport is caller-owned: the adapter consumes already-delivered A2UI
 messages and emits client messages to the supplied callbacks. `deleteSurface`

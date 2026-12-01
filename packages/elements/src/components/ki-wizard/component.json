@@ -1,0 +1,40 @@
+{
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  },
+  "catalog": true,
+  "catalogAction": "ki-finish",
+  "budgetGroup": {
+    "members": ["ki-wizard", "ki-wizard-step"]
+  },
+  "sizeBudget": {
+    "mcpApps": {
+      "raw": 9204,
+      "gzip": 2000,
+      "brotli": 1458
+    },
+    "mcpServer": {
+      "raw": 13051,
+      "gzip": 2726,
+      "brotli": 2001
+    },
+    "fullSheetPages": {
+      "button": 34,
+      "tenComponents": 34
+    },
+    "genuiHost": {
+      "raw": 1216,
+      "gzip": 88,
+      "brotli": 45
+    },
+    "marginal": {
+      "brotli": 32285
+    },
+    "worstCase": {
+      "brotli": 38256
+    }
+  }
+}

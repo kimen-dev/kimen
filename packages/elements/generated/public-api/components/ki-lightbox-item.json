@@ -1,0 +1,86 @@
+{
+  "component": {
+    "attributes": {
+      "alt": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Image description and modal name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "caption": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Optional plain-text caption.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "src": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Relative or HTTP(S) image URL.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {},
+    "description": "Declares an image and caption in a ki-lightbox.",
+    "events": {},
+    "methods": {},
+    "parts": {},
+    "properties": {
+      "alt": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Image description and modal name.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "caption": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Optional plain-text caption.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "src": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Relative or HTTP(S) image URL.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {}
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-lightbox-item.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-lightbox-item.d.ts",
+    "symbols": {
+      "KiLightboxItem": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiLightboxItem extends Components.KiLightboxItem, HTMLElement {\n}\nexport const KiLightboxItem: {\n    prototype: KiLightboxItem;\n    new (): KiLightboxItem;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-lightbox-item.js"
+  }
+}

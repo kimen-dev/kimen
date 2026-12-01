@@ -263,3 +263,41 @@ describe('the document follows the color scheme of the host that embeds it', () 
     expect(schemes).toEqual(['dark']);
   });
 });
+
+describe('diagram export through the host', () => {
+  function requestSave() {
+    const detail: { save?: ((svg: string) => void) | null } = {};
+    surface.dispatchEvent(new CustomEvent('ki-diagram-save-context', { detail }));
+    return detail.save;
+  }
+
+  it('S9 sends the selected SVG through the same authenticated host channel', () => {
+    const { deliver, posted } = harness();
+    deliver({ data: initializeResult(1, undefined, {}, { downloadFile: {} }) });
+    const text = '<svg xmlns="http://www.w3.org/2000/svg"><title>Orders</title></svg>';
+    requestSave()?.(text);
+    expect(posted.at(-1)).toEqual({
+      targetOrigin: HOST_ORIGIN,
+      message: {
+        jsonrpc: '2.0',
+        id: 2,
+        method: 'ui/download-file',
+        params: {
+          contents: [
+            {
+              type: 'resource',
+              resource: { uri: 'file:///diagram.svg', mimeType: 'image/svg+xml', text },
+            },
+          ],
+        },
+      },
+    });
+  });
+
+  it('S9 reserves download for hosts advertising the object capability', () => {
+    const { deliver, posted } = harness();
+    deliver({ data: initializeResult(1, undefined, {}, { downloadFile: false }) });
+    expect(requestSave()).toBeNull();
+    expect(posted).toHaveLength(2);
+  });
+});

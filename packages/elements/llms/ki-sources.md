@@ -71,7 +71,7 @@ the application's allowed-origin policy.
 - `list`: Ordered list of sources.
 - `number`: Source order marker inside the card.
 - `snippet`: Optional excerpt.
-- `source`: Source card link.
+- `source`: Source card with a link or a local excerpt.
 - `summary`: Disclosure control with the localized source count.
 - `title`: Visible title of the link.
 

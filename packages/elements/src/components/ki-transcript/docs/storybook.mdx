@@ -1,0 +1,17 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Docs/Components/ki-transcript" />
+
+# ki-transcript
+
+Read and search a transcript synchronized with a recording.
+
+Set `for` to the ID of a same-root `ki-audio` or `ki-video`. Use a native video child inside `ki-video`. The current cue follows playback without moving focus. Activate a time to seek while preserving the player's playback state. Turn on `searchable` to search cue text and speaker names.
+
+Set `segments` as a JavaScript array or a JSON attribute with `start`, `end`, `text` and optional `speaker`. Times are in seconds. Use `src` for WebVTT with a leading voice annotation such as `<v Ana>`. Inline segments take precedence. In guarded MCP Apps, supply inline segments because the surface runs offline. The copy control includes the whole transcript.
+
+```html
+<ki-transcript heading="Design sync" searchable
+  segments='[{"start":0,"end":4,"speaker":"Ana","text":"Ready to start?"},{"start":4,"end":11,"speaker":"Leo","text":"Yes, let’s begin."}]'>
+</ki-transcript>
+```

@@ -1,0 +1,706 @@
+{
+  "component": {
+    "attributes": {
+      "close-label": {
+        "default": "'Close'",
+        "deprecatedSince": null,
+        "description": "Close action and legend label. The button name also includes the Escape keycap.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "empty-label": {
+        "default": "'No commands match.'",
+        "deprecatedSince": null,
+        "description": "Status message shown when no commands match.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "escape-label": {
+        "default": "'Esc'",
+        "deprecatedSince": null,
+        "description": "Keycap label for the Escape key.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "heading": {
+        "default": "'Command palette'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the modal.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "move-label": {
+        "default": "'Move'",
+        "deprecatedSince": null,
+        "description": "Visible label in the keyboard legend for movement.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "open": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Opens the native modal and focuses the search field.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "placeholder": {
+        "default": "'Type a command or search…'",
+        "deprecatedSince": null,
+        "description": "Query field placeholder.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "recent-label": {
+        "default": "'Recent'",
+        "deprecatedSince": null,
+        "description": "Heading above recently used commands.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "results-label": {
+        "default": "'Commands'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the listbox.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "run-label": {
+        "default": "'Run'",
+        "deprecatedSince": null,
+        "description": "Visible label in the keyboard legend for activation.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "search-label": {
+        "default": "'Command'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the command search field.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "shortcut": {
+        "default": "'Mod+K'",
+        "deprecatedSince": null,
+        "description": "Modifier chord used when the document shortcut is enabled, such as Ctrl+Shift+K.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "value": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Last command identifier. Writing it does not run a command.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-button-quaternary-neutral-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a pressed quaternary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for xs height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for xs buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-command-palette-key-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Keycap fill.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-command-palette-key-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Keycap text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-command-palette-option-selected-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Active result fill.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-command-palette-option-selected-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Active result text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-command-palette-panel-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Modal surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-command-palette-panel-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Modal text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-command-palette-panel-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Modal width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-command-palette-results-max-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Results height limit.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-command-palette-search-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Search row height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the input component for font size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-font-size-touch": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting field fill. It separates the input area from the page.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-3xl": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The 3xl spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-5xl": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The 5xl spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-md": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The md spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xl": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xl spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Popup edge and the filter divider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of menu border and dividers.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-item-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Default action row minimum height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-item-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Background behind hovered or keyboard-focused actions.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-item-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Action row corner radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-scale-pressed": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scale of a held action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-med-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text med em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-letter-spacing-spaced-out": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Expanded letter spacing for overlines (0.02em).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-caption-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-overline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size overline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-bold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body bold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-semibold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body semibold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "A modal keyboard entry point to application commands.",
+    "events": {
+      "ki-command": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Reports the selected command after the native modal closes and focus returns.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiCommandDetail>"
+      }
+    },
+    "methods": {
+      "setGlobalShortcut": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Enables or disables the document shortcut for trusted application code.\nSet `inEditable` to reserve the chord inside inputs and editable surfaces.",
+        "parameters": [
+          {
+            "default": null,
+            "name": "enabled",
+            "optional": false,
+            "rest": false,
+            "type": "boolean"
+          },
+          {
+            "default": null,
+            "name": "options",
+            "optional": false,
+            "rest": false,
+            "type": "{ inEditable?: boolean; }"
+          }
+        ],
+        "replacement": null,
+        "required": false,
+        "signature": "setGlobalShortcut(enabled: boolean, options: { inEditable?: boolean; }) => Promise<void>",
+        "type": "Promise<void>"
+      }
+    },
+    "parts": {
+      "dialog": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Modal surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "empty": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Message shown when there are no matching commands.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "footer": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Keyboard legend.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "group-label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Visible group name.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "input": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Combobox field.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "key": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Keyboard hint.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "listbox": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scrollable results.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "option": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Command row.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "search": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Search row.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "closeLabel": {
+        "default": "'Close'",
+        "deprecatedSince": null,
+        "description": "Close action and legend label. The button name also includes the Escape keycap.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "commands": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Commands as application data. When omitted, direct ki-command children supply the list.",
+        "replacement": null,
+        "required": false,
+        "type": "readonly KiCommandEntry[] | undefined"
+      },
+      "emptyLabel": {
+        "default": "'No commands match.'",
+        "deprecatedSince": null,
+        "description": "Status message shown when no commands match.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "escapeLabel": {
+        "default": "'Esc'",
+        "deprecatedSince": null,
+        "description": "Keycap label for the Escape key.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "heading": {
+        "default": "'Command palette'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the modal.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "moveLabel": {
+        "default": "'Move'",
+        "deprecatedSince": null,
+        "description": "Visible label in the keyboard legend for movement.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "open": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Opens the native modal and focuses the search field.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "placeholder": {
+        "default": "'Type a command or search…'",
+        "deprecatedSince": null,
+        "description": "Query field placeholder.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "recentLabel": {
+        "default": "'Recent'",
+        "deprecatedSince": null,
+        "description": "Heading above recently used commands.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "resultsLabel": {
+        "default": "'Commands'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the listbox.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "runLabel": {
+        "default": "'Run'",
+        "deprecatedSince": null,
+        "description": "Visible label in the keyboard legend for activation.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "searchLabel": {
+        "default": "'Command'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the command search field.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "shortcut": {
+        "default": "'Mod+K'",
+        "deprecatedSince": null,
+        "description": "Modifier chord used when the document shortcut is enabled, such as Ctrl+Shift+K.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "value": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Last command identifier. Writing it does not run a command.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "ki-command declarations when the commands property is omitted.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-command-palette.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-command-palette.d.ts",
+    "symbols": {
+      "KiCommandDetail": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface KiCommandDetail {\n    id: string;\n}"
+      },
+      "KiCommandPalette": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiCommandPalette extends Components.KiCommandPalette, HTMLElement {\n}\nexport const KiCommandPalette: {\n    prototype: KiCommandPalette;\n    new (): KiCommandPalette;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-command-palette.js"
+  }
+}

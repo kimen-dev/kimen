@@ -1,3 +1,9 @@
+import {
+  chartPlotContracts,
+  chartPlotProfile,
+  chartPropSchema,
+  isChartPlotField,
+} from '@kimen/catalog';
 /**
  * Catalog-specialized JSON Schema derivation (spec 033, FR-002/FR-003):
  * the neutral UI-spec format narrowed to exactly one catalog — one branch
@@ -10,6 +16,7 @@
 import type { Catalog, CatalogEntry, CatalogPropConstraint } from '@kimen/catalog';
 import { COLLECT_MAX_ENTRIES, NATIVE_PRIMITIVE_TAGS, NODE_ID_GRAMMAR } from '@kimen/catalog';
 
+import { emissionBlocks, strictBlockSchema } from './blocks.js';
 import type { Derivation, EmitterIssue, ResolvedEntry } from './issues.js';
 import {
   failure,
@@ -137,20 +144,84 @@ function actionBinding(events: readonly string[], strict: boolean): Record<strin
   return { anyOf: [name, perEvent] };
 }
 
+type ChartShape = ReturnType<typeof chartPropSchema>;
+
+function lowerChartShape(shape: ChartShape, optional = false): Record<string, unknown> {
+  if ('anyOf' in shape) {
+    // An optional union uses one anyOf so format branches stay within the strict nesting limit.
+    const options = shape.anyOf.map((part) => lowerChartShape(part));
+    return { anyOf: optional ? [...options, NULL_SCHEMA] : options };
+  }
+  if (shape.type === 'object') {
+    const required = Object.keys(shape.properties);
+    return nullable(
+      {
+        type: 'object',
+        properties: Object.fromEntries(
+          Object.entries(shape.properties).map(([name, prop]) => [
+            name,
+            lowerChartShape(prop, !shape.required.includes(name)),
+          ]),
+        ),
+        required,
+        additionalProperties: false,
+      },
+      optional,
+    );
+  }
+  return nullable(
+    shape.type === 'array' ? { ...shape, items: lowerChartShape(shape.items) } : shape,
+    optional,
+  );
+}
+
+function structuredPropSchema(
+  kind: NonNullable<CatalogPropConstraint['structured']>,
+  strict: boolean,
+): Record<string, unknown> {
+  const shape = chartPropSchema(kind);
+  if (!strict) return shape;
+  // Strict tools cannot declare record keys that come from the dataset.
+  // The runtime guard validates those records after decoding their JSON text.
+  if (kind === 'chart-statuses') {
+    return {
+      type: 'string',
+      pattern: NON_BLANK,
+      description:
+        'JSON-encoded record keyed by status, with label and success, warning, danger or none tone.',
+    };
+  }
+  if (kind === 'chart-data' && 'anyOf' in shape) {
+    return {
+      anyOf: [
+        ...shape.anyOf.slice(1).map((part) => lowerChartShape(part)),
+        {
+          type: 'string',
+          pattern: NON_BLANK,
+          description: 'JSON-encoded object with inline rows using scalar values.',
+        },
+      ],
+    };
+  }
+  return lowerChartShape(shape);
+}
+
 function propSchema(constraint: CatalogPropConstraint, strict: boolean): Record<string, unknown> {
   const base: Record<string, unknown> =
-    constraint.type === 'enum'
-      ? { enum: [...(constraint.values ?? [])], type: 'string' }
-      : constraint.type === 'number-or-string'
-        ? {
-            anyOf: [
-              { type: 'number' },
-              constraint.required === true
-                ? { type: 'string', pattern: NON_BLANK }
-                : { type: 'string' },
-            ],
-          }
-        : { type: constraint.type };
+    constraint.structured !== undefined
+      ? structuredPropSchema(constraint.structured, strict)
+      : constraint.type === 'enum'
+        ? { enum: [...(constraint.values ?? [])], type: 'string' }
+        : constraint.type === 'number-or-string'
+          ? {
+              anyOf: [
+                { type: 'number' },
+                constraint.required === true
+                  ? { type: 'string', pattern: NON_BLANK }
+                  : { type: 'string' },
+              ],
+            }
+          : { type: constraint.type };
   if (constraint.description !== '') {
     base['description'] = constraint.description;
   }
@@ -165,7 +236,11 @@ function propSchema(constraint: CatalogPropConstraint, strict: boolean): Record<
     // A required string must name something — unless the catalog admits the
     // exact empty string as a deliberate value (spec 037: a decorative
     // image's alt), where the boundary alone tells "" from white space.
-    if (constraint.type === 'string' && constraint.allowEmpty !== true) {
+    if (
+      constraint.type === 'string' &&
+      constraint.structured === undefined &&
+      constraint.allowEmpty !== true
+    ) {
       base['pattern'] = NON_BLANK;
     }
     // A required prop has no placeholder: it is never nullable (S16).
@@ -174,6 +249,37 @@ function propSchema(constraint: CatalogPropConstraint, strict: boolean): Record<
   // Strict targets demand every property present; optionality becomes a
   // null union the host strips back out with `normalizeEmission` (S13).
   return nullable(base, strict);
+}
+
+function chartProps(entry: CatalogEntry, strict: boolean): Record<string, unknown> {
+  const common = Object.entries(entry.props).filter(
+    ([name]) => name !== 'type' && !isChartPlotField(name),
+  );
+  return {
+    anyOf: chartPlotContracts().map(([type, plot]) => {
+      const properties: Record<string, unknown> = {
+        type: { const: type },
+        ...Object.fromEntries(
+          common.map(([name, constraint]) => [name, propSchema(constraint, strict)]),
+        ),
+      };
+      for (const [name, profile] of Object.entries({ ...plot.required, ...plot.optional })) {
+        const shape =
+          profile === 'chart-data' || profile === 'chart-statuses'
+            ? structuredPropSchema(profile, strict)
+            : strict
+              ? lowerChartShape(chartPlotProfile(profile))
+              : chartPlotProfile(profile);
+        properties[name] = nullable(shape, strict && !Object.hasOwn(plot.required, name));
+      }
+      const required = [
+        'type',
+        ...Object.keys(plot.required),
+        ...common.filter(([, constraint]) => constraint.required === true).map(([name]) => name),
+      ];
+      return closedObject(properties, strict ? Object.keys(properties) : required);
+    }),
+  };
 }
 
 function componentBranch(
@@ -192,7 +298,10 @@ function componentBranch(
   // The props the catalog declares required (S16): present in every dialect,
   // and their container with them — an omitted `props` would otherwise skip
   // the requirement altogether.
-  if (propEntries.length > 0) {
+  if (tag === 'ki-chart') {
+    properties['props'] = chartProps(entry, strict);
+    draftRequired.push('props');
+  } else if (propEntries.length > 0) {
     const requiredNames = propEntries
       .filter(([, constraint]) => strict || constraint.required === true)
       .map(([name]) => name);
@@ -366,8 +475,6 @@ function openAiLimitIssues(
   definitions: Record<string, unknown>,
 ): readonly EmitterIssue[] {
   const tally = tallyDocument(artifact);
-  // Use the same meter per component and metric for the reported contributor.
-  const perEntry = entries.map(([tag]) => ({ tag, ...tallyDocument(definitions[tag]) }));
   const issues: EmitterIssue[] = [];
   const report = (message: string, value: string) =>
     issues.push({
@@ -378,9 +485,11 @@ function openAiLimitIssues(
     });
   for (const [tag, entry] of entries) {
     for (const [name, constraint] of Object.entries(entry.props)) {
-      const values = constraint.type === 'enum' ? (constraint.values ?? []) : [];
+      const values = constraint.values;
+      if (constraint.type !== 'enum' || !values || values.length <= OPENAI_LARGE_ENUM.values)
+        continue;
       const chars = values.reduce((sum, value) => sum + value.length, 0);
-      if (values.length > OPENAI_LARGE_ENUM.values && chars > OPENAI_LARGE_ENUM.chars) {
+      if (chars > OPENAI_LARGE_ENUM.chars) {
         report(
           `large-enum limit of ${String(OPENAI_LARGE_ENUM.chars)} characters exceeded by "${tag}" prop "${name}" (${String(values.length)} values, ${String(chars)} characters) — shorten the enum or derive a component subset`,
           tag,
@@ -388,17 +497,19 @@ function openAiLimitIssues(
       }
     }
   }
+  let perEntry: (LimitTally & { tag: string })[] | undefined;
   for (const limit of Object.keys(OPENAI_LIMITS) as (keyof LimitTally)[]) {
     const total = tally[limit];
-    if (total > OPENAI_LIMITS[limit]) {
-      const { tag: worstTag } = perEntry.reduce((max, entry) =>
-        entry[limit] > max[limit] ? entry : max,
-      );
-      report(
-        `${limit} limit of ${String(OPENAI_LIMITS[limit])} exceeded (${String(total)}); largest contributor is "${worstTag}" — derive a component subset instead`,
-        worstTag,
-      );
-    }
+    if (total <= OPENAI_LIMITS[limit]) continue;
+    // Only a limit error needs a second walk to identify the largest contributor.
+    perEntry ??= entries.map(([tag]) => ({ tag, ...tallyDocument(definitions[tag]) }));
+    const { tag: worstTag } = perEntry.reduce((max, entry) =>
+      entry[limit] > max[limit] ? entry : max,
+    );
+    report(
+      `${limit} limit of ${String(OPENAI_LIMITS[limit])} exceeded (${String(total)}); largest contributor is "${worstTag}" — derive a component subset instead`,
+      worstTag,
+    );
   }
   return issues;
 }
@@ -471,6 +582,12 @@ export function uiSpecJsonSchema(
   const collection = resolveCollection(strict ? options.collect : undefined);
   if (!collection.ok) return collection;
   const definitions = recursiveDefinitions(resolved.artifact, strict, collection.artifact);
+  const nodes = definitions['node'] as { anyOf: { $ref: string }[] };
+  for (const block of emissionBlocks(resolved.artifact, options.icons)) {
+    const name = `block:${block.id}`;
+    definitions[name] = strict ? strictBlockSchema(block.slotSchema) : block.slotSchema;
+    nodes.anyOf.push({ $ref: `#/$defs/${name}` });
+  }
   const artifact = schemaDocument(
     catalog,
     target,

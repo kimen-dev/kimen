@@ -1,0 +1,609 @@
+{
+  "component": {
+    "attributes": {
+      "done-label": {
+        "default": "'Done'",
+        "deprecatedSince": null,
+        "description": "Default text for status done.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "failed-label": {
+        "default": "'Failed'",
+        "deprecatedSince": null,
+        "description": "Default text for status failed.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "heading": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Step title. HTML authors can alternatively supply plain text in the default slot.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "icon-name": {
+        "default": "'square-dashed'",
+        "deprecatedSince": null,
+        "description": "Registered Kimen icon name for the step type.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "running-label": {
+        "default": "'Running'",
+        "deprecatedSince": null,
+        "description": "Default text for status running.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "selected": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Marks this step as selected.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "status": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Live execution status.",
+        "replacement": null,
+        "required": false,
+        "type": "\"done\" | \"failed\" | \"running\" | \"waiting\" | undefined"
+      },
+      "status-text": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Custom status text, optionally including timing or other detail.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "step-id": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Stable ID within the owning workflow. Connect edges to this ID.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "type": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "A short step category, such as Trigger or Agent.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "waiting-label": {
+        "default": "'Waiting'",
+        "deprecatedSince": null,
+        "description": "Default text for status waiting.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "x": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Horizontal position in canvas coordinates.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "y": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Vertical position in canvas coordinates.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      }
+    },
+    "cssProperties": {
+      "--ki-badge-danger-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Danger badge fill. The translucent tint adapts to the scheme and mixes with the surface beneath it.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-badge-danger-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the badge component for danger foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-badge-sm-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inline padding at size sm (8px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-badge-sm-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Radius at size sm (8px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-badge-success-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Success badge fill. The translucent tint adapts to the scheme and mixes with the surface beneath it.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-badge-success-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the badge component for success foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "12px text for the extra-small size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-icon-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Icon size at size xs (14px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for xs buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-body-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the card component for body padding.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-5xl": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The 5xl spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-md": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The md spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-hairline-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of a hairline component surface edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-strong": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for outline strong.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-status-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius of the dot. The default makes it circular.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-s2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface s2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-high-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text high em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-med-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text med em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-caption-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-semibold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body semibold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-node-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Step surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-node-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Step outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-node-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Step text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-node-port-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Port ring ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-node-port-ring": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Port ring width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-node-port-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Port diameter.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-node-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Step corner.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-node-selected-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Selected step surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-node-selected-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Selected step ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-node-selected-marker-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Selection marker width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-workflow-node-size-unit": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Step width unit.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "A step card showing its type, title, status and connection ports.",
+    "events": {},
+    "methods": {},
+    "parts": {
+      "card": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The step surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "heading": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The step title.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "input-port": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The incoming port.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "output-port": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The outgoing port.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "status": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The step status.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "type": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The step type.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "doneLabel": {
+        "default": "'Done'",
+        "deprecatedSince": null,
+        "description": "Default text for status done.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "failedLabel": {
+        "default": "'Failed'",
+        "deprecatedSince": null,
+        "description": "Default text for status failed.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "heading": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Step title. HTML authors can alternatively supply plain text in the default slot.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "iconName": {
+        "default": "'square-dashed'",
+        "deprecatedSince": null,
+        "description": "Registered Kimen icon name for the step type.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "runningLabel": {
+        "default": "'Running'",
+        "deprecatedSince": null,
+        "description": "Default text for status running.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "selected": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Marks this step as selected.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "status": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Live execution status.",
+        "replacement": null,
+        "required": false,
+        "type": "\"done\" | \"failed\" | \"running\" | \"waiting\" | undefined"
+      },
+      "statusText": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Custom status text, optionally including timing or other detail.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "stepId": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Stable ID within the owning workflow. Connect edges to this ID.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "type": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "A short step category, such as Trigger or Agent.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "waitingLabel": {
+        "default": "'Waiting'",
+        "deprecatedSince": null,
+        "description": "Default text for status waiting.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "x": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Horizontal position in canvas coordinates.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "y": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Vertical position in canvas coordinates.",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      }
+    },
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Plain text heading when the heading prop is absent.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-workflow-node.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-workflow-node.d.ts",
+    "symbols": {
+      "KiWorkflowNode": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiWorkflowNode extends Components.KiWorkflowNode, HTMLElement {\n}\nexport const KiWorkflowNode: {\n    prototype: KiWorkflowNode;\n    new (): KiWorkflowNode;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-workflow-node.js"
+  }
+}

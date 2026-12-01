@@ -27,9 +27,13 @@ function deriveOrThrow(catalog: Catalog, options?: Parameters<typeof uiSpecJsonS
   return derivation.artifact;
 }
 
+// Exercise the recursive schema with the components in each fixture. Ajv
+// otherwise generates validator code for every branch, including unused blocks.
+const cardAndBadge = { components: ['ki-card', 'ki-badge'] };
+
 describe('uiSpecJsonSchema', () => {
   it('S1 accepts a valid spec under an independent JSON Schema validator', () => {
-    const validate = compile(deriveOrThrow(catalogData));
+    const validate = compile(deriveOrThrow(catalogData, cardAndBadge));
     const accepted = validate({
       actions: [],
       root: {
@@ -45,7 +49,7 @@ describe('uiSpecJsonSchema', () => {
   });
 
   it('S2 rejects an out-of-catalog component', () => {
-    const validate = compile(deriveOrThrow(catalogData));
+    const validate = compile(deriveOrThrow(catalogData, cardAndBadge));
     const accepted = validate({
       root: { component: 'acme-invoice-table' },
       version: 1,
@@ -54,7 +58,7 @@ describe('uiSpecJsonSchema', () => {
   });
 
   it('S3 surfaces enum props as closed enums', () => {
-    const artifact = deriveOrThrow(catalogData);
+    const artifact = deriveOrThrow(catalogData, { components: ['ki-badge'] });
     const defs = artifact['$defs'] as Record<string, Record<string, unknown>>;
     const badge = defs['ki-badge'] as {
       properties: { props: { properties: { tone: { enum?: readonly string[] } } } };
@@ -110,11 +114,14 @@ describe('uiSpecJsonSchema', () => {
     expect(artifact['$id']).toContain(catalogData.catalogSchemaVersion);
   });
 
-  it('S11 derives byte-identical artifacts for the same catalog', () => {
-    const first = deriveOrThrow(catalogData);
-    const second = deriveOrThrow(catalogData);
-    expect(JSON.stringify(second)).toBe(JSON.stringify(first));
-  });
+  it.each(['draft-2020-12', 'openai-strict'] as const)(
+    'S11 derives byte-identical %s artifacts for the same catalog',
+    (target) => {
+      const first = deriveOrThrow(catalogData, { target });
+      const second = deriveOrThrow(catalogData, { target });
+      expect(JSON.stringify(second)).toBe(JSON.stringify(first));
+    },
+  );
 
   it('S5 lowers to closed all-required objects under openai-strict', () => {
     const artifact = deriveOrThrow(catalogData, { target: 'openai-strict' });
@@ -144,7 +151,9 @@ describe('uiSpecJsonSchema', () => {
     walk(artifact);
     expect(objects).toBeGreaterThan(0);
 
-    const validate = compile(artifact);
+    const validate = compile(
+      deriveOrThrow(catalogData, { components: ['ki-badge'], target: 'openai-strict' }),
+    );
     const accepted = validate({
       actions: [],
       root: {
@@ -195,7 +204,9 @@ describe('uiSpecJsonSchema', () => {
   });
 
   it('S16 requires the props the catalog declares required, in the default dialect', () => {
-    const validate = compile(deriveOrThrow(catalogData));
+    const validate = compile(
+      deriveOrThrow(catalogData, { components: ['ki-badge', 'ki-textarea'] }),
+    );
     const spec = (node: Record<string, unknown>) => ({ root: node, version: 1 });
     expect(validate(spec({ component: 'ki-textarea' }))).toBe(false);
     expect(validate(spec({ component: 'ki-textarea', props: {} }))).toBe(false);
@@ -262,7 +273,7 @@ describe('uiSpecJsonSchema', () => {
   });
 
   it('S19 admits stable node ids in the boundary grammar and rejects any other id', () => {
-    const validate = compile(deriveOrThrow(catalogData));
+    const validate = compile(deriveOrThrow(catalogData, cardAndBadge));
     const spec = (rootId: unknown, childId: unknown) => ({
       root: {
         component: 'ki-card',
@@ -325,7 +336,7 @@ describe('uiSpecJsonSchema', () => {
   it('constrains action names to non-empty strings, matching the validator (review regression)', () => {
     // The authoritative Zod uses z.string().min(1); an empty action string is
     // schema-expressible, so the derived schema must reject it too.
-    const validate = compile(deriveOrThrow(catalogData));
+    const validate = compile(deriveOrThrow(catalogData, { components: ['ki-badge'] }));
     expect(validate({ actions: [''], root: { component: 'ki-badge' }, version: 1 })).toBe(false);
     expect(validate({ actions: [], root: { action: '', component: 'ki-badge' }, version: 1 })).toBe(
       false,

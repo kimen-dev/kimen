@@ -1,0 +1,36 @@
+{
+  "ki": {
+    "kbd": {
+      "cap-bg": {
+        "$type": "color",
+        "$value": "{ki.surface.s0}",
+        "$description": "Keycap surface."
+      },
+      "cap-fg": {
+        "$type": "color",
+        "$value": "{ki.text.supporting}",
+        "$description": "Keycap ink."
+      },
+      "cap-border": {
+        "$type": "color",
+        "$value": "{ki.outline.control}",
+        "$description": "Keycap outline."
+      },
+      "cap-radius": {
+        "$type": "dimension",
+        "$value": "{ki.badge.xs.radius}",
+        "$description": "Keycap corner."
+      },
+      "cap-min-size": {
+        "$type": "dimension",
+        "$value": "{ki.layout.spacing.6xl}",
+        "$description": "Medium keycap minimum size."
+      },
+      "cap-sm-min-size": {
+        "$type": "dimension",
+        "$value": "{ki.layout.spacing.4xl}",
+        "$description": "Small keycap minimum size."
+      }
+    }
+  }
+}

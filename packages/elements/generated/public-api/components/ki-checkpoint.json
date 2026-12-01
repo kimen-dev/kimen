@@ -1,0 +1,298 @@
+{
+  "component": {
+    "attributes": {
+      "cancel-label": {
+        "default": "'Cancel'",
+        "deprecatedSince": null,
+        "description": "Visible Cancel action label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "checkpoint-id": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Checkpoint identifier delivered with a confirmed restore request. Defaults to the element ID.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "confirmation-label": {
+        "default": "'Restore this checkpoint?'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the modal decision.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "consequence": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Description of what restoration changes.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Name of the point in conversation history.",
+        "replacement": null,
+        "required": true,
+        "type": "string"
+      },
+      "restorable": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Show the Restore action when a checkpoint identifier is available.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "restore-label": {
+        "default": "'Restore'",
+        "deprecatedSince": null,
+        "description": "Visible Restore action label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "result-label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Application-provided restoration result, announced politely when it changes.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "time": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Human-readable checkpoint time.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      }
+    },
+    "cssProperties": {
+      "--ki-checkpoint-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Checkpoint label ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-checkpoint-line-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Checkpoint rule color.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-hairline-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of a hairline component surface edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-spacing-action-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between distinct actions in a horizontal group.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-spacing-action-inset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Interior space at the edge of an action surface or divider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-caption-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-visually-hidden-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Nonzero edge for clipped text available to assistive technology.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-semibold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body semibold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "A named conversation checkpoint with optional confirmed restoration.",
+    "events": {
+      "ki-restore": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Requests restoration after explicit approval. The application performs the restore.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ id: string }>"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Checkpoint text and time.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "line": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Decorative rules beside the checkpoint.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "row": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Checkpoint row.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "cancelLabel": {
+        "default": "'Cancel'",
+        "deprecatedSince": null,
+        "description": "Visible Cancel action label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "checkpointId": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Checkpoint identifier delivered with a confirmed restore request. Defaults to the element ID.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "confirmationLabel": {
+        "default": "'Restore this checkpoint?'",
+        "deprecatedSince": null,
+        "description": "Accessible name of the modal decision.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "consequence": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Description of what restoration changes.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Name of the point in conversation history.",
+        "replacement": null,
+        "required": true,
+        "type": "string"
+      },
+      "restorable": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Show the Restore action when a checkpoint identifier is available.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "restoreLabel": {
+        "default": "'Restore'",
+        "deprecatedSince": null,
+        "description": "Visible Restore action label.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "resultLabel": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Application-provided restoration result, announced politely when it changes.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "time": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Human-readable checkpoint time.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      }
+    },
+    "slots": {
+      "details": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Application-supplied descriptions of the changes restoration will undo.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-checkpoint.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-checkpoint.d.ts",
+    "symbols": {
+      "KiCheckpoint": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiCheckpoint extends Components.KiCheckpoint, HTMLElement {\n}\nexport const KiCheckpoint: {\n    prototype: KiCheckpoint;\n    new (): KiCheckpoint;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-checkpoint.js"
+  }
+}

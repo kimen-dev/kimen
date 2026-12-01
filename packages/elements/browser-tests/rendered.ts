@@ -6,6 +6,17 @@
 
 const SETTLE_DEADLINE_MS = 2000;
 
+export function isShadowRenderPending(element: Element): boolean {
+  const shadow = element.shadowRoot;
+  // Unslotted declarations have no box, and their computed display may be
+  // empty. A display: contents host can still paint its shadow descendants.
+  return (
+    shadow !== null &&
+    !shadow.hasChildNodes() &&
+    (element.checkVisibility() || getComputedStyle(element).display === 'contents')
+  );
+}
+
 const nextFrame = (): Promise<void> =>
   new Promise((resolve) => {
     requestAnimationFrame(() => {

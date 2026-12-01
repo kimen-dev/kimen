@@ -1,0 +1,92 @@
+# ki-calendar shows scheduled events
+
+Browse a month, week or day and open an event by its name and time.
+
+## Behavior contract
+
+```gherkin
+Feature: ki-calendar shows scheduled events
+  Browse a month, week or day and open an event by its name and time.
+
+  # S1
+  Scenario: Navigation requests the visible interval
+    Given the calendar shows November 2026 in month view
+    When the person chooses Next period
+    Then the calendar shows December 2026
+    And the requested range runs from December 1 to January 1 exclusive
+
+  # S2
+  Scenario: A day grid follows the locale and arrow keys
+    Given the week containing November 18 is shown in Spanish for Spain
+    When the person moves one day forward with the arrow key
+    Then focus is on November 19
+    And the week starts on Monday
+
+  # S3
+  Scenario: An event exposes its name and time
+    Given Release review starts at 14:30 on November 18
+    When assistive technology reads the event in a 24-hour locale
+    Then a button is named with Release review and 14:30
+
+  # S4
+  Scenario: Overflow events can be activated
+    Given November 18 contains three events in month view
+    When the person opens its additional events
+    Then the remaining event is available as a button
+    And activating it reports its ID
+
+  # S5
+  Scenario: Today follows its background token
+    Given the calendar shows today
+    When the consumer overrides the current day background token
+    Then today shows the new background and is identified as the current date
+
+  # S6
+  Scenario: Selecting day view narrows the visible range
+    Given the calendar shows the week containing November 18
+    When the person selects Day
+    Then the calendar shows November 18 alone
+
+  # S7
+  Scenario: The exclusive end precedes a day without a midnight
+    Given Release ends at the first instant of November 4 in São Paulo
+    When the calendar groups the scheduled events by day
+    Then Release appears on November 3 only
+
+  # S8
+  Scenario: Overnight events show local timing and calendar names
+    Given Engineering and Operations each have an On call event ending at 02:00
+    When the person reads the events on their second day
+    Then each event shows that it continues until 02:00
+    And the calendar name distinguishes the two events
+
+  # S9
+  Scenario: The keyboard reaches overflow from the day cell
+    Given November 18 has focus and contains additional events
+    When the person enters the day's event actions
+    Then the overflow is reachable with the arrow keys
+    And Escape restores focus to the day cell
+```
+
+## Scenario family coverage
+
+| Family | Scenarios | Justification |
+| --- | --- | --- |
+| Core behavior | S1, S4, S6, S7 | |
+| Keyboard path | S2, S9 | |
+| Assistive-tech outcome | S3, S4, S5, S8 | |
+| Theming | S5 | |
+| Form participation | N/A | This component does not submit form values. |
+
+## Derived from
+
+- The period toolbar reuses `ki-button`, `ki-icon-button` and `ki-segmented-control`.
+- The date grid derives its date arithmetic, locale conventions, focus, and current-day tint from `ki-date-picker`. The enclosing frame derives from `ki-card`.
+- Event actions derive from the small quaternary `ki-button` with a supplementary neutral category dot derived from `ki-status`. The current date uses the date picker’s current-day tint. The overflow uses `ki-popover`.
+
+## Public API
+
+- `view`, `date`, `locale`, `first-day-of-week` and the `events` array follow the component API. Declarative HTML and generated UI can also supply `ki-calendar-event` children. Guarded specs supply `event-id`. The child uses `heading` for the event title to avoid the native tooltip attribute.
+- Dates are Gregorian ISO dates. Event timestamps with an offset use the viewer's time zone. Offset-free timestamps are local wall time. Date-only events are all day. Event ends and visible range ends are exclusive.
+- `ki-event-activate` reports `{ id }`; `ki-range-change` reports `{ start, end }`. The range omits month padding.
+- Arrow keys move the day focus, Home and End move to the week edges, and Page Up and Page Down change period. The grid has one Tab stop. Enter or F2 enters the focused day’s event actions. Up and Down move between actions, including overflow, and Escape returns to the day. Event timing and category appear in the visible and accessible names. Use `continues-label` and `continues-until-label` to localize continuation text.

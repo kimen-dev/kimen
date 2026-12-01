@@ -1,0 +1,34 @@
+{
+  "ki": {
+    "voice-input": {
+      "recording-bg": {
+        "$value": "{ki.card.bg}",
+        "$description": "Recording bg."
+      },
+      "recording-fg": {
+        "$value": "{ki.card.fg}",
+        "$description": "Recording fg."
+      },
+      "recording-radius": {
+        "$value": "{ki.card.radius}",
+        "$description": "Recording radius."
+      },
+      "recording-danger-dot-color": {
+        "$value": "{ki.surface.danger-high-em}",
+        "$description": "Recording danger dot color."
+      },
+      "meter-track-color": {
+        "$value": "{ki.progress.track.color}",
+        "$description": "Meter track color."
+      },
+      "meter-fill-color": {
+        "$value": "{ki.progress.indicator.color}",
+        "$description": "Meter fill color."
+      },
+      "status-fg": {
+        "$value": "{ki.text.med-em}",
+        "$description": "Status fg."
+      }
+    }
+  }
+}

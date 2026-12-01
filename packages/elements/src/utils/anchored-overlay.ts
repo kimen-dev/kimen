@@ -1,6 +1,11 @@
+import {
+  type OverlayDismissalOptions,
+  type OverlayDismissalReason,
+  watchOverlayDismissal,
+} from './overlay-dismissal';
 import { focusThroughShadow } from './shadow-focus';
 
-type DismissReason = 'outside-pointer' | 'escape' | 'disconnect';
+type DismissReason = OverlayDismissalReason | 'disconnect';
 
 interface PositionSession {
   update: () => void;
@@ -15,14 +20,11 @@ export type OverlayPositioner = (
   onDisconnect: () => void,
 ) => PositionSession;
 
-interface AnchoredOverlayOptions {
+interface AnchoredOverlayOptions extends Omit<OverlayDismissalOptions, 'onDismiss'> {
   /** Omit to let component CSS own placement (including its sizing and flip policy). */
   position?: OverlayPositioner;
-  /** Native auto popovers use an invoker and can close independently of this session. */
+  /** Native invoker used for implicit CSS anchoring and sequential focus order. */
   source?: HTMLElement;
-  /** An optional additional boundary treated as inside for outside pointer events. */
-  outsidePointer?: true | Element;
-  escape?: 'bubble' | 'capture';
   onDismiss?: (reason: DismissReason) => void;
 }
 
@@ -64,27 +66,6 @@ export function isOutsideOverlay(event: PointerEvent, boundary: Element): boolea
   return !event.composedPath().includes(boundary);
 }
 
-/** Dismiss on a bubbling pointerdown outside every supplied element boundary. */
-function watchOverlayOutsidePointer(
-  boundary: Element,
-  dismiss: () => void,
-  ...inside: Element[]
-): () => void {
-  const doc = boundary.ownerDocument;
-  function pointerDown(event: PointerEvent): void {
-    if (
-      isOutsideOverlay(event, boundary) &&
-      inside.every((element) => isOutsideOverlay(event, element))
-    ) {
-      dismiss();
-    }
-  }
-  doc.addEventListener('pointerdown', pointerDown);
-  return () => {
-    doc.removeEventListener('pointerdown', pointerDown);
-  };
-}
-
 interface ActiveOverlay {
   popup: HTMLElement;
   trigger: Element;
@@ -120,41 +101,13 @@ export class AnchoredOverlay {
       this.reposition();
       return true;
     }
-    if (this.active?.popup === popup) {
-      this.active.cleanup();
-    } else {
-      this.hide();
-    }
-
-    const events = new AbortController();
+    if (this.active?.popup !== popup) this.hide();
     const onDismiss = options.onDismiss;
-    const boundary = options.outsidePointer === true ? trigger : options.outsidePointer;
-    const stopOutsidePointer =
-      boundary && onDismiss
-        ? watchOverlayOutsidePointer(
-            boundary,
-            () => {
-              onDismiss('outside-pointer');
-            },
-            trigger,
-            popup,
-          )
+    const stopDismissal =
+      onDismiss && (options.escape || options.outsidePointer)
+        ? watchOverlayDismissal(popup, trigger, options)
         : undefined;
-
-    if (options.escape && onDismiss) {
-      const capture = options.escape === 'capture';
-      doc.addEventListener(
-        'keydown',
-        (event) => {
-          if (event.key === 'Escape' && (capture || !event.defaultPrevented)) {
-            event.preventDefault();
-            event.stopPropagation();
-            onDismiss('escape');
-          }
-        },
-        { capture, signal: events.signal },
-      );
-    }
+    this.active?.cleanup();
 
     const position = options.position?.(
       popup,
@@ -175,8 +128,7 @@ export class AnchoredOverlay {
       options,
       position,
       cleanup: () => {
-        events.abort();
-        stopOutsidePointer?.();
+        stopDismissal?.();
         position?.cleanup();
       },
     };
@@ -193,15 +145,7 @@ export class AnchoredOverlay {
     if (!active?.popup.isConnected) {
       return;
     }
-    // Native light dismissal may close the surface before its toggle event
-    // tears down this session. A queued layout update must leave it closed.
-    if (active.options.source) {
-      if (!active.popup.matches(':popover-open')) {
-        return;
-      }
-    } else {
-      setOverlayOpen(active.popup, true);
-    }
+    setOverlayOpen(active.popup, true);
     active.position?.update();
   }
 

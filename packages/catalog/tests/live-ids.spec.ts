@@ -85,9 +85,9 @@ describe('035 — nodes may carry stable ids', () => {
 });
 
 describe('035 — compatible catalog schema versions are accepted', () => {
-  it('S3 the catalog schema version stays on major 1 with read-only tables in the current version', () => {
-    expect(CATALOG_SCHEMA_VERSION).toBe('1.10.0');
-    expect(catalogData.catalogSchemaVersion).toBe('1.10.0');
+  it('S3 the catalog schema version stays on major 1 with bounded action reports in 1.12.0', () => {
+    expect(CATALOG_SCHEMA_VERSION).toBe('1.12.0');
+    expect(catalogData.catalogSchemaVersion).toBe('1.12.0');
   });
 
   const catalog: Catalog = { ...catalogData, catalogSchemaVersion: '1.1.0' };

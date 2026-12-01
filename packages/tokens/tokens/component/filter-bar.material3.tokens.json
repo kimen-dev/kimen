@@ -1,0 +1,9 @@
+{
+  "ki": {
+    "filter-bar": {
+      "padding-block": {
+        "$value": "{ki.space.xl}"
+      }
+    }
+  }
+}

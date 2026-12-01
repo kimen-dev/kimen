@@ -723,20 +723,23 @@ to report a selected record key, declare a field under its event name.
 }
 ```
 
-Fields read own values from the emitted event detail. The supported types
-are `boolean`, finite `number` and `string`. Strings require
-`maxLength` of 1–1024 UTF-16 code units. Add `maxItems` of 1–100 for a
-dense array of the declared scalar type. Each declared event can carry up
-to 16 fields. An invalid, missing, or oversized field withholds the
-action. The projected payload has a 7,168-byte cap, including room for
-escaping, and MCP Apps checks the entire relay against its 8,192-byte
-limit.
+Fields read own values from the emitted event detail. Scalar types include
+`boolean`, finite `number`, `positive-integer` (up to JavaScript's maximum
+safe integer), `string` and `scalar` (boolean, finite number or string).
+String and scalar declarations require a `maxLength` of 1–1024 UTF-16 code
+units. A string field can declare up to 16 allowed `values`. Add
+`maxItems` of 1–100 for a dense array of the declared scalar type. An
+`object` field declares its own scalar `fields` and can accept `null` with
+`nullable: true`. Each declaration can name up to 16 fields. Mark a field
+`optional: true` to allow it to be absent. An invalid, missing required,
+or oversized field withholds the action. The projection has a 7,168-byte
+cap that accounts for escaping. MCP Apps checks the entire relay against
+its 8,192-byte limit.
 
 For an opted-in component, the renderer sends the declared fields as
 `data` and exposes the projection as `detail`. Explicitly collected form
-values can supplement `data`. An event without declared fields supplies
-empty event data. Components with older catalog entries keep their
-existing action payloads. A2UI merges the projection into the outbound
+values can supplement `data`. Events without a declaration retain
+their prop-derived action data. A2UI merges the projection into the outbound
 action context, where the event's fields take precedence over authored
 context of the same name. MCP Apps carries `data` through the action tool
 and, when acknowledged for relay, the relay message.

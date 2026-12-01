@@ -1,0 +1,118 @@
+{
+  "component": {
+    "attributes": {
+      "calendar": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Calendar name shared by events in the same category.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "end": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Exclusive end date or timestamp.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "event-id": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stable application ID. In HTML, the host id also works.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "heading": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Event title.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "start": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "A Gregorian ISO date or timestamp.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {},
+    "description": "Declares one event in a ki-calendar.",
+    "events": {},
+    "methods": {},
+    "parts": {},
+    "properties": {
+      "calendar": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Calendar name shared by events in the same category.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "end": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Exclusive end date or timestamp.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "eventId": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stable application ID. In HTML, the host id also works.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "heading": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Event title.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "start": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "A Gregorian ISO date or timestamp.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {}
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-calendar-event.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-calendar-event.d.ts",
+    "symbols": {
+      "KiCalendarEvent": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiCalendarEvent extends Components.KiCalendarEvent, HTMLElement {\n}\nexport const KiCalendarEvent: {\n    prototype: KiCalendarEvent;\n    new (): KiCalendarEvent;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-calendar-event.js"
+  }
+}

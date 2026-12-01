@@ -1,11 +1,11 @@
 import { Component, Prop, h } from '@stencil/core';
 
 /**
- * Declares one named web source for a `ki-sources` list.
+ * Declares one named source for a `ki-sources` list.
  *
  * @whenToUse As a direct child of `ki-sources`. In HTML provide an `id`,
- * `href` and `title`; in guarded specs provide `source-id`, `href` and
- * `title`. Use the same identifier on any citation of the source.
+ * `title` and either a destination or a local excerpt. In guarded specs
+ * use `source-id` as the identifier on both the source and its citations.
  * @whenNotToUse For standalone links outside a source list; use `ki-link`.
  * For static pages, search engines and agents, give the source an id and a
  * direct `<a href="https://example.org/study">Study</a>`. Its name and
@@ -25,7 +25,7 @@ export class KiSource {
    * Source destination. Accepts HTTP(S) URLs and relative web references.
    * The source list shows the resolved hostname. The attribute form links
    * after registration. A direct child anchor owns its own URL and link attributes.
-   * @catalogRequired Required for the generated control in guarded specs.
+   * Omit for a local excerpt with no navigation destination.
    * @format url
    */
   @Prop({ reflect: true }) href?: string;
@@ -38,7 +38,7 @@ export class KiSource {
   @Prop({ attribute: 'title', reflect: true }) sourceTitle?: string;
 
   /**
-   * Optional plain-text excerpt displayed in the source card.
+   * Plain-text excerpt displayed in the source card. Required when there is no destination.
    * @default undefined
    */
   @Prop({ reflect: true }) snippet?: string;

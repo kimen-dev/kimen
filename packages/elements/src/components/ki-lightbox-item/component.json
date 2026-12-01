@@ -1,0 +1,11 @@
+{
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  },
+  "catalog": true,
+  "visual": { "coveredBy": "ki-lightbox" },
+  "tokenNamespace": "lightbox"
+}

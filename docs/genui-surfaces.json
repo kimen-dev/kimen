@@ -31,6 +31,21 @@
           "summary": "The guarded renderer's verdict without a DOM: runs exactly the preparation renderUiSpec runs before its first attach (purity wall, version gate, payload budget, catalog validation, then the depth, node-count, tag, activation and prop-name guards) and renders nothing. Use it at a DOM-less boundary — an MCP server, a service that checks specs before forwarding them — so that \"valid\" means \"the renderer will paint it\"; validateUiSpec alone accepts specs the renderer's tighter budgets refuse."
         },
         {
+          "name": "prepareUiSpec",
+          "signature": "prepareUiSpec(input, options?) => { ok, diagnostics, spec? }",
+          "summary": "Runs the guarded renderer's preparation and returns its validated ordinary UI spec on success. Use it when a host needs the expanded tree as well as a renderer verdict."
+        },
+        {
+          "name": "listBlocks",
+          "signature": "listBlocks() => readonly BlockSummary[]",
+          "summary": "Lists States, Settings and Pricing with usage guidance and the components and icons each pattern requires."
+        },
+        {
+          "name": "getBlock",
+          "signature": "getBlock(id) => BlockDescription | undefined",
+          "summary": "Returns a block's closed slot schema and example. Put the block at the root or in a compatible slot, and declare its actions on the enclosing document. Validate and render expand it into ordinary catalog nodes."
+        },
+        {
           "name": "createStreamingRenderer",
           "signature": "createStreamingRenderer(options) => StreamingRenderer",
           "summary": "Progressive rendering over a streamed spec: each push(node) validates one top-level subtree and attaches it only when fully valid; an invalid node fails closed while previously attached content remains, and the render budgets bind the accumulated stream. The catalog in use is fixed at creation via options.catalog."
@@ -55,7 +70,7 @@
         },
         {
           "name": "NATIVE_PRIMITIVE_TAGS",
-          "summary": "The closed set of native HTML elements a spec may carry next to catalog components: h2, h3, h4, p, strong and em for text, img for images, div for layout, and table, caption, thead, tbody, tr, th and td for read-only tables. They take the host page's typography, carry only their declared attributes (img: src under the URL policy, alt that is a description or exactly empty for decoration, width, height; div: direction, gap on the --ki-space-* steps, align, justify, wrap; th: scope col or row), keep a content model (a table part sits only in its own parent), never bind an action, and lay out through the CSSOM so a CSP without unsafe-inline styles holds. They come with the built-in catalog and with catalogs that extend it; a consumer definition can never declare one."
+          "summary": "The closed set of native tags for text, images, layout, named landmarks and read-only tables. Each carries only its declared attributes and follows the catalog content model. A standalone generated page can use h1 and main. Blocks use closed layout recipes. Consumer definitions cannot declare native tags."
         }
       ]
     },
@@ -72,7 +87,7 @@
         {
           "name": "uiSpecJsonSchema",
           "signature": "uiSpecJsonSchema(catalog, options?) => Derivation<JsonSchema>",
-          "summary": "The neutral UI-spec format specialized to the catalog as a JSON Schema document: one branch per component, closed props and enums, closed objects everywhere. Targets: draft-2020-12 (default) and openai-strict (all-required closed objects, recursion via $ref, only the keywords the provider documents, its published limits enforced with named offenders). Pass icons to close all glyph props over the host vocabulary. With openai-strict, collect maps named button actions to exact data-key lists; map values are field node IDs. Derivation rejects invalid options and exceeded limits."
+          "summary": "The neutral UI-spec format specialized to the catalog as a JSON Schema document: one branch per component and supported block, closed props and enums, closed objects everywhere. Targets: draft-2020-12 (default) and openai-strict (all-required closed objects, recursion via $ref, only the keywords the provider documents, its published limits enforced with named offenders). Pass icons to close all glyph props over the host vocabulary. With openai-strict, collect maps named button actions to exact data-key lists; map values are field node IDs. Derivation rejects invalid options and exceeded limits. For A2UI messages use the Kimen A2UI schemas exported by @kimen/adapter-a2ui."
         },
         {
           "name": "uiSpecTool",
@@ -82,7 +97,7 @@
         {
           "name": "normalizeEmission",
           "signature": "normalizeEmission(value) => unknown",
-          "summary": "Strips the placeholders strict-mode all-required schemas force a model to emit (null-valued props, null action bindings and null events of a binding per event, null node ids, null collection maps, empty props containers) and touches nothing else. Pure cleanup over a fresh clone; output is untrusted until validateUiSpec passes."
+          "summary": "Strips the placeholders strict-mode all-required schemas force a model to emit (null-valued props, null action bindings and null events of a binding per event, null node ids, null collection maps, empty props containers and known optional block fields) and touches nothing else. Pure cleanup over a fresh clone; output is untrusted until validateUiSpec passes."
         },
         {
           "name": "repairPrompt",
@@ -98,8 +113,8 @@
       "entryPoints": [
         {
           "name": "createA2uiAdapter",
-          "signature": "createA2uiAdapter(options) => A2uiAdapter",
-          "summary": "Creates the translation boundary: adapter.apply(message) turns A2UI 1.0 and v0.9.1 messages (createSurface, updateComponents, updateDataModel, deleteSurface) into neutral UI specs rendered only through the guarded renderer, resolving the surface data model inside the adapter. Each message is validated against the version its envelope declares, and a surface accepts only the version that created it. User interactions return through options.onAction as A2UI action events in the surface's version, rejected messages through options.onError as VALIDATION_FAILED errors; unmapped basic-catalog types degrade to a fixed fallback reported through options.onDegradation, and every A2UI 1.0 callRendererFunction is refused through options.onFunctionResponse."
+          "signature": "createA2uiAdapter(options) => A2uiSpecAdapter",
+          "summary": "Creates the translation boundary: adapter.apply(message) turns A2UI 1.0 and v0.9.1 messages (createSurface, updateComponents, updateDataModel, deleteSurface) into neutral UI specs rendered only through the guarded renderer, resolving the surface data model inside the adapter. Call adapter.applySpec(surfaceId, spec) to place a neutral spec or block on an existing A2UI surface. Each A2UI message is validated against the version its envelope declares, and a surface accepts only the version that created it. User interactions return through options.onAction as A2UI action events in the surface's version, rejected messages through options.onError as VALIDATION_FAILED errors; unmapped basic-catalog types degrade to a fixed fallback reported through options.onDegradation, and every A2UI 1.0 callRendererFunction is refused through options.onFunctionResponse."
         },
         {
           "name": "SUPPORTED_A2UI_VERSIONS",
@@ -110,8 +125,16 @@
           "summary": "Machine-readable coverage table declaring how each A2UI 0.9.1 basic-catalog component type is handled: mapped to catalog components, rendered inline, degraded as unmapped, or forbidden. A2UI_V1_COVERAGE is the A2UI 1.0 counterpart."
         },
         {
+          "name": "KIMEN_A2UI_CATALOG_ID",
+          "summary": "The 1.0 extension catalog ID. Select it on createSurface or with a component's @catalogId. Use the catalog.json export for wire component names, props, slots and events."
+        },
+        {
+          "name": "KIMEN_A2UI_V091_CATALOG_ID",
+          "summary": "The separate extension catalog ID for v0.9.1 and v0.9 envelopes. Use the catalog-v0.9.1.json export for wire component names, props, slots and events."
+        },
+        {
           "name": "A2UI_RENDERER_CAPABILITIES",
-          "summary": "The renderer capabilities a host transport attaches for each supported A2UI version, preferred version (1.0) first: the metadata key (a2uiRendererCapabilities or a2uiClientCapabilities) and its value naming the basic catalog of that version."
+          "summary": "The renderer capabilities a host transport attaches for each supported A2UI version, preferred version (1.0) first: the metadata key (a2uiRendererCapabilities or a2uiClientCapabilities) and supportedCatalogIds containing the basic IDs for that version and the matching Kimen catalog ID."
         }
       ]
     },
@@ -133,7 +156,7 @@
         {
           "name": "surfaceToolResult",
           "signature": "surfaceToolResult(spec, textFallback, update?) => SurfaceToolResult",
-          "summary": "Wraps a neutral UI spec plus a plain-text fallback as an MCP CallToolResult (spec in structuredContent.kimenSurface, text in content), so hosts without interactive surfaces still get text. The optional update { baseRevision, batch } is a live batch computed on the revision an action call carried: the surface applies it, keeping what the person is typing, only on that revision and when the live surface accepts it, and otherwise paints the full spec."
+          "summary": "Wraps a neutral UI spec or block plus a plain-text fallback as an MCP CallToolResult (spec in structuredContent.kimenSurface, text in content), so hosts without interactive surfaces still get text. The optional update { baseRevision, batch } is a live batch computed on the revision an action call carried: the surface applies it, keeping what the person is typing, only on that revision and when the live surface accepts it, and otherwise paints the full spec."
         },
         {
           "name": "declareActionTool",

@@ -178,7 +178,7 @@ export class KiBreadcrumb {
       !this.overlay.show(this.menu, this.trigger, {
         position: positionMenu,
         outsidePointer: true,
-        escape: 'bubble',
+        escape: true,
         onDismiss: (reason) => {
           this.closeMenu(reason === 'escape');
         },

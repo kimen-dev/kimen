@@ -1,0 +1,18 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from '../ki-color-picker.stories';
+
+<Meta of={Stories} />
+
+# ColorPicker
+
+<Canvas of={Stories.Playground} />
+
+Use `value` for the current colour and `swatches` for a comma-separated
+palette. The editor accepts hex and space-separated opaque RGB, HSL and
+OKLCH. `format` selects the output representation for `ki-change` and
+native form data. For colours outside sRGB, the picker reduces OKLCH chroma
+while preserving lightness and hue. Set `inline` to keep the editor visible.
+
+Use the named Saturation, Brightness and Hue sliders to adjust each value
+with the arrow keys. Swatches are toggle buttons. Escape closes the popup
+and returns focus to the trigger.

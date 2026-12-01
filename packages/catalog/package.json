@@ -63,6 +63,7 @@
           "{workspaceRoot}/packages/elements/src/components/*/component.json",
           "{workspaceRoot}/packages/elements/scripts/component-metadata.mjs",
           "{workspaceRoot}/packages/elements/src/utils/url-scheme.ts",
+          "{workspaceRoot}/packages/elements/src/components/ki-chart/chart-contract.ts",
           "{workspaceRoot}/packages/elements/package.json",
           "{workspaceRoot}/scripts/lib/generated-source-maps.mjs",
           "{workspaceRoot}/scripts/lib/package-contents.mjs"
@@ -71,6 +72,14 @@
           "{projectRoot}/dist",
           "{projectRoot}/tsconfig.tsbuildinfo",
           "{projectRoot}/src/generated"
+        ]
+      },
+      "test-browser": {
+        "inputs": [
+          "default",
+          "^default",
+          "{workspaceRoot}/packages/adapter-a2ui/src/**/*",
+          "{workspaceRoot}/packages/adapter-a2ui/browser-tests/**/*"
         ]
       },
       "size": {

@@ -1,0 +1,38 @@
+{
+  "ki": {
+    "test-results": {
+      "panel-bg": {
+        "$value": "{ki.card.bg}",
+        "$description": "Panel bg."
+      },
+      "panel-fg": {
+        "$value": "{ki.card.fg}",
+        "$description": "Panel fg."
+      },
+      "panel-radius": {
+        "$value": "{ki.card.radius}",
+        "$description": "Panel radius."
+      },
+      "failure-danger-bg": {
+        "$value": "{ki.surface.danger-tint}",
+        "$description": "Failure danger bg."
+      },
+      "failure-danger-fg": {
+        "$value": "{ki.text.danger-high-em}",
+        "$description": "Failure danger fg."
+      },
+      "success-mark-color": {
+        "$value": "{ki.surface.success-high-em}",
+        "$description": "Success mark color."
+      },
+      "danger-mark-color": {
+        "$value": "{ki.surface.danger-high-em}",
+        "$description": "Danger mark color."
+      },
+      "skipped-color": {
+        "$value": "{ki.text.med-em}",
+        "$description": "Skipped color."
+      }
+    }
+  }
+}

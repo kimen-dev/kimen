@@ -1,0 +1,88 @@
+{
+  "component": {
+    "attributes": {
+      "for": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Literal target ID in the same tree.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "heading": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Visible heading and accessible name of the step.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "An authored step in a feature tour.",
+    "events": {},
+    "methods": {},
+    "parts": {},
+    "properties": {
+      "for": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Literal target ID in the same tree.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "heading": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "Visible heading and accessible name of the step.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Plain text instructions displayed in the tour dialog.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-tour-step.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-tour-step.d.ts",
+    "symbols": {
+      "KiTourStep": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiTourStep extends Components.KiTourStep, HTMLElement {\n}\nexport const KiTourStep: {\n    prototype: KiTourStep;\n    new (): KiTourStep;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-tour-step.js"
+  }
+}

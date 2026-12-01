@@ -2,6 +2,7 @@
 /llms-full.txt merge=kimen-generated
 /llms.txt merge=kimen-generated
 /llms/*.md merge=kimen-generated
+/packages/adapter-a2ui/generated/** merge=kimen-generated
 /packages/angular/src/directives/** merge=kimen-generated
 /packages/catalog/src/generated/** merge=kimen-generated
 /packages/elements/docs/tokens-reference.mdx merge=kimen-generated

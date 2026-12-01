@@ -1,0 +1,25 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Docs/Components/ki-diagram" />
+
+# ki-diagram
+
+Supply `heading` and `description` for the SVG image's accessible name and
+description. Supply `source` as a prop or use direct text content in HTML.
+Set `view="source"` to start with the copyable code. The footer saves a
+standalone SVG using the currently resolved colors.
+
+```html
+<ki-diagram heading="Order lookup" description="The service replies with the status.">
+sequenceDiagram
+  actor C as Customer
+  participant S as Service
+  C-&gt;&gt;S: Look up order
+  S--&gt;&gt;C: Shipped
+</ki-diagram>
+```
+
+The supported headers are `flowchart TD`, `flowchart LR`, `sequenceDiagram`
+and `stateDiagram-v2`. Use the Flowchart, Sequence and State stories to
+explore each notation. Unsupported statements show an inline message and
+leave the source visible with its copy action.

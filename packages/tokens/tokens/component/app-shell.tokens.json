@@ -1,0 +1,45 @@
+{
+  "ki": {
+    "app-shell": {
+      "bg": {
+        "$type": "color",
+        "$value": "{ki.surface.base}",
+        "$description": "Application surface."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{ki.text.high-em}",
+        "$description": "Application text."
+      },
+      "divider-color": {
+        "$type": "color",
+        "$value": "{ki.card.border-color}",
+        "$description": "Region divider."
+      },
+      "fallback-header-height": {
+        "$type": "dimension",
+        "$value": "{ki.app-shell.header.height}",
+        "$description": "Built-in top bar height."
+      },
+      "header": {
+        "height": {
+          "$type": "dimension",
+          "$value": "{ki.button.xl.height}",
+          "$description": "Header minimum height."
+        },
+        "padding": {
+          "$type": "dimension",
+          "$value": "{ki.space.3xl}",
+          "$description": "Header inset."
+        }
+      },
+      "content": {
+        "padding": {
+          "$type": "dimension",
+          "$value": "{ki.space.7xl}",
+          "$description": "Content inset."
+        }
+      }
+    }
+  }
+}

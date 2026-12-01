@@ -1,0 +1,50 @@
+{
+  "ki": {
+    "description-list": {
+      "term-fg": {
+        "$type": "color",
+        "$value": "{ki.text.supporting}",
+        "$description": "Field name ink."
+      },
+      "value-fg": {
+        "$type": "color",
+        "$value": "{ki.text.high-em}",
+        "$description": "Field value ink."
+      },
+      "row-divider-color": {
+        "$type": "color",
+        "$value": "{ki.outline.low-em}",
+        "$description": "Rule between rows."
+      },
+      "row-padding": {
+        "$type": "dimension",
+        "$value": "{ki.list.item.padding-inline}",
+        "$description": "Row inset."
+      },
+      "row-compact-padding": {
+        "$type": "dimension",
+        "$value": "{ki.layout.spacing.xs}",
+        "$description": "Compact row inset."
+      },
+      "row-gap": {
+        "$type": "dimension",
+        "$value": "{ki.list.item.gap}",
+        "$description": "Gap between name and value."
+      },
+      "column-width": {
+        "$type": "dimension",
+        "$value": "{ki.layout.spacing.24xl}",
+        "$description": "Minimum field width in columns."
+      }
+    },
+    "contrast-more": {
+      "description-list": {
+        "row-divider-color": {
+          "$type": "color",
+          "$value": "{ki.outline.strong}",
+          "$description": "Rule between rows in more contrast."
+        }
+      }
+    }
+  }
+}

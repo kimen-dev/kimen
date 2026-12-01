@@ -10,6 +10,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 
+import { validateUiSpec } from '@kimen/catalog';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -24,6 +25,7 @@ import {
   surfaceToolResult,
   UI_SCHEME,
 } from '../src/index.js';
+import { completeCatalogSpec } from './catalog-fixture.js';
 
 const compat = readFileSync(join(process.cwd(), 'COMPAT.md'), 'utf8');
 
@@ -267,5 +269,12 @@ describe('surfaces are predeclared, self-contained and auditable', () => {
     // as `appInfo.version` in `ui/initialize`.
     expect(section).toContain(`| ${packageVersion} | 2026-01-26 |`);
     expect(KIMEN_APP_INFO.version).toBe(packageVersion);
+  });
+});
+
+it('S18 validates the full catalog fixture before posting it to the offline document', () => {
+  expect(validateUiSpec(completeCatalogSpec, { inlineTranscriptsOnly: true })).toEqual({
+    issues: [],
+    ok: true,
   });
 });

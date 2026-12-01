@@ -1,0 +1,352 @@
+{
+  "component": {
+    "attributes": {
+      "alt-label": {
+        "default": "'Alt'",
+        "deprecatedSince": null,
+        "description": "Spoken name for the Alt key.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "command-label": {
+        "default": "'Command'",
+        "deprecatedSince": null,
+        "description": "Spoken name for the Command glyph.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "control-label": {
+        "default": "'Control'",
+        "deprecatedSince": null,
+        "description": "Spoken name for the Control key.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "enter-label": {
+        "default": "'Enter'",
+        "deprecatedSince": null,
+        "description": "Spoken name for the Return glyph.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "escape-label": {
+        "default": "'Escape'",
+        "deprecatedSince": null,
+        "description": "Spoken name for the Escape key.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "keys": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "A key or plus-separated chord. Mod resolves to Command on Apple platforms\nand Control elsewhere. Use Ctrl++ for Control and the plus key.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "meta-label": {
+        "default": "'Meta'",
+        "deprecatedSince": null,
+        "description": "Spoken name for the Meta key on non-Apple platforms.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "option-label": {
+        "default": "'Option'",
+        "deprecatedSince": null,
+        "description": "Spoken name for the Option glyph.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "shift-label": {
+        "default": "'Shift'",
+        "deprecatedSince": null,
+        "description": "Spoken name for the Shift key.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "size": {
+        "default": "'md'",
+        "deprecatedSince": null,
+        "description": "Use sm in menus and tooltips or md in running text.",
+        "replacement": null,
+        "required": false,
+        "type": "\"md\" | \"sm\""
+      }
+    },
+    "cssProperties": {
+      "--ki-badge-font-family": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "font family used by the badge component for font family.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-kbd-cap-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Keycap surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-kbd-cap-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Keycap outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-kbd-cap-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Keycap ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-kbd-cap-min-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Medium keycap minimum size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-kbd-cap-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Keycap corner.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-kbd-cap-sm-min-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Small keycap minimum size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-sm": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The sm spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xxs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xxs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-hairline-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of a hairline component surface edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-caption-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-caption-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-visually-hidden-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Nonzero edge for clipped text available to assistive technology.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-semibold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body semibold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "Displays the keys in a keyboard shortcut using native keyboard-input markup.",
+    "events": {},
+    "methods": {},
+    "parts": {
+      "key": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Each individual keycap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "shortcut": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The full shortcut.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "altLabel": {
+        "default": "'Alt'",
+        "deprecatedSince": null,
+        "description": "Spoken name for the Alt key.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "commandLabel": {
+        "default": "'Command'",
+        "deprecatedSince": null,
+        "description": "Spoken name for the Command glyph.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "controlLabel": {
+        "default": "'Control'",
+        "deprecatedSince": null,
+        "description": "Spoken name for the Control key.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "enterLabel": {
+        "default": "'Enter'",
+        "deprecatedSince": null,
+        "description": "Spoken name for the Return glyph.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "escapeLabel": {
+        "default": "'Escape'",
+        "deprecatedSince": null,
+        "description": "Spoken name for the Escape key.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "keys": {
+        "default": "''",
+        "deprecatedSince": null,
+        "description": "A key or plus-separated chord. Mod resolves to Command on Apple platforms\nand Control elsewhere. Use Ctrl++ for Control and the plus key.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "metaLabel": {
+        "default": "'Meta'",
+        "deprecatedSince": null,
+        "description": "Spoken name for the Meta key on non-Apple platforms.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "optionLabel": {
+        "default": "'Option'",
+        "deprecatedSince": null,
+        "description": "Spoken name for the Option glyph.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "shiftLabel": {
+        "default": "'Shift'",
+        "deprecatedSince": null,
+        "description": "Spoken name for the Shift key.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "size": {
+        "default": "'md'",
+        "deprecatedSince": null,
+        "description": "Use sm in menus and tooltips or md in running text.",
+        "replacement": null,
+        "required": false,
+        "type": "\"md\" | \"sm\""
+      }
+    },
+    "slots": {}
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-kbd.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-kbd.d.ts",
+    "symbols": {
+      "KiKbd": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiKbd extends Components.KiKbd, HTMLElement {\n}\nexport const KiKbd: {\n    prototype: KiKbd;\n    new (): KiKbd;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-kbd.js"
+  }
+}

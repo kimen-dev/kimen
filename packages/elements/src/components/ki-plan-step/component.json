@@ -1,0 +1,14 @@
+{
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  },
+  "catalog": true,
+  "sizeBudget": {
+    "marginal": {
+      "brotli": 2257
+    }
+  }
+}

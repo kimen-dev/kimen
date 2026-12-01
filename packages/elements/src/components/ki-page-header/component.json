@@ -1,0 +1,33 @@
+{
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  },
+  "catalog": true,
+  "sizeBudget": {
+    "mcpApps": {
+      "raw": 3173,
+      "gzip": 714,
+      "brotli": 375
+    },
+    "mcpServer": {
+      "raw": 6589,
+      "gzip": 1578,
+      "brotli": 738
+    },
+    "genuiHost": {
+      "raw": 334,
+      "gzip": 52,
+      "brotli": 88
+    },
+    "tokenStylesheets": {
+      "onmars": 27
+    },
+    "fullSheetPages": {
+      "button": 44,
+      "tenComponents": 44
+    }
+  }
+}

@@ -236,14 +236,14 @@
         "type": null
       }
     },
-    "description": "A numbered inline link from an answer to a source card.",
+    "description": "A numbered inline reference from an answer to a source card.",
     "events": {},
     "methods": {},
     "parts": {
       "link": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Focusable citation link.",
+        "description": "Focusable citation link or button for a local excerpt.",
         "replacement": null,
         "required": false,
         "type": null

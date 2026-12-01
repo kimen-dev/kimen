@@ -5,7 +5,7 @@
  * surface will paint it". The report is bounded before it reaches a model.
  */
 import {
-  preflightUiSpec,
+  prepareUiSpec,
   type RenderDiagnostic,
   type UiSpec,
   VALIDATION_MAX_BYTES,
@@ -65,15 +65,22 @@ function toIssue(diagnostic: RenderDiagnostic): SpecIssue {
  * measured against the byte budget and parsed by the catalog itself, any
  * other value crosses its purity wall.
  */
-export function judgeSpec(input: unknown): SpecVerdict {
+export function judgeSpec(input: unknown, requireBlockIds = false): SpecVerdict {
   // S8: JSON text over the byte budget is refused before it is parsed, by
   // the catalog's own string pre-check (the renderer's preparation parses
   // first and measures the parsed payload).
-  const diagnostics =
+  const prepared =
     typeof input === 'string' && Buffer.byteLength(input, 'utf8') > VALIDATION_MAX_BYTES
-      ? validateUiSpec(input).issues.map((issue) => ({ ...issue, rule: issue.code }))
-      : preflightUiSpec(input, { allowedUrlOrigins: ALLOWED_URL_ORIGINS }).diagnostics;
-  if (diagnostics.length > 0) {
+      ? {
+          ok: false as const,
+          diagnostics: validateUiSpec(input).issues.map((issue) => ({
+            ...issue,
+            rule: issue.code,
+          })),
+        }
+      : prepareUiSpec(input, { allowedUrlOrigins: ALLOWED_URL_ORIGINS, requireBlockIds });
+  const { diagnostics } = prepared;
+  if (!prepared.ok) {
     return {
       ok: false,
       report: {
@@ -83,8 +90,5 @@ export function judgeSpec(input: unknown): SpecVerdict {
       },
     };
   }
-  // The preflight accepted it, so it is plain, catalog-valid data: parse the
-  // JSON text form once more to hand the surface the spec itself.
-  const spec = (typeof input === 'string' ? JSON.parse(input) : input) as UiSpec;
-  return { ok: true, report: { issueCount: 0, issues: [], ok: true }, spec };
+  return { ok: true, report: { issueCount: 0, issues: [], ok: true }, spec: prepared.spec };
 }

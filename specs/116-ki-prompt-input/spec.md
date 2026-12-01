@@ -26,14 +26,22 @@ Each entry is an agent's choice, pending founder confirmation, except I-5, which
 
 Lot W9 adds a single enclosure ring when the draft has focus, with individual keyboard focus for the toolbar buttons. Draft text cannot contribute to the composer’s intrinsic width. The editor grows as text wraps, including trailing spaces, and scrolls once it exceeds the existing height cap.
 
+## Mention and command API
+
+- `triggers` accepts a property array or a JSON attribute. The default triggers are `@` and `/`. An empty array disables suggestions. The application supplies matching results through the `respond` callback on `ki-suggest`; stale responses are ignored.
+- The composer keeps its string `value` and native form entry. `ki-submit` adds structured tokens with `id`, `kind` and `label` when the draft contains mentions or commands. Typing, selection replacements and atomic deletions share undo and redo with insertion.
+- The native multiline textbox controls a named listbox and retains focus. Named groups identify related results. `mention-results-label` localizes the polite availability announcement.
+- The editor derives from the shipped `ki-prompt-input`, suggestion geometry and rows from `ki-menu`, active options from `ki-combobox`, and token corners from the extra-small button scale. The overlay uses the shared anchored overlay behavior.
+- Guarded actions continue to handle Send and Stop. Suggestion requests carry an application callback.
+
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S6, S7, S22, S23 | |
-| Keyboard path | S8, S9, S10, S11, S21, S24 | |
-| Assistive-tech outcome | S12 | |
-| Form participation | S13, S14, S15 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S22, S23, S26, S29 | |
+| Keyboard path | S8, S9, S10, S11, S21, S24, S27, S28, S30 | |
+| Assistive-tech outcome | S12, S26 | |
+| Form participation | S13, S14, S15, S31 | |
 | Theming | S16, S17, S18, S19, S20, S25 | |
 
 ## Behavior Contract
@@ -231,6 +239,42 @@ Feature: ki-prompt-input composes an assistant message
     Then the empty draft and button have the same height
     And the field and button have the same corner radius
     And the field shows one focus indicator around its outline
+
+  # S26
+  Scenario: Request matching mentions
+    Given a composer with mention suggestions enabled
+    When the writer types @an
+    Then a suggestion request reports @ and an and a named listbox can show matches
+
+  # S27
+  Scenario: Insert a command using the keyboard
+    Given the command results for /c include Chart and Compare
+    When the writer selects Compare using the keyboard
+    Then one Compare token is inserted and the draft remains open
+
+  # S28
+  Scenario: Delete a mention as one piece
+    Given a draft contains an inserted q3-runs.csv mention with the caret after the mention
+    When the writer presses Backspace
+    Then the entire mention is removed
+
+  # S29
+  Scenario: Send structured mentions alongside the text
+    Given a draft contains an inserted q3-runs.csv mention
+    When the writer sends the draft
+    Then the submission reports the text and a token with its id, kind and label
+
+  # S30
+  Scenario: Dismiss results without accepting a suggestion
+    Given a composer has an open list of mention results
+    When the writer presses Escape
+    Then the results close and focus and draft text remain in the composer
+
+  # S31
+  Scenario: Preserve native form text when using mentions
+    Given a named composer contains an inserted q3-runs.csv mention
+    When the application reads native form data
+    Then the form entry is the plain draft text
 ```
 
 ## Founder amendment (2026-11-29, X9)

@@ -48,7 +48,7 @@ const unicodeEscape = (character: string): string =>
  * line of its own nor reorder what a host shows the person; stripping the
  * prefix and parsing the rest returns exactly `{ action, data }` (SC-002) —
  * for every value JSON can carry, which is every value the guarded renderer
- * dispatches (finite numbers, strings, booleans and short arrays of these).
+ * dispatches (scalars, bounded arrays and declared fields in shallow objects).
  */
 export function formatActionRelay(action: string, data: ActionData): string {
   const json = JSON.stringify({ action, data: { ...data } });

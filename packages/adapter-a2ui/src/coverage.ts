@@ -16,6 +16,7 @@
  * Every rendered surface is still a neutral catalog spec handed to the guarded
  * renderer; nothing here renders.
  */
+import { kimenCatalogId } from './kimen-wire.js';
 import type { A2uiEmittedVersion } from './protocol.js';
 
 /**
@@ -60,8 +61,7 @@ export const A2UI_V1_EMITTED_VERSION: A2uiEmittedVersion = '1.0';
  * Catalog ids a `createSurface` may name. Both spellings designate the one
  * basic catalog of v0.9.1: `catalogs/basic/catalog.json` declares the `v0_9`
  * id (also used by the spec's example corpus), while `docs/a2ui_protocol.md`
- * writes the `v0_9_1` id in its examples. Any other id is rejected
- * (`unsupported-catalog`): Kimen publishes no catalog of its own yet.
+ * writes the `v0_9_1` id in its examples.
  */
 export const A2UI_BASIC_CATALOG_IDS: readonly string[] = [
   'https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json',
@@ -298,10 +298,7 @@ export function coverageOf(
 // ---------------------------------------------------------------------------
 
 /**
- * The one catalog id a 1.0 surface, component (`@catalogId`) or function call
- * (`catalogId`) may name: the 1.0 basic catalog (`catalogs/basic/v1/
- * catalog.json`, `protocolVersion: "1.0"`). Kimen advertises no inline
- * catalogs, so 1.0 catalog mixing reduces to this one catalog.
+ * The upstream 1.0 basic catalog ID (catalogs/basic/v1/catalog.json).
  */
 export const A2UI_V1_BASIC_CATALOG_IDS: readonly string[] = [
   'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json',
@@ -319,8 +316,7 @@ export const A2UI_V1_EVALUATED_FUNCTIONS: readonly string[] = [
 /**
  * Envelope keys every 1.0 component may carry (`common_types.json#/$defs/
  * ComponentCommon`), plus `weight`, which every 1.0 basic-catalog component
- * declares. Only Image reads `@accessibility` when rendering. `@catalogId`
- * must name the 1.0 basic catalog (S19).
+ * declares. Only Image reads `@accessibility` when rendering.
  */
 export const A2UI_V1_COMMON_PROPERTIES: readonly string[] = [
   'id',
@@ -476,6 +472,11 @@ export function protocolFor(version: string): A2uiProtocol | undefined {
   return A2UI_PROTOCOLS.find((protocol) => protocol.envelopeVersions.includes(version));
 }
 
+/** Component catalog IDs a surface of this dialect can select. */
+export function supportedCatalogIds(protocol: A2uiProtocol): readonly string[] {
+  return [...protocol.basicCatalogIds, kimenCatalogId(protocol.family)];
+}
+
 /**
  * One renderer-capabilities declaration a host transport attaches to its
  * messages: `value` goes under the transport metadata key `metadataKey`
@@ -488,16 +489,15 @@ export interface A2uiRendererCapabilities {
 }
 
 /**
- * The capabilities the adapter declares, preferred version first (S17). Both
- * advertise only the basic catalog of their version and no inline catalogs.
+ * The capabilities the adapter declares, preferred version first (S17).
  */
 export const A2UI_RENDERER_CAPABILITIES: readonly A2uiRendererCapabilities[] = [
   {
     metadataKey: 'a2uiRendererCapabilities',
-    value: { '1.0': { supportedCatalogIds: [...A2UI_V1_BASIC_CATALOG_IDS] } },
+    value: { '1.0': { supportedCatalogIds: supportedCatalogIds(V1_PROTOCOL) } },
   },
   {
     metadataKey: 'a2uiClientCapabilities',
-    value: { 'v0.9': { supportedCatalogIds: [...A2UI_BASIC_CATALOG_IDS] } },
+    value: { 'v0.9': { supportedCatalogIds: supportedCatalogIds(V091_PROTOCOL) } },
   },
 ];

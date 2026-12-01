@@ -1,0 +1,22 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-chart/attributes/highlight": "926cdbc090c1bebf90fdc05f62d7c1c9f91537e015e41c1268e21631c37ec27d",
+    "/packages/@kimen~1elements/components/ki-chart/attributes/type": "965fa66b681254d5b6b4b21718b5c5afc29f2c597ee4cafb76b13aacc4c182e3",
+    "/packages/@kimen~1elements/components/ki-chart/properties/highlight": "926cdbc090c1bebf90fdc05f62d7c1c9f91537e015e41c1268e21631c37ec27d",
+    "/packages/@kimen~1elements/components/ki-chart/properties/type": "965fa66b681254d5b6b4b21718b5c5afc29f2c597ee4cafb76b13aacc4c182e3",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "d8306343f601ace35e248868b7558c62ce014c30deae3cac40b76ef8d2ef92eb",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "a097f15514ee446b21f169c02086f5ba168749fff17dd9a8393cec4840dd749a",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "60bca865fdc53872238a699fb39f392f34b5121ec41d5009fae41fcefffe11ac",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "18576425e0b9fb502ab29a4fd7b2c8c8b52b702bd5c899470164dac86a18bc61"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Record the combined Stencil loader, component namespace and chart signatures from the 0.8.0 integration train.",
+  "release": "major",
+  "schemaVersion": 2
+}

@@ -8,18 +8,12 @@
 // server cannot inject anything into a self-contained resource).
 //
 // Wire fixtures and their specification citations: ../tests/spec-messages.ts.
-import {
-  catalogData,
-  createLiveSurface,
-  NATIVE_PRIMITIVE_TAGS,
-  renderUiSpec,
-  validateUiSpec,
-} from '@kimen/catalog';
-import type { Catalog } from '@kimen/catalog';
+import { createLiveSurface, renderUiSpec, validateUiSpec } from '@kimen/catalog';
 import { afterEach, describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 
 import { createKimenSurfaceResource, KIMEN_ACTION_TOOL } from '../src/index.js';
+import { catalogTags, completeCatalogSpec } from '../tests/catalog-fixture.js';
 import {
   confirmSurface,
   type Fixture,
@@ -163,51 +157,6 @@ const rendering = (host: Host): { background: string; scheme: string } => {
   return { background: style.backgroundColor, scheme: style.colorScheme };
 };
 
-/**
- * The smallest spec node the catalog accepts for `tag`: every prop the
- * component contract requires, given a value of its declared type. Icons use
- * the named glyph the stock document includes.
- */
-// Read through the published Catalog shape, where every constraint field is
-// optional, instead of the literal type of the generated data.
-const catalog: Catalog = catalogData;
-
-function minimalNode(tag: string): {
-  component: string;
-  props: Record<string, boolean | number | string>;
-} {
-  const props: Record<string, boolean | number | string> = {};
-  for (const [name, constraint] of Object.entries(catalog.components[tag]?.props ?? {})) {
-    if (constraint.required !== true) {
-      continue;
-    }
-    if (constraint.type === 'number') {
-      props[name] = constraint.minimum ?? 1;
-    } else if (constraint.type === 'boolean') {
-      props[name] = true;
-    } else {
-      props[name] = constraint.values?.[0] ?? 'Sample';
-    }
-  }
-  // Glyph names come from the stock selection (spec 069 S14).
-  if (tag === 'ki-icon') {
-    props['name'] = 'circle-check';
-  }
-  if ('icon-name' in props) {
-    props['icon-name'] = 'circle-check';
-  }
-  if (tag === 'ki-image') {
-    // An informative image needs alt text; the decorative form needs none.
-    props['decorative'] = true;
-  }
-  if (tag === 'ki-data-table') {
-    // Both required attributes encode structured data in the guarded spec.
-    props['columns'] = '[{"key":"service","label":"Service"}]';
-    props['rows'] = '[{"id":"billing","service":"Billing API"}]';
-  }
-  return { component: tag, props };
-}
-
 describe('the delivered document is a complete Kimen surface', () => {
   it('renders the default Popover arrow when omitted and restores it after a live unset', async () => {
     const { view } = await embed();
@@ -304,22 +253,13 @@ describe('the delivered document is a complete Kimen surface', () => {
   });
 
   it('S18 registers every catalog component and renders them all inside its own content policy', async () => {
-    // Native primitives (spec 037) are platform elements: nothing to register.
-    const tags = Object.keys(catalogData.components).filter(
-      (tag) => !NATIVE_PRIMITIVE_TAGS.includes(tag),
-    );
+    const tags = catalogTags;
     const host = await embed();
-
-    const spec = {
-      actions: [],
-      root: {
-        component: 'ki-card',
-        slots: { '': tags.map((tag) => minimalNode(tag)) },
-      },
-      version: 1,
-    };
-    expect(validateUiSpec(spec)).toEqual({ issues: [], ok: true });
-    host.send(toolResult(spec));
+    expect(validateUiSpec(completeCatalogSpec, { inlineTranscriptsOnly: true })).toEqual({
+      issues: [],
+      ok: true,
+    });
+    host.send(toolResult(completeCatalogSpec));
 
     const { view } = host;
     await expect
@@ -404,13 +344,13 @@ describe('the delivered document is a complete Kimen surface', () => {
       host.view as unknown as Record<symbol, ReadonlyMap<string, string> | undefined>
     )[Symbol.for('kimen.icon-registry.v1')];
     expect(registry?.has('x')).toBe(true);
-    expect(registry?.has('triangle-alert')).toBe(true);
+    expect(registry?.has('chevron-down')).toBe(true);
 
     host.send(toolResult(iconSpec('circle-check', 'Confirmed')));
     await expect.element(surfaceFrame().getByRole('img', { name: 'Confirmed' })).toBeVisible();
 
     host.send(toolResult(iconSpec('x', 'Close glyph')));
-    host.send(toolResult(iconSpec('triangle-alert', 'Warning glyph')));
+    host.send(toolResult(iconSpec('chevron-down', 'Chevron glyph')));
     host.send(
       toolResult({
         root: { component: 'ki-empty-state', props: { heading: 'Nothing here', 'icon-name': 'x' } },
@@ -427,7 +367,7 @@ describe('the delivered document is a complete Kimen surface', () => {
       .element(surfaceFrame().getByRole('img', { name: 'Close glyph' }))
       .not.toBeInTheDocument();
     await expect
-      .element(surfaceFrame().getByRole('img', { name: 'Warning glyph' }))
+      .element(surfaceFrame().getByRole('img', { name: 'Chevron glyph' }))
       .not.toBeInTheDocument();
     await expect.element(surfaceFrame().getByText('Nothing here')).not.toBeInTheDocument();
     expect(host.violations).toEqual([]);
@@ -480,4 +420,28 @@ describe('the delivered document is a complete Kimen surface', () => {
     expect(view.document.title).toBe(title);
     expect(view.getComputedStyle(styled).display).toBe('inline');
   });
+});
+
+it('requires inline transcript segments in the packaged offline view', async () => {
+  const host = await embed({ hostContext: { theme: 'light' } });
+  const url = 'https://example.test/recording.vtt';
+  const transcript = (props: Record<string, string>) => ({
+    root: { component: 'ki-transcript', props },
+    version: 1,
+  });
+  const rendered = surfaceFrame().getByRole('list', { name: 'Transcript' });
+  host.send(
+    toolResult(
+      transcript({
+        segments: JSON.stringify([{ start: 0, end: 2, text: 'Inline caption' }]),
+      }),
+    ),
+  );
+  await expect.element(rendered.getByText('Inline caption')).toBeVisible();
+
+  host.send(toolResult(transcript({ src: url })));
+  host.send(hostContextChanged({ theme: 'dark' }));
+  await expect.poll(() => rendering(host).scheme).toBe('dark');
+  await expect.element(rendered.getByText('Inline caption')).toBeVisible();
+  expect(host.violations).toEqual([]);
 });

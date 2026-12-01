@@ -332,6 +332,23 @@ describe('agent surfaces', () => {
     expect(bytesA).toContain('"path": "src/components/ki-button/ki-button.tsx"');
   });
 
+  it('serializes the same type library when Stencil discovers files in a different order', () => {
+    const types = [
+      [
+        'src/components/ki-tour/ki-tour.tsx::KiTourEntry',
+        { path: 'src/components/ki-tour/ki-tour.tsx' },
+      ],
+      [
+        'src/components/ki-tree/ki-tree.tsx::KiTreeSelection',
+        { path: 'src/components/ki-tree/ki-tree.tsx' },
+      ],
+    ];
+    const first = normalizeDocs({ typeLibrary: Object.fromEntries(types) });
+    const second = normalizeDocs({ typeLibrary: Object.fromEntries([...types].reverse()) });
+
+    expect(serializeJson(first)).toBe(serializeJson(second));
+  });
+
   it('S1 buildManifest describes ki-button facets with stable custom-elements fields', async () => {
     const docs = normalizeDocs(await readJson(docsUrl));
     const manifest = buildManifest(docs);
@@ -367,6 +384,7 @@ describe('agent surfaces', () => {
     expect(declaration.members.map((member: ManifestMember) => member.name)).toEqual([
       'command',
       'commandfor',
+      'current',
       'disabled',
       'download',
       'href',
@@ -383,7 +401,7 @@ describe('agent surfaces', () => {
       'value',
       'variant',
     ]);
-    expect(declaration.attributes).toHaveLength(17);
+    expect(declaration.attributes).toHaveLength(18);
     expect(declaration.slots).toHaveLength(3);
     expect(declaration.cssParts.map((part: { name: string }) => part.name)).toEqual([
       'button',

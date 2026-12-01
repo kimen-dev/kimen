@@ -1,0 +1,104 @@
+{
+  "ki": {
+    "chart": {
+      "bg": {
+        "$value": "{ki.card.bg}",
+        "$description": "Chart surface."
+      },
+      "fg": {
+        "$value": "{ki.card.fg}",
+        "$description": "Chart heading ink."
+      },
+      "padding": {
+        "$value": "{ki.space.5xl}",
+        "$description": "Card inset."
+      },
+      "border-width": {
+        "$value": "{ki.data-graphic.hairline}",
+        "$description": "Chart edge width."
+      },
+      "border-color": {
+        "$value": "{ki.outline.low-em}",
+        "$description": "Chart hairline."
+      },
+      "radius": {
+        "$value": "{ki.radius.component.xl}",
+        "$description": "Chart corner."
+      },
+      "grid": {
+        "$value": "{ki.outline.low-em}",
+        "$description": "Grid ink."
+      },
+      "axis": {
+        "$value": "{ki.outline.med-em}",
+        "$description": "Baseline ink."
+      },
+      "label": {
+        "$value": "{ki.text.med-em}",
+        "$description": "Label ink."
+      },
+      "line-width": {
+        "$value": "{ki.data-graphic.stroke}",
+        "$description": "Line and ring width."
+      },
+      "dot-size": {
+        "$value": "{ki.data-graphic.dot}",
+        "$description": "Scatter mark size."
+      },
+      "swatch-size": {
+        "$value": "{ki.data-graphic.dot}",
+        "$description": "Legend swatch size."
+      },
+      "swatch-radius": {
+        "$value": "{ki.data-graphic.swatch-radius}",
+        "$description": "Swatch corner."
+      },
+      "area-opacity": {
+        "$value": "{ki.data-graphic.area-opacity}",
+        "$description": "Area fill opacity."
+      },
+      "tooltip-width": {
+        "$value": "{ki.tooltip.max-inline-size}",
+        "$description": "Tooltip width."
+      },
+      "gap": {
+        "$value": "{ki.space.md}",
+        "$description": "Chart gap."
+      },
+      "section-gap": {
+        "$value": "{ki.space.xl}",
+        "$description": "Chart section gap."
+      },
+      "label-gap": {
+        "$value": "{ki.space.sm}",
+        "$description": "Chart label gap."
+      },
+      "description-gap": {
+        "$value": "{ki.space.xxs}",
+        "$description": "Chart description gap."
+      },
+      "ranked-radius": {
+        "$value": "{ki.button.sm.radius}",
+        "$description": "Ranked row corner."
+      },
+      "ranked-row-size": {
+        "$value": "{ki.button.sm.height}",
+        "$description": "Ranked row height."
+      }
+    },
+    "contrast-more": {
+      "chart": {
+        "grid": {
+          "$type": "color",
+          "$value": "{ki.outline.strong}",
+          "$description": "Read the grid under more contrast."
+        },
+        "axis": {
+          "$type": "color",
+          "$value": "{ki.outline.strong}",
+          "$description": "Read the baseline under more contrast."
+        }
+      }
+    }
+  }
+}

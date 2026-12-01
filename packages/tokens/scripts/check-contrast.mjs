@@ -83,6 +83,25 @@ const MOBILE_NAV_STATE_PAIRS = MOBILE_NAV_SURFACES.map((surface) => ({
   minRatio: NON_TEXT_MIN_RATIO,
 }));
 
+// SVG paint and description tokens have distinct stems, so the component
+// background/foreground naming sweep cannot infer their actual neighbours.
+const DIAGRAM_TEXT_PAIRS = [
+  { text: '--ki-diagram-description-color', surface: '--ki-diagram-bg' },
+  { text: '--ki-diagram-edge-color', surface: '--ki-diagram-bg' },
+  { text: '--ki-diagram-node-fg', surface: '--ki-diagram-decision-bg' },
+];
+const DIAGRAM_MARK_PAIRS = [
+  ...['bg', 'node-bg', 'decision-bg'].map((fill) => ({
+    text: '--ki-diagram-node-border',
+    surface: `--ki-diagram-${fill}`,
+  })),
+  ...['bg', 'start-bg'].map((fill) => ({
+    text: '--ki-diagram-start-border',
+    surface: `--ki-diagram-${fill}`,
+  })),
+  { text: '--ki-diagram-edge-color', surface: '--ki-diagram-bg' },
+].map((pair) => ({ ...pair, minRatio: NON_TEXT_MIN_RATIO }));
+
 // A translucent ramp variant (spec 001 S15) is an sRGB mix of its step with
 // `transparent`. The mix is premultiplied, so the step's channels survive and
 // only its alpha scales: exactly the rgba() a literal variant spelled. No other
@@ -1242,6 +1261,7 @@ function sweepEnhancedContrast(theme, scheme, declarations) {
   const textPairs = [
     ...ENHANCED_TEXT_PAIRS,
     ...MOBILE_NAV_TEXT_PAIRS,
+    ...DIAGRAM_TEXT_PAIRS,
     ...componentPairs(declarations).filter((pair) => pair.minRatio === MIN_RATIO),
   ];
   for (const pair of textPairs) {
@@ -1340,6 +1360,51 @@ function sweepEnhancedContrast(theme, scheme, declarations) {
   return failures;
 }
 
+function sweepChartMarks(theme, scheme, declarations) {
+  const failures = [];
+  const surface = resolveColour('--ki-chart-bg', declarations);
+  const mark = (name) => resolveColour(`--ki-chart-${name}`, declarations);
+  for (const name of [
+    '1',
+    '2',
+    '3',
+    '4',
+    '5',
+    '6',
+    '7',
+    '8',
+    'neutral',
+    'div-below',
+    'div-mid',
+    'div-above',
+  ]) {
+    // Spec 180 documents the one printed/tabulated Material 3 light gold.
+    if (name === '5' && scheme === 'light' && theme.startsWith('material3')) continue;
+    const ratio = contrastRatio(mark(name), surface);
+    if (ratio < NON_TEXT_MIN_RATIO)
+      failures.push(
+        `${theme}/${scheme} --ki-chart-${name} on --ki-chart-bg: ${ratio} (min ${NON_TEXT_MIN_RATIO})`,
+      );
+  }
+  if (theme.endsWith('+contrast-more')) {
+    for (const name of ['grid', 'axis']) {
+      const ratio = contrastRatio(compositeOver(mark(name), surface), surface);
+      if (ratio < SEPARATOR_RATIO)
+        failures.push(
+          `${theme}/${scheme} --ki-chart-${name} contrast: ${ratio} (min ${SEPARATOR_RATIO})`,
+        );
+    }
+  }
+  let previous = 1;
+  for (let step = 1; step <= 6; step += 1) {
+    const ratio = contrastRatio(mark(`seq-${step}`), surface);
+    if (ratio <= previous)
+      failures.push(`${theme}/${scheme} chart sequential step ${step} does not increase contrast`);
+    previous = ratio;
+  }
+  return failures;
+}
+
 function evaluateContext(theme, scheme, declarations) {
   const failures = [];
   const swept = componentPairs(declarations);
@@ -1350,6 +1415,7 @@ function evaluateContext(theme, scheme, declarations) {
   failures.push(...sweepOverlayRamps(theme, scheme, declarations));
   failures.push(...sweepPlaceholders(theme, scheme, declarations));
   failures.push(...sweepPageGraphics(theme, scheme, declarations));
+  failures.push(...sweepChartMarks(theme, scheme, declarations));
   failures.push(...sweepToneInks(theme, scheme, declarations));
   failures.push(...sweepToneFamilies(theme, scheme, declarations));
 
@@ -1362,6 +1428,16 @@ function evaluateContext(theme, scheme, declarations) {
   // A translucent component cell composites over the page. Inline links
   // and rating glyphs can also sit directly on higher surface levels, including inside cards.
   // A component's -icon ink sits on its -bg at the non-text minimum.
+  const quoteRule = '--ki-rich-text-editor-quote-divider-color';
+  const marks = declarations.has(quoteRule)
+    ? [
+        {
+          text: quoteRule,
+          surface: '--ki-rich-text-editor-rest-bg',
+          minRatio: NON_TEXT_MIN_RATIO,
+        },
+      ]
+    : [];
   const icons = swept.flatMap(({ surface }) => {
     const ink = surface.replace(/-bg$/u, '-icon');
     return declarations.has(ink) ? [{ text: ink, surface, minRatio: NON_TEXT_MIN_RATIO }] : [];
@@ -1369,9 +1445,12 @@ function evaluateContext(theme, scheme, declarations) {
   for (const pair of [
     ...CONTRAST_PAIRS,
     ...MOBILE_NAV_TEXT_PAIRS,
+    ...DIAGRAM_TEXT_PAIRS,
     ...MOBILE_NAV_STATE_PAIRS,
+    ...DIAGRAM_MARK_PAIRS,
     ...swept,
     ...icons,
+    ...marks,
   ]) {
     const text = parseColor(resolveCustomProperty(pair.text, declarations));
     const rawSurface = parseColor(resolveCustomProperty(pair.surface, declarations));

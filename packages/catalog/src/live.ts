@@ -20,6 +20,12 @@
  */
 import * as z from 'zod/mini';
 
+import {
+  blockFocusAfterPaint,
+  blockStateAfterPaint,
+  wireBlockInteractions,
+} from './blocks/interactions.js';
+import { installBlockStyles } from './blocks/styles.js';
 import { createActionGate } from './action-budget.js';
 import {
   allocateDialogId,
@@ -65,6 +71,7 @@ import type {
   ValidationIssue,
 } from './validate.js';
 import {
+  ariaProp,
   checkCommandTargets,
   collectedValueProp,
   createValidationScope,
@@ -183,8 +190,12 @@ export interface LiveBatch {
 }
 
 export interface LiveSurfaceOptions {
+  /** Trusted synchronous lookup for named page-pattern datasets. */
+  readonly resolveSource?: ValidationContext['resolveSource'];
   /** The host-owned mount point; the surface only touches what it inserted. */
   readonly surface: Element;
+  /** The final parent when the live mount is staged detached before an atomic paint. */
+  readonly mountParent?: Element;
   /** The catalog in use, fixed for the surface's life (032 S16); default built-in. */
   readonly catalog?: Catalog;
   /**
@@ -194,6 +205,8 @@ export interface LiveSurfaceOptions {
    * (see `RenderOptions.allowedUrlOrigins`).
    */
   readonly allowedUrlOrigins?: readonly string[];
+  /** Require inline cues when transcripts cannot fetch their source. */
+  readonly inlineTranscriptsOnly?: boolean;
   /** The declared actions, fixed for the surface's life. */
   readonly actions?: readonly string[];
   /** Budgets of the RESULTING state (depth, node count, payload bytes). */
@@ -202,8 +215,12 @@ export interface LiveSurfaceOptions {
   readonly batchBudgets?: Partial<LiveBatchBudgets>;
   /** The catalog schema version the agent authors against (SemVer-compatible gate). */
   readonly catalogSchemaVersion?: string;
+  /** Replaces existing mount contents only when the first non-empty batch succeeds. */
+  readonly replaceContents?: boolean;
   /** The single action channel. */
   readonly onAction?: (event: LiveActionEvent) => void;
+  /** Host-internal changes that update local state without spending the action-rate budget. */
+  readonly isLocalAction?: (event: LiveActionEvent) => boolean;
   /**
    * Receives what goes wrong between batches: once, the first action the
    * action-rate budget holds (spec 162). A rejected batch is reported in its
@@ -863,7 +880,7 @@ function applySet(
   // Every prop name is checked against the OWN declared props here, before
   // any write, instead of trusting a later view of the state (035 S20).
   for (const name of Object.keys(op.props)) {
-    if (ownEntry(entry?.props, name) === undefined) {
+    if (ownEntry(entry?.props, name) === undefined && ariaProp(name) === undefined) {
       return fail(
         `${at}.props.${name}`,
         'unknown-prop',
@@ -878,7 +895,17 @@ function applySet(
       return conflict;
     }
   }
-  for (const [name, value] of Object.entries(op.props)) {
+  // The editor interprets a new source in its current format. Apply those
+  // two attributes in a fixed order before Stencil renders the patched draft.
+  const pairedEditorSource =
+    node.component === 'ki-rich-text-editor' &&
+    Object.hasOwn(op.props, 'format') &&
+    Object.hasOwn(op.props, 'value') &&
+    ownEntry(node.props, 'format') !== ownEntry(op.props, 'format');
+  const writes = Object.entries(op.props);
+  if (pairedEditorSource)
+    writes.sort(([a], [b]) => Number(b === 'format') - Number(a === 'format'));
+  for (const [name, value] of writes) {
     const previous = ownEntry(node.props, name);
     const userState = USER_STATE_PROPS.has(name);
     const overriding = force && ctx.allowUserStateOverride && userState;
@@ -909,7 +936,11 @@ function applySet(
     const current = ownEntry(node.props, name);
     // A native layout element's props are CSSOM layout (spec 037 D4): the
     // whole layout is re-derived and only changed style properties written.
-    if (previous !== current && !writeNativeLayout(element, node.component, node.props)) {
+    installBlockStyles(ctx.dom.surface, node.props);
+    if (
+      (previous !== current || (pairedEditorSource && name === 'value')) &&
+      (ariaProp(name) !== undefined || !writeNativeLayout(element, node.component, node.props))
+    ) {
       writeProp(element, node.component, name, current, ctx.dom.dialogIdFor, entry);
     }
     if (overriding) {
@@ -1149,7 +1180,12 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
   const skew = versionDiagnostic(options.catalogSchemaVersion, catalog.catalogSchemaVersion);
   // What every validation of this surface is checked against (FR-004): the
   // catalog and the URL origins are fixed at creation, never per batch.
-  const context: ValidationContext = { allowedUrlOrigins: options.allowedUrlOrigins, catalog };
+  const context: ValidationContext = {
+    allowedUrlOrigins: options.allowedUrlOrigins,
+    catalog,
+    inlineTranscriptsOnly: options.inlineTranscriptsOnly,
+    resolveSource: options.resolveSource,
+  };
   const live: MState = { ids: new Map(), roots: [] };
   let dialogIds = new Map<string, string>();
   let revision = 0;
@@ -1196,7 +1232,10 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
     ) {
       return;
     }
-    for (const type of new Set<string>([...USER_EVENTS, ...declaredEvents(entry)])) {
+    const events = new Set<string>([...USER_EVENTS, ...declaredEvents(entry)]);
+    // Selecting a time edits the field. Only Confirm is available to action bindings.
+    if (entry.tag === 'ki-time-slot-picker') events.add('ki-change');
+    for (const type of events) {
       element.addEventListener(type, (event: Event) => {
         if (event.target === element) {
           model.touched = true;
@@ -1227,8 +1266,10 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
       touched: false,
     };
     const entry = ownEntry(components, node.component);
+    installBlockStyles(surface, model.props, options.mountParent);
     writeProps(element, node.component, model.props, dialogIdFor, entry);
     writeDialogId(element, node.id, dialogIdFor);
+    wireBlockInteractions(element, node);
     if (node.component === 'ki-chip') {
       // Live membership belongs to the patch model. The host can answer the
       // removal request with a remove operation, with or without a binding.
@@ -1296,15 +1337,20 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
                       noteDelivered(field, prop.name, ownEntry(data, key), components);
                     }
                   }
-                  onAction({
-                    action,
-                    data,
-                    ...(detail === undefined ? {} : { detail }),
-                    ...(model.id === undefined ? {} : { id: model.id }),
-                    path,
-                    revision: firedAt,
-                  });
+                  onAction(event);
                 };
+                const event: LiveActionEvent = {
+                  action,
+                  data,
+                  ...(detail === undefined ? {} : { detail }),
+                  ...(model.id === undefined ? {} : { id: model.id }),
+                  path,
+                  revision: firedAt,
+                };
+                if (options.isLocalAction?.(event) === true) {
+                  deliver();
+                  return;
+                }
                 gate.offer({
                   action,
                   deliver,
@@ -1587,7 +1633,14 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
     // 8. Commit: the same ops, now with minimal DOM writes. They replay
     // exactly what step 6 validated on an identical copy, so they cannot
     // fail; a divergence would be a defect, never a partial apply to hide.
+    const previous = surface.isConnected ? surface : (options.mountParent ?? surface);
+    const blockFocus =
+      batch.focus === undefined ? blockFocusAfterPaint(previous, surface) : undefined;
+    const restoreBlockState = blockStateAfterPaint(previous, surface);
     const focus: { replacement?: MNode } = {};
+    if (revision === 0 && options.replaceContents === true) {
+      surface.replaceChildren();
+    }
     const diverged = applyOps(live, batch.ops, {
       allowUserStateOverride,
       components,
@@ -1613,13 +1666,20 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
         node.dom?.removeAttribute('id');
       }
     }
+    restoreBlockState();
     dialogIds = nextDialogIds;
     revision += 1;
     cached = null;
     // 9. Focus the batch left nowhere: to the node it names, else to the
     // replacement of the node that held it (155 FR-003).
     const focusTarget = batch.focus === undefined ? focus.replacement : live.ids.get(batch.focus);
-    if (focusTarget !== undefined) {
+    if (batch.focus !== undefined && focusTarget !== undefined) {
+      repairFocusTo(focusTarget);
+    } else if (blockFocus !== undefined) {
+      focusRepair.request(
+        () => blockFocus() ?? (focusTarget === undefined ? undefined : focusTarget.dom),
+      );
+    } else if (focusTarget !== undefined) {
       repairFocusTo(focusTarget);
     }
     return result([]);

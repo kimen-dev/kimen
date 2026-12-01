@@ -1,6 +1,17 @@
-import { Component, Event, type EventEmitter, Prop, State, Watch, h } from '@stencil/core';
+import { Component, Element, Event, type EventEmitter, Prop, State, Watch, h } from '@stencil/core';
 
+import { resolveOverlayAnchor } from '../../utils/anchored-overlay';
+import {
+  endKeyboardPress,
+  releaseKeyboardPress,
+  startKeyboardPress,
+} from '../../utils/keyboard-press';
 import { offendingScheme } from '../../utils/url-scheme';
+import {
+  type LightboxViewer,
+  lightboxItemIndex,
+  lightboxItemsChange,
+} from '../ki-lightbox/ki-lightbox.items';
 
 export type KiImageRatio = 'auto' | '1:1' | '4:3' | '3:2' | '16:9';
 export type KiImageFit = 'cover' | 'contain';
@@ -15,12 +26,13 @@ export type KiImageLoading = 'lazy' | 'eager';
  * layout. Supply task-relevant alt text, or mark purely decorative media as
  * decorative. Set an explicit ratio when the layout must stay fixed.
  * @whenNotToUse for a background decoration, a video, or an interactive
- * control. Use a separate control to open or otherwise act on an image.
+ * control unrelated to viewing an image. Use lightbox to open a gallery.
  * @slot caption - Optional visible context displayed below the media in a figcaption.
  * @part figure - The figure containing the frame and optional caption.
  * @part frame - The reserved media box and its shape and backing surface.
  * @part image - The native image and its fit within the frame.
  * @part fallback - The unavailable-image indicator inside the frame.
+ * @part invoker - The optional button that opens the image viewer.
  * @part caption - The figcaption carrying the slotted caption.
  */
 @Component({
@@ -29,6 +41,8 @@ export type KiImageLoading = 'lazy' | 'eager';
   shadow: true,
 })
 export class KiImage {
+  @Element() private host!: HTMLKiImageElement;
+
   /**
    * Relative or HTTP(S) image URL. Refused sources are left unloaded.
    * @format url
@@ -58,6 +72,15 @@ export class KiImage {
   /** Corner radius of the media frame. @default 'lg' */
   @Prop({ reflect: true }) radius: KiImageRadius = 'lg';
 
+  /** Same-tree ki-lightbox ID. Use with lightbox-item on a named, informative image. @format idref */
+  @Prop({ reflect: true }) lightbox?: string;
+
+  /** Stable ID of the item within the referenced gallery. @format idref */
+  @Prop() lightboxItem?: string;
+
+  /** Localizable invoker name. The image description replaces {alt}. */
+  @Prop() openImageLabel = 'Open image: {alt}';
+
   /** Native loading hint. Use eager for a critical image above the fold. @default 'lazy' */
   @Prop() loading: KiImageLoading = 'lazy';
 
@@ -79,7 +102,60 @@ export class KiImage {
   @State() private naturalRatio: string | undefined;
   @State() private hasCaption = false;
 
+  @State() private hasLightboxItem = false;
+
   private attempt = 0;
+  private galleryObserver?: MutationObserver;
+  private viewer?: LightboxViewer | undefined;
+
+  connectedCallback(): void {
+    this.watchGallery();
+  }
+
+  disconnectedCallback(): void {
+    this.disconnectGallery();
+  }
+
+  @Watch('lightbox')
+  @Watch('lightboxItem')
+  protected watchGallery(): void {
+    this.disconnectGallery();
+    this.syncGalleryReference();
+    if (!this.lightbox || !this.lightboxItem || !this.host.isConnected) return;
+    this.galleryObserver = new MutationObserver(this.syncGalleryReference);
+    this.galleryObserver.observe(this.host.getRootNode(), {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['id', 'src'],
+    });
+    void customElements.whenDefined('ki-lightbox').then(this.syncGalleryReference);
+  }
+
+  private disconnectGallery(): void {
+    this.galleryObserver?.disconnect();
+    this.viewer?.removeEventListener(lightboxItemsChange, this.syncGalleryReference);
+    this.viewer = undefined;
+  }
+
+  private syncGalleryReference = (): void => {
+    const target =
+      this.host.isConnected && this.lightbox && this.lightboxItem
+        ? resolveOverlayAnchor(this.host, this.lightbox)
+        : null;
+    const viewer = target?.localName === 'ki-lightbox' ? (target as LightboxViewer) : undefined;
+    if (viewer !== this.viewer) {
+      this.viewer?.removeEventListener(lightboxItemsChange, this.syncGalleryReference);
+      this.viewer = viewer;
+      viewer?.addEventListener(lightboxItemsChange, this.syncGalleryReference);
+    }
+    this.hasLightboxItem = Boolean(
+      viewer &&
+        typeof viewer.show === 'function' &&
+        this.lightboxItem &&
+        lightboxItemIndex(viewer, this.lightboxItem) >= 0,
+    );
+  };
 
   componentWillLoad(): void {
     this.checkScheme();
@@ -119,6 +195,15 @@ export class KiImage {
     }
   };
 
+  private openViewer = (event: MouseEvent): void => {
+    const invoker = event.currentTarget;
+    if (!(invoker instanceof HTMLElement)) return;
+    this.syncGalleryReference();
+    const viewer = this.viewer;
+    if (!viewer?.show || !this.lightboxItem || !this.hasLightboxItem) return;
+    void viewer.show(lightboxItemIndex(viewer, this.lightboxItem), invoker);
+  };
+
   render() {
     const alt = this.alt?.trim() ?? '';
     const src = this.src;
@@ -127,39 +212,58 @@ export class KiImage {
     const fallbackSemantics = this.decorative ? {} : { role: 'img', 'aria-label': fallbackName };
     const attempt = this.attempt;
 
+    const frame = (
+      <span
+        part="frame"
+        aria-hidden={this.decorative ? 'true' : undefined}
+        style={{ aspectRatio: this.ratio === 'auto' ? this.naturalRatio : undefined }}
+      >
+        {showImage ? (
+          <img
+            key={attempt}
+            part="image"
+            alt={this.decorative ? '' : alt}
+            loading={this.loading === 'eager' ? 'eager' : 'lazy'}
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onLoad={(event) => {
+              this.recordIntrinsicRatio(event, attempt);
+            }}
+            onError={() => {
+              this.reportFailure(attempt);
+            }}
+            src={src}
+          />
+        ) : (
+          <span part="fallback" {...fallbackSemantics}>
+            <svg viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true" focusable="false">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <path d="m4 17 4-4 3 3 4-5 5 6" />
+            </svg>
+          </span>
+        )}
+      </span>
+    );
     return (
       <figure part="figure" aria-hidden={this.decorative && !this.hasCaption ? 'true' : undefined}>
-        <div
-          part="frame"
-          aria-hidden={this.decorative ? 'true' : undefined}
-          style={{ aspectRatio: this.ratio === 'auto' ? this.naturalRatio : undefined }}
-        >
-          {showImage ? (
-            <img
-              key={attempt}
-              part="image"
-              alt={this.decorative ? '' : alt}
-              loading={this.loading === 'eager' ? 'eager' : 'lazy'}
-              decoding="async"
-              referrerPolicy="no-referrer"
-              onLoad={(event) => {
-                this.recordIntrinsicRatio(event, attempt);
-              }}
-              onError={() => {
-                this.reportFailure(attempt);
-              }}
-              src={src}
-            />
-          ) : (
-            <div part="fallback" {...fallbackSemantics}>
-              <svg viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true" focusable="false">
-                <rect x="3" y="3" width="18" height="18" rx="2" />
-                <circle cx="8.5" cy="8.5" r="1.5" />
-                <path d="m4 17 4-4 3 3 4-5 5 6" />
-              </svg>
-            </div>
-          )}
-        </div>
+        {this.hasLightboxItem && !this.decorative && alt ? (
+          <button
+            type="button"
+            part="invoker"
+            tabIndex={0}
+            aria-haspopup="dialog"
+            aria-label={this.openImageLabel.replaceAll('{alt}', alt)}
+            onClick={this.openViewer}
+            onKeyDown={startKeyboardPress}
+            onKeyUp={releaseKeyboardPress}
+            onBlur={endKeyboardPress}
+          >
+            {frame}
+          </button>
+        ) : (
+          frame
+        )}
         <figcaption part="caption" hidden={!this.hasCaption}>
           <slot name="caption" onSlotchange={this.captionChanged} />
         </figcaption>

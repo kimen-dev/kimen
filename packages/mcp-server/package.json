@@ -62,6 +62,9 @@
           "!{projectRoot}/src/generated/**",
           "^default",
           "{workspaceRoot}/packages/elements/generated/custom-elements.json",
+          "{workspaceRoot}/packages/elements/src/components/ki-chart/chart-*.ts",
+          "{workspaceRoot}/packages/elements/src/utils/format-date.ts",
+          "{workspaceRoot}/packages/tokens/dist/css/ki-chart.css",
           "{workspaceRoot}/scripts/lib/bundled-package-inventory.mjs",
           "{workspaceRoot}/scripts/lib/stock-surface-icons.mjs"
         ],

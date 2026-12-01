@@ -1,0 +1,38 @@
+:host([hidden]) {
+  display: none;
+}
+
+:host {
+  display: block;
+  font-family: var(--ki-typography-family-body);
+}
+
+[part="row"],
+[part="label"] {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ki-spacing-action-inset) var(--ki-spacing-action-gap);
+}
+
+[part="label"] {
+  color: var(--ki-checkpoint-fg);
+  font-size: var(--ki-typography-size-caption-1);
+  font-weight: var(--ki-typography-weight-body-semibold);
+  overflow-wrap: anywhere;
+}
+
+[part="line"] {
+  flex: auto;
+  min-inline-size: var(--ki-spacing-action-inset);
+  border-block-start: var(--ki-outline-hairline-width) dashed var(--ki-checkpoint-line-color);
+}
+
+.sr-only {
+  position: absolute;
+  inline-size: var(--ki-typography-visually-hidden-size);
+  block-size: var(--ki-typography-visually-hidden-size);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

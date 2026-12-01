@@ -1,0 +1,10 @@
+{
+  "ki": {
+    "wizard-step": {
+      "gap": {
+        "$value": "{ki.layout.spacing.3xl}",
+        "$description": "Space between step fields."
+      }
+    }
+  }
+}

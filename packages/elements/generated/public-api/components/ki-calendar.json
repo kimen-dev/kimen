@@ -1,0 +1,692 @@
+{
+  "component": {
+    "attributes": {
+      "all-day-label": {
+        "default": "'All day'",
+        "deprecatedSince": null,
+        "description": "Localized name of an all-day event.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "continues-label": {
+        "default": "'Continues'",
+        "deprecatedSince": null,
+        "description": "Localized timing for an event continuing through this day.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "continues-until-label": {
+        "default": "'Continues until {time}'",
+        "deprecatedSince": null,
+        "description": "Localized timing for an event ending on this day. Supply {time}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "date": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Local Gregorian ISO date shown in the view. Defaults to today.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "day-label": {
+        "default": "'Day'",
+        "deprecatedSince": null,
+        "description": "Localized day option.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "first-day-of-week": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "First weekday, from 0 (Sunday) to 6 (Saturday).",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "locale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Language tag for days, months, numbers and times.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "month-label": {
+        "default": "'Month'",
+        "deprecatedSince": null,
+        "description": "Localized month option.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "more-label": {
+        "default": "'+{count} more'",
+        "deprecatedSince": null,
+        "description": "Localized overflow template.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "next-label": {
+        "default": "'Next period'",
+        "deprecatedSince": null,
+        "description": "Localized next-period action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "previous-label": {
+        "default": "'Previous period'",
+        "deprecatedSince": null,
+        "description": "Localized previous-period action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "today-label": {
+        "default": "'Today'",
+        "deprecatedSince": null,
+        "description": "Localized shortcut to the current date.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "view": {
+        "default": "'month'",
+        "deprecatedSince": null,
+        "description": "Calendar density and navigation period.",
+        "replacement": null,
+        "required": false,
+        "type": "\"day\" | \"month\" | \"week\""
+      },
+      "view-label": {
+        "default": "'View'",
+        "deprecatedSince": null,
+        "description": "Localized name of the view selector.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "week-label": {
+        "default": "'Week'",
+        "deprecatedSince": null,
+        "description": "Localized week option.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-button-font-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "font weight used by the button component for font weight.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a pressed quaternary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for sm font size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for sm height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for sm buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for xs height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for xs buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-calendar-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Calendar surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-calendar-cell-min-block": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Minimum day height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-calendar-event-mark-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Event mark size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-calendar-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Calendar text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-calendar-line-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Grid lines.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-calendar-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Calendar container inset.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-calendar-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Grid corner.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-calendar-series-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Event series 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-calendar-series-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Event series 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-calendar-series-3": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Event series 3.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-calendar-series-4": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Event series 4.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-calendar-today-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Current day tint.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-calendar-today-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Current day text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-control-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stroke width of the boundary of a compact control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-md": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The md spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xl": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xl spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-xs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-scale-pressed": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scale of a held action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-status-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius of the dot. The default makes it circular.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-s1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface s1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-supporting": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Supporting text of an enabled control: field labels, placeholders, list secondary lines, quiet button labels and unselected tabs. A role, distinct from the med-em emphasis step it resolves to, so a mode can strengthen enabled supporting text without touching the disabled ink that also draws from med-em (directly, or through text.muted).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-family-display": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font family for typography family display.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-caption-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-title-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size title 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-visually-hidden-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Nonzero edge for clipped text available to assistive technology.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-semibold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body semibold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-display-normal": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Normal display weight. Onmars uses only 500.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "Shows scheduled events in a locale-aware month, week, or day view.",
+    "events": {
+      "ki-event-activate": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Reports the chosen event ID.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ id: string }>"
+      },
+      "ki-range-change": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Reports the visible interval when it changes. The end is exclusive.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiCalendarRange>"
+      }
+    },
+    "methods": {},
+    "parts": {
+      "day": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Day number, including the current-date tint.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "event": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Event action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "grid": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Calendar grid frame.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "allDayLabel": {
+        "default": "'All day'",
+        "deprecatedSince": null,
+        "description": "Localized name of an all-day event.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "continuesLabel": {
+        "default": "'Continues'",
+        "deprecatedSince": null,
+        "description": "Localized timing for an event continuing through this day.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "continuesUntilLabel": {
+        "default": "'Continues until {time}'",
+        "deprecatedSince": null,
+        "description": "Localized timing for an event ending on this day. Supply {time}.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "date": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Local Gregorian ISO date shown in the view. Defaults to today.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "dayLabel": {
+        "default": "'Day'",
+        "deprecatedSince": null,
+        "description": "Localized day option.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "events": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scheduled events. Takes precedence over declarative children.",
+        "replacement": null,
+        "required": false,
+        "type": "KiCalendarEventData[] | undefined"
+      },
+      "firstDayOfWeek": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "First weekday, from 0 (Sunday) to 6 (Saturday).",
+        "replacement": null,
+        "required": false,
+        "type": "number | undefined"
+      },
+      "locale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Language tag for days, months, numbers and times.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "monthLabel": {
+        "default": "'Month'",
+        "deprecatedSince": null,
+        "description": "Localized month option.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "moreLabel": {
+        "default": "'+{count} more'",
+        "deprecatedSince": null,
+        "description": "Localized overflow template.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "nextLabel": {
+        "default": "'Next period'",
+        "deprecatedSince": null,
+        "description": "Localized next-period action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "previousLabel": {
+        "default": "'Previous period'",
+        "deprecatedSince": null,
+        "description": "Localized previous-period action.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "todayLabel": {
+        "default": "'Today'",
+        "deprecatedSince": null,
+        "description": "Localized shortcut to the current date.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "view": {
+        "default": "'month'",
+        "deprecatedSince": null,
+        "description": "Calendar density and navigation period.",
+        "replacement": null,
+        "required": false,
+        "type": "\"day\" | \"month\" | \"week\""
+      },
+      "viewLabel": {
+        "default": "'View'",
+        "deprecatedSince": null,
+        "description": "Localized name of the view selector.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "weekLabel": {
+        "default": "'Week'",
+        "deprecatedSince": null,
+        "description": "Localized week option.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Direct ki-calendar-event children when the events property is absent.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-calendar.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-calendar.d.ts",
+    "symbols": {
+      "KiCalendar": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiCalendar extends Components.KiCalendar, HTMLElement {\n}\nexport const KiCalendar: {\n    prototype: KiCalendar;\n    new (): KiCalendar;\n};"
+      },
+      "KiCalendarEventData": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface KiCalendarEventData {\n    id: string;\n    title: string;\n    start: string;\n    end?: string | undefined;\n    calendar?: string | undefined;\n}"
+      },
+      "KiCalendarRange": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface KiCalendarRange {\n    start: string;\n    end: string;\n}"
+      },
+      "KiCalendarView": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "export type KiCalendarView = 'month' | 'week' | 'day';"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-calendar.js"
+  }
+}

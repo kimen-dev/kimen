@@ -1,0 +1,46 @@
+{
+  "ki": {
+    "page-header": {
+      "heading-fg": {
+        "$type": "color",
+        "$value": "{ki.text.high-em}",
+        "$description": "Title ink."
+      },
+      "heading-size": {
+        "$type": "dimension",
+        "$value": "{ki.layout.spacing.9xl}",
+        "$description": "Title font size."
+      },
+      "heading-leading": {
+        "$type": "dimension",
+        "$value": "{ki.layout.spacing.11xl}",
+        "$description": "Title line spacing."
+      },
+      "heading-family": {
+        "$type": "fontFamily",
+        "$value": "{ki.typography.family.display}",
+        "$description": "Title typeface."
+      },
+      "heading-weight": {
+        "$type": "fontWeight",
+        "$value": "{ki.typography.weight.display.normal}",
+        "$description": "Title weight."
+      },
+      "detail-fg": {
+        "$type": "color",
+        "$value": "{ki.text.supporting}",
+        "$description": "Description and detail ink."
+      },
+      "section-gap": {
+        "$type": "dimension",
+        "$value": "{ki.layout.spacing.xl}",
+        "$description": "Gap between header groups."
+      },
+      "action-gap": {
+        "$type": "dimension",
+        "$value": "{ki.layout.spacing.md}",
+        "$description": "Gap between header actions."
+      }
+    }
+  }
+}
