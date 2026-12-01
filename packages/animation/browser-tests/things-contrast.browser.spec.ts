@@ -46,6 +46,11 @@ function backings(stage: SVGSVGElement, element: SVGElement, type: string): stri
   if (panel && element.localName === 'text') return [getComputedStyle(panel).fill];
 
   const id = element.closest('[part]')?.getAttribute('part') ?? '';
+  if (type === 'lens' && (id === 'co' || id === 'co-line')) {
+    const ground = stage.querySelector('[part="co-ground"] rect');
+    if (!ground) throw new Error('Missing Lens callout panel');
+    return [getComputedStyle(ground).fill];
+  }
   const shape =
     type === 'anatomy' && /^[hb]\d+$/u.test(id)
       ? `[part="${id[0] ?? ''}"] rect`

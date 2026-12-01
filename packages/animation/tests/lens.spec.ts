@@ -33,12 +33,20 @@ it.each(['minimum', 'card', 'maximum'])(
     stage.render(firstEnd);
     expect(svg.find('field')?.children).toHaveLength(240);
     expect(svg.find('lens')?.style['opacity']).toBe('0');
+    expect(svg.find('co-ground')?.style['opacity']).toBe('0');
     stage.render(4.199);
     expect(svg.find('lens')?.style['opacity']).toBe('1');
     expect(svg.find('lens')?.getAttribute('transform')).toBe('translate(110 40)');
     stage.render(stage.duration);
     expect(svg.find('lens')?.getAttribute('transform')).toBe('translate(229 103)');
     expect(svg.find('co')?.style['opacity']).toBe('1');
+    expect(svg.find('co-ground')?.style['opacity']).toBe('1');
+    expect(svg.find('co-ground')?.children[0]?.style['fill']).toBe('var(--_scene-surface)');
+    const field = svg.find('field');
+    expect(field?.children[154]?.style['fill']).toBe('var(--_scene-accent)');
+    expect(svg.find('lens')?.children[1]?.children[1]?.getAttribute('href')).toBe(
+      `#${field?.getAttribute('id') ?? ''}`,
+    );
   },
 );
 

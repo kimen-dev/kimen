@@ -12,26 +12,34 @@ const radius = 62;
 const magnification = 3;
 let nextLens = 0;
 
-function field(document: Document, parent: SVGGElement): SVGRectElement {
+function graphic<Tag extends keyof SVGElementTagNameMap>(
+  document: Document,
+  tag: Tag,
+  attributes: Readonly<Record<string, string>> = {},
+): SVGElementTagNameMap[Tag] {
+  const node = document.createElementNS(namespace, tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  return node;
+}
+
+function field(document: Document, parent: SVGGElement): SVGRectElement | undefined {
   let seed = 7;
   let finding: SVGRectElement | undefined;
-  for (let row = 0; row < 12; row += 1) {
-    for (let column = 0; column < 20; column += 1) {
-      const cell = document.createElementNS(namespace, 'rect');
-      const target = column === 14 && row === 7;
-      if (target) finding = cell;
-      else seed = (seed * 16807) % 2147483647;
-      cell.setAttribute('x', String(102 + column * 22));
-      cell.setAttribute('y', String(50 + row * 22));
-      cell.setAttribute('width', '18');
-      cell.setAttribute('height', '18');
-      cell.style.setProperty('rx', 'calc(var(--ki-scene-radius-mark, var(--ki-radius-xs)) * 0.75)');
-      cell.style.fill =
-        !target && seed / 2147483647 < 0.1 ? 'var(--_scene-series-3)' : 'var(--_scene-connector)';
-      parent.append(cell);
-    }
+  for (let index = 0; index < 240; index += 1) {
+    const cell = graphic(document, 'rect', {
+      x: String(102 + (index % 20) * 22),
+      y: String(50 + Math.floor(index / 20) * 22),
+      width: '18',
+      height: '18',
+    });
+    const target = index === 7 * 20 + 14;
+    if (target) finding = cell;
+    else seed = (seed * 16807) % 2147483647;
+    cell.style.setProperty('rx', 'calc(var(--ki-scene-radius-mark, var(--ki-radius-xs)) * 0.75)');
+    cell.style.fill =
+      !target && seed / 2147483647 < 0.1 ? 'var(--_scene-series-3)' : 'var(--_scene-connector)';
+    parent.append(cell);
   }
-  if (!finding) throw new RangeError('Lens finding is outside the field');
   return finding;
 }
 
@@ -68,51 +76,47 @@ export const definition: SceneDefinition<LensData> = {
     },
   },
   build(stage, data) {
-    const targets: SVGRectElement[] = [];
+    const id = `kimen-lens-${String(++nextLens)}`;
+    let finding: SVGRectElement | undefined;
     stage.custom(
       'field',
       (document) => {
-        const layer = document.createElementNS(namespace, 'g');
-        targets.push(field(document, layer));
+        const layer = graphic(document, 'g', { id });
+        finding = field(document, layer);
         return layer;
       },
       {},
       () => undefined,
     );
-    let zoom: SVGGElement | undefined;
+    let zoom: SVGUseElement | undefined;
     stage.custom(
       'lens',
       (document) => {
-        const lens = document.createElementNS(namespace, 'g');
-        const defs = document.createElementNS(namespace, 'defs');
-        const clip = document.createElementNS(namespace, 'clipPath');
-        const id = `kimen-lens-${String(++nextLens)}`;
-        clip.setAttribute('id', id);
-
-        const circle = () => {
-          const node = document.createElementNS(namespace, 'circle');
-          node.setAttribute('cx', String(originX));
-          node.setAttribute('cy', String(originY));
-          node.setAttribute('r', String(radius));
-          return node;
-        };
+        const lens = graphic(document, 'g');
+        const defs = graphic(document, 'defs');
+        const clip = graphic(document, 'clipPath', { id: `${id}-clip` });
+        const circle = () =>
+          graphic(document, 'circle', {
+            cx: String(originX),
+            cy: String(originY),
+            r: String(radius),
+          });
         clip.append(circle());
         defs.append(clip);
-        const inner = document.createElementNS(namespace, 'g');
-        inner.setAttribute('clip-path', `url(#${id})`);
+        const inner = graphic(document, 'g', { 'clip-path': `url(#${id}-clip)` });
         const backing = circle();
         backing.style.fill = 'var(--_scene-surface)';
-        zoom = document.createElementNS(namespace, 'g');
-        targets.push(field(document, zoom));
+        zoom = graphic(document, 'use', { href: `#${id}` });
         inner.append(backing, zoom);
 
         const ring = circle();
         ring.style.fill = 'none';
         ring.style.stroke = 'var(--_scene-accent)';
         ring.style.strokeWidth = 'calc(var(--ki-scene-stroke-connector) * 5 / 3)';
-        const handle = document.createElementNS(namespace, 'path');
         const inset = radius * 0.72;
-        handle.setAttribute('d', `M${String(originX + inset)} ${String(originY + inset)}l26 26`);
+        const handle = graphic(document, 'path', {
+          d: `M${String(originX + inset)} ${String(originY + inset)}l26 26`,
+        });
         handle.style.fill = 'none';
         handle.style.stroke = 'var(--_scene-accent)';
         handle.style.strokeWidth = 'calc(var(--ki-scene-stroke-connector) * 14 / 3)';
@@ -126,12 +130,20 @@ export const definition: SceneDefinition<LensData> = {
           'transform',
           `translate(${String(originX)} ${String(originY)}) scale(${String(magnification)}) translate(${String(-originX - frame.x)} ${String(-originY - frame.y)})`,
         );
-        const emphasis = String(frame.emphasis * 100);
-        for (const cell of targets) {
-          cell.style.fill = `color-mix(in srgb, var(--_scene-accent) ${emphasis}%, var(--_scene-connector))`;
+        if (finding) {
+          finding.style.fill = frame.emphasis ? 'var(--_scene-accent)' : 'var(--_scene-connector)';
         }
       },
     );
+    stage.box({
+      id: 'co-ground',
+      x: 482,
+      y: 198,
+      width: 152,
+      height: 66,
+      fill: 'surface',
+      hidden: true,
+    });
     stage.callout({
       id: 'co',
       d: 'M486 213H516',
@@ -165,7 +177,8 @@ export const definition: SceneDefinition<LensData> = {
     stage.appear(2.1, 'lens', { duration: 0.5, rise: 0 });
     stage.move(2.8, 'lens', { x: 110, y: 40, duration: 1.2 });
     stage.move(4.3, 'lens', { x: 229, y: 103, duration: 1.8 });
-    stage.highlight(5.65, 'lens', { duration: 0.45 });
+    stage.highlight(5.65, 'lens', { duration: 0 });
+    stage.appear(6.4, 'co-ground', { duration: 0.1, rise: 0 });
     stage.point(6.5, 'co');
   },
 };

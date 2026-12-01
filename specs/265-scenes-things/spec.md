@@ -43,7 +43,9 @@ coordinates are outside the Map card's contract.
 - **Lens** keeps the grid, circular threefold magnifier, sweep path and final
   finding callout. Neutral marks represent the field. The singled-out cell
   uses the accent when the lens reaches it and the author supplies the finding
-  in text. The sample's repeated HTTP codes and implied negative status are
+  in text. A stage-surface panel backs the final callout and connector where
+  they cross the grid, preserving the contrast floor. The sample's repeated
+  HTTP codes and implied negative status are
   omitted because the field contract supplies no cell values or status.
 - **Map** keeps the map silhouette, initial mark growth, camera move and
   curved route. Place order and count determine schematic positions and
