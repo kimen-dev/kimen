@@ -194,8 +194,8 @@ it('S18 S19 samples reverse travel, fade and one measured word', () => {
     expect(underline?.getBBox().y).toBeGreaterThanOrEqual(bounds.y + bounds.height);
     expect(outline?.getBBox().x).toBeCloseTo(bounds.x - 4);
     expect(outline?.getBBox().width).toBeCloseTo(bounds.width + 8);
-    expect(underline?.style.strokeDashoffset).toBe('0');
-    expect(outline?.style.strokeDashoffset).toBe('0');
+    expect(Number.parseFloat(underline?.style.strokeDashoffset ?? '')).toBe(0);
+    expect(Number.parseFloat(outline?.style.strokeDashoffset ?? '')).toBe(0);
     stage.render(2.88);
     expect(target()?.getAttribute('transform')).toBe('translate(102 100)');
     expect(Number(target()?.style.opacity)).toBeCloseTo(0.5);

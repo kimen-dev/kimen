@@ -94,6 +94,17 @@ function lightDomTags(root: Element): string[] {
   ].filter((tag) => tag.startsWith('ki-'));
 }
 
+function markerReference(element: Element, value: string, elements: Element[]): string {
+  const id = /^url\(["']?#([^"')]+)["']?\)$/u.exec(value)?.[1];
+  if (!id) return value;
+  const tree = element.getRootNode();
+  if (!(tree instanceof ShadowRoot || tree instanceof Document)) return value;
+  const marker = tree.getElementById(id);
+  const index = marker?.localName === 'marker' ? elements.indexOf(marker) : -1;
+  // Match the actual marker in each mount's paint order. Scene IDs vary by instance.
+  return index < 0 ? value : `marker at ${String(index)}`;
+}
+
 async function waitForShadowRender(root: ParentNode): Promise<void> {
   const hosts = hostsIn(root);
   await Promise.all(
@@ -141,7 +152,11 @@ async function paint(root: Element): Promise<string[]> {
       for (let property = 0; property < propertyCount; property += 1) {
         const name = style.item(property);
         if (name.startsWith('--')) continue;
-        lines.push(`${label} ${name}: ${style.getPropertyValue(name)}`);
+        const value = style.getPropertyValue(name);
+        const painted = name.startsWith('marker-')
+          ? markerReference(element, value, elements)
+          : value;
+        lines.push(`${label} ${name}: ${painted}`);
       }
       return lines;
     });
