@@ -1,6 +1,8 @@
 // @spec:267-scenes-compare
 import { defineCustomElement } from '../dist/components/ki-scene-before-after.js';
-import { compareSuite } from './compare-fixture.js';
+import { expect } from 'vitest';
+
+import { compareSuite, drawnPart, hiddenPart } from './compare-fixture.js';
 import profile from './fixtures/references/before-after/two-states/profile.json';
 import sample from './fixtures/references/before-after/two-states/spec.json';
 
@@ -24,6 +26,25 @@ const messages = [
   'say needs 3 lines, one per step (got 2)',
 ];
 
+function assertButton(svg: SVGSVGElement, moved: boolean) {
+  const label = drawnPart(svg, 'bt');
+  const button = drawnPart(svg, 'btn');
+  const glyphs = label.getBoundingClientRect();
+  const shape = button.getBoundingClientRect();
+  expect((glyphs.left + glyphs.right) / 2).toBeCloseTo((shape.left + shape.right) / 2, 0);
+  expect(glyphs.top).toBeGreaterThanOrEqual(shape.top);
+  expect(glyphs.bottom).toBeLessThanOrEqual(shape.bottom);
+  expect(button.getAttribute('x')).toBe('240');
+  expect(button.getAttribute('y')).toBe(moved ? '82' : '286');
+  expect(button.getAttribute('width')).toBe(moved ? '160' : '72');
+  expect(button.getAttribute('height')).toBe(moved ? '40' : '28');
+  expect(label.getAttribute('x')).toBe('276');
+  expect(label.textContent).toBeTruthy();
+  hiddenPart(svg, moved ? 'ta' : 'tb');
+  drawnPart(svg, moved ? 'tb' : 'ta');
+  return label;
+}
+
 compareSuite({
   define: defineCustomElement,
   name: 'Before and after',
@@ -38,6 +59,12 @@ compareSuite({
     part: 'S12',
   },
   edges,
+  assertGeometry(svg) {
+    assertButton(svg, true);
+  },
+  assertReduced(svg, step) {
+    expect(assertButton(svg, step > 0).textContent).toBe(sample.data.subject);
+  },
   countSelector: '[part="ta"] rect, [part="tb"] rect',
   invalid,
   messages,

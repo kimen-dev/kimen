@@ -5,12 +5,9 @@ import { defineAllComponents } from 'virtual:kimen-component-registrations';
 import base from '../../tokens/dist/css/tokens.css?raw';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import material3 from '../../tokens/dist/css/tokens.material3.css?raw';
-import { type CompareSample, mountCompare, stageSvg, stylesheet } from './compare-fixture.js';
+import { mountCompare, stageSvg, stylesheet } from './compare-fixture.js';
+import { samples } from './compare-samples.js';
 
-const samples = import.meta.glob<CompareSample>(
-  './fixtures/references/{before-after,quadrant,ranking,slope,venn,versus}/*/spec.json',
-  { import: 'default', eager: true },
-);
 const profiles = import.meta.glob<{ times: number[] }>(
   './fixtures/references/{before-after,quadrant,ranking,slope,venn,versus}/*/profile.json',
   { import: 'default', eager: true },
@@ -47,7 +44,7 @@ function effectiveOpacity(node: Element): number {
   return opacity;
 }
 
-function checkHeldFrame(svg: SVGSVGElement, witness: string): void {
+function checkHeldFrame(svg: SVGSVGElement, witness: string, enhanced: boolean): void {
   const stage = getComputedStyle(svg).backgroundColor;
   for (const node of svg.querySelectorAll(
     'text, rect, circle, path[part], [part="ax"] > path, [part="co-line"] > path',
@@ -55,7 +52,8 @@ function checkHeldFrame(svg: SVGSVGElement, witness: string): void {
     if (node.closest('defs, marker')) continue;
     const opacity = effectiveOpacity(node);
     if (opacity < 0.001) continue;
-    const part = node.closest('[part]')?.getAttribute('part') ?? '';
+    const owner = node.closest('[part]');
+    const part = owner?.getAttribute('part') ?? '';
     const style = getComputedStyle(node);
     const text = node.localName === 'text';
     const line = node.localName === 'path';
@@ -74,17 +72,21 @@ function checkHeldFrame(svg: SVGSVGElement, witness: string): void {
     // surface that is visible behind those glyphs.
     const backing =
       text &&
-      (node.parentElement?.querySelector('rect') ??
-        (part === 'bt' ? svg.querySelector('[part="btn"]') : null) ??
-        (/^i\d+$/u.test(part) ? svg.querySelector('[part="lens"]') : null));
+      (owner?.querySelector<SVGElement>('rect') ??
+        (part === 'bt' ? svg.querySelector<SVGElement>('[part="btn"]') : null) ??
+        (/^i\d+$/u.test(part) ? svg.querySelector<SVGElement>('[part="lens"]') : null));
     const layers: [string, number][] = [[stage, 1]];
     if (backing) layers.push([getComputedStyle(backing).fill, effectiveOpacity(backing)]);
     const back = luma(layers);
     const ink = luma([...layers, [color, opacity]]);
     const ratio = (Math.max(ink, back) + 0.05) / (Math.min(ink, back) + 0.05);
-    expect(ratio, `${witness}, ${part}, ${node.textContent}`).toBeGreaterThanOrEqual(
-      text ? 4.49 : 2.99,
+    const neutralInk = /^var\(--_scene-ink(?:-muted|-subtle)?\)$/u.test(
+      (node as SVGElement).style.fill,
     );
+    const neutralBacking =
+      !backing || /^var\(--_scene-node(?:-muted)?\)$/u.test(backing.style.fill);
+    const minimum = text ? (enhanced && neutralInk && neutralBacking ? 6.99 : 4.49) : 2.99;
+    expect(ratio, `${witness}, ${part}, ${node.textContent}`).toBeGreaterThanOrEqual(minimum);
   }
 }
 
@@ -102,7 +104,7 @@ for (const theme of ['onmars', 'material3']) {
       wrapper.setAttribute('data-ki-color-scheme', scheme);
       document.body.append(wrapper);
 
-      for (const [path, sample] of Object.entries(samples)) {
+      for (const [path, sample] of samples) {
         const profile = profiles[path.replace('spec.json', 'profile.json')];
         if (!profile) throw new Error(`No held times for ${sample.type}`);
         const scene = await mountCompare(sample, wrapper);
@@ -114,7 +116,11 @@ for (const theme of ['onmars', 'material3']) {
           else wrapper.removeAttribute('data-ki-transparency');
           for (const time of profile.times) {
             await scene.seek(time);
-            checkHeldFrame(stageSvg(scene), `${sample.type} ${mode} ${String(time)}s`);
+            checkHeldFrame(
+              stageSvg(scene),
+              `${sample.type} ${mode} ${String(time)}s`,
+              mode === 'more-contrast',
+            );
           }
         }
         scene.remove();

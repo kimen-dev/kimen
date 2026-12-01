@@ -9,21 +9,19 @@ import base from '../../tokens/dist/css/tokens.css?raw';
 import fontUrl from '../../tokens/fonts/InstrumentSansVariable.woff2?url';
 import { defineAllComponents } from 'virtual:kimen-component-registrations';
 
-import { type CompareSample, mountCompare, stageSvg, stylesheet } from './compare-fixture.js';
+import type { PaintRole } from '../src/engine/stage.js';
+import { sceneContrastLimit } from '../src/player/scene-contrast.js';
+import { mountCompare, stageSvg, stylesheet } from './compare-fixture.js';
+import {
+  type Paint,
+  comparePaintOrder,
+  comparePaintOpacity,
+  compareRankingWidth,
+  paintOpacity,
+  referencePart,
+} from './compare-reference-paint.js';
+import { samples } from './compare-samples.js';
 
-interface Paint {
-  readonly part: string;
-  readonly kind: string;
-  readonly geometry: Readonly<Record<string, string>>;
-  readonly effects: readonly { readonly opacity: number }[];
-  readonly transform: readonly number[];
-  readonly paint: Readonly<Record<string, string>>;
-  readonly text?: string;
-}
-const samples = import.meta.glob<CompareSample>(
-  './fixtures/references/{before-after,quadrant,ranking,slope,venn,versus}/*/spec.json',
-  { import: 'default', eager: true },
-);
 const profiles = import.meta.glob<{ times: number[]; requiredParts: string[] }>(
   './fixtures/references/{before-after,quadrant,ranking,slope,venn,versus}/*/profile.json',
   { import: 'default', eager: true },
@@ -33,15 +31,6 @@ const frames = import.meta.glob<Paint[]>(
   { import: 'default', eager: true },
 );
 
-const aliases: Record<string, string> = {
-  A: 'a-outline',
-  B: 'b-outline',
-  lensA: 'lens',
-  tA: 'ta',
-  tB: 'tb',
-  'co-l': 'co-line',
-};
-const part = (name: string) => aliases[name] ?? name.toLowerCase();
 function visible(record: Paint): boolean {
   const hiddenStroke =
     record.kind === 'path' &&
@@ -60,24 +49,70 @@ function scenePosition(record: Paint): number[] {
   return [a * x + tx, d * y + ty];
 }
 
-function compare(scene: string, actual: readonly Paint[], reference: readonly Paint[]): void {
-  for (const expected of reference) {
-    const id = part(expected.part);
-    const item = actual.find((record) => record.part === id && record.kind === expected.kind);
+function compare(
+  scene: string,
+  svg: SVGSVGElement,
+  actual: readonly Paint[],
+  reference: readonly Paint[],
+  focusOpacity: number,
+): void {
+  comparePaintOrder(actual, reference);
+  const limit = sceneContrastLimit(svg);
+  for (const [index, expected] of reference.entries()) {
+    const id = referencePart(expected.part);
+    const item = actual[index];
     const label = `${scene} ${id} ${expected.kind}`;
-    expect(item, label).toBeDefined();
-    if (!item) continue;
+    if (!item) throw new Error(`Missing ordered paint for ${label}`);
     expect(visible(item), label).toBe(visible(expected));
+    const opacity = paintOpacity(expected);
+    let normalized = opacity;
+    if (opacity > 0 && opacity < 1 && ['before-after', 'slope', 'quadrant'].includes(scene)) {
+      // The focused scenes use the resolved Kimen dim token and contrast floor.
+      const owner = svg.querySelector<SVGElement>(`[part="${id}"]`);
+      if (!owner) throw new Error(`Missing dimmed part ${id}`);
+      const role: PaintRole = item.kind === 'path' ? 'connector' : 'mark';
+      normalized = Math.max(focusOpacity, limit(owner, role));
+    }
+    comparePaintOpacity(item, normalized);
+    expect(
+      item.effects.flatMap(({ clip }) => (clip ? [clip] : [])),
+      label,
+    ).toEqual(expected.effects.flatMap(({ clip }) => (clip ? [clip] : [])));
+
+    if (scene === 'venn' && id === 'co-line' && visible(expected)) {
+      // The card's callout connector gains the foundation arrowhead.
+      expect(item.marker).toMatchObject({
+        kind: 'marker',
+        geometry: {
+          viewBox: '0 0 10 10',
+          refX: '8.5',
+          refY: '5',
+          markerWidth: '7',
+          markerHeight: '7',
+          orient: 'auto-start-reverse',
+        },
+        shapes: [
+          {
+            kind: 'path',
+            geometry: { d: 'M 0 0 L 10 5 L 0 10 Z' },
+            paint: { fill: item.paint['stroke'] },
+          },
+        ],
+      });
+    } else {
+      expect(item.marker, label).toEqual(expected.marker);
+    }
     if (!visible(expected)) continue;
 
-    const paintChanged =
-      (scene === 'slope' && /^(?:l|p|q|tl|tr)4$/u.test(id)) ||
-      (scene === 'quadrant' && ['dv', 'dh'].includes(id)) ||
+    const strokeChanged =
+      (scene === 'slope' && id === 'l4') || (scene === 'quadrant' && ['dv', 'dh'].includes(id));
+    const fillChanged =
+      (scene === 'slope' && /^(?:p|q|tl|tr)4$/u.test(id)) ||
       (scene === 'before-after' && id === 'bt');
-    if (!paintChanged) {
-      expect(item.paint['fill'], label).toBe(expected.paint['fill']);
-      expect(item.paint['stroke'], label).toBe(expected.paint['stroke']);
-    }
+    if (!fillChanged) expect(item.paint['fill'], label).toBe(expected.paint['fill']);
+    const plainCallout = scene === 'venn' && id === 'co';
+    if (!strokeChanged)
+      expect(item.paint['stroke'], label).toBe(plainCallout ? 'none' : expected.paint['stroke']);
 
     if (expected.kind === 'path') {
       expect(numbers(item.geometry['d'] ?? ''), label).toEqual(
@@ -100,7 +135,16 @@ function compare(scene: string, actual: readonly Paint[], reference: readonly Pa
       // The former left-origin scale and the width tween paint the same bar.
       const width = (record: Paint) =>
         Number(record.geometry['width']) * Number(record.transform[0]);
-      expect(width(item), label).toBeCloseTo(width(expected), 2);
+      if (scene === 'ranking' && /^b\d+$/u.test(id)) {
+        compareRankingWidth(
+          width(item),
+          Number(expected.geometry['width']),
+          Number(expected.transform[0]),
+          label,
+        );
+      } else {
+        expect(width(item), label).toBeCloseTo(width(expected), 2);
+      }
       expect(item.geometry['height'], label).toBe(expected.geometry['height']);
     } else if (expected.kind === 'circle') {
       expect(item.geometry['r'], label).toBe(expected.geometry['r']);
@@ -108,7 +152,7 @@ function compare(scene: string, actual: readonly Paint[], reference: readonly Pa
   }
 }
 
-for (const [path, sample] of Object.entries(samples)) {
+for (const [path, sample] of samples) {
   const directory = path.slice(0, -'spec.json'.length);
   const profile = profiles[`${directory}profile.json`];
   if (!profile) throw new Error(`Missing reference profile for ${sample.type}`);
@@ -139,10 +183,11 @@ for (const [path, sample] of Object.entries(samples)) {
           expect(scene.shadowRoot?.querySelector('[part="caption"]')?.textContent).toBe(
             sample.say[index],
           );
-          expect(new Set(actual.map((record) => record.part))).toEqual(
-            new Set(reference.map((record) => part(record.part))),
-          );
-          compare(sample.type, actual, reference);
+          const css = getComputedStyle(scene);
+          const dim =
+            css.getPropertyValue('--ki-scene-dim') ||
+            css.getPropertyValue('--ki-motion-narrative-dim');
+          compare(sample.type, stageSvg(scene), actual, reference, 1 - (Number(dim) || 0.72));
         }
       } finally {
         styles.remove();

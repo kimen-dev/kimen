@@ -1,8 +1,10 @@
 // @spec:267-scenes-compare
 import { defineCustomElement } from '../dist/components/ki-scene-quadrant.js';
-import { compareSuite } from './compare-fixture.js';
+import { expect } from 'vitest';
+
+import { compareSuite, drawnPart, hiddenPart } from './compare-fixture.js';
 import profile from './fixtures/references/quadrant/six-items/profile.json';
-import sample from './fixtures/references/quadrant/six-items/spec.json';
+import sample from './fixtures/references/quadrant/six-items/playback.json';
 
 const long = 'A long comparison label with enough words to reach the limit';
 
@@ -28,6 +30,21 @@ const messages = [
   'data.placements must contain one quadrant index per item',
 ];
 
+function itemInRegion(svg: SVGSVGElement, index: number, region: number) {
+  const suffix = String(index);
+  const mark = drawnPart(svg, `d${suffix}`);
+  const label = drawnPart(svg, `t${suffix}`);
+  const x = Number(mark.getAttribute('cx'));
+  const y = Number(mark.getAttribute('cy'));
+  expect(Number(x > 335) + 2 * Number(y > 172)).toBe(region);
+  expect(mark.getAttribute('transform')).toBe('translate(0 0)');
+  const box = label.getBBox();
+  expect(Math.abs(box.x - (x + 13))).toBeLessThan(2);
+  expect(box.y + box.height / 2).toBeCloseTo(y, -1);
+  expect(box.x + box.width).toBeLessThan(region % 2 === 0 ? 335 : 640);
+  return label.textContent;
+}
+
 compareSuite({
   define: defineCustomElement,
   name: '2×2 matrix',
@@ -42,6 +59,30 @@ compareSuite({
     part: 'S36',
   },
   edges,
+  assertGeometry(svg, count) {
+    for (let index = 0; index < count; index += 1) itemInRegion(svg, index, 3);
+    for (let index = 0; index < 4; index += 1) {
+      const header = drawnPart(svg, `q${String(index)}`);
+      const x = Number(header.getAttribute('x'));
+      const y = Number(header.getAttribute('y'));
+      expect(Number(x > 335) + 2 * Number(y > 172)).toBe(index);
+    }
+    expect(drawnPart(svg, 'dv').getAttribute('d')).toMatch(/^M335 /u);
+    expect(drawnPart(svg, 'dh').getAttribute('d')).toMatch(/^M108 172/u);
+  },
+  assertReduced(svg, step) {
+    for (const [index, name] of sample.data.items.entries()) {
+      if (step < 2) hiddenPart(svg, `d${String(index)}`);
+      else expect(itemInRegion(svg, index, sample.data.placements[index] ?? -1)).toBe(name);
+    }
+    if (step === 3) {
+      const first = drawnPart(svg, 'd0');
+      const other = drawnPart(svg, 'd2');
+      expect(Number(getComputedStyle(first).opacity)).toBeGreaterThan(
+        Number(getComputedStyle(other).opacity),
+      );
+    }
+  },
   countSelector: 'circle[part^="d"]',
   invalid,
   messages,

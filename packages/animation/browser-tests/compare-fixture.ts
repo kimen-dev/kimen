@@ -42,6 +42,8 @@ interface SceneTest {
   };
   readonly edges: readonly { input: CompareSample; duration: number; count: number }[];
   readonly countSelector: string;
+  readonly assertGeometry: (svg: SVGSVGElement, count: number) => void;
+  readonly assertReduced: (svg: SVGSVGElement, step: number) => void;
   readonly invalid: CompareSample;
   readonly messages: readonly string[];
   readonly override: {
@@ -87,6 +89,29 @@ export function stageSvg(scene: CompareElement): SVGSVGElement {
 const caption = (scene: CompareElement) =>
   scene.shadowRoot?.querySelector('[aria-live="polite"]')?.textContent;
 
+export function drawnPart(svg: SVGSVGElement, id: string): SVGGraphicsElement {
+  const part = svg.querySelector<SVGGraphicsElement>(`[part="${id}"]`);
+  if (!part) throw new Error(`Missing comparison part ${id}`);
+  const graphic = part.querySelector<SVGGraphicsElement>('text, rect, path') ?? part;
+  expect(Number(getComputedStyle(part).opacity), id).toBeGreaterThan(0.001);
+  if (graphic.localName === 'path') {
+    expect(Number.parseFloat(getComputedStyle(graphic).strokeDashoffset) || 0, id).toBeLessThan(
+      0.999,
+    );
+  }
+  return graphic;
+}
+
+export function hiddenPart(svg: SVGSVGElement, id: string): void {
+  const part = svg.querySelector<SVGGraphicsElement>(`[part="${id}"]`);
+  if (!part) throw new Error(`Missing comparison part ${id}`);
+  expect(
+    Number(getComputedStyle(part).opacity) === 0 ||
+      Number.parseFloat(getComputedStyle(part).strokeDashoffset) >= 0.999,
+    id,
+  ).toBe(true);
+}
+
 export function compareSuite(config: SceneTest): void {
   const { sample, times, name, ids, override } = config;
   beforeAll(config.define);
@@ -127,6 +152,7 @@ export function compareSuite(config: SceneTest): void {
       await scene.seek(duration);
       const svg = stageSvg(scene);
       expect(svg.querySelectorAll(config.countSelector)).toHaveLength(count);
+      config.assertGeometry(svg, count);
       const stage = svg.getBoundingClientRect();
       for (const graphic of svg.querySelectorAll('text, rect, circle')) {
         const box = graphic.getBoundingClientRect();
@@ -161,6 +187,7 @@ export function compareSuite(config: SceneTest): void {
       scene.motion = 'reduced';
       await scene.goToStep(index);
       expect(caption(scene)).toBe(sample.say[index]);
+      config.assertReduced(stageSvg(scene), index);
       expect(scenePaintRecords(stageSvg(scene))).toEqual(full);
       await scene.pause();
     }
