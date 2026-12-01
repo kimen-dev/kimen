@@ -7,6 +7,7 @@ import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-ai-label.js';
 import { defineCustomElement as defineKiButton } from '../../../dist/components/ki-button.js';
 import { defineCustomElement as defineKiInput } from '../../../dist/components/ki-input.js';
+import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
 
 const explanation = 'Written from the incident reports of the last 30 days.';
 const triggerName = 'AI-generated: about this content';
@@ -385,7 +386,7 @@ it.each(['no-preference', 'reduce'] as const)(
     try {
       await browserCommands.emulateReducedMotion(motion);
       await expect
-        .poll(() => durations().every((duration) => duration === '0s'))
+        .poll(() => durations().every((duration) => duration === '0s'), mediaPreferencePollOptions)
         .toBe(motion === 'reduce');
       await browserCommands.setMousePressed('ki-button [part="button"]');
       await expect

@@ -19,6 +19,7 @@ import {
   THEMES,
   themeDocument,
 } from './modes';
+import { mediaPreferencePollOptions } from './media-preference';
 
 const tags = ['ki-button', 'ki-icon-button'] as const;
 type Tag = (typeof tags)[number];
@@ -362,7 +363,9 @@ it.each(tags)(
     try {
       await browserCommands.emulateReducedMotion('reduce');
       expect(matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
-      await expect.poll(() => getComputedStyle(control).transitionDuration).toBe('0s');
+      await expect
+        .poll(() => getComputedStyle(control).transitionDuration, mediaPreferencePollOptions)
+        .toBe('0s');
 
       await userEvent.click(control);
       await expectSelection(host, control, true);
@@ -432,7 +435,10 @@ async function withReducedMotion(check: () => Promise<void>) {
     for (const tag of tags) controls.push((await mount(tag, '', witnesses, 'Witness')).control);
     await browserCommands.emulateReducedMotion('reduce');
     await expect
-      .poll(() => controls.map((control) => getComputedStyle(control).transitionDuration))
+      .poll(
+        () => controls.map((control) => getComputedStyle(control).transitionDuration),
+        mediaPreferencePollOptions,
+      )
       .toEqual(tags.map(() => '0s'));
     witnesses.remove();
     await check();

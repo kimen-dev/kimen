@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-code-input.js';
+import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
 
 type CodeInputElement = HTMLElement & { value: string };
 
@@ -363,7 +364,7 @@ it('S11: keeps the focused caret visible and still under reduced motion', async 
 
     await browserCommands.emulateReducedMotion('reduce');
 
-    await expect.poll(() => caret().animationName).toBe('none');
+    await expect.poll(() => caret().animationName, mediaPreferencePollOptions).toBe('none');
     expect(caret().content).not.toBe('none');
     expect(caret().opacity).toBe('1');
   } finally {

@@ -5,6 +5,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { parkPointer } from '../../../browser-tests/axe';
 import { settleFrames } from '../../../browser-tests/visual/fixtures';
 import { defineCustomElement } from '../../../dist/components/ki-combobox.js';
+import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
 
 const browser = commands as unknown as {
   emulateForcedColors(value: 'active' | 'none' | null): Promise<void>;
@@ -64,6 +65,9 @@ it('S15 presents the loading text and slows its spinner under reduced motion', a
   const regular = Number.parseFloat(getComputedStyle(ring).animationDuration);
   await browser.emulateReducedMotion('reduce');
   await expect
-    .poll(() => Number.parseFloat(getComputedStyle(ring).animationDuration))
+    .poll(
+      () => Number.parseFloat(getComputedStyle(ring).animationDuration),
+      mediaPreferencePollOptions,
+    )
     .toBeGreaterThan(regular);
 });

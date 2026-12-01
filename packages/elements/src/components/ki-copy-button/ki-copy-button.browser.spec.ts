@@ -9,6 +9,7 @@ import { expectMatchingButtonPaint } from '../../../browser-tests/button-paint';
 import { settleFrames } from '../../../browser-tests/visual/fixtures';
 import { defineCustomElement as defineKiButton } from '../../../dist/components/ki-button.js';
 import { defineCustomElement } from '../../../dist/components/ki-copy-button.js';
+import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
 
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
@@ -95,7 +96,7 @@ async function expectPaintWithReducedMotion(name: string): Promise<void> {
   durations();
   try {
     await browser.emulateReducedMotion('reduce');
-    await expect.poll(durations).toEqual(['0s', '0s']);
+    await expect.poll(durations, mediaPreferencePollOptions).toEqual(['0s', '0s']);
     await expectMatchingButtonPaint(copy, reference);
   } finally {
     await browser.emulateReducedMotion(null);

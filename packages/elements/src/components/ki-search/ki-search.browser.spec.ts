@@ -6,6 +6,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineAllComponents } from 'virtual:kimen-component-registrations';
+import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
 
 interface SearchElement extends HTMLElement {
   open: boolean;
@@ -502,7 +503,10 @@ async function compareInput(scheme: 'light' | 'dark', density?: string) {
 async function reduceMotionOn(...parts: Element[]): Promise<void> {
   await browser.emulateReducedMotion('reduce');
   await expect
-    .poll(() => parts.map((part) => getComputedStyle(part).transitionDuration))
+    .poll(
+      () => parts.map((part) => getComputedStyle(part).transitionDuration),
+      mediaPreferencePollOptions,
+    )
     .toEqual(parts.map(() => '0s'));
 }
 

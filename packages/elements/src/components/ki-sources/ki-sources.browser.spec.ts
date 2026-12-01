@@ -12,6 +12,7 @@ import { doubleClickText, expectNoTextSelection } from '../../../browser-tests/t
 import { settleFrames } from '../../../browser-tests/visual/fixtures';
 import { defineCustomElement as defineButton } from '../../../dist/components/ki-button.js';
 import { defineCustomElement as defineIcon } from '../../../dist/components/ki-icon.js';
+import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
 
 const fixture = sourcesFixture();
 defineButton();
@@ -291,7 +292,9 @@ it('S18 renders the onmars summary as a small outlined control with one visible 
 
     await emulateColorScheme('dark');
     await expect.poll(() => matchMedia('(prefers-color-scheme: dark)').matches).toBe(true);
-    await expect.poll(() => appearance(summary).color).not.toBe(resting.color);
+    await expect
+      .poll(() => appearance(summary).color, mediaPreferencePollOptions)
+      .not.toBe(resting.color);
     expect(appearance(summary)).toEqual(appearance(button));
   } finally {
     await emulateColorScheme(null);

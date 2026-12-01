@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineAllComponents } from '../../../browser-tests/all-components';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
 
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
@@ -75,8 +76,10 @@ it.each(['light', 'dark'])(
       await media.emulateReducedMotion('reduce');
       await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
       await expect
-        .poll(() =>
-          [chip, toggle.element()].map((control) => getComputedStyle(control).transitionDuration),
+        .poll(
+          () =>
+            [chip, toggle.element()].map((control) => getComputedStyle(control).transitionDuration),
+          mediaPreferencePollOptions,
         )
         .toEqual(['0s', '0s']);
       expect(getComputedStyle(chip).borderStartStartRadius).toBe(

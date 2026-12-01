@@ -8,6 +8,7 @@ import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement as defineButton } from '../../../dist/components/ki-button.js';
 import { defineCustomElement as defineSuggestion } from '../../../dist/components/ki-suggestion.js';
 import { defineCustomElement as defineSuggestions } from '../../../dist/components/ki-suggestions.js';
+import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
 
 const media = commands as unknown as {
   ariaSnapshotByRole: (role: 'group', name: string) => Promise<string>;
@@ -83,7 +84,9 @@ function listenForSelection() {
 async function reduceMotionWith(reference: Element): Promise<void> {
   await media.emulateReducedMotion('reduce');
   await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
-  await expect.poll(() => getComputedStyle(reference).transitionDuration).toBe('0s');
+  await expect
+    .poll(() => getComputedStyle(reference).transitionDuration, mediaPreferencePollOptions)
+    .toBe('0s');
 }
 
 it.each(['light', 'dark'])('S14 styles the chip and card in %s onmars', async (scheme) => {

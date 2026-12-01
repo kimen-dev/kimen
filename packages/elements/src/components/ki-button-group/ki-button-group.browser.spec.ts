@@ -7,6 +7,7 @@ import { defineCustomElement as defineKiButton } from '../../../dist/components/
 import { defineCustomElement as defineKiIconButton } from '../../../dist/components/ki-icon-button.js';
 import { defineCustomElement as defineKiTooltip } from '../../../dist/components/ki-tooltip.js';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
 
 const browserCommands = commands as unknown as {
   emulateForcedColors: (forcedColors: 'active' | 'none' | null) => Promise<void>;
@@ -416,7 +417,7 @@ describe('ki-button-group', () => {
           bubble.animationName,
           getComputedStyle(icon).transitionDuration,
         ];
-      })
+      }, mediaPreferencePollOptions)
       .toEqual(['0s', 'none', '0s']);
   });
 
