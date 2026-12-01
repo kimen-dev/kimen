@@ -4,7 +4,13 @@ import { type SceneDefinition, Stage } from '../engine/stage.js';
 import { PlayerClock, playbackTiming, stepEnd } from './player-clock.js';
 import { sceneContrastLimit } from './scene-contrast.js';
 import { sceneLoop } from './scene-loop.js';
-import { sceneEase, sceneLocale, textMeasurer, watchSceneTheme } from './scene-theme.js';
+import {
+  sceneEase,
+  sceneLocale,
+  sceneMoreContrast,
+  textMeasurer,
+  watchSceneTheme,
+} from './scene-theme.js';
 
 const namespace = 'http://www.w3.org/2000/svg';
 
@@ -223,6 +229,7 @@ export class ScenePlayer<Data> {
     this.#unwatch?.();
     this.#unwatch = watchSceneTheme(this.host, () => {
       this.#themeDirty = true;
+      this.#paintKey = '';
       this.#watchTheme();
       this.#request();
     });
@@ -387,7 +394,7 @@ export class ScenePlayer<Data> {
         radiusScale,
         rise,
         dim,
-        contrastLimit: sceneContrastLimit(view.svg),
+        contrastLimit: sceneContrastLimit(view.svg, () => sceneMoreContrast(this.host)),
         labelSize,
         detailSize,
         labelWeight,

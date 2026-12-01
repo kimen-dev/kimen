@@ -3,6 +3,12 @@ import type { PaintRole } from '../engine/stage.js';
 type Paint = readonly [number, number, number, number];
 
 const transparent: Paint = [0, 0, 0, 0];
+const neutralInk = new Set([
+  'var(--_scene-ink)',
+  'var(--_scene-ink-muted)',
+  'var(--_scene-ink-subtle)',
+]);
+const neutralFill = new Set(['var(--_scene-node)', 'var(--_scene-node-muted)']);
 
 function over(front: Paint, back: Paint, opacity = 1): Paint {
   const alpha = front[3] * opacity;
@@ -43,7 +49,7 @@ function floor(front: Paint, fill: Paint, scene: Paint, minimum: number): number
 }
 
 /** Resolve the actual painted foreground and backing colors of a dimmed part. */
-export function sceneContrastLimit(svg: SVGSVGElement) {
+export function sceneContrastLimit(svg: SVGSVGElement, moreContrast = () => false) {
   const canvas = svg.ownerDocument.createElement('canvas');
   canvas.width = 1;
   canvas.height = 1;
@@ -76,7 +82,7 @@ export function sceneContrastLimit(svg: SVGSVGElement) {
     const scene = resolve(background);
     if (scene[3] !== 1) return 1;
     const style = win.getComputedStyle(element);
-    const shape = element.querySelector('rect, polygon');
+    const shape = element.querySelector<SVGElement>('rect, polygon');
     const texts = [...element.querySelectorAll('text, tspan')];
     if (element.localName === 'text') texts.unshift(element);
     const limit = (color: string, fill: string, minimum: number) => {
@@ -90,7 +96,19 @@ export function sceneContrastLimit(svg: SVGSVGElement) {
     };
     if (texts.length) {
       const fill = shape ? win.getComputedStyle(shape).fill : 'none';
-      return Math.max(...texts.map((text) => limit(win.getComputedStyle(text).fill, fill, 4.5)));
+      const enhanced = moreContrast() && (!shape || neutralFill.has(shape.style.fill));
+      return Math.max(
+        ...texts.map((text) => {
+          const styledText = text.localName === 'text' ? text : text.parentElement;
+          const ink = (styledText as SVGElement | null)?.style.fill ?? '';
+          const neutral = text.localName === 'text' || !text.hasAttribute('fill');
+          return limit(
+            win.getComputedStyle(text).fill,
+            fill,
+            enhanced && neutral && neutralInk.has(ink) ? 7 : 4.5,
+          );
+        }),
+      );
     }
     const graphic = element.querySelector('circle, path, rect, polygon');
     const painted = graphic ? win.getComputedStyle(graphic) : style;
