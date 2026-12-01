@@ -1,0 +1,167 @@
+{
+  "$comment": "",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "frames": {
+                  "maxItems": 2,
+                  "minItems": 2
+                },
+                "returns": {
+                  "maxItems": 1,
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "frames": {
+                  "maxItems": 3,
+                  "minItems": 3
+                },
+                "returns": {
+                  "maxItems": 2,
+                  "minItems": 2
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "frames": {
+                  "maxItems": 4,
+                  "minItems": 4
+                },
+                "returns": {
+                  "maxItems": 3,
+                  "minItems": 3
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "frames": {
+                  "maxItems": 5,
+                  "minItems": 5
+                },
+                "returns": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "frames": {
+                  "maxItems": 6,
+                  "minItems": 6
+                },
+                "returns": {
+                  "maxItems": 5,
+                  "minItems": 5
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "description": "Who calls whom, and how does it unwind?",
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "items": {
+            "maxLength": 60,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 6,
+          "minItems": 2,
+          "type": "array"
+        },
+        "frames": {
+          "items": {
+            "maxLength": 60,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 6,
+          "minItems": 2,
+          "type": "array"
+        },
+        "result": {
+          "maxLength": 60,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "returns": {
+          "items": {
+            "maxLength": 60,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "type": "array"
+        },
+        "stackTitle": {
+          "maxLength": 60,
+          "pattern": "\\S",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "frames",
+        "stackTitle",
+        "returns",
+        "result"
+      ],
+      "type": "object"
+    },
+    "say": {
+      "items": {
+        "maxLength": 280,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "maxItems": 4,
+      "minItems": 4,
+      "type": "array"
+    },
+    "type": {
+      "const": "call-stack"
+    }
+  },
+  "required": [
+    "type",
+    "data",
+    "say"
+  ],
+  "title": "Call stack",
+  "type": "object"
+}

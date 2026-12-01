@@ -1,0 +1,104 @@
+{
+  "$comment": "code-line: data.snapshots must index a supplied code line\nvariable-count: data.snapshots needs one value per variable",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "What does the code do, line by line?",
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "items": {
+            "maxLength": 60,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 6,
+          "minItems": 2,
+          "type": "array"
+        },
+        "outTitle": {
+          "maxLength": 60,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "output": {
+          "maxLength": 60,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "snapshots": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "line": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "values": {
+                "items": {
+                  "maxLength": 60,
+                  "type": "string"
+                },
+                "maxItems": 6,
+                "minItems": 2,
+                "type": "array"
+              }
+            },
+            "required": [
+              "line",
+              "values"
+            ],
+            "type": "object"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
+        "vars": {
+          "items": {
+            "maxLength": 60,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 6,
+          "minItems": 2,
+          "type": "array"
+        },
+        "varsTitle": {
+          "maxLength": 60,
+          "pattern": "\\S",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "varsTitle",
+        "vars",
+        "outTitle",
+        "output"
+      ],
+      "type": "object"
+    },
+    "say": {
+      "items": {
+        "maxLength": 280,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "maxItems": 5,
+      "minItems": 5,
+      "type": "array"
+    },
+    "type": {
+      "const": "trace"
+    }
+  },
+  "required": [
+    "type",
+    "data",
+    "say"
+  ],
+  "title": "Execution trace",
+  "type": "object"
+}

@@ -4,8 +4,10 @@ import {
   type SceneDescriptor,
   type SceneField,
   type SceneFields,
+  type SceneRule,
   sceneSchedule,
   type SceneSpec,
+  textFormats,
 } from './scene-definition.js';
 
 export interface SceneIssue {
@@ -23,6 +25,10 @@ const maxDepth = 16;
 const forbidden = new Set(['__proto__', 'constructor', 'prototype']);
 const encoder = new TextEncoder();
 const childPath = (path: string, key: string) => (path ? `${path}.${key}` : key);
+const formats = {
+  decimal: new RegExp(textFormats.decimal, 'u'),
+  percentage: new RegExp(textFormats.percentage, 'u'),
+};
 
 const issue = (code: string, path: string, message: string): SceneIssue => ({
   code,
@@ -148,6 +154,13 @@ function checkField(
       add('enum', `must be one of: ${field.enum.join(', ')}`);
     if (field.template && !value.includes(field.template))
       add('template', `must contain ${field.template}`);
+    if (field.format && !formats[field.format].test(value))
+      add(
+        'format',
+        field.format === 'decimal'
+          ? 'must be a decimal number'
+          : 'must be a percentage from 0% to 100%',
+      );
     return;
   }
   if (
@@ -164,6 +177,62 @@ function checkField(
     add('maximum', `must be at most ${String(field.max)}`);
   if (field.enum && !field.enum.includes(value))
     add('enum', `must be one of: ${field.enum.join(', ')}`);
+}
+
+function listIssues(
+  rule: SceneRule,
+  source: readonly unknown[],
+  target: readonly unknown[],
+  issues: SceneIssue[],
+): void {
+  const path = `data.${rule.path}`;
+  const report = (at = path) => issues.push(issue(rule.code, at, rule.message));
+  if (rule.kind === 'word-index') return;
+  if (rule.kind === 'list-length-offset') {
+    if (target.length !== source.length + rule.offset) report();
+    return;
+  }
+  if (rule.kind === 'candidate-pick') {
+    const pick = target[rule.index];
+    if (typeof pick === 'string' && !source.some((row) => fieldValue(row, rule.field) === pick))
+      report(`${path}[${String(rule.index)}]`);
+    return;
+  }
+  const cells = target.map((row) => fieldValue(row, rule.field));
+  if (rule.kind === 'percentage-total') {
+    if (
+      !cells.every(
+        (cell): cell is string =>
+          typeof cell === 'string' && cell.length <= 60 && formats.percentage.test(cell),
+      )
+    )
+      return;
+    // Compare at the input precision so rounding cannot admit an overfull distribution.
+    const scale = 60;
+    const total = cells.reduce((sum, cell) => {
+      const [whole = '0', fraction = ''] = cell.slice(0, -1).split('.');
+      return sum + BigInt(whole + fraction.padEnd(scale, '0'));
+    }, 0n);
+    if (total > 100n * 10n ** BigInt(scale)) report();
+    return;
+  }
+  const seen = new Set<string>();
+  cells.forEach((value, index) => {
+    const at = `${path}[${String(index)}].${rule.field}`;
+    if (
+      rule.kind === 'row-index' &&
+      typeof value === 'number' &&
+      Number.isInteger(value) &&
+      (value < 0 || value >= source.length)
+    )
+      report(at);
+    if (rule.kind === 'row-length' && Array.isArray(value) && value.length !== source.length)
+      report(at);
+    if (rule.kind === 'row-unique' && typeof value === 'string') {
+      if (seen.has(value)) report(at);
+      seen.add(value);
+    }
+  });
 }
 
 /** Validate plain scene data without touching the DOM or invoking scene builders. */
@@ -205,9 +274,7 @@ export function validateScene<Data>(
       const source = fieldValue(data, rule.source);
       const target = fieldValue(data, rule.path);
       let invalid = false;
-      if (rule.kind === 'list-length-offset' && Array.isArray(source) && Array.isArray(target)) {
-        invalid = target.length !== source.length + rule.offset;
-      }
+      if (Array.isArray(source) && Array.isArray(target)) listIssues(rule, source, target, issues);
       if (
         rule.kind === 'word-index' &&
         typeof source === 'string' &&

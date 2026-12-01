@@ -1,0 +1,46 @@
+---
+title: ki-scene-sorting
+description: Show selection sort on a small numeric array. Each pass moves the smallest unsettled value into place.
+---
+
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Show selection sort on a small numeric array. Each pass moves the smallest unsettled value into place. Use Execution trace when source lines matter and Ranking when the final order is the answer.
+
+Supply two to seven decimal strings in starting order. Two values take three narration lines, three or four take four, and five to seven take five.
+
+<Demo layout="block" code={String.raw`<ki-scene-sorting autoplay="false" motion="reduced">
+  <script type="application/json">
+{
+  "type": "sorting",
+  "data": {
+    "values": [
+      "5",
+      "2",
+      "7",
+      "3",
+      "6",
+      "1",
+      "4"
+    ]
+  },
+  "say": [
+    "Seven values, out of order.",
+    "It finds the smallest and puts it first.",
+    "It repeats with the rest: find, compare, swap.",
+    "What is already in place changes state.",
+    "Sorted."
+  ]
+}
+  </script>
+</ki-scene-sorting>`} />
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-scene-sorting';
+
+defineCustomElement();
+```
+
+Set `motion="reduced"` for held step ends. Override `--ki-scene-mark` on
+`::part(b0)` to change that part's fill.

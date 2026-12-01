@@ -1,0 +1,147 @@
+{
+  "$comment": "",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "values": {
+                  "maxItems": 2,
+                  "minItems": 2
+                }
+              }
+            },
+            "say": {
+              "maxItems": 3,
+              "minItems": 3
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "values": {
+                  "maxItems": 3,
+                  "minItems": 3
+                }
+              }
+            },
+            "say": {
+              "maxItems": 4,
+              "minItems": 4
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "values": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            "say": {
+              "maxItems": 4,
+              "minItems": 4
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "values": {
+                  "maxItems": 5,
+                  "minItems": 5
+                }
+              }
+            },
+            "say": {
+              "maxItems": 5,
+              "minItems": 5
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "values": {
+                  "maxItems": 6,
+                  "minItems": 6
+                }
+              }
+            },
+            "say": {
+              "maxItems": 5,
+              "minItems": 5
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "values": {
+                  "maxItems": 7,
+                  "minItems": 7
+                }
+              }
+            },
+            "say": {
+              "maxItems": 5,
+              "minItems": 5
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "description": "How does the algorithm get there?",
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "values": {
+          "items": {
+            "maxLength": 60,
+            "pattern": "^[+-]?(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)$",
+            "type": "string"
+          },
+          "maxItems": 7,
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "required": [
+        "values"
+      ],
+      "type": "object"
+    },
+    "say": {
+      "items": {
+        "maxLength": 280,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "type": {
+      "const": "sorting"
+    }
+  },
+  "required": [
+    "type",
+    "data",
+    "say"
+  ],
+  "title": "Algorithm step by step",
+  "type": "object"
+}

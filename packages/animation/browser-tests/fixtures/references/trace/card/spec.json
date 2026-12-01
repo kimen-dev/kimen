@@ -1,0 +1,23 @@
+{
+  "type": "trace",
+  "data": {
+    "code": [
+      "let total = 0",
+      "for (const p of [5, 10, 20]) {",
+      "total += p",
+      "}",
+      "console.log(total)"
+    ],
+    "varsTitle": "Variables",
+    "vars": ["total", "p"],
+    "outTitle": "Output",
+    "output": "35"
+  },
+  "say": [
+    "It starts: total is 0.",
+    "First pass: p is 5 and total becomes 5.",
+    "Second: p is 10 and total, 15.",
+    "Third: p is 20 and total, 35.",
+    "It leaves the loop and prints 35."
+  ]
+}

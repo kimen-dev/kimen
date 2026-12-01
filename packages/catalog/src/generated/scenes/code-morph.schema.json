@@ -1,0 +1,70 @@
+{
+  "$comment": "",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "What changed in the code, and why?",
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "added": {
+          "items": {
+            "maxLength": 60,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 6,
+          "minItems": 2,
+          "type": "array"
+        },
+        "after": {
+          "maxLength": 60,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "before": {
+          "maxLength": 60,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "tokens": {
+          "items": {
+            "maxLength": 60,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 6,
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "required": [
+        "before",
+        "after",
+        "tokens",
+        "added"
+      ],
+      "type": "object"
+    },
+    "say": {
+      "items": {
+        "maxLength": 280,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "maxItems": 4,
+      "minItems": 4,
+      "type": "array"
+    },
+    "type": {
+      "const": "code-morph"
+    }
+  },
+  "required": [
+    "type",
+    "data",
+    "say"
+  ],
+  "title": "Code and formula",
+  "type": "object"
+}

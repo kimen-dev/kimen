@@ -8,6 +8,11 @@ export interface Schedule {
   readonly steps: readonly Step[];
 }
 
+export const textFormats = {
+  decimal: '^[+-]?(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)$',
+  percentage: '^(?:100(?:\\.0+)?|[0-9]{1,2}(?:\\.[0-9]+)?)%$',
+} as const;
+
 /** The closed field tree that drives validation, authoring and JSON Schema. */
 export type SceneField = {
   readonly required?: boolean;
@@ -23,6 +28,7 @@ export type SceneField = {
       readonly nonblank?: boolean;
       readonly enum?: readonly string[];
       readonly template?: '{n}';
+      readonly format?: 'decimal' | 'percentage';
     }
   | {
       readonly kind: 'number' | 'integer';
@@ -44,6 +50,11 @@ export type SceneRule = {
 } & (
   | { readonly kind: 'list-length-offset'; readonly offset: number }
   | { readonly kind: 'word-index' }
+  | {
+      readonly kind: 'row-index' | 'row-length' | 'row-unique' | 'percentage-total';
+      readonly field: string;
+    }
+  | { readonly kind: 'candidate-pick'; readonly field: string; readonly index: number }
 );
 
 /** Serializable description of a scene that is safe to consume without the SVG engine. */
@@ -177,12 +188,34 @@ export function assertSceneDescriptor(descriptor: SceneDescriptor): void {
   for (const rule of descriptor.rules ?? []) {
     const source = fieldAt(descriptor.fields, rule.source);
     const target = fieldAt(descriptor.fields, rule.path);
-    if (
-      rule.kind === 'list-length-offset'
-        ? source?.kind !== 'list' || target?.kind !== 'list' || !Number.isInteger(rule.offset)
-        : source?.kind !== 'text' || target?.kind !== 'integer'
-    ) {
+    if (!validRule(rule, source, target)) {
       throw new Error(`Invalid operands for ${rule.code}`);
     }
+  }
+}
+
+function validRule(rule: SceneRule, source?: SceneField, target?: SceneField): boolean {
+  if (rule.kind === 'word-index') return source?.kind === 'text' && target?.kind === 'integer';
+  if (source?.kind !== 'list' || target?.kind !== 'list') return false;
+  if (rule.kind === 'list-length-offset') return Number.isInteger(rule.offset);
+  const rows = rule.kind === 'candidate-pick' ? source : target;
+  const field = rows.item.kind === 'object' ? fieldAt(rows.item.fields, rule.field) : undefined;
+  switch (rule.kind) {
+    case 'row-index':
+      return field?.kind === 'integer';
+    case 'row-length':
+      return field?.kind === 'list';
+    case 'row-unique':
+      return field?.kind === 'text';
+    case 'percentage-total':
+      return field?.kind === 'text' && field.format === 'percentage';
+    case 'candidate-pick':
+      return (
+        target.item.kind === 'text' &&
+        field?.kind === 'text' &&
+        Number.isInteger(rule.index) &&
+        rule.index >= 0 &&
+        rule.index < target.max
+      );
   }
 }

@@ -1,0 +1,10 @@
+{
+  "spec": "272-scenes-code-ai",
+  "catalog": true,
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  }
+}

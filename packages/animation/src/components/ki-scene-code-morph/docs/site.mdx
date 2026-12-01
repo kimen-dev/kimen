@@ -1,0 +1,50 @@
+---
+title: ki-scene-code-morph
+description: Show shared code fragments moving into a revised layout, then show what was added.
+---
+
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Show shared code fragments moving into a revised layout, then show what was added. Use Versus for independent snippets and Execution trace to follow running code.
+
+Supply two to six original fragments, two to six additions, before and after tags, and four narration lines. In the five-fragment layout with three additions, the third original fragment moves into the new declaration.
+
+<Demo layout="block" code={String.raw`<ki-scene-code-morph autoplay="false" motion="reduced">
+  <script type="application/json">
+{
+  "type": "code-morph",
+  "data": {
+    "before": "Before",
+    "after": "After",
+    "tokens": [
+      "function finalPrice(p) {",
+      "return p *",
+      "1.21",
+      ";",
+      "}"
+    ],
+    "added": [
+      "const VAT =",
+      ";",
+      "VAT"
+    ]
+  },
+  "say": [
+    "Before: the 1.21 is hidden inside the function.",
+    "What is shared moves to its new place...",
+    "...and the new part comes in: a named constant.",
+    "Same result, easier to read and to change."
+  ]
+}
+  </script>
+</ki-scene-code-morph>`} />
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-scene-code-morph';
+
+defineCustomElement();
+```
+
+Set `motion="reduced"` for held step ends. Override `--ki-scene-node-muted` on
+`::part(ta)` to change that part's fill.
