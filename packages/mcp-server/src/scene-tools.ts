@@ -101,8 +101,17 @@ export function registerSceneTools(server: McpServer): void {
       const input = (typeof spec === 'string' ? JSON.parse(spec) : spec) as SceneSpec<unknown>;
       const definition = sceneDefinitions[input.type];
       if (!definition) throw new Error(`Missing storyboard definition for "${input.type}".`);
-      const frames = renderSvgStoryboard(definition, input, storyboardThemes[theme][scheme]);
-      return answer({ ok: true, errors: [], frames });
+      const { frames, diagnostics } = renderSvgStoryboard(
+        definition,
+        input,
+        storyboardThemes[theme][scheme],
+      );
+      return answer({
+        ok: true,
+        errors: [],
+        frames,
+        ...(diagnostics.length ? { diagnostics } : {}),
+      });
     },
   );
 }

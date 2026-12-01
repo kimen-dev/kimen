@@ -132,12 +132,19 @@ any errors. Use a scene element for playback and an SVG storyboard for stills.
 | `list_scenes` | None | `{ scenes }` with each `type`, `family` and `question`. |
 | `describe_scene` | `{ type }` | Fields, cross-field rules, schedule profiles, part patterns and example spec. |
 | `validate_scene` | `{ spec }` | `{ ok, errors }`, using the scene catalog validator. |
-| `render_storyboard` | `{ spec, format, theme?, scheme? }` | `{ ok, errors, frames }` on success. Each frame has authored `time` in seconds, `say` and `svg`. |
+| `render_storyboard` | `{ spec, format, theme?, scheme? }` | `{ ok, errors, frames, diagnostics? }` on success. Each frame has authored `time` in seconds, `say` and `svg`. |
 
 Pass `spec` as a JSON object or serialized JSON with `type`, `data` and
 `say`. Choose `format: "svg"` and optionally `theme: "onmars" | "material3"`
 and `scheme: "light" | "dark"`. Defaults are onmars and light. The SVG
-contains resolved paint and font family names. Node lays out text from the
-shipped fonts' glyph advances. An SVG viewer uses its installed fonts, which
-can affect shaping and fallback. Invalid specs return errors without frames.
+contains resolved paint, numeric stroke widths and font family names. Node lays
+out body, display and monospace text with the corresponding font advances.
+When Node estimates missing font or glyph metrics, `diagnostics` identifies
+the affected font. An SVG viewer uses its installed fonts, which can affect
+shaping and fallback. Both forms of the spec have a 65,536-byte UTF-8 limit.
+Invalid specs return errors without frames.
 PNG requests require the headless renderer.
+
+The binary size gate uses the Node version pinned in `.node-version`. New
+opted-in scenes can record measured binary growth in
+`sizeBudget.inventory.mcpServer` in their Animation component metadata.

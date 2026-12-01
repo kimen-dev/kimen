@@ -12,8 +12,8 @@
 ## Contract decisions
 
 - The tools accept a `spec` argument containing the scene object or serialized JSON. Storyboard requests select `format` and optionally `theme` and `scheme`. The defaults are onmars and light.
-- The build combines the scene gallery's example data with the descriptor's timing and narration. It checks the resulting example with the shared validator.
-- The SVG result samples the end of each cue. Captions are returned alongside the SVG and supply its accessible name. Node measures glyph advances. Font shaping and fallback can differ from a browser using the exact fonts.
+- The build combines the first valid reference case's plain `spec.json` data with the descriptor's timing and narration. Cases are tried by name and checked by the shared validator. Both JSON input forms pass the same preflight before scene lookup.
+- The SVG result samples the end of each cue. Literal captions are returned alongside the SVG and supply its accessible name. Node measures glyph advances in the selected font role and resolves paint to theme values and stroke widths to stage units. An optional `diagnostics` list names any fonts that required estimated metrics. Font shaping and fallback can differ in an SVG viewer. The browser comparison uses the same four-item Process spec at all five step ends and keeps the existing card geometry.
 - Browser applications register trusted definitions before mounting `ki-scene-custom`. Custom definitions use `duration` in seconds, a fixed list of `[time, say]` cues starting at zero, the foundation's typed field tree and a synchronous Stage builder. The `example` field supplies the data for registration's trial render. The element accepts a scene `spec` with the registered type and uses the shared player outside the guarded catalog.
 - PNG rendering is reserved for the headless renderer. The MCP tools accept scene data.
 

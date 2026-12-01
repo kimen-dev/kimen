@@ -166,12 +166,12 @@ function checkField(
     add('enum', `must be one of: ${field.enum.join(', ')}`);
 }
 
-/** Validate plain scene data without touching the DOM or invoking scene builders. */
-export function validateScene<Data>(
-  descriptor: SceneDescriptor,
+/** Bound and check plain JSON before inspecting a scene's type. */
+export function readSceneInput(
   input: unknown,
-  locale = 'en',
-): SceneValidation<Data> {
+):
+  | { readonly ok: true; readonly value: Record<string, unknown> }
+  | { readonly ok: false; readonly issues: readonly SceneIssue[] } {
   let value = input;
   if (typeof input === 'string') {
     if (input.length > bytes || encoder.encode(input).length > bytes)
@@ -187,6 +187,25 @@ export function validateScene<Data>(
   if (unsafe) return { ok: false, issues: [unsafe] };
   if (encoder.encode(JSON.stringify(value)).length > bytes)
     return { ok: false, issues: [oversized] };
+  return { ok: true, value };
+}
+
+/** Validate plain scene data without touching the DOM or invoking scene builders. */
+export function validateScene<Data>(
+  descriptor: SceneDescriptor,
+  input: unknown,
+  locale = 'en',
+): SceneValidation<Data> {
+  const parsed = readSceneInput(input);
+  return parsed.ok ? validateSceneData(descriptor, parsed.value, locale) : parsed;
+}
+
+/** Validate the fields of a spec that has passed readSceneInput. */
+export function validateSceneData<Data>(
+  descriptor: SceneDescriptor,
+  value: Record<string, unknown>,
+  locale = 'en',
+): SceneValidation<Data> {
   const issues: SceneIssue[] = [];
   if (value['type'] !== descriptor.id) {
     issues.push(

@@ -1,6 +1,11 @@
 import { scenes } from './generated/scenes/index.js';
 import type { SceneDescriptor } from './generated/scenes/scene-definition.js';
-import { sceneIssueText, validateScene } from './generated/scenes/scene-validation.js';
+import {
+  readSceneInput,
+  sceneIssueText,
+  validateScene,
+  validateSceneData,
+} from './generated/scenes/scene-validation.js';
 import { catalogData } from './generated/catalog.js';
 import { deepFreeze } from './register.js';
 import type { Catalog, CatalogEntry } from './validate.js';
@@ -60,31 +65,22 @@ export function validateSceneSpec(input: unknown): {
   readonly ok: boolean;
   readonly errors: readonly string[];
 } {
-  let payload = input;
-  if (typeof input === 'string') {
-    if (input.length > 65_536 || new TextEncoder().encode(input).length > 65_536) {
-      return { ok: false, errors: ['spec is larger than 65536 UTF-8 bytes'] };
-    }
-    try {
-      payload = JSON.parse(input) as unknown;
-    } catch {
-      return { ok: false, errors: ['spec must be valid JSON'] };
-    }
-  }
-  if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
-    return { ok: false, errors: ['spec must be an object'] };
-  }
-  const type: unknown = Object.getOwnPropertyDescriptor(payload, 'type')?.value;
+  const parsed = readSceneInput(input);
+  if (!parsed.ok) return { ok: false, errors: parsed.issues.map(sceneIssueText) };
+  const payload = parsed.value;
+  const type = Object.hasOwn(payload, 'type') ? payload['type'] : undefined;
   if (typeof type !== 'string' || !Object.hasOwn(sceneCatalog, type)) {
+    const example =
+      typeof type !== 'string'
+        ? 'in scene spec'
+        : JSON.stringify(type.length > 48 ? `${type.slice(0, 48)}…` : type);
     return {
       ok: false,
-      errors: [
-        `unknown type ${typeof type === 'string' ? JSON.stringify(type) : 'in scene spec'}. Expected one of: ${Object.keys(sceneCatalog).join(', ')}`,
-      ],
+      errors: [`unknown type ${example}. Expected one of: ${Object.keys(sceneCatalog).join(', ')}`],
     };
   }
   const scene = sceneCatalog[type];
   if (!scene) throw new Error('Missing Animation catalog entry');
-  const result = validateScene(scene.descriptor, payload);
+  const result = validateSceneData(scene.descriptor, payload);
   return { ok: result.ok, errors: result.issues.map(sceneIssueText) };
 }

@@ -10,9 +10,13 @@ export type StoryboardMeasure = (...args: Parameters<MeasureText>) => ReturnType
   descent: number;
 };
 
-export function storyboardMeasurer(family: string): StoryboardMeasure {
+export function storyboardMeasurer(
+  family: string,
+  diagnostic?: (message: string) => void,
+): StoryboardMeasure {
   const name = family.split(',')[0]?.replace(/["']/gu, '').trim() ?? '';
-  const font: Font = Object.hasOwn(fontAdvances, name)
+  const supported = Object.hasOwn(fontAdvances, name);
+  const font: Font = supported
     ? (name as Font)
     : family.includes('monospace')
       ? 'JetBrains Mono'
@@ -27,6 +31,7 @@ export function storyboardMeasurer(family: string): StoryboardMeasure {
   }
   const metrics = glyphs;
   return (value, size, weight) => {
+    if (value && !supported) diagnostic?.(`Estimated font metrics for "${name}" using "${font}".`);
     const upper = weights.findIndex((sample) => sample >= weight);
     const right = upper === -1 ? weights.length - 1 : upper;
     const left = Math.max(0, right - 1);
@@ -41,6 +46,7 @@ export function storyboardMeasurer(family: string): StoryboardMeasure {
         const low = advances[left] ?? advances[0];
         units += low + ((advances[right] ?? advances[0]) - low) * mix;
       } else if (!/[\p{Mark}\p{Cf}]/u.test(character)) {
+        diagnostic?.(`Estimated missing glyph metrics for "${name || font}".`);
         units += /\p{Script=Han}|\p{Script=Hangul}|\p{Extended_Pictographic}/u.test(character)
           ? face.units
           : face.units * 0.55;

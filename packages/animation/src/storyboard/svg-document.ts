@@ -9,6 +9,50 @@ interface Bounds {
 }
 const cssName = (name: string) => name.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`);
 const namespace = 'http://www.w3.org/2000/svg';
+const paintAttributes = new Set([
+  'color',
+  'fill',
+  'stroke',
+  'stroke-width',
+  'font-family',
+  'stop-color',
+  'flood-color',
+]);
+const referenceAttributes = new Set([
+  'clip-path',
+  'marker-start',
+  'marker-mid',
+  'marker-end',
+  'mask',
+  'href',
+]);
+
+function fontRole(value: string | null | undefined): 'display' | 'mono' | undefined {
+  const role = /^var\(--ki-scene-font-(display|mono)[,)]/u.exec(value ?? '')?.[1];
+  return role === 'display' || role === 'mono' ? role : undefined;
+}
+
+// Stage uses two stroke expressions: base plus emphasis, or scaled connector.
+const widthWithUnit = '(\\d+(?:\\.\\d+)?(?:px|rem)?)';
+const factor = '([-+\\d.e]+)';
+const strokeAddition = new RegExp(
+  `^calc\\(${widthWithUnit} \\+ ${factor} \\* ${widthWithUnit}\\)$`,
+  'u',
+);
+const strokeProduct = new RegExp(`^calc\\(${widthWithUnit} \\* ${factor}\\)$`, 'u');
+const strokeLength = new RegExp(`^${widthWithUnit}$`, 'u');
+
+function strokeWidth(value: string): string {
+  const pixels = (input: string) => Number.parseFloat(input) * (input.endsWith('rem') ? 16 : 1);
+  const sum = strokeAddition.exec(value);
+  const scaled = strokeProduct.exec(value);
+  let width = Number.NaN;
+  if (sum) width = pixels(sum[1] ?? '') + Number(sum[2]) * pixels(sum[3] ?? '');
+  else if (scaled) width = pixels(scaled[1] ?? '') * Number(scaled[2]);
+  else if (strokeLength.test(value)) width = pixels(value);
+  if (!Number.isFinite(width)) throw new Error(`Unsupported storyboard stroke width "${value}".`);
+  return String(Number(width.toFixed(12)));
+}
 
 const xmlEntities: Readonly<Record<string, string>> = {
   '&': '&amp;',
@@ -63,7 +107,7 @@ class SvgElement {
   }
 
   prependBackground(background: SvgElement): void {
-    this.#children.unshift(background);
+    if (this.#children[0] !== background) this.#children.unshift(background);
   }
 
   replaceChildren(): void {
@@ -95,6 +139,15 @@ class SvgElement {
 
   #number(name: string): number {
     return Number(this.getAttribute(name));
+  }
+
+  #textMetrics(value: string) {
+    const role = fontRole(this.style['fontFamily'] ?? this.getAttribute('font-family'));
+    return this.measure(value, this.#number('font-size'), this.#number('font-weight') || 400, role);
+  }
+
+  getComputedTextLength(): number {
+    return this.#textMetrics(this.textContent).width;
   }
 
   #pathMetrics() {
@@ -146,15 +199,13 @@ class SvgElement {
       case 'text':
       case 'tspan': {
         const row = this.localName === 'tspan' ? (this.#parent ?? this) : this;
-        const size = row.#number('font-size');
-        const weight = row.#number('font-weight');
-        const { width, ascent, descent } = this.measure(this.textContent, size, weight);
-        const rowWidth = this.measure(row.textContent, size, weight).width;
+        const { width, ascent, descent } = row.#textMetrics(this.textContent);
+        const rowWidth = row.getComputedTextLength();
         const prefix = row.#children
           .slice(0, row.#children.indexOf(this))
           .map((child) => (typeof child === 'string' ? child : child.textContent))
           .join('');
-        const left = this === row ? 0 : this.measure(prefix, size, weight).width;
+        const left = this === row ? 0 : row.#textMetrics(prefix).width;
         const offset = row.getAttribute('direction') === 'rtl' ? rowWidth - left - width : left;
         return {
           x: row.#number('x') - rowWidth / 2 + offset,
@@ -189,14 +240,19 @@ class SvgElement {
     }
   }
 
-  serialize(paint: (value: string) => string): string {
+  serialize(paint: (name: string, value: string) => string): string {
     const resolved = (name: string, value: string) => {
       // Stabilize only generated references, preserving the user's literal text.
       const stable =
-        name === 'id' || value.startsWith('url(#kimen-scene-')
+        name === 'id' || referenceAttributes.has(name)
           ? value.replace(/kimen-scene-\d+-/gu, 'kimen-storyboard-')
           : value;
-      return ` ${name}="${xml(stable.startsWith('var(') || stable.includes('var(--_scene-') ? paint(stable) : stable)}"`;
+      const source = paintAttributes.has(name) ? paint(name, stable) : stable;
+      const valueXml = xml(source).replace(
+        /[\t\n\r]/gu,
+        (character) => `&#${String(character.charCodeAt(0))};`,
+      );
+      return ` ${name}="${valueXml}"`;
     };
     const attributes = new Map(this.#attributes);
     for (const [name, value] of Object.entries(this.style)) attributes.set(cssName(name), value);
@@ -231,13 +287,20 @@ export function standaloneSvg(
       svg.setAttribute('color', theme['surface'] ?? '');
       // The stage owns its children and clears them during construction.
       svg.prependBackground(background);
-      return svg.serialize((value) =>
-        value.replace(/var\(--_scene-([\w-]+)\)/gu, (_, key: string) => {
-          const token = theme[key];
-          if (token === undefined) throw new Error(`Missing storyboard token "${key}".`);
-          return token;
-        }),
-      );
+      const token = (key: string) => {
+        const value = theme[key];
+        if (value === undefined) throw new Error(`Missing storyboard token "${key}".`);
+        return value;
+      };
+      return svg.serialize((name, value) => {
+        const font = name === 'font-family' ? fontRole(value) : undefined;
+        if (font) return token(`font-${font}`);
+        const resolved = value.replace(
+          /var\(--(?:_scene|ki-scene)-([\w-]+)\)/gu,
+          (_, key: string) => token(key),
+        );
+        return name === 'stroke-width' ? strokeWidth(resolved) : resolved;
+      });
     },
   };
 }

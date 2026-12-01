@@ -109,7 +109,7 @@ if (result.ok) {
 }
 ```
 
-Registration plays each held step with the example data and reports
+The Stage builder runs synchronously. Registration plays each held step with the example data and reports
 `{ ok, errors }`. The player validates its own scene spec against the declared
 fields and cue count. The ID is unique to the document. Use
 `checkCustomScene(definition)` for names and timing checks without running the

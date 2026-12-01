@@ -3,7 +3,7 @@ import { type SceneDefinition, Stage } from '../engine/stage.js';
 import { stepEnd } from '../player/player-clock.js';
 import { sceneEase } from '../player/scene-theme.js';
 import { standaloneSvg } from './svg-document.js';
-import { storyboardMeasurer } from './text-measurer.js';
+import { type StoryboardMeasure, storyboardMeasurer } from './text-measurer.js';
 
 interface StoryboardFrame {
   time: number;
@@ -16,15 +16,22 @@ export function renderSvgStoryboard<Data>(
   definition: SceneDefinition<Data>,
   spec: SceneSpec<Data>,
   theme: Readonly<Record<string, string>>,
-): StoryboardFrame[] {
-  const measurement = storyboardMeasurer(theme['font-body'] ?? '');
+): { frames: StoryboardFrame[]; diagnostics: string[] } {
+  const diagnostics = new Set<string>();
+  const forRole = (role: 'body' | 'display' | 'mono') =>
+    storyboardMeasurer(theme[`font-${role}`] ?? '', (message) => {
+      diagnostics.add(message);
+    });
+  const metrics = { body: forRole('body'), display: forRole('display'), mono: forRole('mono') };
+  const measurement: StoryboardMeasure = (value, size, weight, font) =>
+    metrics[font ?? 'body'](value, size, weight);
   const units = (name: string) => {
     const token = theme[name] ?? '';
     const value = Number.parseFloat(token);
     if (!Number.isFinite(value)) throw new Error(`Invalid storyboard token "${name}".`);
     return token.endsWith('rem') ? value * 16 : value;
   };
-  return spec.say.map((say, index) => {
+  const frames = spec.say.map((say, index) => {
     const frame = standaloneSvg(say, theme, measurement);
     const stage = new Stage(frame.element, definition, spec.data, {
       locale: 'en',
@@ -43,4 +50,5 @@ export function renderSvgStoryboard<Data>(
     stage.render(time);
     return { time, say, svg: frame.serialize() };
   });
+  return { frames, diagnostics: [...diagnostics] };
 }

@@ -28,6 +28,20 @@ it('S6 measures lowercase, accents, weights and monospace fonts deterministicall
   expect(mono('W', 16, 600)).toEqual(mono('i', 16, 400));
 });
 
+it('S6 reports a substituted family only when its metrics are used', () => {
+  const messages = new Set<string>();
+  const mono = storyboardMeasurer("'Roboto Mono', monospace", (message) => {
+    messages.add(message);
+  });
+  expect(messages.size).toBe(0);
+  expect(mono('Wi', 16, 600)).toEqual(
+    storyboardMeasurer("'JetBrains Mono', monospace")('Wi', 16, 600),
+  );
+  expect([...messages]).toEqual([
+    'Estimated font metrics for "Roboto Mono" using "JetBrains Mono".',
+  ]);
+});
+
 it('S6 fits Stage text in the requested display, mono or default face', () => {
   const theme = {
     'font-body': "'Instrument Sans', sans-serif",
@@ -59,7 +73,7 @@ it('S6 fits Stage text in the requested display, mono or default face', () => {
   stage.render(1);
   expect(new Set(measured)).toEqual(new Set(['mono', 'display', undefined]));
   const svg = frame.serialize();
-  expect(svg).toMatch(/font-family="var\(--ki-scene-font-mono[^"]+"[^>]*>iii…<\/text>/u);
-  expect(svg).toMatch(/font-family="var\(--ki-scene-font-display[^"]+"[^>]*>Heading<\/text>/u);
+  expect(svg).toMatch(/font-family="'JetBrains Mono', monospace"[^>]*>iii…<\/text>/u);
+  expect(svg).toMatch(/font-family="'Newsreader', serif"[^>]*>Heading<\/text>/u);
   expect(svg).toContain('>iiiiiiii</text>');
 });
