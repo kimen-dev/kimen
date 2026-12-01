@@ -226,26 +226,35 @@ export function assertSceneDescriptor(descriptor: SceneDescriptor): void {
   }
 }
 
+function hasSignBefore(label: string, index: number): boolean {
+  return /[+−-]$/u.test(label.slice(0, index).trimEnd());
+}
+
 /** Amounts in labels use an ungrouped integer at the end, following the name. */
 export function statedAmount(label: string): number | undefined {
-  const match = /\S\s+([0-9]{1,10})\s*$/u.exec(label);
-  const number = Number(match?.[1]);
+  const match = /\s+([0-9]{1,10})\s*$/u.exec(label);
+  if (!match || !label.slice(0, match.index).trim() || hasSignBefore(label, match.index))
+    return undefined;
+  const number = Number(match[1]);
   return number > 0 && number <= 1_000_000_000 ? number : undefined;
 }
 
 /** Read the single percentage written in a limit label. */
 export function statedPercent(label: string): number | undefined {
-  const percentages = [...label.matchAll(/(?<![0-9.,+−-])([0-9]+)\s*%/gu)];
-  const number = Number(percentages[0]?.[1]);
-  return percentages.length === 1 && number > 0 && number < 100 ? number : undefined;
+  const percentages = [...label.matchAll(/([0-9]+)\s*%/gu)];
+  const match = percentages[0];
+  if (percentages.length !== 1 || !match || hasSignBefore(label, match.index)) return undefined;
+  if (/[.,]$/u.test(label.slice(0, match.index))) return undefined;
+  const number = Number(match[1]);
+  return number > 0 && number < 100 ? number : undefined;
 }
 
 /** Read the single nonnegative rate and its stated unit, following the number. */
 export function statedRate(label: string): { value: number; unit: string } | undefined {
   const digits = [...label.matchAll(/[0-9]+/gu)];
   const match = digits[0];
-  if (digits.length !== 1 || !match || /[+−-]$/u.test(label.slice(0, match.index)))
-    return undefined;
+  if (digits.length !== 1 || !match || hasSignBefore(label, match.index)) return undefined;
+  if (/[.,]$/u.test(label.slice(0, match.index))) return undefined;
   const unit = label
     .slice(match.index + match[0].length)
     .trim()
