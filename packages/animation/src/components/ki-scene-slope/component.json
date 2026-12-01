@@ -9,10 +9,10 @@
   },
   "sizeBudget": {
     "marginal": {
-      "brotli": 2399
+      "brotli": 2310
     },
     "worstCase": {
-      "brotli": 19970
+      "brotli": 19949
     },
     "inventory": {
       "loader": {
@@ -26,14 +26,14 @@
         "brotli": 1608
       },
       "adapterOptIn": {
-        "raw": 2858,
+        "raw": 3134,
         "gzip": 733,
         "brotli": 639
       },
       "tarballs": {
         "@kimen/animation": {
           "packed": 14153,
-          "unpacked": 61886
+          "unpacked": 64393
         },
         "@kimen/catalog": {
           "packed": 7039,
