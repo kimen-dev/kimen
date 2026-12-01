@@ -30,7 +30,7 @@ export function playbackTiming(tempo: number, hold: number): PlaybackTiming {
   };
 }
 
-const epsilon = 1e-8;
+export const playbackEpsilon = 1e-8;
 
 /** One player’s clock. All wall time arrives from its caller in milliseconds. */
 export class PlayerClock {
@@ -93,7 +93,7 @@ export class PlayerClock {
   }
 
   #updateStep(): void {
-    const now = this.frame().time + epsilon;
+    const now = this.frame().time + playbackEpsilon;
     const next = this.#schedule.steps.findIndex(([time]) => time > now);
     this.#step = (next === -1 ? this.#schedule.steps.length : next) - 1;
   }
@@ -122,7 +122,7 @@ export class PlayerClock {
     if (previous === undefined) return { steps, ended: false };
     this.#elapsed += Math.max(0, Math.min(50, stamp - previous)) / 1000;
     const stop = this.#stop;
-    if (stop !== undefined && this.frame().time + epsilon >= stop) {
+    if (stop !== undefined && this.frame().time + playbackEpsilon >= stop) {
       this.#elapsed = stop * this.#timing.tempo;
       this.#stop = undefined;
       this.pause();
@@ -131,12 +131,12 @@ export class PlayerClock {
     const now = this.frame().time;
     for (let index = this.#step + 1; index < this.#schedule.steps.length; index += 1) {
       const start = this.#schedule.steps[index]?.[0];
-      if (start === undefined || start > now + epsilon) break;
+      if (start === undefined || start > now + playbackEpsilon) break;
       this.#step = index;
       steps.push(index);
     }
     const completion = (this.#schedule.duration + this.#timing.hold) * this.#timing.tempo;
-    const ended = this.#elapsed + epsilon >= completion;
+    const ended = this.#elapsed + playbackEpsilon >= completion;
     if (ended) {
       this.#elapsed = completion;
       this.#completed = true;

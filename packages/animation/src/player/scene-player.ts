@@ -112,6 +112,7 @@ export class ScenePlayer<Data> {
   #storyboard = false;
   #storyDirty = true;
   #lastScene = -1;
+  #revision = 0;
   #requestedLocale = '';
   #localeInput: string | undefined;
   #pending: { ready?: Promise<void> } | undefined;
@@ -187,6 +188,7 @@ export class ScenePlayer<Data> {
   disconnect(): void {
     if (!this.#connected) return;
     this.#connected = false;
+    this.#revision += 1;
     if (this.#pending) {
       this.#pending = undefined;
       this.#inputReady = false;
@@ -227,7 +229,9 @@ export class ScenePlayer<Data> {
 
   play(): void {
     this.#refresh();
-    this.#present(this.#clock?.play() ?? []);
+    const restart = this.#clock?.play() ?? [];
+    if (restart.length) this.#revision += 1;
+    this.#present(restart);
     this.#request();
   }
 
@@ -238,11 +242,13 @@ export class ScenePlayer<Data> {
 
   seek(time: number): void {
     this.#refresh();
+    if (Number.isFinite(time)) this.#revision += 1;
     this.#present(this.#clock?.seek(time) ?? []);
   }
 
   goToStep(index: number): void {
     this.#refresh();
+    if (Number.isInteger(index)) this.#revision += 1;
     this.#present(this.#clock?.goToStep(index) ?? []);
     this.#request();
   }
@@ -251,12 +257,17 @@ export class ScenePlayer<Data> {
     this.#refresh();
     const clock = this.#clock;
     if (!eligible || !clock?.frame().playing) return false;
+    const revision = this.#revision;
     const { steps, ended } = clock.sample(stamp);
     this.#present(steps);
-    if (ended && clock === this.#clock) {
+    if (ended && this.#isCurrent(clock, revision)) {
       this.#events.end();
       this.#refresh();
-      if (clock === this.#clock) this.#present(clock.finish(this.#props.loop));
+      if (this.#isCurrent(clock, revision)) {
+        const restart = clock.finish(this.#props.loop);
+        if (restart.length) this.#lastScene = -1;
+        this.#present(restart);
+      }
     }
     return this.#connected && !!this.#clock?.frame().playing;
   }
@@ -351,6 +362,7 @@ export class ScenePlayer<Data> {
         }
         this.#accept(input, replace);
         this.#refresh();
+        this.#request();
       };
       pending.ready = source(raw, locale).then(apply, () => {
         apply([]);
@@ -719,7 +731,7 @@ export class ScenePlayer<Data> {
     const piece = this.#piece;
     const schedule = this.#schedule;
     if (!view || !piece || !schedule) return 0;
-    const sample = this.#timeline?.sample(time, index) ?? { scene: 0, time, progress: 1 };
+    const sample = this.#timeline?.sample(time) ?? { scene: 0, time, progress: 1 };
     const interval = this.#timeline?.scenes[sample.scene];
     const localIndex = index - (interval?.firstStep ?? 0);
     const frame = this.#reduced ? stepEnd(interval?.schedule ?? schedule, localIndex) : sample.time;
@@ -746,9 +758,14 @@ export class ScenePlayer<Data> {
     return sample.scene;
   }
 
+  #isCurrent(clock: PlayerClock, revision: number): boolean {
+    return clock === this.#clock && revision === this.#revision;
+  }
+
   #present(steps: readonly number[]): void {
     const clock = this.#clock;
     if (!clock) return;
+    const revision = this.#revision;
     const { time, index, playing } = clock.frame();
     const button = this.#view?.playButton;
     const label = playing ? this.#props.pauseLabel : this.#props.playLabel;
@@ -765,14 +782,14 @@ export class ScenePlayer<Data> {
         entered,
       );
       announce(scene);
-      if (clock !== this.#clock) return;
+      if (!this.#isCurrent(clock, revision)) return;
       const firstStep = this.#timeline?.scenes[scene]?.firstStep ?? 0;
       const localIndex = entered - firstStep;
       this.#events.step({
         index: localIndex,
         say: this.#piece?.scenes[scene]?.scene.say[localIndex] ?? '',
       });
-      if (clock !== this.#clock) return;
+      if (!this.#isCurrent(clock, revision)) return;
     }
     if (steps.at(-1) !== index) announce(this.#paint(time, index));
   }

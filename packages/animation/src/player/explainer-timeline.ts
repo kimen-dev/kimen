@@ -6,7 +6,7 @@ import {
   type Step,
 } from '../contracts/scene-definition.js';
 import { stepEnd } from '../contracts/step-end.js';
-import type { PlaybackSchedule } from './player-clock.js';
+import { playbackEpsilon, type PlaybackSchedule } from './player-clock.js';
 
 interface SceneInterval {
   readonly start: number;
@@ -25,10 +25,8 @@ interface TimelineSample {
 interface ExplainerTimeline {
   readonly schedule: PlaybackSchedule;
   readonly scenes: readonly SceneInterval[];
-  sample(time: number, step?: number): TimelineSample;
+  sample(time: number): TimelineSample;
 }
-
-const epsilon = 1e-8;
 
 /** Assemble one authored timeline without creating scene clocks. */
 export function explainerTimeline(
@@ -54,13 +52,16 @@ export function explainerTimeline(
   });
 
   const schedule: PlaybackSchedule = { duration, steps, stepEnds };
+  steps.forEach(([start], index) => {
+    const next = steps[index + 1]?.[0];
+    if (next !== undefined && next <= (stepEnds[index] ?? start) + playbackEpsilon)
+      stepEnds[index] = Math.max(start, stepEnd(schedule, index));
+  });
   return {
     schedule,
     scenes,
-    sample(time: number, step?: number) {
-      const next = scenes.findIndex(({ start, firstStep }) =>
-        step === undefined ? start > time + epsilon : firstStep > step,
-      );
+    sample(time: number) {
+      const next = scenes.findIndex(({ start }) => start > time + playbackEpsilon);
       const scene = Math.max(0, (next === -1 ? scenes.length : next) - 1);
       const interval = scenes[scene];
       if (!interval) return { scene, time: 0, progress: 1 };
@@ -72,7 +73,7 @@ export function explainerTimeline(
       const elapsed = time - interval.contentStart;
       return {
         scene,
-        time: elapsed <= epsilon ? 0 : Math.min(interval.duration, elapsed),
+        time: elapsed <= playbackEpsilon ? 0 : Math.min(interval.duration, elapsed),
         progress,
       };
     },

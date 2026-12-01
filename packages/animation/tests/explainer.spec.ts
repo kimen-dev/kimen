@@ -137,5 +137,12 @@ it('S12 keeps the selected final step visible when a cut has no hold', () => {
   complete(clock);
   const { index, time, playing } = clock.frame();
   expect(playing).toBe(false);
-  expect(join.sample(time, index)).toEqual({ scene: 0, time: 6, progress: 1 });
+  expect(index).toBe(2);
+  expect(time).toBeCloseTo(5.999, 8);
+  const stopped = join.sample(time);
+  expect(stopped).toEqual({ scene: 0, time, progress: 1 });
+  expect(clock.seek(time)).toEqual([]);
+  expect(join.sample(clock.frame().time)).toEqual(stopped);
+  expect(clock.seek(6)).toEqual([3]);
+  expect(join.sample(clock.frame().time)).toEqual({ scene: 1, time: 0, progress: 1 });
 });
