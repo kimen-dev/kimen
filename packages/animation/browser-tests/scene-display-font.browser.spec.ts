@@ -20,10 +20,12 @@ it('refits a paused figure when its inherited display font changes without the s
   const host = document.createElement('div');
   host.style.setProperty('--ki-typography-family-display', serif.family);
   document.body.append(host);
-  expect(getComputedStyle(host).getPropertyValue('--ki-scene-font-display')).toBe('');
-  const input = { ...example, data: { ...example.data, value: Number.MAX_SAFE_INTEGER } };
+  // Both bundled faces have these glyphs. The grouped digit run is wider
+  // than the figure lane in both faces, with different advance widths.
+  const input = { ...example, data: { ...example.data, value: 999_999_999_999_999 } };
   const time = 4;
   try {
+    expect(getComputedStyle(host).getPropertyValue('--ki-scene-font-display')).toBe('');
     const scene = await mountQuantities('ki-scene-big-number', input, host);
     await scene.seek(time);
     const figure = (element: HTMLElement) => {
