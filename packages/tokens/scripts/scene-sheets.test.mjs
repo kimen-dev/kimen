@@ -22,8 +22,5 @@ test('the full and compact installs expose the same scene token surface', async 
   }
   assert.deepEqual(unresolvedReferences(compact, new Set([...declaredNames(core), ...names])), []);
   const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
-  assert.equal(
-    manifest.exports['./css/ki-*'].default.replace('*', 'scene'),
-    './dist/css/ki-scene.css',
-  );
+  assert.equal(manifest.exports['./css/ki-*'].default, './dist/css/ki-*.css');
 });
