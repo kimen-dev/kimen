@@ -20,6 +20,7 @@ import { commands, userEvent } from 'vitest/browser';
 
 import { userAgentControls } from './axe';
 import { componentTags, defineAllComponents } from './all-components';
+import { svgTextMeasurement } from './contracts';
 import type { VisualComponent } from './visual/galleries';
 import { isShadowRenderPending } from './rendered';
 import { fixtureFor } from './visual/galleries';
@@ -192,8 +193,8 @@ function isInactive(element: Element): boolean {
 }
 
 /** Elements rendering their own visible text, light DOM and shadow alike. */
-function textBearing(wrapper: HTMLElement): HTMLElement[] {
-  const candidates = [...wrapper.querySelectorAll<HTMLElement>('*'), ...shadowDescendants(wrapper)];
+function textBearing(wrapper: HTMLElement): Element[] {
+  const candidates = [...wrapper.querySelectorAll('*'), ...shadowDescendants(wrapper)];
   return candidates.filter((element) => {
     const ownText = [...element.childNodes]
       .filter((node) => node.nodeType === Node.TEXT_NODE)
@@ -221,15 +222,15 @@ function shadowHosts(root: ParentNode): HTMLElement[] {
 }
 
 /** Every element inside any shadow root reachable from the wrapper. */
-function shadowDescendants(wrapper: HTMLElement): HTMLElement[] {
-  const found: HTMLElement[] = [];
+function shadowDescendants(wrapper: HTMLElement): Element[] {
+  const found: Element[] = [];
   const walk = (root: ParentNode): void => {
     for (const host of shadowHosts(root)) {
       const shadow = host.shadowRoot;
       if (shadow === null) {
         continue;
       }
-      found.push(...shadow.querySelectorAll<HTMLElement>('*'));
+      found.push(...shadow.querySelectorAll('*'));
       walk(shadow);
     }
   };
@@ -526,10 +527,16 @@ function illegibleStrings(wrapper: HTMLElement): string[] {
     textBearing(wrapper)
       .filter((element) => !native.some((control) => control.contains(element)))
       .map((element) => {
-        const fg = parseRgb(getComputedStyle(element).color);
-        const bg = backdropOf(element);
+        let contrast: number;
+        if (element instanceof SVGTextElement) {
+          contrast = svgTextMeasurement(element, canvasColor()).ratio;
+        } else {
+          const fg = parseRgb(getComputedStyle(element).color);
+          const bg = backdropOf(element);
+          contrast = ratio(over(fg, bg), bg);
+        }
         return {
-          ratio: ratio(over(fg, bg), bg),
+          ratio: contrast,
           text: element.textContent.trim().slice(0, 30),
           part: element.getAttribute('part') ?? element.localName,
         };
@@ -622,6 +629,35 @@ describe('bare-page coherence without the page contract [dark system preference]
           userAgentPaint(),
           'the page itself — canvas and native controls — is painted in the dark scheme too',
         ).toBe(dark);
+      },
+      'dark',
+    );
+  });
+
+  it('S13 measures visible Process labels against the SVG box behind them', async () => {
+    await withBarePreferences(
+      'ki-scene-process',
+      (wrapper) => {
+        const box = wrapper
+          .querySelector('ki-scene-process')
+          ?.shadowRoot?.querySelector<SVGGElement>('[part="b0"]');
+        const face = box?.querySelector('rect');
+        const label = box?.querySelector('text');
+        if (!box || !face || !label) throw new Error('Missing the first Process box and label');
+
+        expect(label.textContent).toBe('Code');
+        expect(getComputedStyle(box).opacity).toBe('1');
+        expect(illegibleStrings(wrapper)).toEqual([]);
+
+        // Keep CSS color legible against the stage. Only the SVG ink and box
+        // fill now match, so an audit of color or the stage alone misses it.
+        label.style.color = 'white';
+        label.style.fill = 'yellow';
+        face.style.fill = 'yellow';
+        expect(illegibleStrings(wrapper)).toContain('text "Code" at 1.00:1');
+
+        box.style.opacity = '0';
+        expect(illegibleStrings(wrapper)).toEqual([]);
       },
       'dark',
     );

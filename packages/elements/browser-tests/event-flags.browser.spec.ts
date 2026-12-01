@@ -12,6 +12,7 @@
 // other test triggers one event through its public interaction and reads the
 // event a listener actually receives.
 import tokensCss from '@kimen/tokens/css?raw';
+import animationDocs from 'virtual:kimen-animation-docs';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
@@ -242,6 +243,30 @@ async function conversationOption(name: string): Promise<void> {
 }
 
 const emitters: readonly EventCase[] = [
+  {
+    tag: 'ki-scene-process',
+    type: 'ki-step',
+    flags: notice,
+    trigger: async () => {
+      await mount(fixtureFor('ki-scene-process').gallery.html);
+      await button('Step 2').click();
+    },
+  },
+  {
+    tag: 'ki-scene-process',
+    type: 'ki-end',
+    flags: notice,
+    trigger: async () => {
+      await mount(fixtureFor('ki-scene-process').gallery.html);
+      const scene = element('ki-scene-process') as HTMLElement & {
+        seek(seconds: number): Promise<void>;
+      };
+      scene.style.setProperty('--ki-scene-hold', '0');
+      const timeline = inShadow(scene, '[part="timeline"]', HTMLInputElement);
+      await scene.seek(Number(timeline.max));
+      await button('Play').click();
+    },
+  },
   {
     tag: 'ki-checkpoint',
     type: 'ki-restore',
@@ -1585,7 +1610,7 @@ const flagsOf = (event: Event): Flags => ({
 });
 
 it('pins every event emitter docs-json records, with the flags it records', () => {
-  const documented = docs.components.flatMap((component) =>
+  const documented = [...docs.components, ...animationDocs.components].flatMap((component) =>
     component.events.map((event) => ({
       key: `${component.tag} ${event.event}`,
       flags: { bubbles: event.bubbles, composed: event.composed, cancelable: event.cancelable },

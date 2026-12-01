@@ -7,6 +7,7 @@ const inventoryModule = new URL('../../../scripts/lib/component-inventory.mjs', 
   .href;
 const registrations = 'virtual:kimen-component-registrations';
 const fixtures = 'virtual:kimen-component-fixtures';
+const animationDocs = 'virtual:kimen-animation-docs';
 
 /** Emit static per-component imports for the browser gate and the docs demos. */
 export function componentRegistrationPlugin({
@@ -18,10 +19,16 @@ export function componentRegistrationPlugin({
     name: 'kimen-component-registration',
     /** @param {string} id */
     resolveId(id) {
+      if (includeAnimation && id === animationDocs) return `\0${id}`;
       return id === registrations || id === fixtures ? `\0${id}` : null;
     },
     /** @param {string} id */
     async load(id) {
+      if (id === `\0${animationDocs}`) {
+        // Keep this test-only import out of the Nx package build graph.
+        const path = resolve(workspaceRoot, 'packages/animation/generated/docs.json');
+        return `export { default } from ${JSON.stringify(path)};`;
+      }
       if (id !== `\0${registrations}` && id !== `\0${fixtures}`) return null;
 
       // The mutation config also loads this plugin from a CommonJS bundle.

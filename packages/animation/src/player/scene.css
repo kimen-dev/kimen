@@ -100,6 +100,7 @@
   min-block-size: var(--ki-density-target-min);
   max-inline-size: 100%;
   accent-color: var(--ki-outline-primary-high-em);
+  font: inherit;
 }
 
 .error {
