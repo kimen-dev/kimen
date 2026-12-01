@@ -134,3 +134,78 @@ it('S20 agrees with JSON Schema for optional lists inside an optional object', (
     }),
   ).toThrow('required list');
 });
+
+it('reports malformed quantities, arithmetic and year-order rules together', () => {
+  const descriptor = {
+    ...causalChain,
+    rules: [
+      {
+        kind: 'percentage-total',
+        path: 'shares',
+        field: 'share',
+        code: 'share-total',
+        message: 'must sum to 100%',
+      },
+      {
+        kind: 'waterfall-total',
+        path: 'bars',
+        field: 'value',
+        code: 'end-total',
+        message: 'must balance',
+      },
+      {
+        kind: 'increasing-years',
+        path: 'years',
+        code: 'year-order',
+        message: 'must be strictly increasing',
+      },
+    ],
+    fields: {
+      shares: {
+        kind: 'list',
+        min: 2,
+        max: 5,
+        item: { kind: 'object', fields: { share: { kind: 'text', required: true } } },
+      },
+      bars: {
+        kind: 'list',
+        min: 3,
+        max: 6,
+        item: { kind: 'object', fields: { value: { kind: 'text', required: true } } },
+      },
+      years: { kind: 'list', min: 2, max: 6, item: { kind: 'text' } },
+    },
+    parts: [],
+    schedule: { profile: causalChain.schedule.profiles[2] },
+  } satisfies SceneDescriptor;
+  const input = {
+    type: descriptor.id,
+    data: {
+      shares: [{ share: '0%' }, { share: '99.9%' }],
+      bars: [{ value: '0.1' }, { value: '0.2' }, { value: '0.31' }],
+      years: ['1999', '1998', 'later'],
+    },
+    say: [],
+  };
+  expect(validateScene(descriptor, input).issues.map(({ code, path }) => [code, path])).toEqual([
+    ['percentage', 'data.shares[0].share'],
+    ['share-total', 'data.shares'],
+    ['signed-value', 'data.bars[1].value'],
+    ['end-total', 'data.bars[2].value'],
+    ['year-order', 'data.years[1]'],
+    ['year', 'data.years[2]'],
+    ['caption-count', 'say'],
+  ]);
+  expect(
+    validateScene(descriptor, {
+      ...input,
+      data: {
+        shares: [{ share: '0.1%' }, { share: '99.9%' }],
+        bars: [{ value: '0.1' }, { value: '+0.2' }, { value: '0.3' }],
+        years: ['-1', '0'],
+      },
+      say: ['First', 'Second'],
+    }).ok,
+  ).toBe(true);
+  expect(sceneSchema(descriptor)['$comment']).toContain('share-total: data.shares');
+});

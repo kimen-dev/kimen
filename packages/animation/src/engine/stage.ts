@@ -66,12 +66,15 @@ export interface BoxOptions extends PositionOptions {
   label?: string;
   note?: string;
   radius?: number;
+  labelSize?: number;
 }
 
 export interface LineOptions extends ElementOptions {
   d: string;
   arrow?: boolean;
   weight?: number;
+  dashed?: boolean;
+  ink?: 'connector' | 'mark';
 }
 
 export interface TextOptions extends PositionOptions {
@@ -82,6 +85,8 @@ export interface TextOptions extends PositionOptions {
   weight?: number;
   lines?: number;
   words?: boolean;
+  anchor?: 'start' | 'middle' | 'end';
+  font?: 'display' | 'mono';
   ink?: 'ink' | 'ink-muted' | 'ink-subtle' | 'on-ink';
 }
 
@@ -268,7 +273,7 @@ export class Stage<Data = unknown> {
       Math.min(size, (size * maxHeight) / heightFor(text, size, weight));
     const labelSize = fitSize(
       label ?? '',
-      this.#options.labelSize ?? 16,
+      options.labelSize ?? this.#options.labelSize ?? 16,
       labelWeight,
       note ? usable * 0.75 : height - 12,
     );
@@ -442,7 +447,11 @@ export class Stage<Data = unknown> {
   line(options: LineOptions): void {
     this.#checkId(options.id);
     const owner = options.arrow ? this.#node(this.#layer, 'g') : this.#layer;
-    const path = this.#node(owner, 'path', { d: options.d, pathLength: 1, fill: 'none' });
+    const path = this.#node(owner, 'path', {
+      d: options.d,
+      fill: 'none',
+      ...(options.dashed ? {} : { pathLength: 1 }),
+    });
     this.#paths.set(options.id, path);
     const markerId = `${this.#idPrefix}-${options.id}`;
     const marker = options.arrow
@@ -458,17 +467,19 @@ export class Stage<Data = unknown> {
       : undefined;
     const head = marker ? this.#node(marker, 'path', { d: 'M0 0L10 5L0 10z' }) : undefined;
     path.style.strokeWidth = `calc(var(--_scene-stroke-connector) * ${String((options.weight ?? 1.5) / 1.5)})`;
-    path.style.strokeDasharray = '1 1';
+    const dash = 'calc(var(--_scene-stroke-connector) * 3.3333333333)';
+    path.style.strokeDasharray = options.dashed ? `${dash} ${dash}` : '1 1';
     path.style.strokeLinecap = 'round';
     path.style.strokeLinejoin = 'round';
     this.#register(
       marker ? owner : path,
       { ...options, hidden: false },
       (frame) => {
-        const color = tonePaint('connector', 'strong', frame);
+        const color = tonePaint(options.ink ?? 'connector', 'strong', frame);
         path.style.stroke = color;
         if (head) head.style.fill = color;
-        path.style.strokeDashoffset = String(1 - frame.draw);
+        if (options.dashed) path.style.strokeOpacity = String(frame.draw);
+        else path.style.strokeDashoffset = String(1 - frame.draw);
         if (marker && frame.draw > 0.96) path.setAttribute('marker-end', `url(#${markerId})`);
         else path.removeAttribute('marker-end');
       },
@@ -487,10 +498,10 @@ export class Stage<Data = unknown> {
   }
 
   /** Register the travelling marker. */
-  token(options: ElementOptions): void {
+  token(options: ElementOptions & { ink?: 'mark' | 'accent' }): void {
     this.#checkId(options.id);
     const group = this.#node(this.#layer, 'g');
-    this.#node(group, 'circle', { r: 8, fill: 'var(--_scene-accent)' });
+    this.#node(group, 'circle', { r: 8, fill: `var(--_scene-${options.ink ?? 'accent'})` });
     this.#register(
       group,
       { ...options, hidden: true },
@@ -543,10 +554,36 @@ export class Stage<Data = unknown> {
   }
 
   /** Register a mark sized as a rectangle. Its numeric attributes can morph. */
-  rect(options: PositionOptions & { width: number; height: number; radius?: number }): void {
+  rect(
+    options: PositionOptions & {
+      width: number;
+      height: number;
+      radius?: number;
+      markRadius?: number;
+      origin?: 'left' | 'top' | 'bottom';
+      ink?:
+        | 'mark'
+        | 'series-1'
+        | 'series-2'
+        | 'series-3'
+        | 'series-4'
+        | 'accent'
+        | 'positive'
+        | 'negative'
+        | 'node-muted';
+    },
+  ): void {
     this.#checkId(options.id);
     const { x, y, width, height, radius = 0 } = options;
     const rect = this.#node(this.#layer, 'rect', { x, y, width, height, rx: radius });
+    if (options.markRadius !== undefined)
+      rect.style.setProperty(
+        'rx',
+        `calc(var(--ki-scene-radius-mark, var(--ki-radius-xs)) * ${String(options.markRadius)})`,
+      );
+    const ox = options.origin === 'left' ? x : x + width / 2;
+    const oy =
+      options.origin === 'top' ? y : options.origin === 'bottom' ? y + height : y + height / 2;
     this.#register(
       rect,
       options,
@@ -556,9 +593,9 @@ export class Stage<Data = unknown> {
           if (value === undefined) rect.removeAttribute(key);
           else rect.setAttribute(key, String(value));
         }
-        rect.style.fill = tonePaint('mark', 'strong', frame);
+        rect.style.fill = tonePaint(options.ink ?? 'mark', 'strong', frame);
       },
-      [x + width / 2, y + height / 2],
+      [ox, oy],
       { attributes: { x, y, width, height, rx: radius } },
       'mark',
     );
@@ -623,6 +660,10 @@ export class Stage<Data = unknown> {
       size: number;
       percent?: boolean;
       template?: string;
+      width?: number;
+      weight?: number;
+      font?: TextOptions['font'];
+      ink?: TextOptions['ink'];
     },
   ): void {
     this.#checkId(options.id);
@@ -630,22 +671,40 @@ export class Stage<Data = unknown> {
       maximumFractionDigits: 0,
       style: options.percent ? 'percent' : 'decimal',
     });
+    const size = options.size * this.#options.fontScale;
+    const weight = options.weight ?? this.#options.labelWeight ?? 600;
     const text = this.#node(this.#layer, 'text', {
       x: options.x,
       y: options.y,
       'text-anchor': 'middle',
-      'font-size': options.size * this.#options.fontScale,
+      'font-size': size,
+      ...(options.weight === undefined ? {} : { 'font-weight': weight }),
     });
+    this.#textFont(text, options.font);
     this.#register(
       text,
       options,
       (frame) => {
         const display = format.format(Math.round(frame.number) / (options.percent ? 100 : 1));
-        text.textContent = options.template?.replace('{n}', display) ?? display;
-        text.style.fill = tonePaint('ink', 'text', frame);
+        const line = options.template?.replaceAll('{n}', display) ?? display;
+        if (text.textContent !== line) {
+          text.textContent = line;
+          if (options.width !== undefined) {
+            text.removeAttribute('textLength');
+            const width = text.isConnected
+              ? text.getComputedTextLength()
+              : this.#options.measureText(line, size, weight).width;
+            if (width > options.width) {
+              text.setAttribute('textLength', String(options.width));
+              text.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+            }
+          }
+        }
+        text.style.fill = tonePaint(options.ink ?? 'ink', 'text', frame);
       },
       [options.x, options.y],
       { number: options.value },
+      'text',
     );
   }
 
@@ -805,11 +864,11 @@ export class Stage<Data = unknown> {
   }
 
   /** Grow from the authored element center. */
-  grow(t: number, targets: Target, options: Timed = {}): this {
+  grow(t: number, targets: Target, options: Timed & { axis?: 'x' | 'y' } = {}): this {
     return this.#op(t, targets, options, 0.55, (frame, p) => {
       frame.opacity = mix(frame.opacity, 1, p);
-      frame.scaleX *= p;
-      frame.scaleY *= p;
+      if (options.axis !== 'y') frame.scaleX *= p;
+      if (options.axis !== 'x') frame.scaleY *= p;
     });
   }
 
@@ -1194,21 +1253,40 @@ export class Stage<Data = unknown> {
       this.#options.locale,
       measure,
     );
+    const direction = this.#options.direction ?? 'ltr';
+    let anchor = options.anchor ?? 'middle';
+    if (direction === 'rtl' && anchor !== 'middle') anchor = anchor === 'start' ? 'end' : 'start';
     if (lines.join(' ') !== options.text) this.#node(parent, 'title').textContent = options.text;
     return lines.map((line, index) => {
       const offset = (index - (endAtBaseline ? lines.length - 1 : 0)) * lineHeight;
       const element = this.#node(parent, 'text', {
         x: options.x,
         y: options.y + offset,
-        'text-anchor': 'middle',
-        direction: this.#options.direction ?? 'ltr',
+        'text-anchor': anchor,
+        direction,
         'font-size': size,
         'font-weight': weight,
       });
+      this.#textFont(element, options.font);
+      if (options.font && element.isConnected) {
+        element.textContent = line;
+        if (element.getComputedTextLength() > options.width) {
+          element.setAttribute('textLength', String(options.width));
+          element.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+        }
+      }
       element.style.fill = `var(--_scene-${options.ink ?? 'ink'})`;
       element.textContent = line;
       return element;
     });
+  }
+
+  #textFont(element: SVGTextElement, family?: TextOptions['font']): void {
+    if (family === 'display')
+      element.style.fontFamily =
+        'var(--ki-scene-font-display, var(--ki-typography-family-display))';
+    if (family === 'mono')
+      element.style.fontFamily = 'var(--ki-scene-font-mono, var(--ki-typography-family-mono))';
   }
 
   #node<Tag extends keyof SVGElementTagNameMap>(

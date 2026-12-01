@@ -37,12 +37,13 @@ export type SceneFields = Readonly<Record<string, SceneField>>;
 
 export type SceneRule = {
   readonly path: string;
-  readonly source: string;
   readonly code: string;
   readonly message: string;
 } & (
-  | { readonly kind: 'list-length-offset'; readonly offset: number }
-  | { readonly kind: 'word-index' }
+  | { readonly kind: 'list-length-offset'; readonly source: string; readonly offset: number }
+  | { readonly kind: 'word-index'; readonly source: string }
+  | { readonly kind: 'percentage-total' | 'waterfall-total'; readonly field: string }
+  | { readonly kind: 'increasing-years'; readonly field?: string }
 );
 
 /** Serializable description of a scene that is safe to consume without the SVG engine. */
@@ -174,14 +175,23 @@ export function assertSceneDescriptor(descriptor: SceneDescriptor): void {
     }
   }
   for (const rule of descriptor.rules ?? []) {
-    const source = fieldAt(descriptor.fields, rule.source);
     const target = fieldAt(descriptor.fields, rule.path);
-    if (
-      rule.kind === 'list-length-offset'
-        ? source?.kind !== 'list' || target?.kind !== 'list' || !Number.isInteger(rule.offset)
-        : source?.kind !== 'text' || target?.kind !== 'integer'
-    ) {
-      throw new Error(`Invalid operands for ${rule.code}`);
+    const source = 'source' in rule ? fieldAt(descriptor.fields, rule.source) : undefined;
+    if (rule.kind === 'list-length-offset') {
+      if (source?.kind === 'list' && target?.kind === 'list' && Number.isInteger(rule.offset))
+        continue;
+    } else if (rule.kind === 'word-index') {
+      if (source?.kind === 'text' && target?.kind === 'integer') continue;
+    } else if (target?.kind === 'list') {
+      const field = rule.field;
+      const item =
+        field === undefined
+          ? target.item
+          : target.item.kind === 'object'
+            ? fieldAt(target.item.fields, field)
+            : undefined;
+      if (item?.kind === 'text') continue;
     }
+    throw new Error(`Invalid operands for ${rule.code}`);
   }
 }
