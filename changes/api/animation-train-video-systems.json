@@ -1,0 +1,17 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/animation": null
+  },
+  "deltas": {
+    "/packages/@kimen~1animation/modules/./symbols/LineOptions": "4d31fa7c5abe57bb10d6fefd29f8eb2478e62eadab75f4afafbe935e4dc81d98",
+    "/packages/@kimen~1animation/modules/./symbols/MarkFill": "182ed4780c0640091d74c6ef4b3074cb696cd0a73b65a585e42b05712a5053a2",
+    "/packages/@kimen~1animation/modules/./symbols/Stage": "1ebf0bfb875d81427b23c6610bfadbcad599a5e3c4a32be1f7b403aba3106287"
+  },
+  "packages": [
+    "@kimen/animation"
+  ],
+  "reason": "Add authored-time graphics, word reveal and shared mark roles",
+  "release": "minor",
+  "schemaVersion": 2
+}

@@ -1,0 +1,76 @@
+---
+title: ki-scene-ui-walkthrough
+description: Show a cursor opening a menu item and turning on a setting.
+---
+
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Pick this scene for an illustrative interface interaction. Use screen footage for an exact recording or Process for a procedure without an interface.
+
+Provide three menu labels, two screen headings, the setting and the confirmation. The cursor opens the third menu entry and toggles the setting on the second screen. Supply four narration cues.
+
+<Demo layout="block" code={`<ki-scene-ui-walkthrough autoplay="false" motion="reduced">
+  <script type="application/json">
+    {
+      "type": "ui-walkthrough",
+      "data": {
+        "menu": [
+          "Home",
+          "Projects",
+          "Settings"
+        ],
+        "screens": [
+          "Home",
+          "Settings"
+        ],
+        "setting": "Dark mode",
+        "done": "On"
+      },
+      "say": [
+        "An app: we want to turn on dark mode.",
+        "First, open Settings.",
+        "Then, flip the switch.",
+        "Done: dark mode is on."
+      ]
+    }
+  </script>
+</ki-scene-ui-walkthrough>`} />
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-scene-ui-walkthrough';
+
+defineCustomElement();
+```
+
+```html
+<ki-scene-ui-walkthrough autoplay="false" motion="reduced">
+  <script type="application/json">
+    {
+      "type": "ui-walkthrough",
+      "data": {
+        "menu": [
+          "Home",
+          "Projects",
+          "Settings"
+        ],
+        "screens": [
+          "Home",
+          "Settings"
+        ],
+        "setting": "Dark mode",
+        "done": "On"
+      },
+      "say": [
+        "An app: we want to turn on dark mode.",
+        "First, open Settings.",
+        "Then, flip the switch.",
+        "Done: dark mode is on."
+      ]
+    }
+  </script>
+</ki-scene-ui-walkthrough>
+```
+
+Use `motion="reduced"` for held step ends. Set `--ki-scene-accent` on
+`::part(trk)` to change its paint.

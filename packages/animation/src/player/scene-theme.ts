@@ -81,7 +81,7 @@ export function textMeasurer(svg: SVGSVGElement, direction: 'ltr' | 'rtl'): Meas
     node.setAttribute('font-weight', String(weight));
     node.setAttribute('direction', direction);
     node.setAttribute('visibility', 'hidden');
-    if (family) node.style.fontFamily = sceneFont(family);
+    if (family && family !== 'body') node.style.fontFamily = sceneFont(family);
     node.textContent = value;
     svg.append(node);
     try {

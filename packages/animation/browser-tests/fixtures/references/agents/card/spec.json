@@ -1,0 +1,14 @@
+{
+  "type": "agents",
+  "data": {
+    "chart": "Infected at once",
+    "legend": ["Healthy", "Infected", "Recovered"],
+    "note": "Sample simulation"
+  },
+  "say": [
+    "Fifty people move at random.",
+    "One gets infected...",
+    "...every contact passes it on and the curve shoots up...",
+    "...until few people are left to infect."
+  ]
+}

@@ -1,0 +1,786 @@
+{
+  "component": {
+    "attributes": {
+      "autoplay": {
+        "default": "true",
+        "deprecatedSince": null,
+        "description": "Start playing on initial valid input.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "controls": {
+        "default": "true",
+        "deprecatedSince": null,
+        "description": "Show the controls and enable pointer play on the stage.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "controls-label": {
+        "default": "'Playback controls'",
+        "deprecatedSince": null,
+        "description": "Name of the playback controls group.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "error-label": {
+        "default": "'Unable to display scene'",
+        "deprecatedSince": null,
+        "description": "Heading of the invalid input alert.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "locale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Locale for formatting and word segmentation.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "loop": {
+        "default": "true",
+        "deprecatedSince": null,
+        "description": "Repeat playback after the final hold.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "missing-spec-label": {
+        "default": "'Supply one scene spec.'",
+        "deprecatedSince": null,
+        "description": "Instruction displayed when no single spec is supplied.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "motion": {
+        "default": "'auto'",
+        "deprecatedSince": null,
+        "description": "Use continuous frames, step ends or the user’s motion preference.",
+        "replacement": null,
+        "required": false,
+        "type": "\"auto\" | \"full\" | \"reduced\""
+      },
+      "next-label": {
+        "default": "'Next step'",
+        "deprecatedSince": null,
+        "description": "Label of the next step control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "pause-label": {
+        "default": "'Pause'",
+        "deprecatedSince": null,
+        "description": "Label of the pause control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "play-label": {
+        "default": "'Play'",
+        "deprecatedSince": null,
+        "description": "Label of the play control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "previous-label": {
+        "default": "'Previous step'",
+        "deprecatedSince": null,
+        "description": "Label of the previous step control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "spec": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Serialized scene spec. Takes precedence over a direct application/json script.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "stage-label": {
+        "default": "definition.descriptor.name",
+        "deprecatedSince": null,
+        "description": "Accessible name of the stage.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "step-label": {
+        "default": "'Step {step}'",
+        "deprecatedSince": null,
+        "description": "Label of each step, with a {step} placeholder.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "steps-label": {
+        "default": "'Steps'",
+        "deprecatedSince": null,
+        "description": "Name of the step selection group.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "timeline-label": {
+        "default": "'Timeline'",
+        "deprecatedSince": null,
+        "description": "Label of the timeline control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "cssProperties": {
+      "--ki-scene-accent": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene accent.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-accent-soft": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene accent soft.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-accent-text": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene accent text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene border.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-connector": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene connector.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-detail-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene detail size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-dim": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene dim.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-easing": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene easing.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-font-body": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene font body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-font-display": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene font display.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-font-mono": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene font mono.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-font-scale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene font scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-hold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene hold.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-ink": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-ink-muted": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene ink muted.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-ink-subtle": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene ink subtle.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-label-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene label size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-label-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene label weight.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-mark": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene mark.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-negative": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene negative.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-negative-soft": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene negative soft.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-negative-text": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene negative text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-node": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene node.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-node-muted": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene node muted.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-note-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene note weight.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-on-accent": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene on accent.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-on-ink": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ink on solid scene marks, resolved from the painted part’s local scene surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-positive": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene positive.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-positive-soft": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene positive soft.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-positive-text": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene positive text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-radius-mark": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene radius mark.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-rise": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene rise.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-series-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene series 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-series-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene series 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-series-3": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene series 3.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-series-4": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene series 4.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-stroke": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene stroke.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-stroke-connector": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene stroke connector.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-stroke-emphasis": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene stroke emphasis.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-surface": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-tempo": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene tempo.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-transition": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene transition.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "description": "Presents a token-themed, narrated scene.",
+    "events": {
+      "ki-end": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Reports completion after the final hold.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<void>"
+      },
+      "ki-step": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Reports the entered step and its supplied narration.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ index: number; say: string }>"
+      }
+    },
+    "methods": {
+      "goToStep": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Play the selected zero-based step and pause at its end.",
+        "parameters": [
+          {
+            "default": null,
+            "name": "index",
+            "optional": false,
+            "rest": false,
+            "type": "number"
+          }
+        ],
+        "replacement": null,
+        "required": false,
+        "signature": "goToStep(index: number) => Promise<void>",
+        "type": "Promise<void>"
+      },
+      "pause": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pause playback at its current position.",
+        "parameters": [],
+        "replacement": null,
+        "required": false,
+        "signature": "pause() => Promise<void>",
+        "type": "Promise<void>"
+      },
+      "play": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resume playback or restart after completion.",
+        "parameters": [],
+        "replacement": null,
+        "required": false,
+        "signature": "play() => Promise<void>",
+        "type": "Promise<void>"
+      },
+      "seek": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Display a time in authored seconds and keep the current play intent.",
+        "parameters": [
+          {
+            "default": null,
+            "name": "seconds",
+            "optional": false,
+            "rest": false,
+            "type": "number"
+          }
+        ],
+        "replacement": null,
+        "required": false,
+        "signature": "seek(seconds: number) => Promise<void>",
+        "type": "Promise<void>"
+      }
+    },
+    "parts": {
+      "balls": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part balls.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "bell": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part bell.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "caption": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part caption.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "controls": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part controls.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "pegs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part pegs.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "stage": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part stage.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "timeline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part timeline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    },
+    "properties": {
+      "autoplay": {
+        "default": "true",
+        "deprecatedSince": null,
+        "description": "Start playing on initial valid input.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "controls": {
+        "default": "true",
+        "deprecatedSince": null,
+        "description": "Show the controls and enable pointer play on the stage.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "controlsLabel": {
+        "default": "'Playback controls'",
+        "deprecatedSince": null,
+        "description": "Name of the playback controls group.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "errorLabel": {
+        "default": "'Unable to display scene'",
+        "deprecatedSince": null,
+        "description": "Heading of the invalid input alert.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "locale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Locale for formatting and word segmentation.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "loop": {
+        "default": "true",
+        "deprecatedSince": null,
+        "description": "Repeat playback after the final hold.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
+      "missingSpecLabel": {
+        "default": "'Supply one scene spec.'",
+        "deprecatedSince": null,
+        "description": "Instruction displayed when no single spec is supplied.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "motion": {
+        "default": "'auto'",
+        "deprecatedSince": null,
+        "description": "Use continuous frames, step ends or the user’s motion preference.",
+        "replacement": null,
+        "required": false,
+        "type": "\"auto\" | \"full\" | \"reduced\""
+      },
+      "nextLabel": {
+        "default": "'Next step'",
+        "deprecatedSince": null,
+        "description": "Label of the next step control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "pauseLabel": {
+        "default": "'Pause'",
+        "deprecatedSince": null,
+        "description": "Label of the pause control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "playLabel": {
+        "default": "'Play'",
+        "deprecatedSince": null,
+        "description": "Label of the play control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "previousLabel": {
+        "default": "'Previous step'",
+        "deprecatedSince": null,
+        "description": "Label of the previous step control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "spec": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Serialized scene spec. Takes precedence over a direct application/json script.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "stageLabel": {
+        "default": "definition.descriptor.name",
+        "deprecatedSince": null,
+        "description": "Accessible name of the stage.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "stepLabel": {
+        "default": "'Step {step}'",
+        "deprecatedSince": null,
+        "description": "Label of each step, with a {step} placeholder.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "stepsLabel": {
+        "default": "'Steps'",
+        "deprecatedSince": null,
+        "description": "Name of the step selection group.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "timelineLabel": {
+        "default": "'Timeline'",
+        "deprecatedSince": null,
+        "description": "Label of the timeline control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      }
+    },
+    "slots": {}
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-scene-sampling.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-scene-sampling.d.ts",
+    "symbols": {
+      "KiSceneSampling": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiSceneSampling extends Components.KiSceneSampling, HTMLElement {\n}\nexport const KiSceneSampling: {\n    prototype: KiSceneSampling;\n    new (): KiSceneSampling;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-scene-sampling.js"
+  }
+}

@@ -72,6 +72,21 @@ export type SeriesInk = 'series-1' | 'series-2' | 'series-3' | 'series-4';
 export type TextInk = 'ink' | 'ink-muted' | 'ink-subtle' | 'on-ink' | 'accent-text';
 export type TextAnchor = 'start' | 'middle' | 'end';
 
+/** Semantic fill roles accepted by filled scene marks. */
+export type MarkFill =
+  | 'accent'
+  | 'accent-soft'
+  | 'border'
+  | 'connector'
+  | 'ink'
+  | 'mark'
+  | 'negative'
+  | 'node'
+  | 'node-muted'
+  | 'surface'
+  | 'positive'
+  | SeriesInk;
+
 export interface BoxOptions extends PositionOptions {
   width: number;
   height: number;
@@ -90,7 +105,7 @@ export interface LineOptions extends ElementOptions {
   d: string;
   arrow?: boolean;
   weight?: number;
-  ink?: 'connector' | 'mark' | SeriesInk;
+  ink?: 'connector' | 'accent' | 'mark' | SeriesInk;
   cap?: 'butt' | 'round';
   dashed?: boolean;
   fixedStroke?: boolean;
@@ -220,11 +235,13 @@ export class Stage<Data = unknown> {
   readonly #elements = new Map<string, SVGGraphicsElement>();
   readonly #clips = new Map<string, { rect: SVGRectElement; width: number }>();
   readonly #words = new Map<string, Map<number, SVGTSpanElement[]>>();
+  readonly #prepareWrite = new Map<string, () => void>();
   readonly #operations: Operation<FrameState>[] = [];
   #description?: { element: SVGDescElement; start: number; text: string };
   #layer: SVGGElement;
   #counterObserver?: ResizeObserver;
   readonly #counterFits = new Map<Element, () => void>();
+  #seconds = 0;
 
   constructor(
     svg: SVGSVGElement,
@@ -261,15 +278,15 @@ export class Stage<Data = unknown> {
   /** Paint a frame synchronously. Two samples at one time have the same paint. */
   render(seconds: number): void {
     if (!Number.isFinite(seconds)) throw new RangeError('Frame time must be finite');
-    const time = Math.min(this.duration, Math.max(0, seconds));
-    const frame = evaluateFrame(this.#bases, this.#operations, time);
+    this.#seconds = Math.min(this.duration, Math.max(0, seconds));
+    const frame = evaluateFrame(this.#bases, this.#operations, this.#seconds);
     for (const [id, painter] of this.#painters) {
       const state = frame[id];
       if (state) painter(state);
     }
     if (this.#description) {
       const { element, start, text } = this.#description;
-      const value = time >= start ? text : '';
+      const value = this.#seconds >= start ? text : '';
       if (element.textContent !== value) element.textContent = value;
     }
   }
@@ -408,36 +425,82 @@ export class Stage<Data = unknown> {
     const group = this.#node(this.#layer, 'g');
     const rows = this.#text(group, options);
     const spans = new Map<number, SVGTSpanElement[]>();
+    const reveal: SVGTSpanElement[][] = [];
     const words = options.words
       ? Array.from(
           new Intl.Segmenter(this.#options.locale, { granularity: 'word' }).segment(options.text),
         ).filter(({ isWordLike }) => isWordLike)
       : [];
+    const units =
+      options.words && words.length === 0
+        ? Array.from(
+            new Intl.Segmenter(this.#options.locale, { granularity: 'grapheme' }).segment(
+              options.text,
+            ),
+          ).filter(({ segment }) => segment.trim())
+        : words;
     if (options.words) {
-      let offset = 0;
-      for (const row of rows) {
-        const rendered = row.textContent || '';
-        const visible = rendered.endsWith('…') ? rendered.slice(0, -1) : rendered;
-        const start = options.text.indexOf(visible, offset);
-        if (start < 0 || !visible) continue;
-        const end = start + visible.length;
-        offset = end;
-        row.textContent = '';
-        let cursor = start;
-        words.forEach(({ index, segment }, word) => {
-          const left = Math.max(start, index);
-          const right = Math.min(end, index + segment.length);
-          if (left >= right) return;
-          row.append(options.text.slice(cursor, left));
-          const span = this.#node(row, 'tspan');
-          span.textContent = options.text.slice(left, right);
-          const fragments = spans.get(word) ?? [];
-          fragments.push(span);
-          spans.set(word, fragments);
-          cursor = right;
-        });
-        row.append(options.text.slice(cursor, end) + rendered.slice(visible.length));
-      }
+      const fitted = rows.map((row) => row.textContent);
+      const segment = (animated: boolean) => {
+        spans.clear();
+        let offset = 0;
+        for (const [index, row] of rows.entries()) {
+          const rendered = fitted[index] ?? '';
+          const visible =
+            rendered.endsWith('…') && !options.text.startsWith(rendered, offset)
+              ? rendered.slice(0, -1)
+              : rendered;
+          const start = options.text.indexOf(visible, offset);
+          if (start < 0 || units.length === 0) continue;
+          const end = start + visible.length;
+          offset = end;
+          row.replaceChildren();
+          let cursor = start;
+          let previous = 0;
+          const addSpan = (value: string, unit: number) => {
+            const span = this.#node(row, 'tspan');
+            span.textContent = value;
+            if (animated) (reveal[unit] ??= []).push(span);
+            return span;
+          };
+          const addGap = (gap: string, next: number) => {
+            if (!animated) {
+              row.append(gap);
+              return;
+            }
+            let unit = previous;
+            for (const fragment of gap.split(/(\s+)/u)) {
+              if (!fragment) continue;
+              if (fragment.trim()) addSpan(fragment, unit);
+              else {
+                row.append(fragment);
+                unit = next;
+              }
+            }
+          };
+          units.forEach(({ index, segment }, unit) => {
+            const left = Math.max(start, index);
+            const right = Math.min(end, index + segment.length);
+            if (left >= right) return;
+            if (cursor === start) previous = unit;
+            addGap(options.text.slice(cursor, left), unit);
+            const span = addSpan(options.text.slice(left, right), unit);
+            if (words.length > 0) {
+              const fragments = spans.get(unit) ?? [];
+              fragments.push(span);
+              spans.set(unit, fragments);
+            }
+            cursor = right;
+            previous = unit;
+          });
+          addGap(options.text.slice(cursor, end) + rendered.slice(visible.length), previous);
+        }
+      };
+      // Keep plain punctuation beside the measured word spans until a write cue needs it.
+      if (words.length > 0) segment(false);
+      this.#prepareWrite.set(options.id, () => {
+        segment(true);
+      });
       this.#words.set(options.id, spans);
     }
     this.#register(
@@ -449,10 +512,13 @@ export class Stage<Data = unknown> {
           ? paintMix(ink, 'on-accent', frame.emphasis)
           : tonePaint(ink, 'text', frame);
         for (const row of rows) row.style.fill = paint;
+        reveal.forEach((fragments, index) => {
+          const opacity = String(Math.max(0, Math.min(1, frame.words - index)));
+          for (const span of fragments) span.setAttribute('opacity', opacity);
+        });
         spans.forEach((fragments, index) => {
           const emphasis = frame.wordEmphasis?.[index] ?? 0;
           for (const span of fragments) {
-            span.setAttribute('opacity', String(Math.max(0, Math.min(1, frame.words - index))));
             if (emphasis > 0)
               span.setAttribute('fill', paintMix(options.ink ?? 'ink', 'accent-text', emphasis));
             else span.removeAttribute('fill');
@@ -460,7 +526,7 @@ export class Stage<Data = unknown> {
         });
       },
       [options.x, options.y],
-      { words: words.length },
+      { words: units.length },
       'text',
     );
   }
@@ -607,7 +673,7 @@ export class Stage<Data = unknown> {
   }
 
   /** Register a filled mark. */
-  dot(options: PositionOptions & { radius?: number }): void {
+  dot(options: PositionOptions & { radius?: number; ink?: MarkFill }): void {
     this.#checkId(options.id);
     const circle = this.#node(this.#layer, 'circle', {
       cx: options.x,
@@ -618,7 +684,7 @@ export class Stage<Data = unknown> {
       circle,
       options,
       (frame) => {
-        circle.style.fill = tonePaint('mark', 'strong', frame);
+        circle.style.fill = tonePaint(options.ink ?? 'mark', 'strong', frame);
       },
       [options.x, options.y],
       undefined,
@@ -630,7 +696,7 @@ export class Stage<Data = unknown> {
   shape(
     options: PositionOptions & {
       d: string;
-      ink?: 'mark' | 'connector' | 'node' | 'node-muted' | SeriesInk;
+      ink?: MarkFill;
       outline?: boolean;
       fixedStroke?: boolean;
       accent?: boolean;
@@ -673,7 +739,8 @@ export class Stage<Data = unknown> {
       height: number;
       radius?: number;
       origin?: 'left' | 'top' | 'bottom';
-      ink?: 'mark' | 'accent' | 'positive' | 'negative' | 'node-muted' | 'border' | SeriesInk;
+      ink?: MarkFill;
+      emphasis?: 'strong' | 'soft';
     },
   ): void {
     this.#checkId(options.id);
@@ -697,7 +764,7 @@ export class Stage<Data = unknown> {
         if (frameRadius)
           rect.style.rx = `calc(var(--ki-scene-radius-mark, var(--ki-radius-xs)) * ${String(frameRadius / 4)})`;
         else rect.style.rx = '';
-        rect.style.fill = tonePaint(options.ink ?? 'mark', 'strong', frame);
+        rect.style.fill = tonePaint(options.ink ?? 'mark', options.emphasis ?? 'strong', frame);
       },
       [ox, oy],
       { attributes: { x, y, width, height, rx: radius } },
@@ -989,7 +1056,11 @@ export class Stage<Data = unknown> {
     id: string,
     graphic: SVGGraphicsElement | ((document: Document) => SVGGraphicsElement),
     base: Partial<FrameState>,
-    paint: (write: (attribute: string, value: string) => void, frame: Readonly<FrameState>) => void,
+    paint: (
+      write: (attribute: string, value: string) => void,
+      frame: Readonly<FrameState>,
+      seconds: number,
+    ) => void,
   ): void {
     this.#checkId(id);
     const node = typeof graphic === 'function' ? graphic(this.#svg.ownerDocument) : graphic;
@@ -998,9 +1069,13 @@ export class Stage<Data = unknown> {
       node,
       { id },
       (frame) => {
-        paint((attribute, value) => {
-          node.setAttribute(attribute, value);
-        }, frame);
+        paint(
+          (attribute, value) => {
+            node.setAttribute(attribute, value);
+          },
+          frame,
+          this.#seconds,
+        );
       },
       [0, 0],
       base,
@@ -1167,6 +1242,8 @@ export class Stage<Data = unknown> {
       const count = this.#bases[id]?.words;
       if (!this.#words.has(id) || count === undefined)
         throw new RangeError(`Scene part "${id}" has no segmented text`);
+      this.#prepareWrite.get(id)?.();
+      this.#prepareWrite.delete(id);
       this.#op(t + index * (options.stagger ?? 0), id, options, 1.2, (frame, p) => {
         frame.words = p * count;
         frame.opacity = 1;
@@ -1618,6 +1695,8 @@ export class Stage<Data = unknown> {
         element.style.strokeLinejoin = 'round';
       }
       element.style.fill = `var(--_scene-${options.ink ?? 'ink'})`;
+      if (options.family && options.family !== 'body')
+        element.style.fontFamily = sceneFont(options.family);
       element.textContent = line;
       return element;
     });

@@ -1,0 +1,13 @@
+{
+  "type": "title-card",
+  "data": {
+    "number": "02",
+    "kicker": "Chapter",
+    "title": ["How it works", "on the inside"]
+  },
+  "say": [
+    "The chapter number comes in...",
+    "...the title writes itself...",
+    "...and a line closes the card."
+  ]
+}

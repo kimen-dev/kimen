@@ -17,3 +17,15 @@ it('shares only the native shadow stylesheet across scene tags', () => {
     ),
   ).toBeUndefined();
 });
+
+it('resolves a second scene to the player’s existing shadow stylesheet module', () => {
+  const resolve = (source: string) => sharedSceneStylesheet(source) ?? source;
+  const first = '../../player/scene.css?tag=ki-scene-process&encapsulation=shadow';
+  const shadow = '../../player/scene.css?tag=ki-scene-sampling&encapsulation=shadow';
+  const scoped = '../../player/scene.css?tag=ki-scene-sampling&encapsulation=scoped';
+  const other = './another.css?tag=ki-scene-sampling&encapsulation=shadow';
+  expect(resolve(shadow)).toBe(first);
+  expect(resolve(first)).toBe(first);
+  expect(resolve(scoped)).toBe(scoped);
+  expect(resolve(other)).toBe(other);
+});

@@ -1,0 +1,60 @@
+---
+title: ki-scene-lower-third
+description: Identify a speaker or a place with a name and a role.
+---
+
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Pick this scene to identify a person or place during an edit. Use Chapter card for a section opener and another scene to explain the subject.
+
+Supply the name, role and four narration cues. A source note is optional. The name enters first, the role follows, and both retract after the reading hold.
+
+<Demo layout="block" code={`<ki-scene-lower-third autoplay="false" motion="reduced">
+  <script type="application/json">
+    {
+      "type": "lower-third",
+      "data": {
+        "name": "Ana Ruiz",
+        "role": "Platform engineer",
+        "note": "Sample name"
+      },
+      "say": [
+        "Someone speaks to camera.",
+        "The lower third comes in: who she is...",
+        "...and what she does.",
+        "It is read, and it goes."
+      ]
+    }
+  </script>
+</ki-scene-lower-third>`} />
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-scene-lower-third';
+
+defineCustomElement();
+```
+
+```html
+<ki-scene-lower-third autoplay="false" motion="reduced">
+  <script type="application/json">
+    {
+      "type": "lower-third",
+      "data": {
+        "name": "Ana Ruiz",
+        "role": "Platform engineer",
+        "note": "Sample name"
+      },
+      "say": [
+        "Someone speaks to camera.",
+        "The lower third comes in: who she is...",
+        "...and what she does.",
+        "It is read, and it goes."
+      ]
+    }
+  </script>
+</ki-scene-lower-third>
+```
+
+Use `motion="reduced"` for held step ends. Set `--ki-scene-node` on
+`::part(nb)` to change its paint.

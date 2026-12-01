@@ -1,0 +1,15 @@
+{
+  "type": "ui-walkthrough",
+  "data": {
+    "menu": ["Home", "Projects", "Settings"],
+    "screens": ["Home", "Settings"],
+    "setting": "Dark mode",
+    "done": "On"
+  },
+  "say": [
+    "An app: we want to turn on dark mode.",
+    "First, open Settings.",
+    "Then, flip the switch.",
+    "Done: dark mode is on."
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "locale": "en",
+  "times": [1.799, 3.399, 6.199, 9.8],
+  "requiredParts": ["sim", "ylab", "lgd0", "lgd1", "lgd2", "lg0", "lg1", "lg2", "note"],
+  "bodyFont": "Instrument Sans",
+  "bodyFontFile": "InstrumentSansVariable.woff2",
+  "productionTimes": [1.799, 3.399, 6.199, 9.2]
+}
