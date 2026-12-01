@@ -4,10 +4,10 @@
 
 ## Public contract
 
-- `render_video` accepts a validated scene or explainer spec, an optional frame override at 24, 25, 30, 50 or 60 fps, optional 16:9 dimensions up to 1920 × 1080, a shipped theme and scheme, and an optional output directory. Default to 1920 × 1080 at 30 fps unless the explainer supplies a frame. Export is bounded to 60 seconds. Render frame `n` at authored time `n / fps`. Write WebM, MP4 when the browser supports H.264, and SRT, and return absolute file paths. Each step's cue covers the interval to the next start, including any outgoing hold or transition. The final cue ends at the timeline end.
-- `render_storyboard` uses one format switch. SVG is the default and works in Node. PNG captures each step end in the browser with the requested Kimen theme and fonts and returns file paths and narration.
-- `validate_custom_scene` accepts JavaScript source declaring one namespaced `defineScene`. A bounded, offline browser job checks duration, strictly ordered steps, narration, rendering, stage text bounds, paint and shape tokens, accent and the completeness of step ends. Errors identify the failing rule or step. Custom source runs only inside the browser job.
-- All browser-backed tools explain how to install the optional Playwright peer or identify a usable local browser. Browser jobs reuse a page for their full timeline. Encoding occurs in the page and the server writes the containers with its own code.
+- `render_video` accepts a validated scene or explainer spec, an optional frame override at 24, 25, 30, 50 or 60 fps, optional 16:9 dimensions up to 1920 × 1080, a shipped theme and scheme, and an optional output directory. Default to 1920 × 1080 at 30 fps unless the explainer supplies a frame. Export is bounded to 60 seconds. Render frame `n` at authored time `n / fps`. Write WebM, MP4 when the browser supports H.264, and SRT, and return absolute file paths. Each step's cue covers the interval to the next start, including any outgoing hold or transition. The final cue and sample durations end at the timeline end, including when it falls between frame boundaries. VP8 is retried when VP9 fails during encoding.
+- `render_storyboard` uses one format switch. SVG is the default and works in Node. Its image root is named by the step narration, with a scene and step fallback for an empty XML name. PNG captures each step end in the browser with the requested Kimen theme and fonts and returns file paths and narration.
+- `validate_custom_scene` accepts JavaScript source declaring one namespaced `defineScene`. A bounded, offline browser job checks duration, strictly ordered steps, narration, rendering, stage text bounds, paint and shape tokens, accent and the completeness of step ends. Errors identify the failing rule or step. A separate browser worker records bounded primitive commands. The trusted browser page validates and renders them, and checks whether each held frame paints visible information. The worker supports the measured word effects from the animation rules. Direct `wordBounds()` queries require the live Stage and are unavailable to the worker.
+- All browser-backed tools explain how to install the optional Playwright peer or identify a usable local browser. Browser jobs reuse a page for their full timeline. Encoding occurs in the page and the server writes the containers with its own code. Caller cancellation and job-wide deadlines close the browser and remove partial outputs before the slot can be reused. Custom validation additionally limits time, JavaScript heap and observed process memory.
 
 ## Derived from
 
@@ -24,7 +24,7 @@
 | --- | --- | --- |
 | Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11 | |
 | Keyboard path | N/A | This contract covers tool calls. |
-| Assistive-tech outcome | S1, S3, S4, S7, S8 | Captions and complete step ends carry narration and step information. |
+| Assistive-tech outcome | S1, S3, S4, S7, S8, S11 | Captions and complete step ends carry narration and step information. |
 | Form participation | N/A | Tools contribute no form value. |
 | Theming | S4 | |
 

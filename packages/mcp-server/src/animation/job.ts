@@ -1,13 +1,15 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
 import type { Browser } from 'playwright-core';
 
 import { stepEnd } from '../../../animation/src/player/player-clock.js';
 import { capture, isolatedPage, launchLocalBrowser } from './browser.js';
 import type { VideoSample } from './bytes.js';
+import { type WebmCodec, WebmEncoderError, withVp8Fallback } from './encoding.js';
 import { type ExportOptions, maxSeconds, prepareExport, type PreparedExport } from './input.js';
+import { BrowserJobSlot, writeJob } from './lifecycle.js';
+import { CustomMemoryError, watchCustomBrowser } from './memory.js';
 import { muxMp4 } from './mp4.js';
 import type { customValidator } from './page/custom.js';
 import type { renderer } from './page/render.js';
@@ -16,6 +18,7 @@ import { renderSvgStoryboard } from './svg-storyboard.js';
 import {
   composeTimeline,
   frameCount,
+  frameDuration,
   frameTime,
   frameTimestamp,
   subtitles,
@@ -33,26 +36,13 @@ export type AnimationRequest =
   | { readonly kind: 'storyboard'; readonly format: 'png' | 'svg'; readonly options: ExportOptions }
   | { readonly kind: 'custom'; readonly source: string };
 
-let browserBusy = false;
-const videoDeadline = 300_000;
+const browserSlot = new BrowserJobSlot();
 const customDeadline = 5000;
 const maxOutputBytes = 96 * 1024 * 1024;
-
-async function browserJob<T>(execute: (browser: Browser) => Promise<T>): Promise<T> {
-  if (browserBusy)
-    throw new Error('An Animation browser job is already running. Retry after it completes.');
-  browserBusy = true;
-  let browser: Browser | undefined;
-  try {
-    browser = await launchLocalBrowser();
-    return await execute(browser);
-  } finally {
-    try {
-      await browser?.close();
-    } finally {
-      browserBusy = false;
-    }
-  }
+interface ExportJob {
+  signal: AbortSignal;
+  cleanup: Parameters<typeof writeJob>[2];
+  outputDir: string | undefined;
 }
 
 class DeadlineError extends Error {}
@@ -73,46 +63,60 @@ async function within<T>(job: Promise<T>, ms: number, message: string): Promise<
   }
 }
 
-async function writeJob<Result>(
-  requested: string | undefined,
-  write: (directory: string) => Promise<Result>,
-): Promise<Result> {
-  const parent = requested ? resolve(requested) : tmpdir();
-  await mkdir(parent, { recursive: true });
-  const dir = await mkdtemp(join(parent, 'kimen-animation-'));
-  try {
-    return await write(dir);
-  } catch (error) {
-    await rm(dir, { recursive: true, force: true });
-    throw error;
-  }
-}
-
-async function validateCustom(browser: Browser, source: string) {
+async function validateCustom(browser: Browser, source: string, limit: (error: Error) => void) {
   if (Buffer.byteLength(source) > 65_536)
     throw new Error('Custom scene source must be at most 64 KiB.');
-  const { page, blocked, candidate } = await isolatedPage(browser, {
+  const { page, blocked, worker } = await isolatedPage(browser, {
     width: 640,
     height: 360,
     theme: 'onmars',
     scheme: 'light',
     customSource: source,
   });
+  await page.evaluate(() => globalThis.kimenCustomValidator.prepare());
+  await capture(page);
   const timeoutMessage = 'Custom scene validation exceeded its 5-second time limit.';
+  const stop = await watchCustomBrowser(browser, limit);
   try {
-    const report = await within(
-      page.evaluate(
-        ([moduleSource, url]) => globalThis.kimenCustomValidator.validate(moduleSource, url),
-        [source, candidate] as const,
-      ),
+    return await within(
+      (async () => {
+        const report = await page.evaluate(
+          ([moduleSource, url]) => globalThis.kimenCustomValidator.validate(moduleSource, url),
+          [source, worker] as const,
+        );
+        const errors = new Set([...report.errors, ...blocked]);
+        if (report.heldSteps.length) {
+          await page.evaluate(() => {
+            globalThis.kimenCustomValidator.drawHeld(null);
+          });
+          const blank = await capture(page);
+          for (const index of report.heldSteps) {
+            await page.evaluate((step) => {
+              globalThis.kimenCustomValidator.drawHeld(step);
+            }, index);
+            if ((await capture(page)).equals(blank))
+              errors.add(
+                `Step ${String(index + 1)}: the reduced-motion step end contains no visible information.`,
+              );
+          }
+        }
+        return { ok: errors.size === 0, errors: [...errors].slice(0, 30) };
+      })(),
       customDeadline,
       timeoutMessage,
     );
-    const errors = [...new Set([...report.errors, ...blocked])].slice(0, 30);
-    return { ok: report.ok && errors.length === 0, errors };
   } catch (error) {
     if (error instanceof DeadlineError) return { ok: false, errors: [timeoutMessage] };
+    if (error instanceof Error && /page crashed/iu.test(error.message))
+      return {
+        ok: false,
+        errors: [
+          'The custom-scene browser renderer crashed. Reduce allocations or try another Chromium build.',
+        ],
+      };
     throw error;
+  } finally {
+    await stop();
   }
 }
 
@@ -127,9 +131,13 @@ async function setup(browser: Browser, options: PreparedExport) {
   return { page, timing };
 }
 
-async function pngStoryboard(browser: Browser, options: PreparedExport, outputDir?: string) {
+async function pngStoryboard(
+  browser: Browser,
+  options: PreparedExport,
+  { signal, cleanup, outputDir }: ExportJob,
+) {
   const { page } = await setup(browser, options);
-  return writeJob(outputDir, async (directory) => {
+  return writeJob(outputDir, signal, cleanup, async (directory) => {
     const frames = [];
     let total = 0;
     for (const [scene, { spec, schedule }] of options.scenes.entries()) {
@@ -141,11 +149,12 @@ async function pngStoryboard(browser: Browser, options: PreparedExport, outputDi
           'Rendering a storyboard step exceeded the time limit.',
         );
         const bytes = await capture(page);
+        signal.throwIfAborted();
         total += bytes.length;
         if (total > maxOutputBytes)
           throw new Error('PNG storyboard exceeds 96 MiB. Use a smaller frame size.');
         const path = join(directory, `scene-${String(scene + 1)}-step-${String(step + 1)}.png`);
-        await writeFile(path, bytes, { flag: 'wx' });
+        await writeFile(path, bytes, { flag: 'wx', signal });
         frames.push({ scene, step, time, say, path });
       }
     }
@@ -163,12 +172,11 @@ async function encode(
   page: Awaited<ReturnType<typeof setup>>['page'],
   options: PreparedExport,
   timeline: Timeline,
+  codec: WebmCodec,
+  signal: AbortSignal,
 ) {
   const { fps, width, height } = options;
   const count = frameCount(timeline.duration, fps);
-  await page.evaluate((plan) => {
-    globalThis.kimenRenderer.setTimeline(plan);
-  }, timeline);
   const tracks = new Map<EncodedBatch['codec'], Track>();
   let mp4Unavailable: string | undefined;
   let bytes = 0;
@@ -190,19 +198,21 @@ async function encode(
           throw new Error('Encoded video exceeds 96 MiB. Export a shorter or smaller piece.');
         track.samples.push({ bytes: decoded, key: packet.key });
       }
-      if (track.error && batch.codec !== 'avc') throw new Error(track.error);
+      if (track.error && batch.codec !== 'avc') throw new WebmEncoderError(track.error);
     }
   }
   for (let index = 0; index < count; index += 1) {
+    signal.throwIfAborted();
     await page.evaluate((time) => globalThis.kimenRenderer.render(time), frameTime(index, fps));
     const png = (await capture(page)).toString('base64');
     const timestamp = frameTimestamp(index, fps);
-    const duration = frameTimestamp(index + 1, fps) - timestamp;
+    const duration = frameDuration(index, fps, timeline.duration);
     if (index === 0) {
       collect(
         await page.evaluate(
-          ([size, still, length]) => globalThis.kimenRenderer.beginEncoding(size, still, length),
-          [{ width, height, fps }, png, duration] as const,
+          ([size, still, length, webmCodec]) =>
+            globalThis.kimenRenderer.beginEncoding(size, still, length, webmCodec),
+          [{ width, height, fps }, png, duration, codec] as const,
         ),
       );
     } else {
@@ -216,17 +226,20 @@ async function encode(
     }
   }
   collect(await page.evaluate(() => globalThis.kimenRenderer.finishEncoding()));
-  const codec: 'vp8' | 'vp9' = tracks.has('vp9') ? 'vp9' : 'vp8';
   const webm = tracks.get(codec);
-  if (webm?.samples.length !== count)
-    throw new Error(`The WebM encoder did not return all ${String(count)} frames.`);
+  if (webm?.samples.length !== count || !webm.samples[0]?.key)
+    throw new WebmEncoderError(`The WebM encoder did not return all ${String(count)} frames.`);
   const mp4 = tracks.get('avc');
-  if (mp4 && (mp4.error || mp4.samples.length !== count || !mp4.config))
+  if (mp4 && (mp4.error || mp4.samples.length !== count || !mp4.samples[0]?.key || !mp4.config))
     mp4Unavailable = mp4.error ?? 'The H.264 encoder did not produce a complete track.';
   return { count, codec, webm, mp4, mp4Unavailable } as const;
 }
 
-async function renderVideo(browser: Browser, options: PreparedExport, outputDir?: string) {
+async function renderVideo(
+  browser: Browser,
+  options: PreparedExport,
+  { signal, cleanup, outputDir }: ExportJob,
+) {
   const { page, timing } = await setup(browser, options);
   const timeline = composeTimeline(
     options.scenes.map(({ duration, cues, transition }) => ({ duration, cues, transition })),
@@ -237,22 +250,30 @@ async function renderVideo(browser: Browser, options: PreparedExport, outputDir?
     throw new Error(
       `Export duration including holds and transitions cannot exceed ${String(maxSeconds)} seconds.`,
     );
-  const { count, codec, webm, mp4, mp4Unavailable } = await within(
-    encode(page, options, timeline),
-    videoDeadline,
-    'Video export exceeded the 5-minute time limit. Export a shorter or smaller piece.',
+  await page.evaluate((plan) => {
+    globalThis.kimenRenderer.setTimeline(plan);
+  }, timeline);
+  const { count, codec, webm, mp4, mp4Unavailable } = await withVp8Fallback(
+    (codec) => encode(page, options, timeline, codec, signal),
+    signal,
   );
   const srt = subtitles(timeline);
-  return writeJob(outputDir, async (directory) => {
+  return writeJob(outputDir, signal, cleanup, async (directory) => {
     const files: { webm: string; srt: string; mp4?: string } = {
       webm: join(directory, 'animation.webm'),
       srt: join(directory, 'animation.srt'),
     };
-    await writeFile(files.webm, muxWebm(webm.samples, options, codec), { flag: 'wx' });
-    await writeFile(files.srt, srt, { flag: 'wx' });
+    await writeFile(files.webm, muxWebm(webm.samples, options, codec, timeline.duration), {
+      flag: 'wx',
+      signal,
+    });
+    await writeFile(files.srt, srt, { flag: 'wx', signal });
     if (mp4?.config && !mp4Unavailable) {
       files.mp4 = join(directory, 'animation.mp4');
-      await writeFile(files.mp4, muxMp4(mp4.samples, options, mp4.config), { flag: 'wx' });
+      await writeFile(files.mp4, muxMp4(mp4.samples, options, mp4.config, timeline.duration), {
+        flag: 'wx',
+        signal,
+      });
     }
     return {
       files,
@@ -265,15 +286,44 @@ async function renderVideo(browser: Browser, options: PreparedExport, outputDir?
   });
 }
 
-export async function runAnimationJob(request: AnimationRequest): Promise<Record<string, unknown>> {
-  if (request.kind === 'custom')
-    return browserJob((browser) => validateCustom(browser, request.source));
-  const options = prepareExport(request.options);
-  const outputDir = request.options.outputDir;
-  if (request.kind === 'video')
-    return browserJob((browser) => renderVideo(browser, options, outputDir));
-  // The agent-tools SVG renderer plugs into this branch of the shared format switch.
-  if (request.format === 'svg')
-    return { format: 'svg', frames: await renderSvgStoryboard(options) };
-  return browserJob((browser) => pngStoryboard(browser, options, outputDir));
+export async function runAnimationJob(
+  request: AnimationRequest,
+  signal: AbortSignal,
+): Promise<Record<string, unknown>> {
+  signal.throwIfAborted();
+  const deadline = AbortSignal.timeout(
+    request.kind === 'video' ? 300_000 : request.kind === 'custom' ? 30_000 : 60_000,
+  );
+  const resourceLimit = new AbortController();
+  const job = AbortSignal.any([signal, deadline, resourceLimit.signal]);
+  const open = () => launchLocalBrowser(job, request.kind === 'custom');
+  try {
+    if (request.kind === 'custom')
+      return await browserSlot.run(open, job, (browser) =>
+        validateCustom(browser, request.source, (error) => {
+          resourceLimit.abort(error);
+        }),
+      );
+    const options = prepareExport(request.options);
+    const outputDir = request.options.outputDir;
+    if (request.kind === 'video')
+      return await browserSlot.run(open, job, (browser, signal, cleanup) =>
+        renderVideo(browser, options, { signal, cleanup, outputDir }),
+      );
+    // The agent-tools SVG renderer plugs into this branch of the shared format switch.
+    if (request.format === 'svg')
+      return { format: 'svg', frames: await renderSvgStoryboard(options) };
+    return await browserSlot.run(open, job, (browser, signal, cleanup) =>
+      pngStoryboard(browser, options, { signal, cleanup, outputDir }),
+    );
+  } catch (error) {
+    if (error instanceof CustomMemoryError) return { ok: false, errors: [error.message] };
+    if (deadline.aborted && job.reason === deadline.reason) {
+      const limits = { video: '5-minute', storyboard: '60-second', custom: '30-second' };
+      throw new Error(`The Animation job exceeded its ${limits[request.kind]} time limit.`, {
+        cause: error,
+      });
+    }
+    throw error;
+  }
 }

@@ -15,7 +15,7 @@ export async function writeMcpFixtureFiles(directory, version, bundledPackages =
   const animation = join(directory, 'dist/animation');
   await mkdir(animation, { recursive: true });
   await Promise.all(
-    ['job.js', 'render.js', 'custom.js'].map((file) =>
+    ['job.js', 'render.js', 'custom.js', 'custom-worker.js'].map((file) =>
       writeFile(join(animation, file), 'export {};\n'),
     ),
   );

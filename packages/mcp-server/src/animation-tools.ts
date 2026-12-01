@@ -19,10 +19,10 @@ const exportFields = {
   outputDir: z.string().min(1).max(4096).optional(),
 };
 
-async function run(request: AnimationRequest) {
+async function run(request: AnimationRequest, signal: AbortSignal) {
   try {
     const { runAnimationJob } = await import('./animation/job.js');
-    const result = await runAnimationJob(request);
+    const result = await runAnimationJob(request, signal);
     return {
       content: [{ type: 'text' as const, text: JSON.stringify(result) }],
       structuredContent: result,
@@ -48,7 +48,7 @@ export function registerAnimationTools(server: McpServer): void {
       inputSchema: z.strictObject(exportFields),
       annotations: exportHints,
     },
-    (options) => run({ kind: 'video', options }),
+    (options, { mcpReq }) => run({ kind: 'video', options }, mcpReq.signal),
   );
   server.registerTool(
     'render_storyboard',
@@ -61,7 +61,8 @@ export function registerAnimationTools(server: McpServer): void {
       }),
       annotations: exportHints,
     },
-    ({ format, ...options }) => run({ kind: 'storyboard', format, options }),
+    ({ format, ...options }, { mcpReq }) =>
+      run({ kind: 'storyboard', format, options }, mcpReq.signal),
   );
   server.registerTool(
     'validate_custom_scene',
@@ -71,6 +72,6 @@ export function registerAnimationTools(server: McpServer): void {
       inputSchema: z.strictObject({ source: z.string().min(1).max(65_536) }),
       annotations: { openWorldHint: false, readOnlyHint: true },
     },
-    ({ source }) => run({ kind: 'custom', source }),
+    ({ source }, { mcpReq }) => run({ kind: 'custom', source }, mcpReq.signal),
   );
 }

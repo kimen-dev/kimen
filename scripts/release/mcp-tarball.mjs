@@ -224,7 +224,9 @@ export async function verifyMcpTarball(bytes, version) {
     }
     await probeStdio(command, root, env, version);
     await Promise.all(
-      ['job.js', 'render.js', 'custom.js'].map((file) => access(join(installed, animation, file))),
+      ['job.js', 'render.js', 'custom.js', 'custom-worker.js'].map((file) =>
+        access(join(installed, animation, file)),
+      ),
     );
     return { name: MCP_PACKAGE, source: 'tarball', workspaceLinked: false };
   } finally {

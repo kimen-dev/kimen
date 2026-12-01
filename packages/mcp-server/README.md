@@ -151,19 +151,27 @@ from 32 × 18 to 1920 × 1080. Use `theme: "onmars" | "material3"` and
 `scheme: "light" | "dark"`. The defaults are OnMars and light.
 
 Video is silent and uses a separate SRT track. The clock samples exactly
-`n / fps`. An explainer's last cue includes the final hold. Exports admit
-up to 24 scenes, 120 steps and 60 seconds of authored time. The video
-deadline is five minutes. Video payloads and PNG output are limited to
-96 MiB per job. The server creates a unique job subdirectory under
-`outputDir` or the system temporary directory.
+`n / fps`. The final sample and caption end at the authored timeline end,
+including the explainer's final hold. The video encoder retries with VP8
+if VP9 fails, including after encoding has started. Exports admit up to
+24 scenes, 120 steps and 60 seconds of authored time. Video has a five-minute
+job deadline and PNG has a 60-second job deadline. Video payloads and PNG
+output are limited to 96 MiB per job. The server creates a unique
+subdirectory under `outputDir` or the system temporary directory and
+removes its partial files when a job is cancelled or fails. SVG stills
+carry accessible names from their narration.
 
 Custom source uses the provided `defineScene` binding and the documented
-Stage primitives. It runs in a fresh sandboxed Chromium document, with
-packaged assets and external requests blocked. The source limit is 64 KiB
-and the execution limit is five seconds. The validator checks ordered
-`[start, say]` lines, step rendering and reduced-motion holds, token use,
-text bounds and accent targets. An author should review the result in
-the intended theme and context before publishing.
+Stage primitives. Chromium runs the module in an offline worker. The
+browser page checks and renders the worker's primitive commands, with a
+256 KiB message limit. Validation requires process memory accounting on
+macOS or Linux. Chromium runs with a 64 MiB V8 old-generation heap setting,
+and the server checks the browser's resident memory every 40 ms, with a
+96 MiB allowance above its initial footprint and a 1 GiB total ceiling.
+The source limit is 64 KiB and validation has five seconds after setup.
+The validator checks ordered `[start, say]` lines, step rendering and
+reduced-motion holds, token use, text bounds and accent targets. Review
+the result in the intended theme and context before publishing.
 
 ```js
 defineScene({
@@ -182,3 +190,14 @@ defineScene({
 Primitives use the active scene tokens by default. Where supported, pass a
 token reference such as `radius: "var(--ki-scene-radius)"` to choose an
 explicit option. Supply text and geometric coordinates as authored data.
+
+For measured word effects, use `highlightWord`, `underlineWord` or
+`circumscribeWord`. The authoring worker cannot return `wordBounds()`
+because word measurements come from the trusted browser page.
+
+The browser integration suite uses the already-installed Chromium. Set
+`KIMEN_CHROMIUM_PATH` to its executable and run from the worktree root.
+
+```sh
+KIMEN_REQUIRE_ANIMATION_BROWSER=1 KIMEN_SKIP_ANIMATION_BROWSER=0 pnpm exec nx run @kimen/mcp-server:test-browser --skipNxCache --parallel=1
+```

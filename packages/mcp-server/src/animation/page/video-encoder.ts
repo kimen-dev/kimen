@@ -1,6 +1,7 @@
 import type { VideoSize } from '../bytes.js';
+import type { WebmCodec } from '../encoding.js';
 
-type Codec = 'vp8' | 'vp9' | 'avc';
+type Codec = WebmCodec | 'avc';
 interface Packet {
   readonly timestamp: number;
   readonly key: boolean;
@@ -11,6 +12,7 @@ interface Encoding {
   readonly codec: Codec;
   readonly encoder: VideoEncoder;
   readonly packets: Packet[];
+  queued: number;
   config?: string;
   error?: string;
 }
@@ -96,7 +98,7 @@ async function tryEncoder(
         if (state) state.error = error.message;
       },
     });
-    state = { codec, encoder, packets };
+    state = { codec, encoder, packets, queued: 0 };
     encoder.configure(config);
     encoder.encode(first, { keyFrame: true });
     await encoder.flush();
@@ -112,11 +114,18 @@ export async function beginEncoding(
   size: VideoSize,
   png: string,
   duration: number,
+  codec: WebmCodec,
 ): Promise<EncoderOutput> {
   if (typeof VideoEncoder === 'undefined')
     throw new Error(
       'This browser does not expose WebCodecs VideoEncoder. Use a current Chromium or Google Chrome.',
     );
+  for (const { encoder } of encoders) {
+    if (encoder.state !== 'closed') encoder.close();
+  }
+  encoders = [];
+  encodedBytes = 0;
+  mp4Unavailable = undefined;
   const { width, height, fps } = size;
   const image = await bitmap(png);
   const first = new VideoFrame(image, { timestamp: 0, duration });
@@ -126,15 +135,19 @@ export async function beginEncoding(
       height,
       framerate: fps,
       bitrate: Math.max(250_000, Math.min(8_000_000, Math.round((width * height * fps) / 10))),
-      latencyMode: 'realtime' as const,
+      latencyMode: 'quality' as const,
     };
-    const webm =
-      (await tryEncoder('vp9', { ...common, codec: 'vp09.00.41.08' }, first)) ??
-      (await tryEncoder('vp8', { ...common, codec: 'vp8' }, first));
+    const webm = await tryEncoder(
+      codec,
+      { ...common, codec: codec === 'vp9' ? 'vp09.00.41.08' : 'vp8' },
+      first,
+    );
     if (!webm)
-      throw new Error(
-        'This browser has no usable VP9 or VP8 WebCodecs encoder. Use a Chromium or Chrome build with WebM encoding.',
-      );
+      return {
+        batches: [
+          { codec, packets: [], error: 'The WebCodecs encoder could not encode the first frame.' },
+        ],
+      };
     encoders = [webm];
     const avc = await tryEncoder(
       'avc',
@@ -156,11 +169,6 @@ export async function beginEncoding(
   }
 }
 
-async function queueSpace(encoder: VideoEncoder): Promise<void> {
-  if (encoder.encodeQueueSize < 6) return;
-  await encoder.flush();
-}
-
 export async function encodeStill(
   png: string,
   timestamp: number,
@@ -175,7 +183,11 @@ export async function encodeStill(
         if (state.error) return;
         try {
           state.encoder.encode(frame, { keyFrame });
-          await queueSpace(state.encoder);
+          state.queued += 1;
+          if (state.queued >= 6) {
+            await state.encoder.flush();
+            state.queued = 0;
+          }
         } catch (error) {
           state.error = String(error);
         }

@@ -8,8 +8,12 @@ import { sceneEase } from '../../../animation/src/player/scene-theme.js';
 
 import type { PreparedExport } from './input.js';
 
+const xmlText = (value: string) =>
+  // eslint-disable-next-line no-control-regex -- The XML 1.0 character set includes three controls.
+  value.replace(/[^\u0009\u000a\u000d\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, '');
+
 function escape(value: string) {
-  return value.replace(
+  return xmlText(value).replace(
     /[&<>"']/gu,
     (character) =>
       ({
@@ -155,6 +159,7 @@ export async function renderSvgStoryboard(options: PreparedExport): Promise<SvgS
     });
     svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     svg.setAttribute('class', 'stage');
+    svg.setAttribute('role', 'img');
     svg.setAttribute('width', String(options.width));
     svg.setAttribute('height', String(options.height));
     const style = new SvgNode('style');
@@ -163,6 +168,10 @@ export async function renderSvgStoryboard(options: PreparedExport): Promise<SvgS
     return spec.say.map((say, step) => {
       const time = stepEnd(schedule, step);
       stage.render(time);
+      svg.setAttribute(
+        'aria-label',
+        xmlText(say).trim() || `${definition.descriptor.name} ${String(step + 1)}`,
+      );
       return { scene, step, time, say, svg: svg.markup() };
     });
   });

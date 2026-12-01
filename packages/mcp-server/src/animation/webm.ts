@@ -50,6 +50,7 @@ export function muxWebm(
   samples: readonly VideoSample[],
   { width: pixelWidth, height, fps }: VideoSize,
   codec: 'vp8' | 'vp9',
+  duration = samples.length / fps,
 ): Uint8Array<ArrayBuffer> {
   if (!samples[0]?.key) throw new Error('WebM requires an initial key frame.');
   const header = element(
@@ -62,10 +63,11 @@ export function muxWebm(
     integer(0x4287, 4),
     integer(0x4285, 2),
   );
+  const end = Math.round(duration * 1_000_000);
   const info = element(
     0x1549a966,
     integer(0x2ad7b1, microsecondScale),
-    float(0x4489, frameTimestamp(samples.length, fps)),
+    float(0x4489, end),
     string(0x4d80, 'Kimen'),
     string(0x5741, 'Kimen'),
   );
@@ -91,17 +93,24 @@ export function muxWebm(
   for (const [index, sample] of samples.entries()) {
     // At 24 fps a frame interval alone exceeds the signed 16-bit block offset.
     const time = frameTimestamp(index, fps);
-    const blockHeader = Uint8Array.of(0x81, 0, 0, sample.key ? 0x80 : 0);
+    const shortened = index === samples.length - 1 && end < frameTimestamp(index + 1, fps);
+    const blockHeader = Uint8Array.of(0x81, 0, 0, !shortened && sample.key ? 0x80 : 0);
+    const block = shortened
+      ? element(
+          0xa0,
+          element(0xa1, blockHeader, sample.bytes),
+          integer(0x9b, end - time),
+          ...(sample.key
+            ? []
+            : [element(0xfb, uintBytes(2 ** 32 + frameTimestamp(index - 1, fps) - time, 4))]),
+        )
+      : element(0xa3, blockHeader, sample.bytes);
     if (sample.key) {
       cues.push(
         element(0xbb, integer(0xb3, time), element(0xb7, integer(0xf7, 1), integer(0xf1, offset))),
       );
     }
-    const cluster = element(
-      0x1f43b675,
-      integer(0xe7, time),
-      element(0xa3, blockHeader, sample.bytes),
-    );
+    const cluster = element(0x1f43b675, integer(0xe7, time), block);
     clusters.push(cluster);
     offset += cluster.length;
   }

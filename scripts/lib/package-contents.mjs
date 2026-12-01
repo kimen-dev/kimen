@@ -73,6 +73,7 @@ export const packageContentRules = Object.freeze({
       'dist/animation/job.js',
       'dist/animation/render.js',
       'dist/animation/custom.js',
+      'dist/animation/custom-worker.js',
       'dist/animation/styles/tokens.css',
       'dist/animation/styles/material3.css',
       'dist/animation/styles/onmars-fonts.css',

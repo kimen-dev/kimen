@@ -205,3 +205,48 @@ it('S3: an outgoing cue spans its hold and the fade into the next scene', () => 
       '4\n00:00:05,200 --> 00:00:08,100\nRelease\n',
   );
 });
+
+it('S1 S2 S3: a fractional final frame ends both containers at the caption endpoint', () => {
+  const size = { width: 640, height: 360, fps: 24 } as const;
+  const timeline = composeTimeline(
+    [{ duration: 9.2, cues: [[0, 'Process']], transition: 'cut' }],
+    0,
+    0,
+  );
+  const pictures = Array.from({ length: 221 }, (_, index) => ({
+    bytes: Uint8Array.of(index),
+    key: index === 0,
+  }));
+  expect(subtitles(timeline)).toBe('1\n00:00:00,000 --> 00:00:09,200\nProcess\n');
+  expect(frameCount(timeline.duration, size.fps)).toBe(pictures.length);
+  const webm = muxWebm(pictures, size, 'vp8', timeline.duration);
+  const segment = payload(webm, elements(webm), 0x18538067);
+  const tree = elements(segment);
+  const info = payload(segment, tree, 0x1549a966);
+  const duration = payload(info, elements(info), 0x4489);
+  expect(new DataView(duration.buffer, duration.byteOffset).getFloat64(0)).toBe(9_200_000);
+  const last = tree.filter(({ id }) => id === 0x1f43b675).at(-1);
+  if (!last) throw new Error('Missing final cluster');
+  const finalCluster = segment.subarray(last.start, last.end);
+  const block = payload(finalCluster, elements(finalCluster), 0xa0);
+  expect(uint(payload(finalCluster, elements(finalCluster), 0xe7))).toBe(9_166_667);
+  expect(uint(payload(block, elements(block), 0x9b))).toBe(33_333);
+  expect(payload(block, elements(block), 0xa1).at(-1)).toBe(220);
+
+  const mp4 = new DataView(muxMp4(pictures, size, configuration, timeline.duration).buffer);
+  const inside = (parent: Box) => boxes(mp4, parent.body, parent.end);
+  const movie = inside(pick(boxes(mp4), 'moov'));
+  const header = pick(movie, 'mvhd');
+  const track = inside(pick(movie, 'trak'));
+  const media = inside(pick(track, 'mdia'));
+  const mediaHeader = pick(media, 'mdhd');
+  const clock = pick(inside(pick(inside(pick(media, 'minf')), 'stbl')), 'stts');
+  const ticks = mp4.getUint32(mediaHeader.body + 12);
+  expect(mp4.getUint32(header.body + 16) / mp4.getUint32(header.body + 12)).toBe(9.2);
+  expect(mp4.getUint32(mediaHeader.body + 16) / ticks).toBe(9.2);
+  expect(mp4.getUint32(clock.body + 4)).toBe(2);
+  expect(mp4.getUint32(clock.body + 8)).toBe(220);
+  expect(mp4.getUint32(clock.body + 12) * 24).toBe(ticks);
+  expect(mp4.getUint32(clock.body + 16)).toBe(1);
+  expect((220 * mp4.getUint32(clock.body + 12) + mp4.getUint32(clock.body + 20)) / ticks).toBe(9.2);
+});

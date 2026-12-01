@@ -55,6 +55,7 @@ export async function buildAnimationAssets(packageRoot, tsExtensionPlugin) {
     ['src/animation/job.ts', 'job.js', 'node', 'node22'],
     ['src/animation/page/render.ts', 'render.js', 'browser', 'chrome120'],
     ['src/animation/page/custom.ts', 'custom.js', 'browser', 'chrome120'],
+    ['src/animation/page/custom-worker.ts', 'custom-worker.js', 'browser', 'chrome120'],
   ];
   const staticAssets = [
     ['styles/tokens.css', resolve(tokens, 'dist/css/tokens.css')],

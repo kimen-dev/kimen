@@ -24,7 +24,8 @@ async function executable(path: string): Promise<boolean> {
   }
 }
 
-export async function launchLocalBrowser(): Promise<Browser> {
+export async function launchLocalBrowser(signal?: AbortSignal, custom = false): Promise<Browser> {
+  signal?.throwIfAborted();
   let chromium: typeof Chromium;
   try {
     ({ chromium } = await import('playwright-core'));
@@ -58,6 +59,7 @@ export async function launchLocalBrowser(): Promise<Browser> {
   const checked = [...new Set(paths)];
   const failures: string[] = [];
   for (const path of checked) {
+    signal?.throwIfAborted();
     if (!(await executable(path))) continue;
     try {
       return await chromium.launch({
@@ -66,6 +68,7 @@ export async function launchLocalBrowser(): Promise<Browser> {
         chromiumSandbox: true,
         timeout: 8000,
         args: [
+          ...(custom ? ['--js-flags=--max-old-space-size=64 --max-semi-space-size=4'] : []),
           '--disable-background-networking',
           '--disable-component-update',
           '--no-pings',
@@ -99,10 +102,14 @@ interface PageOptions {
 interface IsolatedPage {
   readonly page: Page;
   readonly blocked: ReadonlySet<string>;
-  readonly candidate: string;
+  readonly worker: string;
 }
 
-export async function isolatedPage(browser: Browser, options: PageOptions): Promise<IsolatedPage> {
+export async function isolatedPage(
+  browser: Browser,
+  options: PageOptions,
+  assetsBase: string | URL = import.meta.url,
+): Promise<IsolatedPage> {
   const { width, height, theme, scheme, customSource } = options;
   const custom = customSource !== undefined;
   const context = await browser.newContext({
@@ -121,10 +128,10 @@ export async function isolatedPage(browser: Browser, options: PageOptions): Prom
     "default-src 'none'",
     "base-uri 'none'",
     "form-action 'none'",
-    `script-src ${site(runtime)}${custom ? ` ${site('candidate.js')}` : ''}`,
+    `script-src ${site(runtime)}`,
     `style-src 'unsafe-inline' ${site('styles/')}`,
     `font-src ${site('fonts/')}`,
-    ...(custom ? ['sandbox allow-scripts'] : []),
+    ...(custom ? [`worker-src ${site('custom-worker.js')}`] : []),
   ].join('; ');
   const document = `<!doctype html><html lang="en" data-ki-theme="${theme}" data-ki-color-scheme="${scheme}"><meta charset="utf-8"><link rel="stylesheet" href="/styles/tokens.css">${theme === 'material3' ? '<link rel="stylesheet" href="/styles/material3.css">' : ''}<link rel="stylesheet" href="/styles/fonts.css"><style>html,body{margin:0;overflow:hidden;background:var(--ki-scene-surface)}body{font-family:var(--ki-scene-font-body)}::part(stage){box-sizing:border-box}</style><script type="module" src="/${runtime}"></script><body></body></html>`;
 
@@ -139,6 +146,8 @@ export async function isolatedPage(browser: Browser, options: PageOptions): Prom
     ],
     [site('fonts/NewsreaderOnmars.woff2'), ['fonts/NewsreaderOnmars.woff2', 'font/woff2'] as const],
   ]);
+  const workerUrl = site('custom-worker.js');
+  const workerCsp = `default-src 'none'; script-src ${site('candidate.js')}; connect-src 'none'; worker-src 'none'`;
   let documentServed = false;
   let candidateServed = false;
   // No route continues to the real network. Scripts and fonts come from this package.
@@ -160,12 +169,16 @@ export async function isolatedPage(browser: Browser, options: PageOptions): Prom
         await route.fulfill({ status: 204 });
         return;
       }
-      if (
-        custom &&
-        url === site('candidate.js') &&
-        request.resourceType() === 'script' &&
-        !candidateServed
-      ) {
+      if (custom && url === workerUrl) {
+        const body = await readFile(new URL('custom-worker.js', assetsBase));
+        await route.fulfill({
+          contentType: 'text/javascript',
+          headers: { ...headers, 'content-security-policy': workerCsp },
+          body,
+        });
+        return;
+      }
+      if (custom && url === site('candidate.js') && !candidateServed) {
         candidateServed = true;
         await route.fulfill({
           contentType: 'text/javascript',
@@ -177,7 +190,7 @@ export async function isolatedPage(browser: Browser, options: PageOptions): Prom
       const asset = assets.get(url);
       if (asset && !request.isNavigationRequest()) {
         const [file, contentType] = asset;
-        const body = await readFile(new URL(file, import.meta.url));
+        const body = await readFile(new URL(file, assetsBase));
         await route.fulfill({ contentType, headers, body });
         return;
       }
@@ -191,7 +204,7 @@ export async function isolatedPage(browser: Browser, options: PageOptions): Prom
   });
   const page = await context.newPage();
   await page.goto(pageUrl, { waitUntil: 'domcontentloaded', timeout: 12_000 });
-  return { page, blocked, candidate: site('candidate.js') };
+  return { page, blocked, worker: workerUrl };
 }
 
 export async function capture(page: Page): Promise<Buffer> {

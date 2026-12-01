@@ -1,7 +1,7 @@
 import { concatBytes, uintBytes, type VideoSample, type VideoSize } from './bytes.js';
 
 const text = new TextEncoder();
-const timescale = 600; // Divisible by all five supported frame rates.
+const timescale = 3_000_000; // Divisible by the five frame rates and the microsecond clock.
 const matrix = concatBytes([0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000].map(u32));
 const reserved = (size: number) => new Uint8Array(size);
 function u32(value: number) {
@@ -25,6 +25,7 @@ function sampleTable(
   { width, height, fps }: VideoSize,
   configuration: Uint8Array,
   offset: number,
+  duration: number,
 ) {
   const avc = box(
     'avc1',
@@ -43,10 +44,16 @@ function sampleTable(
     box('avcC', configuration),
   );
   const keyFrames = samples.flatMap((sample, index) => (sample.key ? [u32(index + 1)] : []));
+  const interval = timescale / fps;
+  const last = duration - interval * (samples.length - 1);
+  const intervals =
+    last === interval || samples.length === 1
+      ? [u32(1), u32(samples.length), u32(last)]
+      : [u32(2), u32(samples.length - 1), u32(interval), u32(1), u32(last)];
   return box(
     'stbl',
     fullBox('stsd', 0, u32(1), avc),
-    fullBox('stts', 0, u32(1), u32(samples.length), u32(timescale / fps)),
+    fullBox('stts', 0, ...intervals),
     fullBox('stsc', 0, u32(1), u32(1), u32(samples.length), u32(1)),
     fullBox(
       'stsz',
@@ -65,12 +72,13 @@ export function muxMp4(
   samples: readonly VideoSample[],
   size: VideoSize,
   configuration: Uint8Array,
+  end = samples.length / size.fps,
 ): Uint8Array<ArrayBuffer> {
   if (!samples[0]?.key || configuration[0] !== 1) {
     throw new Error('MP4 requires AVC decoder configuration and an initial key frame.');
   }
   const ftyp = box('ftyp', text.encode('isom'), u32(512), text.encode('isomiso2avc1mp41'));
-  const duration = (samples.length * timescale) / size.fps;
+  const duration = Math.round(end * timescale);
   const mvhd = fullBox(
     'mvhd',
     0,
@@ -118,7 +126,7 @@ export function muxMp4(
           'mdia',
           mdhd,
           hdlr,
-          box('minf', vmhd, dinf, sampleTable(samples, size, configuration, offset)),
+          box('minf', vmhd, dinf, sampleTable(samples, size, configuration, offset, duration)),
         ),
       ),
     );

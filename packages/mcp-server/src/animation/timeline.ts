@@ -41,6 +41,11 @@ export function frameCount(duration: number, fps: Fps): number {
   return Math.ceil(duration * fps - 1e-8);
 }
 
+export function frameDuration(index: number, fps: Fps, duration: number): number {
+  const end = Math.min(frameTimestamp(index + 1, fps), Math.round(duration * 1_000_000));
+  return end - frameTimestamp(index, fps);
+}
+
 function subtitleTime(seconds: number): string {
   const ms = Math.round(seconds * 1000);
   const two = (value: number) => String(value).padStart(2, '0');

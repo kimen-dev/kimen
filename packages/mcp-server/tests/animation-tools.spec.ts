@@ -57,7 +57,12 @@ describe('Animation tools on an installation without the optional peer', () => {
     if (!connection) throw new Error('The server did not start.');
     const result = await connection.client.callTool({
       name: 'render_storyboard',
-      arguments: { spec },
+      arguments: {
+        spec: {
+          ...spec,
+          data: { items: [{ label: 'Co\u0000de & <ship> 🚀' }, { label: 'Release' }] },
+        },
+      },
     });
     expect(result.isError).not.toBe(true);
     expect(result.structuredContent).toMatchObject({
@@ -65,7 +70,15 @@ describe('Animation tools on an installation without the optional peer', () => {
       frames: spec.say.map((say) => ({ say })),
     });
     const data = result.structuredContent as { frames: { svg: string }[] };
-    for (const { svg } of data.frames) expect(svg).toMatch(/^<svg[\s>]/u);
+    for (const [{ svg }, say] of data.frames.map(
+      (frame, index) => [frame, spec.say[index]] as const,
+    )) {
+      expect(svg).toMatch(/^<svg[\s>]/u);
+      expect(svg).toContain('role="img"');
+      expect(svg).toContain(`aria-label="${say ?? ''}"`);
+      expect(svg).not.toContain('\u0000');
+    }
+    expect(data.frames[0]?.svg).toContain('Code &amp; &lt;ship&gt; 🚀');
   });
 });
 
