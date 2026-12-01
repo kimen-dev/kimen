@@ -371,7 +371,7 @@ export class ScenePlayer<Data> {
       rise,
       easing,
       fontFamily,
-      computed.getPropertyValue('--ki-scene-font-display'),
+      setting('font-display', 'typography-family-display'),
       fontStyle,
       letterSpacing,
       labelSize,
