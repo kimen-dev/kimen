@@ -671,6 +671,8 @@ it('keeps the compact artifact open and within keyboard reach on a full version 
   await expect
     .poll(host.actions)
     .toMatchObject([{ action: 'change-version', data: { version: 2 } }]);
+  await expectFocused(next);
+  const previousDialog = dialog.element();
   host.reply({
     ...initial,
     root: {
@@ -680,6 +682,7 @@ it('keeps the compact artifact open and within keyboard reach on a full version 
   });
   await expect.element(dialog).toBeVisible();
   await expect.poll(visiblePreview).toBe('Updated analysis');
+  expect(dialog.element()).not.toBe(previousDialog);
   await expect.element(next).toBeDisabled();
   await expectFocused(ui().getByRole('button', { name: 'Previous version' }));
   await userEvent.keyboard('{Escape}');

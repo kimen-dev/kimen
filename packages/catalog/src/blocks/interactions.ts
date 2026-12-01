@@ -140,6 +140,7 @@ function restoreSheet(sheet: Element, page: Element, action: string | null | und
   const doc = sheet.ownerDocument;
   let frames = 12;
   let frame = 0;
+  let focused: HTMLButtonElement | undefined;
   const stop = () => {
     doc.defaultView?.cancelAnimationFrame(frame);
     doc.removeEventListener('keydown', stop, true);
@@ -157,11 +158,14 @@ function restoreSheet(sheet: Element, page: Element, action: string | null | und
         (action === 'next' ? artifactButton(artifact, 'previous') : undefined) ??
         (action === 'previous' ? artifactButton(artifact, 'next') : undefined);
       if (target !== undefined) {
-        target.focus();
-        if (target.matches(':focus')) {
+        // Opening the modal and rendering its slotted controls can each
+        // change focus. Verify the handoff on the next frame before releasing it.
+        if (focused === target && (target.getRootNode() as ShadowRoot).activeElement === target) {
           stop();
           return;
         }
+        target.focus();
+        focused = target;
       }
     }
     frames -= 1;
@@ -182,7 +186,8 @@ export function blockStateAfterPaint(previous: Element, next: Element): () => vo
     const sheet = kind === workspace ? page.querySelector(`${body} > ki-dialog[open]`) : null;
     const action = sheet
       ?.querySelector('ki-artifact')
-      ?.shadowRoot?.activeElement?.getAttribute('data-artifact-action');
+      ?.shadowRoot?.querySelector('[data-artifact-action]:focus-within')
+      ?.getAttribute('data-artifact-action');
     return { page, kind, position, sheet, action };
   });
   return () => {

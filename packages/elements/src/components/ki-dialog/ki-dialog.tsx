@@ -6,7 +6,7 @@ import {
   hasDialogAncestor,
   isDialogCommand,
 } from '../../utils/dialog-invoker';
-import { registerOverlayModal } from '../../utils/overlay-dismissal';
+import { isWithinOverlay, registerOverlayModal } from '../../utils/overlay-dismissal';
 import { activeElementThroughShadow, focusThroughShadow } from '../../utils/shadow-focus';
 import { isOutsideRect } from './ki-dialog.backdrop';
 import {
@@ -584,7 +584,12 @@ export class KiDialog {
       // An application or keyboard gesture may already have focused a child
       // while the default entry target was still rendering.
       const active = activeElementThroughShadow(dialog.ownerDocument);
-      if (active !== nativeEntry && active !== dialog && dialog.matches(':focus-within')) {
+      if (
+        active &&
+        active !== nativeEntry &&
+        active !== dialog &&
+        isWithinOverlay(active, dialog)
+      ) {
         return true;
       }
       const fullscreen = dialog.hasAttribute('data-fullscreen');
