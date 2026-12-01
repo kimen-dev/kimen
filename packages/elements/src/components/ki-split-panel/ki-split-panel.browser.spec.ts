@@ -189,6 +189,7 @@ it.each([
     const field = page.getByRole('textbox', { name: content });
     const input = field.element() as HTMLElement;
     input.focus();
+    expect(document.activeElement).toBe(input);
     host.setAttribute('position', value);
     await expect.element(separator).toHaveAttribute('aria-valuenow', value);
     expect(host.shadowRoot?.activeElement).toBe(separator.element());
@@ -196,18 +197,21 @@ it.each([
 
     host.setAttribute('position', '40');
     await expect.element(field).toBeVisible();
+    // Consumers can set the display of a pane through its public part.
+    const paneStyles = document.createElement('style');
+    paneStyles.textContent = `ki-split-panel::part(${pane}) { display: block; }`;
+    fixture.append(paneStyles);
     (separator.element() as HTMLElement).focus();
     await userEvent.keyboard('{' + key + '}');
     await expect.element(separator).toHaveAttribute('aria-valuenow', value);
-    await userEvent.tab({ shift: pane === 'start' });
-    if (pane === 'start') {
-      expect(page.getByRole('button', { name: 'Resize options' }).element().matches(':focus')).toBe(
-        true,
-      );
-      await userEvent.tab({ shift: true });
-    }
-    expect(document.activeElement).toBe(pane === 'start' ? before : after);
-    expect(input.checkVisibility()).toBe(false);
+    const tab = { shift: pane === 'start' };
+    await userEvent.tab(tab);
+    const menuTrigger = page.getByRole('button', { name: 'Resize options' }).element();
+    if (host.shadowRoot?.activeElement === menuTrigger) await userEvent.tab(tab);
+    const outside = pane === 'start' ? before : after;
+    expect(document.activeElement).toBe(outside);
+    input.focus();
+    expect(document.activeElement).toBe(outside);
   },
 );
 

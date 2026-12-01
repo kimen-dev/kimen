@@ -7,6 +7,7 @@ import {
   releaseKeyboardPress,
   startKeyboardPress,
 } from '../../utils/keyboard-press';
+import { isWithinOverlay } from '../../utils/overlay-dismissal';
 import type { KiMenuSelectDetail } from '../ki-menu/ki-menu';
 import { splitPosition } from './split-position';
 
@@ -128,13 +129,8 @@ export class KiSplitPanel {
     const focused =
       shadow?.activeElement ??
       (root instanceof Document || root instanceof ShadowRoot ? root.activeElement : null);
-    if (!focused) return;
     const pane = shadow?.getElementById(position === 0 ? 'start' : 'end');
-    const slot = pane?.querySelector('slot');
-    if (
-      pane?.contains(focused) ||
-      slot?.assignedElements({ flatten: true }).some((element) => element.contains(focused))
-    ) {
+    if (pane && focused && isWithinOverlay(focused, pane)) {
       shadow?.querySelector<HTMLElement>('[part="separator"]')?.focus({ preventScroll: true });
     }
   }
@@ -362,12 +358,14 @@ export class KiSplitPanel {
   /* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- A focusable separator is the ARIA window splitter control. */
   render() {
     const position = this.visiblePosition;
+    const startHidden = position === 0;
+    const endHidden = position === 100;
     return (
       <div
         class="panes"
         style={{ '--_start': `${String(position)}fr`, '--_end': `${String(100 - position)}fr` }}
       >
-        <div class="pane" part="start" id="start" hidden={position === 0}>
+        <div class="pane" part="start" id="start" hidden={startHidden} inert={startHidden}>
           <slot name="start">
             <slot />
           </slot>
@@ -394,7 +392,7 @@ export class KiSplitPanel {
           </div>
           {this.renderResizeMenu()}
         </div>
-        <div class="pane" part="end" id="end" hidden={position === 100}>
+        <div class="pane" part="end" id="end" hidden={endHidden} inert={endHidden}>
           <slot name="end" />
         </div>
       </div>
