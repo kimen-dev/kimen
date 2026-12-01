@@ -223,12 +223,16 @@ function comparable(
     });
 }
 
-function writtenSpans(root: ParentNode, partAttribute: string) {
+function writtenSpans(root: ParentNode, partAttribute: 'part' | 'data-ks') {
   return ['t1', 't2'].map((part) =>
     [...root.querySelectorAll<SVGTSpanElement>(`[${partAttribute}="${part}"] tspan`)].map(
       (span) => [
         span.textContent.trim(),
-        Number(span.style.opacity || (span.getAttribute('opacity') ?? '1')),
+        Number(
+          partAttribute === 'part'
+            ? getComputedStyle(span).opacity
+            : span.style.opacity || (span.getAttribute('opacity') ?? '1'),
+        ),
       ],
     ),
   );
@@ -274,7 +278,7 @@ for (const { define, profile, input } of videoScenes) {
           if (input.type === 'title-card') {
             const markup = capturedMarkup[key.replace(/\.json$/u, '.svg')];
             expect(markup).toBeDefined();
-            const source = new DOMParser().parseFromString(markup ?? '', 'image/svg+xml');
+            const source = new DOMParser().parseFromString(markup ?? '', 'text/html');
             expect(writtenSpans(stage, 'part')).toEqual(writtenSpans(source, 'data-ks'));
             if (index === 2) {
               svgPart(stage, 'r').style.strokeDashoffset = '1';
