@@ -697,12 +697,13 @@ export class Stage<Data = unknown> {
     // The fitted element's width can stay fixed while its natural width changes.
     // Observe an unfitted copy that receives the same part styles.
     const probe = limit !== undefined && Observer ? (text.cloneNode() as SVGTextElement) : text;
+    let displayed = '';
     const fit = () => {
       if (limit === undefined) return;
       if (probe === text) text.removeAttribute('textLength');
       const width = probe.isConnected
         ? probe.getComputedTextLength()
-        : this.#options.measureText(probe.textContent, size, weight).width;
+        : this.#options.measureText(displayed, size, weight).width;
       if (width > limit) {
         text.setAttribute('textLength', String(limit));
         text.setAttribute('lengthAdjust', 'spacingAndGlyphs');
@@ -727,7 +728,8 @@ export class Stage<Data = unknown> {
       (frame) => {
         const display = format.format(Math.round(frame.number) / (options.percent ? 100 : 1));
         const line = options.template?.replaceAll('{n}', display) ?? display;
-        if (text.textContent !== line) {
+        if (displayed !== line) {
+          displayed = line;
           text.textContent = line;
           if (probe !== text) probe.textContent = line;
           fit();
