@@ -71,3 +71,41 @@ it('S31 reports incompatible stock rates and a missing placeholder together', ()
   });
   expect(result.issues.map(({ code }) => code)).toEqual(['template', 'rate-unit', 'stock-balance']);
 });
+
+it.each([
+  ['ltr', 'Current amount of queued requests waiting for everyone: {n}'],
+  ['rtl', 'عدد الطلبات الموجودة الآن في قائمة الانتظار الطويلة جدا {n}'],
+] as const)('S30 keeps the level measurable with a long %s label', (direction, level) => {
+  const { stage, svg } = renderStage(
+    {
+      schedule: (data) => sceneSchedule(definition.descriptor, data),
+      build: (writer, data, timing) => {
+        definition.build(writer, data, timing);
+      },
+    },
+    { ...input.data, level },
+    direction,
+  );
+  expect(
+    validateScene(definition.descriptor, { ...input, data: { ...input.data, level } }).ok,
+  ).toBe(true);
+  for (const [time, amount] of [
+    [2.399, 4],
+    [5.199, 18],
+    [8.2, 5],
+  ] as const) {
+    stage.render(time);
+    const number = svg.querySelector('[part="q"]');
+    expect(number?.textContent).toContain(String(amount));
+    expect(number?.getAttribute('aria-label')).toBe(level.replace('{n}', String(amount)));
+  }
+});
+
+it.each(['-', '−', '+'])('S31 rejects an integer with a spaced %s sign', (sign) => {
+  expect(
+    validateScene(definition.descriptor, {
+      ...input,
+      data: { ...input.data, outflow: `Out: ${sign} 6 a minute` },
+    }),
+  ).toMatchObject({ ok: false, issues: [{ code: 'stock-rate', path: 'data.outflow' }] });
+});

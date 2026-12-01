@@ -159,6 +159,7 @@ export const definition: SceneDefinition<WhatIfData> = {
         id: `lim${suffix}`,
         d: `M${String(limitX)} ${String(y + 8)}V${String(y + 50)}`,
         dash: true,
+        backing: true,
         hidden: true,
       });
       stage.num({
@@ -223,8 +224,9 @@ export const definition: SceneDefinition<WhatIfData> = {
     stage.appear(0.5, 'kn', { rise: 0 }).highlight(0.5, ['kn', 'tv']);
     const first = data.outputs[0]?.value ?? 0;
     const second = data.outputs[1]?.value ?? 0;
-    stage.morph(0.8, 'bar1', { width: (260 * first) / 200 }, { duration: 0.9 });
-    stage.count(0.8, 'nv1', first / 2, { duration: 0.9 });
+    const initial = Math.round(Math.round(first * 100) / 2) / 100;
+    stage.morph(0.8, 'bar1', { width: (260 * initial) / 100 }, { duration: 0.9 });
+    stage.count(0.8, 'nv1', initial, { duration: 0.9 });
     stage.move(2.7, 'kn', { x: 120, y: 0, duration: 1.4 });
     stage.count(2.7, 'tv', 2, { duration: 1.4 });
     stage.morph(2.7, 'bar1', { width: (260 * first) / 100 }, { duration: 1.4 });

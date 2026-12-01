@@ -65,3 +65,28 @@ it('S3 reports invalid tree data and narration together', () => {
   });
   expect(result.issues.map(({ code }) => code)).toEqual(['list-length', 'blank', 'caption-count']);
 });
+
+it('S2 reveals each branch only after its parent and its own connector is drawn', () => {
+  const { stage, svg } = scene(input.data);
+  const opacity = (id: string) => svg.querySelector<SVGElement>(`[part="${id}"]`)?.style.opacity;
+  const offset = (id: string) =>
+    svg.querySelector<SVGElement>(`[part="e${id}"]`)?.style.strokeDashoffset;
+  for (const [before, after, parent, children] of [
+    [1.599, 3.399, 'html', ['head', 'body']],
+    [2.4, 3.399, 'head', ['title']],
+    [3.399, 5.399, 'body', ['header', 'main', 'footer']],
+    [5.399, 7.599, 'main', ['article', 'aside']],
+  ] as const) {
+    stage.render(before);
+    for (const child of children) {
+      expect(opacity(child), child).toBe('0');
+      expect(offset(child), child).toBe('1');
+    }
+    stage.render(after);
+    expect(opacity(parent), parent).toBe('1');
+    for (const child of children) {
+      expect(opacity(child), child).toBe('1');
+      expect(offset(child), child).toBe('0');
+    }
+  }
+});

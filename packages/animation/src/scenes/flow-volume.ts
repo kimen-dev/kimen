@@ -118,27 +118,28 @@ export const definition: SceneDefinition<FlowVolumeData> = {
     const left = column(sources, scale, 'l');
     const right = column(outcomes, scale, 'r');
     const offsets = [left.map(({ y }) => y), right.map(({ y }) => y)] as const;
-    const bands: { id: string; amount: number; col: number }[] = [];
+    const bands: { id: string; col: number }[] = [];
     (data.links ?? allocation).forEach((row, i) => {
       row.forEach((amount, j) => {
         const from = offsets[0][i];
         const to = offsets[1][j];
         if (!amount || from === undefined || to === undefined) return;
-        const width = amount * scale;
-        const y1 = serial(from + width / 2);
-        const y2 = serial(to + width / 2);
-        offsets[0][i] = from + width;
-        offsets[1][j] = to + width;
+        const height = amount * scale;
+        const topLeft = serial(from);
+        const topRight = serial(to);
+        const bottomLeft = serial(from + height);
+        const bottomRight = serial(to + height);
+        offsets[0][i] = from + height;
+        offsets[1][j] = to + height;
         const id = bandId(i, j);
-        stage.line({
+        stage.shape({
           id,
-          d: `M146 ${y1}C320 ${y1} 320 ${y2} 494 ${y2}`,
+          x: 0,
+          y: 0,
+          d: `M146 ${topLeft}C320 ${topLeft} 320 ${topRight} 494 ${topRight}V${bottomRight}C320 ${bottomRight} 320 ${bottomLeft} 146 ${bottomLeft}Z`,
           ink: j === 0 ? 'series-2' : j % 2 === 0 ? 'series-4' : 'connector',
-          weight: width,
-          cap: 'butt',
-          hidden: true,
         });
-        bands.push({ id, amount, col: j });
+        bands.push({ id, col: j });
       });
     });
 
@@ -157,13 +158,14 @@ export const definition: SceneDefinition<FlowVolumeData> = {
         const leftSide = side === 'l';
         const barX = leftSide ? 134 : 494;
         stage.rect({ id: mark, x: barX, y, width: 12, height, radius: 2, hidden: true });
-        stage.text({
+        stage.num({
           id: text,
           x: leftSide ? 124 : 516,
           y: labelY + 5,
           width: 112,
           height: 17,
-          text: label,
+          template: [label.trimEnd().replace(/[0-9]+$/u, '')],
+          value: statedAmount(label) ?? 0,
           anchor: leftSide ? 'end' : 'start',
           size: 13,
           weight: leftSide ? 400 : 600,
@@ -200,7 +202,7 @@ export const definition: SceneDefinition<FlowVolumeData> = {
       stagger: Math.min(0.12, 1.2 / Math.max(1, sourceParts.length - 1)),
       rise: 0,
     });
-    stage.draw(
+    stage.reveal(
       2.1,
       bands.map(({ id }) => id),
       {
@@ -221,10 +223,5 @@ export const definition: SceneDefinition<FlowVolumeData> = {
     stage.unhl(6.2, first);
     const final = bands.filter(({ col }) => col === 0);
     stage.highlight(6.3, [...final.map(({ id }) => id), 'r0', 'rt0']);
-    const largest = final.reduce<(typeof bands)[number] | undefined>(
-      (best, band) => (!best || band.amount > best.amount ? band : best),
-      undefined,
-    );
-    if (largest) stage.flash(6.9, largest.id);
   },
 };

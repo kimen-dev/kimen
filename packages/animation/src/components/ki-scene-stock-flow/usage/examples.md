@@ -2,7 +2,7 @@
 
 Show a stock rising when inflow exceeds outflow, then draining after the rates reverse. Choose Process for an ordered path, or Big number for a single amount.
 
-Supply three rate labels with one ungrouped nonnegative integer each and the same unit, a level label containing `{n}`, and three narration lines. The initial outflow is below the inflow and the changed outflow is above it.
+Supply three rate labels with one unsigned, ungrouped integer each and the same unit, a level label containing `{n}`, and three narration lines. The level number stays visible when its label is shortened. The initial outflow is below the inflow and the changed outflow is above it.
 
 ```js
 import { defineCustomElement } from '@kimen/animation/ki-scene-stock-flow';

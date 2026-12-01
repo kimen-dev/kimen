@@ -15,10 +15,10 @@ Five standalone scenes in `@kimen/animation` accept a complete `{ type, data, sa
 All five use the foundation's full `spec` input, default-on autoplay and looping, standard controls and events, locale, and named parts. They require all narrative data except the optional source note and the Flow allocation exception below. Text fitting, theme stroke/radius tokens, and accessible held paint apply throughout.
 
 - **Tree.** Opens the same root, children and descendants in the same order, zooms toward the deepest branch and returns to the full tree at the reference timings. The camera beat fades off-branch nodes and their links before they would be clipped. Shorter trees center the displayed rows and skip beats for absent levels.
-- **Network.** Keeps the six service positions, request route and reverse failure progression. Shorter networks reflow the entry and route according to the roles present. A multiplication-sign cross also marks affected nodes. The caption describes the failure.
-- **What if.** Keeps the slider, two panels, source note and authored beats. Marker positions and bar widths use the percentages supplied. Each limit label contains one ASCII integer percentage (1–99 followed by `%`), used as its marker coordinate. Values are finite numbers from 0 to 100 and render with up to two decimal places. Half of the first value establishes the starting state, at or below its limit. The first output must finish above its limit and the second must finish below its own. The input moves from tick one to tick two at the modeled doubling. Alert paint is paired with a sign and narration when the doubled value settles. The slider releases its accent at the limit beat. The shared outline appears around the first panel and recedes as the intervention takes focus. The limit label stays clear of the large percentage at extreme thresholds.
-- **Flow of amounts.** Keeps the curved split, proportional thickness, side labels and two destination focus beats. Source and destination labels end in a positive ASCII integer amount, separated by whitespace. Their totals match. Use a `links` matrix of nonnegative integers (source rows, destination columns), with every row and column summing to its stated amount. The original ordered totals (500, 300, 200 into 120, 880) may omit the matrix and use the worked example's allocation. Marginals alone cannot establish other connections. Destination zero is the final focus, with the largest of the other destinations first. Part names `Lt*` and `Rt*` become lowercase `lt*` and `rt*` for the shared API. Held bands are opaque, use the connector contrast floor and the neutral series ramp, and get label leaders when the amounts crowd a column.
-- **Stock and flow.** Keeps the tank, pipes, increase, then drain at the reference timings. Each rate label contains one ASCII integer rate, with the same unit across labels. The model requires outflow < inflow < changed outflow. The tank and displayed count follow those rates, preserving the reference counts and peak fill. A linear fill scale adjusts the opening fill from 20% to 16.7% and the closing fill from 22% to 20.8%. The last beat runs 3 seconds, bringing the scene to 8.2 seconds and preserving all three cue starts. The level label must include `{n}`. Pipes use the connector role. The direction of change appears in the caption and beside the level as a sign.
+- **Network.** Keeps the six service positions, the visible connectors and the reverse failure progression. The particles use the connector endpoints in each gap so they stay on the displayed route instead of crossing open space between box centers. Shorter networks reflow the entry and route according to the roles present. A multiplication-sign cross also marks affected nodes. The caption describes the failure.
+- **What if.** Keeps the slider, two panels, source note and authored beats. Marker positions and bar widths use the percentages supplied. Each limit label contains one unsigned ASCII integer percentage (1–99 followed by `%`), used as its marker coordinate. The dashed marker keeps its centerline and gains a stage-surface backing for contrast over both the fill and the track. Values are finite numbers from 0 to 100 with at most two decimal places. The initial half value is rounded to hundredths for both the fill and readout. Values as close as 79.99% and 80.01% remain distinguishable on opposite sides of an 80% limit. The first output must finish above its limit and the second must finish below its own. The input moves from tick one to tick two at the modeled doubling. Alert paint is paired with a sign and narration when the doubled value settles. The slider releases its accent at the limit beat. The shared outline appears around the first panel and recedes as the intervention takes focus. The limit label stays clear of the large percentage at extreme thresholds.
+- **Flow of amounts.** Keeps the curved split, proportional thickness, side labels and two destination focus beats. Source and destination labels end in a positive ASCII integer amount, separated by whitespace. Their totals match. Use a `links` matrix of nonnegative integers (source rows, destination columns), with every row and column summing to its stated amount. The original ordered totals (500, 300, 200 into 120, 880) may omit the matrix and use the worked example's allocation. Marginals alone cannot establish other connections. Destination zero is the final focus, with the largest of the other destinations first. Part names `Lt*` and `Rt*` become lowercase `lt*` and `rt*` for the shared API. Opaque filled ribbons retain the card centerlines and allocation widths at both ends. The left-to-right reveal keeps the same cues and removes the scale pulse so a theme or animation cannot change the measured thickness. Bands use the connector contrast floor and the neutral series ramp. Label leaders use the connector stroke when the amounts crowd a column. The localized amount remains visible when a long label is shortened.
+- **Stock and flow.** Keeps the tank, pipes, increase, then drain at the reference timings. Each rate label contains one unsigned ASCII integer rate, with the same unit across labels. The model requires outflow < inflow < changed outflow. The tank and displayed count follow those rates, preserving the reference counts and peak fill. A linear fill scale adjusts the opening fill from 20% to 16.7% and the closing fill from 22% to 20.8%. The last beat runs 3 seconds, bringing the scene to 8.2 seconds and preserving all three cue starts. The level label must include `{n}`. The first placeholder takes the localized quantity, which remains visible when its description is shortened. Pipes use the connector role. The direction of change appears in the caption and beside the level as a sign.
 
 These cards have no enumerated inputs. Cross-field diagnostics use the scene path, code and message convention. Arithmetic and ordered comparisons are runtime checks and appear in the generated schema as guidance.
 
@@ -135,11 +135,11 @@ Feature: Mechanisms scene explanations
   Scenario: What if fits the supported data at its boundaries
     Given a What if scene with 3 ticks and 2 outputs
     When the viewer reaches the final step
-    Then the input advances and the two bars end on opposite sides of their limits
+    Then the input advances and the two bars and the displayed values end on opposite sides of their limits
 
   # S17
   Scenario: What if rejects inconsistent data with all diagnostics
-    Given a What if scene with wrong counts, malformed limits, out-of-range values or a model that fails to cross its limits
+    Given a What if scene with wrong counts, signed or malformed limits, values outside the range or precision, or a model that fails to cross its limits
     When the viewer opens the explanation
     Then all independent data errors are reported and the stage is absent
 
@@ -175,9 +175,9 @@ Feature: Mechanisms scene explanations
 
   # S23
   Scenario: Flow of amounts fits the supported data at its boundaries
-    Given a Flow of amounts scene with 2 sources and 2 destinations or 6 sources and 6 destinations
+    Given a Flow of amounts scene with independently 2 or 6 sources and 2 or 6 destinations
     When the viewer reaches the final step
-    Then every band has the thickness of its amount and both columns fit in the frame
+    Then each band aligns with its allocation at both ends and both columns fit with their amounts visible
 
   # S24
   Scenario: Flow of amounts rejects inconsistent data with all diagnostics
@@ -219,11 +219,11 @@ Feature: Mechanisms scene explanations
   Scenario: Stock and flow fits the supported data at its boundaries
     Given a Stock and flow scene with one inflow and one changing outflow
     When the viewer reaches the final step
-    Then the tank rises when the inflow exceeds the outflow and drains when the rates reverse
+    Then the tank rises and drains as the rates reverse and the level remains readable in a long label
 
   # S31
   Scenario: Stock and flow rejects inconsistent data with all diagnostics
-    Given a Stock and flow scene with malformed rates, a missing level placeholder or rates that do not reverse the imbalance
+    Given a Stock and flow scene with signed or malformed rates, a missing level placeholder or rates that do not reverse the imbalance
     When the viewer opens the explanation
     Then all independent data errors are reported and the stage is absent
 

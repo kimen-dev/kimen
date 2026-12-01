@@ -2,7 +2,7 @@
 
 Show how doubling an input crosses a limit, then show what happens after an intervention. Choose Trend for measured history, or Cause and effect for a qualitative chain.
 
-Supply three tick labels, two output panels, and four narration lines. Each panel takes a numeric value from 0 to 100 and a limit label such as “limit 80%”. Half of the first value starts at or below its limit, then doubles above it. The second value ends below its own limit.
+Supply three tick labels, two output panels, and four narration lines. Each panel takes a numeric value from 0 to 100 with up to two decimal places and an unsigned integer limit label such as “limit 80%”. The first value starts at half, rounded to hundredths, then doubles above its limit. The second value ends below its own limit.
 
 ```js
 import { defineCustomElement } from '@kimen/animation/ki-scene-what-if';

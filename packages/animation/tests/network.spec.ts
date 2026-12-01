@@ -59,3 +59,23 @@ it('S10 reports invalid network data and narration together', () => {
   });
   expect(result.issues).toHaveLength(9);
 });
+
+it.each([2, 3, 4, 5, 6])(
+  'S9 runs the particle path along every displayed route edge at %i nodes',
+  (count) => {
+    const { stage, svg } = scene({ nodes: input.data.nodes.slice(0, count) });
+    stage.render(3.2);
+    const path = (part: string) => svg.querySelector(`[part="${part}"]`)?.getAttribute('d') ?? '';
+    const route = path('rq');
+    for (const id of count === 2 ? ['direct'] : ['eg2', 'e3']) {
+      const [x, y, endX, endY = y] = path(id).match(/\d+/gu) ?? [];
+      if (!x || !y || !endX || !endY) throw new Error(`Incomplete shaft ${id}`);
+      expect(route).toContain(`L${x} ${y}L${endX} ${endY}`);
+    }
+    expect(
+      [...svg.querySelectorAll<SVGElement>('[part^="stream-"]')].some(
+        (node) => Number(node.style.opacity) > 0,
+      ),
+    ).toBe(true);
+  },
+);

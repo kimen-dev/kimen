@@ -95,11 +95,11 @@ Feature: Mechanisms scene explanations
   Scenario: What if fits the supported data at its boundaries
     Given a What if scene with 3 ticks and 2 outputs
     When the viewer reaches the final step
-    Then the input advances and the two bars end on opposite sides of their limits
+    Then the input advances and the two bars and the displayed values end on opposite sides of their limits
 
   # S17
   Scenario: What if rejects inconsistent data with all diagnostics
-    Given a What if scene with wrong counts, malformed limits, out-of-range values or a model that fails to cross its limits
+    Given a What if scene with wrong counts, signed or malformed limits, values outside the range or precision, or a model that fails to cross its limits
     When the viewer opens the explanation
     Then all independent data errors are reported and the stage is absent
 
@@ -135,9 +135,9 @@ Feature: Mechanisms scene explanations
 
   # S23
   Scenario: Flow of amounts fits the supported data at its boundaries
-    Given a Flow of amounts scene with 2 sources and 2 destinations or 6 sources and 6 destinations
+    Given a Flow of amounts scene with independently 2 or 6 sources and 2 or 6 destinations
     When the viewer reaches the final step
-    Then every band has the thickness of its amount and both columns fit in the frame
+    Then each band aligns with its allocation at both ends and both columns fit with their amounts visible
 
   # S24
   Scenario: Flow of amounts rejects inconsistent data with all diagnostics
@@ -179,11 +179,11 @@ Feature: Mechanisms scene explanations
   Scenario: Stock and flow fits the supported data at its boundaries
     Given a Stock and flow scene with one inflow and one changing outflow
     When the viewer reaches the final step
-    Then the tank rises when the inflow exceeds the outflow and drains when the rates reverse
+    Then the tank rises and drains as the rates reverse and the level remains readable in a long label
 
   # S31
   Scenario: Stock and flow rejects inconsistent data with all diagnostics
-    Given a Stock and flow scene with malformed rates, a missing level placeholder or rates that do not reverse the imbalance
+    Given a Stock and flow scene with signed or malformed rates, a missing level placeholder or rates that do not reverse the imbalance
     When the viewer opens the explanation
     Then all independent data errors are reported and the stage is absent
 

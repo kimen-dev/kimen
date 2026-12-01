@@ -85,17 +85,22 @@ export const definition: SceneDefinition<NetworkData> = {
       ...(count === 2 ? { g: [140, 180], pa: [500, 180] } : {}),
       ...(count > 2 && count < 6 ? { pa: [550, 282] } : {}),
     };
+    const affected = count === 2 ? ['direct'] : routeEdges;
     const connectors: string[] = [];
+    const endpoints = new Map<string, readonly Point[]>();
     for (const [id, from, to, dx, dy, ex, ey] of edges) {
       if (!roles.includes(from) || !roles.includes(to) || (id === 'direct' && count !== 2))
         continue;
       const [x, y] = centers[from];
       const [x2, y2] = centers[to];
+      const start = [x + dx, y + dy] as const;
+      const end = [x2 + ex, y2 + ey] as const;
       const d =
-        y + dy === y2 + ey
-          ? `M${String(x + dx)} ${String(y + dy)}H${String(x2 + ex)}`
-          : `M${String(x + dx)} ${String(y + dy)}L${String(x2 + ex)} ${String(y2 + ey)}`;
+        start[1] === end[1]
+          ? `M${start.join(' ')}H${String(end[0])}`
+          : `M${start.join(' ')}L${end.join(' ')}`;
       stage.line({ id, d, hidden: true });
+      endpoints.set(id, [start, end]);
       connectors.push(id);
     }
     roles.forEach((id, i) => {
@@ -115,11 +120,8 @@ export const definition: SceneDefinition<NetworkData> = {
     });
 
     const route: Node[] = count === 2 ? ['g', 'pa'] : ['g', 'p', 'pa'];
-    const request = route
-      .map((role, i) => {
-        const [x, y] = centers[role];
-        return `${i === 0 ? 'M' : 'L'}${String(x)} ${String(y)}`;
-      })
+    const request = [centers.g, ...affected.flatMap((id) => endpoints.get(id) ?? []), centers.pa]
+      .map((point, i) => `${i === 0 ? 'M' : 'L'}${point.join(' ')}`)
       .join('');
     stage.path({ id: 'rq', d: request });
     for (const id of route) {
@@ -134,7 +136,6 @@ export const definition: SceneDefinition<NetworkData> = {
         hidden: true,
       });
     }
-    const affected = count === 2 ? ['direct'] : routeEdges;
     stage.appear(0.2, roles, { stagger: 0.12 });
     stage.draw(1, connectors, { stagger: 0.08, duration: 0.5 });
     stage.highlight(2.5, affected, { duration: 0.3 });

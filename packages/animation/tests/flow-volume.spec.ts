@@ -30,34 +30,88 @@ it('admits the authored flow-volume example with chronologically valid beats', (
   });
 });
 
-it.each([2, 3, 6])('S23 uses proportional bands for the %i-source frame', (count) => {
-  const data =
-    count === 3
-      ? input.data
-      : {
-          sources: Array.from({ length: count }, (_, i) => `Source ${String(i + 1)} 10`),
-          outcomes: Array.from({ length: count }, (_, i) => `Outcome ${String(i + 1)} 10`),
-          links: Array.from({ length: count }, () =>
-            Array.from({ length: count }, (_, j) => (j === 0 ? 10 - (count - 1) : 1)),
-          ),
-        };
-  if ('links' in data)
-    data.links.forEach((row, i) => {
-      row[0] = 1;
-      row[i] = 10 - (count - 1);
-    });
-  expect(validateScene(definition.descriptor, { ...input, data }).issues).toEqual([]);
+function allocations(rows: number, columns: number) {
+  const links = Array.from({ length: rows }, (_, i) =>
+    Array.from({ length: columns }, (_, j) => 1 + i * columns + j),
+  );
+  return {
+    sources: links.map((row) => `Source ${String(row.reduce((sum, amount) => sum + amount, 0))}`),
+    outcomes: Array.from(
+      { length: columns },
+      (_, j) => `Destination ${String(links.reduce((sum, row) => sum + (row[j] ?? 0), 0))}`,
+    ),
+    links,
+  };
+}
+
+it.each([
+  [2, 2],
+  [3, 2],
+  [2, 6],
+  [6, 2],
+  [6, 6],
+])('S23 aligns both ends of each proportional ribbon in the %i × %i frame', (rows, columns) => {
+  const sample = rows === 3 && columns === 2;
+  const data = sample ? input.data : allocations(rows, columns);
+  const links =
+    'links' in data
+      ? data.links
+      : [
+          [80, 420],
+          [25, 275],
+          [15, 185],
+        ];
   const { stage, svg } = scene(data);
+  expect(validateScene(definition.descriptor, { ...input, data }).issues).toEqual([]);
   const part = (id: string) => svg.querySelector<SVGElement>(`[part="${id}"]`);
+  const bar = (side: string, index: number) =>
+    ['y', 'height'].map((attr) => Number(part(`${side}${String(index)}`)?.getAttribute(attr)));
+  const from = data.sources.map((_, i) => bar('l', i)[0] ?? 0);
+  const to = data.outcomes.map((_, j) => bar('r', j)[0] ?? 0);
+  const total = links.flat().reduce((sum, amount) => sum + amount, 0);
+  const scale = 220 / total;
+  const clipWidth = (id: string) => {
+    const url = part(id)?.getAttribute('clip-path') ?? '';
+    return Number(svg.querySelector(`[id="${url.slice(5, -1)}"] rect`)?.getAttribute('width'));
+  };
   stage.render(1.999);
   expect(part('rt0')?.style.opacity).toBe('0');
+  expect(clipWidth('f0-0')).toBe(0);
   stage.render(stage.duration);
-  expect(svg.querySelectorAll('rect[part^="l"]')).toHaveLength(count);
-  const band = part('f0-0');
-  expect(band?.style.strokeDashoffset).toBe('0');
-  const first = Number(part('l0')?.getAttribute('height'));
-  expect(first).toBeCloseTo(count === 3 ? 110 : 220 / count);
-  if (count === 3) expect(band?.getAttribute('d')).toBe('M146 68.8C320 68.8 320 78.8 494 78.8');
+  expect(clipWidth('f0-0')).toBeGreaterThan(0);
+  const finalTransform = part('f0-0')?.getAttribute('transform');
+  stage.render(7.2);
+  expect(part('f0-0')?.getAttribute('transform')).toBe(finalTransform);
+  stage.render(stage.duration);
+  expect(svg.querySelectorAll('rect[part^="l"]')).toHaveLength(rows);
+  expect(svg.querySelectorAll('rect[part^="r"]')).toHaveLength(columns);
+  links.forEach((row, i) => {
+    row.forEach((amount, j) => {
+      const path = part(`f${String(i)}-${String(j)}`);
+      const [leftX, topLeft, , , , , rightX, topRight, bottomRight, , , , , , bottomLeft] = (
+        path?.getAttribute('d')?.match(/\d+(?:\.\d+)?/gu) ?? []
+      ).map(Number);
+      const height = amount * scale;
+      expect(path?.style.strokeWidth).toBe('');
+      expect(leftX).toBe(146);
+      expect(rightX).toBe(494);
+      expect(topLeft).toBeCloseTo(from[i] ?? NaN, 5);
+      expect(topRight).toBeCloseTo(to[j] ?? NaN, 5);
+      expect(bottomLeft).toBeCloseTo((topLeft ?? NaN) + height, 5);
+      expect(bottomRight).toBeCloseTo((topRight ?? NaN) + height, 5);
+      from[i] = bottomLeft ?? NaN;
+      to[j] = bottomRight ?? NaN;
+    });
+  });
+  for (const [side, ends] of [
+    ['l', from],
+    ['r', to],
+  ] as const) {
+    ends.forEach((end, i) => {
+      const [y, height] = bar(side, i);
+      expect(end).toBeCloseTo((y ?? NaN) + (height ?? NaN), 5);
+    });
+  }
 });
 
 it('S24 reports mismatched allocation along with bad amounts and narration', () => {
@@ -77,4 +131,36 @@ it('S24 reports mismatched allocation along with bad amounts and narration', () 
     'flow-row-total',
     'caption-count',
   ]);
+});
+
+it('S24 reports unequal total and mismatched incoming bands together', () => {
+  const data = allocations(2, 6);
+  data.outcomes[0] = 'Destination 100';
+  expect(validateScene(definition.descriptor, { ...input, data })).toMatchObject({
+    ok: false,
+    issues: [
+      { code: 'flow-total', path: 'data.outcomes' },
+      { code: 'flow-column-total', path: 'data.outcomes[0]' },
+    ],
+  });
+});
+
+it('S24 rejects an amount with a spaced negative sign', () => {
+  expect(
+    validateScene(definition.descriptor, {
+      ...input,
+      data: {
+        ...input.data,
+        sources: ['Search - 500', ...input.data.sources.slice(1)],
+        links: [
+          [80, 420],
+          [25, 275],
+          [15, 185],
+        ],
+      },
+    }),
+  ).toMatchObject({
+    ok: false,
+    issues: [{ code: 'flow-amount', path: 'data.sources[0]' }],
+  });
 });
