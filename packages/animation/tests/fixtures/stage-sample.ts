@@ -1,4 +1,4 @@
-import { Stage, type SceneDefinition } from '../../src/engine/stage.js';
+import { Stage, type SceneDefinition, type StageOptions } from '../../src/engine/stage.js';
 
 // Record the Stage writer's output without relying on layout or running a player.
 class RecordedNode {
@@ -7,6 +7,7 @@ class RecordedNode {
   readonly style = {
     opacity: '',
     fill: '',
+    stroke: '',
     strokeDashoffset: '',
     setProperty() {
       /* CSS properties do not affect these geometry samples. */
@@ -14,11 +15,14 @@ class RecordedNode {
   };
   readonly isConnected = false;
   readonly ownerDocument = {
-    createElementNS: (_namespace: string, tag: string) => new RecordedNode(tag),
+    createElementNS: (_namespace: string, tag: string) => new RecordedNode(tag, this.measureText),
   };
   textContent = '';
 
-  constructor(readonly localName: string) {}
+  constructor(
+    readonly localName: string,
+    private readonly measureText: StageOptions['measureText'],
+  ) {}
 
   append(child: RecordedNode) {
     this.children.push(child);
@@ -32,12 +36,16 @@ class RecordedNode {
     this.attributes.set(name, value);
   }
 
+  getAttribute(name: string) {
+    return this.attributes.get(name) ?? null;
+  }
+
   removeAttribute(name: string) {
     this.attributes.delete(name);
   }
 
   getComputedTextLength() {
-    return this.textContent.length * 8;
+    return this.measureText(this.textContent, Number(this.attributes.get('font-size')), 600).width;
   }
 
   find(part: string): RecordedNode | undefined {
@@ -52,16 +60,21 @@ class RecordedNode {
 export function sample<Data>(
   definition: SceneDefinition<Data>,
   data: Data,
+  options: Partial<StageOptions> = {},
 ): { render(time: number): RecordedNode; duration: number; starts: number[] } {
-  const svg = new RecordedNode('svg');
+  const measure =
+    options.measureText ??
+    ((text, size) => ({ width: (text.length * size) / 2, lineHeight: size }));
+  const svg = new RecordedNode('svg', measure);
   const stage = new Stage(svg as unknown as SVGSVGElement, definition, data, {
     locale: 'en',
     fontScale: 1,
     radiusScale: 1,
     rise: 8,
     ease: (progress) => progress,
-    measureText: (text, size) => ({ width: (text.length * size) / 2, lineHeight: size }),
+    measureText: measure,
     pointOnPath: (_path, progress) => [progress, 0],
+    ...options,
   });
   return {
     render(time: number) {

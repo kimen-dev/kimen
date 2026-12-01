@@ -192,6 +192,7 @@ export class Stage<Data = unknown> {
   readonly #clips = new Map<string, { rect: SVGRectElement; width: number }>();
   readonly #words = new Map<string, Map<number, SVGTSpanElement[]>>();
   readonly #operations: Operation<FrameState>[] = [];
+  #description?: { element: SVGDescElement; start: number; text: string };
   #layer: SVGGElement;
 
   constructor(
@@ -208,6 +209,8 @@ export class Stage<Data = unknown> {
         : definition.schedule(data);
     this.duration = schedule.duration;
     this.steps = schedule.steps;
+    if (svg.getAttribute('aria-describedby')?.startsWith('kimen-scene-description-'))
+      svg.removeAttribute('aria-describedby');
     svg.replaceChildren();
     svg.setAttribute('viewBox', '0 0 640 360');
     this.#defs = this.#node(svg, 'defs');
@@ -227,15 +230,25 @@ export class Stage<Data = unknown> {
   /** Paint a frame synchronously. Two samples at one time have the same paint. */
   render(seconds: number): void {
     if (!Number.isFinite(seconds)) throw new RangeError('Frame time must be finite');
-    const frame = evaluateFrame(
-      this.#bases,
-      this.#operations,
-      Math.min(this.duration, Math.max(0, seconds)),
-    );
+    const time = Math.min(this.duration, Math.max(0, seconds));
+    const frame = evaluateFrame(this.#bases, this.#operations, time);
     for (const [id, painter] of this.#painters) {
       const state = frame[id];
       if (state) painter(state);
     }
+    if (this.#description) {
+      const { element, start, text } = this.#description;
+      const value = time >= start ? text : '';
+      if (element.textContent !== value) element.textContent = value;
+    }
+  }
+
+  /** Give a held result an accessible description from the specified time. */
+  describe(start: number, text: string): void {
+    const id = `kimen-scene-description-${this.#idPrefix}`;
+    const element = this.#description?.element ?? this.#node(this.#svg, 'desc', { id });
+    this.#svg.setAttribute('aria-describedby', id);
+    this.#description = { element, start, text };
   }
 
   /** Format a number using the scene locale. */
@@ -650,6 +663,7 @@ export class Stage<Data = unknown> {
       value: number;
       size: number;
       percent?: boolean;
+      fractional?: boolean;
       template?: string;
       width?: number;
       height?: number;
@@ -661,7 +675,7 @@ export class Stage<Data = unknown> {
   ): void {
     this.#checkId(options.id);
     const format = new Intl.NumberFormat(this.#options.locale, {
-      maximumFractionDigits: 0,
+      ...(options.fractional ? { maximumSignificantDigits: 21 } : { maximumFractionDigits: 0 }),
       style: options.percent ? 'percent' : 'decimal',
     });
     const size = Math.min(options.size * this.#options.fontScale, options.height ?? Infinity);
@@ -671,24 +685,38 @@ export class Stage<Data = unknown> {
       'text-anchor': this.#anchor(options.anchor),
       direction: this.#options.direction ?? 'ltr',
       'font-size': size,
-      'font-weight': options.weight ?? this.#options.labelWeight ?? 600,
+      ...(options.weight === undefined ? {} : { 'font-weight': options.weight }),
     });
     if (options.display)
       text.style.fontFamily = 'var(--ki-scene-font-display, var(--ki-typography-family-display))';
-    text.style.fontVariantNumeric = 'tabular-nums';
+    if (options.weight !== undefined) text.style.fontVariantNumeric = 'tabular-nums';
     this.#register(
       text,
       options,
       (frame) => {
-        const display = format.format(Math.round(frame.number) / (options.percent ? 100 : 1));
-        const value = options.template?.replaceAll('{n}', () => display) ?? display;
-        if (text.textContent !== value) {
-          text.textContent = value;
-          if (options.width !== undefined) {
-            text.setAttribute('font-size', String(size));
-            const width = text.getComputedTextLength();
-            if (width > options.width)
-              text.setAttribute('font-size', String((size * options.width) / width));
+        let value: number | `${number}` = frame.number;
+        if (options.fractional && options.percent) {
+          // Shift the decimal exponent before locale formatting to preserve the authored digits.
+          const [mantissa = '0', exponent = '0'] = String(value).split('e');
+          value = `${mantissa}e${String(Number(exponent) - 2)}` as `${number}`;
+        } else if (!options.fractional) {
+          value = Math.round(value) / (options.percent ? 100 : 1);
+        }
+        const display = (format.format as (value: number | `${number}`) => string)(value);
+        const label = options.template?.replace(/\{n\}/u, () => display) ?? display;
+        if (text.textContent !== label) text.textContent = label;
+        if (options.width !== undefined) {
+          let fitted = size;
+          text.setAttribute('font-size', String(fitted));
+          // SVG advance and glyph bounds can differ, particularly after font hinting.
+          for (let attempt = 0; attempt < 5; attempt += 1) {
+            const width = Math.max(
+              text.getComputedTextLength(),
+              text.isConnected ? text.getBBox().width : 0,
+            );
+            if (width <= options.width) break;
+            fitted *= Math.min(0.99, options.width / width);
+            text.setAttribute('font-size', String(fitted));
           }
         }
         text.style.fill = tonePaint(options.ink ?? 'ink', 'text', frame);
@@ -985,7 +1013,7 @@ export class Stage<Data = unknown> {
 
   count(t: number, targets: Target, value: number, options: Timed = {}): this {
     return this.#op(t, targets, options, 1, (frame, p) => {
-      frame.number = mix(frame.number, value, p);
+      frame.number = p === 1 ? value : mix(frame.number, value, p);
       frame.opacity = 1;
     });
   }
@@ -1239,10 +1267,16 @@ export class Stage<Data = unknown> {
     options: Omit<TextOptions, 'id'>,
     endAtBaseline = false,
   ): SVGTextElement[] {
-    const size = options.size * this.#options.fontScale;
+    let size = options.size * this.#options.fontScale;
     const weight = options.weight ?? this.#options.labelWeight ?? 600;
     const measure = (value: string) => this.#options.measureText(value, size, weight);
-    const { lineHeight } = measure(options.text);
+    let { lineHeight } = measure(options.text);
+    if (options.height !== undefined && options.height > 0) {
+      for (let attempt = 0; attempt < 5 && lineHeight > options.height; attempt += 1) {
+        size *= Math.min(0.99, options.height / lineHeight);
+        ({ lineHeight } = measure(options.text));
+      }
+    }
     const lines = fitText(
       options.text,
       options.width,
