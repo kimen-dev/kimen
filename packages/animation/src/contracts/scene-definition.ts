@@ -27,7 +27,7 @@ export type SceneField = {
       readonly nonblank?: boolean;
       readonly enum?: readonly string[];
       readonly template?: '{n}';
-      readonly format?: keyof typeof textFormats;
+      readonly format?: 'decimal' | 'percentage';
     }
   | {
       readonly kind: 'number' | 'integer';
