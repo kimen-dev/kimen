@@ -1,6 +1,8 @@
 // @spec:264-kimen-animation-foundation
 import { expect, it } from 'vitest';
 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only authored scene examples.
+import { examples } from '../../animation/browser-tests/fixtures/compose-time.js';
 import { animationCatalog, sceneCatalog, validateSceneSpec } from '../src/animation.js';
 import { catalogData, createLiveSurface, validateUiSpec } from '../src/index.js';
 
@@ -61,3 +63,28 @@ it('S16 scopes nested issues to the card and preserves the mounted process', () 
   expect(surface.querySelector('ki-scene-process')).toBe(mounted);
   expect(mounted?.getAttribute('spec')).toBe(JSON.stringify(valid));
 });
+
+it.each(Object.keys(examples) as (keyof typeof examples)[])(
+  'publishes the %s contract and rejects its invalid input through the opt-in catalog',
+  (id) => {
+    const { card, min, max, invalid } = examples[id];
+    const tag = `ki-scene-${id}`;
+    expect(catalogData.components).not.toHaveProperty(tag);
+    expect(animationCatalog.components).toHaveProperty(tag);
+    expect(sceneCatalog[id]?.schema).toMatchObject({ properties: { type: { const: id } } });
+    for (const spec of [card, min, max])
+      expect(validateSceneSpec(spec)).toEqual({ ok: true, errors: [] });
+    const standalone = validateSceneSpec(invalid);
+    expect(standalone.ok).toBe(false);
+    expect(standalone.errors).toHaveLength(3);
+    const result = validateUiSpec(
+      {
+        version: 1,
+        root: { id: 'scene', component: tag, props: { spec: JSON.stringify(invalid) } },
+      },
+      { catalog: animationCatalog },
+    );
+    expect(result.issues).toHaveLength(3);
+    expect(result.issues.every(({ path }) => path.startsWith('root.props.spec.'))).toBe(true);
+  },
+);

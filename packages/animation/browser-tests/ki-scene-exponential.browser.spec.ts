@@ -1,0 +1,43 @@
+// @spec:268-scenes-compose-time
+import { expect, it } from 'vitest';
+
+import { defineCustomElement } from '../dist/components/ki-scene-exponential.js';
+import { definition } from '../src/scenes/exponential.js';
+import { changed } from './fixture.js';
+import { examples } from './fixtures/compose-time.js';
+import { mountScene, runComposeTimeBrowserSuite, stageOf } from './compose-time-fixture.js';
+
+runComposeTimeBrowserSuite({
+  id: 'exponential',
+  descriptor: definition.descriptor,
+  define: defineCustomElement,
+  scenarios: ['S29', 'S30', 'S31', 'S32', 'S33', 'S34', 'S35'],
+  override: { target: 'l0', peer: 'r0', token: '--ki-scene-mark', property: 'fill' },
+});
+
+it('refits a paused clock after a part typography change without advancing it', async () => {
+  const scene = await mountScene('exponential', examples.exponential.max);
+  await scene.seek(8.4);
+  const day = () => {
+    const text = stageOf(scene).querySelector<SVGTextElement>(
+      'text[part="day"]:not([aria-hidden])',
+    );
+    if (!text) throw new Error('Missing clock');
+    return text;
+  };
+  const display = day().textContent;
+  const before = day().getBoundingClientRect().width;
+  expect(before).toBeLessThan(600);
+  const style = document.createElement('style');
+  style.textContent = 'ki-scene-exponential::part(day) { letter-spacing: 12px; }';
+  document.body.append(style);
+  await changed(() => day().getAttribute('textLength') === '600');
+  const box = day().getBoundingClientRect();
+  const bounds = stageOf(scene).getBoundingClientRect();
+  expect(box.left).toBeGreaterThan(bounds.left);
+  expect(box.right).toBeLessThan(bounds.right);
+  expect(day().textContent).toBe(display);
+  expect(scene.shadowRoot?.querySelector('input')?.valueAsNumber).toBe(8.4);
+  style.remove();
+  await changed(() => day().getAttribute('textLength') === null);
+});

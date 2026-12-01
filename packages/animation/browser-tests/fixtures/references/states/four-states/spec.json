@@ -1,0 +1,16 @@
+{
+  "type": "states",
+  "data": {
+    "states": ["Created", "Paid", "Shipped", "Delivered"],
+    "exit": "Canceled",
+    "events": ["pay", "ship", "deliver"],
+    "exitEvent": "cancel"
+  },
+  "say": [
+    "An order goes through several states.",
+    "On payment, it moves from Created to Paid.",
+    "Leaving the warehouse, to Shipped.",
+    "And on arrival, to Delivered.",
+    "Only one state is active at a time."
+  ]
+}

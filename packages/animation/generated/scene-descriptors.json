@@ -1375,6 +1375,371 @@
   },
   {
     "descriptor": {
+      "avoid": "For a single series or when neither process compounds.",
+      "family": "time-and-change",
+      "fields": {
+        "compound": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "tr",
+            "slot": "text"
+          }
+        },
+        "day": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "day",
+            "slot": "number"
+          },
+          "template": "{n}"
+        },
+        "linear": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "tl",
+            "slot": "text"
+          }
+        }
+      },
+      "id": "exponential",
+      "name": "Exponential growth",
+      "parts": [
+        {
+          "pattern": "tl"
+        },
+        {
+          "pattern": "tr"
+        },
+        {
+          "pattern": "nl"
+        },
+        {
+          "pattern": "nr"
+        },
+        {
+          "pattern": "day"
+        },
+        {
+          "pattern": "l0"
+        },
+        {
+          "pattern": "l1"
+        },
+        {
+          "pattern": "l2"
+        },
+        {
+          "pattern": "l3"
+        },
+        {
+          "pattern": "l4"
+        },
+        {
+          "pattern": "l5"
+        },
+        {
+          "pattern": "l6"
+        },
+        {
+          "pattern": "r0"
+        },
+        {
+          "pattern": "r1"
+        },
+        {
+          "pattern": "r2"
+        },
+        {
+          "pattern": "r3"
+        },
+        {
+          "pattern": "r4"
+        },
+        {
+          "pattern": "r5"
+        },
+        {
+          "pattern": "r6"
+        },
+        {
+          "pattern": "r7"
+        },
+        {
+          "pattern": "r8"
+        },
+        {
+          "pattern": "r9"
+        },
+        {
+          "pattern": "r10"
+        },
+        {
+          "pattern": "r11"
+        },
+        {
+          "pattern": "r12"
+        },
+        {
+          "pattern": "r13"
+        },
+        {
+          "pattern": "r14"
+        },
+        {
+          "pattern": "r15"
+        },
+        {
+          "pattern": "r16"
+        },
+        {
+          "pattern": "r17"
+        },
+        {
+          "pattern": "r18"
+        },
+        {
+          "pattern": "r19"
+        },
+        {
+          "pattern": "r20"
+        },
+        {
+          "pattern": "r21"
+        },
+        {
+          "pattern": "r22"
+        },
+        {
+          "pattern": "r23"
+        },
+        {
+          "pattern": "r24"
+        },
+        {
+          "pattern": "r25"
+        },
+        {
+          "pattern": "r26"
+        },
+        {
+          "pattern": "r27"
+        },
+        {
+          "pattern": "r28"
+        },
+        {
+          "pattern": "r29"
+        },
+        {
+          "pattern": "r30"
+        },
+        {
+          "pattern": "r31"
+        },
+        {
+          "pattern": "r32"
+        },
+        {
+          "pattern": "r33"
+        },
+        {
+          "pattern": "r34"
+        },
+        {
+          "pattern": "r35"
+        },
+        {
+          "pattern": "r36"
+        },
+        {
+          "pattern": "r37"
+        },
+        {
+          "pattern": "r38"
+        },
+        {
+          "pattern": "r39"
+        },
+        {
+          "pattern": "r40"
+        },
+        {
+          "pattern": "r41"
+        },
+        {
+          "pattern": "r42"
+        },
+        {
+          "pattern": "r43"
+        },
+        {
+          "pattern": "r44"
+        },
+        {
+          "pattern": "r45"
+        },
+        {
+          "pattern": "r46"
+        },
+        {
+          "pattern": "r47"
+        },
+        {
+          "pattern": "r48"
+        },
+        {
+          "pattern": "r49"
+        },
+        {
+          "pattern": "r50"
+        },
+        {
+          "pattern": "r51"
+        },
+        {
+          "pattern": "r52"
+        },
+        {
+          "pattern": "r53"
+        },
+        {
+          "pattern": "r54"
+        },
+        {
+          "pattern": "r55"
+        },
+        {
+          "pattern": "r56"
+        },
+        {
+          "pattern": "r57"
+        },
+        {
+          "pattern": "r58"
+        },
+        {
+          "pattern": "r59"
+        },
+        {
+          "pattern": "r60"
+        },
+        {
+          "pattern": "r61"
+        },
+        {
+          "pattern": "r62"
+        },
+        {
+          "pattern": "r63"
+        }
+      ],
+      "question": "Why does it get out of hand so fast?",
+      "schedule": {
+        "profile": {
+          "duration": 8.4,
+          "steps": [
+            [
+              0,
+              "Two ways to grow, both starting at 1."
+            ],
+            [
+              1.6,
+              "At first they look alike: 2 and 2, 3 and 4."
+            ],
+            [
+              3.8,
+              "But doubling speeds up: 5 against 16."
+            ],
+            [
+              5.8,
+              "On day 6: 7 against 64."
+            ]
+          ]
+        }
+      },
+      "use": "To compare growth by adding one and growth by doubling."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "Why does it get out of hand so fast?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "compound": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "day": {
+              "allOf": [
+                {
+                  "pattern": "\\S"
+                },
+                {
+                  "pattern": "\\{n\\}"
+                }
+              ],
+              "maxLength": 60,
+              "minLength": 1,
+              "type": "string"
+            },
+            "linear": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "linear",
+            "compound",
+            "day"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
+        "type": {
+          "const": "exponential"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Exponential growth",
+      "type": "object"
+    },
+    "tag": "ki-scene-exponential"
+  },
+  {
+    "descriptor": {
       "avoid": "For a sequence with no decisions or a system with several states.",
       "family": "mechanisms",
       "fields": {
@@ -3215,6 +3580,378 @@
   },
   {
     "descriptor": {
+      "avoid": "For parts with no measured share or changes between two totals.",
+      "family": "compare-and-compose",
+      "fields": {
+        "check": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "tot2",
+            "slot": "text"
+          }
+        },
+        "note": {
+          "kind": "text",
+          "max": 60,
+          "target": {
+            "pattern": "note",
+            "slot": "text"
+          }
+        },
+        "parts": {
+          "item": {
+            "fields": {
+              "label": {
+                "kind": "text",
+                "max": 60,
+                "min": 1,
+                "nonblank": true,
+                "required": true,
+                "target": {
+                  "pattern": "n{i}",
+                  "slot": "text"
+                }
+              },
+              "share": {
+                "kind": "text",
+                "max": 60,
+                "min": 1,
+                "nonblank": true,
+                "required": true,
+                "target": {
+                  "pattern": "p{i}",
+                  "slot": "text"
+                }
+              }
+            },
+            "kind": "object"
+          },
+          "kind": "list",
+          "max": 5,
+          "min": 2,
+          "required": true
+        },
+        "total": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "tot",
+            "slot": "text"
+          }
+        }
+      },
+      "id": "part-whole",
+      "name": "Part and whole",
+      "parts": [
+        {
+          "list": "parts",
+          "pattern": "s{i}"
+        },
+        {
+          "list": "parts",
+          "pattern": "n{i}"
+        },
+        {
+          "list": "parts",
+          "pattern": "p{i}"
+        },
+        {
+          "list": "parts",
+          "pattern": "leader{i}"
+        },
+        {
+          "pattern": "w"
+        },
+        {
+          "pattern": "tot"
+        },
+        {
+          "pattern": "tot2"
+        },
+        {
+          "pattern": "note"
+        }
+      ],
+      "quantityRules": [
+        {
+          "code": "share-total",
+          "field": "share",
+          "kind": "percentage-total",
+          "message": "must sum to 100%",
+          "path": "parts"
+        }
+      ],
+      "question": "What is it made of, and how much of each?",
+      "schedule": {
+        "list": "parts",
+        "profiles": {
+          "2": {
+            "duration": 8.8,
+            "steps": [
+              [
+                0,
+                "A page’s total load time, whole."
+              ],
+              [
+                2,
+                "It splits into its parts."
+              ],
+              [
+                4.4,
+                "Scripts take more than a third."
+              ],
+              [
+                6.6,
+                "And together they add back up to the total."
+              ]
+            ]
+          },
+          "3": {
+            "duration": 8.8,
+            "steps": [
+              [
+                0,
+                "A page’s total load time, whole."
+              ],
+              [
+                2,
+                "It splits into its parts."
+              ],
+              [
+                4.4,
+                "Scripts take more than a third."
+              ],
+              [
+                6.6,
+                "And together they add back up to the total."
+              ]
+            ]
+          },
+          "4": {
+            "duration": 8.8,
+            "steps": [
+              [
+                0,
+                "A page’s total load time, whole."
+              ],
+              [
+                2,
+                "It splits into its parts."
+              ],
+              [
+                4.4,
+                "Scripts take more than a third."
+              ],
+              [
+                6.6,
+                "And together they add back up to the total."
+              ]
+            ]
+          },
+          "5": {
+            "duration": 8.8,
+            "steps": [
+              [
+                0,
+                "A page’s total load time, whole."
+              ],
+              [
+                2,
+                "It splits into its parts."
+              ],
+              [
+                4.4,
+                "Scripts take more than a third."
+              ],
+              [
+                6.6,
+                "And together they add back up to the total."
+              ]
+            ]
+          }
+        }
+      },
+      "use": "To explain a total split into two to five shares."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "share-total: data.parts must sum to 100%",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "parts": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "parts": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "parts": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "parts": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "parts": {
+                  "items": {
+                    "properties": {
+                      "share": {
+                        "pattern": "^(?=[0-9.]*[1-9])[0-9]+(?:\\.[0-9]+)?%$"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "What is it made of, and how much of each?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "check": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "note": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "parts": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "share": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "label",
+                  "share"
+                ],
+                "type": "object"
+              },
+              "maxItems": 5,
+              "minItems": 2,
+              "type": "array"
+            },
+            "total": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "parts",
+            "total",
+            "check"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "const": "part-whole"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Part and whole",
+      "type": "object"
+    },
+    "tag": "ki-scene-part-whole"
+  },
+  {
+    "descriptor": {
       "avoid": "For branching, concurrent or cyclic relationships.",
       "family": "mechanisms",
       "fields": {
@@ -3884,6 +4621,483 @@
   },
   {
     "descriptor": {
+      "avoid": "For steps that always happen in order or for branching decisions.",
+      "family": "time-and-change",
+      "fields": {
+        "events": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true,
+            "required": true,
+            "target": {
+              "pattern": "e{i}",
+              "slot": "text"
+            }
+          },
+          "kind": "list",
+          "max": 5,
+          "min": 1,
+          "required": true
+        },
+        "exit": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "sc",
+            "slot": "label"
+          }
+        },
+        "exitEvent": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "ec",
+            "slot": "text"
+          }
+        },
+        "states": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true,
+            "required": true,
+            "target": {
+              "pattern": "s{i}",
+              "slot": "label"
+            }
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        }
+      },
+      "id": "states",
+      "name": "States",
+      "parts": [
+        {
+          "list": "states",
+          "pattern": "s{i}"
+        },
+        {
+          "list": "events",
+          "pattern": "e{i}"
+        },
+        {
+          "list": "events",
+          "pattern": "a{i}"
+        },
+        {
+          "pattern": "sc"
+        },
+        {
+          "pattern": "c0"
+        },
+        {
+          "pattern": "c1"
+        },
+        {
+          "pattern": "ec"
+        },
+        {
+          "pattern": "tk"
+        }
+      ],
+      "question": "What states can it be in, and what moves it?",
+      "rules": [
+        {
+          "code": "event-count",
+          "kind": "list-length-offset",
+          "message": "needs one event per adjacent pair of states",
+          "offset": -1,
+          "path": "events",
+          "source": "states"
+        }
+      ],
+      "schedule": {
+        "list": "states",
+        "profiles": {
+          "2": {
+            "duration": 6,
+            "steps": [
+              [
+                0,
+                "Start in the first state."
+              ],
+              [
+                2.2,
+                "An event changes the active state."
+              ],
+              [
+                4.1,
+                "One state stays active."
+              ]
+            ]
+          },
+          "3": {
+            "duration": 7.8,
+            "steps": [
+              [
+                0,
+                "Start in the first state."
+              ],
+              [
+                2.2,
+                "An event changes the active state."
+              ],
+              [
+                4,
+                "An event changes the active state."
+              ],
+              [
+                5.8,
+                "One state stays active."
+              ]
+            ]
+          },
+          "4": {
+            "duration": 9.6,
+            "steps": [
+              [
+                0,
+                "An order goes through several states."
+              ],
+              [
+                2.2,
+                "On payment, it moves from Created to Paid."
+              ],
+              [
+                4,
+                "Leaving the warehouse, to Shipped."
+              ],
+              [
+                5.8,
+                "And on arrival, to Delivered."
+              ],
+              [
+                7.6,
+                "Only one state is active at a time."
+              ]
+            ]
+          },
+          "5": {
+            "duration": 10.7,
+            "steps": [
+              [
+                0,
+                "Start in the first state."
+              ],
+              [
+                2,
+                "An event changes the active state."
+              ],
+              [
+                3.7,
+                "An event changes the active state."
+              ],
+              [
+                5.4,
+                "An event changes the active state."
+              ],
+              [
+                7.1,
+                "An event changes the active state."
+              ],
+              [
+                8.8,
+                "One state stays active."
+              ]
+            ]
+          },
+          "6": {
+            "duration": 11,
+            "steps": [
+              [
+                0,
+                "Start in the first state."
+              ],
+              [
+                2,
+                "An event changes the active state."
+              ],
+              [
+                3.7,
+                "An event changes the active state."
+              ],
+              [
+                5.4,
+                "An event changes the active state."
+              ],
+              [
+                7.1,
+                "An event changes the active state."
+              ],
+              [
+                9.1,
+                "One state stays active."
+              ]
+            ]
+          }
+        }
+      },
+      "use": "To explain named states, the events that change the active state and one possible exit."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "states": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 3,
+                  "minItems": 3
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "states": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "states": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 5,
+                  "minItems": 5
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "states": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 6,
+                  "minItems": 6
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "states": {
+                      "maxItems": 6,
+                      "minItems": 6
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 6,
+                  "minItems": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "events": {
+                      "maxItems": 1,
+                      "minItems": 1
+                    },
+                    "states": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "events": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    },
+                    "states": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "events": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    },
+                    "states": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "events": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    },
+                    "states": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "events": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    },
+                    "states": {
+                      "maxItems": 6,
+                      "minItems": 6
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "description": "What states can it be in, and what moves it?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "events": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 5,
+              "minItems": 1,
+              "type": "array"
+            },
+            "exit": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "exitEvent": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "states": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "states",
+            "events",
+            "exit",
+            "exitEvent"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "const": "states"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "States",
+      "type": "object"
+    },
+    "tag": "ki-scene-states"
+  },
+  {
+    "descriptor": {
       "avoid": "For an ordered process or an amount with no rates.",
       "family": "mechanisms",
       "fields": {
@@ -4072,6 +5286,436 @@
       "type": "object"
     },
     "tag": "ki-scene-stock-flow"
+  },
+  {
+    "descriptor": {
+      "avoid": "For steps without dates or for values measured over time.",
+      "family": "time-and-change",
+      "fields": {
+        "era": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "era-t",
+            "slot": "text"
+          }
+        },
+        "events": {
+          "item": {
+            "fields": {
+              "label": {
+                "kind": "text",
+                "max": 60,
+                "min": 1,
+                "nonblank": true,
+                "required": true,
+                "target": {
+                  "pattern": "event{i}",
+                  "slot": "text"
+                }
+              },
+              "year": {
+                "kind": "text",
+                "max": 60,
+                "min": 1,
+                "nonblank": true,
+                "required": true,
+                "target": {
+                  "pattern": "date{i}",
+                  "slot": "text"
+                }
+              }
+            },
+            "kind": "object"
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        },
+        "ticks": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true,
+            "required": true,
+            "target": {
+              "pattern": "y{i}",
+              "slot": "text"
+            }
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        }
+      },
+      "id": "timeline",
+      "name": "Timeline",
+      "parts": [
+        {
+          "list": "ticks",
+          "pattern": "y{i}"
+        },
+        {
+          "list": "ticks",
+          "pattern": "tick{i}"
+        },
+        {
+          "list": "events",
+          "pattern": "m{i}"
+        },
+        {
+          "list": "events",
+          "pattern": "k{i}"
+        },
+        {
+          "list": "events",
+          "pattern": "date{i}"
+        },
+        {
+          "list": "events",
+          "pattern": "event{i}"
+        },
+        {
+          "pattern": "ax"
+        },
+        {
+          "pattern": "era"
+        },
+        {
+          "pattern": "era-t"
+        },
+        {
+          "pattern": "era-leader"
+        },
+        {
+          "pattern": "ph"
+        }
+      ],
+      "quantityRules": [
+        {
+          "code": "tick-order",
+          "kind": "increasing-years",
+          "message": "must be later than the previous tick year",
+          "path": "ticks"
+        },
+        {
+          "code": "event-order",
+          "field": "year",
+          "kind": "increasing-years",
+          "message": "must be later than the previous event year",
+          "path": "events"
+        }
+      ],
+      "question": "When did it happen?",
+      "schedule": {
+        "list": "events",
+        "profiles": {
+          "2": {
+            "duration": 6.6,
+            "steps": [
+              [
+                0,
+                "Read from the beginning of the timeline."
+              ],
+              [
+                2,
+                "The playhead reaches the next milestones."
+              ],
+              [
+                4.3,
+                "The playhead reaches the next milestones."
+              ]
+            ]
+          },
+          "3": {
+            "duration": 7.4,
+            "steps": [
+              [
+                0,
+                "Read from the beginning of the timeline."
+              ],
+              [
+                2,
+                "The playhead reaches the next milestones."
+              ],
+              [
+                4.5,
+                "The playhead reaches the next milestones."
+              ]
+            ]
+          },
+          "4": {
+            "duration": 9,
+            "steps": [
+              [
+                0,
+                "Read from the beginning of the timeline."
+              ],
+              [
+                2,
+                "The playhead reaches the next milestones."
+              ],
+              [
+                4.4,
+                "The playhead reaches the next milestones."
+              ],
+              [
+                6.8,
+                "The playhead reaches the next milestones."
+              ]
+            ]
+          },
+          "5": {
+            "duration": 9.2,
+            "steps": [
+              [
+                0,
+                "A timeline: the playhead moves year by year."
+              ],
+              [
+                2,
+                "1991: the first website. 1995: JavaScript arrives."
+              ],
+              [
+                4.4,
+                "2005: Ajax. 2007: the iPhone opens the mobile web."
+              ],
+              [
+                6.8,
+                "2014: HTML5 becomes a W3C recommendation."
+              ]
+            ]
+          },
+          "6": {
+            "duration": 9.4,
+            "steps": [
+              [
+                0,
+                "Read from the beginning of the timeline."
+              ],
+              [
+                2,
+                "The playhead reaches the next milestones."
+              ],
+              [
+                4.4,
+                "The playhead reaches the next milestones."
+              ],
+              [
+                6.8,
+                "The playhead reaches the next milestones."
+              ]
+            ]
+          }
+        }
+      },
+      "use": "To explain dated events on a linear axis with a moving playhead and a named era."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "tick-order: data.ticks must be later than the previous tick year\nevent-order: data.events must be later than the previous event year",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "events": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 3,
+                  "minItems": 3
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "events": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 3,
+                  "minItems": 3
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "events": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "events": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "events": {
+                      "maxItems": 6,
+                      "minItems": 6
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "ticks": {
+                  "items": {
+                    "pattern": "^-?[0-9]+$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "events": {
+                  "items": {
+                    "properties": {
+                      "year": {
+                        "pattern": "^-?[0-9]+$"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "When did it happen?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "era": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "events": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "year": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "year",
+                  "label"
+                ],
+                "type": "object"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            },
+            "ticks": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "ticks",
+            "era",
+            "events"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "const": "timeline"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Timeline",
+      "type": "object"
+    },
+    "tag": "ki-scene-timeline"
   },
   {
     "descriptor": {
@@ -4501,6 +6145,666 @@
       "type": "object"
     },
     "tag": "ki-scene-tree"
+  },
+  {
+    "descriptor": {
+      "avoid": "For two observations or dated events without values.",
+      "family": "time-and-change",
+      "fields": {
+        "event": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "co",
+            "slot": "text"
+          }
+        },
+        "gap": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "gt",
+            "slot": "text"
+          }
+        },
+        "note": {
+          "kind": "text",
+          "max": 60,
+          "target": {
+            "pattern": "note",
+            "slot": "text"
+          }
+        },
+        "x": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "lx",
+            "slot": "text"
+          }
+        },
+        "y": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "ly",
+            "slot": "text"
+          }
+        }
+      },
+      "id": "trend",
+      "name": "Trend",
+      "parts": [
+        {
+          "pattern": "ax"
+        },
+        {
+          "pattern": "lx"
+        },
+        {
+          "pattern": "ly"
+        },
+        {
+          "pattern": "ln"
+        },
+        {
+          "pattern": "ref"
+        },
+        {
+          "pattern": "co"
+        },
+        {
+          "pattern": "co-l"
+        },
+        {
+          "pattern": "gap"
+        },
+        {
+          "pattern": "gt"
+        },
+        {
+          "pattern": "note"
+        },
+        {
+          "pattern": "d0"
+        },
+        {
+          "pattern": "d1"
+        },
+        {
+          "pattern": "d2"
+        },
+        {
+          "pattern": "d3"
+        },
+        {
+          "pattern": "d4"
+        },
+        {
+          "pattern": "d5"
+        },
+        {
+          "pattern": "d6"
+        },
+        {
+          "pattern": "d7"
+        },
+        {
+          "pattern": "d8"
+        },
+        {
+          "pattern": "d9"
+        },
+        {
+          "pattern": "d10"
+        },
+        {
+          "pattern": "d11"
+        }
+      ],
+      "question": "How does it evolve over time?",
+      "schedule": {
+        "profile": {
+          "duration": 9.4,
+          "steps": [
+            [
+              0,
+              "Active users, week by week."
+            ],
+            [
+              3,
+              "In week 5 the new version ships..."
+            ],
+            [
+              5,
+              "...and the curve changes slope."
+            ],
+            [
+              7,
+              "The gap to the old trend is the launch’s effect."
+            ]
+          ]
+        }
+      },
+      "use": "To illustrate how a change in one series compares with its earlier trend."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "How does it evolve over time?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "event": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "gap": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "note": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "x": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "y": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "event",
+            "gap"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
+        "type": {
+          "const": "trend"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Trend",
+      "type": "object"
+    },
+    "tag": "ki-scene-trend"
+  },
+  {
+    "descriptor": {
+      "avoid": "For shares of one total or a series measured over many periods.",
+      "family": "compare-and-compose",
+      "fields": {
+        "bars": {
+          "item": {
+            "fields": {
+              "label": {
+                "kind": "text",
+                "max": 60,
+                "min": 1,
+                "nonblank": true,
+                "required": true,
+                "target": {
+                  "pattern": "n{i}",
+                  "slot": "text"
+                }
+              },
+              "value": {
+                "kind": "text",
+                "max": 60,
+                "min": 1,
+                "nonblank": true,
+                "required": true,
+                "target": {
+                  "pattern": "v{i}",
+                  "slot": "text"
+                }
+              }
+            },
+            "kind": "object"
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 3,
+          "required": true
+        },
+        "note": {
+          "kind": "text",
+          "max": 60,
+          "target": {
+            "pattern": "note",
+            "slot": "text"
+          }
+        }
+      },
+      "id": "waterfall",
+      "name": "Waterfall",
+      "parts": [
+        {
+          "list": "bars",
+          "pattern": "b{i}"
+        },
+        {
+          "list": "bars",
+          "pattern": "n{i}"
+        },
+        {
+          "list": "bars",
+          "pattern": "v{i}"
+        },
+        {
+          "list": "bars",
+          "offset": -1,
+          "pattern": "c{i}"
+        },
+        {
+          "pattern": "ax"
+        },
+        {
+          "pattern": "note"
+        }
+      ],
+      "quantityRules": [
+        {
+          "code": "end-total",
+          "field": "value",
+          "kind": "waterfall-total",
+          "message": "must equal the starting total plus the signed changes",
+          "path": "bars"
+        }
+      ],
+      "question": "What took it from here to there?",
+      "schedule": {
+        "list": "bars",
+        "profiles": {
+          "3": {
+            "duration": 6.4,
+            "steps": [
+              [
+                0,
+                "Read the starting total."
+              ],
+              [
+                2,
+                "The running total changes."
+              ],
+              [
+                4,
+                "The signed changes explain the ending total."
+              ]
+            ]
+          },
+          "4": {
+            "duration": 8.4,
+            "steps": [
+              [
+                0,
+                "Read the starting total."
+              ],
+              [
+                2,
+                "The running total changes."
+              ],
+              [
+                4.1,
+                "The running total changes."
+              ],
+              [
+                6.2,
+                "The signed changes explain the ending total."
+              ]
+            ]
+          },
+          "5": {
+            "duration": 9.4,
+            "steps": [
+              [
+                0,
+                "Read the starting total."
+              ],
+              [
+                1.8,
+                "The running total changes."
+              ],
+              [
+                3.6,
+                "The running total changes."
+              ],
+              [
+                5.4,
+                "The running total changes."
+              ],
+              [
+                7.2,
+                "The signed changes explain the ending total."
+              ]
+            ]
+          },
+          "6": {
+            "duration": 8.8,
+            "steps": [
+              [
+                0,
+                "January closes with 100 thousand in revenue."
+              ],
+              [
+                1.8,
+                "New customers add 30..."
+              ],
+              [
+                3.4,
+                "...churn takes away 15..."
+              ],
+              [
+                5,
+                "...the price rise adds 10 and refunds take away 5."
+              ],
+              [
+                6.6,
+                "February closes at 120: each bar explains part of the change."
+              ]
+            ]
+          }
+        }
+      },
+      "use": "To explain how signed contributions connect a start total and an end total."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "end-total: data.bars must equal the starting total plus the signed changes",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "bars": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 3,
+                  "minItems": 3
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "bars": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "bars": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 5,
+                  "minItems": 5
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "bars": {
+                      "maxItems": 6,
+                      "minItems": 6
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 5,
+                  "minItems": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "bars": {
+                  "items": {
+                    "properties": {
+                      "value": {
+                        "pattern": "^[+−-]?[0-9]+(?:\\.[0-9]+)?$"
+                      }
+                    }
+                  },
+                  "oneOf": [
+                    {
+                      "maxItems": 3,
+                      "minItems": 3,
+                      "prefixItems": [
+                        {},
+                        {
+                          "properties": {
+                            "value": {
+                              "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "maxItems": 4,
+                      "minItems": 4,
+                      "prefixItems": [
+                        {},
+                        {
+                          "properties": {
+                            "value": {
+                              "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                            }
+                          }
+                        },
+                        {
+                          "properties": {
+                            "value": {
+                              "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "maxItems": 5,
+                      "minItems": 5,
+                      "prefixItems": [
+                        {},
+                        {
+                          "properties": {
+                            "value": {
+                              "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                            }
+                          }
+                        },
+                        {
+                          "properties": {
+                            "value": {
+                              "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                            }
+                          }
+                        },
+                        {
+                          "properties": {
+                            "value": {
+                              "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "maxItems": 6,
+                      "minItems": 6,
+                      "prefixItems": [
+                        {},
+                        {
+                          "properties": {
+                            "value": {
+                              "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                            }
+                          }
+                        },
+                        {
+                          "properties": {
+                            "value": {
+                              "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                            }
+                          }
+                        },
+                        {
+                          "properties": {
+                            "value": {
+                              "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                            }
+                          }
+                        },
+                        {
+                          "properties": {
+                            "value": {
+                              "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "What took it from here to there?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "bars": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "value": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "label",
+                  "value"
+                ],
+                "type": "object"
+              },
+              "maxItems": 6,
+              "minItems": 3,
+              "type": "array"
+            },
+            "note": {
+              "maxLength": 60,
+              "type": "string"
+            }
+          },
+          "required": [
+            "bars"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "const": "waterfall"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Waterfall",
+      "type": "object"
+    },
+    "tag": "ki-scene-waterfall"
   },
   {
     "descriptor": {

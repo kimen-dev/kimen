@@ -89,8 +89,13 @@ export function sceneContrastLimit(svg: SVGSVGElement) {
       return value;
     };
     if (texts.length) {
-      const fill = shape ? win.getComputedStyle(shape).fill : 'none';
-      return Math.max(...texts.map((text) => limit(win.getComputedStyle(text).fill, fill, 4.5)));
+      const shapePaint = shape ? win.getComputedStyle(shape) : undefined;
+      const fill = shapePaint?.fill ?? 'none';
+      const boundary = role === 'connector' ? limit(shapePaint?.stroke ?? 'none', 'none', 3) : 0;
+      return Math.max(
+        boundary,
+        ...texts.map((text) => limit(win.getComputedStyle(text).fill, fill, 4.5)),
+      );
     }
     const graphic = element.querySelector('circle, path, rect, polygon');
     const painted = graphic ? win.getComputedStyle(graphic) : style;

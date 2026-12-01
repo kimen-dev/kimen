@@ -1,0 +1,16 @@
+{
+  "type": "trend",
+  "data": {
+    "x": "Weeks",
+    "y": "Users",
+    "event": "New version",
+    "gap": "Effect",
+    "note": "Sample data"
+  },
+  "say": [
+    "Active users, week by week.",
+    "In week 5 the new version ships...",
+    "...and the curve changes slope.",
+    "The gap to the old trend is the launch's effect."
+  ]
+}

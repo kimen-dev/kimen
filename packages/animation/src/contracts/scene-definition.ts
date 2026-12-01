@@ -56,6 +56,14 @@ export type SceneRule = {
   | { readonly kind: 'stock-balance'; readonly before: string }
 );
 
+const unsignedDecimal = '[0-9]+(?:\\.[0-9]+)?';
+export const quantityPatterns = {
+  decimal: `^[+−-]?${unsignedDecimal}$`,
+  signed: `^[+−-]${unsignedDecimal}$`,
+  percentage: `^(?=[0-9.]*[1-9])${unsignedDecimal}%$`,
+  year: '^-?[0-9]+$',
+} as const;
+
 /** Serializable description of a scene that is safe to consume without the SVG engine. */
 export interface SceneDescriptor {
   readonly id: string;
@@ -74,6 +82,15 @@ export interface SceneDescriptor {
     | { readonly profile: Schedule }
     | { readonly list: string; readonly profiles: Readonly<Record<number, Schedule>> };
   readonly rules?: readonly SceneRule[];
+  /** Cross-item checks for lists whose values are authored as text. */
+  readonly quantityRules?: readonly ({
+    readonly path: string;
+    readonly code: string;
+    readonly message: string;
+  } & (
+    | { readonly kind: 'percentage-total' | 'waterfall-total'; readonly field: string }
+    | { readonly kind: 'increasing-years'; readonly field?: string }
+  ))[];
 }
 
 export interface SceneSpec<Data> {
@@ -230,6 +247,21 @@ export function assertSceneDescriptor(descriptor: SceneDescriptor): void {
       }
     })();
     if (!valid) throw new Error(`Invalid operands for ${rule.code}`);
+  }
+  for (const rule of descriptor.quantityRules ?? []) {
+    const list = fieldAt(descriptor.fields, rule.path);
+    const item = list?.kind === 'list' ? list.item : undefined;
+    const field =
+      rule.field === undefined
+        ? item
+        : item?.kind === 'object'
+          ? fieldAt(item.fields, rule.field)
+          : undefined;
+    if (
+      field?.kind !== 'text' ||
+      (rule.kind === 'waterfall-total' && list?.kind === 'list' && list.min < 3)
+    )
+      throw new Error(`Invalid operands for ${rule.code}`);
   }
 }
 

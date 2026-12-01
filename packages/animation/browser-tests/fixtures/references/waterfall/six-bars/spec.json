@@ -1,0 +1,39 @@
+{
+  "type": "waterfall",
+  "data": {
+    "bars": [
+      {
+        "label": "January",
+        "value": "100"
+      },
+      {
+        "label": "New",
+        "value": "+30"
+      },
+      {
+        "label": "Churn",
+        "value": "−15"
+      },
+      {
+        "label": "Price",
+        "value": "+10"
+      },
+      {
+        "label": "Refunds",
+        "value": "−5"
+      },
+      {
+        "label": "February",
+        "value": "120"
+      }
+    ],
+    "note": "Sample data"
+  },
+  "say": [
+    "January closes with 100 thousand in revenue.",
+    "New customers add 30...",
+    "...churn takes away 15...",
+    "...the price rise adds 10 and refunds take away 5.",
+    "February closes at 120: each bar explains part of the change."
+  ]
+}

@@ -1,6 +1,7 @@
 import {
   assertSceneDescriptor,
   fieldAt,
+  quantityPatterns,
   requiredFieldAt,
   type SceneDescriptor,
   type SceneField,
@@ -132,12 +133,42 @@ export function sceneSchema(descriptor: SceneDescriptor): JsonSchema & {
       allOf.push({ oneOf: branches });
     }
   }
+  for (const rule of descriptor.quantityRules ?? []) {
+    const entry = (pattern: string) =>
+      rule.field === undefined ? { pattern } : dataChecks([[rule.field, { pattern }]]);
+    const pattern =
+      rule.kind === 'percentage-total'
+        ? quantityPatterns.percentage
+        : rule.kind === 'increasing-years'
+          ? quantityPatterns.year
+          : quantityPatterns.decimal;
+    const list = fieldAt(descriptor.fields, rule.path);
+    const positions =
+      rule.kind === 'waterfall-total' && list?.kind === 'list'
+        ? {
+            oneOf: Array.from({ length: list.max - list.min + 1 }, (_, index) => {
+              const count = index + list.min;
+              return {
+                ...exact(count),
+                prefixItems: Array.from({ length: count - 1 }, (_, item) =>
+                  item === 0 ? {} : entry(quantityPatterns.signed),
+                ),
+              };
+            }),
+          }
+        : {};
+    allOf.push({
+      properties: { data: dataChecks([[rule.path, { items: entry(pattern), ...positions }]]) },
+    });
+  }
   return {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     title: descriptor.name,
     description: descriptor.question,
-    $comment: rules
-      .filter((rule) => rule.kind !== 'list-length-offset')
+    $comment: [
+      ...rules.filter((rule) => rule.kind !== 'list-length-offset'),
+      ...(descriptor.quantityRules ?? []),
+    ]
       .map(({ code, path, message }) => `${code}: data.${path} ${message}`)
       .join('\n'),
     type: 'object',

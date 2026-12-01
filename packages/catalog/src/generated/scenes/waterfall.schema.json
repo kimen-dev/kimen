@@ -1,0 +1,253 @@
+{
+  "$comment": "end-total: data.bars must equal the starting total plus the signed changes",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "bars": {
+                  "maxItems": 3,
+                  "minItems": 3
+                }
+              }
+            },
+            "say": {
+              "maxItems": 3,
+              "minItems": 3
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "bars": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            "say": {
+              "maxItems": 4,
+              "minItems": 4
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "bars": {
+                  "maxItems": 5,
+                  "minItems": 5
+                }
+              }
+            },
+            "say": {
+              "maxItems": 5,
+              "minItems": 5
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "bars": {
+                  "maxItems": 6,
+                  "minItems": 6
+                }
+              }
+            },
+            "say": {
+              "maxItems": 5,
+              "minItems": 5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "properties": {
+        "data": {
+          "properties": {
+            "bars": {
+              "items": {
+                "properties": {
+                  "value": {
+                    "pattern": "^[+−-]?[0-9]+(?:\\.[0-9]+)?$"
+                  }
+                }
+              },
+              "oneOf": [
+                {
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "prefixItems": [
+                    {},
+                    {
+                      "properties": {
+                        "value": {
+                          "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "prefixItems": [
+                    {},
+                    {
+                      "properties": {
+                        "value": {
+                          "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "value": {
+                          "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "maxItems": 5,
+                  "minItems": 5,
+                  "prefixItems": [
+                    {},
+                    {
+                      "properties": {
+                        "value": {
+                          "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "value": {
+                          "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "value": {
+                          "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "maxItems": 6,
+                  "minItems": 6,
+                  "prefixItems": [
+                    {},
+                    {
+                      "properties": {
+                        "value": {
+                          "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "value": {
+                          "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "value": {
+                          "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "value": {
+                          "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "description": "What took it from here to there?",
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "bars": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "value": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "value"
+            ],
+            "type": "object"
+          },
+          "maxItems": 6,
+          "minItems": 3,
+          "type": "array"
+        },
+        "note": {
+          "maxLength": 60,
+          "type": "string"
+        }
+      },
+      "required": [
+        "bars"
+      ],
+      "type": "object"
+    },
+    "say": {
+      "items": {
+        "maxLength": 280,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "type": {
+      "const": "waterfall"
+    }
+  },
+  "required": [
+    "type",
+    "data",
+    "say"
+  ],
+  "title": "Waterfall",
+  "type": "object"
+}

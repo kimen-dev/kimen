@@ -163,6 +163,8 @@ export class ScenePlayer<Data> {
     this.#loop?.disconnect(this);
     this.#loop = undefined;
     this.#fontObserver?.disconnect();
+    this.#stage?.dispose();
+    this.#fontDirty = true;
     this.#script?.disconnect();
     this.#unwatch?.();
     this.#fontListener?.();
@@ -284,6 +286,7 @@ export class ScenePlayer<Data> {
       this.#clock = undefined;
       this.#view = undefined;
       this.#fontObserver?.disconnect();
+      this.#stage?.dispose();
       this.#stage = undefined;
       this.#data = undefined;
       this.#schedule = undefined;
@@ -410,6 +413,7 @@ export class ScenePlayer<Data> {
       dim,
     ]);
     if (buildKey !== this.#buildKey || this.#fontDirty) {
+      this.#stage?.dispose();
       this.#stage = new Stage(view.svg, this.#definition, data, {
         locale: this.#locale,
         direction,

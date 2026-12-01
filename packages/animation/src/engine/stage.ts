@@ -82,13 +82,14 @@ export interface BoxOptions extends PositionOptions {
   note?: string;
   radius?: number;
   labelScale?: number;
+  outline?: 'connector';
 }
 
 export interface LineOptions extends ElementOptions {
   d: string;
   arrow?: boolean;
   weight?: number;
-  ink?: 'connector' | SeriesInk;
+  ink?: 'connector' | 'mark' | SeriesInk;
   cap?: 'butt' | 'round';
   dashed?: boolean;
   /** Paint a stage-surface stroke underneath the line. */
@@ -216,6 +217,8 @@ export class Stage<Data = unknown> {
   readonly #operations: Operation<FrameState>[] = [];
   #description?: { element: SVGDescElement; start: number; text: string };
   #layer: SVGGElement;
+  #counterObserver?: ResizeObserver;
+  readonly #counterFits = new Map<Element, () => void>();
 
   constructor(
     svg: SVGSVGElement,
@@ -271,6 +274,12 @@ export class Stage<Data = unknown> {
     const element = this.#description?.element ?? this.#node(this.#svg, 'desc', { id });
     this.#svg.setAttribute('aria-describedby', id);
     this.#description = { element, start, text };
+  }
+
+  /** Release typography observers when the stage is retired. */
+  dispose(): void {
+    this.#counterObserver?.disconnect();
+    this.#counterFits.clear();
   }
 
   /** Format a number using the scene locale. */
@@ -377,11 +386,13 @@ export class Stage<Data = unknown> {
       options,
       (frame) => {
         rect.style.fill = tonePaint(options.fill ?? 'node', 'soft', frame);
-        rect.style.stroke = tonePaint('border', 'strong', frame);
+        rect.style.stroke = tonePaint(options.outline ?? 'border', 'strong', frame);
         rect.style.strokeWidth = `calc(var(--_scene-stroke) + ${String(frame.emphasis)} * var(--_scene-stroke-emphasis))`;
         for (const row of labels) row.style.fill = 'var(--_scene-ink)';
       },
       [center, mid],
+      undefined,
+      options.outline ?? 'composite',
     );
   }
 
@@ -559,10 +570,13 @@ export class Stage<Data = unknown> {
   }
 
   /** Register the travelling marker. */
-  token(options: ElementOptions & { radius?: number }): void {
+  token(options: ElementOptions & { radius?: number; ink?: 'mark' | 'accent' }): void {
     this.#checkId(options.id);
     const group = this.#node(this.#layer, 'g');
-    this.#node(group, 'circle', { r: options.radius ?? 8, fill: 'var(--_scene-accent)' });
+    this.#node(group, 'circle', {
+      r: options.radius ?? 8,
+      fill: `var(--_scene-${options.ink ?? 'accent'})`,
+    });
     this.#register(
       group,
       { ...options, hidden: true },
@@ -620,7 +634,8 @@ export class Stage<Data = unknown> {
       width: number;
       height: number;
       radius?: number;
-      ink?: 'mark' | 'node-muted' | SeriesInk;
+      origin?: 'left' | 'top' | 'bottom';
+      ink?: 'mark' | 'accent' | 'positive' | 'negative' | 'node-muted' | SeriesInk;
     },
   ): void {
     this.#checkId(options.id);
@@ -628,6 +643,9 @@ export class Stage<Data = unknown> {
     const radius = options.radius ?? 0;
     const radiusScale = this.#options.markRadiusScale ?? 1;
     const rect = this.#node(this.#layer, 'rect', { x, y, width, height, rx: radius * radiusScale });
+    const ox = options.origin === 'left' ? x : x + width / 2;
+    const oy =
+      options.origin === 'top' ? y : options.origin === 'bottom' ? y + height : y + height / 2;
     this.#register(
       rect,
       options,
@@ -643,7 +661,7 @@ export class Stage<Data = unknown> {
         else rect.style.removeProperty('rx');
         rect.style.fill = tonePaint(options.ink ?? 'mark', 'strong', frame);
       },
-      [x + width / 2, y + height / 2],
+      [ox, oy],
       { attributes: { x, y, width, height, rx: radius } },
       'mark',
     );
@@ -717,6 +735,10 @@ export class Stage<Data = unknown> {
         significantDigits?: number;
         /** Shorten an authored label while retaining the whole formatted value. */
         trimLabel?: boolean;
+        /** Refit the visible value when CSS changes the typography on its part. */
+        watchPartTypography?: boolean;
+        /** Substitute the value at each placeholder in a repeated template. */
+        repeatNumber?: boolean;
         template?: string | readonly [before: string, after?: string];
       },
   ): void {
@@ -750,6 +772,14 @@ export class Stage<Data = unknown> {
     if (options.family && options.family !== 'body')
       text.style.fontFamily = sceneFont(options.family);
     if (options.weight !== undefined) text.style.fontVariantNumeric = 'tabular-nums';
+    const refit = options.watchPartTypography
+      ? this.#watchNumericPart(
+          text,
+          options.id,
+          options.width,
+          (value) => this.#options.measureText(value, requested, weight, options.family).width,
+        )
+      : undefined;
     let previous: string | undefined;
     this.#register(
       text,
@@ -765,14 +795,19 @@ export class Stage<Data = unknown> {
           if (options.percent) value /= 100;
         }
         const number = (format.format as (value: number | `${number}`) => string)(value);
-        const label = fragments ? before + number + after : (template ?? number);
+        const label =
+          options.repeatNumber && template !== undefined
+            ? template.replaceAll('{n}', () => number)
+            : fragments
+              ? before + number + after
+              : (template ?? number);
         if (label !== previous || options.width !== undefined) {
           const measureAt = (value: string, size: number) =>
             this.#options.measureText(value, size, weight, options.family);
           const height = measureAt(label, requested).lineHeight;
           let size = Math.min(requested, (requested * (options.height ?? height)) / height);
           let fitted = label;
-          if (options.width !== undefined) {
+          if (!refit && options.width !== undefined) {
             const width = options.width;
             const affixed = Boolean(
               fragments && (options.trimLabel === true || Array.isArray(options.template)),
@@ -820,6 +855,7 @@ export class Stage<Data = unknown> {
           text.textContent = fitted;
           if (fitted !== label) text.setAttribute('aria-label', label);
           else text.removeAttribute('aria-label');
+          refit?.(fitted);
           previous = label;
         }
         text.style.fill = tonePaint(options.ink ?? 'ink', 'text', frame);
@@ -828,6 +864,46 @@ export class Stage<Data = unknown> {
       { number: options.value },
       'text',
     );
+  }
+
+  #watchNumericPart(
+    text: SVGTextElement,
+    id: string,
+    width: number | undefined,
+    measure: (label: string) => number,
+  ) {
+    if (width === undefined) return undefined;
+    const Observer = this.#svg.ownerDocument.defaultView?.ResizeObserver;
+    // The fitted element can stay the same width when its natural width changes.
+    const probe = Observer ? (text.cloneNode() as SVGTextElement) : undefined;
+    let displayed = '';
+    const fit = () => {
+      const naturalWidth = probe?.isConnected ? probe.getComputedTextLength() : measure(displayed);
+      if (naturalWidth > width) {
+        text.setAttribute('textLength', String(width));
+        text.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+      } else {
+        text.removeAttribute('textLength');
+        text.removeAttribute('lengthAdjust');
+      }
+    };
+    if (probe && Observer) {
+      probe.setAttribute('part', id);
+      probe.setAttribute('aria-hidden', 'true');
+      probe.style.setProperty('visibility', 'hidden', 'important');
+      this.#layer.append(probe);
+      this.#counterFits.set(probe, fit);
+      this.#counterObserver ??= new Observer((entries) => {
+        for (const { target } of entries) this.#counterFits.get(target)?.();
+      });
+      this.#counterObserver.observe(probe);
+    }
+    return (label: string) => {
+      if (label === displayed) return;
+      displayed = label;
+      if (probe) probe.textContent = label;
+      fit();
+    };
   }
 
   /** Register a callout and its connector. */
@@ -999,11 +1075,11 @@ export class Stage<Data = unknown> {
   }
 
   /** Grow from the authored element center. */
-  grow(t: number, targets: Target, options: Timed = {}): this {
+  grow(t: number, targets: Target, options: Timed & { axis?: 'x' | 'y' } = {}): this {
     return this.#op(t, targets, options, 0.55, (frame, p) => {
       frame.opacity = mix(frame.opacity, 1, p);
-      frame.scaleX *= p;
-      frame.scaleY *= p;
+      if (options.axis !== 'y') frame.scaleX *= p;
+      if (options.axis !== 'x') frame.scaleY *= p;
     });
   }
 

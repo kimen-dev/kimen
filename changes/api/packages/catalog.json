@@ -475,7 +475,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface SceneDescriptor {\n    readonly id: string;\n    readonly name: string;\n    readonly family: string;\n    readonly question: string;\n    readonly use: string;\n    readonly avoid: string;\n    readonly fields: SceneFields;\n    readonly parts: readonly {\n        readonly pattern: string;\n        readonly list?: string;\n        readonly offset?: number;\n    }[];\n    readonly schedule: {\n        readonly profile: Schedule;\n    } | {\n        readonly list: string;\n        readonly profiles: Readonly<Record<number, Schedule>>;\n    };\n    readonly rules?: readonly SceneRule[];\n}"
+          "signature": "interface SceneDescriptor {\n    readonly id: string;\n    readonly name: string;\n    readonly family: string;\n    readonly question: string;\n    readonly use: string;\n    readonly avoid: string;\n    readonly fields: SceneFields;\n    readonly parts: readonly {\n        readonly pattern: string;\n        readonly list?: string;\n        readonly offset?: number;\n    }[];\n    readonly schedule: {\n        readonly profile: Schedule;\n    } | {\n        readonly list: string;\n        readonly profiles: Readonly<Record<number, Schedule>>;\n    };\n    readonly rules?: readonly SceneRule[];\n    readonly quantityRules?: readonly ({\n        readonly path: string;\n        readonly code: string;\n        readonly message: string;\n    } & ({\n        readonly kind: 'percentage-total' | 'waterfall-total';\n        readonly field: string;\n    } | {\n        readonly kind: 'increasing-years';\n        readonly field?: string;\n    }))[];\n}"
         },
         "SceneField": {
           "kinds": [

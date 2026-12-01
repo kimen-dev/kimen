@@ -236,9 +236,19 @@ export function svgTextMeasurement(element: SVGTextElement, canvas?: Rgba): Text
     }
   }
   if (root instanceof ShadowRoot && root.host.localName.startsWith('ki-scene-')) {
-    // The Stage box primitive paints its face before its label and note.
-    const face = element.parentElement?.querySelector(':scope > rect:first-child');
-    if (face) ground = getComputedStyle(face).fill;
+    const part = element.parentElement?.getAttribute('part');
+    const target =
+      part === 'era-t' && element.style.fill.includes('--_scene-on-ink')
+        ? 'era'
+        : root.host.localName === 'ki-scene-part-whole' &&
+            part &&
+            /^p[0-4]$/u.test(part) &&
+            element.style.fill.includes('--_scene-on-ink')
+          ? `s${part.slice(1)}`
+          : undefined;
+    const box = part ? element.parentElement?.querySelector(':scope > rect') : null;
+    const rect = box ?? (target ? root.querySelector(`rect[part="${target}"]`) : null);
+    if (rect) ground = getComputedStyle(rect).fill;
   }
   return measure(element, style.fill, element.textContent, 'text', ground, canvas);
 }
