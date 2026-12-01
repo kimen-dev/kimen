@@ -134,3 +134,33 @@ it('S20 agrees with JSON Schema for optional lists inside an optional object', (
     }),
   ).toThrow('required list');
 });
+
+it('projects trusted text formats into the validator and JSON Schema', () => {
+  const descriptor = {
+    ...keyPhrase,
+    fields: {
+      phrase: {
+        kind: 'text',
+        required: true,
+        pattern: {
+          source: '^[0-9]+ s$',
+          code: 'quantity-format',
+          message: 'must be a duration in seconds',
+        },
+      },
+    },
+    parts: [],
+    rules: [],
+  } satisfies SceneDescriptor;
+  const schema = sceneSchema(descriptor);
+  delete schema['$schema'];
+  const check = new Ajv().compile(schema);
+  const input = { type: descriptor.id, data: { phrase: 'slow' }, say: ['First', 'Second'] };
+  expect(validateScene(descriptor, input).issues).toEqual([
+    { code: 'quantity-format', path: 'data.phrase', message: 'must be a duration in seconds' },
+  ]);
+  expect(check(input)).toBe(false);
+  const valid = { ...input, data: { phrase: '20 s' } };
+  expect(validateScene(descriptor, valid).ok).toBe(true);
+  expect(check(valid)).toBe(true);
+});

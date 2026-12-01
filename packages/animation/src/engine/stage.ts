@@ -66,12 +66,17 @@ export interface BoxOptions extends PositionOptions {
   label?: string;
   note?: string;
   radius?: number;
+  size?: number;
+  weight?: number;
+  fill?: 'node-muted';
 }
 
 export interface LineOptions extends ElementOptions {
   d: string;
   arrow?: boolean;
   weight?: number;
+  dashed?: boolean;
+  paint?: 'mark';
 }
 
 export interface TextOptions extends PositionOptions {
@@ -82,6 +87,7 @@ export interface TextOptions extends PositionOptions {
   weight?: number;
   lines?: number;
   words?: boolean;
+  anchor?: 'start' | 'middle' | 'end';
   ink?: 'ink' | 'ink-muted' | 'ink-subtle' | 'on-ink';
 }
 
@@ -258,7 +264,7 @@ export class Stage<Data = unknown> {
     const mid = y + height / 2;
     const textWidth = width - 16;
     const scale = this.#options.fontScale;
-    const labelWeight = this.#options.labelWeight ?? 600;
+    const labelWeight = options.weight ?? this.#options.labelWeight ?? 600;
     const noteWeight = this.#options.noteWeight ?? 450;
     const heightFor = (text: string, size: number, weight: number) =>
       this.#options.measureText(text, size * scale, weight).lineHeight;
@@ -268,7 +274,7 @@ export class Stage<Data = unknown> {
       Math.min(size, (size * maxHeight) / heightFor(text, size, weight));
     const labelSize = fitSize(
       label ?? '',
-      this.#options.labelSize ?? 16,
+      options.size ?? this.#options.labelSize ?? 16,
       labelWeight,
       note ? usable * 0.75 : height - 12,
     );
@@ -326,7 +332,7 @@ export class Stage<Data = unknown> {
       group,
       options,
       (frame) => {
-        rect.style.fill = tonePaint('node', 'soft', frame);
+        rect.style.fill = tonePaint(options.fill ?? 'node', 'soft', frame);
         rect.style.stroke = tonePaint('border', 'strong', frame);
         rect.style.strokeWidth = `calc(var(--_scene-stroke) + ${String(frame.emphasis)} * var(--_scene-stroke-emphasis))`;
         for (const row of labels) row.style.fill = 'var(--_scene-ink)';
@@ -458,17 +464,18 @@ export class Stage<Data = unknown> {
       : undefined;
     const head = marker ? this.#node(marker, 'path', { d: 'M0 0L10 5L0 10z' }) : undefined;
     path.style.strokeWidth = `calc(var(--_scene-stroke-connector) * ${String((options.weight ?? 1.5) / 1.5)})`;
-    path.style.strokeDasharray = '1 1';
     path.style.strokeLinecap = 'round';
     path.style.strokeLinejoin = 'round';
     this.#register(
       marker ? owner : path,
       { ...options, hidden: false },
       (frame) => {
-        const color = tonePaint('connector', 'strong', frame);
+        const color = tonePaint(options.paint ?? 'connector', 'strong', frame);
         path.style.stroke = color;
         if (head) head.style.fill = color;
-        path.style.strokeDashoffset = String(1 - frame.draw);
+        const dashed = options.dashed && frame.draw === 1;
+        path.style.strokeDasharray = dashed ? '0.015 0.01' : '1 1';
+        path.style.strokeDashoffset = String(dashed ? 0 : 1 - frame.draw);
         if (marker && frame.draw > 0.96) path.setAttribute('marker-end', `url(#${markerId})`);
         else path.removeAttribute('marker-end');
       },
@@ -527,14 +534,20 @@ export class Stage<Data = unknown> {
   }
 
   /** Register a shape from trusted path geometry. */
-  shape(options: PositionOptions & { d: string }): void {
+  shape(options: PositionOptions & { d: string; accent?: boolean }): void {
     this.#checkId(options.id);
     const path = this.#node(this.#layer, 'path', { d: options.d });
     this.#register(
       path,
       options,
       (frame) => {
-        path.style.fill = tonePaint('mark', 'strong', frame);
+        path.style.fill = options.accent
+          ? 'var(--_scene-accent-soft)'
+          : tonePaint('mark', 'strong', frame);
+        if (options.accent) {
+          path.style.stroke = 'var(--_scene-accent)';
+          path.style.strokeWidth = 'var(--_scene-stroke)';
+        }
       },
       [options.x, options.y],
       undefined,
@@ -543,10 +556,24 @@ export class Stage<Data = unknown> {
   }
 
   /** Register a mark sized as a rectangle. Its numeric attributes can morph. */
-  rect(options: PositionOptions & { width: number; height: number; radius?: number }): void {
+  rect(
+    options: PositionOptions & {
+      width: number;
+      height: number;
+      radius?: number;
+      markRadius?: number;
+      decorative?: boolean;
+    },
+  ): void {
     this.#checkId(options.id);
-    const { x, y, width, height, radius = 0 } = options;
+    const { x, y, width, height, radius = 0, markRadius } = options;
     const rect = this.#node(this.#layer, 'rect', { x, y, width, height, rx: radius });
+    if (markRadius !== undefined) {
+      rect.style.setProperty(
+        'rx',
+        `calc(${String(markRadius)} * var(--ki-scene-radius-mark, var(--ki-corner-control)))`,
+      );
+    }
     this.#register(
       rect,
       options,
@@ -556,7 +583,7 @@ export class Stage<Data = unknown> {
           if (value === undefined) rect.removeAttribute(key);
           else rect.setAttribute(key, String(value));
         }
-        rect.style.fill = tonePaint('mark', 'strong', frame);
+        rect.style.fill = tonePaint(options.decorative ? 'border' : 'mark', 'strong', frame);
       },
       [x + width / 2, y + height / 2],
       { attributes: { x, y, width, height, rx: radius } },
@@ -621,6 +648,7 @@ export class Stage<Data = unknown> {
     options: PositionOptions & {
       value: number;
       size: number;
+      anchor?: 'start' | 'end';
       percent?: boolean;
       template?: string;
     },
@@ -633,9 +661,13 @@ export class Stage<Data = unknown> {
     const text = this.#node(this.#layer, 'text', {
       x: options.x,
       y: options.y,
-      'text-anchor': 'middle',
+      'text-anchor': this.#anchor(options.anchor),
       'font-size': options.size * this.#options.fontScale,
     });
+    if (options.anchor) {
+      text.style.fontFamily = 'var(--ki-scene-font-mono, var(--ki-typography-family-mono))';
+      text.setAttribute('direction', this.#options.direction ?? 'ltr');
+    }
     this.#register(
       text,
       options,
@@ -1200,7 +1232,7 @@ export class Stage<Data = unknown> {
       const element = this.#node(parent, 'text', {
         x: options.x,
         y: options.y + offset,
-        'text-anchor': 'middle',
+        'text-anchor': this.#anchor(options.anchor),
         direction: this.#options.direction ?? 'ltr',
         'font-size': size,
         'font-weight': weight,
@@ -1209,6 +1241,11 @@ export class Stage<Data = unknown> {
       element.textContent = line;
       return element;
     });
+  }
+
+  #anchor(anchor: TextOptions['anchor'] = 'middle'): 'start' | 'middle' | 'end' {
+    if (anchor === 'middle' || this.#options.direction !== 'rtl') return anchor;
+    return anchor === 'start' ? 'end' : 'start';
   }
 
   #node<Tag extends keyof SVGElementTagNameMap>(

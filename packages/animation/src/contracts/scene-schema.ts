@@ -25,6 +25,7 @@ function fieldSchema(field: SceneField): JsonSchema {
       const patterns = [
         ...(field.nonblank ? [{ pattern: '\\S' }] : []),
         ...(field.template ? [{ pattern: '\\{n\\}' }] : []),
+        ...(field.pattern ? [{ pattern: field.pattern.source }] : []),
       ];
       return {
         type: 'string',

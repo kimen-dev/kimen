@@ -22,6 +22,11 @@ export type SceneField = {
       readonly nonblank?: boolean;
       readonly enum?: readonly string[];
       readonly template?: '{n}';
+      readonly pattern?: {
+        readonly source: string;
+        readonly code: string;
+        readonly message: string;
+      };
     }
   | {
       readonly kind: 'number' | 'integer';
