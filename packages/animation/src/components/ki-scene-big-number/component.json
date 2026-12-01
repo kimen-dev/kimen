@@ -1,0 +1,10 @@
+{
+  "spec": "266-scenes-quantities",
+  "catalog": true,
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  }
+}

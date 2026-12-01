@@ -1,6 +1,12 @@
 // Generated from the component inventory by scripts/write-loader.mjs.
 const modules = {
+  "ki-scene-aggregate": () => import("./register/ki-scene-aggregate.js"),
+  "ki-scene-big-number": () => import("./register/ki-scene-big-number.js"),
+  "ki-scene-distribution": () => import("./register/ki-scene-distribution.js"),
   "ki-scene-process": () => import("./register/ki-scene-process.js"),
+  "ki-scene-relationship": () => import("./register/ki-scene-relationship.js"),
+  "ki-scene-scale-ladder": () => import("./register/ki-scene-scale-ladder.js"),
+  "ki-scene-unit-chart": () => import("./register/ki-scene-unit-chart.js"),
 };
 
 let nonce;

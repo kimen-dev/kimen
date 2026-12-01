@@ -1,0 +1,62 @@
+{
+  "$comment": "marked-count: data.markedCount must be less than data.total",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "How many out of how many?",
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "marked": {
+          "maxLength": 60,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "markedCount": {
+          "maximum": 39,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "rest": {
+          "maxLength": 60,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "total": {
+          "maximum": 40,
+          "minimum": 2,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "marked",
+        "rest",
+        "total",
+        "markedCount"
+      ],
+      "type": "object"
+    },
+    "say": {
+      "items": {
+        "maxLength": 280,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "maxItems": 4,
+      "minItems": 4,
+      "type": "array"
+    },
+    "type": {
+      "const": "unit-chart"
+    }
+  },
+  "required": [
+    "type",
+    "data",
+    "say"
+  ],
+  "title": "Unit chart",
+  "type": "object"
+}

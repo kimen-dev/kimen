@@ -1,0 +1,176 @@
+import { afterEach, beforeAll, expect, it } from 'vitest';
+import { commands, page, userEvent } from 'vitest/browser';
+
+ 
+import base from '../../tokens/dist/css/tokens.css?raw';
+ 
+import { expectAccessible } from '../../elements/browser-tests/axe.js';
+ 
+import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
+
+import { caption, changed } from './fixture.js';
+
+export interface QuantitiesInput {
+  type: string;
+  data: object;
+  say: readonly string[];
+}
+
+interface QuantitiesElement extends HTMLElement {
+  spec: string;
+  autoplay: boolean;
+  loop: boolean;
+  motion: 'auto' | 'full' | 'reduced';
+  seek(time: number): Promise<void>;
+  goToStep(index: number): Promise<void>;
+  play(): Promise<void>;
+  pause(): Promise<void>;
+}
+
+export async function mountQuantities(
+  tag: string,
+  spec: QuantitiesInput,
+  parent: HTMLElement = document.body,
+): Promise<QuantitiesElement> {
+  const scene = document.createElement(tag) as QuantitiesElement;
+  scene.autoplay = false;
+  scene.loop = false;
+  scene.motion = 'full';
+  scene.spec = JSON.stringify(spec);
+  parent.append(scene);
+  await changed(() => caption(scene) === spec.say[0]);
+  return scene;
+}
+
+export function stageSvg(scene: HTMLElement): SVGSVGElement {
+  const svg = scene.shadowRoot?.querySelector('svg');
+  if (!svg) throw new Error('Missing scene stage');
+  return svg;
+}
+
+interface BehaviorFixture {
+  tag: string;
+  name: string;
+  define: () => void;
+  example: QuantitiesInput;
+  times: readonly number[];
+  scenarios: readonly [string, string, string, string, string, string];
+  part: string;
+  ink: string;
+  partStep: number;
+  invalid: object;
+  errors: readonly string[];
+}
+
+export function runQuantitiesBehavior(fixture: BehaviorFixture): void {
+  const { tag, name, define, example, times, scenarios, part, ink, partStep, invalid, errors } =
+    fixture;
+  const [play, reduce, keyboard, accessibility, theming, validation] = scenarios;
+  const mount = () => mountQuantities(tag, example);
+  beforeAll(define);
+  afterEach(() => {
+    document.body.replaceChildren();
+  });
+
+  function stylesheet(css: string): void {
+    const style = document.createElement('style');
+    style.textContent = css;
+    document.body.append(style);
+  }
+
+  it(`${play} plays each step with the corresponding caption`, async () => {
+    const scene = await mount();
+    scene.style.setProperty('--ki-scene-tempo', '0.25');
+    scene.style.setProperty('--ki-scene-hold', '0');
+    const visited = [{ index: 0, say: caption(scene), caption: caption(scene) }];
+    scene.addEventListener('ki-step', (event) => {
+      const detail = (event as CustomEvent<{ index: number; say: string }>).detail;
+      visited.push({ ...detail, caption: caption(scene) });
+    });
+    let completed = false;
+    scene.addEventListener(
+      'ki-end',
+      () => {
+        completed = true;
+      },
+      { once: true },
+    );
+    await scene.play();
+    await changed(() => completed, 5000);
+    expect(visited).toEqual(example.say.map((say, index) => ({ index, say, caption: say })));
+  });
+
+  it(`${reduce} holds every step end and its caption under reduced motion`, async () => {
+    stylesheet(base);
+    const scene = await mount();
+    const expected = [];
+    for (const time of times) {
+      await scene.seek(time);
+      expected.push(scenePaintRecords(stageSvg(scene)));
+    }
+    await commands.emulateReducedMotion('reduce');
+    scene.motion = 'auto';
+    try {
+      for (const [index, frame] of expected.entries()) {
+        await scene.goToStep(index);
+        expect(caption(scene)).toBe(example.say[index]);
+        expect(scenePaintRecords(stageSvg(scene))).toEqual(frame);
+      }
+    } finally {
+      await commands.emulateReducedMotion(null);
+    }
+  });
+
+  it(`${keyboard} ${accessibility} uses Space on Next step and exposes the stage and live narration`, async () => {
+    stylesheet(base);
+    const scene = await mount();
+    const next = scene.shadowRoot?.querySelector<HTMLButtonElement>(
+      '[part="controls"] button:last-of-type',
+    );
+    const nextButton = page.getByRole('button', { name: 'Next step' });
+    const slider = scene.shadowRoot?.querySelector('input');
+    if (!next || !slider) throw new Error('Missing playback controls');
+    slider.focus();
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+    expect(scene.shadowRoot?.activeElement?.textContent).toBe('Next step');
+    await userEvent.keyboard(' ');
+    await expect.element(nextButton).toHaveFocus();
+    expect(getComputedStyle(scene.shadowRoot?.activeElement ?? scene).outlineStyle).toBe('solid');
+    await expect.element(page.getByRole('img', { name, exact: true })).toBeVisible();
+    expect(scene.shadowRoot?.querySelector('[aria-live="polite"]')?.textContent).toBe(
+      example.say[1],
+    );
+    expect(scene.shadowRoot?.querySelector('[aria-current="step"]')?.textContent).toBe('Step 2');
+    await scene.pause();
+    await expectAccessible(scene);
+  });
+
+  it(`${theming} restyles only the selected text part`, async () => {
+    stylesheet(base);
+    const scene = await mount();
+    await scene.seek(times[partStep] ?? 0);
+    const svg = stageSvg(scene);
+    const label = svg.querySelector(`[part="${part}"] text`);
+    if (!label) throw new Error('Missing text part');
+    const others = [...svg.querySelectorAll('text, circle, path, rect')].filter(
+      (node) => node !== label,
+    );
+    const colors = others.map((node) => getComputedStyle(node).fill);
+    stylesheet(`${tag}::part(${part}) { ${ink}: rgb(20, 40, 60); }`);
+    expect(getComputedStyle(label).fill).toBe('rgb(20, 40, 60)');
+    expect(others.map((node) => getComputedStyle(node).fill)).toEqual(colors);
+    expect(caption(scene)).toBe(example.say[partStep]);
+  });
+
+  it(`${validation} clears the stage and reports all invalid fields`, async () => {
+    const scene = await mount();
+    const say = tag === 'ki-scene-scale-ladder' ? ['Extra', 'Extra', 'Extra'] : ['Short'];
+    scene.spec = JSON.stringify({ ...example, data: invalid, say });
+    await changed(() => !!scene.shadowRoot?.querySelector('[role="alert"]'));
+    expect(scene.shadowRoot?.querySelector('[part="stage"], [part="controls"]')).toBeNull();
+    const issues = [...(scene.shadowRoot?.querySelectorAll('[role="alert"] li') ?? [])].map(
+      (item) => item.textContent.split(' ')[0],
+    );
+    expect(issues).toEqual(errors);
+  });
+}
