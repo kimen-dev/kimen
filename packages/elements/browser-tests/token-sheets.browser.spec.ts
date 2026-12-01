@@ -246,12 +246,12 @@ describe('a page loads only the token CSS its components need', () => {
     expect(root.getPropertyValue('--ki-button-md-height')).not.toBe('');
   });
 
-  // S2 reads every computed property of every painted element twice. After X6,
-  // ki-workflow paints 644 elements per mount (ki-workflow-node paints 129).
-  // Release CI took 25.4 s in Firefox and 35.0 s in WebKit after X6 (run
-  // 46621758293). WebKit on main hit the 60 s deadline (62.8 s reported,
-  // run 46630186991).
-  // Before X6 it took 51.9 s in Firefox and 54.0 s in WebKit (46581440140).
+  // S2 reads every computed property of every painted element twice. Since
+  // PR #715, ki-workflow mounts only its active view and paints 644 elements
+  // per mount (ki-workflow-node paints 129). After PR #715, release CI took
+  // 25.4 s in Firefox and 35.0 s in WebKit (run 46621758293). WebKit on main
+  // hit the 60 s deadline (62.8 s reported, run 46630186991).
+  // Before PR #715, it took 51.9 s in Firefox and 54.0 s in WebKit (46581440140).
   // Linux Firefox also took 37.6 s for ki-data-table and 28.2 s for ki-app-shell.
   // Allow for roughly 2× runner variance and reserve the deadline for hangs.
   const SWEEP_TIMEOUT_MS = 120_000;
