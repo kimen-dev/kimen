@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 import { animationDeliveryBudget } from '../../packages/animation/scripts/scene-budgets.mjs';
@@ -71,4 +72,16 @@ test('missing and non-integer inventory allowances fail enforcement', () => {
       ),
     /ki-scene-catalog.*loader/,
   );
+});
+
+test('the built player delivers one shared shadow stylesheet', async () => {
+  const built = new URL(
+    '../../packages/animation/dist/components/scene-player.js.map',
+    import.meta.url,
+  );
+  const sourceMap = JSON.parse(await readFile(built, 'utf8'));
+  const playerSheets = sourceMap.sources.filter((source) =>
+    /\/player\/scene\.css(?:\?|$)/u.test(source),
+  );
+  assert.equal(playerSheets.length, 1, 'scenes must share the same style module');
 });

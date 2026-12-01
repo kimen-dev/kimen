@@ -1,3 +1,5 @@
+import { dirname, resolve } from 'node:path';
+
 import type { Config } from '@stencil/core';
 
 export const config: Config = {
@@ -7,6 +9,18 @@ export const config: Config = {
     before: [
       {
         name: 'animation-delivery-chunks',
+        resolveId(source: string, importer?: string) {
+          const [path, metadata] = source.split('?');
+          if (!importer || path !== '../../player/scene.css' || !metadata) return null;
+          const style = new URLSearchParams(metadata);
+          if (!style.get('tag')?.startsWith('ki-scene-') || style.get('encapsulation') !== 'shadow')
+            return null;
+
+          // Stencil keys styles by tag even when native shadow selectors are
+          // identical. All scene facades share this sheet and encapsulation.
+          style.set('tag', 'ki-scene-process');
+          return `${resolve(dirname(importer), path)}?${style.toString()}`;
+        },
         outputOptions(options: { hoistTransitiveImports?: boolean; entryFileNames?: string }) {
           if (options.hoistTransitiveImports !== false || options.entryFileNames !== '[name].js')
             return null;
