@@ -865,16 +865,16 @@ export class Stage<Data = unknown> {
   travel(t: number, target: string, pathId: string, options: TravelOptions = {}): this {
     const path = this.#paths.get(pathId);
     if (!path) throw new RangeError(`Unknown scene path "${pathId}"`);
-    const measure =
-      this.#options.pointOnPath ??
-      ((node: SVGPathElement, fraction: number): Point => {
-        const point = node.getPointAtLength(node.getTotalLength() * fraction);
-        return [point.x, point.y];
-      });
     return this.#op(t, target, options, 1.1, (frame, p) => {
-      [frame.px, frame.py] = measure(path, options.reverse ? 1 - p : p);
+      [frame.px, frame.py] = this.#pointOnPath(path, options.reverse ? 1 - p : p);
       frame.opacity = options.fade ? Math.min(1, (1 - p) / 0.12) : 1;
     });
+  }
+
+  #pointOnPath(path: SVGPathElement, fraction: number): Point {
+    if (this.#options.pointOnPath) return this.#options.pointOnPath(path, fraction);
+    const point = path.getPointAtLength(path.getTotalLength() * fraction);
+    return [point.x, point.y];
   }
 
   /** Grow from the authored element center. */
@@ -1070,7 +1070,12 @@ export class Stage<Data = unknown> {
   stream(
     t: number,
     path: string,
-    options: Timed & { count?: number; period?: number; radius?: number } = {},
+    options: Timed & {
+      count?: number;
+      period?: number;
+      radius?: number;
+      continuous?: boolean;
+    } = {},
   ): this {
     const count = options.count ?? 5;
     const duration = options.duration ?? 2;
@@ -1086,15 +1091,37 @@ export class Stage<Data = unknown> {
     ) {
       throw new RangeError('Stream requires a finite count and period');
     }
+    const route = this.#paths.get(path);
+    if (!route) throw new RangeError(`Unknown scene path "${path}"`);
     const suffix = this.#elements.size;
     for (let index = 0; index < count; index += 1) {
       const id = `stream-${String(suffix)}-${String(index)}`;
       this.token({ id, ...(options.radius !== undefined ? { radius: options.radius } : {}) });
-      this.loop(t + (index * period) / count, Math.floor(duration / period), period, (start) => {
-        this.travel(start, id, path, { duration: period }).exit(start + period, id, {
-          duration: 0,
+      if (options.continuous) {
+        const fadeIn = 0.3;
+        const fadeOut = 0.4;
+        this.#operations.push({
+          target: id,
+          start: t,
+          duration: duration + fadeOut,
+          apply: (frame, progress) => {
+            const elapsed = progress * (duration + fadeOut);
+            const fraction = (elapsed / period + index / count) % 1;
+            const envelope = Math.max(
+              0,
+              Math.min(1, elapsed / fadeIn, (duration + fadeOut - elapsed) / fadeOut),
+            );
+            [frame.px, frame.py] = this.#pointOnPath(route, fraction);
+            frame.opacity = envelope * Math.min(1, fraction / 0.12, (1 - fraction) / 0.12);
+          },
         });
-      });
+      } else {
+        this.loop(t + (index * period) / count, Math.floor(duration / period), period, (start) => {
+          this.travel(start, id, path, { duration: period }).exit(start + period, id, {
+            duration: 0,
+          });
+        });
+      }
     }
     return this;
   }
