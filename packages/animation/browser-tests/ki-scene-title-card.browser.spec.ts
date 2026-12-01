@@ -8,6 +8,7 @@ import {
   svgPart,
   textDrawing,
 } from './video-systems-fixture.js';
+import { sceneOpacity } from './video-systems-observations.js';
 
 const long = 'W'.repeat(60);
 const arabic = 'مرحبا'.repeat(12);
@@ -28,22 +29,26 @@ runVideoSceneContract({
     theme: 'S7 restyles one painted part',
   },
   beat(svg) {
-    const written = (id: string) => {
-      const spans = [...textDrawing(svg, id).querySelectorAll('tspan')];
-      return spans.length > 0 && spans.every((span) => getComputedStyle(span).opacity === '1');
+    const reveal = (id: string) => {
+      const opacity = Array.from(textDrawing(svg, id).querySelectorAll('tspan'), (span) =>
+        sceneOpacity(span, svg),
+      );
+      if (opacity.length === 0) return 'missing';
+      if (opacity.every((value) => value === 0)) return 'hidden';
+      return opacity.every((value) => value === 1) ? 'written' : 'partial';
     };
     return [
       Number(getComputedStyle(svgPart(svg, 'n')).opacity),
       Number(getComputedStyle(svgPart(svg, 'k')).opacity),
-      written('t1'),
-      written('t2'),
+      reveal('t1'),
+      reveal('t2'),
       Number.parseFloat(getComputedStyle(svgPart(svg, 'r')).strokeDashoffset),
     ];
   },
   beats: [
-    [1, 1, false, false, 1],
-    [1, 1, true, true, 1],
-    [1, 1, true, true, 0],
+    [1, 1, 'hidden', 'hidden', 1],
+    [1, 1, 'written', 'written', 1],
+    [1, 1, 'written', 'written', 0],
   ],
   geometry: {
     variants: [
@@ -61,8 +66,8 @@ runVideoSceneContract({
       const second = textDrawing(svg, 't2');
       expectInside(first.getBBox(), [267, 132, 609, 204]);
       expectInside(second.getBBox(), [267, 177, 609, 249]);
-      expect(first.getBBox().left).toBeGreaterThan(number.right);
-      expect(second.getBBox().left).toBeGreaterThan(number.right);
+      expect(first.getBBox().x).toBeGreaterThan(number.x + number.width);
+      expect(second.getBBox().x).toBeGreaterThan(number.x + number.width);
       expect(Number(second.getAttribute('y')) - Number(first.getAttribute('y'))).toBe(44);
     },
   },

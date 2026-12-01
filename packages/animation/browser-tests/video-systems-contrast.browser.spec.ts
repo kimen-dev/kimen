@@ -129,8 +129,8 @@ function checkHeldFrame(svg: SVGSVGElement, scene: string, context: string): voi
   if (scene === 'lower-third') {
     const note = textDrawing(svg, 'note').getBBox();
     const speaker = svgPart(svg, 'speaker').getBBox();
-    expect(note.left, `${context} source note clears the silhouette`).toBeGreaterThan(
-      speaker.right + 1,
+    expect(note.x, `${context} source note clears the silhouette`).toBeGreaterThan(
+      speaker.x + speaker.width + 1,
     );
   }
   if (scene === 'agents') {

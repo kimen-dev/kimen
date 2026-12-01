@@ -5,6 +5,7 @@ import { page, userEvent } from 'vitest/browser';
 import base from '../../tokens/dist/css/tokens.css?raw';
 import type { SceneSpec } from '../src/contracts/scene-definition.js';
 import { caption, changed } from './fixture.js';
+import { type SceneBox, type SceneEdges, sceneEdges } from './video-systems-observations.js';
 
 export interface VideoScene extends HTMLElement {
   autoplay: boolean;
@@ -92,21 +93,18 @@ export function textDrawing(svg: SVGSVGElement, id: string): SVGTextElement {
   return text;
 }
 
-export function expectInside(
-  bounds: DOMRect,
-  [left, top, right, bottom]: readonly [number, number, number, number],
-): void {
+export function expectInside(bounds: SceneBox, [left, top, right, bottom]: SceneEdges): void {
   expect(bounds.width).toBeGreaterThan(0);
   expect(bounds.height).toBeGreaterThan(0);
-  expect(bounds.left).toBeGreaterThanOrEqual(left - 0.5);
-  expect(bounds.top).toBeGreaterThanOrEqual(top - 0.5);
-  expect(bounds.right).toBeLessThanOrEqual(right + 0.5);
-  expect(bounds.bottom).toBeLessThanOrEqual(bottom + 0.5);
+  const [actualLeft, actualTop, actualRight, actualBottom] = sceneEdges(bounds);
+  expect(actualLeft).toBeGreaterThanOrEqual(left - 0.5);
+  expect(actualTop).toBeGreaterThanOrEqual(top - 0.5);
+  expect(actualRight).toBeLessThanOrEqual(right + 0.5);
+  expect(actualBottom).toBeLessThanOrEqual(bottom + 0.5);
 }
 
-export function stageBounds(svg: SVGSVGElement): [number, number, number, number] {
-  const { left, top, right, bottom } = svg.getBoundingClientRect();
-  return [left, top, right, bottom];
+export function stageBounds(svg: SVGSVGElement): SceneEdges {
+  return sceneEdges(svg.getBoundingClientRect());
 }
 
 export function clipRect(svg: SVGSVGElement, part: string): SVGRectElement {

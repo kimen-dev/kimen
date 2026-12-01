@@ -9,6 +9,7 @@ import {
   svgPart,
   textDrawing,
 } from './video-systems-fixture.js';
+import { clipCoverage, sceneEdges } from './video-systems-observations.js';
 
 const long = 'W'.repeat(60);
 const arabic = 'مرحبا'.repeat(12);
@@ -16,6 +17,19 @@ const nameAndRole = [
   ['nt', 'nb'],
   ['rt', 'rb'],
 ] as const;
+
+function coverage(svg: SVGSVGElement, id: string) {
+  const rect = clipRect(svg, id);
+  return clipCoverage(
+    {
+      x: rect.x.baseVal.value,
+      y: rect.y.baseVal.value,
+      width: rect.width.baseVal.value,
+      height: rect.height.baseVal.value,
+    },
+    svgPart(svg, id).getBBox(),
+  );
+}
 
 runVideoSceneContract({
   input,
@@ -33,24 +47,17 @@ runVideoSceneContract({
     theme: 'S14 restyles one painted part',
   },
   beat(svg) {
-    const fullyRevealed = (id: string) => {
-      const rect = clipRect(svg, id);
-      const width = Number(rect.getAttribute('width'));
-      return (
-        width > 0 && Number(rect.getAttribute('x')) + width >= svgPart(svg, id).getBBox().right
-      );
-    };
     return [
       Number(svgPart(svg, 'bar').getAttribute('height')),
-      fullyRevealed('nt'),
-      fullyRevealed('rt'),
+      coverage(svg, 'nt'),
+      coverage(svg, 'rt'),
     ];
   },
   beats: [
-    [0, false, false],
-    [66, true, false],
-    [66, true, true],
-    [0, false, false],
+    [0, 'closed', 'closed'],
+    [66, 'open', 'closed'],
+    [66, 'open', 'open'],
+    [0, 'closed', 'closed'],
   ],
   geometry: {
     variants: [
@@ -63,21 +70,16 @@ runVideoSceneContract({
         expectInside(svgPart(svg, 'bar').getBBox(), [40, 250, 46, 316]);
         for (const [label, bar] of nameAndRole.slice(0, step)) {
           const box = svgPart(svg, bar).getBBox();
-          expectInside(textDrawing(svg, label).getBBox(), [
-            box.left,
-            box.top,
-            box.right,
-            box.bottom,
-          ]);
+          expectInside(textDrawing(svg, label).getBBox(), sceneEdges(box));
           expectInside(box, [46, 250, 306, 316]);
-          expect(Number(clipRect(svg, label).getAttribute('width'))).toBeGreaterThan(0);
+          expect(coverage(svg, label)).toBe('open');
         }
       }
       if (data && typeof data === 'object' && 'note' in data) {
         const note = textDrawing(svg, 'note').getBBox();
         const silhouette = svgPart(svg, 'speaker').getBBox();
         expectInside(note, [534, 316, 626, 360]);
-        expect(note.left).toBeGreaterThan(silhouette.right + 1);
+        expect(note.x).toBeGreaterThan(silhouette.x + silhouette.width + 1);
       } else {
         expect(svg.querySelector('[part="note"]')).toBeNull();
       }

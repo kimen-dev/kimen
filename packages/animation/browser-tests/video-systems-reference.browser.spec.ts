@@ -15,6 +15,7 @@ import {
   stageSvg,
   svgPart,
 } from './video-systems-fixture.js';
+import { clipCoverage, sceneOpacity } from './video-systems-observations.js';
 
 interface PaintRecord {
   readonly part: string;
@@ -136,21 +137,16 @@ function comparable(
       let stroke = paint['stroke'];
       let matrix = transform;
       const clip = effects.find((effect) => effect.clip)?.clip?.shapes[0]?.geometry;
-      let coverage = clip ? 'closed' : 'unclipped';
-      if (clip && Number(clip['width']) > 0 && Number(clip['height']) > 0) {
-        coverage = 'open';
-        if (!reference) {
-          const x = Number(clip['x']);
-          const y = Number(clip['y']);
-          const target = svgPart(stage, part).getBBox();
-          if (
-            x > target.left ||
-            x + Number(clip['width']) < target.right ||
-            y > target.top ||
-            y + Number(clip['height']) < target.bottom
-          )
-            coverage = 'partial';
-        }
+      let coverage = 'unclipped';
+      if (clip) {
+        const mask = {
+          x: Number(clip['x']),
+          y: Number(clip['y']),
+          width: Number(clip['width']),
+          height: Number(clip['height']),
+        };
+        // The source uses estimated clip bounds. Check coverage against live bounds in production.
+        coverage = clipCoverage(mask, reference ? mask : svgPart(stage, part).getBBox());
       }
       if (scene === 'sampling' && part === 'balls') ballIndex += 1;
       if (reference) {
@@ -223,16 +219,16 @@ function comparable(
     });
 }
 
-function writtenSpans(root: ParentNode, partAttribute: 'part' | 'data-ks') {
+function writtenSpans(root: Document | SVGSVGElement) {
+  const live = root instanceof SVGSVGElement;
+  const partAttribute = live ? 'part' : 'data-ks';
   return ['t1', 't2'].map((part) =>
     [...root.querySelectorAll<SVGTSpanElement>(`[${partAttribute}="${part}"] tspan`)].map(
       (span) => [
         span.textContent.trim(),
-        Number(
-          partAttribute === 'part'
-            ? getComputedStyle(span).opacity
-            : span.style.opacity || (span.getAttribute('opacity') ?? '1'),
-        ),
+        live
+          ? sceneOpacity(span, root)
+          : Number(span.style.opacity || (span.getAttribute('opacity') ?? '1')),
       ],
     ),
   );
@@ -279,7 +275,7 @@ for (const { define, profile, input } of videoScenes) {
             const markup = capturedMarkup[key.replace(/\.json$/u, '.svg')];
             expect(markup).toBeDefined();
             const source = new DOMParser().parseFromString(markup ?? '', 'text/html');
-            expect(writtenSpans(stage, 'part')).toEqual(writtenSpans(source, 'data-ks'));
+            expect(writtenSpans(stage)).toEqual(writtenSpans(source));
             if (index === 2) {
               svgPart(stage, 'r').style.strokeDashoffset = '1';
               expect(sample(), 'an undrawn rule must fail comparison').not.toEqual(reference);

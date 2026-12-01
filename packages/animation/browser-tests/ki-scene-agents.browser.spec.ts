@@ -8,6 +8,7 @@ import {
   svgPart,
   textDrawing,
 } from './video-systems-fixture.js';
+import { sceneEdges } from './video-systems-observations.js';
 
 const long = 'W'.repeat(60);
 const arabic = 'مرحبا'.repeat(12);
@@ -51,12 +52,12 @@ runVideoSceneContract({
       { data: { chart: long, legend: [long, long, long] } },
     ],
     check(svg, _step, data) {
-      const { left, top, right, bottom } = svgPart(svg, 'enclosure').getBBox();
-      expectInside(svgPart(svg, 'enclosure').getBBox(), [44, 44, 376, 316]);
+      const enclosure = svgPart(svg, 'enclosure').getBBox();
+      expectInside(enclosure, [44, 44, 376, 316]);
       const agents = svgPart(svg, 'sim').querySelectorAll('circle');
       expect(agents).toHaveLength(50);
       agents.forEach((dot) => {
-        expectInside(dot.getBBox(), [left, top, right, bottom]);
+        expectInside(dot.getBBox(), sceneEdges(enclosure));
       });
       expect(svg.querySelectorAll('[part^="lg"] text')).toHaveLength(3);
       expectInside(textDrawing(svg, 'ylab').getBBox(), [419, 31, 611, 60]);
