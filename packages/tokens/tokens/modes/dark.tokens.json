@@ -799,6 +799,28 @@
             ]
           }
         }
+      },
+      "narrative": {
+        "neutral-mark": {
+          "$type": "color",
+          "$value": "#b9b7b3"
+        },
+        "neutral-series-1": {
+          "$type": "color",
+          "$value": "#d1cecb"
+        },
+        "neutral-series-2": {
+          "$type": "color",
+          "$value": "#b5b3af"
+        },
+        "neutral-series-3": {
+          "$type": "color",
+          "$value": "#9e9c98"
+        },
+        "neutral-series-4": {
+          "$type": "color",
+          "$value": "#8d8a87"
+        }
       }
     },
     "focus": {

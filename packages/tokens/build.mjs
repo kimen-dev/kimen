@@ -98,10 +98,13 @@ const themes = {
 // varied (a density level) in both.
 async function theme(name, variant = (config) => config) {
   const { light, dark } = themes[name];
-  return combineSchemes({
+  const declarations = combineSchemes({
     light: await composition(variant(light)),
     dark: await composition(variant(dark)),
   });
+  return expandReferences(declarations, declarations, (token) =>
+    token.startsWith('--ki-foundation-narrative-'),
+  );
 }
 
 const onmars = await theme('onmars');
@@ -246,6 +249,14 @@ const { readComponentTokenUsage } = await import(
 );
 const usage = await readComponentTokenUsage({
   componentsRoot: fileURLToPath(new URL('../elements/src/components/', import.meta.url)),
+});
+const sceneCss = await readFile(
+  new URL('../animation/src/player/scene.css', import.meta.url),
+  'utf8',
+);
+usage.set('ki-scene', {
+  tokens: [...sceneCss.matchAll(/var\(\s*(--ki-[a-z0-9-]+)/gu)].map(([, token]) => token),
+  renders: ['ki-alert', 'ki-button', 'ki-icon-button', 'ki-slider'],
 });
 const sourcesByTag = tagSources({ usage, sourceOf, expressions: [onmars, material3Theme] });
 const needed = new Set([...sourcesByTag.values()].flat());

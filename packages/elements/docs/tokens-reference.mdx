@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 596 semantic and 2979
+The value tables list 615 semantic and 3024
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -313,6 +313,19 @@ every component at once.
 | `--ki-glyph-size-sm` | `1rem` | Small glyph for dense layouts (16px at the default root size). |
 | `--ki-glyph-stroke-width` | `2` | Weight of a line icon's outline in viewBox units. |
 
+### `ki.graphic`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-graphic-neutral-mark` | `#42403d` | Narrative neutral mark. |
+| `--ki-graphic-neutral-series-1` | `#2e2c29` | Narrative neutral series 1. |
+| `--ki-graphic-neutral-series-2` | `#464441` | Narrative neutral series 2. |
+| `--ki-graphic-neutral-series-3` | `#5b5956` | Narrative neutral series 3. |
+| `--ki-graphic-neutral-series-4` | `#6d6b67` | Narrative neutral series 4. |
+| `--ki-graphic-stroke-connector` | `1.5px` | Narrative stroke connector. |
+| `--ki-graphic-stroke-emphasis` | `0.9px` | Narrative stroke emphasis. |
+| `--ki-graphic-stroke-node` | `1.25px` | Narrative stroke node. |
+
 ### `ki.inverse-black`
 
 | Token | Value (onmars light) | Description |
@@ -474,6 +487,12 @@ every component at once.
 | `--ki-motion-easing-standard` | `cubic-bezier(0.25, 0.1, 0.25, 1)` | Standard interaction transition easing curve. |
 | `--ki-motion-easing-standard-accelerate` | `cubic-bezier(0.42, 0, 1, 1)` | Accelerating curve for everyday exits. |
 | `--ki-motion-easing-standard-decelerate` | `cubic-bezier(0, 0, 0.58, 1)` | Decelerating curve for everyday entrances. |
+| `--ki-motion-narrative-dim` | `0.72` | Narrative dim. |
+| `--ki-motion-narrative-easing` | `cubic-bezier(0.65, 0, 0.35, 1)` | Narrative easing. |
+| `--ki-motion-narrative-hold` | `1.4` | Narrative hold. |
+| `--ki-motion-narrative-rise` | `8` | Narrative rise. |
+| `--ki-motion-narrative-tempo` | `1` | Narrative tempo. |
+| `--ki-motion-narrative-transition` | `0.45s` | Narrative transition. |
 | `--ki-motion-scale-activity-pulse-min` | `0.7` | Smallest visual scale of an activity pulse. |
 | `--ki-motion-scale-none` | `none` | No scaling on activation. |
 | `--ki-motion-scale-pressed` | `0.98` | Scale of a held action. |
@@ -870,6 +889,11 @@ every component at once.
 | `--ki-typography-line-height-para` | `1.25rem` | semantic dimension for typography line height para. |
 | `--ki-typography-line-height-title-1` | `1.5rem` | semantic dimension for typography line height title 1. |
 | `--ki-typography-line-height-title-2` | `1.5rem` | semantic dimension for typography line height title 2. |
+| `--ki-typography-narrative-detail-size` | `13` | Narrative detail size. |
+| `--ki-typography-narrative-label-size` | `16` | Narrative label size. |
+| `--ki-typography-narrative-label-weight` | `600` | Narrative label weight. |
+| `--ki-typography-narrative-note-weight` | `450` | Narrative note weight. |
+| `--ki-typography-narrative-scale` | `1` | Narrative type scale. |
 | `--ki-typography-size-body` | `0.8125rem` | Deprecated alias kept for pre-Fase-1 consumers; use ki.typography.size.body-1. |
 | `--ki-typography-size-body-1` | `0.8125rem` | semantic dimension for typography size body 1. |
 | `--ki-typography-size-body-2` | `0.9375rem` | semantic dimension for typography size body 2. |
@@ -3280,6 +3304,56 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-rich-text-editor-rest-border` | `#86827b` | Resting frame outline. |
 | `--ki-rich-text-editor-rest-fg` | `#181613` | Resting text ink. |
 
+### `ki-scene`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-contrast-more-scene-ink-muted` | `#181613` | Scene supporting ink under more contrast. |
+| `--ki-contrast-more-scene-ink-subtle` | `#181613` | Scene secondary ink under more contrast. |
+| `--ki-scene-accent` | `#bc4c26` | Scene accent. |
+| `--ki-scene-accent-soft` | `#ffebe5` | Scene accent soft. |
+| `--ki-scene-accent-text` | `#ad411c` | Scene accent text. |
+| `--ki-scene-border` | `rgba(24, 22, 19, 0.16)` | Scene border. |
+| `--ki-scene-connector` | `#86827b` | Scene connector. |
+| `--ki-scene-detail-size` | `13` | Scene detail size. |
+| `--ki-scene-dim` | `0.72` | Scene dim. |
+| `--ki-scene-easing` | `cubic-bezier(0.65, 0, 0.35, 1)` | Scene easing. |
+| `--ki-scene-font-body` | `'Instrument Sans', system-ui, sans-serif` | Scene font body. |
+| `--ki-scene-font-display` | `'Newsreader', Georgia, serif` | Scene font display. |
+| `--ki-scene-font-mono` | `'JetBrains Mono', ui-monospace, monospace` | Scene font mono. |
+| `--ki-scene-font-scale` | `1` | Scene font scale. |
+| `--ki-scene-hold` | `1.4` | Scene hold. |
+| `--ki-scene-ink` | `#181613` | Scene ink. |
+| `--ki-scene-ink-muted` | `#5e5953` | Scene ink muted. |
+| `--ki-scene-ink-subtle` | `#6b665f` | Scene ink subtle. |
+| `--ki-scene-label-size` | `16` | Scene label size. |
+| `--ki-scene-label-weight` | `600` | Scene label weight. |
+| `--ki-scene-mark` | `#42403d` | Scene mark. |
+| `--ki-scene-negative` | `#ef4e69` | Scene negative. |
+| `--ki-scene-negative-soft` | `#ffebec` | Scene negative soft. |
+| `--ki-scene-negative-text` | `#c21a45` | Scene negative text. |
+| `--ki-scene-node` | `#ffffff` | Scene node. |
+| `--ki-scene-node-muted` | `#f3f0eb` | Scene node muted. |
+| `--ki-scene-note-weight` | `450` | Scene note weight. |
+| `--ki-scene-on-accent` | `#ffffff` | Scene on accent. |
+| `--ki-scene-on-ink` | `#f9f7f4` | Scene on ink. |
+| `--ki-scene-positive` | `#409b3f` | Scene positive. |
+| `--ki-scene-positive-soft` | `#e3f6e2` | Scene positive soft. |
+| `--ki-scene-positive-text` | `#2c6a2b` | Scene positive text. |
+| `--ki-scene-radius` | `10px` | Scene radius. |
+| `--ki-scene-radius-mark` | `4px` | Scene radius mark. |
+| `--ki-scene-rise` | `8` | Scene rise. |
+| `--ki-scene-series-1` | `#2e2c29` | Scene series 1. |
+| `--ki-scene-series-2` | `#464441` | Scene series 2. |
+| `--ki-scene-series-3` | `#5b5956` | Scene series 3. |
+| `--ki-scene-series-4` | `#6d6b67` | Scene series 4. |
+| `--ki-scene-stroke` | `1.25px` | Scene stroke. |
+| `--ki-scene-stroke-connector` | `1.5px` | Scene stroke connector. |
+| `--ki-scene-stroke-emphasis` | `0.9px` | Scene stroke emphasis. |
+| `--ki-scene-surface` | `#f9f7f4` | Scene surface. |
+| `--ki-scene-tempo` | `1` | Scene tempo. |
+| `--ki-scene-transition` | `0.45s` | Scene transition. |
+
 ### `ki-scroller`
 
 | Token | Value (onmars light) | Description |
@@ -4634,6 +4708,8 @@ carrying, `[data-ki-contrast='more']`.
 | `--ki-outline-control` | `--ki-contrast-more-outline-control` | `var(--ki-inverse-white-alpha-64)` |
 | `--ki-outline-control-hover` | `--ki-contrast-more-outline-control-hover` | `var(--ki-inverse-white-alpha-72)` |
 | `--ki-rich-text-editor-divider-color` | `--ki-contrast-more-rich-text-editor-divider-color` | `var(--ki-outline-strong)` |
+| `--ki-scene-ink-muted` | `--ki-contrast-more-scene-ink-muted` | `var(--ki-text-high-em)` |
+| `--ki-scene-ink-subtle` | `--ki-contrast-more-scene-ink-subtle` | `var(--ki-text-high-em)` |
 | `--ki-select-placeholder-fg` | `--ki-contrast-more-select-placeholder-fg` | `light-dark(var(--ki-text-supporting), var(--ki-inverse-white-alpha-80))` |
 | `--ki-tabs-divider-color` | `--ki-contrast-more-tabs-divider-color` | `var(--ki-outline-strong)` |
 | `--ki-text-supporting` | `--ki-contrast-more-text-supporting` | `var(--ki-inverse-white-alpha-72)` |

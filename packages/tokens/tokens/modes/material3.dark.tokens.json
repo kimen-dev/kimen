@@ -706,6 +706,28 @@
             }
           }
         }
+      },
+      "narrative": {
+        "neutral-mark": {
+          "$type": "color",
+          "$value": "#b2adb5"
+        },
+        "neutral-series-1": {
+          "$type": "color",
+          "$value": "#c9c4cd"
+        },
+        "neutral-series-2": {
+          "$type": "color",
+          "$value": "#ada8b1"
+        },
+        "neutral-series-3": {
+          "$type": "color",
+          "$value": "#97929a"
+        },
+        "neutral-series-4": {
+          "$type": "color",
+          "$value": "#858189"
+        }
       }
     }
   }

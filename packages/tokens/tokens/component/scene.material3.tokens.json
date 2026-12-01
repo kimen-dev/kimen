@@ -1,0 +1,16 @@
+{
+  "ki": {
+    "scene": {
+      "radius": {
+        "$type": "dimension",
+        "$value": "{ki.radius.lg}",
+        "$description": "Material 3 scene radius."
+      },
+      "ink-subtle": {
+        "$type": "color",
+        "$value": "{ki.text.med-em}",
+        "$description": "Secondary scene ink on Material 3 scene surfaces."
+      }
+    }
+  }
+}

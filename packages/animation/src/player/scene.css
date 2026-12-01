@@ -1,0 +1,108 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  color: var(--ki-text-high-em);
+  font-family: var(--ki-scene-font-body, var(--ki-typography-family-body));
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+.stage,
+.stage [part] {
+  --_scene-surface: var(--ki-scene-surface, var(--ki-surface-base));
+  --_scene-node: var(--ki-scene-node, var(--ki-surface-special-light-s0-dark-s1));
+  --_scene-node-muted: var(--ki-scene-node-muted, var(--ki-surface-s2));
+  --_scene-border: var(--ki-scene-border, var(--ki-outline-med-em));
+  --_scene-connector: var(--ki-scene-connector, var(--ki-outline-control));
+  --_scene-ink: var(--ki-scene-ink, var(--ki-text-high-em));
+  --_scene-ink-muted: var(--ki-scene-ink-muted, var(--ki-text-med-em));
+  --_scene-ink-subtle: var(--ki-scene-ink-subtle, var(--ki-text-low-em));
+  --_scene-accent: var(--ki-scene-accent, var(--ki-outline-primary-high-em));
+  --_scene-accent-text: var(--ki-scene-accent-text, var(--ki-text-primary-high-em));
+  --_scene-accent-soft: var(--ki-scene-accent-soft, var(--ki-surface-primary-low-em));
+  --_scene-on-accent: var(--ki-scene-on-accent, var(--ki-text-primary-on-primary));
+  --_scene-positive: var(--ki-scene-positive, var(--ki-outline-success-high-em));
+  --_scene-positive-text: var(--ki-scene-positive-text, var(--ki-text-success-high-em));
+  --_scene-positive-soft: var(--ki-scene-positive-soft, var(--ki-surface-success-low-em));
+  --_scene-negative: var(--ki-scene-negative, var(--ki-outline-danger-high-em));
+  --_scene-negative-text: var(--ki-scene-negative-text, var(--ki-text-danger-high-em));
+  --_scene-negative-soft: var(--ki-scene-negative-soft, var(--ki-surface-danger-low-em));
+  --_scene-mark: var(--ki-scene-mark, var(--ki-graphic-neutral-mark));
+  --_scene-series-1: var(--ki-scene-series-1, var(--ki-graphic-neutral-series-1));
+  --_scene-series-2: var(--ki-scene-series-2, var(--ki-graphic-neutral-series-2));
+  --_scene-series-3: var(--ki-scene-series-3, var(--ki-graphic-neutral-series-3));
+  --_scene-series-4: var(--ki-scene-series-4, var(--ki-graphic-neutral-series-4));
+  --_scene-on-ink: var(--ki-scene-on-ink, var(--_scene-surface));
+}
+
+.stage {
+  --_scene-stroke: var(--ki-scene-stroke, var(--ki-graphic-stroke-node));
+  --_scene-stroke-connector: var(--ki-scene-stroke-connector, var(--ki-graphic-stroke-connector));
+  --_scene-stroke-emphasis: var(--ki-scene-stroke-emphasis, var(--ki-graphic-stroke-emphasis));
+
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: var(--ki-size-border-hairline) solid var(--_scene-border);
+  border-radius: var(--ki-scene-radius, var(--ki-radius-lg));
+  background: var(--_scene-surface);
+}
+
+.stage * {
+  animation: none;
+  transition: none;
+}
+
+.caption {
+  min-block-size: calc(2 * var(--ki-typography-line-height-body-1));
+  margin-block: var(--ki-space-xl) var(--ki-space-md);
+  overflow-wrap: anywhere;
+}
+
+.controls,
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ki-space-sm);
+}
+
+.controls button {
+  min-inline-size: max(var(--ki-density-target-min), var(--ki-size-target-min));
+  min-block-size: max(var(--ki-density-target-min), var(--ki-size-target-min));
+  border: var(--ki-size-border-hairline) solid var(--ki-outline-control);
+  border-radius: var(--ki-radius-md);
+  background: var(--ki-surface-base);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.controls button[aria-current="step"] {
+  border-color: var(--ki-outline-primary-high-em);
+  background: var(--ki-surface-primary-low-em);
+  color: var(--ki-text-primary-high-em);
+}
+
+.controls :is(button, input):focus-visible {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
+}
+
+.timeline {
+  min-inline-size: max(var(--ki-density-target-min), var(--ki-size-target-min));
+  min-block-size: max(var(--ki-density-target-min), var(--ki-size-target-min));
+  max-inline-size: 100%;
+  accent-color: var(--ki-outline-primary-high-em);
+}
+
+.error {
+  color: var(--ki-alert-danger-fg);
+  background: var(--ki-alert-danger-bg);
+  padding: var(--ki-space-md);
+  overflow-wrap: anywhere;
+}
