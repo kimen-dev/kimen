@@ -5,7 +5,24 @@ export interface TextMetrics {
 }
 
 /** Evaluates text with the resolved stage font and requested size. */
-export type MeasureText = (text: string, size: number, weight: number) => TextMetrics;
+export type MeasureText = (
+  text: string,
+  size: number,
+  weight: number,
+  font?: 'display',
+) => TextMetrics;
+
+export const displayFont = 'var(--ki-scene-font-display, var(--ki-typography-family-display))';
+
+/** Reduce a glyph run to fit the usable width and height in authored stage units. */
+export function fitFontSize(
+  size: number,
+  width: number,
+  height: number,
+  metrics: TextMetrics,
+): number {
+  return size * Math.min(1, width / (metrics.width || 1), height / (metrics.lineHeight || 1));
+}
 
 /** Fit text to both bounds. Prefer word boundaries and truncate at graphemes. */
 export function fitText(

@@ -1,4 +1,4 @@
-import type { MeasureText } from '../engine/metrics.js';
+import { displayFont, type MeasureText } from '../engine/metrics.js';
 
 const watched = [
   'data-ki-theme',
@@ -65,11 +65,12 @@ export function sceneLocale(host: HTMLElement, requested: string | undefined): s
 }
 
 export function textMeasurer(svg: SVGSVGElement, direction: 'ltr' | 'rtl'): MeasureText {
-  return (value, size, weight) => {
+  return (value, size, weight, font) => {
     const node = svg.ownerDocument.createElementNS(svg.namespaceURI, 'text') as SVGTextElement;
     node.setAttribute('font-size', String(size));
     node.setAttribute('font-weight', String(weight));
     node.setAttribute('direction', direction);
+    if (font === 'display') node.style.fontFamily = displayFont;
     node.setAttribute('visibility', 'hidden');
     node.textContent = value;
     svg.append(node);

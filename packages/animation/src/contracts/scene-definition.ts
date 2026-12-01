@@ -41,7 +41,7 @@ export type SceneRule = {
   readonly code: string;
   readonly message: string;
 } & (
-  | { readonly kind: 'list-length-offset'; readonly offset: number }
+  | { readonly kind: 'list-length-offset' | 'number-max-offset'; readonly offset: number }
   | { readonly kind: 'word-index' }
 );
 
@@ -176,12 +176,14 @@ export function assertSceneDescriptor(descriptor: SceneDescriptor): void {
   for (const rule of descriptor.rules ?? []) {
     const source = fieldAt(descriptor.fields, rule.source);
     const target = fieldAt(descriptor.fields, rule.path);
-    if (
+    const numeric = (field: SceneField | undefined) =>
+      field?.kind === 'number' || field?.kind === 'integer';
+    const valid =
       rule.kind === 'list-length-offset'
-        ? source?.kind !== 'list' || target?.kind !== 'list' || !Number.isInteger(rule.offset)
-        : source?.kind !== 'text' || target?.kind !== 'integer'
-    ) {
-      throw new Error(`Invalid operands for ${rule.code}`);
-    }
+        ? source?.kind === 'list' && target?.kind === 'list' && Number.isInteger(rule.offset)
+        : rule.kind === 'number-max-offset'
+          ? numeric(source) && numeric(target) && Number.isFinite(rule.offset)
+          : source?.kind === 'text' && target?.kind === 'integer';
+    if (!valid) throw new Error(`Invalid operands for ${rule.code}`);
   }
 }
