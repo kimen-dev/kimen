@@ -63,8 +63,8 @@ export const packageContentRules = Object.freeze({
     assets: Object.freeze(['generated/custom-elements.json']),
     // Process plus the shared Stage additions measures 195,749 / 771,939 B.
     // The base excludes the existing Process allowance (10,000 / 67,000 B).
-    // Spec 269 review fixes measure 229,896 / 1,116,850 B across the whole lot.
-    budget: Object.freeze({ packed: 189_569, unpacked: 717_673 }),
+    // Spec 269 review fixes measure 230,692 / 1,119,310 B across the whole lot.
+    budget: Object.freeze({ packed: 190_365, unpacked: 720_133 }),
   }),
   '@kimen/mcp-server': Object.freeze({
     mapsEveryModule: false,
