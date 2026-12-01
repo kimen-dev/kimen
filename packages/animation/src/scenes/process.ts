@@ -157,6 +157,7 @@ export const definition: SceneDefinition<ProcessData> = {
       const t = seconds(start + 0.1);
       const end = schedule.steps[index + 2]?.[0] ?? schedule.duration;
       stage.travel(t, 'tk', `h${String(index)}`, { duration: 1.1 });
+      stage.place(seconds(t + 1.1), 'tk', centers[index + 1] ?? first, 244);
       stage.unhl(seconds(t + 0.3), `b${String(index)}`);
       stage.highlight(seconds(t + 0.8), `b${String(index + 1)}`, {
         duration: Math.min(0.4, seconds(end - t - 0.801)),

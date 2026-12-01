@@ -1,0 +1,51 @@
+---
+title: ki-scene-causal-chain
+description: Show two to six causes, the sign of each link, and the feedback that closes the loop.
+---
+
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Show two to six causes, the sign of each link, and the feedback that closes the loop. Use Process for steps without a causal claim, or Cycle for stages that repeat.
+
+Use `+` or `−` on each link, and `R` or `B` with a descriptive loop label. Supply four narration lines for the overview, the chain, the result, and the feedback.
+
+<Demo layout="block" code={`<ki-scene-causal-chain autoplay="false" motion="reduced">
+  <script type="application/json">
+    {
+      "type": "causal-chain",
+      "data": {
+        "causes": [
+          "More users",
+          "More requests",
+          "Full queue",
+          "More latency"
+        ],
+        "links": [
+          "+",
+          "+",
+          "+"
+        ],
+        "feedback": "Retries",
+        "loop": "R",
+        "loopLabel": "reinforcing"
+      },
+      "say": [
+        "A chain of causes.",
+        "More users make more requests, which fill the queue...",
+        "...and latency goes up.",
+        "If users retry, the effect feeds itself: it is a loop."
+      ]
+    }
+  </script>
+</ki-scene-causal-chain>`} />
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-scene-causal-chain';
+
+defineCustomElement();
+```
+
+Pass the JSON through the `spec` property or the direct script shown above.
+Use `motion="reduced"` for held step ends. Set `--ki-scene-node` on
+`::part(n0)` to change the fill of that part.

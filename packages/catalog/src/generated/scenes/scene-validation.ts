@@ -204,6 +204,30 @@ export function validateScene<Data>(
     for (const rule of descriptor.rules ?? []) {
       const source = fieldValue(data, rule.source);
       const target = fieldValue(data, rule.path);
+      if (rule.kind === 'nonincreasing') {
+        if (Array.isArray(target)) {
+          for (let index = 1; index < target.length; index += 1) {
+            const previous = fieldValue(target[index - 1], rule.source);
+            const current = fieldValue(target[index], rule.source);
+            if (
+              typeof current === 'number' &&
+              Number.isFinite(current) &&
+              typeof previous === 'number' &&
+              Number.isFinite(previous) &&
+              current > previous
+            ) {
+              issues.push(
+                issue(
+                  rule.code,
+                  `data.${rule.path}[${String(index)}].${rule.source}`,
+                  rule.message,
+                ),
+              );
+            }
+          }
+        }
+        continue;
+      }
       let invalid = false;
       if (rule.kind === 'list-length-offset' && Array.isArray(source) && Array.isArray(target)) {
         invalid = target.length !== source.length + rule.offset;

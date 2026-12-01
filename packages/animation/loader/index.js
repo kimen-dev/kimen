@@ -1,7 +1,12 @@
 // Generated from the component inventory by scripts/write-loader.mjs.
 const modules = {
   "ki-scene-anatomy": () => import("./register/ki-scene-anatomy.js"),
+  "ki-scene-causal-chain": () => import("./register/ki-scene-causal-chain.js"),
   "ki-scene-cutaway": () => import("./register/ki-scene-cutaway.js"),
+  "ki-scene-cycle": () => import("./register/ki-scene-cycle.js"),
+  "ki-scene-exchange": () => import("./register/ki-scene-exchange.js"),
+  "ki-scene-flow": () => import("./register/ki-scene-flow.js"),
+  "ki-scene-funnel": () => import("./register/ki-scene-funnel.js"),
   "ki-scene-lens": () => import("./register/ki-scene-lens.js"),
   "ki-scene-map": () => import("./register/ki-scene-map.js"),
   "ki-scene-process": () => import("./register/ki-scene-process.js"),

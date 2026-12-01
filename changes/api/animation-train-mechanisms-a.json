@@ -1,0 +1,16 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/animation": null
+  },
+  "deltas": {
+    "/packages/@kimen~1animation/modules/./symbols/BoxOptions": "ee9c4a9e630805a8dde27e6b93cfee992145fd7ccc509235afa0aef0885aea3f",
+    "/packages/@kimen~1animation/modules/./symbols/Stage": "62bceab2ee79b7b43a721e1f7e9e56699ea43346a099deb6d767ec8f2f160d93"
+  },
+  "packages": [
+    "@kimen/animation"
+  ],
+  "reason": "Combine Stage box sizing and anchored text with Mechanisms flow operations",
+  "release": "minor",
+  "schemaVersion": 2
+}
