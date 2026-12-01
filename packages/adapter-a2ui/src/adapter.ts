@@ -17,15 +17,14 @@
  * updated component, data-model paths can never address a prototype, and no
  * agent request ever runs a renderer function.
  */
-import type { ActionEvent, RenderBudgets } from '@kimen/catalog';
+import type { ActionEvent, Catalog, RenderBudgets } from '@kimen/catalog';
 import { prepareUiSpec, snapshotUiData } from '@kimen/catalog';
 
 import { A2UI_V1_RESERVED_TYPE, forbiddenReason, supportedCatalogIds } from './coverage.js';
 import { isPlainObject, parsePointer, writeAt } from './data-model.js';
 import type { Dialect } from './dialect.js';
 import { dialectOf } from './dialect.js';
-import { checkKimenComponent, componentCatalog } from './kimen-catalog.js';
-import { kimenCatalogId } from './kimen-wire.js';
+import { checkKimenComponent, componentCatalog, resolveKimenCatalog } from './kimen-catalog.js';
 import type { Classified } from './envelope.js';
 import { classify } from './envelope.js';
 import type {
@@ -97,6 +96,8 @@ export interface A2uiAdapterOptions {
   /** Clock for the action `timestamp`; defaults to `new Date()`. */
   readonly now?: () => Date;
   readonly budgets?: Partial<RenderBudgets>;
+  /** Opt in to an Animation catalog after registering its custom elements. */
+  readonly catalog?: Catalog;
   readonly catalogSchemaVersion?: string;
   /** Guarded renderer to use; defaults to `renderUiSpec`. The adapter mutates the DOM only through it. */
   readonly render?: GuardedRender;
@@ -189,6 +190,7 @@ function receive(
   dialect: Dialect,
   catalogId: string | undefined,
   base: string,
+  catalog: Catalog | undefined,
 ): A2uiDiagnostic | null {
   for (const [index, instance] of components.entries()) {
     const reason = forbiddenReason(instance.component, dialect.protocol.coverage);
@@ -202,7 +204,7 @@ function receive(
     }
   }
   if (dialect.reservedNamespace) {
-    const supported = supportedCatalogIds(dialect.protocol);
+    const supported = supportedCatalogIds(dialect.protocol, catalog);
     for (const [index, instance] of components.entries()) {
       const at = `${base}/${String(index)}`;
       if (instance.component === A2UI_V1_RESERVED_TYPE) {
@@ -242,10 +244,10 @@ function receive(
   }
   for (const instance of components) {
     const selected = componentCatalog(instance, dialect, catalogId);
-    const undeclared =
-      selected === kimenCatalogId(dialect)
-        ? checkKimenComponent(instance, dialect, catalogId)
-        : undeclaredProperty(instance.id, instance, dialect);
+    const entryFor = resolveKimenCatalog(selected, dialect, catalog);
+    const undeclared = entryFor
+      ? checkKimenComponent(instance, dialect, catalogId, entryFor)
+      : undeclaredProperty(instance.id, instance, dialect);
     if (undeclared !== null) {
       return undeclared;
     }
@@ -391,6 +393,7 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiSpecAdapter 
   ): A2uiApplyResult => {
     const declared = options.actions ?? state.declaredActions;
     const translation = translateSurface({
+      catalog: options.catalog,
       catalogId: state.catalogId,
       components,
       dataModel,
@@ -423,6 +426,7 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiSpecAdapter 
     if (translation.spec !== undefined) {
       const { bindings, writes } = translation;
       const result = state.render({
+        catalog: options.catalog,
         budgets: options.budgets,
         catalogSchemaVersion: options.catalogSchemaVersion,
         element: state.element,
@@ -507,7 +511,7 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiSpecAdapter 
       );
     }
     const dialect = dialectOf(classified.protocol.family);
-    const supported = supportedCatalogIds(dialect.protocol);
+    const supported = supportedCatalogIds(dialect.protocol, options.catalog);
     if (classified.catalogId !== undefined && !supported.includes(classified.catalogId)) {
       return failure({
         message: `catalog "${classified.catalogId}" is not supported for ${dialect.label} (${supported.join(', ')})`,
@@ -519,7 +523,13 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiSpecAdapter 
     // 1.0 inline content is checked before the host is asked for an element:
     // a rejected creation creates nothing (spec 039, atomic creation).
     const inline = classified.components ?? [];
-    const received = receive(inline, dialect, classified.catalogId, '/createSurface/components');
+    const received = receive(
+      inline,
+      dialect,
+      classified.catalogId,
+      '/createSurface/components',
+      options.catalog,
+    );
     if (received !== null) {
       return failure(received);
     }
@@ -644,6 +654,7 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiSpecAdapter 
         state.dialect,
         state.catalogId,
         '/updateComponents/components',
+        options.catalog,
       );
       if (received !== null) {
         return reject(received, surfaceId);
@@ -699,6 +710,7 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiSpecAdapter 
       });
     }
     const prepared = prepareUiSpec(spec, {
+      ...(options.catalog === undefined ? {} : { catalog: options.catalog }),
       requireBlockIds: true,
       ...(options.budgets === undefined ? {} : { budgets: options.budgets }),
       ...(options.catalogSchemaVersion === undefined
@@ -728,6 +740,7 @@ export function createA2uiAdapter(options: A2uiAdapterOptions): A2uiSpecAdapter 
       );
     }
     const result = state.render({
+      catalog: options.catalog,
       budgets: options.budgets,
       catalogSchemaVersion: options.catalogSchemaVersion,
       element: state.element,

@@ -12,7 +12,13 @@
  * `action` event. Every guardrail invariant is still enforced downstream by
  * the guarded renderer (@kimen/catalog).
  */
-import { getCatalogEntry, validateUiSpec, type UiSpec, type UiSpecNode } from '@kimen/catalog';
+import {
+  type Catalog,
+  type CatalogEntry,
+  validateUiSpec,
+  type UiSpec,
+  type UiSpecNode,
+} from '@kimen/catalog';
 import type { A2uiCoverageEntry } from './coverage.js';
 import {
   A2UI_CLIENT_FUNCTION_ALLOWLIST,
@@ -25,11 +31,10 @@ import {
 } from './coverage.js';
 import { isPlainObject, readAt, resolveScopedPointer } from './data-model.js';
 import type { Dialect } from './dialect.js';
-import { componentCatalog } from './kimen-catalog.js';
+import { componentCatalog, resolveKimenCatalog } from './kimen-catalog.js';
 import {
   ARIA_LIVE_VALUES,
   KIMEN_ACCESSIBILITY_FIELDS,
-  kimenCatalogId,
   kimenField,
   kimenTag,
   validComponentId,
@@ -117,6 +122,7 @@ export interface TranslationResult {
 export interface TranslateInput {
   readonly surfaceId: string;
   readonly catalogId: string | undefined;
+  readonly catalog?: Catalog | undefined;
   /** The wire dialect of the surface's version family. */
   readonly dialect: Dialect;
   readonly components: ReadonlyMap<string, A2uiComponent>;
@@ -151,6 +157,7 @@ interface WalkContext {
   readonly encounteredActions: Set<string>;
   readonly actionNodes: WeakMap<UiSpecNode, readonly ActionBinding[]>;
   readonly catalogId: string | undefined;
+  readonly catalog?: Catalog | undefined;
   readonly componentIds: ReadonlyMap<string, number>;
   readonly scopeIds: Map<string, number>;
   readonly rowIdentities: Map<string, TemplateIdentity>;
@@ -473,7 +480,11 @@ class Instance {
       );
     }
     const kimen =
-      componentCatalog(this.body, dialect, this.context.catalogId) === kimenCatalogId(dialect);
+      resolveKimenCatalog(
+        componentCatalog(this.body, dialect, this.context.catalogId),
+        dialect,
+        this.context.catalog,
+      ) !== undefined;
     if (dialect.reservedNamespace || kimen) {
       // 1.0 context and user message resolve only at dispatch: a reserved key,
       // a capability function or a foreign catalog in them rejects the
@@ -518,12 +529,17 @@ class Instance {
     return `a2ui-kimen-${String(scope)}-${String(component)}`;
   }
 
-  kimen(): Piece[] {
-    const entry = getCatalogEntry(this.type);
+  kimen(entry: CatalogEntry | undefined): Piece[] {
     const props: Record<string, string | number | boolean> = {};
     for (const [wire, raw] of Object.entries(this.body['props'] ?? {})) {
       const name = kimenField(wire);
       const property = `props/${wire}`;
+      if (entry?.props[name]?.scene !== undefined) {
+        if (typeof raw !== 'string')
+          throw this.malformed(property, 'expected a literal scene spec string');
+        props[name] = raw;
+        continue;
+      }
       const value = this.settle(resolveDynamic(raw, this.values), property);
       if (value === undefined) {
         continue;
@@ -1247,8 +1263,11 @@ function resolveComponent(
     });
     return [fallbackNode()];
   };
-  const extension =
-    componentCatalog(body, context.dialect, context.catalogId) === kimenCatalogId(context.dialect);
+  const extension = resolveKimenCatalog(
+    componentCatalog(body, context.dialect, context.catalogId),
+    context.dialect,
+    context.catalog,
+  );
   const builder = Object.hasOwn(BUILDERS, type) ? BUILDERS[type] : undefined;
   if (!extension && (entry === undefined || entry.kind === 'unmapped' || builder === undefined)) {
     // Unmapped type: degrade per node to a fixed fallback carrying NO agent
@@ -1268,7 +1287,7 @@ function resolveComponent(
     );
     if (extension) {
       context.usesKimen = true;
-      return instance.kimen();
+      return instance.kimen(extension(instance.type));
     }
     return builder?.(instance) ?? [];
   } catch (error) {
@@ -1341,6 +1360,7 @@ export function translateSurface(input: TranslateInput): TranslationResult {
     actionNodes: new WeakMap(),
     ancestors: new Set<string>(),
     catalogId: input.catalogId,
+    catalog: input.catalog,
     componentIds: new Map([...input.components.keys()].map((id, index) => [id, index])),
     components: input.components,
     dataModel: input.dataModel,
@@ -1353,7 +1373,7 @@ export function translateSurface(input: TranslateInput): TranslationResult {
     rowIdentities: new Map(),
     templates: new Map(),
     surfaceId: input.surfaceId,
-    usesKimen: input.catalogId === kimenCatalogId(input.dialect),
+    usesKimen: resolveKimenCatalog(input.catalogId, input.dialect, input.catalog) !== undefined,
     writeNodes: new WeakMap(),
   };
   if (!input.components.has(ROOT_ID)) {

@@ -16,7 +16,8 @@
  * Every rendered surface is still a neutral catalog spec handed to the guarded
  * renderer; nothing here renders.
  */
-import { kimenCatalogId } from './kimen-wire.js';
+import type { Catalog } from '@kimen/catalog';
+import { animationCatalogId, kimenCatalogId } from './kimen-wire.js';
 import type { A2uiEmittedVersion } from './protocol.js';
 
 /**
@@ -473,8 +474,15 @@ export function protocolFor(version: string): A2uiProtocol | undefined {
 }
 
 /** Component catalog IDs a surface of this dialect can select. */
-export function supportedCatalogIds(protocol: A2uiProtocol): readonly string[] {
-  return [...protocol.basicCatalogIds, kimenCatalogId(protocol.family)];
+export function supportedCatalogIds(protocol: A2uiProtocol, catalog?: Catalog): readonly string[] {
+  const animation =
+    catalog &&
+    Object.values(catalog.components).some((entry) => entry.props['spec']?.scene !== undefined);
+  return [
+    ...protocol.basicCatalogIds,
+    kimenCatalogId(protocol.family),
+    ...(animation ? [animationCatalogId(protocol.family)] : []),
+  ];
 }
 
 /**
@@ -491,13 +499,17 @@ export interface A2uiRendererCapabilities {
 /**
  * The capabilities the adapter declares, preferred version first (S17).
  */
-export const A2UI_RENDERER_CAPABILITIES: readonly A2uiRendererCapabilities[] = [
-  {
-    metadataKey: 'a2uiRendererCapabilities',
-    value: { '1.0': { supportedCatalogIds: supportedCatalogIds(V1_PROTOCOL) } },
-  },
-  {
-    metadataKey: 'a2uiClientCapabilities',
-    value: { 'v0.9': { supportedCatalogIds: supportedCatalogIds(V091_PROTOCOL) } },
-  },
-];
+export function a2uiRendererCapabilities(catalog?: Catalog): readonly A2uiRendererCapabilities[] {
+  return [
+    {
+      metadataKey: 'a2uiRendererCapabilities',
+      value: { '1.0': { supportedCatalogIds: supportedCatalogIds(V1_PROTOCOL, catalog) } },
+    },
+    {
+      metadataKey: 'a2uiClientCapabilities',
+      value: { 'v0.9': { supportedCatalogIds: supportedCatalogIds(V091_PROTOCOL, catalog) } },
+    },
+  ];
+}
+
+export const A2UI_RENDERER_CAPABILITIES = a2uiRendererCapabilities();

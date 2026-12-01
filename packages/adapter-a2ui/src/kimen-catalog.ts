@@ -1,10 +1,18 @@
-import { getCatalogEntry, textViolation, validateCatalogProp } from '@kimen/catalog';
+import {
+  type Catalog,
+  type CatalogEntry,
+  getCatalogEntry,
+  textViolation,
+  validateCatalogProp,
+} from '@kimen/catalog';
 
 import { isPlainObject, parsePointer } from './data-model.js';
 import type { Dialect } from './dialect.js';
 import {
+  animationCatalogId,
   ARIA_LIVE_VALUES,
   KIMEN_ACCESSIBILITY_FIELDS,
+  kimenCatalogId,
   kimenField,
   kimenTag,
   kimenWireField,
@@ -23,6 +31,17 @@ export function componentCatalog(
   return (dialect.reservedNamespace ? component['@catalogId'] : undefined) ?? defaultId;
 }
 
+/** Resolve the wire catalogue and its allowed entry lookup in one place. */
+export function resolveKimenCatalog(
+  selected: unknown,
+  dialect: Dialect,
+  supplied: Catalog | undefined,
+): ((tag: string) => CatalogEntry | undefined) | undefined {
+  if (selected === kimenCatalogId(dialect)) return getCatalogEntry;
+  if (selected !== animationCatalogId(dialect) || !supplied) return undefined;
+  return (tag) => (Object.hasOwn(supplied.components, tag) ? supplied.components[tag] : undefined);
+}
+
 const extensionFields = ['id', 'component', 'props', 'slots', 'action', 'events'];
 
 /**
@@ -33,6 +52,7 @@ export function checkKimenComponent(
   body: A2uiComponent,
   dialect: Dialect,
   catalogId: string | undefined,
+  entryFor: (tag: string) => CatalogEntry | undefined,
 ): A2uiDiagnostic | null {
   const { id, component } = body;
   const rejected = (key: string, rule: string, message: string): A2uiDiagnostic => ({
@@ -43,7 +63,7 @@ export function checkKimenComponent(
   if (!validComponentId(id, dialect))
     return rejected('id', 'malformed-message', 'invalid A2UI component ID');
   const tag = kimenTag(component);
-  const entry = tag === undefined ? undefined : getCatalogEntry(tag);
+  const entry = tag === undefined ? undefined : entryFor(tag);
   if (tag === undefined || entry === undefined) {
     return rejected('component', 'unknown-component', `${component} is outside the Kimen catalog`);
   }
@@ -149,6 +169,18 @@ export function checkKimenComponent(
     const neutral = kimenField(name);
     const constraint = entry.props[neutral];
     if (constraint === undefined) continue;
+    if (constraint.scene !== undefined) {
+      if (typeof raw !== 'string')
+        return rejected(key, 'invalid-prop-type', 'expected a literal scene spec string');
+      const issues = constraint.scene.issues(raw);
+      if (issues.length)
+        return rejected(
+          key,
+          'invalid-scene',
+          issues.map(({ path, message }) => (path ? `${path} ${message}` : message)).join(' | '),
+        );
+      continue;
+    }
     if (typeof raw === 'string' || typeof raw === 'number' || typeof raw === 'boolean') {
       const invalid = validateCatalogProp(tag, neutral, raw, constraint);
       if (invalid !== undefined) return rejected(key, invalid.code, invalid.message);

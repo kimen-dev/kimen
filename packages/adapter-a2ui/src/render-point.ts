@@ -5,6 +5,7 @@
  */
 import type {
   ActionEvent,
+  Catalog,
   LiveOp,
   LiveSurface,
   RenderBudgets,
@@ -33,6 +34,7 @@ interface RenderRequest {
   /** The write-backs, which stay in the adapter and spend nothing of the budget (spec 162 S9). */
   readonly isLocalAction: (event: ActionEvent) => boolean;
   readonly budgets?: Partial<RenderBudgets> | undefined;
+  readonly catalog?: Catalog | undefined;
   readonly catalogSchemaVersion?: string | undefined;
 }
 
@@ -44,6 +46,7 @@ function renderOptions(request: RenderRequest): RenderOptions {
     onAction: request.onAction,
     onDiagnostic: request.onDiagnostic,
     surface: request.element,
+    ...(request.catalog === undefined ? {} : { catalog: request.catalog }),
     ...(request.budgets !== undefined ? { budgets: request.budgets } : {}),
     ...(request.catalogSchemaVersion !== undefined
       ? { catalogSchemaVersion: request.catalogSchemaVersion }
