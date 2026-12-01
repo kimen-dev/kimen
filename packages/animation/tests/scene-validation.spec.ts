@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { expect, it } from 'vitest';
 
 import {
+  measurementLast,
   sceneParts,
   type SceneDescriptor,
   type SceneRule,
@@ -261,4 +262,58 @@ it('reports malformed quantities, arithmetic and year-order rules together', () 
 it('lets a foundation consumer read the source on every SceneRule', () => {
   const sourceOf = (rule: SceneRule): string => rule.source;
   expect(sourceOf(causalChain.rules[0])).toBe('causes');
+});
+
+it('projects trusted text formats into the validator and JSON Schema', () => {
+  const descriptor = {
+    ...keyPhrase,
+    fields: {
+      phrase: {
+        kind: 'text',
+        required: true,
+        pattern: {
+          source: measurementLast.source,
+          code: 'quantity-format',
+          message: 'must be a duration in seconds',
+        },
+      },
+    },
+    parts: [],
+    rules: [],
+  } satisfies SceneDescriptor;
+  const schema = sceneSchema(descriptor);
+  delete schema['$schema'];
+  const check = new Ajv().compile(schema);
+  const input = { type: descriptor.id, data: { phrase: 'slow' }, say: ['First', 'Second'] };
+  expect(validateScene(descriptor, input).issues).toEqual([
+    { code: 'quantity-format', path: 'data.phrase', message: 'must be a duration in seconds' },
+  ]);
+  expect(check(input)).toBe(false);
+  const valid = { ...input, data: { phrase: 'Build  20 s' } };
+  expect(validateScene(descriptor, valid).ok).toBe(true);
+  expect(check(valid)).toBe(true);
+});
+
+it('rejects undeclared text formats without compiling their expressions', () => {
+  const descriptor = {
+    ...keyPhrase,
+    fields: {
+      phrase: {
+        kind: 'text',
+        required: true,
+        pattern: { source: '^.*$', code: 'quantity-format', message: 'must contain a measurement' },
+      },
+    },
+    parts: [],
+    rules: [],
+  } satisfies SceneDescriptor;
+  const input = {
+    type: descriptor.id,
+    data: { phrase: 'unrestricted text' },
+    say: ['First', 'Second'],
+  };
+  expect(validateScene(descriptor, input).issues).toEqual([
+    { code: 'quantity-format', path: 'data.phrase', message: 'must contain a measurement' },
+  ]);
+  expect(() => sceneSchema(descriptor)).toThrow('Unsupported scene text pattern');
 });

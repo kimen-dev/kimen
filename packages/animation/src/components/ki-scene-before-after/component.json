@@ -1,0 +1,49 @@
+{
+  "spec": "267-scenes-compare",
+  "catalog": true,
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  },
+  "sizeBudget": {
+    "marginal": {
+      "brotli": 1722
+    },
+    "worstCase": {
+      "brotli": 19905
+    },
+    "inventory": {
+      "loader": {
+        "raw": 80,
+        "gzip": 80,
+        "brotli": 72
+      },
+      "catalogOptIn": {
+        "raw": 7263,
+        "gzip": 1543,
+        "brotli": 1239
+      },
+      "adapterOptIn": {
+        "raw": 2326,
+        "gzip": 593,
+        "brotli": 485
+      },
+      "tarballs": {
+        "@kimen/animation": {
+          "packed": 11261,
+          "unpacked": 50921
+        },
+        "@kimen/catalog": {
+          "packed": 6122,
+          "unpacked": 18624
+        },
+        "@kimen/adapter-a2ui": {
+          "packed": 1641,
+          "unpacked": 4056
+        }
+      }
+    }
+  }
+}

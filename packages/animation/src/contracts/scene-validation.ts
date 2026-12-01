@@ -1,5 +1,7 @@
 import {
   fieldValue,
+  measurementFirst,
+  measurementLast,
   type SceneDescriptor,
   type SceneField,
   type SceneFields,
@@ -10,6 +12,7 @@ import {
   statedAmount,
   statedPercent,
   statedRate,
+  sceneTextPattern,
 } from './scene-definition.js';
 
 export interface SceneIssue {
@@ -152,6 +155,8 @@ function checkField(
       add('enum', `must be one of: ${field.enum.join(', ')}`);
     if (field.template && !value.includes(field.template))
       add('template', `must contain ${field.template}`);
+    if (field.pattern && !sceneTextPattern(field.pattern.source)?.test(value))
+      add(field.pattern.code, field.pattern.message);
     return;
   }
   if (
@@ -199,6 +204,37 @@ function checkPercentCrossing(
   }
 }
 
+function checkCommonUnit(
+  entries: readonly { readonly unit: string | undefined; readonly path: string }[],
+  code: string,
+  message: string,
+  issues: SceneIssue[],
+): void {
+  let expected: string | undefined;
+  for (const { unit, path } of entries) {
+    if (unit === undefined) continue;
+    expected ??= unit;
+    if (unit !== expected) issues.push(issue(code, path, message));
+  }
+}
+
+function checkOrder(
+  items: readonly unknown[],
+  read: (item: unknown, index: number) => number | undefined,
+  inOrder: (previous: number, current: number) => boolean,
+  reject: (index: number) => void,
+  gap: 'skip' | 'reset',
+): void {
+  let previous: number | undefined;
+  items.forEach((item, index) => {
+    const current = read(item, index);
+    if (current !== undefined && previous !== undefined && !inOrder(previous, current)) {
+      reject(index);
+    }
+    if (current !== undefined || gap === 'reset') previous = current;
+  });
+}
+
 function checkStockBalance(
   rule: Extract<SceneRule, { kind: 'stock-balance' }>,
   data: unknown,
@@ -214,12 +250,17 @@ function checkStockBalance(
       );
     return rate;
   });
-  for (const [rate, path] of [
-    [before, rule.before],
-    [after, rule.path],
-  ] as const) {
-    if (rate && input && rate.unit !== input.unit)
-      issues.push(issue('rate-unit', `data.${path}`, 'must use the same unit as the inflow'));
+  if (input) {
+    checkCommonUnit(
+      [
+        { unit: input.unit, path: `data.${rule.source}` },
+        { unit: before?.unit, path: `data.${rule.before}` },
+        { unit: after?.unit, path: `data.${rule.path}` },
+      ],
+      'rate-unit',
+      'must use the same unit as the inflow',
+      issues,
+    );
   }
   if (input && before && after && !(before.value < input.value && input.value < after.value))
     issues.push(issue(rule.code, `data.${rule.path}`, rule.message));
@@ -332,18 +373,21 @@ function checkQuantityList(
     rule.field === undefined ? item : fieldValue(item, rule.field),
   );
   if (rule.kind === 'increasing-years') {
-    let previous: number | undefined;
-    values.forEach((value, index) => {
-      if (typeof value !== 'string') return;
-      const year = Number(value);
-      if (!integerYear.test(value) || !Number.isSafeInteger(year)) {
-        issues.push(issue('year', entry(index), 'must be an integer year written in digits'));
-        return;
-      }
-      if (previous !== undefined && year <= previous)
-        issues.push(issue(rule.code, entry(index), rule.message));
-      previous = year;
-    });
+    checkOrder(
+      values,
+      (value, index) => {
+        if (typeof value !== 'string') return undefined;
+        const year = Number(value);
+        if (!integerYear.test(value) || !Number.isSafeInteger(year)) {
+          issues.push(issue('year', entry(index), 'must be an integer year written in digits'));
+          return undefined;
+        }
+        return year;
+      },
+      (previous, current) => current > previous,
+      (index) => issues.push(issue(rule.code, entry(index), rule.message)),
+      'skip',
+    );
     return;
   }
   const percentage = rule.kind === 'percentage-total';
@@ -407,25 +451,23 @@ export function validateScene<Data>(
       const target = fieldValue(data, rule.path);
       if (rule.kind === 'nonincreasing') {
         if (Array.isArray(target)) {
-          for (let index = 1; index < target.length; index += 1) {
-            const previous = fieldValue(target[index - 1], rule.source);
-            const current = fieldValue(target[index], rule.source);
-            if (
-              typeof current === 'number' &&
-              Number.isFinite(current) &&
-              typeof previous === 'number' &&
-              Number.isFinite(previous) &&
-              current > previous
-            ) {
+          checkOrder(
+            target,
+            (item) => {
+              const amount = fieldValue(item, rule.source);
+              return typeof amount === 'number' && Number.isFinite(amount) ? amount : undefined;
+            },
+            (previous, current) => current <= previous,
+            (index) =>
               issues.push(
                 issue(
                   rule.code,
                   `data.${rule.path}[${String(index)}].${rule.source}`,
                   rule.message,
                 ),
-              );
-            }
-          }
+              ),
+            'reset',
+          );
         }
         continue;
       }
@@ -433,6 +475,23 @@ export function validateScene<Data>(
       if (rule.kind === 'stock-balance') checkStockBalance(rule, data, issues);
       if (rule.kind === 'conserved-flow') checkConservedFlow(rule, data, issues);
       let invalid = false;
+      if (rule.kind === 'measurement-unit' && Array.isArray(source)) {
+        const endpoints = [
+          [rule.left, measurementLast],
+          [rule.right, measurementFirst],
+        ] as const;
+        const units = source.flatMap((row: unknown, index) =>
+          endpoints.map(([key, pattern]) => {
+            const value = fieldValue(row, key);
+            const match = typeof value === 'string' ? pattern.exec(value) : null;
+            return {
+              unit: match ? (match.groups?.['unit'] ?? '') : undefined,
+              path: `data.${rule.path}[${String(index)}].${key}`,
+            };
+          }),
+        );
+        checkCommonUnit(units, rule.code, rule.message, issues);
+      }
       if (rule.kind === 'list-length-offset' && Array.isArray(source) && Array.isArray(target)) {
         invalid = target.length !== source.length + rule.offset;
       }

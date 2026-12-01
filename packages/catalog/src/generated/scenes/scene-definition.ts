@@ -8,6 +8,17 @@ export interface Schedule {
   readonly steps: readonly Step[];
 }
 
+/** Endpoint formats shared by validation, schema generation and layout. */
+export const measurementFirst =
+  /^(?<amount>(?<value>[+−-]?(?:[0-9]{1,7}(?:\.[0-9]{1,8})?|\.[0-9]{1,8}))(?: ?(?<unit>[^\s.0-9][^\s0-9]*))?) {2,}\S(?:[^\r\n]{0,58}\S)?$/u;
+export const measurementLast =
+  /^\S(?:[^\r\n]{0,58}\S)? {2,}(?<amount>(?<value>[+−-]?(?:[0-9]{1,7}(?:\.[0-9]{1,8})?|\.[0-9]{1,8}))(?: ?(?<unit>[^\s.0-9][^\s0-9]*))?)$/u;
+
+/** Recognize a declared format without constructing an expression from data. */
+export function sceneTextPattern(source: string): RegExp | undefined {
+  return [measurementFirst, measurementLast].find((pattern) => pattern.source === source);
+}
+
 /** The closed field tree that drives validation, authoring and JSON Schema. */
 export type SceneField = {
   readonly required?: boolean;
@@ -23,6 +34,11 @@ export type SceneField = {
       readonly nonblank?: boolean;
       readonly enum?: readonly string[];
       readonly template?: '{n}';
+      readonly pattern?: {
+        readonly source: string;
+        readonly code: string;
+        readonly message: string;
+      };
     }
   | {
       readonly kind: 'number' | 'integer';
@@ -55,6 +71,7 @@ export type SceneRule = {
       };
     }
   | { readonly kind: 'stock-balance'; readonly before: string }
+  | { readonly kind: 'measurement-unit'; readonly left: string; readonly right: string }
 );
 
 const unsignedDecimal = '[0-9]+(?:\\.[0-9]+)?';
@@ -239,6 +256,23 @@ export function assertSceneDescriptor(descriptor: SceneDescriptor): void {
             target.item.item.kind === 'integer' &&
             fieldAt(descriptor.fields, rule.destination)?.kind === 'list'
           );
+        case 'measurement-unit': {
+          const fields =
+            source?.kind === 'list' && source.item.kind === 'object' && source.item.fields;
+          return (
+            !!fields &&
+            source === target &&
+            (
+              [
+                [rule.left, measurementLast],
+                [rule.right, measurementFirst],
+              ] as const
+            ).every(([key, pattern]) => {
+              const field = fieldAt(fields, key);
+              return field?.kind === 'text' && field.pattern?.source === pattern.source;
+            })
+          );
+        }
         case 'stock-balance':
           return (
             source?.kind === 'text' &&

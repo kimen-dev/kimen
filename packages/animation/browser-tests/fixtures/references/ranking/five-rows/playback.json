@@ -1,0 +1,17 @@
+{
+  "type": "ranking",
+  "data": {
+    "rows": ["North", "East", "West", "South", "Center"],
+    "note": "Sample data",
+    "values": {
+      "before": [42, 38, 33, 30, 25],
+      "after": [45, 41, 33, 48, 34]
+    }
+  },
+  "say": [
+    "Five teams, ranked by points.",
+    "A round goes by and the values change...",
+    "...and the table reorders.",
+    "South climbs from fourth to first."
+  ]
+}

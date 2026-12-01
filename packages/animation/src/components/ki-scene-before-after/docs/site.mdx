@@ -1,0 +1,39 @@
+---
+title: ki-scene-before-after
+description: Show what changed in a single subject across two states.
+---
+
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Show what changed in a single subject across two states. Use Versus for different subjects or Trend for a series of measurements.
+
+Supply the two state labels and the label of the subject that moves. Use three captions for the initial state, the change and its result.
+
+<Demo layout="block" code={`<ki-scene-before-after autoplay="false" motion="reduced">
+  <script type="application/json">
+    {
+      "type": "before-after",
+      "data": {
+        "before": "Before",
+        "after": "After",
+        "subject": "Buy"
+      },
+      "say": [
+        "Before: the main button sits at the bottom, small.",
+        "After: it moves up, grows and is the first thing you see.",
+        "Everything else stays still, so the change shows on its own."
+      ]
+    }
+  </script>
+</ki-scene-before-after>`} />
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-scene-before-after';
+
+defineCustomElement();
+```
+
+Pass a serialized scene through `spec` or supply a direct JSON script as in
+the demo. Set `motion="reduced"` for held steps. To restyle an individual
+part, set `--ki-scene-node-muted` on `ki-scene-before-after::part(ta)`.

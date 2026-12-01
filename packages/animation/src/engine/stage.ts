@@ -107,6 +107,9 @@ export interface TextOptions extends PositionOptions {
   ink?: TextInk;
   anchor?: TextAnchor;
   family?: TextFamily;
+  /** Keep this prefix or suffix intact when fitting a single line. */
+  preserve?: { readonly value: string; readonly side: 'start' | 'end' };
+  onAccent?: boolean;
 }
 
 export interface Timed {
@@ -438,7 +441,11 @@ export class Stage<Data = unknown> {
       group,
       options,
       (frame) => {
-        for (const row of rows) row.style.fill = tonePaint(options.ink ?? 'ink', 'text', frame);
+        const ink = options.ink ?? 'ink';
+        const paint = options.onAccent
+          ? paintMix(ink, 'on-accent', frame.emphasis)
+          : tonePaint(ink, 'text', frame);
+        for (const row of rows) row.style.fill = paint;
         spans.forEach((fragments, index) => {
           const emphasis = frame.wordEmphasis?.[index] ?? 0;
           for (const span of fragments) {
@@ -613,14 +620,26 @@ export class Stage<Data = unknown> {
   }
 
   /** Register a shape from trusted path geometry. */
-  shape(options: PositionOptions & { d: string; ink?: 'mark' | 'connector' | SeriesInk }): void {
+  shape(
+    options: PositionOptions & {
+      d: string;
+      ink?: 'mark' | 'connector' | SeriesInk;
+      accent?: boolean;
+    },
+  ): void {
     this.#checkId(options.id);
     const path = this.#node(this.#layer, 'path', { d: options.d });
     this.#register(
       path,
       options,
       (frame) => {
-        path.style.fill = tonePaint(options.ink ?? 'mark', 'strong', frame);
+        path.style.fill = options.accent
+          ? 'var(--_scene-accent-soft)'
+          : tonePaint(options.ink ?? 'mark', 'strong', frame);
+        if (options.accent) {
+          path.style.stroke = 'var(--_scene-accent)';
+          path.style.strokeWidth = 'var(--_scene-stroke)';
+        }
       },
       [options.x, options.y],
       undefined,
@@ -635,7 +654,7 @@ export class Stage<Data = unknown> {
       height: number;
       radius?: number;
       origin?: 'left' | 'top' | 'bottom';
-      ink?: 'mark' | 'accent' | 'positive' | 'negative' | 'node-muted' | SeriesInk;
+      ink?: 'mark' | 'accent' | 'positive' | 'negative' | 'node-muted' | 'border' | SeriesInk;
     },
   ): void {
     this.#checkId(options.id);
@@ -1500,14 +1519,27 @@ export class Stage<Data = unknown> {
         ({ lineHeight } = measure(options.text));
       }
     }
-    const lines = fitText(
-      options.text,
-      options.width,
-      height,
-      options.lines ?? 1,
-      this.#options.locale,
-      measure,
-    );
+    const { preserve, width } = options;
+    let value = options.text;
+    if (preserve && measure(value).width > width) {
+      const prefix = preserve.side === 'start';
+      const affix = preserve.value;
+      const join = (label: string) => (prefix ? affix + label : label + affix);
+      const label = prefix ? value.slice(affix.length) : value.slice(0, -affix.length);
+      const minimum = measure(join('…')).width;
+      if (minimum > width) {
+        size *= width / minimum;
+        ({ lineHeight } = measure(value));
+      }
+      const fitted = fitText(label, width, lineHeight, 1, this.#options.locale, (text) =>
+        measure(join(text)),
+      );
+      value = fitted[0] === undefined ? affix.trim() : join(fitted[0]);
+    }
+    const lines =
+      preserve && value !== options.text && lineHeight <= height
+        ? [value]
+        : fitText(value, width, height, options.lines ?? 1, this.#options.locale, measure);
     if (lines.join(' ') !== options.text) this.#node(parent, 'title').textContent = options.text;
     return lines.map((line, index) => {
       const offset = (index - (endAtBaseline ? lines.length - 1 : 0)) * lineHeight;

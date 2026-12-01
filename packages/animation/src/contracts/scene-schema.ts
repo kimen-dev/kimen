@@ -6,6 +6,7 @@ import {
   type SceneDescriptor,
   type SceneField,
   type SceneFields,
+  sceneTextPattern,
 } from './scene-definition.js';
 
 type JsonSchema = Record<string, unknown>;
@@ -23,9 +24,12 @@ function fieldSchema(field: SceneField): JsonSchema {
         items: fieldSchema(field.item),
       };
     case 'text': {
+      const format = field.pattern && sceneTextPattern(field.pattern.source);
+      if (field.pattern && !format) throw new RangeError('Unsupported scene text pattern');
       const patterns = [
         ...(field.nonblank ? [{ pattern: '\\S' }] : []),
         ...(field.template ? [{ pattern: '\\{n\\}' }] : []),
+        ...(format ? [{ pattern: format.source }] : []),
       ];
       return {
         type: 'string',

@@ -1,0 +1,16 @@
+{
+  "type": "quadrant",
+  "data": {
+    "x": "Effort",
+    "y": "Impact",
+    "quadrants": ["Quick wins", "Big bets", "Fill-ins", "Avoid"],
+    "items": ["Cache", "Shortcuts", "Redesign", "Migration", "Icons", "Rewrite it all"],
+    "placements": [0, 0, 1, 1, 2, 3]
+  },
+  "say": [
+    "Two axes: effort and impact.",
+    "Four quadrants, four decisions.",
+    "Each task lands in its place.",
+    "Start top left: high impact, low effort."
+  ]
+}

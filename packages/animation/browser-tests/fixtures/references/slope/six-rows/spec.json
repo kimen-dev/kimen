@@ -1,0 +1,40 @@
+{
+  "type": "slope",
+  "data": {
+    "left": "Before",
+    "right": "After",
+    "rows": [
+      {
+        "left": "Home  3.2 s",
+        "right": "1.2 s  Home"
+      },
+      {
+        "left": "Catalog  2.8 s",
+        "right": "1.5 s  Catalog"
+      },
+      {
+        "left": "Product  2.4 s",
+        "right": "0.9 s  Product"
+      },
+      {
+        "left": "Cart  2.0 s",
+        "right": "1.8 s  Cart"
+      },
+      {
+        "left": "Checkout  1.6 s",
+        "right": "2.4 s  Checkout"
+      },
+      {
+        "left": "Profile  1.2 s",
+        "right": "0.6 s  Profile"
+      }
+    ],
+    "note": "Sample data"
+  },
+  "say": [
+    "Load time of six pages, before optimizing.",
+    "After: each line joins the before with the after.",
+    "Almost all go down.",
+    "Checkout, though, gets worse."
+  ]
+}

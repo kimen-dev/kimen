@@ -1,0 +1,13 @@
+{
+  "type": "ranking",
+  "data": {
+    "rows": ["North", "East", "West", "South", "Center"],
+    "note": "Sample data"
+  },
+  "say": [
+    "Five teams, ranked by points.",
+    "A round goes by and the values change...",
+    "...and the table reorders.",
+    "South climbs from fourth to first."
+  ]
+}

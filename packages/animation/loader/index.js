@@ -1,6 +1,7 @@
 // Generated from the component inventory by scripts/write-loader.mjs.
 const modules = {
   "ki-scene-anatomy": () => import("./register/ki-scene-anatomy.js"),
+  "ki-scene-before-after": () => import("./register/ki-scene-before-after.js"),
   "ki-scene-causal-chain": () => import("./register/ki-scene-causal-chain.js"),
   "ki-scene-cutaway": () => import("./register/ki-scene-cutaway.js"),
   "ki-scene-cycle": () => import("./register/ki-scene-cycle.js"),
@@ -14,12 +15,17 @@ const modules = {
   "ki-scene-network": () => import("./register/ki-scene-network.js"),
   "ki-scene-part-whole": () => import("./register/ki-scene-part-whole.js"),
   "ki-scene-process": () => import("./register/ki-scene-process.js"),
+  "ki-scene-quadrant": () => import("./register/ki-scene-quadrant.js"),
+  "ki-scene-ranking": () => import("./register/ki-scene-ranking.js"),
+  "ki-scene-slope": () => import("./register/ki-scene-slope.js"),
   "ki-scene-stack": () => import("./register/ki-scene-stack.js"),
   "ki-scene-states": () => import("./register/ki-scene-states.js"),
   "ki-scene-stock-flow": () => import("./register/ki-scene-stock-flow.js"),
   "ki-scene-timeline": () => import("./register/ki-scene-timeline.js"),
   "ki-scene-tree": () => import("./register/ki-scene-tree.js"),
   "ki-scene-trend": () => import("./register/ki-scene-trend.js"),
+  "ki-scene-venn": () => import("./register/ki-scene-venn.js"),
+  "ki-scene-versus": () => import("./register/ki-scene-versus.js"),
   "ki-scene-waterfall": () => import("./register/ki-scene-waterfall.js"),
   "ki-scene-what-if": () => import("./register/ki-scene-what-if.js"),
 };

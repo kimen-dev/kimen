@@ -481,7 +481,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "export type SceneField = {\n    readonly required?: boolean;\n    readonly target?: {\n        readonly pattern: string;\n        readonly slot: 'label' | 'note' | 'text' | 'number';\n    };\n} & ({\n    readonly kind: 'text';\n    readonly min?: number;\n    readonly max?: number;\n    readonly nonblank?: boolean;\n    readonly enum?: readonly string[];\n    readonly template?: '{n}';\n} | {\n    readonly kind: 'number' | 'integer';\n    readonly min?: number;\n    readonly max?: number;\n    readonly enum?: readonly number[];\n} | {\n    readonly kind: 'list';\n    readonly min: number;\n    readonly max: number;\n    readonly item: SceneField;\n} | {\n    readonly kind: 'object';\n    readonly fields: SceneFields;\n});"
+          "signature": "export type SceneField = {\n    readonly required?: boolean;\n    readonly target?: {\n        readonly pattern: string;\n        readonly slot: 'label' | 'note' | 'text' | 'number';\n    };\n} & ({\n    readonly kind: 'text';\n    readonly min?: number;\n    readonly max?: number;\n    readonly nonblank?: boolean;\n    readonly enum?: readonly string[];\n    readonly template?: '{n}';\n    readonly pattern?: {\n        readonly source: string;\n        readonly code: string;\n        readonly message: string;\n    };\n} | {\n    readonly kind: 'number' | 'integer';\n    readonly min?: number;\n    readonly max?: number;\n    readonly enum?: readonly number[];\n} | {\n    readonly kind: 'list';\n    readonly min: number;\n    readonly max: number;\n    readonly item: SceneField;\n} | {\n    readonly kind: 'object';\n    readonly fields: SceneFields;\n});"
         },
         "SceneFields": {
           "kinds": [
@@ -493,7 +493,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "export type SceneRule = {\n    readonly path: string;\n    readonly source: string;\n    readonly code: string;\n    readonly message: string;\n} & ({\n    readonly kind: 'list-length-offset';\n    readonly offset: number;\n} | {\n    readonly kind: 'word-index';\n} | {\n    readonly kind: 'nonincreasing';\n} | {\n    readonly kind: 'percent-crossing';\n} | {\n    readonly kind: 'conserved-flow';\n    readonly destination: string;\n    readonly example?: {\n        readonly sources: readonly number[];\n        readonly destinations: readonly number[];\n    };\n} | {\n    readonly kind: 'stock-balance';\n    readonly before: string;\n});"
+          "signature": "export type SceneRule = {\n    readonly path: string;\n    readonly source: string;\n    readonly code: string;\n    readonly message: string;\n} & ({\n    readonly kind: 'list-length-offset';\n    readonly offset: number;\n} | {\n    readonly kind: 'word-index';\n} | {\n    readonly kind: 'nonincreasing';\n} | {\n    readonly kind: 'percent-crossing';\n} | {\n    readonly kind: 'conserved-flow';\n    readonly destination: string;\n    readonly example?: {\n        readonly sources: readonly number[];\n        readonly destinations: readonly number[];\n    };\n} | {\n    readonly kind: 'stock-balance';\n    readonly before: string;\n} | {\n    readonly kind: 'measurement-unit';\n    readonly left: string;\n    readonly right: string;\n});"
         },
         "Schedule": {
           "kinds": [
