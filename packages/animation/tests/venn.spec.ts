@@ -49,3 +49,15 @@ it('S27 rejects a third set, too few exclusive items and missing captions', () =
     ['caption-count', 'say'],
   ]);
 });
+
+it('S26 reserves room above the baseline for the first shared label at maximum count', () => {
+  const members = Array.from({ length: 6 }, () => 'A visibly long shared member');
+  const { stage, svg } = testStage(definition, { ...sample.data, shared: members });
+  stage.render(8.4);
+  const label = svg.querySelector('[part="i0"] text');
+  const center = Number(label?.getAttribute('x'));
+  const baseline = Number(label?.getAttribute('y'));
+  const size = Number(label?.getAttribute('font-size'));
+  const halfWidth = ((label?.textContent.length ?? 0) * size) / 4;
+  expect(Math.hypot(370 - center + halfWidth, 178 - baseline + size)).toBeLessThan(95);
+});

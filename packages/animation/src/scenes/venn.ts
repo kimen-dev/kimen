@@ -104,7 +104,8 @@ export const definition: SceneDefinition<VennData> = {
         const pitch = items.length === 2 ? (shared ? 24 : 54) : 18;
         const y = (shared ? 182 : 177) + (index - (items.length - 1) / 2) * pitch;
         const size = shared && index > 0 ? 13 : 14;
-        const edge = Math.sqrt(radius ** 2 - (Math.abs(y - cy) + 9) ** 2);
+        const reach = Math.max(Math.abs(y - size - cy), Math.abs(y + size / 3 - cy));
+        const edge = Math.sqrt(radius ** 2 - reach ** 2);
         const width = shared ? 2 * edge - 102 : 2 * (edge - 52) - 6;
         stage.text({
           id: part,

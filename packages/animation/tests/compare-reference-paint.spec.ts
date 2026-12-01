@@ -18,16 +18,24 @@ const record: Paint = {
 
 it('rejects a painted layer swap even when the same visible parts are present', () => {
   const other = { ...record, part: 'b' };
-  expect(() => { comparePaintOrder([record, other], [record, other]); }).not.toThrow();
-  expect(() => { comparePaintOrder([other, record], [record, other]); }).toThrow();
+  expect(() => {
+    comparePaintOrder([record, other], [record, other]);
+  }).not.toThrow();
+  expect(() => {
+    comparePaintOrder([other, record], [record, other]);
+  }).toThrow();
 });
 
 it('rejects lost dimming even when the layer remains visible', () => {
   comparePaintOpacity(record, 0.6);
-  expect(() => { comparePaintOpacity({ ...record, effects: [] }, 0.6); }).toThrow();
+  expect(() => {
+    comparePaintOpacity({ ...record, effects: [] }, 0.6);
+  }).toThrow();
 });
 
 it('allows a rounded capture scale and rejects geometry beyond its quantization', () => {
   compareRankingWidth(342, 319.2, 1.071, 'bar');
-  expect(() => { compareRankingWidth(342.3, 319.2, 1.071, 'bar'); }).toThrow();
+  expect(() => {
+    compareRankingWidth(342.3, 319.2, 1.071, 'bar');
+  }).toThrow();
 });

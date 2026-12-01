@@ -66,7 +66,11 @@ function compare(
     expect(visible(item), label).toBe(visible(expected));
     const opacity = paintOpacity(expected);
     let normalized = opacity;
-    if (opacity > 0 && opacity < 1 && ['before-after', 'slope', 'quadrant'].includes(scene)) {
+    const mayDim =
+      (scene === 'before-after' && /^(?:tt|l[0-5])$/u.test(id)) ||
+      (scene === 'slope' && /^(?:l|p|q|tl|tr)[0-5]$/u.test(id)) ||
+      (scene === 'quadrant' && /^(?:q[1-3]|[dt][2-5])$/u.test(id));
+    if (opacity > 0 && opacity < 1 && mayDim) {
       // The focused scenes use the resolved Kimen dim token and contrast floor.
       const owner = svg.querySelector<SVGElement>(`[part="${id}"]`);
       if (!owner) throw new Error(`Missing dimmed part ${id}`);
@@ -106,10 +110,15 @@ function compare(
 
     const strokeChanged =
       (scene === 'slope' && id === 'l4') || (scene === 'quadrant' && ['dv', 'dh'].includes(id));
-    const fillChanged =
-      (scene === 'slope' && /^(?:p|q|tl|tr)4$/u.test(id)) ||
-      (scene === 'before-after' && id === 'bt');
-    if (!fillChanged) expect(item.paint['fill'], label).toBe(expected.paint['fill']);
+    const subject = scene === 'before-after' && id === 'bt';
+    const changedWitness = scene === 'slope' && /^(?:p|q|tl|tr)4$/u.test(id);
+    if (subject) {
+      const glyphs = svg.querySelector<SVGTextElement>('[part="bt"] text');
+      const ink = expected.transform[4] === 0 ? 'on-ink' : 'on-accent';
+      expect(glyphs?.style.fill, label).toBe(`var(--_scene-${ink})`);
+    } else if (!changedWitness) {
+      expect(item.paint['fill'], label).toBe(expected.paint['fill']);
+    }
     const plainCallout = scene === 'venn' && id === 'co';
     if (!strokeChanged)
       expect(item.paint['stroke'], label).toBe(plainCallout ? 'none' : expected.paint['stroke']);

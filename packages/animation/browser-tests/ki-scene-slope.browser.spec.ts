@@ -53,7 +53,7 @@ function paired(svg: SVGSVGElement, index: number) {
     const y = Number(mark.getAttribute('cy'));
     expect(line.getAttribute('d')).toContain(`${verb}${String(x)} ${String(y)}`);
     const labelY = Number(target.getAttribute('y')) - 5;
-    if (labelY !== y) {
+    if (Math.abs(labelY - y) > 0.001) {
       expect(drawnPart(svg, `leader-${side}${String(index)}`).getAttribute('d')).toBe(
         `M${String(x)} ${String(y)}L${String(end)} ${String(labelY)}`,
       );

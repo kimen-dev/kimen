@@ -54,9 +54,11 @@ const descriptor: SceneDescriptor = {
 };
 
 it('publishes the measurement patterns and the runtime-only unit constraint', () => {
-  expect(() => { assertSceneDescriptor(descriptor); }).not.toThrow();
+  expect(() => {
+    assertSceneDescriptor(descriptor);
+  }).not.toThrow();
   const schema = sceneSchema(descriptor);
-  expect(schema.$comment).toBe(
+  expect(schema['$comment']).toBe(
     'endpoint-unit: data.rows must use the same unit across all endpoints',
   );
   expect(schema).toMatchObject({
