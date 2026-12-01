@@ -186,7 +186,7 @@ function checkPercentCrossing(
       issues.push(
         issue('percent-limit', `${path}.limit`, 'must state one integer percentage from 1% to 99%'),
       );
-    if (limit === undefined || !Number.isInteger(value) || typeof value !== 'number') continue;
+    if (limit === undefined || typeof value !== 'number' || !Number.isFinite(value)) continue;
     if (index === 0 && (value <= limit || value / 2 > limit))
       issues.push(issue(rule.code, `${path}.value`, rule.message));
     if (index === 1 && value >= limit)

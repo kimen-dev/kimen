@@ -143,7 +143,7 @@ export const descriptor: SceneDescriptor = {
             "required": true
           },
           "value": {
-            "kind": "integer",
+            "kind": "number",
             "max": 100,
             "min": 0,
             "required": true
@@ -312,7 +312,7 @@ export const schema: Readonly<Record<string, unknown>> = {
               "value": {
                 "maximum": 100,
                 "minimum": 0,
-                "type": "integer"
+                "type": "number"
               }
             },
             "required": [

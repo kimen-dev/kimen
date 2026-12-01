@@ -34,7 +34,8 @@ it.each([
   [90, 80, 60, 80],
   [2, 1, 0, 1],
   [100, 99, 98, 99],
-])('S16 marks limits and output widths for %i and %i', (first, threshold, second, intervention) => {
+  [80.25, 80, 59.5, 80],
+])('S16 marks limits and output widths for %f and %f', (first, threshold, second, intervention) => {
   const data = {
     ...input.data,
     outputs: [
@@ -53,6 +54,7 @@ it.each([
   expect(part('lim1')?.getAttribute('d')).toBe(`M${String(340 + (260 * threshold) / 100)} 100V142`);
   stage.render(stage.duration);
   expect(Number(part('bar2')?.getAttribute('width'))).toBeCloseTo(second * 2.6);
+  expect(part('nv2')?.textContent).toBe(`${String(second)}%`);
 });
 
 it('S17 reports invalid limits, values, crossing and count', () => {

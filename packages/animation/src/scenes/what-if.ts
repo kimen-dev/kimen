@@ -50,7 +50,7 @@ export const definition: SceneDefinition<WhatIfData> = {
           fields: {
             label,
             limit: label,
-            value: { kind: 'integer', required: true, min: 0, max: 100 },
+            value: { kind: 'number', required: true, min: 0, max: 100 },
           },
         },
       },
@@ -169,6 +169,7 @@ export const definition: SceneDefinition<WhatIfData> = {
         height: 36,
         value: 0,
         percent: true,
+        digits: 2,
         family: 'display',
         size: 30,
         weight: 500,

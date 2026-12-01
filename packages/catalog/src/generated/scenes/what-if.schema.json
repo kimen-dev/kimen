@@ -36,7 +36,7 @@
               "value": {
                 "maximum": 100,
                 "minimum": 0,
-                "type": "integer"
+                "type": "number"
               }
             },
             "required": [
