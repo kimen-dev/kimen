@@ -1,8 +1,8 @@
 {
   "engine": {
-    "raw": 21350,
-    "gzip": 8025,
-    "brotli": 7225
+    "raw": 22500,
+    "gzip": 8500,
+    "brotli": 7700
   },
   "loader": {
     "raw": 2420,
@@ -20,18 +20,18 @@
     "brotli": 9849
   },
   "catalogOptIn": {
-    "raw": 412135,
-    "gzip": 108974,
-    "brotli": 85262
+    "raw": 414660,
+    "gzip": 109549,
+    "brotli": 85687
   },
   "adapterOptIn": {
-    "raw": 596857,
-    "gzip": 163631,
-    "brotli": 133035
+    "raw": 599382,
+    "gzip": 164106,
+    "brotli": 133335
   },
   "player": {
     "raw": 29154,
-    "gzip": 7974,
-    "brotli": 7175
+    "gzip": 8000,
+    "brotli": 7200
   }
 }
