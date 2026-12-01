@@ -73,3 +73,48 @@ it('builds a custom graphic with the stage document and paints it at seek time',
   stage.render(0);
   expect(svg.find('mark')?.style['opacity']).toBe('0');
 });
+
+it('fits one scaled row into a positive height that is shorter than the requested line', () => {
+  const { stage, svg } = paintedStage(
+    {
+      schedule: () => ({ duration: 6, steps: [[0, 'Inspect the row.']] }),
+      build(writer) {
+        writer.text({ id: 'row', x: 20, y: 30, width: 100, height: 13, size: 12, text: 'Code' });
+      },
+    },
+    null,
+    { fontScale: 1.15 },
+  );
+  stage.render(1);
+  const row = svg.find('row')?.children.find(({ localName }) => localName === 'text');
+  expect(row?.textContent).toBe('Code');
+  expect(Number(row?.getAttribute('font-size')) * 1.1).toBeLessThanOrEqual(13);
+});
+
+it('highlights a path interval using eased position in either traversal direction', () => {
+  const { stage, svg } = paintedStage(
+    {
+      schedule: () => ({ duration: 6, steps: [[0, 'Follow the marker.']] }),
+      build(writer) {
+        writer.box({ id: 'layer', x: 0, y: 20, width: 40, height: 30 });
+        writer.path({ id: 'route', d: 'M20 0V100' });
+        writer.token({ id: 'tk' });
+        const highlight = [{ target: 'layer', from: 0.2, to: 0.5 }];
+        writer.travel(0, 'tk', 'route', { duration: 2, highlight });
+        writer.travel(3, 'tk', 'route', { duration: 2, reverse: true, highlight });
+      },
+    },
+    null,
+    { ease: (progress) => progress * progress },
+  );
+  const rect = svg.find('layer')?.children[0];
+  stage.render(1);
+  expect(svg.find('tk')?.getAttribute('transform')).toBe('translate(20 25)');
+  expect(rect?.style['fill']).toBe('var(--_scene-accent-soft)');
+  stage.render(2);
+  expect(rect?.style['fill']).toBe('var(--_scene-node)');
+  stage.render(4.6);
+  expect(rect?.style['fill']).toBe('var(--_scene-accent-soft)');
+  stage.render(5);
+  expect(rect?.style['fill']).toBe('var(--_scene-node)');
+});

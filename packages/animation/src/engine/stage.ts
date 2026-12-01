@@ -101,6 +101,8 @@ export interface TravelOptions extends Timed {
   reverse?: boolean;
   /** Fade out over the final portion of the trip. */
   fade?: boolean;
+  /** Highlight parts between normalized distances along the authored path. The upper bound is exclusive. */
+  highlight?: readonly { target: string; from: number; to?: number }[];
 }
 
 /** Bounds of the visible glyphs for one word in authored stage units. */
@@ -820,8 +822,15 @@ export class Stage<Data = unknown> {
         const point = node.getPointAtLength(node.getTotalLength() * fraction);
         return [point.x, point.y];
       });
+    const fraction = (progress: number) => (options.reverse ? 1 - progress : progress);
+    for (const { target: part, from, to } of options.highlight ?? []) {
+      this.#op(t, part, options, 1.1, (frame, progress) => {
+        const position = fraction(progress);
+        frame.emphasis = position >= from && (to === undefined || position < to) ? 1 : 0;
+      });
+    }
     return this.#op(t, target, options, 1.1, (frame, p) => {
-      [frame.px, frame.py] = measure(path, options.reverse ? 1 - p : p);
+      [frame.px, frame.py] = measure(path, fraction(p));
       frame.opacity = options.fade ? Math.min(1, (1 - p) / 0.12) : 1;
     });
   }
@@ -1204,14 +1213,22 @@ export class Stage<Data = unknown> {
     options: Omit<TextOptions, 'id'>,
     endAtBaseline = false,
   ): SVGTextElement[] {
-    const size = options.size * this.#options.fontScale;
+    const requested = options.size * this.#options.fontScale;
     const weight = options.weight ?? this.#options.labelWeight ?? 600;
-    const measure = (value: string) => this.#options.measureText(value, size, weight, options.font);
-    const { lineHeight } = measure(options.text);
+    const metrics = (value: string, size: number) =>
+      this.#options.measureText(value, size, weight, options.font);
+    const requestedHeight = metrics(options.text, requested).lineHeight;
+    const height = options.height ?? requestedHeight;
+    const size =
+      height > 0 && height < requestedHeight
+        ? ((requested * height) / requestedHeight) * (1 - Number.EPSILON)
+        : requested;
+    const measure = (value: string) => metrics(value, size);
+    const lineHeight = size === requested ? requestedHeight : measure(options.text).lineHeight;
     const lines = fitText(
       options.text,
       options.width,
-      options.height ?? lineHeight,
+      height,
       options.lines ?? 1,
       this.#options.locale,
       measure,
