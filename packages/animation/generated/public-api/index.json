@@ -35,6 +35,18 @@
                 ],
                 "signature": "interface BoxOptions extends PositionOptions {\n    width: number;\n    height: number;\n    label?: string;\n    note?: string;\n    radius?: number;\n}"
               },
+              "CustomSceneDefinition": {
+                "kinds": [
+                  "type"
+                ],
+                "signature": "interface CustomSceneDefinition<Data extends object = Record<string, unknown>> {\n    readonly id: string;\n    readonly name?: string;\n    readonly duration: number;\n    readonly steps: readonly Step[];\n    readonly fields?: SceneFields;\n    readonly example?: Data;\n    build(stage: Stage<Data>, data: Data, timing: Schedule): void;\n}"
+              },
+              "CustomSceneResult": {
+                "kinds": [
+                  "type"
+                ],
+                "signature": "interface CustomSceneResult {\n    readonly ok: boolean;\n    readonly errors: readonly string[];\n}"
+              },
               "ElementOptions": {
                 "kinds": [
                   "type"
@@ -173,6 +185,18 @@
                   "type"
                 ],
                 "signature": "interface WordBounds {\n    readonly x: number;\n    readonly y: number;\n    readonly width: number;\n    readonly height: number;\n}"
+              },
+              "checkCustomScene": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "export declare function checkCustomScene(definition: unknown): CustomSceneResult;"
+              },
+              "defineScene": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "export declare function defineScene<Data extends object>(definition: CustomSceneDefinition<Data>): CustomSceneResult;"
               }
             },
             "target": "./dist/index.js"
@@ -224,5 +248,5 @@
       }
     }
   },
-  "surfaceSha256": "392e40c7e26e095a42ff1f10ba455b1c22264b3c110fa697bbef78bd42df0662"
+  "surfaceSha256": "1dad1cf013157c36456b95031c63777e0cc9e989b5ae0f4331b71de2370d2dd3"
 }

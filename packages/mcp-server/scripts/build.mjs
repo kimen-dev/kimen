@@ -29,10 +29,13 @@ const { bundledNpmPackages, MCP_BUNDLE_INVENTORY_PREFIX, mergeBundledPackages } 
 const { STOCK_SURFACE_ICON_SELECTION, stockSurfaceIconModules, stockSurfaceIconSelectionPlugin } =
   await import(new URL('../../../scripts/lib/stock-surface-icons.mjs', import.meta.url).href);
 const here = dirname(fileURLToPath(import.meta.url));
+import { storyboardModuleSource } from './storyboard-inputs.mjs';
+
 const packageRoot = resolve(here, '..');
 const manifestFile = resolve(packageRoot, '../elements/generated/custom-elements.json');
 const generatedFile = resolve(packageRoot, 'src/generated/manifest.ts');
 const chartPaletteFile = resolve(packageRoot, 'src/generated/chart-palette.ts');
+const sceneToolsFile = resolve(packageRoot, 'src/generated/scene-tools.ts');
 const outFile = resolve(packageRoot, 'dist/kimen-mcp.mjs');
 const surfaceInventory = resolve(
   packageRoot,
@@ -215,12 +218,16 @@ const chartColors = Object.fromEntries(
 const chartPaletteSource = `// Generated from the onmars chart token stylesheet.\nexport const chartPalette: Readonly<Record<string, string>> = ${JSON.stringify(chartColors)};\n`;
 
 const manifestSource = await manifestModuleSource();
+const sceneToolsSource = await storyboardModuleSource();
 if (CHECK) {
   if (!(await same(generatedFile, Buffer.from(manifestSource)))) {
     throw new Error('mcp-server: src/generated/manifest.ts is stale — run the build');
   }
   if (!(await same(chartPaletteFile, Buffer.from(chartPaletteSource)))) {
     throw new Error('mcp-server: src/generated/chart-palette.ts is stale — run the build');
+  }
+  if (!(await same(sceneToolsFile, Buffer.from(sceneToolsSource)))) {
+    throw new Error('mcp-server: src/generated/scene-tools.ts is stale — run the build');
   }
   if (!(await same(outFile, await bundle()))) {
     throw new Error('mcp-server: dist/kimen-mcp.mjs differs from a fresh build');
@@ -229,6 +236,7 @@ if (CHECK) {
   await mkdir(dirname(generatedFile), { recursive: true });
   await writeFile(generatedFile, manifestSource);
   await writeFile(chartPaletteFile, chartPaletteSource);
+  await writeFile(sceneToolsFile, sceneToolsSource);
   const binary = await bundle();
   await mkdir(dirname(outFile), { recursive: true });
   await writeFile(outFile, binary, { mode: 0o755 });

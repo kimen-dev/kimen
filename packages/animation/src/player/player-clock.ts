@@ -27,7 +27,9 @@ const epsilon = 1e-8;
 
 export function stepEnd(schedule: Schedule, index: number): number {
   const following = schedule.steps[index + 1];
-  return following ? (Math.round(following[0] * 1000) - 1) / 1000 : schedule.duration;
+  if (!following) return schedule.duration;
+  const start = schedule.steps[index]?.[0] ?? 0;
+  return Math.max(start, (Math.round(following[0] * 1000) - 1) / 1000);
 }
 
 /** One player’s clock. All wall time arrives from its caller in milliseconds. */

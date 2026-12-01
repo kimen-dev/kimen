@@ -6,6 +6,8 @@
 const path = require('node:path');
 const { generateFiles, logger, names } = require('@nx/devkit');
 
+const { sceneFacadeVariables } = require('./scene-facade.js');
+
 const TAG_RE = /^ki-[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 
 module.exports = async function componentGenerator(tree, options) {
@@ -28,6 +30,7 @@ module.exports = async function componentGenerator(tree, options) {
       throw new Error(`${name} already exists: scenes are never overwritten`);
     }
     const substitutions = {
+      ...sceneFacadeVariables(id),
       name,
       id,
       spec,

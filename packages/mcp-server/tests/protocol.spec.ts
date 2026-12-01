@@ -47,9 +47,11 @@ describe('Kimen MCP server: protocol eras (038 S18, S19)', () => {
       try {
         expect(server.client.getNegotiatedProtocolVersion()).toBe(ERA_REVISION[era]);
         expect(server.client.getProtocolEra()).toBe(era);
+        expect(server.client.getInstructions()).toContain('fix every error and validate again');
         const { tools } = await server.client.listTools();
         expect(tools.map((tool) => tool.name).sort()).toEqual([
           'check_theme',
+          'describe_scene',
           'kimen_describe_component',
           'kimen_get_block',
           'kimen_list_blocks',
@@ -57,6 +59,9 @@ describe('Kimen MCP server: protocol eras (038 S18, S19)', () => {
           'kimen_render_spec',
           'kimen_surface_action',
           'kimen_validate_spec',
+          'list_scenes',
+          'render_storyboard',
+          'validate_scene',
         ]);
         // The MCP Apps metadata reaches clients of both eras unchanged.
         expect(tools.find((tool) => tool.name === 'kimen_render_spec')?._meta).toEqual({

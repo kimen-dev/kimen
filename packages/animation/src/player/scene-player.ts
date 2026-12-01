@@ -15,7 +15,8 @@ export interface SceneProps {
   loop: boolean;
   controls: boolean;
   motion: string;
-  stageLabel: string;
+  stageLabel?: string | undefined;
+  unknownSceneLabel?: string;
   controlsLabel: string;
   playLabel: string;
   pauseLabel: string;
@@ -59,7 +60,7 @@ function element<Tag extends keyof HTMLElementTagNameMap>(
 export class ScenePlayer<Data> {
   readonly host: HTMLElement;
   readonly #root: HTMLElement;
-  readonly #definition: SceneDefinition<Data>;
+  #definition: SceneDefinition<Data> | undefined;
   readonly #props: SceneProps;
   readonly #events: { step(detail: { index: number; say: string }): void; end(): void };
   #view: SceneView | undefined;
@@ -89,7 +90,7 @@ export class ScenePlayer<Data> {
   constructor(
     host: HTMLElement,
     root: HTMLElement,
-    definition: SceneDefinition<Data>,
+    definition: SceneDefinition<Data> | undefined,
     props: SceneProps,
     events: { step(detail: { index: number; say: string }): void; end(): void },
   ) {
@@ -145,6 +146,12 @@ export class ScenePlayer<Data> {
     this.#script?.disconnect();
     this.#unwatch?.();
     this.#fontListener?.();
+  }
+
+  setDefinition(definition: SceneDefinition<Data> | undefined): void {
+    this.#definition = definition;
+    this.#inputReady = false;
+    this.inputsChanged();
   }
 
   inputsChanged(): void {
@@ -255,18 +262,23 @@ export class ScenePlayer<Data> {
   }
 
   #validate(raw: string | undefined, replace: boolean): void {
+    const definition = this.#definition;
     const result =
-      raw === undefined
+      raw === undefined || !definition
         ? undefined
-        : validateScene<Data>(this.#definition.descriptor, raw, this.#locale);
-    if (!result?.ok) {
+        : validateScene<Data>(definition.descriptor, raw, this.#locale);
+    if (!definition || !result?.ok) {
       this.#clock = undefined;
       this.#view = undefined;
       this.#fontObserver?.disconnect();
       this.#stage = undefined;
       this.#data = undefined;
       this.#schedule = undefined;
-      const errors = result?.issues.map(sceneIssueText) ?? [this.#props.missingSpecLabel];
+      const errors = result?.issues.map(sceneIssueText) ?? [
+        definition
+          ? this.#props.missingSpecLabel
+          : (this.#props.unknownSceneLabel ?? this.#props.missingSpecLabel),
+      ];
       const doc = this.host.ownerDocument;
       const alert = element(doc, 'div', { role: 'alert', class: 'error' });
       const heading = element(doc, 'strong', {});
@@ -284,7 +296,7 @@ export class ScenePlayer<Data> {
     const { data, say } = result.value;
     this.#data = data;
     this.#say = say;
-    this.#schedule = sceneSchedule(this.#definition.descriptor, data);
+    this.#schedule = sceneSchedule(definition.descriptor, data);
     if (!replace && this.#clock) return;
     this.#clock = new PlayerClock(this.#schedule, playbackTiming(1, 1.4));
     if (this.#props.autoplay) this.#clock.play();
@@ -319,7 +331,8 @@ export class ScenePlayer<Data> {
     const data = this.#data;
     const schedule = this.#schedule;
     const clock = this.#clock;
-    if (!view || data === undefined || !schedule || !clock) return;
+    const definition = this.#definition;
+    if (!view || data === undefined || !schedule || !clock || !definition) return;
     const win = this.host.ownerDocument.defaultView;
     if (!win) return;
     const computed = win.getComputedStyle(this.host);
@@ -380,7 +393,7 @@ export class ScenePlayer<Data> {
       dim,
     ]);
     if (buildKey !== this.#buildKey || this.#fontDirty) {
-      this.#stage = new Stage(view.svg, this.#definition, data, {
+      this.#stage = new Stage(view.svg, definition, data, {
         locale: this.#locale,
         direction,
         fontScale,
@@ -399,7 +412,7 @@ export class ScenePlayer<Data> {
       this.#buildKey = buildKey;
       this.#fontWidth = view.fontProbe.offsetWidth;
     }
-    view.svg.setAttribute('aria-label', this.#props.stageLabel);
+    view.svg.setAttribute('aria-label', this.#props.stageLabel ?? definition.descriptor.name);
     if (this.#controlsDirty) this.#makeControls(view, schedule);
     this.#themeDirty = false;
     this.#fontDirty = false;

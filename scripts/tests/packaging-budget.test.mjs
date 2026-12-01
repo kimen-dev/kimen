@@ -62,7 +62,12 @@ test('S1: packaging invokes publint once per publishable package and checks ever
     ({ args }) => args[1] === 'attw' && args[3] === 'packages/animation',
   );
   assert.equal(animationAttw.length, 1);
-  assert.deepEqual(animationAttw[0].args.slice(-3), ['.', './loader', './ki-scene-process']);
+  assert.deepEqual(animationAttw[0].args.slice(-4), [
+    '.',
+    './loader',
+    './ki-scene-custom',
+    './ki-scene-process',
+  ]);
   assert.ok(
     calls.some(
       ({ command, args }) =>

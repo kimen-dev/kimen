@@ -120,3 +120,24 @@ use
 [`@kimen/adapter-mcp-apps`](https://github.com/kimen-dev/kimen/blob/main/packages/adapter-mcp-apps/README.md)
 directly. If you control the rendering page, use
 [`@kimen/catalog`](https://github.com/kimen-dev/kimen/blob/main/packages/catalog/README.md).
+
+## Animation scenes
+
+Start with the viewer’s question. Pick a scene, fill its fields with real
+content, and write one `say` line per step. Validate again after correcting
+any errors. Use a scene element for playback and an SVG storyboard for stills.
+
+| Tool | Arguments | Result |
+| --- | --- | --- |
+| `list_scenes` | None | `{ scenes }` with each `type`, `family` and `question`. |
+| `describe_scene` | `{ type }` | Fields, cross-field rules, schedule profiles, part patterns and example spec. |
+| `validate_scene` | `{ spec }` | `{ ok, errors }`, using the scene catalog validator. |
+| `render_storyboard` | `{ spec, format, theme?, scheme? }` | `{ ok, errors, frames }` on success. Each frame has authored `time` in seconds, `say` and `svg`. |
+
+Pass `spec` as a JSON object or serialized JSON with `type`, `data` and
+`say`. Choose `format: "svg"` and optionally `theme: "onmars" | "material3"`
+and `scheme: "light" | "dark"`. Defaults are onmars and light. The SVG
+contains resolved paint and font family names. Node lays out text from the
+shipped fonts' glyph advances. An SVG viewer uses its installed fonts, which
+can affect shaping and fallback. Invalid specs return errors without frames.
+PNG requests require the headless renderer.

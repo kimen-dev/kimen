@@ -358,6 +358,20 @@ the surface has no network), or draw an icon other than `circle-check`.
 Appearance is the default Kimen theme, in the light or dark scheme the host
 asks for.
 
+## Animation scenes
+
+Ask a question an animation can answer, such as “How does a build reach
+production?” The agent uses `list_scenes` to choose a scene and
+`describe_scene` to read its fields, counts and timing. It fills in `data` and
+writes one `say` line per step, then calls `validate_scene` and corrects any
+errors before rendering.
+
+For stills, call `render_storyboard` with `{ spec, format: "svg" }`. Each
+frame contains the final state of one step and its narration. Set `theme` to
+`onmars` or `material3` and `scheme` to `light` or `dark`. The defaults are
+onmars and light. For playback on a page, pass the validated scene spec to
+the corresponding Animation element.
+
 ## Beyond the chat: build it into your product
 
 The MCP server is the quickest way to try Kimen's generative UI. To ship it,

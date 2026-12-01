@@ -2,6 +2,8 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import facadeTemplate from '../../../tools/kimen-plugin/src/generators/component/scene-facade.js';
+
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));
 const templateFile = new URL(
   '../../../tools/kimen-plugin/src/generators/component/files-animation-component/__name__.tsx.template',
@@ -50,11 +52,8 @@ export async function sceneInventory() {
 export async function writeSceneFacades() {
   const template = await readFile(templateFile, 'utf8');
   for (const { id, tag, className, directory } of await sceneInventory()) {
-    const replacements = { id, name: tag, className };
-    const source = template.replace(
-      /<%= (id|name|className) %>/gu,
-      (_, name) => replacements[name],
-    );
+    const replacements = { name: tag, className, ...facadeTemplate.sceneFacadeVariables(id) };
+    const source = template.replace(/<%= (\w+) %>/gu, (_, name) => replacements[name]);
     const facade = join(directory, `${tag}.tsx`);
     const current = await readFile(facade, 'utf8').catch((error) => {
       if (error.code !== 'ENOENT') throw error;

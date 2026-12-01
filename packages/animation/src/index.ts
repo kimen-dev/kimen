@@ -29,3 +29,6 @@ export type {
   TravelOptions,
   WordBounds,
 } from './engine/stage.js';
+
+export { checkCustomScene, type CustomSceneResult } from './custom/check-custom-scene.js';
+export { defineScene, type CustomSceneDefinition } from './custom/define-scene.js';

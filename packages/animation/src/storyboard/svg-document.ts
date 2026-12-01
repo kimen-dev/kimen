@@ -1,0 +1,240 @@
+import { pathMetrics } from './path-metrics.js';
+import type { StoryboardMeasure } from './text-measurer.js';
+
+interface Bounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+const cssName = (name: string) => name.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`);
+const namespace = 'http://www.w3.org/2000/svg';
+
+function xml(value: string): string {
+  return (
+    value
+      // eslint-disable-next-line no-control-regex -- The XML character grammar admits these whitespace code points.
+      .replace(/[^\u0009\u000a\u000d\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, '\ufffd')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+  );
+}
+
+function enclosing(points: readonly (readonly [number, number])[]): Bounds {
+  if (!points.length) return { x: 0, y: 0, width: 0, height: 0 };
+  const xs = points.map(([x]) => x);
+  const ys = points.map(([, y]) => y);
+  const x = Math.min(...xs);
+  const y = Math.min(...ys);
+  return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
+}
+
+// Implements the SVG operations used by Stage. Only the trusted scene builder
+// can create nodes. Scene data reaches the serializer as escaped text.
+class SvgElement {
+  readonly #attributes = new Map<string, string>();
+  readonly style: Record<string, string> = {};
+  readonly #children: (SvgElement | string)[] = [];
+  readonly isConnected = true;
+  #parent?: SvgElement;
+  #path?: { data: string; metrics: ReturnType<typeof pathMetrics> };
+  readonly ownerDocument = {
+    createElementNS: (uri: string, name: string) => {
+      if (uri !== namespace) throw new Error('Expected the SVG namespace.');
+      return new SvgElement(name, this.measure);
+    },
+  };
+
+  constructor(
+    readonly localName: string,
+    private readonly measure: StoryboardMeasure,
+  ) {}
+
+  append(...children: (SvgElement | string)[]): void {
+    for (const child of children) {
+      if (typeof child !== 'string') child.#parent = this;
+      this.#children.push(child);
+    }
+  }
+
+  prependBackground(background: SvgElement): void {
+    this.#children.unshift(background);
+  }
+
+  replaceChildren(): void {
+    this.#children.length = 0;
+  }
+
+  setAttribute(name: string, value: string): void {
+    this.#attributes.set(name, value);
+  }
+
+  getAttribute(name: string): string | null {
+    return this.#attributes.get(name) ?? null;
+  }
+
+  removeAttribute(name: string): void {
+    this.#attributes.delete(name);
+  }
+
+  set textContent(value: string) {
+    this.replaceChildren();
+    this.append(value);
+  }
+
+  get textContent(): string {
+    return this.#children
+      .map((child) => (typeof child === 'string' ? child : child.textContent))
+      .join('');
+  }
+
+  #number(name: string): number {
+    return Number(this.getAttribute(name));
+  }
+
+  #pathMetrics() {
+    const data = this.getAttribute('d') ?? '';
+    if (this.#path?.data !== data) this.#path = { data, metrics: pathMetrics(data) };
+    return this.#path.metrics;
+  }
+
+  getTotalLength(): number {
+    return this.#pathMetrics().segments.reduce((total, [, , length]) => total + length, 0);
+  }
+
+  getPointAtLength(distance: number): { x: number; y: number } {
+    const { start, segments } = this.#pathMetrics();
+    for (const [from, to, length] of segments) {
+      if (distance <= length && length > 0) {
+        const fraction = Math.max(0, distance) / length;
+        return {
+          x: from[0] + (to[0] - from[0]) * fraction,
+          y: from[1] + (to[1] - from[1]) * fraction,
+        };
+      }
+      distance -= length;
+    }
+    const [x, y] = segments.at(-1)?.[1] ?? start;
+    return { x, y };
+  }
+
+  getBBox(): Bounds {
+    switch (this.localName) {
+      case 'rect':
+        return {
+          x: this.#number('x'),
+          y: this.#number('y'),
+          width: this.#number('width'),
+          height: this.#number('height'),
+        };
+      case 'circle':
+      case 'ellipse': {
+        const rx = this.#number('r') || this.#number('rx');
+        const ry = this.#number('r') || this.#number('ry');
+        return {
+          x: this.#number('cx') - rx,
+          y: this.#number('cy') - ry,
+          width: 2 * rx,
+          height: 2 * ry,
+        };
+      }
+      case 'text':
+      case 'tspan': {
+        const row = this.localName === 'tspan' ? (this.#parent ?? this) : this;
+        const size = row.#number('font-size');
+        const weight = row.#number('font-weight');
+        const { width, ascent, descent } = this.measure(this.textContent, size, weight);
+        const rowWidth = this.measure(row.textContent, size, weight).width;
+        const prefix = row.#children
+          .slice(0, row.#children.indexOf(this))
+          .map((child) => (typeof child === 'string' ? child : child.textContent))
+          .join('');
+        const left = this === row ? 0 : this.measure(prefix, size, weight).width;
+        const offset = row.getAttribute('direction') === 'rtl' ? rowWidth - left - width : left;
+        return {
+          x: row.#number('x') - rowWidth / 2 + offset,
+          y: row.#number('y') - ascent,
+          width,
+          height: ascent + descent,
+        };
+      }
+      case 'path':
+        return enclosing(this.#pathMetrics().segments.flatMap(([from, to]) => [from, to]));
+      case 'polygon': {
+        const coordinates = (this.getAttribute('points') ?? '').trim().split(/[ ,]+/u).map(Number);
+        return enclosing(
+          coordinates.flatMap((x, index) =>
+            index % 2 === 0 ? [[x, coordinates[index + 1] ?? 0] as const] : [],
+          ),
+        );
+      }
+      default:
+        return enclosing(
+          this.#children.flatMap((child) => {
+            if (
+              typeof child === 'string' ||
+              child.localName === 'title' ||
+              child.localName === 'defs'
+            )
+              return [];
+            const { x, y, width, height } = child.getBBox();
+            return [[x, y] as const, [x + width, y + height] as const];
+          }),
+        );
+    }
+  }
+
+  serialize(paint: (value: string) => string): string {
+    const resolved = (name: string, value: string) => {
+      // Stabilize only generated references, preserving the user's literal text.
+      const stable =
+        name === 'id' || value.startsWith('url(#kimen-scene-')
+          ? value.replace(/kimen-scene-\d+-/gu, 'kimen-storyboard-')
+          : value;
+      return ` ${name}="${xml(stable.startsWith('var(') || stable.includes('var(--_scene-') ? paint(stable) : stable)}"`;
+    };
+    const attributes = new Map(this.#attributes);
+    for (const [name, value] of Object.entries(this.style)) attributes.set(cssName(name), value);
+    const attrs = [...attributes].map(([key, value]) => resolved(key, value)).join('');
+    const content = this.#children
+      .map((child) => (typeof child === 'string' ? xml(child) : child.serialize(paint)))
+      .join('');
+    return `<${this.localName}${attrs}>${content}</${this.localName}>`;
+  }
+}
+
+export function standaloneSvg(
+  say: string,
+  theme: Readonly<Record<string, string>>,
+  measure: StoryboardMeasure,
+): { element: SVGSVGElement; serialize(): string } {
+  const svg = new SvgElement('svg', measure);
+  svg.setAttribute('xmlns', namespace);
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('width', '640');
+  svg.setAttribute('height', '360');
+  svg.setAttribute('aria-label', say);
+  const background = new SvgElement('rect', measure);
+  background.setAttribute('width', '640');
+  background.setAttribute('height', '360');
+  background.setAttribute('fill', theme['surface'] ?? '');
+  return {
+    // All Stage DOM calls are implemented by SvgElement above.
+    element: svg as unknown as SVGSVGElement,
+    serialize() {
+      svg.setAttribute('font-family', theme['font-body'] ?? '');
+      svg.setAttribute('color', theme['surface'] ?? '');
+      // The stage owns its children and clears them during construction.
+      svg.prependBackground(background);
+      return svg.serialize((value) =>
+        value.replace(/var\(--_scene-([\w-]+)\)/gu, (_, key: string) => {
+          const token = theme[key];
+          if (token === undefined) throw new Error(`Missing storyboard token "${key}".`);
+          return token;
+        }),
+      );
+    },
+  };
+}

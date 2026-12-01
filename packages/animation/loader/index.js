@@ -1,5 +1,6 @@
 // Generated from the component inventory by scripts/write-loader.mjs.
 const modules = {
+  "ki-scene-custom": () => import("./register/ki-scene-custom.js"),
   "ki-scene-process": () => import("./register/ki-scene-process.js"),
 };
 

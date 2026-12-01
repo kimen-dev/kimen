@@ -1,8 +1,7 @@
 /**
  * The Kimen MCP server (spec 038): one instance per stdio connection, built
- * by the factory `serveStdio` calls. It registers the D2 surface — five
- * model-facing tools, the app-only action tool and four resources — and
- * renders interactive surfaces through the guarded MCP Apps document. Plain
+ * by the factory `serveStdio` calls. It serves the catalog, scene tools and
+ * interactive surfaces through the guarded MCP Apps document. Plain
  * clients also receive inline charts as static SVG images.
  */
 import {
@@ -34,6 +33,7 @@ import { SERVER_VERSION } from './generated/manifest.js';
 import { MAX_TAG_CHARS } from './limits.js';
 import { fenced, outlineSpec } from './outline.js';
 import { SERVER_NAME } from './protocol.js';
+import { registerSceneTools, SCENE_INSTRUCTIONS } from './scene-tools.js';
 import { cut, judgeSpec, type SpecReport } from './verdict.js';
 
 const SURFACE_NAME = 'surface';
@@ -95,7 +95,11 @@ function reportText(report: SpecReport): string {
 
 /** Builds the server instance that serves one connection. */
 export function createKimenServer(): McpServer {
-  const server = new McpServer({ name: SERVER_NAME, version: SERVER_VERSION });
+  const server = new McpServer(
+    { name: SERVER_NAME, version: SERVER_VERSION },
+    { instructions: SCENE_INSTRUCTIONS },
+  );
+  registerSceneTools(server);
   const declaredActions = createDeclaredActions();
 
   server.registerTool(

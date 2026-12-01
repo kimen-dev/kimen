@@ -3,7 +3,7 @@
   "version": "0.8.0",
   "private": false,
   "license": "Apache-2.0",
-  "description": "Kimen\u2019s deterministic scene engine and explainer elements.",
+  "description": "Kimen’s deterministic scene engine and explainer elements.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kimen-dev/kimen.git",
@@ -34,7 +34,11 @@
     "loader/index.d.ts",
     "loader/register",
     "generated/custom-elements.json",
-    "NOTICE"
+    "NOTICE",
+    "dist/custom",
+    "dist/contracts/scene-validation.*",
+    "dist/player/player-clock.*",
+    "dist/player/scene-theme.*"
   ],
   "exports": {
     ".": {
@@ -87,6 +91,7 @@
           "!{projectRoot}/loader/**",
           "!{projectRoot}/src/components.d.ts",
           "{workspaceRoot}/tools/kimen-plugin/src/generators/component/files-animation-component/**",
+          "{workspaceRoot}/tools/kimen-plugin/src/generators/component/scene-facade.js",
           "{workspaceRoot}/packages/elements/scripts/agent-surfaces.mjs",
           "{workspaceRoot}/packages/elements/scripts/write-loader.mjs",
           "{workspaceRoot}/packages/elements/scripts/loader-template.js.txt",

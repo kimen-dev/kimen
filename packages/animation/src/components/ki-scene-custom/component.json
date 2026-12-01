@@ -1,0 +1,6 @@
+{
+  "spec": "275-animation-agent-tools",
+  "catalog": false,
+  "barePage": { "keyboardPressed": false },
+  "pointer": { "hoverWitness": false }
+}

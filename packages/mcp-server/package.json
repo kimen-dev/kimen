@@ -24,7 +24,8 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs && tsc -p tsconfig.json --noEmit --pretty false",
-    "test": "vitest run"
+    "test": "vitest run",
+    "size": "vitest run tests/bundle.spec.ts -t size"
   },
   "devDependencies": {
     "@kimen/adapter-mcp-apps": "workspace:*",
@@ -43,10 +44,21 @@
       "scope:server"
     ],
     "implicitDependencies": [
-      "@kimen/elements"
+      "@kimen/elements",
+      "@kimen/animation"
     ],
     "targets": {
       "test": {
+        "inputs": [
+          "default",
+          "^default",
+          "componentBudget"
+        ]
+      },
+      "size": {
+        "dependsOn": [
+          "build"
+        ],
         "inputs": [
           "default",
           "^default",
@@ -66,7 +78,8 @@
           "{workspaceRoot}/packages/elements/src/utils/format-date.ts",
           "{workspaceRoot}/packages/tokens/dist/css/ki-chart.css",
           "{workspaceRoot}/scripts/lib/bundled-package-inventory.mjs",
-          "{workspaceRoot}/scripts/lib/stock-surface-icons.mjs"
+          "{workspaceRoot}/scripts/lib/stock-surface-icons.mjs",
+          "{workspaceRoot}/scripts/lib/css-token-surface.mjs"
         ],
         "outputs": [
           "{projectRoot}/dist",

@@ -1,6 +1,65 @@
 [
   {
     "descriptor": {
+      "avoid": "For guarded scenes selected from the core catalog.",
+      "family": "custom",
+      "fields": {},
+      "id": "custom",
+      "name": "Custom scene",
+      "parts": [],
+      "question": "What does the application’s own scene explain?",
+      "schedule": {
+        "profile": {
+          "duration": 1,
+          "steps": [
+            [
+              0,
+              "A custom scene."
+            ]
+          ]
+        }
+      },
+      "use": "To play a scene registered by the browser application."
+    },
+    "optIn": false,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "What does the application’s own scene explain?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {},
+          "required": [],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "type": {
+          "const": "custom"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Custom scene",
+      "type": "object"
+    },
+    "tag": "ki-scene-custom"
+  },
+  {
+    "descriptor": {
       "avoid": "For branching, concurrent or cyclic relationships.",
       "family": "mechanisms",
       "fields": {

@@ -19,13 +19,13 @@
 
 ## Scenario Family Coverage
 
-| Family | Coverage |
-| --- | --- |
-| Core behavior | S1–S14 |
-| Keyboard | S10 via the shared player |
-| Assistive technology | S10 named stage and live caption |
-| Form participation | N/A. A scene player does not submit form data. |
-| Theming | S6, S15 |
+| Family | Scenarios | Justification |
+| --- | --- | --- |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14 | |
+| Keyboard path | S10 | Uses the shared player controls. |
+| Assistive-tech outcome | S10 | Named SVG stage and live narration. |
+| Form participation | N/A | A scene player does not submit form data. |
+| Theming | S6, S15 | |
 
 ## Behavior contract
 
