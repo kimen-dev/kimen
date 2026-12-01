@@ -371,12 +371,19 @@ export class Stage<Data = unknown> {
     this.#checkId(options.id);
     const group = this.#node(this.#layer, 'g');
     this.#node(group, 'circle', { r: 8, fill: 'var(--_scene-accent)' });
-    this.#register(group, { ...options, hidden: true }, (frame) => {
-      group.setAttribute(
-        'transform',
-        `translate(${String(frame.px + frame.x)} ${String(frame.py + frame.y)})`,
-      );
-    });
+    this.#register(
+      group,
+      { ...options, hidden: true },
+      (frame) => {
+        group.setAttribute(
+          'transform',
+          `translate(${String(frame.px + frame.x)} ${String(frame.py + frame.y)})`,
+        );
+      },
+      [0, 0],
+      undefined,
+      'mark',
+    );
   }
 
   /** Register a filled mark. */
@@ -394,6 +401,8 @@ export class Stage<Data = unknown> {
         circle.style.fill = tonePaint('mark', 'strong', frame);
       },
       [options.x, options.y],
+      undefined,
+      'mark',
     );
   }
 
@@ -408,6 +417,8 @@ export class Stage<Data = unknown> {
         path.style.fill = tonePaint('mark', 'strong', frame);
       },
       [options.x, options.y],
+      undefined,
+      'mark',
     );
   }
 
@@ -426,6 +437,7 @@ export class Stage<Data = unknown> {
       },
       [x + width / 2, y + height / 2],
       { attributes: { x, y, width, height, rx: radius } },
+      'mark',
     );
   }
 

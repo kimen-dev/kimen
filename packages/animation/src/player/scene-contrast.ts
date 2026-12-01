@@ -31,7 +31,8 @@ function floor(front: Paint, fill: Paint, scene: Paint, minimum: number): number
     const value = (low + high) / 2;
     const paintedBack = opacity(fill, scene, value);
     const paintedFront = opacity(opacity(front, fill), scene, value);
-    if (ratio(paintedFront, paintedBack) < minimum) low = value;
+    // Leave room for the SVG compositor to round each channel to eight bits.
+    if (ratio(paintedFront, paintedBack) < minimum + 0.025) low = value;
     else high = value;
   }
   return high;
