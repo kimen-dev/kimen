@@ -3,7 +3,7 @@ import {
   type SceneDescriptor,
   type SceneField,
   type SceneFields,
-  type SceneRule,
+  quantityPatterns,
   sceneSchedule,
   type SceneSpec,
 } from './scene-definition.js';
@@ -171,17 +171,22 @@ function checkField(
 const precision = 60;
 const unit = 10n ** BigInt(precision);
 
-function decimal(text: string): bigint | undefined {
-  const match = /^([+−-]?)([0-9]+)(?:\.([0-9]+))?$/u.exec(text);
-  if (!match || text.length > precision) return undefined;
-  const [, sign, whole = '', fraction = ''] = match;
-  return (
-    (sign === '−' || sign === '-' ? -1n : 1n) * BigInt(whole + fraction.padEnd(precision, '0'))
-  );
+const decimal = new RegExp(quantityPatterns.decimal, 'u');
+const signed = new RegExp(quantityPatterns.signed, 'u');
+const positivePercentage = new RegExp(quantityPatterns.percentage, 'u');
+const integerYear = new RegExp(quantityPatterns.year, 'u');
+
+/** Parse a decimal into fixed-point units so small changes survive cancellation. */
+export function decimalQuantity(text: string): bigint | undefined {
+  if (text.length > precision || !decimal.test(text)) return undefined;
+  const negative = text.startsWith('-') || text.startsWith('−');
+  const unsigned = negative || text.startsWith('+') ? text.slice(1) : text;
+  const [whole = '', fraction = ''] = unsigned.split('.');
+  return (negative ? -1n : 1n) * BigInt(whole + fraction.padEnd(precision, '0'));
 }
 
 function checkQuantityList(
-  rule: Exclude<SceneRule, { kind: 'list-length-offset' | 'word-index' }>,
+  rule: NonNullable<SceneDescriptor['quantityRules']>[number],
   items: readonly unknown[],
   issues: SceneIssue[],
 ): void {
@@ -196,7 +201,7 @@ function checkQuantityList(
     values.forEach((value, index) => {
       if (typeof value !== 'string') return;
       const year = Number(value);
-      if (!/^-?[0-9]+$/u.test(value) || !Number.isSafeInteger(year)) {
+      if (!integerYear.test(value) || !Number.isSafeInteger(year)) {
         issues.push(issue('year', entry(index), 'must be an integer year written in digits'));
         return;
       }
@@ -210,14 +215,14 @@ function checkQuantityList(
   const end = values.length - 1;
   const amounts = values.map((value, index) => {
     if (typeof value !== 'string') return undefined;
-    const amount = decimal(percentage ? value.slice(0, -1) : value);
+    const amount = decimalQuantity(percentage ? value.slice(0, -1) : value);
     if (percentage) {
-      if (!value.endsWith('%') || amount === undefined || amount <= 0n || /^[+−-]/u.test(value))
+      if (!positivePercentage.test(value))
         issues.push(issue('percentage', entry(index), 'must be a positive decimal percentage'));
       return value.endsWith('%') ? amount : undefined;
     }
     if (amount === undefined) issues.push(issue('value', entry(index), 'must be a decimal value'));
-    else if (index > 0 && index < end && !/^[+−-]/u.test(value))
+    else if (index > 0 && index < end && !signed.test(value))
       issues.push(issue('signed-value', entry(index), 'must start with a plus or minus sign'));
     return amount;
   });
@@ -264,10 +269,6 @@ export function validateScene<Data>(
     checkObject(descriptor.fields, data, 'data', descriptor.id, issues);
     for (const rule of descriptor.rules ?? []) {
       const target = fieldValue(data, rule.path);
-      if (!('source' in rule)) {
-        if (Array.isArray(target)) checkQuantityList(rule, target, issues);
-        continue;
-      }
       const source = fieldValue(data, rule.source);
       let invalid = false;
       if (rule.kind === 'list-length-offset' && Array.isArray(source) && Array.isArray(target)) {
@@ -291,6 +292,10 @@ export function validateScene<Data>(
         invalid = target < 0 || target >= count;
       }
       if (invalid) issues.push(issue(rule.code, `data.${rule.path}`, rule.message));
+    }
+    for (const rule of descriptor.quantityRules ?? []) {
+      const items = fieldValue(data, rule.path);
+      if (Array.isArray(items)) checkQuantityList(rule, items, issues);
     }
   }
   const captions = value['say'];

@@ -37,14 +37,21 @@ export type SceneFields = Readonly<Record<string, SceneField>>;
 
 export type SceneRule = {
   readonly path: string;
+  readonly source: string;
   readonly code: string;
   readonly message: string;
 } & (
-  | { readonly kind: 'list-length-offset'; readonly source: string; readonly offset: number }
-  | { readonly kind: 'word-index'; readonly source: string }
-  | { readonly kind: 'percentage-total' | 'waterfall-total'; readonly field: string }
-  | { readonly kind: 'increasing-years'; readonly field?: string }
+  | { readonly kind: 'list-length-offset'; readonly offset: number }
+  | { readonly kind: 'word-index' }
 );
+
+const unsignedDecimal = '[0-9]+(?:\\.[0-9]+)?';
+export const quantityPatterns = {
+  decimal: `^[+−-]?${unsignedDecimal}$`,
+  signed: `^[+−-]${unsignedDecimal}$`,
+  percentage: `^(?=[0-9.]*[1-9])${unsignedDecimal}%$`,
+  year: '^-?[0-9]+$',
+} as const;
 
 /** Serializable description of a scene that is safe to consume without the SVG engine. */
 export interface SceneDescriptor {
@@ -64,6 +71,15 @@ export interface SceneDescriptor {
     | { readonly profile: Schedule }
     | { readonly list: string; readonly profiles: Readonly<Record<number, Schedule>> };
   readonly rules?: readonly SceneRule[];
+  /** Cross-item checks for lists whose values are authored as text. */
+  readonly quantityRules?: readonly ({
+    readonly path: string;
+    readonly code: string;
+    readonly message: string;
+  } & (
+    | { readonly kind: 'percentage-total' | 'waterfall-total'; readonly field: string }
+    | { readonly kind: 'increasing-years'; readonly field?: string }
+  ))[];
 }
 
 export interface SceneSpec<Data> {
@@ -175,23 +191,29 @@ export function assertSceneDescriptor(descriptor: SceneDescriptor): void {
     }
   }
   for (const rule of descriptor.rules ?? []) {
+    const source = fieldAt(descriptor.fields, rule.source);
     const target = fieldAt(descriptor.fields, rule.path);
-    const source = 'source' in rule ? fieldAt(descriptor.fields, rule.source) : undefined;
-    if (rule.kind === 'list-length-offset') {
-      if (source?.kind === 'list' && target?.kind === 'list' && Number.isInteger(rule.offset))
-        continue;
-    } else if (rule.kind === 'word-index') {
-      if (source?.kind === 'text' && target?.kind === 'integer') continue;
-    } else if (target?.kind === 'list') {
-      const field = rule.field;
-      const item =
-        field === undefined
-          ? target.item
-          : target.item.kind === 'object'
-            ? fieldAt(target.item.fields, field)
-            : undefined;
-      if (item?.kind === 'text') continue;
+    if (
+      rule.kind === 'list-length-offset'
+        ? source?.kind !== 'list' || target?.kind !== 'list' || !Number.isInteger(rule.offset)
+        : source?.kind !== 'text' || target?.kind !== 'integer'
+    ) {
+      throw new Error(`Invalid operands for ${rule.code}`);
     }
-    throw new Error(`Invalid operands for ${rule.code}`);
+  }
+  for (const rule of descriptor.quantityRules ?? []) {
+    const list = fieldAt(descriptor.fields, rule.path);
+    const item = list?.kind === 'list' ? list.item : undefined;
+    const field =
+      rule.field === undefined
+        ? item
+        : item?.kind === 'object'
+          ? fieldAt(item.fields, rule.field)
+          : undefined;
+    if (
+      field?.kind !== 'text' ||
+      (rule.kind === 'waterfall-total' && list?.kind === 'list' && list.min < 3)
+    )
+      throw new Error(`Invalid operands for ${rule.code}`);
   }
 }

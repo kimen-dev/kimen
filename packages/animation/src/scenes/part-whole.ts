@@ -44,7 +44,7 @@ export const definition: SceneDefinition<PartWholeData> = {
       check: { ...text, target: { pattern: 'tot2', slot: 'text' } },
       note: { kind: 'text', max: 60, target: { pattern: 'note', slot: 'text' } },
     } satisfies Record<string, SceneField>,
-    rules: [
+    quantityRules: [
       {
         kind: 'percentage-total',
         path: 'parts',

@@ -46,7 +46,7 @@ export const definition: SceneDefinition<WaterfallData> = {
       },
       note: { kind: 'text', max: 60, target: { pattern: 'note', slot: 'text' } },
     },
-    rules: [
+    quantityRules: [
       {
         kind: 'waterfall-total',
         path: 'bars',

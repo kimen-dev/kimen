@@ -2,7 +2,11 @@
 import { createRequire } from 'node:module';
 import { expect, it } from 'vitest';
 
-import { sceneParts, type SceneDescriptor } from '../src/contracts/scene-definition.js';
+import {
+  sceneParts,
+  type SceneDescriptor,
+  type SceneRule,
+} from '../src/contracts/scene-definition.js';
 import { sceneSchema } from '../src/contracts/scene-schema.js';
 import { validateScene } from '../src/contracts/scene-validation.js';
 import { causalChain, keyPhrase } from './fixtures/descriptors.js';
@@ -137,8 +141,13 @@ it('S20 agrees with JSON Schema for optional lists inside an optional object', (
 
 it('reports malformed quantities, arithmetic and year-order rules together', () => {
   const descriptor = {
-    ...causalChain,
-    rules: [
+    id: 'quantities',
+    name: 'Quantities',
+    family: causalChain.family,
+    question: causalChain.question,
+    use: causalChain.use,
+    avoid: causalChain.avoid,
+    quantityRules: [
       {
         kind: 'percentage-total',
         path: 'shares',
@@ -208,4 +217,9 @@ it('reports malformed quantities, arithmetic and year-order rules together', () 
     }).ok,
   ).toBe(true);
   expect(sceneSchema(descriptor)['$comment']).toContain('share-total: data.shares');
+});
+
+it('lets a foundation consumer read the source on every SceneRule', () => {
+  const sourceOf = (rule: SceneRule): string => rule.source;
+  expect(sourceOf(causalChain.rules[0])).toBe('causes');
 });

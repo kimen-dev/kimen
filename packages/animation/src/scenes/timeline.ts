@@ -70,7 +70,7 @@ export const definition: SceneDefinition<TimelineData> = {
         },
       },
     },
-    rules: [
+    quantityRules: [
       {
         kind: 'increasing-years',
         path: 'ticks',
