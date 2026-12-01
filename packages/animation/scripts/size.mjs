@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 
 import { sceneInventory } from './inventory.mjs';
+import { animationDeliveryBudget } from './scene-budgets.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const requireFromCatalog = createRequire(new URL('../../catalog/package.json', import.meta.url));
@@ -33,6 +34,7 @@ const scenes = await sceneInventory();
 const cssDirectory = join(root, '../tokens/dist/css');
 const checks = {
   engine: await bundle("export * from './dist/index.js'"),
+  player: metrics(readFileSync(join(root, 'dist/components/scene-player.js'))),
   loader: metrics(readFileSync(join(root, 'loader/index.js'))),
   sceneSheet: metrics(readFileSync(join(cssDirectory, 'ki-scene.css'))),
   compactCss: await bundle(
@@ -62,14 +64,24 @@ for (const scene of scenes) {
   ]) {
     const limit = scene.metadata.sizeBudget?.[field]?.brotli;
     const value = checks[`${scene.id}:${kind}`].brotli;
-    if (!measure && (limit === undefined || value > limit))
+    if (!measure && (!Number.isSafeInteger(limit) || value > limit))
       failures.push(`${scene.tag} ${kind}: ${value} > ${String(limit)} B Brotli`);
   }
 }
 for (const [name, value] of Object.entries(checks)) {
   if (name.includes(':') || measure) continue;
-  const limit = budgets[name];
-  if (!limit || Object.keys(value).some((metric) => value[metric] > limit[metric]))
+  const base = budgets[name];
+  const limit =
+    base &&
+    (['loader', 'catalogOptIn', 'adapterOptIn'].includes(name)
+      ? animationDeliveryBudget(scenes, name, base)
+      : base);
+  if (
+    !limit ||
+    Object.keys(value).some(
+      (metric) => !Number.isSafeInteger(limit[metric]) || value[metric] > limit[metric],
+    )
+  )
     failures.push(`${name} needs a budget for ${JSON.stringify(value)}`);
 }
 console.log(JSON.stringify(checks, null, 2));
