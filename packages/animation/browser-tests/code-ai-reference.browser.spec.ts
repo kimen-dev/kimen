@@ -15,6 +15,12 @@ type Paint = Readonly<Record<string, string>>;
 interface Profile {
   readonly times: readonly number[];
   readonly locale: string;
+  // Explicit state for a value embedded in the capture implementation.
+  readonly packageData?: Readonly<Record<string, unknown>>;
+}
+
+interface AuthoredSpec extends SceneInput {
+  readonly data: Readonly<Record<string, unknown>>;
 }
 
 interface PaintRecord {
@@ -31,7 +37,7 @@ const profiles = import.meta.glob<Profile>('./fixtures/references/*/card/profile
   import: 'default',
   eager: true,
 });
-const specs = import.meta.glob<SceneInput>('./fixtures/references/*/card/spec.json', {
+const specs = import.meta.glob<AuthoredSpec>('./fixtures/references/*/card/spec.json', {
   import: 'default',
   eager: true,
 });
@@ -278,7 +284,10 @@ for (const { type } of examples) {
       const style = document.createElement('style');
       style.textContent = base + `ki-scene-${type} { --ki-scene-font-body: "Instrument Sans"; }`;
       document.body.append(style);
-      const scene = await mountCodeAi(spec);
+      const scene = await mountCodeAi({
+        ...spec,
+        data: { ...spec.data, ...profile.packageData },
+      });
       scene.setAttribute('locale', profile.locale);
       scene.motion = 'full';
       for (const [index, time] of profile.times.entries()) {

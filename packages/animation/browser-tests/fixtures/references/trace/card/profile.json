@@ -3,5 +3,25 @@
   "times": [1.799, 3.999, 5.999, 7.999, 9.8],
   "requiredParts": ["code", "cur", "lc0", "lc1", "lc2", "lc3", "lc4", "vh", "vt", "vp", "out"],
   "bodyFont": "Instrument Sans",
-  "bodyFontFile": "InstrumentSansVariable.woff2"
+  "bodyFontFile": "InstrumentSansVariable.woff2",
+  "packageData": {
+    "snapshots": [
+      {
+        "line": 0,
+        "values": ["0", ""]
+      },
+      {
+        "line": 2,
+        "values": ["5", "5"]
+      },
+      {
+        "line": 2,
+        "values": ["15", "10"]
+      },
+      {
+        "line": 2,
+        "values": ["35", "20"]
+      }
+    ]
+  }
 }
