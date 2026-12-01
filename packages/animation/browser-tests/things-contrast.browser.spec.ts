@@ -1,14 +1,14 @@
 import { afterEach, beforeAll, expect, it } from 'vitest';
 
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only contrast meter.
 import { paintContrast } from '../../elements/browser-tests/contracts.js';
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only token assets.
 import base from '../../tokens/dist/css/tokens.css?raw';
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only token assets.
 import core from '../../tokens/dist/css/core.css?raw';
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only token assets.
 import material3 from '../../tokens/dist/css/tokens.material3.css?raw';
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only token assets.
 import sceneCss from '../../tokens/dist/css/ki-scene.css?raw';
 import { defineCustomElements } from '../loader/index.js';
 import { mountThings, sceneStage, type ThingsInput, type ThingsTag } from './things-fixture.js';

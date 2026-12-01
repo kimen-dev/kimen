@@ -1,11 +1,11 @@
 import { afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only paint comparator.
 import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only accessibility harness.
 import { expectAccessible } from '../../elements/browser-tests/axe.js';
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only token assets.
 import tokens from '../../tokens/dist/css/tokens.css?raw';
 import { caption, changed } from './fixture.js';
 
