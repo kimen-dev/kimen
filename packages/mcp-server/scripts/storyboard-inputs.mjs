@@ -1,5 +1,5 @@
 /* eslint-disable @nx/enforce-module-boundaries -- Workspace-only compiler inputs for the bundled binary. */
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 
 import { buildThemeTokenDefaults, splitTopLevel } from '../../../scripts/lib/css-token-surface.mjs';
 import { sceneSchedule } from '../../animation/dist/contracts/scene-definition.js';
@@ -7,29 +7,42 @@ import { sceneIssueText, validateScene } from '../../animation/dist/contracts/sc
 
 const animation = new URL('../../animation/', import.meta.url);
 
-async function sceneInputs() {
-  const inventory = JSON.parse(
-    await readFile(new URL('generated/scene-descriptors.json', animation), 'utf8'),
-  );
-  const examples = {};
-  const imports = [];
-  const renderers = [];
-  for (const { descriptor, tag, optIn } of inventory) {
-    if (!optIn) continue;
-    const { id } = descriptor;
-    const galleryFile = new URL(`src/components/${tag}/gallery.ts`, animation);
-    const { default: gallery } = await import(galleryFile.href);
-    const json = /<script type="application\/json">([\s\S]*?)<\/script>/u.exec(gallery.html)?.[1];
-    if (!json) throw new Error(`Missing gallery scene spec for ${id}.`);
+async function authoringExample(root, descriptor) {
+  const { id } = descriptor;
+  const directory = new URL(`browser-tests/fixtures/references/${id}/`, root);
+  const entries = await readdir(directory, { withFileTypes: true });
+  const cases = entries
+    .filter((entry) => entry.isDirectory())
+    .map(({ name }) => name)
+    .sort();
+  const invalid = [];
+  for (const name of cases) {
+    const json = await readFile(new URL(`${name}/spec.json`, directory), 'utf8').catch((error) => {
+      if (error.code !== 'ENOENT') throw error;
+      return undefined;
+    });
+    if (json === undefined) continue;
     const { data } = JSON.parse(json);
     const schedule = sceneSchedule(descriptor, data);
     const spec = { type: id, data, say: schedule.steps.map(([, say]) => say) };
     const checked = validateScene(descriptor, spec);
-    if (!checked.ok)
-      throw new Error(
-        `Invalid gallery example for ${id}: ${checked.issues.map(sceneIssueText).join('; ')}`,
-      );
-    examples[id] = spec;
+    if (checked.ok) return checked.value;
+    invalid.push(`${name}: ${checked.issues.map(sceneIssueText).join('; ')}`);
+  }
+  throw new Error(`Missing valid JSON authoring example for ${id}. ${invalid.join(' ')}`);
+}
+
+async function sceneInputs(root) {
+  const inventory = JSON.parse(
+    await readFile(new URL('generated/scene-descriptors.json', root), 'utf8'),
+  );
+  const examples = {};
+  const imports = [];
+  const renderers = [];
+  for (const { descriptor, optIn } of inventory) {
+    if (!optIn) continue;
+    const { id } = descriptor;
+    examples[id] = await authoringExample(root, descriptor);
     const binding = `scene${renderers.length}`;
     imports.push(
       `import { definition as ${binding} } from '../../../animation/src/scenes/${id}.js';`,
@@ -82,9 +95,9 @@ async function sceneThemes() {
   );
 }
 
-export async function storyboardModuleSource() {
+export async function storyboardModuleSource(root = animation) {
   const [{ imports, renderers, examples }, themes] = await Promise.all([
-    sceneInputs(),
+    sceneInputs(root),
     sceneThemes(),
   ]);
   return [
