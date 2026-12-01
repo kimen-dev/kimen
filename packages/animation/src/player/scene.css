@@ -294,8 +294,14 @@
     forced-color-adjust: none;
   }
 
-  .steps button:is(:hover, :active, [data-ki-pressed]) {
+  .steps button:is(:active, [data-ki-pressed]) {
     background-color: Canvas;
+  }
+
+  @media (hover: hover) {
+    .steps button:hover {
+      background-color: Canvas;
+    }
   }
 
   .timeline {
