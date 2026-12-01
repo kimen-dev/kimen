@@ -257,3 +257,20 @@ describe('contracts under user-controlled layout', () => {
     expect(introduced).toEqual([]);
   });
 });
+
+it.runIf(navigator.userAgent.includes('Chrome/'))(
+  'verifies Process indices when axe flags short SVG text',
+  async () => {
+    applyCombination(defaultCombination);
+    const wrapper = await mountGallery('ki-scene-process');
+    await expectAccessible(wrapper);
+
+    const stage = wrapper
+      .querySelector('ki-scene-process')
+      ?.shadowRoot?.querySelector('svg[part="stage"]');
+    const index = stage?.querySelector<SVGTextElement>('text[part="n0"]');
+    if (!stage || !index) throw new Error('Missing Process stage or first index');
+    index.style.fill = getComputedStyle(stage).backgroundColor;
+    await expect(expectAccessible(wrapper)).rejects.toThrow(/color-contrast/u);
+  },
+);

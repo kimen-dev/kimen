@@ -192,7 +192,9 @@ function hasVerifiedSvgTextContrast(element: Element | undefined): boolean {
   const diagramLabel =
     root.host.localName === 'ki-diagram' &&
     element.matches('svg[part="diagram"] :is(.node-label, .edge-label)');
-  if (!plotLabel && !diagramLabel) return false;
+  const processLabel =
+    root.host.localName === 'ki-scene-process' && element.matches('svg[part="stage"] text');
+  if (!plotLabel && !diagramLabel && !processLabel) return false;
   // Axe cannot infer the background of SVG text or judge single-character
   // ticks. Cell labels use the chart surface as a halo over the cell fill.
   const { ratio, required } = svgTextMeasurement(element);
