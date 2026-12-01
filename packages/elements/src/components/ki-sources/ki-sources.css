@@ -156,7 +156,7 @@ slot:not([name]) {
     );
   }
 
-  a[part="source"]:hover {
+  [part="source"]:where(a, .authored):hover {
     background-color: var(--ki-source-card-hover-bg);
     color: var(--ki-source-card-hover-fg);
   }
