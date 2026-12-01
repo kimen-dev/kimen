@@ -170,7 +170,7 @@ function lowerChartShape(shape: ChartShape, optional = false): Record<string, un
     );
   }
   return nullable(
-    shape.type === 'array' ? { ...shape, items: lowerChartShape(shape.items) } : { ...shape },
+    shape.type === 'array' ? { ...shape, items: lowerChartShape(shape.items) } : shape,
     optional,
   );
 }
@@ -180,7 +180,7 @@ function structuredPropSchema(
   strict: boolean,
 ): Record<string, unknown> {
   const shape = chartPropSchema(kind);
-  if (!strict) return { ...shape };
+  if (!strict) return shape;
   // Strict tools cannot declare record keys that come from the dataset.
   // The runtime guard validates those records after decoding their JSON text.
   if (kind === 'chart-statuses') {
@@ -269,7 +269,7 @@ function chartProps(entry: CatalogEntry, strict: boolean): Record<string, unknow
             ? structuredPropSchema(profile, strict)
             : strict
               ? lowerChartShape(chartPlotProfile(profile))
-              : { ...chartPlotProfile(profile) };
+              : chartPlotProfile(profile);
         properties[name] = nullable(shape, strict && !Object.hasOwn(plot.required, name));
       }
       const required = [
@@ -475,8 +475,6 @@ function openAiLimitIssues(
   definitions: Record<string, unknown>,
 ): readonly EmitterIssue[] {
   const tally = tallyDocument(artifact);
-  // Use the same meter per component and metric for the reported contributor.
-  const perEntry = entries.map(([tag]) => ({ tag, ...tallyDocument(definitions[tag]) }));
   const issues: EmitterIssue[] = [];
   const report = (message: string, value: string) =>
     issues.push({
@@ -487,9 +485,11 @@ function openAiLimitIssues(
     });
   for (const [tag, entry] of entries) {
     for (const [name, constraint] of Object.entries(entry.props)) {
-      const values = constraint.type === 'enum' ? (constraint.values ?? []) : [];
+      const values = constraint.values;
+      if (constraint.type !== 'enum' || !values || values.length <= OPENAI_LARGE_ENUM.values)
+        continue;
       const chars = values.reduce((sum, value) => sum + value.length, 0);
-      if (values.length > OPENAI_LARGE_ENUM.values && chars > OPENAI_LARGE_ENUM.chars) {
+      if (chars > OPENAI_LARGE_ENUM.chars) {
         report(
           `large-enum limit of ${String(OPENAI_LARGE_ENUM.chars)} characters exceeded by "${tag}" prop "${name}" (${String(values.length)} values, ${String(chars)} characters) — shorten the enum or derive a component subset`,
           tag,
@@ -497,17 +497,19 @@ function openAiLimitIssues(
       }
     }
   }
+  let perEntry: (LimitTally & { tag: string })[] | undefined;
   for (const limit of Object.keys(OPENAI_LIMITS) as (keyof LimitTally)[]) {
     const total = tally[limit];
-    if (total > OPENAI_LIMITS[limit]) {
-      const { tag: worstTag } = perEntry.reduce((max, entry) =>
-        entry[limit] > max[limit] ? entry : max,
-      );
-      report(
-        `${limit} limit of ${String(OPENAI_LIMITS[limit])} exceeded (${String(total)}); largest contributor is "${worstTag}" — derive a component subset instead`,
-        worstTag,
-      );
-    }
+    if (total <= OPENAI_LIMITS[limit]) continue;
+    // Only a limit error needs a second walk to identify the largest contributor.
+    perEntry ??= entries.map(([tag]) => ({ tag, ...tallyDocument(definitions[tag]) }));
+    const { tag: worstTag } = perEntry.reduce((max, entry) =>
+      entry[limit] > max[limit] ? entry : max,
+    );
+    report(
+      `${limit} limit of ${String(OPENAI_LIMITS[limit])} exceeded (${String(total)}); largest contributor is "${worstTag}" — derive a component subset instead`,
+      worstTag,
+    );
   }
   return issues;
 }
