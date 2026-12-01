@@ -1,4 +1,4 @@
-import type { MeasureText } from './metrics.js';
+import type { MeasureText, TextMetrics } from './metrics.js';
 import type { BoxOptions, LineOptions, PositionOptions, Stage, TextOptions } from './stage.js';
 
 export type LayoutBox = BoxOptions & { surface?: 'node-muted' };
@@ -40,3 +40,15 @@ export const layout = {
     stage.callout(options);
   },
 };
+
+/** Reduce a single line to fit both authored bounds while retaining all glyphs. */
+export function measureToFit(
+  text: string,
+  size: number,
+  width: number,
+  height: number,
+  measure: (text: string, fontSize: number) => TextMetrics,
+): number {
+  const metrics = measure(text, size);
+  return size * Math.min(1, width / metrics.width, height / metrics.lineHeight);
+}

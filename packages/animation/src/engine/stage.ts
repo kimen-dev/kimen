@@ -5,8 +5,15 @@ import {
   type Step,
 } from '../contracts/scene-definition.js';
 import { evaluateFrame, type Operation } from './frame.js';
-import type { LayoutBox, LayoutLine, LayoutMeasure, LayoutRect, LayoutText } from './layout.js';
-import { fitText, type MeasureText, measureToFit } from './metrics.js';
+import {
+  type LayoutBox,
+  type LayoutLine,
+  type LayoutMeasure,
+  type LayoutRect,
+  type LayoutText,
+  measureToFit,
+} from './layout.js';
+import { fitText, type MeasureText } from './metrics.js';
 
 const namespace = 'http://www.w3.org/2000/svg';
 const cameraId = '$camera';

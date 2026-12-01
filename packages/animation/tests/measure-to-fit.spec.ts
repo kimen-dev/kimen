@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 
-import { measureToFit } from '../src/engine/metrics.js';
+import { measureToFit } from '../src/engine/layout.js';
 
 it('fits a complete line against both bounds without enlarging short text', () => {
   const size = (width: number, height: number) =>

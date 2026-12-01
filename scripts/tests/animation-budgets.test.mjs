@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 
 import { animationDeliveryBudget } from '../../packages/animation/scripts/scene-budgets.mjs';
+import { reachablePaths } from '../lib/package-contents.mjs';
 
 const base = { raw: 100, gzip: 50, brotli: 40 };
 const catalogScene = {
@@ -80,4 +81,17 @@ test('the compiled player shares one copy of the scene stylesheet across its tag
     'utf8',
   );
   assert.equal(player.match(/--ki-scene-font-body/gu)?.length, 1);
+});
+
+test('the published engine reaches its internal layout module', () => {
+  const root = new URL('../../packages/animation/', import.meta.url);
+  const bytes = (path) => readFileSync(new URL(path, root));
+  const engineDirectory = new URL('dist/engine', root);
+  const paths = [
+    'dist/index.js',
+    ...readdirSync(engineDirectory).map((name) => `dist/engine/${name}`),
+  ];
+  const files = new Map(paths.map((path) => [path, bytes(path)]));
+  const manifest = JSON.parse(bytes('package.json').toString('utf8'));
+  assert.ok(reachablePaths(files, manifest, []).has('dist/engine/layout.js'));
 });
