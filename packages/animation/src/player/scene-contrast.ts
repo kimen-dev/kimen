@@ -1,4 +1,5 @@
 import type { PaintRole } from '../engine/stage.js';
+import { sceneMoreContrast } from './scene-theme.js';
 
 type Paint = readonly [number, number, number, number];
 
@@ -43,7 +44,10 @@ function floor(front: Paint, fill: Paint, scene: Paint, minimum: number): number
 }
 
 /** Resolve the actual painted foreground and backing colors of a dimmed part. */
-export function sceneContrastLimit(svg: SVGSVGElement) {
+export function sceneContrastLimit(
+  svg: SVGSVGElement,
+  moreContrast = () => sceneMoreContrast(svg),
+) {
   const canvas = svg.ownerDocument.createElement('canvas');
   canvas.width = 1;
   canvas.height = 1;
@@ -90,12 +94,21 @@ export function sceneContrastLimit(svg: SVGSVGElement) {
     };
     if (texts.length) {
       const fill = shape ? win.getComputedStyle(shape).fill : 'none';
-      return Math.max(...texts.map((text) => limit(win.getComputedStyle(text).fill, fill, 4.5)));
+      const enhanced = moreContrast();
+      return Math.max(
+        ...texts.map((text) => {
+          const color = win.getComputedStyle(text).fill;
+          const [red, green, blue] = resolve(color);
+          const neutral = Math.max(red, green, blue) - Math.min(red, green, blue) <= 0.075;
+          return limit(color, fill, enhanced && neutral ? 7 : 4.5);
+        }),
+      );
     }
     const graphic = element.querySelector('circle, path, rect, polygon');
     const painted = graphic ? win.getComputedStyle(graphic) : style;
+    const minimum = moreContrast() ? 4.5 : 3;
     return role === 'connector'
-      ? limit(painted.stroke, 'none', 3)
-      : Math.max(limit(painted.fill, 'none', 3), limit(painted.stroke, 'none', 3));
+      ? limit(painted.stroke, 'none', minimum)
+      : Math.max(limit(painted.fill, 'none', minimum), limit(painted.stroke, 'none', minimum));
   };
 }

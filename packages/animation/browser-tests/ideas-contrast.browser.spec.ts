@@ -14,15 +14,16 @@ import ladderInput from './fixtures/references/ladder/three-rungs/spec.json';
 import mythInput from './fixtures/references/myth-fact/two-lines/spec.json';
 import questionInput from './fixtures/references/question-answer/two-lines/spec.json';
 import termInput from './fixtures/references/term/three-examples/spec.json';
+import { changed } from './fixture.js';
 import { mountIdea, stageSvg, stylesheet, visibleOpacity } from './ideas-fixture.js';
 
-// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
+ 
 import base from '../../tokens/dist/css/tokens.css?raw';
-// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
+ 
 import core from '../../tokens/dist/css/core.css?raw';
-// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
+ 
 import material3 from '../../tokens/dist/css/tokens.material3.css?raw';
-// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
+ 
 import sceneCss from '../../tokens/dist/css/ki-scene.css?raw';
 
 const scenes = [
@@ -147,3 +148,37 @@ for (const [install, css] of [
     }
   }
 }
+
+it('repaints a paused dimmed claim on live scheme and contrast changes', async () => {
+  stylesheet(base);
+  const scope = document.createElement('section');
+  scope.setAttribute('data-ki-theme', 'onmars');
+  scope.setAttribute('data-ki-color-scheme', 'dark');
+  document.body.append(scope);
+  const scene = await mountIdea(mythInput, 'reduced', scope);
+  await scene.goToStep(1);
+  const svg = stageSvg(scene);
+  const claim = () => {
+    const node = svg.querySelector('[part="m1"] text');
+    if (!node) throw new Error('Missing dimmed claim');
+    const backdrop = getComputedStyle(svg).backgroundColor;
+    const alpha = visibleOpacity(node, svg);
+    const a = luminance(getComputedStyle(node).fill, backdrop, 'none', alpha);
+    const b = luminance('none', backdrop, 'none', 1);
+    return { alpha, ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) };
+  };
+
+  const dark = claim();
+  expect(dark.alpha).toBeLessThan(1);
+  expect(dark.ratio).toBeGreaterThanOrEqual(4.5);
+
+  scope.setAttribute('data-ki-color-scheme', 'light');
+  await changed(() => claim().alpha !== dark.alpha);
+  const light = claim();
+  expect(light.ratio).toBeGreaterThanOrEqual(4.5);
+
+  scope.setAttribute('data-ki-contrast', 'more');
+  await changed(() => claim().ratio >= 7);
+  expect(claim().alpha).toBeGreaterThan(light.alpha);
+  expect(scene.shadowRoot?.querySelector('[part="caption"]')?.textContent).toBe(mythInput.say[1]);
+});

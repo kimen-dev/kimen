@@ -4,7 +4,13 @@ import { type SceneDefinition, Stage } from '../engine/stage.js';
 import { PlayerClock, playbackTiming, stepEnd } from './player-clock.js';
 import { sceneContrastLimit } from './scene-contrast.js';
 import { sceneLoop } from './scene-loop.js';
-import { sceneEase, sceneLocale, textMeasurer, watchSceneTheme } from './scene-theme.js';
+import {
+  sceneEase,
+  sceneLocale,
+  sceneMoreContrast,
+  textMeasurer,
+  watchSceneTheme,
+} from './scene-theme.js';
 
 const namespace = 'http://www.w3.org/2000/svg';
 
@@ -75,6 +81,7 @@ export class ScenePlayer<Data> {
   #unwatch: (() => void) | undefined;
   #fontListener: (() => void) | undefined;
   #themeDirty = true;
+  #moreContrast = false;
   #specDirty = true;
   #fontDirty = true;
   #controlsDirty = true;
@@ -322,6 +329,10 @@ export class ScenePlayer<Data> {
     if (!view || data === undefined || !schedule || !clock) return;
     const win = this.host.ownerDocument.defaultView;
     if (!win) return;
+    if (this.#themeDirty) {
+      this.#moreContrast = sceneMoreContrast(this.host);
+      this.#paintKey = '';
+    }
     const computed = win.getComputedStyle(this.host);
     const setting = (token: string, semantic = '') =>
       computed.getPropertyValue(`--ki-scene-${token}`).trim() ||
@@ -389,7 +400,7 @@ export class ScenePlayer<Data> {
         radiusScale,
         rise,
         dim,
-        contrastLimit: sceneContrastLimit(view.svg),
+        contrastLimit: sceneContrastLimit(view.svg, () => this.#moreContrast),
         labelSize,
         detailSize,
         labelWeight,

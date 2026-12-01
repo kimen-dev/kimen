@@ -31,6 +31,13 @@ function* ancestors(host: Element): Generator<Element> {
   }
 }
 
+export function sceneMoreContrast(host: Element): boolean {
+  for (const ancestor of ancestors(host)) {
+    if (ancestor.getAttribute('data-ki-contrast') === 'more') return true;
+  }
+  return host.ownerDocument.defaultView?.matchMedia('(prefers-contrast: more)').matches ?? false;
+}
+
 export function watchSceneTheme(host: HTMLElement, refresh: () => void): () => void {
   const observer = new MutationObserver(refresh);
   const elements = [...ancestors(host)];
