@@ -67,8 +67,9 @@ function checkPaint(actual: Shape['paint'], expected: Shape['paint'], context: s
       const channels = got.slice(11, -1).split(' ').map(Number);
       const target = value.slice(11, -1).split(' ').map(Number);
       expect(channels, label).toHaveLength(target.length);
-      channels.forEach((v, i) => { expect(Math.abs(v - (target[i] ?? NaN)), label).toBeLessThanOrEqual(0.00101); },
-      );
+      channels.forEach((v, i) => {
+        expect(Math.abs(v - (target[i] ?? NaN)), label).toBeLessThanOrEqual(0.00101);
+      });
     } else {
       expect(got, label).toBe(value);
     }

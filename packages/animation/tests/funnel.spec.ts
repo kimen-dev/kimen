@@ -40,6 +40,10 @@ it.each([2, 4, 6])('S26 paints deterministic step ends with %i items', (count) =
   expect(ys).toEqual(
     count === 2 ? [50, 120] : count === 4 ? [50, 120, 190, 260] : [50, 102, 154, 206, 258, 310],
   );
+  if (count === 6) {
+    // The latest transition has the largest absolute drop in this input.
+    expect(end.find('loss')?.attributes.get('d')).toBe('M624 272H632V324H624');
+  }
 
   const starts = [...scene.starts, scene.duration];
   for (const [index, time] of scene.starts.entries()) {
