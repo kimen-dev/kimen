@@ -6,6 +6,8 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser harness.
 import { expectAccessible } from '../../elements/browser-tests/axe.js';
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser harness.
+import { alphaOf, paintContrast } from '../../elements/browser-tests/contracts.js';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import base from '../../tokens/dist/css/tokens.css?raw';
 import { defineCustomElement, type KiExplainer } from '../dist/components/ki-explainer.js';
@@ -179,7 +181,40 @@ it('S3 S4 advances with Space, keeps focus and announces the numbered scene', as
   expect(stages(host).map((svg) => scenePaintRecords(svg))).toEqual(
     await playbackPaint(release, [2.199]),
   );
-  await expectAccessible(main);
+  const [stage] = stages(host);
+  if (!stage) throw new Error('Missing settled Process stage');
+  const texts = [...stage.querySelectorAll('text')];
+  expect(texts.map(({ textContent }) => textContent)).toEqual(['Review', '1', 'Release', '2']);
+  const stagePaint = getComputedStyle(stage);
+  const surface = stagePaint.backgroundColor;
+  expect(alphaOf(surface)).toBe(1);
+  expect(stagePaint.opacity).toBe('1');
+  expect(stagePaint.backgroundImage).toBe('none');
+  const measuredSvgText = new Map<SVGTextElement, number>();
+  for (const text of texts) {
+    const box = text.parentElement?.querySelector(':scope > rect');
+    const ink = getComputedStyle(text);
+    const panel = box ? getComputedStyle(box) : undefined;
+    const ground = panel?.fill ?? surface;
+    // The Process card places labels inside their nodes and numerals on the
+    // stage. The Explainer card keeps that paint and spec 264 requires 4.5:1
+    // on held text. Measure the foreground SVG fill against its own backing.
+    for (let layer: Element | null = text; layer && layer !== stage; layer = layer.parentElement) {
+      expect(getComputedStyle(layer).opacity).toBe('1');
+    }
+    expect(ink.fillOpacity).toBe('1');
+    if (panel) {
+      expect(panel.opacity).toBe('1');
+      expect(panel.fillOpacity).toBe('1');
+    }
+    expect(alphaOf(ground)).toBe(1);
+    const ratio = paintContrast(ink.fill, ground);
+    expect(ratio, text.textContent).toBeGreaterThanOrEqual(4.5);
+    measuredSvgText.set(text, ratio);
+  }
+  // Axe reports short numerals or an unresolved SVG backing. The audit
+  // accepts those findings only for the corresponding measured text nodes.
+  await expectAccessible(main, { measuredSvgText });
 });
 
 it('S6 inherits scene surface paint and respects the scene part API', async () => {

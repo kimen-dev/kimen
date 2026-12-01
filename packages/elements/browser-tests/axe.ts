@@ -150,6 +150,8 @@ interface IncompleteDetail {
   allowed: boolean;
 }
 
+type MeasuredSvgText = ReadonlyMap<SVGTextElement, number>;
+
 function hasVerifiedMenuPopup(control: HTMLElement | undefined): boolean {
   if (
     !control?.matches('button, [role="button"]') ||
@@ -180,8 +182,13 @@ function hasVerifiedMenuPopup(control: HTMLElement | undefined): boolean {
   );
 }
 
-function hasVerifiedSvgTextContrast(element: Element | undefined): boolean {
+function hasVerifiedSvgTextContrast(
+  element: Element | undefined,
+  measuredSvgText?: MeasuredSvgText,
+): boolean {
   if (!(element instanceof SVGTextElement)) return false;
+  const measured = measuredSvgText?.get(element);
+  if (measured !== undefined) return Number.isFinite(measured) && measured >= 4.5;
   const root = element.getRootNode();
   if (!(root instanceof ShadowRoot)) return false;
   const plotLabel =
@@ -229,7 +236,7 @@ function isNamedArtifactPreview(frame: HTMLElement | undefined): boolean {
   );
 }
 
-function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
+function detailsOf(results: axe.AxeResults, measuredSvgText?: MeasuredSvgText): IncompleteDetail[] {
   return results.incomplete.flatMap((finding) =>
     finding.nodes.flatMap((node) =>
       [...node.any, ...node.all, ...node.none].map((check) => {
@@ -245,7 +252,7 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
           (key === 'aria-valid-attr-value/controlsWithinPopup' &&
             hasVerifiedMenuPopup(node.element)) ||
           ((key === 'color-contrast/imgNode' || key === 'color-contrast/shortTextContent') &&
-            hasVerifiedSvgTextContrast(node.element)) ||
+            hasVerifiedSvgTextContrast(node.element, measuredSvgText)) ||
           (key === 'color-contrast/nonBmp' && hasVerifiedKeycapContrast(node.element)) ||
           (key === 'frame-tested/unspecified' && isNamedArtifactPreview(node.element));
         return { key, target: String(node.target), allowed: verified || key in UNDECIDABLE };
@@ -375,7 +382,11 @@ export function userAgentControls(root: ParentNode): Element[] {
 
 export async function expectAccessible(
   context: Parameters<typeof axe.run>[0] = document.body,
-  options: { keepPointer?: boolean } = {},
+  options: {
+    keepPointer?: boolean;
+    /** Painted contrast ratios for individual SVG text nodes axe cannot measure. */
+    measuredSvgText?: MeasuredSvgText;
+  } = {},
 ): Promise<void> {
   if (options.keepPointer !== true) {
     await parkPointer();
@@ -384,7 +395,7 @@ export async function expectAccessible(
   const results = await axe.run(context, { elementRef: true });
   expect(results.violations).toEqual([]);
 
-  const untriaged = detailsOf(results).filter((detail) => !detail.allowed);
+  const untriaged = detailsOf(results, options.measuredSvgText).filter((detail) => !detail.allowed);
   expect(
     untriaged,
     `Unverified axe findings: ${untriaged
