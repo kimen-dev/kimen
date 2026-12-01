@@ -558,9 +558,11 @@ export class KiDialog {
   }
 
   private assistFocusEntry(): void {
-    if (!this.dialog) {
+    const dialog = this.dialog;
+    if (!dialog) {
       return;
     }
+    const nativeEntry = activeElementThroughShadow(dialog.ownerDocument);
 
     // Native showModal() focuses the dialog surface when it cannot find a
     // focusable in its flat-tree traversal — which happens for slotted actions
@@ -576,8 +578,13 @@ export class KiDialog {
     // retry frame lost that race deterministically; the run keeps correcting
     // until the target actually holds focus or the budget ends.
     const apply = (allowInternalFallback = false): boolean => {
-      const dialog = this.dialog;
-      if (!dialog?.open) {
+      if (!dialog.open) {
+        return true;
+      }
+      // An application or keyboard gesture may already have focused a child
+      // while the default entry target was still rendering.
+      const active = activeElementThroughShadow(dialog.ownerDocument);
+      if (active !== nativeEntry && active !== dialog && dialog.matches(':focus-within')) {
         return true;
       }
       const fullscreen = dialog.hasAttribute('data-fullscreen');
@@ -589,7 +596,6 @@ export class KiDialog {
         if (allowInternalFallback) focusThroughShadow(fallback);
         return allowInternalFallback;
       }
-      const active = activeElementThroughShadow(dialog.ownerDocument);
       if (!target) {
         // Nested shadow controls can hold focus without appearing among the
         // dialog's light-DOM focus targets.

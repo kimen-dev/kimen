@@ -636,6 +636,7 @@ it('keeps the compact artifact open and within keyboard reach on a full version 
   const next = ui().getByRole('button', { name: 'Next version' });
   await expect.element(next).toBeEnabled();
   (next.element() as HTMLElement).focus();
+  await expectFocused(next);
   await userEvent.keyboard('{Enter}');
   await expect
     .poll(host.actions)
@@ -649,6 +650,7 @@ it('keeps the compact artifact open and within keyboard reach on a full version 
   });
   await expect.element(dialog).toBeVisible();
   await expect.poll(visiblePreview).toBe('Updated analysis');
+  await expect.element(next).toBeDisabled();
   await expectFocused(ui().getByRole('button', { name: 'Previous version' }));
   await userEvent.keyboard('{Escape}');
   await expect.element(dialog).not.toBeInTheDocument();
