@@ -5,12 +5,20 @@ const binary = 'dist/kimen-mcp.mjs';
 export const mcpFixtureFields = {
   license: 'Apache-2.0',
   bin: { 'kimen-mcp': `./${binary}` },
-  files: [binary, 'COMPAT.md', 'NOTICE'],
+  files: [binary, 'dist/animation', 'COMPAT.md', 'NOTICE'],
+  peerDependencies: { 'playwright-core': '1.65.1' },
+  peerDependenciesMeta: { 'playwright-core': { optional: true } },
   devDependencies: { '@kimen/catalog': 'workspace:*' },
 };
 
 export async function writeMcpFixtureFiles(directory, version, bundledPackages = []) {
-  await mkdir(join(directory, 'dist'), { recursive: true });
+  const animation = join(directory, 'dist/animation');
+  await mkdir(animation, { recursive: true });
+  await Promise.all(
+    ['job.js', 'render.js', 'custom.js'].map((file) =>
+      writeFile(join(animation, file), 'export {};\n'),
+    ),
+  );
   await writeFile(join(directory, 'COMPAT.md'), 'Compatibility fixture\n');
   await writeFile(join(directory, 'README.md'), 'MCP server fixture\n');
   await writeFile(
@@ -42,6 +50,9 @@ for await (const line of createInterface({ input: process.stdin })) {
         'kimen_render_spec',
         'kimen_surface_action',
         'kimen_validate_spec',
+        'render_storyboard',
+        'render_video',
+        'validate_custom_scene',
       ].map((name) => ({ name })),
     };
   }

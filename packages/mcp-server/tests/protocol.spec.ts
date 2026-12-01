@@ -57,6 +57,9 @@ describe('Kimen MCP server: protocol eras (038 S18, S19)', () => {
           'kimen_render_spec',
           'kimen_surface_action',
           'kimen_validate_spec',
+          'render_storyboard',
+          'render_video',
+          'validate_custom_scene',
         ]);
         // The MCP Apps metadata reaches clients of both eras unchanged.
         expect(tools.find((tool) => tool.name === 'kimen_render_spec')?._meta).toEqual({

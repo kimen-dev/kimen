@@ -67,7 +67,21 @@ export const packageContentRules = Object.freeze({
   '@kimen/mcp-server': Object.freeze({
     mapsEveryModule: false,
     unmappedModules: Object.freeze([]),
-    assets: Object.freeze(['COMPAT.md']),
+    assets: Object.freeze([
+      'COMPAT.md',
+      // These resources are loaded from the packaged directory on tool calls.
+      'dist/animation/job.js',
+      'dist/animation/render.js',
+      'dist/animation/custom.js',
+      'dist/animation/styles/tokens.css',
+      'dist/animation/styles/material3.css',
+      'dist/animation/styles/onmars-fonts.css',
+      'dist/animation/styles/material3-fonts.css',
+      'dist/animation/fonts/InstrumentSansVariable.woff2',
+      'dist/animation/fonts/InstrumentSans-OFL.txt',
+      'dist/animation/fonts/NewsreaderOnmars.woff2',
+      'dist/animation/fonts/Newsreader-OFL.txt',
+    ]),
     // Shared shadow styles bring this to 620,785 / 3,173,747 B, with
     // 3% packed and 0.1% unpacked headroom.
     // The 0.6.0 batch measures +19,407 B packed and -12,491 B unpacked.

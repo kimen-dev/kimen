@@ -1,23 +1,14 @@
 # @kimen/mcp-server
 
-The Kimen MCP server (spec 038): one stdio binary, `kimen-mcp`, through which
-an agent — Claude Code, Claude Desktop or any MCP client — can do three
-things with Kimen:
+The Kimen MCP server provides the `kimen-mcp` stdio binary. Agents can
+browse the catalog, validate UI specs, and render them as MCP Apps.
+Kimen Animation tools export explanations and validate custom scene modules.
 
-1. **Learn the catalog.** It lists the components and describes one
-   component's props, slots, events, design tokens and parts. Everything is
-   read from the generated artifacts: the catalog of `@kimen/catalog` and the
-   committed component manifest. No component is named in the server's
-   source, so a component added to the catalog appears after a rebuild.
-2. **Validate a UI spec.** The server judges the spec as the guarded renderer
-   would and reports every defect with its code, location and offending
-   value, so a model can fix the spec and validate again.
-3. **Render it.** In an MCP Apps host the spec appears as real Kimen
-   components, inside the self-contained `ui://` surface of
-   [`@kimen/adapter-mcp-apps`](https://github.com/kimen-dev/kimen/blob/main/packages/adapter-mcp-apps/README.md),
-   whose only render path is the guarded renderer. Any other host shows a
-   plain-text outline of the same spec. The server itself never paints and
-   never produces HTML.
+The catalog and component descriptions come from the generated
+`@kimen/catalog` and component manifest. An MCP Apps host renders an
+accepted UI spec in the guarded
+[`@kimen/adapter-mcp-apps`](https://github.com/kimen-dev/kimen/blob/main/packages/adapter-mcp-apps/README.md)
+surface. Other clients receive a plain-text outline and static charts.
 
 The exact MCP and MCP Apps revisions it serves are in [`COMPAT.md`](./COMPAT.md).
 
@@ -64,11 +55,10 @@ Codex, Antigravity, OpenCode, Gemini CLI, VS Code and Cursor take the same
 command in their own config formats: see
 [Connect your agent](https://kimen.dev/docs/guides/connect-agents/).
 
-`--permission` with read access to the binary alone is optional, and
-recommended: the binary embeds everything it serves, so Node's permission
-model can deny it every other file, child processes and — from Node 25 on —
-the network, and it keeps working (the end-to-end suite runs it that way).
-The binary takes no arguments.
+`--permission` with read access to the binary alone serves the catalog and
+MCP Apps tools. Animation loads the shipped export assets on demand. The
+browser-backed tools also need to launch a browser process, and file exports
+need write access to the job directory. The binary takes no arguments.
 
 ## Tools
 
@@ -107,9 +97,10 @@ the surface document is `ui://kimen/surface`.
 - **Plain-text fallback.** The text outline sits in a code fence no spec
   string can close, so a host that renders tool text as Markdown still shows
   it as text.
-- **No dependencies at run time.** One ESM file bundles the server, the MCP
+- **Standalone catalog and Apps.** One ESM file bundles those tools, the MCP
   SDK (`@modelcontextprotocol/server@2.4.0`), the catalog and the surface
-  document. A fresh build is byte-identical to the shipped file.
+  document. Animation code and assets load on demand from the same package.
+  A fresh build is byte-identical to the shipped files.
 
 ## When to use
 
@@ -120,3 +111,74 @@ use
 [`@kimen/adapter-mcp-apps`](https://github.com/kimen-dev/kimen/blob/main/packages/adapter-mcp-apps/README.md)
 directly. If you control the rendering page, use
 [`@kimen/catalog`](https://github.com/kimen-dev/kimen/blob/main/packages/catalog/README.md).
+
+## Animation export
+
+Install the server and its optional browser peer in the same Node installation.
+
+```sh
+npm install @kimen/mcp-server playwright-core@1.65.1
+export KIMEN_CHROMIUM_PATH=/path/to/chromium-or-chrome
+npx --no-install kimen-mcp
+```
+
+Kimen uses an installed Chromium or Google Chrome executable. When
+`KIMEN_CHROMIUM_PATH` is unset, it checks standard install locations, PATH and
+the browser cache visible to Playwright. The browser needs to support
+headless operation with its sandbox enabled. Startup, catalog queries,
+MCP Apps and SVG storyboards work without the browser peer.
+
+Each export accepts `spec` as a JSON object or serialized JSON.
+
+- A scene uses `{ type, data, say }`, with one narration line per authored step.
+  An optional `locale` sets the language for number and text formatting.
+- An explainer uses `{ title, locale?, frame?, scenes }`. A scene can override
+  the explainer locale and use `transition: "cut"` (default) or
+  `transition: "fade"` on entry. The outgoing scene holds at its final frame,
+  then a fade blends to the incoming opening using `--ki-scene-transition`.
+  The next narration starts with the incoming scene's clock.
+
+| Tool | Options | Result |
+| --- | --- | --- |
+| `render_video` | `spec`, `frame`, `size`, `theme`, `scheme`, `outputDir` | Absolute paths under `files.webm`, `files.srt` and, with usable H.264 WebCodecs, `files.mp4`. Also returns `srt`, `frameCount`, `frame`, `size` and an `mp4Unavailable` reason when applicable. |
+| `render_storyboard` | The same options plus `format: "svg" \| "png"` | One frame per step with zero-based scene and step indices, its local time and narration. Default SVG returns inline `svg`. PNG returns absolute `path` values and uses Chromium's font and layout measurements. |
+| `validate_custom_scene` | `{ source }` | `{ ok, errors }` for one self-contained JavaScript module. |
+
+`frame.aspect` is `"16:9"`. Set `frame.fps` to 24, 25, 30, 50 or 60.
+The tool-level frame rate takes precedence over the explainer rate, then
+defaults to 30. Size defaults to 1920 × 1080 and accepts even 16:9 dimensions
+from 32 × 18 to 1920 × 1080. Use `theme: "onmars" | "material3"` and
+`scheme: "light" | "dark"`. The defaults are OnMars and light.
+
+Video is silent and uses a separate SRT track. The clock samples exactly
+`n / fps`. An explainer's last cue includes the final hold. Exports admit
+up to 24 scenes, 120 steps and 60 seconds of authored time. The video
+deadline is five minutes. Video payloads and PNG output are limited to
+96 MiB per job. The server creates a unique job subdirectory under
+`outputDir` or the system temporary directory.
+
+Custom source uses the provided `defineScene` binding and the documented
+Stage primitives. It runs in a fresh sandboxed Chromium document, with
+packaged assets and external requests blocked. The source limit is 64 KiB
+and the execution limit is five seconds. The validator checks ordered
+`[start, say]` lines, step rendering and reduced-motion holds, token use,
+text bounds and accent targets. An author should review the result in
+the intended theme and context before publishing.
+
+```js
+defineScene({
+  id: 'acme/checkout',
+  dur: 2,
+  steps: [[0, 'Choose an item.'], [1, 'Confirm the order.']],
+  build(stage) {
+    stage.box({ id: 'item', x: 80, y: 120, width: 160, height: 72, label: 'Choose' });
+    stage.box({ id: 'order', x: 340, y: 120, width: 160, height: 72, label: 'Confirm', hidden: true });
+    stage.appear(1, 'order');
+    stage.highlight(1, 'order');
+  },
+});
+```
+
+Primitives use the active scene tokens by default. Where supported, pass a
+token reference such as `radius: "var(--ki-scene-radius)"` to choose an
+explicit option. Supply text and geometric coordinates as authored data.

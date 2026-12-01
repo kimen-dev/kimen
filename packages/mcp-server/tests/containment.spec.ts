@@ -67,9 +67,9 @@ describe('Kimen MCP server: containment (038 S16)', () => {
     }
   });
 
-  it('S16: with read access to its own bundle only and no network, every tool and resource answers', async () => {
+  it('S16: the standalone catalog tools and resources answer with read access to the binary only', async () => {
     const { client } = server;
-    expect((await client.listTools()).tools.length).toBe(8);
+    expect((await client.listTools()).tools.length).toBe(11);
     expect(
       (await client.callTool({ arguments: {}, name: 'kimen_list_components' })).isError,
     ).not.toBe(true);

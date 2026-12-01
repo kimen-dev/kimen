@@ -998,9 +998,11 @@ test('S7 packs the MCP executable without publishing its development workspace d
   );
   assert.equal(packed.license, 'Apache-2.0');
   assert.equal(packed.bin['kimen-mcp'], `./${mcpBin}`);
-  assert.deepEqual(packed.files, [mcpBin, 'COMPAT.md', 'NOTICE']);
+  assert.deepEqual(packed.files, [mcpBin, 'dist/animation', 'COMPAT.md', 'NOTICE']);
   assert.deepEqual(packed.repository, repositoryMetadata('mcp-server'));
   assert.equal(packed.dependencies, undefined);
+  assert.deepEqual(packed.peerDependencies, { 'playwright-core': '1.65.1' });
+  assert.deepEqual(packed.peerDependenciesMeta, { 'playwright-core': { optional: true } });
   assert.doesNotMatch(JSON.stringify(packed), /workspace:/u);
 });
 

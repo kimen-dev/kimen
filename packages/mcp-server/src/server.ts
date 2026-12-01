@@ -19,6 +19,7 @@ import { McpServer } from '@modelcontextprotocol/server';
 import * as z from 'zod';
 
 import { createDeclaredActions } from './actions.js';
+import { registerAnimationTools } from './animation-tools.js';
 import {
   AUTHORING_GUIDE,
   CATALOG_JSON,
@@ -97,6 +98,7 @@ function reportText(report: SpecReport): string {
 export function createKimenServer(): McpServer {
   const server = new McpServer({ name: SERVER_NAME, version: SERVER_VERSION });
   const declaredActions = createDeclaredActions();
+  registerAnimationTools(server);
 
   server.registerTool(
     'kimen_list_components',

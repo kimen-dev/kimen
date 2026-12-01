@@ -1,0 +1,76 @@
+import type { McpServer } from '@modelcontextprotocol/server';
+import { z } from 'zod';
+
+import type { AnimationRequest } from './animation/job.js';
+
+const frameSchema = z.strictObject({
+  aspect: z.literal('16:9').optional(),
+  fps: z
+    .union([z.literal(24), z.literal(25), z.literal(30), z.literal(50), z.literal(60)])
+    .optional(),
+});
+
+const exportFields = {
+  spec: z.unknown().describe('A Kimen scene with type, data and say, or an explainer with scenes.'),
+  frame: frameSchema.optional(),
+  size: z.strictObject({ width: z.number().int(), height: z.number().int() }).optional(),
+  theme: z.enum(['onmars', 'material3']).optional(),
+  scheme: z.enum(['light', 'dark']).optional(),
+  outputDir: z.string().min(1).max(4096).optional(),
+};
+
+async function run(request: AnimationRequest) {
+  try {
+    const { runAnimationJob } = await import('./animation/job.js');
+    const result = await runAnimationJob(request);
+    return {
+      content: [{ type: 'text' as const, text: JSON.stringify(result) }],
+      structuredContent: result,
+    };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const report = { ok: false, errors: [message] };
+    return {
+      content: [{ type: 'text' as const, text: message }],
+      structuredContent: report,
+      isError: true,
+    };
+  }
+}
+
+export function registerAnimationTools(server: McpServer): void {
+  const exportHints = { destructiveHint: false, openWorldHint: false, readOnlyHint: false };
+  server.registerTool(
+    'render_video',
+    {
+      description:
+        'Export a Kimen scene or explainer to WebM, optional H.264 MP4 and SRT. Returns local file paths. Requires playwright-core and installed Chromium or Chrome.',
+      inputSchema: z.strictObject(exportFields),
+      annotations: exportHints,
+    },
+    (options) => run({ kind: 'video', options }),
+  );
+  server.registerTool(
+    'render_storyboard',
+    {
+      description:
+        'Render each Kimen scene step end with its narration. SVG is the default. PNG returns local file paths and requires playwright-core and installed Chromium or Chrome.',
+      inputSchema: z.strictObject({
+        ...exportFields,
+        format: z.enum(['svg', 'png']).default('svg'),
+      }),
+      annotations: exportHints,
+    },
+    ({ format, ...options }) => run({ kind: 'storyboard', format, options }),
+  );
+  server.registerTool(
+    'validate_custom_scene',
+    {
+      description:
+        'Check the JavaScript source of one namespaced defineScene module inside offline Chromium. Returns ok and errors. Requires playwright-core and installed Chromium or Chrome.',
+      inputSchema: z.strictObject({ source: z.string().min(1).max(65_536) }),
+      annotations: { openWorldHint: false, readOnlyHint: true },
+    },
+    ({ source }) => run({ kind: 'custom', source }),
+  );
+}
