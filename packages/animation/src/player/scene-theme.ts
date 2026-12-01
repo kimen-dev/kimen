@@ -65,7 +65,7 @@ export function sceneLocale(host: HTMLElement, requested: string | undefined): s
 }
 
 export function textMeasurer(svg: SVGSVGElement, direction: 'ltr' | 'rtl'): LayoutMeasure {
-  return (value, size, weight, family) => {
+  return (value, size, weight, family, parent = svg) => {
     const node = svg.ownerDocument.createElementNS(svg.namespaceURI, 'text') as SVGTextElement;
     if (family)
       node.style.fontFamily = `var(--ki-scene-font-${family}, var(--ki-typography-family-${family}))`;
@@ -74,10 +74,14 @@ export function textMeasurer(svg: SVGSVGElement, direction: 'ltr' | 'rtl'): Layo
     node.setAttribute('direction', direction);
     node.setAttribute('visibility', 'hidden');
     node.textContent = value;
-    svg.append(node);
+    parent.append(node);
     try {
-      const width = node.getComputedTextLength();
-      return { width: width || Array.from(value).length * size * 0.55, lineHeight: size * 1.1 };
+      const advance = node.getComputedTextLength();
+      const bounds = parent === svg ? undefined : node.getBBox();
+      return {
+        width: Math.max(advance, bounds?.width ?? 0) || Array.from(value).length * size * 0.55,
+        lineHeight: Math.max(size * 1.1, bounds?.height ?? 0),
+      };
     } finally {
       node.remove();
     }

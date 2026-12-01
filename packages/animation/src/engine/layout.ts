@@ -19,7 +19,7 @@ export type LayoutRect = PositionOptions & {
 };
 
 export type LayoutMeasure = (
-  ...args: [...Parameters<MeasureText>, family?: LayoutText['family']]
+  ...args: [...Parameters<MeasureText>, family?: LayoutText['family'], parent?: SVGElement]
 ) => ReturnType<MeasureText>;
 
 // Authored scenes can opt into layout roles without changing the engine's public types.
@@ -50,5 +50,21 @@ export function measureToFit(
   measure: (text: string, fontSize: number) => TextMetrics,
 ): number {
   const metrics = measure(text, size);
-  return size * Math.min(1, width / metrics.width, height / metrics.lineHeight);
+  if (metrics.width <= width && metrics.lineHeight <= height) return size;
+
+  const fits = (size: number) => {
+    const metrics = measure(text, size);
+    return metrics.width <= width && metrics.lineHeight <= height;
+  };
+  const estimate = size * Math.min(width / metrics.width, height / metrics.lineHeight);
+  if (fits(estimate)) return estimate;
+
+  let low = 0;
+  let high = estimate;
+  for (let i = 0; i < 12; i += 1) {
+    const candidate = (low + high) / 2;
+    if (fits(candidate)) low = candidate;
+    else high = candidate;
+  }
+  return low;
 }

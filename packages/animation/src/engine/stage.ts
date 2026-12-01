@@ -347,7 +347,7 @@ export class Stage<Data = unknown> {
   /** Register text drawn as plain SVG text with locale-aware fitting. */
   text(options: TextOptions): void {
     this.#checkId(options.id);
-    const group = this.#node(this.#layer, 'g');
+    const group = this.#node(this.#layer, 'g', { part: options.id });
     const rows = this.#text(group, options);
     const spans = new Map<number, SVGTSpanElement[]>();
     const words = options.words
@@ -1207,7 +1207,13 @@ export class Stage<Data = unknown> {
     const weight = options.weight ?? this.#options.labelWeight ?? 600;
     const measureText: LayoutMeasure = this.#options.measureText;
     const measureAt = (value: string, size: number) =>
-      measureText(value, size, weight, options.family);
+      measureText(
+        value,
+        size,
+        weight,
+        options.family,
+        options.fit === 'shrink' ? parent : undefined,
+      );
     const size =
       options.fit === 'shrink'
         ? measureToFit(options.text, scaled, options.width, options.height ?? Infinity, measureAt)
