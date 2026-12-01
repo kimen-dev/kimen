@@ -5,7 +5,7 @@ import {
   type Step,
 } from '../contracts/scene-definition.js';
 import { evaluateFrame, type Operation } from './frame.js';
-import { fitText, type MeasureText } from './metrics.js';
+import { fitText, type MeasureText, textFamily } from './metrics.js';
 
 const namespace = 'http://www.w3.org/2000/svg';
 const cameraId = '$camera';
@@ -66,6 +66,10 @@ export interface BoxOptions extends PositionOptions {
   label?: string;
   note?: string;
   radius?: number;
+  fill?: 'node-muted' | 'mark';
+  family?: TextOptions['family'];
+  size?: number;
+  weight?: number;
 }
 
 export interface LineOptions extends ElementOptions {
@@ -82,7 +86,9 @@ export interface TextOptions extends PositionOptions {
   weight?: number;
   lines?: number;
   words?: boolean;
-  ink?: 'ink' | 'ink-muted' | 'ink-subtle' | 'on-ink';
+  ink?: 'ink' | 'ink-muted' | 'ink-subtle' | 'on-ink' | 'accent-text';
+  anchor?: 'start' | 'middle' | 'end';
+  family?: 'mono' | 'display';
 }
 
 export interface Timed {
@@ -242,6 +248,23 @@ export class Stage<Data = unknown> {
     );
   }
 
+  /** Measure the fitted first line, for positioning adjacent text fragments. */
+  textWidth(
+    text: string,
+    options: Pick<TextOptions, 'width' | 'size' | 'weight' | 'family'>,
+  ): number {
+    const measure = this.#measure(options);
+    const [line] = fitText(
+      text,
+      options.width,
+      measure(text).lineHeight,
+      1,
+      this.#options.locale,
+      measure,
+    );
+    return line === undefined ? 0 : measure(line).width;
+  }
+
   /** Register a box with independently fitted label and optional note. */
   box(options: BoxOptions): void {
     const { x, y, width, height, label, note, radius } = options;
@@ -258,17 +281,17 @@ export class Stage<Data = unknown> {
     const mid = y + height / 2;
     const textWidth = width - 16;
     const scale = this.#options.fontScale;
-    const labelWeight = this.#options.labelWeight ?? 600;
+    const labelWeight = options.weight ?? this.#options.labelWeight ?? 600;
     const noteWeight = this.#options.noteWeight ?? 450;
     const heightFor = (text: string, size: number, weight: number) =>
-      this.#options.measureText(text, size * scale, weight).lineHeight;
+      this.#options.measureText(text, size * scale, weight, options.family).lineHeight;
     const inset = 4;
     const usable = height - 2 * inset;
     const fitSize = (text: string, size: number, weight: number, maxHeight: number) =>
       Math.min(size, (size * maxHeight) / heightFor(text, size, weight));
     const labelSize = fitSize(
       label ?? '',
-      this.#options.labelSize ?? 16,
+      options.size ?? this.#options.labelSize ?? 16,
       labelWeight,
       note ? usable * 0.75 : height - 12,
     );
@@ -294,6 +317,7 @@ export class Stage<Data = unknown> {
             size: labelSize,
             weight: labelWeight,
             lines: 2,
+            ...(options.family === undefined ? {} : { family: options.family }),
           },
           true,
         )
@@ -326,10 +350,14 @@ export class Stage<Data = unknown> {
       group,
       options,
       (frame) => {
-        rect.style.fill = tonePaint('node', 'soft', frame);
-        rect.style.stroke = tonePaint('border', 'strong', frame);
+        const marked = options.fill === 'mark';
+        rect.style.fill = marked
+          ? 'var(--_scene-mark)'
+          : tonePaint(options.fill ?? 'node', 'soft', frame);
+        rect.style.stroke = tonePaint(marked ? 'mark' : 'border', 'strong', frame);
         rect.style.strokeWidth = `calc(var(--_scene-stroke) + ${String(frame.emphasis)} * var(--_scene-stroke-emphasis))`;
-        for (const row of labels) row.style.fill = 'var(--_scene-ink)';
+        for (const row of labels)
+          row.style.fill = marked ? 'var(--_scene-on-ink)' : 'var(--_scene-ink)';
       },
       [center, mid],
     );
@@ -487,10 +515,20 @@ export class Stage<Data = unknown> {
   }
 
   /** Register the travelling marker. */
-  token(options: ElementOptions): void {
+  token(options: ElementOptions & { label?: string }): void {
     this.#checkId(options.id);
     const group = this.#node(this.#layer, 'g');
     this.#node(group, 'circle', { r: 8, fill: 'var(--_scene-accent)' });
+    if (options.label !== undefined) {
+      this.#text(group, {
+        x: 0,
+        y: -14,
+        text: options.label,
+        width: 76,
+        size: 13,
+        ink: 'accent-text',
+      });
+    }
     this.#register(
       group,
       { ...options, hidden: true },
@@ -543,10 +581,18 @@ export class Stage<Data = unknown> {
   }
 
   /** Register a mark sized as a rectangle. Its numeric attributes can morph. */
-  rect(options: PositionOptions & { width: number; height: number; radius?: number }): void {
+  rect(
+    options: PositionOptions & {
+      width: number;
+      height: number;
+      radius?: number;
+      rounded?: boolean;
+    },
+  ): void {
     this.#checkId(options.id);
     const { x, y, width, height, radius = 0 } = options;
     const rect = this.#node(this.#layer, 'rect', { x, y, width, height, rx: radius });
+    if (options.rounded) rect.style.rx = 'var(--ki-scene-radius-mark, var(--ki-radius-xs))';
     this.#register(
       rect,
       options,
@@ -1184,7 +1230,7 @@ export class Stage<Data = unknown> {
   ): SVGTextElement[] {
     const size = options.size * this.#options.fontScale;
     const weight = options.weight ?? this.#options.labelWeight ?? 600;
-    const measure = (value: string) => this.#options.measureText(value, size, weight);
+    const measure = this.#measure(options);
     const { lineHeight } = measure(options.text);
     const lines = fitText(
       options.text,
@@ -1197,18 +1243,32 @@ export class Stage<Data = unknown> {
     if (lines.join(' ') !== options.text) this.#node(parent, 'title').textContent = options.text;
     return lines.map((line, index) => {
       const offset = (index - (endAtBaseline ? lines.length - 1 : 0)) * lineHeight;
+      const direction = this.#options.direction ?? 'ltr';
+      const anchor = options.anchor ?? 'middle';
       const element = this.#node(parent, 'text', {
         x: options.x,
         y: options.y + offset,
-        'text-anchor': 'middle',
-        direction: this.#options.direction ?? 'ltr',
+        'text-anchor':
+          direction === 'rtl' && anchor !== 'middle'
+            ? anchor === 'start'
+              ? 'end'
+              : 'start'
+            : anchor,
+        direction,
         'font-size': size,
         'font-weight': weight,
       });
       element.style.fill = `var(--_scene-${options.ink ?? 'ink'})`;
+      if (options.family) element.style.fontFamily = textFamily(options.family);
       element.textContent = line;
       return element;
     });
+  }
+
+  #measure(options: Pick<TextOptions, 'size' | 'weight' | 'family'>) {
+    const size = options.size * this.#options.fontScale;
+    const weight = options.weight ?? this.#options.labelWeight ?? 600;
+    return (value: string) => this.#options.measureText(value, size, weight, options.family);
   }
 
   #node<Tag extends keyof SVGElementTagNameMap>(

@@ -1,0 +1,54 @@
+import { expect, it, vi } from 'vitest';
+
+import { paintPrimitives } from './stage-fixture.js';
+
+it('aligns and fits code with the same font used to measure it', () => {
+  const measureText = vi.fn((text: string, size: number) => ({
+    width: text.length * size,
+    lineHeight: size,
+  }));
+  const { stage, part } = paintPrimitives(
+    (writer) => {
+      writer.text({
+        id: 'line',
+        x: 25,
+        y: 38,
+        text: 'abcd',
+        width: 30,
+        size: 10,
+        anchor: 'start',
+        family: 'mono',
+      });
+    },
+    { direction: 'rtl', measureText },
+  );
+  stage.render(0);
+  expect(measureText).toHaveBeenCalledWith('abcd', 10, 600, 'mono');
+  const text = part('line').children.find((node) => node.localName === 'text');
+  expect(text?.getAttribute('text-anchor')).toBe('end');
+  expect(text?.textContent).toBe('ab…');
+  expect(text?.style['fontFamily']).toContain('--ki-scene-font-mono');
+});
+
+it('paints muted panels, marked requests and legible travelling labels', () => {
+  const { stage, part } = paintPrimitives((writer) => {
+    writer.box({ id: 'panel', x: 10, y: 10, width: 80, height: 45, fill: 'node-muted' });
+    writer.box({
+      id: 'request',
+      x: 100,
+      y: 10,
+      width: 100,
+      height: 45,
+      fill: 'mark',
+      label: 'Request',
+    });
+    writer.token({ id: 'value', label: '42' });
+    writer.place(0, 'value', 30, 50);
+  });
+  stage.render(0);
+  expect(part('panel').children[0]?.style['fill']).toBe('var(--_scene-node-muted)');
+  expect(part('request').children[0]?.style['fill']).toBe('var(--_scene-mark)');
+  expect(part('request').children[1]?.style['fill']).toBe('var(--_scene-on-ink)');
+  expect(part('value').children[1]?.textContent).toBe('42');
+  expect(part('value').getAttribute('transform')).toBe('translate(30 50)');
+});

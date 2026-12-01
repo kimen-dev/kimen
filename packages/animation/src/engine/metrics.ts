@@ -5,7 +5,17 @@ export interface TextMetrics {
 }
 
 /** Evaluates text with the resolved stage font and requested size. */
-export type MeasureText = (text: string, size: number, weight: number) => TextMetrics;
+export type MeasureText = (
+  text: string,
+  size: number,
+  weight: number,
+  family?: 'mono' | 'display',
+) => TextMetrics;
+
+/** CSS value used for measurement and paint of the same text role. */
+export function textFamily(family: 'mono' | 'display'): string {
+  return `var(--ki-scene-font-${family}, var(--ki-typography-family-${family}))`;
+}
 
 /** Fit text to both bounds. Prefer word boundaries and truncate at graphemes. */
 export function fitText(
