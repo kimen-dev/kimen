@@ -33,7 +33,8 @@ mark roles follow the shared Animation tokens.
   wider routes divide the space into narrower nodes, with a second row for
   the longest routes. Static branch labels fit within a bounded local region.
   The decision's accent clears when the no branch takes focus. Held dimming
-  stops at the contrast floor. The 1.7-second retry and 1.6-second accepted
+  stops at the contrast floor. The travelling marker stays at full opacity
+  while the retry route is in focus. The 1.7-second retry and 1.6-second accepted
   travel are exceptions to the 1.4-second primitive limit. They keep each
   route continuous and aligned with its narration cue. The decision outline
   thickens while highlighted, matching the card's other nodes.

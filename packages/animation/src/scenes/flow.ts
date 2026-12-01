@@ -181,7 +181,7 @@ export const definition: SceneDefinition<FlowData> = {
     stage.highlight(3.2, 'd');
     stage.unhl(4.1, 'd');
     stage.highlight(4.1, retry);
-    stage.focus(4.1, ['o', 'd', 'a1', ...retry]);
+    stage.focus(4.1, ['o', 'd', 'a1', 'tk', ...retry]);
     stage.travel(4.2, 'tk', 'pn', { duration: 1.7 });
     stage.travel(6, 'tk', 'p1', { duration: 0.5 });
     stage.unfocus(6.7);

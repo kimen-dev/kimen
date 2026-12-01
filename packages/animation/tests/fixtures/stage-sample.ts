@@ -49,6 +49,15 @@ class RecordedNode {
     return this.measureText(this.textContent, Number(this.attributes.get('font-size')), 600).width;
   }
 
+  getBBox() {
+    return {
+      x: Number(this.attributes.get('x') ?? 0),
+      y: Number(this.attributes.get('y') ?? 0),
+      width: Number(this.attributes.get('width') ?? 0),
+      height: Number(this.attributes.get('height') ?? 0),
+    };
+  }
+
   find(part: string): RecordedNode | undefined {
     if (this.attributes.get('part') === part) return this;
     for (const child of this.children) {
