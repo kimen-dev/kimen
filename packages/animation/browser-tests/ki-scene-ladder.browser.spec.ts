@@ -14,7 +14,13 @@ runIdeaTests({
   variants: [
     { ...input.data, case: '1' },
     input.data,
-    { ...input.data, rungs: Array<string>(3).fill('W'.repeat(60)) },
+    {
+      ...input.data,
+      rungs: Array<string>(3).fill('W'.repeat(60)),
+      case: 'W'.repeat(60),
+      rule: 'W'.repeat(60),
+      exception: 'W'.repeat(60),
+    },
   ],
   invalid: { ...input.data, rungs: ['Rule', 'Many cases'], rule: 4 },
   ids: ['S31', 'S32', 'S33', 'S34', 'S35', 'S36'],

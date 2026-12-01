@@ -33,6 +33,7 @@ interface Tests<Data> {
   readonly ids: readonly string[];
   readonly beats: (data: Data) => readonly (readonly string[])[];
   readonly rangeLanguage?: { dir: string; lang: string };
+  readonly checkRange?: (svg: SVGSVGElement, data: Data, index: number) => void;
   readonly themePart: string;
   readonly themeTarget: 'text' | 'rect';
 }
@@ -138,6 +139,7 @@ export function runIdeaTests<Data>(options: Tests<Data>): void {
     ids,
     beats,
     rangeLanguage,
+    checkRange,
     themePart,
     themeTarget,
   } = options;
@@ -198,6 +200,7 @@ export function runIdeaTests<Data>(options: Tests<Data>): void {
       for (const [index, ids] of expected.entries()) {
         await scene.goToStep(index);
         const parts = checkBeat(scene, index, ids);
+        checkRange?.(svg, data, index);
         expect(parts.some((node) => node.localName === 'text')).toBe(true);
         const toStage = svg.getCTM()?.inverse();
         if (!toStage) throw new Error('Missing stage transform');

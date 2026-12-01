@@ -158,18 +158,21 @@ function colors(svg: SVGSVGElement) {
     return context.getImageData(0, 0, 1, 1).data.join(',');
   };
   const probe = document.createElementNS(svgNS, 'path');
-  svg.append(probe);
+  probe.setAttribute('visibility', 'hidden');
   return {
     canonical,
     resolve(role: string) {
       const known = read.get(role);
       if (known !== undefined) return known;
+      if (!probe.isConnected) svg.append(probe);
       probe.style.fill = `var(--_scene-${role})`;
       const resolved = canonical(getComputedStyle(probe).fill);
       read.set(role, resolved);
       return resolved;
     },
-    remove: () => { probe.remove(); },
+    remove: () => {
+      probe.remove();
+    },
   };
 }
 

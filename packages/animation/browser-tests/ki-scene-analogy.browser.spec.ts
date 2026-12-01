@@ -1,4 +1,6 @@
 // @spec:271-scenes-ideas
+import { expect } from 'vitest';
+
 import { defineCustomElement } from '../dist/components/ki-scene-analogy.js';
 import { definition } from '../src/scenes/analogy.js';
 import input from './fixtures/references/analogy/three-pairs/spec.json';
@@ -40,6 +42,20 @@ runIdeaTests({
         .slice(0, Math.min(5, links.length))
         .map((_, i) => [...overview, ...links.slice(0, i === 4 ? links.length : i + 1)]),
     ];
+  },
+  checkRange(svg, data) {
+    for (const [index, pair] of data.pairs.entries()) {
+      // The box can wrap or shorten a label. A supplied note still owns a separate painted row.
+      const owner = svg.querySelector(`[part="r${String(index)}"]`);
+      const labels = [...(owner?.querySelectorAll('text') ?? [])]
+        .map((label) => label.textContent.replace(/…$/u, '').trimEnd())
+        .filter(Boolean);
+      expect(labels.some((label) => pair.everyday.startsWith(label))).toBe(true);
+      expect(
+        labels.some((label) => pair.note.startsWith(label)),
+        `note for pair ${String(index + 1)}`,
+      ).toBe(true);
+    }
   },
   themePart: 'l0',
   themeTarget: 'rect',
