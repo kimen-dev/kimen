@@ -51,8 +51,8 @@ allowBuilds:
 # was holding it.
 #
 # The rest close advisories in transitive packages, which nothing in this
-# workspace declares directly, so an override is the only lever. Every pinned
-# version cleared minimumReleaseAge before being added.
+# workspace declares directly, so an override is the only lever. Pins must
+# clear minimumReleaseAge or have an explicit version exception below.
 overrides:
   # GHSA-42h9-826w-cgv3 and nine more, 1.16.0 → 1.18.0; then
   # GHSA-3pq3-5fj3-cg6v, GHSA-542g-h47m-68v8, GHSA-c29m-xwm3-cm6r,
@@ -125,6 +125,10 @@ overrides:
   # on the 7.x line by 7.30.1 (same major), like the smol-toml pin crossing
   # nx's exact 1.6.1. The 8.x line already resolves to a fixed 8.12.3.
   undici@7: 7.30.2
+  # GHSA-ghv9-86vm-4v8m (Critical), via eslint, execa and dev-only
+  # @modelcontextprotocol/client. The override moves the transitive 7.x
+  # resolutions to 7.1.2 instead of relying on a lockfile-only bump.
+  cross-spawn@7: 7.1.2
 patchedDependencies:
   minimatch@3.1.5: patches/minimatch@3.1.5.patch
 # A dependency update may never silently downgrade security settings.
@@ -144,3 +148,6 @@ minimumReleaseAgeExclude:
   - nanoid@3.3.17
   # Renovate security update: astro@7.4.7
   - astro@7.4.7
+  # Security update: GHSA-ghv9-86vm-4v8m (Critical), published 2026-12-01.
+  # The fix is inside the quarantine window, so admit this version explicitly.
+  - cross-spawn@7.1.2

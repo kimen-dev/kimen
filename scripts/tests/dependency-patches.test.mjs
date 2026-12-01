@@ -69,6 +69,17 @@ function workspaceSectionKeys(workspace, section) {
   return keys;
 }
 
+test('the cross-spawn security pin has an exact release-age exception', async () => {
+  const workspace = await readFile(new URL('pnpm-workspace.yaml', repositoryRoot), 'utf8');
+
+  assert.ok(workspaceSectionKeys(workspace, 'overrides').includes('cross-spawn@7'));
+  assert.match(workspace, /^ {2}cross-spawn@7: 7\.1\.2$/mu);
+  assert.match(
+    workspace,
+    /^minimumReleaseAgeExclude:\n(?:^ {2}[^\n]*\n)*^ {2}- cross-spawn@7\.1\.2$/mu,
+  );
+});
+
 test('renovate ignores every name that pins a patched dependency', async () => {
   // #111: Renovate rewrote the `minimatch@3` override to v10 and orphaned the
   // patch — ignoreDeps listed only bare `minimatch`, and a selector-keyed
