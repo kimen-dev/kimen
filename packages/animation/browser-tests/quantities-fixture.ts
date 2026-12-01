@@ -23,7 +23,6 @@ interface QuantitiesElement extends HTMLElement {
   motion: 'auto' | 'full' | 'reduced';
   seek(time: number): Promise<void>;
   goToStep(index: number): Promise<void>;
-  play(): Promise<void>;
   pause(): Promise<void>;
 }
 
@@ -95,7 +94,7 @@ export function runQuantitiesBehavior(fixture: BehaviorFixture): void {
       },
       { once: true },
     );
-    await scene.play();
+    await userEvent.click(page.getByRole('button', { name: 'Play', exact: true }));
     await changed(() => completed, 5000);
     expect(visited).toEqual(example.say.map((say, index) => ({ index, say, caption: say })));
   });
