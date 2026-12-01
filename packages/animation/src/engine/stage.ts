@@ -768,6 +768,16 @@ export class Stage<Data = unknown> {
     }
   }
 
+  /** At enlarged type scales, keep two measured labels in the same layer clear of each other. */
+  spaceScaledLabels(upper: string, lower: string, gap: number): void {
+    if (this.#options.fontScale <= 1 || !this.#svg.isConnected) return;
+    const top = this.#bounds(upper);
+    const bottom = this.#bounds(lower);
+    if (!top.height || !bottom.height) return;
+    const overlap = top.y + top.height + gap - bottom.y;
+    if (overlap > 0) this.move(0, upper, { x: 0, y: -overlap, duration: 0 });
+  }
+
   /** Appear and settle from the resolved rise distance. */
   appear(t: number, targets: Target, options: Timed & { rise?: number } = {}): this {
     return this.#op(t, targets, options, 0.55, (frame, p) => {

@@ -1,10 +1,12 @@
-import { Stage, type SceneDefinition } from '../../src/engine/stage.js';
+import { Stage, type SceneDefinition, type StageDefinition } from '../../src/engine/stage.js';
+
+type Bounds = (part: string | undefined) => Pick<DOMRect, 'y' | 'height'>;
 
 class SvgNode {
   readonly children: SvgNode[] = [];
   readonly attributes = new Map<string, string>();
   readonly ownerDocument = {
-    createElementNS: (_namespace: string, name: string) => new SvgNode(name),
+    createElementNS: (_namespace: string, name: string) => new SvgNode(name, this.bounds),
   };
   readonly style = {
     opacity: '',
@@ -14,10 +16,16 @@ class SvgNode {
     strokeDashoffset: '',
     setProperty: () => undefined,
   };
-  readonly isConnected = false;
   textContent = '';
 
-  constructor(readonly localName: string) {}
+  constructor(
+    readonly localName: string,
+    private readonly bounds?: Bounds,
+  ) {}
+
+  get isConnected(): boolean {
+    return this.bounds !== undefined;
+  }
 
   append(...nodes: SvgNode[]): void {
     this.children.push(...nodes);
@@ -39,7 +47,8 @@ class SvgNode {
     this.attributes.delete(name);
   }
 
-  getBBox(): never {
+  getBBox(): Pick<DOMRect, 'y' | 'height'> {
+    if (this.bounds) return this.bounds(this.getAttribute('part'));
     throw new Error('Node fixtures do not measure browser layout');
   }
 
@@ -50,13 +59,14 @@ class SvgNode {
 }
 
 export function createStageSurface<Data>(
-  definition: SceneDefinition<Data>,
+  definition: SceneDefinition<Data> | StageDefinition<Data>,
   data: Data,
+  { fontScale = 1, bounds }: { fontScale?: number; bounds?: Bounds } = {},
 ): { stage: Stage<Data>; svg: SvgNode } {
-  const svg = new SvgNode('svg');
+  const svg = new SvgNode('svg', bounds);
   const stage = new Stage(svg as unknown as SVGSVGElement, definition, data, {
     locale: 'en',
-    fontScale: 1,
+    fontScale,
     radiusScale: 1,
     rise: 8,
     ease: (progress) => progress,
