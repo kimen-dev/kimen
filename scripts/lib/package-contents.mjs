@@ -63,8 +63,10 @@ export const packageContentRules = Object.freeze({
     assets: Object.freeze(['generated/custom-elements.json']),
     // Release candidate run 46758912266: the versioned foundation packs to 193,697 B
     // and unpacks to 773,339 B. After the Process allowance (10,000 / 67,000 B),
-    // the base leaves 3,303 / 3,661 B of packed / unpacked headroom.
-    budget: Object.freeze({ packed: 187_000, unpacked: 710_000 }),
+    // its original rebase left 3,303 / 3,661 B of packed / unpacked headroom.
+    // The combined scene candidate packs to 430,844 B and unpacks to 3,097,015 B.
+    // Scene allowances contribute 2,282,848 B unpacked, leaving 4,833 B of headroom.
+    budget: Object.freeze({ packed: 187_000, unpacked: 819_000 }),
   }),
   '@kimen/mcp-server': Object.freeze({
     mapsEveryModule: false,
@@ -90,7 +92,9 @@ export const packageContentRules = Object.freeze({
     // Spec 263 adds 1,089 B packed for the shared guardrail entry points.
     // The full page-pattern train measures 527,279 B packed and 2,408,851 B unpacked.
     // The opt-in runtime is shared. Each opted-in scene adds its own allowance.
-    budget: Object.freeze({ packed: 548_000, unpacked: 2_500_000 }),
+    // The combined scene candidate unpacks to 3,648,023 B, including the shared
+    // validators. With 1,063,331 B of scene allowances, this leaves 5,308 B.
+    budget: Object.freeze({ packed: 548_000, unpacked: 2_590_000 }),
   }),
   '@kimen/emitter': Object.freeze({
     mapsEveryModule: true,
