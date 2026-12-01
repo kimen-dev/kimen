@@ -6,7 +6,7 @@
 // @spec:261-record-page-blocks
 // @spec:262-onboarding-block
 import { getBlock, prepareUiSpec, type UiSpecNode } from '@kimen/catalog';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
 import { createKimenSurfaceResource } from '../src/index.js';
@@ -21,13 +21,21 @@ import { expectFocused } from './focus.js';
 
 declare module 'vitest/browser' {
   interface BrowserCommands {
-    scanBlockAccessibility(frameName: string): Promise<unknown[]>;
+    scanBlockAccessibility(
+      frameName: string,
+    ): Promise<{ id: string; targets: (string | string[])[][] }[]>;
   }
 }
 
 const frameName = 'kimen-blocks-fixture';
 const dispose: (() => void)[] = [];
 const ui = () => page.frameLocator(page.getByTitle(frameName));
+const { innerWidth, innerHeight } = window;
+
+// Wide fixtures must fit inside the runner's viewport. A native modal is
+// positioned in the iframe and scrolling the opener cannot bring it into view.
+beforeAll(() => page.viewport(1120, 800));
+afterAll(() => page.viewport(innerWidth, innerHeight));
 
 afterEach(() => {
   for (const clean of dispose.splice(0)) clean();
@@ -428,13 +436,28 @@ it('S2 S3 S4 S6 renders Chat Welcome with focus and fills a starter without send
     .not.toBeInTheDocument();
   const prompt = ui().getByRole('textbox', { name: 'Message' });
   await expectFocused(prompt);
+  const skip = ui().getByRole('link', { name: 'Skip to main content' });
+  (skip.element() as HTMLElement).focus();
+  await userEvent.keyboard('{Enter}');
+  await expectFocused(ui().getByRole('main'));
   const starter = ui().getByRole('button', { name: /Chart recent failures/u });
   (starter.element() as HTMLElement).focus();
   await userEvent.keyboard('{Enter}');
   await expect.element(prompt).toHaveValue('Chart recent failures');
   await expectFocused(prompt);
   expect(host.actions()).toEqual([]);
-  expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
+  // axe resolves the built-in link's fragment with document.getElementById.
+  // The shell resolves the actual main at runtime, as checked above.
+  const violations = await commands.scanBlockAccessibility(frameName);
+  expect(
+    violations.flatMap(({ id, targets }) => {
+      if (id !== 'region') return [{ id, targets }];
+      const remaining = targets.filter(([path, ...rest]) => {
+        return rest.length !== 0 || !Array.isArray(path) || path.join(' > ') !== 'ki-app-shell > a';
+      });
+      return remaining.length === 0 ? [] : [{ id, targets: remaining }];
+    }),
+  ).toEqual([]);
   await history.getByRole('button', { name: 'Weekly report' }).click();
   await expect.poll(host.actions).toMatchObject([{ action: 'open', data: { id: 'weekly' } }]);
 });
@@ -588,9 +611,16 @@ it('S8 opens embedded Chat Welcome history at the available width with one main 
   const spec = example('chat-welcome');
   host.paint({
     ...spec,
-    root: { component: 'main', slots: { '': [spec.root] } },
+    root: {
+      component: 'main',
+      slots: { '': [{ component: 'h1', slots: { '': ['Workspace'] } }, spec.root] },
+    },
   });
   await expect.element(ui().getByRole('main')).toBeVisible();
+  await expect.element(ui().getByRole('heading', { level: 1, name: 'Workspace' })).toBeVisible();
+  await expect
+    .element(ui().getByRole('heading', { level: 2, name: 'What should we build today?' }))
+    .toBeVisible();
   const history = ui().getByRole('navigation', { name: 'Chats' });
   const trigger = ui().getByRole('button', { name: 'Chats' });
   await expect.element(trigger).toHaveAttribute('aria-expanded', 'false');
