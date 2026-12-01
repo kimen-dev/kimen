@@ -86,7 +86,7 @@ export function scenePaintRecords(svg, partAttribute = 'part') {
       }),
     );
   }
-  function reference(value) {
+  function reference(value, contextPaint = {}) {
     const id = /#([^"')]+)["']?\)$/u.exec(value)?.[1];
     if (!id) return undefined;
     const def = defs.get(id);
@@ -104,11 +104,19 @@ export function scenePaintRecords(svg, partAttribute = 'part') {
         'clipPathUnits',
         'transform',
       ]),
-      shapes: Array.from(def.querySelectorAll('*'), (child) => ({
-        kind: child.localName,
-        geometry: props(child, [...geometryKeys, 'transform']),
-        paint: paint(styleOf(child), child.localName === 'text'),
-      })),
+      shapes: Array.from(def.querySelectorAll('*'), (child) => {
+        const computed = paint(styleOf(child), child.localName === 'text');
+        for (const [key, value] of Object.entries(computed)) {
+          if (value === 'context-stroke' && contextPaint.stroke)
+            computed[key] = contextPaint.stroke;
+          if (value === 'context-fill' && contextPaint.fill) computed[key] = contextPaint.fill;
+        }
+        return {
+          kind: child.localName,
+          geometry: props(child, [...geometryKeys, 'transform']),
+          paint: computed,
+        };
+      }),
     };
   }
   function walk(element, authoredPart, effects, transforms) {
@@ -130,11 +138,12 @@ export function scenePaintRecords(svg, partAttribute = 'part') {
     if (shapeNames.has(kind) && part) {
       const matrix = element.getCTM?.();
       const m = rootMatrix && matrix ? rootMatrix.multiply(matrix) : undefined;
-      const marker = reference(
-        style.getPropertyValue('marker-end') || element.getAttribute('marker-end') || '',
-      );
       const text = kind === 'text';
       const computed = paint(style, text);
+      const marker = reference(
+        style.getPropertyValue('marker-end') || element.getAttribute('marker-end') || '',
+        computed,
+      );
       if (!text && computed.fill === 'none' && computed.stroke === 'none' && !marker) return;
       records.push({
         part,

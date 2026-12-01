@@ -2,6 +2,7 @@ import { sceneSchedule, type Schedule } from '../contracts/scene-definition.js';
 import { sceneIssueText, validateScene } from '../contracts/scene-validation.js';
 import { type SceneDefinition, Stage } from '../engine/stage.js';
 import { PlayerClock, playbackTiming, stepEnd } from './player-clock.js';
+import { sceneContrastLimits } from './scene-contrast.js';
 import { sceneLoop } from './scene-loop.js';
 import { sceneEase, sceneLocale, textMeasurer, watchSceneTheme } from './scene-theme.js';
 
@@ -80,6 +81,7 @@ export class ScenePlayer<Data> {
   #reduced = false;
   #connected = false;
   #paintKey = '';
+  #contrastLimits: ReturnType<typeof sceneContrastLimits> | undefined;
 
   constructor(
     host: HTMLElement,
@@ -301,7 +303,8 @@ export class ScenePlayer<Data> {
       computed.getPropertyValue(`--ki-scene-${token}`).trim() ||
       (semantic ? computed.getPropertyValue(`--ki-${semantic}`).trim() : '');
     const number = (token: string, fallback: number, semantic = '') => {
-      const value = Number.parseFloat(setting(token, semantic));
+      const raw = setting(token, semantic);
+      const value = raw === '' ? Number.NaN : Number(raw);
       return Number.isFinite(value) ? value : fallback;
     };
     const physical = (value: string, fallback: number) => {
@@ -329,6 +332,12 @@ export class ScenePlayer<Data> {
     const rise = number('rise', 8, 'motion-narrative-rise');
     const easing = setting('easing', 'motion-narrative-easing');
     const font = setting('font-body', 'typography-family-body');
+    const dim = Math.max(0, Math.min(1, number('dim', 0.72, 'motion-narrative-dim')));
+    const contrastLimits =
+      !this.#contrastLimits || this.#themeDirty || this.#fontDirty
+        ? sceneContrastLimits(view.svg)
+        : this.#contrastLimits;
+    this.#contrastLimits = contrastLimits;
     const buildKey = JSON.stringify([
       this.#locale,
       direction,
@@ -337,27 +346,25 @@ export class ScenePlayer<Data> {
       rise,
       easing,
       font,
+      dim,
+      contrastLimits,
     ]);
     if (buildKey !== this.#buildKey || this.#fontDirty) {
-      this.#stage = new Stage(
-        view.svg,
-        {
-          schedule: () => schedule,
-          build: (stage, data, timing) => {
-            this.#definition.build(stage, data, timing);
-          },
-        },
-        data,
-        {
-          locale: this.#locale,
-          direction,
-          fontScale,
-          radiusScale,
-          rise,
-          ease: sceneEase(easing),
-          measureText: textMeasurer(view.svg, direction),
-        },
-      );
+      this.#stage = new Stage(view.svg, this.#definition, data, {
+        locale: this.#locale,
+        direction,
+        fontScale,
+        radiusScale,
+        rise,
+        dim,
+        contrastLimits,
+        labelSize: number('label-size', 16, 'typography-narrative-label-size'),
+        detailSize: number('detail-size', 13, 'typography-narrative-detail-size'),
+        labelWeight: number('label-weight', 600, 'typography-narrative-label-weight'),
+        noteWeight: number('note-weight', 450, 'typography-narrative-note-weight'),
+        ease: sceneEase(easing),
+        measureText: textMeasurer(view.svg, direction),
+      });
       this.#paintKey = '';
       this.#buildKey = buildKey;
     }

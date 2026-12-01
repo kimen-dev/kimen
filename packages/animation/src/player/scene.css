@@ -34,7 +34,9 @@
   --_scene-series-2: var(--ki-scene-series-2, var(--ki-graphic-neutral-series-2));
   --_scene-series-3: var(--ki-scene-series-3, var(--ki-graphic-neutral-series-3));
   --_scene-series-4: var(--ki-scene-series-4, var(--ki-graphic-neutral-series-4));
-  --_scene-on-ink: var(--ki-scene-on-ink, var(--_scene-surface));
+  --_scene-on-ink: var(--ki-scene-on-ink, currentColor);
+
+  color: var(--_scene-surface);
 }
 
 .stage {
@@ -46,8 +48,8 @@
   inline-size: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border: var(--ki-size-border-hairline) solid var(--_scene-border);
-  border-radius: var(--ki-scene-radius, var(--ki-radius-lg));
+  border: var(--ki-outline-hairline-width) solid var(--_scene-border);
+  border-radius: var(--ki-scene-radius, var(--ki-radius-component-lg));
   background: var(--_scene-surface);
 }
 
@@ -58,7 +60,7 @@
 
 .caption {
   min-block-size: calc(2 * var(--ki-typography-line-height-body-1));
-  margin-block: var(--ki-space-xl) var(--ki-space-md);
+  margin-block: var(--ki-layout-spacing-xl) var(--ki-layout-spacing-md);
   overflow-wrap: anywhere;
 }
 
@@ -67,14 +69,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--ki-space-sm);
+  gap: var(--ki-layout-spacing-sm);
 }
 
 .controls button {
-  min-inline-size: max(var(--ki-density-target-min), var(--ki-size-target-min));
-  min-block-size: max(var(--ki-density-target-min), var(--ki-size-target-min));
-  border: var(--ki-size-border-hairline) solid var(--ki-outline-control);
-  border-radius: var(--ki-radius-md);
+  min-inline-size: var(--ki-density-target-min);
+  min-block-size: var(--ki-density-target-min);
+  border: var(--ki-outline-hairline-width) solid var(--ki-outline-control);
+  border-radius: var(--ki-radius-component-md);
   background: var(--ki-surface-base);
   color: inherit;
   font: inherit;
@@ -94,8 +96,8 @@
 }
 
 .timeline {
-  min-inline-size: max(var(--ki-density-target-min), var(--ki-size-target-min));
-  min-block-size: max(var(--ki-density-target-min), var(--ki-size-target-min));
+  min-inline-size: var(--ki-density-target-min);
+  min-block-size: var(--ki-density-target-min);
   max-inline-size: 100%;
   accent-color: var(--ki-outline-primary-high-em);
 }
@@ -103,7 +105,7 @@
 .error {
   color: var(--ki-alert-danger-fg);
   background: var(--ki-alert-danger-bg);
-  padding: var(--ki-space-md);
+  padding: var(--ki-layout-spacing-md);
   overflow-wrap: anywhere;
 }
 

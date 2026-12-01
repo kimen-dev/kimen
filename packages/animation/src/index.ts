@@ -19,4 +19,11 @@ export type {
 } from './contracts/scene-definition.js';
 export type { SceneDefinition } from './engine/stage.js';
 
-export type { ElementOptions, PositionOptions, Target, Timed } from './engine/stage.js';
+export type {
+  ElementOptions,
+  FrameState,
+  PaintRole,
+  PositionOptions,
+  Target,
+  Timed,
+} from './engine/stage.js';

@@ -66,17 +66,17 @@ try {
       });
       const frames = await page.evaluate(
         async ({ spec, profile }) => {
-          await document.fonts.load(`600 16px "${profile.bodyFont}"`);
-          await document.fonts.ready;
-          const host = document.querySelector('#capture');
-          if (!window.KimenAnimation?.storyboard(host, { ...spec, locale: profile.locale })) {
+          await globalThis.document.fonts.load(`600 16px "${profile.bodyFont}"`);
+          await globalThis.document.fonts.ready;
+          const host = globalThis.document.querySelector('#capture');
+          if (!globalThis.KimenAnimation?.storyboard(host, { ...spec, locale: profile.locale })) {
             throw new Error('Reference storyboard rejected the authored data');
           }
           const stages = [...host.querySelectorAll('svg[role="img"]')];
           if (stages.length !== profile.times.length)
             throw new Error('Incomplete reference storyboard');
           return stages.map((svg, index) => {
-            const paint = window.capturePaintRecords(svg, 'data-ks');
+            const paint = globalThis.capturePaintRecords(svg, 'data-ks');
             if (
               !svg.getAttribute('viewBox') ||
               profile.requiredParts.some((part) => !paint.some((record) => record.part === part))
