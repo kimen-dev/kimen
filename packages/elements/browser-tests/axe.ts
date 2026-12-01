@@ -180,17 +180,19 @@ function hasVerifiedMenuPopup(control: HTMLElement | undefined): boolean {
   );
 }
 
-function hasVerifiedChartTextContrast(element: Element | undefined): boolean {
-  if (
-    !(element instanceof SVGTextElement) ||
-    !element.matches(
-      '[part="plot"] svg[aria-hidden="true"] :is(.tick, .direct, .total, .cell-status, .cell-step)',
-    )
-  ) {
-    return false;
-  }
+function hasVerifiedSvgTextContrast(element: Element | undefined): boolean {
+  if (!(element instanceof SVGTextElement)) return false;
   const root = element.getRootNode();
-  if (!(root instanceof ShadowRoot) || root.host.localName !== 'ki-chart') return false;
+  if (!(root instanceof ShadowRoot)) return false;
+  const plotLabel =
+    root.host.localName === 'ki-chart' &&
+    element.matches(
+      '[part="plot"] svg[aria-hidden="true"] :is(.tick, .direct, .total, .cell-status, .cell-step)',
+    );
+  const diagramLabel =
+    root.host.localName === 'ki-diagram' &&
+    element.matches('svg[part="diagram"] :is(.node-label, .edge-label)');
+  if (!plotLabel && !diagramLabel) return false;
   // Axe cannot infer the background of SVG text or judge single-character
   // ticks. Cell labels use the chart surface as a halo over the cell fill.
   const { ratio, required } = svgTextMeasurement(element);
@@ -243,7 +245,7 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
           (key === 'aria-valid-attr-value/controlsWithinPopup' &&
             hasVerifiedMenuPopup(node.element)) ||
           ((key === 'color-contrast/imgNode' || key === 'color-contrast/shortTextContent') &&
-            hasVerifiedChartTextContrast(node.element)) ||
+            hasVerifiedSvgTextContrast(node.element)) ||
           (key === 'color-contrast/nonBmp' && hasVerifiedKeycapContrast(node.element)) ||
           (key === 'frame-tested/unspecified' && isNamedArtifactPreview(node.element));
         return { key, target: String(node.target), allowed: verified || key in UNDECIDABLE };

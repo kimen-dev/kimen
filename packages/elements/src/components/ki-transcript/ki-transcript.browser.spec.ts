@@ -98,13 +98,15 @@ it('queues a seek for replacement audio and follows cue transitions without paus
   ];
   const audio = document.createElement('ki-audio');
   audio.id = 'audio-recording';
+  audio.rates = '0.25,1';
   const recording = new URL('../ki-audio/fixtures/three-tones.wav', import.meta.url);
   audio.src = recording.href;
   fixture.prepend(audio);
   transcript.setAttribute('for', audio.id);
   const slider = page.getByRole('slider', { name: 'Seek' });
   await expect.element(slider).toBeEnabled();
-  const active = () => transcript.shadowRoot?.querySelector('[aria-current="true"]')?.textContent;
+  const active = () =>
+    transcript.shadowRoot?.querySelector('[aria-current="true"]')?.textContent ?? '';
   await expect.poll(active).toContain('Ana');
   await expect.element(page.getByRole('button', { name: 'Play from 0:01' })).toBeEnabled();
 
@@ -115,6 +117,8 @@ it('queues a seek for replacement audio and follows cue transitions without paus
   await expect.poll(active).toContain('Leo');
   await expect.element(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
 
+  // Keep the short WAV playing long enough to inspect both cues on loaded runners.
+  await page.getByRole('combobox', { name: 'Playback speed' }).selectOptions('0.25');
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect.element(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Play from 0:00' }).click();

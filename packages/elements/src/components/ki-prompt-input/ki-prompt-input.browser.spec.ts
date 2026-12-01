@@ -411,10 +411,12 @@ it('S19 keeps the border and keyboard focus visible in forced colours', async ({
 });
 
 it('S20 exposes writing in reduced motion without animating the state change', async () => {
-  await media.emulateReducedMotion('reduce');
+  const host = await mount();
   try {
+    // WebKit refreshes the media query on shadow roots present during the change.
+    await media.emulateReducedMotion('reduce');
     await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
-    const host = await mount();
+    await expect.poll(() => getComputedStyle(part(host, 'send')).transitionDuration).toBe('0s');
     host.status = 'streaming';
     await expect.element(stopButton()).toBeVisible();
     expect(part(host, 'status').textContent).toBe('Writing…');

@@ -180,14 +180,19 @@ it.each([
           '<input aria-label="Tickets"><input aria-label="Details">',
         ),
     );
+    const before = document.createElement('input');
+    const after = document.createElement('input');
+    host.before(before);
+    host.after(after);
     const separator = handle();
     await expect.element(separator).toBeVisible();
     const field = page.getByRole('textbox', { name: content });
-    (field.element() as HTMLElement).focus();
+    const input = field.element() as HTMLElement;
+    input.focus();
     host.setAttribute('position', value);
     await expect.element(separator).toHaveAttribute('aria-valuenow', value);
     expect(host.shadowRoot?.activeElement).toBe(separator.element());
-    await expect.element(field).not.toBeInTheDocument();
+    expect(input.checkVisibility()).toBe(false);
 
     host.setAttribute('position', '40');
     await expect.element(field).toBeVisible();
@@ -195,10 +200,14 @@ it.each([
     await userEvent.keyboard('{' + key + '}');
     await expect.element(separator).toHaveAttribute('aria-valuenow', value);
     await userEvent.tab({ shift: pane === 'start' });
-    expect(document.activeElement).not.toBe(
-      host.querySelector('input[aria-label="' + content + '"]'),
-    );
-    await expect.element(field).not.toBeInTheDocument();
+    if (pane === 'start') {
+      expect(page.getByRole('button', { name: 'Resize options' }).element().matches(':focus')).toBe(
+        true,
+      );
+      await userEvent.tab({ shift: true });
+    }
+    expect(document.activeElement).toBe(pane === 'start' ? before : after);
+    expect(input.checkVisibility()).toBe(false);
   },
 );
 

@@ -1443,7 +1443,9 @@ const emitters: readonly EventCase[] = [
 
           stop() {
             this.state = 'inactive';
-            this.dispatchEvent(new BlobEvent('dataavailable', { data: new Blob(['voice']) }));
+            this.dispatchEvent(
+              Object.assign(new Event('dataavailable'), { data: new Blob(['voice']) }),
+            );
             this.dispatchEvent(new Event('stop'));
           }
         },

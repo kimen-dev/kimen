@@ -74,11 +74,12 @@ function paste(editor: HTMLElement, html: string, text = ''): void {
   clipboardData.setData('text/html', html);
   clipboardData.setData('text/plain', text);
   const event = new ClipboardEvent('paste', {
-    clipboardData,
     bubbles: true,
     cancelable: true,
     composed: true,
   });
+  // Firefox does not deliver the fixture's data through ClipboardEventInit.
+  Object.defineProperty(event, 'clipboardData', { value: clipboardData });
   editor.dispatchEvent(event);
   expect(event.defaultPrevented).toBe(true);
 }

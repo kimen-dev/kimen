@@ -420,11 +420,12 @@ it('S13 scrolls dense grouped bars without losing widths or keyboard targets', a
 it('uses the scatter diameter token without resizing legend swatches', async () => {
   const chart = mount('scatter');
   await count(chart, 'circle.marker').toBe(4);
-  const dot = part(chart, 'plot').querySelector('circle.marker');
+  const dot = part(chart, 'plot').querySelector<SVGCircleElement>('circle.marker');
   const swatch = part(chart, 'legend').querySelector('.swatch');
   const before = swatch?.getBoundingClientRect().width;
   chart.style.setProperty('--ki-chart-dot-size', '20px');
-  await expect.poll(() => dot?.getBoundingClientRect().width).toBeCloseTo(20);
+  // Measure the token-controlled fill. Firefox includes the stroke in the client rect.
+  await expect.poll(() => dot?.getBBox().width).toBeCloseTo(20);
   expect(swatch?.getBoundingClientRect().width).toBe(before);
 });
 

@@ -199,13 +199,15 @@ function measure(
   color: string,
   text: string,
   kind: TextMeasurement['kind'],
+  svgGround?: string,
 ): TextMeasurement {
   const style = getComputedStyle(styled);
   const foreground = parseColor(color);
   const opacity = opacityOf(styled);
-  const ratios = backdrops(styled).map((backdrop) =>
-    contrast(over(foreground, backdrop, opacity), backdrop),
-  );
+  const ratios = backdrops(styled).map((backdrop) => {
+    const ground = svgGround === undefined ? backdrop : over(parseColor(svgGround), backdrop);
+    return contrast(over(foreground, ground, opacity), ground);
+  });
   const size = Number.parseFloat(style.fontSize);
   const weight = Number(style.fontWeight);
   const large = size >= 24 || (size >= 18.66 && weight >= 700);
@@ -220,7 +222,17 @@ function measure(
 
 /** SVG text gets its visible ink from fill, independently of CSS color. */
 export function svgTextMeasurement(element: SVGTextElement): TextMeasurement {
-  return measure(element, getComputedStyle(element).fill, element.textContent, 'text');
+  const style = getComputedStyle(element);
+  let ground: string | undefined;
+  const root = element.getRootNode();
+  if (root instanceof ShadowRoot && root.host.localName === 'ki-diagram') {
+    const shape = element.parentElement?.querySelector(':scope > :is(rect, polygon, circle)');
+    if (element.matches('.node-label') && shape) ground = getComputedStyle(shape).fill;
+    if (element.matches('.edge-label') && Number.parseFloat(style.strokeWidth) > 0) {
+      ground = style.stroke;
+    }
+  }
+  return measure(element, style.fill, element.textContent, 'text', ground);
 }
 
 /**
@@ -278,37 +290,53 @@ export function textMeasurements(
  * in a fresh mount. Whether a node renders must still match.
  */
 export function fingerprint(root: Element): string[] {
-  return deepElements(root).map((element) => {
-    if (!element.checkVisibility()) {
-      return `${element.localName} | unrendered`;
-    }
-    const style = getComputedStyle(element);
-    const box = element.getBoundingClientRect();
-    const half = (value: number): number => Math.round(value * 2) / 2;
-    return [
-      element.localName,
-      half(box.x),
-      half(box.y),
-      half(box.width),
-      half(box.height),
-      style.color,
-      style.backgroundColor,
-      style.backgroundImage,
-      style.borderTopColor,
-      style.borderBottomColor,
-      style.borderTopWidth,
-      style.boxShadow,
-      style.outlineColor,
-      style.fill,
-      style.stroke,
-      style.opacity,
-      style.borderTopLeftRadius,
-      style.fontFamily,
-      style.fontSize,
-      style.fontWeight,
-      style.lineHeight,
-    ].join(' | ');
-  });
+  const elements = deepElements(root);
+  // Activity indicators can keep moving in reduced motion. Compare them
+  // at one phase so a rotating square does not look like stale geometry.
+  const cycles = elements
+    .flatMap((element) => element.getAnimations())
+    .filter(
+      (motion) => motion.currentTime !== null && motion.effect?.getTiming().iterations === Infinity,
+    )
+    .map((motion) => ({ motion, time: motion.currentTime }));
+  for (const { motion } of cycles) motion.currentTime = 0;
+  try {
+    return elements.map(fingerprintElement);
+  } finally {
+    for (const { motion, time } of cycles) motion.currentTime = time;
+  }
+}
+
+function fingerprintElement(element: Element): string {
+  if (!element.checkVisibility()) {
+    return `${element.localName} | unrendered`;
+  }
+  const style = getComputedStyle(element);
+  const box = element.getBoundingClientRect();
+  const half = (value: number): number => Math.round(value * 2) / 2;
+  return [
+    element.localName,
+    half(box.x),
+    half(box.y),
+    half(box.width),
+    half(box.height),
+    style.color,
+    style.backgroundColor,
+    style.backgroundImage,
+    style.borderTopColor,
+    style.borderBottomColor,
+    style.borderTopWidth,
+    style.boxShadow,
+    style.outlineColor,
+    style.fill,
+    style.stroke,
+    style.opacity,
+    style.borderTopLeftRadius,
+    style.fontFamily,
+    style.fontSize,
+    style.fontWeight,
+    style.lineHeight,
+  ].join(' | ');
 }
 
 /** The first few nodes whose fingerprint differs, for a readable failure. */

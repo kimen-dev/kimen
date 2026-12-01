@@ -55,7 +55,9 @@ it.each(['finish', 'cancel', 'disconnect'] as const)(
       stop() {
         this.state = 'inactive';
         finish = () => {
-          this.dispatchEvent(new BlobEvent('dataavailable', { data: new Blob(['voice']) }));
+          this.dispatchEvent(
+            Object.assign(new Event('dataavailable'), { data: new Blob(['voice']) }),
+          );
           this.dispatchEvent(new Event('stop'));
         };
       }
@@ -123,6 +125,9 @@ it('S3: announces processing in a live status', async () => {
 });
 
 it('S4: reports denied permission and leaves the retry button available', async () => {
+  // Exercise the permission path even when the runner has no native recorder.
+  const recorder = vi.fn();
+  vi.stubGlobal('MediaRecorder', recorder);
   vi.spyOn(navigator.mediaDevices, 'getUserMedia').mockRejectedValue(
     new DOMException('Denied', 'NotAllowedError'),
   );
@@ -130,6 +135,7 @@ it('S4: reports denied permission and leaves the retry button available', async 
   await page.getByRole('button', { name: 'Start dictation' }).click();
   await expect.element(page.getByText('Microphone access was denied')).toBeVisible();
   await expect.element(page.getByRole('button', { name: 'Start dictation' })).toBeEnabled();
+  expect(recorder).not.toHaveBeenCalled();
 });
 
 it('S5: requests host capture when MediaRecorder is unavailable', async () => {
