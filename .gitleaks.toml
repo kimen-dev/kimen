@@ -1,0 +1,13 @@
+[extend]
+useDefault = true
+
+# pnpm api:declare writes SHA-256 digests keyed by API JSON pointers.
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+condition = "AND"
+regexTarget = "line"
+paths = ['^changes/api/[a-z0-9][a-z0-9-]*\.json$']
+# The scanner's line can include the preceding newline.
+regexes = ['^(?:\r?\n)?[ \t]*"/packages/@kimen~1[a-z0-9-]+/[^"\\]+": "[0-9a-f]{64}",?[ \t]*\r?$']
