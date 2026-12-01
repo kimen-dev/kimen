@@ -51,7 +51,38 @@ it('S10 plays a registered scene with a named stage and keyboard-operable captio
   next?.focus();
   await userEvent.keyboard(' ');
   await changed(() => caption(scene) === 'Place the order.');
-  await expectAccessible(scene);
+  await expectAccessible();
+});
+
+it('S12 rejects an async builder without leaking its rejection or reserving its ID', async () => {
+  const id = 'acme/async-checkout';
+  const unhandled: unknown[] = [];
+  const recordRejection = (event: PromiseRejectionEvent) => {
+    event.preventDefault();
+    unhandled.push(event.reason);
+  };
+  window.addEventListener('unhandledrejection', recordRejection);
+  try {
+    expect(
+      defineScene({
+        ...checkout,
+        id,
+        // eslint-disable-next-line @typescript-eslint/no-misused-promises -- Exercise an unsupported asynchronous builder.
+        async build() {
+          await Promise.resolve();
+          throw new Error('Rejected after the trial');
+        },
+      }),
+    ).toEqual({ ok: false, errors: ['Build failed: Scene builders must be synchronous.'] });
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    expect(unhandled).toEqual([]);
+    expect(document.body.querySelector('svg')).toBeNull();
+    expect(defineScene({ ...checkout, id }).ok).toBe(true);
+    mount(id);
+    await expect.element(page.getByRole('img', { name: 'Checkout flow' })).toBeVisible();
+  } finally {
+    window.removeEventListener('unhandledrejection', recordRejection);
+  }
 });
 
 it('S12 refuses a later frame failure and removes its trial SVG', async () => {

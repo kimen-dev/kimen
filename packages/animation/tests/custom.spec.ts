@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { checkCustomScene, defineScene } from '../src/index.js';
 import { stepEnd } from '../src/player/player-clock.js';
+import { standaloneSvg } from '../src/storyboard/svg-document.js';
 
 const candidate = {
   id: 'acme/checkout',
@@ -63,4 +64,37 @@ it('S12 samples each cue even when adjacent cues are less than a millisecond apa
   expect(stepEnd(schedule, 0)).toBe(0.999);
   expect(stepEnd(schedule, 1)).toBe(1.0001);
   expect(stepEnd(schedule, 2)).toBe(1.5);
+});
+
+it('S12 rejects a deferred builder and frees its ID for a synchronous retry', async () => {
+  const remove = vi.fn();
+  const { element } = standaloneSvg('Trial scene.', {}, () => ({
+    width: 0,
+    lineHeight: 10,
+    ascent: 8,
+    descent: 2,
+  }));
+  const append = vi.fn();
+  vi.stubGlobal('document', {
+    querySelector: () => ({ append }),
+    createElementNS: () => Object.assign(element, { remove }),
+  });
+  try {
+    const deferred = Promise.resolve().then(() => {
+      throw new Error('Rejected after the trial');
+    });
+    // Keep the rejection observable without an unhandled error on the broken implementation.
+    const rejected = deferred.catch((error: unknown) => error);
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises -- Exercise a builder that violates the synchronous contract.
+    expect(defineScene({ ...candidate, build: () => deferred })).toEqual({
+      ok: false,
+      errors: ['Build failed: Scene builders must be synchronous.'],
+    });
+    expect(append).toHaveBeenCalledOnce();
+    expect(remove).toHaveBeenCalledOnce();
+    expect(defineScene({ ...candidate, build: () => undefined }).ok).toBe(true);
+    expect(await rejected).toEqual(new Error('Rejected after the trial'));
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

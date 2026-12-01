@@ -6,7 +6,7 @@ import { sceneEase, textMeasurer } from '../player/scene-theme.js';
 import { checkCustomScene, type CustomSceneResult } from './check-custom-scene.js';
 import { sceneRegistry } from './registry.js';
 
-/** A trusted browser definition with a fixed cue schedule and sample data for its trial render. */
+/** A trusted browser definition with a synchronous builder and sample data for its trial render. */
 export interface CustomSceneDefinition<Data extends object = Record<string, unknown>> {
   readonly id: string;
   readonly name?: string;
@@ -34,7 +34,8 @@ export function defineScene<Data extends object>(
   svg.setAttribute('aria-hidden', 'true');
   svg.style.position = 'absolute';
   svg.style.visibility = 'hidden';
-  const build = definition.build.bind(definition);
+  const build: (...args: Parameters<CustomSceneDefinition<Data>['build']>) => unknown =
+    definition.build.bind(definition);
   try {
     registry.set(id, undefined);
     const schedule: Schedule = {
@@ -56,7 +57,15 @@ export function defineScene<Data extends object>(
         schedule: { profile: schedule },
       },
       build(stage, data, timing) {
-        build(stage, data as Data, timing);
+        const output = build(stage, data as Data, timing);
+        if (
+          output !== null &&
+          (typeof output === 'object' || typeof output === 'function') &&
+          typeof (output as { then?: unknown }).then === 'function'
+        ) {
+          void Promise.resolve(output).catch(() => undefined);
+          throw new Error('Scene builders must be synchronous.');
+        }
       },
     };
     const example = {
