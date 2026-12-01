@@ -165,3 +165,20 @@ it('fits and anchors text and localizes every clock placeholder', () => {
   expect(part('clock').textContent).toBe('12 / 12');
   expect(part('clock').getAttribute('textLength')).toBe('45');
 });
+
+it('lets labelled boxes opt in to connector outlines independently of the default', () => {
+  const { stage, part } = paintScene(
+    {
+      descriptor: causalChain,
+      build(writer) {
+        const panel = { x: 20, y: 30, width: 120, height: 50, label: 'State' };
+        writer.box({ ...panel, id: 'plain' });
+        writer.box({ ...panel, id: 'connected', x: 200, outline: 'connector' });
+      },
+    },
+    { causes: ['One', 'Two'] },
+  );
+  stage.render(0);
+  expect(part('plain').children[0]?.style.stroke).toBe('var(--_scene-border)');
+  expect(part('connected').children[0]?.style.stroke).toBe('var(--_scene-connector)');
+});

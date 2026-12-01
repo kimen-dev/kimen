@@ -67,6 +67,7 @@ export interface BoxOptions extends PositionOptions {
   note?: string;
   radius?: number;
   labelSize?: number;
+  outline?: 'connector';
 }
 
 export interface LineOptions extends ElementOptions {
@@ -195,6 +196,8 @@ export class Stage<Data = unknown> {
   readonly #words = new Map<string, Map<number, SVGTSpanElement[]>>();
   readonly #operations: Operation<FrameState>[] = [];
   #layer: SVGGElement;
+  #counterObserver?: ResizeObserver;
+  readonly #counterFits = new Map<Element, () => void>();
 
   constructor(
     svg: SVGSVGElement,
@@ -238,6 +241,12 @@ export class Stage<Data = unknown> {
       const state = frame[id];
       if (state) painter(state);
     }
+  }
+
+  /** Release typography observers when the stage is retired. */
+  dispose(): void {
+    this.#counterObserver?.disconnect();
+    this.#counterFits.clear();
   }
 
   /** Format a number using the scene locale. */
@@ -332,11 +341,13 @@ export class Stage<Data = unknown> {
       options,
       (frame) => {
         rect.style.fill = tonePaint('node', 'soft', frame);
-        rect.style.stroke = tonePaint('border', 'strong', frame);
+        rect.style.stroke = tonePaint(options.outline ?? 'border', 'strong', frame);
         rect.style.strokeWidth = `calc(var(--_scene-stroke) + ${String(frame.emphasis)} * var(--_scene-stroke-emphasis))`;
         for (const row of labels) row.style.fill = 'var(--_scene-ink)';
       },
       [center, mid],
+      undefined,
+      options.outline ?? 'composite',
     );
   }
 
@@ -681,6 +692,35 @@ export class Stage<Data = unknown> {
       ...(options.weight === undefined ? {} : { 'font-weight': weight }),
     });
     this.#textFont(text, options.font);
+    const limit = options.width;
+    const Observer = this.#svg.ownerDocument.defaultView?.ResizeObserver;
+    // The fitted element's width can stay fixed while its natural width changes.
+    // Observe an unfitted copy that receives the same part styles.
+    const probe = limit !== undefined && Observer ? (text.cloneNode() as SVGTextElement) : text;
+    const fit = () => {
+      if (limit === undefined) return;
+      if (probe === text) text.removeAttribute('textLength');
+      const width = probe.isConnected
+        ? probe.getComputedTextLength()
+        : this.#options.measureText(probe.textContent, size, weight).width;
+      if (width > limit) {
+        text.setAttribute('textLength', String(limit));
+        text.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+      } else {
+        text.removeAttribute('textLength');
+      }
+    };
+    if (probe !== text && Observer) {
+      probe.setAttribute('part', options.id);
+      probe.setAttribute('aria-hidden', 'true');
+      probe.style.setProperty('visibility', 'hidden', 'important');
+      this.#layer.append(probe);
+      this.#counterFits.set(probe, fit);
+      this.#counterObserver ??= new Observer((entries) => {
+        for (const { target } of entries) this.#counterFits.get(target)?.();
+      });
+      this.#counterObserver.observe(probe);
+    }
     this.#register(
       text,
       options,
@@ -689,16 +729,8 @@ export class Stage<Data = unknown> {
         const line = options.template?.replaceAll('{n}', display) ?? display;
         if (text.textContent !== line) {
           text.textContent = line;
-          if (options.width !== undefined) {
-            text.removeAttribute('textLength');
-            const width = text.isConnected
-              ? text.getComputedTextLength()
-              : this.#options.measureText(line, size, weight).width;
-            if (width > options.width) {
-              text.setAttribute('textLength', String(options.width));
-              text.setAttribute('lengthAdjust', 'spacingAndGlyphs');
-            }
-          }
+          if (probe !== text) probe.textContent = line;
+          fit();
         }
         text.style.fill = tonePaint(options.ink ?? 'ink', 'text', frame);
       },
