@@ -18,7 +18,7 @@
 - **FR-003.** A host can supply serialized JSON through `spec` or one direct child `<script type="application/json">`. The prop or attribute takes precedence when present, including an empty string. The player validates before rendering. Invalid input clears the playable scene and exposes plain-text errors. A later valid spec restores playback from the beginning.
 - **FR-004.** `locale` defaults to the nearest inherited language, then English. `autoplay`, `loop` and `controls` default to true and use Stencil boolean attributes. A scene advances only while visible. `motion="auto"` follows the viewer's reduced-motion preference, `full` selects continuous animation and `reduced` selects discrete step ends.
 - **FR-005.** The player exposes `play()`, `pause()`, `seek(seconds)` and `goToStep(index)`. Seeking uses authored seconds. Selecting a step plays only that step and pauses on its end. The bubbling, composed `ki-step` event carries `{ index, say }`, with a zero-based index. `ki-end` fires after an extra token-controlled hold following authored duration.
-- **FR-006.** The named image and polite caption communicate the explanation. The player exposes native play, previous, next, per-step buttons and a keyboard-operable timeline. The controls have visible Kimen focus rings and targets at least 24 × 24 CSS px. Status has a text or shape cue. A flash is a single pulse and scenes stay within three flashes per second.
+- **FR-006.** The named image and polite caption communicate the explanation. One row below the caption holds the named play/pause, previous and next icon buttons, the step dots, and a slim neutral timeline. The current dot is larger and exposes `aria-current="step"`. The native range supports pointer seeking and the arrow, Home and End keys. Kimen focus rings are visible on every control. At 320 CSS px, up to seven dots fit on one row at compact density with 24 × 24 CSS px minimum targets. Touch density raises targets to 44 × 44 CSS px and allows additional rows where needed. A flash is a single pulse and scenes stay within three flashes per second.
 - **FR-007.** Theme and component tokens restyle the stage and controls. The `stage`, `caption`, `controls`, `timeline` and scene element IDs are parts. Paint token overrides update live. Changes to inherited shape and motion settings preserve the scene position.
 - **FR-008.** The catalog publishes the process JSON Schema and its validator. The guarded UI renderer and Kimen A2UI extension reject invalid nested scene specs before mutating the surface. Validation identifies every independent error whose context can still be established.
 - **FR-009.** Frame rendering is deterministic for fixed data, time, locale, metrics and build tokens. In the four-item reference configuration the SVG at each step end matches the reference scene's geometry and paint.
@@ -40,16 +40,17 @@
 | --- | --- |
 | Stage, nodes and caption | `ki-card` flat surface, hairline and type hierarchy through scene surface, node, border and ink tokens. |
 | Connectors and marks | `ki-diagram` connector hierarchy and `ki-chart` graphic roles through scene connector and neutral mark tokens. |
-| Playback and step controls | `ki-icon-button` and `ki-button` size, states and selected tokens, shared focus and density tokens. |
-| Timeline | `ki-slider` track, thumb, target and keyboard behavior. |
+| Playback buttons | `ki-icon-button` outline variant and `ki-button` small radius, with shared focus and density tokens. |
+| Step dots | `ki-indicator` dot geometry through shared spacing and round tokens, control outline and high-emphasis ink, with shared focus and density tokens. |
+| Timeline | `ki-slider` track thickness, radius and background, with a neutral progress fill and a native range using shared focus and density tokens. |
 | Error feedback | `ki-alert` danger surface and text roles. |
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21 | |
-| Keyboard path | S3 | |
+| Core behavior | S1, S2, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S23 | |
+| Keyboard path | S3, S22 | |
 | Assistive-tech outcome | S4, S5 | |
 | Form participation | N/A | The scene presents an explanation and contributes no form value. |
 | Theming | S6, S7 | |
@@ -218,4 +219,18 @@ Feature: Kimen Animation explains a process in steps
     When a single update submits invalid specs for both scenes
     Then the agent receives a code and field path for every invalid field
     And both mounted scenes keep their previous specs
+
+  # S22
+  Scenario: Keyboard seeking updates the current step on the slim timeline
+    Given the named timeline is focused on a paused process
+    When the viewer presses End
+    Then the final dot is exposed as the current step
+    And the closing caption appears while the timeline retains focus
+
+  # S23
+  Scenario: Seven steps fit alongside the playback buttons and timeline at compact density
+    Given a six-stage process at compact density in a 320 CSS pixel viewport
+    When the viewer sees the playback controls
+    Then the icon buttons, seven step dots and timeline fit on one row
+    And every control has a target of at least 24 by 24 CSS pixels
 ```

@@ -64,43 +64,196 @@
   overflow-wrap: anywhere;
 }
 
-.controls,
-.steps {
+.controls {
+  --_target: var(--ki-density-target-min);
+  --_icon-target: max(var(--_target), var(--ki-icon-button-sm-size, var(--ki-control-size-sm)));
+  --_minimum-row: calc(3 * var(--_icon-target) + (var(--_step-count) + 1) * var(--_target));
+  --_dot: var(--ki-outline-control);
+  --_current-dot: var(--ki-text-high-em);
+
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--ki-layout-spacing-sm);
+  flex-wrap: wrap;
+
+  /* The timeline gives up space first, then the four gaps. Larger targets
+     can flow to another row when their combined minimum exceeds the width. */
+  gap: var(--ki-layout-spacing-md)
+    clamp(0px, calc((100% - var(--_minimum-row)) / 4), var(--ki-layout-spacing-md));
 }
 
 .controls button {
-  min-inline-size: var(--ki-density-target-min);
-  min-block-size: var(--ki-density-target-min);
-  border: var(--ki-outline-hairline-width) solid var(--ki-outline-control);
-  border-radius: var(--ki-corner-field-surface);
-  background: var(--ki-surface-base);
-  color: inherit;
-  font: inherit;
+  display: grid;
+  flex: none;
+  place-items: center;
+  appearance: none;
+  box-sizing: border-box;
+  padding: 0;
+  font-family: inherit;
   cursor: pointer;
 }
 
-.controls button[aria-current="step"] {
-  border-color: var(--ki-outline-primary-high-em);
-  background: var(--ki-surface-primary-low-em);
-  color: var(--ki-text-primary-high-em);
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+}
+
+.steps button {
+  inline-size: var(--_target);
+  block-size: var(--_icon-target);
+  border: 0;
+  border-radius: var(--ki-control-radius-item);
+  background-color: transparent;
+}
+
+.steps button::before {
+  content: "";
+  inline-size: var(--ki-layout-spacing-md);
+  block-size: var(--ki-layout-spacing-md);
+  border-radius: var(--ki-corner-activity-mark);
+  background-color: var(--_dot);
+}
+
+.steps button[aria-current="step"]::before {
+  inline-size: var(--ki-layout-spacing-lg);
+  block-size: var(--ki-layout-spacing-lg);
+  background-color: var(--_current-dot);
+}
+
+.controls > button {
+  inline-size: var(--_icon-target);
+  block-size: var(--_icon-target);
+  border: var(--ki-outline-hairline-width) solid
+    var(--ki-icon-button-outline-rest-border, var(--ki-outline-control));
+  border-radius: var(--ki-button-sm-radius, var(--ki-control-radius-item));
+  background-color: var(--ki-icon-button-outline-rest-bg, var(--ki-surface-transparent));
+  color: var(--ki-icon-button-outline-rest-fg, var(--ki-text-high-em));
+}
+
+.controls > button:disabled {
+  border-color: var(--ki-button-secondary-neutral-disabled-border, var(--ki-outline-none));
+  background-color: var(
+    --ki-button-secondary-neutral-disabled-bg,
+    var(--ki-surface-disabled-low-em)
+  );
+  color: var(--ki-button-secondary-neutral-disabled-fg, var(--ki-text-muted));
+  cursor: default;
+}
+
+.controls > button svg {
+  inline-size: var(--ki-icon-button-sm-icon-size, var(--ki-layout-spacing-4xl));
+  block-size: var(--ki-icon-button-sm-icon-size, var(--ki-layout-spacing-4xl));
+  stroke-width: var(--ki-icon-stroke-width, var(--ki-glyph-stroke-width));
+}
+
+.controls:dir(rtl) .direction svg {
+  scale: -1 1;
+}
+
+@media (hover: hover) {
+  .steps button:hover {
+    background-color: var(--ki-icon-button-outline-hover-bg, var(--ki-surface-s1));
+  }
+
+  .controls > button:enabled:hover:not(:active, [data-ki-pressed]) {
+    border-color: var(--ki-icon-button-outline-hover-border, var(--ki-outline-control-hover));
+    background-color: var(--ki-icon-button-outline-hover-bg, var(--ki-surface-s1));
+    color: var(--ki-icon-button-outline-hover-fg, var(--ki-text-high-em));
+  }
+}
+
+.controls button:enabled:is(:active, [data-ki-pressed]) {
+  background-color: var(--ki-surface-s3);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .controls button {
+    transition: background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-out);
+  }
+
+  .controls button:enabled:is(:active, [data-ki-pressed]) svg,
+  .steps button:enabled:is(:active, [data-ki-pressed])::before {
+    transform: var(--ki-motion-transform-control-icon-press);
+  }
 }
 
 .controls :is(button, input):focus-visible {
+  z-index: 1;
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
   box-shadow: var(--ki-focus-primary);
 }
 
 .timeline {
-  min-inline-size: var(--ki-density-target-min);
-  min-block-size: var(--ki-density-target-min);
-  max-inline-size: 100%;
-  accent-color: var(--ki-outline-primary-high-em);
-  font: inherit;
+  --_track-direction: to right;
+  --_track-size: var(--ki-slider-track-height, var(--ki-scale-control-track-height));
+  --_track-radius: var(--ki-slider-radius, var(--ki-corner-activity-mark));
+  --_track-bg: var(--ki-slider-track-bg, var(--ki-surface-s3));
+  --_track-fill: var(--ki-text-low-em);
+  --_track-border: var(--ki-outline-control);
+  --_track-paint: linear-gradient(
+    var(--_track-direction),
+    var(--_track-fill) var(--_timeline-progress),
+    var(--_track-bg) var(--_timeline-progress)
+  );
+
+  flex: 1 1 0;
+  box-sizing: border-box;
+  min-inline-size: var(--_target);
+  block-size: var(--_icon-target);
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--_track-radius);
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.timeline:dir(rtl) {
+  --_track-direction: to left;
+}
+
+.timeline::-webkit-slider-runnable-track {
+  box-sizing: border-box;
+  block-size: var(--_track-size);
+  border: var(--ki-outline-hairline-width) solid var(--_track-border);
+  border-radius: var(--_track-radius);
+  background: var(--_track-paint);
+}
+
+.timeline::-moz-range-track {
+  box-sizing: border-box;
+  block-size: var(--_track-size);
+  border: var(--ki-outline-hairline-width) solid var(--_track-border);
+  border-radius: var(--_track-radius);
+  background: var(--_track-paint);
+}
+
+.timeline::-webkit-slider-thumb {
+  inline-size: var(--_track-size);
+  block-size: var(--_track-size);
+  appearance: none;
+  border: 0;
+  background: none;
+}
+
+.timeline::-moz-range-thumb {
+  inline-size: var(--_track-size);
+  block-size: var(--_track-size);
+  border: 0;
+  background: none;
+}
+
+.timeline::-moz-range-progress {
+  background: none;
+}
+
+@media (prefers-contrast: more) {
+  .timeline {
+    --_track-fill: var(--ki-text-high-em);
+  }
 }
 
 .error {
@@ -134,6 +287,32 @@
 }
 
 @media (forced-colors: active) {
+  .steps {
+    --_dot: CanvasText;
+    --_current-dot: Highlight;
+
+    forced-color-adjust: none;
+  }
+
+  .steps button:is(:hover, :active, [data-ki-pressed]) {
+    background-color: Canvas;
+  }
+
+  .timeline {
+    --_track-bg: Canvas;
+    --_track-fill: Highlight;
+    --_track-border: CanvasText;
+
+    forced-color-adjust: none;
+  }
+
+  .controls :is(button, input):focus-visible,
+  .controls button:enabled:is(:active, [data-ki-pressed]) {
+    outline: var(--ki-focus-ring-width) solid Highlight;
+    outline-offset: var(--ki-focus-ring-offset);
+    box-shadow: none;
+  }
+
   .stage,
   .stage [part] {
     --_scene-surface: Canvas;

@@ -7,6 +7,10 @@ import { sceneLoop } from './scene-loop.js';
 import { sceneEase, sceneLocale, textMeasurer, watchSceneTheme } from './scene-theme.js';
 
 const namespace = 'http://www.w3.org/2000/svg';
+const playIcon = 'M6 4l14 8-14 8z';
+const pauseIcon = 'M9 5H6v14h3zM18 5h-3v14h3z';
+const previousIcon = 'm15 18-6-6 6-6';
+const nextIcon = 'm9 18 6-6-6-6';
 
 export interface SceneProps {
   spec?: string | undefined;
@@ -33,7 +37,7 @@ interface SceneView {
   caption: HTMLElement;
   controls: HTMLElement;
   fontProbe: HTMLSpanElement;
-  playButton?: HTMLButtonElement;
+  setPlaying?: (playing: boolean) => void;
   stepButtons?: readonly HTMLButtonElement[];
   timeline?: HTMLInputElement;
 }
@@ -54,6 +58,22 @@ function element<Tag extends keyof HTMLElementTagNameMap>(
   const part = document.createElement(tag);
   for (const [key, value] of Object.entries(attributes)) part.setAttribute(key, value);
   return part;
+}
+
+function controlGlyph(button: HTMLButtonElement, path: string): SVGPathElement {
+  const doc = button.ownerDocument;
+  const icon = doc.createElementNS(namespace, 'svg');
+  icon.setAttribute('viewBox', '0 0 24 24');
+  icon.setAttribute('aria-hidden', 'true');
+  icon.setAttribute('fill', 'none');
+  icon.setAttribute('stroke', 'currentColor');
+  icon.setAttribute('stroke-linecap', 'round');
+  icon.setAttribute('stroke-linejoin', 'round');
+  const glyph = doc.createElementNS(namespace, 'path');
+  glyph.setAttribute('d', path);
+  icon.append(glyph);
+  button.append(icon);
+  return glyph;
 }
 
 export class ScenePlayer<Data> {
@@ -413,15 +433,22 @@ export class ScenePlayer<Data> {
     view.svg.toggleAttribute('data-playable', this.#props.controls);
     view.controls.setAttribute('aria-label', this.#props.controlsLabel);
     if (!this.#props.controls) {
-      delete view.playButton;
+      delete view.setPlaying;
       delete view.stepButtons;
       delete view.timeline;
       return;
     }
     const button = (label: string, click: () => void) => {
-      const node = element(doc, 'button', { type: 'button', tabindex: '0' });
-      node.textContent = label;
+      const node = element(doc, 'button', { type: 'button', tabindex: '0', 'aria-label': label });
       node.addEventListener('click', click);
+      const press = (event: KeyboardEvent) => {
+        if (event.key === ' ') node.toggleAttribute('data-ki-pressed', event.type === 'keydown');
+      };
+      node.addEventListener('keydown', press);
+      node.addEventListener('keyup', press);
+      node.addEventListener('blur', () => {
+        node.removeAttribute('data-ki-pressed');
+      });
       return node;
     };
     const steps = element(doc, 'div', {
@@ -445,6 +472,11 @@ export class ScenePlayer<Data> {
     const next = button(this.#props.nextLabel, () => {
       this.goToStep((this.#clock?.frame().index ?? 0) + 1);
     });
+    previous.classList.add('direction');
+    next.classList.add('direction');
+    const playGlyph = controlGlyph(playButton, playIcon);
+    controlGlyph(previous, previousIcon);
+    controlGlyph(next, nextIcon);
     const timeline = element(doc, 'input', {
       class: 'timeline',
       part: 'timeline',
@@ -457,8 +489,20 @@ export class ScenePlayer<Data> {
     timeline.addEventListener('input', () => {
       this.seek(timeline.valueAsNumber);
     });
+    view.controls.style.setProperty('--_step-count', String(stepButtons.length));
     view.controls.append(playButton, previous, steps, next, timeline);
-    Object.assign(view, { playButton, stepButtons, timeline });
+    view.stepButtons = stepButtons;
+    view.timeline = timeline;
+    let wasPlaying = false;
+    view.setPlaying = (playing) => {
+      if (playing === wasPlaying) return;
+      wasPlaying = playing;
+      playButton.setAttribute(
+        'aria-label',
+        playing ? this.#props.pauseLabel : this.#props.playLabel,
+      );
+      playGlyph.setAttribute('d', playing ? pauseIcon : playIcon);
+    };
   }
 
   #toggle(): void {
@@ -482,7 +526,11 @@ export class ScenePlayer<Data> {
       if (step === index) button.setAttribute('aria-current', 'step');
       else button.removeAttribute('aria-current');
     });
-    if (view.timeline) view.timeline.valueAsNumber = time;
+    if (view.timeline) {
+      view.timeline.valueAsNumber = time;
+      const progress = view.timeline.valueAsNumber / schedule.duration;
+      view.timeline.style.setProperty('--_timeline-progress', `${String(progress * 100)}%`);
+    }
   }
 
   #present(steps: readonly number[]): void {
@@ -490,9 +538,7 @@ export class ScenePlayer<Data> {
     if (!clock) return;
     const { time, index, playing } = clock.frame();
     this.#paint(time, index);
-    const button = this.#view?.playButton;
-    const label = playing ? this.#props.pauseLabel : this.#props.playLabel;
-    if (button && button.textContent !== label) button.textContent = label;
+    this.#view?.setPlaying?.(playing);
     for (const entered of steps) {
       // A stalled display can cross several very short authored cues at once.
       if (entered !== index) this.#paint(this.#schedule?.steps[entered]?.[0] ?? time, entered);

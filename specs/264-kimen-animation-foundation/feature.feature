@@ -146,3 +146,17 @@ Feature: Kimen Animation explains a process in steps
     When a single update submits invalid specs for both scenes
     Then the agent receives a code and field path for every invalid field
     And both mounted scenes keep their previous specs
+
+  # S22
+  Scenario: Keyboard seeking updates the current step on the slim timeline
+    Given the named timeline is focused on a paused process
+    When the viewer presses End
+    Then the final dot is exposed as the current step
+    And the closing caption appears while the timeline retains focus
+
+  # S23
+  Scenario: Seven steps fit alongside the playback buttons and timeline at compact density
+    Given a six-stage process at compact density in a 320 CSS pixel viewport
+    When the viewer sees the playback controls
+    Then the icon buttons, seven step dots and timeline fit on one row
+    And every control has a target of at least 24 by 24 CSS pixels

@@ -20,5 +20,8 @@ const spec = {
 
 export default {
   html: `<ki-scene-process autoplay="false" motion="reduced"><script type="application/json">${JSON.stringify(spec)}</script></ki-scene-process>`,
+  async prepare(root: HTMLElement): Promise<void> {
+    await root.querySelector('ki-scene-process')?.seek(4.5);
+  },
   width: 640,
 };
