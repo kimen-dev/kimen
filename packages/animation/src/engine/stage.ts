@@ -5,7 +5,13 @@ import {
   type Step,
 } from '../contracts/scene-definition.js';
 import { evaluateFrame, type Operation } from './frame.js';
-import { fitText, type MeasureText, sceneMonoFont } from './metrics.js';
+import {
+  fitNumberLabel,
+  fitText,
+  type MeasureText,
+  sceneFont,
+  type TextFamily,
+} from './metrics.js';
 
 const namespace = 'http://www.w3.org/2000/svg';
 const cameraId = '$camera';
@@ -19,6 +25,7 @@ export interface StageOptions {
   readonly direction?: 'ltr' | 'rtl';
   readonly fontScale: number;
   readonly radiusScale: number;
+  readonly markRadiusScale?: number;
   readonly rise: number;
   readonly dim?: number;
   readonly minimumOpacity?: number;
@@ -60,13 +67,17 @@ export interface PositionOptions extends ElementOptions {
   y: number;
 }
 
+export type SeriesInk = 'series-1' | 'series-2' | 'series-3' | 'series-4';
+export type TextInk = 'ink' | 'ink-muted' | 'ink-subtle' | 'on-ink' | 'accent-text';
+export type TextAnchor = 'start' | 'middle' | 'end';
+
 export interface BoxOptions extends PositionOptions {
   width: number;
   height: number;
   label?: string;
   labelSize?: number;
   labelWeight?: number;
-  font?: 'mono';
+  labelFamily?: TextFamily;
   fill?: 'node' | 'node-muted' | 'surface';
   note?: string;
   radius?: number;
@@ -77,7 +88,11 @@ export interface LineOptions extends ElementOptions {
   d: string;
   arrow?: boolean;
   weight?: number;
+  ink?: 'connector' | SeriesInk;
+  cap?: 'butt' | 'round';
   dashed?: boolean;
+  /** Paint a stage-surface stroke underneath the line. */
+  backing?: boolean;
 }
 
 export interface TextOptions extends PositionOptions {
@@ -87,10 +102,10 @@ export interface TextOptions extends PositionOptions {
   size: number;
   weight?: number;
   lines?: number;
-  anchor?: 'start' | 'middle' | 'end';
-  font?: 'mono';
   words?: boolean;
-  ink?: 'ink' | 'ink-muted' | 'ink-subtle' | 'on-ink';
+  ink?: TextInk;
+  anchor?: TextAnchor;
+  family?: TextFamily;
 }
 
 export interface Timed {
@@ -283,8 +298,8 @@ export class Stage<Data = unknown> {
     const scale = this.#options.fontScale;
     const labelWeight = options.labelWeight ?? this.#options.labelWeight ?? 600;
     const noteWeight = this.#options.noteWeight ?? 450;
-    const heightFor = (text: string, size: number, weight: number, font?: 'mono') =>
-      this.#options.measureText(text, size * scale, weight, font).lineHeight;
+    const heightFor = (text: string, size: number, weight: number, family?: TextFamily) =>
+      this.#options.measureText(text, size * scale, weight, family).lineHeight;
     const inset = 4;
     const usable = height - 2 * inset;
     const fitSize = (
@@ -292,16 +307,16 @@ export class Stage<Data = unknown> {
       size: number,
       weight: number,
       maxHeight: number,
-      font?: 'mono',
-    ) => Math.min(size, (size * maxHeight) / heightFor(text, size, weight, font));
+      family?: TextFamily,
+    ) => Math.min(size, (size * maxHeight) / heightFor(text, size, weight, family));
     const labelSize = fitSize(
       label ?? '',
       (options.labelSize ?? this.#options.labelSize ?? 16) * (options.labelScale ?? 1),
       labelWeight,
       note ? usable * 0.75 : height - 12,
-      options.font,
+      options.labelFamily,
     );
-    const labelLine = heightFor(label ?? '', labelSize, labelWeight, options.font);
+    const labelLine = heightFor(label ?? '', labelSize, labelWeight, options.labelFamily);
     const labelBounds = note ? Math.max(height * 0.52, labelLine) : height - 12;
     const noteBounds = usable - labelBounds;
     const noteSize = fitSize(note ?? '', this.#options.detailSize ?? 13, noteWeight, noteBounds);
@@ -327,7 +342,7 @@ export class Stage<Data = unknown> {
             height: labelBounds,
             size: labelSize,
             weight: labelWeight,
-            ...(options.font ? { font: options.font } : {}),
+            ...(options.labelFamily ? { family: options.labelFamily } : {}),
             lines: 2,
           },
           true,
@@ -476,10 +491,17 @@ export class Stage<Data = unknown> {
   /** Register a stroke with an optional, independently painted arrowhead. */
   line(options: LineOptions): void {
     this.#checkId(options.id);
-    const owner = options.arrow ? this.#node(this.#layer, 'g') : this.#layer;
+    const owner = options.arrow || options.backing ? this.#node(this.#layer, 'g') : this.#layer;
+    const backing = options.backing
+      ? this.#node(owner, 'path', {
+          d: options.d,
+          ...(!options.dashed ? { pathLength: 1 } : {}),
+          fill: 'none',
+        })
+      : undefined;
     const path = this.#node(owner, 'path', {
       d: options.d,
-      ...(options.dashed ? {} : { pathLength: 1 }),
+      ...(!options.dashed ? { pathLength: 1 } : {}),
       fill: 'none',
     });
     this.#paths.set(options.id, path);
@@ -496,19 +518,29 @@ export class Stage<Data = unknown> {
         })
       : undefined;
     const head = marker ? this.#node(marker, 'path', { d: 'M0 0L10 5L0 10z' }) : undefined;
-    path.style.strokeWidth = `calc(var(--_scene-stroke-connector) * ${String((options.weight ?? 1.5) / 1.5)})`;
-    path.style.strokeDasharray = options.dashed ? '5 5' : '1 1';
-    path.style.strokeLinecap = 'round';
+    const weight = (options.weight ?? 1.5) / 1.5;
+    path.style.strokeWidth = `calc(var(--_scene-stroke-connector) * ${String(weight)})`;
+    const dash = 'calc(var(--_scene-stroke-connector, 1.5px) * 3.3333333333)';
+    path.style.strokeDasharray = options.dashed ? `${dash} ${dash}` : '1 1';
+    path.style.strokeLinecap = options.cap ?? 'round';
     path.style.strokeLinejoin = 'round';
+    if (backing) {
+      backing.style.stroke = 'var(--_scene-surface)';
+      backing.style.strokeWidth = `calc(var(--_scene-stroke-connector) * ${String(weight + 2)})`;
+      if (!options.dashed) backing.style.strokeDasharray = path.style.strokeDasharray;
+    }
+    const strokes = backing ? [backing, path] : [path];
     this.#register(
-      marker ? owner : path,
+      backing || marker ? owner : path,
       { ...options, hidden: false },
       (frame) => {
-        const color = tonePaint('connector', 'strong', frame);
+        const color = tonePaint(options.ink ?? 'connector', 'strong', frame);
         path.style.stroke = color;
         if (head) head.style.fill = color;
-        if (options.dashed) path.style.strokeOpacity = String(frame.draw);
-        else path.style.strokeDashoffset = String(1 - frame.draw);
+        for (const stroke of strokes) {
+          if (options.dashed) stroke.style.strokeOpacity = String(frame.draw);
+          else stroke.style.strokeDashoffset = String(1 - frame.draw);
+        }
         if (marker && frame.draw > 0.96) path.setAttribute('marker-end', `url(#${markerId})`);
         else path.removeAttribute('marker-end');
       },
@@ -567,14 +599,14 @@ export class Stage<Data = unknown> {
   }
 
   /** Register a shape from trusted path geometry. */
-  shape(options: PositionOptions & { d: string }): void {
+  shape(options: PositionOptions & { d: string; ink?: 'mark' | 'connector' | SeriesInk }): void {
     this.#checkId(options.id);
     const path = this.#node(this.#layer, 'path', { d: options.d });
     this.#register(
       path,
       options,
       (frame) => {
-        path.style.fill = tonePaint('mark', 'strong', frame);
+        path.style.fill = tonePaint(options.ink ?? 'mark', 'strong', frame);
       },
       [options.x, options.y],
       undefined,
@@ -588,12 +620,14 @@ export class Stage<Data = unknown> {
       width: number;
       height: number;
       radius?: number;
-      tokenRadius?: boolean;
+      ink?: 'mark' | 'node-muted' | SeriesInk;
     },
   ): void {
     this.#checkId(options.id);
-    const { x, y, width, height, radius = 0 } = options;
-    const rect = this.#node(this.#layer, 'rect', { x, y, width, height, rx: radius });
+    const { x, y, width, height } = options;
+    const radius = options.radius ?? 0;
+    const radiusScale = this.#options.markRadiusScale ?? 1;
+    const rect = this.#node(this.#layer, 'rect', { x, y, width, height, rx: radius * radiusScale });
     this.#register(
       rect,
       options,
@@ -601,14 +635,13 @@ export class Stage<Data = unknown> {
         for (const key of rectangleAttributes) {
           const value = frame.attributes[key];
           if (value === undefined) rect.removeAttribute(key);
-          else rect.setAttribute(key, String(value));
+          else rect.setAttribute(key, String(key === 'rx' ? value * radiusScale : value));
         }
-        rect.style.fill = tonePaint('mark', 'strong', frame);
-        if (options.tokenRadius)
-          rect.style.setProperty(
-            'rx',
-            `calc(var(--ki-scene-radius-mark, var(--ki-radius-xs)) * ${String((frame.attributes['rx'] ?? 0) / 4)})`,
-          );
+        const frameRadius = frame.attributes['rx'];
+        if (frameRadius)
+          rect.style.rx = `calc(var(--ki-scene-radius-mark, var(--ki-radius-xs)) * ${String(frameRadius / 4)})`;
+        else rect.style.removeProperty('rx');
+        rect.style.fill = tonePaint(options.ink ?? 'mark', 'strong', frame);
       },
       [x + width / 2, y + height / 2],
       { attributes: { x, y, width, height, rx: radius } },
@@ -675,77 +708,119 @@ export class Stage<Data = unknown> {
 
   /** Register a locale-formatted number, optionally substituted into a label. */
   num(
-    options: PositionOptions & {
-      value: number;
-      size: number;
-      percent?: boolean;
-      fractional?: boolean;
-      template?: string;
-      width?: number;
-      height?: number;
-      weight?: number;
-      anchor?: TextOptions['anchor'];
-      display?: boolean;
-      ink?: TextOptions['ink'];
-    },
+    options: PositionOptions &
+      Pick<TextOptions, 'anchor' | 'family' | 'height' | 'ink' | 'size' | 'weight'> & {
+        value: number;
+        width?: number;
+        percent?: boolean;
+        digits?: number;
+        significantDigits?: number;
+        /** Shorten an authored label while retaining the whole formatted value. */
+        trimLabel?: boolean;
+        template?: string | readonly [before: string, after?: string];
+      },
   ): void {
     this.#checkId(options.id);
+    const digits = options.digits ?? 0;
+    const template = typeof options.template === 'string' ? options.template : undefined;
+    const slot = template?.indexOf('{n}') ?? -1;
+    const fragments =
+      template !== undefined
+        ? slot < 0
+          ? undefined
+          : [template.slice(0, slot), template.slice(slot + 3)]
+        : options.template;
+    const [before = '', after = ''] = fragments ?? [];
     const format = new Intl.NumberFormat(this.#options.locale, {
-      ...(options.fractional ? { maximumSignificantDigits: 21 } : { maximumFractionDigits: 0 }),
+      ...(options.significantDigits === undefined
+        ? { maximumFractionDigits: digits }
+        : { maximumSignificantDigits: options.significantDigits }),
       style: options.percent ? 'percent' : 'decimal',
     });
-    const size = Math.min(options.size * this.#options.fontScale, options.height ?? Infinity);
+    const requested = options.size * this.#options.fontScale;
+    const weight = options.weight ?? 400;
     const text = this.#node(this.#layer, 'text', {
       x: options.x,
       y: options.y,
       'text-anchor': this.#anchor(options.anchor),
       direction: this.#options.direction ?? 'ltr',
-      'font-size': size,
+      'font-size': requested,
       ...(options.weight === undefined ? {} : { 'font-weight': options.weight }),
     });
-    if (options.display)
-      text.style.fontFamily = 'var(--ki-scene-font-display, var(--ki-typography-family-display))';
+    if (options.family && options.family !== 'body')
+      text.style.fontFamily = sceneFont(options.family);
     if (options.weight !== undefined) text.style.fontVariantNumeric = 'tabular-nums';
-    const measureWidth = (fontSize: number) => {
-      text.setAttribute('font-size', String(fontSize));
-      // SVG advance and glyph bounds can differ, particularly after font hinting.
-      return Math.max(text.getComputedTextLength(), text.isConnected ? text.getBBox().width : 0);
-    };
+    let previous: string | undefined;
     this.#register(
       text,
       options,
       (frame) => {
         let value: number | `${number}` = frame.number;
-        if (options.fractional && options.percent) {
-          // Shift the decimal exponent before locale formatting to preserve the authored digits.
+        if (options.percent && options.significantDigits !== undefined) {
+          // Shifting the decimal exponent preserves the authored percent's digits.
           const [mantissa = '0', exponent = '0'] = String(value).split('e');
           value = `${mantissa}e${String(Number(exponent) - 2)}` as `${number}`;
-        } else if (!options.fractional) {
-          value = Math.round(value) / (options.percent ? 100 : 1);
+        } else {
+          if (options.significantDigits === undefined && digits === 0) value = Math.round(value);
+          if (options.percent) value /= 100;
         }
-        const display = (format.format as (value: number | `${number}`) => string)(value);
-        const label = options.template?.replace(/\{n\}/u, () => display) ?? display;
-        if (text.textContent !== label) text.textContent = label;
-        const limit = options.width;
-        if (limit !== undefined) {
-          const width = measureWidth(size);
-          if (width > limit) {
-            // Fixed letter spacing and rounded glyph advances need a bounded search.
-            let fits = 0;
-            let tooWide = size;
-            let candidate = (size * limit) / width;
-            for (let attempt = 0; attempt < 11; attempt += 1) {
-              const measured = measureWidth(candidate);
-              if (measured <= limit) {
-                fits = candidate;
-                if (limit - measured <= 0.01) break;
-              } else {
-                tooWide = candidate;
+        const number = (format.format as (value: number | `${number}`) => string)(value);
+        const label = fragments ? before + number + after : (template ?? number);
+        if (label !== previous || options.width !== undefined) {
+          const measureAt = (value: string, size: number) =>
+            this.#options.measureText(value, size, weight, options.family);
+          const height = measureAt(label, requested).lineHeight;
+          let size = Math.min(requested, (requested * (options.height ?? height)) / height);
+          let fitted = label;
+          if (options.width !== undefined) {
+            const width = options.width;
+            const affixed = Boolean(
+              fragments && (options.trimLabel === true || Array.isArray(options.template)),
+            );
+            const metricText = affixed ? number : label;
+            const measureWidth = (value: string, size: number) => {
+              if (!text.isConnected) return measureAt(value, size).width;
+              text.setAttribute('font-size', String(size));
+              text.textContent = value;
+              const measured = Math.max(text.getComputedTextLength(), text.getBBox().width);
+              return measured > 0 ? measured : measureAt(value, size).width;
+            };
+            const initial = measureWidth(metricText, size);
+            if (initial > width) {
+              let fits = 0;
+              let tooWide = size;
+              let candidate = (size * width) / initial;
+              for (let attempt = 0; attempt < 14; attempt += 1) {
+                const measured = measureWidth(metricText, candidate);
+                if (measured <= width) {
+                  fits = candidate;
+                  if (width - measured <= 0.01) break;
+                } else {
+                  tooWide = candidate;
+                }
+                candidate = (fits + tooWide) / 2;
               }
-              candidate = (fits + tooWide) / 2;
+              size = fits || candidate;
             }
-            text.setAttribute('font-size', String(fits));
+            if (affixed) {
+              fitted = fitNumberLabel(
+                before,
+                number,
+                after,
+                width,
+                this.#options.locale,
+                (value) => ({
+                  width: measureWidth(value, size),
+                  lineHeight: height,
+                }),
+              );
+            }
           }
+          text.setAttribute('font-size', String(size));
+          text.textContent = fitted;
+          if (fitted !== label) text.setAttribute('aria-label', label);
+          else text.removeAttribute('aria-label');
+          previous = label;
         }
         text.style.fill = tonePaint(options.ink ?? 'ink', 'text', frame);
       },
@@ -904,12 +979,6 @@ export class Stage<Data = unknown> {
   travel(t: number, target: string, pathId: string, options: TravelOptions = {}): this {
     const path = this.#paths.get(pathId);
     if (!path) throw new RangeError(`Unknown scene path "${pathId}"`);
-    const measure =
-      this.#options.pointOnPath ??
-      ((node: SVGPathElement, fraction: number): Point => {
-        const point = node.getPointAtLength(node.getTotalLength() * fraction);
-        return [point.x, point.y];
-      });
     const fraction = (progress: number) => (options.reverse ? 1 - progress : progress);
     for (const { target: part, from, to } of options.highlight ?? []) {
       this.#op(t, part, options, 1.1, (frame, progress) => {
@@ -918,9 +987,15 @@ export class Stage<Data = unknown> {
       });
     }
     return this.#op(t, target, options, 1.1, (frame, p) => {
-      [frame.px, frame.py] = measure(path, fraction(p));
+      [frame.px, frame.py] = this.#pointOnPath(path, fraction(p));
       frame.opacity = options.fade ? Math.min(1, (1 - p) / 0.12) : 1;
     });
+  }
+
+  #pointOnPath(path: SVGPathElement, fraction: number): Point {
+    if (this.#options.pointOnPath) return this.#options.pointOnPath(path, fraction);
+    const point = path.getPointAtLength(path.getTotalLength() * fraction);
+    return [point.x, point.y];
   }
 
   /** Grow from the authored element center. */
@@ -1113,7 +1188,16 @@ export class Stage<Data = unknown> {
     return this.draw(t, id, options).bad(t, id, options);
   }
 
-  stream(t: number, path: string, options: Timed & { count?: number; period?: number } = {}): this {
+  stream(
+    t: number,
+    path: string,
+    options: Timed & {
+      count?: number;
+      period?: number;
+      radius?: number;
+      continuous?: boolean;
+    } = {},
+  ): this {
     const count = options.count ?? 5;
     const duration = options.duration ?? 2;
     const period = options.period ?? 0.7;
@@ -1128,15 +1212,37 @@ export class Stage<Data = unknown> {
     ) {
       throw new RangeError('Stream requires a finite count and period');
     }
+    const route = this.#paths.get(path);
+    if (!route) throw new RangeError(`Unknown scene path "${path}"`);
     const suffix = this.#elements.size;
     for (let index = 0; index < count; index += 1) {
       const id = `stream-${String(suffix)}-${String(index)}`;
-      this.token({ id });
-      this.loop(t + (index * period) / count, Math.floor(duration / period), period, (start) => {
-        this.travel(start, id, path, { duration: period }).exit(start + period, id, {
-          duration: 0,
+      this.token({ id, ...(options.radius !== undefined ? { radius: options.radius } : {}) });
+      if (options.continuous) {
+        const fadeIn = 0.3;
+        const fadeOut = 0.4;
+        this.#operations.push({
+          target: id,
+          start: t,
+          duration: duration + fadeOut,
+          apply: (frame, progress) => {
+            const elapsed = progress * (duration + fadeOut);
+            const fraction = (elapsed / period + index / count) % 1;
+            const envelope = Math.max(
+              0,
+              Math.min(1, elapsed / fadeIn, (duration + fadeOut - elapsed) / fadeOut),
+            );
+            [frame.px, frame.py] = this.#pointOnPath(route, fraction);
+            frame.opacity = envelope * Math.min(1, fraction / 0.12, (1 - fraction) / 0.12);
+          },
         });
-      });
+      } else {
+        this.loop(t + (index * period) / count, Math.floor(duration / period), period, (start) => {
+          this.travel(start, id, path, { duration: period }).exit(start + period, id, {
+            duration: 0,
+          });
+        });
+      }
     }
     return this;
   }
@@ -1296,9 +1402,7 @@ export class Stage<Data = unknown> {
     return last + shift;
   }
 
-  #anchor(
-    anchor: NonNullable<TextOptions['anchor']> = 'middle',
-  ): NonNullable<TextOptions['anchor']> {
+  #anchor(anchor: TextAnchor = 'middle'): TextAnchor {
     if (this.#options.direction !== 'rtl' || anchor === 'middle') return anchor;
     return anchor === 'start' ? 'end' : 'start';
   }
@@ -1310,7 +1414,8 @@ export class Stage<Data = unknown> {
   ): SVGTextElement[] {
     let size = options.size * this.#options.fontScale;
     const weight = options.weight ?? this.#options.labelWeight ?? 600;
-    const measure = (value: string) => this.#options.measureText(value, size, weight, options.font);
+    const measure = (value: string) =>
+      this.#options.measureText(value, size, weight, options.family);
     let { lineHeight } = measure(options.text);
     const height = options.height ?? lineHeight;
     if (height > 0) {
@@ -1338,7 +1443,8 @@ export class Stage<Data = unknown> {
         'font-size': size,
         'font-weight': weight,
       });
-      if (options.font === 'mono') element.style.fontFamily = sceneMonoFont;
+      if (options.family && options.family !== 'body')
+        element.style.fontFamily = sceneFont(options.family);
       element.style.fill = `var(--_scene-${options.ink ?? 'ink'})`;
       element.textContent = line;
       return element;

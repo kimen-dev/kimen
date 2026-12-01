@@ -1,0 +1,180 @@
+{
+  "$comment": "",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "nodes": {
+                  "maxItems": 2,
+                  "minItems": 2
+                }
+              }
+            },
+            "say": {
+              "maxItems": 3,
+              "minItems": 3
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "nodes": {
+                  "maxItems": 3,
+                  "minItems": 3
+                }
+              }
+            },
+            "say": {
+              "maxItems": 3,
+              "minItems": 3
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "nodes": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            "say": {
+              "maxItems": 3,
+              "minItems": 3
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "nodes": {
+                  "maxItems": 5,
+                  "minItems": 5
+                }
+              }
+            },
+            "say": {
+              "maxItems": 4,
+              "minItems": 4
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "nodes": {
+                  "maxItems": 6,
+                  "minItems": 6
+                }
+              }
+            },
+            "say": {
+              "maxItems": 4,
+              "minItems": 4
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "nodes": {
+                  "maxItems": 7,
+                  "minItems": 7
+                }
+              }
+            },
+            "say": {
+              "maxItems": 4,
+              "minItems": 4
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "nodes": {
+                  "maxItems": 8,
+                  "minItems": 8
+                }
+              }
+            },
+            "say": {
+              "maxItems": 5,
+              "minItems": 5
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "nodes": {
+                  "maxItems": 9,
+                  "minItems": 9
+                }
+              }
+            },
+            "say": {
+              "maxItems": 5,
+              "minItems": 5
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "description": "How does it branch?",
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "nodes": {
+          "items": {
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 9,
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "required": [
+        "nodes"
+      ],
+      "type": "object"
+    },
+    "say": {
+      "items": {
+        "maxLength": 280,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "type": {
+      "const": "tree"
+    }
+  },
+  "required": [
+    "type",
+    "data",
+    "say"
+  ],
+  "title": "Tree",
+  "type": "object"
+}

@@ -1,0 +1,13 @@
+{
+  "type": "tree",
+  "data": {
+    "nodes": ["html", "head", "body", "title", "header", "main", "footer", "article", "aside"]
+  },
+  "say": [
+    "The root of the document: html.",
+    "It opens into two branches: head and body.",
+    "body holds header, main and footer.",
+    "We step into main: article and aside.",
+    "Each level opens only when needed."
+  ]
+}

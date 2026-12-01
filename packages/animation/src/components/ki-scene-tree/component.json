@@ -1,0 +1,49 @@
+{
+  "spec": "270-scenes-mechanisms-b",
+  "catalog": true,
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  },
+  "sizeBudget": {
+    "marginal": {
+      "brotli": 2021
+    },
+    "worstCase": {
+      "brotli": 21185
+    },
+    "inventory": {
+      "loader": {
+        "raw": 64,
+        "gzip": 9,
+        "brotli": 10
+      },
+      "catalogOptIn": {
+        "raw": 5592,
+        "gzip": 447,
+        "brotli": 448
+      },
+      "adapterOptIn": {
+        "raw": 5593,
+        "gzip": 579,
+        "brotli": 259
+      },
+      "tarballs": {
+        "@kimen/animation": {
+          "packed": 10000,
+          "unpacked": 43000
+        },
+        "@kimen/catalog": {
+          "packed": 5000,
+          "unpacked": 37000
+        },
+        "@kimen/adapter-a2ui": {
+          "packed": 1500,
+          "unpacked": 6000
+        }
+      }
+    }
+  }
+}

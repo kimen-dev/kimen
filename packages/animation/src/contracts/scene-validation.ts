@@ -5,6 +5,10 @@ import {
   type SceneFields,
   sceneSchedule,
   type SceneSpec,
+  type SceneRule,
+  statedAmount,
+  statedPercent,
+  statedRate,
 } from './scene-definition.js';
 
 export interface SceneIssue {
@@ -165,6 +169,137 @@ function checkField(
     add('enum', `must be one of: ${field.enum.join(', ')}`);
 }
 
+function checkPercentCrossing(
+  rule: Extract<SceneRule, { kind: 'percent-crossing' }>,
+  source: unknown,
+  issues: SceneIssue[],
+): void {
+  if (!Array.isArray(source)) return;
+  for (const [index, panel] of source.entries()) {
+    if (!isRecord(panel)) continue;
+    const label = panel['limit'];
+    const value = panel['value'];
+    const path = `data.${rule.source}[${String(index)}]`;
+    const limit = typeof label === 'string' ? statedPercent(label) : undefined;
+    if (typeof label === 'string' && limit === undefined)
+      issues.push(
+        issue('percent-limit', `${path}.limit`, 'must state one integer percentage from 1% to 99%'),
+      );
+    if (typeof value !== 'number' || !Number.isFinite(value)) continue;
+    if (value !== Math.round(value * 100) / 100)
+      issues.push(
+        issue('percent-precision', `${path}.value`, 'must have at most two decimal places'),
+      );
+    if (limit === undefined) continue;
+    if (index === 0 && (value <= limit || value / 2 > limit))
+      issues.push(issue(rule.code, `${path}.value`, rule.message));
+    if (index === 1 && value >= limit)
+      issues.push(issue('percent-recovery', `${path}.value`, 'must end below its limit'));
+  }
+}
+
+function checkStockBalance(
+  rule: Extract<SceneRule, { kind: 'stock-balance' }>,
+  data: unknown,
+  issues: SceneIssue[],
+): void {
+  const [input, before, after] = [rule.source, rule.before, rule.path].map((path) => {
+    const label = fieldValue(data, path);
+    if (typeof label !== 'string') return undefined;
+    const rate = statedRate(label);
+    if (!rate)
+      issues.push(
+        issue('stock-rate', `data.${path}`, 'must state one nonnegative integer rate and its unit'),
+      );
+    return rate;
+  });
+  for (const [rate, path] of [
+    [before, rule.before],
+    [after, rule.path],
+  ] as const) {
+    if (rate && input && rate.unit !== input.unit)
+      issues.push(issue('rate-unit', `data.${path}`, 'must use the same unit as the inflow'));
+  }
+  if (input && before && after && !(before.value < input.value && input.value < after.value))
+    issues.push(issue(rule.code, `data.${rule.path}`, rule.message));
+}
+
+const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
+
+function checkConservedFlow(
+  rule: Extract<SceneRule, { kind: 'conserved-flow' }>,
+  data: unknown,
+  issues: SceneIssue[],
+): void {
+  function amounts(path: string): readonly (number | undefined)[] | undefined {
+    const labels = fieldValue(data, path);
+    if (!Array.isArray(labels)) return undefined;
+    return labels.map((label, index) => {
+      if (typeof label !== 'string') return undefined;
+      const amount = statedAmount(label);
+      if (amount === undefined)
+        issues.push(
+          issue(
+            'flow-amount',
+            `data.${path}[${String(index)}]`,
+            'must end with a space and a positive integer amount',
+          ),
+        );
+      return amount;
+    });
+  }
+  const sources = amounts(rule.source);
+  const destinations = amounts(rule.destination);
+  if (!sources || !destinations) return;
+  if (
+    sources.every((n) => n !== undefined) &&
+    destinations.every((n) => n !== undefined) &&
+    sum(sources) !== sum(destinations)
+  )
+    issues.push(
+      issue('flow-total', `data.${rule.destination}`, 'must total the same amount as the sources'),
+    );
+  const matrix = fieldValue(data, rule.path);
+  if (matrix === undefined) {
+    const matches = (actual: readonly (number | undefined)[], sample: readonly number[]) =>
+      actual.length === sample.length && actual.every((value, i) => value === sample[i]);
+    if (
+      !rule.example ||
+      !matches(sources, rule.example.sources) ||
+      !matches(destinations, rule.example.destinations)
+    )
+      issues.push(issue(rule.code, `data.${rule.path}`, rule.message));
+    return;
+  }
+  if (!Array.isArray(matrix)) return;
+  if (matrix.length !== sources.length)
+    issues.push(issue('flow-rows', `data.${rule.path}`, 'must have one row per source'));
+  const rows = matrix.map((row, i) => {
+    if (!Array.isArray(row)) return undefined;
+    const path = `data.${rule.path}[${String(i)}]`;
+    if (row.length !== destinations.length)
+      issues.push(issue('flow-columns', path, 'must have one amount per destination'));
+    if (!row.every((value): value is number => Number.isSafeInteger(value) && value >= 0))
+      return undefined;
+    const source = sources[i];
+    if (source !== undefined && sum(row) !== source)
+      issues.push(issue('flow-row-total', path, 'must total the source amount'));
+    return row.length === destinations.length ? row : undefined;
+  });
+  if (rows.length === sources.length && rows.every((row) => row !== undefined)) {
+    destinations.forEach((amount, j) => {
+      if (amount !== undefined && sum(rows.map((row) => row[j] ?? 0)) !== amount)
+        issues.push(
+          issue(
+            'flow-column-total',
+            `data.${rule.destination}[${String(j)}]`,
+            'must match the total of the incoming bands',
+          ),
+        );
+    });
+  }
+}
+
 /** Validate plain scene data without touching the DOM or invoking scene builders. */
 export function validateScene<Data>(
   descriptor: SceneDescriptor,
@@ -227,6 +362,9 @@ export function validateScene<Data>(
         }
         continue;
       }
+      if (rule.kind === 'percent-crossing') checkPercentCrossing(rule, source, issues);
+      if (rule.kind === 'stock-balance') checkStockBalance(rule, data, issues);
+      if (rule.kind === 'conserved-flow') checkConservedFlow(rule, data, issues);
       let invalid = false;
       if (rule.kind === 'list-length-offset' && Array.isArray(source) && Array.isArray(target)) {
         invalid = target.length !== source.length + rule.offset;

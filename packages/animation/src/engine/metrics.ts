@@ -4,15 +4,20 @@ export interface TextMetrics {
   lineHeight: number;
 }
 
+export type TextFamily = 'body' | 'display' | 'mono';
+
+/** Resolve the same font role for measurement and rendering. */
+export function sceneFont(family: TextFamily): string {
+  return `var(--ki-scene-font-${family}, var(--ki-typography-family-${family}))`;
+}
+
 /** Evaluates text with the resolved stage font and requested size. */
 export type MeasureText = (
   text: string,
   size: number,
   weight: number,
-  font?: 'mono',
+  family?: TextFamily,
 ) => TextMetrics;
-
-export const sceneMonoFont = 'var(--ki-scene-font-mono, var(--ki-typography-family-mono))';
 
 /** Fit text to both bounds. Prefer word boundaries and truncate at graphemes. */
 export function fitText(
@@ -51,4 +56,33 @@ export function fitText(
     remaining = remaining.slice(end).trimStart();
   }
   return lines;
+}
+
+/** Fit the words around a formatted measurement while keeping the measurement intact. */
+export function fitNumberLabel(
+  before: string,
+  number: string,
+  after: string,
+  width: number,
+  locale: string,
+  measure: (text: string) => TextMetrics,
+): string {
+  const full = before + number + after;
+  if (measure(full).width <= width) return full;
+  const fit = (fragment: string, limit: number, join: (text: string) => string) => {
+    const trimmed = fragment.trim();
+    const bounded = (text: string) => measure(join(text));
+    return fitText(trimmed, limit, bounded(trimmed).lineHeight, 1, locale, bounded)[0] ?? '';
+  };
+  const partBefore = fit(
+    before,
+    Math.max(width - measure(after).width, (width + measure(number).width) / 2),
+    (text) => text + before.slice(before.trimEnd().length) + number,
+  );
+  const left = partBefore ? partBefore + before.slice(before.trimEnd().length) + number : number;
+  const joinAfter = (text: string) =>
+    left + after.slice(0, after.length - after.trimStart().length) + text;
+  const partAfter = fit(after, width, joinAfter);
+  const label = partAfter ? joinAfter(partAfter) : left;
+  return measure(label).width <= width ? label : number;
 }

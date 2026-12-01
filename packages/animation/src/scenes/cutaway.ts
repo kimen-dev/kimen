@@ -50,7 +50,7 @@ export const definition: SceneDefinition<CutawayData> = {
       width: 420,
       weight: 450,
       size: 16,
-      font: 'mono',
+      family: 'mono',
       ink: 'ink-muted',
       hidden: true,
     });
@@ -94,7 +94,7 @@ export const definition: SceneDefinition<CutawayData> = {
         width: width - 32,
         height: 15,
         size: nested ? 11 : index === 0 ? 13 : 12,
-        font: 'mono',
+        family: 'mono',
         weight: 450,
         anchor: centered ? 'middle' : 'start',
         ink: 'ink-muted',
@@ -123,7 +123,7 @@ export const definition: SceneDefinition<CutawayData> = {
       label: data.side,
       radius: 10,
       labelSize: 13,
-      font: 'mono',
+      labelFamily: 'mono',
       hidden: true,
     });
     stage.box({ id: 'shell', x: 176, y: 62, width: 288, height: 238, radius: 16 });

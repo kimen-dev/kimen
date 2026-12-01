@@ -20,7 +20,7 @@ it('fits and paints anchored mono labels on token-backed boxes and callouts', ()
           label: '<slot>',
           fill: 'surface',
           labelSize: 13,
-          font: 'mono',
+          labelFamily: 'mono',
         });
         writer.callout({
           id: 'label',
@@ -30,7 +30,7 @@ it('fits and paints anchored mono labels on token-backed boxes and callouts', ()
           text: 'Start here',
           width: 75,
           size: 12,
-          font: 'mono',
+          family: 'mono',
           anchor: 'start',
           arrow: false,
         });

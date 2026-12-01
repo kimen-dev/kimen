@@ -142,7 +142,6 @@ export const definition: SceneDefinition<FunnelData> = {
         width,
         height,
         radius: 5,
-        tokenRadius: true,
         hidden: true,
       });
       stage.num({
@@ -154,7 +153,7 @@ export const definition: SceneDefinition<FunnelData> = {
         value: 0,
         size: 16,
         weight: 600,
-        fractional: !Number.isInteger(value),
+        ...(!Number.isInteger(value) ? { significantDigits: 21 } : {}),
         anchor: 'end',
         hidden: true,
       });

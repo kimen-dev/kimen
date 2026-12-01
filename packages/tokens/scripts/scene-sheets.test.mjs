@@ -26,4 +26,5 @@ test('the full and compact installs expose the same scene token surface', async 
     manifest.exports['./css/ki-*'].default.replaceAll('*', 'scene'),
     './dist/css/ki-scene.css',
   );
+  assert.equal(manifest.exports['./css/ki-*'].default, './dist/css/ki-*.css');
 });

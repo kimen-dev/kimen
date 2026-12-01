@@ -1,6 +1,6 @@
 import { sceneSchedule, type Schedule } from '../contracts/scene-definition.js';
 import { sceneIssueText, validateScene } from '../contracts/scene-validation.js';
-import { sceneMonoFont } from '../engine/metrics.js';
+import { sceneFont } from '../engine/metrics.js';
 import { type SceneDefinition, Stage } from '../engine/stage.js';
 import { PlayerClock, playbackTiming, stepEnd } from './player-clock.js';
 import { sceneContrastLimit } from './scene-contrast.js';
@@ -37,7 +37,7 @@ interface SceneView {
   svg: SVGSVGElement;
   caption: HTMLElement;
   controls: HTMLElement;
-  fontProbes: readonly [body: HTMLSpanElement, mono: HTMLSpanElement];
+  fontProbes: readonly HTMLSpanElement[];
   setPlaying?: (playing: boolean) => void;
   stepButtons?: readonly HTMLButtonElement[];
   timeline?: HTMLInputElement;
@@ -228,7 +228,7 @@ export class ScenePlayer<Data> {
     this.#loop?.request();
   }
 
-  #watchFont(probes: SceneView['fontProbes']): void {
+  #watchFont(probes: readonly HTMLSpanElement[]): void {
     this.#fontObserver?.disconnect();
     const Observer = this.host.ownerDocument.defaultView?.ResizeObserver;
     if (!Observer) return;
@@ -327,11 +327,12 @@ export class ScenePlayer<Data> {
     });
     const controls = element(doc, 'div', { class: 'controls', part: 'controls', role: 'group' });
     const fontClip = element(doc, 'span', { class: 'font-probe-clip', 'aria-hidden': 'true' });
-    const bodyProbe = element(doc, 'span', { class: 'font-probe' });
-    const monoProbe = element(doc, 'span', { class: 'font-probe' });
-    const fontProbes = [bodyProbe, monoProbe] as const;
-    for (const probe of fontProbes) probe.textContent = 'Hamburgefontsiv 0123456789';
-    monoProbe.style.fontFamily = sceneMonoFont;
+    const fontProbes = (['body', 'mono', 'display'] as const).map((family) => {
+      const probe = element(doc, 'span', { class: 'font-probe' });
+      probe.textContent = 'Hamburgefontsiv 0123456789';
+      probe.style.fontFamily = sceneFont(family);
+      return probe;
+    });
     fontClip.append(...fontProbes);
     this.#view = { svg, caption, controls, fontProbes };
     this.#root.replaceChildren(svg, caption, controls, fontClip);
@@ -377,6 +378,7 @@ export class ScenePlayer<Data> {
     const rawScale = number('font-scale', 1, 'typography-narrative-scale');
     const fontScale = rawScale >= 0.5 && rawScale <= 3 ? rawScale : 1;
     const radiusScale = physical(setting('radius', 'corner-panel'), 10) / 10;
+    const markRadiusScale = physical(setting('radius-mark', 'radius-xs'), 4) / 4;
     const rise = number('rise', 8, 'motion-narrative-rise');
     const easing = setting('easing', 'motion-narrative-easing');
     const { fontFamily, fontStyle, letterSpacing } = computed;
@@ -388,18 +390,17 @@ export class ScenePlayer<Data> {
       probe.style.fontSize = `${String(labelSize * fontScale)}px`;
       probe.style.fontWeight = String(labelWeight);
     }
-    const monoFamily = win.getComputedStyle(view.fontProbes[1]).fontFamily;
     const dim = Math.max(0, Math.min(1, number('dim', 0.72, 'motion-narrative-dim')));
     const buildKey = JSON.stringify([
       this.#locale,
       direction,
       fontScale,
       radiusScale,
+      markRadiusScale,
       rise,
       easing,
       fontFamily,
-      monoFamily,
-      setting('font-display', 'typography-family-display'),
+      ...view.fontProbes.map((probe) => win.getComputedStyle(probe).fontFamily),
       fontStyle,
       letterSpacing,
       labelSize,
@@ -414,6 +415,7 @@ export class ScenePlayer<Data> {
         direction,
         fontScale,
         radiusScale,
+        markRadiusScale,
         rise,
         dim,
         contrastLimit: sceneContrastLimit(view.svg),

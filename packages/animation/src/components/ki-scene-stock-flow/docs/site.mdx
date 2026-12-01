@@ -1,0 +1,11 @@
+---
+title: ki-scene-stock-flow
+---
+
+Show a stock rising when inflow exceeds outflow, then draining after the rates reverse. Choose Process for an ordered path, or Big number for a single amount.
+
+Register `ki-scene-stock-flow` from `@kimen/animation/ki-scene-stock-flow`. Pass the complete
+scene spec through the `spec` property or a direct JSON script. Use
+`motion="reduced"` for a held image for each step.
+
+Supply three rate labels with one unsigned, ungrouped integer each and the same unit, a level label containing `{n}`, and three narration lines. The level number stays visible when its label is shortened. The initial outflow is below the inflow and the changed outflow is above it.
