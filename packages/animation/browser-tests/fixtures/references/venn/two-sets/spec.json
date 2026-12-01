@@ -1,0 +1,21 @@
+{
+  "type": "venn",
+  "data": {
+    "a": {
+      "name": "Design",
+      "items": ["Color", "Type"]
+    },
+    "b": {
+      "name": "Code",
+      "items": ["Logic", "Tests"]
+    },
+    "shared": ["Tokens", "Components"],
+    "name": "Design system"
+  },
+  "say": [
+    "Two worlds: design and code.",
+    "They move closer...",
+    "...and what they share sits in the middle: tokens and components.",
+    "That intersection is a design system."
+  ]
+}

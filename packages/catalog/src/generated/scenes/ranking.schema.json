@@ -1,0 +1,296 @@
+{
+  "$comment": "",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "data": {
+            "allOf": [
+              {
+                "properties": {
+                  "values": {
+                    "required": [
+                      "before"
+                    ]
+                  }
+                },
+                "required": [
+                  "values"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "then": {
+        "oneOf": [
+          {
+            "properties": {
+              "data": {
+                "properties": {
+                  "rows": {
+                    "maxItems": 2,
+                    "minItems": 2
+                  },
+                  "values": {
+                    "properties": {
+                      "before": {
+                        "maxItems": 2,
+                        "minItems": 2
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "data": {
+                "properties": {
+                  "rows": {
+                    "maxItems": 3,
+                    "minItems": 3
+                  },
+                  "values": {
+                    "properties": {
+                      "before": {
+                        "maxItems": 3,
+                        "minItems": 3
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "data": {
+                "properties": {
+                  "rows": {
+                    "maxItems": 4,
+                    "minItems": 4
+                  },
+                  "values": {
+                    "properties": {
+                      "before": {
+                        "maxItems": 4,
+                        "minItems": 4
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "data": {
+                "properties": {
+                  "rows": {
+                    "maxItems": 5,
+                    "minItems": 5
+                  },
+                  "values": {
+                    "properties": {
+                      "before": {
+                        "maxItems": 5,
+                        "minItems": 5
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "data": {
+            "allOf": [
+              {
+                "properties": {
+                  "values": {
+                    "required": [
+                      "after"
+                    ]
+                  }
+                },
+                "required": [
+                  "values"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "then": {
+        "oneOf": [
+          {
+            "properties": {
+              "data": {
+                "properties": {
+                  "rows": {
+                    "maxItems": 2,
+                    "minItems": 2
+                  },
+                  "values": {
+                    "properties": {
+                      "after": {
+                        "maxItems": 2,
+                        "minItems": 2
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "data": {
+                "properties": {
+                  "rows": {
+                    "maxItems": 3,
+                    "minItems": 3
+                  },
+                  "values": {
+                    "properties": {
+                      "after": {
+                        "maxItems": 3,
+                        "minItems": 3
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "data": {
+                "properties": {
+                  "rows": {
+                    "maxItems": 4,
+                    "minItems": 4
+                  },
+                  "values": {
+                    "properties": {
+                      "after": {
+                        "maxItems": 4,
+                        "minItems": 4
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "data": {
+                "properties": {
+                  "rows": {
+                    "maxItems": 5,
+                    "minItems": 5
+                  },
+                  "values": {
+                    "properties": {
+                      "after": {
+                        "maxItems": 5,
+                        "minItems": 5
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "description": "Who comes first, and how did the order change?",
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "note": {
+          "maxLength": 60,
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 5,
+          "minItems": 2,
+          "type": "array"
+        },
+        "values": {
+          "additionalProperties": false,
+          "properties": {
+            "after": {
+              "items": {
+                "maximum": 999999,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 5,
+              "minItems": 2,
+              "type": "array"
+            },
+            "before": {
+              "items": {
+                "maximum": 999999,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 5,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "before",
+            "after"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "rows"
+      ],
+      "type": "object"
+    },
+    "say": {
+      "items": {
+        "maxLength": 280,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "maxItems": 4,
+      "minItems": 4,
+      "type": "array"
+    },
+    "type": {
+      "const": "ranking"
+    }
+  },
+  "required": [
+    "type",
+    "data",
+    "say"
+  ],
+  "title": "Ranking",
+  "type": "object"
+}

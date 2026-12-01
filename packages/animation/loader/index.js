@@ -1,6 +1,12 @@
 // Generated from the component inventory by scripts/write-loader.mjs.
 const modules = {
+  "ki-scene-before-after": () => import("./register/ki-scene-before-after.js"),
   "ki-scene-process": () => import("./register/ki-scene-process.js"),
+  "ki-scene-quadrant": () => import("./register/ki-scene-quadrant.js"),
+  "ki-scene-ranking": () => import("./register/ki-scene-ranking.js"),
+  "ki-scene-slope": () => import("./register/ki-scene-slope.js"),
+  "ki-scene-venn": () => import("./register/ki-scene-venn.js"),
+  "ki-scene-versus": () => import("./register/ki-scene-versus.js"),
 };
 
 let nonce;

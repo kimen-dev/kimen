@@ -1,0 +1,10 @@
+{
+  "spec": "267-scenes-compare",
+  "catalog": true,
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  }
+}
