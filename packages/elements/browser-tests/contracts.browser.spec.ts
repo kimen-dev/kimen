@@ -23,6 +23,7 @@ import {
   clippedText,
   fingerprint,
   fingerprintDifferences,
+  svgTextMeasurement,
   textMeasurements,
 } from './contracts';
 import { isShadowRenderPending } from './rendered';
@@ -263,14 +264,25 @@ it.runIf(navigator.userAgent.includes('Chrome/'))(
   async () => {
     applyCombination(defaultCombination);
     const wrapper = await mountGallery('ki-scene-process');
+    await document.fonts.ready;
+    const scene = wrapper.querySelector('ki-scene-process');
+    const firstIndex = () =>
+      scene?.shadowRoot?.querySelector<SVGTextElement>('svg[part="stage"] [part="n0"] > text');
+    await expect
+      .poll(() => {
+        const index = firstIndex();
+        return index?.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+          ? index.textContent
+          : null;
+      })
+      .toBe('1');
+
     await expectAccessible(wrapper);
 
-    const stage = wrapper
-      .querySelector('ki-scene-process')
-      ?.shadowRoot?.querySelector('svg[part="stage"]');
-    const index = stage?.querySelector<SVGTextElement>('text[part="n0"]');
-    if (!stage || !index) throw new Error('Missing Process stage or first index');
-    index.style.fill = getComputedStyle(stage).backgroundColor;
+    const index = firstIndex();
+    if (!index?.ownerSVGElement) throw new Error('Missing painted Process index');
+    index.style.fill = getComputedStyle(index.ownerSVGElement).backgroundColor;
+    expect(svgTextMeasurement(index).ratio).toBeLessThan(4.5);
     await expect(expectAccessible(wrapper)).rejects.toThrow(/color-contrast/u);
   },
 );
