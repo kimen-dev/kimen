@@ -7,6 +7,14 @@
   },
   "catalog": true,
   "catalogAction": "ki-command",
+  "catalogActionDetails": {
+    "ki-command": {
+      "id": {
+        "type": "string",
+        "maxLength": 1024
+      }
+    }
+  },
   "budgetGroup": {
     "members": ["ki-command-palette", "ki-command"]
   },

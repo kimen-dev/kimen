@@ -18,6 +18,13 @@
   ],
   "catalog": true,
   "catalogAction": "ki-filter-change",
+  "catalogActionDetails": {
+    "ki-filter-change": {
+      "value": {
+        "type": "filter-state"
+      }
+    }
+  },
   "sizeBudget": {
     "marginal": {
       "brotli": 33857

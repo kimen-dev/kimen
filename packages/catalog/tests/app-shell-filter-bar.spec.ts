@@ -57,13 +57,15 @@ describe('Application shell and filter bar in the guarded catalog', () => {
 
     frame?.dispatchEvent(new CustomEvent('ki-sidebar-change', { bubbles: true }));
     expect(onAction).not.toHaveBeenCalled();
-    Object.defineProperty(frame, 'collapsed', { value: true });
-    frame?.dispatchEvent(new CustomEvent('ki-app-shell-change', { detail: { collapsed: false } }));
-    expect(onAction).toHaveBeenCalledTimes(1);
-    expect(onAction.mock.calls[0]?.[0].data['collapsed']).toBe(true);
+    frame?.dispatchEvent(new CustomEvent('ki-app-shell-change', { detail: { collapsed: 'true' } }));
+    expect(onAction).not.toHaveBeenCalled();
+    frame?.dispatchEvent(new CustomEvent('ki-app-shell-change', { detail: { collapsed: true } }));
+    expect(onAction).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ data: { collapsed: true }, detail: { collapsed: true } }),
+    );
   });
 
-  it('renders declarative filter data and accepts the full-state event', () => {
+  it('S11 renders declarative filter data and projects the full-state event', () => {
     const surface = document.createElement('div');
     const onAction = vi.fn<(event: ActionEvent) => void>();
     const actions = ['filter-runs'];
@@ -74,13 +76,14 @@ describe('Application shell and filter bar in the guarded catalog', () => {
     expect(element?.getAttribute('value')).toBe('{"status":"failed"}');
     element?.dispatchEvent(new CustomEvent('change'));
     expect(onAction).not.toHaveBeenCalled();
-    const value = { status: 'failed', search: 'logs', timeRange: 'all' };
-    Object.defineProperty(element, 'value', { value });
-    element?.dispatchEvent(new CustomEvent('ki-filter-change'));
+    const value = { status: ['failed'], search: 'logs', timeRange: 'all' };
+    element?.dispatchEvent(new CustomEvent('ki-filter-change', { detail: { value } }));
     expect(onAction).toHaveBeenCalledTimes(1);
-    const payload = onAction.mock.calls[0]?.[0].data['value'];
+    const action = onAction.mock.calls[0]?.[0];
+    const payload = action?.data['value'];
     expect(payload).toBeTypeOf('string');
     expect(typeof payload === 'string' && JSON.parse(payload)).toEqual(value);
+    expect(action?.detail).toEqual({ value: payload });
   });
 
   it.each([
@@ -103,7 +106,7 @@ describe('Application shell and filter bar in the guarded catalog', () => {
       },
     },
     '{"search":"","timeRange":""}',
-  ])('does not forward malformed or overlong live filter state', (value) => {
+  ])('S11 does not dispatch malformed or overlong filter reports', (value) => {
     const surface = document.createElement('div');
     const onAction = vi.fn<(event: ActionEvent) => void>();
     expect(
@@ -116,10 +119,8 @@ describe('Application shell and filter bar in the guarded catalog', () => {
       ).ok,
     ).toBe(true);
     const element = surface.querySelector('ki-filter-bar');
-    Object.defineProperty(element, 'value', { value });
-    element?.dispatchEvent(new CustomEvent('ki-filter-change', { detail: { value: 'spoofed' } }));
-    expect(onAction).toHaveBeenCalledTimes(1);
-    expect(onAction.mock.calls[0]?.[0].data).not.toHaveProperty('value');
+    element?.dispatchEvent(new CustomEvent('ki-filter-change', { detail: { value } }));
+    expect(onAction).not.toHaveBeenCalled();
   });
 
   it.each([

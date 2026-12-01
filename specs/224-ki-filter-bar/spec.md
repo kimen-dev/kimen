@@ -30,7 +30,7 @@ The card's icon-only view control becomes a named time range segment group for t
 
 | Family | Scenarios | Justification if N/A |
 | --- | --- | --- |
-| Core behavior | S1, S5, S7, S8, S9, S10 | |
+| Core behavior | S1, S5, S7, S8, S9, S10, S11 | |
 | Keyboard path | S2, S4, S5 | |
 | Assistive-tech outcome | S3, S4 | |
 | Form participation | N/A | The bar edits a live data view and submits no form value. |
@@ -109,4 +109,10 @@ Feature: ki-filter-bar edits filters for a data view
     When the application updates its filter choices and selections
     Then the bar exposes the same resolved selections to the application and the user
     And the bar emits no user change event
+
+  # S11
+  Scenario: A bound filter change reports bounded state
+    Given a guarded filter bar bound to refresh the results
+    When the user changes a filter
+    Then the action reports the complete bounded filter state as JSON
 ```

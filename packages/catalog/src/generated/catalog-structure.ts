@@ -9,7 +9,7 @@ import type { Catalog } from '../validate.js';
  * custom element's guidance prose blank (catalog-guidance.ts holds it).
  */
 export const catalogStructure: Catalog = {
-  "catalogSchemaVersion": "1.11.0",
+  "catalogSchemaVersion": "1.12.0",
   "components": {
     "caption": {
       "description": "The native caption of a table (`<caption>`): its title, which names the table for assistive technology.",
@@ -168,6 +168,9 @@ export const catalogStructure: Catalog = {
       "whenToUse": ""
     },
     "ki-app-shell": {
+      "actionDetails": {
+        "ki-app-shell-change": {"collapsed":{"type":"boolean"}}
+      },
       "description": "",
       "events": {
         "ki-app-shell-change": ""
@@ -892,6 +895,9 @@ export const catalogStructure: Catalog = {
       "whenToUse": ""
     },
     "ki-command-palette": {
+      "actionDetails": {
+        "ki-command": {"id":{"type":"string","maxLength":1024}}
+      },
       "description": "",
       "activationEvent": "ki-command",
       "events": {
@@ -1517,6 +1523,9 @@ export const catalogStructure: Catalog = {
       "whenToUse": ""
     },
     "ki-filter-bar": {
+      "actionDetails": {
+        "ki-filter-change": {"value":{"type":"filter-state"}}
+      },
       "description": "",
       "events": {
         "ki-filter-change": ""
@@ -2061,6 +2070,9 @@ export const catalogStructure: Catalog = {
       "whenToUse": ""
     },
     "ki-notification-center": {
+      "actionDetails": {
+        "ki-select": {"value":{"type":"string","maxLength":1024},"id":{"type":"string","maxLength":1024,"optional":true},"readIds":{"type":"string","maxLength":1024,"maxItems":100,"optional":true}}
+      },
       "description": "",
       "activationEvent": "ki-select",
       "events": {
@@ -3348,6 +3360,10 @@ export const catalogStructure: Catalog = {
       "whenToUse": ""
     },
     "ki-tour": {
+      "actionDetails": {
+        "ki-step-change": {"current":{"type":"nonnegative-integer"},"target":{"type":"string","maxLength":1024}},
+        "ki-tour-end": {"current":{"type":"nonnegative-integer"},"reason":{"type":"string","maxLength":11,"values":["finish","skip","escape","unavailable"]}}
+      },
       "description": "",
       "activationEvent": "ki-tour-end",
       "events": {
@@ -3457,6 +3473,9 @@ export const catalogStructure: Catalog = {
       "whenToUse": ""
     },
     "ki-user-menu": {
+      "actionDetails": {
+        "ki-select": {"value":{"type":"string","maxLength":1024}}
+      },
       "description": "",
       "activationEvent": "ki-select",
       "events": {

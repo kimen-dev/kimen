@@ -21,7 +21,7 @@ Handle `ki-filter-change` to filter your data with `event.detail.value`. It incl
 
 In JavaScript, assign structured data to `filters`, `timeRanges` and `value`. In HTML or a guarded spec, supply JSON strings in `filters`, `time-ranges` and `value`. A menu key must differ from `search` and `timeRange`. Reading `value` returns the full state resolved against the current configuration. Application writes do not fire a change event.
 
-Guarded actions carry the resolved filter state as a JSON string in `data.value`. The catalog omits state beyond its size limits for action payloads.
+Guarded actions carry the resolved filter state as a JSON string in `data.value` and `detail.value`. A filter report that exceeds the action payload limits is discarded.
 
 ## API reference
 

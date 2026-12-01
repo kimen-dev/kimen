@@ -15,7 +15,11 @@ import { isNativePrimitive, nativeEntryViolation } from './primitives.js';
 import { propNameViolation } from './prop-names.js';
 import { isCompatibleSchemaVersion } from './schema-version.js';
 import { tagGrammarViolation } from './tag-grammar.js';
-import { type ActionDetailField, validActionDetails } from './action-detail.js';
+import {
+  type ActionDetailField,
+  type ScalarDetailField,
+  validActionDetails,
+} from './action-detail.js';
 import { chartPropKinds, chartProperty, type ChartPropKind } from './chart-props.js';
 import type { Catalog, CatalogEntry, CatalogPropConstraint, ValidationIssue } from './validate.js';
 import { toPlainData, VALIDATION_MAX_BYTES } from './validate.js';
@@ -95,7 +99,14 @@ const propConstraintSchema = z.strictObject({
 });
 
 const scalarDetailFieldSchema = z.strictObject({
-  type: z.enum(['boolean', 'number', 'string', 'scalar', 'positive-integer']),
+  type: z.enum([
+    'boolean',
+    'number',
+    'string',
+    'scalar',
+    'positive-integer',
+    'nonnegative-integer',
+  ]),
   optional: z.optional(z.boolean()),
   maxLength: z.optional(z.number()),
   maxItems: z.optional(z.number()),
@@ -110,6 +121,7 @@ const entrySchema = z.strictObject({
         z.string(),
         z.union([
           scalarDetailFieldSchema,
+          z.strictObject({ type: z.literal('filter-state'), optional: z.optional(z.boolean()) }),
           z.strictObject({
             type: z.literal('object'),
             optional: z.optional(z.boolean()),
@@ -481,7 +493,7 @@ function normalizeConstraint(input: ParsedEntry['props'][string]): CatalogPropCo
 
 function normalizeScalarDetailField(
   field: z.infer<typeof scalarDetailFieldSchema>,
-): Exclude<ActionDetailField, { type: 'object' }> {
+): ScalarDetailField {
   const { type, optional, maxLength, maxItems, values } = field;
   return {
     type,
@@ -495,6 +507,9 @@ function normalizeScalarDetailField(
 type ParsedDetailField = NonNullable<ParsedEntry['actionDetails']>[string][string];
 
 function normalizeDetailField(field: ParsedDetailField): ActionDetailField {
+  if (field.type === 'filter-state') {
+    return { type: field.type, ...(field.optional === true ? { optional: true } : {}) };
+  }
   if (field.type !== 'object') return normalizeScalarDetailField(field);
   return {
     type: field.type,

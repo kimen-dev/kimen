@@ -38,54 +38,92 @@ const tour = {
 };
 
 it.each([
-  [palette, 'ki-command', 'ki-command', 'settings'],
-  [account, 'ki-menu-item', 'ki-select', 'profile'],
-  [notifications, 'ki-notification', 'ki-select', '{"value":"deploy","id":"deploy"}'],
+  [palette, 'ki-command', 'ki-command', { id: 'settings' }],
+  [account, 'ki-menu-item', 'ki-select', { value: 'profile' }],
+  [notifications, 'ki-notification', 'ki-select', { value: 'retry', id: 'deploy' }],
+  [notifications, 'ki-notification', 'ki-select', { value: 'mark-all-read', readIds: ['deploy'] }],
 ] as const)(
-  'renders guarded overlay children and dispatches the selected value',
-  (root, child, event, value) => {
+  'renders guarded %j children and dispatches their projected selection',
+  (root, child, event, detail) => {
     const surface = document.createElement('main');
     const onAction = vi.fn<(event: ActionEvent) => void>();
     const result = renderUiSpec({ version: 1, actions: ['pick'], root }, { surface, onAction });
     expect(result.ok).toBe(true);
     expect(surface.querySelector(`${root.component} > ${child}`)).not.toBeNull();
-    const element = surface.querySelector<HTMLElement & { value: string }>(root.component);
-    if (!element) throw new Error('Overlay did not render.');
-    element.value = value;
-    element.dispatchEvent(new CustomEvent(event));
+    surface
+      .querySelector(root.component)
+      ?.dispatchEvent(new CustomEvent(event, { detail: { ...detail, extra: 'ignored' } }));
     expect(onAction).toHaveBeenCalledTimes(1);
-    expect(onAction.mock.calls[0]?.[0]).toMatchObject({
-      action: 'pick',
-      data: { value },
-      path: 'root',
-    });
+    const report = onAction.mock.calls[0]?.[0];
+    expect(report).toMatchObject({ action: 'pick', path: 'root' });
+    expect(report?.data).toEqual(detail);
+    expect(report?.detail).toEqual(detail);
   },
 );
 
-it('renders a guarded tour with an ID reference and end action', () => {
+it('renders a guarded tour with an ID reference and reports navigation and completion', () => {
   const surface = document.createElement('main');
   const onAction = vi.fn<(event: ActionEvent) => void>();
   const root = {
     component: 'div',
-    slots: { '': [{ component: 'ki-button', id: 'import', slots: { '': ['Import'] } }, tour] },
+    slots: {
+      '': [
+        { component: 'ki-button', id: 'import', slots: { '': ['Import'] } },
+        { ...tour, action: { 'ki-step-change': 'pick', 'ki-tour-end': 'end' } },
+      ],
+    },
   };
-  expect(renderUiSpec({ version: 1, actions: ['pick'], root }, { surface, onAction }).ok).toBe(
-    true,
-  );
+  expect(
+    renderUiSpec({ version: 1, actions: ['pick', 'end'], root }, { surface, onAction }).ok,
+  ).toBe(true);
   const target = surface.querySelector('ki-button');
   const step = surface.querySelector('ki-tour-step');
   expect(target?.id).toBeTruthy();
   expect(step?.getAttribute('for')).toBe(target?.id);
-  const element = surface.querySelector<HTMLElement & { value: string }>('ki-tour');
-  if (!element) throw new Error('Overlay did not render.');
-  element.value = 'finish';
-  element.dispatchEvent(new CustomEvent('ki-tour-end', { detail: { current: 0 } }));
-  expect(onAction).toHaveBeenCalledExactlyOnceWith(
+  const element = surface.querySelector('ki-tour');
+  const navigation = { current: 0, target: target?.id };
+  const completion = { current: 0, reason: 'finish' };
+  element?.dispatchEvent(
+    new CustomEvent('ki-step-change', { detail: { ...navigation, current: -1 } }),
+  );
+  element?.dispatchEvent(
+    new CustomEvent('ki-tour-end', { detail: { ...completion, reason: 'unknown' } }),
+  );
+  expect(onAction).not.toHaveBeenCalled();
+  element?.dispatchEvent(new CustomEvent('ki-step-change', { detail: navigation }));
+  element?.dispatchEvent(new CustomEvent('ki-tour-end', { detail: completion }));
+  expect(onAction).toHaveBeenCalledTimes(2);
+  expect(onAction).toHaveBeenNthCalledWith(
+    1,
     expect.objectContaining({
       action: 'pick',
-      data: { current: 0, value: 'finish' },
+      data: navigation,
+      detail: navigation,
     }),
   );
+  expect(onAction).toHaveBeenNthCalledWith(
+    2,
+    expect.objectContaining({
+      action: 'end',
+      data: completion,
+      detail: completion,
+    }),
+  );
+});
+
+it.each([
+  [palette, 'ki-command', { id: 'x'.repeat(1_025) }],
+  [account, 'ki-select', { value: false }],
+  [notifications, 'ki-select', { value: 'retry', id: 1 }],
+  [notifications, 'ki-select', { value: 'mark-all-read', readIds: Array(101).fill('id') }],
+] as const)('rejects invalid selection details for %j', (root, event, detail) => {
+  const surface = document.createElement('main');
+  const onAction = vi.fn<(event: ActionEvent) => void>();
+  expect(renderUiSpec({ version: 1, actions: ['pick'], root }, { surface, onAction }).ok).toBe(
+    true,
+  );
+  surface.querySelector(root.component)?.dispatchEvent(new CustomEvent(event, { detail }));
+  expect(onAction).not.toHaveBeenCalled();
 });
 
 it.each([

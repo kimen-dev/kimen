@@ -7,6 +7,14 @@
   },
   "catalog": true,
   "catalogAction": "ki-select",
+  "catalogActionDetails": {
+    "ki-select": {
+      "value": {
+        "type": "string",
+        "maxLength": 1024
+      }
+    }
+  },
   "sizeBudget": {
     "mcpApps": {
       "raw": 12387,

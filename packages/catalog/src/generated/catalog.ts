@@ -12,7 +12,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
   catalogGuidance,
   "0.7.2",
 ) as {
-  readonly catalogSchemaVersion: "1.11.0";
+  readonly catalogSchemaVersion: "1.12.0";
   readonly components: {
     readonly caption: {
       readonly description: "The native caption of a table (`<caption>`): its title, which names the table for assistive technology.";
@@ -290,6 +290,13 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "show a persistent inline message about the state of a page or\nsection, such as a failed save, completed operation, or service notice, that\nremains until the condition is resolved or the person dismisses it. Express\nseverity with `tone`, never custom styling.";
     };
     readonly "ki-app-shell": {
+      readonly actionDetails: {
+        readonly "ki-app-shell-change": {
+          readonly collapsed: {
+            readonly type: "boolean";
+          };
+        };
+      };
       readonly description: "Responsive application frame with navigation, header, main and an optional aside.";
       readonly events: {
         readonly "ki-app-shell-change": "Reports the reflected collapsed state after the sidebar is toggled by the user.";
@@ -2253,6 +2260,14 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "Declare commands as children of ki-command-palette in HTML or a guarded spec.";
     };
     readonly "ki-command-palette": {
+      readonly actionDetails: {
+        readonly "ki-command": {
+          readonly id: {
+            readonly type: "string";
+            readonly maxLength: 1024;
+          };
+        };
+      };
       readonly description: "A modal keyboard entry point to application commands.";
       readonly activationEvent: "ki-command";
       readonly events: {
@@ -4042,6 +4057,13 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "collect local attachments, media or imports, and optionally show\napplication-managed upload progress and results.";
     };
     readonly "ki-filter-bar": {
+      readonly actionDetails: {
+        readonly "ki-filter-change": {
+          readonly value: {
+            readonly type: "filter-state";
+          };
+        };
+      };
       readonly description: "Search and filter toolbar with removable applied choices and a result count.";
       readonly events: {
         readonly "ki-filter-change": "Reports the full applied filter state after a user edit.";
@@ -5405,6 +5427,25 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "Declare notification rows in HTML or a guarded spec.";
     };
     readonly "ki-notification-center": {
+      readonly actionDetails: {
+        readonly "ki-select": {
+          readonly value: {
+            readonly type: "string";
+            readonly maxLength: 1024;
+          };
+          readonly id: {
+            readonly type: "string";
+            readonly maxLength: 1024;
+            readonly optional: true;
+          };
+          readonly readIds: {
+            readonly type: "string";
+            readonly maxLength: 1024;
+            readonly maxItems: 100;
+            readonly optional: true;
+          };
+        };
+      };
       readonly description: "An anchored history of notifications with an unread count and item actions.";
       readonly activationEvent: "ki-select";
       readonly events: {
@@ -8684,6 +8725,27 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "group a brand, up to five primary sections and global controls,\nor set a screen title, leading control and screen actions in app-bar mode.";
     };
     readonly "ki-tour": {
+      readonly actionDetails: {
+        readonly "ki-step-change": {
+          readonly current: {
+            readonly type: "nonnegative-integer";
+          };
+          readonly target: {
+            readonly type: "string";
+            readonly maxLength: 1024;
+          };
+        };
+        readonly "ki-tour-end": {
+          readonly current: {
+            readonly type: "nonnegative-integer";
+          };
+          readonly reason: {
+            readonly type: "string";
+            readonly maxLength: 11;
+            readonly values: readonly ["finish", "skip", "escape", "unavailable"];
+          };
+        };
+      };
       readonly description: "A non-modal tour of features anchored to controls on the page.";
       readonly activationEvent: "ki-tour-end";
       readonly events: {
@@ -8939,6 +9001,14 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "label a file, category or destination in a hierarchy. Nest more\nki-tree-item children for a branch.";
     };
     readonly "ki-user-menu": {
+      readonly actionDetails: {
+        readonly "ki-select": {
+          readonly value: {
+            readonly type: "string";
+            readonly maxLength: 1024;
+          };
+        };
+      };
       readonly description: "An avatar-triggered menu for account actions and appearance preferences.";
       readonly activationEvent: "ki-select";
       readonly events: {

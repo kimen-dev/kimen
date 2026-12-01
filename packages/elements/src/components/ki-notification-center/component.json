@@ -7,6 +7,25 @@
   },
   "catalog": true,
   "catalogAction": "ki-select",
+  "catalogActionDetails": {
+    "ki-select": {
+      "value": {
+        "type": "string",
+        "maxLength": 1024
+      },
+      "id": {
+        "type": "string",
+        "maxLength": 1024,
+        "optional": true
+      },
+      "readIds": {
+        "type": "string",
+        "maxLength": 1024,
+        "maxItems": 100,
+        "optional": true
+      }
+    }
+  },
   "budgetGroup": {
     "members": ["ki-notification-center", "ki-notification"]
   },

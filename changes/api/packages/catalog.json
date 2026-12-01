@@ -19,7 +19,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "export type ActionDetailField = ScalarDetailField | {\n    readonly type: 'object';\n    readonly optional?: boolean;\n    readonly nullable?: boolean;\n    readonly fields: Readonly<Record<string, ScalarDetailField>>;\n};"
+          "signature": "export type ActionDetailField = ScalarDetailField | {\n    readonly type: 'filter-state';\n    readonly optional?: boolean;\n} | {\n    readonly type: 'object';\n    readonly optional?: boolean;\n    readonly nullable?: boolean;\n    readonly fields: Readonly<Record<string, ScalarDetailField>>;\n};"
         },
         "ActionDetails": {
           "kinds": [
@@ -283,7 +283,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface ScalarDetailField {\n    readonly type: 'boolean' | 'number' | 'string' | 'scalar' | 'positive-integer';\n    readonly optional?: boolean;\n    readonly maxLength?: number;\n    readonly maxItems?: number;\n    readonly values?: readonly string[];\n}"
+          "signature": "interface ScalarDetailField {\n    readonly type: 'boolean' | 'number' | 'string' | 'scalar' | 'positive-integer' | 'nonnegative-integer';\n    readonly optional?: boolean;\n    readonly maxLength?: number;\n    readonly maxItems?: number;\n    readonly values?: readonly string[];\n}"
         },
         "StreamingRenderer": {
           "kinds": [

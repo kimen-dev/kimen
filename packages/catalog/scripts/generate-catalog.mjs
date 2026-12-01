@@ -69,8 +69,10 @@ import { NATIVE_PRIMITIVES } from './primitives.mjs';
  * 1.10.0 (spec 185): entries can allow bounded action event fields explicitly.
  * 1.10.0 (specs 180–181): closed structured chart inputs augment the scalar props.
  * 1.11.0 (spec 256): page pattern inputs, native landmarks, and closed pattern layouts.
+ * 1.12.0 (specs 199, 224): action reports can bound a zero-based index and
+ * project dynamic filter keys onto the declared JSON string channel.
  */
-export const CATALOG_SCHEMA_VERSION = '1.11.0';
+export const CATALOG_SCHEMA_VERSION = '1.12.0';
 
 /**
  * A spec owns no form, so a submit or reset button in it could only act on

@@ -10,7 +10,13 @@ export type ActionData = Readonly<
 
 /** Projection rules for one scalar field or an array of the same kind. */
 export interface ScalarDetailField {
-  readonly type: 'boolean' | 'number' | 'string' | 'scalar' | 'positive-integer';
+  readonly type:
+    | 'boolean'
+    | 'number'
+    | 'string'
+    | 'scalar'
+    | 'positive-integer'
+    | 'nonnegative-integer';
   /** When set, the event may omit the field. */
   readonly optional?: boolean;
   /** Required for string and scalar fields, in UTF-16 code units. */
@@ -23,6 +29,7 @@ export interface ScalarDetailField {
 
 export type ActionDetailField =
   | ScalarDetailField
+  | { readonly type: 'filter-state'; readonly optional?: boolean }
   | {
       readonly type: 'object';
       readonly optional?: boolean;
@@ -42,6 +49,9 @@ function validField(field: unknown, allowObject: boolean): boolean {
   if (!record(field) || (field['optional'] !== undefined && typeof field['optional'] !== 'boolean'))
     return false;
   const { type, maxLength, maxItems, values } = field;
+  if (type === 'filter-state') {
+    return allowObject && Object.keys(field).every((key) => key === 'type' || key === 'optional');
+  }
   if (type === 'object') {
     return (
       allowObject &&
@@ -57,7 +67,10 @@ function validField(field: unknown, allowObject: boolean): boolean {
     ) &&
     (text
       ? cappedInteger(maxLength, 1_024)
-      : (type === 'boolean' || type === 'number' || type === 'positive-integer') &&
+      : (type === 'boolean' ||
+          type === 'number' ||
+          type === 'positive-integer' ||
+          type === 'nonnegative-integer') &&
         maxLength === undefined) &&
     (maxItems === undefined || cappedInteger(maxItems, 100)) &&
     (values === undefined ||
@@ -104,8 +117,10 @@ function ownValue(object: unknown, key: string | number): unknown {
 }
 
 function matches(value: unknown, field: ScalarDetailField): value is ActionScalar {
-  if (field.type === 'positive-integer')
-    return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+  if (field.type === 'positive-integer' || field.type === 'nonnegative-integer') {
+    const minimum = field.type === 'positive-integer' ? 1 : 0;
+    return typeof value === 'number' && Number.isSafeInteger(value) && value >= minimum;
+  }
   if (field.type !== 'scalar' && typeof value !== field.type) return false;
   if (typeof value === 'string')
     return value.length <= (field.maxLength ?? 0) && (field.values?.includes(value) ?? true);
@@ -144,6 +159,7 @@ function readFields<F extends ActionDetailField, V>(
 }
 
 function readValue(value: unknown, field: ActionDetailField): ActionData[string] | undefined {
+  if (field.type === 'filter-state') return serializeFilterState(value);
   if (field.type !== 'object') return readScalar(value, field);
   if (value === null && field.nullable === true) return null;
   return record(value) ? readFields(value, field.fields, readScalar) : undefined;
@@ -152,14 +168,40 @@ function readValue(value: unknown, field: ActionDetailField): ActionData[string]
 /** Leave room under the 8 KiB MCP relay ceiling for the envelope and action name. */
 const DETAIL_BYTES = 7_168;
 
+function relayBytes(json: string): number {
+  // Upper-bound escaping by counting each non-ASCII UTF-16 code unit as six bytes.
+  return json.replace(/[^\x20-\x7e]|\\[bfnrt]/g, '......').length;
+}
+
+const FILTER_STATE_FIELD = { type: 'string', maxLength: 1_024 } as const;
+const FILTER_STATE_LIST = { ...FILTER_STATE_FIELD, maxItems: 100 } as const;
+
+/** Keep the declared JSON string channel for filter actions and collected values. */
+export function serializeFilterState(value: unknown): string | undefined {
+  if (!record(value)) return undefined;
+  const keys = Object.keys(value);
+  if (keys.length > 16) return undefined;
+
+  const state = Object.create(null) as Record<string, ActionScalarValue>;
+  for (const key of keys) {
+    if (!key.trim() || key.length > 64) return undefined;
+    const input = ownValue(value, key);
+    const field = readScalar(input, Array.isArray(input) ? FILTER_STATE_LIST : FILTER_STATE_FIELD);
+    if (field === undefined) return undefined;
+    state[key] = field;
+  }
+  if (typeof state['search'] !== 'string' || typeof state['timeRange'] !== 'string') {
+    return undefined;
+  }
+
+  const serialized = JSON.stringify(state);
+  return relayBytes(JSON.stringify(serialized)) <= DETAIL_BYTES ? serialized : undefined;
+}
+
 export function projectActionDetail(details: ActionDetails, event: Event): ActionData | null {
   const fields = Object.hasOwn(details, event.type) ? details[event.type] : undefined;
   const detail: unknown = 'detail' in event ? event.detail : undefined;
   const data = readFields(detail, fields ?? {}, readValue);
   if (data === undefined) return null;
-  // Upper-bound the relay's escaping by counting each non-ASCII UTF-16 code
-  // unit as six bytes. JSON already escapes most controls and lone surrogates.
-  const json = JSON.stringify(data);
-  const bytes = json.replace(/[^\x20-\x7e]|\\[bfnrt]/g, '......').length;
-  return bytes <= DETAIL_BYTES ? data : null;
+  return relayBytes(JSON.stringify(data)) <= DETAIL_BYTES ? data : null;
 }

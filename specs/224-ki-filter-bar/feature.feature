@@ -68,3 +68,9 @@ Feature: ki-filter-bar edits filters for a data view
     When the application updates its filter choices and selections
     Then the bar exposes the same resolved selections to the application and the user
     And the bar emits no user change event
+
+  # S11
+  Scenario: A bound filter change reports bounded state
+    Given a guarded filter bar bound to refresh the results
+    When the user changes a filter
+    Then the action reports the complete bounded filter state as JSON

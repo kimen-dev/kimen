@@ -6,6 +6,27 @@
     "hoverWitness": false
   },
   "catalog": true,
+  "catalogActionDetails": {
+    "ki-step-change": {
+      "current": {
+        "type": "nonnegative-integer"
+      },
+      "target": {
+        "type": "string",
+        "maxLength": 1024
+      }
+    },
+    "ki-tour-end": {
+      "current": {
+        "type": "nonnegative-integer"
+      },
+      "reason": {
+        "type": "string",
+        "maxLength": 11,
+        "values": ["finish", "skip", "escape", "unavailable"]
+      }
+    }
+  },
   "budgetGroup": {
     "members": ["ki-tour", "ki-tour-step"]
   },
