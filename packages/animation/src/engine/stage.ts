@@ -66,12 +66,14 @@ export interface BoxOptions extends PositionOptions {
   label?: string;
   note?: string;
   radius?: number;
+  labelScale?: number;
 }
 
 export interface LineOptions extends ElementOptions {
   d: string;
   arrow?: boolean;
   weight?: number;
+  dashed?: boolean;
 }
 
 export interface TextOptions extends PositionOptions {
@@ -82,6 +84,7 @@ export interface TextOptions extends PositionOptions {
   weight?: number;
   lines?: number;
   words?: boolean;
+  anchor?: 'start' | 'middle' | 'end';
   ink?: 'ink' | 'ink-muted' | 'ink-subtle' | 'on-ink';
 }
 
@@ -268,7 +271,7 @@ export class Stage<Data = unknown> {
       Math.min(size, (size * maxHeight) / heightFor(text, size, weight));
     const labelSize = fitSize(
       label ?? '',
-      this.#options.labelSize ?? 16,
+      (this.#options.labelSize ?? 16) * (options.labelScale ?? 1),
       labelWeight,
       note ? usable * 0.75 : height - 12,
     );
@@ -277,7 +280,10 @@ export class Stage<Data = unknown> {
     const noteBounds = usable - labelBounds;
     const noteSize = fitSize(note ?? '', this.#options.detailSize ?? 13, noteWeight, noteBounds);
     const noteLine = heightFor(note ?? '', noteSize, noteWeight);
-    const labelY = Math.max(y + inset + labelLine * 0.8, note ? mid - 2 : mid + 5.6 * scale);
+    const labelY = Math.max(
+      y + inset + labelLine * 0.8,
+      note ? mid - 2 : mid + 5.6 * scale * (options.labelScale ?? 1),
+    );
     const noteY = Math.min(
       y + height - inset - noteLine * 0.2,
       Math.max(mid + 16, labelY + labelLine * 0.2 + noteLine * 0.8),
@@ -442,7 +448,11 @@ export class Stage<Data = unknown> {
   line(options: LineOptions): void {
     this.#checkId(options.id);
     const owner = options.arrow ? this.#node(this.#layer, 'g') : this.#layer;
-    const path = this.#node(owner, 'path', { d: options.d, pathLength: 1, fill: 'none' });
+    const path = this.#node(owner, 'path', {
+      d: options.d,
+      ...(options.dashed ? {} : { pathLength: 1 }),
+      fill: 'none',
+    });
     this.#paths.set(options.id, path);
     const markerId = `${this.#idPrefix}-${options.id}`;
     const marker = options.arrow
@@ -458,7 +468,7 @@ export class Stage<Data = unknown> {
       : undefined;
     const head = marker ? this.#node(marker, 'path', { d: 'M0 0L10 5L0 10z' }) : undefined;
     path.style.strokeWidth = `calc(var(--_scene-stroke-connector) * ${String((options.weight ?? 1.5) / 1.5)})`;
-    path.style.strokeDasharray = '1 1';
+    path.style.strokeDasharray = options.dashed ? '5 5' : '1 1';
     path.style.strokeLinecap = 'round';
     path.style.strokeLinejoin = 'round';
     this.#register(
@@ -468,7 +478,8 @@ export class Stage<Data = unknown> {
         const color = tonePaint('connector', 'strong', frame);
         path.style.stroke = color;
         if (head) head.style.fill = color;
-        path.style.strokeDashoffset = String(1 - frame.draw);
+        if (options.dashed) path.style.strokeOpacity = String(frame.draw);
+        else path.style.strokeDashoffset = String(1 - frame.draw);
         if (marker && frame.draw > 0.96) path.setAttribute('marker-end', `url(#${markerId})`);
         else path.removeAttribute('marker-end');
       },
@@ -487,10 +498,10 @@ export class Stage<Data = unknown> {
   }
 
   /** Register the travelling marker. */
-  token(options: ElementOptions): void {
+  token(options: ElementOptions & { radius?: number }): void {
     this.#checkId(options.id);
     const group = this.#node(this.#layer, 'g');
-    this.#node(group, 'circle', { r: 8, fill: 'var(--_scene-accent)' });
+    this.#node(group, 'circle', { r: options.radius ?? 8, fill: 'var(--_scene-accent)' });
     this.#register(
       group,
       { ...options, hidden: true },
@@ -543,7 +554,14 @@ export class Stage<Data = unknown> {
   }
 
   /** Register a mark sized as a rectangle. Its numeric attributes can morph. */
-  rect(options: PositionOptions & { width: number; height: number; radius?: number }): void {
+  rect(
+    options: PositionOptions & {
+      width: number;
+      height: number;
+      radius?: number;
+      tokenRadius?: boolean;
+    },
+  ): void {
     this.#checkId(options.id);
     const { x, y, width, height, radius = 0 } = options;
     const rect = this.#node(this.#layer, 'rect', { x, y, width, height, rx: radius });
@@ -557,6 +575,11 @@ export class Stage<Data = unknown> {
           else rect.setAttribute(key, String(value));
         }
         rect.style.fill = tonePaint('mark', 'strong', frame);
+        if (options.tokenRadius)
+          rect.style.setProperty(
+            'rx',
+            `calc(var(--ki-scene-radius-mark, var(--ki-radius-xs)) * ${String((frame.attributes['rx'] ?? 0) / 4)})`,
+          );
       },
       [x + width / 2, y + height / 2],
       { attributes: { x, y, width, height, rx: radius } },
@@ -566,7 +589,12 @@ export class Stage<Data = unknown> {
 
   /** Register a decision shape with an optional label. */
   diamond(
-    options: PositionOptions & { halfWidth: number; halfHeight: number; label?: string },
+    options: PositionOptions & {
+      halfWidth: number;
+      halfHeight: number;
+      label?: string;
+      labelScale?: number;
+    },
   ): void {
     this.#checkId(options.id);
     const { x, y, halfWidth, halfHeight, label } = options;
@@ -586,7 +614,7 @@ export class Stage<Data = unknown> {
         y: y + 5,
         text: label,
         width: halfWidth,
-        size: this.#options.labelSize ?? 16,
+        size: (this.#options.labelSize ?? 16) * (options.labelScale ?? 1),
       });
     this.#register(
       group,
@@ -623,6 +651,12 @@ export class Stage<Data = unknown> {
       size: number;
       percent?: boolean;
       template?: string;
+      width?: number;
+      height?: number;
+      weight?: number;
+      anchor?: TextOptions['anchor'];
+      display?: boolean;
+      ink?: TextOptions['ink'];
     },
   ): void {
     this.#checkId(options.id);
@@ -630,22 +664,38 @@ export class Stage<Data = unknown> {
       maximumFractionDigits: 0,
       style: options.percent ? 'percent' : 'decimal',
     });
+    const size = Math.min(options.size * this.#options.fontScale, options.height ?? Infinity);
     const text = this.#node(this.#layer, 'text', {
       x: options.x,
       y: options.y,
-      'text-anchor': 'middle',
-      'font-size': options.size * this.#options.fontScale,
+      'text-anchor': this.#anchor(options.anchor),
+      direction: this.#options.direction ?? 'ltr',
+      'font-size': size,
+      'font-weight': options.weight ?? this.#options.labelWeight ?? 600,
     });
+    if (options.display)
+      text.style.fontFamily = 'var(--ki-scene-font-display, var(--ki-typography-family-display))';
+    text.style.fontVariantNumeric = 'tabular-nums';
     this.#register(
       text,
       options,
       (frame) => {
         const display = format.format(Math.round(frame.number) / (options.percent ? 100 : 1));
-        text.textContent = options.template?.replace('{n}', display) ?? display;
-        text.style.fill = tonePaint('ink', 'text', frame);
+        const value = options.template?.replaceAll('{n}', () => display) ?? display;
+        if (text.textContent !== value) {
+          text.textContent = value;
+          if (options.width !== undefined) {
+            text.setAttribute('font-size', String(size));
+            const width = text.getComputedTextLength();
+            if (width > options.width)
+              text.setAttribute('font-size', String((size * options.width) / width));
+          }
+        }
+        text.style.fill = tonePaint(options.ink ?? 'ink', 'text', frame);
       },
       [options.x, options.y],
       { number: options.value },
+      'text',
     );
   }
 
@@ -1177,6 +1227,13 @@ export class Stage<Data = unknown> {
     return last + shift;
   }
 
+  #anchor(
+    anchor: NonNullable<TextOptions['anchor']> = 'middle',
+  ): NonNullable<TextOptions['anchor']> {
+    if (this.#options.direction !== 'rtl' || anchor === 'middle') return anchor;
+    return anchor === 'start' ? 'end' : 'start';
+  }
+
   #text(
     parent: SVGElement,
     options: Omit<TextOptions, 'id'>,
@@ -1200,7 +1257,7 @@ export class Stage<Data = unknown> {
       const element = this.#node(parent, 'text', {
         x: options.x,
         y: options.y + offset,
-        'text-anchor': 'middle',
+        'text-anchor': this.#anchor(options.anchor),
         direction: this.#options.direction ?? 'ltr',
         'font-size': size,
         'font-weight': weight,

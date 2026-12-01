@@ -134,3 +134,42 @@ it('S20 agrees with JSON Schema for optional lists inside an optional object', (
     }),
   ).toThrow('required list');
 });
+
+it('reports each increasing value in a monotonically descending list', () => {
+  const descriptor = {
+    ...keyPhrase,
+    fields: {
+      stages: {
+        kind: 'list',
+        min: 2,
+        max: 6,
+        required: true,
+        item: { kind: 'object', fields: { value: { kind: 'number', required: true } } },
+      },
+    },
+    rules: [
+      {
+        kind: 'nonincreasing',
+        path: 'stages',
+        source: 'value',
+        code: 'stage-order',
+        message: 'must not exceed the previous stage count',
+      },
+    ],
+  } satisfies SceneDescriptor;
+  const parse = (values: number[]) =>
+    validateScene(descriptor, {
+      type: descriptor.id,
+      data: { stages: values.map((value) => ({ value })) },
+      say: ['First', 'Second'],
+    });
+  expect(parse([5, 5, 0]).ok).toBe(true);
+  expect(parse([2, 4, 3, 5]).issues).toEqual(
+    [1, 3].map((index) => ({
+      code: 'stage-order',
+      path: `data.stages[${String(index)}].value`,
+      message: 'must not exceed the previous stage count',
+    })),
+  );
+  expect(sceneSchema(descriptor)['$comment']).toContain('stage-order');
+});
