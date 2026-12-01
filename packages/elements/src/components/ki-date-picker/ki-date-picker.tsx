@@ -424,6 +424,7 @@ export class KiDatePicker {
     const month = this.active.slice(0, 7);
     const [start = '', end = start] = this.draft?.split('/') ?? [];
     const range = this.mode === 'range';
+    const today = this.#today;
     const onGridKey = this.#onGridKey;
     const completeDraft = this.#completeDraft;
     const applyDraft = this.#applyDraft;
@@ -473,7 +474,7 @@ export class KiDatePicker {
                       class={{ day: true, outside: !inRange && !date.startsWith(month), selected }}
                       tabIndex={available && date === this.active ? 0 : -1}
                       aria-label={formats.full.format(day)}
-                      aria-current={date === this.#today ? 'date' : undefined}
+                      aria-current={date === today ? 'date' : undefined}
                       aria-disabled={available ? undefined : 'true'}
                       onClick={() => {
                         this.#pick(date);
@@ -523,6 +524,8 @@ export class KiDatePicker {
       this.#formats = { locale, value: calendarFormats(locale) };
     const formats = this.#formats.value;
     const saved = this.#savedValue;
+    const open = this.#open;
+    const value = this.entry ?? this.#displayValue(locale, saved);
     const name = saved
       ? this.changeLabel.replace('{date}', formatValue(saved, locale, formats.short))
       : this.chooseLabel;
@@ -540,7 +543,7 @@ export class KiDatePicker {
           }}
           id="input"
           part="input"
-          value={this.entry ?? this.#displayValue(locale, saved)}
+          value={value}
           disabled={disabled}
           required={this.required}
           aria-describedby={error ? 'error' : help ? 'help' : undefined}
@@ -559,7 +562,7 @@ export class KiDatePicker {
           tabIndex={0}
           aria-label={name}
           aria-haspopup="dialog"
-          aria-expanded={String(this.#open)}
+          aria-expanded={String(open)}
           disabled={disabled}
           popoverTarget="calendar"
         >
