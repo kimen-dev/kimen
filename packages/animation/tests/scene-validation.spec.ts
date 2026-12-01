@@ -2,7 +2,11 @@
 import { createRequire } from 'node:module';
 import { expect, it } from 'vitest';
 
-import { sceneParts, type SceneDescriptor } from '../src/contracts/scene-definition.js';
+import {
+  measurementLast,
+  sceneParts,
+  type SceneDescriptor,
+} from '../src/contracts/scene-definition.js';
 import { sceneSchema } from '../src/contracts/scene-schema.js';
 import { validateScene } from '../src/contracts/scene-validation.js';
 import { causalChain, keyPhrase } from './fixtures/descriptors.js';
@@ -143,7 +147,7 @@ it('projects trusted text formats into the validator and JSON Schema', () => {
         kind: 'text',
         required: true,
         pattern: {
-          source: '^[0-9]+ s$',
+          source: measurementLast.source,
           code: 'quantity-format',
           message: 'must be a duration in seconds',
         },
@@ -160,7 +164,31 @@ it('projects trusted text formats into the validator and JSON Schema', () => {
     { code: 'quantity-format', path: 'data.phrase', message: 'must be a duration in seconds' },
   ]);
   expect(check(input)).toBe(false);
-  const valid = { ...input, data: { phrase: '20 s' } };
+  const valid = { ...input, data: { phrase: 'Build  20 s' } };
   expect(validateScene(descriptor, valid).ok).toBe(true);
   expect(check(valid)).toBe(true);
+});
+
+it('rejects undeclared text formats without compiling their expressions', () => {
+  const descriptor = {
+    ...keyPhrase,
+    fields: {
+      phrase: {
+        kind: 'text',
+        required: true,
+        pattern: { source: '^.*$', code: 'quantity-format', message: 'must contain a measurement' },
+      },
+    },
+    parts: [],
+    rules: [],
+  } satisfies SceneDescriptor;
+  const input = {
+    type: descriptor.id,
+    data: { phrase: 'unrestricted text' },
+    say: ['First', 'Second'],
+  };
+  expect(validateScene(descriptor, input).issues).toEqual([
+    { code: 'quantity-format', path: 'data.phrase', message: 'must contain a measurement' },
+  ]);
+  expect(() => sceneSchema(descriptor)).toThrow('Unsupported scene text pattern');
 });

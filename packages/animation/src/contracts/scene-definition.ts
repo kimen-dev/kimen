@@ -7,6 +7,17 @@ export interface Schedule {
   readonly steps: readonly Step[];
 }
 
+/** Endpoint formats shared by validation, schema generation and layout. */
+export const measurementFirst =
+  /^([+−-]?(?:[0-9]{1,12}(?:\.[0-9]{1,8})?|\.[0-9]{1,8}))(?: ?[^\s.0-9][^\s0-9]*)? {2,}\S(?:[^\r\n]{0,58}\S)?$/u;
+export const measurementLast =
+  /^\S(?:[^\r\n]{0,58}\S)? {2,}([+−-]?(?:[0-9]{1,12}(?:\.[0-9]{1,8})?|\.[0-9]{1,8}))(?: ?[^\s.0-9][^\s0-9]*)?$/u;
+
+/** Recognize a declared format without constructing an expression from data. */
+export function sceneTextPattern(source: string): RegExp | undefined {
+  return [measurementFirst, measurementLast].find((pattern) => pattern.source === source);
+}
+
 /** The closed field tree that drives validation, authoring and JSON Schema. */
 export type SceneField = {
   readonly required?: boolean;
