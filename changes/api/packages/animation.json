@@ -128,7 +128,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface TextOptions extends PositionOptions {\n    text: string;\n    width: number;\n    height?: number;\n    size: number;\n    weight?: number;\n    lines?: number;\n    words?: boolean;\n    preserve?: {\n        readonly value: string;\n        readonly side: 'start' | 'end';\n    };\n    onAccent?: boolean;\n    anchor?: 'start' | 'middle' | 'end';\n    ink?: 'ink' | 'ink-muted' | 'ink-subtle' | 'on-ink';\n}"
+          "signature": "interface TextOptions extends PositionOptions {\n    text: string;\n    width: number;\n    height?: number;\n    size: number;\n    weight?: number;\n    lines?: number;\n    words?: boolean;\n    fitWithin?: {\n        readonly contains: (bounds: WordBounds) => boolean;\n        readonly scale?: number;\n    };\n    preserve?: {\n        readonly value: string;\n        readonly side: 'start' | 'end';\n    };\n    onAccent?: boolean;\n    anchor?: 'start' | 'middle' | 'end';\n    ink?: 'ink' | 'ink-muted' | 'ink-subtle' | 'on-ink';\n}"
         },
         "Timed": {
           "kinds": [
