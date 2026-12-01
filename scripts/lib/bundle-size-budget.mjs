@@ -362,6 +362,11 @@ const ANIMATION_FULL_SHEET_DELTAS = {
   fullSheetPages: { button: 223 },
 };
 
+// Spec 275 adds the scene catalog, Stage renderer and glyph metrics to stdio.
+const ANIMATION_STORYBOARD_SHARED_DELTAS = {
+  mcpServer: { raw: 105_500, gzip: 19_000, brotli: 16_000 },
+};
+
 export function deriveBundleSizeBudgets(components) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -393,6 +398,7 @@ export function deriveBundleSizeBudgets(components) {
     RELEASE_080_T6B_SHARED_DELTAS,
     RELEASE_080_T7_SHARED_DELTAS,
     ANIMATION_FULL_SHEET_DELTAS,
+    ANIMATION_STORYBOARD_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

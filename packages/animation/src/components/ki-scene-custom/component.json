@@ -1,6 +1,31 @@
 {
   "spec": "275-animation-agent-tools",
   "catalog": false,
-  "barePage": { "keyboardPressed": false },
-  "pointer": { "hoverWitness": false }
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  },
+  "sizeBudget": {
+    "marginal": {
+      "brotli": 1150
+    },
+    "worstCase": {
+      "brotli": 19000
+    },
+    "inventory": {
+      "loader": {
+        "raw": 85,
+        "gzip": 24,
+        "brotli": 24
+      },
+      "tarballs": {
+        "@kimen/animation": {
+          "packed": 24500,
+          "unpacked": 132000
+        }
+      }
+    }
+  }
 }

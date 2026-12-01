@@ -74,7 +74,8 @@ export const packageContentRules = Object.freeze({
     // The v0.6.0 unpacked package was already above its limit. Use zero headroom.
     // Lot Z measures 659,051 B packed with bundled zlib and 3,182,310 B unpacked.
     // Spec 263 adds 732 B packed through the shared live renderer.
-    budget: Object.freeze({ packed: 951_472, unpacked: 4_344_161 }),
+    // Spec 275 bundles the Node storyboard engine, scene data and font advances.
+    budget: Object.freeze({ packed: 994_000, unpacked: 4_454_000 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
