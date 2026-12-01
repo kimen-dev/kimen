@@ -9,6 +9,426 @@ export namespace Components {
     /**
      * Presents a token-themed, narrated scene.
      */
+    interface KiSceneAnatomy {
+        /**
+          * Start playing on initial valid input.
+          * @default true
+         */
+        "autoplay": boolean;
+        /**
+          * Show the controls and enable pointer play on the stage.
+          * @default true
+         */
+        "controls": boolean;
+        /**
+          * Name of the playback controls group.
+          * @default 'Playback controls'
+         */
+        "controlsLabel": string;
+        /**
+          * Heading of the invalid input alert.
+          * @default 'Unable to display scene'
+         */
+        "errorLabel": string;
+        /**
+          * Play the selected zero-based step and pause at its end.
+         */
+        "goToStep": (index: number) => Promise<void>;
+        /**
+          * Locale for formatting and word segmentation.
+         */
+        "locale"?: string;
+        /**
+          * Repeat playback after the final hold.
+          * @default true
+         */
+        "loop": boolean;
+        /**
+          * Instruction displayed when no single spec is supplied.
+          * @default 'Supply one scene spec.'
+         */
+        "missingSpecLabel": string;
+        /**
+          * Use continuous frames, step ends or the user’s motion preference.
+          * @default 'auto'
+         */
+        "motion": 'auto' | 'full' | 'reduced';
+        /**
+          * Label of the next step control.
+          * @default 'Next step'
+         */
+        "nextLabel": string;
+        /**
+          * Pause playback at its current position.
+         */
+        "pause": () => Promise<void>;
+        /**
+          * Label of the pause control.
+          * @default 'Pause'
+         */
+        "pauseLabel": string;
+        /**
+          * Resume playback or restart after completion.
+         */
+        "play": () => Promise<void>;
+        /**
+          * Label of the play control.
+          * @default 'Play'
+         */
+        "playLabel": string;
+        /**
+          * Label of the previous step control.
+          * @default 'Previous step'
+         */
+        "previousLabel": string;
+        /**
+          * Display a time in authored seconds and keep the current play intent.
+         */
+        "seek": (seconds: number) => Promise<void>;
+        /**
+          * Serialized scene spec. Takes precedence over a direct application/json script.
+          * @catalogRequired
+         */
+        "spec"?: string;
+        /**
+          * Accessible name of the stage.
+          * @default definition.descriptor.name
+         */
+        "stageLabel": string;
+        /**
+          * Label of each step, with a {step} placeholder.
+          * @default 'Step {step}'
+         */
+        "stepLabel": string;
+        /**
+          * Name of the step selection group.
+          * @default 'Steps'
+         */
+        "stepsLabel": string;
+        /**
+          * Label of the timeline control.
+          * @default 'Timeline'
+         */
+        "timelineLabel": string;
+    }
+    /**
+     * Presents a token-themed, narrated scene.
+     */
+    interface KiSceneCutaway {
+        /**
+          * Start playing on initial valid input.
+          * @default true
+         */
+        "autoplay": boolean;
+        /**
+          * Show the controls and enable pointer play on the stage.
+          * @default true
+         */
+        "controls": boolean;
+        /**
+          * Name of the playback controls group.
+          * @default 'Playback controls'
+         */
+        "controlsLabel": string;
+        /**
+          * Heading of the invalid input alert.
+          * @default 'Unable to display scene'
+         */
+        "errorLabel": string;
+        /**
+          * Play the selected zero-based step and pause at its end.
+         */
+        "goToStep": (index: number) => Promise<void>;
+        /**
+          * Locale for formatting and word segmentation.
+         */
+        "locale"?: string;
+        /**
+          * Repeat playback after the final hold.
+          * @default true
+         */
+        "loop": boolean;
+        /**
+          * Instruction displayed when no single spec is supplied.
+          * @default 'Supply one scene spec.'
+         */
+        "missingSpecLabel": string;
+        /**
+          * Use continuous frames, step ends or the user’s motion preference.
+          * @default 'auto'
+         */
+        "motion": 'auto' | 'full' | 'reduced';
+        /**
+          * Label of the next step control.
+          * @default 'Next step'
+         */
+        "nextLabel": string;
+        /**
+          * Pause playback at its current position.
+         */
+        "pause": () => Promise<void>;
+        /**
+          * Label of the pause control.
+          * @default 'Pause'
+         */
+        "pauseLabel": string;
+        /**
+          * Resume playback or restart after completion.
+         */
+        "play": () => Promise<void>;
+        /**
+          * Label of the play control.
+          * @default 'Play'
+         */
+        "playLabel": string;
+        /**
+          * Label of the previous step control.
+          * @default 'Previous step'
+         */
+        "previousLabel": string;
+        /**
+          * Display a time in authored seconds and keep the current play intent.
+         */
+        "seek": (seconds: number) => Promise<void>;
+        /**
+          * Serialized scene spec. Takes precedence over a direct application/json script.
+          * @catalogRequired
+         */
+        "spec"?: string;
+        /**
+          * Accessible name of the stage.
+          * @default definition.descriptor.name
+         */
+        "stageLabel": string;
+        /**
+          * Label of each step, with a {step} placeholder.
+          * @default 'Step {step}'
+         */
+        "stepLabel": string;
+        /**
+          * Name of the step selection group.
+          * @default 'Steps'
+         */
+        "stepsLabel": string;
+        /**
+          * Label of the timeline control.
+          * @default 'Timeline'
+         */
+        "timelineLabel": string;
+    }
+    /**
+     * Presents a token-themed, narrated scene.
+     */
+    interface KiSceneLens {
+        /**
+          * Start playing on initial valid input.
+          * @default true
+         */
+        "autoplay": boolean;
+        /**
+          * Show the controls and enable pointer play on the stage.
+          * @default true
+         */
+        "controls": boolean;
+        /**
+          * Name of the playback controls group.
+          * @default 'Playback controls'
+         */
+        "controlsLabel": string;
+        /**
+          * Heading of the invalid input alert.
+          * @default 'Unable to display scene'
+         */
+        "errorLabel": string;
+        /**
+          * Play the selected zero-based step and pause at its end.
+         */
+        "goToStep": (index: number) => Promise<void>;
+        /**
+          * Locale for formatting and word segmentation.
+         */
+        "locale"?: string;
+        /**
+          * Repeat playback after the final hold.
+          * @default true
+         */
+        "loop": boolean;
+        /**
+          * Instruction displayed when no single spec is supplied.
+          * @default 'Supply one scene spec.'
+         */
+        "missingSpecLabel": string;
+        /**
+          * Use continuous frames, step ends or the user’s motion preference.
+          * @default 'auto'
+         */
+        "motion": 'auto' | 'full' | 'reduced';
+        /**
+          * Label of the next step control.
+          * @default 'Next step'
+         */
+        "nextLabel": string;
+        /**
+          * Pause playback at its current position.
+         */
+        "pause": () => Promise<void>;
+        /**
+          * Label of the pause control.
+          * @default 'Pause'
+         */
+        "pauseLabel": string;
+        /**
+          * Resume playback or restart after completion.
+         */
+        "play": () => Promise<void>;
+        /**
+          * Label of the play control.
+          * @default 'Play'
+         */
+        "playLabel": string;
+        /**
+          * Label of the previous step control.
+          * @default 'Previous step'
+         */
+        "previousLabel": string;
+        /**
+          * Display a time in authored seconds and keep the current play intent.
+         */
+        "seek": (seconds: number) => Promise<void>;
+        /**
+          * Serialized scene spec. Takes precedence over a direct application/json script.
+          * @catalogRequired
+         */
+        "spec"?: string;
+        /**
+          * Accessible name of the stage.
+          * @default definition.descriptor.name
+         */
+        "stageLabel": string;
+        /**
+          * Label of each step, with a {step} placeholder.
+          * @default 'Step {step}'
+         */
+        "stepLabel": string;
+        /**
+          * Name of the step selection group.
+          * @default 'Steps'
+         */
+        "stepsLabel": string;
+        /**
+          * Label of the timeline control.
+          * @default 'Timeline'
+         */
+        "timelineLabel": string;
+    }
+    /**
+     * Presents a token-themed, narrated scene.
+     */
+    interface KiSceneMap {
+        /**
+          * Start playing on initial valid input.
+          * @default true
+         */
+        "autoplay": boolean;
+        /**
+          * Show the controls and enable pointer play on the stage.
+          * @default true
+         */
+        "controls": boolean;
+        /**
+          * Name of the playback controls group.
+          * @default 'Playback controls'
+         */
+        "controlsLabel": string;
+        /**
+          * Heading of the invalid input alert.
+          * @default 'Unable to display scene'
+         */
+        "errorLabel": string;
+        /**
+          * Play the selected zero-based step and pause at its end.
+         */
+        "goToStep": (index: number) => Promise<void>;
+        /**
+          * Locale for formatting and word segmentation.
+         */
+        "locale"?: string;
+        /**
+          * Repeat playback after the final hold.
+          * @default true
+         */
+        "loop": boolean;
+        /**
+          * Instruction displayed when no single spec is supplied.
+          * @default 'Supply one scene spec.'
+         */
+        "missingSpecLabel": string;
+        /**
+          * Use continuous frames, step ends or the user’s motion preference.
+          * @default 'auto'
+         */
+        "motion": 'auto' | 'full' | 'reduced';
+        /**
+          * Label of the next step control.
+          * @default 'Next step'
+         */
+        "nextLabel": string;
+        /**
+          * Pause playback at its current position.
+         */
+        "pause": () => Promise<void>;
+        /**
+          * Label of the pause control.
+          * @default 'Pause'
+         */
+        "pauseLabel": string;
+        /**
+          * Resume playback or restart after completion.
+         */
+        "play": () => Promise<void>;
+        /**
+          * Label of the play control.
+          * @default 'Play'
+         */
+        "playLabel": string;
+        /**
+          * Label of the previous step control.
+          * @default 'Previous step'
+         */
+        "previousLabel": string;
+        /**
+          * Display a time in authored seconds and keep the current play intent.
+         */
+        "seek": (seconds: number) => Promise<void>;
+        /**
+          * Serialized scene spec. Takes precedence over a direct application/json script.
+          * @catalogRequired
+         */
+        "spec"?: string;
+        /**
+          * Accessible name of the stage.
+          * @default definition.descriptor.name
+         */
+        "stageLabel": string;
+        /**
+          * Label of each step, with a {step} placeholder.
+          * @default 'Step {step}'
+         */
+        "stepLabel": string;
+        /**
+          * Name of the step selection group.
+          * @default 'Steps'
+         */
+        "stepsLabel": string;
+        /**
+          * Label of the timeline control.
+          * @default 'Timeline'
+         */
+        "timelineLabel": string;
+    }
+    /**
+     * Presents a token-themed, narrated scene.
+     */
     interface KiSceneProcess {
         /**
           * Start playing on initial valid input.
@@ -111,12 +531,221 @@ export namespace Components {
          */
         "timelineLabel": string;
     }
+    /**
+     * Presents a token-themed, narrated scene.
+     */
+    interface KiSceneStack {
+        /**
+          * Start playing on initial valid input.
+          * @default true
+         */
+        "autoplay": boolean;
+        /**
+          * Show the controls and enable pointer play on the stage.
+          * @default true
+         */
+        "controls": boolean;
+        /**
+          * Name of the playback controls group.
+          * @default 'Playback controls'
+         */
+        "controlsLabel": string;
+        /**
+          * Heading of the invalid input alert.
+          * @default 'Unable to display scene'
+         */
+        "errorLabel": string;
+        /**
+          * Play the selected zero-based step and pause at its end.
+         */
+        "goToStep": (index: number) => Promise<void>;
+        /**
+          * Locale for formatting and word segmentation.
+         */
+        "locale"?: string;
+        /**
+          * Repeat playback after the final hold.
+          * @default true
+         */
+        "loop": boolean;
+        /**
+          * Instruction displayed when no single spec is supplied.
+          * @default 'Supply one scene spec.'
+         */
+        "missingSpecLabel": string;
+        /**
+          * Use continuous frames, step ends or the user’s motion preference.
+          * @default 'auto'
+         */
+        "motion": 'auto' | 'full' | 'reduced';
+        /**
+          * Label of the next step control.
+          * @default 'Next step'
+         */
+        "nextLabel": string;
+        /**
+          * Pause playback at its current position.
+         */
+        "pause": () => Promise<void>;
+        /**
+          * Label of the pause control.
+          * @default 'Pause'
+         */
+        "pauseLabel": string;
+        /**
+          * Resume playback or restart after completion.
+         */
+        "play": () => Promise<void>;
+        /**
+          * Label of the play control.
+          * @default 'Play'
+         */
+        "playLabel": string;
+        /**
+          * Label of the previous step control.
+          * @default 'Previous step'
+         */
+        "previousLabel": string;
+        /**
+          * Display a time in authored seconds and keep the current play intent.
+         */
+        "seek": (seconds: number) => Promise<void>;
+        /**
+          * Serialized scene spec. Takes precedence over a direct application/json script.
+          * @catalogRequired
+         */
+        "spec"?: string;
+        /**
+          * Accessible name of the stage.
+          * @default definition.descriptor.name
+         */
+        "stageLabel": string;
+        /**
+          * Label of each step, with a {step} placeholder.
+          * @default 'Step {step}'
+         */
+        "stepLabel": string;
+        /**
+          * Name of the step selection group.
+          * @default 'Steps'
+         */
+        "stepsLabel": string;
+        /**
+          * Label of the timeline control.
+          * @default 'Timeline'
+         */
+        "timelineLabel": string;
+    }
+}
+export interface KiSceneAnatomyCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiSceneAnatomyElement;
+}
+export interface KiSceneCutawayCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiSceneCutawayElement;
+}
+export interface KiSceneLensCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiSceneLensElement;
+}
+export interface KiSceneMapCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiSceneMapElement;
 }
 export interface KiSceneProcessCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiSceneProcessElement;
 }
+export interface KiSceneStackCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiSceneStackElement;
+}
 declare global {
+    interface HTMLKiSceneAnatomyElementEventMap {
+        "ki-step": { index: number; say: string };
+        "ki-end": void;
+    }
+    /**
+     * Presents a token-themed, narrated scene.
+     */
+    interface HTMLKiSceneAnatomyElement extends Components.KiSceneAnatomy, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiSceneAnatomyElementEventMap>(type: K, listener: (this: HTMLKiSceneAnatomyElement, ev: KiSceneAnatomyCustomEvent<HTMLKiSceneAnatomyElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiSceneAnatomyElementEventMap>(type: K, listener: (this: HTMLKiSceneAnatomyElement, ev: KiSceneAnatomyCustomEvent<HTMLKiSceneAnatomyElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiSceneAnatomyElement: {
+        prototype: HTMLKiSceneAnatomyElement;
+        new (): HTMLKiSceneAnatomyElement;
+    };
+    interface HTMLKiSceneCutawayElementEventMap {
+        "ki-step": { index: number; say: string };
+        "ki-end": void;
+    }
+    /**
+     * Presents a token-themed, narrated scene.
+     */
+    interface HTMLKiSceneCutawayElement extends Components.KiSceneCutaway, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiSceneCutawayElementEventMap>(type: K, listener: (this: HTMLKiSceneCutawayElement, ev: KiSceneCutawayCustomEvent<HTMLKiSceneCutawayElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiSceneCutawayElementEventMap>(type: K, listener: (this: HTMLKiSceneCutawayElement, ev: KiSceneCutawayCustomEvent<HTMLKiSceneCutawayElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiSceneCutawayElement: {
+        prototype: HTMLKiSceneCutawayElement;
+        new (): HTMLKiSceneCutawayElement;
+    };
+    interface HTMLKiSceneLensElementEventMap {
+        "ki-step": { index: number; say: string };
+        "ki-end": void;
+    }
+    /**
+     * Presents a token-themed, narrated scene.
+     */
+    interface HTMLKiSceneLensElement extends Components.KiSceneLens, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiSceneLensElementEventMap>(type: K, listener: (this: HTMLKiSceneLensElement, ev: KiSceneLensCustomEvent<HTMLKiSceneLensElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiSceneLensElementEventMap>(type: K, listener: (this: HTMLKiSceneLensElement, ev: KiSceneLensCustomEvent<HTMLKiSceneLensElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiSceneLensElement: {
+        prototype: HTMLKiSceneLensElement;
+        new (): HTMLKiSceneLensElement;
+    };
+    interface HTMLKiSceneMapElementEventMap {
+        "ki-step": { index: number; say: string };
+        "ki-end": void;
+    }
+    /**
+     * Presents a token-themed, narrated scene.
+     */
+    interface HTMLKiSceneMapElement extends Components.KiSceneMap, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiSceneMapElementEventMap>(type: K, listener: (this: HTMLKiSceneMapElement, ev: KiSceneMapCustomEvent<HTMLKiSceneMapElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiSceneMapElementEventMap>(type: K, listener: (this: HTMLKiSceneMapElement, ev: KiSceneMapCustomEvent<HTMLKiSceneMapElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiSceneMapElement: {
+        prototype: HTMLKiSceneMapElement;
+        new (): HTMLKiSceneMapElement;
+    };
     interface HTMLKiSceneProcessElementEventMap {
         "ki-step": { index: number; say: string };
         "ki-end": void;
@@ -138,11 +767,425 @@ declare global {
         prototype: HTMLKiSceneProcessElement;
         new (): HTMLKiSceneProcessElement;
     };
+    interface HTMLKiSceneStackElementEventMap {
+        "ki-step": { index: number; say: string };
+        "ki-end": void;
+    }
+    /**
+     * Presents a token-themed, narrated scene.
+     */
+    interface HTMLKiSceneStackElement extends Components.KiSceneStack, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiSceneStackElementEventMap>(type: K, listener: (this: HTMLKiSceneStackElement, ev: KiSceneStackCustomEvent<HTMLKiSceneStackElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiSceneStackElementEventMap>(type: K, listener: (this: HTMLKiSceneStackElement, ev: KiSceneStackCustomEvent<HTMLKiSceneStackElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLKiSceneStackElement: {
+        prototype: HTMLKiSceneStackElement;
+        new (): HTMLKiSceneStackElement;
+    };
     interface HTMLElementTagNameMap {
+        "ki-scene-anatomy": HTMLKiSceneAnatomyElement;
+        "ki-scene-cutaway": HTMLKiSceneCutawayElement;
+        "ki-scene-lens": HTMLKiSceneLensElement;
+        "ki-scene-map": HTMLKiSceneMapElement;
         "ki-scene-process": HTMLKiSceneProcessElement;
+        "ki-scene-stack": HTMLKiSceneStackElement;
     }
 }
 declare namespace LocalJSX {
+    /**
+     * Presents a token-themed, narrated scene.
+     */
+    interface KiSceneAnatomy {
+        /**
+          * Start playing on initial valid input.
+          * @default true
+         */
+        "autoplay"?: boolean;
+        /**
+          * Show the controls and enable pointer play on the stage.
+          * @default true
+         */
+        "controls"?: boolean;
+        /**
+          * Name of the playback controls group.
+          * @default 'Playback controls'
+         */
+        "controlsLabel"?: string;
+        /**
+          * Heading of the invalid input alert.
+          * @default 'Unable to display scene'
+         */
+        "errorLabel"?: string;
+        /**
+          * Locale for formatting and word segmentation.
+         */
+        "locale"?: string;
+        /**
+          * Repeat playback after the final hold.
+          * @default true
+         */
+        "loop"?: boolean;
+        /**
+          * Instruction displayed when no single spec is supplied.
+          * @default 'Supply one scene spec.'
+         */
+        "missingSpecLabel"?: string;
+        /**
+          * Use continuous frames, step ends or the user’s motion preference.
+          * @default 'auto'
+         */
+        "motion"?: 'auto' | 'full' | 'reduced';
+        /**
+          * Label of the next step control.
+          * @default 'Next step'
+         */
+        "nextLabel"?: string;
+        /**
+          * Reports completion after the final hold.
+         */
+        "onKi-end"?: (event: KiSceneAnatomyCustomEvent<void>) => void;
+        /**
+          * Reports the entered step and its supplied narration.
+         */
+        "onKi-step"?: (event: KiSceneAnatomyCustomEvent<{ index: number; say: string }>) => void;
+        /**
+          * Label of the pause control.
+          * @default 'Pause'
+         */
+        "pauseLabel"?: string;
+        /**
+          * Label of the play control.
+          * @default 'Play'
+         */
+        "playLabel"?: string;
+        /**
+          * Label of the previous step control.
+          * @default 'Previous step'
+         */
+        "previousLabel"?: string;
+        /**
+          * Serialized scene spec. Takes precedence over a direct application/json script.
+          * @catalogRequired
+         */
+        "spec"?: string;
+        /**
+          * Accessible name of the stage.
+          * @default definition.descriptor.name
+         */
+        "stageLabel"?: string;
+        /**
+          * Label of each step, with a {step} placeholder.
+          * @default 'Step {step}'
+         */
+        "stepLabel"?: string;
+        /**
+          * Name of the step selection group.
+          * @default 'Steps'
+         */
+        "stepsLabel"?: string;
+        /**
+          * Label of the timeline control.
+          * @default 'Timeline'
+         */
+        "timelineLabel"?: string;
+    }
+    /**
+     * Presents a token-themed, narrated scene.
+     */
+    interface KiSceneCutaway {
+        /**
+          * Start playing on initial valid input.
+          * @default true
+         */
+        "autoplay"?: boolean;
+        /**
+          * Show the controls and enable pointer play on the stage.
+          * @default true
+         */
+        "controls"?: boolean;
+        /**
+          * Name of the playback controls group.
+          * @default 'Playback controls'
+         */
+        "controlsLabel"?: string;
+        /**
+          * Heading of the invalid input alert.
+          * @default 'Unable to display scene'
+         */
+        "errorLabel"?: string;
+        /**
+          * Locale for formatting and word segmentation.
+         */
+        "locale"?: string;
+        /**
+          * Repeat playback after the final hold.
+          * @default true
+         */
+        "loop"?: boolean;
+        /**
+          * Instruction displayed when no single spec is supplied.
+          * @default 'Supply one scene spec.'
+         */
+        "missingSpecLabel"?: string;
+        /**
+          * Use continuous frames, step ends or the user’s motion preference.
+          * @default 'auto'
+         */
+        "motion"?: 'auto' | 'full' | 'reduced';
+        /**
+          * Label of the next step control.
+          * @default 'Next step'
+         */
+        "nextLabel"?: string;
+        /**
+          * Reports completion after the final hold.
+         */
+        "onKi-end"?: (event: KiSceneCutawayCustomEvent<void>) => void;
+        /**
+          * Reports the entered step and its supplied narration.
+         */
+        "onKi-step"?: (event: KiSceneCutawayCustomEvent<{ index: number; say: string }>) => void;
+        /**
+          * Label of the pause control.
+          * @default 'Pause'
+         */
+        "pauseLabel"?: string;
+        /**
+          * Label of the play control.
+          * @default 'Play'
+         */
+        "playLabel"?: string;
+        /**
+          * Label of the previous step control.
+          * @default 'Previous step'
+         */
+        "previousLabel"?: string;
+        /**
+          * Serialized scene spec. Takes precedence over a direct application/json script.
+          * @catalogRequired
+         */
+        "spec"?: string;
+        /**
+          * Accessible name of the stage.
+          * @default definition.descriptor.name
+         */
+        "stageLabel"?: string;
+        /**
+          * Label of each step, with a {step} placeholder.
+          * @default 'Step {step}'
+         */
+        "stepLabel"?: string;
+        /**
+          * Name of the step selection group.
+          * @default 'Steps'
+         */
+        "stepsLabel"?: string;
+        /**
+          * Label of the timeline control.
+          * @default 'Timeline'
+         */
+        "timelineLabel"?: string;
+    }
+    /**
+     * Presents a token-themed, narrated scene.
+     */
+    interface KiSceneLens {
+        /**
+          * Start playing on initial valid input.
+          * @default true
+         */
+        "autoplay"?: boolean;
+        /**
+          * Show the controls and enable pointer play on the stage.
+          * @default true
+         */
+        "controls"?: boolean;
+        /**
+          * Name of the playback controls group.
+          * @default 'Playback controls'
+         */
+        "controlsLabel"?: string;
+        /**
+          * Heading of the invalid input alert.
+          * @default 'Unable to display scene'
+         */
+        "errorLabel"?: string;
+        /**
+          * Locale for formatting and word segmentation.
+         */
+        "locale"?: string;
+        /**
+          * Repeat playback after the final hold.
+          * @default true
+         */
+        "loop"?: boolean;
+        /**
+          * Instruction displayed when no single spec is supplied.
+          * @default 'Supply one scene spec.'
+         */
+        "missingSpecLabel"?: string;
+        /**
+          * Use continuous frames, step ends or the user’s motion preference.
+          * @default 'auto'
+         */
+        "motion"?: 'auto' | 'full' | 'reduced';
+        /**
+          * Label of the next step control.
+          * @default 'Next step'
+         */
+        "nextLabel"?: string;
+        /**
+          * Reports completion after the final hold.
+         */
+        "onKi-end"?: (event: KiSceneLensCustomEvent<void>) => void;
+        /**
+          * Reports the entered step and its supplied narration.
+         */
+        "onKi-step"?: (event: KiSceneLensCustomEvent<{ index: number; say: string }>) => void;
+        /**
+          * Label of the pause control.
+          * @default 'Pause'
+         */
+        "pauseLabel"?: string;
+        /**
+          * Label of the play control.
+          * @default 'Play'
+         */
+        "playLabel"?: string;
+        /**
+          * Label of the previous step control.
+          * @default 'Previous step'
+         */
+        "previousLabel"?: string;
+        /**
+          * Serialized scene spec. Takes precedence over a direct application/json script.
+          * @catalogRequired
+         */
+        "spec"?: string;
+        /**
+          * Accessible name of the stage.
+          * @default definition.descriptor.name
+         */
+        "stageLabel"?: string;
+        /**
+          * Label of each step, with a {step} placeholder.
+          * @default 'Step {step}'
+         */
+        "stepLabel"?: string;
+        /**
+          * Name of the step selection group.
+          * @default 'Steps'
+         */
+        "stepsLabel"?: string;
+        /**
+          * Label of the timeline control.
+          * @default 'Timeline'
+         */
+        "timelineLabel"?: string;
+    }
+    /**
+     * Presents a token-themed, narrated scene.
+     */
+    interface KiSceneMap {
+        /**
+          * Start playing on initial valid input.
+          * @default true
+         */
+        "autoplay"?: boolean;
+        /**
+          * Show the controls and enable pointer play on the stage.
+          * @default true
+         */
+        "controls"?: boolean;
+        /**
+          * Name of the playback controls group.
+          * @default 'Playback controls'
+         */
+        "controlsLabel"?: string;
+        /**
+          * Heading of the invalid input alert.
+          * @default 'Unable to display scene'
+         */
+        "errorLabel"?: string;
+        /**
+          * Locale for formatting and word segmentation.
+         */
+        "locale"?: string;
+        /**
+          * Repeat playback after the final hold.
+          * @default true
+         */
+        "loop"?: boolean;
+        /**
+          * Instruction displayed when no single spec is supplied.
+          * @default 'Supply one scene spec.'
+         */
+        "missingSpecLabel"?: string;
+        /**
+          * Use continuous frames, step ends or the user’s motion preference.
+          * @default 'auto'
+         */
+        "motion"?: 'auto' | 'full' | 'reduced';
+        /**
+          * Label of the next step control.
+          * @default 'Next step'
+         */
+        "nextLabel"?: string;
+        /**
+          * Reports completion after the final hold.
+         */
+        "onKi-end"?: (event: KiSceneMapCustomEvent<void>) => void;
+        /**
+          * Reports the entered step and its supplied narration.
+         */
+        "onKi-step"?: (event: KiSceneMapCustomEvent<{ index: number; say: string }>) => void;
+        /**
+          * Label of the pause control.
+          * @default 'Pause'
+         */
+        "pauseLabel"?: string;
+        /**
+          * Label of the play control.
+          * @default 'Play'
+         */
+        "playLabel"?: string;
+        /**
+          * Label of the previous step control.
+          * @default 'Previous step'
+         */
+        "previousLabel"?: string;
+        /**
+          * Serialized scene spec. Takes precedence over a direct application/json script.
+          * @catalogRequired
+         */
+        "spec"?: string;
+        /**
+          * Accessible name of the stage.
+          * @default definition.descriptor.name
+         */
+        "stageLabel"?: string;
+        /**
+          * Label of each step, with a {step} placeholder.
+          * @default 'Step {step}'
+         */
+        "stepLabel"?: string;
+        /**
+          * Name of the step selection group.
+          * @default 'Steps'
+         */
+        "stepsLabel"?: string;
+        /**
+          * Label of the timeline control.
+          * @default 'Timeline'
+         */
+        "timelineLabel"?: string;
+    }
     /**
      * Presents a token-themed, narrated scene.
      */
@@ -240,8 +1283,200 @@ declare namespace LocalJSX {
          */
         "timelineLabel"?: string;
     }
+    /**
+     * Presents a token-themed, narrated scene.
+     */
+    interface KiSceneStack {
+        /**
+          * Start playing on initial valid input.
+          * @default true
+         */
+        "autoplay"?: boolean;
+        /**
+          * Show the controls and enable pointer play on the stage.
+          * @default true
+         */
+        "controls"?: boolean;
+        /**
+          * Name of the playback controls group.
+          * @default 'Playback controls'
+         */
+        "controlsLabel"?: string;
+        /**
+          * Heading of the invalid input alert.
+          * @default 'Unable to display scene'
+         */
+        "errorLabel"?: string;
+        /**
+          * Locale for formatting and word segmentation.
+         */
+        "locale"?: string;
+        /**
+          * Repeat playback after the final hold.
+          * @default true
+         */
+        "loop"?: boolean;
+        /**
+          * Instruction displayed when no single spec is supplied.
+          * @default 'Supply one scene spec.'
+         */
+        "missingSpecLabel"?: string;
+        /**
+          * Use continuous frames, step ends or the user’s motion preference.
+          * @default 'auto'
+         */
+        "motion"?: 'auto' | 'full' | 'reduced';
+        /**
+          * Label of the next step control.
+          * @default 'Next step'
+         */
+        "nextLabel"?: string;
+        /**
+          * Reports completion after the final hold.
+         */
+        "onKi-end"?: (event: KiSceneStackCustomEvent<void>) => void;
+        /**
+          * Reports the entered step and its supplied narration.
+         */
+        "onKi-step"?: (event: KiSceneStackCustomEvent<{ index: number; say: string }>) => void;
+        /**
+          * Label of the pause control.
+          * @default 'Pause'
+         */
+        "pauseLabel"?: string;
+        /**
+          * Label of the play control.
+          * @default 'Play'
+         */
+        "playLabel"?: string;
+        /**
+          * Label of the previous step control.
+          * @default 'Previous step'
+         */
+        "previousLabel"?: string;
+        /**
+          * Serialized scene spec. Takes precedence over a direct application/json script.
+          * @catalogRequired
+         */
+        "spec"?: string;
+        /**
+          * Accessible name of the stage.
+          * @default definition.descriptor.name
+         */
+        "stageLabel"?: string;
+        /**
+          * Label of each step, with a {step} placeholder.
+          * @default 'Step {step}'
+         */
+        "stepLabel"?: string;
+        /**
+          * Name of the step selection group.
+          * @default 'Steps'
+         */
+        "stepsLabel"?: string;
+        /**
+          * Label of the timeline control.
+          * @default 'Timeline'
+         */
+        "timelineLabel"?: string;
+    }
 
+    interface KiSceneAnatomyAttributes {
+        "spec": string;
+        "locale": string;
+        "autoplay": boolean;
+        "loop": boolean;
+        "controls": boolean;
+        "motion": 'auto' | 'full' | 'reduced';
+        "stageLabel": string;
+        "controlsLabel": string;
+        "playLabel": string;
+        "pauseLabel": string;
+        "previousLabel": string;
+        "nextLabel": string;
+        "stepsLabel": string;
+        "stepLabel": string;
+        "timelineLabel": string;
+        "errorLabel": string;
+        "missingSpecLabel": string;
+    }
+    interface KiSceneCutawayAttributes {
+        "spec": string;
+        "locale": string;
+        "autoplay": boolean;
+        "loop": boolean;
+        "controls": boolean;
+        "motion": 'auto' | 'full' | 'reduced';
+        "stageLabel": string;
+        "controlsLabel": string;
+        "playLabel": string;
+        "pauseLabel": string;
+        "previousLabel": string;
+        "nextLabel": string;
+        "stepsLabel": string;
+        "stepLabel": string;
+        "timelineLabel": string;
+        "errorLabel": string;
+        "missingSpecLabel": string;
+    }
+    interface KiSceneLensAttributes {
+        "spec": string;
+        "locale": string;
+        "autoplay": boolean;
+        "loop": boolean;
+        "controls": boolean;
+        "motion": 'auto' | 'full' | 'reduced';
+        "stageLabel": string;
+        "controlsLabel": string;
+        "playLabel": string;
+        "pauseLabel": string;
+        "previousLabel": string;
+        "nextLabel": string;
+        "stepsLabel": string;
+        "stepLabel": string;
+        "timelineLabel": string;
+        "errorLabel": string;
+        "missingSpecLabel": string;
+    }
+    interface KiSceneMapAttributes {
+        "spec": string;
+        "locale": string;
+        "autoplay": boolean;
+        "loop": boolean;
+        "controls": boolean;
+        "motion": 'auto' | 'full' | 'reduced';
+        "stageLabel": string;
+        "controlsLabel": string;
+        "playLabel": string;
+        "pauseLabel": string;
+        "previousLabel": string;
+        "nextLabel": string;
+        "stepsLabel": string;
+        "stepLabel": string;
+        "timelineLabel": string;
+        "errorLabel": string;
+        "missingSpecLabel": string;
+    }
     interface KiSceneProcessAttributes {
+        "spec": string;
+        "locale": string;
+        "autoplay": boolean;
+        "loop": boolean;
+        "controls": boolean;
+        "motion": 'auto' | 'full' | 'reduced';
+        "stageLabel": string;
+        "controlsLabel": string;
+        "playLabel": string;
+        "pauseLabel": string;
+        "previousLabel": string;
+        "nextLabel": string;
+        "stepsLabel": string;
+        "stepLabel": string;
+        "timelineLabel": string;
+        "errorLabel": string;
+        "missingSpecLabel": string;
+    }
+    interface KiSceneStackAttributes {
         "spec": string;
         "locale": string;
         "autoplay": boolean;
@@ -262,7 +1497,12 @@ declare namespace LocalJSX {
     }
 
     interface IntrinsicElements {
+        "ki-scene-anatomy": Omit<KiSceneAnatomy, keyof KiSceneAnatomyAttributes> & { [K in keyof KiSceneAnatomy & keyof KiSceneAnatomyAttributes]?: KiSceneAnatomy[K] } & { [K in keyof KiSceneAnatomy & keyof KiSceneAnatomyAttributes as `attr:${K}`]?: KiSceneAnatomyAttributes[K] } & { [K in keyof KiSceneAnatomy & keyof KiSceneAnatomyAttributes as `prop:${K}`]?: KiSceneAnatomy[K] };
+        "ki-scene-cutaway": Omit<KiSceneCutaway, keyof KiSceneCutawayAttributes> & { [K in keyof KiSceneCutaway & keyof KiSceneCutawayAttributes]?: KiSceneCutaway[K] } & { [K in keyof KiSceneCutaway & keyof KiSceneCutawayAttributes as `attr:${K}`]?: KiSceneCutawayAttributes[K] } & { [K in keyof KiSceneCutaway & keyof KiSceneCutawayAttributes as `prop:${K}`]?: KiSceneCutaway[K] };
+        "ki-scene-lens": Omit<KiSceneLens, keyof KiSceneLensAttributes> & { [K in keyof KiSceneLens & keyof KiSceneLensAttributes]?: KiSceneLens[K] } & { [K in keyof KiSceneLens & keyof KiSceneLensAttributes as `attr:${K}`]?: KiSceneLensAttributes[K] } & { [K in keyof KiSceneLens & keyof KiSceneLensAttributes as `prop:${K}`]?: KiSceneLens[K] };
+        "ki-scene-map": Omit<KiSceneMap, keyof KiSceneMapAttributes> & { [K in keyof KiSceneMap & keyof KiSceneMapAttributes]?: KiSceneMap[K] } & { [K in keyof KiSceneMap & keyof KiSceneMapAttributes as `attr:${K}`]?: KiSceneMapAttributes[K] } & { [K in keyof KiSceneMap & keyof KiSceneMapAttributes as `prop:${K}`]?: KiSceneMap[K] };
         "ki-scene-process": Omit<KiSceneProcess, keyof KiSceneProcessAttributes> & { [K in keyof KiSceneProcess & keyof KiSceneProcessAttributes]?: KiSceneProcess[K] } & { [K in keyof KiSceneProcess & keyof KiSceneProcessAttributes as `attr:${K}`]?: KiSceneProcessAttributes[K] } & { [K in keyof KiSceneProcess & keyof KiSceneProcessAttributes as `prop:${K}`]?: KiSceneProcess[K] };
+        "ki-scene-stack": Omit<KiSceneStack, keyof KiSceneStackAttributes> & { [K in keyof KiSceneStack & keyof KiSceneStackAttributes]?: KiSceneStack[K] } & { [K in keyof KiSceneStack & keyof KiSceneStackAttributes as `attr:${K}`]?: KiSceneStackAttributes[K] } & { [K in keyof KiSceneStack & keyof KiSceneStackAttributes as `prop:${K}`]?: KiSceneStack[K] };
     }
 }
 export { LocalJSX as JSX };
@@ -272,7 +1512,27 @@ declare module "@stencil/core" {
             /**
              * Presents a token-themed, narrated scene.
              */
+            "ki-scene-anatomy": LocalJSX.IntrinsicElements["ki-scene-anatomy"] & JSXBase.HTMLAttributes<HTMLKiSceneAnatomyElement>;
+            /**
+             * Presents a token-themed, narrated scene.
+             */
+            "ki-scene-cutaway": LocalJSX.IntrinsicElements["ki-scene-cutaway"] & JSXBase.HTMLAttributes<HTMLKiSceneCutawayElement>;
+            /**
+             * Presents a token-themed, narrated scene.
+             */
+            "ki-scene-lens": LocalJSX.IntrinsicElements["ki-scene-lens"] & JSXBase.HTMLAttributes<HTMLKiSceneLensElement>;
+            /**
+             * Presents a token-themed, narrated scene.
+             */
+            "ki-scene-map": LocalJSX.IntrinsicElements["ki-scene-map"] & JSXBase.HTMLAttributes<HTMLKiSceneMapElement>;
+            /**
+             * Presents a token-themed, narrated scene.
+             */
             "ki-scene-process": LocalJSX.IntrinsicElements["ki-scene-process"] & JSXBase.HTMLAttributes<HTMLKiSceneProcessElement>;
+            /**
+             * Presents a token-themed, narrated scene.
+             */
+            "ki-scene-stack": LocalJSX.IntrinsicElements["ki-scene-stack"] & JSXBase.HTMLAttributes<HTMLKiSceneStackElement>;
         }
     }
 }

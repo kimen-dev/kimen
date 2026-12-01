@@ -1,0 +1,23 @@
+---
+title: ki-scene-anatomy
+description: Use Anatomy to name the visible regions of an object.
+---
+
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+import example from '../../../../browser-tests/fixtures/references/anatomy/http-request/spec.json';
+
+Use Anatomy to name the visible regions of an object. Pick Process for an ordered sequence or Stack for dependency layers.
+
+Supply four region names, two chip labels and two to six lines in each code region. Include an opening, four callouts and a closing caption.
+
+<Demo layout="block" code={`<ki-scene-anatomy autoplay="false" motion="reduced"><script type="application/json">${JSON.stringify(example).replace(/</gu, '\\u003c')}</script></ki-scene-anatomy>`} />
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-scene-anatomy';
+
+defineCustomElement();
+```
+
+Set `motion="reduced"` for held steps. To style one mark, set
+`--ki-scene-accent-text` on `ki-scene-anatomy::part(cm)`.

@@ -58,8 +58,10 @@ overrides for individual scene elements. Shape and motion tokens belong on
 the host or an ancestor. React, Vue and Angular use the custom
 elements directly. Animation has no generated framework wrappers.
 
-Scene writers can use `Stage.travel()` with `reverse` and `fade`. Use the
-`words` text option to address words by zero-based locale-segmented index.
+Scene writers can use `Stage.travel()` with `reverse` and `fade`. Use
+`highlight` to emphasize parts between normalized distances along the authored
+path. Omit the upper bound to keep a part emphasized through the path end.
+Use the `words` text option to address words by zero-based locale-segmented index.
 `wordBounds()` measures a visible word in stage units. `highlightWord()`,
 `underlineWord()` and `circumscribeWord()` target that same index. Supply
 stable part IDs for the underline and outline. Fit the phrase so the selected

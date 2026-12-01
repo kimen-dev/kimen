@@ -977,3 +977,29 @@ test('control: the documentation build publishes into an output directory on its
   assert.equal(failure, null, `the same-device control build failed: ${failure}`);
   assert.ok((await documentationPages(output)).length > 0, 'the control build must publish pages');
 });
+
+for (const [scene, example] of [
+  ['anatomy', 'http-request'],
+  ['cutaway', 'four-entries'],
+  ['map', 'three-places'],
+]) {
+  test(`the built ${scene} demo contains a usable scene spec`, async () => {
+    const input = JSON.parse(
+      await readFile(
+        join(
+          repositoryRoot,
+          'packages/animation/browser-tests/fixtures/references',
+          scene,
+          example,
+          'spec.json',
+        ),
+        'utf8',
+      ),
+    );
+    if (scene === 'map') input.say[1] = 'The dot sizes are illustrative.';
+    const markup = await readSiteFile(`docs/dist/components/scene-${scene}/index.html`);
+    const demo = between(markup, `<ki-scene-${scene} `, `</ki-scene-${scene}>`, scene);
+    const script = between(demo, '<script type="application/json">', '</script>', 'scene spec');
+    assert.deepEqual(JSON.parse(script.slice('<script type="application/json">'.length)), input);
+  });
+}
