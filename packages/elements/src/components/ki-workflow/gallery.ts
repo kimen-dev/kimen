@@ -33,23 +33,30 @@ export default {
       <ki-workflow label="Empty workflow"></ki-workflow>
     </div>`,
   prepare: async (wrapper) => {
-    const canvases = [...wrapper.querySelectorAll('ki-workflow')];
+    const workflows = [...wrapper.querySelectorAll('ki-workflow')];
     await expect
-      .poll(() =>
-        canvases
-          .slice(0, 2)
-          .map((element) => element.shadowRoot?.querySelectorAll('[part="connection"]').length),
+      .poll(
+        () =>
+          workflows
+            .slice(0, 3)
+            .map((element) => element.shadowRoot?.querySelectorAll('[part="connection"]').length),
+        { message: 'Workflow connections drawn from measured ports' },
       )
-      .toEqual([4, 4]);
+      .toEqual([4, 4, 4]);
     const list = wrapper.querySelector('ki-workflow[data-example="list"]');
-    const toggle = () =>
-      list?.shadowRoot?.getElementById('toggle-view')?.shadowRoot?.querySelector('button');
-    await expect.poll(() => toggle()?.getAttribute('aria-label')).toBe('Show list');
-    const button = toggle();
-    if (!button) throw new Error('Workflow view control did not render');
-    button.click();
+    const viewToggle = () => list?.shadowRoot?.getElementById('toggle-view');
+    const toggle = viewToggle();
+    if (!toggle) throw new Error('Workflow view control did not render');
+    // The workflow listens on the icon-button host. Activate it directly so
+    // preparing the capture needs no inner click to cross a slotted shadow tree.
+    toggle.click();
     await expect
-      .poll(() => list?.shadowRoot?.querySelector('[part="list"]')?.children.length)
+      .poll(() => list?.shadowRoot?.querySelector('[part="list"]')?.children.length, {
+        message: 'Workflow steps rendered in list view',
+      })
       .toBe(5);
+    await expect
+      .poll(() => viewToggle()?.shadowRoot?.querySelector('button')?.getAttribute('aria-label'))
+      .toBe('Show canvas');
   },
 } satisfies VisualGallery;
