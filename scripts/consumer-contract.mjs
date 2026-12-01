@@ -2,7 +2,6 @@
 // @spec:018-project-integrity-hardening#S8
 import { spawnSync } from 'node:child_process';
 import { lstat, mkdir, readdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TextDecoder } from 'node:util';
@@ -10,11 +9,9 @@ import { TextDecoder } from 'node:util';
 import ts from 'typescript';
 
 import { bundleLoaderApplications, runLoaderBundleSmoke } from './consumer-loader-bundles.mjs';
+import { loadElementsPlaywright } from './lib/elements-playwright.mjs';
 
 const repositoryRoot = resolve(fileURLToPath(new URL('../', import.meta.url)));
-const requireFromElements = createRequire(
-  new URL('../packages/elements/package.json', import.meta.url),
-);
 const browserOrigin = 'https://consumer.kimen.invalid';
 
 function fail(message) {
@@ -845,7 +842,7 @@ export async function createBrowserModuleGraph({
 
 function browserRuntime(overrides) {
   return {
-    loadPlaywright: () => requireFromElements('playwright'),
+    loadPlaywright: loadElementsPlaywright,
     readFile,
     realpath,
     ...overrides,

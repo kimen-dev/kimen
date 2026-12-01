@@ -1,0 +1,63 @@
+{
+  "name": "@kimen/animation",
+  "version": "0.8.0",
+  "license": "Apache-2.0",
+  "description": "Kimen’s deterministic scene engine and explainer elements.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kimen-dev/kimen.git",
+    "directory": "packages/animation"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "files": [
+    "dist/index.*",
+    "dist/engine",
+    "dist/contracts",
+    "dist/components",
+    "dist/types",
+    "loader",
+    "generated/custom-elements.json",
+    "NOTICE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./loader": {
+      "types": "./loader/index.d.ts",
+      "import": "./loader/index.js"
+    },
+    "./ki-scene-*": {
+      "types": "./dist/components/ki-scene-*.d.ts",
+      "import": "./dist/components/ki-scene-*.js"
+    },
+    "./custom-elements.json": "./generated/custom-elements.json"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run",
+    "test-browser": "vitest run --config vitest.browser.config.ts"
+  },
+  "devDependencies": {
+    "@stencil/core": "4.45.5",
+    "@types/node": "26.6.6",
+    "@vitest/browser-playwright": "5.1.1",
+    "playwright": "1.65.1",
+    "vitest": "5.1.1"
+  },
+  "nx": {
+    "tags": [
+      "scope:animation"
+    ],
+    "implicitDependencies": [
+      "@kimen/tokens"
+    ]
+  }
+}
