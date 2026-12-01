@@ -9,10 +9,10 @@
   },
   "sizeBudget": {
     "marginal": {
-      "brotli": 1475
+      "brotli": 1479
     },
     "worstCase": {
-      "brotli": 19185
+      "brotli": 19417
     },
     "inventory": {
       "loader": {
@@ -21,13 +21,13 @@
         "brotli": 17
       },
       "catalogOptIn": {
-        "raw": 3601,
-        "gzip": 384,
-        "brotli": 382
+        "raw": 3635,
+        "gzip": 400,
+        "brotli": 394
       },
       "adapterOptIn": {
-        "raw": 3603,
-        "gzip": 394,
+        "raw": 3637,
+        "gzip": 412,
         "brotli": 243
       },
       "tarballs": {
@@ -36,12 +36,12 @@
           "unpacked": 42634
         },
         "@kimen/catalog": {
-          "packed": 2543,
-          "unpacked": 15403
+          "packed": 2600,
+          "unpacked": 15693
         },
         "@kimen/adapter-a2ui": {
           "packed": 0,
-          "unpacked": 2634
+          "unpacked": 2684
         }
       }
     }

@@ -333,7 +333,7 @@ test('each release package has its pinned tarball and unpacked size budget', () 
       // Release-train measurements with packed and unpacked headroom.
       '@kimen/elements': { packed: 2_958_682, unpacked: 12_901_850 },
       '@kimen/tokens': { packed: 339_504, unpacked: 2_624_000 },
-      '@kimen/animation': { packed: 185_000, unpacked: 700_000 },
+      '@kimen/animation': { packed: 186_571, unpacked: 705_790 },
       '@kimen/mcp-server': { packed: 951_472, unpacked: 4_344_161 },
       '@kimen/catalog': { packed: 548_000, unpacked: 2_500_000 },
       '@kimen/emitter': { packed: 58_220, unpacked: 198_773 },

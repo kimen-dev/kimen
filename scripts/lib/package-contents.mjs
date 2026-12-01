@@ -62,7 +62,8 @@ export const packageContentRules = Object.freeze({
     unmappedModules: Object.freeze([]),
     assets: Object.freeze(['generated/custom-elements.json']),
     // Shared engine, player and package overhead. Scene allowances are added at verification.
-    budget: Object.freeze({ packed: 185_000, unpacked: 700_000 }),
+    // Spec 271 adds 1,571 B packed and 5,790 B unpacked for shrink fitting and contrast refresh.
+    budget: Object.freeze({ packed: 186_571, unpacked: 705_790 }),
   }),
   '@kimen/mcp-server': Object.freeze({
     mapsEveryModule: false,
