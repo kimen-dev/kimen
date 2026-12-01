@@ -1,5 +1,7 @@
 import {
   fieldValue,
+  measurementFirst,
+  measurementLast,
   type SceneDescriptor,
   type SceneField,
   type SceneFields,
@@ -207,6 +209,25 @@ export function validateScene<Data>(
       const source = fieldValue(data, rule.source);
       const target = fieldValue(data, rule.path);
       let invalid = false;
+      if (rule.kind === 'measurement-unit' && Array.isArray(source)) {
+        let expected: string | undefined;
+        source.forEach((row: unknown, index) => {
+          for (const [key, pattern] of [
+            [rule.left, measurementLast],
+            [rule.right, measurementFirst],
+          ] as const) {
+            const value = fieldValue(row, key);
+            const match = typeof value === 'string' ? pattern.exec(value) : null;
+            if (!match) continue;
+            const unit = match.groups?.['unit'] ?? '';
+            expected ??= unit;
+            if (unit !== expected)
+              issues.push(
+                issue(rule.code, `data.${rule.path}[${String(index)}].${key}`, rule.message),
+              );
+          }
+        });
+      }
       if (rule.kind === 'list-length-offset' && Array.isArray(source) && Array.isArray(target)) {
         invalid = target.length !== source.length + rule.offset;
       }
