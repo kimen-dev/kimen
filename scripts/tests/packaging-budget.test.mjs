@@ -309,7 +309,7 @@ test('each release package has its pinned tarball and unpacked size budget', () 
       '@kimen/elements': { packed: 2_958_682, unpacked: 12_884_144 },
       '@kimen/tokens': { packed: 339_504, unpacked: 2_581_018 },
       '@kimen/mcp-server': { packed: 951_472, unpacked: 4_253_615 },
-      '@kimen/catalog': { packed: 479_340, unpacked: 2_114_652 },
+      '@kimen/catalog': { packed: 479_340, unpacked: 2_118_893 },
       '@kimen/emitter': { packed: 58_220, unpacked: 198_773 },
       '@kimen/adapter-a2ui': { packed: 156_920, unpacked: 892_906 },
       '@kimen/adapter-mcp-apps': { packed: 697_500, unpacked: 2_837_297 },

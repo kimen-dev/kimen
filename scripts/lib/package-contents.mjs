@@ -76,7 +76,8 @@ export const packageContentRules = Object.freeze({
     assets: Object.freeze([]),
     // The 0.6.0 batch measures +91 B packed and +612 B unpacked.
     // Spec 263 adds 1,089 B packed for the shared guardrail entry points.
-    budget: Object.freeze({ packed: 479_340, unpacked: 2_114_652 }),
+    // The guarded overlay and shell action reports measure 2,116,776 B unpacked.
+    budget: Object.freeze({ packed: 479_340, unpacked: 2_118_893 }),
   }),
   '@kimen/emitter': Object.freeze({
     mapsEveryModule: true,
