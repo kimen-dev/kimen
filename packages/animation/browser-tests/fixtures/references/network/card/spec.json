@@ -1,0 +1,12 @@
+{
+  "type": "network",
+  "data": {
+    "nodes": ["Gateway", "Users", "Orders", "Inventory", "Payments", "Database"]
+  },
+  "say": [
+    "Six connected services.",
+    "A request comes in through the gateway and crosses the network.",
+    "If Payments fails...",
+    "...the failure spreads to whoever depends on it."
+  ]
+}

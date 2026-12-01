@@ -1,0 +1,79 @@
+{
+  "$comment": "flow-allocation: data.links must specify the amounts sent from each source to each destination",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Where does it come from and where does it go?",
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "links": {
+          "items": {
+            "items": {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "maxItems": 6,
+            "minItems": 2,
+            "type": "array"
+          },
+          "maxItems": 6,
+          "minItems": 2,
+          "type": "array"
+        },
+        "note": {
+          "maxLength": 60,
+          "type": "string"
+        },
+        "outcomes": {
+          "items": {
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 6,
+          "minItems": 2,
+          "type": "array"
+        },
+        "sources": {
+          "items": {
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 6,
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "required": [
+        "sources",
+        "outcomes"
+      ],
+      "type": "object"
+    },
+    "say": {
+      "items": {
+        "maxLength": 280,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "maxItems": 4,
+      "minItems": 4,
+      "type": "array"
+    },
+    "type": {
+      "const": "flow-volume"
+    }
+  },
+  "required": [
+    "type",
+    "data",
+    "say"
+  ],
+  "title": "Flow of amounts",
+  "type": "object"
+}

@@ -1,6 +1,659 @@
 [
   {
     "descriptor": {
+      "avoid": "For ordered losses or shares of a single total.",
+      "family": "mechanisms",
+      "fields": {
+        "links": {
+          "item": {
+            "item": {
+              "kind": "integer",
+              "max": 1000000000,
+              "min": 0
+            },
+            "kind": "list",
+            "max": 6,
+            "min": 2
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2
+        },
+        "note": {
+          "kind": "text",
+          "max": 60,
+          "target": {
+            "pattern": "note",
+            "slot": "text"
+          }
+        },
+        "outcomes": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true,
+            "required": true,
+            "target": {
+              "pattern": "rt{i}",
+              "slot": "text"
+            }
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        },
+        "sources": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true,
+            "required": true,
+            "target": {
+              "pattern": "lt{i}",
+              "slot": "text"
+            }
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        }
+      },
+      "id": "flow-volume",
+      "name": "Flow of amounts",
+      "parts": [
+        {
+          "list": "sources",
+          "pattern": "l{i}"
+        },
+        {
+          "list": "sources",
+          "pattern": "lt{i}"
+        },
+        {
+          "list": "sources",
+          "pattern": "ll{i}"
+        },
+        {
+          "list": "outcomes",
+          "pattern": "r{i}"
+        },
+        {
+          "list": "outcomes",
+          "pattern": "rt{i}"
+        },
+        {
+          "list": "outcomes",
+          "pattern": "rl{i}"
+        },
+        {
+          "pattern": "f0-0"
+        },
+        {
+          "pattern": "f0-1"
+        },
+        {
+          "pattern": "f0-2"
+        },
+        {
+          "pattern": "f0-3"
+        },
+        {
+          "pattern": "f0-4"
+        },
+        {
+          "pattern": "f0-5"
+        },
+        {
+          "pattern": "f1-0"
+        },
+        {
+          "pattern": "f1-1"
+        },
+        {
+          "pattern": "f1-2"
+        },
+        {
+          "pattern": "f1-3"
+        },
+        {
+          "pattern": "f1-4"
+        },
+        {
+          "pattern": "f1-5"
+        },
+        {
+          "pattern": "f2-0"
+        },
+        {
+          "pattern": "f2-1"
+        },
+        {
+          "pattern": "f2-2"
+        },
+        {
+          "pattern": "f2-3"
+        },
+        {
+          "pattern": "f2-4"
+        },
+        {
+          "pattern": "f2-5"
+        },
+        {
+          "pattern": "f3-0"
+        },
+        {
+          "pattern": "f3-1"
+        },
+        {
+          "pattern": "f3-2"
+        },
+        {
+          "pattern": "f3-3"
+        },
+        {
+          "pattern": "f3-4"
+        },
+        {
+          "pattern": "f3-5"
+        },
+        {
+          "pattern": "f4-0"
+        },
+        {
+          "pattern": "f4-1"
+        },
+        {
+          "pattern": "f4-2"
+        },
+        {
+          "pattern": "f4-3"
+        },
+        {
+          "pattern": "f4-4"
+        },
+        {
+          "pattern": "f4-5"
+        },
+        {
+          "pattern": "f5-0"
+        },
+        {
+          "pattern": "f5-1"
+        },
+        {
+          "pattern": "f5-2"
+        },
+        {
+          "pattern": "f5-3"
+        },
+        {
+          "pattern": "f5-4"
+        },
+        {
+          "pattern": "f5-5"
+        },
+        {
+          "pattern": "note"
+        }
+      ],
+      "question": "Where does it come from and where does it go?",
+      "rules": [
+        {
+          "code": "flow-allocation",
+          "destination": "outcomes",
+          "example": {
+            "destinations": [
+              120,
+              880
+            ],
+            "sources": [
+              500,
+              300,
+              200
+            ]
+          },
+          "kind": "conserved-flow",
+          "message": "must specify the amounts sent from each source to each destination",
+          "path": "links",
+          "source": "sources"
+        }
+      ],
+      "schedule": {
+        "profile": {
+          "duration": 8.6,
+          "steps": [
+            [
+              0,
+              "A thousand visits arrive by three paths."
+            ],
+            [
+              2,
+              "Each band carries its amount: thickness is the number."
+            ],
+            [
+              4.4,
+              "Most leave: 880 of 1,000."
+            ],
+            [
+              6.2,
+              "Only 120 buy, mostly arriving from search."
+            ]
+          ]
+        }
+      },
+      "use": "To explain how measurable amounts from several sources split across destinations."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "flow-allocation: data.links must specify the amounts sent from each source to each destination",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "Where does it come from and where does it go?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "links": {
+              "items": {
+                "items": {
+                  "maximum": 1000000000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "maxItems": 6,
+                "minItems": 2,
+                "type": "array"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            },
+            "note": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "outcomes": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            },
+            "sources": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "sources",
+            "outcomes"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
+        "type": {
+          "const": "flow-volume"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Flow of amounts",
+      "type": "object"
+    },
+    "tag": "ki-scene-flow-volume"
+  },
+  {
+    "descriptor": {
+      "avoid": "For a strict hierarchy or a sequence of steps.",
+      "family": "mechanisms",
+      "fields": {
+        "nodes": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true,
+            "required": true
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        }
+      },
+      "id": "network",
+      "name": "Network",
+      "parts": [
+        {
+          "pattern": "g"
+        },
+        {
+          "pattern": "u"
+        },
+        {
+          "pattern": "p"
+        },
+        {
+          "pattern": "i"
+        },
+        {
+          "pattern": "pa"
+        },
+        {
+          "pattern": "db"
+        },
+        {
+          "pattern": "eg1"
+        },
+        {
+          "pattern": "eg2"
+        },
+        {
+          "pattern": "e3"
+        },
+        {
+          "pattern": "e4"
+        },
+        {
+          "pattern": "e5"
+        },
+        {
+          "pattern": "e6"
+        },
+        {
+          "pattern": "e7"
+        },
+        {
+          "pattern": "direct"
+        },
+        {
+          "pattern": "g-failure"
+        },
+        {
+          "pattern": "p-failure"
+        },
+        {
+          "pattern": "pa-failure"
+        }
+      ],
+      "question": "How is it connected, and what happens if one part fails?",
+      "schedule": {
+        "list": "nodes",
+        "profiles": {
+          "2": {
+            "duration": 9.6,
+            "steps": [
+              [
+                0,
+                "These services are connected."
+              ],
+              [
+                2.4,
+                "A request follows the entry route."
+              ],
+              [
+                5,
+                "A service on that route fails."
+              ],
+              [
+                6.6,
+                "The failure travels back through its dependencies."
+              ]
+            ]
+          },
+          "3": {
+            "duration": 9.6,
+            "steps": [
+              [
+                0,
+                "These services are connected."
+              ],
+              [
+                2.4,
+                "A request follows the entry route."
+              ],
+              [
+                5,
+                "A service on that route fails."
+              ],
+              [
+                6.6,
+                "The failure travels back through its dependencies."
+              ]
+            ]
+          },
+          "4": {
+            "duration": 9.6,
+            "steps": [
+              [
+                0,
+                "These services are connected."
+              ],
+              [
+                2.4,
+                "A request follows the entry route."
+              ],
+              [
+                5,
+                "A service on that route fails."
+              ],
+              [
+                6.6,
+                "The failure travels back through its dependencies."
+              ]
+            ]
+          },
+          "5": {
+            "duration": 9.6,
+            "steps": [
+              [
+                0,
+                "These services are connected."
+              ],
+              [
+                2.4,
+                "A request follows the entry route."
+              ],
+              [
+                5,
+                "A service on that route fails."
+              ],
+              [
+                6.6,
+                "The failure travels back through its dependencies."
+              ]
+            ]
+          },
+          "6": {
+            "duration": 9.6,
+            "steps": [
+              [
+                0,
+                "Six connected services."
+              ],
+              [
+                2.4,
+                "A request comes in through the gateway and crosses the network."
+              ],
+              [
+                5,
+                "If Payments fails..."
+              ],
+              [
+                6.6,
+                "...the failure spreads to whoever depends on it."
+              ]
+            ]
+          }
+        }
+      },
+      "use": "To follow a request through connected services and show a failure spreading."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "nodes": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "nodes": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "nodes": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "nodes": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "nodes": {
+                      "maxItems": 6,
+                      "minItems": 6
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "description": "How is it connected, and what happens if one part fails?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "nodes": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "nodes"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "const": "network"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Network",
+      "type": "object"
+    },
+    "tag": "ki-scene-network"
+  },
+  {
+    "descriptor": {
       "avoid": "For branching, concurrent or cyclic relationships.",
       "family": "mechanisms",
       "fields": {
@@ -355,5 +1008,894 @@
       "type": "object"
     },
     "tag": "ki-scene-process"
+  },
+  {
+    "descriptor": {
+      "avoid": "For an ordered process or an amount with no rates.",
+      "family": "mechanisms",
+      "fields": {
+        "inflow": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "il",
+            "slot": "text"
+          }
+        },
+        "level": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "q",
+            "slot": "number"
+          },
+          "template": "{n}"
+        },
+        "outflow": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "ol",
+            "slot": "text"
+          }
+        },
+        "outflowAfter": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "ol2",
+            "slot": "text"
+          }
+        }
+      },
+      "id": "stock-flow",
+      "name": "Stock and flow",
+      "parts": [
+        {
+          "pattern": "in"
+        },
+        {
+          "pattern": "out"
+        },
+        {
+          "pattern": "tank"
+        },
+        {
+          "pattern": "lvl"
+        },
+        {
+          "pattern": "il"
+        },
+        {
+          "pattern": "ol"
+        },
+        {
+          "pattern": "ol2"
+        },
+        {
+          "pattern": "q"
+        },
+        {
+          "pattern": "increase"
+        },
+        {
+          "pattern": "decrease"
+        }
+      ],
+      "question": "Why does it pile up or drain?",
+      "rules": [
+        {
+          "before": "outflow",
+          "code": "stock-balance",
+          "kind": "stock-balance",
+          "message": "must exceed the inflow, with the initial outflow below the inflow",
+          "path": "outflowAfter",
+          "source": "inflow"
+        }
+      ],
+      "schedule": {
+        "profile": {
+          "duration": 8.2,
+          "steps": [
+            [
+              0,
+              "A queue is a stock: requests come in and leave served."
+            ],
+            [
+              2.4,
+              "If more come in than go out, the queue grows."
+            ],
+            [
+              5.2,
+              "With more capacity going out, it drains."
+            ]
+          ]
+        }
+      },
+      "use": "To explain a stock that rises and then drains as its inflow and outflow change."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "stock-balance: data.outflowAfter must exceed the inflow, with the initial outflow below the inflow",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "Why does it pile up or drain?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "inflow": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "level": {
+              "allOf": [
+                {
+                  "pattern": "\\S"
+                },
+                {
+                  "pattern": "\\{n\\}"
+                }
+              ],
+              "maxLength": 60,
+              "minLength": 1,
+              "type": "string"
+            },
+            "outflow": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "outflowAfter": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "inflow",
+            "outflow",
+            "outflowAfter",
+            "level"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "type": {
+          "const": "stock-flow"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Stock and flow",
+      "type": "object"
+    },
+    "tag": "ki-scene-stock-flow"
+  },
+  {
+    "descriptor": {
+      "avoid": "For many-to-many connections or flat lists.",
+      "family": "mechanisms",
+      "fields": {
+        "nodes": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true,
+            "required": true
+          },
+          "kind": "list",
+          "max": 9,
+          "min": 2,
+          "required": true
+        }
+      },
+      "id": "tree",
+      "name": "Tree",
+      "parts": [
+        {
+          "pattern": "html"
+        },
+        {
+          "pattern": "head"
+        },
+        {
+          "pattern": "ehead"
+        },
+        {
+          "pattern": "body"
+        },
+        {
+          "pattern": "ebody"
+        },
+        {
+          "pattern": "title"
+        },
+        {
+          "pattern": "etitle"
+        },
+        {
+          "pattern": "header"
+        },
+        {
+          "pattern": "eheader"
+        },
+        {
+          "pattern": "main"
+        },
+        {
+          "pattern": "emain"
+        },
+        {
+          "pattern": "footer"
+        },
+        {
+          "pattern": "efooter"
+        },
+        {
+          "pattern": "article"
+        },
+        {
+          "pattern": "earticle"
+        },
+        {
+          "pattern": "aside"
+        },
+        {
+          "pattern": "easide"
+        }
+      ],
+      "question": "How does it branch?",
+      "schedule": {
+        "list": "nodes",
+        "profiles": {
+          "2": {
+            "duration": 6.2,
+            "steps": [
+              [
+                0,
+                "The hierarchy starts at the root."
+              ],
+              [
+                2,
+                "The first branches open."
+              ],
+              [
+                4.2,
+                "Each level opens only when needed."
+              ]
+            ]
+          },
+          "3": {
+            "duration": 6.2,
+            "steps": [
+              [
+                0,
+                "The hierarchy starts at the root."
+              ],
+              [
+                2,
+                "The first branches open."
+              ],
+              [
+                4.2,
+                "Each level opens only when needed."
+              ]
+            ]
+          },
+          "4": {
+            "duration": 6.2,
+            "steps": [
+              [
+                0,
+                "The hierarchy starts at the root."
+              ],
+              [
+                2,
+                "The first branches open."
+              ],
+              [
+                4.2,
+                "Each level opens only when needed."
+              ]
+            ]
+          },
+          "5": {
+            "duration": 8,
+            "steps": [
+              [
+                0,
+                "The root of the document: html."
+              ],
+              [
+                1.8,
+                "It opens into two branches: head and body."
+              ],
+              [
+                3.8,
+                "body holds header, main and footer."
+              ],
+              [
+                6,
+                "Each level opens only when needed."
+              ]
+            ]
+          },
+          "6": {
+            "duration": 8,
+            "steps": [
+              [
+                0,
+                "The root of the document: html."
+              ],
+              [
+                1.8,
+                "It opens into two branches: head and body."
+              ],
+              [
+                3.8,
+                "body holds header, main and footer."
+              ],
+              [
+                6,
+                "Each level opens only when needed."
+              ]
+            ]
+          },
+          "7": {
+            "duration": 8,
+            "steps": [
+              [
+                0,
+                "The root of the document: html."
+              ],
+              [
+                1.8,
+                "It opens into two branches: head and body."
+              ],
+              [
+                3.8,
+                "body holds header, main and footer."
+              ],
+              [
+                6,
+                "Each level opens only when needed."
+              ]
+            ]
+          },
+          "8": {
+            "duration": 9.6,
+            "steps": [
+              [
+                0,
+                "The root of the document: html."
+              ],
+              [
+                1.6,
+                "It opens into two branches: head and body."
+              ],
+              [
+                3.4,
+                "body holds header, main and footer."
+              ],
+              [
+                5.4,
+                "We step into main: article and aside."
+              ],
+              [
+                7.6,
+                "Each level opens only when needed."
+              ]
+            ]
+          },
+          "9": {
+            "duration": 9.6,
+            "steps": [
+              [
+                0,
+                "The root of the document: html."
+              ],
+              [
+                1.6,
+                "It opens into two branches: head and body."
+              ],
+              [
+                3.4,
+                "body holds header, main and footer."
+              ],
+              [
+                5.4,
+                "We step into main: article and aside."
+              ],
+              [
+                7.6,
+                "Each level opens only when needed."
+              ]
+            ]
+          }
+        }
+      },
+      "use": "To explain a hierarchy by opening one level or branch at a time."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "nodes": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 3,
+                  "minItems": 3
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "nodes": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 3,
+                  "minItems": 3
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "nodes": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 3,
+                  "minItems": 3
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "nodes": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "nodes": {
+                      "maxItems": 6,
+                      "minItems": 6
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "nodes": {
+                      "maxItems": 7,
+                      "minItems": 7
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "nodes": {
+                      "maxItems": 8,
+                      "minItems": 8
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 5,
+                  "minItems": 5
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "nodes": {
+                      "maxItems": 9,
+                      "minItems": 9
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 5,
+                  "minItems": 5
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "description": "How does it branch?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "nodes": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 9,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "nodes"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "const": "tree"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Tree",
+      "type": "object"
+    },
+    "tag": "ki-scene-tree"
+  },
+  {
+    "descriptor": {
+      "avoid": "For measured history or a qualitative cause chain.",
+      "family": "mechanisms",
+      "fields": {
+        "input": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "tl",
+            "slot": "text"
+          }
+        },
+        "note": {
+          "kind": "text",
+          "max": 60,
+          "target": {
+            "pattern": "note",
+            "slot": "text"
+          }
+        },
+        "outputs": {
+          "item": {
+            "fields": {
+              "label": {
+                "kind": "text",
+                "max": 60,
+                "min": 1,
+                "nonblank": true,
+                "required": true
+              },
+              "limit": {
+                "kind": "text",
+                "max": 60,
+                "min": 1,
+                "nonblank": true,
+                "required": true
+              },
+              "value": {
+                "kind": "integer",
+                "max": 100,
+                "min": 0,
+                "required": true
+              }
+            },
+            "kind": "object"
+          },
+          "kind": "list",
+          "max": 2,
+          "min": 2,
+          "required": true
+        },
+        "ticks": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true,
+            "required": true,
+            "target": {
+              "pattern": "k{i}",
+              "slot": "text"
+            }
+          },
+          "kind": "list",
+          "max": 3,
+          "min": 3,
+          "required": true
+        }
+      },
+      "id": "what-if",
+      "name": "What if",
+      "parts": [
+        {
+          "pattern": "tl"
+        },
+        {
+          "pattern": "tv"
+        },
+        {
+          "pattern": "trk"
+        },
+        {
+          "pattern": "kn"
+        },
+        {
+          "pattern": "note"
+        },
+        {
+          "pattern": "tr1-outline"
+        },
+        {
+          "pattern": "warning"
+        },
+        {
+          "list": "ticks",
+          "pattern": "k{i}"
+        },
+        {
+          "pattern": "pl1"
+        },
+        {
+          "pattern": "tr1"
+        },
+        {
+          "pattern": "bar1"
+        },
+        {
+          "pattern": "lim1"
+        },
+        {
+          "pattern": "nv1"
+        },
+        {
+          "pattern": "ll1"
+        },
+        {
+          "pattern": "pl2"
+        },
+        {
+          "pattern": "tr2"
+        },
+        {
+          "pattern": "bar2"
+        },
+        {
+          "pattern": "lim2"
+        },
+        {
+          "pattern": "nv2"
+        },
+        {
+          "pattern": "ll2"
+        }
+      ],
+      "question": "What would happen if...?",
+      "rules": [
+        {
+          "code": "percent-crossing",
+          "kind": "percent-crossing",
+          "message": "must start at or below its limit when halved and finish above it",
+          "path": "outputs",
+          "source": "outputs"
+        }
+      ],
+      "schedule": {
+        "profile": {
+          "duration": 9.4,
+          "steps": [
+            [
+              0,
+              "A simple model: traffic sets CPU use."
+            ],
+            [
+              2.6,
+              "If traffic doubles..."
+            ],
+            [
+              4.8,
+              "...use goes over the limit."
+            ],
+            [
+              6.6,
+              "With one more server, it is back to 60%."
+            ]
+          ]
+        }
+      },
+      "use": "To model an input change that crosses a limit, followed by an intervention."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "percent-crossing: data.outputs must start at or below its limit when halved and finish above it",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "What would happen if...?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "input": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "note": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "outputs": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "limit": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "value": {
+                    "maximum": 100,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "label",
+                  "limit",
+                  "value"
+                ],
+                "type": "object"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "ticks": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            }
+          },
+          "required": [
+            "input",
+            "ticks",
+            "outputs"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
+        "type": {
+          "const": "what-if"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "What if",
+      "type": "object"
+    },
+    "tag": "ki-scene-what-if"
   }
 ]

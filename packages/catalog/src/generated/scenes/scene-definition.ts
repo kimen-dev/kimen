@@ -44,6 +44,16 @@ export type SceneRule = {
 } & (
   | { readonly kind: 'list-length-offset'; readonly offset: number }
   | { readonly kind: 'word-index' }
+  | { readonly kind: 'percent-crossing' }
+  | {
+      readonly kind: 'conserved-flow';
+      readonly destination: string;
+      readonly example?: {
+        readonly sources: readonly number[];
+        readonly destinations: readonly number[];
+      };
+    }
+  | { readonly kind: 'stock-balance'; readonly before: string }
 );
 
 /** Serializable description of a scene that is safe to consume without the SVG engine. */
@@ -177,12 +187,69 @@ export function assertSceneDescriptor(descriptor: SceneDescriptor): void {
   for (const rule of descriptor.rules ?? []) {
     const source = fieldAt(descriptor.fields, rule.source);
     const target = fieldAt(descriptor.fields, rule.path);
-    if (
-      rule.kind === 'list-length-offset'
-        ? source?.kind !== 'list' || target?.kind !== 'list' || !Number.isInteger(rule.offset)
-        : source?.kind !== 'text' || target?.kind !== 'integer'
-    ) {
-      throw new Error(`Invalid operands for ${rule.code}`);
-    }
+    const valid = (() => {
+      switch (rule.kind) {
+        case 'list-length-offset':
+          return (
+            source?.kind === 'list' && target?.kind === 'list' && Number.isInteger(rule.offset)
+          );
+        case 'word-index':
+          return source?.kind === 'text' && target?.kind === 'integer';
+        case 'percent-crossing':
+          return (
+            source?.kind === 'list' &&
+            source.min === 2 &&
+            source.max === 2 &&
+            source.item.kind === 'object' &&
+            source.item.fields['limit']?.kind === 'text' &&
+            source.item.fields['value']?.kind === 'integer'
+          );
+        case 'conserved-flow':
+          return (
+            source?.kind === 'list' &&
+            source.item.kind === 'text' &&
+            target?.kind === 'list' &&
+            target.item.kind === 'list' &&
+            target.item.item.kind === 'integer' &&
+            fieldAt(descriptor.fields, rule.destination)?.kind === 'list'
+          );
+        case 'stock-balance':
+          return (
+            source?.kind === 'text' &&
+            target?.kind === 'text' &&
+            fieldAt(descriptor.fields, rule.before)?.kind === 'text'
+          );
+      }
+    })();
+    if (!valid) throw new Error(`Invalid operands for ${rule.code}`);
   }
+}
+
+/** Amounts in labels use an ungrouped integer at the end, following the name. */
+export function statedAmount(label: string): number | undefined {
+  const match = /\S\s+([0-9]{1,10})\s*$/u.exec(label);
+  const number = Number(match?.[1]);
+  return number > 0 && number <= 1_000_000_000 ? number : undefined;
+}
+
+/** Read the single percentage written in a limit label. */
+export function statedPercent(label: string): number | undefined {
+  const percentages = [...label.matchAll(/(?<![0-9.,+−-])([0-9]+)\s*%/gu)];
+  const number = Number(percentages[0]?.[1]);
+  return percentages.length === 1 && number > 0 && number < 100 ? number : undefined;
+}
+
+/** Read the single nonnegative rate and its stated unit, following the number. */
+export function statedRate(label: string): { value: number; unit: string } | undefined {
+  const digits = [...label.matchAll(/[0-9]+/gu)];
+  const match = digits[0];
+  if (digits.length !== 1 || !match || /[+−-]$/u.test(label.slice(0, match.index)))
+    return undefined;
+  const unit = label
+    .slice(match.index + match[0].length)
+    .trim()
+    .replace(/\s+/gu, ' ')
+    .toLowerCase();
+  const value = Number(match[0]);
+  return unit && value <= 1_000_000_000 ? { value, unit } : undefined;
 }

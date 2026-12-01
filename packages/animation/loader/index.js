@@ -1,6 +1,11 @@
 // Generated from the component inventory by scripts/write-loader.mjs.
 const modules = {
+  "ki-scene-flow-volume": () => import("./register/ki-scene-flow-volume.js"),
+  "ki-scene-network": () => import("./register/ki-scene-network.js"),
   "ki-scene-process": () => import("./register/ki-scene-process.js"),
+  "ki-scene-stock-flow": () => import("./register/ki-scene-stock-flow.js"),
+  "ki-scene-tree": () => import("./register/ki-scene-tree.js"),
+  "ki-scene-what-if": () => import("./register/ki-scene-what-if.js"),
 };
 
 let nonce;

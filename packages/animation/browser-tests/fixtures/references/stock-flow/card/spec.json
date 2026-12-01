@@ -1,0 +1,14 @@
+{
+  "type": "stock-flow",
+  "data": {
+    "inflow": "In: 10 a minute",
+    "outflow": "Out: 6 a minute",
+    "outflowAfter": "Out: 14 a minute",
+    "level": "In queue: {n}"
+  },
+  "say": [
+    "A queue is a stock: requests come in and leave served.",
+    "If more come in than go out, the queue grows.",
+    "With more capacity going out, it drains."
+  ]
+}

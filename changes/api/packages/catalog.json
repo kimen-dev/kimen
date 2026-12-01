@@ -493,7 +493,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "export type SceneRule = {\n    readonly path: string;\n    readonly source: string;\n    readonly code: string;\n    readonly message: string;\n} & ({\n    readonly kind: 'list-length-offset';\n    readonly offset: number;\n} | {\n    readonly kind: 'word-index';\n});"
+          "signature": "export type SceneRule = {\n    readonly path: string;\n    readonly source: string;\n    readonly code: string;\n    readonly message: string;\n} & ({\n    readonly kind: 'list-length-offset';\n    readonly offset: number;\n} | {\n    readonly kind: 'word-index';\n} | {\n    readonly kind: 'percent-crossing';\n} | {\n    readonly kind: 'conserved-flow';\n    readonly destination: string;\n    readonly example?: {\n        readonly sources: readonly number[];\n        readonly destinations: readonly number[];\n    };\n} | {\n    readonly kind: 'stock-balance';\n    readonly before: string;\n});"
         },
         "Schedule": {
           "kinds": [
