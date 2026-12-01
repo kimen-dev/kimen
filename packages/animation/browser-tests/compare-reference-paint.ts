@@ -28,6 +28,13 @@ export function comparePaintOrder(actual: readonly Paint[], reference: readonly 
 }
 
 export function paintOpacity(item: Paint): number {
+  const undrawn =
+    item.kind === 'path' &&
+    item.marker === undefined &&
+    item.paint['fill'] === 'none' &&
+    item.geometry['pathLength'] === '1' &&
+    Number.parseFloat(item.paint['stroke-dashoffset'] ?? '0') >= 0.999;
+  if (undrawn) return 0;
   return item.effects.reduce((opacity, effect) => opacity * effect.opacity, 1);
 }
 

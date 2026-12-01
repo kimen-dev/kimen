@@ -39,3 +39,16 @@ it('allows a rounded capture scale and rejects geometry beyond its quantization'
     compareRankingWidth(342.3, 319.2, 1.071, 'bar');
   }).toThrow();
 });
+
+it('matches a hidden stroke whether the renderer holds it undrawn or transparent', () => {
+  const undrawn: Paint = {
+    ...record,
+    geometry: { pathLength: '1' },
+    effects: [],
+    paint: { fill: 'none', 'stroke-dashoffset': '1px' },
+  };
+  comparePaintOpacity(undrawn, 0);
+  expect(() => {
+    comparePaintOpacity({ ...undrawn, paint: { ...undrawn.paint, 'stroke-dashoffset': '0px' } }, 0);
+  }).toThrow();
+});

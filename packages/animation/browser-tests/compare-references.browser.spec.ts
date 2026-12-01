@@ -31,14 +31,6 @@ const frames = import.meta.glob<Paint[]>(
   { import: 'default', eager: true },
 );
 
-function visible(record: Paint): boolean {
-  const hiddenStroke =
-    record.kind === 'path' &&
-    record.paint['fill'] === 'none' &&
-    record.geometry['pathLength'] === '1' &&
-    Number.parseFloat(record.paint['stroke-dashoffset'] ?? '0') >= 0.999;
-  return !hiddenStroke && record.effects.every(({ opacity }) => opacity > 0.001);
-}
 const numbers = (path: string) => path.match(/[a-df-z]|-?(?:\d*\.\d+|\d+)(?:e[+-]?\d+)?/giu);
 
 function scenePosition(record: Paint): number[] {
@@ -63,7 +55,6 @@ function compare(
     const item = actual[index];
     const label = `${scene} ${id} ${expected.kind}`;
     if (!item) throw new Error(`Missing ordered paint for ${label}`);
-    expect(visible(item), label).toBe(visible(expected));
     const opacity = paintOpacity(expected);
     let normalized = opacity;
     const mayDim =
@@ -83,7 +74,7 @@ function compare(
       label,
     ).toEqual(expected.effects.flatMap(({ clip }) => (clip ? [clip] : [])));
 
-    if (scene === 'venn' && id === 'co-line' && visible(expected)) {
+    if (scene === 'venn' && id === 'co-line' && opacity > 0.001) {
       // The card's callout connector gains the foundation arrowhead.
       expect(item.marker).toMatchObject({
         kind: 'marker',
@@ -106,7 +97,7 @@ function compare(
     } else {
       expect(item.marker, label).toEqual(expected.marker);
     }
-    if (!visible(expected)) continue;
+    if (opacity <= 0.001) continue;
 
     const strokeChanged =
       (scene === 'slope' && id === 'l4') || (scene === 'quadrant' && ['dv', 'dh'].includes(id));
