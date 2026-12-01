@@ -57,10 +57,11 @@ export function validateMcpPackage(manifest, { packed = false } = {}) {
 
 export async function stageMcpPackage(source, staging, manifest) {
   validateMcpPackage(manifest);
-  // npm pack preserves devDependency specifiers. The standalone binary needs
-  // none of the development tools or private workspace packages.
+  // npm pack preserves workspace metadata by default. Keep the staged manifest
+  // focused on what an installed stdio server needs.
   const published = { ...manifest };
   delete published.devDependencies;
+  delete published.nx;
   await mkdir(join(staging, 'dist'), { recursive: true });
   await Promise.all([
     writeFile(join(staging, 'package.json'), `${JSON.stringify(published, null, 2)}\n`),
