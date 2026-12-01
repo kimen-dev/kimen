@@ -771,10 +771,20 @@ export class Stage<Data = unknown> {
   /** At enlarged type scales, keep two measured labels in the same layer clear of each other. */
   spaceScaledLabels(upper: string, lower: string, gap: number): void {
     if (this.#options.fontScale <= 1 || !this.#svg.isConnected) return;
-    const top = this.#bounds(upper);
-    const bottom = this.#bounds(lower);
-    if (!top.height || !bottom.height) return;
-    const overlap = top.y + top.height + gap - bottom.y;
+    const above = this.#elements.get(upper);
+    const below = this.#elements.get(lower);
+    if (!above || !below) throw new RangeError('Label spacing requires two registered parts');
+    const scale = above.getScreenCTM()?.d ?? 0;
+    if (scale <= 0) return;
+    const boxes = (label: SVGGraphicsElement) => {
+      const rows = label.localName === 'text' ? [label] : [...label.querySelectorAll('text')];
+      return rows.map((row) => row.getBoundingClientRect()).filter(({ height }) => height > 0);
+    };
+    // A group box can miss line-box extents reported for its text in Firefox.
+    // Read the rendered text edges and convert their CSS gap into stage units.
+    const bottom = Math.max(...boxes(above).map((box) => box.bottom));
+    const top = Math.min(...boxes(below).map((box) => box.top));
+    const overlap = (bottom - top) / scale + gap;
     if (overlap > 0) this.move(0, upper, { x: 0, y: -overlap, duration: 0 });
   }
 
