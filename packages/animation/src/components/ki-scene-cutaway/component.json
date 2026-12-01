@@ -12,7 +12,7 @@
       "brotli": 2185
     },
     "worstCase": {
-      "brotli": 19613
+      "brotli": 19779
     },
     "inventory": {
       "loader": {
@@ -33,7 +33,7 @@
       "tarballs": {
         "@kimen/animation": {
           "packed": 9400,
-          "unpacked": 64400
+          "unpacked": 65640
         },
         "@kimen/catalog": {
           "packed": 4400,

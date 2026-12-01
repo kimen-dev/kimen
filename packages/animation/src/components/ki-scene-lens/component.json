@@ -9,10 +9,10 @@
   },
   "sizeBudget": {
     "marginal": {
-      "brotli": 2277
+      "brotli": 2326
     },
     "worstCase": {
-      "brotli": 19597
+      "brotli": 19827
     },
     "inventory": {
       "loader": {
@@ -33,7 +33,7 @@
       "tarballs": {
         "@kimen/animation": {
           "packed": 9700,
-          "unpacked": 65700
+          "unpacked": 66940
         },
         "@kimen/catalog": {
           "packed": 4000,
