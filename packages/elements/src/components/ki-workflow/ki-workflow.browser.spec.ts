@@ -7,6 +7,7 @@ import { expectAccessible } from '../../../browser-tests/axe';
 import { GRID } from './workflow-geometry';
 import { defineCustomElement } from '../../../dist/components/ki-workflow.js';
 import type { KiWorkflowChangeDetail, KiWorkflowEdge, KiWorkflowNodeData } from './workflow-graph';
+import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
 
 const browser = commands as unknown as {
   pressAndReleasePointer(start: Point, end?: Point): Promise<void>;
@@ -436,7 +437,9 @@ it('S13 leaves active connections distinguishable and still under reduced motion
   const idle = one(view(element), '[part="connection"]:not([data-state])');
   await browser.emulateReducedMotion('reduce');
   try {
-    await expect.poll(() => getComputedStyle(edge).animationName).toBe('none');
+    await expect
+      .poll(() => getComputedStyle(edge).animationName, mediaPreferencePollOptions)
+      .toBe('none');
     expect(getComputedStyle(idle).strokeDasharray).toBe('none');
     expect(getComputedStyle(edge).strokeDasharray).not.toBe(getComputedStyle(idle).strokeDasharray);
   } finally {

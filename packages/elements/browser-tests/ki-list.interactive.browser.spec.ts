@@ -6,6 +6,7 @@ import { defineCustomElement as defineKiList } from '../dist/components/ki-list.
 import { defineCustomElement as defineKiListItem } from '../dist/components/ki-list-item.js';
 import { defineCustomElement as defineKiSwitch } from '../dist/components/ki-switch.js';
 import { expectAccessible, parkPointer } from './axe';
+import { mediaPreferencePollOptions } from './media-preference';
 
 const browserCommands = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
@@ -418,7 +419,9 @@ it('S16 applies selection with no transitions under reduced motion', async () =>
   await browserCommands.emulateReducedMotion('reduce');
   try {
     await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
-    await expect.poll(() => getComputedStyle(surface).transitionDuration).toBe('0s');
+    await expect
+      .poll(() => getComputedStyle(surface).transitionDuration, mediaPreferencePollOptions)
+      .toBe('0s');
     await option.click();
     await expect.element(option).toHaveAttribute('aria-selected', 'true');
     await expect.poll(() => indicator.querySelector('ki-icon')).toBeTruthy();

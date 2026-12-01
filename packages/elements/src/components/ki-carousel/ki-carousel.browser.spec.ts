@@ -7,6 +7,7 @@ import { defineCustomElement as defineCard } from '../../../dist/components/ki-c
 import { defineCustomElement as defineItem } from '../../../dist/components/ki-carousel-item.js';
 import { defineCustomElement } from '../../../dist/components/ki-carousel.js';
 import { defineCustomElement as defineIconButton } from '../../../dist/components/ki-icon-button.js';
+import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
 
 type Carousel = HTMLElement & {
   current: number;
@@ -674,7 +675,9 @@ async function emulateMotionOn(
   const reduce = motion === 'reduce';
   await browser.emulateReducedMotion(motion);
   await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(reduce);
-  await expect.poll(() => getComputedStyle(reference).transitionDuration === '0s').toBe(reduce);
+  await expect
+    .poll(() => getComputedStyle(reference).transitionDuration === '0s', mediaPreferencePollOptions)
+    .toBe(reduce);
 }
 
 it.for(['light', 'dark'] as const)(

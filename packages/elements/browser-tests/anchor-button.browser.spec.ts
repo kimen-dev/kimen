@@ -10,6 +10,7 @@ import { defineCustomElement as defineKiIcon } from '../dist/components/ki-icon.
 import '../icons/arrow-right.js';
 import { expectAccessible, parkPointer } from './axe';
 import { buttonSizes, buttonVariants } from './visual/fixtures';
+import { mediaPreferencePollOptions } from './media-preference';
 
 const browserCommands = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
@@ -131,7 +132,9 @@ async function reduceMotion(container: HTMLElement): Promise<void> {
   // WebKit re-evaluates shadow-root media queries for roots already mounted.
   const { control } = await mount(container, 'primary');
   await browserCommands.emulateReducedMotion('reduce');
-  await expect.poll(() => getComputedStyle(control).transitionDuration).toBe('0s');
+  await expect
+    .poll(() => getComputedStyle(control).transitionDuration, mediaPreferencePollOptions)
+    .toBe('0s');
 }
 
 const paintProperties = [
@@ -379,12 +382,15 @@ it('S5 scales to 0.98 when motion is permitted', async () => {
     await browserCommands.emulateReducedMotion('no-preference');
     await whilePressed('#native-cta', async () => {
       await expect
-        .poll(() => new DOMMatrix(getComputedStyle(native).transform).a)
+        .poll(() => new DOMMatrix(getComputedStyle(native).transform).a, mediaPreferencePollOptions)
         .toBeCloseTo(0.98, 4);
     });
     await whilePressed('#reference-cta [part="button"]', async () => {
       await expect
-        .poll(() => new DOMMatrix(getComputedStyle(control).transform).a)
+        .poll(
+          () => new DOMMatrix(getComputedStyle(control).transform).a,
+          mediaPreferencePollOptions,
+        )
         .toBeCloseTo(0.98, 4);
     });
   } finally {
@@ -401,13 +407,19 @@ it.each(['onmars', 'material3'])('S8 follows button motion in %s', async (theme)
   };
   try {
     await browserCommands.emulateReducedMotion('no-preference');
-    await expect.poll(() => transition(control).transitionDuration).not.toBe('0s');
+    await expect
+      .poll(() => transition(control).transitionDuration, mediaPreferencePollOptions)
+      .not.toBe('0s');
     expect(transition(control).transitionProperty).toBe('background-color, box-shadow, transform');
     expect(transition(native)).toEqual(transition(control));
 
     await browserCommands.emulateReducedMotion('reduce');
-    await expect.poll(() => transition(control).transitionDuration).toBe('0s');
-    await expect.poll(() => transition(native).transitionDuration).toBe('0s');
+    await expect
+      .poll(() => transition(control).transitionDuration, mediaPreferencePollOptions)
+      .toBe('0s');
+    await expect
+      .poll(() => transition(native).transitionDuration, mediaPreferencePollOptions)
+      .toBe('0s');
   } finally {
     await browserCommands.emulateReducedMotion(null);
   }

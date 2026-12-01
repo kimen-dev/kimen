@@ -5,6 +5,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement as defineConversation } from '../../../dist/components/ki-conversation.js';
 import { defineCustomElement as defineMessage } from '../../../dist/components/ki-message.js';
+import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
 
 const style = document.createElement('style');
 const fixture = document.createElement('main');
@@ -165,7 +166,9 @@ describe('system preferences', () => {
     // Apply the preference to the mounted shadow sheet, including in WebKit.
     await browserCommands.emulateReducedMotion('reduce');
     await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
-    await expect.poll(() => getComputedStyle(caret).animationName).toBe('none');
+    await expect
+      .poll(() => getComputedStyle(caret).animationName, mediaPreferencePollOptions)
+      .toBe('none');
     expect(getComputedStyle(caret).opacity).toBe('1');
     expect(caret.getBoundingClientRect().width).toBeGreaterThan(0);
   });

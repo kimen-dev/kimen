@@ -13,6 +13,7 @@ import { expectTertiaryAlias, expectTertiaryWarning } from './button-variant';
 import { repaintedUnderForcedDark } from './color-scheme';
 import { alphaOf, hasVisibleShadow } from './contracts';
 import { moveToNewParent } from './reconnect';
+import { mediaPreferencePollOptions } from './media-preference';
 
 const browserCommands = commands as unknown as {
   emulateReducedMotion: (reducedMotion: 'reduce' | 'no-preference' | null) => Promise<void>;
@@ -792,7 +793,9 @@ describe('ki-button in a real browser', () => {
       const witness = requireButton(await mount('Save'));
       await browserCommands.emulateReducedMotion('reduce');
       try {
-        await expect.poll(() => getComputedStyle(witness).transitionDuration).toBe('0s');
+        await expect
+          .poll(() => getComputedStyle(witness).transitionDuration, mediaPreferencePollOptions)
+          .toBe('0s');
         await expectTertiaryAlias(async (variant, tone, disabled) =>
           requireButton(await mount('Save', { variant, tone, disabled })),
         );

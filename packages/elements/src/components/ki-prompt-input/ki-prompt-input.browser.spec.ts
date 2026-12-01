@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineAllComponents } from '../../../browser-tests/all-components';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
 
 interface Composer extends HTMLElement {
   status: 'idle' | 'submitted' | 'streaming';
@@ -416,7 +417,12 @@ it('S20 exposes writing in reduced motion without animating the state change', a
     // WebKit refreshes the media query on shadow roots present during the change.
     await media.emulateReducedMotion('reduce');
     await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
-    await expect.poll(() => getComputedStyle(part(host, 'send')).transitionDuration).toBe('0s');
+    await expect
+      .poll(
+        () => getComputedStyle(part(host, 'send')).transitionDuration,
+        mediaPreferencePollOptions,
+      )
+      .toBe('0s');
     host.status = 'streaming';
     await expect.element(stopButton()).toBeVisible();
     expect(part(host, 'status').textContent).toBe('Writing…');

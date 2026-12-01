@@ -23,6 +23,7 @@ import { componentTags, defineAllComponents } from './all-components';
 import type { VisualComponent } from './visual/galleries';
 import { isShadowRenderPending } from './rendered';
 import { fixtureFor } from './visual/galleries';
+import { mediaPreferencePollOptions } from './media-preference';
 
 const TEXT_MIN_RATIO = 4.5;
 const browserCommands = commands as unknown as {
@@ -32,7 +33,6 @@ const browserCommands = commands as unknown as {
 
 const TOKENS_STYLE_ID = 'bare-page-tokens';
 const SHADOW_RENDER_DEADLINE_MS = 1500;
-const PREFERENCES_TIMEOUT_MS = 1000;
 
 /**
  * The typeface a consumer is entitled to: the one a Kimen page shows once it
@@ -315,7 +315,7 @@ async function settleBareScheme(wrapper: HTMLElement, scheme: 'light' | 'dark'):
       },
       {
         message: `the mounted gallery text and backdrops must settle in the ${scheme} scheme`,
-        timeout: PREFERENCES_TIMEOUT_MS,
+        ...mediaPreferencePollOptions,
       },
     )
     .toBe(true);
@@ -349,7 +349,7 @@ async function withBarePreferences(
         },
         {
           message: 'the mounted gallery text and backdrops must have zero transition durations',
-          timeout: PREFERENCES_TIMEOUT_MS,
+          ...mediaPreferencePollOptions,
         },
       )
       .toBe(true);

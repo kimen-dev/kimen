@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-time-input.js';
+import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
 
 type TimeInput = HTMLElement & { value: string };
 
@@ -320,7 +321,9 @@ it('opens the material3 suggestions without running motion when reduced motion i
     // WebKit re-evaluates motion styles for already mounted shadow roots.
     await browserCommands.emulateReducedMotion('reduce');
     await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
-    await expect.poll(() => getComputedStyle(enclosure).transitionDuration).toBe('0s');
+    await expect
+      .poll(() => getComputedStyle(enclosure).transitionDuration, mediaPreferencePollOptions)
+      .toBe('0s');
 
     await openWithArrow();
 

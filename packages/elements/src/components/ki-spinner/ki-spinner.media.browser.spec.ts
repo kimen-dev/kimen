@@ -6,6 +6,7 @@ import { commands, page } from 'vitest/browser';
 import { parkPointer } from '../../../browser-tests/axe';
 import { settleFrames } from '../../../browser-tests/visual/fixtures';
 import { defineCustomElement } from '../../../dist/components/ki-spinner.js';
+import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
 
 const browser = commands as unknown as {
   emulateForcedColors: (value: 'active' | 'none' | null) => Promise<void>;
@@ -61,7 +62,10 @@ it('S8 slows the ring and holds all three dots still under reduced motion', asyn
 
   await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
   await expect
-    .poll(() => Number.parseFloat(getComputedStyle(ring).animationDuration))
+    .poll(
+      () => Number.parseFloat(getComputedStyle(ring).animationDuration),
+      mediaPreferencePollOptions,
+    )
     .toBeGreaterThan(period);
   expect(getComputedStyle(ring).animationIterationCount).toBe('infinite');
   expect(dots.getAnimations({ subtree: true })).toHaveLength(0);

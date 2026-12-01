@@ -11,6 +11,7 @@ import { defineCustomElement as defineSidebar } from '../../../dist/components/k
 import '../../../icons/house.js';
 import '../../../icons/inbox.js';
 import '../../../icons/search.js';
+import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
 
 const preferences = commands as unknown as {
   emulateForcedColors(mode: 'active' | null): Promise<void>;
@@ -134,7 +135,7 @@ it('S6 distinguishes the current destination with a theme override and under dis
               fill !== getComputedStyle(ordinary).backgroundColor &&
               fill !== getComputedStyle(bar.element()).backgroundColor,
           };
-        })
+        }, mediaPreferencePollOptions)
         .toEqual({ repainted: true, distinguished: true });
     }
   } finally {
@@ -240,7 +241,9 @@ it.each(['light', 'dark'])(
     await expect.element(sidebarHome).toBeVisible();
     await preferences.emulateReducedMotion('reduce');
     try {
-      await expect.poll(() => getComputedStyle(home.element()).transitionDuration).toBe('0s');
+      await expect
+        .poll(() => getComputedStyle(home.element()).transitionDuration, mediaPreferencePollOptions)
+        .toBe('0s');
       root.setAttribute('data-ki-color-scheme', scheme);
       expect(getComputedStyle(root).colorScheme).toBe(scheme);
       const sidebarStyle = getComputedStyle(sidebarHome.element());

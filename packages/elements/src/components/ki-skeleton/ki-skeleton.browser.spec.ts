@@ -5,6 +5,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-skeleton.js';
+import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
 
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
@@ -247,7 +248,7 @@ it('S8 uses a bounded shimmer by default and keeps the same fill and size under 
     expect(host.animated).toBe(true);
     expect(host.hasAttribute('animated')).toBe(false);
     await browserCommands.emulateReducedMotion('reduce');
-    await expect.poll(() => shimmer(part)).toBe('none');
+    await expect.poll(() => shimmer(part), mediaPreferencePollOptions).toBe('none');
     expect(dimensions(part)).toEqual(before);
     expect(getComputedStyle(part).backgroundColor).toBe(fill);
   } finally {
