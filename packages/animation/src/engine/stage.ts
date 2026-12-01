@@ -5,7 +5,8 @@ import {
   type Step,
 } from '../contracts/scene-definition.js';
 import { evaluateFrame, type Operation } from './frame.js';
-import { fitText, type MeasureText } from './metrics.js';
+import type { LayoutBox, LayoutLine, LayoutMeasure, LayoutRect, LayoutText } from './layout.js';
+import { fitText, type MeasureText, measureToFit } from './metrics.js';
 
 const namespace = 'http://www.w3.org/2000/svg';
 const cameraId = '$camera';
@@ -244,6 +245,7 @@ export class Stage<Data = unknown> {
 
   /** Register a box with independently fitted label and optional note. */
   box(options: BoxOptions): void {
+    const styling: LayoutBox = options;
     const { x, y, width, height, label, note, radius } = options;
     this.#checkId(options.id);
     const group = this.#node(this.#layer, 'g');
@@ -326,7 +328,7 @@ export class Stage<Data = unknown> {
       group,
       options,
       (frame) => {
-        rect.style.fill = tonePaint('node', 'soft', frame);
+        rect.style.fill = tonePaint(styling.surface ?? 'node', 'soft', frame);
         rect.style.stroke = tonePaint('border', 'strong', frame);
         rect.style.strokeWidth = `calc(var(--_scene-stroke) + ${String(frame.emphasis)} * var(--_scene-stroke-emphasis))`;
         for (const row of labels) row.style.fill = 'var(--_scene-ink)';
@@ -440,6 +442,7 @@ export class Stage<Data = unknown> {
 
   /** Register a stroke with an optional, independently painted arrowhead. */
   line(options: LineOptions): void {
+    const styling: LayoutLine = options;
     this.#checkId(options.id);
     const owner = options.arrow ? this.#node(this.#layer, 'g') : this.#layer;
     const path = this.#node(owner, 'path', { d: options.d, pathLength: 1, fill: 'none' });
@@ -468,6 +471,14 @@ export class Stage<Data = unknown> {
         const color = tonePaint('connector', 'strong', frame);
         path.style.stroke = color;
         if (head) head.style.fill = color;
+        if (styling.dashed) {
+          const complete = frame.draw === 1;
+          path.style.strokeDasharray = complete
+            ? 'calc(3 * var(--_scene-stroke-connector)) calc(2 * var(--_scene-stroke-connector))'
+            : '1 1';
+          if (complete) path.removeAttribute('pathLength');
+          else path.setAttribute('pathLength', '1');
+        }
         path.style.strokeDashoffset = String(1 - frame.draw);
         if (marker && frame.draw > 0.96) path.setAttribute('marker-end', `url(#${markerId})`);
         else path.removeAttribute('marker-end');
@@ -544,9 +555,12 @@ export class Stage<Data = unknown> {
 
   /** Register a mark sized as a rectangle. Its numeric attributes can morph. */
   rect(options: PositionOptions & { width: number; height: number; radius?: number }): void {
+    const styling: LayoutRect = options;
     this.#checkId(options.id);
     const { x, y, width, height, radius = 0 } = options;
     const rect = this.#node(this.#layer, 'rect', { x, y, width, height, rx: radius });
+    if (styling.rounded)
+      rect.style.setProperty('rx', 'var(--ki-scene-radius-mark, var(--ki-corner-field-surface))');
     this.#register(
       rect,
       options,
@@ -1179,32 +1193,51 @@ export class Stage<Data = unknown> {
 
   #text(
     parent: SVGElement,
-    options: Omit<TextOptions, 'id'>,
+    options: Omit<LayoutText, 'id'>,
     endAtBaseline = false,
   ): SVGTextElement[] {
-    const size = options.size * this.#options.fontScale;
+    const scaled = options.size * this.#options.fontScale;
     const weight = options.weight ?? this.#options.labelWeight ?? 600;
-    const measure = (value: string) => this.#options.measureText(value, size, weight);
+    const measureText: LayoutMeasure = this.#options.measureText;
+    const measureAt = (value: string, size: number) =>
+      measureText(value, size, weight, options.family);
+    const size =
+      options.fit === 'shrink'
+        ? measureToFit(options.text, scaled, options.width, options.height ?? Infinity, measureAt)
+        : scaled;
+    const measure = (value: string) => measureAt(value, size);
     const { lineHeight } = measure(options.text);
-    const lines = fitText(
-      options.text,
-      options.width,
-      options.height ?? lineHeight,
-      options.lines ?? 1,
-      this.#options.locale,
-      measure,
-    );
+    const direction = this.#options.direction ?? 'ltr';
+    const anchor =
+      options.align === undefined
+        ? 'middle'
+        : (options.align === 'left') === (direction === 'ltr')
+          ? 'start'
+          : 'end';
+    const lines =
+      options.fit === 'shrink'
+        ? [options.text]
+        : fitText(
+            options.text,
+            options.width,
+            options.height ?? lineHeight,
+            options.lines ?? 1,
+            this.#options.locale,
+            measure,
+          );
     if (lines.join(' ') !== options.text) this.#node(parent, 'title').textContent = options.text;
     return lines.map((line, index) => {
       const offset = (index - (endAtBaseline ? lines.length - 1 : 0)) * lineHeight;
       const element = this.#node(parent, 'text', {
         x: options.x,
         y: options.y + offset,
-        'text-anchor': 'middle',
-        direction: this.#options.direction ?? 'ltr',
+        'text-anchor': anchor,
+        direction,
         'font-size': size,
         'font-weight': weight,
       });
+      if (options.family)
+        element.style.fontFamily = `var(--ki-scene-font-${options.family}, var(--ki-typography-family-${options.family}))`;
       element.style.fill = `var(--_scene-${options.ink ?? 'ink'})`;
       element.textContent = line;
       return element;

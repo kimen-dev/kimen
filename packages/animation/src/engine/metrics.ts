@@ -7,6 +7,18 @@ export interface TextMetrics {
 /** Evaluates text with the resolved stage font and requested size. */
 export type MeasureText = (text: string, size: number, weight: number) => TextMetrics;
 
+/** Reduce a single line to fit both authored bounds while retaining all glyphs. */
+export function measureToFit(
+  text: string,
+  size: number,
+  width: number,
+  height: number,
+  measure: (text: string, fontSize: number) => TextMetrics,
+): number {
+  const metrics = measure(text, size);
+  return size * Math.min(1, width / metrics.width, height / metrics.lineHeight);
+}
+
 /** Fit text to both bounds. Prefer word boundaries and truncate at graphemes. */
 export function fitText(
   value: string,

@@ -371,6 +371,8 @@ export class ScenePlayer<Data> {
       rise,
       easing,
       fontFamily,
+      setting('font-display', 'typography-family-display'),
+      setting('font-mono', 'typography-family-mono'),
       fontStyle,
       letterSpacing,
       labelSize,

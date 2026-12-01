@@ -1,4 +1,4 @@
-import type { MeasureText } from '../engine/metrics.js';
+import type { LayoutMeasure } from '../engine/layout.js';
 
 const watched = [
   'data-ki-theme',
@@ -64,9 +64,11 @@ export function sceneLocale(host: HTMLElement, requested: string | undefined): s
   return 'en';
 }
 
-export function textMeasurer(svg: SVGSVGElement, direction: 'ltr' | 'rtl'): MeasureText {
-  return (value, size, weight) => {
+export function textMeasurer(svg: SVGSVGElement, direction: 'ltr' | 'rtl'): LayoutMeasure {
+  return (value, size, weight, family) => {
     const node = svg.ownerDocument.createElementNS(svg.namespaceURI, 'text') as SVGTextElement;
+    if (family)
+      node.style.fontFamily = `var(--ki-scene-font-${family}, var(--ki-typography-family-${family}))`;
     node.setAttribute('font-size', String(size));
     node.setAttribute('font-weight', String(weight));
     node.setAttribute('direction', direction);
