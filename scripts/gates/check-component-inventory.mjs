@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFile } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -51,6 +51,33 @@ export async function runComponentInventoryCli({
   dependencies = {},
 } = {}) {
   const result = await checkComponentInventory({ workspaceRoot, ...dependencies });
+  const animationRoot = resolve(workspaceRoot, 'packages/animation');
+  if (workspaceRoot === process.cwd() && arguments_.length === 0) {
+    const { sceneInventory } = await import('../../packages/animation/scripts/inventory.mjs');
+    const animation = await sceneInventory();
+    const manifest = JSON.parse(
+      await readFile(resolve(animationRoot, 'generated/custom-elements.json'), 'utf8'),
+    );
+    const tags = manifest.modules
+      .flatMap(({ declarations }) => declarations.map(({ tagName }) => tagName))
+      .sort();
+    if (JSON.stringify(tags) !== JSON.stringify(animation.map(({ tag }) => tag)))
+      throw new Error('Animation manifest and source inventory differ');
+    for (const scene of animation) {
+      await access(resolve(animationRoot, scene.distModule));
+      await access(resolve(animationRoot, scene.types));
+      if (result.inventory.some(({ tag }) => tag === scene.tag))
+        throw new Error(`Duplicated component tag ${scene.tag}`);
+      if (scene.metadata.catalog)
+        await access(
+          resolve(
+            workspaceRoot,
+            'packages/catalog/src/generated/scenes',
+            `${scene.id}.schema.json`,
+          ),
+        );
+    }
+  }
   if (arguments_.includes('--json')) {
     stdout.write(`${JSON.stringify(result)}\n`);
     return result;

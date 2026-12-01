@@ -58,6 +58,9 @@ affected() {
 WRAPPER_PROJECTS=(@kimen/react @kimen/vue)
 SUITES=()
 affected @kimen/elements && SUITES+=(elements)
+if [ "$SHARD_INDEX" = "$SHARD_COUNT" ] && { affected @kimen/animation || affected @kimen/tokens; }; then
+  SUITES+=(animation)
+fi
 AFFECTED_WRAPPERS=()
 # Wrapper behavioral suites (spec 034) are Chromium-scoped: the wrapped
 # components already carry the three-engine matrix; the wrapper glue runs
@@ -205,6 +208,9 @@ fi
 # The guarded renderer's interaction contract (spec 028 S17) needs real
 # native-control activation; like the wrapper glue it runs on the ordinary
 # PR engine — the controls themselves carry the three-engine matrix.
+if selected animation; then
+  run_browser_gate "test-browser-animation:$ENGINE" pnpm exec nx run @kimen/animation:test-browser --skipNxCache
+fi
 if selected catalog; then
   run_browser_gate "test-browser-catalog:$ENGINE" pnpm exec nx run @kimen/catalog:test-browser --skipNxCache
 fi

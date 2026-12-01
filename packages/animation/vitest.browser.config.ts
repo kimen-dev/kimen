@@ -1,0 +1,56 @@
+import { existsSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { defineBrowserCommand } from '@vitest/browser-playwright';
+import { defineConfig } from 'vitest/config';
+
+// Reuse Playwright commands and media emulation from the component harness.
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser harness.
+import elements from '../elements/vitest.browser.config.js';
+
+const root = fileURLToPath(new URL('./browser-tests', import.meta.url));
+const engine = process.env['KIMEN_BROWSER_ENGINE'] ?? 'chromium';
+if (engine !== 'chromium' && engine !== 'firefox' && engine !== 'webkit')
+  throw new Error('Unsupported Animation browser engine');
+const cache = process.env['KIMEN_WORKTREE_CACHE_ROOT'] ?? process.env['KIMEN_CACHE_ROOT'];
+const screenshot = (file: string, name: string, browser: string, platform: string): string =>
+  join(root, '__screenshots__', basename(file), `${name}-${browser}-${platform}.png`);
+const browser = elements.test?.browser;
+
+export default defineConfig({
+  ...(cache ? { cacheDir: join(cache, `vite/animation-browser-${engine}`) } : {}),
+  ...(elements.plugins ? { plugins: elements.plugins } : {}),
+  test: {
+    name: `animation-browser-${engine}`,
+    include: ['browser-tests/**/*.browser.spec.ts'],
+    exclude:
+      process.platform === 'linux' || process.env['KIMEN_RUN_VISUALS'] === '1'
+        ? []
+        : ['**/*.visual*.browser.spec.ts'],
+    browser: {
+      ...browser,
+      enabled: true,
+      instances: [{ browser: engine, fileParallelism: false }],
+      expect: {
+        toMatchScreenshot: {
+          resolveScreenshotPath: ({ arg, browserName, platform, testFileName }) =>
+            screenshot(testFileName, arg, browserName, platform),
+        },
+      },
+      commands: {
+        ...browser?.commands,
+        visualGateStatus: defineBrowserCommand(async ({ project, testPath }, name: string) => {
+          if (!testPath) throw new Error('Missing Animation visual spec path');
+          return {
+            armed: process.env['KIMEN_REQUIRE_ANIMATION_BASELINES'] === '1',
+            baselineExists: existsSync(
+              screenshot(testPath, name, project.config.browser.name, process.platform),
+            ),
+            updateMode: project.serializedConfig.snapshotOptions.updateSnapshot,
+          };
+        }),
+      },
+    },
+  },
+});

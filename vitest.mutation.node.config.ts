@@ -15,7 +15,7 @@ export default defineConfig({
   },
   test: {
     name: 'node-mutation',
-    include: ['scripts/mutation-tests/**/*.spec.mjs'],
+    include: ['scripts/mutation-tests/**/*.spec.mjs', 'packages/animation/tests/*.spec.ts'],
     environment: 'node',
   },
 });

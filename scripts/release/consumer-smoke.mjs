@@ -41,6 +41,7 @@ const EXACT_VERSION = /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/u;
 export const GENERATIVE_CONSUMER = Object.freeze([
   '@kimen/elements',
   '@kimen/tokens',
+  '@kimen/animation',
   '@kimen/catalog',
   '@kimen/emitter',
   '@kimen/adapter-a2ui',
@@ -241,6 +242,15 @@ export function probeGenerativeModules({ catalog, emitter, a2ui, mcpApps, resolv
 export const generativeDriver = (
   probeModule,
 ) => `import { probeGenerativeModules } from ${JSON.stringify(probeModule)};
+const root = await import('@kimen/animation');
+const loader = await import('@kimen/animation/loader');
+const processScene = await import('@kimen/animation/ki-scene-process');
+const animation = await import('@kimen/catalog/animation');
+if (typeof root.Stage !== 'function' || typeof loader.observeRoot !== 'function' ||
+    typeof processScene.defineCustomElement !== 'function' ||
+    !animation.sceneCatalog.process || typeof animation.validateSceneSpec !== 'function') {
+  throw new Error('Packed Animation is missing a public surface');
+}
 const modules = {
   catalog: await import('@kimen/catalog'),
   emitter: await import('@kimen/emitter'),
@@ -249,6 +259,10 @@ const modules = {
   resolved: {
     '@kimen/elements': import.meta.resolve('@kimen/elements'),
     '@kimen/tokens/css': import.meta.resolve('@kimen/tokens/css'),
+    '@kimen/animation': import.meta.resolve('@kimen/animation'),
+    '@kimen/animation/loader': import.meta.resolve('@kimen/animation/loader'),
+    '@kimen/animation/ki-scene-process': import.meta.resolve('@kimen/animation/ki-scene-process'),
+    '@kimen/catalog/animation': import.meta.resolve('@kimen/catalog/animation'),
   },
 };
 process.stdout.write(\`\${JSON.stringify(probeGenerativeModules(modules, process.argv[2]))}\\n\`);

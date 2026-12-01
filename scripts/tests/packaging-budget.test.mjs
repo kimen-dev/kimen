@@ -52,11 +52,17 @@ test('S1: packaging invokes publint once per publishable package and checks ever
       'packages/adapter-a2ui',
       'packages/adapter-mcp-apps',
       'packages/mcp-server',
+      'packages/animation',
       'packages/react',
       'packages/vue',
       'packages/angular/dist',
     ],
   );
+  const animationAttw = calls.filter(
+    ({ args }) => args[1] === 'attw' && args[3] === 'packages/animation',
+  );
+  assert.equal(animationAttw.length, 1);
+  assert.deepEqual(animationAttw[0].args.slice(-3), ['.', './loader', './ki-scene-process']);
   // Each wrapper is checked as it packs, at its root and one per-component subpath.
   for (const directory of ['packages/react', 'packages/vue']) {
     assert.ok(
@@ -260,6 +266,7 @@ test('no release package writes TypeScript build info into what it packs, and Nx
     );
   }
   assert.deepEqual(writers, [
+    '@kimen/animation',
     '@kimen/catalog',
     '@kimen/emitter',
     '@kimen/adapter-a2ui',
@@ -308,6 +315,7 @@ test('each release package has its pinned tarball and unpacked size budget', () 
       // Release-train measurements with packed and unpacked headroom.
       '@kimen/elements': { packed: 2_958_682, unpacked: 12_901_850 },
       '@kimen/tokens': { packed: 339_504, unpacked: 2_581_018 },
+      '@kimen/animation': { packed: 130_000, unpacked: 400_000 },
       '@kimen/mcp-server': { packed: 951_472, unpacked: 4_344_161 },
       '@kimen/catalog': { packed: 543_098, unpacked: 2_411_260 },
       '@kimen/emitter': { packed: 58_220, unpacked: 198_773 },

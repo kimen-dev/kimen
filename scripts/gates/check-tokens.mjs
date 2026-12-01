@@ -285,7 +285,11 @@ export async function checkTokens({
   }
   const cssRoot = join(workspaceRoot, 'packages/elements/src/components');
   const shadowUses = [];
-  for (const cssPath of await cssFilesBelow(cssRoot)) {
+  const animationRoot = join(workspaceRoot, 'packages/animation/src');
+  const cssFiles = await Promise.all(
+    [cssRoot, animationRoot].map((directory) => cssFilesBelow(directory)),
+  );
+  for (const cssPath of cssFiles.flat()) {
     const contents = await readText(cssPath, 'utf8');
     diagnostics.push(
       ...collectCssIssues(cssPath, contents, recordsByCssName, {

@@ -328,7 +328,7 @@ export class ScenePlayer<Data> {
     const direction = computed.direction === 'rtl' ? 'rtl' : 'ltr';
     const rawScale = number('font-scale', 1, 'typography-narrative-scale');
     const fontScale = rawScale >= 0.5 && rawScale <= 3 ? rawScale : 1;
-    const radiusScale = physical(setting('radius', 'radius-lg'), 10) / 10;
+    const radiusScale = physical(setting('radius', 'corner-panel'), 10) / 10;
     const rise = number('rise', 8, 'motion-narrative-rise');
     const easing = setting('easing', 'motion-narrative-easing');
     const font = setting('font-body', 'typography-family-body');

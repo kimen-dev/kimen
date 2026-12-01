@@ -1,0 +1,56 @@
+import type { KiSceneProcess } from '../dist/components/ki-scene-process.js';
+
+export const input = {
+  type: 'process',
+  data: {
+    items: [
+      { label: 'Code', note: 'You write it' },
+      { label: 'Build', note: 'It is translated' },
+      { label: 'Test', note: 'It is verified' },
+      { label: 'Release', note: 'It ships' },
+    ],
+  },
+  say: [
+    'Code is ready',
+    'The code gets built',
+    'The build gets tested',
+    'Release ships',
+    'Process complete',
+  ],
+};
+
+export async function changed(check: () => boolean): Promise<void> {
+  const deadline = performance.now() + 2500;
+  while (!check()) {
+    if (performance.now() > deadline) throw new Error('Scene did not paint the expected state');
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => {
+        resolve();
+      }),
+    );
+  }
+}
+
+export async function mount(
+  spec: unknown = input,
+  parent: HTMLElement = document.body,
+): Promise<InstanceType<typeof KiSceneProcess>> {
+  const scene = document.createElement('ki-scene-process') as InstanceType<typeof KiSceneProcess>;
+  scene.autoplay = false;
+  scene.loop = false;
+  scene.spec = JSON.stringify(spec);
+  parent.append(scene);
+  await changed(
+    () => scene.shadowRoot?.querySelector('[part="tk"]') !== null && scene.shadowRoot !== null,
+  );
+  return scene;
+}
+
+export function marker(scene: HTMLElement): number {
+  const transform = scene.shadowRoot?.querySelector('[part="tk"]')?.getAttribute('transform');
+  return Number(/translate\(([^\s]+)/u.exec(transform ?? '')?.[1]);
+}
+
+export function caption(scene: HTMLElement): string | null | undefined {
+  return scene.shadowRoot?.querySelector('[part="caption"]')?.textContent;
+}

@@ -6,6 +6,7 @@ import { isDeepStrictEqual } from 'node:util';
 export const releasePackages = new Map([
   ['@kimen/elements', 'packages/elements/package.json'],
   ['@kimen/tokens', 'packages/tokens/package.json'],
+  ['@kimen/animation', 'packages/animation/package.json'],
   ['@kimen/mcp-server', 'packages/mcp-server/package.json'],
   ['@kimen/catalog', 'packages/catalog/package.json'],
   ['@kimen/emitter', 'packages/emitter/package.json'],

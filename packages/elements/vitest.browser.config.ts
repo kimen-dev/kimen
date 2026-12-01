@@ -193,7 +193,7 @@ export default defineConfig({
   ...(cacheDir ? { cacheDir } : {}),
   plugins: [
     distSourceCoveragePlugin,
-    componentRegistrationPlugin(),
+    componentRegistrationPlugin({ includeAnimation: true }),
     siteAssetsPlugin(),
     loaderBrowserPlugin(),
   ],

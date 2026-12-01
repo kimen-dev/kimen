@@ -15,10 +15,25 @@ const componentTags = readdirSync(
   .filter((entry) => entry.isDirectory() && entry.name.startsWith('ki-'))
   .map((entry) => entry.name)
   .sort();
+const animationScenes = JSON.parse(
+  readFileSync(
+    new URL('../../packages/animation/generated/scene-descriptors.json', import.meta.url),
+    'utf8',
+  ),
+);
+const animationTags = animationScenes.map(({ tag }) => tag).sort();
+const optedInSceneIds = animationScenes
+  .filter(({ optIn }) => optIn)
+  .map(({ descriptor }) => descriptor.id)
+  .sort();
+const animationPackageSnapshots = ['adapter-a2ui', 'animation', 'catalog'].map(
+  (name) => `changes/api/packages/${name}.json`,
+);
 const tokens = Object.freeze([
   'packages/elements/docs/tokens-reference.mdx',
   'packages/tokens/dist/css/base.css',
   'packages/tokens/dist/css/core.css',
+  'packages/tokens/dist/css/ki-scene.css',
   ...componentTags.map((tag) => `packages/tokens/dist/css/${tag}.css`),
   'packages/tokens/dist/css/tokens.css',
   'packages/tokens/dist/css/tokens.material3.css',
@@ -31,6 +46,15 @@ const catalog = Object.freeze([
   'packages/catalog/src/generated/chart-contract.ts',
   'packages/catalog/src/generated/file-tree-input.ts',
   'packages/catalog/src/generated/url-scheme.ts',
+  'packages/catalog/src/generated/scenes/index.ts',
+  'packages/catalog/src/generated/scenes/scene-definition.ts',
+  'packages/catalog/src/generated/scenes/scene-validation.ts',
+  ...optedInSceneIds.flatMap((id) => [
+    `packages/catalog/src/generated/scenes/${id}.schema.json`,
+    `packages/catalog/src/generated/scenes/${id}.ts`,
+  ]),
+  'packages/adapter-a2ui/generated/animation-v1.json',
+  'packages/adapter-a2ui/generated/animation-v1-v0.9.1.json',
   'packages/adapter-a2ui/generated/v1-v0.9.1.json',
   'packages/adapter-a2ui/generated/v1.json',
 ]);
@@ -77,6 +101,18 @@ const publicApiDirectory = 'packages/elements/generated/public-api';
 // Both indexes, their per-topic documents and the site's complete summary
 // are committed. The package ships the documents, not the summary.
 const surfaces = Object.freeze([
+  'packages/animation/generated/custom-elements.json',
+  'packages/animation/generated/docs.json',
+  'packages/animation/generated/docs.d.ts',
+  'packages/animation/generated/scene-descriptors.json',
+  'packages/animation/generated/public-api/index.json',
+  ...animationTags.map((tag) => `packages/animation/generated/public-api/components/${tag}.json`),
+  ...animationTags.map((tag) => `packages/animation/loader/register/${tag}.js`),
+  ...animationTags.map((tag) => `packages/animation/src/components/${tag}/${tag}.tsx`),
+  ...animationPackageSnapshots,
+  'packages/animation/loader/index.js',
+  'packages/animation/loader/index.d.ts',
+  'packages/animation/src/components.d.ts',
   'AGENTS.md',
   ...genUiGuides,
   siteFullSummary,
@@ -135,6 +171,11 @@ export const generatedGroups = Object.freeze({
       siteFullSummary,
       'llms.txt',
       'packages/elements/generated',
+      'packages/animation/generated',
+      'packages/animation/loader',
+      'packages/animation/src/components.d.ts',
+      ...animationTags.map((tag) => `packages/animation/src/components/${tag}/${tag}.tsx`),
+      ...animationPackageSnapshots,
       'packages/elements/llms',
       'packages/elements/llms.txt',
       'packages/elements/src/components.d.ts',

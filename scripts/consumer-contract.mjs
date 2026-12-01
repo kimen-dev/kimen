@@ -8,6 +8,7 @@ import { TextDecoder } from 'node:util';
 
 import ts from 'typescript';
 
+import { testPackedAnimation } from './consumer-animation.mjs';
 import { bundleLoaderApplications, runLoaderBundleSmoke } from './consumer-loader-bundles.mjs';
 import { loadElementsPlaywright } from './lib/elements-playwright.mjs';
 
@@ -42,12 +43,16 @@ export function parseArguments(argv) {
   for (let index = 0; index < argv.length; index += 2) {
     const flag = argv[index];
     const value = argv[index + 1];
-    if (!required.includes(flag) || value === undefined || options.has(flag)) {
+    if (
+      !(required.includes(flag) || flag === '--animation-tarball') ||
+      value === undefined ||
+      options.has(flag)
+    ) {
       fail('invalid arguments');
     }
     options.set(flag, resolve(value));
   }
-  if (options.size !== required.length) {
+  if (!required.every((flag) => options.has(flag))) {
     fail('invalid arguments');
   }
   return Object.fromEntries([...options].map(([flag, value]) => [flag.slice(2), value]));
@@ -1315,8 +1320,19 @@ export async function executeConsumerContract(options, overrides = {}) {
     bundles: await runtime.bundleLoaderApplications({ consumerDirectory }),
     engine,
   });
+  const animation =
+    options['animation-tarball'] === undefined
+      ? undefined
+      : await testPackedAnimation({
+          tarball: options['animation-tarball'],
+          consumerDirectory,
+          engine,
+          run: runCommand,
+          tokenPackageRoot: installedPackages.get('@kimen/tokens').packageRoot,
+        });
   const report = {
     schemaVersion: 1,
+    ...(animation === undefined ? {} : { animation }),
     installationExamples,
     installationRuns,
     packages: packageReport,

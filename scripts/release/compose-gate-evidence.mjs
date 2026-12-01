@@ -60,6 +60,15 @@ function browserShard(rows, label) {
   if (!rows.some(({ id }) => id === `browser-executable:${engine}`)) {
     fail(`${label} does not record the ${engine} executable it ran`);
   }
+  const animationRows = rows.filter(({ id }) => id.startsWith('test-browser-animation:'));
+  const last = Number(index) === Number(count);
+  if (
+    last &&
+    (animationRows.length !== 1 || animationRows[0].id !== `test-browser-animation:${engine}`)
+  ) {
+    fail(`${label} must record one Animation suite for ${engine}`);
+  }
+  if (!last && animationRows.length > 0) fail(`${label} records Animation outside the final shard`);
   return { count: Number(count), engine, index: Number(index) };
 }
 

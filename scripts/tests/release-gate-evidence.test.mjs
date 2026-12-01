@@ -36,10 +36,13 @@ function shardEvidence(engine, index, count = SHARDS) {
     ['browser', 'config-typecheck', 'green'],
     ['browser', `browser-executable:${engine}`, 'green'],
     ['browser', `test-browser:${engine}:${String(index)}/${String(count)}`, 'green'],
+    ...(engine === 'chromium' && index === count
+      ? [['browser', 'test-browser-wrappers:chromium', 'green']]
+      : []),
+    ...(index === count ? [['browser', `test-browser-animation:${engine}`, 'green']] : []),
   ];
   if (engine === 'chromium' && index === count) {
     rows.push(
-      ['browser', 'test-browser-wrappers:chromium', 'green'],
       ['browser', 'test-browser-catalog:chromium', 'green'],
       ['browser', 'test-browser-adapter-mcp-apps:chromium', 'green'],
     );
@@ -187,7 +190,7 @@ test('@spec:018-project-integrity-hardening S6 no browser gate is green unless e
     [
       'a malformed shard',
       replacing('webkit', 4, `${shardEvidence('webkit', 4)}browser\tgreen\n`),
-      /webkit-4 has a malformed row at line 4/u,
+      /webkit-4 has a malformed row at line 5/u,
     ],
     ['no browser evidence at all', [], /no browser evidence was given/u],
   ];
@@ -299,5 +302,16 @@ test('@spec:018-project-integrity-hardening S13 the composer CLI writes the comp
       arguments_: ['--core', join(root, 'core.tsv'), '--output', output, files[0]],
     }),
     /has no evidence|no browser evidence/u,
+  );
+});
+
+test('release evidence rejects the last engine shard without Animation', async () => {
+  const sources = everyShard();
+  const last = sources.find((record) => record.label === 'webkit-4');
+  last.source = last.source.replace(/^browser\ttest-browser-animation:webkit\tgreen\n/mu, '');
+  const core = await coreEvidence();
+  assert.throws(
+    () => composeReleaseGateEvidence({ core, browser: sources }),
+    /must record one Animation suite for webkit/u,
   );
 });

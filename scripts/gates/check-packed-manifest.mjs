@@ -151,8 +151,9 @@ function run(command, args, options = {}) {
 export async function checkPackedManifest({
   workspaceRoot = process.cwd(),
   environment = process.env,
+  directory = 'packages/elements',
 } = {}) {
-  const packageRoot = join(workspaceRoot, 'packages/elements');
+  const packageRoot = join(workspaceRoot, directory);
   const temporaryDirectory = await mkdtemp(join(tmpdir(), 'kimen-packed-manifest-'));
   try {
     const packOutput = run(
@@ -196,7 +197,15 @@ async function main() {
   }
 
   const workspaceRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-  const violations = await checkPackedManifest({ workspaceRoot });
+  const violations = (
+    await Promise.all(
+      ['packages/elements', 'packages/animation'].map(async (directory) =>
+        (
+          await checkPackedManifest({ workspaceRoot, directory })
+        ).map((violation) => `${directory}: ${violation}`),
+      ),
+    )
+  ).flat();
   if (violations.length > 0) {
     for (const violation of violations) {
       process.stderr.write(`check-packed-manifest: ${violation}\n`);

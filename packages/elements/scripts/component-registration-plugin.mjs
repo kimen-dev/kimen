@@ -12,6 +12,7 @@ const fixtures = 'virtual:kimen-component-fixtures';
 export function componentRegistrationPlugin({
   workspaceRoot = repositoryRoot,
   usePackageExports = false,
+  includeAnimation = false,
 } = {}) {
   return {
     name: 'kimen-component-registration',
@@ -25,7 +26,22 @@ export function componentRegistrationPlugin({
 
       // The mutation config also loads this plugin from a CommonJS bundle.
       const { discoverComponents } = await import(inventoryModule);
-      const components = await discoverComponents({ workspaceRoot });
+      const components = (await discoverComponents({ workspaceRoot })).map((entry) => ({
+        ...entry,
+        packageName: 'elements',
+      }));
+      if (includeAnimation) {
+        const { sceneInventory } = await import(
+          new URL('../../animation/scripts/inventory.mjs', import.meta.url).href
+        );
+        for (const scene of await sceneInventory()) {
+          components.push({
+            ...scene,
+            packageName: 'animation',
+            sourceModule: resolve(scene.directory, `${scene.tag}.tsx`),
+          });
+        }
+      }
       if (id === `\0${fixtures}`) {
         const imports = components.map(({ sourceModule }, index) => {
           const gallery = resolve(workspaceRoot, dirname(sourceModule), 'gallery.ts');
@@ -41,10 +57,11 @@ export function componentRegistrationPlugin({
         );
       }
 
-      const imports = components.map(({ tag, distModule }, index) => {
-        const specifier = usePackageExports
-          ? `@kimen/elements/${tag}`
-          : resolve(workspaceRoot, 'packages/elements', distModule);
+      const imports = components.map(({ tag, distModule, packageName }, index) => {
+        const specifier =
+          usePackageExports && packageName === 'elements'
+            ? `@kimen/${packageName}/${tag}`
+            : resolve(workspaceRoot, 'packages', packageName, distModule);
         return `import { defineCustomElement as define${index} } from ${JSON.stringify(specifier)};`;
       });
       const definitions = components.map(

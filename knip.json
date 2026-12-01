@@ -14,6 +14,7 @@
   ],
   "ignoreDependencies": ["husky", "nx", "@kimen/nx-plugin", "@stencil/vitest"],
   "ignoreIssues": {
+    "packages/animation/src/components/*/docs/storybook.mdx": ["unlisted"],
     "packages/adapter-a2ui/browser-tests/kimen-catalog.browser.spec.ts": ["unlisted"],
     "scripts/mutation-tests/react-runtime.spec.mjs": ["unlisted"],
     "scripts/mutation-tests/react-runtime-ssr.spec.mjs": ["unlisted"]
@@ -69,6 +70,23 @@
     "tools/*": {
       "entry": ["src/generators/*/generator.js"],
       "project": ["**/*.js"]
+    },
+    "packages/animation": {
+      "entry": [
+        "src/index.ts",
+        "src/scenes/*.ts",
+        "src/components/ki-*/*.tsx",
+        "src/components/ki-*/gallery.ts",
+        "scripts/*.mjs",
+        "*.config.ts"
+      ],
+      "project": ["**/*.{ts,tsx,mjs}", "!**/*.d.ts"],
+      "stencil": false
+    },
+    "packages/catalog": {
+      "entry": ["src/index.ts", "src/animation.ts", "scripts/*.mjs", "*.config.ts"],
+      "project": ["**/*.{ts,mjs}", "!**/*.d.ts"],
+      "stencil": false
     }
   }
 }

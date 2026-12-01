@@ -49,7 +49,7 @@
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border: var(--ki-outline-hairline-width) solid var(--_scene-border);
-  border-radius: var(--ki-scene-radius, var(--ki-radius-component-lg));
+  border-radius: var(--ki-scene-radius, var(--ki-corner-panel));
   background: var(--_scene-surface);
 }
 
@@ -76,7 +76,7 @@
   min-inline-size: var(--ki-density-target-min);
   min-block-size: var(--ki-density-target-min);
   border: var(--ki-outline-hairline-width) solid var(--ki-outline-control);
-  border-radius: var(--ki-radius-component-md);
+  border-radius: var(--ki-corner-field-surface);
   background: var(--ki-surface-base);
   color: inherit;
   font: inherit;
