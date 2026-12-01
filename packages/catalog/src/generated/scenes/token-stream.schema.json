@@ -1,8 +1,8 @@
 {
-  "$comment": "candidate-pick: data.picked must occur in the first candidate list\nduplicate-token: data.first must be unique in the candidate list\nprobability-total: data.first must total at most 100%\ncandidate-pick: data.picked must occur in the second candidate list\nduplicate-token: data.second must be unique in the candidate list\nprobability-total: data.second must total at most 100%",
+  "$comment": "Run Kimen scene validation after JSON Schema validation for these additional rules:\ncandidate-pick: data.picked must occur in the first candidate list\nduplicate-token: data.first must be unique in the candidate list\nprobability-total: data.first must total at most 100%\ncandidate-pick: data.picked must occur in the second candidate list\nduplicate-token: data.second must be unique in the candidate list\nprobability-total: data.second must total at most 100%",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "How does a model write?",
+  "description": "How does a model write?\n\nRun Kimen scene validation after JSON Schema validation for these additional rules:\ncandidate-pick: data.picked must occur in the first candidate list\nduplicate-token: data.first must be unique in the candidate list\nprobability-total: data.first must total at most 100%\ncandidate-pick: data.picked must occur in the second candidate list\nduplicate-token: data.second must be unique in the candidate list\nprobability-total: data.second must total at most 100%",
   "properties": {
     "data": {
       "additionalProperties": false,

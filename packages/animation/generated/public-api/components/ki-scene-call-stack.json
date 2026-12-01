@@ -762,6 +762,46 @@
         "required": false,
         "type": null
       },
+      "r0": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part r0.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "r1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part r1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "r2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part r2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "r3": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part r3.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "r4": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part r4.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "res": {
         "default": null,
         "deprecatedSince": null,

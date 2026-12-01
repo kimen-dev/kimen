@@ -1,7 +1,267 @@
 {
-  "$comment": "code-line: data.snapshots must index a supplied code line\nvariable-count: data.snapshots needs one value per variable",
+  "$comment": "",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "data": {
+            "allOf": [
+              {
+                "required": [
+                  "snapshots"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "then": {
+        "oneOf": [
+          {
+            "properties": {
+              "data": {
+                "properties": {
+                  "code": {
+                    "maxItems": 2,
+                    "minItems": 2
+                  },
+                  "snapshots": {
+                    "items": {
+                      "properties": {
+                        "line": {
+                          "maximum": 1,
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "data": {
+                "properties": {
+                  "code": {
+                    "maxItems": 3,
+                    "minItems": 3
+                  },
+                  "snapshots": {
+                    "items": {
+                      "properties": {
+                        "line": {
+                          "maximum": 2,
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "data": {
+                "properties": {
+                  "code": {
+                    "maxItems": 4,
+                    "minItems": 4
+                  },
+                  "snapshots": {
+                    "items": {
+                      "properties": {
+                        "line": {
+                          "maximum": 3,
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "data": {
+                "properties": {
+                  "code": {
+                    "maxItems": 5,
+                    "minItems": 5
+                  },
+                  "snapshots": {
+                    "items": {
+                      "properties": {
+                        "line": {
+                          "maximum": 4,
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "data": {
+                "properties": {
+                  "code": {
+                    "maxItems": 6,
+                    "minItems": 6
+                  },
+                  "snapshots": {
+                    "items": {
+                      "properties": {
+                        "line": {
+                          "maximum": 5,
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "data": {
+            "allOf": [
+              {
+                "required": [
+                  "snapshots"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "then": {
+        "oneOf": [
+          {
+            "properties": {
+              "data": {
+                "properties": {
+                  "snapshots": {
+                    "items": {
+                      "properties": {
+                        "values": {
+                          "maxItems": 2,
+                          "minItems": 2
+                        }
+                      }
+                    }
+                  },
+                  "vars": {
+                    "maxItems": 2,
+                    "minItems": 2
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "data": {
+                "properties": {
+                  "snapshots": {
+                    "items": {
+                      "properties": {
+                        "values": {
+                          "maxItems": 3,
+                          "minItems": 3
+                        }
+                      }
+                    }
+                  },
+                  "vars": {
+                    "maxItems": 3,
+                    "minItems": 3
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "data": {
+                "properties": {
+                  "snapshots": {
+                    "items": {
+                      "properties": {
+                        "values": {
+                          "maxItems": 4,
+                          "minItems": 4
+                        }
+                      }
+                    }
+                  },
+                  "vars": {
+                    "maxItems": 4,
+                    "minItems": 4
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "data": {
+                "properties": {
+                  "snapshots": {
+                    "items": {
+                      "properties": {
+                        "values": {
+                          "maxItems": 5,
+                          "minItems": 5
+                        }
+                      }
+                    }
+                  },
+                  "vars": {
+                    "maxItems": 5,
+                    "minItems": 5
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "data": {
+                "properties": {
+                  "snapshots": {
+                    "items": {
+                      "properties": {
+                        "values": {
+                          "maxItems": 6,
+                          "minItems": 6
+                        }
+                      }
+                    }
+                  },
+                  "vars": {
+                    "maxItems": 6,
+                    "minItems": 6
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
   "description": "What does the code do, line by line?",
   "properties": {
     "data": {

@@ -192,6 +192,10 @@ export const descriptor: SceneDescriptor = {
       "pattern": "f{i}"
     },
     {
+      "list": "returns",
+      "pattern": "r{i}"
+    },
+    {
       "pattern": "p1"
     },
     {
