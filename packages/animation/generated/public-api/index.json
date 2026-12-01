@@ -99,7 +99,7 @@
                 "kinds": [
                   "type"
                 ],
-                "signature": "export type SceneRule = {\n    readonly path: string;\n    readonly source: string;\n    readonly code: string;\n    readonly message: string;\n} & ({\n    readonly kind: 'list-length-offset' | 'number-max-offset';\n    readonly offset: number;\n} | {\n    readonly kind: 'word-index';\n});"
+                "signature": "export type SceneRule = {\n    readonly path: string;\n    readonly source: string;\n    readonly code: string;\n    readonly message: string;\n} & ({\n    readonly kind: 'list-length-offset';\n    readonly offset: number;\n} | {\n    readonly kind: 'number-max-offset';\n    readonly offset: number;\n} | {\n    readonly kind: 'word-index';\n});"
               },
               "SceneSpec": {
                 "kinds": [
@@ -224,5 +224,5 @@
       }
     }
   },
-  "surfaceSha256": "bb432b080a4171012750496bce752e74a35054b9b485811150ea1cb352e38055"
+  "surfaceSha256": "0566eb5fa3a438e753bd98fb528ab4f61583c2035a1786442d114478394d047e"
 }

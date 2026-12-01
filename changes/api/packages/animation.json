@@ -73,7 +73,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "export type SceneRule = {\n    readonly path: string;\n    readonly source: string;\n    readonly code: string;\n    readonly message: string;\n} & ({\n    readonly kind: 'list-length-offset' | 'number-max-offset';\n    readonly offset: number;\n} | {\n    readonly kind: 'word-index';\n});"
+          "signature": "export type SceneRule = {\n    readonly path: string;\n    readonly source: string;\n    readonly code: string;\n    readonly message: string;\n} & ({\n    readonly kind: 'list-length-offset';\n    readonly offset: number;\n} | {\n    readonly kind: 'number-max-offset';\n    readonly offset: number;\n} | {\n    readonly kind: 'word-index';\n});"
         },
         "SceneSpec": {
           "kinds": [
