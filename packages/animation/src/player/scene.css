@@ -84,7 +84,7 @@
 }
 
 .controls button[aria-current="step"] {
-  border-color: var(--ki-outline-primary-high-em);
+  border-color: var(--ki-text-primary-high-em);
   background: var(--ki-surface-primary-low-em);
   color: var(--ki-text-primary-high-em);
 }
