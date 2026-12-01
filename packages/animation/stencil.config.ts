@@ -1,3 +1,5 @@
+import { dirname, resolve } from 'node:path';
+
 import type { Config } from '@stencil/core';
 
 export const config: Config = {
@@ -7,6 +9,16 @@ export const config: Config = {
     before: [
       {
         name: 'animation-delivery-chunks',
+        resolveId(source: string, importer?: string) {
+          // Stencil includes the requesting tag in style imports. This
+          // stylesheet is identical for every scene using native shadow DOM.
+          const match =
+            /^(.*\/player\/scene\.css)\?tag=ki-scene-[a-z0-9-]+&encapsulation=shadow$/u.exec(
+              source,
+            );
+          if (!match?.[1] || !importer) return null;
+          return `${resolve(dirname(importer), match[1])}?tag=ki-scene&encapsulation=shadow`;
+        },
         outputOptions(options: { hoistTransitiveImports?: boolean; entryFileNames?: string }) {
           if (options.hoistTransitiveImports !== false || options.entryFileNames !== '[name].js')
             return null;

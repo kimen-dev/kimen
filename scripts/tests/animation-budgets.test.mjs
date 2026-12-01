@@ -72,3 +72,17 @@ test('missing and non-integer inventory allowances fail enforcement', () => {
     /ki-scene-catalog.*loader/,
   );
 });
+
+test('all animation facades share one emitted shadow stylesheet', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const map = JSON.parse(
+    await readFile(
+      new URL('../../packages/animation/dist/components/scene-player.js.map', import.meta.url),
+      'utf8',
+    ),
+  );
+  assert.equal(
+    map.sources.filter((source) => /\/player\/scene\.css(?:\?|$)/u.test(source)).length,
+    1,
+  );
+});
