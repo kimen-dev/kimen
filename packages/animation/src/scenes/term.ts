@@ -25,8 +25,8 @@ const points = [
   { x: 452, y: 254, align: 'left', width: 134 },
   { x: 560, y: 306, align: 'right', width: 142 },
   { x: 578, y: 202, align: 'right', width: 155 },
-  { x: 374, y: 284, align: 'left', width: 182 },
-  { x: 587, y: 277, align: 'right', width: 154 },
+  { x: 374, y: 284, align: 'left', width: 86 },
+  { x: 587, y: 277, align: 'right', width: 86 },
 ] as const;
 
 export const definition: SceneDefinition<TermData> = {
@@ -232,7 +232,7 @@ export const definition: SceneDefinition<TermData> = {
 
     stage.appear(0.2, 't');
     stage.write(1.7, 'd1', { duration: 1.2 }).write(2.9, 'd2', { duration: 1 });
-    stage.appear(4.3, examples, { stagger: data.examples.length <= 3 ? 0.35 : 0.15, rise: 0 });
+    stage.appear(4.3, examples, { stagger: data.examples.length === 3 ? 0.35 : 0.15, rise: 0 });
     stage.highlight(5.4, ['v0', 'v1'], { duration: 0.4 }).unhl(6.4, ['v0', 'v1']);
     stage.appear(6.5, ['fr', ...plotParts], { stagger: 0.08, rise: 0 });
     stage.draw(7.4, 'lk', { duration: 0.4 }).highlight(7.4, ['p0', 'p1', 'lk', 'ck']);

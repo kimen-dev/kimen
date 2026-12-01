@@ -24,14 +24,15 @@ interface IdeaElement extends HTMLElement {
   play(): Promise<void>;
 }
 
-interface Tests {
+interface Tests<Data> {
   readonly descriptor: SceneDescriptor;
   readonly define: () => void;
-  readonly input: IdeaSpec;
-  readonly variants: readonly unknown[];
+  readonly input: IdeaSpec & { data: Data };
+  readonly variants: readonly Data[];
   readonly invalid: unknown;
   readonly ids: readonly string[];
-  readonly cues: readonly string[];
+  readonly beats: (data: Data) => readonly (readonly string[])[];
+  readonly rangeLanguage?: { dir: string; lang: string };
   readonly themePart: string;
   readonly themeTarget: 'text' | 'rect';
 }
@@ -47,10 +48,12 @@ export async function mountIdea(
   spec: IdeaSpec,
   motion: IdeaElement['motion'] = 'reduced',
   parent: HTMLElement = document.body,
+  language?: { dir: string; lang: string },
 ): Promise<IdeaElement> {
   const scene = document.createElement(`ki-scene-${spec.type}`) as IdeaElement;
   scene.style.inlineSize = '640px';
   Object.assign(scene, { motion, spec: JSON.stringify(spec), autoplay: false, loop: false });
+  Object.assign(scene, language);
   parent.append(scene);
   await changed(() => caption(scene) === spec.say[0]);
   return scene;
@@ -74,18 +77,70 @@ export function visibleOpacity(el: Element, stage: SVGSVGElement): number {
   return opacity;
 }
 
-function checkBeat(scene: IdeaElement, id: string): void {
-  const svg = stageSvg(scene);
-  const witness = svg.querySelector(`[part="${id}"]`);
-  if (!witness) throw new Error(`Missing part ${id}`);
-  const paint = getComputedStyle(witness);
-  expect(visibleOpacity(witness, svg), id).toBeGreaterThan(0);
-  if (witness.localName === 'path') expect(parseFloat(paint.strokeDashoffset)).toBeCloseTo(0);
+function paintedParts(svg: SVGSVGElement): SVGGraphicsElement[] {
+  return [...svg.querySelectorAll<SVGGraphicsElement>('text, rect, path, circle')].filter(
+    (node) => {
+      if (node.closest('defs, marker') || visibleOpacity(node, svg) <= 0.001) return false;
+      const paint = getComputedStyle(node);
+      if (paint.fill === 'none' && paint.stroke === 'none') return false;
+      if (node.localName === 'path' && Number.parseFloat(paint.strokeDashoffset) >= 1) return false;
+      const { width, height } = node.getBBox();
+      return node.localName === 'path' ? width > 0 || height > 0 : width > 0 && height > 0;
+    },
+  );
 }
 
-export function runIdeaTests(options: Tests): void {
-  const { descriptor, define, input, variants, invalid, ids, cues, themePart, themeTarget } =
-    options;
+function checkBeat(
+  scene: IdeaElement,
+  beat: number,
+  expected: readonly string[],
+): SVGGraphicsElement[] {
+  const svg = stageSvg(scene);
+  const parts = paintedParts(svg);
+  const partId = (node: Element) => node.closest('[part]')?.getAttribute('part') ?? node.localName;
+  expect([...new Set(parts.map(partId))].sort()).toEqual([...expected].sort());
+  for (const part of parts) {
+    const id = partId(part);
+    const alpha = visibleOpacity(part, svg);
+    const canDim =
+      (scene.localName === 'ki-scene-myth-fact' && beat > 0 && /^m[12]$/u.test(id)) ||
+      (scene.localName === 'ki-scene-ladder' && beat === 2 && id !== 'v14');
+    if (canDim) expect(alpha, id).toBeGreaterThanOrEqual(0.28);
+    else expect(alpha, id).toBe(1);
+    if (id === 'bar') expect(part.getBBox().width).toBeCloseTo(200);
+    if (part.localName === 'path')
+      expect(Number.parseFloat(getComputedStyle(part).strokeDashoffset), id).toBeCloseTo(0);
+    for (const span of part.querySelectorAll('tspan'))
+      expect(visibleOpacity(span, svg), span.textContent).toBeCloseTo(visibleOpacity(part, svg));
+    const owner = part.closest('[clip-path]');
+    const clipId = /#([^)]*)/u.exec(owner?.getAttribute('clip-path') ?? '')?.[1];
+    if (clipId) {
+      const clip = svg.querySelector<SVGRectElement>(`[id="${clipId}"] rect`);
+      if (!clip) throw new Error(`Missing clip for ${id}`);
+      const box = part.getBBox();
+      const bounds = clip.getBBox();
+      expect(bounds.x, id).toBeLessThanOrEqual(box.x);
+      expect(bounds.y, id).toBeLessThanOrEqual(box.y);
+      expect(bounds.x + bounds.width + 0.1, id).toBeGreaterThanOrEqual(box.x + box.width);
+      expect(bounds.y + bounds.height + 0.1, id).toBeGreaterThanOrEqual(box.y + box.height);
+    }
+  }
+  return parts;
+}
+
+export function runIdeaTests<Data>(options: Tests<Data>): void {
+  const {
+    descriptor,
+    define,
+    input,
+    variants,
+    invalid,
+    ids,
+    beats,
+    rangeLanguage,
+    themePart,
+    themeTarget,
+  } = options;
   beforeAll(define);
   afterEach(() => {
     document.body.replaceChildren();
@@ -110,20 +165,39 @@ export function runIdeaTests(options: Tests): void {
     await scene.play();
     await done;
     expect(visited).toEqual(input.say);
-    checkBeat(scene, cues.at(-1) ?? '');
+    const schedule = sceneSchedule(descriptor, input.data);
+    const expected = beats(input.data);
+    expect(expected).toHaveLength(schedule.steps.length);
+    checkBeat(scene, expected.length - 1, expected.at(-1) ?? []);
+    for (const [index, parts] of expected.entries()) {
+      // Inspect a settled frame on the full-motion timeline without racing a real RAF.
+      const following = schedule.steps[index + 1]?.[0];
+      await scene.seek(following === undefined ? schedule.duration : following - 0.001);
+      expect(caption(scene)).toBe(input.say[index]);
+      checkBeat(scene, index, parts);
+    }
   });
 
-  it(`${ids[1] ?? ''} keeps the small, authored, and large variants inside the stage`, async () => {
+  it(`${ids[1] ?? ''} keeps every supported count inside the stage`, async () => {
     stylesheet(base);
     for (const data of variants) {
       const schedule = sceneSchedule(descriptor, data);
-      const scene = await mountIdea({ ...input, data, say: schedule.steps.map(([, say]) => say) });
+      const scene = await mountIdea(
+        { ...input, data, say: schedule.steps.map(([, say]) => say) },
+        'reduced',
+        document.body,
+        rangeLanguage,
+      );
       const svg = stageSvg(scene);
-      for (const [index] of schedule.steps.entries()) {
+      if (rangeLanguage) {
+        expect(getComputedStyle(scene).direction).toBe(rangeLanguage.dir);
+        expect(scene.lang).toBe(rangeLanguage.lang);
+      }
+      const expected = beats(data);
+      expect(expected).toHaveLength(schedule.steps.length);
+      for (const [index, ids] of expected.entries()) {
         await scene.goToStep(index);
-        const parts = [
-          ...svg.querySelectorAll<SVGGraphicsElement>('text, rect, path, circle'),
-        ].filter((node) => !node.closest('defs, marker') && visibleOpacity(node, svg) > 0.001);
+        const parts = checkBeat(scene, index, ids);
         expect(parts.some((node) => node.localName === 'text')).toBe(true);
         const toStage = svg.getCTM()?.inverse();
         if (!toStage) throw new Error('Missing stage transform');
@@ -167,13 +241,15 @@ export function runIdeaTests(options: Tests): void {
   it(`${ids[3] ?? ''} immediately shows the end of every reduced-motion beat`, async () => {
     stylesheet(base);
     const scene = await mountIdea(input);
-    for (const [index, id] of cues.entries()) {
+    const expected = beats(input.data);
+    expect(expected).toHaveLength(input.say.length);
+    for (const [index, parts] of expected.entries()) {
       await scene.goToStep(index);
       expect(caption(scene)).toBe(input.say[index]);
-      checkBeat(scene, id);
+      checkBeat(scene, index, parts);
     }
     await scene.goToStep(0);
-    checkBeat(scene, cues[0] ?? '');
+    checkBeat(scene, 0, expected[0] ?? []);
   });
 
   it(`${ids[4] ?? ''} accepts Space and announces the cue on the named stage`, async () => {

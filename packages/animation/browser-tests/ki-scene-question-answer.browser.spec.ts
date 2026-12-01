@@ -16,24 +16,13 @@ runIdeaTests({
   ],
   invalid: { ...input.data, question: ['What?'], answer: ['One', 'Two', 'Three'] },
   ids: ['S19', 'S20', 'S21', 'S22', 'S23', 'S24'],
-  cues: ['f1', 'pz', 'b1'],
+  beats: () => [
+    ['f', 'f1', 'f2'],
+    ['f', 'f1', 'f2', 'bar', 'pz'],
+    ['b', 'b1', 'b2'],
+  ],
   themePart: 'f',
   themeTarget: 'rect',
 });
 
-compareIdeaReference(input, 'two-lines', [
-  [
-    { part: 'f1', kind: 'text', geometry: ['x', 'y'] },
-    { part: 'f2', kind: 'text', geometry: ['x', 'y'] },
-    { part: 'f', kind: 'rect', geometry: ['x', 'y', 'width', 'height'] },
-  ],
-  [
-    { part: 'pz', kind: 'text', geometry: ['x', 'y'] },
-    { part: 'bar', kind: 'rect', geometry: ['x', 'y', 'width', 'height'] },
-  ],
-  [
-    { part: 'b1', kind: 'text', geometry: ['x', 'y'] },
-    { part: 'b2', kind: 'text', geometry: ['x', 'y'] },
-    { part: 'b', kind: 'rect', geometry: ['x', 'y', 'width', 'height'] },
-  ],
-]);
+compareIdeaReference(input, 'two-lines');

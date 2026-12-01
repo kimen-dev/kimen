@@ -24,7 +24,13 @@ export const definition: SceneDefinition<KeyPhraseData> = {
         nonblank: true,
         target: { pattern: 'ph', slot: 'text' },
       },
-      keyword: { kind: 'integer', required: true, target: { pattern: 'ph', slot: 'number' } },
+      keyword: {
+        kind: 'integer',
+        required: true,
+        min: 0,
+        max: 59,
+        target: { pattern: 'ph', slot: 'number' },
+      },
       source: { kind: 'text', max: 60, target: { pattern: 'src', slot: 'text' } },
     },
     rules: [

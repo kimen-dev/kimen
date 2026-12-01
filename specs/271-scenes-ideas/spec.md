@@ -21,7 +21,8 @@ visible content and optional blank supporting text is omitted. Each cue has one
 caller-supplied narration line. Closed field declarations reject unknown fields
 and collect independent errors before rendering. These cards define no enums.
 Term's list equality is enforced at runtime and in the catalog schema. Key
-Phrase's word-index relation is runtime-only and appears in schema guidance.
+Phrase exposes absolute keyword bounds of 0–59 in the schema. Its actual
+word-index relation is runtime-only and appears in schema guidance.
 The two-item list scenes have three two-second beats. Analogy and Checklist at
 six items pair the final two items in one caption and stagger their emphasis,
 keeping all six beats within 11 seconds.
@@ -38,14 +39,32 @@ stage name are overridable on the shared facade. Examples supply all content.
 | Scene | Behavior kept | Adjustments and reasons |
 | --- | --- | --- |
 | Key phrase | Write the phrase with the voice, underline one word and keep it marked while the source enters. | Locale-aware segmentation and a measured underline target the selected word. Single-line fitting keeps the complete phrase and its selected word visible. Expose the underline as a part. |
-| Term | Introduce the term, write its definition, list examples and reveal a near pair in a plot. | Start the definition at 1.6 s for the minimum beat. Match list lengths and fit extra rows and points around the first pair. Use the same four narrative beats for every example count. Keep the plot labels and near cue in text roles. |
+| Term | Introduce the term, write its definition, list examples and reveal a near pair in a plot. | Start the definition at 1.6 s for the minimum beat. Match list lengths and fit extra rows and points around the first pair. Give the last two point labels separate horizontal regions at six examples. Use the same four narrative beats for every example count. Keep the plot labels and near cue in text roles. |
 | Analogy | Show both columns, activate each link with its pair and finish by moving two markers toward the preceding row. | Resize rows for the data and fit their notes. Use lower-case box parts. Expose links and markers as parts and use the connector stroke for resting links. |
 | Question and answer | Display the question, grow a thinking indicator, and flip to the answer. | Fit both lines on each face. Start the exit with the answer beat and complete the indicator before that beat so a reduced-motion viewer sees the full thinking frame. |
-| Myth and fact | Introduce the belief, strike it through and reveal the correction with its status tag. | Dim the rejected claim only within the text contrast floor. Revert the old tag to neutral when the correction takes focus. Keep the strike as a visible cue. |
-| Ladder of abstraction | Climb from one case through a set of bars to the threshold, then return to the labeled exception. | Draw neutral illustrative bars from trusted geometry. Use contrast-safe dimming and return the threshold to neutral when the exception appears. The callout uses the shared arrowhead. Expose its connector and the marks as parts. |
+| Myth and fact | Introduce the belief, strike it through and reveal the correction with its status tag. | Dim the rejected claim only within the active text contrast floor, including 7:1 for neutral text in more-contrast mode. Revert the old tag to neutral when the correction takes focus. Keep the strike as a visible cue. |
+| Ladder of abstraction | Climb from one case through a set of bars to the threshold, then return to the labeled exception. | Draw neutral illustrative bars from trusted geometry. Use contrast-safe dimming to leave the exception bar prominent in the threshold beat. Keep wide threshold text right of that bar and return the threshold to neutral when the exception appears. The callout uses the shared arrowhead. Expose its connector and the marks as parts. |
 | Checklist and summary | Reveal one entry at a time and draw its tick. | Resize row spacing for the data. Keep earlier copy at full opacity and return previous ticks to the connector role to reserve the accent for the current entry. |
 
+The card's three Term examples keep their 350 ms stagger so each example lands
+as a separate comparison. Other counts use a 150 ms stagger. Question and
+answer keeps the 2.5 s timer as a continuous measure of the thinking interval.
+Myth and fact reveals the two correction lines half a second apart to give
+each line its own read. These cues preserve the card's pacing while the beat
+and scene lengths stay within the timing rules.
+
 The supported count variants fit copy in width and height at 640 × 360.
+Single-line fitting measures the part's effective typography, including letter
+spacing. Theme changes reapply contrast to the paused frame. The reference
+comparison checks painted parts, text, transforms, geometry, visibility,
+emphasis, completed strokes and clipping at every cue end. It allows shared
+type sizes, box-label baselines and corner radii, and compares measured
+underlines and strikes to their rendered text. The contrast-safe opacity and
+role changes above use the package's token palette. The final Myth strike and
+the Ladder threshold use neutral connectors, while the Ladder callout uses a
+filled shared arrowhead and removes the text halo. Analogy records paint by
+paired row and the Myth status tag is registered ahead of statement text.
+These differences in drawing order affect separate regions of the stage.
 Graphics use shared token roles for paint and stroke, with the shared node radius for cards and the mark radius for bars. Authored corner variations resolve to those two roles.
 Reduced motion samples the end of each authored beat.
 

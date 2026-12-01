@@ -12,14 +12,14 @@ runIdeaTests({
   variants: [
     { ...input.data, pairs: input.data.pairs.slice(0, 2) },
     input.data,
-    {
+    ...[4, 5, 6].map((length) => ({
       ...input.data,
-      pairs: Array.from({ length: 6 }, () => ({
+      pairs: Array.from({ length }, () => ({
         concept: 'Concept '.repeat(7),
         everyday: 'Example '.repeat(7),
         note: 'Explanation '.repeat(5),
       })),
-    },
+    })),
   ],
   invalid: {
     ...input.data,
@@ -27,30 +27,22 @@ runIdeaTests({
     extra: true,
   },
   ids: ['S13', 'S14', 'S15', 'S16', 'S17', 'S18'],
-  cues: ['hl', 'c0', 'c1', 'c2'],
+  beats(data) {
+    const overview = [
+      'hl',
+      'hr',
+      ...data.pairs.flatMap((_, i) => [`l${String(i)}`, `r${String(i)}`]),
+    ];
+    const links = data.pairs.map((_, i) => `c${String(i)}`);
+    return [
+      overview,
+      ...links
+        .slice(0, Math.min(5, links.length))
+        .map((_, i) => [...overview, ...links.slice(0, i === 4 ? links.length : i + 1)]),
+    ];
+  },
   themePart: 'l0',
   themeTarget: 'rect',
 });
 
-compareIdeaReference(input, 'three-pairs', [
-  [
-    { part: 'hl', kind: 'text', geometry: ['x', 'y'] },
-    { part: 'hr', kind: 'text', geometry: ['x', 'y'] },
-    { part: 'l0', referencePart: 'L0', kind: 'rect', geometry: ['x', 'y', 'width', 'height'] },
-  ],
-  [
-    { part: 'l0', referencePart: 'L0', kind: 'rect', geometry: ['x', 'y', 'width', 'height'] },
-    { part: 'r0', referencePart: 'R0', kind: 'rect', geometry: ['x', 'y', 'width', 'height'] },
-    { part: 'c0', kind: 'path', geometry: ['d'] },
-  ],
-  [
-    { part: 'l1', referencePart: 'L1', kind: 'rect', geometry: ['x', 'y', 'width', 'height'] },
-    { part: 'r1', referencePart: 'R1', kind: 'rect', geometry: ['x', 'y', 'width', 'height'] },
-    { part: 'c1', kind: 'path', geometry: ['d'] },
-  ],
-  [
-    { part: 'l2', referencePart: 'L2', kind: 'rect', geometry: ['x', 'y', 'width', 'height'] },
-    { part: 'r2', referencePart: 'R2', kind: 'rect', geometry: ['x', 'y', 'width', 'height'] },
-    { part: 'c2', kind: 'path', geometry: ['d'] },
-  ],
-]);
+compareIdeaReference(input, 'three-pairs');

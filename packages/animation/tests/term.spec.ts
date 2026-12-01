@@ -52,3 +52,17 @@ it('S9 returns every independent error without a valid scene', () => {
     'caption-count',
   ]);
 });
+
+it('S8 reserves separate horizontal space for the last two point labels', () => {
+  const { stage, part } = sampleStage(definition, {
+    ...input.data,
+    examples: Array<string>(6).fill('example'),
+    points: Array<string>(6).fill('W'.repeat(60)),
+  });
+  stage.render(stage.duration);
+  const left = part('pl4')?.children[0]?.getBBox();
+  const right = part('pl5')?.children[0]?.getBBox();
+  if (!left || !right) throw new Error('Missing final point labels');
+  const rightEdge = right.x - right.width;
+  expect(left.x + left.width).toBeLessThan(rightEdge);
+});

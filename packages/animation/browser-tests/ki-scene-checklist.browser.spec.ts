@@ -12,31 +12,24 @@ runIdeaTests({
   variants: [
     { ...input.data, items: input.data.items.slice(0, 2) },
     input.data,
-    { ...input.data, items: Array<string>(6).fill('W'.repeat(60)) },
+    ...[3, 5, 6].map((count) => ({
+      ...input.data,
+      items: Array<string>(count).fill('W'.repeat(60)),
+    })),
   ],
   invalid: { ...input.data, items: [7, ...Array<string>(6).fill('Item')], extra: true },
   ids: ['S37', 'S38', 'S39', 'S40', 'S41', 'S42'],
-  cues: ['h', 'k0', 'k1', 'k2', 'k3'],
+  beats(data) {
+    const rows = data.items.map((_, i) => [`c${String(i)}`, `k${String(i)}`, `t${String(i)}`]);
+    return [
+      ['h'],
+      ...rows
+        .slice(0, Math.min(5, rows.length))
+        .map((_, i) => ['h', ...rows.slice(0, i === 4 ? rows.length : i + 1).flat()]),
+    ];
+  },
   themePart: 'h',
   themeTarget: 'text',
 });
 
-compareIdeaReference(input, 'four-items', [
-  [{ part: 'h', kind: 'text', geometry: ['x', 'y'] }],
-  [
-    { part: 't0', kind: 'text', geometry: ['x', 'y'] },
-    { part: 'k0', kind: 'path', geometry: ['d'] },
-  ],
-  [
-    { part: 't1', kind: 'text', geometry: ['x', 'y'] },
-    { part: 'k1', kind: 'path', geometry: ['d'] },
-  ],
-  [
-    { part: 't2', kind: 'text', geometry: ['x', 'y'] },
-    { part: 'k2', kind: 'path', geometry: ['d'] },
-  ],
-  [
-    { part: 't3', kind: 'text', geometry: ['x', 'y'] },
-    { part: 'k3', kind: 'path', geometry: ['d'] },
-  ],
-]);
+compareIdeaReference(input, 'four-items');

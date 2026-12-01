@@ -2,6 +2,7 @@
 import { expect, it } from 'vitest';
 
 import input from '../browser-tests/fixtures/references/key-phrase/phrase/spec.json';
+import { sceneSchema } from '../src/contracts/scene-schema.js';
 import { validateScene } from '../src/contracts/scene-validation.js';
 import { definition } from '../src/scenes/key-phrase.js';
 import { sampleStage } from './fixtures/frame-stage.js';
@@ -44,4 +45,22 @@ it('S3 returns every independent error without a valid scene', () => {
     'keyword-index',
     'caption-count',
   ]);
+});
+
+it('S3 bounds catalog indices while validating the selected word in the scene locale', () => {
+  const descriptor = definition.descriptor;
+  expect(sceneSchema(descriptor).properties.data.properties['keyword']).toEqual({
+    type: 'integer',
+    minimum: 0,
+    maximum: 59,
+  });
+  for (const [keyword, code] of [
+    [-1, 'minimum'],
+    [60, 'maximum'],
+    [12, 'keyword-index'],
+  ] as const) {
+    const result = validateScene(descriptor, { ...input, data: { ...input.data, keyword } });
+    expect(result.ok).toBe(false);
+    expect(result.issues).toContainEqual(expect.objectContaining({ path: 'data.keyword', code }));
+  }
 });

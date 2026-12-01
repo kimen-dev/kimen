@@ -41,3 +41,12 @@ it('S33 returns every independent error without a valid scene', () => {
   expect(result.ok).toBe(false);
   expect(result.issues.map(({ code }) => code)).toEqual(['list-length', 'type', 'caption-count']);
 });
+
+it('S32 keeps the wide rule label clear of the exception bar', () => {
+  const { stage, part } = sampleStage(definition, { ...input.data, rule: 'W'.repeat(60) });
+  stage.render(6.599);
+  const rule = part('pt')?.children[0]?.getBBox();
+  const bar = part('v14')?.getBBox();
+  if (!rule || !bar) throw new Error('Missing rule or exception');
+  expect(rule.x - rule.width).toBeGreaterThan(bar.x + bar.width);
+});

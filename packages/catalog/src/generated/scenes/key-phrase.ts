@@ -108,6 +108,8 @@ export const descriptor: SceneDescriptor = {
   "fields": {
     "keyword": {
       "kind": "integer",
+      "max": 59,
+      "min": 0,
       "required": true,
       "target": {
         "pattern": "ph",
@@ -188,6 +190,8 @@ export const schema: Readonly<Record<string, unknown>> = {
       "additionalProperties": false,
       "properties": {
         "keyword": {
+          "maximum": 59,
+          "minimum": 0,
           "type": "integer"
         },
         "phrase": {

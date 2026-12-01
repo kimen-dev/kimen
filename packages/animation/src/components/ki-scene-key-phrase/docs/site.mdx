@@ -9,17 +9,25 @@ What is the one idea to remember? A sentence written at the pace of the voice, w
 
 One line for the phrase, one for its emphasized word, and one to close with the source or context. The keyword is a zero-based position among words in the scene locale.
 
+Pass the required scene spec as a JSON string through the `spec` property or a `script type="application/json"` child. It contains `type: "key-phrase"`, the `data` fields below, and a `say` array with one caption per beat. Every data field is required except `source`.
+
 | Field | Content |
 | --- | --- |
 | `phrase` | The sentence |
 | `keyword` | Position of the key word, from 0 |
 | `source` | Source or context line |
-| `data` | the sample | The scene's fields (table above). |
-| `locale` | the closest `lang` | Formats numbers and percentages. |
+
+
+| Property | Default | Behavior |
+| --- | --- | --- |
+| `locale` | the closest `lang` | Selects the scene locale. |
 | `autoplay` | on | Plays when the scene is on screen. |
 | `loop` | on | Starts again after `--ki-scene-hold`. |
 | `controls` | on | Play, previous, steps, next and timeline. |
 | `motion` | `auto` | `auto` follows `prefers-reduced-motion`; `reduced` shows the end of each step. |
+
+| Event | When it fires |
+| --- | --- |
 | `ki-step` | A new step starts (cue the voice or the next shot). |
 | `ki-end` | The last step has held for `--ki-scene-hold`. |
 

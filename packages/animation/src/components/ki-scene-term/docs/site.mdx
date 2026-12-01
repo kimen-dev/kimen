@@ -9,6 +9,8 @@ What does this word mean? A term, its plain definition, examples of it and a pic
 
 Supply two definition lines and two to six examples with one point label per example, in the same order. The first two points form the near pair. Supply four narration lines.
 
+Pass the required scene spec as a JSON string through the `spec` property or a `script type="application/json"` child. It contains `type: "term"`, the `data` fields below, and a `say` array with one caption per beat. Every data field is required except `note`.
+
 | Field | Content |
 | --- | --- |
 | `term` | The term |
@@ -17,12 +19,18 @@ Supply two definition lines and two to six examples with one point label per exa
 | `points[]` | Labels of the examples in the picture |
 | `near` | Label of the closeness |
 | `note` | Source or "sample data" line, bottom right |
-| `data` | the sample | The scene's fields (table above). |
-| `locale` | the closest `lang` | Formats numbers and percentages. |
+
+
+| Property | Default | Behavior |
+| --- | --- | --- |
+| `locale` | the closest `lang` | Selects the scene locale. |
 | `autoplay` | on | Plays when the scene is on screen. |
 | `loop` | on | Starts again after `--ki-scene-hold`. |
 | `controls` | on | Play, previous, steps, next and timeline. |
 | `motion` | `auto` | `auto` follows `prefers-reduced-motion`; `reduced` shows the end of each step. |
+
+| Event | When it fires |
+| --- | --- |
 | `ki-step` | A new step starts (cue the voice or the next shot). |
 | `ki-end` | The last step has held for `--ki-scene-hold`. |
 

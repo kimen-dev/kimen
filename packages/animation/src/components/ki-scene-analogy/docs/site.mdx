@@ -9,6 +9,8 @@ What is it like? A new concept mapped, part by part, onto something everyday. Ch
 
 Supply two to six pairs and an introduction. Give each pair its own narration line through five pairs. With six pairs, narrate the final two together in the last line.
 
+Pass the required scene spec as a JSON string through the `spec` property or a `script type="application/json"` child. It contains `type: "analogy"`, the `data` fields below, and a `say` array with one caption per beat. Every data field is required except `pairs[].note`.
+
 | Field | Content |
 | --- | --- |
 | `left` | Header of the concept side |
@@ -16,12 +18,18 @@ Supply two to six pairs and an introduction. Give each pair its own narration li
 | `pairs[].concept` | The concept part |
 | `pairs[].everyday` | Its everyday match |
 | `pairs[].note` | Why they match |
-| `data` | the sample | The scene's fields (table above). |
-| `locale` | the closest `lang` | Formats numbers and percentages. |
+
+
+| Property | Default | Behavior |
+| --- | --- | --- |
+| `locale` | the closest `lang` | Selects the scene locale. |
 | `autoplay` | on | Plays when the scene is on screen. |
 | `loop` | on | Starts again after `--ki-scene-hold`. |
 | `controls` | on | Play, previous, steps, next and timeline. |
 | `motion` | `auto` | `auto` follows `prefers-reduced-motion`; `reduced` shows the end of each step. |
+
+| Event | When it fires |
+| --- | --- |
 | `ki-step` | A new step starts (cue the voice or the next shot). |
 | `ki-end` | The last step has held for `--ki-scene-hold`. |
 

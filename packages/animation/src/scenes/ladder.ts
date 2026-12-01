@@ -140,7 +140,7 @@ export const definition: SceneDefinition<LadderData> = {
       y: 140,
       text: data.rule,
       size: 14,
-      width: 400,
+      width: 198,
       height: 25,
       align: 'right',
       fit: 'shrink',
