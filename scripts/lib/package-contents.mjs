@@ -61,8 +61,10 @@ export const packageContentRules = Object.freeze({
     mapsEveryModule: false,
     unmappedModules: Object.freeze([]),
     assets: Object.freeze(['generated/custom-elements.json']),
-    // Shared engine, player and package overhead. Scene allowances are added at verification.
-    budget: Object.freeze({ packed: 185_000, unpacked: 700_000 }),
+    // Release candidate run 46758912266: the versioned foundation packs to 193,697 B
+    // and unpacks to 773,339 B. After the Process allowance (10,000 / 67,000 B),
+    // the base leaves 3,303 / 3,661 B of packed / unpacked headroom.
+    budget: Object.freeze({ packed: 187_000, unpacked: 710_000 }),
   }),
   '@kimen/mcp-server': Object.freeze({
     mapsEveryModule: false,
