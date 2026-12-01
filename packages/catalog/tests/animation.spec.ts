@@ -1,0 +1,63 @@
+// @spec:264-kimen-animation-foundation
+import { expect, it } from 'vitest';
+
+import { animationCatalog, sceneCatalog, validateSceneSpec } from '../src/animation.js';
+import { catalogData, createLiveSurface, validateUiSpec } from '../src/index.js';
+
+const valid = {
+  type: 'process',
+  data: { items: [{ label: 'Code' }, { label: 'Build' }] },
+  say: ['Code is ready', 'The code gets built', 'Done'],
+};
+const invalid = { ...valid, data: { color: 'red', items: [{ label: 7 }] }, say: ['Only one'] };
+const scene = (spec: unknown) => ({
+  component: 'ki-scene-process',
+  id: 'scene',
+  props: { spec: JSON.stringify(spec) },
+});
+const tree = (spec: unknown) => ({
+  version: 1,
+  root: {
+    component: 'ki-card',
+    id: 'card',
+    slots: { '': [scene(spec)] },
+  },
+});
+
+it('S12 exposes a separate catalog and projects every independent issue', () => {
+  expect(Object.hasOwn(catalogData.components, 'ki-scene-process')).toBe(false);
+  expect(sceneCatalog['process']?.schema).toMatchObject({
+    properties: { type: { const: 'process' } },
+  });
+  expect(validateSceneSpec(valid)).toEqual({ ok: true, errors: [] });
+  expect(validateSceneSpec(invalid)).toMatchObject({
+    ok: false,
+    errors: [
+      'data.color is not a field of process',
+      'data.items needs 2 to 6 items (got 1)',
+      'data.items[0].label must be text',
+      'say needs 3 lines, one per step (got 1)',
+    ],
+  });
+});
+
+it('S16 scopes nested issues to the card and preserves the mounted process', () => {
+  const validated = validateUiSpec(tree(invalid), { catalog: animationCatalog });
+  expect(validated.issues.map(({ path }) => path)).toEqual([
+    'root.slots.[0].props.spec.data.color',
+    'root.slots.[0].props.spec.data.items',
+    'root.slots.[0].props.spec.data.items[0].label',
+    'root.slots.[0].props.spec.say',
+  ]);
+  const surface = document.createElement('main');
+  const live = createLiveSurface({ catalog: animationCatalog, surface });
+  expect(live.apply({ ops: [{ op: 'insert', node: tree(valid).root }] }).ok).toBe(true);
+  const mounted = surface.querySelector('ki-scene-process');
+  expect(mounted).not.toBeNull();
+  const changed = live.apply({
+    ops: [{ op: 'set', id: 'scene', props: { spec: JSON.stringify(invalid) } }],
+  });
+  expect(changed.ok).toBe(false);
+  expect(surface.querySelector('ki-scene-process')).toBe(mounted);
+  expect(mounted?.getAttribute('spec')).toBe(JSON.stringify(valid));
+});

@@ -21,6 +21,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./animation": {
+      "types": "./dist/animation.d.ts",
+      "import": "./dist/animation.js"
     }
   },
   "scripts": {
@@ -51,7 +55,8 @@
           "^build",
           {
             "projects": [
-              "@kimen/elements"
+              "@kimen/elements",
+              "@kimen/animation"
             ],
             "target": "build"
           }
@@ -66,7 +71,10 @@
           "{workspaceRoot}/packages/elements/src/components/ki-chart/chart-contract.ts",
           "{workspaceRoot}/packages/elements/package.json",
           "{workspaceRoot}/scripts/lib/generated-source-maps.mjs",
-          "{workspaceRoot}/scripts/lib/package-contents.mjs"
+          "{workspaceRoot}/scripts/lib/package-contents.mjs",
+          "{workspaceRoot}/packages/animation/generated/custom-elements.json",
+          "{workspaceRoot}/packages/animation/generated/scene-descriptors.json",
+          "{workspaceRoot}/packages/animation/src/contracts/**/*.ts"
         ],
         "outputs": [
           "{projectRoot}/dist",

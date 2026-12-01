@@ -97,6 +97,7 @@ export {
   type Catalog,
   type CatalogEntry,
   type CatalogPropConstraint,
+  type CatalogSceneConstraint,
   COLLECT_MAX_ENTRIES,
   NODE_ID_GRAMMAR,
   type UiSpec,

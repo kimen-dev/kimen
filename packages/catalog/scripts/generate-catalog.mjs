@@ -24,7 +24,7 @@
 // two-space indent and one trailing newline; no timestamps, no absolute
 // paths, no machine state. Byte-identical output from any checkout location
 // follows by construction — nothing here reads the environment.
-import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, realpathSync, writeFileSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -627,6 +627,65 @@ if (
       'utf8',
     );
   }
+  const animationRoot = join(repoRoot, 'packages/animation/generated');
+  const scenes = JSON.parse(
+    readFileSync(join(animationRoot, 'scene-descriptors.json'), 'utf8'),
+  ).filter(({ optIn }) => optIn);
+  const sceneManifest = JSON.parse(
+    readFileSync(join(animationRoot, 'custom-elements.json'), 'utf8'),
+  );
+  const animation = deriveCatalog(sceneManifest, {
+    elementsVersion: options.elementsVersion,
+    catalogTags: new Set(scenes.map(({ tag }) => tag)),
+    primitives: [],
+  });
+  const sceneOutput = join(outputDir, 'scenes');
+  mkdirSync(sceneOutput, { recursive: true });
+  for (const file of readdirSync(sceneOutput)) {
+    if (/^[a-z][a-z0-9-]*\.(?:ts|schema\.json)$/u.test(file)) rmSync(join(sceneOutput, file));
+  }
+  for (const source of ['scene-definition', 'scene-validation']) {
+    const path = `packages/animation/src/contracts/${source}.ts`;
+    writeFileSync(
+      join(sceneOutput, `${source}.ts`),
+      `// GENERATED from ${path}.\n${readFileSync(join(repoRoot, path), 'utf8')}`,
+      'utf8',
+    );
+  }
+  for (const { tag, descriptor, schema } of scenes) {
+    const entry = animation.components[tag];
+    if (!entry?.props.spec?.required || tag !== `ki-scene-${descriptor.id}`) {
+      throw new Error(`Invalid generated catalog scene ${tag}`);
+    }
+    const header = '// GENERATED from the Animation custom elements and scene descriptor.\n';
+    writeFileSync(
+      join(sceneOutput, `${descriptor.id}.ts`),
+      header +
+        [
+          "import type { CatalogEntry } from '../../validate.js';",
+          "import type { SceneDescriptor } from './scene-definition.js';",
+          `export const entry: CatalogEntry = ${JSON.stringify(entry, null, 2)};`,
+          `export const descriptor: SceneDescriptor = ${JSON.stringify(descriptor, null, 2)};`,
+          `export const schema: Readonly<Record<string, unknown>> = ${JSON.stringify(schema, null, 2)};`,
+          '',
+        ].join('\n'),
+      'utf8',
+    );
+    writeFileSync(
+      join(sceneOutput, `${descriptor.id}.schema.json`),
+      `${JSON.stringify(schema, null, 2)}\n`,
+      'utf8',
+    );
+  }
+  writeFileSync(
+    join(sceneOutput, 'index.ts'),
+    '// GENERATED from the sorted Animation scene descriptors.\n' +
+      scenes
+        .map(({ descriptor }, i) => `import * as scene${i} from './${descriptor.id}.js';`)
+        .join('\n') +
+      `\nexport const scenes = [${scenes.map((_, i) => `scene${i}`).join(', ')}] as const;\n`,
+    'utf8',
+  );
   process.stdout.write(
     `catalog: generated src/generated/{catalog,catalog-structure,catalog-guidance}.ts (schema ${CATALOG_SCHEMA_VERSION})\n`,
   );
