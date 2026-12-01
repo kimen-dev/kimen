@@ -184,3 +184,14 @@ it('S5 groups explainer storyboard frames in scene order with localized image la
   await host.seek(8);
   expect(stages(host).map((svg) => svg.innerHTML)).toEqual(before);
 });
+
+it('S4 lets an explicit locale override the piece locale even when it matches the inherited language', async () => {
+  const host = create({ ...piece, locale: 'ar-EG' });
+  host.lang = 'en';
+  await mount(host);
+  const position = () => host.shadowRoot?.querySelector('[part="scene-position"]')?.textContent;
+  const arabic = new Intl.NumberFormat('ar-EG');
+  expect(position()).toBe(`Scene ${arabic.format(1)} of ${arabic.format(2)}`);
+  host.locale = 'en';
+  await changed(() => position() === 'Scene 1 of 2');
+});

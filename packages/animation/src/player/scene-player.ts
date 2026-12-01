@@ -113,6 +113,7 @@ export class ScenePlayer<Data> {
   #storyDirty = true;
   #lastScene = -1;
   #requestedLocale = '';
+  #localeInput: string | undefined;
   #pending: { ready?: Promise<void> } | undefined;
   #initialCue = false;
   #script: MutationObserver | undefined;
@@ -291,7 +292,10 @@ export class ScenePlayer<Data> {
     if (this.#specDirty || requestedLocale !== this.#requestedLocale) {
       const raw = readSpec(this.host, this.#props.spec);
       const replace = !this.#inputReady || raw !== this.#parsed;
-      const localeChanged = this.#requestedLocale !== requestedLocale;
+      const localeChanged =
+        this.#requestedLocale !== requestedLocale ||
+        (typeof this.#source === 'function' && this.#props.locale !== this.#localeInput);
+      this.#localeInput = this.#props.locale;
       this.#inputReady = true;
       this.#parsed = raw;
       this.#specDirty = false;
@@ -335,8 +339,7 @@ export class ScenePlayer<Data> {
         this.#clearView();
         this.#root.replaceChildren();
       }
-      const locale = (preferred?: string) =>
-        sceneLocale(this.host, this.#props.locale ?? preferred);
+      const locale = (preferred?: string) => sceneLocale(this.host, this.#props.locale, preferred);
       const apply = (input: PreparedInput<Data>) => {
         if (this.#pending !== pending) return;
         this.#pending = undefined;

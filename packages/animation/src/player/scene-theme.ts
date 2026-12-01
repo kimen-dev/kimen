@@ -47,9 +47,14 @@ export function watchSceneTheme(host: HTMLElement, refresh: () => void): () => v
   };
 }
 
-export function sceneLocale(host: HTMLElement, requested: string | undefined): string {
+export function sceneLocale(
+  host: HTMLElement,
+  requested: string | undefined,
+  pieceLocale?: string,
+): string {
   const candidates = [
     requested,
+    pieceLocale,
     ...Array.from(ancestors(host), (element) => element.getAttribute('lang')),
     'en',
   ];
