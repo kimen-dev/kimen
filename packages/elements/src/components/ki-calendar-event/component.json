@@ -6,5 +6,6 @@
     "hoverWitness": false
   },
   "catalog": true,
+  "visual": { "coveredBy": "ki-calendar" },
   "tokenNamespace": "calendar"
 }

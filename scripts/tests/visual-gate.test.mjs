@@ -33,15 +33,6 @@ const VISUAL_SPEC = /^ki-[a-z0-9-]+\.visual(?:\.dark)?\.browser\.spec\.ts$/u;
 const ENGINES = RELEASE_BROWSER_ENGINES;
 const DISARMED_NOTICE = 'visual gate DISARMED — bootstrap pending, see README';
 
-// These children provide data to the visible component's gallery.
-const PARENT_GALLERIES = new Map([
-  ['ki-calendar-event', 'ki-calendar'],
-  ['ki-command', 'ki-command-palette'],
-  ['ki-lightbox-item', 'ki-lightbox'],
-  ['ki-notification', 'ki-notification-center'],
-  ['ki-tour-step', 'ki-tour'],
-]);
-
 const specsFor = (tag) => [`${tag}.visual.browser.spec.ts`, `${tag}.visual.dark.browser.spec.ts`];
 
 function parseArmedMarker(content) {
@@ -188,14 +179,26 @@ test('every visible component has a light and dark visual spec', async () => {
   ]);
   const specs = new Set(specFiles);
   const missing = components
-    .filter(({ tag }) => !PARENT_GALLERIES.has(tag))
+    .filter(({ metadata }) => metadata.visual?.coveredBy === undefined)
     .flatMap(({ tag }) => specsFor(tag).filter((spec) => !specs.has(spec)));
   assert.deepEqual(missing, [], `missing visual specs:\n${missing.join('\n')}`);
 });
 
 test('data-only children appear in their parent gallery and have no standalone visual spec', async () => {
-  const specs = new Set(await visualSpecFiles());
-  for (const [child, parent] of PARENT_GALLERIES) {
+  const [components, specFiles] = await Promise.all([
+    discoverComponents({ workspaceRoot: repositoryRoot }),
+    visualSpecFiles(),
+  ]);
+  const visible = new Set(
+    components
+      .filter(({ metadata }) => metadata.visual?.coveredBy === undefined)
+      .map(({ tag }) => tag),
+  );
+  const specs = new Set(specFiles);
+  for (const { tag: child, metadata } of components) {
+    const parent = metadata.visual?.coveredBy;
+    if (parent === undefined) continue;
+    assert.ok(visible.has(parent), `${child} must name a visible gallery owner`);
     const gallery = await readFile(join(componentsDirectory, parent, 'gallery.ts'), 'utf8');
     assert.match(gallery, new RegExp(`<${child}[\\s>]`, 'u'));
     for (const spec of specsFor(parent)) assert.ok(specs.has(spec), `missing ${spec}`);
