@@ -42,7 +42,12 @@
       "stencil": false
     },
     "packages/mcp-server": {
-      "entry": ["src/main.ts", "scripts/build.mjs", "*.config.{ts,mjs}"],
+      "entry": [
+        "src/main.ts",
+        "src/animation/page/custom-worker.ts",
+        "scripts/build.mjs",
+        "*.config.{ts,mjs}"
+      ],
       "project": ["**/*.{ts,mjs}", "!**/*.d.ts"],
       "stencil": false
     },
