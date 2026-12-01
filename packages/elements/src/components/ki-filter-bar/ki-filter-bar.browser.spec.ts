@@ -221,6 +221,15 @@ it.each([true, false])(
   },
 );
 
+it('S10 applies a JSON value set before the filter bar is connected', async () => {
+  const bar = document.createElement('ki-filter-bar');
+  bar.setAttribute('value', '{"search":"logs"}');
+  fixture.append(bar);
+
+  await expect.element(search()).toHaveValue('logs');
+  expect(bar.value).toEqual({ search: 'logs', timeRange: '' });
+});
+
 it('S10 exposes the same normalized snapshot through the property, control and event', async () => {
   const { bar, lastValue, changed } = mount();
   await expect.element(search()).toBeVisible();

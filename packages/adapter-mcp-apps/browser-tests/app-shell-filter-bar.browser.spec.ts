@@ -68,6 +68,9 @@ it('dispatches the live shell and filter states after operating the real compone
   ).toBe(true);
 
   const ui = page.frameLocator(page.getByTitle(FRAME_TITLE));
+  await expect
+    .element(ui.getByRole('searchbox', { name: 'Search', exact: true }))
+    .toHaveValue('logs');
   await ui.getByRole('button', { name: 'Collapse sidebar' }).click();
   await ui.getByRole('button', { name: 'Status', exact: true }).click();
   await ui.getByRole('menuitemradio', { name: 'Failed', exact: true }).click();

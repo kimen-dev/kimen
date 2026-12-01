@@ -173,7 +173,8 @@ export class KiFilterBar {
     }
   }
 
-  @Watch('valueJson')
+  // The guarded renderer writes attributes before connecting the element.
+  @Watch('valueJson', { immediate: true })
   protected readValueAttribute(value: string | undefined): void {
     this.authoredValue = value;
   }
