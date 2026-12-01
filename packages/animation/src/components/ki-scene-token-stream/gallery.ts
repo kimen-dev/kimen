@@ -3,10 +3,10 @@ export const example = {
   type: 'token-stream' as const,
   data: {
     prompt: 'The sky is',
-    picked: ['blue', '.'],
+    picked: [' blue', '.'],
     first: [
       {
-        token: 'blue',
+        token: ' blue',
         p: '62%',
       },
       {

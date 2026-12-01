@@ -44,3 +44,27 @@ it('shows supplied variable names when snapshots are omitted', () => {
   expect(part('vt').textContent).toBe(vars[0]);
   expect(part('vp').style['opacity']).toBe('1');
 });
+
+it('S7 shows only complete authored snapshots even when the cursor jumps or revisits a line', () => {
+  const snapshots = [
+    { line: 0, values: ['0', 'ready'] },
+    { line: 4, values: ['5', 'printed'] },
+    { line: 4, values: ['15', 'again'] },
+    { line: 1, values: ['35', 'loop'] },
+  ];
+  const { stage, part } = paintScene(definition, { ...example.data, snapshots });
+  const held = [0.8, 2.2, 4.9, 6.9];
+  held.forEach((time, step) => {
+    stage.render(time);
+    expect(part('cur').getAttribute('transform')).toBe(
+      `translate(0 ${String((snapshots[step]?.line ?? 0) * 36)})`,
+    );
+    for (const [index, snapshot] of snapshots.entries()) {
+      snapshot.values.forEach((value, variable) => {
+        const cell = part(`v${String(variable)}s${String(index)}`);
+        expect(cell.textContent).toBe(value);
+        expect(cell.style['opacity']).toBe(index === step ? '1' : '0');
+      });
+    }
+  });
+});

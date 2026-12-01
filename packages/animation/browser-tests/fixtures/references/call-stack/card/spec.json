@@ -3,8 +3,8 @@
   "data": {
     "code": [
       "function factorial(n) {",
-      "if (n === 1) return 1",
-      "return n * factorial(n - 1)",
+      "  if (n === 1) return 1",
+      "  return n * factorial(n - 1)",
       "}"
     ],
     "frames": ["main()", "factorial(3)", "factorial(2)", "factorial(1)"],

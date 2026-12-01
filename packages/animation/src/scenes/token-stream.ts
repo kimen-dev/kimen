@@ -102,12 +102,14 @@ export const definition: SceneDefinition<TokenStreamData> = {
     },
   },
   build(stage, data) {
-    const phrase = [data.prompt, ...data.picked.map(visibleToken)];
+    const phrase = [data.prompt, ...data.picked];
+    const rtl = stage.direction === 'rtl';
     const phraseStyle = {
       family: 'display',
       size: 34,
       weight: 500,
-      anchor: 'start',
+      anchor: rtl ? 'end' : 'start',
+      preserveSpace: true,
       hidden: true,
     } as const;
     const nativeWidths = phrase.map((text) =>
@@ -116,7 +118,7 @@ export const definition: SceneDefinition<TokenStreamData> = {
     const total = nativeWidths.reduce((sum, width) => sum + width, 0);
     const available = 540;
     const reserved = 24;
-    let x = 60;
+    let x = rtl ? 580 : 60;
     const places = phrase.map((text, index) => {
       const id = index === 0 ? 'pr' : `w${String(index)}`;
       const natural = nativeWidths[index] ?? 0;
@@ -127,12 +129,11 @@ export const definition: SceneDefinition<TokenStreamData> = {
               natural,
               reserved + (natural / total) * (available - reserved * phrase.length),
             );
-      const left = x;
-      stage.text({ id, x, y: 90, text, width: width + 0.01, ...phraseStyle });
-      x +=
-        stage.textWidth(text, { ...phraseStyle, width: width + 0.01 }) +
-        (index === 0 ? 9 : /^[.,;:!?]/u.test(data.picked[1]) ? 1 : 9);
-      return left;
+      const position = x;
+      const fit = { ...phraseStyle, width: width + 0.01 };
+      stage.text({ ...fit, id, x, y: 90, text });
+      x += (rtl ? -1 : 1) * stage.textWidth(text, fit);
+      return position;
     });
 
     stage.text({
@@ -171,6 +172,7 @@ export const definition: SceneDefinition<TokenStreamData> = {
       size: 16,
       weight: 500,
       width: 110,
+      preserveSpace: true,
       hidden: true,
     } as const;
     const chart = (
@@ -225,7 +227,7 @@ export const definition: SceneDefinition<TokenStreamData> = {
 
         if (index === selected) {
           stage.highlight(choiceTime, [bar, label], { duration: 0.25 });
-          const takeoff = 150 - stage.textWidth(text, rowText);
+          const takeoff = rtl ? 150 : 150 - stage.textWidth(text, rowText);
           stage.move(0, word, { x: takeoff - wordX, y: y + 6 - 90, duration: 0 });
           stage.resize(0, word, 0.5, { duration: 0 });
           stage.exit(detachTime, label, { duration: 0.15 });

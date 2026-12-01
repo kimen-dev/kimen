@@ -40,3 +40,47 @@ it('S15 reports code count, return count and narration count together', () => {
     'caption-count',
   ]);
 });
+
+it.each([2, 4, 6])('S16 keeps delivered values readable at depth %i', (depth) => {
+  const frames = Array.from({ length: depth }, (_, i) => `frame ${String(i)}`);
+  const returns = frames
+    .slice(1)
+    .reverse()
+    .map((frame) => `from ${frame}`);
+  const { stage, part } = paintScene(definition, { ...example.data, frames, returns });
+  for (const [time, delivered] of [
+    [4.199, 0],
+    [5.999, 1],
+    [9, depth - 1],
+  ] as const) {
+    stage.render(time);
+    returns.forEach((value, index) => {
+      const row = part(`r${String(index)}`);
+      expect(row.textContent).toBe(value);
+      expect(row.style['opacity']).toBe(index < delivered ? '1' : '0');
+    });
+  }
+});
+
+it('S13 sends each distinct return to the next frame before popping its caller', () => {
+  const { stage, part } = paintScene(definition, example.data);
+  const position = (id: string) =>
+    Number(/ ([\d.]+)\)$/u.exec(part(id).getAttribute('transform') ?? '')?.[1]);
+  const top = example.data.frames.length - 1;
+  for (const [index, time] of [4.8, 6.1, 7.3].entries()) {
+    const depth = top - index;
+    const token = `k${String(depth)}`;
+    const frame = `f${String(depth)}`;
+    const receiver = `f${String(depth - 1)}`;
+    stage.render(time + 0.1);
+    const from = position(token);
+    expect(part(token).textContent).toBe(example.data.returns[index]);
+    stage.render(time + 0.4);
+    expect(position(token)).toBeGreaterThan(from);
+    expect(part(frame).style['opacity']).toBe('1');
+    expect(part(receiver).style['opacity']).toBe('1');
+    stage.render(time + 1.15);
+    expect(part(frame).style['opacity']).toBe('0');
+    expect(part(receiver).style['opacity']).toBe('1');
+  }
+});

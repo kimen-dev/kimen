@@ -24,3 +24,13 @@ it.each([2, 5, 6])('S2 fits and moves original and new fragments at count %i', (
   stage.render(8.6);
   expect(part('tb').children[0]?.style['fill']).toBe('var(--_scene-accent-soft)');
 });
+
+it('S2 keeps the moving number intact with a wider monospace face', () => {
+  const { stage, part } = paintScene(definition, example.data, {
+    measureText: (text, size) => ({ width: text.length * size * 0.65, lineHeight: size * 1.1 }),
+  });
+  for (const time of [2.399, 4.399, 6.399, 8.6]) {
+    stage.render(time);
+    expect(part('c').children.find((node) => node.localName === 'text')?.textContent).toBe('1.21');
+  }
+});

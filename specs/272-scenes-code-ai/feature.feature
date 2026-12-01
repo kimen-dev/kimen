@@ -104,6 +104,7 @@ Feature: Code and AI scenes narrate authored examples
     Given a viewer who requests reduced motion
     When the viewer visits the steps
     Then the stage has the scene name and shows each step end
+    And delivered return values remain visible
     And the current narration is announced politely
 
   # S17

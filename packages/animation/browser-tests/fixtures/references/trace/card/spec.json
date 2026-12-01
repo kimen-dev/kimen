@@ -4,14 +4,32 @@
     "code": [
       "let total = 0",
       "for (const p of [5, 10, 20]) {",
-      "total += p",
+      "  total += p",
       "}",
       "console.log(total)"
     ],
     "varsTitle": "Variables",
     "vars": ["total", "p"],
     "outTitle": "Output",
-    "output": "35"
+    "output": "35",
+    "snapshots": [
+      {
+        "line": 0,
+        "values": ["0", ""]
+      },
+      {
+        "line": 2,
+        "values": ["5", "5"]
+      },
+      {
+        "line": 2,
+        "values": ["15", "10"]
+      },
+      {
+        "line": 2,
+        "values": ["35", "20"]
+      }
+    ]
   },
   "say": [
     "It starts: total is 0.",

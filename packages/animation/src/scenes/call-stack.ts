@@ -42,6 +42,7 @@ export const definition: SceneDefinition<CallStackData> = {
       { pattern: 'res' },
       { pattern: 'c{i}', list: 'code' },
       { pattern: 'f{i}', list: 'frames' },
+      { pattern: 'r{i}', list: 'returns' },
       ...[1, 2, 3, 4, 5].flatMap((depth) => [
         { pattern: `p${String(depth)}` },
         { pattern: `k${String(depth)}` },
@@ -66,7 +67,15 @@ export const definition: SceneDefinition<CallStackData> = {
     const y = (index: number) => 310 - (index + 1) * frameGap;
     const frameId = (index: number) => `f${String(index)}`;
     const codeGap = Math.min(32, 96 / (data.code.length - 1));
-    stage.box({ id: 'code', x: 20, y: 60, width: 300, height: 160, fill: 'node-muted' });
+    stage.box({
+      id: 'code',
+      x: 20,
+      y: 60,
+      width: 300,
+      height: 160,
+      radius: 12,
+      fill: 'node-muted',
+    });
     data.code.forEach((code, index) => {
       const indent = Math.min(4, code.length - code.trimStart().length) * 8;
       stage.text({
@@ -142,6 +151,19 @@ export const definition: SceneDefinition<CallStackData> = {
       stage.token({ id, label });
       stage.travel(t, id, path, { duration: index === 0 ? 0.7 : travel, fade: true });
       const exit = t + (index === 0 ? 0.7 : travel);
+      const receipt = `r${String(index)}`;
+      stage.text({
+        id: receipt,
+        text: label,
+        x: 36,
+        y: 242 + index * 20,
+        width: 268,
+        family: 'mono',
+        size: 13,
+        anchor: 'start',
+        hidden: true,
+      });
+      stage.appear(exit, receipt, { rise: 0, duration: 0 });
       stage.move(exit, frameId(depth), { x: 0, y: -16, duration: index === 0 ? 0.4 : pop });
       stage.exit(exit, frameId(depth), { duration: index === 0 ? 0.4 : pop });
     });

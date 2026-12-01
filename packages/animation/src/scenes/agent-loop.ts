@@ -71,6 +71,7 @@ export const definition: SceneDefinition<AgentLoopData> = {
       y: 30,
       width: 290,
       height: 42,
+      radius: 16,
       label: data.ask,
       size: 13.5,
       weight: 500,
@@ -99,14 +100,14 @@ export const definition: SceneDefinition<AgentLoopData> = {
     stage.box({ ...payload, id: 'call', y: 112, label: data.call, size: 13 });
     stage.text({ ...title, id: 'rl', y: 182, text: data.resultTitle });
     stage.box({ ...payload, id: 'res', y: 190, label: data.result, size: 12 });
-    stage.box({ id: 'ans', x: 40, y: 254, width: 310, height: 42, hidden: true });
+    stage.box({ id: 'ans', x: 40, y: 254, width: 310, height: 42, radius: 16, hidden: true });
     stage.text({
       id: 'anst',
       x: 58,
       y: 280,
       width: 274,
       size: 13.5,
-      weight: 600,
+      weight: 500,
       text: data.answer,
       anchor: 'start',
       words: true,

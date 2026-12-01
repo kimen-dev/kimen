@@ -2,10 +2,10 @@
   "type": "token-stream",
   "data": {
     "prompt": "The sky is",
-    "picked": ["blue", "."],
+    "picked": [" blue", "."],
     "first": [
       {
-        "token": "blue",
+        "token": " blue",
         "p": "62%"
       },
       {

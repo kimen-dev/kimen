@@ -74,10 +74,11 @@ export const definition: SceneDefinition<CodeMorphData> = {
     const sample = data.tokens.length === 5 && data.added.length === 3;
     const tokenIds = originals.slice(0, data.tokens.length);
     const addedIds = additions.slice(0, data.added.length);
+    const font = { family: 'mono', size: 18, weight: 600 } as const;
+    const advance = sample ? stage.textWidth('M', { ...font, width: 100 }) : 0;
     const textStyle = {
-      family: 'mono',
-      size: 18,
-      weight: 600,
+      ...font,
+      size: advance > 10.8 ? (font.size * 10.8) / advance : font.size,
       anchor: 'start',
       hidden: true,
     } as const;
@@ -103,6 +104,7 @@ export const definition: SceneDefinition<CodeMorphData> = {
       y: 72,
       width: 560,
       height: 176,
+      radius: 12,
       fill: 'node-muted',
       hidden: true,
     });
@@ -113,7 +115,7 @@ export const definition: SceneDefinition<CodeMorphData> = {
         id,
         text: data.tokens[index] ?? '',
         ...from,
-        width: Math.min(from.width, to.width),
+        width: Math.min(from.width, to.width) + 0.01,
         ...textStyle,
       });
       stage.move(2.5 + index * 0.05, id, {
@@ -124,7 +126,13 @@ export const definition: SceneDefinition<CodeMorphData> = {
     });
     addedIds.forEach((id, index) => {
       const position = (sample ? sampleAdded[index] : undefined) ?? grid(index, 101);
-      stage.text({ id, text: data.added[index] ?? '', ...position, ...textStyle });
+      stage.text({
+        id,
+        text: data.added[index] ?? '',
+        ...position,
+        width: position.width + 0.01,
+        ...textStyle,
+      });
     });
     const moved = tokenIds[Math.min(2, tokenIds.length - 1)] ?? 'a';
     const inserted = sample ? ['n1', 'n3'] : addedIds;

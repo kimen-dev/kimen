@@ -19,7 +19,7 @@ it.each([2, 4, 6])('S26 measures %i candidate rows and moves the authored picks'
       : first.map(({ token, p }) => ({ token: token === 'blue' ? '.' : token, p }));
   const { stage, part } = paintScene(definition, {
     ...example.data,
-    picked: ['blue', '.'],
+    picked: count === 4 ? [' blue', '.'] : ['blue', '.'],
     first,
     second,
   });
@@ -36,3 +36,39 @@ it.each([2, 4, 6])('S26 measures %i candidate rows and moves the authored picks'
   expect(part('w2').style['opacity']).toBe('1');
   expect(part('w2').getAttribute('transform')).toBe('translate(0 0)');
 });
+
+it.each(['ltr', 'rtl'] as const)(
+  'S25 appends authored fragments in %s without synthetic spaces',
+  (direction) => {
+    const { stage, part } = paintScene(
+      definition,
+      {
+        ...example.data,
+        prompt: 'un',
+        picked: ['believable', '  !'],
+        first: [
+          { token: 'believable', p: '50%' },
+          { token: ' ', p: '20%' },
+        ],
+        second: [
+          { token: '  !', p: '50%' },
+          { token: '.', p: '20%' },
+        ],
+      },
+      {
+        direction,
+        measureText: (text) => ({ width: text.length * 10, lineHeight: 20 }),
+      },
+    );
+    stage.render(8.6);
+    const rows = ['pr', 'w1', 'w2'].map((id) =>
+      part(id).children.find((row) => row.localName === 'text'),
+    );
+    expect(rows.map((row) => row?.textContent)).toEqual(['un', 'believable', '  !']);
+    expect(rows.map((row) => Number(row?.getAttribute('x')))).toEqual(
+      direction === 'ltr' ? [60, 80, 180] : [580, 560, 460],
+    );
+    expect(rows[2]?.style['whiteSpace']).toBe('pre');
+    expect(part('al1').textContent).toBe('␣');
+  },
+);

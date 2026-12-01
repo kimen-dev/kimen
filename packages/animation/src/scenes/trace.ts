@@ -100,8 +100,16 @@ export const definition: SceneDefinition<TraceData> = {
     const lineY = (index: number) => 82 + index * codeGap;
     const variableY = (index: number) => 104 + index * varGap;
     const outputY = variableY(data.vars.length - 1) + 38;
-    stage.box({ id: 'code', x: 24, y: 42, width: 344, height: 214, fill: 'node-muted' });
-    stage.box({ id: 'cur', x: 32, y: 61, width: 328, height: 30, hidden: true });
+    stage.box({
+      id: 'code',
+      x: 24,
+      y: 42,
+      width: 344,
+      height: 214,
+      radius: 12,
+      fill: 'node-muted',
+    });
+    stage.box({ id: 'cur', x: 32, y: 61, width: 328, height: 30, radius: 6, hidden: true });
     data.code.forEach((code, index) => {
       const suffix = String(index);
       const y = lineY(index);
@@ -130,12 +138,13 @@ export const definition: SceneDefinition<TraceData> = {
         anchor: 'start',
       });
     });
-    stage.box({ id: 'vars', x: 388, y: 42, width: 228, height: outputY - 58 });
+    stage.box({ id: 'vars', x: 388, y: 42, width: 228, height: outputY - 58, radius: 12 });
     stage.box({
       id: 'outb',
       x: 388,
       y: outputY,
       width: 228,
+      radius: 12,
       height: 62 + Math.min(16, 280 - outputY),
     });
     const panelTitle = {
@@ -147,7 +156,7 @@ export const definition: SceneDefinition<TraceData> = {
       anchor: 'start',
     } as const;
     stage.text({ ...panelTitle, id: 'vh', y: 68, text: data.varsTitle });
-    stage.text({ ...panelTitle, id: 'oh', y: outputY + 25, text: data.outTitle });
+    stage.text({ ...panelTitle, id: 'oh', y: outputY + 26, text: data.outTitle });
     stage.text({
       id: 'out',
       x: 404,
@@ -177,7 +186,7 @@ export const definition: SceneDefinition<TraceData> = {
         hidden: true,
       });
       const firstCue = schedule.steps[Math.max(0, firstValue)]?.[0] ?? 0;
-      stage.appear(firstCue + 0.5, id, { rise: 0 });
+      stage.appear(firstCue + (firstValue > 0 ? 0.1 : 0.2), id, { duration: 0, rise: 0 });
     });
 
     stage.appear(0.2, 'cur', { rise: 0 });
@@ -187,14 +196,12 @@ export const definition: SceneDefinition<TraceData> = {
     schedule.steps.slice(0, -1).forEach(([time], step) => {
       const snapshot = data.snapshots?.[step];
       const line = snapshot?.line ?? Math.min(step, data.code.length - 1);
-      const hasPass = step > 0 && line > 0;
-      if (hasPass) moveCursor(time + 0.1, line - 1);
-      moveCursor(time + (hasPass ? 1 : 0.1), line);
+      const cue = time + (step === 0 ? 0.2 : 0.1);
+      if (snapshot) stage.move(cue, 'cur', { x: 0, y: lineY(line) - 82, duration: 0 });
+      else moveCursor(cue, line);
       snapshot?.values.forEach((text, index) => {
         const id = valueId(step, index);
         const previous = data.snapshots?.[step - 1]?.values[index];
-        const earlier = step === 0 || !hasPass || index > 0;
-        const cue = time + (earlier ? 0.35 : 1.25);
         stage.text({
           id,
           x: 600,
