@@ -16,6 +16,7 @@ const FOCUS_HALO = /^--ki-(?:focus-[\w-]+|[\w-]+-focus-ring-shadow)$/u;
 // A height that aliases a target size is a touch target minimum, not a control height.
 const TARGET_SIZE = /^--ki-size-target-[\w-]+$/u;
 const TONE = /(?:^|-)(info|success|warning|danger|error|invalid)(?:-|$)/u;
+const SCENE_STATUS = /^scene-(?:positive|negative)(?:-(?:text|soft))?$/u;
 const STATUS_SOURCE =
   /^--ki-(?:surface|text|outline|focus|color)-(info|success|warning|danger)(?:-|$)/u;
 const FLOATING =
@@ -122,7 +123,11 @@ export function checkOnmars(
       if (fix !== undefined) add('onmars-shadow', fix);
     }
 
-    if (!TONE.test(part) && !/(?:^|-)(?:feedback|count-over)(?:-|$)/u.test(part)) {
+    if (
+      !SCENE_STATUS.test(part) &&
+      !TONE.test(part) &&
+      !/(?:^|-)(?:feedback|count-over)(?:-|$)/u.test(part)
+    ) {
       const tone = tonalReference(text, valueFor);
       if (tone !== undefined) add('onmars-status-tone', `Use ${tone} only for status feedback.`);
     }

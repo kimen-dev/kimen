@@ -244,24 +244,16 @@ const sourceOf = new Map(
 );
 // Build-only workspace tooling, outside the published package graph: resolved
 // from the workspace root at run time, as @kimen/elements' surface build does.
-const { readComponentTokenUsage } = await import(
+const { readComponentTokenUsage, readSceneTokenUsage } = await import(
   new URL('../../scripts/lib/component-token-usage.mjs', import.meta.url).href
 );
 const usage = await readComponentTokenUsage({
   componentsRoot: fileURLToPath(new URL('../elements/src/components/', import.meta.url)),
 });
-const sceneCss = await readFile(
-  new URL('../animation/src/player/scene.css', import.meta.url),
-  'utf8',
+usage.set(
+  'ki-scene',
+  await readSceneTokenUsage(fileURLToPath(new URL('../animation/src/player/', import.meta.url))),
 );
-usage.set('ki-scene', {
-  tokens: [
-    // The player reads numeric and shape tokens through computed styles.
-    '--ki-scene-',
-    ...[...sceneCss.matchAll(/var\(\s*(--ki-[a-z0-9-]+)/gu)].map(([, token]) => token),
-  ],
-  renders: ['ki-alert', 'ki-button', 'ki-icon-button', 'ki-slider'],
-});
 const sourcesByTag = tagSources({ usage, sourceOf, expressions: [onmars, material3Theme] });
 const needed = new Set([...sourcesByTag.values()].flat());
 for (const source of new Set(sourceOf.values())) {

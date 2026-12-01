@@ -209,3 +209,20 @@ export async function readComponentTokenUsage({ componentsRoot }) {
   }
   return usage;
 }
+
+/** Shared player dependencies, available before Animation is built. */
+export async function readSceneTokenUsage(playerDirectory) {
+  const sources = await Promise.all(
+    ['scene.css', 'scene-player.ts'].map((name) => readFile(join(playerDirectory, name), 'utf8')),
+  );
+  return {
+    tokens: new Set(
+      sources
+        .join('\n')
+        .matchAll(/(?:var\(\s*|getPropertyValue\(`)(--ki-[a-z0-9-]+)/gu)
+        .map(([, token]) => token)
+        .filter((token) => token !== '--ki-'),
+    ),
+    renders: new Set(['ki-alert', 'ki-button', 'ki-icon-button', 'ki-slider']),
+  };
+}

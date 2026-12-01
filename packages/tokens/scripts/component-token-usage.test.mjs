@@ -70,6 +70,17 @@ test('every public component token is read by a stylesheet or aliased by a token
     for (const name of tokenReads(css)) used.add(name);
   }
 
+  const { readSceneTokenUsage } = await import(
+    pathToFileURL(join(workspaceRoot, 'scripts/lib/component-token-usage.mjs')).href
+  );
+  const scene = await readSceneTokenUsage(join(workspaceRoot, 'packages/animation/src/player'));
+  for (const token of scene.tokens) {
+    for (const { cssName } of publicTokens) {
+      if (token === cssName || (token.endsWith('-') && cssName.startsWith(token)))
+        used.add(cssName);
+    }
+  }
+
   const dead = publicTokens
     .filter(({ layer, cssName }) => layer === 'component' && !used.has(cssName))
     .map(({ cssName }) => cssName)
