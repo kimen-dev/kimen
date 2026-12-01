@@ -5,6 +5,7 @@ import {
   type SceneDescriptor,
   type SceneField,
   type SceneFields,
+  textFormats,
 } from './scene-definition.js';
 
 type JsonSchema = Record<string, unknown>;
@@ -25,6 +26,7 @@ function fieldSchema(field: SceneField): JsonSchema {
       const patterns = [
         ...(field.nonblank ? [{ pattern: '\\S' }] : []),
         ...(field.template ? [{ pattern: '\\{n\\}' }] : []),
+        ...(field.format ? [{ pattern: textFormats[field.format] }] : []),
       ];
       return {
         type: 'string',
@@ -137,7 +139,7 @@ export function sceneSchema(descriptor: SceneDescriptor): JsonSchema & {
     title: descriptor.name,
     description: descriptor.question,
     $comment: rules
-      .filter((rule) => rule.kind === 'word-index')
+      .filter((rule) => rule.kind !== 'list-length-offset')
       .map(({ code, path, message }) => `${code}: data.${path} ${message}`)
       .join('\n'),
     type: 'object',
