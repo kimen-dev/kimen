@@ -105,10 +105,6 @@ export function validateExplainerSpec(
       if (transition !== 'cut' && transition !== 'fade')
         add('enum', `${path}.transition`, `must be one of: ${transitions.join(', ')}`);
       const descriptor = descriptors.find(({ id }) => id === scene['type']);
-      if (!descriptor) {
-        add('scene-type', `${path}.type`, 'must name a supported scene type');
-        return;
-      }
       const result = validateScene(descriptor, scene, locale ?? pieceLocale);
       if (result.ok)
         scenes.push({ ...result.value, transition: transition === 'fade' ? 'fade' : 'cut' });

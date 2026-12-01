@@ -71,6 +71,37 @@ describe('explainer', () => {
     expect(result.errors).toContain('scenes[0].data.items needs 2 to 6 items (got 1)');
   });
 
+  it('S7 aggregates common scene errors even when the scene type is unknown', () => {
+    const result = validateExplainerSpec(descriptors, {
+      ...piece,
+      scenes: [
+        { type: 'unknown', data: 7, say: [null], color: 'blue' },
+        { ...process, data: { items: [{ label: 'Code' }] } },
+      ],
+    });
+    expect(result).toEqual({
+      ok: false,
+      issues: [
+        { code: 'scene-type', path: 'scenes[0].type', message: 'must name a supported scene type' },
+        { code: 'unknown-field', path: 'scenes[0].color', message: 'is not a scene field' },
+        { code: 'type', path: 'scenes[0].data', message: 'must be an object' },
+        { code: 'caption', path: 'scenes[0].say[0]', message: 'must be a sentence' },
+        {
+          code: 'list-length',
+          path: 'scenes[1].data.items',
+          message: 'needs 2 to 6 items (got 1)',
+        },
+      ],
+      errors: [
+        'scenes[0].type must name a supported scene type',
+        'scenes[0].color is not a scene field',
+        'scenes[0].data must be an object',
+        'scenes[0].say[0] must be a sentence',
+        'scenes[1].data.items needs 2 to 6 items (got 1)',
+      ],
+    });
+  });
+
   it('S1 keeps the final frame during each hold and completes at the end of the piece', () => {
     const clock = new PlayerClock(timeline.schedule, timing);
     clock.play();

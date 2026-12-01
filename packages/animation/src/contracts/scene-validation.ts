@@ -191,7 +191,7 @@ export function readSceneInput(
 
 /** Validate plain scene data without touching the DOM or invoking scene builders. */
 export function validateScene<Data>(
-  descriptor: SceneDescriptor,
+  descriptor: SceneDescriptor | undefined,
   input: unknown,
   locale = 'en',
 ): SceneValidation<Data> {
@@ -199,18 +199,26 @@ export function validateScene<Data>(
   if (!parsed.ok) return parsed;
   const { value } = parsed;
   const issues: SceneIssue[] = [];
-  if (value['type'] !== descriptor.id) {
+  if (!descriptor) {
+    issues.push(issue('scene-type', 'type', 'must name a supported scene type'));
+  } else if (value['type'] !== descriptor.id) {
     issues.push(
       issue('scene-type', 'type', `must be "${descriptor.id}" for ki-scene-${descriptor.id}`),
     );
   }
   for (const key of Object.keys(value).sort()) {
     if (key !== 'type' && key !== 'data' && key !== 'say')
-      issues.push(issue('unknown-field', key, `is not a field of ${descriptor.id}`));
+      issues.push(
+        issue(
+          'unknown-field',
+          key,
+          descriptor ? `is not a field of ${descriptor.id}` : 'is not a scene field',
+        ),
+      );
   }
   const data = value['data'];
   if (!isRecord(data)) issues.push(issue('type', 'data', 'must be an object'));
-  else {
+  else if (descriptor) {
     checkObject(descriptor.fields, data, 'data', descriptor.id, issues);
     for (const rule of descriptor.rules ?? []) {
       const source = fieldValue(data, rule.source);
@@ -243,8 +251,8 @@ export function validateScene<Data>(
   if (!Array.isArray(captions)) {
     issues.push(issue('type', 'say', 'must be a list of strings, one per step'));
   } else {
-    const expected = sceneSchedule(descriptor, data).steps.length;
-    if (captions.length !== expected)
+    const expected = descriptor && sceneSchedule(descriptor, data).steps.length;
+    if (expected !== undefined && captions.length !== expected)
       issues.push(
         issue(
           'caption-count',

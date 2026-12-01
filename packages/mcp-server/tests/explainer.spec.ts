@@ -27,6 +27,24 @@ it('S11 returns an indexed explainer diagnostic over stdio', async () => {
       ok: false,
       errors: ['scenes[1].data.items needs 2 to 6 items (got 1)'],
     });
+    const unknown = await server.client.callTool({
+      ...tool,
+      arguments: {
+        spec: {
+          ...piece,
+          scenes: [process, { type: 'unknown', data: 7, say: [null], color: 'blue' }],
+        },
+      },
+    });
+    expect(unknown.structuredContent).toEqual({
+      ok: false,
+      errors: [
+        'scenes[1].type must name a supported scene type',
+        'scenes[1].color is not a scene field',
+        'scenes[1].data must be an object',
+        'scenes[1].say[0] must be a sentence',
+      ],
+    });
     const valid = await server.client.callTool({ ...tool, arguments: { spec: piece } });
     expect(valid.structuredContent).toEqual({ ok: true, errors: [] });
   } finally {

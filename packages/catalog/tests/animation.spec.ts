@@ -72,7 +72,8 @@ it('S7 aggregates explainer validation issues at their guarded spec paths', () =
   });
   expect(validateUiSpec(spec(piece)).ok).toBe(false);
   expect(validateUiSpec(spec(piece), { catalog: animationCatalog }).ok).toBe(true);
-  const bad = { ...piece, scenes: [valid, invalid] };
+  const unknown = { type: 'unknown', data: 7, say: [null], color: 'blue' };
+  const bad = { ...piece, scenes: [valid, invalid, unknown] };
   expect(
     validateUiSpec(spec(bad), { catalog: animationCatalog }).issues.map(({ path }) => path),
   ).toEqual([
@@ -80,5 +81,9 @@ it('S7 aggregates explainer validation issues at their guarded spec paths', () =
     'root.props.spec.scenes[1].data.items',
     'root.props.spec.scenes[1].data.items[0].label',
     'root.props.spec.scenes[1].say',
+    'root.props.spec.scenes[2].type',
+    'root.props.spec.scenes[2].color',
+    'root.props.spec.scenes[2].data',
+    'root.props.spec.scenes[2].say[0]',
   ]);
 });
