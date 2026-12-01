@@ -1,6 +1,18 @@
 {
   "spec": "264-kimen-animation-foundation",
   "catalog": true,
-  "barePage": { "keyboardPressed": false },
-  "pointer": { "hoverWitness": false }
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  },
+  "sizeBudget": {
+    "marginal": {
+      "brotli": 2167
+    },
+    "worstCase": {
+      "brotli": 18519
+    }
+  }
 }

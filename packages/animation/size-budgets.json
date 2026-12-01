@@ -1,0 +1,32 @@
+{
+  "engine": {
+    "raw": 14886,
+    "gzip": 5558,
+    "brotli": 4986
+  },
+  "loader": {
+    "raw": 2503,
+    "gzip": 995,
+    "brotli": 854
+  },
+  "sceneSheet": {
+    "raw": 36161,
+    "gzip": 4022,
+    "brotli": 3384
+  },
+  "compactCss": {
+    "raw": 92785,
+    "gzip": 12121,
+    "brotli": 9849
+  },
+  "catalogOptIn": {
+    "raw": 414160,
+    "gzip": 108699,
+    "brotli": 85437
+  },
+  "adapterOptIn": {
+    "raw": 599282,
+    "gzip": 164631,
+    "brotli": 133835
+  }
+}

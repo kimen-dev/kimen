@@ -52,7 +52,15 @@ export const packageContentRules = Object.freeze({
     // The 0.6.0 batch measures +6,603 B packed and -63,740 B unpacked.
     // Spec 171 adds 4,212 B unpacked. Typed CSS exports add another 1,494 B.
     // The combined 0.7.2 styles and theme-checker inventory need 7,407 B unpacked.
-    budget: Object.freeze({ packed: 339_504, unpacked: 2_581_018 }),
+    // Spec 264 measures 2,618,490 B unpacked with the separate scene sheet.
+    budget: Object.freeze({ packed: 339_504, unpacked: 2_624_000 }),
+  }),
+  '@kimen/animation': Object.freeze({
+    mapsEveryModule: false,
+    unmappedModules: Object.freeze([]),
+    assets: Object.freeze(['generated/custom-elements.json']),
+    // The full engine and direct scene closure measure 177,844 B packed and 711,749 B unpacked.
+    budget: Object.freeze({ packed: 183_000, unpacked: 720_000 }),
   }),
   '@kimen/mcp-server': Object.freeze({
     mapsEveryModule: false,
@@ -77,7 +85,9 @@ export const packageContentRules = Object.freeze({
     // The 0.6.0 batch measures +91 B packed and +612 B unpacked.
     // Spec 263 adds 1,089 B packed for the shared guardrail entry points.
     // The full page-pattern train measures 527,279 B packed and 2,408,851 B unpacked.
-    budget: Object.freeze({ packed: 543_098, unpacked: 2_411_260 }),
+    // Spec 264 measures 551,655 B packed and 2,517,202 B unpacked with the
+    // opt-in module, descriptor validation and published declarations.
+    budget: Object.freeze({ packed: 556_000, unpacked: 2_526_000 }),
   }),
   '@kimen/emitter': Object.freeze({
     mapsEveryModule: true,
@@ -92,7 +102,9 @@ export const packageContentRules = Object.freeze({
     assets: Object.freeze([]),
     // Spec 263 adds 49,087 B packed and 349,541 B unpacked. The two
     // generated schemas are standalone exports, outside the JS bundle.
-    budget: Object.freeze({ packed: 156_920, unpacked: 898_763 }),
+    // Spec 264 measures 184,055 B packed and 1,299,843 B unpacked with the
+    // two opt-in catalogs. The existing base feeds are unchanged.
+    budget: Object.freeze({ packed: 188_000, unpacked: 1_313_000 }),
   }),
   '@kimen/adapter-mcp-apps': Object.freeze({
     mapsEveryModule: true,
