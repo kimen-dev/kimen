@@ -693,29 +693,42 @@ export class Stage<Data = unknown> {
     });
     this.#textFont(text, options.font);
     const limit = options.width;
-    const Observer = this.#svg.ownerDocument.defaultView?.ResizeObserver;
-    // The fitted element's width can stay fixed while its natural width changes.
-    // Observe an unfitted copy that receives the same part styles.
-    const probe = limit !== undefined && Observer ? (text.cloneNode() as SVGTextElement) : text;
+    const view = this.#svg.ownerDocument.defaultView;
+    const Observer = view?.ResizeObserver;
+    let probe: HTMLSpanElement | undefined;
     let displayed = '';
     const fit = () => {
       if (limit === undefined) return;
-      if (probe === text) text.removeAttribute('textLength');
-      const width = probe.isConnected
-        ? probe.getComputedTextLength()
+      text.removeAttribute('textLength');
+      const width = text.isConnected
+        ? Math.max(
+            text.getComputedTextLength(),
+            probe && view ? Number.parseFloat(view.getComputedStyle(probe).width) || 0 : 0,
+          )
         : this.#options.measureText(displayed, size, weight).width;
       if (width > limit) {
         text.setAttribute('textLength', String(limit));
         text.setAttribute('lengthAdjust', 'spacingAndGlyphs');
-      } else {
-        text.removeAttribute('textLength');
       }
     };
-    if (probe !== text && Observer) {
+    if (limit !== undefined && Observer) {
+      // Observe an unfitted HTML layout box. SVG text metrics and resize
+      // notifications can miss spacing changes on a hidden SVG text copy.
+      const slot = this.#node(this.#layer, 'foreignObject', {
+        width: 1,
+        height: 1,
+        'font-size': size,
+        ...(options.weight === undefined ? {} : { 'font-weight': weight }),
+      });
+      this.#textFont(slot, options.font);
+      probe = this.#svg.ownerDocument.createElement('span');
       probe.setAttribute('part', options.id);
       probe.setAttribute('aria-hidden', 'true');
       probe.style.setProperty('visibility', 'hidden', 'important');
-      this.#layer.append(probe);
+      probe.style.display = 'inline-block';
+      probe.style.inlineSize = 'max-content';
+      probe.style.whiteSpace = 'nowrap';
+      slot.append(probe);
       this.#counterFits.set(probe, fit);
       this.#counterObserver ??= new Observer((entries) => {
         for (const { target } of entries) this.#counterFits.get(target)?.();
@@ -731,7 +744,7 @@ export class Stage<Data = unknown> {
         if (displayed !== line) {
           displayed = line;
           text.textContent = line;
-          if (probe !== text) probe.textContent = line;
+          if (probe) probe.textContent = line;
           fit();
         }
         text.style.fill = tonePaint(options.ink ?? 'ink', 'text', frame);
@@ -1315,7 +1328,7 @@ export class Stage<Data = unknown> {
     });
   }
 
-  #textFont(element: SVGTextElement, family?: TextOptions['font']): void {
+  #textFont(element: SVGElement, family?: TextOptions['font']): void {
     if (family === 'display')
       element.style.fontFamily =
         'var(--ki-scene-font-display, var(--ki-typography-family-display))';
