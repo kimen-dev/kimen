@@ -11,16 +11,21 @@ const text = { kind: 'text', required: true, min: 1, max: 60, nonblank: true } a
 function arithmeticMean(values: readonly number[], magnitude: number): number {
   // Binary scaling leaves the significands intact and keeps the intermediate sums finite.
   const count = values.length;
-  const divisor = magnitude > Number.MAX_VALUE / count ? 2 ** Math.ceil(Math.log2(count)) : 1;
+  const divisor = magnitude >= Number.MAX_VALUE / count ? 2 ** Math.ceil(Math.log2(count)) : 1;
   let sum = 0;
   let correction = 0;
+  let remainder = 0;
   for (const value of [...values].sort((a, b) => a - b)) {
     const term = value / divisor;
+    remainder += value - term * divisor;
     const next = sum + term;
     correction += Math.abs(sum) >= Math.abs(term) ? sum - next + term : term - next + sum;
     sum = next;
   }
-  return (sum + correction) * (divisor / count);
+  const total = sum + correction;
+  // Recover terms rounded during binary scaling before dividing in the subnormal range.
+  const unscaled = total * divisor;
+  return Number.isFinite(unscaled) ? (unscaled + remainder) / count : (total / count) * divisor;
 }
 
 export const definition: SceneDefinition<AggregateData> = {

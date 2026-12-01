@@ -80,3 +80,23 @@ it('S23 preserves a small mean when the cancellation also needs overflow protect
   stage.render(9.6);
   expect(svg.find('big')?.textContent).toBe('Mean = 0.2');
 });
+
+it('S23 handles overflow at the rounded scaling boundary', () => {
+  const value = Number.MAX_VALUE / 3;
+  const { stage, svg } = createStageSurface(definition, {
+    ...example.data,
+    values: [value, value, value],
+  });
+  stage.render(9.6);
+  expect(svg.find('big')?.textContent).toMatch(/^Mean = 5\.99231044954.*307$/u);
+});
+
+it('S23 preserves subnormal terms after opposite extremes cancel', () => {
+  const tiny = 3 * Number.MIN_VALUE;
+  const { stage, svg } = createStageSurface(definition, {
+    ...example.data,
+    values: [-Number.MAX_VALUE, tiny, tiny, tiny, Number.MAX_VALUE],
+  });
+  stage.render(9.6);
+  expect(svg.find('big')?.textContent).toBe('Mean = 1E-323');
+});
