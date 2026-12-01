@@ -2,6 +2,7 @@ export { Stage } from './engine/stage.js';
 export type {
   BoxOptions,
   LineOptions,
+  MarkFill,
   StageDefinition,
   StageOptions,
   TextOptions,

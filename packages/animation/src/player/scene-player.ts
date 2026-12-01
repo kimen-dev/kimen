@@ -356,6 +356,8 @@ export class ScenePlayer<Data> {
     const rise = number('rise', 8, 'motion-narrative-rise');
     const easing = setting('easing', 'motion-narrative-easing');
     const { fontFamily, fontStyle, letterSpacing } = computed;
+    const displayFont = setting('font-display', 'typography-family-display');
+    const monoFont = setting('font-mono', 'typography-family-mono');
     const labelSize = number('label-size', 16, 'typography-narrative-label-size');
     const detailSize = number('detail-size', 13, 'typography-narrative-detail-size');
     const labelWeight = number('label-weight', 600, 'typography-narrative-label-weight');
@@ -371,6 +373,8 @@ export class ScenePlayer<Data> {
       rise,
       easing,
       fontFamily,
+      displayFont,
+      monoFont,
       fontStyle,
       letterSpacing,
       labelSize,

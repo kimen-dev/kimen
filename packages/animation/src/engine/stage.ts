@@ -5,7 +5,7 @@ import {
   type Step,
 } from '../contracts/scene-definition.js';
 import { evaluateFrame, type Operation } from './frame.js';
-import { fitText, type MeasureText } from './metrics.js';
+import { fitText, type MeasureText, sceneFont } from './metrics.js';
 
 const namespace = 'http://www.w3.org/2000/svg';
 const cameraId = '$camera';
@@ -60,6 +60,23 @@ export interface PositionOptions extends ElementOptions {
   y: number;
 }
 
+/** Semantic fill roles accepted by filled scene marks. */
+export type MarkFill =
+  | 'accent'
+  | 'accent-soft'
+  | 'border'
+  | 'connector'
+  | 'ink'
+  | 'mark'
+  | 'negative'
+  | 'node'
+  | 'node-muted'
+  | 'surface'
+  | 'series-1'
+  | 'series-2'
+  | 'series-3'
+  | 'series-4';
+
 export interface BoxOptions extends PositionOptions {
   width: number;
   height: number;
@@ -72,6 +89,7 @@ export interface LineOptions extends ElementOptions {
   d: string;
   arrow?: boolean;
   weight?: number;
+  ink?: 'connector' | 'accent' | 'mark';
 }
 
 export interface TextOptions extends PositionOptions {
@@ -82,7 +100,10 @@ export interface TextOptions extends PositionOptions {
   weight?: number;
   lines?: number;
   words?: boolean;
-  ink?: 'ink' | 'ink-muted' | 'ink-subtle' | 'on-ink';
+  /** Place the text to the right, left or centered on its authored x coordinate. */
+  anchor?: 'start' | 'end' | 'middle';
+  family?: 'body' | 'display' | 'mono';
+  ink?: 'ink' | 'ink-muted' | 'ink-subtle' | 'on-ink' | 'accent-text';
 }
 
 export interface Timed {
@@ -190,6 +211,7 @@ export class Stage<Data = unknown> {
   readonly #words = new Map<string, Map<number, SVGTSpanElement[]>>();
   readonly #operations: Operation<FrameState>[] = [];
   #layer: SVGGElement;
+  #seconds = 0;
 
   constructor(
     svg: SVGSVGElement,
@@ -224,11 +246,8 @@ export class Stage<Data = unknown> {
   /** Paint a frame synchronously. Two samples at one time have the same paint. */
   render(seconds: number): void {
     if (!Number.isFinite(seconds)) throw new RangeError('Frame time must be finite');
-    const frame = evaluateFrame(
-      this.#bases,
-      this.#operations,
-      Math.min(this.duration, Math.max(0, seconds)),
-    );
+    this.#seconds = Math.min(this.duration, Math.max(0, seconds));
+    const frame = evaluateFrame(this.#bases, this.#operations, this.#seconds);
     for (const [id, painter] of this.#painters) {
       const state = frame[id];
       if (state) painter(state);
@@ -339,7 +358,14 @@ export class Stage<Data = unknown> {
   text(options: TextOptions): void {
     this.#checkId(options.id);
     const group = this.#node(this.#layer, 'g');
-    const rows = this.#text(group, options);
+    const size = options.size * this.#options.fontScale;
+    const weight = options.weight ?? this.#options.labelWeight ?? 600;
+    const height = this.#options.measureText(options.text, size, weight, options.family).lineHeight;
+    const fitScale =
+      options.height !== undefined && height > options.height
+        ? (options.height / height) * 0.999
+        : 1;
+    const rows = this.#text(group, { ...options, size: options.size * fitScale });
     const spans = new Map<number, SVGTSpanElement[]>();
     const words = options.words
       ? Array.from(
@@ -465,7 +491,7 @@ export class Stage<Data = unknown> {
       marker ? owner : path,
       { ...options, hidden: false },
       (frame) => {
-        const color = tonePaint('connector', 'strong', frame);
+        const color = tonePaint(options.ink ?? 'connector', 'strong', frame);
         path.style.stroke = color;
         if (head) head.style.fill = color;
         path.style.strokeDashoffset = String(1 - frame.draw);
@@ -507,7 +533,7 @@ export class Stage<Data = unknown> {
   }
 
   /** Register a filled mark. */
-  dot(options: PositionOptions & { radius?: number }): void {
+  dot(options: PositionOptions & { radius?: number; fill?: MarkFill }): void {
     this.#checkId(options.id);
     const circle = this.#node(this.#layer, 'circle', {
       cx: options.x,
@@ -518,7 +544,7 @@ export class Stage<Data = unknown> {
       circle,
       options,
       (frame) => {
-        circle.style.fill = tonePaint('mark', 'strong', frame);
+        circle.style.fill = tonePaint(options.fill ?? 'mark', 'strong', frame);
       },
       [options.x, options.y],
       undefined,
@@ -543,7 +569,16 @@ export class Stage<Data = unknown> {
   }
 
   /** Register a mark sized as a rectangle. Its numeric attributes can morph. */
-  rect(options: PositionOptions & { width: number; height: number; radius?: number }): void {
+  rect(
+    options: PositionOptions & {
+      width: number;
+      height: number;
+      radius?: number;
+      tokenRadius?: boolean;
+      fill?: MarkFill;
+      emphasis?: 'strong' | 'soft';
+    },
+  ): void {
     this.#checkId(options.id);
     const { x, y, width, height, radius = 0 } = options;
     const rect = this.#node(this.#layer, 'rect', { x, y, width, height, rx: radius });
@@ -556,7 +591,9 @@ export class Stage<Data = unknown> {
           if (value === undefined) rect.removeAttribute(key);
           else rect.setAttribute(key, String(value));
         }
-        rect.style.fill = tonePaint('mark', 'strong', frame);
+        if (options.tokenRadius && frame.attributes['rx'])
+          rect.style.rx = `calc(var(--ki-scene-radius-mark, var(--ki-radius-xs)) * ${String(frame.attributes['rx'] / 4)})`;
+        rect.style.fill = tonePaint(options.fill ?? 'mark', options.emphasis ?? 'strong', frame);
       },
       [x + width / 2, y + height / 2],
       { attributes: { x, y, width, height, rx: radius } },
@@ -668,19 +705,28 @@ export class Stage<Data = unknown> {
   /** Register and paint a trusted, frame-driven graphic. */
   custom(
     id: string,
-    node: SVGGraphicsElement,
+    graphic: SVGGraphicsElement | ((owner: Document) => SVGGraphicsElement),
     base: Partial<FrameState>,
-    paint: (write: (attribute: string, value: string) => void, frame: Readonly<FrameState>) => void,
+    paint: (
+      write: (attribute: string, value: string) => void,
+      frame: Readonly<FrameState>,
+      seconds: number,
+    ) => void,
   ): void {
     this.#checkId(id);
+    const node = typeof graphic === 'function' ? graphic(this.#svg.ownerDocument) : graphic;
     this.#layer.append(node);
     this.#register(
       node,
       { id },
       (frame) => {
-        paint((attribute, value) => {
-          node.setAttribute(attribute, value);
-        }, frame);
+        paint(
+          (attribute, value) => {
+            node.setAttribute(attribute, value);
+          },
+          frame,
+          this.#seconds,
+        );
       },
       [0, 0],
       base,
@@ -1184,7 +1230,8 @@ export class Stage<Data = unknown> {
   ): SVGTextElement[] {
     const size = options.size * this.#options.fontScale;
     const weight = options.weight ?? this.#options.labelWeight ?? 600;
-    const measure = (value: string) => this.#options.measureText(value, size, weight);
+    const measure = (value: string) =>
+      this.#options.measureText(value, size, weight, options.family);
     const { lineHeight } = measure(options.text);
     const lines = fitText(
       options.text,
@@ -1195,17 +1242,23 @@ export class Stage<Data = unknown> {
       measure,
     );
     if (lines.join(' ') !== options.text) this.#node(parent, 'title').textContent = options.text;
+    const direction = this.#options.direction ?? 'ltr';
+    const anchor = options.anchor ?? 'middle';
+    const svgAnchor =
+      direction === 'ltr' || anchor === 'middle' ? anchor : anchor === 'start' ? 'end' : 'start';
     return lines.map((line, index) => {
       const offset = (index - (endAtBaseline ? lines.length - 1 : 0)) * lineHeight;
       const element = this.#node(parent, 'text', {
         x: options.x,
         y: options.y + offset,
-        'text-anchor': 'middle',
-        direction: this.#options.direction ?? 'ltr',
+        'text-anchor': svgAnchor,
+        direction,
         'font-size': size,
         'font-weight': weight,
       });
       element.style.fill = `var(--_scene-${options.ink ?? 'ink'})`;
+      if (options.family && options.family !== 'body')
+        element.style.fontFamily = sceneFont(options.family);
       element.textContent = line;
       return element;
     });
