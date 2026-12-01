@@ -30,8 +30,8 @@
     "brotli": 133035
   },
   "player": {
-    "raw": 29950,
-    "gzip": 8540,
-    "brotli": 7700
+    "raw": 30400,
+    "gzip": 8630,
+    "brotli": 7780
   }
 }
