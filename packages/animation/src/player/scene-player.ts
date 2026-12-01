@@ -1,5 +1,6 @@
 import { sceneSchedule, type Schedule } from '../contracts/scene-definition.js';
 import { sceneIssueText, validateScene } from '../contracts/scene-validation.js';
+import { sceneMonoFont } from '../engine/metrics.js';
 import { type SceneDefinition, Stage } from '../engine/stage.js';
 import { PlayerClock, playbackTiming, stepEnd } from './player-clock.js';
 import { sceneContrastLimit } from './scene-contrast.js';
@@ -32,7 +33,7 @@ interface SceneView {
   svg: SVGSVGElement;
   caption: HTMLElement;
   controls: HTMLElement;
-  fontProbe: HTMLSpanElement;
+  fontProbes: readonly [body: HTMLSpanElement, mono: HTMLSpanElement];
   playButton?: HTMLButtonElement;
   stepButtons?: readonly HTMLButtonElement[];
   timeline?: HTMLInputElement;
@@ -71,7 +72,7 @@ export class ScenePlayer<Data> {
   #script: MutationObserver | undefined;
   #loop: ReturnType<typeof sceneLoop> | undefined;
   #fontObserver: ResizeObserver | undefined;
-  #fontWidth = 0;
+  #fontWidths: number[] = [];
   #unwatch: (() => void) | undefined;
   #fontListener: (() => void) | undefined;
   #themeDirty = true;
@@ -132,7 +133,7 @@ export class ScenePlayer<Data> {
     this.#themeDirty = true;
     this.#loop = sceneLoop(doc);
     this.#loop.connect(this);
-    if (this.#view) this.#watchFont(this.#view.fontProbe);
+    if (this.#view) this.#watchFont(this.#view.fontProbes);
     this.#refresh();
   }
 
@@ -207,16 +208,16 @@ export class ScenePlayer<Data> {
     this.#loop?.request();
   }
 
-  #watchFont(probe: HTMLSpanElement): void {
+  #watchFont(probes: SceneView['fontProbes']): void {
     this.#fontObserver?.disconnect();
-    const Observer = probe.ownerDocument.defaultView?.ResizeObserver;
+    const Observer = this.host.ownerDocument.defaultView?.ResizeObserver;
     if (!Observer) return;
     this.#fontObserver = new Observer(() => {
-      if (probe.offsetWidth === this.#fontWidth) return;
+      if (probes.every((probe, index) => probe.offsetWidth === this.#fontWidths[index])) return;
       this.#fontDirty = true;
       this.#request();
     });
-    this.#fontObserver.observe(probe);
+    for (const probe of probes) this.#fontObserver.observe(probe);
   }
 
   #watchTheme(): void {
@@ -305,13 +306,16 @@ export class ScenePlayer<Data> {
       'aria-atomic': 'true',
     });
     const controls = element(doc, 'div', { class: 'controls', part: 'controls', role: 'group' });
-    const fontProbe = element(doc, 'span', { class: 'font-probe', 'aria-hidden': 'true' });
-    fontProbe.textContent = 'Hamburgefontsiv 0123456789';
-    const fontClip = element(doc, 'span', { class: 'font-probe-clip' });
-    fontClip.append(fontProbe);
-    this.#view = { svg, caption, controls, fontProbe };
+    const fontClip = element(doc, 'span', { class: 'font-probe-clip', 'aria-hidden': 'true' });
+    const bodyProbe = element(doc, 'span', { class: 'font-probe' });
+    const monoProbe = element(doc, 'span', { class: 'font-probe' });
+    const fontProbes = [bodyProbe, monoProbe] as const;
+    for (const probe of fontProbes) probe.textContent = 'Hamburgefontsiv 0123456789';
+    monoProbe.style.fontFamily = sceneMonoFont;
+    fontClip.append(...fontProbes);
+    this.#view = { svg, caption, controls, fontProbes };
     this.#root.replaceChildren(svg, caption, controls, fontClip);
-    this.#watchFont(fontProbe);
+    this.#watchFont(fontProbes);
   }
 
   #build(): void {
@@ -360,8 +364,11 @@ export class ScenePlayer<Data> {
     const detailSize = number('detail-size', 13, 'typography-narrative-detail-size');
     const labelWeight = number('label-weight', 600, 'typography-narrative-label-weight');
     const noteWeight = number('note-weight', 450, 'typography-narrative-note-weight');
-    view.fontProbe.style.fontSize = `${String(labelSize * fontScale)}px`;
-    view.fontProbe.style.fontWeight = String(labelWeight);
+    for (const probe of view.fontProbes) {
+      probe.style.fontSize = `${String(labelSize * fontScale)}px`;
+      probe.style.fontWeight = String(labelWeight);
+    }
+    const monoFamily = win.getComputedStyle(view.fontProbes[1]).fontFamily;
     const dim = Math.max(0, Math.min(1, number('dim', 0.72, 'motion-narrative-dim')));
     const buildKey = JSON.stringify([
       this.#locale,
@@ -371,6 +378,7 @@ export class ScenePlayer<Data> {
       rise,
       easing,
       fontFamily,
+      monoFamily,
       fontStyle,
       letterSpacing,
       labelSize,
@@ -397,7 +405,7 @@ export class ScenePlayer<Data> {
       });
       this.#paintKey = '';
       this.#buildKey = buildKey;
-      this.#fontWidth = view.fontProbe.offsetWidth;
+      this.#fontWidths = view.fontProbes.map((probe) => probe.offsetWidth);
     }
     view.svg.setAttribute('aria-label', this.#props.stageLabel);
     if (this.#controlsDirty) this.#makeControls(view, schedule);
