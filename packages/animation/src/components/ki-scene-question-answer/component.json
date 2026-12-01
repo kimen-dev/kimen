@@ -1,6 +1,49 @@
 {
   "spec": "271-scenes-ideas",
   "catalog": true,
-  "barePage": { "keyboardPressed": false },
-  "pointer": { "hoverWitness": false }
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  },
+  "sizeBudget": {
+    "marginal": {
+      "brotli": 1663
+    },
+    "worstCase": {
+      "brotli": 19347
+    },
+    "inventory": {
+      "loader": {
+        "raw": 86,
+        "gzip": 15,
+        "brotli": 11
+      },
+      "catalogOptIn": {
+        "raw": 3763,
+        "gzip": 288,
+        "brotli": 219
+      },
+      "adapterOptIn": {
+        "raw": 3764,
+        "gzip": 334,
+        "brotli": 212
+      },
+      "tarballs": {
+        "@kimen/animation": {
+          "packed": 3420,
+          "unpacked": 48772
+        },
+        "@kimen/catalog": {
+          "packed": 2589,
+          "unpacked": 17074
+        },
+        "@kimen/adapter-a2ui": {
+          "packed": 0,
+          "unpacked": 2752
+        }
+      }
+    }
+  }
 }
