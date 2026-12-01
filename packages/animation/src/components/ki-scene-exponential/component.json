@@ -1,0 +1,10 @@
+{
+  "spec": "268-scenes-compose-time",
+  "catalog": true,
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  }
+}

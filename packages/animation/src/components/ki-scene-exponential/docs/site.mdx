@@ -1,0 +1,33 @@
+---
+title: ki-scene-exponential
+description: Compare adding one with doubling, starting at one on both sides.
+---
+
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Compare adding one with doubling, starting at one on both sides. Name the two rules and put `{n}` in the clock text. Supply four captions for the start and days two, four and six.
+
+Use Trend for one series. When neither rule compounds, use a comparison suited to those values.
+
+<Demo layout="block" code={`<ki-scene-exponential autoplay="false" motion="reduced">
+  <script type="application/json">
+    {"type":"exponential","data":{"linear":"Adds 1 a day","compound":"Doubles every day","day":"Day {n}"},"say":["Two ways to grow, both starting at 1.","At first they look alike: 2 and 2, 3 and 4.","But doubling speeds up: 5 against 16.","On day 6: 7 against 64."]}
+  </script>
+</ki-scene-exponential>`} />
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-scene-exponential';
+
+defineCustomElement();
+```
+
+```html
+<ki-scene-exponential autoplay="false" motion="reduced">
+  <script type="application/json">
+    {"type":"exponential","data":{"linear":"Adds 1 a day","compound":"Doubles every day","day":"Day {n}"},"say":["Two ways to grow, both starting at 1.","At first they look alike: 2 and 2, 3 and 4.","But doubling speeds up: 5 against 16.","On day 6: 7 against 64."]}
+  </script>
+</ki-scene-exponential>
+```
+
+Use `motion="reduced"` for held step ends. Restyle the first addition cell with `::part(l0)` and `--ki-scene-mark`.

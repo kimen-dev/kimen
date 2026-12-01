@@ -1,6 +1,12 @@
 // Generated from the component inventory by scripts/write-loader.mjs.
 const modules = {
+  "ki-scene-exponential": () => import("./register/ki-scene-exponential.js"),
+  "ki-scene-part-whole": () => import("./register/ki-scene-part-whole.js"),
   "ki-scene-process": () => import("./register/ki-scene-process.js"),
+  "ki-scene-states": () => import("./register/ki-scene-states.js"),
+  "ki-scene-timeline": () => import("./register/ki-scene-timeline.js"),
+  "ki-scene-trend": () => import("./register/ki-scene-trend.js"),
+  "ki-scene-waterfall": () => import("./register/ki-scene-waterfall.js"),
 };
 
 let nonce;

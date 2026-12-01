@@ -6,6 +6,2132 @@
   },
   "components": [
     {
+      "filePath": "src/components/ki-scene-exponential/ki-scene-exponential.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-scene-exponential",
+      "docs": "Presents a token-themed, narrated scene.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "To compare growth by adding one and growth by doubling."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "For a single series or when neither process compounds."
+        }
+      ],
+      "usage": {
+        "examples": "# Exponential growth\n\nCompare adding one with doubling, starting at one on both sides. Name the two rules and put `{n}` in the clock text. Supply four captions for the start and days two, four and six.\n\nUse Trend for one series. When neither rule compounds, use a comparison suited to those values.\n\n```json\n{\n  \"type\": \"exponential\",\n  \"data\": {\n    \"linear\": \"Adds 1 a day\",\n    \"compound\": \"Doubles every day\",\n    \"day\": \"Day {n}\"\n  },\n  \"say\": [\n    \"Two ways to grow, both starting at 1.\",\n    \"At first they look alike: 2 and 2, 3 and 4.\",\n    \"But doubling speeds up: 5 against 16.\",\n    \"On day 6: 7 against 64.\"\n  ]\n}\n```\n"
+      },
+      "props": [
+        {
+          "name": "autoplay",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "autoplay",
+          "reflectToAttr": false,
+          "docs": "Start playing on initial valid input.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "controls",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "controls",
+          "reflectToAttr": false,
+          "docs": "Show the controls and enable pointer play on the stage.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "controlsLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "controls-label",
+          "reflectToAttr": false,
+          "docs": "Name of the playback controls group.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Playback controls'"
+            }
+          ],
+          "default": "'Playback controls'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "errorLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "error-label",
+          "reflectToAttr": false,
+          "docs": "Heading of the invalid input alert.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Unable to display scene'"
+            }
+          ],
+          "default": "'Unable to display scene'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "locale",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "locale",
+          "reflectToAttr": false,
+          "docs": "Locale for formatting and word segmentation.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "loop",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "loop",
+          "reflectToAttr": false,
+          "docs": "Repeat playback after the final hold.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "missingSpecLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "missing-spec-label",
+          "reflectToAttr": false,
+          "docs": "Instruction displayed when no single spec is supplied.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Supply one scene spec.'"
+            }
+          ],
+          "default": "'Supply one scene spec.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "motion",
+          "type": "\"auto\" | \"full\" | \"reduced\"",
+          "complexType": {
+            "original": "'auto' | 'full' | 'reduced'",
+            "resolved": "\"auto\" | \"full\" | \"reduced\"",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "motion",
+          "reflectToAttr": false,
+          "docs": "Use continuous frames, step ends or the user’s motion preference.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'auto'"
+            }
+          ],
+          "default": "'auto'",
+          "values": [
+            {
+              "value": "auto",
+              "type": "string"
+            },
+            {
+              "value": "full",
+              "type": "string"
+            },
+            {
+              "value": "reduced",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "nextLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "next-label",
+          "reflectToAttr": false,
+          "docs": "Label of the next step control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Next step'"
+            }
+          ],
+          "default": "'Next step'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "pauseLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "pause-label",
+          "reflectToAttr": false,
+          "docs": "Label of the pause control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Pause'"
+            }
+          ],
+          "default": "'Pause'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "playLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "play-label",
+          "reflectToAttr": false,
+          "docs": "Label of the play control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Play'"
+            }
+          ],
+          "default": "'Play'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "previousLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "previous-label",
+          "reflectToAttr": false,
+          "docs": "Label of the previous step control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Previous step'"
+            }
+          ],
+          "default": "'Previous step'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "spec",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "spec",
+          "reflectToAttr": false,
+          "docs": "Serialized scene spec. Takes precedence over a direct application/json script.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "stageLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "stage-label",
+          "reflectToAttr": false,
+          "docs": "Accessible name of the stage.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "definition.descriptor.name"
+            }
+          ],
+          "default": "definition.descriptor.name",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "stepLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "step-label",
+          "reflectToAttr": false,
+          "docs": "Label of each step, with a {step} placeholder.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Step {step}'"
+            }
+          ],
+          "default": "'Step {step}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "stepsLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "steps-label",
+          "reflectToAttr": false,
+          "docs": "Name of the step selection group.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Steps'"
+            }
+          ],
+          "default": "'Steps'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "timelineLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "timeline-label",
+          "reflectToAttr": false,
+          "docs": "Label of the timeline control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Timeline'"
+            }
+          ],
+          "default": "'Timeline'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [
+        {
+          "name": "goToStep",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "(index: number) => Promise<void>",
+            "parameters": [
+              {
+                "name": "index",
+                "type": "number",
+                "docs": ""
+              }
+            ],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "goToStep(index: number) => Promise<void>",
+          "parameters": [
+            {
+              "name": "index",
+              "type": "number",
+              "docs": ""
+            }
+          ],
+          "docs": "Play the selected zero-based step and pause at its end.",
+          "docsTags": []
+        },
+        {
+          "name": "pause",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "() => Promise<void>",
+            "parameters": [],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "pause() => Promise<void>",
+          "parameters": [],
+          "docs": "Pause playback at its current position.",
+          "docsTags": []
+        },
+        {
+          "name": "play",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "() => Promise<void>",
+            "parameters": [],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "play() => Promise<void>",
+          "parameters": [],
+          "docs": "Resume playback or restart after completion.",
+          "docsTags": []
+        },
+        {
+          "name": "seek",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "(seconds: number) => Promise<void>",
+            "parameters": [
+              {
+                "name": "seconds",
+                "type": "number",
+                "docs": ""
+              }
+            ],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "seek(seconds: number) => Promise<void>",
+          "parameters": [
+            {
+              "name": "seconds",
+              "type": "number",
+              "docs": ""
+            }
+          ],
+          "docs": "Display a time in authored seconds and keep the current play intent.",
+          "docsTags": []
+        }
+      ],
+      "events": [
+        {
+          "event": "ki-end",
+          "detail": "void",
+          "bubbles": true,
+          "complexType": {
+            "original": "void",
+            "resolved": "void",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Reports completion after the final hold.",
+          "docsTags": []
+        },
+        {
+          "event": "ki-step",
+          "detail": "{ index: number; say: string; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ index: number; say: string }",
+            "resolved": "{ index: number; say: string; }",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Reports the entered step and its supplied narration.",
+          "docsTags": []
+        }
+      ],
+      "listeners": [],
+      "styles": [
+        {
+          "name": "--ki-scene-accent",
+          "docs": "Scene accent."
+        },
+        {
+          "name": "--ki-scene-accent-soft",
+          "docs": "Scene accent soft."
+        },
+        {
+          "name": "--ki-scene-accent-text",
+          "docs": "Scene accent text."
+        },
+        {
+          "name": "--ki-scene-border",
+          "docs": "Scene border."
+        },
+        {
+          "name": "--ki-scene-connector",
+          "docs": "Scene connector."
+        },
+        {
+          "name": "--ki-scene-detail-size",
+          "docs": "Scene detail size."
+        },
+        {
+          "name": "--ki-scene-dim",
+          "docs": "Scene dim."
+        },
+        {
+          "name": "--ki-scene-easing",
+          "docs": "Scene easing."
+        },
+        {
+          "name": "--ki-scene-font-body",
+          "docs": "Scene font body."
+        },
+        {
+          "name": "--ki-scene-font-display",
+          "docs": "Scene font display."
+        },
+        {
+          "name": "--ki-scene-font-mono",
+          "docs": "Scene font mono."
+        },
+        {
+          "name": "--ki-scene-font-scale",
+          "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-hold",
+          "docs": "Scene hold."
+        },
+        {
+          "name": "--ki-scene-ink",
+          "docs": "Scene ink."
+        },
+        {
+          "name": "--ki-scene-ink-muted",
+          "docs": "Scene ink muted."
+        },
+        {
+          "name": "--ki-scene-ink-subtle",
+          "docs": "Scene ink subtle."
+        },
+        {
+          "name": "--ki-scene-label-size",
+          "docs": "Scene label size."
+        },
+        {
+          "name": "--ki-scene-label-weight",
+          "docs": "Scene label weight."
+        },
+        {
+          "name": "--ki-scene-mark",
+          "docs": "Scene mark."
+        },
+        {
+          "name": "--ki-scene-negative",
+          "docs": "Scene negative."
+        },
+        {
+          "name": "--ki-scene-negative-soft",
+          "docs": "Scene negative soft."
+        },
+        {
+          "name": "--ki-scene-negative-text",
+          "docs": "Scene negative text."
+        },
+        {
+          "name": "--ki-scene-node",
+          "docs": "Scene node."
+        },
+        {
+          "name": "--ki-scene-node-muted",
+          "docs": "Scene node muted."
+        },
+        {
+          "name": "--ki-scene-note-weight",
+          "docs": "Scene note weight."
+        },
+        {
+          "name": "--ki-scene-on-accent",
+          "docs": "Scene on accent."
+        },
+        {
+          "name": "--ki-scene-on-ink",
+          "docs": "Ink on solid scene marks, resolved from the painted part’s local scene surface."
+        },
+        {
+          "name": "--ki-scene-positive",
+          "docs": "Scene positive."
+        },
+        {
+          "name": "--ki-scene-positive-soft",
+          "docs": "Scene positive soft."
+        },
+        {
+          "name": "--ki-scene-positive-text",
+          "docs": "Scene positive text."
+        },
+        {
+          "name": "--ki-scene-radius",
+          "docs": "Scene radius."
+        },
+        {
+          "name": "--ki-scene-radius-mark",
+          "docs": "Scene radius mark."
+        },
+        {
+          "name": "--ki-scene-rise",
+          "docs": "Scene rise."
+        },
+        {
+          "name": "--ki-scene-series-1",
+          "docs": "Scene series 1."
+        },
+        {
+          "name": "--ki-scene-series-2",
+          "docs": "Scene series 2."
+        },
+        {
+          "name": "--ki-scene-series-3",
+          "docs": "Scene series 3."
+        },
+        {
+          "name": "--ki-scene-series-4",
+          "docs": "Scene series 4."
+        },
+        {
+          "name": "--ki-scene-stroke",
+          "docs": "Scene stroke."
+        },
+        {
+          "name": "--ki-scene-stroke-connector",
+          "docs": "Scene stroke connector."
+        },
+        {
+          "name": "--ki-scene-stroke-emphasis",
+          "docs": "Scene stroke emphasis."
+        },
+        {
+          "name": "--ki-scene-surface",
+          "docs": "Scene surface."
+        },
+        {
+          "name": "--ki-scene-tempo",
+          "docs": "Scene tempo."
+        },
+        {
+          "name": "--ki-scene-transition",
+          "docs": "Scene transition."
+        }
+      ],
+      "slots": [],
+      "parts": [
+        {
+          "name": "stage",
+          "docs": "Scene part stage."
+        },
+        {
+          "name": "caption",
+          "docs": "Scene part caption."
+        },
+        {
+          "name": "controls",
+          "docs": "Scene part controls."
+        },
+        {
+          "name": "timeline",
+          "docs": "Scene part timeline."
+        },
+        {
+          "name": "tl",
+          "docs": "Scene part tl."
+        },
+        {
+          "name": "tr",
+          "docs": "Scene part tr."
+        },
+        {
+          "name": "nl",
+          "docs": "Scene part nl."
+        },
+        {
+          "name": "nr",
+          "docs": "Scene part nr."
+        },
+        {
+          "name": "day",
+          "docs": "Scene part day."
+        },
+        {
+          "name": "l0",
+          "docs": "Scene part l0."
+        },
+        {
+          "name": "l1",
+          "docs": "Scene part l1."
+        },
+        {
+          "name": "l2",
+          "docs": "Scene part l2."
+        },
+        {
+          "name": "l3",
+          "docs": "Scene part l3."
+        },
+        {
+          "name": "l4",
+          "docs": "Scene part l4."
+        },
+        {
+          "name": "l5",
+          "docs": "Scene part l5."
+        },
+        {
+          "name": "l6",
+          "docs": "Scene part l6."
+        },
+        {
+          "name": "r0",
+          "docs": "Scene part r0."
+        },
+        {
+          "name": "r1",
+          "docs": "Scene part r1."
+        },
+        {
+          "name": "r2",
+          "docs": "Scene part r2."
+        },
+        {
+          "name": "r3",
+          "docs": "Scene part r3."
+        },
+        {
+          "name": "r4",
+          "docs": "Scene part r4."
+        },
+        {
+          "name": "r5",
+          "docs": "Scene part r5."
+        },
+        {
+          "name": "r6",
+          "docs": "Scene part r6."
+        },
+        {
+          "name": "r7",
+          "docs": "Scene part r7."
+        },
+        {
+          "name": "r8",
+          "docs": "Scene part r8."
+        },
+        {
+          "name": "r9",
+          "docs": "Scene part r9."
+        },
+        {
+          "name": "r10",
+          "docs": "Scene part r10."
+        },
+        {
+          "name": "r11",
+          "docs": "Scene part r11."
+        },
+        {
+          "name": "r12",
+          "docs": "Scene part r12."
+        },
+        {
+          "name": "r13",
+          "docs": "Scene part r13."
+        },
+        {
+          "name": "r14",
+          "docs": "Scene part r14."
+        },
+        {
+          "name": "r15",
+          "docs": "Scene part r15."
+        },
+        {
+          "name": "r16",
+          "docs": "Scene part r16."
+        },
+        {
+          "name": "r17",
+          "docs": "Scene part r17."
+        },
+        {
+          "name": "r18",
+          "docs": "Scene part r18."
+        },
+        {
+          "name": "r19",
+          "docs": "Scene part r19."
+        },
+        {
+          "name": "r20",
+          "docs": "Scene part r20."
+        },
+        {
+          "name": "r21",
+          "docs": "Scene part r21."
+        },
+        {
+          "name": "r22",
+          "docs": "Scene part r22."
+        },
+        {
+          "name": "r23",
+          "docs": "Scene part r23."
+        },
+        {
+          "name": "r24",
+          "docs": "Scene part r24."
+        },
+        {
+          "name": "r25",
+          "docs": "Scene part r25."
+        },
+        {
+          "name": "r26",
+          "docs": "Scene part r26."
+        },
+        {
+          "name": "r27",
+          "docs": "Scene part r27."
+        },
+        {
+          "name": "r28",
+          "docs": "Scene part r28."
+        },
+        {
+          "name": "r29",
+          "docs": "Scene part r29."
+        },
+        {
+          "name": "r30",
+          "docs": "Scene part r30."
+        },
+        {
+          "name": "r31",
+          "docs": "Scene part r31."
+        },
+        {
+          "name": "r32",
+          "docs": "Scene part r32."
+        },
+        {
+          "name": "r33",
+          "docs": "Scene part r33."
+        },
+        {
+          "name": "r34",
+          "docs": "Scene part r34."
+        },
+        {
+          "name": "r35",
+          "docs": "Scene part r35."
+        },
+        {
+          "name": "r36",
+          "docs": "Scene part r36."
+        },
+        {
+          "name": "r37",
+          "docs": "Scene part r37."
+        },
+        {
+          "name": "r38",
+          "docs": "Scene part r38."
+        },
+        {
+          "name": "r39",
+          "docs": "Scene part r39."
+        },
+        {
+          "name": "r40",
+          "docs": "Scene part r40."
+        },
+        {
+          "name": "r41",
+          "docs": "Scene part r41."
+        },
+        {
+          "name": "r42",
+          "docs": "Scene part r42."
+        },
+        {
+          "name": "r43",
+          "docs": "Scene part r43."
+        },
+        {
+          "name": "r44",
+          "docs": "Scene part r44."
+        },
+        {
+          "name": "r45",
+          "docs": "Scene part r45."
+        },
+        {
+          "name": "r46",
+          "docs": "Scene part r46."
+        },
+        {
+          "name": "r47",
+          "docs": "Scene part r47."
+        },
+        {
+          "name": "r48",
+          "docs": "Scene part r48."
+        },
+        {
+          "name": "r49",
+          "docs": "Scene part r49."
+        },
+        {
+          "name": "r50",
+          "docs": "Scene part r50."
+        },
+        {
+          "name": "r51",
+          "docs": "Scene part r51."
+        },
+        {
+          "name": "r52",
+          "docs": "Scene part r52."
+        },
+        {
+          "name": "r53",
+          "docs": "Scene part r53."
+        },
+        {
+          "name": "r54",
+          "docs": "Scene part r54."
+        },
+        {
+          "name": "r55",
+          "docs": "Scene part r55."
+        },
+        {
+          "name": "r56",
+          "docs": "Scene part r56."
+        },
+        {
+          "name": "r57",
+          "docs": "Scene part r57."
+        },
+        {
+          "name": "r58",
+          "docs": "Scene part r58."
+        },
+        {
+          "name": "r59",
+          "docs": "Scene part r59."
+        },
+        {
+          "name": "r60",
+          "docs": "Scene part r60."
+        },
+        {
+          "name": "r61",
+          "docs": "Scene part r61."
+        },
+        {
+          "name": "r62",
+          "docs": "Scene part r62."
+        },
+        {
+          "name": "r63",
+          "docs": "Scene part r63."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [],
+      "dependencyGraph": {}
+    },
+    {
+      "filePath": "src/components/ki-scene-part-whole/ki-scene-part-whole.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-scene-part-whole",
+      "docs": "Presents a token-themed, narrated scene.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "To explain a total split into two to five shares."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "For parts with no measured share or changes between two totals."
+        }
+      ],
+      "usage": {
+        "examples": "# Part and whole\n\nExplain how two to five shares make up one total. Use positive percentages that add to 100%. Supply four captions for the whole, the split, the second share and the reunion.\n\nUse Anatomy for parts without quantities or Waterfall for changes between totals. Combine smaller shares into one group when there are more than five.\n\n```json\n{\n  \"type\": \"part-whole\",\n  \"data\": {\n    \"parts\": [\n      {\n        \"label\": \"Network\",\n        \"share\": \"40%\"\n      },\n      {\n        \"label\": \"Scripts\",\n        \"share\": \"35%\"\n      },\n      {\n        \"label\": \"Render\",\n        \"share\": \"15%\"\n      },\n      {\n        \"label\": \"Images\",\n        \"share\": \"10%\"\n      }\n    ],\n    \"total\": \"Total load: 2.0 s\",\n    \"check\": \"The four parts add up to 100%\",\n    \"note\": \"Sample data\"\n  },\n  \"say\": [\n    \"A page's total load time, whole.\",\n    \"It splits into its parts.\",\n    \"Scripts take more than a third.\",\n    \"And together they add back up to the total.\"\n  ]\n}\n```\n"
+      },
+      "props": [
+        {
+          "name": "autoplay",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "autoplay",
+          "reflectToAttr": false,
+          "docs": "Start playing on initial valid input.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "controls",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "controls",
+          "reflectToAttr": false,
+          "docs": "Show the controls and enable pointer play on the stage.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "controlsLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "controls-label",
+          "reflectToAttr": false,
+          "docs": "Name of the playback controls group.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Playback controls'"
+            }
+          ],
+          "default": "'Playback controls'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "errorLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "error-label",
+          "reflectToAttr": false,
+          "docs": "Heading of the invalid input alert.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Unable to display scene'"
+            }
+          ],
+          "default": "'Unable to display scene'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "locale",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "locale",
+          "reflectToAttr": false,
+          "docs": "Locale for formatting and word segmentation.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "loop",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "loop",
+          "reflectToAttr": false,
+          "docs": "Repeat playback after the final hold.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "missingSpecLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "missing-spec-label",
+          "reflectToAttr": false,
+          "docs": "Instruction displayed when no single spec is supplied.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Supply one scene spec.'"
+            }
+          ],
+          "default": "'Supply one scene spec.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "motion",
+          "type": "\"auto\" | \"full\" | \"reduced\"",
+          "complexType": {
+            "original": "'auto' | 'full' | 'reduced'",
+            "resolved": "\"auto\" | \"full\" | \"reduced\"",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "motion",
+          "reflectToAttr": false,
+          "docs": "Use continuous frames, step ends or the user’s motion preference.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'auto'"
+            }
+          ],
+          "default": "'auto'",
+          "values": [
+            {
+              "value": "auto",
+              "type": "string"
+            },
+            {
+              "value": "full",
+              "type": "string"
+            },
+            {
+              "value": "reduced",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "nextLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "next-label",
+          "reflectToAttr": false,
+          "docs": "Label of the next step control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Next step'"
+            }
+          ],
+          "default": "'Next step'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "pauseLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "pause-label",
+          "reflectToAttr": false,
+          "docs": "Label of the pause control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Pause'"
+            }
+          ],
+          "default": "'Pause'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "playLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "play-label",
+          "reflectToAttr": false,
+          "docs": "Label of the play control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Play'"
+            }
+          ],
+          "default": "'Play'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "previousLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "previous-label",
+          "reflectToAttr": false,
+          "docs": "Label of the previous step control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Previous step'"
+            }
+          ],
+          "default": "'Previous step'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "spec",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "spec",
+          "reflectToAttr": false,
+          "docs": "Serialized scene spec. Takes precedence over a direct application/json script.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "stageLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "stage-label",
+          "reflectToAttr": false,
+          "docs": "Accessible name of the stage.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "definition.descriptor.name"
+            }
+          ],
+          "default": "definition.descriptor.name",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "stepLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "step-label",
+          "reflectToAttr": false,
+          "docs": "Label of each step, with a {step} placeholder.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Step {step}'"
+            }
+          ],
+          "default": "'Step {step}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "stepsLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "steps-label",
+          "reflectToAttr": false,
+          "docs": "Name of the step selection group.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Steps'"
+            }
+          ],
+          "default": "'Steps'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "timelineLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "timeline-label",
+          "reflectToAttr": false,
+          "docs": "Label of the timeline control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Timeline'"
+            }
+          ],
+          "default": "'Timeline'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [
+        {
+          "name": "goToStep",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "(index: number) => Promise<void>",
+            "parameters": [
+              {
+                "name": "index",
+                "type": "number",
+                "docs": ""
+              }
+            ],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "goToStep(index: number) => Promise<void>",
+          "parameters": [
+            {
+              "name": "index",
+              "type": "number",
+              "docs": ""
+            }
+          ],
+          "docs": "Play the selected zero-based step and pause at its end.",
+          "docsTags": []
+        },
+        {
+          "name": "pause",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "() => Promise<void>",
+            "parameters": [],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "pause() => Promise<void>",
+          "parameters": [],
+          "docs": "Pause playback at its current position.",
+          "docsTags": []
+        },
+        {
+          "name": "play",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "() => Promise<void>",
+            "parameters": [],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "play() => Promise<void>",
+          "parameters": [],
+          "docs": "Resume playback or restart after completion.",
+          "docsTags": []
+        },
+        {
+          "name": "seek",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "(seconds: number) => Promise<void>",
+            "parameters": [
+              {
+                "name": "seconds",
+                "type": "number",
+                "docs": ""
+              }
+            ],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "seek(seconds: number) => Promise<void>",
+          "parameters": [
+            {
+              "name": "seconds",
+              "type": "number",
+              "docs": ""
+            }
+          ],
+          "docs": "Display a time in authored seconds and keep the current play intent.",
+          "docsTags": []
+        }
+      ],
+      "events": [
+        {
+          "event": "ki-end",
+          "detail": "void",
+          "bubbles": true,
+          "complexType": {
+            "original": "void",
+            "resolved": "void",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Reports completion after the final hold.",
+          "docsTags": []
+        },
+        {
+          "event": "ki-step",
+          "detail": "{ index: number; say: string; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ index: number; say: string }",
+            "resolved": "{ index: number; say: string; }",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Reports the entered step and its supplied narration.",
+          "docsTags": []
+        }
+      ],
+      "listeners": [],
+      "styles": [
+        {
+          "name": "--ki-scene-accent",
+          "docs": "Scene accent."
+        },
+        {
+          "name": "--ki-scene-accent-soft",
+          "docs": "Scene accent soft."
+        },
+        {
+          "name": "--ki-scene-accent-text",
+          "docs": "Scene accent text."
+        },
+        {
+          "name": "--ki-scene-border",
+          "docs": "Scene border."
+        },
+        {
+          "name": "--ki-scene-connector",
+          "docs": "Scene connector."
+        },
+        {
+          "name": "--ki-scene-detail-size",
+          "docs": "Scene detail size."
+        },
+        {
+          "name": "--ki-scene-dim",
+          "docs": "Scene dim."
+        },
+        {
+          "name": "--ki-scene-easing",
+          "docs": "Scene easing."
+        },
+        {
+          "name": "--ki-scene-font-body",
+          "docs": "Scene font body."
+        },
+        {
+          "name": "--ki-scene-font-display",
+          "docs": "Scene font display."
+        },
+        {
+          "name": "--ki-scene-font-mono",
+          "docs": "Scene font mono."
+        },
+        {
+          "name": "--ki-scene-font-scale",
+          "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-hold",
+          "docs": "Scene hold."
+        },
+        {
+          "name": "--ki-scene-ink",
+          "docs": "Scene ink."
+        },
+        {
+          "name": "--ki-scene-ink-muted",
+          "docs": "Scene ink muted."
+        },
+        {
+          "name": "--ki-scene-ink-subtle",
+          "docs": "Scene ink subtle."
+        },
+        {
+          "name": "--ki-scene-label-size",
+          "docs": "Scene label size."
+        },
+        {
+          "name": "--ki-scene-label-weight",
+          "docs": "Scene label weight."
+        },
+        {
+          "name": "--ki-scene-mark",
+          "docs": "Scene mark."
+        },
+        {
+          "name": "--ki-scene-negative",
+          "docs": "Scene negative."
+        },
+        {
+          "name": "--ki-scene-negative-soft",
+          "docs": "Scene negative soft."
+        },
+        {
+          "name": "--ki-scene-negative-text",
+          "docs": "Scene negative text."
+        },
+        {
+          "name": "--ki-scene-node",
+          "docs": "Scene node."
+        },
+        {
+          "name": "--ki-scene-node-muted",
+          "docs": "Scene node muted."
+        },
+        {
+          "name": "--ki-scene-note-weight",
+          "docs": "Scene note weight."
+        },
+        {
+          "name": "--ki-scene-on-accent",
+          "docs": "Scene on accent."
+        },
+        {
+          "name": "--ki-scene-on-ink",
+          "docs": "Ink on solid scene marks, resolved from the painted part’s local scene surface."
+        },
+        {
+          "name": "--ki-scene-positive",
+          "docs": "Scene positive."
+        },
+        {
+          "name": "--ki-scene-positive-soft",
+          "docs": "Scene positive soft."
+        },
+        {
+          "name": "--ki-scene-positive-text",
+          "docs": "Scene positive text."
+        },
+        {
+          "name": "--ki-scene-radius",
+          "docs": "Scene radius."
+        },
+        {
+          "name": "--ki-scene-radius-mark",
+          "docs": "Scene radius mark."
+        },
+        {
+          "name": "--ki-scene-rise",
+          "docs": "Scene rise."
+        },
+        {
+          "name": "--ki-scene-series-1",
+          "docs": "Scene series 1."
+        },
+        {
+          "name": "--ki-scene-series-2",
+          "docs": "Scene series 2."
+        },
+        {
+          "name": "--ki-scene-series-3",
+          "docs": "Scene series 3."
+        },
+        {
+          "name": "--ki-scene-series-4",
+          "docs": "Scene series 4."
+        },
+        {
+          "name": "--ki-scene-stroke",
+          "docs": "Scene stroke."
+        },
+        {
+          "name": "--ki-scene-stroke-connector",
+          "docs": "Scene stroke connector."
+        },
+        {
+          "name": "--ki-scene-stroke-emphasis",
+          "docs": "Scene stroke emphasis."
+        },
+        {
+          "name": "--ki-scene-surface",
+          "docs": "Scene surface."
+        },
+        {
+          "name": "--ki-scene-tempo",
+          "docs": "Scene tempo."
+        },
+        {
+          "name": "--ki-scene-transition",
+          "docs": "Scene transition."
+        }
+      ],
+      "slots": [],
+      "parts": [
+        {
+          "name": "stage",
+          "docs": "Scene part stage."
+        },
+        {
+          "name": "caption",
+          "docs": "Scene part caption."
+        },
+        {
+          "name": "controls",
+          "docs": "Scene part controls."
+        },
+        {
+          "name": "timeline",
+          "docs": "Scene part timeline."
+        },
+        {
+          "name": "s0",
+          "docs": "Scene part s0."
+        },
+        {
+          "name": "s1",
+          "docs": "Scene part s1."
+        },
+        {
+          "name": "s2",
+          "docs": "Scene part s2."
+        },
+        {
+          "name": "s3",
+          "docs": "Scene part s3."
+        },
+        {
+          "name": "s4",
+          "docs": "Scene part s4."
+        },
+        {
+          "name": "n0",
+          "docs": "Scene part n0."
+        },
+        {
+          "name": "n1",
+          "docs": "Scene part n1."
+        },
+        {
+          "name": "n2",
+          "docs": "Scene part n2."
+        },
+        {
+          "name": "n3",
+          "docs": "Scene part n3."
+        },
+        {
+          "name": "n4",
+          "docs": "Scene part n4."
+        },
+        {
+          "name": "p0",
+          "docs": "Scene part p0."
+        },
+        {
+          "name": "p1",
+          "docs": "Scene part p1."
+        },
+        {
+          "name": "p2",
+          "docs": "Scene part p2."
+        },
+        {
+          "name": "p3",
+          "docs": "Scene part p3."
+        },
+        {
+          "name": "p4",
+          "docs": "Scene part p4."
+        },
+        {
+          "name": "leader0",
+          "docs": "Scene part leader0."
+        },
+        {
+          "name": "leader1",
+          "docs": "Scene part leader1."
+        },
+        {
+          "name": "leader2",
+          "docs": "Scene part leader2."
+        },
+        {
+          "name": "leader3",
+          "docs": "Scene part leader3."
+        },
+        {
+          "name": "leader4",
+          "docs": "Scene part leader4."
+        },
+        {
+          "name": "w",
+          "docs": "Scene part w."
+        },
+        {
+          "name": "tot",
+          "docs": "Scene part tot."
+        },
+        {
+          "name": "tot2",
+          "docs": "Scene part tot2."
+        },
+        {
+          "name": "note",
+          "docs": "Scene part note."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [],
+      "dependencyGraph": {}
+    },
+    {
       "filePath": "src/components/ki-scene-process/ki-scene-process.tsx",
       "encapsulation": "shadow",
       "tag": "ki-scene-process",
@@ -957,6 +3083,3866 @@
         {
           "name": "tk",
           "docs": "Scene part tk."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [],
+      "dependencyGraph": {}
+    },
+    {
+      "filePath": "src/components/ki-scene-states/ki-scene-states.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-scene-states",
+      "docs": "Presents a token-themed, narrated scene.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "To explain named states, the events that change the active state and one possible exit."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "For steps that always happen in order or for branching decisions."
+        }
+      ],
+      "usage": {
+        "examples": "# States\n\nExplain two to six main states and a named exit. Give each adjacent pair one event and name the exit event. Use an introduction, transition captions and a recap. With six main states, the last two transitions share one caption.\n\nUse Process for steps in a fixed sequence or Flow for branching decisions.\n\n```json\n{\n  \"type\": \"states\",\n  \"data\": {\n    \"states\": [\n      \"Created\",\n      \"Paid\",\n      \"Shipped\",\n      \"Delivered\"\n    ],\n    \"exit\": \"Canceled\",\n    \"events\": [\n      \"pay\",\n      \"ship\",\n      \"deliver\"\n    ],\n    \"exitEvent\": \"cancel\"\n  },\n  \"say\": [\n    \"An order goes through several states.\",\n    \"On payment, it moves from Created to Paid.\",\n    \"Leaving the warehouse, to Shipped.\",\n    \"And on arrival, to Delivered.\",\n    \"Only one state is active at a time.\"\n  ]\n}\n```\n"
+      },
+      "props": [
+        {
+          "name": "autoplay",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "autoplay",
+          "reflectToAttr": false,
+          "docs": "Start playing on initial valid input.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "controls",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "controls",
+          "reflectToAttr": false,
+          "docs": "Show the controls and enable pointer play on the stage.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "controlsLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "controls-label",
+          "reflectToAttr": false,
+          "docs": "Name of the playback controls group.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Playback controls'"
+            }
+          ],
+          "default": "'Playback controls'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "errorLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "error-label",
+          "reflectToAttr": false,
+          "docs": "Heading of the invalid input alert.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Unable to display scene'"
+            }
+          ],
+          "default": "'Unable to display scene'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "locale",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "locale",
+          "reflectToAttr": false,
+          "docs": "Locale for formatting and word segmentation.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "loop",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "loop",
+          "reflectToAttr": false,
+          "docs": "Repeat playback after the final hold.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "missingSpecLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "missing-spec-label",
+          "reflectToAttr": false,
+          "docs": "Instruction displayed when no single spec is supplied.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Supply one scene spec.'"
+            }
+          ],
+          "default": "'Supply one scene spec.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "motion",
+          "type": "\"auto\" | \"full\" | \"reduced\"",
+          "complexType": {
+            "original": "'auto' | 'full' | 'reduced'",
+            "resolved": "\"auto\" | \"full\" | \"reduced\"",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "motion",
+          "reflectToAttr": false,
+          "docs": "Use continuous frames, step ends or the user’s motion preference.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'auto'"
+            }
+          ],
+          "default": "'auto'",
+          "values": [
+            {
+              "value": "auto",
+              "type": "string"
+            },
+            {
+              "value": "full",
+              "type": "string"
+            },
+            {
+              "value": "reduced",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "nextLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "next-label",
+          "reflectToAttr": false,
+          "docs": "Label of the next step control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Next step'"
+            }
+          ],
+          "default": "'Next step'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "pauseLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "pause-label",
+          "reflectToAttr": false,
+          "docs": "Label of the pause control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Pause'"
+            }
+          ],
+          "default": "'Pause'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "playLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "play-label",
+          "reflectToAttr": false,
+          "docs": "Label of the play control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Play'"
+            }
+          ],
+          "default": "'Play'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "previousLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "previous-label",
+          "reflectToAttr": false,
+          "docs": "Label of the previous step control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Previous step'"
+            }
+          ],
+          "default": "'Previous step'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "spec",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "spec",
+          "reflectToAttr": false,
+          "docs": "Serialized scene spec. Takes precedence over a direct application/json script.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "stageLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "stage-label",
+          "reflectToAttr": false,
+          "docs": "Accessible name of the stage.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "definition.descriptor.name"
+            }
+          ],
+          "default": "definition.descriptor.name",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "stepLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "step-label",
+          "reflectToAttr": false,
+          "docs": "Label of each step, with a {step} placeholder.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Step {step}'"
+            }
+          ],
+          "default": "'Step {step}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "stepsLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "steps-label",
+          "reflectToAttr": false,
+          "docs": "Name of the step selection group.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Steps'"
+            }
+          ],
+          "default": "'Steps'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "timelineLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "timeline-label",
+          "reflectToAttr": false,
+          "docs": "Label of the timeline control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Timeline'"
+            }
+          ],
+          "default": "'Timeline'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [
+        {
+          "name": "goToStep",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "(index: number) => Promise<void>",
+            "parameters": [
+              {
+                "name": "index",
+                "type": "number",
+                "docs": ""
+              }
+            ],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "goToStep(index: number) => Promise<void>",
+          "parameters": [
+            {
+              "name": "index",
+              "type": "number",
+              "docs": ""
+            }
+          ],
+          "docs": "Play the selected zero-based step and pause at its end.",
+          "docsTags": []
+        },
+        {
+          "name": "pause",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "() => Promise<void>",
+            "parameters": [],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "pause() => Promise<void>",
+          "parameters": [],
+          "docs": "Pause playback at its current position.",
+          "docsTags": []
+        },
+        {
+          "name": "play",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "() => Promise<void>",
+            "parameters": [],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "play() => Promise<void>",
+          "parameters": [],
+          "docs": "Resume playback or restart after completion.",
+          "docsTags": []
+        },
+        {
+          "name": "seek",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "(seconds: number) => Promise<void>",
+            "parameters": [
+              {
+                "name": "seconds",
+                "type": "number",
+                "docs": ""
+              }
+            ],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "seek(seconds: number) => Promise<void>",
+          "parameters": [
+            {
+              "name": "seconds",
+              "type": "number",
+              "docs": ""
+            }
+          ],
+          "docs": "Display a time in authored seconds and keep the current play intent.",
+          "docsTags": []
+        }
+      ],
+      "events": [
+        {
+          "event": "ki-end",
+          "detail": "void",
+          "bubbles": true,
+          "complexType": {
+            "original": "void",
+            "resolved": "void",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Reports completion after the final hold.",
+          "docsTags": []
+        },
+        {
+          "event": "ki-step",
+          "detail": "{ index: number; say: string; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ index: number; say: string }",
+            "resolved": "{ index: number; say: string; }",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Reports the entered step and its supplied narration.",
+          "docsTags": []
+        }
+      ],
+      "listeners": [],
+      "styles": [
+        {
+          "name": "--ki-scene-accent",
+          "docs": "Scene accent."
+        },
+        {
+          "name": "--ki-scene-accent-soft",
+          "docs": "Scene accent soft."
+        },
+        {
+          "name": "--ki-scene-accent-text",
+          "docs": "Scene accent text."
+        },
+        {
+          "name": "--ki-scene-border",
+          "docs": "Scene border."
+        },
+        {
+          "name": "--ki-scene-connector",
+          "docs": "Scene connector."
+        },
+        {
+          "name": "--ki-scene-detail-size",
+          "docs": "Scene detail size."
+        },
+        {
+          "name": "--ki-scene-dim",
+          "docs": "Scene dim."
+        },
+        {
+          "name": "--ki-scene-easing",
+          "docs": "Scene easing."
+        },
+        {
+          "name": "--ki-scene-font-body",
+          "docs": "Scene font body."
+        },
+        {
+          "name": "--ki-scene-font-display",
+          "docs": "Scene font display."
+        },
+        {
+          "name": "--ki-scene-font-mono",
+          "docs": "Scene font mono."
+        },
+        {
+          "name": "--ki-scene-font-scale",
+          "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-hold",
+          "docs": "Scene hold."
+        },
+        {
+          "name": "--ki-scene-ink",
+          "docs": "Scene ink."
+        },
+        {
+          "name": "--ki-scene-ink-muted",
+          "docs": "Scene ink muted."
+        },
+        {
+          "name": "--ki-scene-ink-subtle",
+          "docs": "Scene ink subtle."
+        },
+        {
+          "name": "--ki-scene-label-size",
+          "docs": "Scene label size."
+        },
+        {
+          "name": "--ki-scene-label-weight",
+          "docs": "Scene label weight."
+        },
+        {
+          "name": "--ki-scene-mark",
+          "docs": "Scene mark."
+        },
+        {
+          "name": "--ki-scene-negative",
+          "docs": "Scene negative."
+        },
+        {
+          "name": "--ki-scene-negative-soft",
+          "docs": "Scene negative soft."
+        },
+        {
+          "name": "--ki-scene-negative-text",
+          "docs": "Scene negative text."
+        },
+        {
+          "name": "--ki-scene-node",
+          "docs": "Scene node."
+        },
+        {
+          "name": "--ki-scene-node-muted",
+          "docs": "Scene node muted."
+        },
+        {
+          "name": "--ki-scene-note-weight",
+          "docs": "Scene note weight."
+        },
+        {
+          "name": "--ki-scene-on-accent",
+          "docs": "Scene on accent."
+        },
+        {
+          "name": "--ki-scene-on-ink",
+          "docs": "Ink on solid scene marks, resolved from the painted part’s local scene surface."
+        },
+        {
+          "name": "--ki-scene-positive",
+          "docs": "Scene positive."
+        },
+        {
+          "name": "--ki-scene-positive-soft",
+          "docs": "Scene positive soft."
+        },
+        {
+          "name": "--ki-scene-positive-text",
+          "docs": "Scene positive text."
+        },
+        {
+          "name": "--ki-scene-radius",
+          "docs": "Scene radius."
+        },
+        {
+          "name": "--ki-scene-radius-mark",
+          "docs": "Scene radius mark."
+        },
+        {
+          "name": "--ki-scene-rise",
+          "docs": "Scene rise."
+        },
+        {
+          "name": "--ki-scene-series-1",
+          "docs": "Scene series 1."
+        },
+        {
+          "name": "--ki-scene-series-2",
+          "docs": "Scene series 2."
+        },
+        {
+          "name": "--ki-scene-series-3",
+          "docs": "Scene series 3."
+        },
+        {
+          "name": "--ki-scene-series-4",
+          "docs": "Scene series 4."
+        },
+        {
+          "name": "--ki-scene-stroke",
+          "docs": "Scene stroke."
+        },
+        {
+          "name": "--ki-scene-stroke-connector",
+          "docs": "Scene stroke connector."
+        },
+        {
+          "name": "--ki-scene-stroke-emphasis",
+          "docs": "Scene stroke emphasis."
+        },
+        {
+          "name": "--ki-scene-surface",
+          "docs": "Scene surface."
+        },
+        {
+          "name": "--ki-scene-tempo",
+          "docs": "Scene tempo."
+        },
+        {
+          "name": "--ki-scene-transition",
+          "docs": "Scene transition."
+        }
+      ],
+      "slots": [],
+      "parts": [
+        {
+          "name": "stage",
+          "docs": "Scene part stage."
+        },
+        {
+          "name": "caption",
+          "docs": "Scene part caption."
+        },
+        {
+          "name": "controls",
+          "docs": "Scene part controls."
+        },
+        {
+          "name": "timeline",
+          "docs": "Scene part timeline."
+        },
+        {
+          "name": "s0",
+          "docs": "Scene part s0."
+        },
+        {
+          "name": "s1",
+          "docs": "Scene part s1."
+        },
+        {
+          "name": "s2",
+          "docs": "Scene part s2."
+        },
+        {
+          "name": "s3",
+          "docs": "Scene part s3."
+        },
+        {
+          "name": "s4",
+          "docs": "Scene part s4."
+        },
+        {
+          "name": "s5",
+          "docs": "Scene part s5."
+        },
+        {
+          "name": "e0",
+          "docs": "Scene part e0."
+        },
+        {
+          "name": "e1",
+          "docs": "Scene part e1."
+        },
+        {
+          "name": "e2",
+          "docs": "Scene part e2."
+        },
+        {
+          "name": "e3",
+          "docs": "Scene part e3."
+        },
+        {
+          "name": "e4",
+          "docs": "Scene part e4."
+        },
+        {
+          "name": "a0",
+          "docs": "Scene part a0."
+        },
+        {
+          "name": "a1",
+          "docs": "Scene part a1."
+        },
+        {
+          "name": "a2",
+          "docs": "Scene part a2."
+        },
+        {
+          "name": "a3",
+          "docs": "Scene part a3."
+        },
+        {
+          "name": "a4",
+          "docs": "Scene part a4."
+        },
+        {
+          "name": "sc",
+          "docs": "Scene part sc."
+        },
+        {
+          "name": "c0",
+          "docs": "Scene part c0."
+        },
+        {
+          "name": "c1",
+          "docs": "Scene part c1."
+        },
+        {
+          "name": "ec",
+          "docs": "Scene part ec."
+        },
+        {
+          "name": "tk",
+          "docs": "Scene part tk."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [],
+      "dependencyGraph": {}
+    },
+    {
+      "filePath": "src/components/ki-scene-timeline/ki-scene-timeline.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-scene-timeline",
+      "docs": "Presents a token-themed, narrated scene.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "To explain dated events on a linear axis with a moving playhead and a named era."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "For steps without dates or for values measured over time."
+        }
+      ],
+      "usage": {
+        "examples": "# Timeline\n\nPlace two to six events on an axis with two to six year ticks. List each group in increasing year order and name the era. Use three captions for two or three events and four for four to six events.\n\nUse Process for steps without dates or Trend to illustrate a value over time.\n\n```json\n{\n  \"type\": \"timeline\",\n  \"data\": {\n    \"ticks\": [\n      \"1990\",\n      \"2000\",\n      \"2010\"\n    ],\n    \"era\": \"Mobile web\",\n    \"events\": [\n      {\n        \"year\": \"1991\",\n        \"label\": \"First website\"\n      },\n      {\n        \"year\": \"1995\",\n        \"label\": \"JavaScript\"\n      },\n      {\n        \"year\": \"2005\",\n        \"label\": \"Ajax\"\n      },\n      {\n        \"year\": \"2007\",\n        \"label\": \"iPhone\"\n      },\n      {\n        \"year\": \"2014\",\n        \"label\": \"HTML5\"\n      }\n    ]\n  },\n  \"say\": [\n    \"A timeline: the playhead moves year by year.\",\n    \"1991: the first website. 1995: JavaScript arrives.\",\n    \"2005: Ajax. 2007: the iPhone opens the mobile web.\",\n    \"2014: HTML5 becomes a W3C recommendation.\"\n  ]\n}\n```\n"
+      },
+      "props": [
+        {
+          "name": "autoplay",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "autoplay",
+          "reflectToAttr": false,
+          "docs": "Start playing on initial valid input.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "controls",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "controls",
+          "reflectToAttr": false,
+          "docs": "Show the controls and enable pointer play on the stage.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "controlsLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "controls-label",
+          "reflectToAttr": false,
+          "docs": "Name of the playback controls group.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Playback controls'"
+            }
+          ],
+          "default": "'Playback controls'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "errorLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "error-label",
+          "reflectToAttr": false,
+          "docs": "Heading of the invalid input alert.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Unable to display scene'"
+            }
+          ],
+          "default": "'Unable to display scene'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "locale",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "locale",
+          "reflectToAttr": false,
+          "docs": "Locale for formatting and word segmentation.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "loop",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "loop",
+          "reflectToAttr": false,
+          "docs": "Repeat playback after the final hold.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "missingSpecLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "missing-spec-label",
+          "reflectToAttr": false,
+          "docs": "Instruction displayed when no single spec is supplied.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Supply one scene spec.'"
+            }
+          ],
+          "default": "'Supply one scene spec.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "motion",
+          "type": "\"auto\" | \"full\" | \"reduced\"",
+          "complexType": {
+            "original": "'auto' | 'full' | 'reduced'",
+            "resolved": "\"auto\" | \"full\" | \"reduced\"",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "motion",
+          "reflectToAttr": false,
+          "docs": "Use continuous frames, step ends or the user’s motion preference.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'auto'"
+            }
+          ],
+          "default": "'auto'",
+          "values": [
+            {
+              "value": "auto",
+              "type": "string"
+            },
+            {
+              "value": "full",
+              "type": "string"
+            },
+            {
+              "value": "reduced",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "nextLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "next-label",
+          "reflectToAttr": false,
+          "docs": "Label of the next step control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Next step'"
+            }
+          ],
+          "default": "'Next step'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "pauseLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "pause-label",
+          "reflectToAttr": false,
+          "docs": "Label of the pause control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Pause'"
+            }
+          ],
+          "default": "'Pause'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "playLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "play-label",
+          "reflectToAttr": false,
+          "docs": "Label of the play control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Play'"
+            }
+          ],
+          "default": "'Play'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "previousLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "previous-label",
+          "reflectToAttr": false,
+          "docs": "Label of the previous step control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Previous step'"
+            }
+          ],
+          "default": "'Previous step'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "spec",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "spec",
+          "reflectToAttr": false,
+          "docs": "Serialized scene spec. Takes precedence over a direct application/json script.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "stageLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "stage-label",
+          "reflectToAttr": false,
+          "docs": "Accessible name of the stage.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "definition.descriptor.name"
+            }
+          ],
+          "default": "definition.descriptor.name",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "stepLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "step-label",
+          "reflectToAttr": false,
+          "docs": "Label of each step, with a {step} placeholder.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Step {step}'"
+            }
+          ],
+          "default": "'Step {step}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "stepsLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "steps-label",
+          "reflectToAttr": false,
+          "docs": "Name of the step selection group.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Steps'"
+            }
+          ],
+          "default": "'Steps'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "timelineLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "timeline-label",
+          "reflectToAttr": false,
+          "docs": "Label of the timeline control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Timeline'"
+            }
+          ],
+          "default": "'Timeline'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [
+        {
+          "name": "goToStep",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "(index: number) => Promise<void>",
+            "parameters": [
+              {
+                "name": "index",
+                "type": "number",
+                "docs": ""
+              }
+            ],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "goToStep(index: number) => Promise<void>",
+          "parameters": [
+            {
+              "name": "index",
+              "type": "number",
+              "docs": ""
+            }
+          ],
+          "docs": "Play the selected zero-based step and pause at its end.",
+          "docsTags": []
+        },
+        {
+          "name": "pause",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "() => Promise<void>",
+            "parameters": [],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "pause() => Promise<void>",
+          "parameters": [],
+          "docs": "Pause playback at its current position.",
+          "docsTags": []
+        },
+        {
+          "name": "play",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "() => Promise<void>",
+            "parameters": [],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "play() => Promise<void>",
+          "parameters": [],
+          "docs": "Resume playback or restart after completion.",
+          "docsTags": []
+        },
+        {
+          "name": "seek",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "(seconds: number) => Promise<void>",
+            "parameters": [
+              {
+                "name": "seconds",
+                "type": "number",
+                "docs": ""
+              }
+            ],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "seek(seconds: number) => Promise<void>",
+          "parameters": [
+            {
+              "name": "seconds",
+              "type": "number",
+              "docs": ""
+            }
+          ],
+          "docs": "Display a time in authored seconds and keep the current play intent.",
+          "docsTags": []
+        }
+      ],
+      "events": [
+        {
+          "event": "ki-end",
+          "detail": "void",
+          "bubbles": true,
+          "complexType": {
+            "original": "void",
+            "resolved": "void",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Reports completion after the final hold.",
+          "docsTags": []
+        },
+        {
+          "event": "ki-step",
+          "detail": "{ index: number; say: string; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ index: number; say: string }",
+            "resolved": "{ index: number; say: string; }",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Reports the entered step and its supplied narration.",
+          "docsTags": []
+        }
+      ],
+      "listeners": [],
+      "styles": [
+        {
+          "name": "--ki-scene-accent",
+          "docs": "Scene accent."
+        },
+        {
+          "name": "--ki-scene-accent-soft",
+          "docs": "Scene accent soft."
+        },
+        {
+          "name": "--ki-scene-accent-text",
+          "docs": "Scene accent text."
+        },
+        {
+          "name": "--ki-scene-border",
+          "docs": "Scene border."
+        },
+        {
+          "name": "--ki-scene-connector",
+          "docs": "Scene connector."
+        },
+        {
+          "name": "--ki-scene-detail-size",
+          "docs": "Scene detail size."
+        },
+        {
+          "name": "--ki-scene-dim",
+          "docs": "Scene dim."
+        },
+        {
+          "name": "--ki-scene-easing",
+          "docs": "Scene easing."
+        },
+        {
+          "name": "--ki-scene-font-body",
+          "docs": "Scene font body."
+        },
+        {
+          "name": "--ki-scene-font-display",
+          "docs": "Scene font display."
+        },
+        {
+          "name": "--ki-scene-font-mono",
+          "docs": "Scene font mono."
+        },
+        {
+          "name": "--ki-scene-font-scale",
+          "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-hold",
+          "docs": "Scene hold."
+        },
+        {
+          "name": "--ki-scene-ink",
+          "docs": "Scene ink."
+        },
+        {
+          "name": "--ki-scene-ink-muted",
+          "docs": "Scene ink muted."
+        },
+        {
+          "name": "--ki-scene-ink-subtle",
+          "docs": "Scene ink subtle."
+        },
+        {
+          "name": "--ki-scene-label-size",
+          "docs": "Scene label size."
+        },
+        {
+          "name": "--ki-scene-label-weight",
+          "docs": "Scene label weight."
+        },
+        {
+          "name": "--ki-scene-mark",
+          "docs": "Scene mark."
+        },
+        {
+          "name": "--ki-scene-negative",
+          "docs": "Scene negative."
+        },
+        {
+          "name": "--ki-scene-negative-soft",
+          "docs": "Scene negative soft."
+        },
+        {
+          "name": "--ki-scene-negative-text",
+          "docs": "Scene negative text."
+        },
+        {
+          "name": "--ki-scene-node",
+          "docs": "Scene node."
+        },
+        {
+          "name": "--ki-scene-node-muted",
+          "docs": "Scene node muted."
+        },
+        {
+          "name": "--ki-scene-note-weight",
+          "docs": "Scene note weight."
+        },
+        {
+          "name": "--ki-scene-on-accent",
+          "docs": "Scene on accent."
+        },
+        {
+          "name": "--ki-scene-on-ink",
+          "docs": "Ink on solid scene marks, resolved from the painted part’s local scene surface."
+        },
+        {
+          "name": "--ki-scene-positive",
+          "docs": "Scene positive."
+        },
+        {
+          "name": "--ki-scene-positive-soft",
+          "docs": "Scene positive soft."
+        },
+        {
+          "name": "--ki-scene-positive-text",
+          "docs": "Scene positive text."
+        },
+        {
+          "name": "--ki-scene-radius",
+          "docs": "Scene radius."
+        },
+        {
+          "name": "--ki-scene-radius-mark",
+          "docs": "Scene radius mark."
+        },
+        {
+          "name": "--ki-scene-rise",
+          "docs": "Scene rise."
+        },
+        {
+          "name": "--ki-scene-series-1",
+          "docs": "Scene series 1."
+        },
+        {
+          "name": "--ki-scene-series-2",
+          "docs": "Scene series 2."
+        },
+        {
+          "name": "--ki-scene-series-3",
+          "docs": "Scene series 3."
+        },
+        {
+          "name": "--ki-scene-series-4",
+          "docs": "Scene series 4."
+        },
+        {
+          "name": "--ki-scene-stroke",
+          "docs": "Scene stroke."
+        },
+        {
+          "name": "--ki-scene-stroke-connector",
+          "docs": "Scene stroke connector."
+        },
+        {
+          "name": "--ki-scene-stroke-emphasis",
+          "docs": "Scene stroke emphasis."
+        },
+        {
+          "name": "--ki-scene-surface",
+          "docs": "Scene surface."
+        },
+        {
+          "name": "--ki-scene-tempo",
+          "docs": "Scene tempo."
+        },
+        {
+          "name": "--ki-scene-transition",
+          "docs": "Scene transition."
+        }
+      ],
+      "slots": [],
+      "parts": [
+        {
+          "name": "stage",
+          "docs": "Scene part stage."
+        },
+        {
+          "name": "caption",
+          "docs": "Scene part caption."
+        },
+        {
+          "name": "controls",
+          "docs": "Scene part controls."
+        },
+        {
+          "name": "timeline",
+          "docs": "Scene part timeline."
+        },
+        {
+          "name": "y0",
+          "docs": "Scene part y0."
+        },
+        {
+          "name": "y1",
+          "docs": "Scene part y1."
+        },
+        {
+          "name": "y2",
+          "docs": "Scene part y2."
+        },
+        {
+          "name": "y3",
+          "docs": "Scene part y3."
+        },
+        {
+          "name": "y4",
+          "docs": "Scene part y4."
+        },
+        {
+          "name": "y5",
+          "docs": "Scene part y5."
+        },
+        {
+          "name": "m0",
+          "docs": "Scene part m0."
+        },
+        {
+          "name": "m1",
+          "docs": "Scene part m1."
+        },
+        {
+          "name": "m2",
+          "docs": "Scene part m2."
+        },
+        {
+          "name": "m3",
+          "docs": "Scene part m3."
+        },
+        {
+          "name": "m4",
+          "docs": "Scene part m4."
+        },
+        {
+          "name": "m5",
+          "docs": "Scene part m5."
+        },
+        {
+          "name": "k0",
+          "docs": "Scene part k0."
+        },
+        {
+          "name": "k1",
+          "docs": "Scene part k1."
+        },
+        {
+          "name": "k2",
+          "docs": "Scene part k2."
+        },
+        {
+          "name": "k3",
+          "docs": "Scene part k3."
+        },
+        {
+          "name": "k4",
+          "docs": "Scene part k4."
+        },
+        {
+          "name": "k5",
+          "docs": "Scene part k5."
+        },
+        {
+          "name": "date0",
+          "docs": "Scene part date0."
+        },
+        {
+          "name": "date1",
+          "docs": "Scene part date1."
+        },
+        {
+          "name": "date2",
+          "docs": "Scene part date2."
+        },
+        {
+          "name": "date3",
+          "docs": "Scene part date3."
+        },
+        {
+          "name": "date4",
+          "docs": "Scene part date4."
+        },
+        {
+          "name": "date5",
+          "docs": "Scene part date5."
+        },
+        {
+          "name": "event0",
+          "docs": "Scene part event0."
+        },
+        {
+          "name": "event1",
+          "docs": "Scene part event1."
+        },
+        {
+          "name": "event2",
+          "docs": "Scene part event2."
+        },
+        {
+          "name": "event3",
+          "docs": "Scene part event3."
+        },
+        {
+          "name": "event4",
+          "docs": "Scene part event4."
+        },
+        {
+          "name": "event5",
+          "docs": "Scene part event5."
+        },
+        {
+          "name": "ax",
+          "docs": "Scene part ax."
+        },
+        {
+          "name": "era",
+          "docs": "Scene part era."
+        },
+        {
+          "name": "era-t",
+          "docs": "Scene part era-t."
+        },
+        {
+          "name": "ph",
+          "docs": "Scene part ph."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [],
+      "dependencyGraph": {}
+    },
+    {
+      "filePath": "src/components/ki-scene-trend/ki-scene-trend.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-scene-trend",
+      "docs": "Presents a token-themed, narrated scene.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "To illustrate how a change in one series compares with its earlier trend."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "For two observations or dated events without values."
+        }
+      ],
+      "usage": {
+        "examples": "# Trend\n\nIllustrate a series over time, a named change, and the gap to the earlier trend. Name the axes, the event and the gap. The scene uses a fixed illustrative curve with four captions.\n\nUse Slope for two observations or Timeline for dated events without values.\n\n```json\n{\n  \"type\": \"trend\",\n  \"data\": {\n    \"x\": \"Weeks\",\n    \"y\": \"Users\",\n    \"event\": \"New version\",\n    \"gap\": \"Effect\",\n    \"note\": \"Sample data\"\n  },\n  \"say\": [\n    \"Active users, week by week.\",\n    \"In week 5 the new version ships...\",\n    \"...and the curve changes slope.\",\n    \"The gap to the old trend is the launch's effect.\"\n  ]\n}\n```\n"
+      },
+      "props": [
+        {
+          "name": "autoplay",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "autoplay",
+          "reflectToAttr": false,
+          "docs": "Start playing on initial valid input.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "controls",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "controls",
+          "reflectToAttr": false,
+          "docs": "Show the controls and enable pointer play on the stage.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "controlsLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "controls-label",
+          "reflectToAttr": false,
+          "docs": "Name of the playback controls group.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Playback controls'"
+            }
+          ],
+          "default": "'Playback controls'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "errorLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "error-label",
+          "reflectToAttr": false,
+          "docs": "Heading of the invalid input alert.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Unable to display scene'"
+            }
+          ],
+          "default": "'Unable to display scene'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "locale",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "locale",
+          "reflectToAttr": false,
+          "docs": "Locale for formatting and word segmentation.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "loop",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "loop",
+          "reflectToAttr": false,
+          "docs": "Repeat playback after the final hold.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "missingSpecLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "missing-spec-label",
+          "reflectToAttr": false,
+          "docs": "Instruction displayed when no single spec is supplied.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Supply one scene spec.'"
+            }
+          ],
+          "default": "'Supply one scene spec.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "motion",
+          "type": "\"auto\" | \"full\" | \"reduced\"",
+          "complexType": {
+            "original": "'auto' | 'full' | 'reduced'",
+            "resolved": "\"auto\" | \"full\" | \"reduced\"",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "motion",
+          "reflectToAttr": false,
+          "docs": "Use continuous frames, step ends or the user’s motion preference.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'auto'"
+            }
+          ],
+          "default": "'auto'",
+          "values": [
+            {
+              "value": "auto",
+              "type": "string"
+            },
+            {
+              "value": "full",
+              "type": "string"
+            },
+            {
+              "value": "reduced",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "nextLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "next-label",
+          "reflectToAttr": false,
+          "docs": "Label of the next step control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Next step'"
+            }
+          ],
+          "default": "'Next step'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "pauseLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "pause-label",
+          "reflectToAttr": false,
+          "docs": "Label of the pause control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Pause'"
+            }
+          ],
+          "default": "'Pause'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "playLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "play-label",
+          "reflectToAttr": false,
+          "docs": "Label of the play control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Play'"
+            }
+          ],
+          "default": "'Play'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "previousLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "previous-label",
+          "reflectToAttr": false,
+          "docs": "Label of the previous step control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Previous step'"
+            }
+          ],
+          "default": "'Previous step'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "spec",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "spec",
+          "reflectToAttr": false,
+          "docs": "Serialized scene spec. Takes precedence over a direct application/json script.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "stageLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "stage-label",
+          "reflectToAttr": false,
+          "docs": "Accessible name of the stage.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "definition.descriptor.name"
+            }
+          ],
+          "default": "definition.descriptor.name",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "stepLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "step-label",
+          "reflectToAttr": false,
+          "docs": "Label of each step, with a {step} placeholder.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Step {step}'"
+            }
+          ],
+          "default": "'Step {step}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "stepsLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "steps-label",
+          "reflectToAttr": false,
+          "docs": "Name of the step selection group.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Steps'"
+            }
+          ],
+          "default": "'Steps'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "timelineLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "timeline-label",
+          "reflectToAttr": false,
+          "docs": "Label of the timeline control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Timeline'"
+            }
+          ],
+          "default": "'Timeline'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [
+        {
+          "name": "goToStep",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "(index: number) => Promise<void>",
+            "parameters": [
+              {
+                "name": "index",
+                "type": "number",
+                "docs": ""
+              }
+            ],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "goToStep(index: number) => Promise<void>",
+          "parameters": [
+            {
+              "name": "index",
+              "type": "number",
+              "docs": ""
+            }
+          ],
+          "docs": "Play the selected zero-based step and pause at its end.",
+          "docsTags": []
+        },
+        {
+          "name": "pause",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "() => Promise<void>",
+            "parameters": [],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "pause() => Promise<void>",
+          "parameters": [],
+          "docs": "Pause playback at its current position.",
+          "docsTags": []
+        },
+        {
+          "name": "play",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "() => Promise<void>",
+            "parameters": [],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "play() => Promise<void>",
+          "parameters": [],
+          "docs": "Resume playback or restart after completion.",
+          "docsTags": []
+        },
+        {
+          "name": "seek",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "(seconds: number) => Promise<void>",
+            "parameters": [
+              {
+                "name": "seconds",
+                "type": "number",
+                "docs": ""
+              }
+            ],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "seek(seconds: number) => Promise<void>",
+          "parameters": [
+            {
+              "name": "seconds",
+              "type": "number",
+              "docs": ""
+            }
+          ],
+          "docs": "Display a time in authored seconds and keep the current play intent.",
+          "docsTags": []
+        }
+      ],
+      "events": [
+        {
+          "event": "ki-end",
+          "detail": "void",
+          "bubbles": true,
+          "complexType": {
+            "original": "void",
+            "resolved": "void",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Reports completion after the final hold.",
+          "docsTags": []
+        },
+        {
+          "event": "ki-step",
+          "detail": "{ index: number; say: string; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ index: number; say: string }",
+            "resolved": "{ index: number; say: string; }",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Reports the entered step and its supplied narration.",
+          "docsTags": []
+        }
+      ],
+      "listeners": [],
+      "styles": [
+        {
+          "name": "--ki-scene-accent",
+          "docs": "Scene accent."
+        },
+        {
+          "name": "--ki-scene-accent-soft",
+          "docs": "Scene accent soft."
+        },
+        {
+          "name": "--ki-scene-accent-text",
+          "docs": "Scene accent text."
+        },
+        {
+          "name": "--ki-scene-border",
+          "docs": "Scene border."
+        },
+        {
+          "name": "--ki-scene-connector",
+          "docs": "Scene connector."
+        },
+        {
+          "name": "--ki-scene-detail-size",
+          "docs": "Scene detail size."
+        },
+        {
+          "name": "--ki-scene-dim",
+          "docs": "Scene dim."
+        },
+        {
+          "name": "--ki-scene-easing",
+          "docs": "Scene easing."
+        },
+        {
+          "name": "--ki-scene-font-body",
+          "docs": "Scene font body."
+        },
+        {
+          "name": "--ki-scene-font-display",
+          "docs": "Scene font display."
+        },
+        {
+          "name": "--ki-scene-font-mono",
+          "docs": "Scene font mono."
+        },
+        {
+          "name": "--ki-scene-font-scale",
+          "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-hold",
+          "docs": "Scene hold."
+        },
+        {
+          "name": "--ki-scene-ink",
+          "docs": "Scene ink."
+        },
+        {
+          "name": "--ki-scene-ink-muted",
+          "docs": "Scene ink muted."
+        },
+        {
+          "name": "--ki-scene-ink-subtle",
+          "docs": "Scene ink subtle."
+        },
+        {
+          "name": "--ki-scene-label-size",
+          "docs": "Scene label size."
+        },
+        {
+          "name": "--ki-scene-label-weight",
+          "docs": "Scene label weight."
+        },
+        {
+          "name": "--ki-scene-mark",
+          "docs": "Scene mark."
+        },
+        {
+          "name": "--ki-scene-negative",
+          "docs": "Scene negative."
+        },
+        {
+          "name": "--ki-scene-negative-soft",
+          "docs": "Scene negative soft."
+        },
+        {
+          "name": "--ki-scene-negative-text",
+          "docs": "Scene negative text."
+        },
+        {
+          "name": "--ki-scene-node",
+          "docs": "Scene node."
+        },
+        {
+          "name": "--ki-scene-node-muted",
+          "docs": "Scene node muted."
+        },
+        {
+          "name": "--ki-scene-note-weight",
+          "docs": "Scene note weight."
+        },
+        {
+          "name": "--ki-scene-on-accent",
+          "docs": "Scene on accent."
+        },
+        {
+          "name": "--ki-scene-on-ink",
+          "docs": "Ink on solid scene marks, resolved from the painted part’s local scene surface."
+        },
+        {
+          "name": "--ki-scene-positive",
+          "docs": "Scene positive."
+        },
+        {
+          "name": "--ki-scene-positive-soft",
+          "docs": "Scene positive soft."
+        },
+        {
+          "name": "--ki-scene-positive-text",
+          "docs": "Scene positive text."
+        },
+        {
+          "name": "--ki-scene-radius",
+          "docs": "Scene radius."
+        },
+        {
+          "name": "--ki-scene-radius-mark",
+          "docs": "Scene radius mark."
+        },
+        {
+          "name": "--ki-scene-rise",
+          "docs": "Scene rise."
+        },
+        {
+          "name": "--ki-scene-series-1",
+          "docs": "Scene series 1."
+        },
+        {
+          "name": "--ki-scene-series-2",
+          "docs": "Scene series 2."
+        },
+        {
+          "name": "--ki-scene-series-3",
+          "docs": "Scene series 3."
+        },
+        {
+          "name": "--ki-scene-series-4",
+          "docs": "Scene series 4."
+        },
+        {
+          "name": "--ki-scene-stroke",
+          "docs": "Scene stroke."
+        },
+        {
+          "name": "--ki-scene-stroke-connector",
+          "docs": "Scene stroke connector."
+        },
+        {
+          "name": "--ki-scene-stroke-emphasis",
+          "docs": "Scene stroke emphasis."
+        },
+        {
+          "name": "--ki-scene-surface",
+          "docs": "Scene surface."
+        },
+        {
+          "name": "--ki-scene-tempo",
+          "docs": "Scene tempo."
+        },
+        {
+          "name": "--ki-scene-transition",
+          "docs": "Scene transition."
+        }
+      ],
+      "slots": [],
+      "parts": [
+        {
+          "name": "stage",
+          "docs": "Scene part stage."
+        },
+        {
+          "name": "caption",
+          "docs": "Scene part caption."
+        },
+        {
+          "name": "controls",
+          "docs": "Scene part controls."
+        },
+        {
+          "name": "timeline",
+          "docs": "Scene part timeline."
+        },
+        {
+          "name": "ax",
+          "docs": "Scene part ax."
+        },
+        {
+          "name": "lx",
+          "docs": "Scene part lx."
+        },
+        {
+          "name": "ly",
+          "docs": "Scene part ly."
+        },
+        {
+          "name": "ln",
+          "docs": "Scene part ln."
+        },
+        {
+          "name": "ref",
+          "docs": "Scene part ref."
+        },
+        {
+          "name": "co",
+          "docs": "Scene part co."
+        },
+        {
+          "name": "co-l",
+          "docs": "Scene part co-l."
+        },
+        {
+          "name": "gap",
+          "docs": "Scene part gap."
+        },
+        {
+          "name": "gt",
+          "docs": "Scene part gt."
+        },
+        {
+          "name": "note",
+          "docs": "Scene part note."
+        },
+        {
+          "name": "d0",
+          "docs": "Scene part d0."
+        },
+        {
+          "name": "d1",
+          "docs": "Scene part d1."
+        },
+        {
+          "name": "d2",
+          "docs": "Scene part d2."
+        },
+        {
+          "name": "d3",
+          "docs": "Scene part d3."
+        },
+        {
+          "name": "d4",
+          "docs": "Scene part d4."
+        },
+        {
+          "name": "d5",
+          "docs": "Scene part d5."
+        },
+        {
+          "name": "d6",
+          "docs": "Scene part d6."
+        },
+        {
+          "name": "d7",
+          "docs": "Scene part d7."
+        },
+        {
+          "name": "d8",
+          "docs": "Scene part d8."
+        },
+        {
+          "name": "d9",
+          "docs": "Scene part d9."
+        },
+        {
+          "name": "d10",
+          "docs": "Scene part d10."
+        },
+        {
+          "name": "d11",
+          "docs": "Scene part d11."
+        }
+      ],
+      "states": [],
+      "dependents": [],
+      "dependencies": [],
+      "dependencyGraph": {}
+    },
+    {
+      "filePath": "src/components/ki-scene-waterfall/ki-scene-waterfall.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-scene-waterfall",
+      "docs": "Presents a token-themed, narrated scene.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "To explain how signed contributions connect a start total and an end total."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "For shares of one total or a series measured over many periods."
+        }
+      ],
+      "usage": {
+        "examples": "# Waterfall\n\nExplain a starting total, one to four signed changes and an ending total. Supply a plus or minus sign for each change. The ending total equals the start plus the changes.\n\nUse Part and whole for shares of one total or Trend to illustrate a series across many periods.\n\n```json\n{\n  \"type\": \"waterfall\",\n  \"data\": {\n    \"bars\": [\n      {\n        \"label\": \"January\",\n        \"value\": \"100\"\n      },\n      {\n        \"label\": \"New\",\n        \"value\": \"+30\"\n      },\n      {\n        \"label\": \"Churn\",\n        \"value\": \"−15\"\n      },\n      {\n        \"label\": \"Price\",\n        \"value\": \"+10\"\n      },\n      {\n        \"label\": \"Refunds\",\n        \"value\": \"−5\"\n      },\n      {\n        \"label\": \"February\",\n        \"value\": \"120\"\n      }\n    ],\n    \"note\": \"Sample data\"\n  },\n  \"say\": [\n    \"January closes with 100 thousand in revenue.\",\n    \"New customers add 30...\",\n    \"...churn takes away 15...\",\n    \"...the price rise adds 10 and refunds take away 5.\",\n    \"February closes at 120: each bar explains part of the change.\"\n  ]\n}\n```\n"
+      },
+      "props": [
+        {
+          "name": "autoplay",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "autoplay",
+          "reflectToAttr": false,
+          "docs": "Start playing on initial valid input.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "controls",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "controls",
+          "reflectToAttr": false,
+          "docs": "Show the controls and enable pointer play on the stage.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "controlsLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "controls-label",
+          "reflectToAttr": false,
+          "docs": "Name of the playback controls group.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Playback controls'"
+            }
+          ],
+          "default": "'Playback controls'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "errorLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "error-label",
+          "reflectToAttr": false,
+          "docs": "Heading of the invalid input alert.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Unable to display scene'"
+            }
+          ],
+          "default": "'Unable to display scene'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "locale",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "locale",
+          "reflectToAttr": false,
+          "docs": "Locale for formatting and word segmentation.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "loop",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "loop",
+          "reflectToAttr": false,
+          "docs": "Repeat playback after the final hold.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "missingSpecLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "missing-spec-label",
+          "reflectToAttr": false,
+          "docs": "Instruction displayed when no single spec is supplied.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Supply one scene spec.'"
+            }
+          ],
+          "default": "'Supply one scene spec.'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "motion",
+          "type": "\"auto\" | \"full\" | \"reduced\"",
+          "complexType": {
+            "original": "'auto' | 'full' | 'reduced'",
+            "resolved": "\"auto\" | \"full\" | \"reduced\"",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "motion",
+          "reflectToAttr": false,
+          "docs": "Use continuous frames, step ends or the user’s motion preference.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'auto'"
+            }
+          ],
+          "default": "'auto'",
+          "values": [
+            {
+              "value": "auto",
+              "type": "string"
+            },
+            {
+              "value": "full",
+              "type": "string"
+            },
+            {
+              "value": "reduced",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "nextLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "next-label",
+          "reflectToAttr": false,
+          "docs": "Label of the next step control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Next step'"
+            }
+          ],
+          "default": "'Next step'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "pauseLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "pause-label",
+          "reflectToAttr": false,
+          "docs": "Label of the pause control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Pause'"
+            }
+          ],
+          "default": "'Pause'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "playLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "play-label",
+          "reflectToAttr": false,
+          "docs": "Label of the play control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Play'"
+            }
+          ],
+          "default": "'Play'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "previousLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "previous-label",
+          "reflectToAttr": false,
+          "docs": "Label of the previous step control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Previous step'"
+            }
+          ],
+          "default": "'Previous step'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "spec",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "spec",
+          "reflectToAttr": false,
+          "docs": "Serialized scene spec. Takes precedence over a direct application/json script.",
+          "docsTags": [
+            {
+              "name": "catalogRequired"
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "stageLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "stage-label",
+          "reflectToAttr": false,
+          "docs": "Accessible name of the stage.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "definition.descriptor.name"
+            }
+          ],
+          "default": "definition.descriptor.name",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "stepLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "step-label",
+          "reflectToAttr": false,
+          "docs": "Label of each step, with a {step} placeholder.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Step {step}'"
+            }
+          ],
+          "default": "'Step {step}'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "stepsLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "steps-label",
+          "reflectToAttr": false,
+          "docs": "Name of the step selection group.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Steps'"
+            }
+          ],
+          "default": "'Steps'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "timelineLabel",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "timeline-label",
+          "reflectToAttr": false,
+          "docs": "Label of the timeline control.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Timeline'"
+            }
+          ],
+          "default": "'Timeline'",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [
+        {
+          "name": "goToStep",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "(index: number) => Promise<void>",
+            "parameters": [
+              {
+                "name": "index",
+                "type": "number",
+                "docs": ""
+              }
+            ],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "goToStep(index: number) => Promise<void>",
+          "parameters": [
+            {
+              "name": "index",
+              "type": "number",
+              "docs": ""
+            }
+          ],
+          "docs": "Play the selected zero-based step and pause at its end.",
+          "docsTags": []
+        },
+        {
+          "name": "pause",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "() => Promise<void>",
+            "parameters": [],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "pause() => Promise<void>",
+          "parameters": [],
+          "docs": "Pause playback at its current position.",
+          "docsTags": []
+        },
+        {
+          "name": "play",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "() => Promise<void>",
+            "parameters": [],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "play() => Promise<void>",
+          "parameters": [],
+          "docs": "Resume playback or restart after completion.",
+          "docsTags": []
+        },
+        {
+          "name": "seek",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "(seconds: number) => Promise<void>",
+            "parameters": [
+              {
+                "name": "seconds",
+                "type": "number",
+                "docs": ""
+              }
+            ],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "seek(seconds: number) => Promise<void>",
+          "parameters": [
+            {
+              "name": "seconds",
+              "type": "number",
+              "docs": ""
+            }
+          ],
+          "docs": "Display a time in authored seconds and keep the current play intent.",
+          "docsTags": []
+        }
+      ],
+      "events": [
+        {
+          "event": "ki-end",
+          "detail": "void",
+          "bubbles": true,
+          "complexType": {
+            "original": "void",
+            "resolved": "void",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Reports completion after the final hold.",
+          "docsTags": []
+        },
+        {
+          "event": "ki-step",
+          "detail": "{ index: number; say: string; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ index: number; say: string }",
+            "resolved": "{ index: number; say: string; }",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Reports the entered step and its supplied narration.",
+          "docsTags": []
+        }
+      ],
+      "listeners": [],
+      "styles": [
+        {
+          "name": "--ki-scene-accent",
+          "docs": "Scene accent."
+        },
+        {
+          "name": "--ki-scene-accent-soft",
+          "docs": "Scene accent soft."
+        },
+        {
+          "name": "--ki-scene-accent-text",
+          "docs": "Scene accent text."
+        },
+        {
+          "name": "--ki-scene-border",
+          "docs": "Scene border."
+        },
+        {
+          "name": "--ki-scene-connector",
+          "docs": "Scene connector."
+        },
+        {
+          "name": "--ki-scene-detail-size",
+          "docs": "Scene detail size."
+        },
+        {
+          "name": "--ki-scene-dim",
+          "docs": "Scene dim."
+        },
+        {
+          "name": "--ki-scene-easing",
+          "docs": "Scene easing."
+        },
+        {
+          "name": "--ki-scene-font-body",
+          "docs": "Scene font body."
+        },
+        {
+          "name": "--ki-scene-font-display",
+          "docs": "Scene font display."
+        },
+        {
+          "name": "--ki-scene-font-mono",
+          "docs": "Scene font mono."
+        },
+        {
+          "name": "--ki-scene-font-scale",
+          "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-hold",
+          "docs": "Scene hold."
+        },
+        {
+          "name": "--ki-scene-ink",
+          "docs": "Scene ink."
+        },
+        {
+          "name": "--ki-scene-ink-muted",
+          "docs": "Scene ink muted."
+        },
+        {
+          "name": "--ki-scene-ink-subtle",
+          "docs": "Scene ink subtle."
+        },
+        {
+          "name": "--ki-scene-label-size",
+          "docs": "Scene label size."
+        },
+        {
+          "name": "--ki-scene-label-weight",
+          "docs": "Scene label weight."
+        },
+        {
+          "name": "--ki-scene-mark",
+          "docs": "Scene mark."
+        },
+        {
+          "name": "--ki-scene-negative",
+          "docs": "Scene negative."
+        },
+        {
+          "name": "--ki-scene-negative-soft",
+          "docs": "Scene negative soft."
+        },
+        {
+          "name": "--ki-scene-negative-text",
+          "docs": "Scene negative text."
+        },
+        {
+          "name": "--ki-scene-node",
+          "docs": "Scene node."
+        },
+        {
+          "name": "--ki-scene-node-muted",
+          "docs": "Scene node muted."
+        },
+        {
+          "name": "--ki-scene-note-weight",
+          "docs": "Scene note weight."
+        },
+        {
+          "name": "--ki-scene-on-accent",
+          "docs": "Scene on accent."
+        },
+        {
+          "name": "--ki-scene-on-ink",
+          "docs": "Ink on solid scene marks, resolved from the painted part’s local scene surface."
+        },
+        {
+          "name": "--ki-scene-positive",
+          "docs": "Scene positive."
+        },
+        {
+          "name": "--ki-scene-positive-soft",
+          "docs": "Scene positive soft."
+        },
+        {
+          "name": "--ki-scene-positive-text",
+          "docs": "Scene positive text."
+        },
+        {
+          "name": "--ki-scene-radius",
+          "docs": "Scene radius."
+        },
+        {
+          "name": "--ki-scene-radius-mark",
+          "docs": "Scene radius mark."
+        },
+        {
+          "name": "--ki-scene-rise",
+          "docs": "Scene rise."
+        },
+        {
+          "name": "--ki-scene-series-1",
+          "docs": "Scene series 1."
+        },
+        {
+          "name": "--ki-scene-series-2",
+          "docs": "Scene series 2."
+        },
+        {
+          "name": "--ki-scene-series-3",
+          "docs": "Scene series 3."
+        },
+        {
+          "name": "--ki-scene-series-4",
+          "docs": "Scene series 4."
+        },
+        {
+          "name": "--ki-scene-stroke",
+          "docs": "Scene stroke."
+        },
+        {
+          "name": "--ki-scene-stroke-connector",
+          "docs": "Scene stroke connector."
+        },
+        {
+          "name": "--ki-scene-stroke-emphasis",
+          "docs": "Scene stroke emphasis."
+        },
+        {
+          "name": "--ki-scene-surface",
+          "docs": "Scene surface."
+        },
+        {
+          "name": "--ki-scene-tempo",
+          "docs": "Scene tempo."
+        },
+        {
+          "name": "--ki-scene-transition",
+          "docs": "Scene transition."
+        }
+      ],
+      "slots": [],
+      "parts": [
+        {
+          "name": "stage",
+          "docs": "Scene part stage."
+        },
+        {
+          "name": "caption",
+          "docs": "Scene part caption."
+        },
+        {
+          "name": "controls",
+          "docs": "Scene part controls."
+        },
+        {
+          "name": "timeline",
+          "docs": "Scene part timeline."
+        },
+        {
+          "name": "b0",
+          "docs": "Scene part b0."
+        },
+        {
+          "name": "b1",
+          "docs": "Scene part b1."
+        },
+        {
+          "name": "b2",
+          "docs": "Scene part b2."
+        },
+        {
+          "name": "b3",
+          "docs": "Scene part b3."
+        },
+        {
+          "name": "b4",
+          "docs": "Scene part b4."
+        },
+        {
+          "name": "b5",
+          "docs": "Scene part b5."
+        },
+        {
+          "name": "n0",
+          "docs": "Scene part n0."
+        },
+        {
+          "name": "n1",
+          "docs": "Scene part n1."
+        },
+        {
+          "name": "n2",
+          "docs": "Scene part n2."
+        },
+        {
+          "name": "n3",
+          "docs": "Scene part n3."
+        },
+        {
+          "name": "n4",
+          "docs": "Scene part n4."
+        },
+        {
+          "name": "n5",
+          "docs": "Scene part n5."
+        },
+        {
+          "name": "v0",
+          "docs": "Scene part v0."
+        },
+        {
+          "name": "v1",
+          "docs": "Scene part v1."
+        },
+        {
+          "name": "v2",
+          "docs": "Scene part v2."
+        },
+        {
+          "name": "v3",
+          "docs": "Scene part v3."
+        },
+        {
+          "name": "v4",
+          "docs": "Scene part v4."
+        },
+        {
+          "name": "v5",
+          "docs": "Scene part v5."
+        },
+        {
+          "name": "c0",
+          "docs": "Scene part c0."
+        },
+        {
+          "name": "c1",
+          "docs": "Scene part c1."
+        },
+        {
+          "name": "c2",
+          "docs": "Scene part c2."
+        },
+        {
+          "name": "c3",
+          "docs": "Scene part c3."
+        },
+        {
+          "name": "c4",
+          "docs": "Scene part c4."
+        },
+        {
+          "name": "ax",
+          "docs": "Scene part ax."
+        },
+        {
+          "name": "note",
+          "docs": "Scene part note."
         }
       ],
       "states": [],

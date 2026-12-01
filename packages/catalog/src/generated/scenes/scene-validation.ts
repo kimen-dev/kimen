@@ -4,6 +4,7 @@ import {
   type SceneDescriptor,
   type SceneField,
   type SceneFields,
+  type SceneRule,
   sceneSchedule,
   type SceneSpec,
 } from './scene-definition.js';
@@ -166,6 +167,67 @@ function checkField(
     add('enum', `must be one of: ${field.enum.join(', ')}`);
 }
 
+// Scene text is capped at 60 characters. An integer with 60 decimal places
+// compares any two validated values exactly, including mixed-scale decimals.
+const precision = 60;
+const unit = 10n ** BigInt(precision);
+
+function decimal(text: string): bigint | undefined {
+  const match = /^([+−-]?)([0-9]+)(?:\.([0-9]+))?$/u.exec(text);
+  if (!match || text.length > precision) return undefined;
+  const [, sign, whole = '', fraction = ''] = match;
+  return (
+    (sign === '−' || sign === '-' ? -1n : 1n) * BigInt(whole + fraction.padEnd(precision, '0'))
+  );
+}
+
+function checkQuantityList(
+  rule: Exclude<SceneRule, { kind: 'list-length-offset' | 'word-index' }>,
+  items: readonly unknown[],
+  issues: SceneIssue[],
+): void {
+  const path = `data.${rule.path}`;
+  const entry = (index: number) =>
+    `${path}[${String(index)}]${rule.field === undefined ? '' : `.${rule.field}`}`;
+  const values = items.map((item) =>
+    rule.field === undefined ? item : fieldValue(item, rule.field),
+  );
+  if (rule.kind === 'increasing-years') {
+    let previous: number | undefined;
+    values.forEach((value, index) => {
+      if (typeof value !== 'string') return;
+      const year = Number(value);
+      if (!/^-?[0-9]+$/u.test(value) || !Number.isSafeInteger(year)) {
+        issues.push(issue('year', entry(index), 'must be an integer year written in digits'));
+        return;
+      }
+      if (previous !== undefined && year <= previous)
+        issues.push(issue(rule.code, entry(index), rule.message));
+      previous = year;
+    });
+    return;
+  }
+  const percentage = rule.kind === 'percentage-total';
+  const end = values.length - 1;
+  const amounts = values.map((value, index) => {
+    if (typeof value !== 'string') return undefined;
+    const amount = decimal(percentage ? value.slice(0, -1) : value);
+    if (percentage) {
+      if (!value.endsWith('%') || amount === undefined || amount <= 0n || /^[+−-]/u.test(value))
+        issues.push(issue('percentage', entry(index), 'must be a positive decimal percentage'));
+      return value.endsWith('%') ? amount : undefined;
+    }
+    if (amount === undefined) issues.push(issue('value', entry(index), 'must be a decimal value'));
+    else if (index > 0 && index < end && !/^[+−-]/u.test(value))
+      issues.push(issue('signed-value', entry(index), 'must start with a plus or minus sign'));
+    return amount;
+  });
+  if (!amounts.length || !amounts.every((amount) => amount !== undefined)) return;
+  const sum = (percentage ? amounts : amounts.slice(0, end)).reduce((a, b) => a + b, 0n);
+  if (sum !== (percentage ? 100n * unit : amounts[end]))
+    issues.push(issue(rule.code, percentage ? path : entry(end), rule.message));
+}
+
 /** Validate plain scene data without touching the DOM or invoking scene builders. */
 export function validateScene<Data>(
   descriptor: SceneDescriptor,
@@ -202,8 +264,12 @@ export function validateScene<Data>(
   else {
     checkObject(descriptor.fields, data, 'data', descriptor.id, issues);
     for (const rule of descriptor.rules ?? []) {
-      const source = fieldValue(data, rule.source);
       const target = fieldValue(data, rule.path);
+      if (!('source' in rule)) {
+        if (Array.isArray(target)) checkQuantityList(rule, target, issues);
+        continue;
+      }
+      const source = fieldValue(data, rule.source);
       let invalid = false;
       if (rule.kind === 'list-length-offset' && Array.isArray(source) && Array.isArray(target)) {
         invalid = target.length !== source.length + rule.offset;

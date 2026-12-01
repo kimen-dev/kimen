@@ -1,20 +1,45 @@
 import { afterEach, beforeAll, expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
 
+import { defineCustomElement as define0 } from '../dist/components/ki-scene-part-whole.js';
+import { defineCustomElement as define1 } from '../dist/components/ki-scene-waterfall.js';
+import { defineCustomElement as define2 } from '../dist/components/ki-scene-timeline.js';
+import { defineCustomElement as define3 } from '../dist/components/ki-scene-trend.js';
+import { defineCustomElement as define4 } from '../dist/components/ki-scene-exponential.js';
+import { defineCustomElement as define5 } from '../dist/components/ki-scene-states.js';
 import { defineCustomElement } from '../dist/components/ki-scene-process.js';
+import { sceneSchedule } from '../src/contracts/scene-definition.js';
+import { definition as definition0 } from '../src/scenes/part-whole.js';
+import { definition as definition1 } from '../src/scenes/waterfall.js';
+import { definition as definition2 } from '../src/scenes/timeline.js';
+import { definition as definition3 } from '../src/scenes/trend.js';
+import { definition as definition4 } from '../src/scenes/exponential.js';
+import { definition as definition5 } from '../src/scenes/states.js';
+import { stepEnd } from '../src/player/player-clock.js';
+import { mountScene, painted, stageOf } from './compose-time-fixture.js';
+import { examples } from './fixtures/compose-time.js';
 import { Stage, type StageDefinition } from '../src/engine/stage.js';
 import { sceneContrastLimit } from '../src/player/scene-contrast.js';
 import playerCss from '../src/player/scene.css?raw';
 import { mount } from './fixture.js';
 
-// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
+ 
 import base from '../../tokens/dist/css/tokens.css?raw';
-// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
+ 
 import core from '../../tokens/dist/css/core.css?raw';
-// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
+ 
 import material3 from '../../tokens/dist/css/tokens.material3.css?raw';
-// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
+ 
 import sceneCss from '../../tokens/dist/css/ki-scene.css?raw';
+
+const scenes = [
+  ['part-whole', definition0.descriptor, define0],
+  ['waterfall', definition1.descriptor, define1],
+  ['timeline', definition2.descriptor, define2],
+  ['trend', definition3.descriptor, define3],
+  ['exponential', definition4.descriptor, define4],
+  ['states', definition5.descriptor, define5],
+] as const;
 
 const sampleTimes = [2.199, 3.899, 5.599, 7.399, 9.2];
 const canvas = document.createElement('canvas');
@@ -25,6 +50,7 @@ if (!context) throw new Error('Unable to sample SVG paint');
 
 beforeAll(() => {
   defineCustomElement();
+  for (const [, , define] of scenes) define();
 });
 afterEach(() => {
   document.body.replaceChildren();
@@ -228,5 +254,79 @@ for (const theme of ['onmars', 'material3']) {
         expect(Number(getComputedStyle(svg.querySelector('[part="keep"]') ?? svg).opacity)).toBe(1);
       }
     });
+  }
+}
+
+function textBackdrop(text: SVGTextElement, stage: SVGSVGElement): string {
+  const part = text.closest('[part]')?.getAttribute('part') ?? '';
+  const box = text.parentElement?.hasAttribute('part')
+    ? text.parentElement.querySelector(':scope > rect')
+    : null;
+  const shape =
+    box ??
+    (part === 'era-t'
+      ? stage.querySelector('[part="era"]')
+      : text.style.fill.includes('--_scene-on-ink') && /^p[0-4]$/u.test(part)
+        ? stage.querySelector(`[part="s${part.slice(1)}"]`)
+        : null);
+  return getComputedStyle(shape ?? stage)[shape ? 'fill' : 'backgroundColor'];
+}
+
+for (const [id, descriptor] of scenes) {
+  for (const [layer, css] of [
+    ['full', base],
+    ['compact', core + sceneCss],
+  ] as const) {
+    for (const theme of ['onmars', 'material3']) {
+      for (const scheme of ['light', 'dark']) {
+        it(`${id} ${layer} ${theme} ${scheme} keeps visible held frames over their contrast floors`, async () => {
+          const style = document.createElement('style');
+          style.textContent = css + material3;
+          const parent = document.createElement('section');
+          parent.setAttribute('data-ki-theme', theme);
+          parent.setAttribute('data-ki-color-scheme', scheme);
+          document.body.append(style, parent);
+          const input = examples[id].card;
+          const scene = await mountScene(id, input, parent);
+          const schedule = sceneSchedule(descriptor, input.data);
+          for (const mode of ['standard', 'more-contrast', 'reduced-transparency']) {
+            if (mode === 'more-contrast') parent.setAttribute('data-ki-contrast', 'more');
+            else parent.removeAttribute('data-ki-contrast');
+            if (mode === 'reduced-transparency')
+              parent.setAttribute('data-ki-transparency', 'reduce');
+            else parent.removeAttribute('data-ki-transparency');
+            for (const index of schedule.steps.keys()) {
+              await scene.seek(stepEnd(schedule, index));
+              const svg = stageOf(scene);
+              const backdrop = getComputedStyle(svg).backgroundColor;
+              for (const text of svg.querySelectorAll('text')) {
+                const alpha = painted(text, svg);
+                if (alpha <= 0) continue;
+                expect(
+                  ratio(getComputedStyle(text).fill, textBackdrop(text, svg), alpha),
+                  `${mode} step ${String(index + 1)} ${text.textContent}`,
+                ).toBeGreaterThanOrEqual(4.5);
+              }
+              for (const mark of svg.querySelectorAll<SVGElement>('path, circle, rect')) {
+                if (
+                  mark.closest('defs, marker') ||
+                  (mark.parentElement?.hasAttribute('part') &&
+                    mark.parentElement.querySelector(':scope > text'))
+                )
+                  continue;
+                const ink = getComputedStyle(mark);
+                const alpha = painted(mark, svg);
+                const color = mark.localName === 'path' ? ink.stroke : ink.fill;
+                if (alpha <= 0 || color === 'none') continue;
+                expect(
+                  ratio(color, backdrop, alpha),
+                  `${mode} step ${String(index + 1)} ${mark.closest('[part]')?.getAttribute('part') ?? ''}`,
+                ).toBeGreaterThanOrEqual(3);
+              }
+            }
+          }
+        });
+      }
+    }
   }
 }

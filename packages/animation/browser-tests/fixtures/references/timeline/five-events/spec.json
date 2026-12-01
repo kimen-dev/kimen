@@ -1,0 +1,35 @@
+{
+  "type": "timeline",
+  "data": {
+    "ticks": ["1990", "2000", "2010"],
+    "era": "Mobile web",
+    "events": [
+      {
+        "year": "1991",
+        "label": "First website"
+      },
+      {
+        "year": "1995",
+        "label": "JavaScript"
+      },
+      {
+        "year": "2005",
+        "label": "Ajax"
+      },
+      {
+        "year": "2007",
+        "label": "iPhone"
+      },
+      {
+        "year": "2014",
+        "label": "HTML5"
+      }
+    ]
+  },
+  "say": [
+    "A timeline: the playhead moves year by year.",
+    "1991: the first website. 1995: JavaScript arrives.",
+    "2005: Ajax. 2007: the iPhone opens the mobile web.",
+    "2014: HTML5 becomes a W3C recommendation."
+  ]
+}
