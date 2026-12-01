@@ -1,6 +1,11 @@
 // Generated from the component inventory by scripts/write-loader.mjs.
 const modules = {
+  "ki-scene-agents": () => import("./register/ki-scene-agents.js"),
+  "ki-scene-lower-third": () => import("./register/ki-scene-lower-third.js"),
   "ki-scene-process": () => import("./register/ki-scene-process.js"),
+  "ki-scene-sampling": () => import("./register/ki-scene-sampling.js"),
+  "ki-scene-title-card": () => import("./register/ki-scene-title-card.js"),
+  "ki-scene-ui-walkthrough": () => import("./register/ki-scene-ui-walkthrough.js"),
 };
 
 let nonce;

@@ -1,0 +1,68 @@
+---
+title: ki-scene-agents
+description: Show many agents changing state through local interactions.
+---
+
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Pick this scene to explain how a pattern emerges from many local interactions. Use Exponential for a known compound formula or Timeline for dated events.
+
+Label the curve and the healthy, infected and recovered states in that order. The model animates fifty agents. A source note is optional. Supply four narration cues.
+
+<Demo layout="block" code={`<ki-scene-agents autoplay="false" motion="reduced">
+  <script type="application/json">
+    {
+      "type": "agents",
+      "data": {
+        "chart": "Infected at once",
+        "legend": [
+          "Healthy",
+          "Infected",
+          "Recovered"
+        ],
+        "note": "Sample simulation"
+      },
+      "say": [
+        "Fifty people move at random.",
+        "One gets infected...",
+        "...every contact passes it on and the curve shoots up...",
+        "...until few people are left to infect."
+      ]
+    }
+  </script>
+</ki-scene-agents>`} />
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-scene-agents';
+
+defineCustomElement();
+```
+
+```html
+<ki-scene-agents autoplay="false" motion="reduced">
+  <script type="application/json">
+    {
+      "type": "agents",
+      "data": {
+        "chart": "Infected at once",
+        "legend": [
+          "Healthy",
+          "Infected",
+          "Recovered"
+        ],
+        "note": "Sample simulation"
+      },
+      "say": [
+        "Fifty people move at random.",
+        "One gets infected...",
+        "...every contact passes it on and the curve shoots up...",
+        "...until few people are left to infect."
+      ]
+    }
+  </script>
+</ki-scene-agents>
+```
+
+Use `motion="reduced"` for held step ends. Set `--ki-scene-negative` on
+`::part(curve)` to change its paint.

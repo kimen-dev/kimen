@@ -1,6 +1,313 @@
 [
   {
     "descriptor": {
+      "avoid": "For a known formula, use Exponential. For dated events, use Timeline.",
+      "family": "systems-and-chance",
+      "fields": {
+        "chart": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "ylab",
+            "slot": "text"
+          }
+        },
+        "legend": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true,
+            "required": true,
+            "target": {
+              "pattern": "lg{i}",
+              "slot": "text"
+            }
+          },
+          "kind": "list",
+          "max": 3,
+          "min": 3,
+          "required": true
+        },
+        "note": {
+          "kind": "text",
+          "max": 60,
+          "target": {
+            "pattern": "note",
+            "slot": "text"
+          }
+        }
+      },
+      "id": "agents",
+      "name": "Agent simulation",
+      "parts": [
+        {
+          "pattern": "enclosure"
+        },
+        {
+          "pattern": "sim"
+        },
+        {
+          "pattern": "axes"
+        },
+        {
+          "pattern": "curve"
+        },
+        {
+          "pattern": "ylab"
+        },
+        {
+          "pattern": "note"
+        },
+        {
+          "list": "legend",
+          "pattern": "lg{i}"
+        },
+        {
+          "list": "legend",
+          "pattern": "lgd{i}"
+        }
+      ],
+      "question": "What comes out of many simple rules?",
+      "schedule": {
+        "profile": {
+          "duration": 9.2,
+          "steps": [
+            [
+              0,
+              "Fifty people move at random."
+            ],
+            [
+              1.8,
+              "One gets infected..."
+            ],
+            [
+              3.4,
+              "...every contact passes it on and the curve shoots up..."
+            ],
+            [
+              6.2,
+              "...until few people are left to infect."
+            ]
+          ]
+        }
+      },
+      "use": "To show a population changing state through local interactions and the curve that emerges."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "What comes out of many simple rules?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "chart": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "legend": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "note": {
+              "maxLength": 60,
+              "type": "string"
+            }
+          },
+          "required": [
+            "chart",
+            "legend"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
+        "type": {
+          "const": "agents"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Agent simulation",
+      "type": "object"
+    },
+    "tag": "ki-scene-agents"
+  },
+  {
+    "descriptor": {
+      "avoid": "For explaining a subject or opening a new chapter.",
+      "family": "video-pieces",
+      "fields": {
+        "name": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "nt",
+            "slot": "text"
+          }
+        },
+        "note": {
+          "kind": "text",
+          "max": 60,
+          "target": {
+            "pattern": "note",
+            "slot": "text"
+          }
+        },
+        "role": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "rt",
+            "slot": "text"
+          }
+        }
+      },
+      "id": "lower-third",
+      "name": "Lower third",
+      "parts": [
+        {
+          "pattern": "backdrop"
+        },
+        {
+          "pattern": "speaker"
+        },
+        {
+          "pattern": "bar"
+        },
+        {
+          "pattern": "nb"
+        },
+        {
+          "pattern": "nt"
+        },
+        {
+          "pattern": "rb"
+        },
+        {
+          "pattern": "rt"
+        },
+        {
+          "pattern": "note"
+        }
+      ],
+      "question": "Who is speaking?",
+      "schedule": {
+        "profile": {
+          "duration": 7.4,
+          "steps": [
+            [
+              0,
+              "Someone speaks to camera."
+            ],
+            [
+              1.6,
+              "The lower third comes in: who she is..."
+            ],
+            [
+              3.2,
+              "...and what she does."
+            ],
+            [
+              5.8,
+              "It is read, and it goes."
+            ]
+          ]
+        }
+      },
+      "use": "To introduce a speaker or a place with a name and a role or context."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "Who is speaking?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "note": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "role": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "role"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
+        "type": {
+          "const": "lower-third"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Lower third",
+      "type": "object"
+    },
+    "tag": "ki-scene-lower-third"
+  },
+  {
+    "descriptor": {
       "avoid": "For branching, concurrent or cyclic relationships.",
       "family": "mechanisms",
       "fields": {
@@ -355,5 +662,429 @@
       "type": "object"
     },
     "tag": "ki-scene-process"
+  },
+  {
+    "descriptor": {
+      "avoid": "For measured values, use Distribution. For one outcome, use Big number.",
+      "family": "systems-and-chance",
+      "fields": {},
+      "id": "sampling",
+      "name": "Chance and sampling",
+      "parts": [
+        {
+          "pattern": "pegs"
+        },
+        {
+          "pattern": "balls"
+        },
+        {
+          "pattern": "bell"
+        }
+      ],
+      "question": "How does chance become a shape?",
+      "schedule": {
+        "profile": {
+          "duration": 9.6,
+          "steps": [
+            [
+              0,
+              "Each ball falls and at every peg goes left or right, at random."
+            ],
+            [
+              2.2,
+              "A single one is unpredictable..."
+            ],
+            [
+              4.2,
+              "...but many draw a bell."
+            ],
+            [
+              7.6,
+              "Each one’s chance turns into a shape you can predict."
+            ]
+          ]
+        }
+      },
+      "use": "To show a distribution emerge from repeated random outcomes."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "How does chance become a shape?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {},
+          "required": [],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
+        "type": {
+          "const": "sampling"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Chance and sampling",
+      "type": "object"
+    },
+    "tag": "ki-scene-sampling"
+  },
+  {
+    "descriptor": {
+      "avoid": "For content that needs an explanation.",
+      "family": "video-pieces",
+      "fields": {
+        "kicker": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "k",
+            "slot": "text"
+          }
+        },
+        "number": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "n",
+            "slot": "text"
+          }
+        },
+        "title": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true,
+            "required": true
+          },
+          "kind": "list",
+          "max": 2,
+          "min": 2,
+          "required": true
+        }
+      },
+      "id": "title-card",
+      "name": "Chapter card",
+      "parts": [
+        {
+          "pattern": "n"
+        },
+        {
+          "pattern": "k"
+        },
+        {
+          "pattern": "t1"
+        },
+        {
+          "pattern": "t2"
+        },
+        {
+          "pattern": "r"
+        }
+      ],
+      "question": "Where are we in the video?",
+      "schedule": {
+        "profile": {
+          "duration": 6,
+          "steps": [
+            [
+              0,
+              "The chapter number comes in..."
+            ],
+            [
+              1.6,
+              "...the title writes itself..."
+            ],
+            [
+              3.6,
+              "...and a line closes the card."
+            ]
+          ]
+        }
+      },
+      "use": "To open a chapter with a number, kicker and two-line title."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "Where are we in the video?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "kicker": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "number": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "title": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "number",
+            "kicker",
+            "title"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "type": {
+          "const": "title-card"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Chapter card",
+      "type": "object"
+    },
+    "tag": "ki-scene-title-card"
+  },
+  {
+    "descriptor": {
+      "avoid": "For an exact screen recording or a procedure without an interface.",
+      "family": "video-pieces",
+      "fields": {
+        "done": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "ok",
+            "slot": "text"
+          }
+        },
+        "menu": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true,
+            "required": true,
+            "target": {
+              "pattern": "m{i}",
+              "slot": "text"
+            }
+          },
+          "kind": "list",
+          "max": 3,
+          "min": 3,
+          "required": true
+        },
+        "screens": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true,
+            "required": true
+          },
+          "kind": "list",
+          "max": 2,
+          "min": 2,
+          "required": true
+        },
+        "setting": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "row",
+            "slot": "text"
+          }
+        }
+      },
+      "id": "ui-walkthrough",
+      "name": "UI walkthrough",
+      "parts": [
+        {
+          "list": "menu",
+          "pattern": "m{i}"
+        },
+        {
+          "pattern": "win"
+        },
+        {
+          "pattern": "sel"
+        },
+        {
+          "pattern": "h1"
+        },
+        {
+          "pattern": "h2"
+        },
+        {
+          "pattern": "row"
+        },
+        {
+          "pattern": "ok"
+        },
+        {
+          "pattern": "trk"
+        },
+        {
+          "pattern": "kn"
+        },
+        {
+          "pattern": "cur"
+        }
+      ],
+      "question": "How do I do it in the interface?",
+      "schedule": {
+        "profile": {
+          "duration": 8.6,
+          "steps": [
+            [
+              0,
+              "An app: we want to turn on dark mode."
+            ],
+            [
+              1.6,
+              "First, open Settings."
+            ],
+            [
+              3.8,
+              "Then, flip the switch."
+            ],
+            [
+              6.2,
+              "Done: dark mode is on."
+            ]
+          ]
+        }
+      },
+      "use": "To show a cursor opening a destination and switching on a setting in a simplified interface."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "How do I do it in the interface?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "done": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "menu": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "screens": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "setting": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "menu",
+            "screens",
+            "setting",
+            "done"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
+        "type": {
+          "const": "ui-walkthrough"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "UI walkthrough",
+      "type": "object"
+    },
+    "tag": "ki-scene-ui-walkthrough"
   }
 ]

@@ -1,0 +1,64 @@
+---
+title: ki-scene-title-card
+description: Open a video chapter with a number, kicker and two title lines.
+---
+
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Pick this scene when the viewer needs to know where they are in a video. Follow the chapter card with a scene that explains the subject.
+
+Use exactly two title lines and three narration cues. The number and kicker enter first, the title writes next, and the rule closes the card.
+
+<Demo layout="block" code={`<ki-scene-title-card autoplay="false" motion="reduced">
+  <script type="application/json">
+    {
+      "type": "title-card",
+      "data": {
+        "number": "02",
+        "kicker": "Chapter",
+        "title": [
+          "How it works",
+          "on the inside"
+        ]
+      },
+      "say": [
+        "The chapter number comes in...",
+        "...the title writes itself...",
+        "...and a line closes the card."
+      ]
+    }
+  </script>
+</ki-scene-title-card>`} />
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-scene-title-card';
+
+defineCustomElement();
+```
+
+```html
+<ki-scene-title-card autoplay="false" motion="reduced">
+  <script type="application/json">
+    {
+      "type": "title-card",
+      "data": {
+        "number": "02",
+        "kicker": "Chapter",
+        "title": [
+          "How it works",
+          "on the inside"
+        ]
+      },
+      "say": [
+        "The chapter number comes in...",
+        "...the title writes itself...",
+        "...and a line closes the card."
+      ]
+    }
+  </script>
+</ki-scene-title-card>
+```
+
+Use `motion="reduced"` for held step ends. Set `--ki-scene-accent-text` on
+`::part(n)` to change its paint.

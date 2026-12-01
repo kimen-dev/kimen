@@ -1,0 +1,10 @@
+{
+  "spec": "273-scenes-video-systems",
+  "catalog": true,
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  }
+}
