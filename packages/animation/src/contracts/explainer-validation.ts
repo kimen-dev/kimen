@@ -39,7 +39,7 @@ export type ExplainerValidation =
       readonly errors: readonly string[];
     };
 
-export function explainerFailure(issues: readonly SceneIssue[]): ExplainerValidation {
+function explainerFailure(issues: readonly SceneIssue[]): ExplainerValidation {
   return { ok: false, issues, errors: issues.map(sceneIssueText) };
 }
 

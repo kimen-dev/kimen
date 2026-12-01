@@ -122,3 +122,20 @@ describe('explainer', () => {
     ]);
   });
 });
+
+it('S12 keeps the selected final step visible when a cut has no hold', () => {
+  const join = explainerTimeline(
+    [
+      { descriptor: definition.descriptor, scene: { ...process, transition: 'cut' } },
+      { descriptor: keyPhrase, scene: { ...phrase, transition: 'cut' } },
+    ],
+    0,
+    0,
+  );
+  const clock = new PlayerClock(join.schedule, timing);
+  clock.goToStep(2);
+  complete(clock);
+  const { index, time, playing } = clock.frame();
+  expect(playing).toBe(false);
+  expect(join.sample(time, index)).toEqual({ scene: 0, time: 6, progress: 1 });
+});

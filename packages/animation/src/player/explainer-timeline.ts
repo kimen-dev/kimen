@@ -8,7 +8,7 @@ import {
 import { stepEnd } from '../contracts/step-end.js';
 import type { PlaybackSchedule } from './player-clock.js';
 
-export interface SceneInterval {
+interface SceneInterval {
   readonly start: number;
   readonly contentStart: number;
   readonly duration: number;
@@ -22,10 +22,10 @@ interface TimelineSample {
   readonly progress: number;
 }
 
-export interface ExplainerTimeline {
+interface ExplainerTimeline {
   readonly schedule: PlaybackSchedule;
   readonly scenes: readonly SceneInterval[];
-  sample(time: number): TimelineSample;
+  sample(time: number, step?: number): TimelineSample;
 }
 
 const epsilon = 1e-8;
@@ -58,8 +58,10 @@ export function explainerTimeline(
   return {
     schedule,
     scenes,
-    sample(time: number) {
-      const next = scenes.findIndex(({ start }) => start > time + epsilon);
+    sample(time: number, step?: number) {
+      const next = scenes.findIndex(({ start, firstStep }) =>
+        step === undefined ? start > time + epsilon : firstStep > step,
+      );
       const scene = Math.max(0, (next === -1 ? scenes.length : next) - 1);
       const interval = scenes[scene];
       if (!interval) return { scene, time: 0, progress: 1 };
