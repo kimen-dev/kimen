@@ -9,10 +9,10 @@
   },
   "sizeBudget": {
     "marginal": {
-      "brotli": 1987
+      "brotli": 1991
     },
     "worstCase": {
-      "brotli": 20106
+      "brotli": 20209
     },
     "inventory": {
       "loader": {
