@@ -8,6 +8,7 @@ import base from '../../tokens/dist/css/tokens.css?raw';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import fontUrl from '../../tokens/fonts/InstrumentSansVariable.woff2?url';
 import { type IdeaSpec, mountIdea, stageSvg, stylesheet, visibleOpacity } from './ideas-fixture.js';
+import { referencePaintSyntax } from './reference-paint-syntax.js';
 
 type Properties = Readonly<Record<string, string>>;
 
@@ -153,8 +154,9 @@ function colors(svg: SVGSVGElement) {
     if (paint === 'none') return paint;
     context.clearRect(0, 0, 1, 1);
     context.fillStyle = 'transparent';
-    // The paint collector canonicalizes legacy RGBA separators to spaces.
-    context.fillStyle = paint.replace(/^rgba\((\S+) (\S+) (\S+) (\S+)\)$/u, 'rgba($1, $2, $3, $4)');
+    const syntax = referencePaintSyntax(paint);
+    if (!CSS.supports('color', syntax)) throw new Error(`Invalid reference paint ${paint}`);
+    context.fillStyle = syntax;
     context.fillRect(0, 0, 1, 1);
     return context.getImageData(0, 0, 1, 1).data.join(',');
   };

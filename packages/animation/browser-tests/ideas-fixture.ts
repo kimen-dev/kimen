@@ -119,7 +119,14 @@ function checkBeat(
       const clip = svg.querySelector<SVGRectElement>(`[id="${clipId}"] rect`);
       if (!clip) throw new Error(`Missing clip for ${id}`);
       const box = part.getBBox();
-      const bounds = clip.getBBox();
+      // S28 requires the complete fact at the held cue. Firefox reports an
+      // empty layout box for the clip in <defs>, so read its SVG lengths.
+      const bounds = {
+        x: clip.x.animVal.value,
+        y: clip.y.animVal.value,
+        width: clip.width.animVal.value,
+        height: clip.height.animVal.value,
+      };
       expect(bounds.x, id).toBeLessThanOrEqual(box.x);
       expect(bounds.y, id).toBeLessThanOrEqual(box.y);
       expect(bounds.x + bounds.width + 0.1, id).toBeGreaterThanOrEqual(box.x + box.width);
