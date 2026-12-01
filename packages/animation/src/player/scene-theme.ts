@@ -1,3 +1,4 @@
+import { sceneFont } from '../engine/stage.js';
 import type { MeasureText } from '../engine/metrics.js';
 
 const watched = [
@@ -65,12 +66,13 @@ export function sceneLocale(host: HTMLElement, requested: string | undefined): s
 }
 
 export function textMeasurer(svg: SVGSVGElement, direction: 'ltr' | 'rtl'): MeasureText {
-  return (value, size, weight) => {
+  return (value, size, weight, family) => {
     const node = svg.ownerDocument.createElementNS(svg.namespaceURI, 'text') as SVGTextElement;
     node.setAttribute('font-size', String(size));
     node.setAttribute('font-weight', String(weight));
     node.setAttribute('direction', direction);
     node.setAttribute('visibility', 'hidden');
+    if (family) node.style.fontFamily = sceneFont(family);
     node.textContent = value;
     svg.append(node);
     try {

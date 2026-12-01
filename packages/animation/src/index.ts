@@ -4,9 +4,12 @@ export type {
   LineOptions,
   StageDefinition,
   StageOptions,
+  SeriesInk,
+  TextAnchor,
+  TextInk,
   TextOptions,
 } from './engine/stage.js';
-export type { MeasureText, TextMetrics } from './engine/metrics.js';
+export type { MeasureText, TextFamily, TextMetrics } from './engine/metrics.js';
 
 export type {
   Schedule,

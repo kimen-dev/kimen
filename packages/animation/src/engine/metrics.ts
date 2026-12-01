@@ -4,8 +4,15 @@ export interface TextMetrics {
   lineHeight: number;
 }
 
+export type TextFamily = 'display' | 'mono';
+
 /** Evaluates text with the resolved stage font and requested size. */
-export type MeasureText = (text: string, size: number, weight: number) => TextMetrics;
+export type MeasureText = (
+  text: string,
+  size: number,
+  weight: number,
+  family?: TextFamily,
+) => TextMetrics;
 
 /** Fit text to both bounds. Prefer word boundaries and truncate at graphemes. */
 export function fitText(

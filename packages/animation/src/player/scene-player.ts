@@ -353,6 +353,7 @@ export class ScenePlayer<Data> {
     const rawScale = number('font-scale', 1, 'typography-narrative-scale');
     const fontScale = rawScale >= 0.5 && rawScale <= 3 ? rawScale : 1;
     const radiusScale = physical(setting('radius', 'corner-panel'), 10) / 10;
+    const markRadiusScale = physical(setting('radius-mark', 'radius-xs'), 4) / 4;
     const rise = number('rise', 8, 'motion-narrative-rise');
     const easing = setting('easing', 'motion-narrative-easing');
     const { fontFamily, fontStyle, letterSpacing } = computed;
@@ -368,6 +369,9 @@ export class ScenePlayer<Data> {
       direction,
       fontScale,
       radiusScale,
+      markRadiusScale,
+      setting('font-mono', 'typography-family-mono'),
+      setting('font-display', 'typography-family-display'),
       rise,
       easing,
       fontFamily,
@@ -385,6 +389,7 @@ export class ScenePlayer<Data> {
         direction,
         fontScale,
         radiusScale,
+        markRadiusScale,
         rise,
         dim,
         contrastLimit: sceneContrastLimit(view.svg),
