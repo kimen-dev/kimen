@@ -85,9 +85,12 @@ const bounded = [
 function visible(svg: SVGSVGElement, selector: string): SVGGraphicsElement[] {
   return [...svg.querySelectorAll<SVGGraphicsElement>(selector)].filter((element) => {
     const owner = element.closest('[part]') ?? element;
+    const paint = getComputedStyle(element);
     return (
       Number(getComputedStyle(owner).opacity) > 0.99 &&
-      getComputedStyle(element).strokeDashoffset !== '1px'
+      Number.parseFloat(paint.strokeDashoffset) !== 1 &&
+      // The trend is hidden in the scatter-only first beat by stroke opacity.
+      (paint.fill !== 'none' || Number(paint.strokeOpacity) > 0.99)
     );
   });
 }
@@ -169,12 +172,23 @@ function expectLayout(id: string, svg: SVGSVGElement, step: number, count: numbe
       const top = dots.map((dot) => bounds(dot).top);
       if (step < 3) expect(Math.max(...top) - Math.min(...top)).toBeGreaterThan(0.01);
       else {
-        for (const y of top) expect(y).toBeCloseTo(top[0] ?? 0, 3);
+        const line = svg.querySelector<SVGPathElement>('path[part="mean"]');
+        if (!line) throw new Error('Missing mean line');
+        const mean = line.getPointAtLength(0).y;
+        for (const dot of dots) {
+          if (!(dot instanceof SVGCircleElement)) throw new Error('Expected a value dot');
+          // S23 says every center reaches the mean line in stage units.
+          // Firefox rounds independent screen rectangles to layout subpixels.
+          const move = dot.transform.baseVal.getItem(0).matrix;
+          expect(dot.cy.baseVal.value + move.f).toBeCloseTo(mean, 3);
+        }
       }
       const deviations = visible(svg, 'rect[part^="r"]').filter((rect) => bounds(rect).height > 0);
       expect(deviations).toHaveLength(step === 2 ? count : 0);
       expect(visible(svg, '[part="ml"] text')).toHaveLength(step > 0 ? 1 : 0);
-      expect(visible(svg, '[part="big"] text')).toHaveLength(step === 4 ? 1 : 0);
+      // The fifth card beat displays the single result; the number writer puts
+      // the part on the SVG text itself.
+      expect(visible(svg, 'text[part="big"]')).toHaveLength(step === 4 ? 1 : 0);
       break;
     }
     case 'distribution': {
@@ -210,6 +224,9 @@ function expectLayout(id: string, svg: SVGSVGElement, step: number, count: numbe
         expect(point.bottom).toBeLessThanOrEqual(plot.bottom + 0.1);
       }
       expect(visible(svg, '[part="lx"] text, [part="ly"] text')).toHaveLength(2);
+      const trend = svg.querySelector('path[part="tr"]');
+      if (!trend) throw new Error('Missing trend line');
+      expect(Number(getComputedStyle(trend).strokeOpacity)).toBe(step === 0 ? 0 : 1);
       expect(visible(svg, '[part="tr"]')).toHaveLength(step > 0 ? 1 : 0);
       expect(visible(svg, '[part="co"] text')).toHaveLength(step === 3 ? 1 : 0);
       break;

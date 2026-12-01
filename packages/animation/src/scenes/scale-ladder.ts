@@ -226,6 +226,7 @@ export const definition: SceneDefinition<ScaleLadderData> = {
           halo: true,
           hidden: true,
         });
+        stage.spaceScaledLabels(`a${suffix}`, `b${suffix}`, 4);
       });
     });
     stage.appear(0.2, ['a0', 'b0'], { rise: 0 });

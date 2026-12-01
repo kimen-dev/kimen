@@ -124,7 +124,10 @@ export function runQuantitiesBehavior(fixture: BehaviorFixture): void {
 
   it(`${keyboard} ${accessibility} uses Space on Next step and exposes the stage and live narration`, async () => {
     stylesheet(base);
-    const scene = await mount();
+    const auditRoot = document.createElement('main');
+    auditRoot.style.backgroundColor = 'var(--ki-surface-base)';
+    document.body.append(auditRoot);
+    const scene = await mountQuantities(tag, example, auditRoot);
     const next = [
       ...(scene.shadowRoot?.querySelectorAll<HTMLButtonElement>('[part="controls"] button') ?? []),
     ].find((button) => button.textContent === 'Next step');
@@ -143,7 +146,10 @@ export function runQuantitiesBehavior(fixture: BehaviorFixture): void {
     );
     expect(scene.shadowRoot?.querySelector('[aria-current="step"]')?.textContent).toBe('Step 2');
     await scene.pause();
-    await expectAccessible(scene);
+    // Stencil exposes @Element() as scene.host. Axe treats a node with a host
+    // property as a ShadowRoot; resolving the same scene by selector audits its tree.
+    expect(document.querySelector(tag)).toBe(scene);
+    await expectAccessible(tag);
   });
 
   it(`${theming} restyles only the selected text part`, async () => {
