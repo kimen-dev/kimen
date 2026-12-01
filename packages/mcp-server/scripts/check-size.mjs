@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only size budgets are read by the development gate.
 import { readBundleSizeBudgets } from '../../../scripts/lib/bundle-size-budget.mjs';
 
 const pinned = readFileSync(new URL('../.node-version', import.meta.url), 'utf8').trim();
