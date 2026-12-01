@@ -101,6 +101,7 @@ function expectHeldParts(scene: SceneHost, id: keyof typeof examples, step: numb
             ],
       );
       if (step > 0) {
+        // The card holds the first share 15 stage units left of its joined position.
         const transform = records.find(({ part }) => part === 's0')?.transform;
         expect(transform).toEqual([1, 0, 0, 1, step === 3 ? 0 : -15, 0]);
         expect(paintOwner(svg, 'n1').querySelector('text')?.style.fill).toBe(
@@ -131,6 +132,8 @@ function expectHeldParts(scene: SceneHost, id: keyof typeof examples, step: numb
         ...numbered('event', shown),
         ...(step >= 2 ? ['era', 'era-t'] : []),
       ]);
+      // The card's playhead stops at the 1990, 1996, 2008 and 2015 positions
+      // on its 550-unit, 26-year scale, measured from the first stop.
       const translations = [0, 126.923, 380.769, 528.846];
       const ph = records.find(({ part }) => part === 'ph');
       expect(Number(ph?.transform[4])).toBeCloseTo(translations[step] ?? 0, 2);

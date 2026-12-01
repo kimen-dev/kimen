@@ -60,3 +60,37 @@ test('effective CSS geometry takes precedence over authored geometry', () => {
   assert.equal(reference[0].geometry.x, '28');
   assert.equal(scenePaintRecords(root)[0].geometry.x, '29');
 });
+
+test('removes the viewport transform from both the split bar and the playhead', () => {
+  // At narrow widths an engine may include viewBox scaling only in the
+  // descendant getCTM. Screen matrices share the same origin and scale.
+  const matrix = (scale, x, y) => ({
+    a: scale,
+    b: 0,
+    c: 0,
+    d: scale,
+    e: x,
+    f: y,
+    inverse: () => matrix(1 / scale, -x / scale, -y / scale),
+    multiply: (other) => matrix(scale * other.a, scale * other.e + x, scale * other.f + y),
+  });
+  const split = node('rect', { part: 's0' });
+  const playhead = node('rect', { part: 'ph' });
+  const root = node('svg', {}, [split, playhead]);
+  const scale = 82.103 / ((6 * 550) / 26);
+  const viewport = matrix(scale, 19, 110.004);
+  root.getCTM = () => matrix(1, 0, 0);
+  root.getScreenCTM = () => viewport;
+  split.getCTM = () => matrix(scale, -15 * scale, 0.004);
+  split.getScreenCTM = () => viewport.multiply(matrix(1, -15, 0));
+  playhead.getCTM = () => matrix(scale, 82.103, 0.004);
+  playhead.getScreenCTM = () => viewport.multiply(matrix(1, (6 * 550) / 26, 0));
+
+  assert.deepEqual(
+    scenePaintRecords(root).map(({ transform }) => transform),
+    [
+      [1, 0, 0, 1, -15, 0],
+      [1, 0, 0, 1, 126.923, 0],
+    ],
+  );
+});
