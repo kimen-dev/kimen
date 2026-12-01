@@ -56,6 +56,7 @@ export async function checkAnimationPackaging({
 }) {
   const root = resolve(workspaceRoot);
   execute('pnpm', ['exec', 'publint', 'packages/animation'], root);
+  execute('node', ['scripts/gates/check-packed-manifest.mjs', '--animation'], root);
   const componentEntrypoints = await discoverAnimationEntrypoints(root);
   execute(
     'pnpm',

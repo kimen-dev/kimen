@@ -63,6 +63,13 @@ test('S1: packaging invokes publint once per publishable package and checks ever
   );
   assert.equal(animationAttw.length, 1);
   assert.deepEqual(animationAttw[0].args.slice(-3), ['.', './loader', './ki-scene-process']);
+  assert.ok(
+    calls.some(
+      ({ command, args }) =>
+        command === 'node' &&
+        args.join(' ') === 'scripts/gates/check-packed-manifest.mjs --animation',
+    ),
+  );
   // Each wrapper is checked as it packs, at its root and one per-component subpath.
   for (const directory of ['packages/react', 'packages/vue']) {
     assert.ok(

@@ -23,6 +23,8 @@
     "dist/index.d.ts",
     "dist/engine",
     "dist/contracts/scene-definition.d.ts",
+    "dist/contracts/scene-definition.js",
+    "dist/contracts/scene-definition.js.map",
     "dist/components",
     "!dist/components/index.js",
     "!dist/components/index.js.map",
