@@ -807,6 +807,8 @@ it('selects the wide visible Sankey band where a narrow neighbor has an enlarged
 });
 
 it('announces an isolated Sankey node and accounts for new inflow downstream', async () => {
+  const before = document.createElement('input');
+  fixture.append(before);
   const chart = mount('sankey', {
     nodes: [
       { id: 'a', label: 'Intake', column: 0 },
@@ -819,9 +821,13 @@ it('announces an isolated Sankey node and accounts for new inflow downstream', a
       { source: 'b', target: 'c', value: 200 },
     ],
   });
+  chart.style.inlineSize = '24rem';
+  await count(chart, '.scroller.overflowing').toBe(1);
   await openTable(chart);
   expect(tableRows(chart)).toContainEqual(['Joined', 'Resolved', '200', '100%']);
-  part(chart, 'plot').focus();
+  before.focus();
+  await userEvent.tab();
+  expect(chart.shadowRoot?.activeElement).toBe(part(chart, 'plot').querySelector('.scroller'));
   await userEvent.keyboard('{End}');
   await announcement(chart).toBe('Isolated: 0');
   await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
@@ -964,12 +970,14 @@ it.each([
         const link = page.elementLocator(ranking).getByRole('link').element();
         const fill = link.parentElement?.querySelector('.ranked-fill');
         if (!fill) throw new Error('Missing ranked fill');
-        const surface = parseColor(getComputedStyle(part(ranking, 'card')).backgroundColor);
-        const layer = parseColor(getComputedStyle(fill).backgroundColor);
-        const ink = parseColor(getComputedStyle(link).color);
-        expect(
-          Math.min(contrast(ink, surface), contrast(ink, over(layer, surface))),
-        ).toBeGreaterThanOrEqual(4.5);
+        expect(fill.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+          link.getBoundingClientRect().bottom,
+        );
+        const surface = getComputedStyle(part(ranking, 'card')).backgroundColor;
+        expect(paintRatio(getComputedStyle(link).color, surface)).toBeGreaterThanOrEqual(4.5);
+        expect(paintRatio(getComputedStyle(fill).backgroundColor, surface)).toBeGreaterThanOrEqual(
+          3,
+        );
       }
     } finally {
       fixture.removeAttribute('data-ki-contrast');

@@ -94,7 +94,7 @@ export class KiPlan {
   @Event({ eventName: 'ki-plan-reject', cancelable: false })
   kiPlanReject!: EventEmitter<{ heading: string }>;
 
-  @State() private children: KiPlanStepData[] = [];
+  @State() private declaredSteps: KiPlanStepData[] = [];
   @State() private announcement = '';
 
   private observer?: MutationObserver;
@@ -117,14 +117,16 @@ export class KiPlan {
   }
 
   private readonly readChildren = (): void => {
-    this.children = Array.from(this.host.querySelectorAll(':scope > ki-plan-step')).map((step) => ({
-      text:
-        step.getAttribute('text') ??
-        Array.from(step.childNodes, (node) => node.textContent)
-          .join('')
-          .trim(),
-      state: (step.getAttribute('state') as KiPlanStepState | null) ?? 'pending',
-    }));
+    this.declaredSteps = Array.from(this.host.querySelectorAll(':scope > ki-plan-step')).map(
+      (step) => ({
+        text:
+          step.getAttribute('text') ??
+          Array.from(step.childNodes, (node) => node.textContent)
+            .join('')
+            .trim(),
+        state: (step.getAttribute('state') as KiPlanStepState | null) ?? 'pending',
+      }),
+    );
   };
 
   private get dataSteps(): readonly unknown[] | undefined {
@@ -133,7 +135,7 @@ export class KiPlan {
   }
 
   componentDidRender(): void {
-    const steps = (this.dataSteps ?? this.children).filter(isStep);
+    const steps = (this.dataSteps ?? this.declaredSteps).filter(isStep);
     const running = steps
       .map((step, index) =>
         step.state === 'running'
@@ -152,9 +154,9 @@ export class KiPlan {
 
   render() {
     const supplied = this.dataSteps;
-    const displayed = (supplied ?? this.children).filter(isStep);
+    const displayed = (supplied ?? this.declaredSteps).filter(isStep);
     const validProposal =
-      displayed.length > 0 && displayed.length === (supplied ?? this.children).length;
+      displayed.length > 0 && displayed.length === (supplied ?? this.declaredSteps).length;
     const listRole = 'list';
     const proposed = this.state === 'proposed';
     const completed = displayed.filter((step) => step.state === 'done').length;

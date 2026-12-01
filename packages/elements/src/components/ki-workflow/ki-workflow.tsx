@@ -36,6 +36,7 @@ import {
   type Point,
   pointInWorld,
   pinchView,
+  revealView,
   snap,
   type View,
   zoomAt,
@@ -248,6 +249,7 @@ export class KiWorkflow {
   @State() private preview = '';
 
   private edgeData: readonly KiWorkflowEdge[] = [];
+  private renderedView = INITIAL_VIEW;
   private viewport: HTMLElement | undefined;
   private world: HTMLElement | undefined;
   private directionProbe: HTMLElement | undefined;
@@ -575,17 +577,15 @@ export class KiWorkflow {
 
   private reveal(step: HTMLElement) {
     if (!this.viewport || this.listView) return;
-    const view = this.viewport.getBoundingClientRect();
-    const rect = step.getBoundingClientRect();
-    const nudge = (start: number, end: number, minimum: number, maximum: number) => {
-      if (start < minimum || end - start > maximum - minimum) return minimum - start;
-      return end > maximum ? maximum - end : 0;
-    };
-    const x = nudge(rect.left, rect.right, view.left + GRID, view.right - GRID);
-    const y = nudge(rect.top, rect.bottom, view.top + GRID, view.bottom - GRID);
-    if (x || y) {
+    const next = revealView(
+      this.view,
+      this.renderedView,
+      this.viewport.getBoundingClientRect(),
+      step.getBoundingClientRect(),
+    );
+    if (next.x !== this.view.x || next.y !== this.view.y) {
       this.autoFit = false;
-      this.view = { ...this.view, x: this.view.x + x, y: this.view.y + y };
+      this.view = next;
     }
   }
 
@@ -1007,7 +1007,8 @@ export class KiWorkflow {
   };
 
   private renderGraph() {
-    const { x, y, scale } = this.view;
+    this.renderedView = this.view;
+    const { x, y, scale } = this.renderedView;
     const gridSize = `calc(var(--ki-workflow-grid-gap) * ${String(scale)})`;
     return (
       // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- The named canvas region handles keyboard panning and pointer gestures.

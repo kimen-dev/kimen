@@ -90,7 +90,7 @@ it('S9: the grid has one Tab stop and its action mode reaches overflow by keyboa
   const review = page.getByRole('button', { name: 'Release review, 14:30' });
   const more = page.getByRole('button', { name: '+1 more' });
   const retro = page.getByRole('button', { name: 'Retro, 16:00' });
-  await userEvent.keyboard('[F2]');
+  await userEvent.keyboard('{F2}');
   await expectFocused(review);
   await userEvent.keyboard('[ArrowDown][ArrowDown]');
   await expectFocused(more);

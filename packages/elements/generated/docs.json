@@ -52856,6 +52856,11 @@
           "default": "var(--ki-font-family-body)"
         },
         {
+          "name": "--ki-typography-line-height-heading-1",
+          "description": "semantic dimension for typography line height heading 1.",
+          "default": "var(--ki-font-line-height-heading-1)"
+        },
+        {
           "name": "--ki-typography-size-body-1",
           "description": "semantic dimension for typography size body 1.",
           "default": "var(--ki-font-size-body-1)"

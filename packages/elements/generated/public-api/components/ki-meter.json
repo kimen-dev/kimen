@@ -307,6 +307,14 @@
         "required": false,
         "type": null
       },
+      "--ki-typography-line-height-heading-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height heading 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-typography-size-body-1": {
         "default": null,
         "deprecatedSince": null,

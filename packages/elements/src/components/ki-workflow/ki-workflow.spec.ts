@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { edgeCurve, fitView, pointInWorld, snap, zoomAt } from './workflow-geometry';
+import { edgeCurve, fitView, pointInWorld, revealView, snap, zoomAt } from './workflow-geometry';
 import { readEdges, validEdges, validNodes } from './workflow-graph';
 
 describe('workflow geometry', () => {
@@ -36,6 +36,18 @@ describe('workflow geometry', () => {
     expect(fitView({ x: -100, y: -20, width: 400, height: 100 }, 220, 150, 10)).toEqual({
       x: 60,
       y: 60,
+      scale: 0.5,
+    });
+  });
+
+  it('reveals the latest focused step when an earlier pan is still pending', () => {
+    const rendered = { x: -220, y: 120, scale: 0.5 };
+    const pending = { x: 16, y: 120, scale: 0.5 };
+    const canvas = { x: 0, y: 0, width: 240, height: 320 };
+    const step = { x: 380, y: 152, width: 112, height: 36 };
+    expect(revealView(pending, rendered, canvas, step)).toEqual({
+      x: -488,
+      y: 120,
       scale: 0.5,
     });
   });

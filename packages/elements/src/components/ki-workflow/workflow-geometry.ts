@@ -62,6 +62,24 @@ export function fitView(bounds: Bounds, width: number, height: number, padding: 
   };
 }
 
+export function revealView(view: View, rendered: View, canvas: Bounds, step: Bounds): View {
+  // Translate the measured box into the view that will paint next.
+  const scale = view.scale / rendered.scale;
+  const nudge = (start: number, size: number, available: number) => {
+    const end = start + size;
+    const inset = Math.min(GRID, available / 2);
+    if (start < inset || size > available - 2 * inset) return inset - start;
+    return end > available - inset ? available - inset - end : 0;
+  };
+  const x = view.x + (step.x - canvas.x - rendered.x) * scale;
+  const y = view.y + (step.y - canvas.y - rendered.y) * scale;
+  return {
+    ...view,
+    x: view.x + nudge(x, step.width * scale, canvas.width),
+    y: view.y + nudge(y, step.height * scale, canvas.height),
+  };
+}
+
 export function snap({ x, y }: Point): Point {
   const step = GRID / 2;
   return { x: Math.round(x / step) * step, y: Math.round(y / step) * step };

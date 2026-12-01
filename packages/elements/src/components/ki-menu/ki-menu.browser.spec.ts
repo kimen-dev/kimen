@@ -577,7 +577,9 @@ it('lets the higher surface own dismissal and keeps the lower surface usable', a
   await expectFocused(action('Rename'));
   const apple = /Mac|iPhone|iPad|iPod/.test(navigator.platform);
   await userEvent.keyboard(apple ? '{Meta>}k{/Meta}' : '{Control>}k{/Control}');
-  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Command palette' });
+  await expect.element(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Close, Esc', exact: true }).click();
   await expectFocused(action('Rename'));
   await userEvent.keyboard('{Escape}');
   await expect.element(popup()).not.toBeInTheDocument();
