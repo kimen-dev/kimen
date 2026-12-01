@@ -16,6 +16,7 @@ const files = [MCP_BINARY, 'COMPAT.md', 'NOTICE'];
 const protocolVersion = '2025-11-25';
 const toolNames = [
   'check_theme',
+  'describe_scene',
   'kimen_describe_component',
   'kimen_get_block',
   'kimen_list_blocks',
@@ -23,6 +24,9 @@ const toolNames = [
   'kimen_render_spec',
   'kimen_surface_action',
   'kimen_validate_spec',
+  'list_scenes',
+  'render_storyboard',
+  'validate_scene',
 ];
 
 export function validateMcpPackage(manifest, { packed = false } = {}) {
