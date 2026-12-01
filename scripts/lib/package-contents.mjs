@@ -64,7 +64,7 @@ export const packageContentRules = Object.freeze({
     // Release candidate run 46758912266: the versioned foundation packs to 193,697 B
     // and unpacks to 773,339 B. After the Process allowance (10,000 / 67,000 B),
     // its original rebase left 3,303 / 3,661 B of packed / unpacked headroom.
-    // The combined scene candidate packs to 430,844 B and unpacks to 3,097,015 B.
+    // The combined scene candidate unpacks to 3,097,015 B.
     // Scene allowances contribute 2,282,848 B unpacked, leaving 4,833 B of headroom.
     budget: Object.freeze({ packed: 187_000, unpacked: 819_000 }),
   }),
