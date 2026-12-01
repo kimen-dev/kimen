@@ -43,6 +43,23 @@ it('S15 S16 visits the third menu item, then the switch, before holding the conf
   }
 });
 
+it('S18 holds the complete off-state switch and preserves the menu label during zoom', () => {
+  const { svg, stage } = sampleStage(definition, input.data, {
+    dim: 0.72,
+    minimumOpacity: 0.6,
+  });
+  stage.render(3.799);
+  expect(svg.part('trk').style['opacity']).toBe('1');
+  expect(svg.part('kn').style['opacity']).toBe('1');
+  expect(svg.part('kn').getAttribute('transform')).toBe('translate(0 0)');
+  expect(svg.part('trk').style['fill']).toBe('var(--_scene-connector)');
+  stage.render(6.199);
+  expect(svg.part('kn').getAttribute('transform')).toBe('translate(24 0)');
+  expect(svg.part('trk').style['fill']).toBe('var(--_scene-accent)');
+  expect(svg.part('m2').style['opacity']).toBe('1');
+  expect(Number(svg.part('m1').style['opacity'])).toBeLessThan(1);
+});
+
 it('S17 diagnoses both mismatched list counts, the setting type and the caption count', () => {
   const result = validateScene(definition.descriptor, {
     ...input,

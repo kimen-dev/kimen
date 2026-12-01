@@ -182,10 +182,11 @@ export const definition: SceneDefinition<WalkthroughData> = {
     stage.appear(2.9, 'sel', { rise: 0 });
     stage.highlight(2.9, 'sel', { duration: 0 });
     stage.exit(3, ['h1', ...placeholders], { duration: 0.25 });
-    stage.appear(3.1, ['h2', 'row', 'trk', 'kn'], { stagger: 0.08, rise: 0 });
+    stage.appear(3.1, ['h2', 'row'], { stagger: 0.08, rise: 0 });
+    stage.appear(3.26, ['trk', 'kn'], { duration: 0.45, stagger: 0.08, rise: 0 });
     stage.glide(3.9, 'cur', 522, 150, { duration: 1 });
     stage.camera(3.9, { x: 420, y: 160, zoom: 1.6, duration: 1 });
-    stage.focus(4.6, ['h2', 'row', 'trk', 'kn', 'win']);
+    stage.focus(4.6, ['m2', 'h2', 'row', 'trk', 'kn', 'win']);
     stage.click(5, 522, 150);
     stage.move(5.1, 'kn', { x: 24, y: 0, duration: 0.35 });
     stage.unhl(5.1, 'sel', { duration: 0 });

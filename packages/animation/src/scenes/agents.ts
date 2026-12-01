@@ -17,6 +17,7 @@ interface Agent {
 const namespace = 'http://www.w3.org/2000/svg';
 const text = { kind: 'text', required: true, min: 1, max: 60, nonblank: true } as const;
 const statePaint = ['series-1', 'negative', 'series-4'] as const;
+const stateGlyph = ['', 'M-2.5 0H2.5', 'M-2 -2L2 2M-2 2L2 -2'] as const;
 const xMin = 44;
 const xMax = 376;
 const yMin = 44;
@@ -45,6 +46,33 @@ function position(agent: Agent, time: number) {
 function state(agent: Agent, time: number): 0 | 1 | 2 {
   if (time >= agent.contactTime + recovery) return 2;
   return time >= agent.contactTime ? 1 : 0;
+}
+
+function agentMark(document: Document) {
+  const group = document.createElementNS(namespace, 'g');
+  const dot = document.createElementNS(namespace, 'circle');
+  dot.setAttribute('r', String(radius));
+  const glyph = document.createElementNS(namespace, 'path');
+  glyph.style.fill = 'none';
+  glyph.style.stroke = 'var(--_scene-on-ink)';
+  glyph.style.strokeWidth = 'var(--_scene-stroke-connector)';
+  group.append(dot, glyph);
+  return { group, dot, glyph };
+}
+
+function paintAgent(
+  { dot, glyph }: ReturnType<typeof agentMark>,
+  x: number,
+  y: number,
+  status: number,
+): void {
+  const cx = x.toFixed(1);
+  const cy = y.toFixed(1);
+  dot.setAttribute('cx', cx);
+  dot.setAttribute('cy', cy);
+  dot.style.fill = `var(--_scene-${statePaint[status] ?? statePaint[0]})`;
+  glyph.setAttribute('d', stateGlyph[status] ?? '');
+  glyph.setAttribute('transform', `translate(${cx} ${cy})`);
 }
 
 function simulate() {
@@ -141,29 +169,26 @@ export const definition: SceneDefinition<AgentsData> = {
         : finalCue +
           ((time - finalCue) / (schedule.duration - finalCue)) * (modelDuration - finalCue);
     stage.box({ id: 'enclosure', x: xMin, y: yMin, width: xMax - xMin, height: yMax - yMin });
-    const dots: SVGCircleElement[] = [];
+    const marks: ReturnType<typeof agentMark>[] = [];
     stage.custom(
       'sim',
       (document) => {
         const group = document.createElementNS(namespace, 'g');
         agents.forEach(() => {
-          const dot = document.createElementNS(namespace, 'circle');
-          dot.setAttribute('r', String(radius));
-          group.append(dot);
-          dots.push(dot);
+          const mark = agentMark(document);
+          group.append(mark.group);
+          marks.push(mark);
         });
         return group;
       },
       {},
       (_write, _frame, seconds) => {
         const time = modelTime(seconds);
-        dots.forEach((dot, index) => {
+        marks.forEach((mark, index) => {
           const agent = agents[index];
           if (!agent) return;
           const { x, y } = position(agent, time);
-          dot.setAttribute('cx', x.toFixed(1));
-          dot.setAttribute('cy', y.toFixed(1));
-          dot.style.fill = `var(--_scene-${statePaint[state(agent, time)]})`;
+          paintAgent(mark, x, y, state(agent, time));
         });
       },
     );
@@ -199,13 +224,16 @@ export const definition: SceneDefinition<AgentsData> = {
     const legendX = [52, 130, 238];
     data.legend.forEach((label, index) => {
       const x = legendX[index] ?? 52;
-      stage.dot({
-        id: `lgd${String(index)}`,
-        x,
-        y: 334,
-        radius,
-        fill: statePaint[index] ?? 'series-1',
-      });
+      stage.custom(
+        `lgd${String(index)}`,
+        (document) => {
+          const mark = agentMark(document);
+          paintAgent(mark, x, 334, index);
+          return mark.group;
+        },
+        {},
+        () => undefined,
+      );
       stage.text({
         id: `lg${String(index)}`,
         x: x + 10,

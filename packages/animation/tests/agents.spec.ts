@@ -8,7 +8,10 @@ import { sampleStage } from './fixtures/stage-svg.js';
 
 it('S22 S23 reproduces reflected agents and the sampled curve after a backward seek', () => {
   const { svg, stage } = sampleStage(definition, input.data);
-  const agents = svg.part('sim').children;
+  const agents = svg
+    .part('sim')
+    .descendants()
+    .filter((node) => node.localName === 'circle');
   expect(agents).toHaveLength(50);
   stage.render(1.799);
   expect(new Set(agents.map((agent) => agent.style['fill'])).size).toBe(1);
@@ -40,6 +43,27 @@ it('S22 S23 reproduces reflected agents and the sampled curve after a backward s
     ).toBe(true);
   }
   expect(noNote.svg.descendants().some((node) => node.getAttribute('part') === 'note')).toBe(false);
+});
+
+it('S22 maps each changing agent state to the legend without using its fill', () => {
+  const { svg, stage } = sampleStage(definition, input.data);
+  const signature = (node: ReturnType<typeof sampleStage>['svg']) =>
+    node.children.find((shape) => shape.localName === 'path')?.getAttribute('d') ?? '';
+  const states = [0, 1, 2].map((index) => signature(svg.part(`lgd${String(index)}`)));
+  expect(new Set(states).size).toBe(3);
+  const cues = [
+    { time: 1.799, counts: [50, 0, 0], curveEnd: 'L444.7 289.0' },
+    { time: 3.399, counts: [42, 8, 0], curveEnd: 'L477.3 185.5' },
+    { time: 6.199, counts: [29, 13, 8], curveEnd: 'L534.5 122.2' },
+    { time: 9.2, counts: [26, 1, 23], curveEnd: 'L610.0 276.9' },
+  ];
+  for (const { time, counts, curveEnd } of cues) {
+    stage.render(time);
+    const agents = svg.part('sim').children.map(signature);
+    expect(agents).toHaveLength(50);
+    expect(states.map((state) => agents.filter((mark) => mark === state).length)).toEqual(counts);
+    expect(svg.part('curve').getAttribute('d')?.endsWith(curveEnd)).toBe(true);
+  }
 });
 
 it('S24 diagnoses all invalid labels and accepts a missing source note', () => {

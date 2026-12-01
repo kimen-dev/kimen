@@ -1,7 +1,16 @@
 // @spec:273-scenes-video-systems
+import { expect } from 'vitest';
 import { defineCustomElement } from '../dist/components/ki-scene-title-card.js';
 import input from './fixtures/references/title-card/card/spec.json';
-import { runVideoSceneContract } from './video-systems-fixture.js';
+import {
+  expectInside,
+  runVideoSceneContract,
+  svgPart,
+  textDrawing,
+} from './video-systems-fixture.js';
+
+const long = 'W'.repeat(60);
+const arabic = 'مرحبا'.repeat(12);
 
 runVideoSceneContract({
   input,
@@ -18,7 +27,43 @@ runVideoSceneContract({
     accessible: 'S6 exposes its name and live caption',
     theme: 'S7 restyles one painted part',
   },
-  geometry: { selector: '[part="t1"] text, [part="t2"] text', count: 2 },
+  beat(svg) {
+    const written = (id: string) => {
+      const spans = [...textDrawing(svg, id).querySelectorAll('tspan')];
+      return spans.length > 0 && spans.every((span) => getComputedStyle(span).opacity === '1');
+    };
+    return [
+      Number(getComputedStyle(svgPart(svg, 'n')).opacity),
+      Number(getComputedStyle(svgPart(svg, 'k')).opacity),
+      written('t1'),
+      written('t2'),
+      Number.parseFloat(getComputedStyle(svgPart(svg, 'r')).strokeDashoffset),
+    ];
+  },
+  beats: [
+    [1, 1, false, false, 1],
+    [1, 1, true, true, 1],
+    [1, 1, true, true, 0],
+  ],
+  geometry: {
+    variants: [
+      { data: { number: long, kicker: long, title: [long, long] } },
+      { data: { number: '٠٢', kicker: arabic, title: [arabic, arabic] }, rtl: true },
+    ],
+    check(svg, step) {
+      const number = textDrawing(svg, 'n').getBBox();
+      expectInside(number, [63, 24, 259, 280]);
+      expectInside(textDrawing(svg, 'k').getBBox(), [267, 100, 581, 141]);
+      if (step === 0) return;
+      const first = textDrawing(svg, 't1').getBBox();
+      const second = textDrawing(svg, 't2').getBBox();
+      expectInside(first, [267, 132, 609, 204]);
+      expectInside(second, [267, 177, 609, 249]);
+      expect(first.left).toBeGreaterThan(number.right);
+      expect(second.left).toBeGreaterThan(number.right);
+      expect(first.bottom).toBeLessThanOrEqual(second.top);
+    },
+  },
   invalidData: { number: '02', kicker: 9, title: ['One'] },
   paths: ['data.kicker', 'data.title', 'say'],
   part: { id: 'n', neighbor: 'k', token: '--ki-scene-accent-text', property: 'fill' },

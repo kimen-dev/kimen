@@ -36,7 +36,7 @@ it('S1 S2 writes exactly two fitted lines beside the chapter number, then draws 
       .part(id)
       .descendants()
       .find((node) => node.localName === 'text');
-    expect(fitted?.textContent.endsWith('…')).toBe(true);
+    expect(fitted?.children.at(-1)?.textContent).toBe('…');
     expect(fitted?.getAttribute('x')).toBe('268');
   }
 });

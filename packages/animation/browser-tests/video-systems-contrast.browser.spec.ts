@@ -1,15 +1,21 @@
 import { expect, it } from 'vitest';
 
-// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
+ 
 import base from '../../tokens/dist/css/tokens.css?raw';
-// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
+ 
 import core from '../../tokens/dist/css/core.css?raw';
-// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
+ 
 import material3 from '../../tokens/dist/css/tokens.material3.css?raw';
-// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
+ 
 import sceneCss from '../../tokens/dist/css/ki-scene.css?raw';
 import { videoScenes } from './video-systems-cases.js';
-import { mountVideoScene, paintStyles, stageSvg } from './video-systems-fixture.js';
+import {
+  mountVideoScene,
+  paintStyles,
+  stageSvg,
+  svgPart,
+  textDrawing,
+} from './video-systems-fixture.js';
 
 type Pair = readonly [selector: string, ink: 'fill' | 'stroke', backingPart?: string];
 
@@ -36,7 +42,7 @@ const essentialMarks: Record<string, readonly Pair[]> = {
   ],
   agents: [
     ['[part="sim"] circle', 'fill', 'enclosure'],
-    ['[part^="lgd"]', 'fill'],
+    ['[part^="lgd"] circle', 'fill'],
     ['[part="axes"], [part="curve"]', 'stroke'],
   ],
   sampling: [
@@ -50,7 +56,7 @@ canvas.width = 1;
 canvas.height = 1;
 const context = canvas.getContext('2d', { willReadFrequently: true });
 
-function luminance(paint: string, backdrop: string, opacity: number): number {
+function composite(paint: string, backdrop: string, opacity: number): Uint8ClampedArray {
   if (!context) throw new Error('Unable to sample SVG paint');
   context.clearRect(0, 0, 1, 1);
   context.globalAlpha = 1;
@@ -59,7 +65,11 @@ function luminance(paint: string, backdrop: string, opacity: number): number {
   context.globalAlpha = opacity;
   context.fillStyle = paint;
   context.fillRect(0, 0, 1, 1);
-  const bytes = context.getImageData(0, 0, 1, 1).data;
+  return context.getImageData(0, 0, 1, 1).data;
+}
+
+function luminance(paint: string, backdrop: string, opacity: number): number {
+  const bytes = composite(paint, backdrop, opacity);
   const linear = (index: number) => {
     const channel = (bytes[index] ?? 0) / 255;
     return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
@@ -83,11 +93,12 @@ function visibility(element: Element, stage: SVGSVGElement): number {
 
 function checkHeldFrame(svg: SVGSVGElement, scene: string, context: string): void {
   const surface = getComputedStyle(svg).backgroundColor;
-  const backdrop = (id?: string) => {
+  const backdrop = (id?: string, under = surface) => {
     const part = id && svg.querySelector(`[part="${id}"]`);
-    return part && visibility(part, svg) > 0
-      ? getComputedStyle(part.querySelector('rect') ?? part).fill
-      : surface;
+    if (!part || !visibility(part, svg)) return under;
+    const fill = getComputedStyle(part.querySelector('rect') ?? part).fill;
+    const [red, green, blue] = composite(fill, under, visibility(part, svg));
+    return `rgb(${String(red)}, ${String(green)}, ${String(blue)})`;
   };
   const measure = (node: Element, prop: Pair[1], background: string, minimum: number) => {
     const opacity = visibility(node, svg);
@@ -112,7 +123,25 @@ function checkHeldFrame(svg: SVGSVGElement, scene: string, context: string): voi
   };
   for (const text of svg.querySelectorAll('text')) {
     const part = text.closest('[part]')?.getAttribute('part') ?? '';
-    measure(text, 'fill', backdrop(textBackings[scene]?.[part]), 4.5);
+    const under = scene === 'ui-walkthrough' && part === 'm2' ? backdrop('sidebar') : surface;
+    measure(text, 'fill', backdrop(textBackings[scene]?.[part], under), 4.5);
+  }
+  if (scene === 'lower-third') {
+    const note = textDrawing(svg, 'note').getBBox();
+    const speaker = svgPart(svg, 'speaker').getBBox();
+    expect(note.left, `${context} source note clears the silhouette`).toBeGreaterThan(
+      speaker.right + 1,
+    );
+  }
+  if (scene === 'agents') {
+    for (const glyph of svg.querySelectorAll(
+      '[part="sim"] circle + path, [part^="lgd"] circle + path',
+    )) {
+      if (!glyph.getAttribute('d')) continue;
+      const disk = glyph.previousElementSibling;
+      if (!disk) throw new Error('Missing agent glyph backing');
+      measure(glyph, 'stroke', getComputedStyle(disk).fill, 3);
+    }
   }
   for (const [selector, prop, backing] of essentialMarks[scene] ?? []) {
     const marks = [...svg.querySelectorAll(selector)];
@@ -156,6 +185,19 @@ for (const { define, input, profile } of videoScenes) {
                   input.type,
                   `${contrast ?? ''}/${transparency ?? ''} @ ${String(time)}s`,
                 );
+              }
+              if (input.type === 'lower-third' && input.data && typeof input.data === 'object') {
+                const note = 'W'.repeat(60);
+                scene.spec = JSON.stringify({ ...input, data: { ...input.data, note } });
+                await scene.seek(5.799);
+                const svg = stageSvg(scene);
+                expect(svgPart(svg, 'note').querySelector('title')?.textContent).toBe(note);
+                checkHeldFrame(
+                  svg,
+                  input.type,
+                  `${contrast ?? ''}/${transparency ?? ''} with long note`,
+                );
+                scene.spec = JSON.stringify(input);
               }
             }
           } finally {

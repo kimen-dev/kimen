@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
-// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
+ 
 import base from '../../tokens/dist/css/tokens.css?raw';
 import type { SceneSpec } from '../src/contracts/scene-definition.js';
 import { caption, changed } from './fixture.js';
@@ -31,7 +31,12 @@ interface ScenesCase {
     accessible: string;
     theme: string;
   };
-  geometry: { selector: string; count: number; time?: number };
+  geometry: {
+    variants?: readonly { data: unknown; rtl?: boolean }[];
+    check: (svg: SVGSVGElement, step: number, data: unknown) => void;
+  };
+  beat: (svg: SVGSVGElement) => unknown;
+  beats: readonly unknown[];
   invalidData: unknown;
   paths: readonly string[];
   part: {
@@ -40,6 +45,7 @@ interface ScenesCase {
     token: string;
     property: 'fill' | 'stroke';
     time?: number;
+    neighborDrawing?: string;
   };
 }
 
@@ -54,11 +60,13 @@ export async function mountVideoScene(
   spec: SceneSpec<unknown>,
   parent: HTMLElement = document.body,
   motion: VideoScene['motion'] = 'full',
+  rtl = false,
 ): Promise<VideoScene> {
   const scene = document.createElement(`ki-scene-${spec.type}`) as VideoScene;
   scene.autoplay = false;
   scene.loop = false;
-  scene.locale = 'en';
+  scene.locale = rtl ? 'ar' : 'en';
+  scene.dir = rtl ? 'rtl' : 'ltr';
   scene.motion = motion;
   scene.spec = JSON.stringify(spec);
   parent.append(scene);
@@ -70,6 +78,42 @@ export function stageSvg(scene: HTMLElement): SVGSVGElement {
   const svg = scene.shadowRoot?.querySelector('svg');
   if (!svg) throw new Error('Missing stage');
   return svg;
+}
+
+export function svgPart(svg: SVGSVGElement, id: string): SVGGraphicsElement {
+  const found = svg.querySelector<SVGGraphicsElement>(`[part="${id}"]`);
+  if (!found) throw new Error(`Missing SVG part ${id}`);
+  return found;
+}
+
+export function textDrawing(svg: SVGSVGElement, id: string): SVGTextElement {
+  const text = svgPart(svg, id).querySelector('text');
+  if (!text) throw new Error(`Missing text in part ${id}`);
+  return text;
+}
+
+export function expectInside(
+  bounds: DOMRect,
+  [left, top, right, bottom]: readonly [number, number, number, number],
+): void {
+  expect(bounds.width).toBeGreaterThan(0);
+  expect(bounds.height).toBeGreaterThan(0);
+  expect(bounds.left).toBeGreaterThanOrEqual(left - 0.5);
+  expect(bounds.top).toBeGreaterThanOrEqual(top - 0.5);
+  expect(bounds.right).toBeLessThanOrEqual(right + 0.5);
+  expect(bounds.bottom).toBeLessThanOrEqual(bottom + 0.5);
+}
+
+export function stageBounds(svg: SVGSVGElement): [number, number, number, number] {
+  const { left, top, right, bottom } = svg.getBoundingClientRect();
+  return [left, top, right, bottom];
+}
+
+export function clipRect(svg: SVGSVGElement, part: string): SVGRectElement {
+  const id = /#([^")']+)/u.exec(getComputedStyle(svgPart(svg, part)).clipPath)?.[1];
+  const rect = id && svg.getElementById(id)?.querySelector('rect');
+  if (!rect) throw new Error(`Missing clip for ${part}`);
+  return rect;
 }
 
 function readFrame(svg: SVGSVGElement): string {
@@ -94,19 +138,16 @@ export function runVideoSceneContract(config: ScenesCase): void {
   }
 
   it(title.playback, async () => {
-    const { scene, remove } = await mount();
+    const { scene, remove } = await mount('reduced');
     try {
       const timeline = scene.shadowRoot?.querySelector('input');
       expect(timeline?.valueAsNumber).toBe(0);
       scene.style.setProperty('--ki-scene-tempo', '0.25');
       scene.style.setProperty('--ki-scene-hold', '0');
-      const visited = [caption(scene)];
       const svg = stageSvg(scene);
-      const frames = new Set([readFrame(svg)]);
-      scene.addEventListener('ki-step', () => {
-        visited.push(caption(scene));
-        frames.add(readFrame(svg));
-      });
+      const sample = () => ({ say: caption(scene), beat: config.beat(svg) });
+      const visited = [sample()];
+      scene.addEventListener('ki-step', () => visited.push(sample()));
       const ended = new Promise<void>((complete) => {
         scene.addEventListener(
           'ki-end',
@@ -118,8 +159,7 @@ export function runVideoSceneContract(config: ScenesCase): void {
       });
       await scene.play();
       await ended;
-      expect(visited).toEqual(input.say);
-      expect(frames.size).toBeGreaterThan(1);
+      expect(visited).toEqual(input.say.map((say, index) => ({ say, beat: config.beats[index] })));
       expect(timeline?.valueAsNumber).toBe(ends.at(-1));
     } finally {
       remove();
@@ -129,19 +169,20 @@ export function runVideoSceneContract(config: ScenesCase): void {
   it(title.geometry, async () => {
     const { scene, remove } = await mount();
     try {
-      await scene.seek(config.geometry.time ?? ends.at(-1) ?? 0);
-      const svg = stageSvg(scene);
-      const frame = svg.getBoundingClientRect();
-      const drawings = [...svg.querySelectorAll(config.geometry.selector)];
-      expect(drawings).toHaveLength(config.geometry.count);
-      for (const drawing of drawings) {
-        const bounds = drawing.getBoundingClientRect();
-        expect(bounds.width).toBeGreaterThan(0);
-        expect(bounds.height).toBeGreaterThan(0);
-        expect(bounds.left).toBeGreaterThanOrEqual(frame.left);
-        expect(bounds.top).toBeGreaterThanOrEqual(frame.top);
-        expect(bounds.right).toBeLessThanOrEqual(frame.right);
-        expect(bounds.bottom).toBeLessThanOrEqual(frame.bottom);
+      const check = async (target: VideoScene, data: unknown) => {
+        for (const [step, time] of ends.entries()) {
+          await target.seek(time);
+          config.geometry.check(stageSvg(target), step, data);
+        }
+      };
+      await check(scene, input.data);
+      for (const { data, rtl } of config.geometry.variants ?? []) {
+        const variant = await mountVideoScene({ ...input, data }, document.body, 'full', rtl);
+        try {
+          await check(variant, data);
+        } finally {
+          variant.remove();
+        }
       }
     } finally {
       remove();
@@ -194,6 +235,7 @@ export function runVideoSceneContract(config: ScenesCase): void {
         // Generated clip IDs differ between the two instances.
         const markup = (svg: SVGSVGElement) => readFrame(svg).replace(/kimen-scene-\d+/gu, 'scene');
         expect(markup(actual)).toBe(markup(expected));
+        expect(config.beat(actual)).toEqual(config.beats[index]);
       }
     } finally {
       full.remove();
@@ -231,15 +273,15 @@ export function runVideoSceneContract(config: ScenesCase): void {
     try {
       await scene.seek(part.time ?? ends.at(-2) ?? 0);
       const svg = stageSvg(scene);
-      const drawing = (id: string) => {
-        const owner = svg.querySelector(`[part="${id}"]`);
-        if (!owner) throw new Error(`Missing themed part ${id}`);
-        return owner.querySelector('text, rect, path, circle') ?? owner;
+      const drawing = (id: string, selector = 'text, rect, path, circle') => {
+        const owner = svgPart(svg, id);
+        return owner.querySelector(selector) ?? owner;
       };
       const target = drawing(part.id);
-      const neighbor = drawing(part.neighbor);
+      const neighbor = drawing(part.neighbor, part.neighborDrawing);
       const original = getComputedStyle(target)[part.property];
       const unaffected = getComputedStyle(neighbor)[part.property];
+      expect(unaffected).toMatch(/^rgba?\(/u);
       styles.textContent += `\nki-scene-${input.type}::part(${part.id}) { ${part.token}: rgb(20, 40, 60); }`;
       expect(getComputedStyle(target)[part.property]).toBe('rgb(20, 40, 60)');
       expect(getComputedStyle(target)[part.property]).not.toBe(original);

@@ -14,7 +14,7 @@ Each scene uses the foundation player and accepts one closed `spec` with `type`,
 | Agent simulation | Required curve title and exactly three state labels in healthy, infected, recovered order, plus an optional note. The model fixes its population at fifty. | 0, 1.8, 3.4, 6.2 | 9.2 | Emergence from many local interactions. Use Exponential for a known compound formula or Timeline for dated events. |
 | Chance and sampling | The empty data object. Seven peg rows, eight bins and forty falls define the demonstration. | 0, 2.2, 4.2, 7.6 | 9.6 | Emergence of a distribution from repeated random outcomes. Use Distribution for measurements or Big number for one result. |
 
-The five additive tags use the shared named image, polite captions, native playback controls, keyboard focus rings, `ki-step`, `ki-end`, reduced-motion step ends, and player methods. The animation catalog and A2UI extension derive their entries from each opted-in descriptor. Component parts expose per-element theming. Source content always comes from the caller.
+The five tags use the shared named image, polite captions, native playback controls, keyboard focus rings, `ki-step`, `ki-end`, reduced-motion step ends, and player methods. The animation catalog and A2UI extension derive their entries from each opted-in descriptor. Component parts expose per-element theming. Source content always comes from the caller.
 
 ## Derived from
 
@@ -22,11 +22,11 @@ The shared stage and caption take their surface, hairline and type hierarchy fro
 
 | Scene | Prototype behavior retained | Deviations |
 | --- | --- | --- |
-| Chapter card | Large chapter number and kicker enter, two lines write, then the rule draws at the card coordinates. | First cue grows by 0.2 s, second by 0.2 s, and the following motions shift with the cues so total duration reaches 6 s. The number uses the accent text role. Text is fitted to the space reserved for each line. |
-| Lower third | Speaker silhouette, growing accent bar and two advancing and retracting wipes with a source note on the HUD. | First and second cues grow by 0.4 s each. The name, role and exit motions shift with them. A custom source note is optional. Bars reserve fitted text areas, and the wipes use measured text and shape bounds. |
-| UI walkthrough | Cursor opens the third menu item, zooms toward the switch, changes its position and returns to a full view with confirmation. | Text fits the sidebar and the setting row. The menu highlight returns to neutral on toggle so only the switch carries the active accent. Clicks use the shared single pulse and the zoom may crop inactive interface chrome. The destination heading stays opaque during zoom to retain contrast against the window surface. The confirmation text is the visible positive cue. |
-| Agent simulation | Seeded reflected motion, three states, a contact-driven curve smoothed over adjacent samples, and the source HUD. | The final 3.6 s of model time plays over a 3 s cue, keeping the final model state. Healthy and recovered agents use two neutral series tones. The infected state and its labeled curve retain negative ink. Text is fitted in dedicated legend and source regions. |
-| Chance and sampling | Seeded left-right falls, fixed peg and bin layout, staggered arrivals, and theoretical bell curve. | Bin dividers use connector ink for contrast. The tallest stack rises above the bin lip. The first ball returns to neutral when the bell draws so the bell has the active accent. The bell, peg board and balls have named parts. |
+| Chapter card | Large chapter number and kicker enter, two lines write, then the rule draws at the card coordinates. | First cue grows by 0.2 s, second by 0.2 s, and the following motions shift with the cues so total duration reaches 6 s. The number uses the accent text role. Text is fitted to the space reserved for each line. Punctuation reveals with its adjacent word, and text without words reveals by grapheme. |
+| Lower third | Speaker silhouette, growing accent bar and two advancing and retracting wipes with a source note on the HUD. | First and second cues grow by 0.4 s each. The name, role and exit motions shift with them. A custom source note is optional. Bars reserve fitted text areas, and the wipes use measured text and shape bounds. The source note fits in the rightmost 92 units before its original anchor, beyond the silhouette. The role text uses on-ink against the strong role bar for contrast. |
+| UI walkthrough | Cursor opens the third menu item, zooms toward the switch, changes its position and returns to a full view with confirmation. | Text fits the sidebar and the setting row. The menu highlight returns to neutral on toggle so only the switch carries the active accent. Clicks use the shared single pulse and the zoom may crop inactive interface chrome. The destination heading and third menu label stay opaque during zoom for text contrast. The track and knob finish their entrance within the open-screen cue, so its held frame shows the complete switch in the off position. The confirmation text is the visible positive cue. |
+| Agent simulation | Seeded reflected motion, three states, a contact-driven curve smoothed over adjacent samples, and the source HUD. | The final 3.6 s of model time plays over a 3 s cue, keeping the final model state. Healthy and recovered agents use two neutral series tones. The infected state and its labeled curve retain negative ink. Infected dots carry a horizontal line and recovered dots carry a cross. The legend uses the same shapes so the states can be read without distinguishing the fills. The dots retain their centers and radii. Text is fitted in dedicated chart, legend and source regions. |
+| Chance and sampling | Seeded left-right falls, fixed peg and bin layout, staggered arrivals, and theoretical bell curve. | Bin dividers use connector ink for contrast. The tallest stack rises above the bin lip. Each ball stops at its existing stack height, so tall stacks catch a falling ball before the lip. The third reference frame includes two balls at their corrected vertical positions. The first ball returns to neutral when the bell draws so the bell has the active accent. The bell, peg board and balls have named parts. |
 
 All five use the foundation's serialized spec and English label overrides. Required content has no sample fallback. Authored type and geometry use existing scene tokens for font families, paint, strokes and shape, with width and height fitting. Step-end references use the card spec and capture times; for the three adjusted schedules the comparison pairs the corresponding production and card step ends.
 
@@ -56,7 +56,7 @@ Feature: Video pieces and systems scenes narrate one change at a time
 
   # S2
   Scenario: Chapter card fits the authored geometry
-    Given two title lines
+    Given two title lines, including long Latin and right-to-left labels
     When the integrator samples the step ends
     Then both lines fit beside the number within the 640 by 360 stage
 
@@ -101,9 +101,9 @@ Feature: Video pieces and systems scenes narrate one change at a time
 
   # S9
   Scenario: Lower third fits the authored geometry
-    Given a name and role, with and without a source note
+    Given long names and roles in Latin and right-to-left text, with and without a long source note
     When the integrator samples the step ends
-    Then the title bars fit over the speaker and the note fits beneath them within the 640 by 360 stage
+    Then the name and role fit in their respective bars and the note fits beneath the bars and to the right of the silhouette
 
   # S10
   Scenario: Lower third rejects invalid data with all independent errors
@@ -148,7 +148,7 @@ Feature: Video pieces and systems scenes narrate one change at a time
   Scenario: UI walkthrough fits the authored geometry
     Given three menu entries and two screen headings
     When the integrator samples the step ends
-    Then every label fits and the cursor visits the third menu entry and switch within the 640 by 360 stage
+    Then the labels fit their regions, the heading and setting stay in view when zoomed, and the cursor visits the third menu entry and switch
 
   # S17
   Scenario: UI walkthrough rejects invalid data with all independent errors
@@ -186,14 +186,14 @@ Feature: Video pieces and systems scenes narrate one change at a time
   Scenario: Agent simulation plays the authored beats with narration
     Given a valid simulation of fifty agents with healthy, infected and recovered labels
     When the visible scene plays
-    Then agents change state and the curve grows alongside them
+    Then agents change state with the marks shown in the legend and the curve grows alongside them
     And each step displays its corresponding narration line
 
   # S23
   Scenario: Agent simulation fits the authored geometry
     Given three state labels and a curve title, with and without a source note
     When the integrator samples the step ends
-    Then the three labels fit and the agents stay in the enclosure within the 640 by 360 stage
+    Then the legend, chart title and any source note fit their regions and the agents stay in the enclosure
 
   # S24
   Scenario: Agent simulation rejects invalid data with all independent errors
@@ -238,7 +238,7 @@ Feature: Video pieces and systems scenes narrate one change at a time
   Scenario: Chance and sampling fits the authored geometry
     Given the fixed seven-row board with forty balls
     When the integrator samples the step ends
-    Then the balls stack over the eight bin positions within the 640 by 360 stage
+    Then the balls stop on their stacks over the eight bin positions within the 640 by 360 stage
 
   # S31
   Scenario: Chance and sampling rejects invalid data with all independent errors

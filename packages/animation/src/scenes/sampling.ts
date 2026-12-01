@@ -30,7 +30,8 @@ function makeFalls() {
     const bin = (x - origin) / spacing + rows / 2;
     const count = occupancy[bin] ?? 0;
     occupancy[bin] = count + 1;
-    points.push([x, binY], [x, floor - 4 - count * 7]);
+    const restingY = floor - 4 - count * 7;
+    points.push([x, Math.min(binY, restingY)], [x, restingY]);
     return { points, start: index === 0 ? 0.4 : 2.4 + index * 0.11 };
   });
 }

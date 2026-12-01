@@ -36,7 +36,9 @@ it('S29 S30 stacks forty deterministic falls into stacks between the bin divider
     expect(y).toBeLessThanOrEqual(326);
     bins.set(x, [...(bins.get(x) ?? []), y]);
   }
-  expect(Math.max(...Array.from(bins.values(), (stack) => stack.length))).toBe(18);
+  expect(Array.from({ length: 8 }, (_, bin) => bins.get(201 + 34 * bin)?.length ?? 0)).toEqual([
+    0, 0, 9, 18, 10, 2, 1, 0,
+  ]);
   for (const stack of bins.values()) {
     expect(stack).toEqual(stack.map((_, index) => 326 - index * 7));
   }
@@ -44,6 +46,22 @@ it('S29 S30 stacks forty deterministic falls into stacks between the bin divider
   expect(svg.part('bell').style['strokeDashoffset']).toBe('0');
   stage.render(2.199);
   expect(visible()).toHaveLength(1);
+});
+
+it('S29 S30 stops a fall at the top of a stack that reaches above the bin lip', () => {
+  const { svg, stage } = sampleStage(definition, input.data);
+  const ball = svg.part('balls').children[36];
+  stage.render(7.5);
+  let previous = Number(ball?.getAttribute('cy'));
+  expect(previous).toBeLessThan(207);
+  for (let sample = 1; sample <= 40; sample += 1) {
+    stage.render(7.5 + sample / 100);
+    const y = Number(ball?.getAttribute('cy'));
+    expect(y).toBeGreaterThanOrEqual(previous);
+    expect(y).toBeLessThanOrEqual(207);
+    previous = y;
+  }
+  expect(previous).toBe(207);
 });
 
 it('S31 diagnoses nonempty data and the wrong caption count', () => {

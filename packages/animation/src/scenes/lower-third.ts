@@ -101,7 +101,7 @@ export const definition: SceneDefinition<LowerThirdData> = {
           id: 'note',
           x: 626,
           y: 348,
-          width: 272,
+          width: 92,
           height: 16,
           text: note,
           anchor: 'end',

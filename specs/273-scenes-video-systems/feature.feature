@@ -9,7 +9,7 @@ Feature: Video pieces and systems scenes narrate one change at a time
 
   # S2
   Scenario: Chapter card fits the authored geometry
-    Given two title lines
+    Given two title lines, including long Latin and right-to-left labels
     When the integrator samples the step ends
     Then both lines fit beside the number within the 640 by 360 stage
 
@@ -54,9 +54,9 @@ Feature: Video pieces and systems scenes narrate one change at a time
 
   # S9
   Scenario: Lower third fits the authored geometry
-    Given a name and role, with and without a source note
+    Given long names and roles in Latin and right-to-left text, with and without a long source note
     When the integrator samples the step ends
-    Then the title bars fit over the speaker and the note fits beneath them within the 640 by 360 stage
+    Then the name and role fit in their respective bars and the note fits beneath the bars and to the right of the silhouette
 
   # S10
   Scenario: Lower third rejects invalid data with all independent errors
@@ -101,7 +101,7 @@ Feature: Video pieces and systems scenes narrate one change at a time
   Scenario: UI walkthrough fits the authored geometry
     Given three menu entries and two screen headings
     When the integrator samples the step ends
-    Then every label fits and the cursor visits the third menu entry and switch within the 640 by 360 stage
+    Then the labels fit their regions, the heading and setting stay in view when zoomed, and the cursor visits the third menu entry and switch
 
   # S17
   Scenario: UI walkthrough rejects invalid data with all independent errors
@@ -139,14 +139,14 @@ Feature: Video pieces and systems scenes narrate one change at a time
   Scenario: Agent simulation plays the authored beats with narration
     Given a valid simulation of fifty agents with healthy, infected and recovered labels
     When the visible scene plays
-    Then agents change state and the curve grows alongside them
+    Then agents change state with the marks shown in the legend and the curve grows alongside them
     And each step displays its corresponding narration line
 
   # S23
   Scenario: Agent simulation fits the authored geometry
     Given three state labels and a curve title, with and without a source note
     When the integrator samples the step ends
-    Then the three labels fit and the agents stay in the enclosure within the 640 by 360 stage
+    Then the legend, chart title and any source note fit their regions and the agents stay in the enclosure
 
   # S24
   Scenario: Agent simulation rejects invalid data with all independent errors
@@ -191,7 +191,7 @@ Feature: Video pieces and systems scenes narrate one change at a time
   Scenario: Chance and sampling fits the authored geometry
     Given the fixed seven-row board with forty balls
     When the integrator samples the step ends
-    Then the balls stack over the eight bin positions within the 640 by 360 stage
+    Then the balls stop on their stacks over the eight bin positions within the 640 by 360 stage
 
   # S31
   Scenario: Chance and sampling rejects invalid data with all independent errors

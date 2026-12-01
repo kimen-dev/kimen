@@ -47,6 +47,16 @@ it('S8 S9 grows the accent, wipes the name and role in order and leaves the sour
   }
 });
 
+it('S9 confines a 60-character source note to the unobstructed HUD', () => {
+  const { svg, stage } = sampleStage(definition, { ...input.data, note: 'W'.repeat(60) });
+  stage.render(5.799);
+  const note = svg.part('note').children.find((node) => node.localName === 'text');
+  const textWidth = (note?.textContent.length ?? 0) * 6;
+  expect(note?.textContent).toMatch(/^W+…$/u);
+  expect(Number(note?.getAttribute('x')) - textWidth).toBeGreaterThan(531);
+  expect(svg.part('rt').children[0]?.style['fill']).toBe('var(--_scene-on-ink)');
+});
+
 it('S10 diagnoses all invalid lower-third fields and accepts an omitted note', () => {
   const result = validateScene(definition.descriptor, {
     ...input,
