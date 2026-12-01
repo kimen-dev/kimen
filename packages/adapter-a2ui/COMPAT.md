@@ -443,6 +443,10 @@ catalog ID or client functions.
 Register the Animation elements and pass `animationCatalog` from
 `@kimen/catalog/animation` as the adapter's `catalog` option. Use
 `a2uiRendererCapabilities(animationCatalog)` to advertise the opt-in IDs.
+Load `@kimen/tokens/css` on the host for the scene and playback controls.
+For a compact install, load `@kimen/tokens/css/core` and
+`@kimen/tokens/css/ki-scene`.
+
 A2UI 1.0 selects a catalog per component. A2UI 0.9.1 selects one through the
 surface's catalog ID.
 

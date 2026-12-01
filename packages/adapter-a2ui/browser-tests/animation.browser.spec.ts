@@ -5,6 +5,8 @@ import { page } from 'vitest/browser';
 
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Test the shipped Animation bundle.
 import { defineCustomElement } from '../../animation/dist/components/ki-scene-process.js';
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Load the Animation host stylesheet in the browser fixture.
+import tokens from '../../tokens/dist/css/tokens.css?raw';
 import { createA2uiAdapter, KIMEN_A2UI_ANIMATION_V091_CATALOG_ID } from '../src/index.js';
 
 const spec = {
@@ -18,8 +20,10 @@ afterEach(() => {
 
 it('S13 registers and plays the 0.9.1 Animation extension through the guard', async () => {
   defineCustomElement();
+  const styles = document.createElement('style');
+  styles.textContent = String(tokens);
   const surface = document.createElement('main');
-  document.body.append(surface);
+  document.body.append(styles, surface);
   const adapter = createA2uiAdapter({ catalog: animationCatalog, surface });
   expect(
     adapter.apply({
@@ -39,6 +43,12 @@ it('S13 registers and plays the 0.9.1 Animation extension through the guard', as
     }).ok,
   ).toBe(true);
   await expect.element(page.getByRole('img', { name: 'Process' })).toBeVisible();
-  await page.getByRole('button', { name: 'Next step' }).click();
+  const controls = page.getByRole('group', { name: 'Playback controls', exact: true });
+  const next = controls.getByRole('button', { name: 'Next step', exact: true });
+  await expect.element(next).toBeVisible();
+  await next.click();
+  await expect
+    .element(controls.getByRole('button', { name: 'Step 2', exact: true }))
+    .toHaveAttribute('aria-current', 'step');
   await expect.element(page.getByText('The code gets built')).toBeVisible();
 });
