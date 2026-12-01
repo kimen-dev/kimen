@@ -176,6 +176,10 @@ export const descriptor: SceneDescriptor = {
       "pattern": "y{i}"
     },
     {
+      "list": "ticks",
+      "pattern": "tick{i}"
+    },
+    {
       "list": "events",
       "pattern": "m{i}"
     },
@@ -201,11 +205,13 @@ export const descriptor: SceneDescriptor = {
       "pattern": "era-t"
     },
     {
+      "pattern": "era-leader"
+    },
+    {
       "pattern": "ph"
     }
   ],
-  "question": "When did it happen?",
-  "rules": [
+  "quantityRules": [
     {
       "code": "tick-order",
       "kind": "increasing-years",
@@ -220,6 +226,7 @@ export const descriptor: SceneDescriptor = {
       "path": "events"
     }
   ],
+  "question": "When did it happen?",
   "schedule": {
     "list": "events",
     "profiles": {
@@ -412,6 +419,36 @@ export const schema: Readonly<Record<string, unknown>> = {
           }
         }
       ]
+    },
+    {
+      "properties": {
+        "data": {
+          "properties": {
+            "ticks": {
+              "items": {
+                "pattern": "^-?[0-9]+$"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "data": {
+          "properties": {
+            "events": {
+              "items": {
+                "properties": {
+                  "year": {
+                    "pattern": "^-?[0-9]+$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "description": "When did it happen?",

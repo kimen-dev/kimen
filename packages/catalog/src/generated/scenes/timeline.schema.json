@@ -86,6 +86,36 @@
           }
         }
       ]
+    },
+    {
+      "properties": {
+        "data": {
+          "properties": {
+            "ticks": {
+              "items": {
+                "pattern": "^-?[0-9]+$"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "data": {
+          "properties": {
+            "events": {
+              "items": {
+                "properties": {
+                  "year": {
+                    "pattern": "^-?[0-9]+$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "description": "When did it happen?",

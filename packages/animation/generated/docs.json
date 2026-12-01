@@ -4053,7 +4053,7 @@
         }
       ],
       "usage": {
-        "examples": "# Timeline\n\nPlace two to six events on an axis with two to six year ticks. List each group in increasing year order and name the era. Use three captions for two or three events and four for four to six events.\n\nUse Process for steps without dates or Trend to illustrate a value over time.\n\n```json\n{\n  \"type\": \"timeline\",\n  \"data\": {\n    \"ticks\": [\n      \"1990\",\n      \"2000\",\n      \"2010\"\n    ],\n    \"era\": \"Mobile web\",\n    \"events\": [\n      {\n        \"year\": \"1991\",\n        \"label\": \"First website\"\n      },\n      {\n        \"year\": \"1995\",\n        \"label\": \"JavaScript\"\n      },\n      {\n        \"year\": \"2005\",\n        \"label\": \"Ajax\"\n      },\n      {\n        \"year\": \"2007\",\n        \"label\": \"iPhone\"\n      },\n      {\n        \"year\": \"2014\",\n        \"label\": \"HTML5\"\n      }\n    ]\n  },\n  \"say\": [\n    \"A timeline: the playhead moves year by year.\",\n    \"1991: the first website. 1995: JavaScript arrives.\",\n    \"2005: Ajax. 2007: the iPhone opens the mobile web.\",\n    \"2014: HTML5 becomes a W3C recommendation.\"\n  ]\n}\n```\n"
+        "examples": "# Timeline\n\nPlace two to six events on an axis with two to six year ticks. List each group in increasing year order and name the era. Use three captions for two or three events and four for four to six events.\n\nThe era begins at the penultimate event. If labels need extra room, leaders connect crowded tick labels and the era label to their positions.\n\nUse Process for steps without dates or Trend to illustrate a value over time.\n\n```json\n{\n  \"type\": \"timeline\",\n  \"data\": {\n    \"ticks\": [\n      \"1990\",\n      \"2000\",\n      \"2010\"\n    ],\n    \"era\": \"Mobile web\",\n    \"events\": [\n      {\n        \"year\": \"1991\",\n        \"label\": \"First website\"\n      },\n      {\n        \"year\": \"1995\",\n        \"label\": \"JavaScript\"\n      },\n      {\n        \"year\": \"2005\",\n        \"label\": \"Ajax\"\n      },\n      {\n        \"year\": \"2007\",\n        \"label\": \"iPhone\"\n      },\n      {\n        \"year\": \"2014\",\n        \"label\": \"HTML5\"\n      }\n    ]\n  },\n  \"say\": [\n    \"A timeline: the playhead moves year by year.\",\n    \"1991: the first website. 1995: JavaScript arrives.\",\n    \"2005: Ajax. 2007: the iPhone opens the mobile web.\",\n    \"2014: HTML5 becomes a W3C recommendation.\"\n  ]\n}\n```\n"
       },
       "props": [
         {
@@ -4919,6 +4919,30 @@
           "docs": "Scene part y5."
         },
         {
+          "name": "tick0",
+          "docs": "Scene part tick0."
+        },
+        {
+          "name": "tick1",
+          "docs": "Scene part tick1."
+        },
+        {
+          "name": "tick2",
+          "docs": "Scene part tick2."
+        },
+        {
+          "name": "tick3",
+          "docs": "Scene part tick3."
+        },
+        {
+          "name": "tick4",
+          "docs": "Scene part tick4."
+        },
+        {
+          "name": "tick5",
+          "docs": "Scene part tick5."
+        },
+        {
           "name": "m0",
           "docs": "Scene part m0."
         },
@@ -5025,6 +5049,10 @@
         {
           "name": "era-t",
           "docs": "Scene part era-t."
+        },
+        {
+          "name": "era-leader",
+          "docs": "Scene part era-leader."
         },
         {
           "name": "ph",

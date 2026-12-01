@@ -642,6 +642,14 @@
         "required": false,
         "type": null
       },
+      "era-leader": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part era-leader.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "era-t": {
         "default": null,
         "deprecatedSince": null,
@@ -806,6 +814,54 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Scene part stage.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "tick0": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part tick0.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "tick1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part tick1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "tick2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part tick2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "tick3": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part tick3.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "tick4": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part tick4.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "tick5": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part tick5.",
         "replacement": null,
         "required": false,
         "type": null

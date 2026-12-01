@@ -202,8 +202,7 @@ export const descriptor: SceneDescriptor = {
       "pattern": "note"
     }
   ],
-  "question": "What is it made of, and how much of each?",
-  "rules": [
+  "quantityRules": [
     {
       "code": "share-total",
       "field": "share",
@@ -212,6 +211,7 @@ export const descriptor: SceneDescriptor = {
       "path": "parts"
     }
   ],
+  "question": "What is it made of, and how much of each?",
   "schedule": {
     "list": "parts",
     "profiles": {
@@ -375,6 +375,23 @@ export const schema: Readonly<Record<string, unknown>> = {
           }
         }
       ]
+    },
+    {
+      "properties": {
+        "data": {
+          "properties": {
+            "parts": {
+              "items": {
+                "properties": {
+                  "share": {
+                    "pattern": "^(?=[0-9.]*[1-9])[0-9]+(?:\\.[0-9]+)?%$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "description": "What is it made of, and how much of each?",

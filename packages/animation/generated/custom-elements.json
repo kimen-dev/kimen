@@ -3786,6 +3786,30 @@
               "description": "Scene part y5."
             },
             {
+              "name": "tick0",
+              "description": "Scene part tick0."
+            },
+            {
+              "name": "tick1",
+              "description": "Scene part tick1."
+            },
+            {
+              "name": "tick2",
+              "description": "Scene part tick2."
+            },
+            {
+              "name": "tick3",
+              "description": "Scene part tick3."
+            },
+            {
+              "name": "tick4",
+              "description": "Scene part tick4."
+            },
+            {
+              "name": "tick5",
+              "description": "Scene part tick5."
+            },
+            {
               "name": "m0",
               "description": "Scene part m0."
             },
@@ -3892,6 +3916,10 @@
             {
               "name": "era-t",
               "description": "Scene part era-t."
+            },
+            {
+              "name": "era-leader",
+              "description": "Scene part era-leader."
             },
             {
               "name": "ph",

@@ -465,8 +465,7 @@
           "pattern": "note"
         }
       ],
-      "question": "What is it made of, and how much of each?",
-      "rules": [
+      "quantityRules": [
         {
           "code": "share-total",
           "field": "share",
@@ -475,6 +474,7 @@
           "path": "parts"
         }
       ],
+      "question": "What is it made of, and how much of each?",
       "schedule": {
         "list": "parts",
         "profiles": {
@@ -639,6 +639,23 @@
               }
             }
           ]
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "parts": {
+                  "items": {
+                    "properties": {
+                      "share": {
+                        "pattern": "^(?=[0-9.]*[1-9])[0-9]+(?:\\.[0-9]+)?%$"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       ],
       "description": "What is it made of, and how much of each?",
@@ -1628,6 +1645,10 @@
           "pattern": "y{i}"
         },
         {
+          "list": "ticks",
+          "pattern": "tick{i}"
+        },
+        {
           "list": "events",
           "pattern": "m{i}"
         },
@@ -1653,11 +1674,13 @@
           "pattern": "era-t"
         },
         {
+          "pattern": "era-leader"
+        },
+        {
           "pattern": "ph"
         }
       ],
-      "question": "When did it happen?",
-      "rules": [
+      "quantityRules": [
         {
           "code": "tick-order",
           "kind": "increasing-years",
@@ -1672,6 +1695,7 @@
           "path": "events"
         }
       ],
+      "question": "When did it happen?",
       "schedule": {
         "list": "events",
         "profiles": {
@@ -1865,6 +1889,36 @@
               }
             }
           ]
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "ticks": {
+                  "items": {
+                    "pattern": "^-?[0-9]+$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "events": {
+                  "items": {
+                    "properties": {
+                      "year": {
+                        "pattern": "^-?[0-9]+$"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       ],
       "description": "When did it happen?",
@@ -2245,8 +2299,7 @@
           "pattern": "note"
         }
       ],
-      "question": "What took it from here to there?",
-      "rules": [
+      "quantityRules": [
         {
           "code": "end-total",
           "field": "value",
@@ -2255,6 +2308,7 @@
           "path": "bars"
         }
       ],
+      "question": "What took it from here to there?",
       "schedule": {
         "list": "bars",
         "profiles": {
@@ -2423,6 +2477,123 @@
               }
             }
           ]
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "bars": {
+                  "items": {
+                    "properties": {
+                      "value": {
+                        "pattern": "^[+−-]?[0-9]+(?:\\.[0-9]+)?$"
+                      }
+                    }
+                  },
+                  "oneOf": [
+                    {
+                      "maxItems": 3,
+                      "minItems": 3,
+                      "prefixItems": [
+                        {},
+                        {
+                          "properties": {
+                            "value": {
+                              "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "maxItems": 4,
+                      "minItems": 4,
+                      "prefixItems": [
+                        {},
+                        {
+                          "properties": {
+                            "value": {
+                              "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                            }
+                          }
+                        },
+                        {
+                          "properties": {
+                            "value": {
+                              "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "maxItems": 5,
+                      "minItems": 5,
+                      "prefixItems": [
+                        {},
+                        {
+                          "properties": {
+                            "value": {
+                              "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                            }
+                          }
+                        },
+                        {
+                          "properties": {
+                            "value": {
+                              "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                            }
+                          }
+                        },
+                        {
+                          "properties": {
+                            "value": {
+                              "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "maxItems": 6,
+                      "minItems": 6,
+                      "prefixItems": [
+                        {},
+                        {
+                          "properties": {
+                            "value": {
+                              "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                            }
+                          }
+                        },
+                        {
+                          "properties": {
+                            "value": {
+                              "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                            }
+                          }
+                        },
+                        {
+                          "properties": {
+                            "value": {
+                              "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                            }
+                          }
+                        },
+                        {
+                          "properties": {
+                            "value": {
+                              "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
         }
       ],
       "description": "What took it from here to there?",

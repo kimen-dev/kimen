@@ -175,8 +175,7 @@ export const descriptor: SceneDescriptor = {
       "pattern": "note"
     }
   ],
-  "question": "What took it from here to there?",
-  "rules": [
+  "quantityRules": [
     {
       "code": "end-total",
       "field": "value",
@@ -185,6 +184,7 @@ export const descriptor: SceneDescriptor = {
       "path": "bars"
     }
   ],
+  "question": "What took it from here to there?",
   "schedule": {
     "list": "bars",
     "profiles": {
@@ -352,6 +352,123 @@ export const schema: Readonly<Record<string, unknown>> = {
           }
         }
       ]
+    },
+    {
+      "properties": {
+        "data": {
+          "properties": {
+            "bars": {
+              "items": {
+                "properties": {
+                  "value": {
+                    "pattern": "^[+−-]?[0-9]+(?:\\.[0-9]+)?$"
+                  }
+                }
+              },
+              "oneOf": [
+                {
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "prefixItems": [
+                    {},
+                    {
+                      "properties": {
+                        "value": {
+                          "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "prefixItems": [
+                    {},
+                    {
+                      "properties": {
+                        "value": {
+                          "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "value": {
+                          "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "maxItems": 5,
+                  "minItems": 5,
+                  "prefixItems": [
+                    {},
+                    {
+                      "properties": {
+                        "value": {
+                          "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "value": {
+                          "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "value": {
+                          "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "maxItems": 6,
+                  "minItems": 6,
+                  "prefixItems": [
+                    {},
+                    {
+                      "properties": {
+                        "value": {
+                          "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "value": {
+                          "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "value": {
+                          "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "value": {
+                          "pattern": "^[+−-][0-9]+(?:\\.[0-9]+)?$"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
     }
   ],
   "description": "What took it from here to there?",
