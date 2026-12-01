@@ -6,6 +6,7 @@ import {
   type SceneFields,
   sceneSchedule,
   type SceneSpec,
+  sceneTextPattern,
 } from './scene-definition.js';
 
 export interface SceneIssue {
@@ -148,7 +149,7 @@ function checkField(
       add('enum', `must be one of: ${field.enum.join(', ')}`);
     if (field.template && !value.includes(field.template))
       add('template', `must contain ${field.template}`);
-    if (field.pattern && !new RegExp(field.pattern.source, 'u').test(value))
+    if (field.pattern && !sceneTextPattern(field.pattern.source)?.test(value))
       add(field.pattern.code, field.pattern.message);
     return;
   }

@@ -1,4 +1,8 @@
-import type { SceneField } from '../contracts/scene-definition.js';
+import {
+  measurementFirst,
+  measurementLast,
+  type SceneField,
+} from '../contracts/scene-definition.js';
 import type { SceneDefinition } from '../engine/stage.js';
 
 interface SlopeData {
@@ -8,12 +12,8 @@ interface SlopeData {
   readonly note?: string;
 }
 
-const label = '\\S(?:[^\\r\\n]{0,58}\\S)?';
-const value = '([+−-]?(?:[0-9]{1,12}(?:\\.[0-9]{1,8})?|\\.[0-9]{1,8}))(?: ?[^\\s.0-9][^\\s0-9]*)?';
-const leftPattern = `^${label} {2,}${value}$`;
-const rightPattern = `^${value} {2,}${label}$`;
-const readValue = (text: string, pattern: string) =>
-  Number(new RegExp(pattern, 'u').exec(text)?.[1]?.replace('−', '-'));
+const readValue = (text: string, pattern: RegExp) =>
+  Number(pattern.exec(text)?.[1]?.replace('−', '-'));
 
 const text = (pattern: string): SceneField & { kind: 'text' } => ({
   kind: 'text',
@@ -60,7 +60,7 @@ export const definition: SceneDefinition<SlopeData> = {
             left: {
               ...text('tl{i}'),
               pattern: {
-                source: leftPattern,
+                source: measurementLast.source,
                 code: 'endpoint-format',
                 message:
                   'must contain a label, two spaces and a decimal value with an optional unit',
@@ -69,7 +69,7 @@ export const definition: SceneDefinition<SlopeData> = {
             right: {
               ...text('tr{i}'),
               pattern: {
-                source: rightPattern,
+                source: measurementFirst.source,
                 code: 'endpoint-format',
                 message:
                   'must contain a decimal value with an optional unit, two spaces and a label',
@@ -105,8 +105,8 @@ export const definition: SceneDefinition<SlopeData> = {
     },
   },
   build(stage, data) {
-    const left = data.rows.map((row) => readValue(row.left, leftPattern));
-    const right = data.rows.map((row) => readValue(row.right, rightPattern));
+    const left = data.rows.map((row) => readValue(row.left, measurementLast));
+    const right = data.rows.map((row) => readValue(row.right, measurementFirst));
     const low = Math.min(...left, ...right);
     const high = Math.max(...left, ...right);
     const tick = high === low ? 1 : 0.5 * 10 ** Math.floor(Math.log10(high - low));
