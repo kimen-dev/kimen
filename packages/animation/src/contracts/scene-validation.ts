@@ -199,16 +199,13 @@ function listIssues(
   }
   const cells = target.map((row) => fieldValue(row, rule.field));
   if (rule.kind === 'percentage-total') {
-    if (
-      !cells.every(
-        (cell): cell is string =>
-          typeof cell === 'string' && cell.length <= 60 && formats.percentage.test(cell),
-      )
-    )
-      return;
+    const percentages = cells.filter(
+      (cell): cell is string =>
+        typeof cell === 'string' && cell.length <= 60 && formats.percentage.test(cell),
+    );
     // Compare at the input precision so rounding cannot admit an overfull distribution.
     const scale = 60;
-    const total = cells.reduce((sum, cell) => {
+    const total = percentages.reduce((sum, cell) => {
       const [whole = '0', fraction = ''] = cell.slice(0, -1).split('.');
       return sum + BigInt(whole + fraction.padEnd(scale, '0'));
     }, 0n);

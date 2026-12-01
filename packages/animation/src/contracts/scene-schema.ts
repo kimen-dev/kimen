@@ -104,19 +104,34 @@ export function sceneSchema(descriptor: SceneDescriptor): JsonSchema & {
     });
   }
   for (const rule of rules) {
-    if (rule.kind !== 'list-length-offset') continue;
+    if (
+      rule.kind !== 'list-length-offset' &&
+      rule.kind !== 'row-index' &&
+      rule.kind !== 'row-length'
+    )
+      continue;
     const source = fieldAt(descriptor.fields, rule.source);
     const target = fieldAt(descriptor.fields, rule.path);
     if (source?.kind !== 'list' || target?.kind !== 'list') continue;
     const branches: JsonSchema[] = [];
     for (let count = source.min; count <= source.max; count += 1) {
-      const linked = count + rule.offset;
-      if (linked < target.min || linked > target.max) continue;
+      let constraint: JsonSchema;
+      if (rule.kind === 'list-length-offset') {
+        const linked = count + rule.offset;
+        if (linked < target.min || linked > target.max) continue;
+        constraint = exact(linked);
+      } else {
+        const cell = rule.kind === 'row-index' ? { minimum: 0, maximum: count - 1 } : exact(count);
+        constraint = { items: dataChecks([[rule.field, cell]]) };
+      }
       branches.push({
         properties: {
           data: dataChecks([
             [rule.source, exact(count)],
-            [rule.path, exact(linked)],
+            [
+              rule.path,
+              rule.path === rule.source ? { ...exact(count), ...constraint } : constraint,
+            ],
           ]),
         },
       });
@@ -134,14 +149,19 @@ export function sceneSchema(descriptor: SceneDescriptor): JsonSchema & {
       allOf.push({ oneOf: branches });
     }
   }
+  const runtime = rules
+    .filter(
+      ({ kind }) => kind !== 'list-length-offset' && kind !== 'row-index' && kind !== 'row-length',
+    )
+    .map(({ code, path, message }) => `${code}: data.${path} ${message}`);
+  const runtimeGuide = runtime.length
+    ? `Run Kimen scene validation after JSON Schema validation for these additional rules:\n${runtime.join('\n')}`
+    : '';
   return {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     title: descriptor.name,
-    description: descriptor.question,
-    $comment: rules
-      .filter((rule) => rule.kind !== 'list-length-offset')
-      .map(({ code, path, message }) => `${code}: data.${path} ${message}`)
-      .join('\n'),
+    description: [descriptor.question, runtimeGuide].filter(Boolean).join('\n\n'),
+    $comment: runtimeGuide,
     type: 'object',
     required: ['type', 'data', 'say'],
     additionalProperties: false,

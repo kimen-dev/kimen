@@ -123,7 +123,29 @@ it('reports malformed values and independent cross-field issues with their preci
 it('carries numeric string syntax and runtime rule diagnostics into authoring schema', () => {
   const schema = sceneSchema(descriptor);
   expect(schema['$comment']).toContain('pick: data.picks must occur among the candidates');
+  expect(schema['description']).toContain(
+    'Run Kimen scene validation after JSON Schema validation',
+  );
+  expect(schema['description']).toContain('total: data.candidates must total at most 100%');
   expect(schema.properties.data.properties['candidates']).toMatchObject({
     items: { properties: { p: { type: 'string', pattern: textFormats.percentage } } },
   });
+});
+
+it('reports an overfull valid subtotal alongside a malformed percentage', () => {
+  const input = {
+    type: 'authored',
+    data: {
+      candidates: [
+        { token: 'a', p: 'bad' },
+        { token: 'b', p: '70%' },
+        { token: 'c', p: '60%' },
+      ],
+    },
+    say: ['Begin.'],
+  };
+  expect(validateScene(descriptor, input).issues.map(({ code }) => code)).toEqual([
+    'format',
+    'total',
+  ]);
 });
