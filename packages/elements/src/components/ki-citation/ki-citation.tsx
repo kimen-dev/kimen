@@ -7,13 +7,13 @@ import { type CitationTarget, connectCitation, sameSource } from '../ki-sources/
 const DEFAULT_LABEL = 'Source {number}: {title}';
 
 /**
- * A numbered inline link from an answer to a source card.
+ * A numbered inline reference from an answer to a source card.
  *
  * @whenToUse Next to a claim supported by a `ki-source` in the same document
  * or shadow root. Repeat the same reference for subsequent mentions.
  * @whenNotToUse To cite a source outside this tree or replace a standalone
  * link. Use `ki-link` for direct navigation.
- * @part link - Focusable citation link.
+ * @part link - Focusable citation link or button for a local excerpt.
  * @part marker - Visible citation number.
  * @part preview - Anchored title and hostname preview.
  * @part preview-title - Title in the preview.
@@ -38,7 +38,7 @@ export class KiCitation {
   @State() private target: CitationTarget | undefined;
 
   private disconnect: (() => void) | undefined;
-  private trigger: HTMLAnchorElement | undefined;
+  private trigger: HTMLElement | undefined;
   private preview: HTMLElement | undefined;
   private pointerInside = false;
   private focused = false;
@@ -172,15 +172,16 @@ export class KiCitation {
     if (!source) {
       return <Host data-unresolved />;
     }
+    const Trigger = source.href === undefined ? 'button' : 'a';
     return (
       <Host
         data-unresolved={false}
         onPointerEnter={this.onPointerEnter}
         onPointerLeave={this.onPointerLeave}
       >
-        <a
+        <Trigger
           part="link"
-          href={source.href}
+          {...(source.href === undefined ? { type: 'button' } : { href: source.href })}
           tabIndex={0}
           aria-label={formatSourceLabel(this.labelTemplate || DEFAULT_LABEL, {
             number: String(source.number),
@@ -197,18 +198,20 @@ export class KiCitation {
           }}
         >
           <span part="marker">{source.number}</span>
-        </a>
+        </Trigger>
         <span
           id="source-preview"
           part="preview"
           role="tooltip"
-          aria-labelledby="preview-domain"
+          aria-labelledby={source.domain === undefined ? 'preview-title' : 'preview-domain'}
           popover="manual"
           ref={(element) => {
             this.preview = element;
           }}
         >
-          <span part="preview-title">{source.title}</span>
+          <span id="preview-title" part="preview-title">
+            {source.title}
+          </span>
           <span id="preview-domain" part="preview-domain">
             {source.domain}
           </span>

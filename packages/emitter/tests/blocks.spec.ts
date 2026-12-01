@@ -1,5 +1,5 @@
 // @spec:256-catalog-blocks
-import { catalogData, getBlock, validateUiSpec } from '@kimen/catalog';
+import { catalogData, getBlock, listBlocks, validateUiSpec } from '@kimen/catalog';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { expect, it } from 'vitest';
 
@@ -11,12 +11,12 @@ it('S5 derives blocks from the selected catalog and glyph vocabulary in both tar
     expect(schema.ok, JSON.stringify(schema.issues)).toBe(true);
     if (!schema.ok) throw new Error(JSON.stringify(schema.issues));
     const defs = schema.artifact['$defs'];
-    for (const id of ['pricing', 'settings', 'states']) {
+    for (const { id } of listBlocks()) {
       expect(defs).toHaveProperty(`block:${id}`);
     }
     if (target === 'draft-2020-12') {
       const accepts = new Ajv2020({ strict: false }).compile(schema.artifact);
-      for (const id of ['pricing', 'settings', 'states']) {
+      for (const { id } of listBlocks()) {
         expect(accepts(getBlock(id)?.example), JSON.stringify(accepts.errors)).toBe(true);
       }
     }
@@ -25,7 +25,7 @@ it('S5 derives blocks from the selected catalog and glyph vocabulary in both tar
   expect(full.ok && full.artifact).toContain('## Blocks');
   const subset = uiSpecJsonSchema(catalogData, { components: ['ki-button'] });
   if (!subset.ok) throw new Error(JSON.stringify(subset.issues));
-  for (const id of ['pricing', 'settings', 'states']) {
+  for (const { id } of listBlocks()) {
     expect(subset.artifact['$defs']).not.toHaveProperty(`block:${id}`);
   }
   const acceptsSubset = new Ajv2020({ strict: false }).compile(subset.artifact);
@@ -33,9 +33,10 @@ it('S5 derives blocks from the selected catalog and glyph vocabulary in both tar
     acceptsSubset({ version: 1, root: { component: 'ki-button', slots: { '': ['Save'] } } }),
   ).toBe(true);
   expect(acceptsSubset(getBlock('states')?.example)).toBe(false);
-  const prompt = catalogPrompt(catalogData, { icons: ['circle-check'] });
+  const prompt = catalogPrompt(catalogData, { icons: ['arrow-right'] });
   if (!prompt.ok) throw new Error(JSON.stringify(prompt.issues));
-  expect(prompt.artifact).not.toContain('## Blocks');
+  expect(prompt.artifact).toContain('## Blocks');
+  expect(prompt.artifact).not.toContain('### onboarding');
 });
 
 it('normalizes known optional block fields and preserves unknown data for the validator', () => {
@@ -110,14 +111,14 @@ it.each(['full', 'compact'] as const)(
     const prompt = catalogPrompt(catalogData, mode === 'compact' ? { verbosity: 'compact' } : {});
     if (!prompt.ok) throw new Error(JSON.stringify(prompt.issues));
     const section = prompt.artifact.split('## Blocks')[1]?.split('## Components')[0] ?? '';
-    expect(section.match(/```json/gu)).toHaveLength(3);
+    expect(section.match(/```json/gu)).toHaveLength(listBlocks().length);
     expect(section).toContain('first-use');
     expect(section).toContain('no-results');
     expect(section).toContain('no-access');
     expect(section).toContain('errorId');
-    expect(section.length).toBeLessThan(2600);
+    expect(section.length).toBeLessThan(9500);
     const examples = section.split('\n').filter((line) => line.startsWith('{'));
-    expect(examples).toHaveLength(3);
+    expect(examples).toHaveLength(listBlocks().length);
     for (const example of examples) {
       expect(validateUiSpec(JSON.parse(example)).ok).toBe(true);
     }

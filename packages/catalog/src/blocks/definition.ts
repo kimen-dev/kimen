@@ -28,6 +28,7 @@ export interface BlockContext {
   readonly page: boolean;
   readonly namespace: string;
   readonly id: string | undefined;
+  readonly resolveSource: ((name: string) => unknown) | undefined;
 }
 
 type BlockShape = z.ZodMiniType<Record<string, unknown> & { block: string }>;

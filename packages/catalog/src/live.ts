@@ -20,7 +20,7 @@
  */
 import * as z from 'zod/mini';
 
-import { settingsFocusAfterPaint, wireBlockInteractions } from './blocks/interactions.js';
+import { blockFocusAfterPaint, wireBlockInteractions } from './blocks/interactions.js';
 import { installBlockStyles } from './blocks/styles.js';
 import { createActionGate } from './action-budget.js';
 import {
@@ -186,6 +186,8 @@ export interface LiveBatch {
 }
 
 export interface LiveSurfaceOptions {
+  /** Trusted synchronous lookup for named page-pattern datasets. */
+  readonly resolveSource?: ValidationContext['resolveSource'];
   /** The host-owned mount point; the surface only touches what it inserted. */
   readonly surface: Element;
   /** The final parent when the live mount is staged detached before an atomic paint. */
@@ -1178,6 +1180,7 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
     allowedUrlOrigins: options.allowedUrlOrigins,
     catalog,
     inlineTranscriptsOnly: options.inlineTranscriptsOnly,
+    resolveSource: options.resolveSource,
   };
   const live: MState = { ids: new Map(), roots: [] };
   let dialogIds = new Map<string, string>();
@@ -1628,7 +1631,7 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
     // fail; a divergence would be a defect, never a partial apply to hide.
     const blockFocus =
       batch.focus === undefined
-        ? settingsFocusAfterPaint(
+        ? blockFocusAfterPaint(
             surface.isConnected ? surface : (options.mountParent ?? surface),
             surface,
           )

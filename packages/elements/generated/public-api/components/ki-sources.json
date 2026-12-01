@@ -451,7 +451,7 @@
       "source": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Source card link.",
+        "description": "Source card with a link or a local excerpt.",
         "replacement": null,
         "required": false,
         "type": null

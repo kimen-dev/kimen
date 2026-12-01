@@ -158,6 +158,8 @@ export interface SurfaceBridge {
 }
 
 export interface SurfaceBridgeOptions {
+  /** Local integration lookup for named page-pattern datasets. */
+  readonly resolveSource?: PreflightOptions['resolveSource'];
   readonly surface: Element;
   /** Sends one JSON-RPC message to the host (the postMessage channel). */
   readonly send: (message: SurfaceOutboundMessage) => void;
@@ -272,6 +274,7 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
   // result before anything paints or applies, with the spec's own declaration
   // first and this option as the fallback, exactly as the guarded renderer.
   const preflightOptions: PreflightOptions = {
+    resolveSource: options.resolveSource,
     inlineTranscriptsOnly: true,
     ...budgets,
     ...(options.catalogSchemaVersion !== undefined
@@ -474,6 +477,7 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
       surface: mount,
       inlineTranscriptsOnly: true,
       mountParent: options.surface,
+      resolveSource: options.resolveSource,
       ...budgets,
     });
     const root = spec.root;

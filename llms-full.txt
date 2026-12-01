@@ -3384,7 +3384,7 @@ CSS custom properties:
 
 ### ki-citation
 
-A numbered inline link from an answer to a source card.
+A numbered inline reference from an answer to a source card.
 
 When to use: Next to a claim supported by a `ki-source` in the same document
 or shadow root. Repeat the same reference for subsequent mentions.
@@ -3414,7 +3414,7 @@ Attributes:
 Slots: none
 
 Parts:
-- `link`: Focusable citation link.
+- `link`: Focusable citation link or button for a local excerpt.
 - `marker`: Visible citation number.
 - `preview`: Anchored title and hostname preview.
 - `preview-domain`: Hostname in the preview.
@@ -12920,11 +12920,11 @@ CSS custom properties:
 
 ### ki-source
 
-Declares one named web source for a `ki-sources` list.
+Declares one named source for a `ki-sources` list.
 
 When to use: As a direct child of `ki-sources`. In HTML provide an `id`,
-`href` and `title`; in guarded specs provide `source-id`, `href` and
-`title`. Use the same identifier on any citation of the source.
+`title` and either a destination or a local excerpt. In guarded specs
+use `source-id` as the identifier on both the source and its citations.
 When NOT to use: For standalone links outside a source list; use `ki-link`.
 For static pages, search engines and agents, give the source an id and a
 direct `<a href="https://example.org/study">Study</a>`. Its name and
@@ -12961,8 +12961,8 @@ Put native link attributes such as `target`, `rel` and `download` on the anchor 
 ```
 
 Attributes:
-- `href` (string | undefined, required, URL): Source destination. Accepts HTTP(S) URLs and relative web references. The source list shows the resolved hostname. The attribute form links after registration. A direct child anchor owns its own URL and link attributes.
-- `snippet` (string | undefined): Optional plain-text excerpt displayed in the source card.
+- `href` (string | undefined, URL): Source destination. Accepts HTTP(S) URLs and relative web references. The source list shows the resolved hostname. The attribute form links after registration. A direct child anchor owns its own URL and link attributes. Omit for a local excerpt with no navigation destination.
+- `snippet` (string | undefined): Plain-text excerpt displayed in the source card. Required when there is no destination.
 - `source-id` (string | undefined): Source identifier in this document or shadow root. Overrides the native HTML `id` when set. Use this value in guarded specs and in citation refs.
 - `title` (string | undefined, required): Plain-text title of the generated source link. In HTML use the `title` attribute. A direct anchor supplies its own visible and accessible name.
 
@@ -13041,7 +13041,7 @@ Parts:
 - `list`: Ordered list of sources.
 - `number`: Source order marker inside the card.
 - `snippet`: Optional excerpt.
-- `source`: Source card link.
+- `source`: Source card with a link or a local excerpt.
 - `summary`: Disclosure control with the localized source count.
 - `title`: Visible title of the link.
 

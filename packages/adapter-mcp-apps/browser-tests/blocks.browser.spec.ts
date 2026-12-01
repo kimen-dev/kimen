@@ -1,6 +1,10 @@
 // @spec:256-catalog-blocks
 // @spec:257-states-and-settings-blocks
 // @spec:258-pricing-block
+// @spec:259-dashboard-and-report-blocks
+// @spec:260-agent-chat-blocks
+// @spec:261-record-page-blocks
+// @spec:262-onboarding-block
 import { getBlock } from '@kimen/catalog';
 import { afterEach, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -258,3 +262,162 @@ it.each([759, 760, 780])(
     else await expect.element(nav).toBeVisible();
   },
 );
+
+it('S3 S6 stacks Dashboard plots and reports a keyboard period change', async () => {
+  const host = await start(470);
+  host.paint(example('dashboard'));
+  await expect.element(ui().getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
+  await expect.element(ui().getByRole('heading', { name: 'Runs by day' })).toBeVisible();
+  await expect.element(ui().getByRole('heading', { name: 'Top tools' })).toBeVisible();
+  await expect.element(ui().getByRole('searchbox', { name: 'Search records' })).toBeVisible();
+  const charts = [...host.view.document.querySelectorAll('ki-chart')];
+  expect(charts).toHaveLength(2);
+  expect(charts[0]?.getBoundingClientRect().bottom).toBeLessThan(
+    charts[1]?.getBoundingClientRect().top ?? 0,
+  );
+  assertBaseColor(host.view);
+  expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
+
+  const period = ui().getByRole('radio', { name: '7 days' });
+  await expect.element(period).toBeChecked();
+  (period.element() as HTMLElement).focus();
+  await userEvent.keyboard('{ArrowRight}');
+  await expect.poll(host.actions).toMatchObject([{ action: 'period', data: { value: '30d' } }]);
+});
+
+it('S4 renders the Report article with working citations and a chart data view', async () => {
+  const host = await start(660);
+  host.paint(example('report'));
+  await expect.element(ui().getByRole('article', { name: 'Platform health' })).toBeVisible();
+  await expect
+    .element(ui().getByRole('heading', { level: 1, name: 'Platform health' }))
+    .toBeVisible();
+  const citation = ui().getByRole('button', { name: 'Source 1: Run history' }).first();
+  await expect.element(citation).toBeVisible();
+  await citation.click();
+  const evidence = ui().getByRole('group', { name: 'Run history' });
+  await expect.element(evidence).toBeVisible();
+  await expect.element(evidence).toHaveFocus();
+  await ui().getByRole('button', { name: 'View data' }).click();
+  await expect.element(ui().getByRole('table')).toBeVisible();
+  expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
+});
+
+it('S3 renders Agent Workspace as a named conversation beside an artifact', async () => {
+  const host = await start();
+  host.paint(example('agent-workspace'));
+  await expect.element(ui().getByRole('heading', { level: 1, name: 'Run analysis' })).toBeVisible();
+  await expect.element(ui().getByRole('textbox', { name: 'Message' })).toBeVisible();
+  await expect.element(ui().getByRole('heading', { name: 'Failures by day' })).toBeVisible();
+  expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
+});
+
+it('S5 opens the artifact in a compact dialog and returns focus to its trigger', async () => {
+  const host = await start(430);
+  host.paint(example('agent-workspace'));
+  const opener = ui().getByRole('button', { name: 'Open artifact', exact: true });
+  await expect.element(opener).toBeVisible();
+  await opener.click();
+  const dialog = ui().getByRole('dialog', { name: 'Failed runs' });
+  await expect.element(dialog).toBeVisible();
+  await expect.element(dialog.getByRole('heading', { name: 'Failures by day' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Close artifact' }).click();
+  await expect.element(dialog).not.toBeVisible();
+  await expect.element(opener).toHaveFocus();
+});
+
+it('S3 S4 renders Chat Welcome with focus and fills a starter without sending it', async () => {
+  const host = await start();
+  host.paint(example('chat-welcome'));
+  await expect
+    .element(ui().getByRole('heading', { level: 1, name: 'What should we build today?' }))
+    .toBeVisible();
+  await expect.element(ui().getByRole('navigation', { name: 'Chats' })).toBeVisible();
+  const prompt = ui().getByRole('textbox', { name: 'Message' });
+  await expect.element(prompt).toHaveFocus();
+  const starter = ui().getByRole('button', { name: /Chart recent failures/u });
+  (starter.element() as HTMLElement).focus();
+  await userEvent.keyboard('{Enter}');
+  await expect.element(prompt).toHaveValue('Chart recent failures');
+  await expect.element(prompt).toHaveFocus();
+  expect(host.actions()).toEqual([]);
+  expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
+});
+
+it('S3 S5 renders the Create Record fields in compact reading order and focuses the invalid field', async () => {
+  const host = await start(460);
+  host.paint(example('create-record'));
+  await expect
+    .element(ui().getByRole('heading', { level: 1, name: 'New workspace' }))
+    .toBeVisible();
+  const group = ui().getByRole('region', { name: 'Basics' });
+  await expect.element(group).toBeVisible();
+  const name = group.getByRole('textbox', { name: 'Name' });
+  await expect.element(name).toBeVisible();
+  expect(
+    group.getByText('Names appear in menus and invites.').element().getBoundingClientRect().bottom,
+  ).toBeLessThan(name.element().getBoundingClientRect().top);
+  const create = ui().getByRole('button', { name: 'Create workspace' });
+  (create.element() as HTMLElement).focus();
+  await userEvent.keyboard('{Enter}');
+  await expect.element(name).toHaveFocus();
+  expect(host.actions()).toEqual([]);
+  await name.fill('Research');
+  await create.click();
+  await expect
+    .poll(host.actions)
+    .toMatchObject([{ action: 'create', data: { 'field-name': 'Research' } }]);
+  expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
+});
+
+it('S4 reads a selected record in the narrow List Detail pane and returns to the list', async () => {
+  const host = await start(470);
+  const spec = example('list-detail');
+  host.paint({ ...spec, root: { ...spec.root, view: 'list' } });
+  const button = ui().getByRole('button', { name: /Search index is stale/u });
+  await expect.element(button).toBeVisible();
+  await expect.element(button).toHaveAttribute('aria-current', 'page');
+  await button.click();
+  await expect.poll(host.actions).toMatchObject([{ action: 'open', data: { value: 't1' } }]);
+  host.paint(spec);
+  const heading = ui().getByRole('heading', { name: 'Search index is stale' });
+  await expect.element(heading).toBeVisible();
+  await expect.element(heading).toHaveFocus();
+  expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
+  await ui().getByRole('button', { name: 'Back to tickets' }).click();
+  await expect.poll(host.actions).toHaveLength(2);
+  host.paint({ ...spec, root: { ...spec.root, view: 'list' } });
+  await expect.element(button).toHaveFocus();
+});
+
+it('S2 S3 exposes an ordered Onboarding checklist and dispatches its current step', async () => {
+  const host = await start(470);
+  host.paint(example('onboarding'));
+  await expect
+    .element(ui().getByRole('heading', { level: 1, name: 'Welcome, Mars' }))
+    .toBeVisible();
+  await expect.element(ui().getByRole('progressbar', { name: 'Setup progress' })).toBeVisible();
+  const steps = ui().getByRole('list');
+  await expect
+    .element(steps.getByRole('listitem').nth(1))
+    .toHaveTextContent('Build your first app');
+  const help = ui().getByRole('complementary', { name: 'Need help?' });
+  await expect.element(help).toBeVisible();
+  expect(steps.element().getBoundingClientRect().bottom).toBeLessThan(
+    help.element().getBoundingClientRect().top,
+  );
+  expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
+  const startStep = ui().getByRole('button', { name: 'Ask the agent' });
+  (startStep.element() as HTMLElement).focus();
+  await userEvent.keyboard('{Enter}');
+  await expect.poll(host.actions).toMatchObject([{ action: 'start' }]);
+});
+
+it('opens Chat Welcome history from the compact shell', async () => {
+  const host = await start(470);
+  host.paint(example('chat-welcome'));
+  const history = ui().getByRole('navigation', { name: 'Chats' });
+  await expect.element(history).not.toBeVisible();
+  await ui().getByRole('button', { name: 'Chats' }).click();
+  await expect.element(history).toBeVisible();
+});

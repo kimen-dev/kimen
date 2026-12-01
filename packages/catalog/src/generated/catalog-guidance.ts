@@ -599,7 +599,7 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "label related chips or let people change their reading order."
   },
   "ki-citation": {
-    "description": "A numbered inline link from an answer to a source card.",
+    "description": "A numbered inline reference from an answer to a source card.",
     "events": {},
     "props": {
       "label-template": "Localized link name with `{number}` and `{title}` placeholders.",
@@ -2462,11 +2462,11 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "coarse adjustments such as volume, balance or a price filter,\nwith a descriptive label."
   },
   "ki-source": {
-    "description": "Declares one named web source for a `ki-sources` list.",
+    "description": "Declares one named source for a `ki-sources` list.",
     "events": {},
     "props": {
-      "href": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.",
-      "snippet": "Optional plain-text excerpt displayed in the source card.",
+      "href": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.\nOmit for a local excerpt with no navigation destination.",
+      "snippet": "Plain-text excerpt displayed in the source card. Required when there is no destination.",
       "source-id": "Source identifier in this document or shadow root. Overrides the native\nHTML `id` when set. Use this value in guarded specs and in citation refs.",
       "title": "Plain-text title of the generated source link. In HTML use the `title`\nattribute. A direct anchor supplies its own visible and accessible name."
     },
@@ -2474,7 +2474,7 @@ export const catalogGuidance: CatalogGuidance = {
       "": "Direct native source link. Use a named HTTP(S) or relative web link."
     },
     "whenNotToUse": "For standalone links outside a source list; use `ki-link`.\nFor static pages, search engines and agents, give the source an id and a\ndirect `<a href=\"https://example.org/study\">Study</a>`. Its name and\ndestination take precedence over the title and href on ki-source.",
-    "whenToUse": "As a direct child of `ki-sources`. In HTML provide an `id`,\n`href` and `title`; in guarded specs provide `source-id`, `href` and\n`title`. Use the same identifier on any citation of the source."
+    "whenToUse": "As a direct child of `ki-sources`. In HTML provide an `id`,\n`title` and either a destination or a local excerpt. In guarded specs\nuse `source-id` as the identifier on both the source and its citations."
   },
   "ki-sources": {
     "description": "A disclosure with the ordered sources behind an answer.",

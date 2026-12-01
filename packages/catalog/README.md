@@ -413,6 +413,30 @@ const verdict = preflightUiSpec(spec, { allowedUrlOrigins: [] });
 if (!verdict.ok) console.warn(verdict.diagnostics); // same diagnostics renderUiSpec would return
 ```
 
+## Named data in page patterns
+
+Use `listBlocks()` and `getBlock(id)` for the slot contracts and runnable examples.
+Dashboard, Report, Agent Workspace and List Detail can reference host datasets.
+Pass a synchronous `resolveSource` to `prepareUiSpec`, `renderUiSpec` or
+`createLiveSurface`. A bridge created with `createSurfaceBridge` accepts the
+same option. Populate the map in your application and return `undefined` for
+a name it does not expose.
+
+```ts
+const data = new Map([
+  ['runs.by_day', [{ day: 'Mon', runs: 12 }, { day: 'Tue', runs: 9 }]],
+]);
+
+const result = prepareUiSpec(spec, { resolveSource: (name) => data.get(name) });
+```
+
+In this example the chart names `runs.by_day` and sets `x: "day"` and
+`y: "runs"`. For a Dashboard metric the source returns one row with a numeric
+`value`. For a table or record list the rows include `id` and the agreed
+columns. Expansion validates and bounds the rows before painting. Standalone
+MCP Apps use inline rows. A trusted host can also prepare a named spec locally
+and send the expanded result.
+
 ## Live surface
 
 `createLiveSurface` keeps a long-lived surface current through atomic

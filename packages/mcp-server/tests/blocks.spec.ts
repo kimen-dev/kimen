@@ -15,9 +15,9 @@ it('S4 discovers closed block schemas and accepts the examples through validate 
     const listed = await client.callTool({ arguments: {}, name: 'kimen_list_blocks' });
     expect(listed.structuredContent).toEqual({ blocks: listBlocks() });
     expect(JSON.parse(textOf(listed))).toEqual(listBlocks());
-    for (const id of ['states', 'settings', 'pricing']) {
+    for (const { id } of listBlocks()) {
       const result = await client.callTool({ arguments: { id }, name: 'kimen_get_block' });
-      expect(result.isError).not.toBe(true);
+      expect(result.isError, textOf(result)).not.toBe(true);
       const block = getBlock(id);
       if (block === undefined) throw new Error(`Missing block ${id}`);
       expect(result.structuredContent).toEqual(block);
@@ -40,7 +40,7 @@ it('S4 discovers closed block schemas and accepts the examples through validate 
       const prepared = prepareUiSpec(example, { requireBlockIds: true });
       if (!prepared.ok) throw new Error(JSON.stringify(prepared.diagnostics));
       expect(rendered.structuredContent).toEqual({ kimenSurface: { spec: prepared.spec } });
-      expect(textOf(rendered)).toContain(' h1');
+      expect(textOf(rendered)).toMatch(/ (?:h1|ki-page-header)\b/u);
     }
     const missing = await client.callTool({
       arguments: { id: 'unknown' },

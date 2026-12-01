@@ -1,4 +1,5 @@
 import type { ValidationIssue } from '../validate.js';
+import type { BlockContext } from './definition.js';
 import { blocks } from './registered.js';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -11,6 +12,7 @@ export function expandBlocks(
   page: boolean,
   rootPath: string,
   requireIds: boolean,
+  resolveSource: BlockContext['resolveSource'],
 ): { data: unknown; issues: ValidationIssue[]; expanded: boolean } {
   const issues: ValidationIssue[] = [];
   if (!isRecord(data)) return { data, expanded: false, issues };
@@ -47,6 +49,7 @@ export function expandBlocks(
         id: rootId,
         namespace: rootId ?? `b${String(blockCount)}`,
         page: pageRoot,
+        resolveSource,
       });
       if (result.issues !== undefined) {
         for (const issue of result.issues) {

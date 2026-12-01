@@ -73,7 +73,17 @@ describe('catalogPrompt', () => {
     // A table element's example node never validates alone (spec 158: a part
     // is never a root and a table holds no text), so its own prompt has no
     // example rather than an invalid one; every other prompt has a valid one.
-    const tableParts = new Set(['caption', 'table', 'tbody', 'td', 'th', 'thead', 'tr']);
+    const structuralTags = new Set([
+      'caption',
+      'li',
+      'ol',
+      'table',
+      'tbody',
+      'td',
+      'th',
+      'thead',
+      'tr',
+    ]);
     const subsets: readonly (readonly string[] | undefined)[] = [
       undefined,
       ...NATIVE_PRIMITIVE_TAGS.map((tag) => [tag]),
@@ -87,7 +97,7 @@ describe('catalogPrompt', () => {
         throw new Error(JSON.stringify(derivation.issues));
       }
       const fence = /```json\n([\s\S]*?)\n```/u.exec(derivation.artifact);
-      const standsAlone = !(components?.length === 1 && tableParts.has(components[0] ?? ''));
+      const standsAlone = !(components?.length === 1 && structuralTags.has(components[0] ?? ''));
       expect(fence !== null, String(components)).toBe(standsAlone);
       expect(derivation.artifact.includes('## Example (valid)')).toBe(standsAlone);
       if (fence !== null) {

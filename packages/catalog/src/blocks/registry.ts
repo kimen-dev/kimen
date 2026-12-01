@@ -1,3 +1,10 @@
+import { agentWorkspaceInfo } from './agent-workspace.js';
+import { chatWelcomeInfo } from './chat-welcome.js';
+import { createRecordInfo } from './create-record.js';
+import { dashboardInfo } from './dashboard.js';
+import { listDetailInfo } from './list-detail.js';
+import { onboardingInfo } from './onboarding.js';
+import { reportInfo } from './report.js';
 import * as z from 'zod/mini';
 
 import { blocks } from './registered.js';
@@ -6,7 +13,14 @@ import { settingsInfo } from './settings.js';
 import { statesInfo } from './states.js';
 
 const metadata = [
+  ['agent-workspace', agentWorkspaceInfo],
+  ['chat-welcome', chatWelcomeInfo],
+  ['create-record', createRecordInfo],
+  ['dashboard', dashboardInfo],
+  ['list-detail', listDetailInfo],
+  ['onboarding', onboardingInfo],
   ['pricing', pricingInfo],
+  ['report', reportInfo],
   ['settings', settingsInfo],
   ['states', statesInfo],
 ] as const;

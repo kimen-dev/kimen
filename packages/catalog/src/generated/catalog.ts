@@ -14,6 +14,48 @@ export const catalogData = /* @__PURE__ */ withGuidance(
 ) as {
   readonly catalogSchemaVersion: "1.11.0";
   readonly components: {
+    readonly article: {
+      readonly description: "A native article landmark for catalog content.";
+      readonly events: {};
+      readonly props: {
+        readonly "aria-label": {
+          readonly description: "The accessible name for this region.";
+          readonly type: "string";
+        };
+        readonly "data-ki-block-layout": {
+          readonly description: "A named layout used in an expanded Kimen page pattern.";
+          readonly type: "enum";
+          readonly values: readonly ["reading"];
+        };
+      };
+      readonly slots: {
+        readonly "": "The content of this region.";
+      };
+      readonly tag: "article";
+      readonly whenNotToUse: "Use a div for layout without a landmark. Never bind an action.";
+      readonly whenToUse: "Contain a self-contained document or a report.";
+    };
+    readonly aside: {
+      readonly description: "A native aside landmark for catalog content.";
+      readonly events: {};
+      readonly props: {
+        readonly "aria-label": {
+          readonly description: "The accessible name for this region.";
+          readonly type: "string";
+        };
+        readonly "data-ki-block-layout": {
+          readonly description: "A named layout used in an expanded Kimen page pattern.";
+          readonly type: "enum";
+          readonly values: readonly ["panel"];
+        };
+      };
+      readonly slots: {
+        readonly "": "The content of this region.";
+      };
+      readonly tag: "aside";
+      readonly whenNotToUse: "Use a div for layout without a landmark. Never bind an action.";
+      readonly whenToUse: "Provide supporting content such as help for the current page.";
+    };
     readonly caption: {
       readonly description: "The native caption of a table (`<caption>`): its title, which names the table for assistive technology.";
       readonly events: {};
@@ -38,7 +80,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "data-ki-block-layout": {
           readonly description: "A named layout used in an expanded Kimen page pattern.";
           readonly type: "enum";
-          readonly values: readonly ["body", "state-content", "settings-grid", "settings-content", "settings-back", "settings-item", "pricing-header", "plan-grid", "visually-hidden"];
+          readonly values: readonly ["body", "state-content", "settings-grid", "settings-content", "settings-back", "settings-item", "pricing-header", "plan-grid", "visually-hidden", "metrics", "plots", "panel", "pane", "bar", "compact-only", "workspace-fixed", "welcome-content", "welcome-embedded", "fields", "form-actions", "record-row", "record-back", "onboarding-grid"];
         };
         readonly direction: {
           readonly default: "column";
@@ -1849,7 +1891,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "label related chips or let people change their reading order.";
     };
     readonly "ki-citation": {
-      readonly description: "A numbered inline link from an answer to a source card.";
+      readonly description: "A numbered inline reference from an answer to a source card.";
       readonly events: {};
       readonly props: {
         readonly "label-template": {
@@ -7093,18 +7135,17 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "coarse adjustments such as volume, balance or a price filter,\nwith a descriptive label.";
     };
     readonly "ki-source": {
-      readonly description: "Declares one named web source for a `ki-sources` list.";
+      readonly description: "Declares one named source for a `ki-sources` list.";
       readonly events: {};
       readonly props: {
         readonly href: {
           readonly type: "string";
-          readonly description: "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.";
-          readonly required: true;
+          readonly description: "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.\nOmit for a local excerpt with no navigation destination.";
           readonly format: "url";
         };
         readonly snippet: {
           readonly type: "string";
-          readonly description: "Optional plain-text excerpt displayed in the source card.";
+          readonly description: "Plain-text excerpt displayed in the source card. Required when there is no destination.";
         };
         readonly "source-id": {
           readonly type: "string";
@@ -7121,7 +7162,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       };
       readonly tag: "ki-source";
       readonly whenNotToUse: "For standalone links outside a source list; use `ki-link`.\nFor static pages, search engines and agents, give the source an id and a\ndirect `<a href=\"https://example.org/study\">Study</a>`. Its name and\ndestination take precedence over the title and href on ki-source.";
-      readonly whenToUse: "As a direct child of `ki-sources`. In HTML provide an `id`,\n`href` and `title`; in guarded specs provide `source-id`, `href` and\n`title`. Use the same identifier on any citation of the source.";
+      readonly whenToUse: "As a direct child of `ki-sources`. In HTML provide an `id`,\n`title` and either a destination or a local excerpt. In guarded specs\nuse `source-id` as the identifier on both the source and its citations.";
     };
     readonly "ki-sources": {
       readonly description: "A disclosure with the ordered sources behind an answer.";
@@ -9695,6 +9736,23 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenNotToUse: "chat with an assistant or submit a prompt.";
       readonly whenToUse: "offer writing help within a text field while keeping acceptance and history in the writer’s hands.";
     };
+    readonly li: {
+      readonly description: "One item in an ordered list.";
+      readonly events: {};
+      readonly props: {
+        readonly "data-ki-block-layout": {
+          readonly description: "A named layout used in an expanded Kimen page pattern.";
+          readonly type: "enum";
+          readonly values: readonly ["step-done", "step-current", "step-todo"];
+        };
+      };
+      readonly slots: {
+        readonly "": "The content of this list item.";
+      };
+      readonly tag: "li";
+      readonly whenToUse: "Present a step or recommendation inside an ordered list.";
+      readonly whenNotToUse: "Use only inside ol. Never bind an action.";
+    };
     readonly main: {
       readonly description: "A native main landmark for catalog content.";
       readonly events: {};
@@ -9706,7 +9764,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "data-ki-block-layout": {
           readonly description: "A named layout used in an expanded Kimen page pattern.";
           readonly type: "enum";
-          readonly values: readonly ["states", "settings-group", "settings-groups", "pricing"];
+          readonly values: readonly ["states", "settings-group", "settings-groups", "pricing", "dashboard", "report", "agent-workspace", "chat-welcome", "create-record", "list-detail-list", "list-detail-record", "onboarding"];
         };
       };
       readonly slots: {
@@ -9727,7 +9785,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "data-ki-block-layout": {
           readonly description: "A named layout used in an expanded Kimen page pattern.";
           readonly type: "enum";
-          readonly values: readonly ["settings-nav"];
+          readonly values: readonly ["settings-nav", "pane"];
         };
       };
       readonly slots: {
@@ -9737,15 +9795,43 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenNotToUse: "Use a div for layout without a landmark. Never bind an action.";
       readonly whenToUse: "Group controls for navigating this surface.";
     };
+    readonly ol: {
+      readonly description: "A native list of items in meaningful order.";
+      readonly events: {};
+      readonly props: {
+        readonly "data-ki-block-layout": {
+          readonly description: "A named layout used in an expanded Kimen page pattern.";
+          readonly type: "enum";
+          readonly values: readonly ["checklist"];
+        };
+      };
+      readonly slots: {
+        readonly "": "Only li children, in reading order.";
+      };
+      readonly tag: "ol";
+      readonly whenToUse: "Present steps or numbered recommendations.";
+      readonly whenNotToUse: "Use a region for independent groups of content. Never bind an action.";
+    };
     readonly p: {
       readonly description: "A native paragraph (`<p>`) of running text that takes the host page's typography.";
       readonly events: {};
-      readonly props: {};
+      readonly props: {
+        readonly "data-ki-block-layout": {
+          readonly description: "A named layout used in an expanded Kimen page pattern.";
+          readonly type: "enum";
+          readonly values: readonly ["visually-hidden"];
+        };
+        readonly role: {
+          readonly type: "enum";
+          readonly values: readonly ["status"];
+          readonly description: "Announce updated status text politely.";
+        };
+      };
       readonly slots: {
-        readonly "": "Text, with optional `strong` and `em` children. No other element: headings, paragraphs, layout, images and components are rejected as invalid-child.";
+        readonly "": "Text with optional strong, em and inline ki-citation children.";
       };
       readonly tag: "p";
-      readonly whenNotToUse: "Do not use it as a heading, to hold layout, images or components, or for a status message (use ki-alert or ki-status). Never bind an action.";
+      readonly whenNotToUse: "Do not use it as a heading, to hold layout, images or interactive controls beyond citations. Never bind an action.";
       readonly whenToUse: "Write one paragraph of explanatory text in a generated panel.";
     };
     readonly section: {
@@ -9759,7 +9845,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "data-ki-block-layout": {
           readonly description: "A named layout used in an expanded Kimen page pattern.";
           readonly type: "enum";
-          readonly values: readonly ["states", "settings-group", "settings-groups", "pricing", "settings-card", "danger-zone", "plan", "plan-recommended"];
+          readonly values: readonly ["states", "settings-group", "settings-groups", "pricing", "dashboard", "report", "agent-workspace", "chat-welcome", "create-record", "list-detail-list", "list-detail-record", "onboarding", "settings-card", "danger-zone", "plan", "plan-recommended", "pane", "form-section", "record-detail"];
         };
       };
       readonly slots: {

@@ -17854,7 +17854,7 @@
       "filePath": "src/components/ki-citation/ki-citation.tsx",
       "encapsulation": "shadow",
       "tag": "ki-citation",
-      "docs": "A numbered inline link from an answer to a source card.",
+      "docs": "A numbered inline reference from an answer to a source card.",
       "docsTags": [
         {
           "name": "whenToUse",
@@ -17866,7 +17866,7 @@
         },
         {
           "name": "part",
-          "text": "link - Focusable citation link."
+          "text": "link - Focusable citation link or button for a local excerpt."
         },
         {
           "name": "part",
@@ -17950,7 +17950,7 @@
       "parts": [
         {
           "name": "link",
-          "docs": "Focusable citation link."
+          "docs": "Focusable citation link or button for a local excerpt."
         },
         {
           "name": "marker",
@@ -70261,11 +70261,11 @@
       "filePath": "src/components/ki-source/ki-source.tsx",
       "encapsulation": "shadow",
       "tag": "ki-source",
-      "docs": "Declares one named web source for a `ki-sources` list.",
+      "docs": "Declares one named source for a `ki-sources` list.",
       "docsTags": [
         {
           "name": "whenToUse",
-          "text": "As a direct child of `ki-sources`. In HTML provide an `id`,\n`href` and `title`; in guarded specs provide `source-id`, `href` and\n`title`. Use the same identifier on any citation of the source."
+          "text": "As a direct child of `ki-sources`. In HTML provide an `id`,\n`title` and either a destination or a local excerpt. In guarded specs\nuse `source-id` as the identifier on both the source and its citations."
         },
         {
           "name": "whenNotToUse",
@@ -70291,12 +70291,8 @@
           "mutable": false,
           "attr": "href",
           "reflectToAttr": true,
-          "docs": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.",
+          "docs": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.\nOmit for a local excerpt with no navigation destination.",
           "docsTags": [
-            {
-              "name": "catalogRequired",
-              "text": "Required for the generated control in guarded specs."
-            },
             {
               "name": "format",
               "text": "url"
@@ -70326,7 +70322,7 @@
           "mutable": false,
           "attr": "snippet",
           "reflectToAttr": true,
-          "docs": "Optional plain-text excerpt displayed in the source card.",
+          "docs": "Plain-text excerpt displayed in the source card. Required when there is no destination.",
           "docsTags": [
             {
               "name": "default",
@@ -70490,7 +70486,7 @@
         },
         {
           "name": "part",
-          "text": "source - Source card link."
+          "text": "source - Source card with a link or a local excerpt."
         },
         {
           "name": "part",
@@ -70634,7 +70630,7 @@
         },
         {
           "name": "source",
-          "docs": "Source card link."
+          "docs": "Source card with a link or a local excerpt."
         },
         {
           "name": "summary",

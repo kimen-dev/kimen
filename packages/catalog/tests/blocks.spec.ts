@@ -223,7 +223,18 @@ describe('page patterns', () => {
   });
 
   it('keeps every discovery example valid', () => {
-    expect(listBlocks().map(({ id }) => id)).toEqual(['pricing', 'settings', 'states']);
+    expect(listBlocks().map(({ id }) => id)).toEqual([
+      'agent-workspace',
+      'chat-welcome',
+      'create-record',
+      'dashboard',
+      'list-detail',
+      'onboarding',
+      'pricing',
+      'report',
+      'settings',
+      'states',
+    ]);
     for (const { id } of listBlocks()) expect(validateUiSpec(getBlock(id)?.example).ok).toBe(true);
   });
 });

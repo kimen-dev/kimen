@@ -1753,7 +1753,7 @@ export namespace Components {
         "type": KiChipType;
     }
     /**
-     * A numbered inline link from an answer to a source card.
+     * A numbered inline reference from an answer to a source card.
      * @whenToUse Next to a claim supported by a `ki-source` in the same document
      * or shadow root. Repeat the same reference for subsequent mentions.
      * @whenNotToUse To cite a source outside this tree or replace a standalone
@@ -6679,10 +6679,10 @@ export namespace Components {
         "value": number | string | undefined;
     }
     /**
-     * Declares one named web source for a `ki-sources` list.
+     * Declares one named source for a `ki-sources` list.
      * @whenToUse As a direct child of `ki-sources`. In HTML provide an `id`,
-     * `href` and `title`; in guarded specs provide `source-id`, `href` and
-     * `title`. Use the same identifier on any citation of the source.
+     * `title` and either a destination or a local excerpt. In guarded specs
+     * use `source-id` as the identifier on both the source and its citations.
      * @whenNotToUse For standalone links outside a source list; use `ki-link`.
      * For static pages, search engines and agents, give the source an id and a
      * direct `<a href="https://example.org/study">Study</a>`. Its name and
@@ -6690,13 +6690,12 @@ export namespace Components {
      */
     interface KiSource {
         /**
-          * Source destination. Accepts HTTP(S) URLs and relative web references. The source list shows the resolved hostname. The attribute form links after registration. A direct child anchor owns its own URL and link attributes.
-          * @catalogRequired Required for the generated control in guarded specs.
+          * Source destination. Accepts HTTP(S) URLs and relative web references. The source list shows the resolved hostname. The attribute form links after registration. A direct child anchor owns its own URL and link attributes. Omit for a local excerpt with no navigation destination.
           * @format url
          */
         "href"?: string;
         /**
-          * Optional plain-text excerpt displayed in the source card.
+          * Plain-text excerpt displayed in the source card. Required when there is no destination.
           * @default undefined
          */
         "snippet"?: string;
@@ -10070,7 +10069,7 @@ declare global {
         new (): HTMLKiChipGroupElement;
     };
     /**
-     * A numbered inline link from an answer to a source card.
+     * A numbered inline reference from an answer to a source card.
      * @whenToUse Next to a claim supported by a `ki-source` in the same document
      * or shadow root. Repeat the same reference for subsequent mentions.
      * @whenNotToUse To cite a source outside this tree or replace a standalone
@@ -11732,10 +11731,10 @@ declare global {
         new (): HTMLKiSliderElement;
     };
     /**
-     * Declares one named web source for a `ki-sources` list.
+     * Declares one named source for a `ki-sources` list.
      * @whenToUse As a direct child of `ki-sources`. In HTML provide an `id`,
-     * `href` and `title`; in guarded specs provide `source-id`, `href` and
-     * `title`. Use the same identifier on any citation of the source.
+     * `title` and either a destination or a local excerpt. In guarded specs
+     * use `source-id` as the identifier on both the source and its citations.
      * @whenNotToUse For standalone links outside a source list; use `ki-link`.
      * For static pages, search engines and agents, give the source an id and a
      * direct `<a href="https://example.org/study">Study</a>`. Its name and
@@ -14391,7 +14390,7 @@ declare namespace LocalJSX {
         "type"?: KiChipType;
     }
     /**
-     * A numbered inline link from an answer to a source card.
+     * A numbered inline reference from an answer to a source card.
      * @whenToUse Next to a claim supported by a `ki-source` in the same document
      * or shadow root. Repeat the same reference for subsequent mentions.
      * @whenNotToUse To cite a source outside this tree or replace a standalone
@@ -19623,10 +19622,10 @@ declare namespace LocalJSX {
         "value"?: number | string | undefined;
     }
     /**
-     * Declares one named web source for a `ki-sources` list.
+     * Declares one named source for a `ki-sources` list.
      * @whenToUse As a direct child of `ki-sources`. In HTML provide an `id`,
-     * `href` and `title`; in guarded specs provide `source-id`, `href` and
-     * `title`. Use the same identifier on any citation of the source.
+     * `title` and either a destination or a local excerpt. In guarded specs
+     * use `source-id` as the identifier on both the source and its citations.
      * @whenNotToUse For standalone links outside a source list; use `ki-link`.
      * For static pages, search engines and agents, give the source an id and a
      * direct `<a href="https://example.org/study">Study</a>`. Its name and
@@ -19634,13 +19633,12 @@ declare namespace LocalJSX {
      */
     interface KiSource {
         /**
-          * Source destination. Accepts HTTP(S) URLs and relative web references. The source list shows the resolved hostname. The attribute form links after registration. A direct child anchor owns its own URL and link attributes.
-          * @catalogRequired Required for the generated control in guarded specs.
+          * Source destination. Accepts HTTP(S) URLs and relative web references. The source list shows the resolved hostname. The attribute form links after registration. A direct child anchor owns its own URL and link attributes. Omit for a local excerpt with no navigation destination.
           * @format url
          */
         "href"?: string;
         /**
-          * Optional plain-text excerpt displayed in the source card.
+          * Plain-text excerpt displayed in the source card. Required when there is no destination.
           * @default undefined
          */
         "snippet"?: string;
@@ -24437,7 +24435,7 @@ declare module "@stencil/core" {
              */
             "ki-chip-group": LocalJSX.IntrinsicElements["ki-chip-group"] & JSXBase.HTMLAttributes<HTMLKiChipGroupElement>;
             /**
-             * A numbered inline link from an answer to a source card.
+             * A numbered inline reference from an answer to a source card.
              * @whenToUse Next to a claim supported by a `ki-source` in the same document
              * or shadow root. Repeat the same reference for subsequent mentions.
              * @whenNotToUse To cite a source outside this tree or replace a standalone
@@ -25203,10 +25201,10 @@ declare module "@stencil/core" {
              */
             "ki-slider": LocalJSX.IntrinsicElements["ki-slider"] & JSXBase.HTMLAttributes<HTMLKiSliderElement>;
             /**
-             * Declares one named web source for a `ki-sources` list.
+             * Declares one named source for a `ki-sources` list.
              * @whenToUse As a direct child of `ki-sources`. In HTML provide an `id`,
-             * `href` and `title`; in guarded specs provide `source-id`, `href` and
-             * `title`. Use the same identifier on any citation of the source.
+             * `title` and either a destination or a local excerpt. In guarded specs
+             * use `source-id` as the identifier on both the source and its citations.
              * @whenNotToUse For standalone links outside a source list; use `ki-link`.
              * For static pages, search engines and agents, give the source an id and a
              * direct `<a href="https://example.org/study">Study</a>`. Its name and

@@ -13925,7 +13925,7 @@
           "name": "KiCitation",
           "customElement": true,
           "tagName": "ki-citation",
-          "description": "A numbered inline link from an answer to a source card.",
+          "description": "A numbered inline reference from an answer to a source card.",
           "whenToUse": "Next to a claim supported by a `ki-source` in the same document\nor shadow root. Repeat the same reference for subsequent mentions.",
           "whenNotToUse": "To cite a source outside this tree or replace a standalone\nlink. Use `ki-link` for direct navigation.",
           "attributes": [
@@ -13979,7 +13979,7 @@
           "cssParts": [
             {
               "name": "link",
-              "description": "Focusable citation link."
+              "description": "Focusable citation link or button for a local excerpt."
             },
             {
               "name": "marker",
@@ -54888,8 +54888,8 @@
           "name": "KiSource",
           "customElement": true,
           "tagName": "ki-source",
-          "description": "Declares one named web source for a `ki-sources` list.",
-          "whenToUse": "As a direct child of `ki-sources`. In HTML provide an `id`,\n`href` and `title`; in guarded specs provide `source-id`, `href` and\n`title`. Use the same identifier on any citation of the source.",
+          "description": "Declares one named source for a `ki-sources` list.",
+          "whenToUse": "As a direct child of `ki-sources`. In HTML provide an `id`,\n`title` and either a destination or a local excerpt. In guarded specs\nuse `source-id` as the identifier on both the source and its citations.",
           "whenNotToUse": "For standalone links outside a source list; use `ki-link`.\nFor static pages, search engines and agents, give the source an id and a\ndirect `<a href=\"https://example.org/study\">Study</a>`. Its name and\ndestination take precedence over the title and href on ki-source.",
           "attributes": [
             {
@@ -54898,9 +54898,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.",
-              "required": true,
-              "catalogRequired": true,
+              "description": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.\nOmit for a local excerpt with no navigation destination.",
               "format": "url"
             },
             {
@@ -54909,7 +54907,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Optional plain-text excerpt displayed in the source card."
+              "description": "Plain-text excerpt displayed in the source card. Required when there is no destination."
             },
             {
               "name": "source-id",
@@ -54938,11 +54936,9 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.",
+              "description": "Source destination. Accepts HTTP(S) URLs and relative web references.\nThe source list shows the resolved hostname. The attribute form links\nafter registration. A direct child anchor owns its own URL and link attributes.\nOmit for a local excerpt with no navigation destination.",
               "attribute": "href",
               "reflects": true,
-              "required": true,
-              "catalogRequired": true,
               "format": "url"
             },
             {
@@ -54952,7 +54948,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Optional plain-text excerpt displayed in the source card.",
+              "description": "Plain-text excerpt displayed in the source card. Required when there is no destination.",
               "attribute": "snippet",
               "reflects": true
             },
@@ -55152,7 +55148,7 @@
             },
             {
               "name": "source",
-              "description": "Source card link."
+              "description": "Source card with a link or a local excerpt."
             },
             {
               "name": "summary",

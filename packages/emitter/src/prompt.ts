@@ -198,9 +198,9 @@ function exampleNode([tag, entry]: ResolvedEntry): UiSpecNode {
 /**
  * The deterministic example spec: the first entry, in sorted order, whose
  * example node validates on its own against the catalog in use (S8), so the
- * example can never drift from the boundary. A table part never stands
- * alone (spec 158): a subset of table parts only gets no example rather
- * than an invalid one.
+ * example can never drift from the boundary. Structural elements such as list or table parts may
+ * require another selected component. Such a subset only gets an example
+ * if one of its nodes validates on its own.
  */
 function exampleSpec(
   catalog: Catalog,
