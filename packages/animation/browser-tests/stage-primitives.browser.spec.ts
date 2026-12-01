@@ -261,7 +261,9 @@ it('fits anchored values and draws a dashed lifeline from a hidden start', () =>
     expect(value?.getAttribute('text-anchor')).toBe('end');
     expect(value?.textContent).toBe('Count 1,234,567');
     expect(value?.getBBox().width).toBeLessThanOrEqual(40.01);
-    expect(line?.style.strokeDasharray).toMatch(/^5,? 5$/u);
+    // The Exchange card uses five stage units on and five off. CSSOM can add px.
+    expect(getComputedStyle(line ?? svg).strokeDasharray).toMatch(/^5(?:px)?,?\s+5(?:px)?$/u);
+    expect(line?.hasAttribute('pathLength')).toBe(false);
     expect(line?.style.strokeOpacity).toBe('1');
     stage.render(0);
     expect(line?.style.strokeOpacity).toBe('0');

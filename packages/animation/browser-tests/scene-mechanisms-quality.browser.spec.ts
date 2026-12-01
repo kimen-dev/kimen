@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { page } from 'vitest/browser';
 
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import { expectAccessible } from '../../elements/browser-tests/axe.js';
@@ -126,6 +127,9 @@ for (const { descriptor, define, input } of cases) {
           });
         }
         it(`${theme} ${scheme} passes the accessibility scan with playback controls`, async () => {
+          // The card places the full caption on the page surface under the stage.
+          // The default 414 px viewport can clip this fixed 640 px fixture and its backing.
+          await page.viewport(800, 640);
           define();
           stylesheet(tokenCss + material3);
           const parent = document.createElement('main');
@@ -137,6 +141,18 @@ for (const { descriptor, define, input } of cases) {
           await scene.seek(sceneSchedule(descriptor, input.data).duration);
           const caption = scene.shadowRoot?.querySelector('[part="caption"]');
           if (!caption) throw new Error('Missing caption');
+          const backing = parent.getBoundingClientRect();
+          expect(caption.getBoundingClientRect().right).toBeLessThanOrEqual(backing.right);
+          const text = document.createRange();
+          text.selectNodeContents(caption);
+          const lines = [...text.getClientRects()];
+          expect(lines.length).toBeGreaterThan(0);
+          for (const line of lines) {
+            expect(line.left).toBeGreaterThanOrEqual(backing.left);
+            expect(line.right).toBeLessThanOrEqual(backing.right);
+            expect(line.top).toBeGreaterThanOrEqual(backing.top);
+            expect(line.bottom).toBeLessThanOrEqual(backing.bottom);
+          }
           expect(
             ratio(getComputedStyle(caption).color, getComputedStyle(parent).backgroundColor, 1),
           ).toBeGreaterThanOrEqual(4.5);

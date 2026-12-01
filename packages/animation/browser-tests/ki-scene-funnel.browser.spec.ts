@@ -4,6 +4,7 @@ import { commands, page } from 'vitest/browser';
 
 import { defineCustomElement } from '../dist/components/ki-scene-funnel.js';
 import { definition } from '../src/scenes/funnel.js';
+import { changed } from './fixture.js';
 import input from './fixtures/references/funnel/four-stages/spec.json';
 import {
   checkBounds,
@@ -66,13 +67,23 @@ it.each([2, 6])(
 it('S26 identifies the largest loss in the drawing and image description', async () => {
   const scene = await mountScene('funnel', input);
   const image = page.getByRole('img', { name: definition.descriptor.name });
-  const cue = stage(scene).querySelector('path[part="loss"]');
-  expect(cue?.getAttribute('d')).toMatch(/^M624 70\s*H632\s*V140\s*H624$/u);
-  expect(getComputedStyle(cue ?? stage(scene)).strokeDashoffset).toBe('1px');
+  const cue = () => {
+    const bracket = stage(scene).querySelector('path[part="loss"]');
+    if (!bracket) throw new Error('Missing loss bracket');
+    return bracket;
+  };
+  const opening = cue();
+  expect(opening.getAttribute('d')).toMatch(/^M624 70\s*H632\s*V140\s*H624$/u);
+  expect(getComputedStyle(opening).strokeDashoffset).toBe('1px');
+  // S26 describes the current frame. Font changes rebuild the stage and detach its old parts.
+  scene.style.setProperty('--ki-scene-font-scale', '1.1');
   await scene.seek(9.2);
-  expect(getComputedStyle(cue ?? stage(scene)).strokeDashoffset).toBe('0px');
+  await changed(() => !opening.isConnected);
+  expect(cue().getAttribute('d')).toBe(opening.getAttribute('d'));
+  expect(getComputedStyle(cue()).strokeDashoffset).toBe('0px');
   await expect.element(image).toHaveAccessibleDescription('Visits → Sign-ups (−76%)');
   await scene.goToStep(0);
+  expect(getComputedStyle(cue()).strokeDashoffset).toBe('1px');
   await expect.element(image).not.toHaveAccessibleDescription();
 });
 it.skipIf(!navigator.userAgent.includes('Chrome/'))(
