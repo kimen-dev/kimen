@@ -2,6 +2,10 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import { expect, it } from 'vitest';
 
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only descriptor parity fixtures.
+import { explainerSchema } from '../../animation/src/contracts/explainer-schema.js';
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only descriptor parity fixtures.
+import { validateExplainerSpec } from '../../animation/src/contracts/explainer-validation.js';
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only descriptor parity fixtures.
 import { sceneSchema } from '../../animation/src/contracts/scene-schema.js';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only descriptor parity fixtures.
 import { validateScene } from '../../animation/src/contracts/scene-validation.js';
@@ -40,4 +44,39 @@ it('documents runtime-only word indexing while accepting its schema-level shape'
   };
   expect(accepts(value)).toBe(true);
   expect(validateScene(keyPhrase, value, 'es').issues[0]?.code).toBe('keyword-index');
+});
+
+it('matches piece validation across scene schemas, frame rates and transitions', () => {
+  const descriptors = [causalChain, keyPhrase];
+  const accepts = new Ajv2020({ strict: false }).compile(
+    explainerSchema(descriptors.map(sceneSchema)),
+  );
+  const phrase = {
+    type: 'key-phrase',
+    data: { phrase: 'Ship code', keyword: 1 },
+    say: ['First', 'Second'],
+  };
+  const chain = {
+    type: 'causal-chain',
+    data: { causes: ['Build', 'Test'], links: ['positive'] },
+    say: ['First', 'Second'],
+  };
+  const piece = {
+    title: 'Release',
+    frame: { aspect: '16:9', fps: 30 },
+    scenes: [phrase, { ...chain, transition: 'fade' }],
+  };
+  const examples = [
+    piece,
+    { ...piece, scenes: [phrase, chain] },
+    { ...piece, scenes: [phrase, { ...chain, transition: 'zoom' }] },
+    { ...piece, scenes: [phrase, { ...chain, say: ['One'] }] },
+    { ...piece, scenes: [{ ...phrase, type: 'unknown' }] },
+    { ...piece, scenes: [] },
+    { ...piece, frame: { ...piece.frame, fps: 29 } },
+  ];
+  expect(examples.map(accepts)).toEqual([true, true, false, false, false, false, false]);
+  expect(examples.map((value) => validateExplainerSpec(descriptors, value).ok)).toEqual(
+    examples.map(accepts),
+  );
 });

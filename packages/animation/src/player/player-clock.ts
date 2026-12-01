@@ -1,4 +1,11 @@
 import type { Schedule } from '../contracts/scene-definition.js';
+import { stepEnd } from '../contracts/step-end.js';
+
+export { stepEnd };
+
+export interface PlaybackSchedule extends Schedule {
+  readonly stepEnds?: readonly number[];
+}
 
 export interface PlaybackTiming {
   readonly tempo: number;
@@ -25,14 +32,9 @@ export function playbackTiming(tempo: number, hold: number): PlaybackTiming {
 
 const epsilon = 1e-8;
 
-export function stepEnd(schedule: Schedule, index: number): number {
-  const following = schedule.steps[index + 1];
-  return following ? (Math.round(following[0] * 1000) - 1) / 1000 : schedule.duration;
-}
-
 /** One player’s clock. All wall time arrives from its caller in milliseconds. */
 export class PlayerClock {
-  readonly #schedule: Schedule;
+  #schedule: PlaybackSchedule;
   #timing: PlaybackTiming;
   #elapsed = 0;
   #step = 0;
@@ -41,14 +43,18 @@ export class PlayerClock {
   #origin: number | undefined;
   #stop: number | undefined;
 
-  constructor(schedule: Schedule, timing: PlaybackTiming) {
+  constructor(schedule: PlaybackSchedule, timing: PlaybackTiming) {
     this.#schedule = schedule;
     this.#timing = timing;
   }
 
-  configure(timing: PlaybackTiming): void {
+  configure(timing: PlaybackTiming, schedule = this.#schedule): void {
     this.#elapsed = (this.#elapsed / this.#timing.tempo) * timing.tempo;
     this.#timing = timing;
+    if (schedule === this.#schedule) return;
+    this.#schedule = schedule;
+    this.#updateStep();
+    if (this.#stop !== undefined) this.#stop = this.#stepEnd(this.#step);
   }
 
   frame(): PlaybackFrame {
@@ -82,10 +88,18 @@ export class PlayerClock {
     this.#elapsed = Math.min(this.#schedule.duration, Math.max(0, seconds)) * this.#timing.tempo;
     this.sleep();
     const before = this.#step;
+    this.#updateStep();
+    return before === this.#step ? [] : [this.#step];
+  }
+
+  #updateStep(): void {
     const now = this.frame().time + epsilon;
     const next = this.#schedule.steps.findIndex(([time]) => time > now);
     this.#step = (next === -1 ? this.#schedule.steps.length : next) - 1;
-    return before === this.#step ? [] : [this.#step];
+  }
+
+  #stepEnd(index: number): number {
+    return this.#schedule.stepEnds?.[index] ?? stepEnd(this.#schedule, index);
   }
 
   goToStep(index: number): readonly number[] {
@@ -94,7 +108,7 @@ export class PlayerClock {
     const step = this.#schedule.steps[selected];
     if (!step) return [];
     const changed = this.seek(step[0]);
-    this.#stop = stepEnd(this.#schedule, selected);
+    this.#stop = this.#stepEnd(selected);
     this.play();
     return changed;
   }
