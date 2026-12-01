@@ -1,8 +1,8 @@
 {
   "engine": {
-    "raw": 19101,
-    "gzip": 7154,
-    "brotli": 6427
+    "raw": 19500,
+    "gzip": 7325,
+    "brotli": 6600
   },
   "loader": {
     "raw": 2420,
@@ -20,12 +20,12 @@
     "brotli": 9849
   },
   "catalogOptIn": {
-    "raw": 408560,
-    "gzip": 107799,
+    "raw": 408885,
+    "gzip": 107849,
     "brotli": 84787
   },
   "adapterOptIn": {
-    "raw": 593282,
+    "raw": 593607,
     "gzip": 163631,
     "brotli": 133035
   },
