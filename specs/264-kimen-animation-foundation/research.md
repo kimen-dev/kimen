@@ -81,3 +81,8 @@
 **Why.** [Starlight's collection](../../site/docs/src/content.config.ts) loads docs from the component filesystem, [the site build](../../scripts/build-site.sh) assembles the current site artifact, and [Storybook](../../packages/elements/.storybook/main.ts) already finds component stories and Docs MDX. Generate package-scoped documentation for machine readers using [agent-surfaces](../../packages/elements/scripts/agent-surfaces.mjs). No separate docs app or wrapper release is needed for Phase 0.
 
 **Alternatives considered.** A separate Storybook/app would repeat theme and deployment config. Inlining all future examples in a single README or docs route would create a shared edit per scene. Treating Storybook-only visuals as documentation would leave terminal and package consumers without a working install example.
+
+
+## Review decisions
+
+The founder accepted all 14 review findings. The implementation plan now pins descriptor expressiveness and parity, shared source-owned token build order, the selected-entry boolean defect, scoped validation and catalog resolution, the Stage writer and clock, text metrics and contrast on held frames, the paint comparator and capture procedure, and browser, release and generator inventories. The opted-in catalog, text bounds and fitting policy, and connector treatment of the rail are confirmed.

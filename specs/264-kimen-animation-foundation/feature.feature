@@ -17,11 +17,11 @@ Feature: Kimen Animation explains a process in steps
     And the viewer can read that the spec must be valid JSON
 
   # S3
-  Scenario: The keyboard operates the playback controls
-    Given a valid paused process with playback controls
-    When the viewer navigates and operates the controls using only the keyboard
-    Then play, pause, previous, next, step selection and timeline scrubbing are available
-    And the focused control has a visible focus ring
+  Scenario: Space advances the focused Next step button
+    Given the Next step button is focused during the introduction to a four-stage process
+    When the viewer presses Space
+    Then step 2 is current with the caption "The code gets built"
+    And Next step retains focus and its visible focus ring
 
   # S4
   Scenario: Assistive technology can identify the scene and hear the current step
@@ -46,11 +46,11 @@ Feature: Kimen Animation explains a process in steps
     And the current time and caption stay on "Build"
 
   # S7
-  Scenario: A paint token override restyles a single node
-    Given a paused process with "Code" and "Build" nodes
-    When the integrator overrides the node fill on the "Build" part
-    Then that node repaints with the override
-    And the "Code" node keeps its fill
+  Scenario: A paint token override restyles one visible unaccented node
+    Given a process paused at the end of the introduction with Code accented and Build and Test visible
+    When the integrator overrides the node fill on the Build part
+    Then the unaccented Build node uses the override
+    And the unaccented Test node retains its previous fill
 
   # S8
   Scenario: Playback reports the current step and completion
@@ -60,31 +60,32 @@ Feature: Kimen Animation explains a process in steps
     And ki-end fires once after the final hold with the final frame still visible
 
   # S9
-  Scenario: Seeking shows the state at a requested time
-    Given a four-item process paused at its beginning
+  Scenario: Seeking shows the transfer from Build to Test
+    Given Code, Build, Test and Release are paused at the beginning
     When the integrator seeks to 4.5 seconds
-    Then the stage shows the state at 4.5 seconds with the third caption
+    Then the marker is between the Build and Test centers
+    And the caption reads "The build gets tested"
     And playback stays paused
 
   # S10
-  Scenario: Selecting a step plays that step and stops at its end
-    Given a visible four-item process on its introductory step
+  Scenario: Selecting the Test step stops with the marker under Test
+    Given a visible Code, Build, Test and Release process on its introduction
     When the integrator goes to step index 2
-    Then the third caption is active
-    And the scene pauses at the end of that step
+    Then playback pauses with the marker centered under Test
+    And the caption remains "The build gets tested" without advancing to Release
 
   # S11
-  Scenario: Repeated renders at the same time give the same frame
-    Given the same four-item process, theme, locale and text measurements
-    When the integrator renders 4.5 seconds, then 7 seconds, then 4.5 seconds
-    Then the two frames at 4.5 seconds contain identical geometry, paint and text
+  Scenario: A backward seek restores the original transfer frame
+    Given the recorded 4.5-second frame has its marker between Build and Test and the scene is now at 7 seconds
+    When the integrator renders 4.5 seconds again
+    Then geometry, paint and text match the recorded transfer frame
+    And the frame stays unchanged with the scene clock frozen
 
   # S12
-  Scenario: The catalog returns every error in a rejected process
+  Scenario: Validation reports four independent field errors
     Given a process with a color field, one item whose label is a number, and one narration line
     When the agent validates the spec
-    Then the errors identify the unknown field, item count, label type and narration count
-    And the guarded renderer mounts no part of the invalid UI
+    Then the errors identify data.color, data.items, data.items[0].label and say
 
   # S13
   Scenario: A registered A2UI host renders a valid process through the guard
@@ -100,8 +101,22 @@ Feature: Kimen Animation explains a process in steps
     And all seven captions appear in order
 
   # S15
-  Scenario: An off-screen process resumes from the point where it left view
-    Given an autoplaying process halfway through "Test"
-    When the viewer scrolls it out of view and back
-    Then the scene resumes from the time at which it left view
-    And no intervening steps are announced while it is off-screen
+  Scenario: Leaving view freezes the marker and caption
+    Given a playing process at 4.5 seconds with the caption "The build gets tested"
+    When the scene leaves the viewport for longer than a step
+    Then the marker remains at its 4.5-second position
+    And no new caption or step event appears
+
+  # S16
+  Scenario: A rejected scene update preserves the mounted explanation
+    Given the guarded surface displays a valid process in a named slot with the caption "Code is ready"
+    When an update submits a one-item process with a numeric label, a color field and one narration line
+    Then four diagnostics identify the nested slot and the invalid scene fields
+    And the original scene and caption "Code is ready" remain mounted
+
+  # S17
+  Scenario: Returning to view resumes the frozen transfer
+    Given a process left view at 4.5 seconds while another process kept playing
+    When the frozen process returns to view
+    Then the first frame keeps the marker at its 4.5-second position
+    And it proceeds from that position with the caption "The build gets tested"
