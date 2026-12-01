@@ -31,7 +31,15 @@ function assertButton(svg: SVGSVGElement, moved: boolean) {
   const button = drawnPart(svg, 'btn');
   const glyphs = label.getBoundingClientRect();
   const shape = button.getBoundingClientRect();
-  expect((glyphs.left + glyphs.right) / 2).toBeCloseTo((shape.left + shape.right) / 2, 0);
+  expect(glyphs.left).toBeGreaterThanOrEqual(shape.left);
+  expect(glyphs.right).toBeLessThanOrEqual(shape.right);
+  const labelMatrix = label.getCTM();
+  const buttonMatrix = button.getCTM();
+  if (!labelMatrix || !buttonMatrix) throw new Error('Missing button position');
+  const labelX = new DOMPoint(Number(label.getAttribute('x')), 0).matrixTransform(labelMatrix).x;
+  const center = Number(button.getAttribute('x')) + Number(button.getAttribute('width')) / 2;
+  const buttonX = new DOMPoint(center, 0).matrixTransform(buttonMatrix).x;
+  expect(labelX).toBeCloseTo(buttonX, 2);
   expect(glyphs.top).toBeGreaterThanOrEqual(shape.top);
   expect(glyphs.bottom).toBeLessThanOrEqual(shape.bottom);
   expect(button.getAttribute('x')).toBe('240');

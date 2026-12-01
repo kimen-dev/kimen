@@ -43,7 +43,9 @@ function rowsInOrder(svg: SVGSVGElement, count: number) {
     const y = bar.getBoundingClientRect().top;
     const labelBox = label.getBoundingClientRect();
     const valueBox = value.getBoundingClientRect();
-    expect(valueBox.top).toBeCloseTo(labelBox.top, 0);
+    expect(value.getAttribute('y')).toBe(label.getAttribute('y'));
+    expect(value.getAttribute('transform')).toBe(label.parentElement?.getAttribute('transform'));
+    expect(value.getAttribute('transform')).toBe(bar.getAttribute('transform'));
     expect(labelBox.top).toBeGreaterThan(y);
     expect(labelBox.bottom).toBeLessThanOrEqual(bar.getBoundingClientRect().bottom + 1);
     expect(labelBox.right).toBeLessThan(bar.getBoundingClientRect().left);
