@@ -1,7 +1,9 @@
 // @spec:275-animation-agent-tools
 import { expect, it } from 'vitest';
 
+import { Stage } from '../src/engine/stage.js';
 import { pathMetrics } from '../src/storyboard/path-metrics.js';
+import { standaloneSvg } from '../src/storyboard/svg-document.js';
 import { storyboardMeasurer } from '../src/storyboard/text-measurer.js';
 
 it('S5 measures straight, curved and elliptical motion paths in authored units', () => {
@@ -24,4 +26,40 @@ it('S6 measures lowercase, accents, weights and monospace fonts deterministicall
   expect(sans('é', 16, 600)).toEqual(sans('e\u0301', 16, 600));
   expect(serif('Word', 16, 450).width).not.toBe(roboto('Word', 16, 450).width);
   expect(mono('W', 16, 600)).toEqual(mono('i', 16, 400));
+});
+
+it('S6 fits Stage text in the requested display, mono or default face', () => {
+  const theme = {
+    'font-body': "'Instrument Sans', sans-serif",
+    'font-display': "'Newsreader', serif",
+    'font-mono': "'JetBrains Mono', monospace",
+    ink: '#181613',
+  };
+  const measured: (string | undefined)[] = [];
+  const measure = (value: string, size: number, weight: number, font?: 'display' | 'mono') => {
+    measured.push(font);
+    return storyboardMeasurer(theme[`font-${font ?? 'body'}`])(value, size, weight);
+  };
+  const frame = standaloneSvg('Text faces.', theme, measure);
+  const stage = new Stage(
+    frame.element,
+    {
+      schedule: () => ({ duration: 1, steps: [[0, 'Text faces.']] }),
+      build(scene) {
+        const mono = { id: 'code', font: 'mono' as const, text: 'iiiiiiii' };
+        const display = { id: 'heading', font: 'display' as const, text: 'Heading' };
+        scene.text({ ...mono, x: 80, y: 30, width: 40, size: 16 });
+        scene.text({ ...display, x: 80, y: 60, width: 120, size: 16 });
+        scene.text({ id: 'body', text: mono.text, x: 80, y: 90, width: 40, size: 16 });
+      },
+    },
+    {},
+    { locale: 'en', radiusScale: 1, rise: 8, fontScale: 1, ease: (t) => t, measureText: measure },
+  );
+  stage.render(1);
+  expect(new Set(measured)).toEqual(new Set(['mono', 'display', undefined]));
+  const svg = frame.serialize();
+  expect(svg).toMatch(/font-family="var\(--ki-scene-font-mono[^"]+"[^>]*>iii…<\/text>/u);
+  expect(svg).toMatch(/font-family="var\(--ki-scene-font-display[^"]+"[^>]*>Heading<\/text>/u);
+  expect(svg).toContain('>iiiiiiii</text>');
 });

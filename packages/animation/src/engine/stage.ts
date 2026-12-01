@@ -5,7 +5,7 @@ import {
   type Step,
 } from '../contracts/scene-definition.js';
 import { evaluateFrame, type Operation } from './frame.js';
-import { fitText, type MeasureText } from './metrics.js';
+import { fitText, type MeasureText, sceneFont } from './metrics.js';
 
 const namespace = 'http://www.w3.org/2000/svg';
 const cameraId = '$camera';
@@ -64,6 +64,7 @@ export interface BoxOptions extends PositionOptions {
   width: number;
   height: number;
   label?: string;
+  font?: TextOptions['font'];
   note?: string;
   radius?: number;
 }
@@ -80,6 +81,7 @@ export interface TextOptions extends PositionOptions {
   height?: number;
   size: number;
   weight?: number;
+  font?: 'display' | 'mono';
   lines?: number;
   words?: boolean;
   ink?: 'ink' | 'ink-muted' | 'ink-subtle' | 'on-ink';
@@ -260,19 +262,25 @@ export class Stage<Data = unknown> {
     const scale = this.#options.fontScale;
     const labelWeight = this.#options.labelWeight ?? 600;
     const noteWeight = this.#options.noteWeight ?? 450;
-    const heightFor = (text: string, size: number, weight: number) =>
-      this.#options.measureText(text, size * scale, weight).lineHeight;
+    const heightFor = (text: string, size: number, weight: number, font?: TextOptions['font']) =>
+      this.#options.measureText(text, size * scale, weight, font).lineHeight;
     const inset = 4;
     const usable = height - 2 * inset;
-    const fitSize = (text: string, size: number, weight: number, maxHeight: number) =>
-      Math.min(size, (size * maxHeight) / heightFor(text, size, weight));
+    const fitSize = (
+      text: string,
+      size: number,
+      weight: number,
+      maxHeight: number,
+      font?: TextOptions['font'],
+    ) => Math.min(size, (size * maxHeight) / heightFor(text, size, weight, font));
     const labelSize = fitSize(
       label ?? '',
       this.#options.labelSize ?? 16,
       labelWeight,
       note ? usable * 0.75 : height - 12,
+      options.font,
     );
-    const labelLine = heightFor(label ?? '', labelSize, labelWeight);
+    const labelLine = heightFor(label ?? '', labelSize, labelWeight, options.font);
     const labelBounds = note ? Math.max(height * 0.52, labelLine) : height - 12;
     const noteBounds = usable - labelBounds;
     const noteSize = fitSize(note ?? '', this.#options.detailSize ?? 13, noteWeight, noteBounds);
@@ -294,6 +302,7 @@ export class Stage<Data = unknown> {
             size: labelSize,
             weight: labelWeight,
             lines: 2,
+            ...(options.font ? { font: options.font } : {}),
           },
           true,
         )
@@ -1184,7 +1193,7 @@ export class Stage<Data = unknown> {
   ): SVGTextElement[] {
     const size = options.size * this.#options.fontScale;
     const weight = options.weight ?? this.#options.labelWeight ?? 600;
-    const measure = (value: string) => this.#options.measureText(value, size, weight);
+    const measure = (value: string) => this.#options.measureText(value, size, weight, options.font);
     const { lineHeight } = measure(options.text);
     const lines = fitText(
       options.text,
@@ -1205,6 +1214,7 @@ export class Stage<Data = unknown> {
         'font-size': size,
         'font-weight': weight,
       });
+      if (options.font) element.style.fontFamily = sceneFont(options.font);
       element.style.fill = `var(--_scene-${options.ink ?? 'ink'})`;
       element.textContent = line;
       return element;
