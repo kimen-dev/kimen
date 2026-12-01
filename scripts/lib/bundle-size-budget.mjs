@@ -109,10 +109,18 @@ const BASE_BUDGETS = {
   // integrated raw MCP documents and executable and the guarded host's raw
   // and gzip output. Raise only the measured overruns, with the established
   // local-to-CI and release-version headroom. Component allowances still apply.
-  mcpApps: { raw: 479_378, gzip: 79_531, brotli: 65_905 },
-  mcpAppsData: { raw: 341_934, gzip: 70_971, brotli: 60_549 },
+  // The v0.8.0 release PR #712 on main a2a4e4dc plus the version bump measured
+  // 1,975,620 / 471,849 / 352,610 B for the MCP Apps document, 242,207 / 66,642 /
+  // 57,955 B for data, 382,857 / 86,562 / 72,551 B for form, 4,282,347 / 939,727 /
+  // 706,088 B for kimen-mcp, and 270,270 / 63,288 / 54,401 B for the GenUI host
+  // (raw / gzip level 9 with bundled zlib / Brotli). CI exceeded the Brotli
+  // limits of 352,572 B for the document and 705,993 B for kimen-mcp by 38 B and
+  // 95 B. Bring limits short of 0.1% raw or 1% compressed headroom up to those
+  // margins after allowances, rounded up, as approved by the founder (2026-12-01).
+  mcpApps: { raw: 481_175, gzip: 83_355, brotli: 69_470 },
+  mcpAppsData: { raw: 341_934, gzip: 70_971, brotli: 60_753 },
   mcpAppsForm: { raw: 430_159, gzip: 86_340, brotli: 71_949 },
-  mcpServer: { raw: 1_672_751, gzip: 317_746, brotli: 301_943 },
+  mcpServer: { raw: 1_677_019, gzip: 320_020, brotli: 309_099 },
   // A browser host that validates and renders agent specs (validateUiSpec and
   // renderUiSpec from the packed @kimen/catalog, bundled for production:
   // packages/catalog/scripts/host-weight.mjs). Set on 2026-11-25 at what it
@@ -121,7 +129,7 @@ const BASE_BUDGETS = {
   // same margins. No component declares an allowance here: a component that
   // joins the catalog grows the host by its structure, so re-base this by the
   // cost it measures.
-  genuiHost: { raw: 128_208, gzip: 30_622, brotli: 26_193 },
+  genuiHost: { raw: 128_208, gzip: 30_848, brotli: 26_454 },
   // #316 and #341 together measured 5.30 kB for Material 3 after regeneration.
   // Document 2's shared semantic tokens (radii, popup, floating-list, feature-tile…) added
   // about 420 B of onmars growth no single component owns; approved 2026-11-20 to publish.
