@@ -281,6 +281,15 @@ const KIMEN_A2UI_LIVE_SHARED_DELTAS = {
   mcpServer: { raw: 1_704, brotli: 542 },
 };
 
+// Lot L16b. Raised limits cover the measured overrun plus 64 B each.
+// Use the larger gzip result from Homebrew Node 26 and Node's bundled zlib.
+// The data and form profiles fit their existing limits.
+const REMAINING_PAGE_PATTERNS_SHARED_DELTAS = {
+  mcpApps: { raw: 29_898, gzip: 8_580, brotli: 282 },
+  mcpServer: { raw: 77_118, gzip: 20_908, brotli: 9_889 },
+  genuiHost: { raw: 33_139, gzip: 8_289, brotli: 7_246 },
+};
+
 export function deriveBundleSizeBudgets(components) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -304,6 +313,7 @@ export function deriveBundleSizeBudgets(components) {
     PROFILE_TOKEN_SHARED_DELTAS,
     PAGE_PATTERN_SHARED_DELTAS,
     KIMEN_A2UI_LIVE_SHARED_DELTAS,
+    REMAINING_PAGE_PATTERNS_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
