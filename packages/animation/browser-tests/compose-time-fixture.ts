@@ -1,9 +1,9 @@
 import { afterEach, beforeAll, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser paint comparator.
 import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import tokens from '../../tokens/dist/css/tokens.css?raw';
 import type { SceneDescriptor } from '../src/contracts/scene-definition.js';
 import { sceneSchedule } from '../src/contracts/scene-definition.js';
@@ -109,7 +109,9 @@ export function runComposeTimeBrowserSuite({
   const schedule = sceneSchedule(descriptor, card.data);
 
   beforeAll(define);
-  afterEach(() => { document.body.replaceChildren(); });
+  afterEach(() => {
+    document.body.replaceChildren();
+  });
 
   it(`${play} plays all timed captions and ends on the completed frame`, async () => {
     install(tokens);

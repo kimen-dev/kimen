@@ -1,7 +1,7 @@
 // @spec:264-kimen-animation-foundation
 import { expect, it } from 'vitest';
 
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only authored scene examples.
 import { examples } from '../../animation/browser-tests/fixtures/compose-time.js';
 import { animationCatalog, sceneCatalog, validateSceneSpec } from '../src/animation.js';
 import { catalogData, createLiveSurface, validateUiSpec } from '../src/index.js';
