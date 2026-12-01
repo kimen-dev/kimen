@@ -2,6 +2,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only template shared with the component generator.
 import facadeTemplate from '../../../tools/kimen-plugin/src/generators/component/scene-facade.js';
 
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));

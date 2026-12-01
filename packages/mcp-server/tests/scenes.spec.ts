@@ -94,7 +94,10 @@ describe('animation tools on the shipped stdio server', () => {
   });
 
   it('S6 resolves theme and scheme tokens in standalone SVG and escapes spec text', async () => {
-    const spec = { ...processSpec, say: ['<tag & "quote">', ...processSpec.say.slice(1)] };
+    const spec = {
+      ...processSpec,
+      say: ['<tag & "quote"> <tag>\u0000😀', ...processSpec.say.slice(1)],
+    };
     const render = async (theme: string, scheme: string) => {
       const result = await call('render_storyboard', {
         spec: JSON.stringify(spec),
@@ -106,7 +109,7 @@ describe('animation tools on the shipped stdio server', () => {
     };
     const light = await render('onmars', 'light');
     const dark = await render('material3', 'dark');
-    expect(light).toContain('&lt;tag &amp; &quot;quote&quot;&gt;');
+    expect(light).toContain('&lt;tag &amp; &quot;quote&quot;&gt; &lt;tag&gt;�😀');
     expect(light).toContain('Instrument Sans');
     expect(dark).toContain('Roboto');
     expect(light).toMatch(/<rect[^>]+fill="#[a-f0-9]{6}"/iu);

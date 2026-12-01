@@ -10,15 +10,18 @@ interface Bounds {
 const cssName = (name: string) => name.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`);
 const namespace = 'http://www.w3.org/2000/svg';
 
+const xmlEntities: Readonly<Record<string, string>> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+};
+
 function xml(value: string): string {
-  return (
-    value
-      // eslint-disable-next-line no-control-regex -- The XML character grammar admits these whitespace code points.
-      .replace(/[^\u0009\u000a\u000d\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, '\ufffd')
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;')
+  return value.replace(
+    // eslint-disable-next-line no-control-regex -- Replace characters XML 1.0 cannot represent.
+    /[&<>"\x00-\x08\x0B\x0C\x0E-\x1F\uD800-\uDFFF\uFFFE\uFFFF]/gu,
+    (character) => xmlEntities[character] ?? '\ufffd',
   );
 }
 
