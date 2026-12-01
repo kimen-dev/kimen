@@ -443,9 +443,11 @@ export class Stage<Data = unknown> {
       if (words.length > 0) segment(false);
       this.#prepareWrite.set(options.id, () => {
         segment(true);
+        this.#fitTextWidth(rows, options);
       });
       this.#words.set(options.id, spans);
     }
+    this.#fitTextWidth(rows, options);
     this.#register(
       group,
       options,
@@ -1273,6 +1275,28 @@ export class Stage<Data = unknown> {
     if (shift)
       for (const row of rows) row.setAttribute('y', String(Number(row.getAttribute('y')) + shift));
     return last + shift;
+  }
+
+  #fitTextWidth(rows: readonly SVGTextElement[], { x, width, anchor }: TextOptions): void {
+    const left = x - (anchor === 'start' ? 0 : anchor === 'end' ? width : width / 2);
+    const right = left + width;
+    for (const row of rows) {
+      if (!row.isConnected) continue;
+      let box = row.getBBox();
+      if (box.width <= 0) continue;
+      // The advance used for line breaking can omit overhang included in SVG bounds.
+      for (let attempt = 0; attempt < 2 && box.width > width; attempt += 1) {
+        const advance = row.getComputedTextLength();
+        const overhang = Math.max(0, box.width - advance);
+        if (width <= overhang) break;
+        const scale = (width - overhang) / (box.width - overhang);
+        const size = Number(row.getAttribute('font-size'));
+        row.setAttribute('font-size', String(size * scale * 0.999));
+        box = row.getBBox();
+      }
+      const shift = Math.max(left - box.x, Math.min(0, right - box.x - box.width));
+      if (shift) row.setAttribute('x', String(Number(row.getAttribute('x')) + shift));
+    }
   }
 
   #text(

@@ -12,11 +12,15 @@ export class StageSvgNode {
   readonly attributes = new Map<string, string>();
   readonly namespaceURI = 'http://www.w3.org/2000/svg';
   readonly ownerDocument = {
-    createElementNS: (_namespace: string, tag: string): StageSvgNode => new StageSvgNode(tag),
+    createElementNS: (_namespace: string, tag: string): StageSvgNode =>
+      new StageSvgNode(tag, this.isConnected),
   };
   textContent = '';
 
-  constructor(readonly localName: string) {}
+  constructor(
+    readonly localName: string,
+    readonly isConnected = false,
+  ) {}
 
   append(...children: (StageSvgNode | string)[]): void {
     for (const child of children) {
@@ -40,6 +44,10 @@ export class StageSvgNode {
 
   removeAttribute(name: string): void {
     this.attributes.delete(name);
+  }
+
+  getComputedTextLength(): number {
+    return this.getBBox().width;
   }
 
   getBBox(): { x: number; y: number; width: number; height: number } {
@@ -66,8 +74,8 @@ export function sampleStage<Data>(
   definition: SceneDefinition<Data> | StageDefinition<Data>,
   data: Data,
   options: Partial<StageOptions> = {},
+  svg = new StageSvgNode('svg'),
 ): { svg: StageSvgNode; stage: Stage<Data> } {
-  const svg = new StageSvgNode('svg');
   const stage = new Stage(svg as unknown as SVGSVGElement, definition, data, {
     locale: 'en',
     fontScale: 1,

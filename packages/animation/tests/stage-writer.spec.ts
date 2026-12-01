@@ -1,8 +1,12 @@
-import { expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 
-import { sampleStage } from './fixtures/stage-svg.js';
+import { StageSvgNode, sampleStage } from './fixtures/stage-svg.js';
 
 const schedule = () => ({ duration: 2, steps: [[0, 'Start']] as const });
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 it('fits and anchors display text with the requested font and ink', () => {
   const measureText = vi.fn((text: string, size: number) => ({
@@ -236,4 +240,68 @@ it('keeps one measurable span per lexical word in a phrase without a write cue',
     null,
   ]);
   expect(stage.wordBounds('phrase', 1)).toEqual(line?.children[1]?.getBBox());
+});
+
+it.each([
+  { label: '02', x: 64, width: 194, size: 150, anchor: 'start', direction: 'ltr' },
+  { label: 'Home', x: 82, width: 108, size: 14, anchor: 'start', direction: 'ltr' },
+  { label: 'Infected at once', x: 420, width: 190, size: 13, anchor: 'start', direction: 'ltr' },
+  { label: 'Sample name', x: 626, width: 92, size: 12, anchor: 'end', direction: 'ltr' },
+  { label: 'مرحبا', x: 626, width: 92, size: 12, anchor: 'end', direction: 'rtl' },
+  { label: 'WWWWWWW', x: 626, width: 92, size: 26, anchor: 'end', direction: 'ltr', shrink: true },
+] as const)('fits the painted $label bounds with $direction direction', (example) => {
+  const { label, x, width, size, anchor, direction } = example;
+  const leftPadding = 3.0918;
+  const rightPadding = 3;
+  const measureText = (text: string, fontSize: number) => ({
+    width: text.length * fontSize * 0.5,
+    lineHeight: fontSize * 1.1,
+  });
+  vi.spyOn(StageSvgNode.prototype, 'getComputedTextLength').mockImplementation(function (
+    this: StageSvgNode,
+  ) {
+    return measureText(this.textContent, Number(this.getAttribute('font-size'))).width;
+  });
+  vi.spyOn(StageSvgNode.prototype, 'getBBox').mockImplementation(function (this: StageSvgNode) {
+    const baseline = Number(this.getAttribute('y'));
+    const origin = Number(this.getAttribute('x'));
+    const advance = this.getComputedTextLength();
+    const end = this.getAttribute('text-anchor') === 'end';
+    return {
+      x: origin - (end === (direction === 'ltr') ? advance : 0) - leftPadding,
+      y: baseline - 10,
+      width: advance + leftPadding + rightPadding,
+      height: 12,
+    };
+  });
+  const { svg } = sampleStage(
+    {
+      schedule,
+      build(stage) {
+        stage.text({ id: 'label', text: label, x, y: 80, width, size, anchor });
+      },
+    },
+    null,
+    { direction, measureText },
+    new StageSvgNode('svg', true),
+  );
+  const row = svg.part('label').children.find((node) => node.localName === 'text');
+  if (!row) throw new Error('Expected a rendered label');
+  const box = row.getBBox();
+  if (anchor === 'start') {
+    expect(box.x).toBeCloseTo(x, 3);
+    expect(box.x + box.width).toBeLessThanOrEqual(x + width);
+  } else {
+    expect(box.x).toBeGreaterThanOrEqual(x - width);
+    expect(box.x + box.width).toBeCloseTo(x, 3);
+  }
+  expect(row.getAttribute('y')).toBe('80');
+  const fittedSize = Number(row.getAttribute('font-size'));
+  if ('shrink' in example) {
+    expect(fittedSize).toBeGreaterThan(size * 0.9);
+    expect(fittedSize).toBeLessThan(size);
+  } else {
+    expect(fittedSize).toBe(size);
+  }
+  expect(row.textContent).toBe(label);
 });
