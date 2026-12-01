@@ -97,7 +97,17 @@ export const definition: SceneDefinition<StatesData> = {
     const center = (index: number) => x(index) + width / 2;
     const nodeIds = data.states.map((label, index) => {
       const id = `s${String(index)}`;
-      stage.box({ id, x: x(index), y: 120, width, height: 50, label, labelSize: 15, hidden: true });
+      stage.box({
+        id,
+        x: x(index),
+        y: 120,
+        width,
+        height: 50,
+        label,
+        labelSize: 15,
+        outline: 'connector',
+        hidden: true,
+      });
       return id;
     });
     const branchX = center(0) + 61;
@@ -109,6 +119,7 @@ export const definition: SceneDefinition<StatesData> = {
       height: 46,
       label: data.exit,
       labelSize: 15,
+      outline: 'connector',
       hidden: true,
     });
     stage.token({ id: 'tk', ink: 'mark' });

@@ -14,12 +14,23 @@ stage, contrast-aware focus, fitting and playback API.
 
 | Scene | Counts and data contract | Reference behavior and deviations |
 | --- | --- | --- |
-| Part and whole | Two to five parts. Two make a split and the scene-choice rule asks authors to consolidate beyond five. Required `parts[].label`, `parts[].share`, `total`, `check`. Optional `note`. Positive decimal percentages sum to 100. | Keeps the whole, split, second-share emphasis and reunion. Derives widths from shares and spread from count. A narrow segment uses external labels and a leader. The fifth uses the neutral ramp again. Emphasis goes to the label while the segment keeps its series paint and the percentage keeps on-ink contrast. |
-| Waterfall | Three to six bars, including two totals and at least one signed change. Requires `bars[].label`, `bars[].value`. Optional `note`. End total equals the start plus the signed changes. | Keeps floating deltas, signed status, connectors and final accent. Derives the axis and heights from running totals, preserving the reference scale when the extents match. Moves the third cue from 3.2 to 3.4 s and fourth from 4.6 to 5.0 s to reach the 1.6 s floor. A zero value has a visible line at its level. |
-| Timeline | Two to six ticks and two to six events, ordered by strictly increasing integer year within either list. Requires `ticks[]`, `era`, `events[].year`, `events[].label`. | Keeps the linear axis, alternating milestone lanes, travelling playhead and era band. Derives positions from the years with room at the right and starts the band at the penultimate event. Fits crowded date labels into disjoint lanes. Lowercase `date{i}`, `event{i}` and `era-t` replace mixed-case part IDs. The playhead holds the accent. Neutral series paint and on-ink text bring the era band above the contrast floors. Its entrance finishes before the next cue. |
+| Part and whole | Two to five parts. Two make a split and the scene-choice rule asks authors to consolidate beyond five. Required `parts[].label`, `parts[].share`, `total`, `check`. Optional `note`. Positive decimal percentages sum to 100. | Keeps the whole, split, second-share emphasis and reunion. Derives widths from shares and spread from count. A narrow segment uses external labels and a leader. A positive share below two stage units gets a two-unit mark, borrowing that width from the largest share to preserve the overall length. The fifth uses the neutral ramp again. Emphasis goes to the label while the segment keeps its series paint and the percentage keeps on-ink contrast. |
+| Waterfall | Three to six bars, including two totals and at least one signed change. Requires `bars[].label`, `bars[].value`. Optional `note`. End total equals the start plus the signed changes. | Keeps floating deltas, signed status, connectors and final accent. Derives the axis and heights from running totals, preserving the reference scale when the extents match. Moves the third cue from 3.2 to 3.4 s and fourth from 4.6 to 5.0 s to reach the 1.6 s floor. A zero value has a visible line at its level. A nonzero change below two stage units gets a two-unit bar. Connectors stay on the exact running levels and totals still reach zero. |
+| Timeline | Two to six ticks and two to six events, ordered by strictly increasing integer year within either list. Requires `ticks[]`, `era`, `events[].year`, `events[].label`. | Keeps the linear axis, alternating milestone lanes, travelling playhead and era band. Derives positions from the years with room at the right and starts the band at the penultimate event. Fits crowded date labels into disjoint lanes. A displaced tick label has a leader anchored to its year. A short era band keeps its date and moves the label below the band with a leader. Lowercase `date{i}`, `event{i}` and `era-t` replace mixed-case part IDs. The playhead holds the accent. Neutral series paint and on-ink text bring the era band above the contrast floors. Its entrance finishes before the next cue. |
 | Trend | One illustration with twelve plotted points, one event and one reference comparison. Requires `x`, `y`, `event`, `gap`. Optional `note`. The card's fields label a fixed example. | Keeps the single curve and all its authored coordinates. Draws the reference with connector paint and transfers accent from the event to the gap. A long gap label fits within the right margin. |
-| Exponential growth | Exactly two growth rules, adding one and doubling, across the fixed days 0–6. Requires `linear`, `compound` and `day` with `{n}`. | Keeps cell coordinates, reveal cadence and counters. Values are computed from the day. The clock substitutes the localized count and fits inside its stage slot. One accent identifies the compound side, with the text-safe variant for the counter. Cell parts use lowercase IDs and the unused eighth addition cell is absent. |
-| States | Two to six main states and one exit. Requires `states[]`, `events[]`, `exit`, `exitEvent`. Exactly one event per adjacent pair. | Keeps the main row, exits from the first two states, travelling marker and active-state recap. Box widths and exits follow the row. At six states, two transfers share one cue to fit the 11 s limit. The current box keeps the accent while a neutral travelling marker traces the transfer. The accent changes boxes at the transfer cue. |
+| Exponential growth | Exactly two growth rules, adding one and doubling, across the fixed days 0–6. Requires `linear`, `compound` and `day` with `{n}`. | Keeps cell coordinates, reveal cadence and counters. Values are computed from the day. The clock substitutes the localized count and refits to its stage slot when part typography changes during a paused frame. One accent identifies the compound side, with the text-safe variant for the counter. Cell parts use lowercase IDs and the unused eighth addition cell is absent. |
+| States | Two to six main states and one exit. Requires `states[]`, `events[]`, `exit`, `exitEvent`. Exactly one event per adjacent pair. | Keeps the main row, exits from the first two states, travelling marker and active-state recap. Box widths and exits follow the row. At six states, two transfers share one cue to fit the 11 s limit. The current box keeps the accent while a neutral travelling marker traces the transfer. The accent changes boxes at the transfer cue. Inactive states and the exit use a connector outline that remains visible through the dimmed recap. |
+
+Trend retains its 2.2 s opening stroke so the path tracks the cadence of
+the twelve dot reveals. Timeline retains the 1.6 s and 1.8 s playhead moves
+at five events so that the playhead follows the original milestone rhythm.
+These three operations exceed the 1.4 s primitive limit. Their narration cues
+meet the step and scene duration limits.
+
+Reference comparisons ignore rectangular shapes with zero painted area. At
+the authored counts, this lets the first Waterfall and Timeline frames
+compare the same visible parts before their growing shapes appear. The
+States comparison checks the connector outline and active accent explicitly.
 
 Labels use the foundation’s width and height fitting. Required text contains
 1–60 characters and cannot be blank. An omitted source note leaves the footer
@@ -27,9 +38,10 @@ empty. Percentage and waterfall geometry accepts decimal text with an
 ASCII point and digits, a percent suffix for shares, and an explicit
 `+`, `−` or `-` for intermediate waterfall bars. Years use digits with an
 optional minus. Validation retains the original display text and reports
-independent errors by path. The arithmetic and calendar-order rules are
-runtime checks. The event-count relationship and the day placeholder are
-also reflected in JSON Schema.
+independent errors by path. The arithmetic, safe integer bounds and calendar order are checked at
+runtime. JSON Schema mirrors the numeric text formats, positional Waterfall
+signs, state event count and day placeholder. The descriptor declares
+quantity rules separately from the foundation’s source-based rules.
 
 The generated player facade uses the foundation API. Authors supply the
 specification via `spec` or a direct JSON script. Each tag exposes the shared

@@ -86,9 +86,9 @@ export const definition: SceneDefinition<TimelineData> = {
       },
     ],
     parts: [
-      { pattern: 'y{i}', list: 'ticks' },
+      ...['y{i}', 'tick{i}'].map((pattern) => ({ pattern, list: 'ticks' })),
       ...['m{i}', 'k{i}', 'date{i}', 'event{i}'].map((pattern) => ({ pattern, list: 'events' })),
-      ...['ax', 'era', 'era-t', 'ph'].map((pattern) => ({ pattern })),
+      ...['ax', 'era', 'era-t', 'era-leader', 'ph'].map((pattern) => ({ pattern })),
     ],
     schedule: {
       list: 'events',
@@ -118,7 +118,8 @@ export const definition: SceneDefinition<TimelineData> = {
     const x = (year: number) => 50 + (year - first) * (550 / (span + padding));
     const count = years.length;
     const eventXs = years.map(x);
-    const tickXs = labelPositions(ticks.map(x), 76, 596);
+    const tickAnchors = ticks.map(x);
+    const tickXs = labelPositions(tickAnchors, 76, 596);
     const above = labelPositions(
       eventXs.filter((_, index) => index % 2 === 0),
       120,
@@ -129,14 +130,26 @@ export const definition: SceneDefinition<TimelineData> = {
       120,
       578,
     );
-    const eraX = Math.min(524, x(years[count - 2] ?? first));
+    const eraX = x(years[count - 2] ?? first);
+    const shortEra = 600 - eraX < 76;
 
     stage.line({ id: 'ax', d: 'M50 190H600', weight: 1.5, hidden: true });
     const tickIds = data.ticks.map((tick, index) => {
       const id = `y${String(index)}`;
+      const anchor = tickAnchors[index] ?? 50;
+      const labelX = tickXs[index] ?? anchor;
+      if (anchor !== labelX) {
+        const leader = `tick${String(index)}`;
+        stage.line({
+          id: leader,
+          d: `M${String(anchor)} 190L${String(labelX)} 206`,
+          hidden: true,
+        });
+        stage.draw(0.6 + index * 0.1, leader, { duration: 0.4 });
+      }
       stage.text({
         id,
-        x: tickXs[index] ?? 50,
+        x: labelX,
         y: 218,
         text: tick,
         size: 13,
@@ -160,15 +173,22 @@ export const definition: SceneDefinition<TimelineData> = {
     });
     stage.text({
       id: 'era-t',
-      x: eraX + 10,
-      y: 295,
+      x: shortEra ? 600 : eraX + 10,
+      y: shortEra ? 326 : 295,
       text: data.era,
-      width: 585 - eraX,
+      width: shortEra ? 540 : 585 - eraX,
       size: 13,
-      ink: 'on-ink',
-      anchor: 'start',
+      ink: shortEra ? 'ink-muted' : 'on-ink',
+      anchor: shortEra ? 'end' : 'start',
       hidden: true,
     });
+    if (shortEra) {
+      stage.line({
+        id: 'era-leader',
+        d: `M${String((eraX + 600) / 2)} 300L600 310`,
+        hidden: true,
+      });
+    }
 
     data.events.forEach(({ year, label }, index) => {
       const suffix = String(index);
@@ -244,6 +264,7 @@ export const definition: SceneDefinition<TimelineData> = {
         if (item === count - 2) {
           stage.grow(t, 'era', { axis: 'x', duration: 0.8 });
           stage.appear(t + 0.35, 'era-t', { duration: 0.4, rise: 0 });
+          if (shortEra) stage.draw(t + 0.35, 'era-leader', { duration: 0.4 });
         }
       }
       revealed += size;

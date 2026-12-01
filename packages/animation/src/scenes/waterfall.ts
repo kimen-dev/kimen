@@ -1,4 +1,5 @@
 import type { Schedule } from '../contracts/scene-definition.js';
+import { decimalQuantity } from '../contracts/scene-validation.js';
 import type { SceneDefinition } from '../engine/stage.js';
 
 interface WaterfallData {
@@ -82,19 +83,19 @@ export const definition: SceneDefinition<WaterfallData> = {
   },
   build(stage, { bars, note }, schedule) {
     const last = bars.length - 1;
-    let running = 0;
+    let running = 0n;
     const levels = bars.map(({ value }, index) => {
-      const delta = Number(value.replace('−', '-'));
+      const delta = decimalQuantity(value) ?? 0n;
       const total = index === 0 || index === last;
-      const from = total ? 0 : running;
+      const from = total ? 0n : running;
       const to = total ? delta : running + delta;
       running = to;
       return { from, to, total, delta };
     });
-    const high = Math.max(0, ...levels.map(({ to }) => to));
-    const low = Math.min(0, ...levels.map(({ to }) => to));
-    const domain = high - low || 1;
-    const y = (value: number) => 310 - (value - low) * (260 / domain);
+    const high = levels.reduce((max, { to }) => (to > max ? to : max), 0n);
+    const low = levels.reduce((min, { to }) => (to < min ? to : min), 0n);
+    const domain = high - low || 1n;
+    const y = (value: bigint) => 310 - (Number(value - low) / Number(domain)) * 260;
     const width = bars.length < 6 ? 88 : 64;
     const stride = bars.length < 6 ? 108 : 92;
     const left = bars.length < 6 ? (604 - width - last * stride) / 2 : 40;
@@ -105,8 +106,11 @@ export const definition: SceneDefinition<WaterfallData> = {
       if (!level) return;
       const { from, to, total, delta } = level;
       const x = left + i * stride;
-      const top = y(Math.max(from, to));
-      const height = y(Math.min(from, to)) - top;
+      const start = y(from);
+      const end = y(to);
+      const zero = from === to;
+      const height = zero ? 0 : Math.max(2, Math.abs(end - start));
+      const top = total ? (to >= from ? start - height : start) : to >= from ? end : end - height;
       const id = `b${index}`;
       if (height === 0)
         stage.line({ id, d: `M${String(x)} ${String(top)}H${String(x + width)}`, hidden: true });
@@ -118,7 +122,7 @@ export const definition: SceneDefinition<WaterfallData> = {
           width,
           height,
           markRadius: 1,
-          ink: total ? 'mark' : delta > 0 ? 'positive' : 'negative',
+          ink: total ? 'mark' : delta > 0n ? 'positive' : 'negative',
           origin: to > from ? 'bottom' : 'top',
           hidden: true,
         });
@@ -166,7 +170,7 @@ export const definition: SceneDefinition<WaterfallData> = {
       if (i < last) stage.draw(t + (packed ? 0.45 : 0.6), `c${index}`, { duration: 0.28 });
       else stage.highlight(t + 0.8, [id, `v${index}`]);
     });
-    stage.line({ id: 'ax', d: `M30 ${String(y(0))}H600`, weight: 1.25, hidden: true });
+    stage.line({ id: 'ax', d: `M30 ${String(y(0n))}H600`, weight: 1.25, hidden: true });
     stage.draw(0.1, 'ax', { duration: 0.5 });
     if (note)
       stage.text({

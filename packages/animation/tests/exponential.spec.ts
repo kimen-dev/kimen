@@ -33,9 +33,17 @@ it.each([min, card, max])('S30 derives held geometry for %j', (input) => {
     expect(part('nl').textContent).toBe(String(day + 1));
     expect(part('nr').textContent).toBe(String(2 ** day));
     expect(part('day').textContent).toBe(data.day.replace('{n}', String(day)));
-    expect(part(`l${String(day)}`).style.opacity).toBe('1');
-    expect(part(`r${String(2 ** day - 1)}`).style.opacity).toBe('1');
-    if (day < 6) expect(part(`r${String(2 ** day)}`).style.opacity).toBe('0');
+    for (const [prefix, cells, shown, start] of [
+      ['l', 7, day + 1, 92],
+      ['r', 64, 2 ** day, 372],
+    ] as const) {
+      for (let index = 0; index < cells; index++) {
+        const cell = part(`${prefix}${String(index)}`);
+        expect(cell.style.opacity).toBe(index < shown ? '1' : '0');
+        expect(Number(cell.getAttribute('x'))).toBe(start + (index % 8) * 22);
+        expect(Number(cell.getAttribute('y'))).toBe(84 + Math.floor(index / 8) * 22);
+      }
+    }
   }
   expect(part('r63').getAttribute('x')).toBe('526');
   expect(part('r63').getAttribute('y')).toBe('238');

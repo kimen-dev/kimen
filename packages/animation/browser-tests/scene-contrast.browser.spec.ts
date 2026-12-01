@@ -264,7 +264,7 @@ function textBackdrop(text: SVGTextElement, stage: SVGSVGElement): string {
     : null;
   const shape =
     box ??
-    (part === 'era-t'
+    (part === 'era-t' && text.style.fill.includes('--_scene-on-ink')
       ? stage.querySelector('[part="era"]')
       : text.style.fill.includes('--_scene-on-ink') && /^p[0-4]$/u.test(part)
         ? stage.querySelector(`[part="s${part.slice(1)}"]`)
@@ -310,13 +310,16 @@ for (const [id, descriptor] of scenes) {
               for (const mark of svg.querySelectorAll<SVGElement>('path, circle, rect')) {
                 if (
                   mark.closest('defs, marker') ||
-                  (mark.parentElement?.hasAttribute('part') &&
+                  (id !== 'states' &&
+                    mark.parentElement?.hasAttribute('part') &&
                     mark.parentElement.querySelector(':scope > text'))
                 )
                   continue;
                 const ink = getComputedStyle(mark);
                 const alpha = painted(mark, svg);
-                const color = mark.localName === 'path' ? ink.stroke : ink.fill;
+                const boundary = id === 'states' && mark.localName === 'rect';
+                const color = boundary || mark.localName === 'path' ? ink.stroke : ink.fill;
+                if (boundary && alpha > 0) expect(color).not.toBe('none');
                 if (alpha <= 0 || color === 'none') continue;
                 expect(
                   ratio(color, backdrop, alpha),

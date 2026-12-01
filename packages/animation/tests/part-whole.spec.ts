@@ -41,7 +41,22 @@ it.each([min, card, max])('S2 derives held geometry for %j', (input) => {
   );
   expect(widths).toHaveLength(count);
   expect(widths.reduce((sum, width) => sum + width)).toBeCloseTo(520);
-  expect(widths[0]).toBeCloseTo(Number.parseFloat(data.parts[0]?.share ?? '') * 5.2);
+  let start = 60;
+  data.parts.forEach(({ share }, index) => {
+    const suffix = String(index);
+    const segment = part(`s${suffix}`);
+    const width = Number.parseFloat(share) * 5.2;
+    expect(widths[index]).toBeCloseTo(Math.max(2, Math.min(518, width)));
+    expect(Number(segment.getAttribute('x'))).toBeCloseTo(start);
+    expect(segment.getAttribute('transform')).toBe('translate(0 0)');
+    expect(segment.style.opacity).toBe('1');
+    expect(
+      part(`p${suffix}`).children.find(({ localName }) => localName === 'text')?.textContent,
+    ).toBe(share);
+    expect(part(`n${suffix}`).style.opacity).toBe('1');
+    start += widths[index] ?? 0;
+  });
+  expect(start).toBeCloseTo(580);
   expect(part('tot2').style.opacity).toBe('1');
 });
 
@@ -53,4 +68,25 @@ it('S3 rejects independent issues with their data paths', () => {
     ['share-total', 'data.parts'],
     ['caption-count', 'say'],
   ]);
+});
+
+it('S2 keeps a positive share visible below the coordinate resolution', () => {
+  const input = {
+    ...min,
+    data: {
+      ...min.data,
+      parts: [
+        { label: 'Rest', share: '99.99999999999999999%' },
+        { label: 'Trace', share: '0.00000000000000001%' },
+      ],
+    },
+  };
+  expect(validateScene(definition.descriptor, input).ok).toBe(true);
+  const { stage, part } = paintScene(definition, input.data);
+  stage.render(stage.duration);
+  expect(Number(part('s1').getAttribute('width'))).toBeGreaterThanOrEqual(2);
+  expect(
+    Number(part('s0').getAttribute('width')) + Number(part('s1').getAttribute('width')),
+  ).toBeCloseTo(520);
+  expect(part('leader1').style.strokeDashoffset).toBe('0');
 });

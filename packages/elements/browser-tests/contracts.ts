@@ -237,7 +237,7 @@ export function svgTextMeasurement(element: SVGTextElement): TextMeasurement {
   if (root instanceof ShadowRoot && root.host.localName.startsWith('ki-scene-')) {
     const part = element.parentElement?.getAttribute('part');
     const target =
-      part === 'era-t'
+      part === 'era-t' && element.style.fill.includes('--_scene-on-ink')
         ? 'era'
         : root.host.localName === 'ki-scene-part-whole' &&
             part &&

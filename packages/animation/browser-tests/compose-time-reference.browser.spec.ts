@@ -1,5 +1,4 @@
 import { expect, it } from 'vitest';
-import { commands } from 'vitest/browser';
 
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser paint comparator.
 import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
@@ -16,15 +15,7 @@ import { defineCustomElement as defineWaterfall } from '../dist/components/ki-sc
 import { mountScene, stageOf } from './compose-time-fixture.js';
 import { examples } from './fixtures/compose-time.js';
 
-interface Paint {
-  readonly part: string;
-  readonly kind: string;
-  readonly effects: readonly { readonly opacity: number }[];
-  readonly geometry: Readonly<Record<string, string>>;
-  readonly paint: Readonly<Record<string, string>>;
-  readonly transform: readonly (string | number)[];
-  readonly text?: string;
-}
+import { type Paint, visible } from './reference-paint.js';
 
 const references = import.meta.glob<Paint[]>('./fixtures/references/*/*/captured/step-*.json', {
   import: 'default',
@@ -101,17 +92,6 @@ const cases = [
   adapted: readonly string[];
 }[];
 
-function visible(record: Paint): boolean {
-  return (
-    !record.effects.some(({ opacity }) => opacity < 0.05) &&
-    Number(record.paint['stroke-opacity'] ?? 1) >= 0.05 &&
-    !(
-      record.geometry['pathLength'] === '1' &&
-      Number.parseFloat(record.paint['stroke-dashoffset'] ?? '') >= 1
-    )
-  );
-}
-
 function comparable(records: readonly Paint[], part: string): Paint[] {
   return records.filter((record) => record.part === part && visible(record));
 }
@@ -123,13 +103,9 @@ function numericPath(path: string): number[] {
 for (const { id, directory, define, times, parts, renamed, adapted } of cases) {
   it.skipIf(!navigator.userAgent.includes('Chrome/'))(
     `matches the authored ${id} composition at all captured step ends`,
-    async (context) => {
+    async () => {
       const prefix = `./fixtures/references/${id}/${directory}/captured/step-`;
       const captures = Object.entries(references).filter(([path]) => path.startsWith(prefix));
-      if (!captures.length && !(await commands.referenceGateArmed())) {
-        context.skip('Reference capture pending on a browser-capable checkout');
-        return;
-      }
       expect(captures).toHaveLength(times.length);
       const style = document.createElement('style');
       style.textContent = tokens + `ki-scene-${id} { --ki-scene-font-body: "Instrument Sans"; }`;
@@ -172,8 +148,20 @@ for (const { id, directory, define, times, parts, renamed, adapted } of cases) {
                   numericPath(source.geometry['d'] ?? ''),
                 );
               if (source.kind === 'text') expect(target.text, evidence).toBe(source.text);
+              // The era growth completes in its own cue.
               if (id !== 'timeline' || part !== 'era' || index !== 2)
                 expect(target.transform, evidence).toEqual(source.transform);
+              if (id === 'states' && source.kind === 'rect') {
+                // Inactive states use a higher-contrast outline, including the exit.
+                const active = part === `s${String(Math.min(index, 3))}`;
+                const localPart = (renamed as Record<string, string>)[part] ?? part;
+                const shape = stageOf(scene).querySelector<SVGRectElement>(
+                  `[part="${localPart}"] > rect`,
+                );
+                expect(shape?.style.stroke, evidence).toBe(
+                  active ? 'var(--_scene-accent)' : 'var(--_scene-connector)',
+                );
+              }
               if (!adapted.includes(part) && source.kind !== 'text') {
                 const paint = source.kind === 'path' ? 'stroke' : 'fill';
                 expect(target.paint[paint], evidence).toBe(source.paint[paint]);

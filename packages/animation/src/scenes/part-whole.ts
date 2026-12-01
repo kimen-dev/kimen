@@ -1,4 +1,5 @@
 import type { SceneField } from '../contracts/scene-definition.js';
+import { decimalQuantity } from '../contracts/scene-validation.js';
 import type { SceneDefinition } from '../engine/stage.js';
 
 interface PartWholeData {
@@ -61,8 +62,18 @@ export const definition: SceneDefinition<PartWholeData> = {
   },
   build(stage, data) {
     const count = data.parts.length;
-    const widths = data.parts.map(({ share }) => Number.parseFloat(share) * 5.2);
-    const external = widths.some((width) => width < 42);
+    const quantities = data.parts.map(({ share }) => decimalQuantity(share.slice(0, -1)) ?? 0n);
+    const total = quantities.reduce((sum, quantity) => sum + quantity, 0n);
+    const widths = quantities.map((quantity) => (Number(quantity) / Number(total)) * 520);
+    // Keep tiny shares visible and retain the same total length.
+    const widest = widths.indexOf(Math.max(...widths));
+    const visibleWidths = widths.map((width) => Math.max(2, width));
+    const added = visibleWidths.reduce(
+      (sum, width, index) => sum + width - (widths[index] ?? 0),
+      0,
+    );
+    visibleWidths[widest] = (visibleWidths[widest] ?? 0) - added;
+    const external = visibleWidths.some((width) => width < 42);
     const marks: string[] = [];
     const labels: string[] = [];
     const leaders: string[] = [];
@@ -84,7 +95,7 @@ export const definition: SceneDefinition<PartWholeData> = {
       const mark = `s${suffix}`;
       const name = `n${suffix}`;
       const amount = `p${suffix}`;
-      const width = index === count - 1 ? 580 - left : (widths[index] ?? 0);
+      const width = visibleWidths[index] ?? 0;
       const center = left + width / 2;
       const x = external ? 60 + ((index + 0.5) * 520) / count : center;
       const labelWidth = external ? 520 / count - 28 : width - 8;
@@ -92,7 +103,7 @@ export const definition: SceneDefinition<PartWholeData> = {
         id: mark,
         x: left,
         y: 150,
-        width: Math.max(0, width),
+        width,
         height: 60,
         markRadius: 1.5,
         ink: series[index % series.length] ?? series[0],
