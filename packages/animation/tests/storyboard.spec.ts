@@ -1,5 +1,5 @@
 // @spec:275-animation-agent-tools
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
 import { Stage } from '../src/engine/stage.js';
 import { pathMetrics } from '../src/storyboard/path-metrics.js';
@@ -76,4 +76,63 @@ it('S6 fits Stage text in the requested display, mono or default face', () => {
   expect(svg).toMatch(/font-family="'JetBrains Mono', monospace"[^>]*>iii…<\/text>/u);
   expect(svg).toMatch(/font-family="'Newsreader', serif"[^>]*>Heading<\/text>/u);
   expect(svg).toContain('>iiiiiiii</text>');
+});
+
+it('S5 keeps the Process card baselines when the font bounds extend into the line gap', () => {
+  const frame = standaloneSvg(
+    'Code is ready.',
+    {
+      node: 'white',
+      border: 'black',
+      stroke: '1px',
+      'stroke-emphasis': '1px',
+      'ink-muted': 'black',
+      ink: 'black',
+    },
+    storyboardMeasurer('Instrument Sans'),
+  );
+  const svgPrototype = Object.getPrototypeOf(frame.element) as SVGGraphicsElement;
+  const boxes = vi.spyOn(svgPrototype, 'getBBox').mockImplementation(function (this: SVGElement) {
+    const baseline = Number(this.getAttribute('y'));
+    // Reproduce the Firefox bounds: a note starting at 182 and a label
+    // ending at 182.551. These bounds include font extents around the glyphs.
+    const note = this.textContent === 'You write it';
+    const y = baseline - (note ? 14 : 13);
+    const height = note ? 17 : 17.551;
+    return { y, height } as DOMRect;
+  });
+  try {
+    const stage = new Stage(
+      frame.element,
+      {
+        schedule: () => ({ duration: 1, steps: [[0, 'Code is ready.']] }),
+        build(scene) {
+          scene.box({
+            id: 'b0',
+            x: 28,
+            y: 148,
+            width: 124,
+            height: 64,
+            label: 'Code',
+            note: 'You write it',
+          });
+        },
+      },
+      {},
+      {
+        locale: 'en',
+        radiusScale: 1,
+        rise: 8,
+        fontScale: 1,
+        ease: (t) => t,
+        measureText: storyboardMeasurer('Instrument Sans'),
+      },
+    );
+    stage.render(1);
+    const svg = frame.serialize();
+    expect(svg).toMatch(/<text x="90" y="178"[^>]*>Code<\/text>/u);
+    expect(svg).toMatch(/<text x="90" y="196"[^>]*>You write it<\/text>/u);
+  } finally {
+    boxes.mockRestore();
+  }
 });
