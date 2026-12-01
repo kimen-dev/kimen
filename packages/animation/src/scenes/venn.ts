@@ -1,5 +1,5 @@
 import type { SceneField } from '../contracts/scene-definition.js';
-import type { SceneDefinition } from '../engine/stage.js';
+import type { SceneDefinition, WordBounds } from '../engine/stage.js';
 
 interface SetData {
   readonly name: string;
@@ -35,6 +35,22 @@ const set = (id: 'a' | 'b'): SceneField => ({
 
 const radius = 95;
 const cy = 178;
+const leftCenter = 270;
+const rightCenter = 370;
+
+function inCircle(center: number, { x, y, width, height }: WordBounds): boolean {
+  const horizontal = Math.max(Math.abs(x - center), Math.abs(x + width - center));
+  const vertical = Math.max(Math.abs(y - cy), Math.abs(y + height - cy));
+  return Math.hypot(horizontal, vertical) <= radius;
+}
+
+function memberFits(region: 'a' | 'b' | 'i', bounds: WordBounds): boolean {
+  if (region === 'a')
+    return bounds.x + bounds.width <= rightCenter - radius && inCircle(leftCenter, bounds);
+  if (region === 'b') return bounds.x >= leftCenter + radius && inCircle(rightCenter, bounds);
+  return inCircle(leftCenter, bounds) && inCircle(rightCenter, bounds);
+}
+
 const halfLens = Math.sqrt(radius ** 2 - 50 ** 2);
 const circle = (x: number) => `M${String(x - radius)} 178a95 95 0 1 0 190 0a95 95 0 1 0 -190 0`;
 const lens = `M320 ${String(cy - halfLens)}A95 95 0 0 1 320 ${String(cy + halfLens)}A95 95 0 0 1 320 ${String(cy - halfLens)}Z`;
@@ -74,8 +90,8 @@ export const definition: SceneDefinition<VennData> = {
   },
   build(stage, data) {
     stage.shape({ id: 'lens', x: 320, y: cy, d: lens, accent: true, hidden: true });
-    stage.line({ id: 'a-outline', d: circle(270), weight: 2, paint: 'mark', hidden: true });
-    stage.line({ id: 'b-outline', d: circle(370), weight: 2, paint: 'mark', hidden: true });
+    stage.line({ id: 'a-outline', d: circle(leftCenter), weight: 2, paint: 'mark', hidden: true });
+    stage.line({ id: 'b-outline', d: circle(rightCenter), weight: 2, paint: 'mark', hidden: true });
     stage.text({
       id: 'ta',
       x: 232,
@@ -104,16 +120,14 @@ export const definition: SceneDefinition<VennData> = {
         const pitch = items.length === 2 ? (shared ? 24 : 54) : 18;
         const y = (shared ? 182 : 177) + (index - (items.length - 1) / 2) * pitch;
         const size = shared && index > 0 ? 13 : 14;
-        const reach = Math.max(Math.abs(y - size - cy), Math.abs(y + size / 3 - cy));
-        const edge = Math.sqrt(radius ** 2 - reach ** 2);
-        const width = shared ? 2 * edge - 102 : 2 * (edge - 52) - 6;
         stage.text({
           id: part,
           x,
           y,
           text: item,
           size,
-          width,
+          width: 2 * radius,
+          fitWithin: { contains: (bounds) => memberFits(id, bounds), scale: 0.85 },
           weight: shared ? 600 : 500,
           ink: shared ? 'ink' : 'ink-muted',
           hidden: true,
