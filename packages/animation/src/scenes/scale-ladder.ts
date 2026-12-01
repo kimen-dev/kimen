@@ -72,7 +72,6 @@ function drawReference(
       stage.shape({
         ...outline,
         id: `city-${String(index)}`,
-        outline: false,
         fill: 'node-muted',
         d: zoom(
           'M96 72C170 34 300 42 382 62C472 82 560 72 590 140C614 202 560 272 482 300C402 330 302 322 222 302C142 282 62 240 62 170C62 124 74 92 96 72Z',
@@ -207,7 +206,7 @@ export const definition: SceneDefinition<ScaleLadderData> = {
           font: 'display',
           anchor: 'start',
           width: 580,
-          height: 66,
+          height: 50,
           size: 36,
           weight: 500,
           halo: true,
@@ -220,7 +219,7 @@ export const definition: SceneDefinition<ScaleLadderData> = {
           text: label,
           anchor: 'start',
           width: 580,
-          height: 25,
+          height: 18,
           size: 15,
           weight: 500,
           ink: 'ink-muted',

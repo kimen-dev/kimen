@@ -8,6 +8,21 @@ interface AggregateData {
 
 const text = { kind: 'text', required: true, min: 1, max: 60, nonblank: true } as const;
 
+function arithmeticMean(values: readonly number[], magnitude: number): number {
+  // Binary scaling leaves the significands intact and keeps the intermediate sums finite.
+  const count = values.length;
+  const divisor = magnitude > Number.MAX_VALUE / count ? 2 ** Math.ceil(Math.log2(count)) : 1;
+  let sum = 0;
+  let correction = 0;
+  for (const value of [...values].sort((a, b) => a - b)) {
+    const term = value / divisor;
+    const next = sum + term;
+    correction += Math.abs(sum) >= Math.abs(term) ? sum - next + term : term - next + sum;
+    sum = next;
+  }
+  return (sum + correction) * (divisor / count);
+}
+
 export const definition: SceneDefinition<AggregateData> = {
   descriptor: {
     id: 'aggregate',
@@ -44,7 +59,8 @@ export const definition: SceneDefinition<AggregateData> = {
   build(stage, data) {
     const scale = Math.max(1, ...data.values.map(Math.abs));
     const values = data.values.map((value) => value / scale);
-    const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+    const result = arithmeticMean(data.values, scale);
+    const mean = result / scale;
     const min = Math.min(0, ...values);
     const max = Math.max(0, ...values);
     const span = Math.max(264 / 28 / scale, max - min, ((mean - min) * 264) / 200);
@@ -60,7 +76,7 @@ export const definition: SceneDefinition<AggregateData> = {
       width: 68,
       height: 20,
       size: 13,
-      weight: 500,
+      weight: 600,
       ink: 'ink-muted',
       hidden: true,
     });
@@ -98,7 +114,7 @@ export const definition: SceneDefinition<AggregateData> = {
       weight: 500,
       width: 500,
       height: 53,
-      value: mean * scale,
+      value: result,
       significantDigits: 12,
       template: data.result,
       hidden: true,

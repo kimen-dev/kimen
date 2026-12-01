@@ -30,12 +30,14 @@ export async function mountQuantities(
   tag: string,
   spec: QuantitiesInput,
   parent: HTMLElement = document.body,
+  beforeConnect?: (scene: QuantitiesElement) => void,
 ): Promise<QuantitiesElement> {
   const scene = document.createElement(tag) as QuantitiesElement;
   scene.autoplay = false;
   scene.loop = false;
   scene.motion = 'full';
   scene.spec = JSON.stringify(spec);
+  beforeConnect?.(scene);
   parent.append(scene);
   await changed(() => caption(scene) === spec.say[0]);
   return scene;
@@ -78,24 +80,24 @@ export function runQuantitiesBehavior(fixture: BehaviorFixture): void {
   }
 
   it(`${play} plays each step with the corresponding caption`, async () => {
-    const scene = await mount();
-    scene.style.setProperty('--ki-scene-tempo', '0.25');
-    scene.style.setProperty('--ki-scene-hold', '0');
-    const visited = [{ index: 0, say: caption(scene), caption: caption(scene) }];
-    scene.addEventListener('ki-step', (event) => {
-      const detail = (event as CustomEvent<{ index: number; say: string }>).detail;
-      visited.push({ ...detail, caption: caption(scene) });
+    const visited: { index: number; say: string; caption: ReturnType<typeof caption> }[] = [];
+    let completed = 0;
+    const scene = await mountQuantities(tag, example, document.body, (element) => {
+      element.style.setProperty('--ki-scene-tempo', '0.25');
+      element.style.setProperty('--ki-scene-hold', '0');
+      element.addEventListener('ki-step', (event) => {
+        const { index, say } = (event as CustomEvent<{ index: number; say: string }>).detail;
+        visited.push({ index, say, caption: caption(element) });
+      });
+      element.addEventListener('ki-end', () => {
+        completed += 1;
+      });
     });
-    let completed = false;
-    scene.addEventListener(
-      'ki-end',
-      () => {
-        completed = true;
-      },
-      { once: true },
-    );
+    expect(visited).toEqual([{ index: 0, say: example.say[0], caption: example.say[0] }]);
     await userEvent.click(page.getByRole('button', { name: 'Play', exact: true }));
-    await changed(() => completed, 5000);
+    await changed(() => completed > 0, 5000);
+    await scene.pause();
+    expect(completed).toBe(1);
     expect(visited).toEqual(example.say.map((say, index) => ({ index, say, caption: say })));
   });
 
@@ -123,18 +125,18 @@ export function runQuantitiesBehavior(fixture: BehaviorFixture): void {
   it(`${keyboard} ${accessibility} uses Space on Next step and exposes the stage and live narration`, async () => {
     stylesheet(base);
     const scene = await mount();
-    const next = scene.shadowRoot?.querySelector<HTMLButtonElement>(
-      '[part="controls"] button:last-of-type',
-    );
-    const nextButton = page.getByRole('button', { name: 'Next step' });
+    const next = [
+      ...(scene.shadowRoot?.querySelectorAll<HTMLButtonElement>('[part="controls"] button') ?? []),
+    ].find((button) => button.textContent === 'Next step');
     const slider = scene.shadowRoot?.querySelector('input');
     if (!next || !slider) throw new Error('Missing playback controls');
     slider.focus();
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
-    expect(scene.shadowRoot?.activeElement?.textContent).toBe('Next step');
+    expect(scene.shadowRoot?.activeElement).toBe(next);
     await userEvent.keyboard(' ');
-    await expect.element(nextButton).toHaveFocus();
-    expect(getComputedStyle(scene.shadowRoot?.activeElement ?? scene).outlineStyle).toBe('solid');
+    expect(document.activeElement).toBe(scene);
+    expect(scene.shadowRoot?.activeElement).toBe(next);
+    expect(getComputedStyle(next).outlineStyle).toBe('solid');
     await expect.element(page.getByRole('img', { name, exact: true })).toBeVisible();
     expect(scene.shadowRoot?.querySelector('[aria-live="polite"]')?.textContent).toBe(
       example.say[1],

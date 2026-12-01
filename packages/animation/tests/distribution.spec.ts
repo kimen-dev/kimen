@@ -49,3 +49,24 @@ it('S31 rejects all independent field errors', () => {
     ['caption-count', 'say'],
   ]);
 });
+
+it('S30 keeps the leader above the densest supported stack', () => {
+  const samples = [1, ...Array<number>(29).fill(0.9)];
+  const { svg, stage } = createStageSurface(definition, { ...example.data, binCount: 8, samples });
+  stage.render(9);
+  const dots = samples.map((_, index) => svg.find(`d${String(index)}`));
+  const tops = dots.map(
+    (dot) =>
+      Number(dot?.getAttribute('cy')) -
+      Number(dot?.getAttribute('r')) +
+      Number(/translate\([^ ]+ ([^)]+)\)/u.exec(dot?.getAttribute('transform') ?? '')?.[1]),
+  );
+  expect(tops[0]).toBe(Math.min(...tops));
+  const leader = svg
+    .find('co-line')
+    ?.getAttribute('d')
+    ?.match(/^M\d+ ([\d.]+)V([\d.]+)$/u);
+  expect(Number(leader?.[1])).toBeLessThan(Math.min(...tops));
+  expect(Number(leader?.[2])).toBeLessThan(Number(leader?.[1]));
+  expect(Number(svg.find('co')?.children[0]?.getAttribute('y'))).toBeLessThan(Number(leader?.[2]));
+});

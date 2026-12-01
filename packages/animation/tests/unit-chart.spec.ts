@@ -44,3 +44,25 @@ it('S10 rejects all independent field errors', () => {
     ['caption-count', 'say'],
   ]);
 });
+
+it.each([
+  [2, 1],
+  [40, 10],
+  [40, 39],
+])('S9 marks exactly %i units with a visible contour (%i selected)', (total, markedCount) => {
+  const { svg, stage } = createStageSurface(definition, { ...example.data, total, markedCount });
+  const marked = new Set(
+    Array.from({ length: markedCount }, (_, index) => Math.floor((index * total) / markedCount)),
+  );
+  for (const [time, show] of [
+    [2.19, false],
+    [4.39, true],
+    [6.79, false],
+  ] as const) {
+    stage.render(time);
+    for (let index = 0; index < total; index += 1) {
+      const ring = svg.find(`mark-ring-${String(index)}`);
+      expect(ring?.style.strokeDashoffset === '0', String(index)).toBe(show && marked.has(index));
+    }
+  }
+});

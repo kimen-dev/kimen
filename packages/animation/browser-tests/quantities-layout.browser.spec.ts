@@ -60,7 +60,7 @@ const bounded = [
     counts: [2, 30],
     data: (count: number) => ({
       binCount: count === 2 ? 2 : 8,
-      samples: repeat(count, (index) => (index === count - 1 ? 1 : 0)),
+      samples: repeat(count, (index) => (index === 0 ? 1 : count === 2 ? 0 : 0.9)),
       axis: repeat(count === 2 ? 2 : 6, () => label),
       outlier: label,
       note: label,
@@ -75,12 +75,147 @@ const bounded = [
       x: label,
       y: label,
       outlierPoint: { x: 1, y: 0.1 },
-      shift: -0.75,
+      shift: -1,
       outlier: label,
       note: label,
     }),
   },
 ];
+
+function visible(svg: SVGSVGElement, selector: string): SVGGraphicsElement[] {
+  return [...svg.querySelectorAll<SVGGraphicsElement>(selector)].filter((element) => {
+    const owner = element.closest('[part]') ?? element;
+    return (
+      Number(getComputedStyle(owner).opacity) > 0.99 &&
+      getComputedStyle(element).strokeDashoffset !== '1px'
+    );
+  });
+}
+
+function bounds(element: SVGGraphicsElement): DOMRect {
+  return element.getBoundingClientRect();
+}
+
+function noIntersections(elements: readonly SVGGraphicsElement[]): void {
+  for (const [index, a] of elements.entries()) {
+    const first = bounds(a);
+    for (const b of elements.slice(index + 1)) {
+      const second = bounds(b);
+      const x = Math.min(first.right, second.right) - Math.max(first.left, second.left);
+      const y = Math.min(first.bottom, second.bottom) - Math.max(first.top, second.top);
+      expect(
+        Math.min(x, y),
+        `${a.closest('[part]')?.getAttribute('part') ?? a.localName} / ${b.closest('[part]')?.getAttribute('part') ?? b.localName}`,
+      ).toBeLessThanOrEqual(0.5);
+    }
+  }
+}
+
+function expectLayout(id: string, svg: SVGSVGElement, step: number, count: number): void {
+  switch (id) {
+    case 'big-number': {
+      const cards = visible(svg, '[part^="c"] rect');
+      const labels = visible(svg, '[part^="c"] text');
+      const signs = visible(svg, '[part^="x"] text');
+      expect(cards).toHaveLength(step >= 2 ? count : 0);
+      expect(labels).toHaveLength(cards.length);
+      expect(signs).toHaveLength(step >= 2 ? count - 1 : 0);
+      noIntersections([...cards, ...signs]);
+      for (const [index, sign] of signs.entries()) {
+        const left = cards[index];
+        const right = cards[index + 1];
+        if (!left || !right) throw new Error('Expected factors on both sides of each sign');
+        expect(bounds(sign).left).toBeGreaterThan(bounds(left).right);
+        expect(bounds(sign).right).toBeLessThan(bounds(right).left);
+      }
+      break;
+    }
+    case 'unit-chart': {
+      const people = visible(svg, 'g[part^="p"]');
+      const labels = visible(svg, '[part="t1"] text, [part="t2"] text');
+      const rings = visible(svg, 'path[part^="mark-ring-"]');
+      expect(people).toHaveLength(count);
+      expect(people.every((person) => person.querySelectorAll('circle, path').length === 2)).toBe(
+        true,
+      );
+      expect(rings).toHaveLength(step === 1 ? count - 1 : 0);
+      expect(labels).toHaveLength(step >= 2 ? 2 : 0);
+      noIntersections([...people, ...labels]);
+      if (step >= 2) {
+        const middle = bounds(svg).left + bounds(svg).width / 2;
+        expect(people.filter((person) => bounds(person).right < middle)).toHaveLength(count - 1);
+        expect(people.filter((person) => bounds(person).left > middle)).toHaveLength(1);
+      }
+      break;
+    }
+    case 'scale-ladder': {
+      const labels = visible(svg, 'text');
+      expect(labels.map((label) => label.closest('[part]')?.getAttribute('part'))).toEqual([
+        `a${String(step)}`,
+        `b${String(step)}`,
+      ]);
+      noIntersections(labels);
+      const frames = visible(svg, 'path[part^="q"]');
+      expect(frames).toHaveLength(count);
+      const active = frames[step];
+      const cameraZoom = (active?.getCTM()?.a ?? 0) / (svg.getCTM()?.a ?? 1);
+      expect((active?.getBBox().width ?? 0) * cameraZoom).toBeCloseTo(140, 2);
+      break;
+    }
+    case 'aggregate': {
+      const dots = visible(svg, 'circle[part^="d"]');
+      expect(dots).toHaveLength(count);
+      noIntersections(dots);
+      const top = dots.map((dot) => bounds(dot).top);
+      if (step < 3) expect(Math.max(...top) - Math.min(...top)).toBeGreaterThan(0.01);
+      else {
+        for (const y of top) expect(y).toBeCloseTo(top[0] ?? 0, 3);
+      }
+      const deviations = visible(svg, 'rect[part^="r"]').filter((rect) => bounds(rect).height > 0);
+      expect(deviations).toHaveLength(step === 2 ? count : 0);
+      expect(visible(svg, '[part="ml"] text')).toHaveLength(step > 0 ? 1 : 0);
+      expect(visible(svg, '[part="big"] text')).toHaveLength(step === 4 ? 1 : 0);
+      break;
+    }
+    case 'distribution': {
+      const dots = visible(svg, 'circle[part^="d"]');
+      const ticks = visible(svg, '[part^="tk"] text');
+      expect(dots).toHaveLength(count);
+      expect(ticks).toHaveLength(step === 0 ? 0 : count === 2 ? 2 : 6);
+      noIntersections(dots);
+      noIntersections(ticks);
+      const horizontal = new Set(dots.map((dot) => Math.round(bounds(dot).left)));
+      expect(horizontal.size).toBe(step === 0 ? count : count === 2 ? 2 : 1);
+      if (step === 3) {
+        const leader = visible(svg, '[part="co-line"]')[0];
+        const callout = visible(svg, '[part="co"] text')[0];
+        if (!leader || !callout) throw new Error('Expected a leader and callout');
+        expect(bounds(leader).bottom).toBeLessThan(Math.min(...dots.map((dot) => bounds(dot).top)));
+        noIntersections([...dots, callout]);
+      }
+      break;
+    }
+    case 'relationship': {
+      const dots = visible(svg, 'circle[part^="p"], circle[part="o"]');
+      const axes = visible(svg, 'path[part="ax"]')[0];
+      if (!axes) throw new Error('Missing axes');
+      expect(dots).toHaveLength(count + 1);
+      noIntersections(dots);
+      const plot = bounds(axes);
+      for (const dot of dots) {
+        const point = bounds(dot);
+        expect(point.left).toBeGreaterThanOrEqual(plot.left - 0.1);
+        expect(point.right).toBeLessThanOrEqual(plot.right + 0.1);
+        expect(point.top).toBeGreaterThanOrEqual(plot.top - 0.1);
+        expect(point.bottom).toBeLessThanOrEqual(plot.bottom + 0.1);
+      }
+      expect(visible(svg, '[part="lx"] text, [part="ly"] text')).toHaveLength(2);
+      expect(visible(svg, '[part="tr"]')).toHaveLength(step > 0 ? 1 : 0);
+      expect(visible(svg, '[part="co"] text')).toHaveLength(step === 3 ? 1 : 0);
+      break;
+    }
+  }
+}
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -116,6 +251,7 @@ for (const { scenario, id, counts, data } of bounded) {
       const svg = stageSvg(scene);
       const bounds = svg.getBoundingClientRect();
       expect(caption(scene)).toBe(words[index]);
+      expectLayout(id, svg, index, count);
       const text = [...svg.querySelectorAll('text')].filter(
         (node) => Number(getComputedStyle(node.closest('[part]') ?? node).opacity) > 0.99,
       );

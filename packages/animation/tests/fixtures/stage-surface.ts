@@ -11,6 +11,7 @@ class SvgNode {
     fill: '',
     stroke: '',
     strokeOpacity: '',
+    strokeDashoffset: '',
     setProperty: () => undefined,
   };
   readonly isConnected = false;

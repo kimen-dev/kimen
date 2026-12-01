@@ -25,27 +25,126 @@ const captured = import.meta.glob<readonly RecordOfPaint[]>(
   { import: 'default', eager: true },
 );
 
-const isRendered = (record: RecordOfPaint) =>
-  record.effects.every(({ opacity }) => opacity > 0) &&
-  record.paint['stroke-opacity'] !== '0' &&
-  Number.parseFloat(record.paint['stroke-dashoffset'] ?? '0') !== 1 &&
-  record.geometry['height'] !== '0';
+const opacity = (record: RecordOfPaint) =>
+  record.effects.reduce((value, effect) => value * effect.opacity, 1);
 
-const colorKeys = ['fill', 'stroke'] as const;
+function isPainted(record: RecordOfPaint): boolean {
+  return (
+    opacity(record) > 0 &&
+    record.paint['stroke-opacity'] !== '0' &&
+    Number.parseFloat(record.paint['stroke-dashoffset'] ?? '0') !== 1 &&
+    record.geometry['height'] !== '0' &&
+    // The card collapses deviations with a scale. Production animates the height.
+    !(record.kind === 'rect' && record.transform[3] === 0)
+  );
+}
 
-function sharedPaint(scene: string, part: string, kind: string): readonly string[] {
-  // The documented connector floor, accessible dimming and surface halo use
-  // production token roles. The stage text comparison still covers position and content.
-  if (
-    part === 'mean' ||
-    part === 'tr' ||
-    part === 'note' ||
-    part === 'ly' ||
-    (part.startsWith('q') && scene === 'scale-ladder')
-  )
-    return kind === 'text' ? [] : ['fill'];
-  if (kind === 'text') return ['fill', 'font-family', 'font-size', 'font-weight', 'text-anchor'];
-  return colorKeys;
+function referenceParts(scene: string, records: readonly RecordOfPaint[]): RecordOfPaint[] {
+  const aliases: Record<string, string> = {
+    city: 'city-4',
+    river: 'river-4',
+    pitch: 'pitch-2',
+    pl: 'pitch-lines-2',
+    house: 'house-1',
+    me: 'me-0',
+  };
+  const blocks = Array.from({ length: 25 }, (_, index) => index).filter((index) => index !== 12);
+  return records.filter(isPainted).map((record) => {
+    let part = record.part === 'co-l' ? 'co-line' : record.part;
+    if (scene === 'scale-ladder') {
+      if (part === 'cam') {
+        const index = blocks.shift();
+        if (index === undefined) throw new Error('Unexpected artwork in the camera layer');
+        part = `block-3-${String(Math.floor(index / 5))}-${String(index % 5)}`;
+      } else {
+        part = aliases[part] ?? part;
+      }
+    }
+    return { ...record, part };
+  });
+}
+
+const numberPattern = /-?(?:\d*\.\d+|\d+)(?:e[+-]?\d+)?/giu;
+
+function compareGeometry(
+  scene: string,
+  actual: RecordOfPaint,
+  expected: RecordOfPaint,
+  label: string,
+) {
+  const { part } = expected;
+  for (const [key, value] of Object.entries(expected.geometry)) {
+    if (key === 'pathLength' || (scene === 'aggregate' && key === 'rx')) continue;
+    const received = actual.geometry[key];
+    if (scene === 'relationship') {
+      // The card example's lowest shifted dot would cross the axis. The plot is translated up by 9.
+      if ((key === 'cy' && actual.kind === 'circle') || (key === 'y' && part === 'co')) {
+        expect(Number(received), label).toBeCloseTo(Number(value) - 9, 3);
+        continue;
+      }
+      if (part === 'co-line' && key === 'd') {
+        expect(received, label).toBe('M 312 141 H 342');
+        continue;
+      }
+      if (part === 'tr' && key === 'd') continue; // Fitted from the points, covered by S37.
+    }
+    if (scene === 'scale-ladder' && key === 'd') {
+      if (received === undefined) throw new Error(`${label} is missing its path`);
+      expect(received.replace(numberPattern, '#'), label).toBe(value.replace(numberPattern, '#'));
+      const coordinates = [...received.matchAll(numberPattern)].map(([coordinate]) =>
+        Number(coordinate),
+      );
+      const reference = [...value.matchAll(numberPattern)].map(([coordinate]) =>
+        Number(coordinate),
+      );
+      expect(coordinates).toHaveLength(reference.length);
+      for (const [index, coordinate] of coordinates.entries()) {
+        // Chromium rounds the largest camera-local path coordinates to six significant digits.
+        const target = reference[index] ?? 0;
+        expect(Math.abs(coordinate - target), label).toBeLessThanOrEqual(
+          Math.max(0.001, Math.abs(target) * 0.000002),
+        );
+      }
+      continue;
+    }
+    expect(received, `${label} ${key}`).toBe(value);
+  }
+  expect(actual.transform, label).toHaveLength(expected.transform.length);
+  for (const [index, coordinate] of actual.transform.entries())
+    expect(coordinate, label).toBeCloseTo(expected.transform[index] ?? 0, 3);
+}
+
+function comparePaint(
+  scene: string,
+  actual: RecordOfPaint,
+  expected: RecordOfPaint,
+  index: number,
+  label: string,
+) {
+  const { part, kind } = expected;
+  const keys =
+    kind === 'text'
+      ? ['fill', 'font-family', 'font-size', 'font-weight', 'text-anchor']
+      : ['fill', 'stroke'];
+  for (const key of keys) {
+    // The scene spec records each contrast-driven change of paint role.
+    if (key === 'fill' && part === 'note') continue;
+    if (
+      key === 'stroke' &&
+      ((part === 'mean' && index < 4) ||
+        part === 'tr' ||
+        (scene === 'scale-ladder' &&
+          (part === 'city-4' || (/^q\d$/u.test(part) && part !== `q${String(index)}`))))
+    )
+      continue;
+    expect(actual.paint[key], `${label} ${key}`).toBe(expected.paint[key]);
+  }
+  if (scene === 'distribution' && index === 2 && /^d\d+$/u.test(part) && opacity(expected) < 1) {
+    expect(opacity(actual), label).toBeGreaterThan(opacity(expected));
+    expect(opacity(actual), label).toBeLessThan(1);
+  } else {
+    expect(opacity(actual), label).toBeCloseTo(opacity(expected), 2);
+  }
 }
 
 for (const { id, define, input, profile } of examples) {
@@ -71,52 +170,37 @@ for (const { id, define, input, profile } of examples) {
       try {
         for (const [index, time] of profile.times.entries()) {
           await scene.seek(time);
-          const records = scenePaintRecords(stageSvg(scene)) as readonly RecordOfPaint[];
+          const records = (scenePaintRecords(stageSvg(scene)) as readonly RecordOfPaint[]).filter(
+            isPainted,
+          );
+          const rings = records.filter(({ part }) => part.startsWith('mark-ring-'));
+          if (id === 'unit-chart') {
+            expect(rings.map(({ part }) => part)).toEqual(
+              index === 1
+                ? Array.from(
+                    { length: input.data.markedCount },
+                    (_, index) => `mark-ring-${String(index * 4)}`,
+                  )
+                : [],
+            );
+          }
+          const painted = records.filter((record) => !rings.includes(record));
           const key = `${prefix}${String(index).padStart(2, '0')}.json`;
           const expected = captured[key];
           if (!expected) throw new Error(`Missing reference frame ${key}`);
-          for (const entry of expected.filter(
-            (record) => profile.requiredParts.includes(record.part) && isRendered(record),
-          )) {
-            const part = entry.part === 'co-l' ? 'co-line' : entry.part;
-            const comparable =
-              id === 'scale-ladder'
-                ? ({
-                    city: 'city-4',
-                    pitch: 'pitch-2',
-                    house: 'house-1',
-                    me: 'me-0',
-                  }[part] ?? part)
-                : part;
-            const label = `${id} step ${String(index + 1)} ${part} ${entry.kind}`;
-            const actual = records.find(
-              (record) => record.part === comparable && record.kind === entry.kind,
-            );
-            expect(actual, label).toBeDefined();
-            if (!actual) continue;
-            expect(isRendered(actual), label).toBe(true);
-            expect(actual.text, label).toBe(entry.text);
-            for (const [i, coordinate] of actual.transform.entries())
-              expect(coordinate, label).toBeCloseTo(entry.transform[i] ?? 0, 3);
-
-            // The trend is computed from paired data. The card traced an authored line.
-            // Fixed-stroke ruler paths use the same corner progression as the original.
-            if (part !== 'tr') {
-              for (const [name, value] of Object.entries(entry.geometry)) {
-                if (name === 'pathLength' || (id === 'aggregate' && name === 'rx')) continue;
-                expect(actual.geometry[name], `${label} ${name}`).toBe(value);
-              }
-            }
-            for (const paint of sharedPaint(id, part, entry.kind))
-              expect(actual.paint[paint], `${label} ${paint}`).toBe(entry.paint[paint]);
-            if (id !== 'distribution' || index !== 2)
-              expect(
-                actual.effects.reduce((value, effect) => value * effect.opacity, 1),
-                label,
-              ).toBeCloseTo(
-                entry.effects.reduce((value, effect) => value * effect.opacity, 1),
-                2,
-              );
+          const reference = referenceParts(id, expected);
+          const label = `${id} step ${String(index + 1)}`;
+          expect(
+            painted.map(({ part, kind }) => [part, kind]),
+            label,
+          ).toEqual(reference.map(({ part, kind }) => [part, kind]));
+          for (const [position, entry] of reference.entries()) {
+            const actual = painted[position];
+            if (!actual) throw new Error(`${label} is missing ${entry.part}`);
+            const mark = `${label} ${entry.part} ${entry.kind}`;
+            expect(actual.text, mark).toBe(entry.text);
+            compareGeometry(id, actual, entry, mark);
+            comparePaint(id, actual, entry, index, mark);
           }
         }
       } finally {

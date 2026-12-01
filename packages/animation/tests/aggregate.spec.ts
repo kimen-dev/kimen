@@ -51,3 +51,32 @@ it('S24 rejects all independent field errors', () => {
     ['caption-count', 'say'],
   ]);
 });
+
+it.each([
+  [1e16, 1, -1e16],
+  [1, -1e16, 1e16],
+  [-1e16, 1e16, 1],
+])('S23 retains the small term in %j, %j, %j', (...values) => {
+  const { stage, svg } = createStageSurface(definition, { ...example.data, values });
+  stage.render(9.6);
+  expect(svg.find('big')?.textContent).toBe('Mean = 0.333333333333');
+});
+
+it('S23 computes a finite mean when the unscaled sum overflows', () => {
+  const { stage, svg } = createStageSurface(definition, {
+    ...example.data,
+    values: [Number.MAX_VALUE, Number.MAX_VALUE],
+  });
+  stage.render(9.6);
+  expect(svg.find('big')?.textContent).toMatch(/^Mean = 1\.79769313486.*308$/u);
+});
+
+it('S23 preserves a small mean when the cancellation also needs overflow protection', () => {
+  const max = Number.MAX_VALUE;
+  const { stage, svg } = createStageSurface(definition, {
+    ...example.data,
+    values: [max, max, 1, -max, -max],
+  });
+  stage.render(9.6);
+  expect(svg.find('big')?.textContent).toBe('Mean = 0.2');
+});

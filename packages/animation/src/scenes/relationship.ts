@@ -19,7 +19,7 @@ const text = { kind: 'text', min: 1, max: 60, nonblank: true } as const;
 const position = { kind: 'number', min: 0, max: 1, required: true } as const;
 const point = { kind: 'object', fields: { x: position, y: position } } as const;
 
-function trend(points: readonly Point[]): readonly [Point, Point] {
+function trend(points: readonly Point[], floor: number, ceiling: number): readonly [Point, Point] {
   const x = points.reduce((sum, point) => sum + point.x, 0) / points.length;
   const y = points.reduce((sum, point) => sum + point.y, 0) / points.length;
   const variance = points.reduce((sum, point) => sum + (point.x - x) ** 2, 0);
@@ -27,16 +27,21 @@ function trend(points: readonly Point[]): readonly [Point, Point] {
   const high = Math.max(...points.map((point) => point.y));
   if (variance < 1e-12) {
     return [
-      { x, y: Math.min(0.98, low) },
-      { x, y: Math.min(1, Math.max(high, low + 0.02)) },
+      { x, y: Math.max(floor, Math.min(ceiling - 0.02, low)) },
+      { x, y: Math.min(ceiling, Math.max(high, floor + 0.02, low + 0.02)) },
     ];
   }
   const covariance = points.reduce((sum, point) => sum + (point.x - x) * (point.y - y), 0);
   const slope = covariance / variance;
   const from = Math.max(0, Math.min(...points.map((point) => point.x)) - 15 / 480);
   const to = Math.min(1, Math.max(...points.map((point) => point.x)) + 30 / 480);
-  const estimate = (at: number) => ({ x: at, y: Math.max(0, Math.min(1, y + slope * (at - x))) });
-  return [estimate(from), estimate(to)];
+  const lower = slope === 0 ? -Infinity : x + (floor - y) / slope;
+  const upper = slope === 0 ? Infinity : x + (ceiling - y) / slope;
+  const estimate = (at: number) => ({ x: at, y: y + slope * (at - x) });
+  return [
+    estimate(Math.max(from, Math.min(lower, upper))),
+    estimate(Math.min(to, Math.max(lower, upper))),
+  ];
 }
 
 export const definition: SceneDefinition<RelationshipData> = {
@@ -80,15 +85,21 @@ export const definition: SceneDefinition<RelationshipData> = {
     },
   },
   build(stage, data) {
-    const [start, end] = trend(data.points);
     const observations = [...data.points, data.outlierPoint];
-    const heights = [...observations, start, end].map(({ y }) => y);
-    const min = Math.min(-34 / 220, Math.min(...heights) + Math.min(0, data.shift));
-    const max = Math.max(232 / 220, Math.max(...heights) + Math.max(0, data.shift));
-    const scale = 266 / (max - min);
+    const heights = observations.map(({ y }) => y);
+    const min = Math.min(...heights) + Math.min(0, data.shift);
+    const max = Math.max(...heights) + Math.max(0, data.shift);
+    // Keep an entire radius inside the plot at both ends of the shift.
+    const scale = Math.min(220, 250 / (max - min));
+    const origin = Math.min(293 + min * scale, Math.max(43 + max * scale, 280));
     const xAt = (value: number) => 90 + value * 480;
-    const yAt = (value: number) => 314 - (value - min) * scale;
+    const yAt = (value: number) => origin - value * scale;
     const travel = -data.shift * scale;
+    const [start, end] = trend(
+      data.points,
+      Math.max(0, (origin + Math.max(0, travel) - 299) / scale),
+      Math.min(1, (origin + Math.min(0, travel) - 37) / scale),
+    );
     stage.line({ id: 'ax', d: 'M70 36V300H604', weight: 1.25, hidden: true });
     stage.text({
       id: 'lx',
@@ -142,7 +153,7 @@ export const definition: SceneDefinition<RelationshipData> = {
         width: direction === 1 ? 632 - labelX : labelX - 8,
         height: 24,
         size: 15,
-        weight: 500,
+        weight: 600,
         anchor,
         ink: 'ink-muted',
         halo: true,
@@ -160,7 +171,7 @@ export const definition: SceneDefinition<RelationshipData> = {
         width: 450,
         height: 18,
         size: 12,
-        weight: 500,
+        weight: 450,
         ink: 'ink-muted',
       });
     }

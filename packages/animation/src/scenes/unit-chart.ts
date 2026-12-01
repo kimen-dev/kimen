@@ -66,6 +66,7 @@ export const definition: SceneDefinition<UnitChartData> = {
     const columns = Math.min(10, Math.ceil(Math.sqrt(2.5 * total)));
     const ids: string[] = [];
     const selected: string[] = [];
+    const rings: string[] = [];
     const left: [string, number, number][] = [];
     const right: [string, number, number][] = [];
     const markedRows = Math.ceil(markedCount / 5);
@@ -81,6 +82,15 @@ export const definition: SceneDefinition<UnitChartData> = {
       if (markedIndices.has(index)) {
         const [toX, toY] = gridPoint(left.length, markedCount, 5, 152, markedMiddle);
         selected.push(id);
+        const ring = `mark-ring-${String(index)}`;
+        const head = y - 10;
+        stage.line({
+          id: ring,
+          d: `M${String(x - 7.25)} ${String(head)}a7.25 7.25 0 1 0 14.5 0a7.25 7.25 0 1 0 -14.5 0`,
+          weight: 1.25,
+          hidden: true,
+        });
+        rings.push(ring);
         left.push([id, toX - x, toY - y]);
       } else {
         const [toX, toY] = gridPoint(right.length, total - markedCount, 6, 443, 162);
@@ -95,7 +105,7 @@ export const definition: SceneDefinition<UnitChartData> = {
       width: 246,
       height: 26,
       size: 22,
-      weight: 500,
+      weight: 600,
       hidden: true,
     });
     stage.text({
@@ -106,14 +116,15 @@ export const definition: SceneDefinition<UnitChartData> = {
       width: 280,
       height: 32,
       size: 22,
-      weight: 500,
+      weight: 600,
       ink: 'ink-muted',
       hidden: true,
     });
     stage.appear(0.2, ids, { stagger: Math.min(0.1, 0.975 / (total - 1)), rise: 6 });
-    stage.highlight(2.3, selected, {
-      stagger: Math.min(0.07, 1.65 / Math.max(1, markedCount - 1)),
-    });
+    const stagger = Math.min(0.07, 1.65 / Math.max(1, markedCount - 1));
+    stage.highlight(2.3, selected, { stagger });
+    stage.draw(2.3, rings, { stagger, duration: 0.4 });
+    stage.undraw(4.4, rings, { duration: 0.1 });
     stage.moveEach(4.5, [...left, ...right], { stagger: 0.015, duration: 0.9 });
     stage.highlight(5.6, 't1', { duration: 0.4 });
     stage.appear(5.6, ['t1', 't2'], { stagger: 0.2 });

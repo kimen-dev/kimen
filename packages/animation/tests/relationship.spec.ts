@@ -57,3 +57,56 @@ it('S38 rejects all independent field errors', () => {
     ['caption-count', 'say'],
   ]);
 });
+
+it.each([-1, 1])('S37 contains every dot before and after shift %i', (shift) => {
+  const { svg, stage } = createStageSurface(definition, {
+    ...example.data,
+    points: [
+      { x: 0, y: 1 },
+      { x: 1, y: 0 },
+    ],
+    outlierPoint: { x: 0.5, y: 0 },
+    shift,
+  });
+  for (const time of [2.59, 9.2]) {
+    stage.render(time);
+    for (const id of ['p0', 'p1', 'o']) {
+      const dot = svg.find(id);
+      const move = /translate\(0 ([^)]+)\)/u.exec(dot?.getAttribute('transform') ?? '');
+      const y = Number(dot?.getAttribute('cy')) + Number(move?.[1] ?? 0);
+      const r = Number(dot?.getAttribute('r'));
+      expect(y - r, id).toBeGreaterThanOrEqual(36 - 1e-8);
+      expect(y + r, id).toBeLessThanOrEqual(300 + 1e-8);
+    }
+  }
+});
+
+it.each([
+  [0, 1],
+  [1, 0],
+])('S37 clips a steep trend through both observations %j', (first, last) => {
+  const { svg, stage } = createStageSurface(definition, {
+    ...example.data,
+    points: [
+      { x: 0.4, y: first },
+      { x: 0.6, y: last },
+    ],
+    shift: 0,
+  });
+  stage.render(4.59);
+  const [x0, y0, x1, y1] =
+    svg
+      .find('tr')
+      ?.getAttribute('d')
+      ?.match(/[\d.]+/gu)
+      ?.map(Number) ?? [];
+  if (x0 === undefined || y0 === undefined || x1 === undefined || y1 === undefined) {
+    throw new Error('Expected two trend endpoints');
+  }
+  for (const id of ['p0', 'p1']) {
+    const point = svg.find(id);
+    const x = Number(point?.getAttribute('cx'));
+    const y = Number(point?.getAttribute('cy'));
+    expect(y0 + ((y1 - y0) * (x - x0)) / (x1 - x0), id).toBeCloseTo(y);
+  }
+});

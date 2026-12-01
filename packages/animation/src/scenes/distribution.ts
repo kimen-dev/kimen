@@ -102,8 +102,8 @@ export const definition: SceneDefinition<DistributionData> = {
     });
     bins.forEach((bin, index) => {
       const id = `d${String(index)}`;
-      const level = used[bin] ?? 0;
-      used[bin] = level + 1;
+      const level = index === outlierIndex ? (counts[bin] ?? 1) - 1 : (used[bin] ?? 0);
+      if (index !== outlierIndex) used[bin] = level + 1;
       const x = 60 + index * 17.8;
       const y = 40 + ((index * 37) % 5) * 9;
       const targetX = left + (bin + 0.5) * binWidth;
@@ -118,21 +118,20 @@ export const definition: SceneDefinition<DistributionData> = {
       }
     });
     if (outlier !== undefined) {
-      const above = outY >= 82;
-      const end = outY + (above ? -37 : 37);
+      const end = Math.max(40, outY - 37);
       stage.callout({
         id: 'co',
         x: outX,
-        y: end + (above ? -8 : 18),
+        y: end - 8,
         text: outlier,
         width: Math.min(288, 2 * Math.min(outX - 6, 634 - outX)),
         height: 20,
         size: 15,
-        weight: 500,
+        weight: 600,
         ink: 'ink-muted',
         halo: true,
         arrow: false,
-        d: `M${String(outX)} ${String(outY + (above ? -11 : 11))}V${String(end)}`,
+        d: `M${String(outX)} ${String(outY - 11)}V${String(end)}`,
       });
     }
     if (note !== undefined) {
@@ -145,7 +144,7 @@ export const definition: SceneDefinition<DistributionData> = {
         width: 450,
         height: 18,
         size: 12,
-        weight: 500,
+        weight: 450,
         ink: 'ink-muted',
       });
     }

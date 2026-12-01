@@ -107,30 +107,30 @@ export const definition: SceneDefinition<BigNumberData> = {
     });
     const spacing = Math.min(124, 580 / data.factors.length);
     const width = Math.min(92, spacing - 32);
-    const parts: string[] = [];
+    const center = (index: number) => 320 + (index - (data.factors.length - 1) / 2) * spacing;
     data.factors.forEach((label, index) => {
-      const x = 320 + (index - (data.factors.length - 1) / 2) * spacing;
-      const factor = `c${String(index)}`;
-      stage.box({ id: factor, x: x - width / 2, y: 260, width, height: 38, label, hidden: true });
-      parts.push(factor);
-      const operator = data.operators[index];
-      if (operator !== undefined) {
-        const id = `x${String(index)}`;
-        stage.text({
-          id,
-          x: x + spacing / 2,
-          y: 285,
-          text: operator,
-          size: 20,
-          weight: 500,
-          width: spacing - width - 4,
-          height: 25,
-          ink: 'ink-muted',
-          hidden: true,
-        });
-        parts.push(id);
-      }
+      const x = center(index) - width / 2;
+      stage.box({ id: `c${String(index)}`, x, y: 260, width, height: 38, label, hidden: true });
     });
+    data.operators.forEach((operator, index) => {
+      stage.text({
+        id: `x${String(index)}`,
+        x: center(index) + spacing / 2,
+        y: 285,
+        text: operator,
+        size: 20,
+        weight: 500,
+        width: spacing - width - 4,
+        height: 25,
+        ink: 'ink-muted',
+        hidden: true,
+      });
+    });
+    const parts = data.factors.flatMap((_, index) =>
+      index < data.operators.length
+        ? [`c${String(index)}`, `x${String(index)}`]
+        : [`c${String(index)}`],
+    );
     stage.appear(0.2, 'q');
     stage.count(1.7, 'n', data.value, { duration: 1.8 });
     stage.appear(2.6, 'u');
