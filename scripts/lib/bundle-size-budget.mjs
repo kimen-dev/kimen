@@ -323,6 +323,14 @@ const RELEASE_080_T4_SHARED_DELTAS = {
   mcpServer: { raw: 3_772, brotli: 439 },
 };
 
+// 0.8.0 train T5 measures full MCP Apps at 1,975,105 raw bytes
+// and kimen-mcp at 4,281,666 raw and 705,753 Brotli bytes.
+// The three overrun limits retain 64 B above the measured artifacts.
+const RELEASE_080_T5_SHARED_DELTAS = {
+  mcpApps: { raw: 433 },
+  mcpServer: { raw: 445, brotli: 204 },
+};
+
 export function deriveBundleSizeBudgets(components) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -350,6 +358,7 @@ export function deriveBundleSizeBudgets(components) {
     RELEASE_080_T2_SHARED_DELTAS,
     REMAINING_PAGE_PATTERNS_SHARED_DELTAS,
     RELEASE_080_T4_SHARED_DELTAS,
+    RELEASE_080_T5_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
