@@ -13,6 +13,8 @@ import { chartFields, chartSlot, dashboardMetric, plot, trendingStat } from './m
 import { header, intent, part, unknownSource } from './page-parts.js';
 import { column, projectRecords, records } from './records.js';
 
+// The table reserves id for row identity. Authored column keys start with a letter.
+const tableKey = (key: string) => (key === 'id' ? '_id' : key);
 const periodKey = z.string().check(z.regex(/^[a-z0-9][a-z0-9_-]{0,31}$/u));
 
 const schema = z.strictObject({
@@ -165,9 +167,18 @@ export const dashboardBlock = /* @__PURE__ */ defineBlock(schema, (data, context
           'table',
           node('ki-data-table', [], {
             caption: data.table.title,
-            columns: JSON.stringify(data.table.columns.map((item) => ({ ...item, type: 'text' }))),
+            columns: JSON.stringify(
+              data.table.columns.map(({ key, label }) => ({
+                key: tableKey(key),
+                label,
+                type: 'text',
+              })),
+            ),
             rows: JSON.stringify(
-              rows.map((row) => ({ ...Object.fromEntries(row.cells), id: row.id })),
+              rows.map(({ id, cells }) => ({
+                ...Object.fromEntries([...cells].map(([key, value]) => [tableKey(key), value])),
+                id,
+              })),
             ),
             density: 'compact',
             'page-size': 5,

@@ -148,7 +148,6 @@ const css = `
 
 [data-ki-block-layout="metrics"],
 [data-ki-block-layout="plots"],
-[data-ki-block-layout="welcome-embedded"],
 [data-ki-block-layout="workspace-fixed"],
 [data-ki-block-layout="onboarding-grid"],
 [data-ki-block-layout="form-section"] {
@@ -168,12 +167,8 @@ const css = `
 [data-ki-block-layout="workspace-fixed"] {
   grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
 }
-[data-ki-block-layout="onboarding-grid"],
-[data-ki-block-layout="welcome-embedded"] {
+[data-ki-block-layout="onboarding-grid"] {
   grid-template-columns: minmax(0, 1fr) var(--ki-size-surface-compact-list);
-}
-[data-ki-block-layout="welcome-embedded"] {
-  grid-template-columns: var(--ki-size-surface-compact-list) minmax(0, 1fr);
 }
 [data-ki-block-layout="form-section"] {
   grid-template-columns: minmax(0, 1fr) minmax(0, var(--ki-size-surface-sm));
@@ -262,6 +257,7 @@ const css = `
   padding-inline: var(--ki-space-md);
   color: var(--ki-text-med-em);
 }
+[data-ki-block-layout^="step-"]:focus-visible,
 [data-ki-block-layout="record-detail"] > :is(h2,h3):focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
@@ -301,7 +297,6 @@ const css = `
   }
   [data-ki-block-layout="plots"],
   [data-ki-block-layout="workspace-fixed"],
-  [data-ki-block-layout="welcome-embedded"],
   [data-ki-block-layout="form-section"],
   [data-ki-block-layout="onboarding-grid"] {
     grid-template-columns: minmax(0, 1fr);

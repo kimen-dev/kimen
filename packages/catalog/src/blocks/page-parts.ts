@@ -40,18 +40,22 @@ export function hostRows(
   name: string,
   max: number,
 ): readonly Readonly<Record<string, unknown>>[] | undefined {
-  let rows: unknown;
   try {
-    rows = context.resolveSource?.(name);
+    const rows = context.resolveSource?.(name);
+    if (!Array.isArray(rows)) return undefined;
+    const length: unknown = Object.getOwnPropertyDescriptor(rows, 'length')?.value;
+    if (typeof length !== 'number' || !Number.isInteger(length) || length < 0 || length > max)
+      return undefined;
+    const snapshot: Readonly<Record<string, unknown>>[] = [];
+    for (let index = 0; index < length; index += 1) {
+      const row: unknown = Object.getOwnPropertyDescriptor(rows, String(index))?.value;
+      if (row === null || typeof row !== 'object' || Array.isArray(row)) return undefined;
+      snapshot.push(row as Readonly<Record<string, unknown>>);
+    }
+    return snapshot;
   } catch {
     return undefined;
   }
-  if (!Array.isArray(rows) || rows.length > max) return undefined;
-  return rows.every(
-    (row: unknown) => row !== null && typeof row === 'object' && !Array.isArray(row),
-  )
-    ? (rows as readonly Readonly<Record<string, unknown>>[])
-    : undefined;
 }
 
 export function cellAt(row: Readonly<Record<string, unknown>>, field: string): unknown {

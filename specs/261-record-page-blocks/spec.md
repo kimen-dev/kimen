@@ -6,6 +6,8 @@ Create Record uses Page Header and Breadcrumb, Form with Input, Textarea, Select
 
 Create Record accepts closed field definitions in place of schema references. Ancestor breadcrumbs can be text on standalone surfaces. Create and Save draft use guarded collection and report validated values under `field-<key>`. List Detail projects named columns from host rows or inline rows. The host owns filtering and routing. List Detail uses Filter Bar search and filter menus in place of standalone input and filter chips. The list and detail remain visible together on wide surfaces.
 
+Choice values can start with a digit, so radio options can use retention periods such as `30`, `90` and `365`. Section and field keys still start with a letter. List Detail gives the results and detail panes stable patch targets. A full repaint of the same block restores the user's split position and the active search selection.
+
 | Family | Scenarios | Rationale |
 | --- | --- | --- |
 | Core behavior | S1, S2 | |

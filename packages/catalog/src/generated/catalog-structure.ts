@@ -55,7 +55,7 @@ export const catalogStructure: Catalog = {
       "events": {},
       "props": {
         "align": {"default":"stretch","description":"Cross-axis alignment of the children (flow-relative: `start` follows the writing direction).","type":"enum","values":["start","center","end","stretch"]},
-        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["body","state-content","settings-grid","settings-content","settings-back","settings-item","pricing-header","plan-grid","visually-hidden","metrics","plots","panel","pane","bar","compact-only","workspace-fixed","welcome-content","welcome-embedded","fields","form-actions","record-row","record-back","onboarding-grid"]},
+        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["body","state-content","settings-grid","settings-content","settings-back","settings-item","pricing-header","plan-grid","visually-hidden","metrics","plots","panel","pane","bar","compact-only","workspace-fixed","welcome-content","fields","form-actions","record-row","record-back","onboarding-grid"]},
         "direction": {"default":"column","description":"Main axis: `column` stacks the children in the block direction, `row` lines them up in the inline direction.","type":"enum","values":["column","row"]},
         "gap": {"default":"md","description":"Space between the children, one of the spacing token steps (`--ki-space-<step>`): zero, xs, sm, md, lg, xl, 3xl or 7xl.","type":"enum","values":["zero","xs","sm","md","lg","xl","3xl","7xl"]},
         "justify": {"default":"start","description":"Main-axis distribution of the children (flow-relative).","type":"enum","values":["start","center","end","space-between"]},
@@ -206,6 +206,7 @@ export const catalogStructure: Catalog = {
         "close-navigation-label": {"type":"string","description":"","default":"Close navigation"},
         "collapse-at": {"type":"string","description":"","default":"760px"},
         "collapsed": {"type":"boolean","description":"","default":false},
+        "embedded": {"type":"boolean","description":"","default":false},
         "label": {"type":"string","description":"","default":""},
         "navigation-label": {"type":"string","description":"","default":"Navigation"},
         "skip-label": {"type":"string","description":"","default":"Skip to main content"}
@@ -243,11 +244,13 @@ export const catalogStructure: Catalog = {
         "download-label": {"type":"string","description":"","default":"Download"},
         "empty-label": {"type":"string","description":"","default":"No content available"},
         "heading": {"type":"string","description":"","default":"","required":true},
+        "hide-open": {"type":"boolean","description":"","default":false},
         "kind": {"type":"string","description":"","default":""},
         "label": {"type":"string","description":"","default":"Artifact"},
         "next-label": {"type":"string","description":"","default":"Next version"},
         "open-label": {"type":"string","description":"","default":"Open in a panel"},
         "preview-label": {"type":"string","description":"","default":"Preview"},
+        "preview-only": {"type":"boolean","description":"","default":false},
         "previous-label": {"type":"string","description":"","default":"Previous version"},
         "src": {"type":"string","description":"","format":"url"},
         "srcdoc": {"type":"string","description":"","format":"text"},
@@ -1039,6 +1042,7 @@ export const catalogStructure: Catalog = {
         "options-label": {"type":"string","description":"","default":"Options for"},
         "pin-label": {"type":"string","description":"","default":"Pin"},
         "pinned-label": {"type":"string","description":"","default":"Pinned"},
+        "read-only": {"type":"boolean","description":"","default":false},
         "recent-label": {"type":"string","description":"","default":"Previous 7 days"},
         "rename-label": {"type":"string","description":"","default":"Rename"},
         "running-label": {"type":"string","description":"","default":"Agent working"},
@@ -3732,7 +3736,8 @@ export const catalogStructure: Catalog = {
       "description": "One item in an ordered list.",
       "events": {},
       "props": {
-        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["step-done","step-current","step-todo"]}
+        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["step-done","step-current","step-todo"]},
+        "tabindex": {"description":"Programmatic focus target for an onboarding tour step.","type":"enum","values":["-1"]}
       },
       "slots": {
         "": "The content of this list item."

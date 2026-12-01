@@ -13,7 +13,11 @@
  * SSR/DSD is a deferred bet.
  */
 import { type ActionData, projectActionDetail } from './action-detail.js';
-import { blockFocusAfterPaint, wireBlockInteractions } from './blocks/interactions.js';
+import {
+  blockFocusAfterPaint,
+  blockStateAfterPaint,
+  wireBlockInteractions,
+} from './blocks/interactions.js';
 import { createFocusRepair } from './focus-repair.js';
 import { installBlockStyles } from './blocks/styles.js';
 import {
@@ -1392,6 +1396,7 @@ export function renderUiSpec(input: unknown, options: RenderOptions): RenderResu
   }
   const doc = ownerDocument(options.surface);
   const blockFocus = blockFocusAfterPaint(options.surface, options.surface);
+  const restoreBlockState = blockStateAfterPaint(options.surface, options.surface);
   options.surface.replaceChildren(
     buildNode(prepared.spec.root, 'root', {
       allowedUrlOrigins: options.allowedUrlOrigins,
@@ -1409,6 +1414,7 @@ export function renderUiSpec(input: unknown, options: RenderOptions): RenderResu
       surface: options.surface,
     }),
   );
+  restoreBlockState();
   if (blockFocus !== undefined) createFocusRepair(doc).request(blockFocus);
   return { diagnostics: [], ok: true };
 }

@@ -1286,6 +1286,15 @@
               "description": "Collapsed state of the supplied sidebar. Programmatic updates are silent."
             },
             {
+              "name": "embedded",
+              "fieldName": "embedded",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Use inside a page that already owns its main landmark and skip link.\nKeep the default for a top-level application shell."
+            },
+            {
               "name": "label",
               "fieldName": "label",
               "type": {
@@ -1373,6 +1382,18 @@
               "description": "Collapsed state of the supplied sidebar. Programmatic updates are silent.",
               "attribute": "collapsed",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "embedded",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Use inside a page that already owns its main landmark and skip link.\nKeep the default for a top-level application shell.",
+              "attribute": "embedded",
+              "reflects": false
             },
             {
               "kind": "field",
@@ -1738,6 +1759,15 @@
               "catalogRequired": true
             },
             {
+              "name": "hide-open",
+              "fieldName": "hideOpen",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Hide Open when the artifact is already in its final panel or the host has\nno open action. Leave false when the host can reveal it in another panel."
+            },
+            {
               "name": "kind",
               "fieldName": "kind",
               "type": {
@@ -1781,6 +1811,15 @@
               },
               "default": "'Preview'",
               "description": "Label of the preview option and prefix of the iframe title."
+            },
+            {
+              "name": "preview-only",
+              "fieldName": "previewOnly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Use for artifacts with a preview and no source, hiding the view switch\nand keeping Preview active. Leave false when source inspection is available."
             },
             {
               "name": "previous-label",
@@ -1944,6 +1983,18 @@
             },
             {
               "kind": "field",
+              "name": "hideOpen",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Hide Open when the artifact is already in its final panel or the host has\nno open action. Leave false when the host can reveal it in another panel.",
+              "attribute": "hide-open",
+              "reflects": false
+            },
+            {
+              "kind": "field",
               "name": "kind",
               "privacy": "public",
               "type": {
@@ -2000,6 +2051,18 @@
               "default": "'Preview'",
               "description": "Label of the preview option and prefix of the iframe title.",
               "attribute": "preview-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "previewOnly",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Use for artifacts with a preview and no source, hiding the view switch\nand keeping Preview active. Leave false when source inspection is available.",
+              "attribute": "preview-only",
               "reflects": false
             },
             {
@@ -18808,6 +18871,15 @@
               "description": "Caption for pinned conversations."
             },
             {
+              "name": "read-only",
+              "fieldName": "readOnly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Use when the host only supports opening conversations. Hides rename, pin\nand delete actions. Leave false for editable history."
+            },
+            {
               "name": "recent-label",
               "fieldName": "recentLabel",
               "type": {
@@ -19042,6 +19114,18 @@
               "default": "'Pinned'",
               "description": "Caption for pinned conversations.",
               "attribute": "pinned-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "readOnly",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Use when the host only supports opening conversations. Hides rename, pin\nand delete actions. Leave false for editable history.",
+              "attribute": "read-only",
               "reflects": false
             },
             {

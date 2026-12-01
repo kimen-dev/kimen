@@ -398,6 +398,11 @@ export namespace Components {
          */
         "collapsed": boolean;
         /**
+          * Use inside a page that already owns its main landmark and skip link. Keep the default for a top-level application shell.
+          * @default false
+         */
+        "embedded": boolean;
+        /**
           * Optional accessible name of the application group.
           * @default ''
          */
@@ -456,6 +461,11 @@ export namespace Components {
          */
         "heading": string;
         /**
+          * Hide Open when the artifact is already in its final panel or the host has no open action. Leave false when the host can reveal it in another panel.
+          * @default false
+         */
+        "hideOpen": boolean;
+        /**
           * Visible artifact type, such as HTML, Markdown or Chart. Also hints at the source grammar.
           * @default ''
          */
@@ -480,6 +490,11 @@ export namespace Components {
           * @default 'Preview'
          */
         "previewLabel": string;
+        /**
+          * Use for artifacts with a preview and no source, hiding the view switch and keeping Preview active. Leave false when source inspection is available.
+          * @default false
+         */
+        "previewOnly": boolean;
         /**
           * Name of the previous revision control.
           * @default 'Previous version'
@@ -2456,6 +2471,11 @@ export namespace Components {
           * @default 'Pinned'
          */
         "pinnedLabel": string;
+        /**
+          * Use when the host only supports opening conversations. Hides rename, pin and delete actions. Leave false for editable history.
+          * @default false
+         */
+        "readOnly": boolean;
         /**
           * Caption for the other conversations from the last seven days.
           * @default 'Previous 7 days'
@@ -12942,6 +12962,11 @@ declare namespace LocalJSX {
          */
         "collapsed"?: boolean;
         /**
+          * Use inside a page that already owns its main landmark and skip link. Keep the default for a top-level application shell.
+          * @default false
+         */
+        "embedded"?: boolean;
+        /**
           * Optional accessible name of the application group.
           * @default ''
          */
@@ -13004,6 +13029,11 @@ declare namespace LocalJSX {
          */
         "heading"?: string;
         /**
+          * Hide Open when the artifact is already in its final panel or the host has no open action. Leave false when the host can reveal it in another panel.
+          * @default false
+         */
+        "hideOpen"?: boolean;
+        /**
           * Visible artifact type, such as HTML, Markdown or Chart. Also hints at the source grammar.
           * @default ''
          */
@@ -13044,6 +13074,11 @@ declare namespace LocalJSX {
           * @default 'Preview'
          */
         "previewLabel"?: string;
+        /**
+          * Use for artifacts with a preview and no source, hiding the view switch and keeping Preview active. Leave false when source inspection is available.
+          * @default false
+         */
+        "previewOnly"?: boolean;
         /**
           * Name of the previous revision control.
           * @default 'Previous version'
@@ -15157,6 +15192,11 @@ declare namespace LocalJSX {
           * @default 'Pinned'
          */
         "pinnedLabel"?: string;
+        /**
+          * Use when the host only supports opening conversations. Hides rename, pin and delete actions. Leave false for editable history.
+          * @default false
+         */
+        "readOnly"?: boolean;
         /**
           * Caption for the other conversations from the last seven days.
           * @default 'Previous 7 days'
@@ -22297,6 +22337,7 @@ declare namespace LocalJSX {
         "collapsed": boolean;
         "asideLabel": string;
         "skipLabel": string;
+        "embedded": boolean;
         "navigationLabel": string;
         "closeNavigationLabel": string;
     }
@@ -22320,6 +22361,8 @@ declare namespace LocalJSX {
         "copyErrorLabel": string;
         "downloadLabel": string;
         "openLabel": string;
+        "previewOnly": boolean;
+        "hideOpen": boolean;
         "emptyLabel": string;
     }
     interface KiAudioAttributes {
@@ -22692,6 +22735,7 @@ declare namespace LocalJSX {
         "newLabel": string;
         "optionsLabel": string;
         "nameLabel": string;
+        "readOnly": boolean;
         "renameLabel": string;
         "pinLabel": string;
         "unpinLabel": string;

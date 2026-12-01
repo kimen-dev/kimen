@@ -129,7 +129,7 @@ export const agentWorkspaceBlock = /* @__PURE__ */ defineBlock(schema, (data, co
   }
   const preview =
     item.chart === undefined
-      ? node('p', [item.body ?? ''])
+      ? part(context, 'artifact-text', node('p', [item.body ?? '']))
       : plot(context, 'artifact-chart', item.chart);
   if (typeof preview === 'string') return preview;
   const dialog = part(
@@ -157,6 +157,8 @@ export const agentWorkspaceBlock = /* @__PURE__ */ defineBlock(schema, (data, co
         kind: item.kind,
         'download-label': item.downloadLabel,
         'open-label': item.openLabel,
+        'preview-only': true,
+        ...(name === 'sheet-artifact' && { 'hide-open': true }),
         version: item.version ?? 1,
         versions: item.versions ?? 1,
       },

@@ -500,6 +500,7 @@ Attributes:
 - `close-navigation-label` (string, default 'Close navigation'): Accessible name of the drawer's dismissal button.
 - `collapse-at` (string, default '760px'): CSS inline size below which the full navigation moves to the drawer.
 - `collapsed` (boolean, default false): Collapsed state of the supplied sidebar. Programmatic updates are silent.
+- `embedded` (boolean, default false): Use inside a page that already owns its main landmark and skip link. Keep the default for a top-level application shell.
 - `label` (string, default ''): Optional accessible name of the application group.
 - `navigation-label` (string, default 'Navigation'): Name of the navigation drawer and its trigger.
 - `skip-label` (string, default 'Skip to main content'): Label for the built-in skip link.
@@ -598,11 +599,13 @@ Attributes:
 - `download-label` (string, default 'Download'): Name of the download control.
 - `empty-label` (string, default 'No content available'): Message when the selected pane has no supplied content.
 - `heading` (string, required, default ''): Artifact title displayed in the header and used to name the region.
+- `hide-open` (boolean, default false): Hide Open when the artifact is already in its final panel or the host has no open action. Leave false when the host can reveal it in another panel.
 - `kind` (string, default ''): Visible artifact type, such as HTML, Markdown or Chart. Also hints at the source grammar.
 - `label` (string, default 'Artifact'): Localized name when the artifact has no heading.
 - `next-label` (string, default 'Next version'): Name of the next revision control.
 - `open-label` (string, default 'Open in a panel'): Name of the open control.
 - `preview-label` (string, default 'Preview'): Label of the preview option and prefix of the iframe title.
+- `preview-only` (boolean, default false): Use for artifacts with a preview and no source, hiding the view switch and keeping Preview active. Leave false when source inspection is available.
 - `previous-label` (string, default 'Previous version'): Name of the previous revision control.
 - `src` (string | undefined, URL): Optional absolute HTTPS URL without credentials for a sandboxed preview.
 - `srcdoc` (string | undefined): Original source displayed literally in Code and as sandboxed, offline HTML in Preview.
@@ -4494,6 +4497,7 @@ Attributes:
 - `options-label` (string, default 'Options for'): Prefix of the options control name, followed by the conversation title.
 - `pin-label` (string, default 'Pin'): Visible pin action label.
 - `pinned-label` (string, default 'Pinned'): Caption for pinned conversations.
+- `read-only` (boolean, default false): Use when the host only supports opening conversations. Hides rename, pin and delete actions. Leave false for editable history.
 - `recent-label` (string, default 'Previous 7 days'): Caption for the other conversations from the last seven days.
 - `rename-label` (string, default 'Rename'): Visible rename action label.
 - `running-label` (string, default 'Agent working'): Accessible label of an in-progress conversation.

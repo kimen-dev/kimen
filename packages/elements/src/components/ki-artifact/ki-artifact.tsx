@@ -107,6 +107,20 @@ export class KiArtifact {
   /** Name of the open control. */
   @Prop() openLabel = 'Open in a panel';
 
+  /**
+   * Use for artifacts with a preview and no source, hiding the view switch
+   * and keeping Preview active. Leave false when source inspection is available.
+   * @default false
+   */
+  @Prop() previewOnly = false;
+
+  /**
+   * Hide Open when the artifact is already in its final panel or the host has
+   * no open action. Leave false when the host can reveal it in another panel.
+   * @default false
+   */
+  @Prop() hideOpen = false;
+
   /** Message when the selected pane has no supplied content. */
   @Prop() emptyLabel = 'No content available';
 
@@ -227,7 +241,7 @@ export class KiArtifact {
     const source = src ? artifactPreviewUrl(src) : undefined;
     const hasInline = Boolean(srcdoc?.trim());
     const hasPreview = this.hasPreviewSlot || source !== undefined || hasInline;
-    const code = this.view === 'code' || !hasPreview;
+    const code = !this.previewOnly && (this.view === 'code' || !hasPreview);
     const versionText = this.versionLabel
       .replaceAll('{version}', String(version))
       .replaceAll('{versions}', String(count));
@@ -247,7 +261,7 @@ export class KiArtifact {
               </span>
             </span>
           </div>
-          {hasPreview && (
+          {hasPreview && !this.previewOnly && (
             <ki-segmented-control
               size="xs"
               label={this.viewLabel}
@@ -267,6 +281,7 @@ export class KiArtifact {
                 size="sm"
                 variant="quaternary"
                 label={this.previousLabel}
+                data-artifact-action="previous"
                 disabled={version <= 1}
                 ref={(button) => {
                   this.previous = button;
@@ -281,6 +296,7 @@ export class KiArtifact {
                 size="sm"
                 variant="quaternary"
                 label={this.nextLabel}
+                data-artifact-action="next"
                 disabled={version >= count}
                 ref={(button) => {
                   this.next = button;
@@ -321,18 +337,22 @@ export class KiArtifact {
               size="sm"
               variant="quaternary"
               label={this.downloadLabel}
+              data-artifact-action="download"
               onClick={() => this.kiDownload.emit(revision)}
             >
               <ki-icon name="download" />
             </ki-icon-button>
-            <ki-icon-button
-              size="sm"
-              variant="quaternary"
-              label={this.openLabel}
-              onClick={() => this.kiOpen.emit(revision)}
-            >
-              <ki-icon name="maximize-2" />
-            </ki-icon-button>
+            {!this.hideOpen && (
+              <ki-icon-button
+                size="sm"
+                variant="quaternary"
+                label={this.openLabel}
+                data-artifact-action="open"
+                onClick={() => this.kiOpen.emit(revision)}
+              >
+                <ki-icon name="maximize-2" />
+              </ki-icon-button>
+            )}
           </span>
         </header>
         <div part="body">
@@ -359,6 +379,7 @@ export class KiArtifact {
               )}
             </slot>
           </div>
+          {this.previewOnly && !hasPreview && <p>{this.emptyLabel}</p>}
           {code &&
             (srcdoc === undefined ? (
               <p>{this.emptyLabel}</p>

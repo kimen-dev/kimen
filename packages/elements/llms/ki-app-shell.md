@@ -72,6 +72,7 @@ Author the native layout when the page must work before registration. Keep the s
 - `close-navigation-label` (string, default 'Close navigation'): Accessible name of the drawer's dismissal button.
 - `collapse-at` (string, default '760px'): CSS inline size below which the full navigation moves to the drawer.
 - `collapsed` (boolean, default false): Collapsed state of the supplied sidebar. Programmatic updates are silent.
+- `embedded` (boolean, default false): Use inside a page that already owns its main landmark and skip link. Keep the default for a top-level application shell.
 - `label` (string, default ''): Optional accessible name of the application group.
 - `navigation-label` (string, default 'Navigation'): Name of the navigation drawer and its trigger.
 - `skip-label` (string, default 'Skip to main content'): Label for the built-in skip link.

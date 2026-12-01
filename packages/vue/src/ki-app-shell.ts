@@ -16,6 +16,7 @@ export const KiAppShell: StencilVueComponent<JSX.KiAppShell> = /*@__PURE__*/ def
   'collapsed',
   'asideLabel',
   'skipLabel',
+  'embedded',
   'navigationLabel',
   'closeNavigationLabel',
   'ki-app-shell-change'

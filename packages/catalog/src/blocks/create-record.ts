@@ -20,7 +20,10 @@ const fieldBase = {
   help: z.optional(text),
   required: z.optional(z.boolean()),
 };
-const options = z.array(z.strictObject({ key, label: text })).check(z.minLength(1), z.maxLength(8));
+const choiceValue = z.string().check(z.regex(/^[a-z0-9][a-z0-9_-]{0,31}$/u));
+const options = z
+  .array(z.strictObject({ key: choiceValue, label: text }))
+  .check(z.minLength(1), z.maxLength(8));
 const field = z.discriminatedUnion('type', [
   z.strictObject({ ...fieldBase, type: z.literal('text') }),
   z.strictObject({ ...fieldBase, type: z.literal('textarea') }),
@@ -30,7 +33,7 @@ const field = z.discriminatedUnion('type', [
     ...fieldBase,
     type: z.literal('combobox'),
     options,
-    value: z.optional(z.array(key).check(z.maxLength(8))),
+    value: z.optional(z.array(choiceValue).check(z.maxLength(8))),
   }),
 ]);
 const schema = z.strictObject({

@@ -152,7 +152,10 @@ export const onboardingBlock = /* @__PURE__ */ defineBlock(schema, (data, contex
                   ),
                 ]),
           ],
-          { 'data-ki-block-layout': `step-${item.state}` },
+          {
+            'data-ki-block-layout': `step-${item.state}`,
+            ...(data.tour?.steps.some(({ step }) => step === item.key) && { tabindex: '-1' }),
+          },
         ),
       ),
     ),

@@ -81,6 +81,7 @@ export const chatWelcomeBlock = /* @__PURE__ */ defineBlock(schema, (data, conte
     ...node('ki-conversation-list', [], {
       label: data.history.label,
       items: JSON.stringify(data.history.items),
+      'read-only': true,
       ...(data.history.newLabel !== undefined && { 'new-label': data.history.newLabel }),
       ...(data.history.current !== undefined && { current: data.history.current }),
     }),
@@ -116,13 +117,15 @@ export const chatWelcomeBlock = /* @__PURE__ */ defineBlock(schema, (data, conte
     ],
     { 'aria-label': data.question },
   );
-  const content = context.page
-    ? part(context, 'shell', {
-        component: 'ki-app-shell',
-        props: { 'navigation-label': data.history.label, 'collapse-at': '760px' },
-        slots: { '': [main], nav: [history], header: [node('div')] },
-      })
-    : node('div', [history, main], { 'data-ki-block-layout': 'welcome-embedded' });
+  const content = part(context, 'shell', {
+    component: 'ki-app-shell',
+    props: {
+      'navigation-label': data.history.label,
+      'collapse-at': '760px',
+      ...(!context.page && { embedded: true }),
+    },
+    slots: { '': [main], nav: [history], header: [node('div')] },
+  });
   return {
     ...node('section', [content], { 'data-ki-block-layout': 'chat-welcome' }),
     ...(context.id === undefined ? {} : { id: context.id }),

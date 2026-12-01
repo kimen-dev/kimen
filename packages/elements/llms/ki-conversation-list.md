@@ -44,6 +44,7 @@ Set `current` to the open conversation ID and replace the `items` array when the
 - `options-label` (string, default 'Options for'): Prefix of the options control name, followed by the conversation title.
 - `pin-label` (string, default 'Pin'): Visible pin action label.
 - `pinned-label` (string, default 'Pinned'): Caption for pinned conversations.
+- `read-only` (boolean, default false): Use when the host only supports opening conversations. Hides rename, pin and delete actions. Leave false for editable history.
 - `recent-label` (string, default 'Previous 7 days'): Caption for the other conversations from the last seven days.
 - `rename-label` (string, default 'Rename'): Visible rename action label.
 - `running-label` (string, default 'Agent working'): Accessible label of an in-progress conversation.

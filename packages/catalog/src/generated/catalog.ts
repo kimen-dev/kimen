@@ -80,7 +80,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "data-ki-block-layout": {
           readonly description: "A named layout used in an expanded Kimen page pattern.";
           readonly type: "enum";
-          readonly values: readonly ["body", "state-content", "settings-grid", "settings-content", "settings-back", "settings-item", "pricing-header", "plan-grid", "visually-hidden", "metrics", "plots", "panel", "pane", "bar", "compact-only", "workspace-fixed", "welcome-content", "welcome-embedded", "fields", "form-actions", "record-row", "record-back", "onboarding-grid"];
+          readonly values: readonly ["body", "state-content", "settings-grid", "settings-content", "settings-back", "settings-item", "pricing-header", "plan-grid", "visually-hidden", "metrics", "plots", "panel", "pane", "bar", "compact-only", "workspace-fixed", "welcome-content", "fields", "form-actions", "record-row", "record-back", "onboarding-grid"];
         };
         readonly direction: {
           readonly default: "column";
@@ -362,6 +362,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Collapsed state of the supplied sidebar. Programmatic updates are silent.";
           readonly default: false;
         };
+        readonly embedded: {
+          readonly type: "boolean";
+          readonly description: "Use inside a page that already owns its main landmark and skip link.\nKeep the default for a top-level application shell.";
+          readonly default: false;
+        };
         readonly label: {
           readonly type: "string";
           readonly description: "Optional accessible name of the application group.";
@@ -476,6 +481,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly default: "";
           readonly required: true;
         };
+        readonly "hide-open": {
+          readonly type: "boolean";
+          readonly description: "Hide Open when the artifact is already in its final panel or the host has\nno open action. Leave false when the host can reveal it in another panel.";
+          readonly default: false;
+        };
         readonly kind: {
           readonly type: "string";
           readonly description: "Visible artifact type, such as HTML, Markdown or Chart. Also hints at the source grammar.";
@@ -500,6 +510,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Label of the preview option and prefix of the iframe title.";
           readonly default: "Preview";
+        };
+        readonly "preview-only": {
+          readonly type: "boolean";
+          readonly description: "Use for artifacts with a preview and no source, hiding the view switch\nand keeping Preview active. Leave false when source inspection is available.";
+          readonly default: false;
         };
         readonly "previous-label": {
           readonly type: "string";
@@ -2636,6 +2651,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Caption for pinned conversations.";
           readonly default: "Pinned";
+        };
+        readonly "read-only": {
+          readonly type: "boolean";
+          readonly description: "Use when the host only supports opening conversations. Hides rename, pin\nand delete actions. Leave false for editable history.";
+          readonly default: false;
         };
         readonly "recent-label": {
           readonly type: "string";
@@ -9744,6 +9764,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "A named layout used in an expanded Kimen page pattern.";
           readonly type: "enum";
           readonly values: readonly ["step-done", "step-current", "step-todo"];
+        };
+        readonly tabindex: {
+          readonly description: "Programmatic focus target for an onboarding tour step.";
+          readonly type: "enum";
+          readonly values: readonly ["-1"];
         };
       };
       readonly slots: {

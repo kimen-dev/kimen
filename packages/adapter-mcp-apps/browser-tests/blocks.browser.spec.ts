@@ -5,12 +5,17 @@
 // @spec:260-agent-chat-blocks
 // @spec:261-record-page-blocks
 // @spec:262-onboarding-block
-import { getBlock } from '@kimen/catalog';
+import { getBlock, prepareUiSpec, type UiSpecNode } from '@kimen/catalog';
 import { afterEach, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
 import { createKimenSurfaceResource } from '../src/index.js';
-import { type Fixture, initializeResult, toolResult } from '../tests/spec-messages.js';
+import {
+  type Fixture,
+  initializeResult,
+  resultResponse,
+  toolResult,
+} from '../tests/spec-messages.js';
 
 declare module 'vitest/browser' {
   interface BrowserCommands {
@@ -70,6 +75,11 @@ async function start(width = 1080) {
         .map((message) => (message['params'] as { arguments?: unknown }).arguments),
     paint: (spec: unknown) => {
       send(toolResult(spec));
+    },
+    reply: (spec: unknown, update?: unknown) => {
+      const id = received.findLast((message) => message['method'] === 'tools/call')?.['id'];
+      if (typeof id !== 'number') throw new Error('Missing tool request');
+      send(resultResponse(id, toolResult(spec, undefined, update)['params'] as Fixture));
     },
     view,
   };
@@ -263,7 +273,7 @@ it.each([759, 760, 780])(
   },
 );
 
-it('S3 S6 stacks Dashboard plots and reports a keyboard period change', async () => {
+it('S1 S3 S6 stacks Dashboard plots and reports a keyboard period change', async () => {
   const host = await start(470);
   host.paint(example('dashboard'));
   await expect.element(ui().getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
@@ -271,7 +281,8 @@ it('S3 S6 stacks Dashboard plots and reports a keyboard period change', async ()
   await expect.element(ui().getByRole('heading', { name: 'Top tools' })).toBeVisible();
   await expect.element(ui().getByRole('searchbox', { name: 'Search records' })).toBeVisible();
   const charts = [...host.view.document.querySelectorAll('ki-chart')];
-  expect(charts).toHaveLength(2);
+  expect(charts.map((chart) => chart.getAttribute('type'))).toEqual(['bar', 'bar-list']);
+  await expect.element(ui().getByRole('grid', { name: 'Recent runs' })).toBeVisible();
   expect(charts[0]?.getBoundingClientRect().bottom).toBeLessThan(
     charts[1]?.getBoundingClientRect().top ?? 0,
   );
@@ -285,9 +296,46 @@ it('S3 S6 stacks Dashboard plots and reports a keyboard period change', async ()
   await expect.poll(host.actions).toMatchObject([{ action: 'period', data: { value: '30d' } }]);
 });
 
-it('S4 renders the Report article with working citations and a chart data view', async () => {
+it('displays and searches the authored Dashboard identifier', async () => {
+  const host = await start();
+  const spec = example('dashboard');
+  host.paint({
+    ...spec,
+    root: {
+      ...spec.root,
+      table: {
+        title: 'Recent runs',
+        columns: [{ key: 'id', label: 'Run ID' }],
+        data: {
+          rows: [
+            { id: 'r1', cells: ['RUN-521'] },
+            { id: 'r2', cells: ['RUN-522'] },
+          ],
+        },
+      },
+    },
+  });
+  await expect.element(ui().getByText('RUN-521', { exact: true })).toBeVisible();
+  const search = ui().getByRole('searchbox', { name: 'Search records' });
+  await search.fill('RUN-521');
+  await expect.element(ui().getByText('RUN-521', { exact: true })).toBeVisible();
+  await expect.element(ui().getByText('RUN-522', { exact: true })).not.toBeVisible();
+});
+
+it('S2 S4 renders the Report article with working citations and a chart data view', async () => {
   const host = await start(660);
-  host.paint(example('report'));
+  const spec = example('report');
+  host.paint({
+    ...spec,
+    root: {
+      ...spec.root,
+      next: [{ text: 'Investigate the remaining slow run.', refs: ['alerts'] }],
+      sources: [
+        ...(spec.root['sources'] as object[]),
+        { id: 'alerts', title: 'Alert history', snippet: 'The service flagged a slow run.' },
+      ],
+    },
+  });
   await expect.element(ui().getByRole('article', { name: 'Platform health' })).toBeVisible();
   await expect
     .element(ui().getByRole('heading', { level: 1, name: 'Platform health' }))
@@ -298,41 +346,54 @@ it('S4 renders the Report article with working citations and a chart data view',
   const evidence = ui().getByRole('group', { name: 'Run history' });
   await expect.element(evidence).toBeVisible();
   await expect.element(evidence).toHaveFocus();
+  await ui().getByRole('button', { name: 'Source 2: Alert history' }).click();
+  await expect.element(ui().getByRole('group', { name: 'Alert history' })).toHaveFocus();
   await ui().getByRole('button', { name: 'View data' }).click();
   await expect.element(ui().getByRole('table')).toBeVisible();
   expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
 });
 
-it('S3 renders Agent Workspace as a named conversation beside an artifact', async () => {
+it('S1 S3 renders the workspace response and prompt in a named region beside its artifact', async () => {
   const host = await start();
   host.paint(example('agent-workspace'));
   await expect.element(ui().getByRole('heading', { level: 1, name: 'Run analysis' })).toBeVisible();
-  await expect.element(ui().getByRole('textbox', { name: 'Message' })).toBeVisible();
-  await expect.element(ui().getByRole('heading', { name: 'Failures by day' })).toBeVisible();
+  const conversation = ui().getByRole('region', { name: 'Conversation', exact: true });
+  const result = ui().getByRole('region', { name: 'Failed runs', exact: true });
+  await expect.element(conversation.getByText('Failures rose on Thursday.')).toBeVisible();
+  await expect.element(conversation.getByRole('textbox', { name: 'Message' })).toBeVisible();
+  await expect.element(result.getByRole('heading', { name: 'Failures by day' })).toBeVisible();
+  await expect.element(result.getByRole('radio', { name: 'Code' })).not.toBeVisible();
   expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
 });
 
-it('S5 opens the artifact in a compact dialog and returns focus to its trigger', async () => {
+it('S5 S7 opens the artifact in a compact dialog and returns focus to its trigger', async () => {
   const host = await start(430);
   host.paint(example('agent-workspace'));
   const opener = ui().getByRole('button', { name: 'Open artifact', exact: true });
   await expect.element(opener).toBeVisible();
-  await opener.click();
+  (opener.element() as HTMLElement).focus();
+  await userEvent.keyboard('{Enter}');
   const dialog = ui().getByRole('dialog', { name: 'Failed runs' });
   await expect.element(dialog).toBeVisible();
   await expect.element(dialog.getByRole('heading', { name: 'Failures by day' })).toBeVisible();
-  await dialog.getByRole('button', { name: 'Close artifact' }).click();
+  await expect.element(dialog.getByRole('button', { name: 'Open artifact' })).not.toBeVisible();
+  await expect.element(dialog.getByRole('radio', { name: 'Code' })).not.toBeVisible();
+  await userEvent.keyboard('{Escape}');
   await expect.element(dialog).not.toBeVisible();
   await expect.element(opener).toHaveFocus();
 });
 
-it('S3 S4 renders Chat Welcome with focus and fills a starter without sending it', async () => {
+it('S2 S3 S4 S6 renders Chat Welcome with focus and fills a starter without sending it', async () => {
   const host = await start();
   host.paint(example('chat-welcome'));
   await expect
     .element(ui().getByRole('heading', { level: 1, name: 'What should we build today?' }))
     .toBeVisible();
-  await expect.element(ui().getByRole('navigation', { name: 'Chats' })).toBeVisible();
+  const history = ui().getByRole('navigation', { name: 'Chats' });
+  await expect.element(history.getByRole('button', { name: 'Weekly report' })).toBeVisible();
+  await expect
+    .element(history.getByRole('button', { name: 'Options for Weekly report' }))
+    .not.toBeVisible();
   const prompt = ui().getByRole('textbox', { name: 'Message' });
   await expect.element(prompt).toHaveFocus();
   const starter = ui().getByRole('button', { name: /Chart recent failures/u });
@@ -342,11 +403,28 @@ it('S3 S4 renders Chat Welcome with focus and fills a starter without sending it
   await expect.element(prompt).toHaveFocus();
   expect(host.actions()).toEqual([]);
   expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
+  await history.getByRole('button', { name: 'Weekly report' }).click();
+  await expect.poll(host.actions).toMatchObject([{ action: 'open', data: { id: 'weekly' } }]);
 });
 
-it('S3 S5 renders the Create Record fields in compact reading order and focuses the invalid field', async () => {
+it('S1 S3 S5 renders the Create Record fields in compact reading order and focuses the invalid field', async () => {
   const host = await start(460);
-  host.paint(example('create-record'));
+  const spec = example('create-record');
+  host.paint({
+    ...spec,
+    root: {
+      ...spec.root,
+      sections: [
+        ...(spec.root['sections'] as object[]),
+        {
+          key: 'data',
+          title: 'Data',
+          why: 'Choose a storage location.',
+          fields: [{ key: 'region', type: 'text', label: 'Data region', required: true }],
+        },
+      ],
+    },
+  });
   await expect
     .element(ui().getByRole('heading', { level: 1, name: 'New workspace' }))
     .toBeVisible();
@@ -362,35 +440,79 @@ it('S3 S5 renders the Create Record fields in compact reading order and focuses 
   await userEvent.keyboard('{Enter}');
   await expect.element(name).toHaveFocus();
   expect(host.actions()).toEqual([]);
+  const data = ui().getByRole('region', { name: 'Data' });
+  const region = data.getByRole('textbox', { name: 'Data region' });
+  await expect.element(region).toBeVisible();
+  expect(
+    data.getByText('Choose a storage location.').element().getBoundingClientRect().bottom,
+  ).toBeLessThan(region.element().getBoundingClientRect().top);
   await name.fill('Research');
+  (create.element() as HTMLElement).focus();
+  await userEvent.keyboard('{Enter}');
+  await expect.element(region).toHaveFocus();
+  expect(host.actions()).toEqual([]);
+  await region.fill('Europe');
   await create.click();
-  await expect
-    .poll(host.actions)
-    .toMatchObject([{ action: 'create', data: { 'field-name': 'Research' } }]);
+  await expect.poll(host.actions).toMatchObject([
+    {
+      action: 'create',
+      data: { 'field-name': 'Research', 'field-region': 'Europe' },
+    },
+  ]);
   expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
 });
 
-it('S4 reads a selected record in the narrow List Detail pane and returns to the list', async () => {
+it('S2 S4 reads a selected record in the narrow List Detail pane and returns to the list', async () => {
   const host = await start(470);
-  const spec = example('list-detail');
+  const authored = example('list-detail');
+  const spec = {
+    ...authored,
+    root: {
+      ...authored.root,
+      list: {
+        ...(authored.root['list'] as object),
+        columns: ['id', 'title', 'status', 'notes'],
+        data: {
+          rows: [
+            { id: 't1', cells: ['T1', 'Search index is stale', 'Open', 'Rebuild queued'] },
+            { id: 't2', cells: ['T2', 'Export failed', 'Closed', 'Exports recovered'] },
+          ],
+        },
+      },
+      detail: {
+        ...(authored.root['detail'] as object),
+        tabs: [
+          { key: 'details', label: 'Details' },
+          { key: 'notes', label: 'Notes', body: 'notes' },
+        ],
+      },
+    },
+  };
   host.paint({ ...spec, root: { ...spec.root, view: 'list' } });
   const button = ui().getByRole('button', { name: /Search index is stale/u });
   await expect.element(button).toBeVisible();
   await expect.element(button).toHaveAttribute('aria-current', 'page');
+  const heading = ui().getByRole('heading', { name: 'Search index is stale' });
+  await expect.element(heading).not.toBeVisible();
   await button.click();
   await expect.poll(host.actions).toMatchObject([{ action: 'open', data: { value: 't1' } }]);
   host.paint(spec);
-  const heading = ui().getByRole('heading', { name: 'Search index is stale' });
   await expect.element(heading).toBeVisible();
   await expect.element(heading).toHaveFocus();
+  await expect.element(button).not.toBeVisible();
+  await expect.element(ui().getByRole('navigation', { name: 'Tickets' })).not.toBeVisible();
+  await ui().getByRole('tab', { name: 'Notes' }).click();
+  const notes = ui().getByRole('tabpanel', { name: 'Notes' });
+  await expect.element(notes).toHaveTextContent('Rebuild queued');
   expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
   await ui().getByRole('button', { name: 'Back to tickets' }).click();
   await expect.poll(host.actions).toHaveLength(2);
   host.paint({ ...spec, root: { ...spec.root, view: 'list' } });
   await expect.element(button).toHaveFocus();
+  await expect.element(heading).not.toBeVisible();
 });
 
-it('S2 S3 exposes an ordered Onboarding checklist and dispatches its current step', async () => {
+it('S1 S2 S3 exposes an ordered Onboarding checklist and dispatches its current step', async () => {
   const host = await start(470);
   host.paint(example('onboarding'));
   await expect
@@ -407,6 +529,10 @@ it('S2 S3 exposes an ordered Onboarding checklist and dispatches its current ste
     help.element().getBoundingClientRect().top,
   );
   expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
+  const current = steps.getByRole('listitem').nth(1);
+  expect(current.element().querySelector('ki-button[variant="primary"]')?.textContent).toBe(
+    'Ask the agent',
+  );
   const startStep = ui().getByRole('button', { name: 'Ask the agent' });
   (startStep.element() as HTMLElement).focus();
   await userEvent.keyboard('{Enter}');
@@ -420,4 +546,156 @@ it('opens Chat Welcome history from the compact shell', async () => {
   await expect.element(history).not.toBeVisible();
   await ui().getByRole('button', { name: 'Chats' }).click();
   await expect.element(history).toBeVisible();
+});
+
+it('S8 opens embedded Chat Welcome history at the available width with one main landmark', async () => {
+  const host = await start();
+  const mount = host.view.document.getElementById('kimen-surface');
+  if (mount === null) throw new Error('Missing packaged surface');
+  mount.style.inlineSize = '470px';
+  const spec = example('chat-welcome');
+  host.paint({
+    ...spec,
+    root: { component: 'main', slots: { '': [spec.root] } },
+  });
+  await expect.element(ui().getByRole('main')).toBeVisible();
+  const history = ui().getByRole('navigation', { name: 'Chats' });
+  await expect.element(history).not.toBeVisible();
+  const trigger = ui().getByRole('button', { name: 'Chats' });
+  await trigger.click();
+  await expect.element(history.getByRole('button', { name: 'Weekly report' })).toBeVisible();
+  await userEvent.keyboard('{Escape}');
+  await expect.element(history).not.toBeVisible();
+  await expect.element(trigger).toHaveFocus();
+  expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
+});
+
+it('keeps the compact artifact open and within keyboard reach on a full version response', async () => {
+  const host = await start(430);
+  const spec = example('agent-workspace');
+  const artifact = { ...(spec.root['artifact'] as Record<string, unknown>) };
+  delete artifact['chart'];
+  const initial = {
+    ...spec,
+    actions: [...spec.actions, 'change-version'],
+    root: {
+      ...spec.root,
+      artifact: {
+        ...artifact,
+        kind: 'text',
+        body: 'Initial analysis',
+        version: 1,
+        versions: 2,
+        changeVersion: 'change-version',
+      },
+    },
+  };
+  host.paint(initial);
+  const opener = ui().getByRole('button', { name: 'Open artifact', exact: true });
+  await opener.click();
+  const dialog = ui().getByRole('dialog', { name: 'Failed runs' });
+  await expect.element(dialog.getByText('Initial analysis')).toBeVisible();
+  const next = dialog.getByRole('button', { name: 'Next version' });
+  (next.element() as HTMLElement).focus();
+  await userEvent.keyboard('{Enter}');
+  await expect
+    .poll(host.actions)
+    .toMatchObject([{ action: 'change-version', data: { version: 2 } }]);
+  host.reply({
+    ...initial,
+    root: {
+      ...initial.root,
+      artifact: { ...initial.root.artifact, body: 'Updated analysis', version: 2 },
+    },
+  });
+  await expect.element(dialog.getByText('Updated analysis')).toBeVisible();
+  await expect.element(dialog.getByRole('button', { name: 'Previous version' })).toHaveFocus();
+  await userEvent.keyboard('{Escape}');
+  await expect.element(dialog).not.toBeVisible();
+  await expect.element(opener).toHaveFocus();
+});
+
+function findNode(
+  node: UiSpecNode,
+  matches: (node: UiSpecNode) => boolean,
+): UiSpecNode | undefined {
+  if (matches(node)) return node;
+  return Object.values(node.slots ?? {})
+    .flat()
+    .flatMap((child) => (typeof child === 'string' ? [] : (findNode(child, matches) ?? [])))[0];
+}
+
+it('keeps List Detail typing and split position through row patches and full responses', async () => {
+  const host = await start();
+  const spec = example('list-detail');
+  host.paint(spec);
+  const split = ui().getByRole('separator', { name: 'Resize ticket list' });
+  (split.element() as HTMLElement).focus();
+  await userEvent.keyboard('{ArrowRight}');
+  await expect.poll(() => split.element().getAttribute('aria-valuenow')).not.toBe('40');
+  const size = split.element().getAttribute('aria-valuenow');
+  const search = ui().getByRole('searchbox', { name: 'Search tickets' });
+  await search.fill('St');
+  await expect.poll(host.actions).toHaveLength(1);
+  const input = search.element() as HTMLInputElement;
+  input.setSelectionRange(1, 1);
+  const withRow = (title: string, search: string) => ({
+    ...spec,
+    root: {
+      ...spec.root,
+      filter: { ...(spec.root['filter'] as object), search },
+      list: {
+        ...(spec.root['list'] as object),
+        data: { rows: [{ id: 't1', cells: ['T1', title, 'Open'] }] },
+      },
+    },
+  });
+  const patched = withRow('Stale search index', 'St');
+  const expanded = prepareUiSpec(patched);
+  if (!expanded.ok) throw new Error(JSON.stringify(expanded.diagnostics));
+  const rows = findNode(expanded.spec.root, ({ component }) => component === 'nav');
+  expect(rows?.id).toBeDefined();
+  host.reply(patched, {
+    baseRevision: 1,
+    batch: { ops: [{ op: 'replace', id: rows?.id, node: rows }] },
+  });
+  await expect.element(ui().getByRole('button', { name: /Stale search index/u })).toBeVisible();
+  expect(search.element()).toBe(input);
+  await expect.element(search).toHaveFocus();
+  expect(input.selectionStart).toBe(1);
+
+  await userEvent.keyboard('a');
+  await expect.poll(host.actions).toHaveLength(2);
+  host.reply(withRow('Search index: latest', 'St'));
+  await expect.element(ui().getByRole('button', { name: /Search index: latest/u })).toBeVisible();
+  await expect.element(search).toHaveFocus();
+  await expect.element(search).toHaveValue('Sat');
+  expect((search.element() as HTMLInputElement).selectionStart).toBe(2);
+  await expect.poll(() => split.element().getAttribute('aria-valuenow')).toBe(size);
+  await userEvent.keyboard('f');
+  await expect.poll(host.actions).toMatchObject([
+    { action: 'filter', data: { value: JSON.stringify({ search: 'St', timeRange: '' }) } },
+    { action: 'filter', data: { value: JSON.stringify({ search: 'Sat', timeRange: '' }) } },
+    { action: 'filter', data: { value: JSON.stringify({ search: 'Saft', timeRange: '' }) } },
+  ]);
+});
+
+it('returns from an initial Onboarding tour to its completed checklist step on Escape', async () => {
+  const host = await start();
+  const spec = example('onboarding');
+  host.paint({
+    ...spec,
+    root: {
+      ...spec.root,
+      tour: {
+        steps: [{ step: 'connect', title: 'Connected data', description: 'Data is ready.' }],
+      },
+    },
+  });
+  await expect.element(ui().getByRole('dialog', { name: 'Connected data' })).toBeVisible();
+  await userEvent.keyboard('{Escape}');
+  await expect.element(ui().getByRole('dialog', { name: 'Connected data' })).not.toBeVisible();
+  await expect
+    .element(ui().getByRole('listitem').filter({ hasText: 'Connect data' }))
+    .toHaveFocus();
 });

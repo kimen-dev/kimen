@@ -111,7 +111,6 @@ export const NATIVE_PRIMITIVES = {
         'compact-only',
         'workspace-fixed',
         'welcome-content',
-        'welcome-embedded',
         'fields',
         'form-actions',
         'record-row',
@@ -222,7 +221,14 @@ export const NATIVE_PRIMITIVES = {
   li: {
     description: 'One item in an ordered list.',
     events: {},
-    props: { 'data-ki-block-layout': blockLayout('step-done', 'step-current', 'step-todo') },
+    props: {
+      'data-ki-block-layout': blockLayout('step-done', 'step-current', 'step-todo'),
+      tabindex: {
+        description: 'Programmatic focus target for an onboarding tour step.',
+        type: 'enum',
+        values: ['-1'],
+      },
+    },
     slots: { '': 'The content of this list item.' },
     tag: 'li',
     whenToUse: 'Present a step or recommendation inside an ordered list.',

@@ -20,7 +20,11 @@
  */
 import * as z from 'zod/mini';
 
-import { blockFocusAfterPaint, wireBlockInteractions } from './blocks/interactions.js';
+import {
+  blockFocusAfterPaint,
+  blockStateAfterPaint,
+  wireBlockInteractions,
+} from './blocks/interactions.js';
 import { installBlockStyles } from './blocks/styles.js';
 import { createActionGate } from './action-budget.js';
 import {
@@ -1629,13 +1633,10 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
     // 8. Commit: the same ops, now with minimal DOM writes. They replay
     // exactly what step 6 validated on an identical copy, so they cannot
     // fail; a divergence would be a defect, never a partial apply to hide.
+    const previous = surface.isConnected ? surface : (options.mountParent ?? surface);
     const blockFocus =
-      batch.focus === undefined
-        ? blockFocusAfterPaint(
-            surface.isConnected ? surface : (options.mountParent ?? surface),
-            surface,
-          )
-        : undefined;
+      batch.focus === undefined ? blockFocusAfterPaint(previous, surface) : undefined;
+    const restoreBlockState = blockStateAfterPaint(previous, surface);
     const focus: { replacement?: MNode } = {};
     if (revision === 0 && options.replaceContents === true) {
       surface.replaceChildren();
@@ -1665,6 +1666,7 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
         node.dom?.removeAttribute('id');
       }
     }
+    restoreBlockState();
     dialogIds = nextDialogIds;
     revision += 1;
     cached = null;

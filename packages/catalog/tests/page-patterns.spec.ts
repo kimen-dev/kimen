@@ -78,6 +78,12 @@ function nodes(root: UiSpecNode): UiSpecNode[] {
   ];
 }
 
+function nodeMatching(all: UiSpecNode[], matches: (node: UiSpecNode) => boolean): UiSpecNode {
+  const match = all.find(matches);
+  if (match === undefined) throw new Error('Expected node was not expanded');
+  return match;
+}
+
 it.each(patterns)('%s expands to validated components (%s, %j, %s)', (id, _slot, tags) => {
   const authored = example(id);
   const expanded = prepareUiSpec(authored);
@@ -102,35 +108,222 @@ it.each(patterns)('%s expands to validated components (%s, %j, %s)', (id, _slot,
   ).toBe(false);
 });
 
-it.each(patterns)('%s rejects an unknown slot and oversized slot array', (id, slot) => {
+it.each(patterns)('%s rejects an unknown slot', (id, slot) => {
   const authored = example(id);
-  const sizeSlots = {
-    dashboard: 'kpis',
-    report: 'kpis',
-    'agent-workspace': 'conversation',
-    'chat-welcome': 'starters',
-    'create-record': 'sections',
-    'list-detail': 'list',
-    onboarding: 'steps',
-  } as const;
-  const root = authored.root;
-  const array = sizeSlots[id];
-  const oversized = (value: unknown) => Array.from({ length: 33 }, () => value);
-  const replacement =
-    id === 'agent-workspace'
-      ? {
-          ...(root['conversation'] as object),
-          messages: oversized({ key: 'u', role: 'user', text: 'Hi' }),
-        }
-      : id === 'list-detail'
-        ? { ...(root['list'] as object), data: { rows: oversized({ id: 'a', cells: ['A'] }) } }
-        : oversized((root[array] as unknown[])[0]);
-  for (const invalid of [
-    { ...root, injected: { slot } },
-    { ...root, [array]: replacement },
-  ]) {
-    expect(prepareUiSpec({ ...authored, root: invalid }).ok).toBe(false);
-  }
+  expect(prepareUiSpec({ ...authored, root: { ...authored.root, injected: { slot } } }).ok).toBe(
+    false,
+  );
+});
+
+it.each([
+  ['dashboard', 'kpis', 4, ''],
+  ['report', 'kpis', 3, ''],
+  ['agent-workspace', 'conversation', 16, 'messages'],
+  ['chat-welcome', 'starters', 4, ''],
+  ['create-record', 'sections', 5, ''],
+  ['list-detail', 'list', 16, 'data'],
+  ['onboarding', 'steps', 8, ''],
+] as const)('%s caps %s at %i valid entries', (id, slot, cap, nested) => {
+  const authored = example(id);
+  const input = (length: number) => {
+    const values = Array.from({ length }, (_, index) => {
+      const key = `item-${String(index)}`;
+      if (id === 'agent-workspace') return { key, role: 'user', text: key };
+      if (id === 'list-detail')
+        return { id: index === 0 ? 't1' : key, cells: [key, `Ticket ${key}`, 'Open'] };
+      const entry = structuredClone((authored.root[slot] as Record<string, unknown>[])[0]);
+      if (id === 'onboarding') return { ...entry, key, title: key };
+      if (id === 'create-record') {
+        return { ...entry, key, title: key, fields: [{ key, type: 'text', label: key }] };
+      }
+      return id === 'chat-welcome' ? { ...entry, title: key } : { ...entry, key };
+    });
+    const base = authored.root[slot] as object;
+    const value =
+      id === 'agent-workspace'
+        ? { ...base, messages: values }
+        : id === 'list-detail'
+          ? { ...base, data: { rows: values } }
+          : values;
+    return { ...authored, root: { ...authored.root, [slot]: value } };
+  };
+  const max = prepareUiSpec(input(cap));
+  expect(max.ok, JSON.stringify(max.diagnostics)).toBe(true);
+  const beyond = prepareUiSpec(input(cap + 1));
+  expect(beyond.diagnostics).toEqual([
+    expect.objectContaining({ path: ['root', slot, nested].filter(Boolean).join('.') }),
+  ]);
+});
+
+it('S1 expands Dashboard metrics, main chart, ranking and recent records with distinct data', () => {
+  const prepared = prepareUiSpec(example('dashboard'));
+  if (!prepared.ok) throw new Error(JSON.stringify(prepared.diagnostics));
+  const all = nodes(prepared.spec.root);
+  expect(all.find(({ component }) => component === 'ki-stat')?.props).toMatchObject({
+    label: 'Runs',
+    value: 21,
+  });
+  expect(
+    all.filter(({ component }) => component === 'ki-chart').map(({ props }) => props),
+  ).toMatchObject([
+    { type: 'bar', heading: 'Runs by day', data: '{"rows":[{"label":"Mon","value":12}]}' },
+    { type: 'bar-list', heading: 'Top tools', data: '{"rows":[{"label":"Search","value":8}]}' },
+  ]);
+  const table = all.find(({ component }) => component === 'ki-data-table');
+  expect(table?.props?.['caption']).toBe('Recent runs');
+  expect(table?.props?.['rows']).toContain('Search');
+});
+
+it('preserves the visible Dashboard identifier independently of the table row identity', () => {
+  const authored = example('dashboard');
+  const prepared = prepareUiSpec({
+    ...authored,
+    root: {
+      ...authored.root,
+      table: {
+        title: 'Recent runs',
+        columns: [
+          { key: 'id', label: 'Run ID' },
+          { key: 'id-display', label: 'Alias' },
+        ],
+        data: { rows: [{ id: 'r1', cells: ['RUN-521', 'nightly'] }] },
+      },
+    },
+  });
+  if (!prepared.ok) throw new Error(JSON.stringify(prepared.diagnostics));
+  const table = nodes(prepared.spec.root).find(({ component }) => component === 'ki-data-table');
+  const columns = JSON.parse(String(table?.props?.['columns'])) as { key: string }[];
+  const [row] = JSON.parse(String(table?.props?.['rows'])) as Record<string, unknown>[];
+  expect(row?.['id']).toBe('r1');
+  expect(columns.map(({ key }) => row?.[key])).toEqual(['RUN-521', 'nightly']);
+});
+
+it.each(['chart', 'table'])('refuses a sparse dataset for the Dashboard %s', (slot) => {
+  const authored = example('dashboard');
+  const root = {
+    ...authored.root,
+    [slot]: { ...(authored.root[slot] as object), data: { source: 'runs' } },
+  };
+  const result = prepareUiSpec({ ...authored, root }, { resolveSource: () => Array<unknown>(2) });
+  expect(result.diagnostics).toEqual([
+    expect.objectContaining({ message: 'Source "runs" is missing or has incompatible rows' }),
+  ]);
+});
+
+it('refuses an accessor in a host dataset without calling it', () => {
+  const authored = example('dashboard');
+  const root = {
+    ...authored.root,
+    chart: { ...(authored.root['chart'] as object), data: { source: 'runs' } },
+  };
+  const get = vi.fn(() => ({ label: 'Mon', value: 1 }));
+  const rows = Object.defineProperty([], '0', { get });
+  expect(prepareUiSpec({ ...authored, root }, { resolveSource: () => rows }).ok).toBe(false);
+  expect(get).not.toHaveBeenCalled();
+});
+
+it('uses distinct patch addresses for both Agent Workspace text previews', () => {
+  const authored = example('agent-workspace');
+  const artifact = { ...(authored.root['artifact'] as Record<string, unknown>) };
+  delete artifact['chart'];
+  const prepare = (body: string) =>
+    prepareUiSpec({
+      ...authored,
+      root: { ...authored.root, artifact: { ...artifact, kind: 'text', body } },
+    });
+  const targets = (body: string) => {
+    const result = prepare(body);
+    if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+    return nodes(result.spec.root)
+      .filter(({ component }) => component === 'ki-artifact')
+      .map(({ slots }) => (slots?.['preview']?.[0] as UiSpecNode | undefined)?.id);
+  };
+  const ids = targets('Initial analysis');
+  expect(ids).toEqual([expect.any(String), expect.any(String)]);
+  expect(new Set(ids).size).toBe(2);
+  expect(targets('New analysis')).toEqual(ids);
+});
+
+it('limits Workspace artifacts to their preview and avoids a second open action in the sheet', () => {
+  const prepared = prepareUiSpec(example('agent-workspace'));
+  if (!prepared.ok) throw new Error(JSON.stringify(prepared.diagnostics));
+  const all = nodes(prepared.spec.root);
+  expect(
+    all.filter(({ component }) => component === 'ki-artifact').map(({ props }) => props),
+  ).toMatchObject([{ 'preview-only': true }, { 'preview-only': true, 'hide-open': true }]);
+});
+
+it('keeps chat history opening available without exposing unbound management controls', () => {
+  const prepared = prepareUiSpec(example('chat-welcome'));
+  if (!prepared.ok) throw new Error(JSON.stringify(prepared.diagnostics));
+  const history = nodes(prepared.spec.root).find(
+    ({ component }) => component === 'ki-conversation-list',
+  );
+  expect(history).toMatchObject({ action: 'open', props: { 'read-only': true } });
+});
+
+it('expands embedded Chat Welcome to the width-aware shell in embedded mode', () => {
+  const authored = example('chat-welcome');
+  const prepared = prepareUiSpec({
+    ...authored,
+    root: { component: 'main', slots: { '': [authored.root] } },
+  });
+  if (!prepared.ok) throw new Error(JSON.stringify(prepared.diagnostics));
+  const all = nodes(prepared.spec.root);
+  expect(all.filter(({ component }) => component === 'main')).toHaveLength(1);
+  expect(all.find(({ component }) => component === 'ki-app-shell')?.props).toMatchObject({
+    embedded: true,
+    'collapse-at': '760px',
+  });
+});
+
+it('gives the List Detail row pane one stable patch target when results empty out', () => {
+  const authored = example('list-detail');
+  const prepare = (list: object, current?: string) =>
+    prepareUiSpec({
+      ...authored,
+      root: {
+        ...authored.root,
+        list,
+        ...(current === undefined ? { view: 'list' } : { current }),
+      },
+    });
+  const ids = (result: ReturnType<typeof prepare>) => {
+    if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+    const split = nodes(result.spec.root).find(({ component }) => component === 'ki-split-panel');
+    const start = split?.slots?.['start']?.[0] as UiSpecNode | undefined;
+    return start?.id;
+  };
+  const list = authored.root['list'] as object;
+  const empty = { ...authored.root };
+  delete empty['current'];
+  const result = prepareUiSpec({
+    ...authored,
+    root: { ...empty, view: 'list', list: { ...list, data: { rows: [] } } },
+  });
+  const full = ids(prepare(list, 't1'));
+  expect(full).toEqual(expect.any(String));
+  expect(ids(result)).toBe(full);
+});
+
+it('makes the initially open Onboarding tour target focusable', () => {
+  const authored = example('onboarding');
+  const prepared = prepareUiSpec({
+    ...authored,
+    root: {
+      ...authored.root,
+      tour: {
+        steps: [{ step: 'connect', title: 'Connected data', description: 'Data is ready.' }],
+      },
+    },
+  });
+  if (!prepared.ok) throw new Error(JSON.stringify(prepared.diagnostics));
+  const all = nodes(prepared.spec.root);
+  const target = all.find(({ component }) => component === 'ki-tour-step')?.props?.['for'];
+  expect(all.find(({ id }) => id === target)).toMatchObject({
+    component: 'li',
+    props: { tabindex: '-1' },
+  });
 });
 
 it('S5 resolves known chart, table, metric and list names through the trusted lookup', () => {
@@ -222,31 +415,76 @@ it('renders suspicious prose as literal text and rejects it in a source URL or n
   ).toBe(false);
 });
 
-it('S1 counts only completed setup tasks and preserves a single primary action', () => {
-  const prepared = prepareUiSpec(example('onboarding'));
+it('S1 counts only completed setup tasks and gives only the current step a primary action', () => {
+  const authored = example('onboarding');
+  const steps = [
+    ...(authored.root['steps'] as object[]),
+    {
+      key: 'invite',
+      title: 'Invite a teammate',
+      state: 'todo',
+      control: { label: 'Invite', action: 'invite' },
+    },
+  ];
+  const prepared = prepareUiSpec({
+    ...authored,
+    actions: [...authored.actions, 'invite'],
+    root: { ...authored.root, steps },
+  });
   if (!prepared.ok) throw new Error(JSON.stringify(prepared.diagnostics));
   const all = nodes(prepared.spec.root);
   expect(all.find(({ component }) => component === 'ki-progress')?.props).toMatchObject({
     value: 1,
-    max: 2,
+    max: 3,
   });
-  expect(all.filter(({ props }) => props?.['variant'] === 'primary')).toHaveLength(1);
+  const primary = all.filter(({ props }) => props?.['variant'] === 'primary');
+  expect(primary).toMatchObject([{ action: 'start', slots: { '': ['Ask the agent'] } }]);
+  expect(
+    nodes(
+      nodeMatching(all, ({ props }) => props?.['data-ki-block-layout'] === 'step-current'),
+    ).find(({ action }) => action === 'start'),
+  ).toBe(primary[0]);
 });
 
-it('S2 scopes citations to the report and rejects a reference without a source', () => {
+it('S2 connects each Report claim to its own source and refuses an unknown reference', () => {
   const authored = example('report');
-  const prepared = prepareUiSpec(authored);
+  const root = {
+    ...authored.root,
+    sources: [
+      { id: 'runs', title: 'Run history', snippet: 'Latency fell.' },
+      { id: 'alerts', title: 'Alert history', snippet: 'One slow run remains.' },
+    ],
+    next: [{ text: 'Investigate the remaining slow run.', refs: ['alerts'] }],
+  };
+  const prepared = prepareUiSpec({ ...authored, root });
   if (!prepared.ok) throw new Error(JSON.stringify(prepared.diagnostics));
   const all = nodes(prepared.spec.root);
-  const sourceId = all.find((item) => item.component === 'ki-source')?.props?.['source-id'];
-  expect(typeof sourceId).toBe('string');
-  const citations = all.filter((item) => item.component === 'ki-citation');
-  expect(citations).toHaveLength(4);
-  expect(citations.every((item) => item.props?.['ref'] === sourceId)).toBe(true);
+  const refs = new Map(
+    all
+      .filter(({ component }) => component === 'ki-source')
+      .map(({ props }) => [props?.['source-id'], props?.['title']]),
+  );
+  expect(refs.size).toBe(2);
+  const sourcesFor = (parent: UiSpecNode) =>
+    nodes(parent)
+      .filter(({ component }) => component === 'ki-citation')
+      .map(({ props }) => refs.get(props?.['ref']));
+  expect(
+    sourcesFor(nodeMatching(all, ({ slots }) => slots?.['']?.[0] === 'Latency fell this week.')),
+  ).toEqual(['Run history']);
+  expect(sourcesFor(nodeMatching(all, ({ component }) => component === 'li'))).toEqual([
+    'Alert history',
+  ]);
+  expect(sourcesFor(prepared.spec.root)).toEqual([
+    'Run history',
+    'Run history',
+    'Run history',
+    'Alert history',
+  ]);
   expect(
     prepareUiSpec({
       ...authored,
-      root: { ...authored.root, lead: { text: 'Unsupported finding', refs: ['unknown'] } },
+      root: { ...root, lead: { text: 'Unsupported finding', refs: ['unknown'] } },
     }).ok,
   ).toBe(false);
 });
@@ -254,8 +492,8 @@ it('S2 scopes citations to the report and rejects a reference without a source',
 it('S2 projects the selected row to the detail while keeping stable record addresses', () => {
   const authored = example('list-detail');
   const rows = [
-    { id: 't1', cells: ['T1', 'Search index is stale', 'Open'] },
-    { id: 'T-2', cells: ['T2', 'Export failed', 'Closed'] },
+    { id: 't1', cells: ['T1', 'Search index is stale', 'Open', 'Rebuild queued'] },
+    { id: 'T-2', cells: ['T2', 'Export failed', 'Closed', 'Exports recovered'] },
   ];
   const render = (current: string, rows: { id: string; cells: string[] }[]) =>
     prepareUiSpec({
@@ -263,7 +501,18 @@ it('S2 projects the selected row to the detail while keeping stable record addre
       root: {
         ...authored.root,
         current,
-        list: { ...(authored.root['list'] as object), data: { rows } },
+        list: {
+          ...(authored.root['list'] as object),
+          columns: ['id', 'title', 'status', 'notes'],
+          data: { rows },
+        },
+        detail: {
+          ...(authored.root['detail'] as object),
+          tabs: [
+            { key: 'details', label: 'Details' },
+            { key: 'notes', label: 'Notes', body: 'notes' },
+          ],
+        },
       },
     });
   const first = render('t1', rows);
@@ -281,19 +530,70 @@ it('S2 projects the selected row to the detail while keeping stable record addre
         slots: { '': ['Closed'] },
       }),
       expect.objectContaining({ component: 'h2', slots: { '': ['Export failed'] } }),
+      expect.objectContaining({
+        component: 'ki-tab-panel',
+        props: { value: 'notes' },
+        slots: { '': [{ component: 'p', slots: { '': ['Exports recovered'] } }] },
+      }),
     ]),
   );
 });
 
-it('S1 binds only authored fields to Create Record submission', () => {
+it('S1 names two Create Record groups and collects only their authored fields', () => {
   const authored = example('create-record');
-  const prepared = prepareUiSpec(authored);
+  const sections = [
+    ...(authored.root['sections'] as object[]),
+    {
+      key: 'data',
+      title: 'Data',
+      why: 'Choose a storage location.',
+      fields: [{ key: 'region', type: 'text', label: 'Data region', required: true }],
+    },
+  ];
+  const prepared = prepareUiSpec({ ...authored, root: { ...authored.root, sections } });
   if (!prepared.ok) throw new Error(JSON.stringify(prepared.diagnostics));
   const all = nodes(prepared.spec.root);
+  const fieldIn = (group: string) =>
+    nodes(nodeMatching(all, ({ props }) => props?.['aria-label'] === group)).find(
+      ({ component }) => component === 'ki-input',
+    );
+  expect(fieldIn('Basics')?.props?.['label']).toBe('Name');
+  expect(fieldIn('Data')?.props?.['label']).toBe('Data region');
   expect(all.find(({ action }) => action === 'create')?.collect).toEqual({
-    'field-name': all.find(({ component }) => component === 'ki-input')?.id,
+    'field-name': fieldIn('Basics')?.id,
+    'field-region': fieldIn('Data')?.id,
   });
   expect(all.find(({ action }) => action === 'cancel')?.collect).toBeUndefined();
+});
+
+it('accepts numeric retention choices without treating them as field identifiers', () => {
+  const authored = example('create-record');
+  const root = {
+    ...authored.root,
+    sections: [
+      {
+        key: 'data',
+        title: 'Data',
+        why: 'Choose how long to keep records.',
+        fields: [
+          {
+            key: 'retention',
+            type: 'radio',
+            label: 'Retention',
+            value: '90',
+            options: ['30', '90', '365'].map((key) => ({ key, label: `${key} days` })),
+          },
+        ],
+      },
+    ],
+  };
+  const prepared = prepareUiSpec({ ...authored, root });
+  if (!prepared.ok) throw new Error(JSON.stringify(prepared.diagnostics));
+  const radio = nodes(prepared.spec.root).find(({ component }) => component === 'ki-radio-group');
+  expect(radio?.props).toMatchObject({ name: 'retention', value: '90' });
+  expect(radio?.slots?.['']).toMatchObject(
+    ['30', '90', '365'].map((value) => ({ props: { value } })),
+  );
 });
 
 it('rejects unknown named sources in an artifact, report and record list', () => {

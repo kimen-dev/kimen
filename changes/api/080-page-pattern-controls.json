@@ -1,0 +1,26 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-app-shell/attributes/embedded": "f24b2e334cec7953f61c0149a73b4fc15fa34f6ea2ddd5cb185a5a0b332beb12",
+    "/packages/@kimen~1elements/components/ki-app-shell/properties/embedded": "f24b2e334cec7953f61c0149a73b4fc15fa34f6ea2ddd5cb185a5a0b332beb12",
+    "/packages/@kimen~1elements/components/ki-artifact/attributes/hide-open": "19399dbb74259fd696c73709d8278ed555a21cc38d5fa74ede0b0fdb88ea1cbc",
+    "/packages/@kimen~1elements/components/ki-artifact/attributes/preview-only": "02253ad03a9c47ee7a857281c22ef2b90ccee306db42a20ab31772429ae5ba1b",
+    "/packages/@kimen~1elements/components/ki-artifact/properties/hideOpen": "19399dbb74259fd696c73709d8278ed555a21cc38d5fa74ede0b0fdb88ea1cbc",
+    "/packages/@kimen~1elements/components/ki-artifact/properties/previewOnly": "02253ad03a9c47ee7a857281c22ef2b90ccee306db42a20ab31772429ae5ba1b",
+    "/packages/@kimen~1elements/components/ki-conversation-list/attributes/read-only": "c57cd381d149769043a6105bdb9f37ae501acd25e0151f3ade7cb927864973ea",
+    "/packages/@kimen~1elements/components/ki-conversation-list/properties/readOnly": "c57cd381d149769043a6105bdb9f37ae501acd25e0151f3ade7cb927864973ea",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "ceff529ba6b9092e3503463c3432857de30e4806f689535d1858fda0b909a3a7",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "2d9687471b4e02fe963ad0e2f81ce8d58b111067b9cc48458afc0ebeac9bfd2f",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "a47bdd4f2e1e7f0037c377b61ade8125f23acdedec627ab9cb50555a1d0d7427",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "ca4a717de1b8218b44c904618dd3a60bdffd68f564320481872a9264a3ae0c5a"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Add optional page-pattern props. The generated loader Components and JSX type signatures change.",
+  "release": "major",
+  "schemaVersion": 2
+}

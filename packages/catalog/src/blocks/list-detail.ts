@@ -266,12 +266,18 @@ export const listDetailBlock = /* @__PURE__ */ defineBlock(schema, (data, contex
           'handle-label': data.resizeLabel,
         },
         slots: {
-          start: [rows.length === 0 ? node('p', [data.list.empty]) : list],
+          start: [
+            part(context, 'records', rows.length === 0 ? node('p', [data.list.empty]) : list),
+          ],
           end: [
-            node('section', result, {
-              'aria-label': data.detail.label,
-              'data-ki-block-layout': 'record-detail',
-            }),
+            part(
+              context,
+              'detail',
+              node('section', result, {
+                'aria-label': data.detail.label,
+                'data-ki-block-layout': 'record-detail',
+              }),
+            ),
           ],
         },
       }),

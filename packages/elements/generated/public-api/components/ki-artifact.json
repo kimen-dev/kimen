@@ -57,6 +57,14 @@
         "required": false,
         "type": "string"
       },
+      "hide-open": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Hide Open when the artifact is already in its final panel or the host has\nno open action. Leave false when the host can reveal it in another panel.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
       "kind": {
         "default": "''",
         "deprecatedSince": null,
@@ -96,6 +104,14 @@
         "replacement": null,
         "required": false,
         "type": "string"
+      },
+      "preview-only": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Use for artifacts with a preview and no source, hiding the view switch\nand keeping Preview active. Leave false when source inspection is available.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
       },
       "previous-label": {
         "default": "'Previous version'",
@@ -451,6 +467,14 @@
         "required": false,
         "type": "string"
       },
+      "hideOpen": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Hide Open when the artifact is already in its final panel or the host has\nno open action. Leave false when the host can reveal it in another panel.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
       "kind": {
         "default": "''",
         "deprecatedSince": null,
@@ -490,6 +514,14 @@
         "replacement": null,
         "required": false,
         "type": "string"
+      },
+      "previewOnly": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Use for artifacts with a preview and no source, hiding the view switch\nand keeping Preview active. Leave false when source inspection is available.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
       },
       "previousLabel": {
         "default": "'Previous version'",

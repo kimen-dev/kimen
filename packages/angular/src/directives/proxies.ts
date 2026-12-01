@@ -240,14 +240,14 @@ export declare interface KiAlert extends Components.KiAlert {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiAppShell,
-  inputs: ['aside', 'asideLabel', 'closeNavigationLabel', 'collapseAt', 'collapsed', 'label', 'navigationLabel', 'skipLabel']
+  inputs: ['aside', 'asideLabel', 'closeNavigationLabel', 'collapseAt', 'collapsed', 'embedded', 'label', 'navigationLabel', 'skipLabel']
 })
 @Component({
   selector: 'ki-app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['aside', 'asideLabel', 'closeNavigationLabel', 'collapseAt', 'collapsed', 'label', 'navigationLabel', 'skipLabel'],
+  inputs: ['aside', 'asideLabel', 'closeNavigationLabel', 'collapseAt', 'collapsed', 'embedded', 'label', 'navigationLabel', 'skipLabel'],
 })
 export class KiAppShell {
   protected el: HTMLKiAppShellElement;
@@ -265,14 +265,14 @@ export declare interface KiAppShell extends Components.KiAppShell {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiArtifact,
-  inputs: ['codeLabel', 'copiedLabel', 'copyErrorLabel', 'copyLabel', 'downloadLabel', 'emptyLabel', 'heading', 'kind', 'label', 'nextLabel', 'openLabel', 'previewLabel', 'previousLabel', 'src', 'srcdoc', 'version', 'versionLabel', 'versions', 'view', 'viewLabel']
+  inputs: ['codeLabel', 'copiedLabel', 'copyErrorLabel', 'copyLabel', 'downloadLabel', 'emptyLabel', 'heading', 'hideOpen', 'kind', 'label', 'nextLabel', 'openLabel', 'previewLabel', 'previewOnly', 'previousLabel', 'src', 'srcdoc', 'version', 'versionLabel', 'versions', 'view', 'viewLabel']
 })
 @Component({
   selector: 'ki-artifact',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['codeLabel', 'copiedLabel', 'copyErrorLabel', 'copyLabel', 'downloadLabel', 'emptyLabel', 'heading', 'kind', 'label', 'nextLabel', 'openLabel', 'previewLabel', 'previousLabel', 'src', 'srcdoc', 'version', 'versionLabel', 'versions', 'view', 'viewLabel'],
+  inputs: ['codeLabel', 'copiedLabel', 'copyErrorLabel', 'copyLabel', 'downloadLabel', 'emptyLabel', 'heading', 'hideOpen', 'kind', 'label', 'nextLabel', 'openLabel', 'previewLabel', 'previewOnly', 'previousLabel', 'src', 'srcdoc', 'version', 'versionLabel', 'versions', 'view', 'viewLabel'],
 })
 export class KiArtifact {
   protected el: HTMLKiArtifactElement;
@@ -1067,14 +1067,14 @@ export declare interface KiConversation extends Components.KiConversation {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiConversationList,
-  inputs: ['cancelLabel', 'confirmDeleteLabel', 'current', 'deleteLabel', 'emptyLabel', 'items', 'itemsJson', 'label', 'locale', 'nameLabel', 'newLabel', 'optionsLabel', 'pinLabel', 'pinnedLabel', 'recentLabel', 'renameLabel', 'runningLabel', 'searchLabel', 'searchable', 'todayLabel', 'unpinLabel', 'yesterdayLabel']
+  inputs: ['cancelLabel', 'confirmDeleteLabel', 'current', 'deleteLabel', 'emptyLabel', 'items', 'itemsJson', 'label', 'locale', 'nameLabel', 'newLabel', 'optionsLabel', 'pinLabel', 'pinnedLabel', 'readOnly', 'recentLabel', 'renameLabel', 'runningLabel', 'searchLabel', 'searchable', 'todayLabel', 'unpinLabel', 'yesterdayLabel']
 })
 @Component({
   selector: 'ki-conversation-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['cancelLabel', 'confirmDeleteLabel', 'current', 'deleteLabel', 'emptyLabel', 'items', 'itemsJson', 'label', 'locale', 'nameLabel', 'newLabel', 'optionsLabel', 'pinLabel', 'pinnedLabel', 'recentLabel', 'renameLabel', 'runningLabel', 'searchLabel', 'searchable', 'todayLabel', 'unpinLabel', 'yesterdayLabel'],
+  inputs: ['cancelLabel', 'confirmDeleteLabel', 'current', 'deleteLabel', 'emptyLabel', 'items', 'itemsJson', 'label', 'locale', 'nameLabel', 'newLabel', 'optionsLabel', 'pinLabel', 'pinnedLabel', 'readOnly', 'recentLabel', 'renameLabel', 'runningLabel', 'searchLabel', 'searchable', 'todayLabel', 'unpinLabel', 'yesterdayLabel'],
 })
 export class KiConversationList {
   protected el: HTMLKiConversationListElement;
