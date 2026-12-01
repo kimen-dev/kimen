@@ -7,6 +7,22 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release entries
 are generated through [the release pull request](./docs/releasing.md).
 
+## [0.8.0] - 2026-12-01
+
+### Added
+
+- Kimen 0.8.0 components (integration train) ([#713](https://github.com/kimen-dev/kimen/pull/713))
+- **elements:** add ki-data-table ([#696](https://github.com/kimen-dev/kimen/pull/696))
+
+### Changed
+
+- **adapter-mcp-apps:** embed only each profile's token sheets ([#700](https://github.com/kimen-dev/kimen/pull/700))
+
+### Fixed
+
+- **ci:** lint heap, Gitleaks digest false positives and new dev-dependency advisories ([#716](https://github.com/kimen-dev/kimen/pull/716))
+- **elements:** render workflow lists declaratively and refresh Firefox drawer baselines ([#715](https://github.com/kimen-dev/kimen/pull/715))
+
 ## [0.7.2] - 2026-11-30
 
 ### Added
