@@ -6,6 +6,8 @@ import { expect, it } from 'vitest';
 import { catalogPrompt, normalizeEmission, uiSpecJsonSchema } from '../src/index.js';
 
 it('S5 derives blocks from the selected catalog and glyph vocabulary in both targets', () => {
+  // Validate a handful of examples without optimizing Ajv's generated code for the full catalog.
+  const ajv = new Ajv2020({ strict: false, code: { optimize: false } });
   for (const target of ['draft-2020-12', 'openai-strict'] as const) {
     const schema = uiSpecJsonSchema(catalogData, { target });
     expect(schema.ok, JSON.stringify(schema.issues)).toBe(true);
@@ -15,7 +17,7 @@ it('S5 derives blocks from the selected catalog and glyph vocabulary in both tar
       expect(defs).toHaveProperty(`block:${id}`);
     }
     if (target === 'draft-2020-12') {
-      const accepts = new Ajv2020({ strict: false }).compile(schema.artifact);
+      const accepts = ajv.compile(schema.artifact);
       for (const { id } of listBlocks()) {
         expect(accepts(getBlock(id)?.example), JSON.stringify(accepts.errors)).toBe(true);
       }
@@ -28,7 +30,7 @@ it('S5 derives blocks from the selected catalog and glyph vocabulary in both tar
   for (const { id } of listBlocks()) {
     expect(subset.artifact['$defs']).not.toHaveProperty(`block:${id}`);
   }
-  const acceptsSubset = new Ajv2020({ strict: false }).compile(subset.artifact);
+  const acceptsSubset = ajv.compile(subset.artifact);
   expect(
     acceptsSubset({ version: 1, root: { component: 'ki-button', slots: { '': ['Save'] } } }),
   ).toBe(true);
