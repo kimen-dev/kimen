@@ -69,6 +69,13 @@ function browserShard(rows, label) {
     fail(`${label} must record one Animation suite for ${engine}`);
   }
   if (!last && animationRows.length > 0) fail(`${label} records Animation outside the final shard`);
+  const mcpRows = rows.filter(({ id }) => id.startsWith('test-browser-mcp-server:'));
+  if (last && engine === 'chromium') {
+    if (mcpRows.length !== 1 || mcpRows[0].id !== 'test-browser-mcp-server:chromium')
+      fail(`${label} must record one MCP server suite for Chromium`);
+  } else if (mcpRows.length > 0) {
+    fail(`${label} records the MCP server suite outside the final Chromium shard`);
+  }
   return { count: Number(count), engine, index: Number(index) };
 }
 
