@@ -14,6 +14,12 @@
       },
       "x-prompt": "Component tag (ki-*)?"
     },
+    "project": {
+      "type": "string",
+      "description": "Workspace package to scaffold into",
+      "enum": ["elements", "animation"],
+      "default": "elements"
+    },
     "spec": {
       "type": "string",
       "description": "Approved feature directory under specs/ (e.g. 001-ki-button): stamps the @spec: traceability marker in the generated tests (Art. II)"

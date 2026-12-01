@@ -1000,6 +1000,29 @@ export function buildPublicModuleSurface({
   });
 }
 
+/** Component package facet for a separate, independently versioned snapshot index. */
+export function buildScenePackageSurface({
+  packageJson,
+  packageRoot,
+  componentSubpaths,
+  docs,
+  manifest,
+}) {
+  const pkg = packageIdentity(packageJson, '@kimen/animation');
+  const components = componentTargets(componentSubpaths);
+  return {
+    version: pkg.version,
+    exports: packageExports({ pkg, components }),
+    modules: packageModules({
+      packageName: pkg.name,
+      definitions: moduleDefinitions({ pkg, components }),
+      sources: { packageRoot },
+    }),
+    rootSymbols: {},
+    components: componentSurfaces({ manifest, docs, componentTargetBySubpath: components }),
+  };
+}
+
 /** Build the complete v1 repository candidate from derived, validated inputs. */
 export function buildRepositoryPublicApiSnapshot({
   elementsPackage,

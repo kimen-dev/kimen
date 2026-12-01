@@ -1,0 +1,6 @@
+{
+  "spec": "<%= spec %>",
+  "catalog": false,
+  "barePage": { "keyboardPressed": false },
+  "pointer": { "hoverWitness": false }
+}

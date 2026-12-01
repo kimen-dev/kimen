@@ -1,0 +1,466 @@
+import { sceneSchedule, type Schedule } from '../contracts/scene-definition.js';
+import { sceneIssueText, validateScene } from '../contracts/scene-validation.js';
+import { type SceneDefinition, Stage } from '../engine/stage.js';
+import { PlayerClock, playbackTiming, stepEnd } from './player-clock.js';
+import { sceneLoop } from './scene-loop.js';
+import { sceneEase, sceneLocale, textMeasurer, watchSceneTheme } from './scene-theme.js';
+
+const namespace = 'http://www.w3.org/2000/svg';
+
+export interface SceneProps {
+  spec?: string | undefined;
+  locale?: string | undefined;
+  autoplay: boolean;
+  loop: boolean;
+  controls: boolean;
+  motion: string;
+  stageLabel: string;
+  controlsLabel: string;
+  playLabel: string;
+  pauseLabel: string;
+  previousLabel: string;
+  nextLabel: string;
+  stepsLabel: string;
+  stepLabel: string;
+  timelineLabel: string;
+  errorLabel: string;
+  missingSpecLabel: string;
+}
+
+interface SceneView {
+  svg: SVGSVGElement;
+  caption: HTMLElement;
+  controls: HTMLElement;
+  playButton?: HTMLButtonElement;
+  stepButtons?: readonly HTMLButtonElement[];
+  timeline?: HTMLInputElement;
+}
+
+function readSpec(host: HTMLElement, explicit: string | undefined): string | undefined {
+  if (explicit !== undefined) return explicit;
+  const scripts = [...host.children].filter(
+    (child) => child.localName === 'script' && child.getAttribute('type') === 'application/json',
+  );
+  return scripts.length === 1 ? (scripts[0]?.textContent ?? '') : undefined;
+}
+
+function element<Tag extends keyof HTMLElementTagNameMap>(
+  document: Document,
+  tag: Tag,
+  attributes: Record<string, string>,
+): HTMLElementTagNameMap[Tag] {
+  const part = document.createElement(tag);
+  for (const [key, value] of Object.entries(attributes)) part.setAttribute(key, value);
+  return part;
+}
+
+export class ScenePlayer<Data> {
+  readonly host: HTMLElement;
+  readonly #root: HTMLElement;
+  readonly #definition: SceneDefinition<Data>;
+  readonly #props: SceneProps;
+  readonly #events: { step(detail: { index: number; say: string }): void; end(): void };
+  #view: SceneView | undefined;
+  #stage: Stage<Data> | undefined;
+  #clock: PlayerClock | undefined;
+  #schedule: Schedule | undefined;
+  #data: Data | undefined;
+  #say: readonly string[] = [];
+  #script: MutationObserver | undefined;
+  #unwatch: (() => void) | undefined;
+  #fontListener: (() => void) | undefined;
+  #themeDirty = true;
+  #specDirty = true;
+  #fontDirty = true;
+  #controlsDirty = true;
+  #parsed: string | undefined;
+  #locale = 'en';
+  #inputReady = false;
+  #buildKey = '';
+  #reduced = false;
+  #connected = false;
+  #paintKey = '';
+
+  constructor(
+    host: HTMLElement,
+    root: HTMLElement,
+    definition: SceneDefinition<Data>,
+    props: SceneProps,
+    events: { step(detail: { index: number; say: string }): void; end(): void },
+  ) {
+    this.host = host;
+    this.#root = root;
+    this.#definition = definition;
+    this.#props = props;
+    this.#events = events;
+  }
+
+  connect(): void {
+    if (this.#connected) return;
+    this.#connected = true;
+    const doc = this.host.ownerDocument;
+    const markFonts = () => {
+      this.#fontDirty = true;
+      this.#request();
+    };
+    this.#script = new MutationObserver(() => {
+      this.inputsChanged();
+    });
+    this.#script.observe(this.host, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ['type'],
+    });
+    this.#watchTheme();
+    doc.fonts.addEventListener('loadingdone', markFonts);
+    doc.fonts.addEventListener('loadingerror', markFonts);
+    this.#fontListener = () => {
+      doc.fonts.removeEventListener('loadingdone', markFonts);
+      doc.fonts.removeEventListener('loadingerror', markFonts);
+    };
+    void doc.fonts.ready.then(() => {
+      if (this.#connected && this.host.ownerDocument === doc) markFonts();
+    });
+    this.#specDirty = true;
+    this.#themeDirty = true;
+    sceneLoop(doc).connect(this);
+    this.#refresh();
+  }
+
+  disconnect(): void {
+    if (!this.#connected) return;
+    this.#connected = false;
+    sceneLoop(this.host.ownerDocument).disconnect(this);
+    this.#script?.disconnect();
+    this.#unwatch?.();
+    this.#fontListener?.();
+  }
+
+  inputsChanged(): void {
+    this.#specDirty = true;
+    this.#request();
+  }
+
+  settingsChanged(): void {
+    this.#themeDirty = true;
+    this.#controlsDirty = true;
+    this.#request();
+  }
+
+  autoplayChanged(): void {
+    if (this.#props.autoplay) this.play();
+    else this.pause();
+  }
+
+  sleep(): void {
+    this.#clock?.sleep();
+  }
+
+  play(): void {
+    this.#refresh();
+    this.#present(this.#clock?.play() ?? []);
+    this.#request();
+  }
+
+  pause(): void {
+    this.#clock?.pause();
+    this.#present([]);
+  }
+
+  seek(time: number): void {
+    this.#refresh();
+    this.#present(this.#clock?.seek(time) ?? []);
+  }
+
+  goToStep(index: number): void {
+    this.#refresh();
+    this.#present(this.#clock?.goToStep(index) ?? []);
+    this.#request();
+  }
+
+  run(stamp: number, eligible: boolean): boolean {
+    this.#refresh();
+    const clock = this.#clock;
+    if (!eligible || !clock?.frame().playing) return false;
+    const { steps, ended } = clock.sample(stamp);
+    if (ended && this.#props.loop && this.#schedule) {
+      this.#paint(this.#schedule.duration, this.#schedule.steps.length - 1);
+      this.#events.end();
+      if (clock !== this.#clock) return false;
+    }
+    this.#present(steps);
+    if (ended && !this.#props.loop) this.#events.end();
+    return clock.frame().playing;
+  }
+
+  #request(): void {
+    if (this.#connected) sceneLoop(this.host.ownerDocument).request();
+  }
+
+  #watchTheme(): void {
+    this.#unwatch?.();
+    this.#unwatch = watchSceneTheme(this.host, () => {
+      this.#themeDirty = true;
+      this.#watchTheme();
+      this.#request();
+    });
+  }
+
+  #refresh(): void {
+    if (!this.#connected) return;
+    const requestedLocale = sceneLocale(this.host, this.#props.locale);
+    if (this.#specDirty || requestedLocale !== this.#locale) {
+      const raw = readSpec(this.host, this.#props.spec);
+      const replace = !this.#inputReady || raw !== this.#parsed;
+      this.#inputReady = true;
+      this.#parsed = raw;
+      this.#specDirty = false;
+      const localeChanged = this.#locale !== requestedLocale;
+      this.#locale = requestedLocale;
+      if (replace || localeChanged) {
+        this.#validate(raw, replace);
+        if (!this.#clock) return;
+        this.#themeDirty = true;
+        this.#controlsDirty = true;
+        this.#build();
+        this.#present(replace ? [0] : []);
+      }
+    }
+    if (this.#themeDirty || this.#fontDirty || this.#controlsDirty) {
+      this.#build();
+      this.#present([]);
+    }
+  }
+
+  #validate(raw: string | undefined, replace: boolean): void {
+    const result =
+      raw === undefined
+        ? undefined
+        : validateScene<Data>(this.#definition.descriptor, raw, this.#locale);
+    if (!result?.ok) {
+      this.#clock = undefined;
+      this.#view = undefined;
+      this.#stage = undefined;
+      this.#data = undefined;
+      this.#schedule = undefined;
+      const errors = result?.issues.map(sceneIssueText) ?? [this.#props.missingSpecLabel];
+      const doc = this.host.ownerDocument;
+      const alert = element(doc, 'div', { role: 'alert', class: 'error' });
+      const heading = element(doc, 'strong', {});
+      heading.textContent = this.#props.errorLabel;
+      const list = element(doc, 'ul', {});
+      for (const message of errors) {
+        const row = element(doc, 'li', {});
+        row.textContent = message;
+        list.append(row);
+      }
+      alert.append(heading, list);
+      this.#root.replaceChildren(alert);
+      return;
+    }
+    const { data, say } = result.value;
+    this.#data = data;
+    this.#say = say;
+    this.#schedule = sceneSchedule(this.#definition.descriptor, data);
+    if (!replace && this.#clock) return;
+    this.#clock = new PlayerClock(this.#schedule, playbackTiming(1, 1.4), this.#props.loop);
+    if (this.#props.autoplay) this.#clock.play();
+    this.#buildKey = '';
+    this.#paintKey = '';
+    const doc = this.host.ownerDocument;
+    const svg = doc.createElementNS(namespace, 'svg');
+    svg.classList.add('stage');
+    svg.setAttribute('part', 'stage');
+    svg.setAttribute('role', 'img');
+    svg.addEventListener('click', () => {
+      if (this.#props.controls) this.#toggle();
+    });
+    const caption = element(doc, 'div', {
+      class: 'caption',
+      part: 'caption',
+      'aria-live': 'polite',
+      'aria-atomic': 'true',
+    });
+    const controls = element(doc, 'div', { class: 'controls', part: 'controls', role: 'group' });
+    this.#view = { svg, caption, controls };
+    this.#root.replaceChildren(svg, caption, controls);
+  }
+
+  #build(): void {
+    const view = this.#view;
+    const data = this.#data;
+    const schedule = this.#schedule;
+    const clock = this.#clock;
+    if (!view || data === undefined || !schedule || !clock) return;
+    const win = this.host.ownerDocument.defaultView;
+    if (!win) return;
+    const computed = win.getComputedStyle(this.host);
+    const setting = (token: string, semantic = '') =>
+      computed.getPropertyValue(`--ki-scene-${token}`).trim() ||
+      (semantic ? computed.getPropertyValue(`--ki-${semantic}`).trim() : '');
+    const number = (token: string, fallback: number, semantic = '') => {
+      const value = Number.parseFloat(setting(token, semantic));
+      return Number.isFinite(value) ? value : fallback;
+    };
+    const physical = (value: string, fallback: number) => {
+      const amount = Number.parseFloat(value);
+      if (!Number.isFinite(amount) || amount < 0) return fallback;
+      return value.endsWith('rem')
+        ? amount *
+            Number.parseFloat(
+              win.getComputedStyle(this.host.ownerDocument.documentElement).fontSize,
+            )
+        : amount;
+    };
+    const timing = playbackTiming(
+      number('tempo', 1, 'motion-narrative-tempo'),
+      number('hold', 1.4, 'motion-narrative-hold'),
+    );
+    clock.configure(timing, this.#props.loop);
+    this.#reduced =
+      this.#props.motion === 'reduced' ||
+      (this.#props.motion !== 'full' && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const direction = computed.direction === 'rtl' ? 'rtl' : 'ltr';
+    const rawScale = number('font-scale', 1, 'typography-narrative-scale');
+    const fontScale = rawScale >= 0.5 && rawScale <= 3 ? rawScale : 1;
+    const radiusScale = physical(setting('radius', 'radius-lg'), 10) / 10;
+    const rise = number('rise', 8, 'motion-narrative-rise');
+    const easing = setting('easing', 'motion-narrative-easing');
+    const font = setting('font-body', 'typography-family-body');
+    const buildKey = JSON.stringify([
+      this.#locale,
+      direction,
+      fontScale,
+      radiusScale,
+      rise,
+      easing,
+      font,
+    ]);
+    if (buildKey !== this.#buildKey || this.#fontDirty) {
+      this.#stage = new Stage(
+        view.svg,
+        {
+          schedule: () => schedule,
+          build: (stage, data, timing) => {
+            this.#definition.build(stage, data, timing);
+          },
+        },
+        data,
+        {
+          locale: this.#locale,
+          direction,
+          fontScale,
+          radiusScale,
+          rise,
+          ease: sceneEase(easing),
+          measureText: textMeasurer(view.svg, direction),
+        },
+      );
+      this.#paintKey = '';
+      this.#buildKey = buildKey;
+    }
+    view.svg.setAttribute('aria-label', this.#props.stageLabel);
+    if (this.#controlsDirty) this.#makeControls(view, schedule);
+    this.#themeDirty = false;
+    this.#fontDirty = false;
+    this.#controlsDirty = false;
+  }
+
+  #makeControls(view: SceneView, schedule: Schedule): void {
+    const doc = this.host.ownerDocument;
+    view.controls.replaceChildren();
+    view.controls.hidden = !this.#props.controls;
+    view.svg.toggleAttribute('data-playable', this.#props.controls);
+    view.controls.setAttribute('aria-label', this.#props.controlsLabel);
+    if (!this.#props.controls) {
+      delete view.playButton;
+      delete view.stepButtons;
+      delete view.timeline;
+      return;
+    }
+    const button = (label: string, click: () => void) => {
+      const node = element(doc, 'button', { type: 'button', tabindex: '0' });
+      node.textContent = label;
+      node.addEventListener('click', click);
+      return node;
+    };
+    const steps = element(doc, 'div', {
+      class: 'steps',
+      role: 'group',
+      'aria-label': this.#props.stepsLabel,
+    });
+    const number = new Intl.NumberFormat(this.#locale);
+    const stepButtons = schedule.steps.map((_, index) =>
+      button(this.#props.stepLabel.replace('{step}', number.format(index + 1)), () => {
+        this.goToStep(index);
+      }),
+    );
+    steps.append(...stepButtons);
+    const playButton = button(this.#props.playLabel, () => {
+      this.#toggle();
+    });
+    const previous = button(this.#props.previousLabel, () => {
+      this.goToStep((this.#clock?.frame().index ?? 0) - 1);
+    });
+    const next = button(this.#props.nextLabel, () => {
+      this.goToStep((this.#clock?.frame().index ?? 0) + 1);
+    });
+    const timeline = element(doc, 'input', {
+      class: 'timeline',
+      part: 'timeline',
+      type: 'range',
+      min: '0',
+      max: String(schedule.duration),
+      step: '0.001',
+      'aria-label': this.#props.timelineLabel,
+    });
+    timeline.addEventListener('input', () => {
+      this.seek(timeline.valueAsNumber);
+    });
+    view.controls.append(playButton, previous, steps, next, timeline);
+    Object.assign(view, { playButton, stepButtons, timeline });
+  }
+
+  #toggle(): void {
+    if (this.#clock?.frame().playing) this.pause();
+    else this.play();
+  }
+
+  #paint(time: number, index: number): void {
+    const view = this.#view;
+    const schedule = this.#schedule;
+    if (!view || !schedule) return;
+    const frame = this.#reduced ? stepEnd(schedule, index) : time;
+    const paint = String(frame);
+    if (paint !== this.#paintKey) {
+      this.#stage?.render(frame);
+      this.#paintKey = paint;
+    }
+    const say = this.#say[index] ?? '';
+    if (view.caption.textContent !== say) view.caption.textContent = say;
+    view.stepButtons?.forEach((button, step) => {
+      if (step === index) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    });
+    if (view.timeline) view.timeline.valueAsNumber = time;
+  }
+
+  #present(steps: readonly number[]): void {
+    const clock = this.#clock;
+    if (!clock) return;
+    const { time, index, playing } = clock.frame();
+    this.#paint(time, index);
+    const button = this.#view?.playButton;
+    const label = playing ? this.#props.pauseLabel : this.#props.playLabel;
+    if (button && button.textContent !== label) button.textContent = label;
+    for (const entered of steps) {
+      // A stalled display can cross several very short authored cues at once.
+      if (entered !== index) this.#paint(this.#schedule?.steps[entered]?.[0] ?? time, entered);
+      else this.#paint(time, index);
+      this.#events.step({ index: entered, say: this.#say[entered] ?? '' });
+      if (clock !== this.#clock) break;
+    }
+  }
+}

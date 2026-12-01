@@ -1,0 +1,5 @@
+---
+title: <%= title %>
+---
+
+Register `<%= name %>` with the animation package.

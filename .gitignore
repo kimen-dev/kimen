@@ -75,3 +75,6 @@ Thumbs.db
 
 # Vitest 5 browser attachments (failure screenshots, visual diffs)
 packages/*/.vitest/
+packages/animation/loader/cdn.js
+packages/animation/loader/package.json
+packages/animation/browser-tests/__screenshots__/**/*-darwin.png

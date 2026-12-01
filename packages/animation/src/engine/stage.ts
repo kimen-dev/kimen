@@ -1,3 +1,4 @@
+import type { SceneDescriptor, Schedule, Step } from '../contracts/scene-definition.js';
 import { evaluateFrame, type Operation } from './frame.js';
 import { fitText, type MeasureText } from './metrics.js';
 
@@ -5,15 +6,6 @@ const namespace = 'http://www.w3.org/2000/svg';
 const cameraId = '$camera';
 const reserved = new Set([cameraId, 'stage', 'caption', 'controls', 'timeline']);
 let nextInstance = 0;
-
-/** One cue in authored seconds, with example narration for authoring tools. */
-export type Step = readonly [seconds: number, say: string];
-
-/** The time profile a trusted builder receives for its validated data. */
-export interface Schedule {
-  readonly duration: number;
-  readonly steps: readonly Step[];
-}
 
 /** Resolved Stage inputs supplied by its caller. */
 export interface StageOptions {
@@ -27,21 +19,27 @@ export interface StageOptions {
   readonly pointOnPath?: (path: SVGPathElement, fraction: number) => readonly [number, number];
 }
 
+/** Serializable scene metadata and its trusted drawing implementation. */
+export interface SceneDefinition<Data> {
+  readonly descriptor: SceneDescriptor;
+  build(stage: Stage<Data>, data: Data, timing: Schedule): void;
+}
+
 /** Trusted geometry definition. Data is already validated when it reaches build. */
 export interface StageDefinition<Data> {
   schedule(data: Data): Schedule;
   build(stage: Stage<Data>, data: Data, timing: Schedule): void;
 }
 
-type Target = string | readonly string[];
+export type Target = string | readonly string[];
 type Point = readonly [number, number];
 
-interface ElementOptions {
+export interface ElementOptions {
   id: string;
   hidden?: boolean;
 }
 
-interface PositionOptions extends ElementOptions {
+export interface PositionOptions extends ElementOptions {
   x: number;
   y: number;
 }
@@ -70,7 +68,7 @@ export interface TextOptions extends PositionOptions {
   ink?: 'ink' | 'ink-muted' | 'ink-subtle';
 }
 
-interface Timed {
+export interface Timed {
   duration?: number;
   stagger?: number;
 }
@@ -171,6 +169,13 @@ export class Stage<Data = unknown> {
       const state = frame[id];
       if (state) painter(state);
     }
+  }
+
+  /** Format a number using the scene locale. */
+  numberLabel(value: number): string {
+    return new Intl.NumberFormat(this.#options.locale, { maximumFractionDigits: 0 }).format(
+      Math.round(value),
+    );
   }
 
   /** Register a box with independently fitted label and optional note. */

@@ -1,0 +1,6 @@
+{
+  "spec": "264-kimen-animation-foundation",
+  "catalog": true,
+  "barePage": { "keyboardPressed": false },
+  "pointer": { "hoverWitness": false }
+}

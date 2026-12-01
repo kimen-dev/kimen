@@ -1,0 +1,8 @@
+<%= specMarker %>
+import { expect, it } from 'vitest';
+
+import { definition } from '../src/scenes/<%= id %>.js';
+
+it('declares the scene ID', () => {
+  expect(definition.descriptor.id).toBe('<%= id %>');
+});

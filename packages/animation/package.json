@@ -2,7 +2,7 @@
   "name": "@kimen/animation",
   "version": "0.8.0",
   "license": "Apache-2.0",
-  "description": "Kimen’s deterministic scene engine and explainer elements.",
+  "description": "Kimen\u2019s deterministic scene engine and explainer elements.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kimen-dev/kimen.git",
@@ -15,13 +15,16 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "sideEffects": false,
+  "customElements": "generated/custom-elements.json",
   "files": [
     "dist/index.*",
     "dist/engine",
     "dist/contracts",
     "dist/components",
     "dist/types",
-    "loader",
+    "loader/index.js",
+    "loader/index.d.ts",
+    "loader/register",
     "generated/custom-elements.json",
     "NOTICE"
   ],
@@ -34,14 +37,14 @@
       "types": "./loader/index.d.ts",
       "import": "./loader/index.js"
     },
-    "./ki-scene-*": {
-      "types": "./dist/components/ki-scene-*.d.ts",
-      "import": "./dist/components/ki-scene-*.js"
+    "./ki-*": {
+      "types": "./dist/components/ki-*.d.ts",
+      "import": "./dist/components/ki-*.js"
     },
     "./custom-elements.json": "./generated/custom-elements.json"
   },
   "scripts": {
-    "build": "tsc -b",
+    "build": "node scripts/write-facades.mjs && stencil build && tsc -b tsconfig.build.json --force && node scripts/build-surfaces.mjs",
     "test": "vitest run",
     "test-browser": "vitest run --config vitest.browser.config.ts"
   },
@@ -58,6 +61,47 @@
     ],
     "implicitDependencies": [
       "@kimen/tokens"
-    ]
+    ],
+    "targets": {
+      "build": {
+        "outputs": [
+          "{projectRoot}/dist",
+          "{projectRoot}/loader",
+          "{projectRoot}/generated",
+          "{projectRoot}/src/components.d.ts",
+          "{projectRoot}/tsconfig.tsbuildinfo"
+        ],
+        "inputs": [
+          "default",
+          "^default",
+          "!{projectRoot}/generated/**",
+          "!{projectRoot}/loader/**",
+          "!{projectRoot}/src/components.d.ts",
+          "{workspaceRoot}/tools/kimen-plugin/src/generators/component/files-animation-component/**",
+          "{workspaceRoot}/packages/elements/scripts/agent-surfaces.mjs",
+          "{workspaceRoot}/packages/elements/scripts/write-loader.mjs",
+          "{workspaceRoot}/packages/elements/scripts/loader-template.js.txt",
+          "{workspaceRoot}/scripts/lib/public-api-snapshot.mjs"
+        ]
+      },
+      "test-browser": {
+        "dependsOn": [
+          "build",
+          {
+            "projects": [
+              "@kimen/elements"
+            ],
+            "target": "build"
+          }
+        ],
+        "inputs": [
+          "default",
+          "^default",
+          "{workspaceRoot}/packages/elements/browser-tests/**",
+          "{workspaceRoot}/packages/elements/vitest.browser.config.ts",
+          "{workspaceRoot}/scripts/lib/scene-paint-records.mjs"
+        ]
+      }
+    }
   }
 }

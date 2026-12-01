@@ -13,6 +13,50 @@ module.exports = async function componentGenerator(tree, options) {
   if (!TAG_RE.test(name)) {
     throw new Error(`Component tag must match ki-<lowercase> (got "${name}")`);
   }
+  if (options.project === 'animation') {
+    if (!/^ki-scene-[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u.test(name)) {
+      throw new Error('Animation tag must match ki-scene-<id>');
+    }
+    const spec = options.spec;
+    if (!/^[0-9]+-[a-z0-9-]+$/u.test(spec ?? '') || !tree.exists(`specs/${spec}/feature.feature`)) {
+      throw new Error('Animation generation requires --spec with an existing feature contract');
+    }
+    const root = 'packages/animation';
+    const dir = `${root}/src/components/${name}`;
+    const id = name.slice('ki-scene-'.length);
+    if (tree.children(dir).length || tree.exists(`${root}/src/scenes/${id}.ts`)) {
+      throw new Error(`${name} already exists: scenes are never overwritten`);
+    }
+    const substitutions = {
+      name,
+      id,
+      spec,
+      className: names(name).className,
+      title: id
+        .split('-')
+        .map((word) => word[0].toUpperCase() + word.slice(1))
+        .join(' '),
+      specMarker: `// @spec:${spec}`,
+      tmpl: '',
+    };
+    generateFiles(tree, path.join(__dirname, 'files-animation-component'), dir, substitutions);
+    generateFiles(
+      tree,
+      path.join(__dirname, 'files-animation/scenes'),
+      `${root}/src/scenes`,
+      substitutions,
+    );
+    generateFiles(
+      tree,
+      path.join(__dirname, 'files-animation/tests'),
+      `${root}/tests`,
+      substitutions,
+    );
+    return () =>
+      logger.info(
+        `Scene ${name} scaffolded from ${spec}. Complete the definition and run pnpm regen.`,
+      );
+  }
   const dir = `packages/elements/src/components/${name}`;
   if (tree.children(dir).length > 0) {
     throw new Error(`${dir} already exists: components are never overwritten`);

@@ -1,0 +1,70 @@
+// @spec:264-kimen-animation-foundation
+import { expect, it } from 'vitest';
+
+import { PlayerClock, playbackTiming } from '../src/player/player-clock.js';
+
+const schedule = {
+  duration: 9.2,
+  steps: [
+    [0, 'Code'],
+    [2.2, 'Build'],
+    [3.9, 'Test'],
+    [5.6, 'Release'],
+    [7.4, 'Done'],
+  ],
+} as const;
+
+it('S8 holds the authored final frame for the extra interval before completion', () => {
+  const clock = new PlayerClock(schedule, playbackTiming(1, 1.4), false);
+  clock.seek(9.15);
+  clock.play();
+  expect(clock.sample(0)).toEqual({ steps: [], ended: false });
+  clock.sample(50);
+  expect(clock.frame()).toMatchObject({ time: 9.2, playing: true, index: 4 });
+  for (let time = 100; time < 1450; time += 50) expect(clock.sample(time).ended).toBe(false);
+  expect(clock.sample(1450).ended).toBe(true);
+  expect(clock.frame()).toMatchObject({ time: 9.2, playing: false, index: 4 });
+  expect(clock.sample(1500).ended).toBe(false);
+});
+
+it('emits completion before entering the first step of a loop', () => {
+  const clock = new PlayerClock(schedule, playbackTiming(1, 0), true);
+  clock.seek(9.15);
+  clock.play();
+  clock.sample(0);
+  expect(clock.sample(50)).toEqual({ steps: [0], ended: true });
+  expect(clock.frame()).toMatchObject({ time: 0, index: 0, playing: true });
+});
+
+it('S10 stops on the selected Test step end without entering Release', () => {
+  const clock = new PlayerClock(schedule, playbackTiming(1, 0), true);
+  expect(clock.goToStep(2)).toEqual([2]);
+  for (let stamp = 0; stamp <= 1700; stamp += 50)
+    expect(clock.sample(stamp)).toEqual({ steps: [], ended: false });
+  expect(clock.frame()).toMatchObject({ time: 5.599, index: 2, playing: false });
+});
+
+it('S15 S17 a returning player wakes without borrowing the running player’s delta', () => {
+  const one = new PlayerClock(schedule, playbackTiming(1, 1.4), true);
+  const two = new PlayerClock(schedule, playbackTiming(1, 1.4), true);
+  one.play();
+  two.seek(4.5);
+  two.play();
+  one.sample(0);
+  two.sample(0);
+  two.sleep();
+  one.sample(1000);
+  one.sample(1050);
+  expect(two.frame().time).toBe(4.5);
+  two.sample(1050);
+  expect(two.frame().time).toBe(4.5);
+  two.sample(1100);
+  expect(two.frame().time).toBeCloseTo(4.55);
+  expect(one.frame().time).toBeCloseTo(0.1);
+});
+
+it('bounds playback settings and retains zero hold', () => {
+  expect(playbackTiming(0, -1)).toEqual({ tempo: 1, hold: 1.4 });
+  expect(playbackTiming(4, 0)).toEqual({ tempo: 4, hold: 0 });
+  expect(playbackTiming(4.01, 11)).toEqual({ tempo: 1, hold: 1.4 });
+});

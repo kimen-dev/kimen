@@ -1,12 +1,14 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "./tsconfig.build.json",
   "compilerOptions": {
-    "lib": ["es2022", "es2022.intl", "dom", "dom.iterable"],
-    "rootDir": "src",
-    "outDir": "dist",
-    "tsBuildInfoFile": "tsconfig.tsbuildinfo",
-    "jsx": "react",
-    "jsxFactory": "h"
+    "composite": false,
+    "noEmit": true,
+    "rootDir": "../..",
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "allowJs": true,
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false
   },
-  "include": ["src/index.ts", "src/engine", "src/contracts", "src/scenes"]
+  "include": ["src", "tests", "browser-tests", "*.ts"]
 }
