@@ -209,6 +209,7 @@ export class Stage<Data = unknown> {
   readonly #elements = new Map<string, SVGGraphicsElement>();
   readonly #clips = new Map<string, { rect: SVGRectElement; width: number }>();
   readonly #words = new Map<string, Map<number, SVGTSpanElement[]>>();
+  readonly #prepareWrite = new Map<string, () => void>();
   readonly #operations: Operation<FrameState>[] = [];
   #layer: SVGGElement;
   #seconds = 0;
@@ -382,54 +383,65 @@ export class Stage<Data = unknown> {
           ).filter(({ segment }) => segment.trim())
         : words;
     if (options.words) {
-      let offset = 0;
-      for (const row of rows) {
-        const rendered = row.textContent || '';
-        const visible =
-          rendered.endsWith('…') && !options.text.startsWith(rendered, offset)
-            ? rendered.slice(0, -1)
-            : rendered;
-        const start = options.text.indexOf(visible, offset);
-        if (start < 0 || units.length === 0) continue;
-        const end = start + visible.length;
-        offset = end;
-        row.textContent = '';
-        let cursor = start;
-        let previous = 0;
-        const addSpan = (value: string, unit: number) => {
-          const span = this.#node(row, 'tspan');
-          span.textContent = value;
-          (reveal[unit] ??= []).push(span);
-          return span;
-        };
-        const addGap = (gap: string, next: number) => {
-          let unit = previous;
-          for (const fragment of gap.split(/(\s+)/u)) {
-            if (!fragment) continue;
-            if (fragment.trim()) addSpan(fragment, unit);
-            else {
-              row.append(fragment);
-              unit = next;
+      const fitted = rows.map((row) => row.textContent);
+      const segment = (animated: boolean) => {
+        spans.clear();
+        let offset = 0;
+        for (const [index, row] of rows.entries()) {
+          const rendered = fitted[index] ?? '';
+          const visible =
+            rendered.endsWith('…') && !options.text.startsWith(rendered, offset)
+              ? rendered.slice(0, -1)
+              : rendered;
+          const start = options.text.indexOf(visible, offset);
+          if (start < 0 || units.length === 0) continue;
+          const end = start + visible.length;
+          offset = end;
+          row.replaceChildren();
+          let cursor = start;
+          let previous = 0;
+          const addSpan = (value: string, unit: number) => {
+            const span = this.#node(row, 'tspan');
+            span.textContent = value;
+            if (animated) (reveal[unit] ??= []).push(span);
+            return span;
+          };
+          const addGap = (gap: string, next: number) => {
+            if (!animated) {
+              row.append(gap);
+              return;
             }
-          }
-        };
-        units.forEach(({ index, segment }, unit) => {
-          const left = Math.max(start, index);
-          const right = Math.min(end, index + segment.length);
-          if (left >= right) return;
-          if (cursor === start) previous = unit;
-          addGap(options.text.slice(cursor, left), unit);
-          const span = addSpan(options.text.slice(left, right), unit);
-          if (words.length > 0) {
-            const fragments = spans.get(unit) ?? [];
-            fragments.push(span);
-            spans.set(unit, fragments);
-          }
-          cursor = right;
-          previous = unit;
-        });
-        addGap(options.text.slice(cursor, end) + rendered.slice(visible.length), previous);
-      }
+            let unit = previous;
+            for (const fragment of gap.split(/(\s+)/u)) {
+              if (!fragment) continue;
+              if (fragment.trim()) addSpan(fragment, unit);
+              else {
+                row.append(fragment);
+                unit = next;
+              }
+            }
+          };
+          units.forEach(({ index, segment }, unit) => {
+            const left = Math.max(start, index);
+            const right = Math.min(end, index + segment.length);
+            if (left >= right) return;
+            if (cursor === start) previous = unit;
+            addGap(options.text.slice(cursor, left), unit);
+            const span = addSpan(options.text.slice(left, right), unit);
+            if (words.length > 0) {
+              const fragments = spans.get(unit) ?? [];
+              fragments.push(span);
+              spans.set(unit, fragments);
+            }
+            cursor = right;
+            previous = unit;
+          });
+          addGap(options.text.slice(cursor, end) + rendered.slice(visible.length), previous);
+        }
+      };
+      // Keep plain punctuation beside the measured word spans until a write cue needs it.
+      if (words.length > 0) segment(false);
+      this.#prepareWrite.set(options.id, () => { segment(true); });
       this.#words.set(options.id, spans);
     }
     this.#register(
@@ -902,6 +914,8 @@ export class Stage<Data = unknown> {
       const count = this.#bases[id]?.words;
       if (!this.#words.has(id) || count === undefined)
         throw new RangeError(`Scene part "${id}" has no segmented text`);
+      this.#prepareWrite.get(id)?.();
+      this.#prepareWrite.delete(id);
       this.#op(t + index * (options.stagger ?? 0), id, options, 1.2, (frame, p) => {
         frame.words = p * count;
         frame.opacity = 1;

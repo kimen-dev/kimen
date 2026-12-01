@@ -26,6 +26,7 @@ export class StageSvgNode {
   }
 
   replaceChildren(): void {
+    this.textContent = '';
     this.children.length = 0;
   }
 

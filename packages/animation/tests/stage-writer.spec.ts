@@ -203,3 +203,37 @@ it('reveals a wordless line one grapheme at a time', () => {
   stage.render(1);
   expect(line?.children.at(-1)?.getAttribute('opacity')).toBe('1');
 });
+
+it('keeps one measurable span per lexical word in a phrase without a write cue', () => {
+  const { svg, stage } = sampleStage(
+    {
+      schedule,
+      build(stage) {
+        stage.text({
+          id: 'phrase',
+          x: 130,
+          y: 80,
+          width: 220,
+          size: 16,
+          text: 'Una, palabra clave',
+          words: true,
+        });
+        stage.highlightWord(1, 'phrase', 1);
+        stage.underlineWord(1, 'phrase', 1, 'underline');
+        stage.circumscribeWord(1, 'phrase', 1, 'outline');
+      },
+    },
+    null,
+    { locale: 'es' },
+  );
+  const line = svg.part('phrase').children.find((node) => node.localName === 'text');
+  stage.render(2);
+  expect(line?.children.map((node) => node.textContent)).toEqual(['Una', 'palabra', 'clave']);
+  expect(line?.textContent).toBe(',  ');
+  expect(line?.children.map((node) => node.getAttribute('fill'))).toEqual([
+    null,
+    'var(--_scene-accent-text)',
+    null,
+  ]);
+  expect(stage.wordBounds('phrase', 1)).toEqual(line?.children[1]?.getBBox());
+});
