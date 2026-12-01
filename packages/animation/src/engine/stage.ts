@@ -635,7 +635,7 @@ export class Stage<Data = unknown> {
       (frame) => {
         polygon.style.fill = tonePaint('node', 'soft', frame);
         polygon.style.stroke = tonePaint('border', 'strong', frame);
-        polygon.style.strokeWidth = 'var(--_scene-stroke)';
+        polygon.style.strokeWidth = `calc(var(--_scene-stroke) + ${String(frame.emphasis)} * var(--_scene-stroke-emphasis))`;
       },
       [x, y],
     );

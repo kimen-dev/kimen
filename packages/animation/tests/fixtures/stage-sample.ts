@@ -8,6 +8,7 @@ class RecordedNode {
     opacity: '',
     fill: '',
     stroke: '',
+    strokeWidth: '',
     strokeDashoffset: '',
     setProperty() {
       /* CSS properties do not affect these geometry samples. */

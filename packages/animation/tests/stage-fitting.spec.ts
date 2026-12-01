@@ -11,6 +11,8 @@ const definition: SceneDefinition<null> = {
     stage.num({ id: 'value', x: 150, y: 120, size: 20, width: 60, value: 12345 });
     stage.num({ id: 'legacy', x: 100, y: 150, size: 16, value: 7, template: '{n} / {n}' });
     stage.count(2, 'value', 1234, { duration: 0 });
+    stage.diamond({ id: 'decision', x: 80, y: 200, halfWidth: 40, halfHeight: 25 });
+    stage.highlight(1, 'decision', { duration: 0 });
   },
 };
 
@@ -46,4 +48,10 @@ it('preserves inherited numeric weight and the original single template substitu
   const legacy = sample(definition, null).render(0).find('legacy');
   expect(legacy?.attributes.has('font-weight')).toBe(false);
   expect(legacy?.textContent).toBe('7 / {n}');
+});
+
+it('thickens the decision outline when the decision is highlighted', () => {
+  const scene = sample(definition, null);
+  const stroke = () => scene.render(2).find('decision')?.children[0]?.style.strokeWidth;
+  expect(stroke()).toContain('1 * var(--_scene-stroke-emphasis)');
 });
