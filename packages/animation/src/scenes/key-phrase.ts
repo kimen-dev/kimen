@@ -69,6 +69,9 @@ export const definition: SceneDefinition<KeyPhraseData> = {
       words: true,
       hidden: true,
     });
+    stage.write(0.2, 'ph', { duration: 2 });
+    stage.highlightWord(2.7, 'ph', data.keyword, { duration: 0.5 });
+    stage.underlineWord(2.8, 'ph', data.keyword, 'ul', { duration: 0.6 });
     if (data.source?.trim()) {
       layout.text(stage, {
         id: 'src',
@@ -85,8 +88,5 @@ export const definition: SceneDefinition<KeyPhraseData> = {
       });
       stage.appear(4.7, 'src');
     }
-    stage.write(0.2, 'ph', { duration: 2 });
-    stage.highlightWord(2.7, 'ph', data.keyword, { duration: 0.5 });
-    stage.underlineWord(2.8, 'ph', data.keyword, 'ul', { duration: 0.6 });
   },
 };

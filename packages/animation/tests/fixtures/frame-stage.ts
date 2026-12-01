@@ -76,7 +76,11 @@ class Graphic {
 export function sampleStage<Data>(
   definition: SceneDefinition<Data>,
   data: Data,
-): { stage: Stage<Data>; part: (id: string) => Graphic | undefined } {
+): {
+  stage: Stage<Data>;
+  part: (id: string) => Graphic | undefined;
+  partsInPaintOrder: () => string[];
+} {
   const sink = new Graphic('svg');
   const stage = new Stage(sink as unknown as SVGSVGElement, definition, data, {
     locale: 'en',
@@ -92,5 +96,10 @@ export function sampleStage<Data>(
   });
   const part = (id: string) =>
     Array.from(sink.descendants()).find(({ attributes }) => attributes.get('part') === id);
-  return { stage, part };
+  const partsInPaintOrder = () =>
+    Array.from(sink.descendants()).flatMap(({ attributes }) => {
+      const id = attributes.get('part');
+      return id ? [id] : [];
+    });
+  return { stage, part, partsInPaintOrder };
 }

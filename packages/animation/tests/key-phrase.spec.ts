@@ -64,3 +64,9 @@ it('S3 bounds catalog indices while validating the selected word in the scene lo
     expect(result.issues).toContainEqual(expect.objectContaining({ path: 'data.keyword', code }));
   }
 });
+
+it('S4 paints the persistent underline before the source on the closing beat', () => {
+  const { stage, partsInPaintOrder } = sampleStage(definition, input.data);
+  stage.render(stage.duration);
+  expect(partsInPaintOrder()).toEqual(['ph', 'ul', 'src']);
+});

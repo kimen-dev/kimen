@@ -55,11 +55,13 @@ and scene lengths stay within the timing rules.
 
 The supported count variants fit copy in width and height at 640 × 360.
 Single-line fitting measures the part's effective typography, including letter
-spacing. Theme changes reapply contrast to the paused frame. The reference
-comparison checks painted parts, text, transforms, geometry, visibility,
+spacing. Theme changes reapply contrast to the paused frame. Essential graphics keep the foundation's
+3:1 floor in every mode. Enhanced neutral text keeps its 7:1 floor. The
+reference comparison checks painted parts, text, transforms, geometry, visibility,
 emphasis, completed strokes and clipping at every cue end. It allows shared
 type sizes, box-label baselines and corner radii, and compares measured
-underlines and strikes to their rendered text. The contrast-safe opacity and
+underlines and strikes to their rendered text. Key Phrase paints the underline
+before the closing source, preserving the card's drawing order. The opacity and
 role changes above use the package's token palette. The final Myth strike and
 the Ladder threshold use neutral connectors, while the Ladder callout uses a
 filled shared arrowhead and removes the text halo. Analogy records paint by
