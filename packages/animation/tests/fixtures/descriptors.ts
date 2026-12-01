@@ -41,7 +41,7 @@ export const causalChain = {
       code: 'link-count',
       message: 'one link is needed between each pair of causes',
     },
-  ],
+  ] as const,
 } satisfies SceneDescriptor;
 
 export const keyPhrase = {

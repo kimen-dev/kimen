@@ -1,10 +1,16 @@
 // @spec:264-kimen-animation-foundation
+import { createRequire } from 'node:module';
 import { expect, it } from 'vitest';
 
-import { sceneParts } from '../src/contracts/scene-definition.js';
+import { sceneParts, type SceneDescriptor } from '../src/contracts/scene-definition.js';
 import { sceneSchema } from '../src/contracts/scene-schema.js';
 import { validateScene } from '../src/contracts/scene-validation.js';
 import { causalChain, keyPhrase } from './fixtures/descriptors.js';
+
+const require = createRequire(import.meta.url);
+const Ajv = createRequire(require.resolve('eslint'))('ajv') as new () => {
+  compile(schema: Record<string, unknown>): (value: unknown) => boolean;
+};
 
 it('S12 returns independent relative issues for lengths, enums and unknown fields', () => {
   const result = validateScene(causalChain, {
@@ -75,4 +81,56 @@ it('emits exact schema constraints for the selected schedule and every list rela
     type: 'string',
     enum: ['open', 'reinforcing', 'balancing'],
   });
+});
+
+it('S20 agrees with JSON Schema for optional lists inside an optional object', () => {
+  const descriptor = {
+    ...causalChain,
+    fields: {
+      group: {
+        kind: 'object',
+        fields: {
+          causes: { ...causalChain.fields.causes, required: false },
+          links: { ...causalChain.fields.links, required: false },
+        },
+      },
+    },
+    parts: [],
+    schedule: { profile: causalChain.schedule.profiles[2] },
+    rules: [{ ...causalChain.rules[0], source: 'group.causes', path: 'group.links' }],
+  } satisfies SceneDescriptor;
+  const schema = sceneSchema(descriptor);
+  delete schema['$schema'];
+  // ESLint already ships Ajv. Use the supported schema subset without adding a dependency.
+  const ajv = new Ajv();
+  const check = ajv.compile(schema);
+  const causes = ['One', 'Two'];
+  const links = ['positive'];
+  const cases = [
+    [{}, true],
+    [{ group: {} }, true],
+    [{ group: { causes } }, true],
+    [{ group: { links } }, true],
+    [{ group: { causes, links } }, true],
+    [{ group: { causes, links: [...links, ...links] } }, false],
+  ] as const;
+  for (const [data, valid] of cases) {
+    const input = { type: descriptor.id, data, say: ['First', 'Second'] };
+    expect(validateScene(descriptor, input).ok, JSON.stringify(data)).toBe(valid);
+    expect(check(input), JSON.stringify(data)).toBe(valid);
+  }
+  expect(() =>
+    sceneSchema({
+      ...descriptor,
+      schedule: { ...causalChain.schedule, list: 'group.causes' },
+    }),
+  ).toThrow('required list');
+  expect(() =>
+    sceneSchema({
+      ...descriptor,
+      fields: { group: { kind: 'object', fields: { causes: causalChain.fields.causes } } },
+      schedule: { ...causalChain.schedule, list: 'group.causes' },
+      rules: [],
+    }),
+  ).toThrow('required list');
 });

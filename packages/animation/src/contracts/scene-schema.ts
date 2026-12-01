@@ -1,6 +1,7 @@
 import {
   assertSceneDescriptor,
   fieldAt,
+  requiredFieldAt,
   type SceneDescriptor,
   type SceneField,
   type SceneFields,
@@ -73,6 +74,14 @@ function dataChecks(entries: readonly (readonly [string, JsonSchema])[]) {
   return { properties };
 }
 
+function present(path: string): JsonSchema {
+  const [head = '', ...tail] = path.split('.');
+  return {
+    required: [head],
+    ...(tail.length ? { properties: { [head]: present(tail.join('.')) } } : {}),
+  };
+}
+
 /** Generate the closed JSON Schema for all expressible descriptor constraints. */
 export function sceneSchema(descriptor: SceneDescriptor): JsonSchema & {
   properties: { type: { const: string }; data: ReturnType<typeof objectSchema>; say: JsonSchema };
@@ -110,8 +119,18 @@ export function sceneSchema(descriptor: SceneDescriptor): JsonSchema & {
         },
       });
     }
-    if (!branches.length) throw new Error(`No valid length for ${rule.code}`);
-    allOf.push({ oneOf: branches });
+    const optional = [rule.source, rule.path].filter(
+      (path) => !requiredFieldAt(descriptor.fields, path),
+    );
+    if (optional.length) {
+      allOf.push({
+        if: { properties: { data: { allOf: optional.map(present) } } },
+        then: branches.length ? { oneOf: branches } : false,
+      });
+    } else {
+      if (!branches.length) throw new Error(`No valid length for ${rule.code}`);
+      allOf.push({ oneOf: branches });
+    }
   }
   return {
     $schema: 'https://json-schema.org/draft/2020-12/schema',

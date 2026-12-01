@@ -78,6 +78,12 @@ export function fieldAt(fields: SceneFields, path: string): SceneField | undefin
   return field?.kind === 'object' ? fieldAt(field.fields, tail.join('.')) : undefined;
 }
 
+/** Whether the field and all of its enclosing objects are required. */
+export function requiredFieldAt(fields: SceneFields, path: string): boolean {
+  const keys = path.split('.');
+  return keys.every((_, index) => fieldAt(fields, keys.slice(0, index + 1).join('.'))?.required);
+}
+
 export function fieldValue(data: unknown, path: string): unknown {
   let value = data;
   for (const key of path.split('.')) {
@@ -141,7 +147,8 @@ export function assertSceneDescriptor(descriptor: SceneDescriptor): void {
     profiles = [schedule.profile];
   } else {
     const field = fieldAt(descriptor.fields, schedule.list);
-    if (field?.kind !== 'list') throw new Error('The schedule must select a declared list');
+    if (field?.kind !== 'list' || !requiredFieldAt(descriptor.fields, schedule.list))
+      throw new Error('The schedule must select a required list through required objects');
     const expected = field.max - field.min + 1;
     profiles = Object.values(schedule.profiles);
     if (
