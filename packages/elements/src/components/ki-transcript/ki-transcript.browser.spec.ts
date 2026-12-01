@@ -2,6 +2,7 @@
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
+import { simulateRecording } from '../../../browser-tests/audio-recording';
 import { expectAccessible } from '../../../browser-tests/axe';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import { contrast, over, parseColor, surfaceOf } from '../../../browser-tests/modes';
@@ -98,42 +99,49 @@ it('queues a seek for replacement audio and follows cue transitions without paus
   ];
   const audio = document.createElement('ki-audio');
   audio.id = 'audio-recording';
-  const recording = new URL('../ki-audio/fixtures/three-tones.wav', import.meta.url);
-  audio.src = recording.href;
   fixture.prepend(audio);
   transcript.setAttribute('for', audio.id);
-  const slider = page.getByRole('slider', { name: 'Seek' });
-  await expect.element(slider).toBeEnabled();
+  await expect
+    .poll(() => audio.shadowRoot?.querySelector('audio'))
+    .toBeInstanceOf(HTMLAudioElement);
   const media = audio.shadowRoot?.querySelector('audio');
   if (!media) throw new Error('Expected the audio fixture to be rendered');
+  const recording = simulateRecording(media, 5);
+  const source = new URL('../ki-audio/fixtures/three-tones.wav', import.meta.url);
+  audio.src = source.href;
+  await expect.poll(() => media.getAttribute('src')).toBe(source.href);
+  recording.setMetadataLoaded(true);
   const active = () =>
     transcript.shadowRoot?.querySelector('[aria-current="true"]')?.textContent ?? '';
   await expect.poll(active).toContain('Ana');
 
   const replacementTime = 2.25;
-  recording.search = 'replacement';
-  audio.src = recording.href;
-  await audio.seek(replacementTime);
-  // The method applies the seek once metadata arrives. The decoder settles it asynchronously.
-  await expect.poll(() => media.currentSrc).toBe(recording.href);
-  await expect.poll(() => media.seeking).toBe(false);
-  expect(await audio.getCurrentTime()).toBeCloseTo(replacementTime);
+  source.search = 'replacement';
+  recording.setMetadataLoaded(false);
+  audio.src = source.href;
+  const applied = vi.fn();
+  const queued = audio.seek(replacementTime).then(applied);
+  await expect.poll(() => media.getAttribute('src')).toBe(source.href);
+  expect(applied).not.toHaveBeenCalled();
+  expect(await audio.getCurrentTime()).toBe(0);
+
+  recording.setMetadataLoaded(true);
+  await queued;
+  expect(await audio.getCurrentTime()).toBe(replacementTime);
   await expect.poll(active).toContain('Leo');
 
-  const pause = vi.fn();
-  media.addEventListener('pause', pause);
   await page.getByRole('button', { name: 'Play', exact: true }).click();
-  await expect.poll(() => media.currentTime).toBeGreaterThan(replacementTime);
+  const pause = page.getByRole('button', { name: 'Pause', exact: true });
+  await expect.element(pause).toBeVisible();
 
-  const seeked = vi.fn();
-  media.addEventListener('seeked', seeked, { once: true });
   await page.getByRole('button', { name: 'Play from 0:00' }).click();
-  await expect.poll(() => seeked.mock.calls.length).toBe(1);
-  const rewoundTime = media.currentTime;
-  await expect.poll(() => media.currentTime).toBeGreaterThan(rewoundTime);
   await expect.poll(active).toContain('Ana');
-  await expect.element(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
-  expect(pause).not.toHaveBeenCalled();
+  expect(await audio.getCurrentTime()).toBe(0);
+
+  media.currentTime = replacementTime;
+  await expect.poll(active).toContain('Leo');
+  await expect.element(pause).toBeVisible();
+  expect(recording.pause).not.toHaveBeenCalled();
 });
 
 it('S3: exposes the current cue, ordered list and named button', async () => {
