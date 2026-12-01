@@ -153,7 +153,7 @@ test('the affected scope narrows lint, budgets and unit tests and nothing else',
   assert.equal(result.status, 0, diagnostic(result));
   assert.deepEqual(result.commands, [
     ...repositoryWide,
-    'pnpm exec eslint --no-error-on-unmatched-pattern packages/catalog packages/emitter scripts',
+    'pnpm run lint:eslint --no-error-on-unmatched-pattern packages/catalog packages/emitter scripts',
     'pnpm run lint:styles',
     'pnpm run typecheck',
     'pnpm run deadcode',
