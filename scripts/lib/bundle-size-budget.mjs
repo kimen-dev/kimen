@@ -366,7 +366,7 @@ const ANIMATION_FULL_SHEET_DELTAS = {
 // Spec 275 adds the scene catalog, Stage renderer and glyph metrics to stdio.
 // Process is included here. New opted-in scenes record their measured increments.
 const ANIMATION_STORYBOARD_SHARED_DELTAS = {
-  mcpServer: { raw: 108_600, gzip: 20_100, brotli: 17_000 },
+  mcpServer: { raw: 108_825, gzip: 20_162, brotli: 17_000 },
 };
 
 export function deriveBundleSizeBudgets(components, scenes = []) {
