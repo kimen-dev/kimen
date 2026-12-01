@@ -25,7 +25,7 @@
   "scripts": {
     "build": "node scripts/build.mjs && tsc -p tsconfig.json --noEmit --pretty false",
     "test": "vitest run",
-    "size": "vitest run tests/bundle.spec.ts -t size"
+    "size": "node scripts/check-size.mjs"
   },
   "devDependencies": {
     "@kimen/adapter-mcp-apps": "workspace:*",
@@ -52,7 +52,10 @@
         "inputs": [
           "default",
           "^default",
-          "componentBudget"
+          "componentBudget",
+          {
+            "runtime": "node -p \"[process.version, process.versions.zlib, process.versions.brotli].join('/')\""
+          }
         ]
       },
       "size": {
@@ -62,7 +65,10 @@
         "inputs": [
           "default",
           "^default",
-          "componentBudget"
+          "componentBudget",
+          {
+            "runtime": "node -p \"[process.version, process.versions.zlib, process.versions.brotli].join('/')\""
+          }
         ]
       },
       "build": {
