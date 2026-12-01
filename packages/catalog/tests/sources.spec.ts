@@ -52,6 +52,13 @@ it('S4 validates each source destination with the renderer URL policy', () => {
   ]);
 });
 
+it.each(['', '   '])('refuses a supplied blank source URL (%j)', (href) => {
+  const { issues } = validateUiSpec(answer(href));
+  expect(issues).toHaveLength(1);
+  expect(issues[0]?.code).toBe('url-scheme');
+  expect(issues[0]?.path).toMatch(/\.props\.href$/u);
+});
+
 it('S15 gives each guarded render its own reference scope', () => {
   const first = document.createElement('section');
   const second = document.createElement('section');

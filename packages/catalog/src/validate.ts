@@ -579,7 +579,9 @@ function checkUrl(
     urlViolation(value, context.allowedUrlOrigins) ??
     (artifactSrc && artifactPreviewUrl(value) === undefined
       ? { code: 'url-scheme' as const, reason: 'must be an absolute HTTPS URL without credentials' }
-      : null);
+      : component === 'ki-source' && name === 'href' && value.trim() === ''
+        ? { code: 'url-scheme' as const, reason: 'must be non-blank when supplied' }
+        : null);
   if (violation !== null) {
     context.issues.push({
       code: violation.code,
