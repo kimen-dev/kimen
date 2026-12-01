@@ -245,7 +245,9 @@ export function runCodeAiSceneTests<Data>(config: SceneCase<Data>): void {
 
   it(titles[3], async () => {
     install(base);
-    const scene = await mountCodeAi(example);
+    const main = document.createElement('main');
+    document.body.append(main);
+    const scene = await mountCodeAi(example, main);
     scene.motion = 'reduced';
     await expect.element(page.getByRole('img', { name: descriptor.name })).toBeVisible();
     const { steps } = sceneSchedule(descriptor, example.data);
@@ -257,8 +259,8 @@ export function runCodeAiSceneTests<Data>(config: SceneCase<Data>): void {
         scene.shadowRoot?.querySelector('[part="caption"][aria-live="polite"]')?.textContent,
       ).toBe(example.say[index]);
     }
-    // Scan the iframe body so axe traverses the scene host and its shadow root.
-    await expectAccessible();
+    // A native landmark keeps the scene in axe's composed-tree context.
+    await expectAccessible(main);
   });
 
   it(titles[4], async () => {
