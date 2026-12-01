@@ -1,7 +1,7 @@
 // @spec:266-scenes-quantities
 import { afterEach, expect, it } from 'vitest';
 
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture asset.
 import base from '../../tokens/dist/css/tokens.css?raw';
 import { defineCustomElements, observeRoot } from '../loader/index.js';
 import { caption, changed } from './fixture.js';

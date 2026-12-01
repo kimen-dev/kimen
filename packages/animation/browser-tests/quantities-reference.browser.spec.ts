@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
 
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only SVG comparator.
 import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture asset.
 import base from '../../tokens/dist/css/tokens.css?raw';
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture asset.
 import fontUrl from '../../tokens/fonts/InstrumentSansVariable.woff2?url';
 import { examples } from './quantities-examples.js';
 import { mountQuantities, stageSvg } from './quantities-fixture.js';

@@ -1,12 +1,12 @@
 import { afterEach, expect, it } from 'vitest';
 
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture asset.
 import base from '../../tokens/dist/css/tokens.css?raw';
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture asset.
 import core from '../../tokens/dist/css/core.css?raw';
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture asset.
 import material3 from '../../tokens/dist/css/tokens.material3.css?raw';
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture asset.
 import sceneCss from '../../tokens/dist/css/ki-scene.css?raw';
 import { examples } from './quantities-examples.js';
 import { mountQuantities, stageSvg } from './quantities-fixture.js';
