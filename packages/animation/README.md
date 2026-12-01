@@ -57,3 +57,16 @@ Override `--ki-scene-*` tokens on the host. Node and connector parts expose pain
 overrides for individual scene elements. Shape and motion tokens belong on
 the host or an ancestor. React, Vue and Angular use the custom
 elements directly. Animation has no generated framework wrappers.
+
+Scene writers can use `Stage.travel()` with `reverse` and `fade`. Use the
+`words` text option to address words by zero-based locale-segmented index.
+`wordBounds()` measures a visible word in stage units. `highlightWord()`,
+`underlineWord()` and `circumscribeWord()` target that same index. Supply
+stable part IDs for the underline and outline. Fit the phrase so the selected
+word is visible when placing a callout.
+
+When adding a scene, record the measured loader and Animation tarball growth
+under `sizeBudget.inventory` in its `component.json`. Catalog opt-in also
+adds allowances for the Catalog and A2UI bundles and tarballs. Release package
+verification and the Animation size check add these allowances to shared
+base limits.

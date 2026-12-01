@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -40,10 +40,22 @@ export default defineConfig({
       },
       commands: {
         ...browser?.commands,
+        captureScenePng: defineBrowserCommand(async ({ iframe }) =>
+          (await iframe.locator('ki-scene-process').screenshot({ scale: 'css' })).toString(
+            'base64',
+          ),
+        ),
+        referenceGateArmed: defineBrowserCommand(
+          async () => process.env['KIMEN_REQUIRE_ANIMATION_BASELINES'] === '1',
+        ),
         visualGateStatus: defineBrowserCommand(async ({ project, testPath }, name: string) => {
           if (!testPath) throw new Error('Missing Animation visual spec path');
+          const directory = join(root, '__screenshots__', basename(testPath));
           return {
-            armed: process.env['KIMEN_REQUIRE_ANIMATION_BASELINES'] === '1',
+            armed:
+              process.env['KIMEN_REQUIRE_ANIMATION_BASELINES'] === '1' &&
+              existsSync(directory) &&
+              readdirSync(directory).some((file) => file.endsWith('-linux.png')),
             baselineExists: existsSync(
               screenshot(testPath, name, project.config.browser.name, process.platform),
             ),

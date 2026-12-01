@@ -116,3 +116,35 @@
 .stage[data-playable] {
   cursor: pointer;
 }
+
+.font-probe-clip {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.font-probe {
+  display: inline-block;
+  inline-size: max-content;
+  white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+  .stage,
+  .stage [part] {
+    --_scene-surface: Canvas;
+    --_scene-node: Canvas;
+    --_scene-border: CanvasText;
+    --_scene-connector: CanvasText;
+    --_scene-ink: CanvasText;
+    --_scene-ink-muted: CanvasText;
+    --_scene-ink-subtle: CanvasText;
+    --_scene-mark: CanvasText;
+    --_scene-accent: Highlight;
+    --_scene-accent-text: CanvasText;
+    --_scene-accent-soft: Canvas;
+  }
+}

@@ -120,3 +120,29 @@ Feature: Kimen Animation explains a process in steps
     When the frozen process returns to view
     Then the first frame keeps the marker at its 4.5-second position
     And it proceeds from that position with the caption "The build gets tested"
+
+  # S18
+  Scenario: A marker travels back along a path with a fade
+    Given a marker and an authored path
+    When the reverse fading trip is sampled at a fixed time
+    Then the marker is at the corresponding reverse path position and opacity
+
+  # S19
+  Scenario: A scene calls out one measured word
+    Given a phrase with independently addressable words
+    When the writer highlights, underlines and circumscribes the selected word
+    Then the paint and measured callouts apply only to that word
+
+  # S20
+  Scenario: A relationship tolerates an omitted optional operand
+    Given a scene with two optional lists related by their lengths
+    When a spec omits either list
+    Then the validator and published schema accept the omission
+    And a schedule selector requires the list and each enclosing object
+
+  # S21
+  Scenario: A batch reports each invalid scene field
+    Given a guarded surface with two mounted scenes
+    When a single update submits invalid specs for both scenes
+    Then the agent receives a code and field path for every invalid field
+    And both mounted scenes keep their previous specs

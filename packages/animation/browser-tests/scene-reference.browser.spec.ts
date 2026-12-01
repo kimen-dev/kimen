@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { commands } from 'vitest/browser';
 
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
@@ -23,7 +24,7 @@ const captured = import.meta.glob<unknown>(
 it.skipIf(!navigator.userAgent.includes('Chrome/'))(
   'matches the captured authored Process step ends',
   async (context) => {
-    if (Object.keys(captured).length === 0) {
+    if (Object.keys(captured).length === 0 && !(await commands.referenceGateArmed())) {
       context.skip('Reference capture pending on a browser-capable checkout');
       return;
     }
@@ -57,3 +58,27 @@ it.skipIf(!navigator.userAgent.includes('Chrome/'))(
     }
   },
 );
+
+it('records a CSS box shift and ignores an inert SVG wrapper', async () => {
+  defineCustomElement();
+  const scene = await mount(input);
+  try {
+    await scene.seek(2.199);
+    const svg = scene.shadowRoot?.querySelector('svg');
+    const box = svg?.querySelector<SVGRectElement>('[part="b0"] rect');
+    if (!svg || !box?.parentNode) throw new Error('Missing reference box');
+    const paint = scenePaintRecords(svg);
+    const wrapper = document.createElementNS(svg.namespaceURI, 'g');
+    box.parentNode.insertBefore(wrapper, box);
+    wrapper.append(box);
+    expect(scenePaintRecords(svg)).toEqual(paint);
+    const x = box.getAttribute('x');
+    const before = box.getBBox().x;
+    box.style.setProperty('x', `${String(before + 1)}px`);
+    expect(box.getAttribute('x')).toBe(x);
+    expect(box.getBBox().x).toBeCloseTo(before + 1);
+    expect(scenePaintRecords(svg)).not.toEqual(paint);
+  } finally {
+    scene.remove();
+  }
+});

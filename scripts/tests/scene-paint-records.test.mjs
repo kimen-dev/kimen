@@ -47,3 +47,16 @@ test('an inert wrapper preserves paint records and a transformed wrapper changes
     reference,
   );
 });
+
+test('effective CSS geometry takes precedence over authored geometry', () => {
+  const box = node('rect', { part: 'b0', x: '28', width: '124' });
+  const appearance = { ...css, x: '28px' };
+  const root = node('svg', {}, [box]);
+  root.ownerDocument.defaultView.getComputedStyle = () => ({
+    getPropertyValue: (key) => appearance[key] ?? '',
+  });
+  const reference = scenePaintRecords(root);
+  appearance.x = '29px';
+  assert.equal(reference[0].geometry.x, '28');
+  assert.equal(scenePaintRecords(root)[0].geometry.x, '29');
+});

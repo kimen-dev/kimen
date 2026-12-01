@@ -9,6 +9,7 @@ import { fitText, type MeasureText } from './metrics.js';
 
 const namespace = 'http://www.w3.org/2000/svg';
 const cameraId = '$camera';
+const rectangleAttributes = ['x', 'y', 'width', 'height', 'rx', 'ry'];
 const reserved = new Set([cameraId, 'stage', 'caption', 'controls', 'timeline']);
 let nextInstance = 0;
 
@@ -22,6 +23,8 @@ export interface StageOptions {
   readonly dim?: number;
   readonly minimumOpacity?: number;
   readonly contrastLimits?: Readonly<Record<PaintRole, number>>;
+  /** Resolve the accessible opacity of a part after its frame paint is applied. */
+  readonly contrastLimit?: (part: SVGElement, role: PaintRole) => number;
   readonly labelSize?: number;
   readonly detailSize?: number;
   readonly labelWeight?: number;
@@ -87,6 +90,21 @@ export interface Timed {
   stagger?: number;
 }
 
+/** Options for a trip along an authored path. */
+export interface TravelOptions extends Timed {
+  reverse?: boolean;
+  /** Fade out over the final portion of the trip. */
+  fade?: boolean;
+}
+
+/** Bounds of the visible glyphs for one word in authored stage units. */
+export interface WordBounds {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
 export interface FrameState {
   x: number;
   y: number;
@@ -101,6 +119,7 @@ export interface FrameState {
   number: number;
   dim: number;
   words: number;
+  wordEmphasis?: Record<number, number>;
   reveal: number;
   positive: number;
   negative: number;
@@ -168,7 +187,7 @@ export class Stage<Data = unknown> {
   readonly #paths = new Map<string, SVGPathElement>();
   readonly #elements = new Map<string, SVGGraphicsElement>();
   readonly #clips = new Map<string, { rect: SVGRectElement; width: number }>();
-  readonly #wordCounts = new Map<string, number>();
+  readonly #words = new Map<string, Map<number, SVGTSpanElement[]>>();
   readonly #operations: Operation<FrameState>[] = [];
   #layer: SVGGElement;
 
@@ -239,35 +258,61 @@ export class Stage<Data = unknown> {
     const mid = y + height / 2;
     const textWidth = width - 16;
     const scale = this.#options.fontScale;
-    const labelBounds = note ? height * 0.52 : height - 12;
-    const noteBounds = height - 8 - labelBounds;
+    const labelWeight = this.#options.labelWeight ?? 600;
+    const noteWeight = this.#options.noteWeight ?? 450;
+    const heightFor = (text: string, size: number, weight: number) =>
+      this.#options.measureText(text, size * scale, weight).lineHeight;
+    const usable = height - 8;
+    const fitSize = (text: string, size: number, weight: number, maxHeight: number) =>
+      Math.min(size, (size * maxHeight) / heightFor(text, size, weight));
+    const labelSize = fitSize(
+      label ?? '',
+      this.#options.labelSize ?? 16,
+      labelWeight,
+      note ? usable * 0.75 : height - 12,
+    );
+    const labelLine = heightFor(label ?? '', labelSize, labelWeight);
+    const labelBounds = note ? Math.max(height * 0.52, labelLine) : height - 12;
+    const noteBounds = usable - labelBounds;
+    const noteSize = fitSize(note ?? '', this.#options.detailSize ?? 13, noteWeight, noteBounds);
+    const noteLine = heightFor(note ?? '', noteSize, noteWeight);
+    const labelY = Math.max(y + 4 + labelLine * 0.8, note ? mid - 2 : mid + 5.6 * scale);
+    const noteY = Math.min(
+      y + height - 4 - noteLine * 0.2,
+      Math.max(mid + 16, labelY + labelLine * 0.2 + noteLine * 0.8),
+    );
     const labels = label
       ? this.#text(
           group,
           {
             x: center,
-            y: note ? mid - 2 : mid + 5.6 * scale,
+            y: labelY,
             text: label,
             width: textWidth,
             height: labelBounds,
-            size: this.#options.labelSize ?? 16,
+            size: labelSize,
+            weight: labelWeight,
             lines: 2,
           },
           true,
         )
       : [];
-    if (note)
-      this.#text(group, {
-        x: center,
-        y: mid + 16,
-        text: note,
-        width: textWidth,
-        height: noteBounds,
-        size: 13,
-        weight: 450,
-        ink: 'ink-muted',
-        lines: 2,
-      });
+    const notes = note
+      ? this.#text(group, {
+          x: center,
+          y: noteY,
+          text: note,
+          width: textWidth,
+          height: noteBounds + Number.EPSILON * height,
+          size: noteSize,
+          weight: noteWeight,
+          ink: 'ink-muted',
+          lines: 2,
+        })
+      : [];
+    const lower = y + height - 4;
+    const labelBottom = this.#fitRows(labels, y + 4, notes.length ? lower - noteLine : lower);
+    this.#fitRows(notes, labelBottom, lower);
     this.#register(
       group,
       options,
@@ -286,46 +331,113 @@ export class Stage<Data = unknown> {
     this.#checkId(options.id);
     const group = this.#node(this.#layer, 'g');
     const rows = this.#text(group, options);
-    const spans: SVGTSpanElement[] = [];
+    const spans = new Map<number, SVGTSpanElement[]>();
+    const words = options.words
+      ? Array.from(
+          new Intl.Segmenter(this.#options.locale, { granularity: 'word' }).segment(options.text),
+        ).filter(({ isWordLike }) => isWordLike)
+      : [];
     if (options.words) {
-      const segmenter = new Intl.Segmenter(this.#options.locale, { granularity: 'word' });
+      let offset = 0;
       for (const row of rows) {
-        const segments = [...segmenter.segment(row.textContent || '')];
+        const rendered = row.textContent || '';
+        const visible = rendered.endsWith('…') ? rendered.slice(0, -1) : rendered;
+        const start = options.text.indexOf(visible, offset);
+        if (start < 0 || !visible) continue;
+        const end = start + visible.length;
+        offset = end;
         row.textContent = '';
-        for (const { segment, isWordLike } of segments) {
-          if (!isWordLike) row.append(this.#svg.ownerDocument.createTextNode(segment));
-          else {
-            const span = this.#node(row, 'tspan');
-            span.textContent = segment;
-            spans.push(span);
-          }
-        }
+        let cursor = start;
+        words.forEach(({ index, segment }, word) => {
+          const left = Math.max(start, index);
+          const right = Math.min(end, index + segment.length);
+          if (left >= right) return;
+          row.append(options.text.slice(cursor, left));
+          const span = this.#node(row, 'tspan');
+          span.textContent = options.text.slice(left, right);
+          const fragments = spans.get(word) ?? [];
+          fragments.push(span);
+          spans.set(word, fragments);
+          cursor = right;
+        });
+        row.append(options.text.slice(cursor, end) + rendered.slice(visible.length));
       }
-      this.#wordCounts.set(options.id, spans.length);
+      this.#words.set(options.id, spans);
     }
     this.#register(
       group,
       options,
       (frame) => {
         for (const row of rows) row.style.fill = tonePaint(options.ink ?? 'ink', 'text', frame);
-        spans.forEach((span, index) => {
-          span.setAttribute('opacity', String(Math.max(0, Math.min(1, frame.words - index))));
+        spans.forEach((fragments, index) => {
+          const emphasis = frame.wordEmphasis?.[index] ?? 0;
+          for (const span of fragments) {
+            span.setAttribute('opacity', String(Math.max(0, Math.min(1, frame.words - index))));
+            if (emphasis > 0)
+              span.setAttribute('fill', paintMix(options.ink ?? 'ink', 'accent-text', emphasis));
+            else span.removeAttribute('fill');
+          }
         });
       },
       [options.x, options.y],
-      { words: spans.length },
+      { words: words.length },
       'text',
     );
+  }
+
+  /** Measure one visible zero-based word, including any fragments on later rows. */
+  wordBounds(target: string, word: number): WordBounds | undefined {
+    const boxes = this.#words
+      .get(target)
+      ?.get(word)
+      ?.map((span) => span.getBBox());
+    if (!boxes?.length) return undefined;
+    const x = Math.min(...boxes.map((box) => box.x));
+    const y = Math.min(...boxes.map((box) => box.y));
+    return {
+      x,
+      y,
+      width: Math.max(...boxes.map((box) => box.x + box.width)) - x,
+      height: Math.max(...boxes.map((box) => box.y + box.height)) - y,
+    };
+  }
+
+  /** Paint one locale-segmented word in the emphasis text role. */
+  highlightWord(t: number, target: string, word: number, options: Timed = {}): this {
+    if (!this.#words.get(target)?.has(word))
+      throw new RangeError(`Scene part "${target}" has no visible word at ${String(word)}`);
+    return this.#op(t, target, options, 0.4, (frame, p) => {
+      (frame.wordEmphasis ??= {})[word] = p;
+    });
+  }
+
+  /** Draw an accent underline under one measured word. The caller supplies its part ID. */
+  underlineWord(t: number, target: string, word: number, id: string, options: Timed = {}): this {
+    const bounds = this.wordBounds(target, word);
+    if (!bounds)
+      throw new RangeError(`Scene part "${target}" has no visible word at ${String(word)}`);
+    const { x, y, width, height } = bounds;
+    this.line({ id, d: `M${String(x)} ${String(y + height + 2)}h${String(width)}`, hidden: true });
+    return this.draw(t, id, options).highlight(t, id, options);
+  }
+
+  /** Draw an accent outline around one measured word. The caller supplies its part ID. */
+  circumscribeWord(t: number, target: string, word: number, id: string, options: Timed = {}): this {
+    const bounds = this.wordBounds(target, word);
+    if (!bounds)
+      throw new RangeError(`Scene part "${target}" has no visible word at ${String(word)}`);
+    return this.#outline(t, id, bounds, options);
   }
 
   /** Register a stroke with an optional, independently painted arrowhead. */
   line(options: LineOptions): void {
     this.#checkId(options.id);
-    const path = this.#node(this.#layer, 'path', { d: options.d, pathLength: 1, fill: 'none' });
+    const owner = options.arrow ? this.#node(this.#layer, 'g') : this.#layer;
+    const path = this.#node(owner, 'path', { d: options.d, pathLength: 1, fill: 'none' });
     this.#paths.set(options.id, path);
     const markerId = `${this.#idPrefix}-${options.id}`;
     const marker = options.arrow
-      ? this.#node(this.#defs, 'marker', {
+      ? this.#node(owner, 'marker', {
           id: markerId,
           viewBox: '0 0 10 10',
           refX: 8.5,
@@ -335,19 +447,18 @@ export class Stage<Data = unknown> {
           orient: 'auto-start-reverse',
         })
       : undefined;
-    const head = marker
-      ? this.#node(marker, 'path', { d: 'M0 0L10 5L0 10z', fill: 'context-stroke' })
-      : undefined;
-    if (head) head.style.fill = 'context-stroke';
+    const head = marker ? this.#node(marker, 'path', { d: 'M0 0L10 5L0 10z' }) : undefined;
     path.style.strokeWidth = `calc(var(--_scene-stroke-connector) * ${String((options.weight ?? 1.5) / 1.5)})`;
     path.style.strokeDasharray = '1 1';
     path.style.strokeLinecap = 'round';
     path.style.strokeLinejoin = 'round';
     this.#register(
-      path,
+      marker ? owner : path,
       { ...options, hidden: false },
       (frame) => {
-        path.style.stroke = tonePaint('connector', 'strong', frame);
+        const color = tonePaint('connector', 'strong', frame);
+        path.style.stroke = color;
+        if (head) head.style.fill = color;
         path.style.strokeDashoffset = String(1 - frame.draw);
         if (marker && frame.draw > 0.96) path.setAttribute('marker-end', `url(#${markerId})`);
         else path.removeAttribute('marker-end');
@@ -431,8 +542,11 @@ export class Stage<Data = unknown> {
       rect,
       options,
       (frame) => {
-        for (const [key, value] of Object.entries(frame.attributes))
-          rect.setAttribute(key, String(value));
+        for (const key of rectangleAttributes) {
+          const value = frame.attributes[key];
+          if (value === undefined) rect.removeAttribute(key);
+          else rect.setAttribute(key, String(value));
+        }
         rect.style.fill = tonePaint('mark', 'strong', frame);
       },
       [x + width / 2, y + height / 2],
@@ -666,7 +780,7 @@ export class Stage<Data = unknown> {
   }
 
   /** Move a marker along a registered path. */
-  travel(t: number, target: string, pathId: string, options: Timed = {}): this {
+  travel(t: number, target: string, pathId: string, options: TravelOptions = {}): this {
     const path = this.#paths.get(pathId);
     if (!path) throw new RangeError(`Unknown scene path "${pathId}"`);
     const measure =
@@ -676,8 +790,8 @@ export class Stage<Data = unknown> {
         return [point.x, point.y];
       });
     return this.#op(t, target, options, 1.1, (frame, p) => {
-      [frame.px, frame.py] = measure(path, p);
-      frame.opacity = 1;
+      [frame.px, frame.py] = measure(path, options.reverse ? 1 - p : p);
+      frame.opacity = options.fade ? Math.min(1, (1 - p) / 0.12) : 1;
     });
   }
 
@@ -694,8 +808,9 @@ export class Stage<Data = unknown> {
   write(t: number, targets: Target, options: Timed = {}): this {
     const ids = typeof targets === 'string' ? [targets] : targets;
     ids.forEach((id, index) => {
-      const count = this.#wordCounts.get(id);
-      if (count === undefined) throw new RangeError(`Scene part "${id}" has no segmented text`);
+      const count = this.#bases[id]?.words;
+      if (!this.#words.has(id) || count === undefined)
+        throw new RangeError(`Scene part "${id}" has no segmented text`);
       this.#op(t + index * (options.stagger ?? 0), id, options, 1.2, (frame, p) => {
         frame.words = p * count;
         frame.opacity = 1;
@@ -782,6 +897,7 @@ export class Stage<Data = unknown> {
     });
   }
 
+  /** Morph a rectangle's numeric geometry, including an optional vertical radius. */
   morph(
     t: number,
     targets: Target,
@@ -789,9 +905,22 @@ export class Stage<Data = unknown> {
     options: Timed = {},
   ): this {
     const values = Object.entries(attrs);
+    const ids = typeof targets === 'string' ? [targets] : targets;
+    if (
+      ids.some((id) => this.#elements.get(id)?.localName !== 'rect') ||
+      values.some(
+        ([key, value]) =>
+          !rectangleAttributes.includes(key) ||
+          !Number.isFinite(value) ||
+          (key !== 'x' && key !== 'y' && value < 0),
+      )
+    )
+      throw new RangeError('Morph requires finite rectangle geometry');
     return this.#op(t, targets, options, 0.9, (frame, p) => {
-      for (const [name, value] of values)
-        frame.attributes[name] = mix(frame.attributes[name] ?? 0, value, p);
+      for (const [name, value] of values) {
+        const before = frame.attributes[name] ?? (name === 'ry' ? frame.attributes['rx'] : 0);
+        if (p > 0) frame.attributes[name] = mix(before ?? 0, value, p);
+      }
     });
   }
 
@@ -837,8 +966,10 @@ export class Stage<Data = unknown> {
   }
 
   circumscribe(t: number, target: string, options: Timed = {}): this {
-    const { x, y, width, height } = this.#bounds(target);
-    const id = `${target}-outline`;
+    return this.#outline(t, `${target}-outline`, this.#bounds(target), options);
+  }
+
+  #outline(t: number, id: string, { x, y, width, height }: WordBounds, options: Timed): this {
     this.line({
       id,
       d: `M${String(x - 4)} ${String(y - 4)}h${String(width + 8)}v${String(height + 8)}h${String(-width - 8)}Z`,
@@ -974,14 +1105,21 @@ export class Stage<Data = unknown> {
           ? ''
           : ` translate(${String(x)} ${String(y)}) scale(${String(frame.scaleX)} ${String(frame.scaleY)}) translate(${String(-x)} ${String(-y)})`;
       element.setAttribute('transform', translation + rotated + scaled);
-      const dim = Math.max(
-        this.#options.contrastLimits?.[role] ?? this.#options.minimumOpacity ?? 1,
-        1 - frame.dim * (this.#options.dim ?? 0),
-      );
+      paint(frame);
+      const requested = 1 - frame.dim * (this.#options.dim ?? 0);
+      const dim =
+        requested < 1 && frame.opacity > 0
+          ? Math.max(
+              this.#options.contrastLimit?.(element, role) ??
+                this.#options.contrastLimits?.[role] ??
+                this.#options.minimumOpacity ??
+                1,
+              requested,
+            )
+          : requested;
       element.style.opacity = String(frame.opacity * dim);
       const clip = this.#clips.get(options.id);
       if (clip) clip.rect.setAttribute('width', String(clip.width * frame.reveal));
-      paint(frame);
     });
   }
 
@@ -1007,6 +1145,27 @@ export class Stage<Data = unknown> {
       });
     });
     return this;
+  }
+
+  #fitRows(rows: readonly SVGTextElement[], top: number, bottom: number): number {
+    if (!rows[0]?.isConnected) return top;
+    const boxes = rows.map((row) => row.getBBox());
+    const first = Math.min(...boxes.map((box) => box.y));
+    const last = Math.max(...boxes.map((box) => box.y + box.height));
+    const shift = Math.max(top - first, Math.min(0, bottom - last));
+    const height = last - first;
+    const scale = height > 0 ? Math.max(0, Math.min(1, (bottom - top) / height)) : 1;
+    if (scale < 1) {
+      for (const row of rows)
+        row.setAttribute(
+          'transform',
+          `translate(0 ${String(top - first * scale)}) scale(1 ${String(scale)})`,
+        );
+      return bottom;
+    }
+    if (shift)
+      for (const row of rows) row.setAttribute('y', String(Number(row.getAttribute('y')) + shift));
+    return last + shift;
   }
 
   #text(

@@ -723,6 +723,7 @@
   --ki-rating-primary-on-fg:var(--ki-text-warning-high-em);
   --ki-rating-disabled-fg:var(--ki-outline-strong);
   --ki-scene-ink-subtle:var(--ki-text-med-em);
+  --ki-scene-radius:var(--ki-corner-panel);
   --ki-scroller-thumb-color:var(--ki-outline-control);
   --ki-scroller-thumb-thickness:var(--ki-space-md);
   --ki-scroller-thumb-radius:var(--ki-radius-0);

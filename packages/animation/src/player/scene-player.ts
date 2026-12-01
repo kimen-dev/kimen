@@ -2,7 +2,7 @@ import { sceneSchedule, type Schedule } from '../contracts/scene-definition.js';
 import { sceneIssueText, validateScene } from '../contracts/scene-validation.js';
 import { type SceneDefinition, Stage } from '../engine/stage.js';
 import { PlayerClock, playbackTiming, stepEnd } from './player-clock.js';
-import { sceneContrastLimits } from './scene-contrast.js';
+import { sceneContrastLimit } from './scene-contrast.js';
 import { sceneLoop } from './scene-loop.js';
 import { sceneEase, sceneLocale, textMeasurer, watchSceneTheme } from './scene-theme.js';
 
@@ -32,13 +32,14 @@ interface SceneView {
   svg: SVGSVGElement;
   caption: HTMLElement;
   controls: HTMLElement;
+  fontProbe: HTMLSpanElement;
   playButton?: HTMLButtonElement;
   stepButtons?: readonly HTMLButtonElement[];
   timeline?: HTMLInputElement;
 }
 
-function readSpec(host: HTMLElement, explicit: string | undefined): string | undefined {
-  if (explicit !== undefined) return explicit;
+function readSpec(host: HTMLElement, explicit: string | null | undefined): string | undefined {
+  if (typeof explicit === 'string') return explicit;
   const scripts = [...host.children].filter(
     (child) => child.localName === 'script' && child.getAttribute('type') === 'application/json',
   );
@@ -68,6 +69,9 @@ export class ScenePlayer<Data> {
   #data: Data | undefined;
   #say: readonly string[] = [];
   #script: MutationObserver | undefined;
+  #loop: ReturnType<typeof sceneLoop> | undefined;
+  #fontObserver: ResizeObserver | undefined;
+  #fontWidth = 0;
   #unwatch: (() => void) | undefined;
   #fontListener: (() => void) | undefined;
   #themeDirty = true;
@@ -81,7 +85,6 @@ export class ScenePlayer<Data> {
   #reduced = false;
   #connected = false;
   #paintKey = '';
-  #contrastLimits: ReturnType<typeof sceneContrastLimits> | undefined;
 
   constructor(
     host: HTMLElement,
@@ -127,14 +130,18 @@ export class ScenePlayer<Data> {
     });
     this.#specDirty = true;
     this.#themeDirty = true;
-    sceneLoop(doc).connect(this);
+    this.#loop = sceneLoop(doc);
+    this.#loop.connect(this);
+    if (this.#view) this.#watchFont(this.#view.fontProbe);
     this.#refresh();
   }
 
   disconnect(): void {
     if (!this.#connected) return;
     this.#connected = false;
-    sceneLoop(this.host.ownerDocument).disconnect(this);
+    this.#loop?.disconnect(this);
+    this.#loop = undefined;
+    this.#fontObserver?.disconnect();
     this.#script?.disconnect();
     this.#unwatch?.();
     this.#fontListener?.();
@@ -187,18 +194,29 @@ export class ScenePlayer<Data> {
     const clock = this.#clock;
     if (!eligible || !clock?.frame().playing) return false;
     const { steps, ended } = clock.sample(stamp);
-    if (ended && this.#props.loop && this.#schedule) {
-      this.#paint(this.#schedule.duration, this.#schedule.steps.length - 1);
-      this.#events.end();
-      if (clock !== this.#clock) return false;
-    }
     this.#present(steps);
-    if (ended && !this.#props.loop) this.#events.end();
-    return clock.frame().playing;
+    if (ended && clock === this.#clock) {
+      this.#events.end();
+      this.#refresh();
+      if (clock === this.#clock) this.#present(clock.finish(this.#props.loop));
+    }
+    return this.#connected && !!this.#clock?.frame().playing;
   }
 
   #request(): void {
-    if (this.#connected) sceneLoop(this.host.ownerDocument).request();
+    this.#loop?.request();
+  }
+
+  #watchFont(probe: HTMLSpanElement): void {
+    this.#fontObserver?.disconnect();
+    const Observer = probe.ownerDocument.defaultView?.ResizeObserver;
+    if (!Observer) return;
+    this.#fontObserver = new Observer(() => {
+      if (probe.offsetWidth === this.#fontWidth) return;
+      this.#fontDirty = true;
+      this.#request();
+    });
+    this.#fontObserver.observe(probe);
   }
 
   #watchTheme(): void {
@@ -244,6 +262,7 @@ export class ScenePlayer<Data> {
     if (!result?.ok) {
       this.#clock = undefined;
       this.#view = undefined;
+      this.#fontObserver?.disconnect();
       this.#stage = undefined;
       this.#data = undefined;
       this.#schedule = undefined;
@@ -267,7 +286,7 @@ export class ScenePlayer<Data> {
     this.#say = say;
     this.#schedule = sceneSchedule(this.#definition.descriptor, data);
     if (!replace && this.#clock) return;
-    this.#clock = new PlayerClock(this.#schedule, playbackTiming(1, 1.4), this.#props.loop);
+    this.#clock = new PlayerClock(this.#schedule, playbackTiming(1, 1.4));
     if (this.#props.autoplay) this.#clock.play();
     this.#buildKey = '';
     this.#paintKey = '';
@@ -286,8 +305,13 @@ export class ScenePlayer<Data> {
       'aria-atomic': 'true',
     });
     const controls = element(doc, 'div', { class: 'controls', part: 'controls', role: 'group' });
-    this.#view = { svg, caption, controls };
-    this.#root.replaceChildren(svg, caption, controls);
+    const fontProbe = element(doc, 'span', { class: 'font-probe', 'aria-hidden': 'true' });
+    fontProbe.textContent = 'Hamburgefontsiv 0123456789';
+    const fontClip = element(doc, 'span', { class: 'font-probe-clip' });
+    fontClip.append(fontProbe);
+    this.#view = { svg, caption, controls, fontProbe };
+    this.#root.replaceChildren(svg, caption, controls, fontClip);
+    this.#watchFont(fontProbe);
   }
 
   #build(): void {
@@ -321,7 +345,7 @@ export class ScenePlayer<Data> {
       number('tempo', 1, 'motion-narrative-tempo'),
       number('hold', 1.4, 'motion-narrative-hold'),
     );
-    clock.configure(timing, this.#props.loop);
+    clock.configure(timing);
     this.#reduced =
       this.#props.motion === 'reduced' ||
       (this.#props.motion !== 'full' && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -331,13 +355,14 @@ export class ScenePlayer<Data> {
     const radiusScale = physical(setting('radius', 'corner-panel'), 10) / 10;
     const rise = number('rise', 8, 'motion-narrative-rise');
     const easing = setting('easing', 'motion-narrative-easing');
-    const font = setting('font-body', 'typography-family-body');
+    const { fontFamily, fontStyle, letterSpacing } = computed;
+    const labelSize = number('label-size', 16, 'typography-narrative-label-size');
+    const detailSize = number('detail-size', 13, 'typography-narrative-detail-size');
+    const labelWeight = number('label-weight', 600, 'typography-narrative-label-weight');
+    const noteWeight = number('note-weight', 450, 'typography-narrative-note-weight');
+    view.fontProbe.style.fontSize = `${String(labelSize * fontScale)}px`;
+    view.fontProbe.style.fontWeight = String(labelWeight);
     const dim = Math.max(0, Math.min(1, number('dim', 0.72, 'motion-narrative-dim')));
-    const contrastLimits =
-      !this.#contrastLimits || this.#themeDirty || this.#fontDirty
-        ? sceneContrastLimits(view.svg)
-        : this.#contrastLimits;
-    this.#contrastLimits = contrastLimits;
     const buildKey = JSON.stringify([
       this.#locale,
       direction,
@@ -345,9 +370,14 @@ export class ScenePlayer<Data> {
       radiusScale,
       rise,
       easing,
-      font,
+      fontFamily,
+      fontStyle,
+      letterSpacing,
+      labelSize,
+      detailSize,
+      labelWeight,
+      noteWeight,
       dim,
-      contrastLimits,
     ]);
     if (buildKey !== this.#buildKey || this.#fontDirty) {
       this.#stage = new Stage(view.svg, this.#definition, data, {
@@ -357,16 +387,17 @@ export class ScenePlayer<Data> {
         radiusScale,
         rise,
         dim,
-        contrastLimits,
-        labelSize: number('label-size', 16, 'typography-narrative-label-size'),
-        detailSize: number('detail-size', 13, 'typography-narrative-detail-size'),
-        labelWeight: number('label-weight', 600, 'typography-narrative-label-weight'),
-        noteWeight: number('note-weight', 450, 'typography-narrative-note-weight'),
+        contrastLimit: sceneContrastLimit(view.svg),
+        labelSize,
+        detailSize,
+        labelWeight,
+        noteWeight,
         ease: sceneEase(easing),
         measureText: textMeasurer(view.svg, direction),
       });
       this.#paintKey = '';
       this.#buildKey = buildKey;
+      this.#fontWidth = view.fontProbe.offsetWidth;
     }
     view.svg.setAttribute('aria-label', this.#props.stageLabel);
     if (this.#controlsDirty) this.#makeControls(view, schedule);

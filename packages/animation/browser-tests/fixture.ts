@@ -19,8 +19,8 @@ export const input = {
   ],
 };
 
-export async function changed(check: () => boolean): Promise<void> {
-  const deadline = performance.now() + 2500;
+export async function changed(check: () => boolean, timeout = 2500): Promise<void> {
+  const deadline = performance.now() + timeout;
   while (!check()) {
     if (performance.now() > deadline) throw new Error('Scene did not paint the expected state');
     await new Promise<void>((resolve) =>

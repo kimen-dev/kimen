@@ -3,7 +3,7 @@
     "scene": {
       "radius": {
         "$type": "dimension",
-        "$value": "{ki.radius.lg}",
+        "$value": "{ki.corner.panel}",
         "$description": "Material 3 scene radius."
       },
       "ink-subtle": {

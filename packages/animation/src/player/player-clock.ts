@@ -34,7 +34,6 @@ export function stepEnd(schedule: Schedule, index: number): number {
 export class PlayerClock {
   readonly #schedule: Schedule;
   #timing: PlaybackTiming;
-  #loop: boolean;
   #elapsed = 0;
   #step = 0;
   #playing = false;
@@ -42,16 +41,14 @@ export class PlayerClock {
   #origin: number | undefined;
   #stop: number | undefined;
 
-  constructor(schedule: Schedule, timing: PlaybackTiming, loop: boolean) {
+  constructor(schedule: Schedule, timing: PlaybackTiming) {
     this.#schedule = schedule;
     this.#timing = timing;
-    this.#loop = loop;
   }
 
-  configure(timing: PlaybackTiming, loop: boolean): void {
+  configure(timing: PlaybackTiming): void {
     this.#elapsed = (this.#elapsed / this.#timing.tempo) * timing.tempo;
     this.#timing = timing;
-    this.#loop = loop;
   }
 
   frame(): PlaybackFrame {
@@ -104,7 +101,8 @@ export class PlayerClock {
 
   sample(stamp: number): PlaybackUpdate {
     const steps: number[] = [];
-    if (!this.#playing || !Number.isFinite(stamp)) return { steps, ended: false };
+    if (!this.#playing || this.#completed || !Number.isFinite(stamp))
+      return { steps, ended: false };
     const previous = this.#origin;
     this.#origin = stamp;
     if (previous === undefined) return { steps, ended: false };
@@ -127,15 +125,19 @@ export class PlayerClock {
     const ended = this.#elapsed + epsilon >= completion;
     if (ended) {
       this.#elapsed = completion;
-      if (this.#loop) {
-        this.#elapsed = 0;
-        this.#step = 0;
-        steps.push(0);
-      } else {
-        this.#completed = true;
-        this.pause();
-      }
+      this.#completed = true;
     }
     return { steps, ended };
+  }
+
+  /** Settle completion after the caller has dispatched the end event. */
+  finish(loop: boolean): readonly number[] {
+    if (!this.#completed) return [];
+    if (this.#playing && loop) {
+      this.seek(0);
+      return [0];
+    }
+    this.pause();
+    return [];
   }
 }

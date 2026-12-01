@@ -1,8 +1,9 @@
 import { afterEach, beforeAll, expect, it } from 'vitest';
+import { commands } from 'vitest/browser';
 
 import { defineCustomElement } from '../dist/components/ki-scene-process.js';
 import { Stage, type StageDefinition } from '../src/engine/stage.js';
-import { sceneContrastLimits } from '../src/player/scene-contrast.js';
+import { sceneContrastLimit } from '../src/player/scene-contrast.js';
 import playerCss from '../src/player/scene.css?raw';
 import { mount } from './fixture.js';
 
@@ -87,7 +88,7 @@ for (const [install, stylesheet] of [
               ).toBeGreaterThanOrEqual(4.5);
             }
             for (const mark of svg.querySelectorAll(
-              '[part^="a"], [part="rail"], [part="tk"] circle',
+              '[part^="a"] > path, [part="rail"], [part="tk"] circle',
             )) {
               const ink = getComputedStyle(mark);
               expect(
@@ -107,62 +108,125 @@ it('repaints one connector and its marker from the same part override', async ()
   document.body.append(styles);
   const scene = await mount();
   await scene.seek(2.199);
-  const first = scene.shadowRoot?.querySelector('[part="a0"]');
-  const second = scene.shadowRoot?.querySelector('[part="a1"]');
+  scene.style.inlineSize = '640px';
+  const svg = scene.shadowRoot?.querySelector('svg');
+  if (!svg) throw new Error('Missing stage');
+  const shaft = (id: string) => svg.querySelector(`[part="${id}"] path[marker-end]`);
+  const first = shaft('a0');
+  const second = shaft('a1');
   if (!first || !second) throw new Error('Missing arrows');
   const original = getComputedStyle(second).stroke;
   styles.textContent += 'ki-scene-process::part(a0) { --ki-scene-connector: rgb(20, 40, 60); }';
   expect(getComputedStyle(first).stroke).toBe('rgb(20, 40, 60)');
   expect(getComputedStyle(second).stroke).toBe(original);
-  const id = first.getAttribute('marker-end')?.slice(5, -1) ?? '';
-  const marker = scene.shadowRoot?.getElementById(id);
-  expect(marker?.querySelector('path')?.style.fill).toBe('context-stroke');
+  for (const [arrow, color] of [
+    [first, 'rgb(20, 40, 60)'],
+    [second, original],
+  ] as const) {
+    const id = arrow.getAttribute('marker-end')?.slice(5, -1) ?? '';
+    expect(
+      getComputedStyle(scene.shadowRoot?.getElementById(id)?.querySelector('path') ?? svg).fill,
+    ).toBe(color);
+  }
+  const png = await commands.captureScenePng();
+  const image = new Image();
+  image.src = `data:image/png;base64,${png}`;
+  await image.decode();
+  const pixels = document.createElement('canvas');
+  pixels.width = image.width;
+  pixels.height = image.height;
+  const raster = pixels.getContext('2d');
+  const matrix = svg.getScreenCTM();
+  if (!matrix || !raster) throw new Error('Missing rendered arrowhead pixels');
+  raster.drawImage(image, 0, 0);
+  const { left, top } = scene.getBoundingClientRect();
+  for (const [tip, paint] of [
+    [182, 'rgb(20, 40, 60)'],
+    [336, original],
+  ] as const) {
+    // Inside the triangle, several authored units above the shaft.
+    const { x, y } = new DOMPoint(tip - 7, 177).matrixTransform(matrix);
+    context.globalAlpha = 1;
+    context.fillStyle = paint;
+    context.fillRect(0, 0, 1, 1);
+    const expected = context.getImageData(0, 0, 1, 1).data;
+    const painted = raster.getImageData(Math.floor(x - left), Math.floor(y - top), 2, 2).data;
+    const sampled = Array.from({ length: 4 }, (_, i) =>
+      Array.from(painted.slice(i * 4, i * 4 + 4)),
+    );
+    expect(sampled).toContainEqual(Array.from(expected));
+  }
 });
 
-it('sustained focus dims marks and connectors within their own rendered contrast floor', () => {
-  const styles = document.createElement('style');
-  styles.textContent = base + material3 + playerCss;
-  const host = document.createElement('section');
-  host.setAttribute('data-ki-theme', 'material3');
-  host.setAttribute('data-ki-color-scheme', 'dark');
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.classList.add('stage');
-  host.append(svg);
-  document.body.append(styles, host);
-  const contrastLimits = sceneContrastLimits(svg);
-  const definition: StageDefinition<null> = {
-    schedule: () => ({ duration: 2, steps: [[0, 'Hold']] }),
-    build(stage) {
-      stage.dot({ id: 'keep', x: 30, y: 30 });
-      stage.dot({ id: 'mark', x: 60, y: 60 });
-      stage.line({ id: 'connector', d: 'M90 90H120' });
-      stage.text({ id: 'text', x: 150, y: 150, width: 120, size: 16, text: 'Focus' });
-      stage.focus(0, 'keep', { duration: 0 });
-    },
-  };
-  const stage = new Stage(svg, definition, null, {
-    locale: 'en',
-    fontScale: 1,
-    radiusScale: 1,
-    rise: 0,
-    ease: (progress) => progress,
-    measureText: (text) => ({ width: text.length * 8, lineHeight: 18 }),
-    dim: 0.72,
-    contrastLimits,
-  });
-  stage.render(2);
-  const backdrop = getComputedStyle(svg).backgroundColor;
-  for (const [part, paint, min] of [
-    ['mark', 'fill', 3],
-    ['connector', 'stroke', 3],
-    ['text', 'fill', 4.5],
-  ] as const) {
-    const owner = svg.querySelector(`[part="${part}"]`);
-    if (!owner) throw new Error(`Missing focused part ${part}`);
-    const ink = owner.querySelector('text') ?? owner;
-    const alpha = Number(getComputedStyle(owner).opacity);
-    expect(alpha).toBeCloseTo(Math.max(0.28, contrastLimits[part]), 5);
-    expect(ratio(getComputedStyle(ink)[paint], backdrop, alpha)).toBeGreaterThanOrEqual(min);
+for (const theme of ['onmars', 'material3']) {
+  for (const scheme of ['light', 'dark']) {
+    it(`${theme} ${scheme} clamps held focus using each part's painted tone and overrides`, () => {
+      const styles = document.createElement('style');
+      styles.textContent = base + material3 + playerCss;
+      const host = document.createElement('section');
+      host.setAttribute('data-ki-theme', theme);
+      host.setAttribute('data-ki-color-scheme', scheme);
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.classList.add('stage');
+      host.append(svg);
+      document.body.append(styles, host);
+      const definition: StageDefinition<null> = {
+        schedule: () => ({ duration: 2, steps: [[0, 'Hold']] }),
+        build(stage) {
+          stage.dot({ id: 'keep', x: 30, y: 30 });
+          stage.dot({ id: 'mark', x: 60, y: 60 });
+          stage.line({ id: 'connector', d: 'M90 90H120' });
+          stage.text({ id: 'text', x: 150, y: 150, width: 120, size: 16, text: 'Focus' });
+          stage.good(0, 'mark', { duration: 0 });
+          stage.bad(0, 'text', { duration: 0 });
+          stage.focus(0, 'keep', { duration: 0 });
+        },
+      };
+      const stage = new Stage(svg, definition, null, {
+        locale: 'en',
+        fontScale: 1,
+        radiusScale: 1,
+        rise: 0,
+        ease: (progress) => progress,
+        measureText: (text) => ({ width: text.length * 8, lineHeight: 18 }),
+        dim: 0.72,
+        contrastLimit: sceneContrastLimit(svg),
+      });
+      const connector = svg.querySelector<SVGElement>('[part="connector"]');
+      if (!connector) throw new Error('Missing focused connector');
+      for (const mode of ['standard', 'more-contrast', 'reduced-transparency']) {
+        host.removeAttribute('data-ki-contrast');
+        host.removeAttribute('data-ki-transparency');
+        if (mode === 'more-contrast') host.setAttribute('data-ki-contrast', 'more');
+        if (mode === 'reduced-transparency') host.setAttribute('data-ki-transparency', 'reduce');
+        const backdrop = getComputedStyle(svg).backgroundColor;
+        // An override just above the floor requires more opacity than a strong default.
+        const grey = Array.from({ length: 256 }, (_, i) => {
+          const channel = String(i);
+          return `rgb(${channel}, ${channel}, ${channel})`;
+        })
+          .filter((ink) => ratio(ink, backdrop) >= 3)
+          .sort((a, b) => ratio(a, backdrop) - ratio(b, backdrop))[0];
+        if (!grey) throw new Error('No near-threshold connector color');
+        connector.style.setProperty('--ki-scene-connector', grey);
+        stage.render(2);
+        for (const [part, paint, min] of [
+          ['mark', 'fill', 3],
+          ['connector', 'stroke', 3],
+          ['text', 'fill', 4.5],
+        ] as const) {
+          const owner = svg.querySelector(`[part="${part}"]`);
+          if (!owner) throw new Error(`Missing focused part ${part}`);
+          const ink = owner.querySelector('text') ?? owner;
+          const alpha = Number(getComputedStyle(owner).opacity);
+          const resolved = getComputedStyle(ink)[paint];
+          expect(ratio(resolved, backdrop, alpha), `${mode} ${part}`).toBeGreaterThanOrEqual(min);
+          if (part === 'connector') expect(resolved).toBe(grey);
+          if (part === 'mark' && ratio(resolved, backdrop) > min + 0.1)
+            expect(alpha).toBeLessThan(1);
+        }
+        expect(Number(getComputedStyle(svg.querySelector('[part="keep"]') ?? svg).opacity)).toBe(1);
+      }
+    });
   }
-  expect(Number(getComputedStyle(svg.querySelector('[part="keep"]') ?? svg).opacity)).toBe(1);
-});
+}

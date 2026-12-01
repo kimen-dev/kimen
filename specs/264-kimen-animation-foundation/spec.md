@@ -31,6 +31,9 @@
 - Use connector ink on the travel rail to meet the graphic contrast floor. Preserve its geometry and timing.
 - Emit the first step after a valid scene first displays it. The direct script is a trusted HTML integration path. Guarded specs supply the `spec` prop.
 
+- Cross-field relations apply when both operands are present. Length-selected schedules require the selector and every enclosing object.
+- The Stage writer supports reverse travel with an optional fade-out and word targeting by zero-based locale-segmented word index.
+
 ## Derived from
 
 | Part | Source and token roles |
@@ -45,7 +48,7 @@
 
 | Family | Scenario IDs | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17 | |
+| Core behavior | S1, S2, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21 | |
 | Keyboard path | S3 | |
 | Assistive-tech outcome | S4, S5 | |
 | Form participation | N/A | The scene presents an explanation and contributes no form value. |
@@ -189,4 +192,30 @@ Feature: Kimen Animation explains a process in steps
     When the frozen process returns to view
     Then the first frame keeps the marker at its 4.5-second position
     And it proceeds from that position with the caption "The build gets tested"
+
+  # S18
+  Scenario: A marker travels back along a path with a fade
+    Given a marker and an authored path
+    When the reverse fading trip is sampled at a fixed time
+    Then the marker is at the corresponding reverse path position and opacity
+
+  # S19
+  Scenario: A scene calls out one measured word
+    Given a phrase with independently addressable words
+    When the writer highlights, underlines and circumscribes the selected word
+    Then the paint and measured callouts apply only to that word
+
+  # S20
+  Scenario: A relationship tolerates an omitted optional operand
+    Given a scene with two optional lists related by their lengths
+    When a spec omits either list
+    Then the validator and published schema accept the omission
+    And a schedule selector requires the list and each enclosing object
+
+  # S21
+  Scenario: A batch reports each invalid scene field
+    Given a guarded surface with two mounted scenes
+    When a single update submits invalid specs for both scenes
+    Then the agent receives a code and field path for every invalid field
+    And both mounted scenes keep their previous specs
 ```

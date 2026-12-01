@@ -4,6 +4,7 @@ interface Client {
   sleep(): void;
 }
 
+const viewportThreshold = 1e-7;
 const schedulers = new WeakMap<Document, SceneLoop>();
 
 /** One frame callback and viewport observer shared by the connected players. */
@@ -28,18 +29,21 @@ class SceneLoop {
     const view = document.defaultView;
     if (!view) throw new Error('Scene playback requires a rendered document');
     this.#window = view;
-    this.#observer = new view.IntersectionObserver((entries) => {
-      for (const { target, isIntersecting, intersectionRatio } of entries) {
-        const client = this.#clients.get(target);
-        if (!client) continue;
-        if (isIntersecting && intersectionRatio > 0) this.#intersecting.add(target);
-        else {
-          this.#intersecting.delete(target);
-          client.sleep();
+    this.#observer = new view.IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting, intersectionRatio } of entries) {
+          const client = this.#clients.get(target);
+          if (!client) continue;
+          if (isIntersecting && intersectionRatio > 0) this.#intersecting.add(target);
+          else {
+            this.#intersecting.delete(target);
+            client.sleep();
+          }
         }
-      }
-      this.request();
-    });
+        this.request();
+      },
+      { threshold: viewportThreshold },
+    );
   }
 
   #visibility = (): void => {

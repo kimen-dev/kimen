@@ -33,6 +33,13 @@ export function scenePaintRecords(svg, partAttribute = 'part') {
     'pathLength',
     'href',
   ];
+  const geometryProperties = {
+    circle: ['cx', 'cy', 'r'],
+    ellipse: ['cx', 'cy', 'rx', 'ry'],
+    path: ['d'],
+    rect: ['x', 'y', 'width', 'height', 'rx', 'ry'],
+    use: ['x', 'y', 'width', 'height'],
+  };
   const paintKeys = [
     'fill',
     'fill-rule',
@@ -67,7 +74,9 @@ export function scenePaintRecords(svg, partAttribute = 'part') {
       .replace(/-?(?:\d*\.\d+|\d+)(?:e[+-]?\d+)?/giu, (number) => String(rounded(Number(number))))
       .replace(/\s*,\s*|\s+/gu, ' ');
   const rootMatrix = svg.getCTM?.()?.inverse();
-  const defs = new Map(Array.from(svg.querySelectorAll('defs [id]'), (entry) => [entry.id, entry]));
+  const defs = new Map(
+    Array.from(svg.querySelectorAll('defs [id], marker[id]'), (entry) => [entry.id, entry]),
+  );
   const styleOf = (element) => view.getComputedStyle(element);
   const props = (element, names) =>
     Object.fromEntries(
@@ -76,6 +85,20 @@ export function scenePaintRecords(svg, partAttribute = 'part') {
         return value === null ? [] : [[name, canonical(value)]];
       }),
     );
+  function geometry(element, style, extra = []) {
+    const values = props(element, [...geometryKeys, ...extra]);
+    for (const key of geometryProperties[element.localName] ?? []) {
+      const computed = style.getPropertyValue(key).trim();
+      if (!computed || computed === 'auto' || (computed === 'none' && values[key] === undefined))
+        continue;
+      values[key] = canonical(
+        key === 'd'
+          ? computed.replace(/^path\(["'](.*)["']\)$/u, '$1')
+          : computed.replace(/px$/u, ''),
+      );
+    }
+    return values;
+  }
   function paint(style, text) {
     return Object.fromEntries(
       paintKeys.flatMap((key) => {
@@ -105,7 +128,8 @@ export function scenePaintRecords(svg, partAttribute = 'part') {
         'transform',
       ]),
       shapes: Array.from(def.querySelectorAll('*'), (child) => {
-        const computed = paint(styleOf(child), child.localName === 'text');
+        const style = styleOf(child);
+        const computed = paint(style, child.localName === 'text');
         for (const [key, value] of Object.entries(computed)) {
           if (value === 'context-stroke' && contextPaint.stroke)
             computed[key] = contextPaint.stroke;
@@ -113,14 +137,14 @@ export function scenePaintRecords(svg, partAttribute = 'part') {
         }
         return {
           kind: child.localName,
-          geometry: props(child, [...geometryKeys, 'transform']),
+          geometry: geometry(child, style, ['transform']),
           paint: computed,
         };
       }),
     };
   }
   function walk(element, authoredPart, effects, transforms) {
-    if (['defs', 'title', 'desc'].includes(element.localName)) return;
+    if (['defs', 'marker', 'title', 'desc'].includes(element.localName)) return;
     const style = styleOf(element);
     if (style.getPropertyValue('display') === 'none') return;
     const part = element.getAttribute(partAttribute) ?? authoredPart;
@@ -148,7 +172,7 @@ export function scenePaintRecords(svg, partAttribute = 'part') {
       records.push({
         part,
         kind,
-        geometry: props(element, geometryKeys),
+        geometry: geometry(element, style),
         effects: nextEffects,
         transform: m ? [m.a, m.b, m.c, m.d, m.e, m.f].map(rounded) : chain,
         paint: computed,

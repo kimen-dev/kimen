@@ -26,4 +26,6 @@ export type {
   PositionOptions,
   Target,
   Timed,
+  TravelOptions,
+  WordBounds,
 } from './engine/stage.js';

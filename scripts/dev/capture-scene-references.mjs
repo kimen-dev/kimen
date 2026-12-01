@@ -57,7 +57,6 @@ try {
         content: `
         @font-face { font-family: "${profile.bodyFont}"; src: url(data:font/woff2;base64,${font.toString('base64')}); font-weight: 100 900; }
         #capture { --ki-scene-font-body: "${profile.bodyFont}"; }
-        [data-ks="rail"] { --ks-border: var(--ks-connector); }
       `,
       });
       await page.addScriptTag({ path: js });
@@ -76,6 +75,22 @@ try {
           if (stages.length !== profile.times.length)
             throw new Error('Incomplete reference storyboard');
           return stages.map((svg, index) => {
+            if (profile.railRole === 'connector') {
+              const rail = svg.querySelector('path[data-ks="rail"]');
+              if (!rail) throw new Error(`Missing reference rail at step ${index}`);
+              rail.style.setProperty('stroke', 'var(--ks-connector)', 'important');
+              const probe = globalThis.document.createElementNS(svg.namespaceURI, 'path');
+              probe.style.setProperty('stroke', 'var(--ks-connector)', 'important');
+              rail.parentNode.append(probe);
+              const expected = globalThis.getComputedStyle(probe).stroke;
+              probe.remove();
+              const computed = globalThis.getComputedStyle(rail).stroke;
+              if (expected === 'none' || computed !== expected) {
+                throw new Error(
+                  `Reference rail at step ${index} painted ${computed}, expected ${expected}`,
+                );
+              }
+            }
             const paint = globalThis.capturePaintRecords(svg, 'data-ks');
             if (
               !svg.getAttribute('viewBox') ||

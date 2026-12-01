@@ -18,6 +18,12 @@ interface ImportMeta {
 }
 
 declare module 'virtual:kimen-component-registrations' {
+  export interface BrowserComponentEntry {
+    readonly tag: `ki-${string}`;
+    readonly packageName: 'elements' | 'animation';
+    readonly tokenSheet: string;
+  }
+  export const componentEntries: readonly BrowserComponentEntry[];
   export const componentTags: readonly `ki-${string}`[];
   export function defineAllComponents(): void;
 }
