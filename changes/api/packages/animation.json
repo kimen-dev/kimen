@@ -156,6 +156,101 @@
       "symbols": {},
       "target": "./generated/custom-elements.json"
     },
+    "./ki-scene-analogy": {
+      "declaration": "./dist/components/ki-scene-analogy.d.ts",
+      "symbols": {
+        "KiSceneAnalogy": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneAnalogy extends Components.KiSceneAnalogy, HTMLElement {\n}\nexport const KiSceneAnalogy: {\n    prototype: KiSceneAnalogy;\n    new (): KiSceneAnalogy;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-analogy.js"
+    },
+    "./ki-scene-checklist": {
+      "declaration": "./dist/components/ki-scene-checklist.d.ts",
+      "symbols": {
+        "KiSceneChecklist": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneChecklist extends Components.KiSceneChecklist, HTMLElement {\n}\nexport const KiSceneChecklist: {\n    prototype: KiSceneChecklist;\n    new (): KiSceneChecklist;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-checklist.js"
+    },
+    "./ki-scene-key-phrase": {
+      "declaration": "./dist/components/ki-scene-key-phrase.d.ts",
+      "symbols": {
+        "KiSceneKeyPhrase": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneKeyPhrase extends Components.KiSceneKeyPhrase, HTMLElement {\n}\nexport const KiSceneKeyPhrase: {\n    prototype: KiSceneKeyPhrase;\n    new (): KiSceneKeyPhrase;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-key-phrase.js"
+    },
+    "./ki-scene-ladder": {
+      "declaration": "./dist/components/ki-scene-ladder.d.ts",
+      "symbols": {
+        "KiSceneLadder": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneLadder extends Components.KiSceneLadder, HTMLElement {\n}\nexport const KiSceneLadder: {\n    prototype: KiSceneLadder;\n    new (): KiSceneLadder;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-ladder.js"
+    },
+    "./ki-scene-myth-fact": {
+      "declaration": "./dist/components/ki-scene-myth-fact.d.ts",
+      "symbols": {
+        "KiSceneMythFact": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneMythFact extends Components.KiSceneMythFact, HTMLElement {\n}\nexport const KiSceneMythFact: {\n    prototype: KiSceneMythFact;\n    new (): KiSceneMythFact;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-myth-fact.js"
+    },
     "./ki-scene-process": {
       "declaration": "./dist/components/ki-scene-process.d.ts",
       "symbols": {
@@ -174,6 +269,44 @@
         }
       },
       "target": "./dist/components/ki-scene-process.js"
+    },
+    "./ki-scene-question-answer": {
+      "declaration": "./dist/components/ki-scene-question-answer.d.ts",
+      "symbols": {
+        "KiSceneQuestionAnswer": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneQuestionAnswer extends Components.KiSceneQuestionAnswer, HTMLElement {\n}\nexport const KiSceneQuestionAnswer: {\n    prototype: KiSceneQuestionAnswer;\n    new (): KiSceneQuestionAnswer;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-question-answer.js"
+    },
+    "./ki-scene-term": {
+      "declaration": "./dist/components/ki-scene-term.d.ts",
+      "symbols": {
+        "KiSceneTerm": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneTerm extends Components.KiSceneTerm, HTMLElement {\n}\nexport const KiSceneTerm: {\n    prototype: KiSceneTerm;\n    new (): KiSceneTerm;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-term.js"
     },
     "./loader": {
       "declaration": "./loader/index.d.ts",

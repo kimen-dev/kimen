@@ -1,0 +1,52 @@
+---
+title: ki-scene-key-phrase
+description: What is the one idea to remember?
+---
+
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+What is the one idea to remember? A sentence written at the pace of the voice, with one word marked and kept. Choose a different scene for several ideas (checklist) or a term to define (term).
+
+One line for the phrase, one for its emphasized word, and one to close with the source or context. The keyword is a zero-based position among words in the scene locale.
+
+| Field | Content |
+| --- | --- |
+| `phrase` | The sentence |
+| `keyword` | Position of the key word, from 0 |
+| `source` | Source or context line |
+| `data` | the sample | The scene's fields (table above). |
+| `locale` | the closest `lang` | Formats numbers and percentages. |
+| `autoplay` | on | Plays when the scene is on screen. |
+| `loop` | on | Starts again after `--ki-scene-hold`. |
+| `controls` | on | Play, previous, steps, next and timeline. |
+| `motion` | `auto` | `auto` follows `prefers-reduced-motion`; `reduced` shows the end of each step. |
+| `ki-step` | A new step starts (cue the voice or the next shot). |
+| `ki-end` | The last step has held for `--ki-scene-hold`. |
+
+<Demo layout="block" code={`<ki-scene-key-phrase autoplay="false" motion="reduced">
+  <script type="application/json">
+    {
+      "type": "key-phrase",
+      "data": {
+        "phrase": "The app never sees your password",
+        "keyword": 2,
+        "source": "OAuth, in one line"
+      },
+      "say": [
+        "The phrase comes in with the voice.",
+        "The key word gets marked and stays.",
+        "That is the idea to remember."
+      ]
+    }
+  </script>
+</ki-scene-key-phrase>`} />
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-scene-key-phrase';
+
+defineCustomElement();
+```
+
+Set `motion="reduced"` to show beat ends. Override a scene token on
+`::part(ph)` to style that element.

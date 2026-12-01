@@ -1,0 +1,19 @@
+{
+  "type": "checklist",
+  "data": {
+    "title": "What we have seen",
+    "items": [
+      "Questions pick the scene",
+      "Each scene moves in steps",
+      "One clock for web and video",
+      "AI describes; Kimen draws"
+    ]
+  },
+  "say": [
+    "Summary: what we have seen.",
+    "Questions pick the scene.",
+    "Each scene moves in steps.",
+    "One clock for the web and for video.",
+    "And AI describes; Kimen draws."
+  ]
+}

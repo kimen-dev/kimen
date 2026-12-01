@@ -1,0 +1,59 @@
+---
+title: ki-scene-ladder
+description: How does the case relate to the rule?
+---
+
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+How does the case relate to the rule? From one concrete case up to many cases and the rule, and back down to a case that breaks it. Choose a different scene for one level only (term) or a measured spread (distribution).
+
+Supply three rung names from most general to most concrete. Narration starts at the concrete case, climbs through the examples and the rule, and closes with the exception. The bars illustrate the relationship.
+
+| Field | Content |
+| --- | --- |
+| `rungs[]` | Rung names, top first |
+| `case` | The first case |
+| `rule` | The rule's threshold |
+| `exception` | The case that breaks it |
+| `data` | the sample | The scene's fields (table above). |
+| `locale` | the closest `lang` | Formats numbers and percentages. |
+| `autoplay` | on | Plays when the scene is on screen. |
+| `loop` | on | Starts again after `--ki-scene-hold`. |
+| `controls` | on | Play, previous, steps, next and timeline. |
+| `motion` | `auto` | `auto` follows `prefers-reduced-motion`; `reduced` shows the end of each step. |
+| `ki-step` | A new step starts (cue the voice or the next shot). |
+| `ki-end` | The last step has held for `--ki-scene-hold`. |
+
+<Demo layout="block" code={`<ki-scene-ladder autoplay="false" motion="reduced">
+  <script type="application/json">
+    {
+      "type": "ladder",
+      "data": {
+        "rungs": [
+          "Rule",
+          "Many cases",
+          "One case"
+        ],
+        "case": "120 ms",
+        "rule": "300 ms",
+        "exception": "410 ms"
+      },
+      "say": [
+        "One case: this request took 120 ms.",
+        "Many cases: every request in a minute.",
+        "The rule: almost all take under 300 ms.",
+        "And back to one case: this one took 410 ms. Worth a look."
+      ]
+    }
+  </script>
+</ki-scene-ladder>`} />
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-scene-ladder';
+
+defineCustomElement();
+```
+
+Set `motion="reduced"` to show beat ends. Override a scene token on
+`::part(rt0)` to style that element.

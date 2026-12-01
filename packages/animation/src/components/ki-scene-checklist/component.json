@@ -1,0 +1,6 @@
+{
+  "spec": "271-scenes-ideas",
+  "catalog": true,
+  "barePage": { "keyboardPressed": false },
+  "pointer": { "hoverWitness": false }
+}

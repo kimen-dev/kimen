@@ -1,0 +1,14 @@
+{
+  "type": "myth-fact",
+  "data": {
+    "myth": "Myth",
+    "mythText": ["A design system is", "a component library."],
+    "fact": "Fact",
+    "factText": ["It is also tokens, rules", "and documentation."]
+  },
+  "say": [
+    "A widely held belief...",
+    "...that is not quite true.",
+    "The fact: it is also tokens, rules and documentation."
+  ]
+}

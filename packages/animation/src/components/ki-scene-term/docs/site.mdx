@@ -1,0 +1,70 @@
+---
+title: ki-scene-term
+description: What does this word mean?
+---
+
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+What does this word mean? A term, its plain definition, examples of it and a picture of what it does. Choose a different scene for an idea that needs a comparison (analogy) or a mechanism (process).
+
+Supply two definition lines and two to six examples with one point label per example, in the same order. The first two points form the near pair. Supply four narration lines.
+
+| Field | Content |
+| --- | --- |
+| `term` | The term |
+| `definition[]` | The definition, in two lines |
+| `examples[]` | Examples, one per line |
+| `points[]` | Labels of the examples in the picture |
+| `near` | Label of the closeness |
+| `note` | Source or "sample data" line, bottom right |
+| `data` | the sample | The scene's fields (table above). |
+| `locale` | the closest `lang` | Formats numbers and percentages. |
+| `autoplay` | on | Plays when the scene is on screen. |
+| `loop` | on | Starts again after `--ki-scene-hold`. |
+| `controls` | on | Play, previous, steps, next and timeline. |
+| `motion` | `auto` | `auto` follows `prefers-reduced-motion`; `reduced` shows the end of each step. |
+| `ki-step` | A new step starts (cue the voice or the next shot). |
+| `ki-end` | The last step has held for `--ki-scene-hold`. |
+
+<Demo layout="block" code={`<ki-scene-term autoplay="false" motion="reduced">
+  <script type="application/json">
+    {
+      "type": "term",
+      "data": {
+        "term": "Embedding",
+        "definition": [
+          "A list of numbers that stands",
+          "for the meaning of a text."
+        ],
+        "examples": [
+          "dog → [0.21, −0.47, 0.88, …]",
+          "cat → [0.19, −0.44, 0.85, …]",
+          "invoice → [−0.63, 0.12, −0.30, …]"
+        ],
+        "points": [
+          "dog",
+          "cat",
+          "invoice"
+        ],
+        "near": "close",
+        "note": "Sample values"
+      },
+      "say": [
+        "Embedding.",
+        "A list of numbers that stands for the meaning of a text.",
+        "Texts with similar meaning get similar numbers...",
+        "...and end up close together in space."
+      ]
+    }
+  </script>
+</ki-scene-term>`} />
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-scene-term';
+
+defineCustomElement();
+```
+
+Set `motion="reduced"` to show beat ends. Override a scene token on
+`::part(t)` to style that element.

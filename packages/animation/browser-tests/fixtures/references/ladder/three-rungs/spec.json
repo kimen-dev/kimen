@@ -1,0 +1,15 @@
+{
+  "type": "ladder",
+  "data": {
+    "rungs": ["Rule", "Many cases", "One case"],
+    "case": "120 ms",
+    "rule": "300 ms",
+    "exception": "410 ms"
+  },
+  "say": [
+    "One case: this request took 120 ms.",
+    "Many cases: every request in a minute.",
+    "The rule: almost all take under 300 ms.",
+    "And back to one case: this one took 410 ms. Worth a look."
+  ]
+}

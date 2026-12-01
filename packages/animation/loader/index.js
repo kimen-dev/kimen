@@ -1,6 +1,13 @@
 // Generated from the component inventory by scripts/write-loader.mjs.
 const modules = {
+  "ki-scene-analogy": () => import("./register/ki-scene-analogy.js"),
+  "ki-scene-checklist": () => import("./register/ki-scene-checklist.js"),
+  "ki-scene-key-phrase": () => import("./register/ki-scene-key-phrase.js"),
+  "ki-scene-ladder": () => import("./register/ki-scene-ladder.js"),
+  "ki-scene-myth-fact": () => import("./register/ki-scene-myth-fact.js"),
   "ki-scene-process": () => import("./register/ki-scene-process.js"),
+  "ki-scene-question-answer": () => import("./register/ki-scene-question-answer.js"),
+  "ki-scene-term": () => import("./register/ki-scene-term.js"),
 };
 
 let nonce;
