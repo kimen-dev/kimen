@@ -9,6 +9,7 @@ import { expectAccessible } from '../../elements/browser-tests/axe.js';
 import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
 
 import { caption, changed } from './fixture.js';
+import { sceneTextContrast } from './quantities-paint.js';
 
 export interface QuantitiesInput {
   type: string;
@@ -149,7 +150,12 @@ export function runQuantitiesBehavior(fixture: BehaviorFixture): void {
     // Stencil exposes @Element() as scene.host. Axe treats a node with a host
     // property as a ShadowRoot; resolving the same scene by selector audits its tree.
     expect(document.querySelector(tag)).toBe(scene);
-    await expectAccessible(tag);
+    const svg = stageSvg(scene);
+    const surface = getComputedStyle(svg).backgroundColor;
+    await expectAccessible(tag, {
+      verifySvgText: (text) =>
+        text.ownerSVGElement === svg && sceneTextContrast(text, surface) >= 4.5,
+    });
   });
 
   it(`${theming} restyles only the selected text part`, async () => {

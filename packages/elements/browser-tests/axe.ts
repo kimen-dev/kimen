@@ -229,7 +229,10 @@ function isNamedArtifactPreview(frame: HTMLElement | undefined): boolean {
   );
 }
 
-function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
+function detailsOf(
+  results: axe.AxeResults,
+  verifySvgText?: (text: SVGTextElement) => boolean,
+): IncompleteDetail[] {
   return results.incomplete.flatMap((finding) =>
     finding.nodes.flatMap((node) =>
       [...node.any, ...node.all, ...node.none].map((check) => {
@@ -241,7 +244,17 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
         // Axe asks for manual review whenever an invoker has both popup and
         // controls semantics, even when the reference is valid. Verify the
         // actual menu reference and expanded state on the reported control.
+        // Axe treats SVG as an image when resolving backdrops and uses CSS
+        // text color for its foreground. A fixture can measure this exact SVG
+        // node's ink when axe explicitly leaves that contrast check undecided.
+        const sceneInkMeasured =
+          (key === 'color-contrast/imgNode' ||
+            key === 'color-contrast/shortTextContent' ||
+            key === 'color-contrast/equalRatio') &&
+          node.element instanceof SVGTextElement &&
+          verifySvgText?.(node.element) === true;
         const verified =
+          sceneInkMeasured ||
           (key === 'aria-valid-attr-value/controlsWithinPopup' &&
             hasVerifiedMenuPopup(node.element)) ||
           ((key === 'color-contrast/imgNode' || key === 'color-contrast/shortTextContent') &&
@@ -375,7 +388,7 @@ export function userAgentControls(root: ParentNode): Element[] {
 
 export async function expectAccessible(
   context: Parameters<typeof axe.run>[0] = document.body,
-  options: { keepPointer?: boolean } = {},
+  options: { keepPointer?: boolean; verifySvgText?: (text: SVGTextElement) => boolean } = {},
 ): Promise<void> {
   if (options.keepPointer !== true) {
     await parkPointer();
@@ -384,7 +397,7 @@ export async function expectAccessible(
   const results = await axe.run(context, { elementRef: true });
   expect(results.violations).toEqual([]);
 
-  const untriaged = detailsOf(results).filter((detail) => !detail.allowed);
+  const untriaged = detailsOf(results, options.verifySvgText).filter((detail) => !detail.allowed);
   expect(
     untriaged,
     `Unverified axe findings: ${untriaged
