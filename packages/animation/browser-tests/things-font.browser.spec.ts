@@ -7,7 +7,9 @@ import { caption, changed } from './fixture.js';
 import { mountThings, sceneStage } from './things-fixture.js';
 
 beforeAll(defineCustomElement);
-afterEach(() => { document.body.replaceChildren(); });
+afterEach(() => {
+  document.body.replaceChildren();
+});
 
 it('S2 refits already-painted code when the resolved mono family changes', async () => {
   const parent = document.createElement('section');

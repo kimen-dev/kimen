@@ -108,7 +108,7 @@ export function expectInside(svg: SVGSVGElement, selector: string, panelSelector
   expect(area.bottom, selector).toBeLessThanOrEqual(panelArea.bottom);
 }
 
-export function styles(css: string): void {
+function styles(css: string): void {
   const sheet = document.createElement('style');
   sheet.textContent = css;
   document.body.append(sheet);
@@ -229,7 +229,7 @@ export function runThingsTests(suite: TestSuite): void {
     full.remove();
     await commands.emulateReducedMotion('reduce');
     try {
-      const scope = document.createElement('section');
+      const scope = document.createElement('main');
       document.body.append(scope);
       const scene = await mountThings(tag, input, scope, 'auto');
       await expect.element(page.getByRole('img', { name })).toBeVisible();
@@ -286,7 +286,11 @@ export function runThingsTests(suite: TestSuite): void {
       context.skip('Reference capture pending on a browser-capable checkout');
     expect(captures).toHaveLength(profile.times.length);
     styles(tokens);
-    const scene = await mountThings(tag, input);
+    const parent = document.createElement('section');
+    parent.setAttribute('data-ki-theme', 'onmars');
+    parent.setAttribute('data-ki-color-scheme', 'light');
+    document.body.append(parent);
+    const scene = await mountThings(tag, input, parent);
     for (const [index, time] of profile.times.entries()) {
       await scene.seek(time);
       const played = scenePaintRecords(sceneStage(scene)) as PaintRecord[];
