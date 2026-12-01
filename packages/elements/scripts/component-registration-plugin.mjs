@@ -32,10 +32,10 @@ export function componentRegistrationPlugin({
         tokenSheet: entry.tag,
       }));
       if (includeAnimation) {
-        const { sceneInventory } = await import(
+        const { animationInventory } = await import(
           new URL('../../animation/scripts/inventory.mjs', import.meta.url).href
         );
-        for (const scene of await sceneInventory()) {
+        for (const scene of await animationInventory()) {
           components.push({
             ...scene,
             packageName: 'animation',

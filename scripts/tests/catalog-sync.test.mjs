@@ -20,6 +20,10 @@ const GENERATED = [
   'chart-contract.ts',
   'file-tree-input.ts',
   'url-scheme.ts',
+  'scenes/index.ts',
+  'scenes/explainer.ts',
+  'scenes/explainer.schema.json',
+  'scenes/explainer-validation.ts',
 ];
 
 const git = (root, ...args) =>
@@ -96,8 +100,10 @@ test('S10 catalog regeneration from checkouts at different paths is byte-identic
       'packages/elements/package.json',
       'packages/animation/generated/custom-elements.json',
       'packages/animation/generated/scene-descriptors.json',
+      'packages/animation/generated/explainer.json',
       'packages/animation/src/contracts/scene-definition.ts',
       'packages/animation/src/contracts/scene-validation.ts',
+      'packages/animation/src/contracts/explainer-validation.ts',
       'packages/catalog/scripts/generate-catalog.mjs',
       'packages/catalog/src/action-detail.ts',
       // The native primitives' one definition (spec 037), read by the generator.

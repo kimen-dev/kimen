@@ -29,3 +29,6 @@ export type {
   TravelOptions,
   WordBounds,
 } from './engine/stage.js';
+
+export { storyboardFrames } from './engine/storyboard.js';
+export type { StoryboardFrame } from './engine/storyboard.js';

@@ -1,0 +1,6 @@
+{
+  "spec": "274-animation-explainer",
+  "catalog": true,
+  "barePage": { "keyboardPressed": false },
+  "pointer": { "hoverWitness": false }
+}

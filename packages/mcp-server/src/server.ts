@@ -1,6 +1,6 @@
 /**
  * The Kimen MCP server (spec 038): one instance per stdio connection, built
- * by the factory `serveStdio` calls. It registers the D2 surface — five
+ * by the factory `serveStdio` calls. It registers the D2 surface —
  * model-facing tools, the app-only action tool and four resources — and
  * renders interactive surfaces through the guarded MCP Apps document. Plain
  * clients also receive inline charts as static SVG images.
@@ -14,6 +14,7 @@ import {
   surfaceToolResult,
 } from '@kimen/adapter-mcp-apps';
 import { getBlock, listBlocks, NODE_ID_GRAMMAR, VALIDATION_MAX_BYTES } from '@kimen/catalog';
+import { validateExplainerSpec } from '@kimen/catalog/animation';
 import { checkTheme } from '@kimen/tokens/check-theme';
 import { McpServer } from '@modelcontextprotocol/server';
 import * as z from 'zod';
@@ -196,6 +197,28 @@ export function createKimenServer(): McpServer {
       return {
         content: [{ text: reportText(report), type: 'text' }],
         structuredContent: { ...report, issues: [...report.issues] },
+      };
+    },
+  );
+
+  server.registerTool(
+    'validate_explainer',
+    {
+      annotations: QUERY_ANNOTATIONS,
+      title: 'Validate an Animation explainer',
+      description:
+        'Validate an Animation explainer, including its frame, transitions and nested scene specs. Fix each diagnostic before rendering.',
+      inputSchema: z.object({
+        spec: z.unknown().describe('An explainer spec as an object or JSON text.'),
+      }),
+      outputSchema: z.object({ ok: z.boolean(), errors: z.array(z.string()) }),
+    },
+    ({ spec }) => {
+      const { ok, errors } = validateExplainerSpec(spec);
+      const verdict = { ok, errors: [...errors] };
+      return {
+        content: [{ type: 'text', text: JSON.stringify(verdict) }],
+        structuredContent: verdict,
       };
     },
   );

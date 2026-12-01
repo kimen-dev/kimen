@@ -45,8 +45,8 @@ const run = (command, args, cwd) => {
 };
 
 async function animationEntrypoints() {
-  const { sceneInventory } = await import('../../packages/animation/scripts/inventory.mjs');
-  return (await sceneInventory()).map(({ publicSubpath }) => publicSubpath);
+  const { animationInventory } = await import('../../packages/animation/scripts/inventory.mjs');
+  return (await animationInventory()).map(({ publicSubpath }) => publicSubpath);
 }
 
 export async function checkAnimationPackaging({

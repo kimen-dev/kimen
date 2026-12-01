@@ -1,4 +1,5 @@
 // @spec:264-kimen-animation-foundation
+// @spec:274-animation-explainer
 import { expect, it } from 'vitest';
 
 import { animationCatalog, sceneCatalog, validateSceneSpec } from '../src/animation.js';
@@ -60,4 +61,24 @@ it('S16 scopes nested issues to the card and preserves the mounted process', () 
   expect(changed.ok).toBe(false);
   expect(surface.querySelector('ki-scene-process')).toBe(mounted);
   expect(mounted?.getAttribute('spec')).toBe(JSON.stringify(valid));
+});
+
+it('S7 aggregates explainer validation issues at their guarded spec paths', () => {
+  const frame = { aspect: '16:9', fps: 30 };
+  const piece = { title: 'Release', frame, scenes: [valid, { ...valid, transition: 'fade' }] };
+  const spec = (content: unknown) => ({
+    version: 1,
+    root: { component: 'ki-explainer', props: { spec: JSON.stringify(content) } },
+  });
+  expect(validateUiSpec(spec(piece)).ok).toBe(false);
+  expect(validateUiSpec(spec(piece), { catalog: animationCatalog }).ok).toBe(true);
+  const bad = { ...piece, scenes: [valid, invalid] };
+  expect(
+    validateUiSpec(spec(bad), { catalog: animationCatalog }).issues.map(({ path }) => path),
+  ).toEqual([
+    'root.props.spec.scenes[1].data.color',
+    'root.props.spec.scenes[1].data.items',
+    'root.props.spec.scenes[1].data.items[0].label',
+    'root.props.spec.scenes[1].say',
+  ]);
 });

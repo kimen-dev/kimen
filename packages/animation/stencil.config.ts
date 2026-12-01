@@ -15,7 +15,8 @@ export const config: Config = {
             chunkFileNames: '[name].js',
             manualChunks(id: string) {
               if (id.includes('/@stencil/core/internal/client/')) return 'stencil-client';
-              if (id.includes('/animation/src/player/')) return 'scene-player';
+              if (id.includes('/animation/src/player/') && !id.endsWith('/explainer-source.ts'))
+                return 'scene-player';
               if (id.includes('/animation/src/engine/') || id.includes('/animation/src/contracts/'))
                 return 'scene-engine';
               return undefined;

@@ -465,6 +465,24 @@
     "./animation": {
       "declaration": "./dist/animation.d.ts",
       "symbols": {
+        "ExplainerScene": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface ExplainerScene extends SceneSpec<unknown> {\n    readonly transition: 'cut' | 'fade';\n}"
+        },
+        "ExplainerSpec": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface ExplainerSpec {\n    readonly title: string;\n    readonly locale?: string;\n    readonly frame: {\n        readonly aspect: '16:9';\n        readonly fps: 24 | 25 | 30 | 50 | 60;\n    };\n    readonly scenes: readonly ExplainerScene[];\n}"
+        },
+        "ExplainerValidation": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type ExplainerValidation = {\n    readonly ok: true;\n    readonly value: ExplainerSpec;\n    readonly issues: readonly [\n    ];\n    readonly errors: readonly [\n    ];\n} | {\n    readonly ok: false;\n    readonly issues: readonly SceneIssue[];\n    readonly errors: readonly string[];\n};"
+        },
         "SceneCatalogEntry": {
           "kinds": [
             "type"
@@ -489,11 +507,23 @@
           ],
           "signature": "export type SceneFields = Readonly<Record<string, SceneField>>;"
         },
+        "SceneIssue": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface SceneIssue {\n    readonly code: string;\n    readonly path: string;\n    readonly message: string;\n}"
+        },
         "SceneRule": {
           "kinds": [
             "type"
           ],
           "signature": "export type SceneRule = {\n    readonly path: string;\n    readonly source: string;\n    readonly code: string;\n    readonly message: string;\n} & ({\n    readonly kind: 'list-length-offset';\n    readonly offset: number;\n} | {\n    readonly kind: 'word-index';\n});"
+        },
+        "SceneSpec": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface SceneSpec<Data> {\n    readonly type: string;\n    readonly data: Data;\n    readonly say: readonly string[];\n}"
         },
         "Schedule": {
           "kinds": [
@@ -513,11 +543,23 @@
           ],
           "signature": "export declare const animationCatalog: Catalog;"
         },
+        "explainerSchema": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const schema: Readonly<Record<string, unknown>>;"
+        },
         "sceneCatalog": {
           "kinds": [
             "value"
           ],
           "signature": "export declare const sceneCatalog: Readonly<Record<string, SceneCatalogEntry>>;"
+        },
+        "validateExplainerSpec": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function validateExplainerSpec(input: unknown): ExplainerValidation;"
         },
         "validateSceneSpec": {
           "kinds": [

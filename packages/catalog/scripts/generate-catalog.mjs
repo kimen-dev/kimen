@@ -639,12 +639,16 @@ if (
   const scenes = JSON.parse(
     readFileSync(join(animationRoot, 'scene-descriptors.json'), 'utf8'),
   ).filter(({ optIn }) => optIn);
+  const explainer = JSON.parse(readFileSync(join(animationRoot, 'explainer.json'), 'utf8'));
   const sceneManifest = JSON.parse(
     readFileSync(join(animationRoot, 'custom-elements.json'), 'utf8'),
   );
   const animation = deriveCatalog(sceneManifest, {
     elementsVersion: options.elementsVersion,
-    catalogTags: new Set(scenes.map(({ tag }) => tag)),
+    catalogTags: new Set([
+      ...scenes.map(({ tag }) => tag),
+      ...(explainer.optIn ? ['ki-explainer'] : []),
+    ]),
     primitives: [],
   });
   const sceneOutput = join(outputDir, 'scenes');
@@ -652,7 +656,7 @@ if (
   for (const file of readdirSync(sceneOutput)) {
     if (/^[a-z][a-z0-9-]*\.(?:ts|schema\.json)$/u.test(file)) rmSync(join(sceneOutput, file));
   }
-  for (const source of ['scene-definition', 'scene-validation']) {
+  for (const source of ['scene-definition', 'scene-validation', 'explainer-validation']) {
     const path = `packages/animation/src/contracts/${source}.ts`;
     writeFileSync(
       join(sceneOutput, `${source}.ts`),
@@ -660,6 +664,22 @@ if (
       'utf8',
     );
   }
+  const explainerEntry = animation.components['ki-explainer'];
+  if (explainer.optIn && !explainerEntry?.props.spec?.required)
+    throw new Error('Invalid generated catalog explainer');
+  writeFileSync(
+    join(sceneOutput, 'explainer.ts'),
+    '// GENERATED from the Animation custom elements and explainer schema.\n' +
+      "import type { CatalogEntry } from '../../validate.js';\n" +
+      `export const entry: CatalogEntry | undefined = ${explainer.optIn ? JSON.stringify(explainerEntry, null, 2) : 'undefined'};\n` +
+      `export const schema: Readonly<Record<string, unknown>> = ${JSON.stringify(explainer.schema, null, 2)};\n`,
+    'utf8',
+  );
+  writeFileSync(
+    join(sceneOutput, 'explainer.schema.json'),
+    `${JSON.stringify(explainer.schema, null, 2)}\n`,
+    'utf8',
+  );
   for (const { tag, descriptor, schema } of scenes) {
     const entry = animation.components[tag];
     if (!entry?.props.spec?.required || tag !== `ki-scene-${descriptor.id}`) {
@@ -689,9 +709,13 @@ if (
     join(sceneOutput, 'index.ts'),
     '// GENERATED from the sorted Animation scene descriptors.\n' +
       scenes
-        .map(({ descriptor }, i) => `import * as scene${i} from './${descriptor.id}.js';`)
+        .map(
+          ({ descriptor }, i) =>
+            `import { descriptor as descriptor${i}, entry as entry${i}, schema as schema${i} } from './${descriptor.id}.js';`,
+        )
         .join('\n') +
-      `\nexport const scenes = [${scenes.map((_, i) => `scene${i}`).join(', ')}] as const;\n`,
+      `\nexport const descriptors = [${scenes.map((_, i) => `descriptor${i}`).join(', ')}] as const;\n` +
+      `export const scenes = [${scenes.map((_, i) => `{ descriptor: descriptor${i}, entry: entry${i}, schema: schema${i} }`).join(', ')}] as const;\n`,
     'utf8',
   );
   // Incremental TypeScript emits current scenes without removing deleted inputs.

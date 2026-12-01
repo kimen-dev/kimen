@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "frame": {
+      "additionalProperties": false,
+      "properties": {
+        "aspect": {
+          "const": "16:9"
+        },
+        "fps": {
+          "enum": [
+            24,
+            25,
+            30,
+            50,
+            60
+          ]
+        }
+      },
+      "required": [
+        "aspect",
+        "fps"
+      ],
+      "type": "object"
+    },
+    "locale": {
+      "$comment": "BCP 47 language tag, checked at runtime",
+      "minLength": 1,
+      "type": "string"
+    },
+    "scenes": {
+      "items": {
+        "oneOf": [
+          {
+            "$comment": "",
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "oneOf": [
+                  {
+                    "properties": {
+                      "data": {
+                        "properties": {
+                          "items": {
+                            "maxItems": 2,
+                            "minItems": 2
+                          }
+                        }
+                      },
+                      "say": {
+                        "maxItems": 3,
+                        "minItems": 3
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "data": {
+                        "properties": {
+                          "items": {
+                            "maxItems": 3,
+                            "minItems": 3
+                          }
+                        }
+                      },
+                      "say": {
+                        "maxItems": 4,
+                        "minItems": 4
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "data": {
+                        "properties": {
+                          "items": {
+                            "maxItems": 4,
+                            "minItems": 4
+                          }
+                        }
+                      },
+                      "say": {
+                        "maxItems": 5,
+                        "minItems": 5
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "data": {
+                        "properties": {
+                          "items": {
+                            "maxItems": 5,
+                            "minItems": 5
+                          }
+                        }
+                      },
+                      "say": {
+                        "maxItems": 6,
+                        "minItems": 6
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "data": {
+                        "properties": {
+                          "items": {
+                            "maxItems": 6,
+                            "minItems": 6
+                          }
+                        }
+                      },
+                      "say": {
+                        "maxItems": 7,
+                        "minItems": 7
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "description": "How does it work, step by step?",
+            "properties": {
+              "data": {
+                "additionalProperties": false,
+                "properties": {
+                  "items": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "index": {
+                          "maxLength": 60,
+                          "type": "string"
+                        },
+                        "label": {
+                          "maxLength": 60,
+                          "minLength": 1,
+                          "pattern": "\\S",
+                          "type": "string"
+                        },
+                        "note": {
+                          "maxLength": 60,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "label"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 6,
+                    "minItems": 2,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "items"
+                ],
+                "type": "object"
+              },
+              "say": {
+                "items": {
+                  "maxLength": 280,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "transition": {
+                "enum": [
+                  "cut",
+                  "fade"
+                ]
+              },
+              "type": {
+                "const": "process"
+              }
+            },
+            "required": [
+              "type",
+              "data",
+              "say"
+            ],
+            "title": "Process",
+            "type": "object"
+          }
+        ]
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "title": {
+      "pattern": "\\S",
+      "type": "string"
+    }
+  },
+  "required": [
+    "title",
+    "frame",
+    "scenes"
+  ],
+  "title": "Animation explainer",
+  "type": "object"
+}

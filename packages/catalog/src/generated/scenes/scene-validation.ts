@@ -31,7 +31,7 @@ const issue = (code: string, path: string, message: string): SceneIssue => ({
 });
 const oversized = issue('size', '', 'spec is larger than 65536 UTF-8 bytes');
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
   const prototype: unknown = Object.getPrototypeOf(value);
   return prototype === null || prototype === Object.prototype;
@@ -166,12 +166,12 @@ function checkField(
     add('enum', `must be one of: ${field.enum.join(', ')}`);
 }
 
-/** Validate plain scene data without touching the DOM or invoking scene builders. */
-export function validateScene<Data>(
-  descriptor: SceneDescriptor,
+/** Parse and bound plain JSON before examining its fields. */
+export function readSceneInput(
   input: unknown,
-  locale = 'en',
-): SceneValidation<Data> {
+):
+  | { readonly ok: true; readonly value: Record<string, unknown> }
+  | { readonly ok: false; readonly issues: readonly SceneIssue[] } {
   let value = input;
   if (typeof input === 'string') {
     if (input.length > bytes || encoder.encode(input).length > bytes)
@@ -187,6 +187,18 @@ export function validateScene<Data>(
   if (unsafe) return { ok: false, issues: [unsafe] };
   if (encoder.encode(JSON.stringify(value)).length > bytes)
     return { ok: false, issues: [oversized] };
+  return { ok: true, value };
+}
+
+/** Validate plain scene data without touching the DOM or invoking scene builders. */
+export function validateScene<Data>(
+  descriptor: SceneDescriptor,
+  input: unknown,
+  locale = 'en',
+): SceneValidation<Data> {
+  const parsed = readSceneInput(input);
+  if (!parsed.ok) return parsed;
+  const { value } = parsed;
   const issues: SceneIssue[] = [];
   if (value['type'] !== descriptor.id) {
     issues.push(

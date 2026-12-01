@@ -53,8 +53,8 @@ export async function runComponentInventoryCli({
   const result = await checkComponentInventory({ workspaceRoot, ...dependencies });
   const animationRoot = resolve(workspaceRoot, 'packages/animation');
   if (workspaceRoot === process.cwd() && arguments_.length === 0) {
-    const { sceneInventory } = await import('../../packages/animation/scripts/inventory.mjs');
-    const animation = await sceneInventory();
+    const { animationInventory } = await import('../../packages/animation/scripts/inventory.mjs');
+    const animation = await animationInventory();
     const manifest = JSON.parse(
       await readFile(resolve(animationRoot, 'generated/custom-elements.json'), 'utf8'),
     );
