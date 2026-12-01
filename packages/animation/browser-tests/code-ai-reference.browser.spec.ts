@@ -1,11 +1,10 @@
 import { afterEach, beforeAll, expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
-
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser harness.
 import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture asset.
 import base from '../../tokens/dist/css/tokens.css?raw';
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture asset.
 import fontUrl from '../../tokens/fonts/InstrumentSansVariable.woff2?url';
 
 import { defineCustomElements } from '../loader/index.js';
@@ -49,7 +48,21 @@ const textParts = {
   trace: ['lc0', 'lc1', 'lc2', 'lc3', 'lc4', 'vh', 'vt', 'vp', 'oh', 'out'],
   'call-stack': ['c0', 'c1', 'c2', 'c3', 'f0', 'f1', 'f2', 'f3', 'sh', 'res'],
   sorting: ['t0', 't1', 't2', 't3', 't4', 't5', 't6'],
-  'token-stream': ['pr', 'w1', 'w2', 'nh', 'note'],
+  'token-stream': [
+    'pr',
+    'w1',
+    'w2',
+    'nh',
+    'note',
+    'av0',
+    'av1',
+    'av2',
+    'av3',
+    'bv0',
+    'bv1',
+    'bv2',
+    'bv3',
+  ],
   'agent-loop': ['u', 'call', 'res', 'cl', 'rl', 'anst', 'mo', 'to', 'cl2', 'rl2', 'note'],
 } as const;
 

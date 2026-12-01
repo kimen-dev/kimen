@@ -1,11 +1,11 @@
 import { afterEach, beforeAll, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser harness.
 import { expectAccessible } from '../../elements/browser-tests/axe.js';
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture asset.
 import base from '../../tokens/dist/css/tokens.css?raw';
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture asset.
 import material3 from '../../tokens/dist/css/tokens.material3.css?raw';
 
 import { sceneSchedule, type SceneDescriptor } from '../src/contracts/scene-definition.js';

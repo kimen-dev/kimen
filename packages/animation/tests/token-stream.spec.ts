@@ -26,6 +26,7 @@ it.each([2, 4, 6])('S26 measures %i candidate rows and moves the authored picks'
   stage.render(3.799);
   const picked = count === 4 ? '0' : String(count - 1);
   expect(Number(part(`ab${picked}`).getAttribute('width'))).toBeCloseTo(count === 4 ? 322.4 : 365);
+  expect(part(`av${picked}`).textContent).toBe(first[Number(picked)]?.p);
   expect(part('w1').style['opacity']).toBe('0');
   stage.render(5.599);
   expect(part(`al${picked}`).style['opacity']).toBe('0');

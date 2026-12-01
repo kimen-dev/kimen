@@ -210,7 +210,7 @@ export const definition: SceneDefinition<TokenStreamData> = {
           x: 174 + width,
           y: y + 6,
           width: 610 - (174 + width),
-          text: p.replace('%', ' %'),
+          text: p,
           size: 14,
           weight: 600,
           ink: 'ink-muted',
