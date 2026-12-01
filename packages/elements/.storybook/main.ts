@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 import type { StorybookConfig } from '@stencil/storybook-plugin';
 import remarkGfm from 'remark-gfm';
 
@@ -37,6 +39,26 @@ const config: StorybookConfig & { title: string } = {
         font-display: swap;
       }
     </style>`,
+  // Both source roots use the docs blocks from this Storybook installation.
+  viteFinal(config) {
+    const aliases = config.resolve?.alias ?? {};
+    const existing = Array.isArray(aliases)
+      ? aliases
+      : Object.entries(aliases).map(([find, replacement]) => ({ find, replacement }));
+    return {
+      ...config,
+      resolve: {
+        ...config.resolve,
+        alias: [
+          {
+            find: '@storybook/addon-docs/blocks',
+            replacement: fileURLToPath(import.meta.resolve('@storybook/addon-docs/blocks')),
+          },
+          ...existing,
+        ],
+      },
+    };
+  },
   core: {
     disableTelemetry: true,
   },
