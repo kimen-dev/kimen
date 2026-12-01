@@ -1,4 +1,5 @@
 import { existsSync, readdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -17,10 +18,17 @@ const cache = process.env['KIMEN_WORKTREE_CACHE_ROOT'] ?? process.env['KIMEN_CAC
 const screenshot = (file: string, name: string, browser: string, platform: string): string =>
   join(root, '__screenshots__', basename(file), `${name}-${browser}-${platform}.png`);
 const browser = elements.test?.browser;
+const requireElements = createRequire(new URL('../elements/package.json', import.meta.url));
 
 export default defineConfig({
   ...(cache ? { cacheDir: join(cache, `vite/animation-browser-${engine}`) } : {}),
   ...(elements.plugins ? { plugins: elements.plugins } : {}),
+  // The shared gallery inventory reaches Elements' axe helper through its
+  // fixtures. Resolve it from Elements so a cold visual run can prebundle it.
+  resolve: { alias: { 'axe-core': requireElements.resolve('axe-core') } },
+  optimizeDeps: {
+    include: [...(elements.optimizeDeps?.include ?? []), 'axe-core'],
+  },
   test: {
     name: `animation-browser-${engine}`,
     include: ['browser-tests/**/*.browser.spec.ts'],
