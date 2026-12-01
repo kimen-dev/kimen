@@ -229,7 +229,15 @@ function isNamedArtifactPreview(frame: HTMLElement | undefined): boolean {
   );
 }
 
-function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
+interface AxeFixtureOptions {
+  keepPointer?: boolean;
+  verifySvgTextContrast?: (element: SVGTextElement) => boolean;
+}
+
+function detailsOf(
+  results: axe.AxeResults,
+  verifySvgTextContrast: AxeFixtureOptions['verifySvgTextContrast'],
+): IncompleteDetail[] {
   return results.incomplete.flatMap((finding) =>
     finding.nodes.flatMap((node) =>
       [...node.any, ...node.all, ...node.none].map((check) => {
@@ -245,7 +253,9 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
           (key === 'aria-valid-attr-value/controlsWithinPopup' &&
             hasVerifiedMenuPopup(node.element)) ||
           ((key === 'color-contrast/imgNode' || key === 'color-contrast/shortTextContent') &&
-            hasVerifiedSvgTextContrast(node.element)) ||
+            (hasVerifiedSvgTextContrast(node.element) ||
+              (node.element instanceof SVGTextElement &&
+                verifySvgTextContrast?.(node.element) === true))) ||
           (key === 'color-contrast/nonBmp' && hasVerifiedKeycapContrast(node.element)) ||
           (key === 'frame-tested/unspecified' && isNamedArtifactPreview(node.element));
         return { key, target: String(node.target), allowed: verified || key in UNDECIDABLE };
@@ -375,7 +385,7 @@ export function userAgentControls(root: ParentNode): Element[] {
 
 export async function expectAccessible(
   context: Parameters<typeof axe.run>[0] = document.body,
-  options: { keepPointer?: boolean } = {},
+  options: AxeFixtureOptions = {},
 ): Promise<void> {
   if (options.keepPointer !== true) {
     await parkPointer();
@@ -384,7 +394,9 @@ export async function expectAccessible(
   const results = await axe.run(context, { elementRef: true });
   expect(results.violations).toEqual([]);
 
-  const untriaged = detailsOf(results).filter((detail) => !detail.allowed);
+  const untriaged = detailsOf(results, options.verifySvgTextContrast).filter(
+    (detail) => !detail.allowed,
+  );
   expect(
     untriaged,
     `Unverified axe findings: ${untriaged

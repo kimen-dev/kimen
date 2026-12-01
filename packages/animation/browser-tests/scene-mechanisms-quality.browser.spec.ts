@@ -57,6 +57,16 @@ function visibleOpacity(node: Element, root: Element): number {
   return opacity;
 }
 
+function stageTextContrast(text: Element, svg: SVGSVGElement): number {
+  const surface = getComputedStyle(svg).backgroundColor;
+  const shape = text.closest('[part]')?.querySelector('rect, polygon');
+  const opacity = visibleOpacity(text, svg);
+  // A focused composite's alpha applies to both the node and its label.
+  const bg = luminance(shape ? getComputedStyle(shape).fill : surface, surface, opacity);
+  const fg = luminance(getComputedStyle(text).fill, surface, opacity);
+  return (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05);
+}
+
 function checkContrast(svg: SVGSVGElement, witness: string): void {
   const stageFill = getComputedStyle(svg).backgroundColor;
   for (const mark of svg.querySelectorAll('path, rect, polygon, circle, text')) {
@@ -67,15 +77,7 @@ function checkContrast(svg: SVGSVGElement, witness: string): void {
     const style = getComputedStyle(mark);
     const description = `${witness}, ${part.getAttribute('part') ?? ''}: ${mark.textContent}`;
     if (mark.localName === 'text') {
-      const node = part.querySelector('rect, polygon');
-      const fill = node ? getComputedStyle(node).fill : stageFill;
-      // A focused composite's alpha applies to both the node and its label.
-      const bg = luminance(fill, stageFill, opacity);
-      const fg = luminance(style.fill, stageFill, opacity);
-      expect(
-        (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05),
-        description,
-      ).toBeGreaterThanOrEqual(4.5);
+      expect(stageTextContrast(mark, svg), description).toBeGreaterThanOrEqual(4.5);
     } else if (mark.localName === 'path' && style.stroke !== 'none') {
       if (Number(style.strokeDashoffset.replace(/px$/u, '')) >= 1) continue;
       const strokeOpacity = Number(style.strokeOpacity);
@@ -129,10 +131,20 @@ for (const { descriptor, define, input } of cases) {
           const parent = document.createElement('main');
           parent.setAttribute('data-ki-theme', theme);
           parent.setAttribute('data-ki-color-scheme', scheme);
+          parent.style.backgroundColor = 'var(--ki-surface-base)';
           document.body.append(parent);
           const scene = await mountScene(descriptor.id, input, parent, 'reduced');
           await scene.seek(sceneSchedule(descriptor, input.data).duration);
-          await expectAccessible(parent);
+          const caption = scene.shadowRoot?.querySelector('[part="caption"]');
+          if (!caption) throw new Error('Missing caption');
+          expect(
+            ratio(getComputedStyle(caption).color, getComputedStyle(parent).backgroundColor, 1),
+          ).toBeGreaterThanOrEqual(4.5);
+          const svg = stage(scene);
+          await expectAccessible(parent, {
+            verifySvgTextContrast: (text) =>
+              svg.contains(text) && stageTextContrast(text, svg) >= 4.5,
+          });
         });
       }
     }
