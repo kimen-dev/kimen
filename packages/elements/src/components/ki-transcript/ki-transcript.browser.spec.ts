@@ -93,37 +93,47 @@ it('S2: seeks from its keyboard and pointer controls', async () => {
 it('queues a seek for replacement audio and follows cue transitions without pausing playback', async () => {
   const { transcript } = mount();
   transcript.segments = [
-    { start: 0, end: 1, speaker: 'Ana', text: 'Ready to start?' },
-    { start: 1, end: 2, speaker: 'Leo', text: 'Yes, let’s begin.' },
+    { start: 0, end: 2, speaker: 'Ana', text: 'Ready to start?' },
+    { start: 2, end: 5, speaker: 'Leo', text: 'Yes, let’s begin.' },
   ];
   const audio = document.createElement('ki-audio');
   audio.id = 'audio-recording';
-  audio.rates = '0.25,1';
   const recording = new URL('../ki-audio/fixtures/three-tones.wav', import.meta.url);
   audio.src = recording.href;
   fixture.prepend(audio);
   transcript.setAttribute('for', audio.id);
   const slider = page.getByRole('slider', { name: 'Seek' });
   await expect.element(slider).toBeEnabled();
+  const media = audio.shadowRoot?.querySelector('audio');
+  if (!media) throw new Error('Expected the audio fixture to be rendered');
   const active = () =>
     transcript.shadowRoot?.querySelector('[aria-current="true"]')?.textContent ?? '';
   await expect.poll(active).toContain('Ana');
-  await expect.element(page.getByRole('button', { name: 'Play from 0:01' })).toBeEnabled();
 
+  const replacementTime = 2.25;
   recording.search = 'replacement';
   audio.src = recording.href;
-  await audio.seek(1.25);
-  expect(await audio.getCurrentTime()).toBe(1.25);
+  await audio.seek(replacementTime);
+  // The method applies the seek once metadata arrives. The decoder settles it asynchronously.
+  await expect.poll(() => media.currentSrc).toBe(recording.href);
+  await expect.poll(() => media.seeking).toBe(false);
+  expect(await audio.getCurrentTime()).toBeCloseTo(replacementTime);
   await expect.poll(active).toContain('Leo');
-  await expect.element(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
 
-  // Keep the short WAV playing long enough to inspect both cues on loaded runners.
-  await page.getByRole('combobox', { name: 'Playback speed' }).selectOptions('0.25');
+  const pause = vi.fn();
+  media.addEventListener('pause', pause);
   await page.getByRole('button', { name: 'Play', exact: true }).click();
-  await expect.element(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+  await expect.poll(() => media.currentTime).toBeGreaterThan(replacementTime);
+
+  const seeked = vi.fn();
+  media.addEventListener('seeked', seeked, { once: true });
   await page.getByRole('button', { name: 'Play from 0:00' }).click();
+  await expect.poll(() => seeked.mock.calls.length).toBe(1);
+  const rewoundTime = media.currentTime;
+  await expect.poll(() => media.currentTime).toBeGreaterThan(rewoundTime);
   await expect.poll(active).toContain('Ana');
   await expect.element(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+  expect(pause).not.toHaveBeenCalled();
 });
 
 it('S3: exposes the current cue, ordered list and named button', async () => {
