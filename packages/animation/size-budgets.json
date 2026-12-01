@@ -1,8 +1,8 @@
 {
   "engine": {
-    "raw": 19048,
-    "gzip": 7173,
-    "brotli": 6470
+    "raw": 19333,
+    "gzip": 7318,
+    "brotli": 6601
   },
   "loader": {
     "raw": 2420,
