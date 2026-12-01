@@ -1,4 +1,4 @@
-import { focusThroughShadow } from '../../utils/shadow-focus';
+import { shadowFocusTarget } from '../../utils/shadow-focus';
 import { formControls } from './ki-form.owner';
 
 /** Reveal all errors and return their fields in native form order. */
@@ -13,10 +13,20 @@ export function invalidFormFields(form: HTMLFormElement): HTMLElement[] {
   return invalid;
 }
 
-/** Let each field's native validity anchor choose where focus belongs. */
+/** Focus the field from the form's visible error summary. */
 export function focusInvalidFormField(field: HTMLElement): void {
-  if ('reportValidity' in field && typeof field.reportValidity === 'function') {
+  const control = shadowFocusTarget(field) ?? field;
+  // The summary already describes the error. A native validation bubble can
+  // obscure its links, and Firefox can leave a FACE textbox focused on its host.
+  // Composite fields can supply a more specific validity anchor than their first stop.
+  if (
+    field.shadowRoot &&
+    !(control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement) &&
+    'reportValidity' in field &&
+    typeof field.reportValidity === 'function'
+  ) {
     Reflect.apply(field.reportValidity, field, []);
+    if (field.matches(':focus-within')) return;
   }
-  if (!field.matches(':focus-within')) focusThroughShadow(field);
+  control.focus();
 }

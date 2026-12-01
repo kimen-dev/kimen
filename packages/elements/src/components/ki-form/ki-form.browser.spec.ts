@@ -3,7 +3,7 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../browser-tests/axe';
-import { expectFocused } from '../../../browser-tests/release-focus';
+import { expectFocused, releaseFocus } from '../../../browser-tests/release-focus';
 import { defineCustomElement } from '../../../dist/components/ki-form.js';
 import type { KiFormResponse, KiFormSubmission } from './ki-form';
 
@@ -17,6 +17,7 @@ beforeAll(() => {
   document.body.append(fixture);
 });
 afterEach(() => {
+  releaseFocus();
   fixture.replaceChildren();
 });
 afterAll(() => {
