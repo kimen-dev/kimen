@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, type Locator, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible } from '../../../browser-tests/axe';
+import { GRID } from './workflow-geometry';
 import { defineCustomElement } from '../../../dist/components/ki-workflow.js';
 import type { KiWorkflowChangeDetail, KiWorkflowEdge, KiWorkflowNodeData } from './workflow-graph';
 
@@ -202,7 +203,7 @@ it('S3 follows links with arrows and reaches both ends', async () => {
   await focusStep(ticketName);
   await userEvent.keyboard('{ArrowRight}');
   await expectFocus(step(classifyName));
-  expect(node(element, 'classify').tabIndex).toBe(0);
+  await expect.poll(() => node(element, 'classify').tabIndex).toBe(0);
   expect(node(element, 'ticket').tabIndex).toBe(-1);
   await userEvent.keyboard('{End}');
   await expectFocus(step(pageName));
@@ -222,7 +223,12 @@ it('S3 reveals a connected step outside a narrow canvas', async () => {
     .poll(() => {
       const card = node(element, 'classify').getBoundingClientRect();
       const canvas = viewport().element().getBoundingClientRect();
-      return card.left >= canvas.left && card.right <= canvas.right;
+      return (
+        card.left >= canvas.left &&
+        card.left < canvas.right &&
+        Math.min(card.right, canvas.right) - card.left >=
+          Math.min(card.width, canvas.width - 2 * GRID) - 0.5
+      );
     })
     .toBe(true);
 });

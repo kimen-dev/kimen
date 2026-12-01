@@ -99,7 +99,8 @@ header {
   border-radius: var(--ki-tooltip-radius);
 }
 
-[part="plot"]:focus-visible {
+[part="plot"]:focus-visible,
+[part="plot"]:has(.scroller:focus-visible) {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
   box-shadow: var(--ki-focus-primary);
@@ -552,27 +553,33 @@ th {
 }
 
 .ranked-row {
-  position: relative;
   display: grid;
   min-block-size: var(--ki-chart-ranked-row-size);
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--ki-chart-section-gap);
+  gap: var(--ki-chart-label-gap) var(--ki-chart-section-gap);
   padding-inline: var(--ki-chart-gap);
   border-radius: var(--ki-chart-ranked-radius);
   font-size: var(--ki-typography-size-body-1);
 }
 
 .ranked-fill {
+  display: block;
+  block-size: var(--ki-chart-line-width);
+  border-radius: var(--ki-chart-ranked-radius);
   position: absolute;
   inset-block: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  background: color-mix(in srgb, var(--ki-chart-neutral), var(--ki-chart-bg) 78%);
+  background: var(--ki-chart-neutral);
+}
+
+.ranked-track {
+  position: relative;
+  grid-column: 1 / -1;
+  block-size: var(--ki-chart-line-width);
 }
 
 .highlighted .ranked-fill {
-  background: color-mix(in srgb, var(--ki-chart-1), var(--ki-chart-bg) 76%);
+  background: var(--ki-chart-1);
 }
 
 .ranked-label,

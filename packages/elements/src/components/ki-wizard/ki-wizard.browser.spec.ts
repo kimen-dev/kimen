@@ -3,6 +3,7 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../browser-tests/axe';
+import { expectFocused } from '../../../browser-tests/release-focus';
 import { defineCustomElement } from '../../../dist/components/ki-wizard.js';
 import type { KiFormSubmission } from '../ki-form/ki-form';
 
@@ -65,7 +66,7 @@ it('S3: the new step is a named region with a focused heading', async () => {
   mount();
   await next();
   await expect.element(page.getByRole('region', { name: 'Review' })).toBeVisible();
-  await expect.element(page.getByRole('heading', { name: 'Review' })).toHaveFocus();
+  await expectFocused(page.getByRole('heading', { name: 'Review' }));
   await expectAccessible(fixture);
 });
 
@@ -73,7 +74,7 @@ it('S4: a required field blocks Next and receives focus', async () => {
   mount('');
   await next();
   await expect.element(page.getByRole('region', { name: 'Workspace' })).toBeVisible();
-  await expect.element(page.getByRole('textbox', { name: /Workspace name/ })).toHaveFocus();
+  await expectFocused(page.getByRole('textbox', { name: /Workspace name/ }));
   await expect.element(page.getByRole('button', { name: 'Next' })).toBeVisible();
 });
 
@@ -121,7 +122,7 @@ it('supports schema-backed steps without remounting their fields', async () => {
   fixture.append(wizard);
   await page.getByRole('textbox', { name: /Source/ }).fill('Analytics');
   await next();
-  await expect.element(page.getByRole('heading', { name: 'Review' })).toHaveFocus();
+  await expectFocused(page.getByRole('heading', { name: 'Review' }));
   await page.getByRole('button', { name: 'Back' }).click();
   await expect.element(page.getByRole('textbox', { name: /Source/ })).toHaveValue('Analytics');
 });
@@ -134,7 +135,7 @@ it('Next reaches the explicit step-1 after an anonymous step', async () => {
   `;
   fixture.append(wizard);
   await next();
-  await expect.element(page.getByRole('heading', { name: 'Review' })).toHaveFocus();
+  await expectFocused(page.getByRole('heading', { name: 'Review' }));
   expect(wizard.current).toBe('step-1');
 });
 
@@ -144,7 +145,7 @@ it('a direct change to current moves focus from the previous editor to the visib
   await expect.element(editor).toBeVisible();
   (editor.element() as HTMLElement).focus();
   wizard.current = 'review';
-  await expect.element(page.getByRole('heading', { name: 'Review' })).toHaveFocus();
+  await expectFocused(page.getByRole('heading', { name: 'Review' }));
 });
 
 it('validates the maximum length of an untouched schema step default', async () => {
@@ -163,11 +164,11 @@ it('validates the maximum length of an untouched schema step default', async () 
   fixture.append(wizard);
   await next();
   const code = page.getByRole('textbox', { name: 'Code' });
-  await expect.element(code).toHaveFocus();
+  await expectFocused(code);
   await expect.element(code).toHaveAttribute('aria-invalid', 'true');
   await code.fill('abc');
   await next();
-  await expect.element(page.getByRole('heading', { name: 'Review' })).toHaveFocus();
+  await expectFocused(page.getByRole('heading', { name: 'Review' }));
 });
 
 it('reserves configured IDs when two generated steps request the same ID', async () => {
@@ -178,7 +179,7 @@ it('reserves configured IDs when two generated steps request the same ID', async
   ];
   fixture.append(wizard);
   await next();
-  await expect.element(page.getByRole('heading', { name: 'Review' })).toHaveFocus();
+  await expectFocused(page.getByRole('heading', { name: 'Review' }));
   expect(wizard.current).toBe('step-2');
 });
 
@@ -189,6 +190,6 @@ it('returns to linear navigation when the false override is removed', async () =
   await expect.poll(() => wizard.linear).toBe(false);
   wizard.removeAttribute('linear');
   await next();
-  await expect.element(page.getByRole('textbox', { name: /Workspace name/ })).toHaveFocus();
+  await expectFocused(page.getByRole('textbox', { name: /Workspace name/ }));
   expect(wizard.current).toBe('workspace');
 });

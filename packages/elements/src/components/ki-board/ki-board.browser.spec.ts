@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineAllComponents } from '../../../browser-tests/all-components';
 import { expectAccessible } from '../../../browser-tests/axe';
+import { expectFocused } from '../../../browser-tests/release-focus';
 import { paintContrast } from '../../../browser-tests/contracts';
 
 interface Point {
@@ -29,6 +30,7 @@ beforeAll(() => {
 });
 afterEach(() => {
   fixture.replaceChildren();
+  document.documentElement.removeAttribute('data-ki-contrast');
 });
 afterAll(() => {
   fixture.remove();
@@ -91,7 +93,9 @@ it('S3: Escape releases pointer capture and cancels an active drag', async () =>
   await dragPlan(point(build, 0.9), { key: 'Escape' });
   expect(requests).not.toHaveBeenCalled();
   expect(captureLost).toHaveBeenCalledTimes(1);
-  await expect.element(page.getByRole('status')).toHaveTextContent('Move cancelled: Plan');
+  await expect
+    .element(page.getByRole('status').filter({ hasText: 'Move cancelled: Plan' }))
+    .toHaveTextContent('Move cancelled: Plan');
 });
 
 it('S8: does not drop into the clipped part of a lane', async () => {
@@ -160,7 +164,9 @@ it('S2: the keyboard requests the same destination and announces it', async () =
     destination,
   );
   await expect
-    .element(page.getByRole('status'))
+    .element(
+      page.getByRole('status').filter({ hasText: 'Move requested: Plan to Doing, position 2' }),
+    )
     .toHaveTextContent('Move requested: Plan to Doing, position 2');
 });
 
@@ -172,7 +178,9 @@ it('S3: Escape cancels the proposed move', async () => {
   await userEvent.keyboard('[Escape]');
   expect(requests).not.toHaveBeenCalled();
   expect(fixture.querySelector('#todo > #plan')).toBeTruthy();
-  await expect.element(page.getByRole('status')).toHaveTextContent('Move cancelled: Plan');
+  await expect
+    .element(page.getByRole('status').filter({ hasText: 'Move cancelled: Plan' }))
+    .toHaveTextContent('Move cancelled: Plan');
 });
 
 it.each(['pointer', 'keyboard'])(
@@ -190,9 +198,9 @@ it.each(['pointer', 'keyboard'])(
       await expect.element(choice).toBeVisible();
       const first = page.getByRole('button', { name: 'Doing, position 1' });
       if (trigger.element().matches(':focus')) await userEvent.keyboard('[Tab]');
-      await expect.element(first).toHaveFocus();
+      await expectFocused(first);
       await userEvent.keyboard('[Tab]');
-      await expect.element(choice).toHaveFocus();
+      await expectFocused(choice);
       await userEvent.keyboard('[Enter]');
     } else {
       await trigger.click();
@@ -246,7 +254,7 @@ it.each([false, true])(
     expect(requests).toHaveBeenCalledTimes(1);
     const requested = (requests.mock.calls[0]?.[0] as CustomEvent<typeof destination>).detail;
     expect(requested).toEqual(destination);
-    await expect.element(grip).toHaveFocus();
+    await expectFocused(grip);
     // Let the pre-confirmation render and animation frames finish.
     await new Promise<void>((resolve) =>
       requestAnimationFrame(() => {
@@ -267,7 +275,7 @@ it.each([false, true])(
         (card) => card.getAttribute('card-id'),
       );
     await expect.poll(order).toEqual(['build', 'plan', 'test']);
-    await expect.element(moveFocus ? outside : grip).toHaveFocus();
+    await expectFocused(moveFocus ? outside : grip);
   },
 );
 
@@ -282,12 +290,12 @@ it('S3: Escape scrolls the original grip back into view', async () => {
   await userEvent.keyboard('[Escape]');
   const origin = grip.element().getBoundingClientRect();
   expect(origin.left).toBeGreaterThanOrEqual(lanes.getBoundingClientRect().left);
-  await expect.element(grip).toHaveFocus();
+  await expectFocused(grip);
 });
 
 it('strengthens lane and card edges in more contrast', async () => {
-  const element = board();
-  element.setAttribute('data-ki-contrast', 'more');
+  board();
+  document.documentElement.setAttribute('data-ki-contrast', 'more');
   const lane = page.getByRole('region', { name: 'To do' });
   await expect.element(lane).toBeVisible();
   await expect.element(page.getByRole('button', { name: 'Move Plan' })).toBeVisible();

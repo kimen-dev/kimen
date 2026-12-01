@@ -57,7 +57,7 @@ it('S2: restores only after keyboard approval', async () => {
   await expect.element(approve).toBeVisible();
   (approve.element() as HTMLElement).focus();
   await userEvent.keyboard('{Enter}');
-  expect(restore).toHaveBeenCalledTimes(1);
+  await expect.poll(() => restore.mock.calls.length).toBe(1);
   expect((restore.mock.calls[0]?.[0] as CustomEvent<unknown> | undefined)?.detail).toEqual({
     id: 'c42',
   });

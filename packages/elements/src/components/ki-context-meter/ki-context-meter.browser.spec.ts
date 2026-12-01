@@ -37,15 +37,20 @@ function mount() {
 }
 
 it('S1: shows the breakdown and free capacity', async () => {
-  mount();
+  const meter = mount();
   await page.getByRole('button', { name: /Context used/ }).click();
   await expect.element(page.getByRole('dialog', { name: 'Context window' })).toBeVisible();
-  // The breakdown is slotted into the popover's shadow dialog.
-  const rows = page.getByRole('listitem');
-  const files = rows.filter({ hasText: 'Files' });
-  const free = rows.filter({ hasText: 'Free' });
-  await expect.element(files.getByText('52.1K', { exact: true })).toBeVisible();
-  await expect.element(free.getByText('72K', { exact: true })).toBeVisible();
+  // Read the label and amount together from the slotted breakdown.
+  const rows = () =>
+    Array.from(meter.shadowRoot?.querySelectorAll('[part="breakdown"] li') ?? [], (row) =>
+      Array.from(row.querySelectorAll('span:not(.swatch)'), (text) => text.textContent),
+    );
+  await expect.poll(rows, { timeout: 3000 }).toEqual(
+    expect.arrayContaining([
+      ['Files', '52.1K'],
+      ['Free', '72K'],
+    ]),
+  );
 });
 
 it('S2: opens by Enter and returns focus after Escape', async () => {
@@ -73,9 +78,13 @@ it('S4: shows a warning when the threshold is crossed', async () => {
   await expect.element(page.getByRole('button', { name: /64%/ })).toBeVisible();
   meter.used = 182000;
   await expect.element(page.getByText('Almost full')).toBeVisible();
+  const trigger = page.getByRole('button', { name: 'Context used: 91% Almost full' });
   await expect
-    .element(page.getByRole('button', { name: 'Context used: 91% Almost full' }))
-    .toHaveAccessibleDescription('91% of 200K tokens');
+    .element(trigger, { timeout: 3000 })
+    .toHaveAttribute('aria-describedby', 'context-summary');
+  expect(meter.shadowRoot?.getElementById('context-summary')?.textContent).toBe(
+    '91% of 200K tokens',
+  );
   await expectAccessible(fixture);
 });
 

@@ -3,6 +3,7 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { expectAccessible } from '../../../browser-tests/axe';
+import { expectFocused } from '../../../browser-tests/release-focus';
 import { defineCustomElement } from '../../../dist/components/ki-wizard-step.js';
 
 const style = document.createElement('style');
@@ -27,7 +28,7 @@ it('S3: a step exposes a named region and focuses its heading on request', async
   fixture.append(step);
   await expect.element(page.getByRole('region', { name: 'Review' })).toBeVisible();
   await step.focusStep();
-  await expect.element(page.getByRole('heading', { name: 'Review' })).toHaveFocus();
+  await expectFocused(page.getByRole('heading', { name: 'Review' }));
   await expectAccessible(fixture);
 });
 

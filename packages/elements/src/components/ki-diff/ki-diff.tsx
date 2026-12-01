@@ -209,7 +209,7 @@ export class KiDiff {
           : undefined;
     return (
       <td class="mark" data-change={change}>
-        {change && <span aria-hidden="true">{change === 'added' ? '+' : '−'}</span>}
+        {change && <span aria-hidden="true">{change === 'added' ? '+' : '-'}</span>}
         {change && (
           <span class="sr">{change === 'added' ? this.addedLabel : this.removedLabel}</span>
         )}
@@ -352,14 +352,15 @@ export class KiDiff {
         <header part="header">
           <ki-icon name="file" />
           <bdi>{this.filename ?? this.label}</bdi>
-          <span class="total added-total" aria-label={`${this.addedLabel} ${String(this.added)}`}>
-            +{this.added}
+          <span class="total added-total">
+            <span class="sr">{this.addedLabel} </span>
+            <span aria-hidden="true">+</span>
+            {this.added}
           </span>
-          <span
-            class="total removed-total"
-            aria-label={`${this.removedLabel} ${String(this.removed)}`}
-          >
-            −{this.removed}
+          <span class="total removed-total">
+            <span class="sr">{this.removedLabel} </span>
+            <span aria-hidden="true">-</span>
+            {this.removed}
           </span>
           <ki-segmented-control
             size="xs"

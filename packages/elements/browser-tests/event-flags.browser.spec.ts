@@ -1547,8 +1547,10 @@ async function firstDispatch(
 ): Promise<Observed> {
   const captured: Event[] = [];
   const bubbled = new Set<Event>();
-  const fromTag = (event: Event): boolean =>
-    event.target instanceof Element && event.target.localName === tag;
+  const fromTag = (event: Event): boolean => {
+    const [emitter] = event.composedPath();
+    return emitter instanceof Element && emitter.localName === tag;
+  };
   const capture = (event: Event): void => {
     if (fromTag(event)) captured.push(event);
   };

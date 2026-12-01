@@ -721,7 +721,7 @@ export class KiChart {
     };
     const keydown = (event: KeyboardEvent) => {
       if (!targets.length) return;
-      if (event.target !== this.plot) {
+      if (event.target !== this.plot && event.target !== this.scroller) {
         if (list && active && event.key === 'Escape' && (event.target as Element).matches('a')) {
           event.stopPropagation();
           this.clear();
@@ -732,7 +732,7 @@ export class KiChart {
       if (event.key === 'Enter' && keyboardTarget) {
         event.preventDefault();
         const link = ranked?.[this.keyboardIndex]?.href
-          ? [...this.plot.querySelectorAll('li')].at(this.keyboardIndex)?.querySelector('a')
+          ? this.plot?.querySelectorAll('li')[this.keyboardIndex]?.querySelector('a')
           : undefined;
         if (link) link.click();
         else this.select(keyboardTarget.values[0]);
@@ -757,6 +757,9 @@ export class KiChart {
         .map(({ label, text }) => [label, text].filter(Boolean).join(' '))
         .join(', ')}`;
     };
+    const scrollable = hasMarks && !ranked?.length && plotWidth > width;
+    // Keep one plot Tab stop, on the element that scrolls when the SVG overflows.
+    const scrollFocus = { tabindex: scrollable ? '0' : '-1' };
     return (
       <div part="card">
         <header>
@@ -819,9 +822,9 @@ export class KiChart {
             }}
             role="group"
             aria-labelledby="heading"
-            aria-describedby={hasMarks ? 'description instructions' : 'description'}
+            aria-describedby={hasMarks && !scrollable ? 'description instructions' : 'description'}
             aria-roledescription={this.chartRoleLabel}
-            {...(hasMarks ? { tabIndex: 0 } : {})}
+            {...(hasMarks && !scrollable ? { tabIndex: 0 } : {})}
             onKeyDown={keydown}
             onPointerMove={(event) => {
               if (list || this.tooltip?.contains(event.target as Node)) return;
@@ -878,14 +881,6 @@ export class KiChart {
                         this.pointerIndex = index;
                       }}
                     >
-                      <span
-                        class="ranked-fill"
-                        aria-hidden="true"
-                        style={{
-                          insetInlineStart: `${String(start)}%`,
-                          inlineSize: `${String(size)}%`,
-                        }}
-                      />
                       {href ? (
                         <a
                           href={href}
@@ -900,14 +895,25 @@ export class KiChart {
                         <span class="ranked-label">{xText(category)}</span>
                       )}
                       <span class="ranked-value">{valueText(value)}</span>
+                      <span class="ranked-track" aria-hidden="true">
+                        <span
+                          class="ranked-fill"
+                          style={{
+                            insetInlineStart: `${String(start)}%`,
+                            inlineSize: `${String(size)}%`,
+                          }}
+                        />
+                      </span>
                     </li>
                   );
                 })}
               </ol>
             ) : hasMarks ? (
               <div
-                class={{ scroller: true, overflowing: plotWidth > width }}
-                tabIndex={-1}
+                class={{ scroller: true, overflowing: scrollable }}
+                {...scrollFocus}
+                aria-describedby={scrollable ? 'description instructions' : undefined}
+                onBlur={this.clearKeyboard}
                 ref={(element) => {
                   this.scroller = element;
                 }}

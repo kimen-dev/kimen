@@ -116,5 +116,6 @@ None.
 - `--ki-typography-family-display`: semantic font family for typography family display. Default: `var(--ki-font-family-display)`.
 - `--ki-typography-size-caption-1`: semantic dimension for typography size caption 1. Default: `var(--ki-font-size-caption-1)`.
 - `--ki-typography-size-title-2`: semantic dimension for typography size title 2. Default: `var(--ki-font-size-title-2)`.
+- `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.
 - `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
 - `--ki-typography-weight-display-normal`: Normal display weight. Onmars uses only 500. Default: onmars `var(--ki-font-weight-body-normal)`, material3 `var(--ki-font-weight-display-normal)`.

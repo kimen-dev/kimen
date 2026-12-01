@@ -474,7 +474,7 @@ export const catalogGuidance: CatalogGuidance = {
       "size": "Scatter field for dot area. Omit for fixed-size dots.",
       "source-label": "Sankey source column label.",
       "stacked": "Stack bar segments within a category. Defaults to false.",
-      "statuses": "Tracker status keys, visible labels and semantic tones.",
+      "statuses": "Record of tracker statuses keyed by data value, each with a label and tone.",
       "summary": "Tracker field containing a short summary for each row.",
       "target-label": "Sankey destination column label.",
       "total-label": "Combined stack value label. Defaults to Total.",
@@ -743,7 +743,7 @@ export const catalogGuidance: CatalogGuidance = {
       "ki-command": "Reports the selected command after the native modal closes and focus returns."
     },
     "props": {
-      "close-label": "Accessible name of the close button and legend label.",
+      "close-label": "Close action and legend label. The button name also includes the Escape keycap.",
       "empty-label": "Status message shown when no commands match.",
       "escape-label": "Keycap label for the Escape key.",
       "heading": "Accessible name of the modal.",
@@ -1858,7 +1858,7 @@ export const catalogGuidance: CatalogGuidance = {
       "settings-label": "Name of the optional settings action. Omit to hide it.",
       "trigger-label": "Unread trigger label. The component replaces {heading} and {count}.",
       "unread-filter-label": "Visible name of the unread filter. The component replaces {count}.",
-      "unread-label": "Accessible name for an unread row. The component replaces {title}.",
+      "unread-label": "Accessible name for an unread row. The component replaces {title} with the visible row text.",
       "value": "Last selection as JSON. It uses the same fields as the selection event.",
       "view-all-label": "Label of the optional action for opening the full feed."
     },
@@ -3179,7 +3179,7 @@ export const catalogGuidance: CatalogGuidance = {
       "system-label": "Accessible label of the system scheme action.",
       "theme": "Current appearance choice. Omit to hide the theme controls.",
       "theme-label": "Visible and accessible label for the appearance choice group.",
-      "trigger-label": "Accessible trigger label. The component replaces {name} with the account name.",
+      "trigger-label": "Accessible trigger label. The component replaces {name} and includes any avatar initials.",
       "value": "Last selected action value. Writing it does not activate an action.",
       "workspace": "Workspace name. Omit to hide the workspace switcher action."
     },

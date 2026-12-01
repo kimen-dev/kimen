@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { defineAllComponents } from '../../../browser-tests/all-components';
 import { expectAccessible } from '../../../browser-tests/axe';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const fixture = document.createElement('main');
 const styles = document.createElement('style');
@@ -46,13 +47,11 @@ it('S1: Next requests the next visible month', async () => {
 it('S2: the locale supplies week order and arrows move the day focus', async () => {
   const element = calendar('view="week"');
   element.setAttribute('locale', 'es-ES');
-  const current = page.getByRole('gridcell', { name: '18 de noviembre de 2026' });
+  const current = page.getByRole('gridcell', { name: /^18 de noviembre de 2026\b/u });
   await expect.element(current).toBeVisible();
   (current.element() as HTMLElement).focus();
   await userEvent.keyboard('[ArrowRight]');
-  await expect
-    .element(page.getByRole('gridcell', { name: '19 de noviembre de 2026' }))
-    .toHaveFocus();
+  await expectFocused(page.getByRole('gridcell', { name: /^19 de noviembre de 2026\b/u }));
   expect(page.getByRole('columnheader').all()[0]?.element().getAttribute('aria-label')).toBe(
     'lunes',
   );
@@ -78,13 +77,13 @@ it('S4: overflow offers event activation', async () => {
 it('S9: the grid has one Tab stop and its action mode reaches overflow by keyboard', async () => {
   const element = calendar();
   fixture.insertAdjacentHTML('beforeend', '<input aria-label="After calendar">');
-  const cell = page.getByRole('gridcell', { name: '18 November 2026' });
+  const cell = page.getByRole('gridcell', { name: /^18 November 2026\b/u });
   await expect.element(cell).toBeVisible();
   (cell.element() as HTMLElement).focus();
   await userEvent.keyboard('[Tab]');
-  await expect.element(page.getByRole('textbox', { name: 'After calendar' })).toHaveFocus();
+  await expectFocused(page.getByRole('textbox', { name: 'After calendar' }));
   await userEvent.keyboard('[ShiftLeft>][Tab][/ShiftLeft]');
-  await expect.element(cell).toHaveFocus();
+  await expectFocused(cell);
 
   const activated = vi.fn<(event: Event) => void>();
   element.addEventListener('ki-event-activate', activated);
@@ -92,21 +91,21 @@ it('S9: the grid has one Tab stop and its action mode reaches overflow by keyboa
   const more = page.getByRole('button', { name: '+1 more' });
   const retro = page.getByRole('button', { name: 'Retro, 16:00' });
   await userEvent.keyboard('[F2]');
-  await expect.element(review).toHaveFocus();
+  await expectFocused(review);
   await userEvent.keyboard('[ArrowDown][ArrowDown]');
-  await expect.element(more).toHaveFocus();
+  await expectFocused(more);
   await userEvent.keyboard('[Enter]');
-  await expect.element(retro).toHaveFocus();
+  await expectFocused(retro);
   await userEvent.keyboard('[Escape]');
-  await expect.element(cell).toHaveFocus();
+  await expectFocused(cell);
 
   await userEvent.keyboard('[Enter][ArrowDown][ArrowDown][Enter]');
-  await expect.element(retro).toHaveFocus();
+  await expectFocused(retro);
   await userEvent.keyboard('[Enter]');
   expect((activated.mock.lastCall?.[0] as CustomEvent<unknown>).detail).toEqual({ id: 'retro' });
-  await expect.element(more).toHaveFocus();
+  await expectFocused(more);
   await userEvent.keyboard('[Escape]');
-  await expect.element(cell).toHaveFocus();
+  await expectFocused(cell);
 });
 
 it('S8: a timed continuation shows local timing and a distinct calendar name, including in overflow', async () => {
@@ -134,8 +133,8 @@ it('S8: a timed continuation shows local timing and a distinct calendar name, in
       calendar: 'Security',
     },
   ];
-  const first = page.getByRole('gridcell', { name: '17 November 2026' });
-  const continued = page.getByRole('gridcell', { name: '18 November 2026' });
+  const first = page.getByRole('gridcell', { name: /^17 November 2026\b/u });
+  const continued = page.getByRole('gridcell', { name: /^18 November 2026\b/u });
   await expect
     .element(first.getByRole('button', { name: 'On call, 23:00, Engineering' }))
     .toBeVisible();
@@ -144,14 +143,14 @@ it('S8: a timed continuation shows local timing and a distinct calendar name, in
       name: `On call, Continues until 02:00, ${team}`,
     });
     await expect.element(action).toBeVisible();
-    await expect.element(action).toHaveTextContent(team);
-    await expect.element(action).toHaveTextContent('Continues until 02:00');
+    await expect.element(action).toMatchTextContent(team);
+    await expect.element(action).toMatchTextContent('Continues until 02:00');
   }
   await continued.getByRole('button', { name: '+1 more' }).click();
   const overflow = page.getByRole('button', { name: 'On call, Continues until 02:00, Security' });
   await expect.element(overflow).toBeVisible();
-  await expect.element(overflow).toHaveTextContent('Continues until 02:00');
-  await expect.element(overflow).toHaveTextContent('Security');
+  await expect.element(overflow).toMatchTextContent('Continues until 02:00');
+  await expect.element(overflow).toMatchTextContent('Security');
 });
 
 it('S5: the current day follows its component token', async () => {
@@ -167,7 +166,7 @@ it('S5: the current day follows its component token', async () => {
 
 it('S6: day view shows only the focused date', async () => {
   calendar('view="week"');
-  await page.getByText('Day', { exact: true }).click();
-  await expect.element(page.getByRole('gridcell', { name: '18 November 2026' })).toBeVisible();
-  expect(page.getByRole('gridcell').all()).toHaveLength(1);
+  await page.getByRole('radio', { name: 'Day' }).click();
+  await expect.element(page.getByRole('gridcell', { name: /^18 November 2026\b/u })).toBeVisible();
+  await expect.element(page.getByRole('gridcell')).toHaveLength(1);
 });

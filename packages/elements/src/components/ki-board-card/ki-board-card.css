@@ -58,6 +58,7 @@
   border-radius: var(--ki-button-xs-radius);
   color: var(--ki-text-supporting);
   background: transparent;
+  font-family: inherit;
   font-size: var(--ki-button-xs-icon-size);
   cursor: grab;
   touch-action: none;

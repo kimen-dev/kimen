@@ -9,7 +9,7 @@ import type { Catalog } from '../validate.js';
  * custom element's guidance prose blank (catalog-guidance.ts holds it).
  */
 export const catalogStructure: Catalog = {
-  "catalogSchemaVersion": "1.11.0",
+  "catalogSchemaVersion": "1.12.0",
   "components": {
     "article": {
       "description": "A native article landmark for catalog content.",
@@ -196,6 +196,9 @@ export const catalogStructure: Catalog = {
       "whenToUse": ""
     },
     "ki-app-shell": {
+      "actionDetails": {
+        "ki-app-shell-change": {"collapsed":{"type":"boolean"}}
+      },
       "description": "",
       "events": {
         "ki-app-shell-change": ""
@@ -923,6 +926,9 @@ export const catalogStructure: Catalog = {
       "whenToUse": ""
     },
     "ki-command-palette": {
+      "actionDetails": {
+        "ki-command": {"id":{"type":"string","maxLength":1024}}
+      },
       "description": "",
       "activationEvent": "ki-command",
       "events": {
@@ -1097,6 +1103,7 @@ export const catalogStructure: Catalog = {
     "ki-data-table": {
       "actionDetails": {
         "ki-bulk-action": {"action":{"type":"string","maxLength":128},"keys":{"type":"string","maxLength":128,"maxItems":100}},
+        "ki-query-change": {"q":{"type":"string","maxLength":1024},"filters":{"type":"string","maxLength":128,"maxItems":100},"sort":{"type":"object","nullable":true,"fields":{"key":{"type":"string","maxLength":128},"direction":{"type":"string","maxLength":10,"values":["ascending","descending"]}}},"page":{"type":"positive-integer"}},
         "ki-row-action": {"action":{"type":"string","maxLength":128},"key":{"type":"string","maxLength":128}},
         "ki-row-activate": {"key":{"type":"string","maxLength":128}},
         "ki-selection-change": {"keys":{"type":"string","maxLength":128,"maxItems":100}}
@@ -1548,6 +1555,9 @@ export const catalogStructure: Catalog = {
       "whenToUse": ""
     },
     "ki-filter-bar": {
+      "actionDetails": {
+        "ki-filter-change": {"value":{"type":"filter-state"}}
+      },
       "description": "",
       "events": {
         "ki-filter-change": ""
@@ -2092,6 +2102,9 @@ export const catalogStructure: Catalog = {
       "whenToUse": ""
     },
     "ki-notification-center": {
+      "actionDetails": {
+        "ki-select": {"value":{"type":"string","maxLength":1024},"id":{"type":"string","maxLength":1024,"optional":true},"readIds":{"type":"string","maxLength":1024,"maxItems":100,"optional":true}}
+      },
       "description": "",
       "activationEvent": "ki-select",
       "events": {
@@ -3379,6 +3392,10 @@ export const catalogStructure: Catalog = {
       "whenToUse": ""
     },
     "ki-tour": {
+      "actionDetails": {
+        "ki-step-change": {"current":{"type":"nonnegative-integer"},"target":{"type":"string","maxLength":1024}},
+        "ki-tour-end": {"current":{"type":"nonnegative-integer"},"reason":{"type":"string","maxLength":11,"values":["finish","skip","escape","unavailable"]}}
+      },
       "description": "",
       "activationEvent": "ki-tour-end",
       "events": {
@@ -3488,6 +3505,9 @@ export const catalogStructure: Catalog = {
       "whenToUse": ""
     },
     "ki-user-menu": {
+      "actionDetails": {
+        "ki-select": {"value":{"type":"string","maxLength":1024}}
+      },
       "description": "",
       "activationEvent": "ki-select",
       "events": {

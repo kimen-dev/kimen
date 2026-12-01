@@ -11253,6 +11253,11 @@
           "default": "var(--ki-font-size-title-2)"
         },
         {
+          "name": "--ki-typography-visually-hidden-size",
+          "description": "Nonzero edge for clipped text available to assistive technology.",
+          "default": "var(--ki-size-border-hairline)"
+        },
+        {
           "name": "--ki-typography-weight-body-semibold",
           "description": "semantic font weight for typography weight body semibold.",
           "default": "var(--ki-font-weight-body-semibold)"
@@ -12973,7 +12978,7 @@
         }
       ],
       "usage": {
-        "examples": "# Chart examples\n\nUse a bar to compare categories, a line for change over time, an area for one\nseries whose volume matters, scatter to relate two measures and a donut for\nparts of one total. Give the chart a heading and state the finding in the\ndescription.\n\n```html\n<ki-chart id=\"runs\" type=\"bar\" heading=\"Agent runs per day\"\n  description=\"Thursday had the most runs.\" highlight=\"Thu\"></ki-chart>\n<script type=\"module\">\n  const chart = document.querySelector('#runs');\n  chart.data = { rows: [{ day: 'Wed', runs: 1580 }, { day: 'Thu', runs: 2104 }] };\n  chart.x = { field: 'day', type: 'ordinal' };\n  chart.y = { field: 'runs', type: 'quantitative' };\n  chart.addEventListener('ki-select', ({ detail }) => console.log(detail.datum));\n</script>\n```\n\nWith a trusted host dataset, set `chart.data = { source: 'daily-runs' }` and\nassign `chart.resolveSource = (name) => datasets.get(name)`. The callback\nreturns rows synchronously. Replace the callback or the data to refresh.\n\nFor groups, provide `color: { field: 'team' }`. Use `stacked` for totals and\n`orientation=\"horizontal\"` for long category labels. Set `y.aggregate` to\n`sum`, `mean`, `count`, `min` or `max` to combine rows by x and series. In\nscatter, an aggregate on quantitative x combines x values for the same y\nand series. Supply `y.zero = false` for a tighter line or scatter scale.\n\nScatter expects two quantitative channels. It supports a `size` field for\ndot area and a `label` field for the item name. Use up to three series.\nDonut expects a category and a positive measure. Values beyond five parts\nare combined with the localized Other category. Set `center-label` to\ncaption the computed total. The legend shows each slice's value and share.\n\nUse the document language to localize numbers and dates. Channels accept a\nclosed subset of the options from `ki-format-number` and `ki-format-date`.\nUse `title` in a channel to set its visible label. Read exact values with\nView data. Arrow keys, Home and End inspect the plot, Escape dismisses the\ntooltip, and Enter activates the current datum. When a band spans several\nseries, activation returns its first series and inspection shows every value\nin the band.\n\nGold, the fifth categorical color, measures 2.8:1 against white and 2.51:1 on the Material 3 light card. Every value\nis available in the table.\n\nStrict tool schemas use JSON text for inline rows. Named sources and channel\nobjects retain their declared fields. Normalize null option placeholders\nbefore validating a strict emission.\n\nFor a heatmap, use a categorical row channel and a quantitative color\nchannel. Include zero as a measured value and omit data for empty cells.\n\n```js\nObject.assign(chart, {\n  type: 'heatmap',\n  x: { field: 'day', type: 'ordinal' },\n  y: { field: 'team', type: 'nominal' },\n  color: { field: 'runs', type: 'quantitative' },\n  data: { rows: [\n    { day: 'Wed', team: 'API', runs: 0 },\n    { day: 'Thu', team: 'API', runs: 12 },\n    { day: 'Thu', team: 'Search', runs: 8 },\n  ] },\n});\n```\n\nFor a tracker, use the same row and column channels with\n`color: { field: 'state' }`. Declare `statuses`, for example\n`[{ key: 'up', label: 'Operational', tone: 'success' }]`. A row can\nalso carry a short summary selected by the `summary` field.\n\nFor a bar list, use a category in `x` and a quantity in `y`. Add\n`hrefField: { field: 'url' }` to turn destinations in the dataset into\nlinks. In catalog specs use `'href-field'`. The host's URL policy\napplies to each destination.\n\n## Advanced plots\n\nEach plot has its own set of channels and options. Assign structured values\nas element properties or pass them in the guarded catalog props.\n\n| Type | Input and options |\n| --- | --- |\n| `funnel` | Ordinal or nominal x stages and nonnegative quantitative y amounts. The first occurrence orders the stages. `highlight` emphasizes a stage. View data includes the share of the first stage, conversion from the previous stage and drop-off. |\n| `histogram` | Raw quantitative x measurements. Set `bins` (1–100, default 10) or `bin-width`. A fixed `domain` is an increasing pair of endpoints. Each interval includes its lower bound and the last includes its upper bound. Up to eight `markers` annotate reference values and appear in View data. |\n| `combo` | Category x, quantitative y and `line: { field, label }`. Both marks inherit the y unit and use the same zero-based scale. A missing line value leaves a gap. Repeated observations of the line field in a category are averaged. |\n| `radar` | Category x names scores and `color.field` identifies two or three items. Supply five to eight complete quantitative y scores per item and list each score name once in `axes`, in display order. The range is zero to `max`, which defaults to 100. |\n| `sankey` | Up to 64 `nodes` with `id`, `label` and integer `column`, and up to 200 positive `links` with `source`, `target` and `value`. Links flow to later columns. `highlight` names a node by ID or label. The keyboard reaches both nodes and links. |\n\n```js\nObject.assign(chart, {\n  type: 'histogram',\n  heading: 'Response times',\n  description: 'Half of the responses took between 20 and 30 milliseconds.',\n  data: { rows: [0, 10, 20, 30].map((ms) => ({ ms })) },\n  x: { field: 'ms', type: 'quantitative' },\n  binWidth: 10,\n  domain: [0, 30],\n  markers: [{ label: 'Median', value: 15 }],\n});\n```\n"
+        "examples": "# Chart examples\n\nUse a bar to compare categories, a line for change over time, an area for one\nseries whose volume matters, scatter to relate two measures and a donut for\nparts of one total. Give the chart a heading and state the finding in the\ndescription.\n\n```html\n<ki-chart id=\"runs\" type=\"bar\" heading=\"Agent runs per day\"\n  description=\"Thursday had the most runs.\" highlight=\"Thu\"></ki-chart>\n<script type=\"module\">\n  const chart = document.querySelector('#runs');\n  chart.data = { rows: [{ day: 'Wed', runs: 1580 }, { day: 'Thu', runs: 2104 }] };\n  chart.x = { field: 'day', type: 'ordinal' };\n  chart.y = { field: 'runs', type: 'quantitative' };\n  chart.addEventListener('ki-select', ({ detail }) => console.log(detail.datum));\n</script>\n```\n\nWith a trusted host dataset, set `chart.data = { source: 'daily-runs' }` and\nassign `chart.resolveSource = (name) => datasets.get(name)`. The callback\nreturns rows synchronously. Replace the callback or the data to refresh.\n\nFor groups, provide `color: { field: 'team' }`. Use `stacked` for totals and\n`orientation=\"horizontal\"` for long category labels. Set `y.aggregate` to\n`sum`, `mean`, `count`, `min` or `max` to combine rows by x and series. In\nscatter, an aggregate on quantitative x combines x values for the same y\nand series. Supply `y.zero = false` for a tighter line or scatter scale.\n\nScatter expects two quantitative channels. It supports a `size` field for\ndot area and a `label` field for the item name. Use up to three series.\nDonut expects a category and a positive measure. Values beyond five parts\nare combined with the localized Other category. Set `center-label` to\ncaption the computed total. The legend shows each slice's value and share.\n\nUse the document language to localize numbers and dates. Channels accept a\nclosed subset of the options from `ki-format-number` and `ki-format-date`.\nUse `title` in a channel to set its visible label. Read exact values with\nView data. Arrow keys, Home and End inspect the plot, Escape dismisses the\ntooltip, and Enter activates the current datum. When a band spans several\nseries, activation returns its first series and inspection shows every value\nin the band.\n\nGold, the fifth categorical color, measures 2.8:1 against white and 2.51:1 on the Material 3 light card. Every value\nis available in the table.\n\nStrict tool schemas use JSON text for inline rows. Named sources and channel\nobjects retain their declared fields. Normalize null option placeholders\nbefore validating a strict emission.\n\nFor a heatmap, use a categorical row channel and a quantitative color\nchannel. Include zero as a measured value and omit data for empty cells.\n\n```js\nObject.assign(chart, {\n  type: 'heatmap',\n  x: { field: 'day', type: 'ordinal' },\n  y: { field: 'team', type: 'nominal' },\n  color: { field: 'runs', type: 'quantitative' },\n  data: { rows: [\n    { day: 'Wed', team: 'API', runs: 0 },\n    { day: 'Thu', team: 'API', runs: 12 },\n    { day: 'Thu', team: 'Search', runs: 8 },\n  ] },\n});\n```\n\nFor a tracker, use the same row and column channels with\n`color: { field: 'state' }`. Declare `statuses`, for example\n`{ up: { label: 'Operational', tone: 'success' } }`. A row can\nalso carry a short summary selected by the `summary` field.\n\nFor a bar list, use a category in `x` and a quantity in `y`. Add\n`hrefField: { field: 'url' }` to turn destinations in the dataset into\nlinks. In catalog specs use `'href-field'`. The host's URL policy\napplies to each destination.\n\n## Advanced plots\n\nEach plot has its own set of channels and options. Assign structured values\nas element properties or pass them in the guarded catalog props.\n\n| Type | Input and options |\n| --- | --- |\n| `funnel` | Ordinal or nominal x stages and nonnegative quantitative y amounts. The first occurrence orders the stages. `highlight` emphasizes a stage. View data includes the share of the first stage, conversion from the previous stage and drop-off. |\n| `histogram` | Raw quantitative x measurements. Set `bins` (1–100, default 10) or `bin-width`. A fixed `domain` is an increasing pair of endpoints. Each interval includes its lower bound and the last includes its upper bound. Up to eight `markers` annotate reference values and appear in View data. |\n| `combo` | Category x, quantitative y and `line: { field, label }`. Both marks inherit the y unit and use the same zero-based scale. A missing line value leaves a gap. Repeated observations of the line field in a category are averaged. |\n| `radar` | Category x names scores and `color.field` identifies two or three items. Supply five to eight complete quantitative y scores per item and list each score name once in `axes`, in display order. The range is zero to `max`, which defaults to 100. |\n| `sankey` | Up to 64 `nodes` with `id`, `label` and integer `column`, and up to 200 positive `links` with `source`, `target` and `value`. Links flow to later columns. `highlight` names a node by ID or label. The keyboard reaches both nodes and links. |\n\n```js\nObject.assign(chart, {\n  type: 'histogram',\n  heading: 'Response times',\n  description: 'Half of the responses took between 20 and 30 milliseconds.',\n  data: { rows: [0, 10, 20, 30].map((ms) => ({ ms })) },\n  x: { field: 'ms', type: 'quantitative' },\n  binWidth: 10,\n  domain: [0, 30],\n  markers: [{ label: 'Median', value: 15 }],\n});\n```\n"
       },
       "props": [
         {
@@ -14249,22 +14254,22 @@
         },
         {
           "name": "statuses",
-          "type": "readonly ChartStatus[] | undefined",
+          "type": "ChartStatuses | undefined",
           "complexType": {
-            "original": "readonly ChartStatus[]",
-            "resolved": "readonly ChartStatus[] | undefined",
+            "original": "ChartStatuses",
+            "resolved": "ChartStatuses | undefined",
             "references": {
-              "ChartStatus": {
+              "ChartStatuses": {
                 "location": "import",
                 "path": "./chart-types",
-                "id": "src/components/ki-chart/chart-types.ts::ChartStatus",
-                "referenceLocation": "ChartStatus"
+                "id": "src/components/ki-chart/chart-types.ts::ChartStatuses",
+                "referenceLocation": "ChartStatuses"
               }
             }
           },
           "mutable": false,
           "reflectToAttr": false,
-          "docs": "Tracker status keys, visible labels and semantic tones.",
+          "docs": "Record of tracker statuses keyed by data value, each with a label and tone.",
           "docsTags": [
             {
               "name": "catalogStructured",
@@ -14273,7 +14278,7 @@
           ],
           "values": [
             {
-              "type": "readonly ChartStatus[]"
+              "type": "ChartStatuses"
             },
             {
               "type": "undefined"
@@ -14987,6 +14992,12 @@
           "name": "--ki-table-row-height-compact",
           "description": "Compact data row height.",
           "default": "var(--ki-layout-spacing-12xl)"
+        },
+        {
+          "name": "--ki-text-med-em",
+          "description": "semantic color for text med em.",
+          "default": "light-dark(#5e5953,#bfbcb6)",
+          "material3Default": "light-dark(#49454f,#cac4d0)"
         },
         {
           "name": "--ki-text-tooltip-inverse",
@@ -21536,7 +21547,7 @@
           "mutable": false,
           "attr": "close-label",
           "reflectToAttr": false,
-          "docs": "Accessible name of the close button and legend label.",
+          "docs": "Close action and legend label. The button name also includes the Escape keycap.",
           "docsTags": [
             {
               "name": "default",
@@ -52703,6 +52714,11 @@
       },
       "cssProperties": [
         {
+          "name": "--ki-data-graphic-hairline",
+          "description": "Data graphic hairline.",
+          "default": "var(--ki-chart-metric-hairline)"
+        },
+        {
           "name": "--ki-meter-bullet-radius",
           "description": "Bullet corners.",
           "default": "var(--ki-radius-component-xxs)"
@@ -52781,6 +52797,12 @@
           "name": "--ki-progress-linear-radius",
           "description": "dimension used by the progress component for linear radius.",
           "default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-surface-s0",
+          "description": "semantic color for surface s0.",
+          "default": "light-dark(var(--ki-color-white-100),var(--ki-color-dark-950))",
+          "material3Default": "light-dark(#fef7ff,#141218)"
         },
         {
           "name": "--ki-surface-s2",
@@ -54663,7 +54685,7 @@
           "mutable": false,
           "attr": "unread-label",
           "reflectToAttr": false,
-          "docs": "Accessible name for an unread row. The component replaces {title}.",
+          "docs": "Accessible name for an unread row. The component replaces {title} with the visible row text.",
           "docsTags": [
             {
               "name": "default",
@@ -89652,7 +89674,7 @@
           "mutable": false,
           "attr": "trigger-label",
           "reflectToAttr": false,
-          "docs": "Accessible trigger label. The component replaces {name} with the account name.",
+          "docs": "Accessible trigger label. The component replaces {name} and includes any avatar initials.",
           "docsTags": [
             {
               "name": "default",
@@ -95673,8 +95695,8 @@
       "docstring": "",
       "path": "src/components/ki-chart/chart-types.ts"
     },
-    "src/components/ki-chart/chart-types.ts::ChartStatus": {
-      "declaration": "export interface ChartStatus {\n  key: string;\n  label: string;\n  tone: (typeof measurementTones)[number] | 'none';\n}",
+    "src/components/ki-chart/chart-types.ts::ChartStatuses": {
+      "declaration": "export interface ChartStatuses {\n  readonly [key: string]: ChartStatus;\n}",
       "docstring": "",
       "path": "src/components/ki-chart/chart-types.ts"
     },

@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineAllComponents } from '../../../browser-tests/all-components';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 interface Point {
   x: number;
@@ -74,7 +75,9 @@ it('S1: Next updates the image, caption and position', async () => {
   await page.getByRole('button', { name: 'Next image' }).click();
   await displayed(viewer, 'Coast', coast);
   await expect.element(page.getByText('View from the ridge')).toBeVisible();
-  await expect.element(page.getByRole('status')).toHaveTextContent('2 of 2');
+  await expect
+    .element(page.getByRole('status').filter({ hasText: '2 of 2' }))
+    .toHaveTextContent('2 of 2');
 });
 
 it('S2: Escape returns focus to the image that opened the viewer', async () => {
@@ -84,8 +87,9 @@ it('S2: Escape returns focus to the image that opened the viewer', async () => {
   await displayed(viewer, 'Coast', coast);
   await expect.element(page.getByRole('dialog', { name: 'Coast' })).toBeVisible();
   await userEvent.keyboard('[Escape]');
-  await expect.element(page.getByRole('dialog', { name: 'Coast' })).not.toBeVisible();
-  await expect.element(opener).toHaveFocus();
+  await expect.poll(() => viewer.open).toBe(false);
+  await expect.element(page.getByRole('dialog', { name: 'Coast' })).not.toBeInTheDocument();
+  await expectFocused(opener);
 });
 
 it('S3: the modal and thumbnail expose the active image and position', async () => {
@@ -95,7 +99,9 @@ it('S3: the modal and thumbnail expose the active image and position', async () 
   await expect
     .element(page.getByRole('button', { name: 'Coast' }))
     .toHaveAttribute('aria-current', 'true');
-  await expect.element(page.getByRole('status')).toHaveTextContent('2 of 2');
+  await expect
+    .element(page.getByRole('status').filter({ hasText: '2 of 2' }))
+    .toHaveTextContent('2 of 2');
   const native = dialog.element();
   expect(native.matches('dialog:modal')).toBe(true);
   await expectAccessible(native);
@@ -144,7 +150,9 @@ it('S10: pans a zoomed image with a mouse without changing the displayed image',
   expect(stage.scrollLeft).toBeGreaterThan(0);
   expect(stage.scrollTop).toBeGreaterThan(0);
   await displayed(viewer, 'Dunes', hills);
-  await expect.element(page.getByRole('status')).toHaveTextContent('1 of 2');
+  await expect
+    .element(page.getByRole('status').filter({ hasText: '1 of 2' }))
+    .toHaveTextContent('1 of 2');
 });
 
 it('S9: an awaited hide allows an immediate show of another image', async () => {
@@ -201,6 +209,6 @@ it('S2: the same invoker receives focus if the thumbnail fails while open', asyn
   source.src = '/__ki-image/missing-thumbnail.svg';
   await expect.poll(() => source.shadowRoot?.querySelector('[part="fallback"]')).toBeTruthy();
   await userEvent.keyboard('[Escape]');
-  await expect.element(opener).toHaveFocus();
+  await expectFocused(opener);
   expect(opener.element()).toBe(button);
 });

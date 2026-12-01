@@ -316,7 +316,6 @@ export class KiCalendar {
       <div
         role="gridcell"
         class="cell"
-        aria-label={name}
         data-date={day}
         key={day}
         aria-current={current ? 'date' : undefined}
@@ -324,6 +323,7 @@ export class KiCalendar {
         aria-keyshortcuts={shown.length ? 'Enter F2' : undefined}
         onKeyDown={this.keyDay}
       >
+        <span class="sr">{name}</span>
         <span part="day" aria-hidden="true">
           {formats.day.format(date)}
         </span>

@@ -60,7 +60,7 @@ it('S1 gives both replacement rows signs and old or new line numbers', async () 
   const removed = rows.nth(1).getByRole('cell');
   await expect.element(removed.nth(0)).toHaveTextContent('2');
   await expect.element(removed.nth(1)).toBeEmptyDOMElement();
-  expect(removed.nth(2).element().querySelector('[aria-hidden]')?.textContent).toBe('−');
+  expect(removed.nth(2).element().querySelector('[aria-hidden]')?.textContent).toBe('-');
 
   const added = rows.nth(2).getByRole('cell');
   await expect.element(added.nth(0)).toBeEmptyDOMElement();

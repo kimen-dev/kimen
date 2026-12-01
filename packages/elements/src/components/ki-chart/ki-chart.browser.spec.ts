@@ -4,6 +4,7 @@ import material3 from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { contrast, over, parseColor } from '../../../browser-tests/modes';
+import { expectFocused } from '../../../browser-tests/release-focus';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-chart.js';
 import { chartExamples, chartExampleType } from './chart-example';
@@ -406,13 +407,14 @@ it('S13 scrolls dense grouped bars without losing widths or keyboard targets', a
       (mark) => mark.getBoundingClientRect().width > 0,
     ),
   ).toBe(true);
-  const scroller = part(chart, 'plot').querySelector('div');
-  expect(scroller?.scrollWidth).toBeGreaterThan(2800);
+  const scroller = part(chart, 'plot').querySelector('.scroller.overflowing');
+  if (!(scroller instanceof HTMLElement)) throw new Error('Missing scrollable plot');
+  expect(scroller.scrollWidth).toBeGreaterThan(2800);
   expect(chart.getBoundingClientRect().width).toBe(300);
-  part(chart, 'plot').focus();
+  scroller.focus();
   await userEvent.keyboard('{End}');
   await announcement(chart).toContain('119: A 2, B 4');
-  expect(scroller?.scrollLeft).toBeGreaterThan(0);
+  expect(scroller.scrollLeft).toBeGreaterThan(0);
 });
 
 it('uses the scatter diameter token without resizing legend swatches', async () => {
@@ -523,15 +525,13 @@ it('S16 inspects a heatmap in two dimensions through one focus stop', async () =
   await count(chart, '.scroller.overflowing').toBe(1);
   before.focus();
   await userEvent.tab();
-  expect(chart.shadowRoot?.activeElement).toBe(part(chart, 'plot'));
+  expect(chart.shadowRoot?.activeElement).toBe(part(chart, 'plot').querySelector('.scroller'));
   await userEvent.keyboard('{Home}{ArrowRight}{ArrowDown}');
   await announcement(chart).toBe('Research · Tue: 800');
   await userEvent.keyboard('{Escape}');
   await count(chart, '[part="tooltip"]').toBe(0);
   await userEvent.tab();
-  await expect
-    .element(page.elementLocator(chart).getByRole('button', { name: 'View data' }))
-    .toHaveFocus();
+  await expectFocused(page.elementLocator(chart).getByRole('button', { name: 'View data' }));
 });
 
 it('S17 ranks complete labels and printed values at narrow widths', async () => {
@@ -573,11 +573,11 @@ it.each(['plot', 'link'] as const)(
       expect(chart.shadowRoot?.activeElement).toBe(part(chart, 'plot'));
       if (stop === 'link') {
         await userEvent.tab();
-        await expect.element(destination).toHaveFocus();
+        await expectFocused(destination);
         await count(chart, '[part="tooltip"]').toBe(1);
         await userEvent.keyboard('{Escape}');
         await count(chart, '[part="tooltip"]').toBe(0);
-        await expect.element(destination).toHaveFocus();
+        await expectFocused(destination);
       } else {
         await userEvent.keyboard('{Home}');
       }
@@ -603,7 +603,7 @@ it('S19 presents tracker status words in the legend, popup and table', async () 
     position: { x: cell.x + cell.width / 2 - x, y: cell.y + cell.height / 2 - y },
   });
   await expect.poll(() => part(chart, 'tooltip').textContent).toBe('Search · TueOutage98.71%');
-  await page.elementLocator(chart).getByRole('button', { name: 'View data' }).click();
+  await openTable(chart);
   expect(tableRows(chart)).toContainEqual(['Search', 'Tue', 'Outage', '98.71%']);
   await expectAccessible(fixture);
 });
@@ -623,13 +623,13 @@ it('S23 shows stage share and drop-off in the funnel', async () => {
   const chart = mount('funnel');
   const host = page.elementLocator(chart);
   await expect.element(host.getByText('Continue 40% · Drop-off 60%')).toBeVisible();
-  await host.getByRole('button', { name: 'View data' }).click();
+  await openTable(chart);
   expect(tableRows(chart)).toContainEqual(['Activated', '40', '40%', '40%', '60%']);
 });
 
 it('S24 bins the raw measurements and discloses the reference value', async () => {
   const chart = mount('histogram');
-  await page.elementLocator(chart).getByRole('button', { name: 'View data' }).click();
+  await openTable(chart);
   expect(tableRows(chart)).toEqual([
     ['0–10', '1', '—'],
     ['10–20', '1', '—'],
@@ -660,13 +660,9 @@ it('S25 gives equal bar and line values the same height on one scale', async () 
   expect(end.y).toBeCloseTo((bar?.getBoundingClientRect().top ?? 0) - (svgRect?.top ?? 0), 1);
   plot.focus();
   await userEvent.keyboard('{End}');
-  expect(chart.shadowRoot?.querySelector('[aria-live]')?.textContent).toBe(
-    'Wed: Daily runs 30, Moving average 30',
-  );
+  await announcement(chart).toBe('Wed: Daily runs 30, Moving average 30');
   await userEvent.keyboard('{Home}');
-  expect(chart.shadowRoot?.querySelector('[aria-live]')?.textContent).toBe(
-    'Mon: Daily runs 10, Moving average —',
-  );
+  await announcement(chart).toBe('Mon: Daily runs 10, Moving average —');
 });
 
 it('S26 announces both radar scores at each spoke', async () => {
@@ -693,16 +689,15 @@ it('S27 reaches source nodes, flows and destinations with the shared keyboard mo
   expect(plot.tabIndex).toBe(0);
   plot.focus();
   await userEvent.keyboard('{Home}');
-  const announcement = () => chart.shadowRoot?.querySelector('[aria-live]')?.textContent;
-  expect(announcement()).toBe('Intake: 100');
+  await announcement(chart).toBe('Intake: 100');
   await userEvent.keyboard('{ArrowRight}');
-  expect(announcement()).toBe('Intake → Resolved: 100 · 100%');
+  await announcement(chart).toBe('Intake → Resolved: 100 · 100%');
   await userEvent.keyboard('{Enter}');
   expect(selected.mock.calls[0]?.[0]).toMatchObject({
     detail: { datum: { source: 'intake', target: 'resolved', value: 100 } },
   });
   await userEvent.keyboard('{ArrowRight}');
-  expect(announcement()).toBe('Resolved: 100');
+  await announcement(chart).toBe('Resolved: 100');
   await userEvent.keyboard('{Escape}');
   await count(chart, '[part="tooltip"]').toBe(0);
 });
@@ -792,15 +787,22 @@ it('selects the wide visible Sankey band where a narrow neighbor has an enlarged
   await count(chart, '.flow').toBe(2);
   const plot = part(chart, 'plot');
   const narrow = plot.querySelectorAll<SVGPathElement>('.flow-hit')[1];
-  if (!narrow) throw new Error('Missing second flow');
+  const wide = plot.querySelector<SVGPathElement>('.flow');
+  if (!narrow || !wide) throw new Error('Missing flows');
   const mid = narrow.getPointAtLength(narrow.getTotalLength() / 2);
+  // The destination lanes introduce a gap between the bands. Locate an
+  // actual overlap so a click in that gap cannot satisfy the fixture.
+  const overlap = Array.from({ length: 12 }, (_, index) => new DOMPoint(mid.x, mid.y - index)).find(
+    (point) => narrow.isPointInStroke(point) && wide.isPointInFill(point),
+  );
+  if (!overlap) throw new Error('The narrow hit area must overlap the wide band');
   const matrix = narrow.getScreenCTM();
   if (!matrix) throw new Error('Missing screen transform');
-  const client = mid.matrixTransform(matrix);
+  const client = overlap.matrixTransform(matrix);
   const rect = plot.getBoundingClientRect();
   await page
     .elementLocator(plot)
-    .click({ position: { x: client.x - rect.left, y: client.y - rect.top - 4 } });
+    .click({ position: { x: client.x - rect.left, y: client.y - rect.top } });
   expect(selected.mock.calls[0]?.[0]).toMatchObject({ detail: { datum: { value: 99 } } });
 });
 

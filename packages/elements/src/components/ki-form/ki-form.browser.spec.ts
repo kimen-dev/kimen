@@ -3,6 +3,7 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../browser-tests/axe';
+import { expectFocused } from '../../../browser-tests/release-focus';
 import { defineCustomElement } from '../../../dist/components/ki-form.js';
 import type { KiFormResponse, KiFormSubmission } from './ki-form';
 
@@ -71,9 +72,9 @@ it('S3: an invalid form announces errors and focuses the first field', async () 
   });
   await page.getByRole('button', { name: 'Submit' }).click();
   await expect.element(page.getByText('Check the following fields')).toBeVisible();
-  await expect.element(page.getByRole('textbox', { name: /City/ })).toHaveFocus();
+  await expectFocused(page.getByRole('textbox', { name: /City/ }));
   await page.getByRole('button', { name: 'Postal code' }).click();
-  await expect.element(page.getByRole('textbox', { name: /Postal code/ })).toHaveFocus();
+  await expectFocused(page.getByRole('textbox', { name: /Postal code/ }));
   expect(submissions).toBe(0);
   await expectAccessible(fixture);
 });
@@ -131,7 +132,7 @@ it('rejects fractions for schema integer fields', async () => {
   fixture.append(form);
   await page.getByRole('button', { name: 'Submit' }).click();
   await expect.element(page.getByText('Enter a whole number.')).toBeVisible();
-  await expect.element(page.getByRole('spinbutton', { name: 'Count' })).toHaveFocus();
+  await expectFocused(page.getByRole('spinbutton', { name: 'Count' }));
 });
 
 it('preserves authored native submit, validity and reset for fields named like form methods', async () => {
@@ -150,7 +151,7 @@ it('preserves authored native submit, validity and reset for fields named like f
   const field = page.getByRole('textbox', { name: 'City' });
   await field.fill('');
   await page.getByRole('button', { name: 'Save address' }).click();
-  await expect.element(field).toHaveFocus();
+  await expectFocused(field);
   expect(submissions).toHaveLength(0);
   await page.getByRole('button', { name: 'Reset address' }).click();
   await expect.element(field).toHaveValue('Madrid');
@@ -179,7 +180,7 @@ it('validates an integer beside a schema field named elements', async () => {
   const submit = page.getByRole('button', { name: 'Submit' });
   await submit.click();
   const count = page.getByRole('spinbutton', { name: 'Count' });
-  await expect.element(count).toHaveFocus();
+  await expectFocused(count);
   expect(submissions).toHaveLength(0);
   await count.fill('2');
   await submit.click();
@@ -202,7 +203,7 @@ it('blocks an unchanged prefill shorter than its schema allows', async () => {
   const submit = page.getByRole('button', { name: 'Submit' });
   const city = page.getByRole('textbox', { name: 'City' });
   await submit.click();
-  await expect.element(city).toHaveFocus();
+  await expectFocused(city);
   await expect.element(city).toHaveAttribute('aria-invalid', 'true');
   expect(responses).toEqual([]);
   await city.fill('Madrid');

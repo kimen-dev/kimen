@@ -9092,6 +9092,11 @@
               "default": "var(--ki-font-size-title-2)"
             },
             {
+              "name": "--ki-typography-visually-hidden-size",
+              "description": "Nonzero edge for clipped text available to assistive technology.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
               "name": "--ki-typography-weight-body-semibold",
               "description": "semantic font weight for typography weight body semibold.",
               "default": "var(--ki-font-weight-body-semibold)"
@@ -11205,9 +11210,9 @@
               "name": "statuses",
               "privacy": "public",
               "type": {
-                "text": "readonly ChartStatus[] | undefined"
+                "text": "ChartStatuses | undefined"
               },
-              "description": "Tracker status keys, visible labels and semantic tones.",
+              "description": "Record of tracker statuses keyed by data value, each with a label and tone.",
               "reflects": false,
               "catalogStructured": "chart-statuses"
             },
@@ -11636,6 +11641,12 @@
               "name": "--ki-table-row-height-compact",
               "description": "Compact data row height.",
               "default": "var(--ki-layout-spacing-12xl)"
+            },
+            {
+              "name": "--ki-text-med-em",
+              "description": "semantic color for text med em.",
+              "default": "light-dark(#5e5953,#bfbcb6)",
+              "material3Default": "light-dark(#49454f,#cac4d0)"
             },
             {
               "name": "--ki-text-tooltip-inverse",
@@ -16771,7 +16782,7 @@
                 "text": "string"
               },
               "default": "'Close'",
-              "description": "Accessible name of the close button and legend label."
+              "description": "Close action and legend label. The button name also includes the Escape keycap."
             },
             {
               "name": "empty-label",
@@ -16891,7 +16902,7 @@
                 "text": "string"
               },
               "default": "'Close'",
-              "description": "Accessible name of the close button and legend label.",
+              "description": "Close action and legend label. The button name also includes the Escape keycap.",
               "attribute": "close-label",
               "reflects": false
             },
@@ -40928,6 +40939,11 @@
           ],
           "cssProperties": [
             {
+              "name": "--ki-data-graphic-hairline",
+              "description": "Data graphic hairline.",
+              "default": "var(--ki-chart-metric-hairline)"
+            },
+            {
               "name": "--ki-meter-bullet-radius",
               "description": "Bullet corners.",
               "default": "var(--ki-radius-component-xxs)"
@@ -41006,6 +41022,12 @@
               "name": "--ki-progress-linear-radius",
               "description": "dimension used by the progress component for linear radius.",
               "default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-surface-s0",
+              "description": "semantic color for surface s0.",
+              "default": "light-dark(var(--ki-color-white-100),var(--ki-color-dark-950))",
+              "material3Default": "light-dark(#fef7ff,#141218)"
             },
             {
               "name": "--ki-surface-s2",
@@ -42318,7 +42340,7 @@
                 "text": "string"
               },
               "default": "'{title}, unread'",
-              "description": "Accessible name for an unread row. The component replaces {title}."
+              "description": "Accessible name for an unread row. The component replaces {title} with the visible row text."
             },
             {
               "name": "value",
@@ -42514,7 +42536,7 @@
                 "text": "string"
               },
               "default": "'{title}, unread'",
-              "description": "Accessible name for an unread row. The component replaces {title}.",
+              "description": "Accessible name for an unread row. The component replaces {title} with the visible row text.",
               "attribute": "unread-label",
               "reflects": false
             },
@@ -69823,7 +69845,7 @@
                 "text": "string"
               },
               "default": "'Account: {name}'",
-              "description": "Accessible trigger label. The component replaces {name} with the account name."
+              "description": "Accessible trigger label. The component replaces {name} and includes any avatar initials."
             },
             {
               "name": "value",
@@ -70008,7 +70030,7 @@
                 "text": "string"
               },
               "default": "'Account: {name}'",
-              "description": "Accessible trigger label. The component replaces {name} with the account name.",
+              "description": "Accessible trigger label. The component replaces {name} and includes any avatar initials.",
               "attribute": "trigger-label",
               "reflects": false
             },

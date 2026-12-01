@@ -17,7 +17,7 @@ import { KiDialogCommand } from "./utils/dialog-invoker";
 import { KiButtonSize as KiButtonSize1 } from "./components/ki-button/ki-button";
 import { KiCalendarEventData, KiCalendarRange, KiCalendarView } from "./components/ki-calendar/ki-calendar";
 import { CarouselLayout, CarouselSlideChangeDetail } from "./components/ki-carousel/ki-carousel";
-import { ChartChannel, ChartData, ChartDatum, ChartDomain, ChartField, ChartLine, ChartMarker, ChartOrientation, ChartSankeyLink, ChartSankeyNode, ChartSourceResolver, ChartStatus, ChartType, ChartValue, MeasureChannel } from "./components/ki-chart/chart-types";
+import { ChartChannel, ChartData, ChartDatum, ChartDomain, ChartField, ChartLine, ChartMarker, ChartOrientation, ChartSankeyLink, ChartSankeyNode, ChartSourceResolver, ChartStatuses, ChartType, ChartValue, MeasureChannel } from "./components/ki-chart/chart-types";
 import { KiCheckboxSize } from "./components/ki-checkbox/ki-checkbox";
 import { KiCheckboxGroupChangeDetail, KiCheckboxGroupOrientation } from "./components/ki-checkbox-group/ki-checkbox-group";
 import { KiChipType } from "./components/ki-chip/ki-chip.dom.js";
@@ -135,7 +135,7 @@ export { KiDialogCommand } from "./utils/dialog-invoker";
 export { KiButtonSize as KiButtonSize1 } from "./components/ki-button/ki-button";
 export { KiCalendarEventData, KiCalendarRange, KiCalendarView } from "./components/ki-calendar/ki-calendar";
 export { CarouselLayout, CarouselSlideChangeDetail } from "./components/ki-carousel/ki-carousel";
-export { ChartChannel, ChartData, ChartDatum, ChartDomain, ChartField, ChartLine, ChartMarker, ChartOrientation, ChartSankeyLink, ChartSankeyNode, ChartSourceResolver, ChartStatus, ChartType, ChartValue, MeasureChannel } from "./components/ki-chart/chart-types";
+export { ChartChannel, ChartData, ChartDatum, ChartDomain, ChartField, ChartLine, ChartMarker, ChartOrientation, ChartSankeyLink, ChartSankeyNode, ChartSourceResolver, ChartStatuses, ChartType, ChartValue, MeasureChannel } from "./components/ki-chart/chart-types";
 export { KiCheckboxSize } from "./components/ki-checkbox/ki-checkbox";
 export { KiCheckboxGroupChangeDetail, KiCheckboxGroupOrientation } from "./components/ki-checkbox-group/ki-checkbox-group";
 export { KiChipType } from "./components/ki-chip/ki-chip.dom.js";
@@ -1458,10 +1458,10 @@ export namespace Components {
          */
         "stacked": boolean;
         /**
-          * Tracker status keys, visible labels and semantic tones.
+          * Record of tracker statuses keyed by data value, each with a label and tone.
           * @catalogStructured chart-statuses
          */
-        "statuses"?: readonly ChartStatus[];
+        "statuses"?: ChartStatuses;
         /**
           * Tracker field containing a short summary for each row.
           * @catalogStructured chart-field
@@ -2149,7 +2149,7 @@ export namespace Components {
      */
     interface KiCommandPalette {
         /**
-          * Accessible name of the close button and legend label.
+          * Close action and legend label. The button name also includes the Escape keycap.
           * @default 'Close'
          */
         "closeLabel": string;
@@ -5161,7 +5161,7 @@ export namespace Components {
          */
         "unreadFilterLabel": string;
         /**
-          * Accessible name for an unread row. The component replaces {title}.
+          * Accessible name for an unread row. The component replaces {title} with the visible row text.
           * @default '{title}, unread'
          */
         "unreadLabel": string;
@@ -8538,7 +8538,7 @@ export namespace Components {
          */
         "themeLabel": string;
         /**
-          * Accessible trigger label. The component replaces {name} with the account name.
+          * Accessible trigger label. The component replaces {name} and includes any avatar initials.
           * @default 'Account: {name}'
          */
         "triggerLabel": string;
@@ -14079,10 +14079,10 @@ declare namespace LocalJSX {
          */
         "stacked"?: boolean;
         /**
-          * Tracker status keys, visible labels and semantic tones.
+          * Record of tracker statuses keyed by data value, each with a label and tone.
           * @catalogStructured chart-statuses
          */
-        "statuses"?: readonly ChartStatus[];
+        "statuses"?: ChartStatuses;
         /**
           * Tracker field containing a short summary for each row.
           * @catalogStructured chart-field
@@ -14842,7 +14842,7 @@ declare namespace LocalJSX {
      */
     interface KiCommandPalette {
         /**
-          * Accessible name of the close button and legend label.
+          * Close action and legend label. The button name also includes the Escape keycap.
           * @default 'Close'
          */
         "closeLabel"?: string;
@@ -18010,7 +18010,7 @@ declare namespace LocalJSX {
          */
         "unreadFilterLabel"?: string;
         /**
-          * Accessible name for an unread row. The component replaces {title}.
+          * Accessible name for an unread row. The component replaces {title} with the visible row text.
           * @default '{title}, unread'
          */
         "unreadLabel"?: string;
@@ -21593,7 +21593,7 @@ declare namespace LocalJSX {
          */
         "themeLabel"?: string;
         /**
-          * Accessible trigger label. The component replaces {name} with the account name.
+          * Accessible trigger label. The component replaces {name} and includes any avatar initials.
           * @default 'Account: {name}'
          */
         "triggerLabel"?: string;

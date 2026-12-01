@@ -3,6 +3,7 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import { expectFocused } from '../../../browser-tests/release-focus';
 import { defineCustomElement } from '../../../dist/components/ki-time-slot-picker.js';
 
 const style = document.createElement('style');
@@ -60,7 +61,7 @@ it('S2: the arrows skip booked appointments and move the tab stop', async () => 
   await expect.element(slot('10:00')).toBeVisible();
   (slot('10:00').element() as HTMLElement).focus();
   await userEvent.keyboard('{ArrowRight}');
-  await expect.element(slot('11:00')).toHaveFocus();
+  await expectFocused(slot('11:00'));
   await expect.element(slot('11:00')).toHaveAttribute('tabindex', '0');
   await expect.element(slot('10:00')).toHaveAttribute('tabindex', '-1');
 });
@@ -88,7 +89,7 @@ it('S4: native submission focuses the first available slot and submits the origi
   });
   await expect.element(slot('09:30')).toBeDisabled();
   form.requestSubmit();
-  await expect.element(slot('10:00')).toHaveFocus();
+  await expectFocused(slot('10:00'));
   expect(submitted).toHaveLength(0);
   await slot('10:00').click();
   later.value = 'valid';

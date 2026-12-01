@@ -29,5 +29,7 @@ it('S3: keyboard instructions stay with the movement control and Escape cancels'
   expect(handle.element().getAttribute('aria-describedby')).toBe('instructions');
   (handle.element() as HTMLElement).focus();
   await userEvent.keyboard(' [Escape]');
-  await expect.element(page.getByRole('status')).toHaveTextContent('Move cancelled: Plan');
+  await expect
+    .element(page.getByRole('status').filter({ hasText: 'Move cancelled: Plan' }))
+    .toHaveTextContent('Move cancelled: Plan');
 });
