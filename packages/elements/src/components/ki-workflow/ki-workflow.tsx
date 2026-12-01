@@ -400,6 +400,8 @@ export class KiWorkflow {
 
   componentDidRender() {
     if (!this.listView && this.layoutDirty) {
+      // Only a render can consume an invalidation for pending graph or view state.
+      this.layoutDirty = false;
       this.observeSteps();
       this.queueLayout();
     }
@@ -472,7 +474,6 @@ export class KiWorkflow {
     if (this.frame || !this.host.isConnected || this.listView) return;
     this.frame = requestAnimationFrame(() => {
       this.frame = 0;
-      this.layoutDirty = false;
       this.layout();
     });
   };
@@ -508,6 +509,9 @@ export class KiWorkflow {
     }
     if (this.autoFit && outputs.size && outputs.size === this.graph.nodes.length) {
       this.fit();
+      // Measure at the final fit so rounded DOM bounds give the same paths on
+      // a fresh mount and after a live resize or theme change.
+      if (this.view !== this.renderedView) return;
     }
     this.inputs = inputs;
     this.outputs = outputs;
@@ -571,6 +575,7 @@ export class KiWorkflow {
       GRID,
     );
     if (fitted.x !== this.view.x || fitted.y !== this.view.y || fitted.scale !== this.view.scale) {
+      this.layoutDirty = true;
       this.view = fitted;
     }
   };
