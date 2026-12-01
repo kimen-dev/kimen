@@ -171,7 +171,10 @@ it('S14 fits six long RTL nodes with the caption and stable target width', async
     captions.push((event as CustomEvent<{ say: string }>).detail.say);
   });
   const done = new Promise<void>((resolve) => {
-    scene.addEventListener('ki-end', () => { resolve(); }, { once: true });
+    const complete = () => {
+      resolve();
+    };
+    scene.addEventListener('ki-end', complete, { once: true });
   });
   await scene.play();
   await done;
