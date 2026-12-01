@@ -9,6 +9,8 @@ import {
   serializeJson,
 } from '../../elements/scripts/agent-surfaces.mjs';
 import { writeLoader } from '../../elements/scripts/write-loader.mjs';
+import { normalizePackageDeclarations } from '../../elements/scripts/normalize-declaration-specifiers.mjs';
+import { prunePackageOutputs } from '../../elements/scripts/prune-package-outputs.mjs';
 import { canonicalJson } from '../../../scripts/lib/canonical-json.mjs';
 import { createPublicApiSnapshot } from '../../../scripts/lib/public-api.mjs';
 import { splitPublicApiSnapshot } from '../../../scripts/lib/public-api-storage.mjs';
@@ -28,12 +30,14 @@ const components = await sceneInventory();
 const { assertSceneDescriptor, sceneParts } = await import('../dist/contracts/scene-definition.js');
 const { sceneSchema } = await import('../dist/contracts/scene-schema.js');
 const definitions = [];
-const stylesheet = await readFile(join(root, 'src/player/scene.css'), 'utf8');
-const cssProperties = [...new Set(stylesheet.match(/--ki-scene-[a-z0-9-]+/gu))]
+const sceneTokens = JSON.parse(
+  await readFile(join(root, '../tokens/tokens/component/scene.tokens.json'), 'utf8'),
+).ki.scene;
+const cssProperties = Object.keys(sceneTokens)
   .sort()
-  .map((name) => ({
-    name,
-    docs: `Scene ${name.slice('--ki-scene-'.length).replaceAll('-', ' ')}.`,
+  .map((suffix) => ({
+    name: `--ki-scene-${suffix}`,
+    docs: sceneTokens[suffix].$description,
   }));
 for (const scene of components) {
   const {
@@ -84,6 +88,10 @@ export declare function applyPolyfills(): Promise<void>;
 `,
 );
 await writeLoader({ packageRoot: root, components, runtimeChunk });
+await normalizePackageDeclarations({
+  packageRoot: root,
+  workspaceRoot: fileURLToPath(new URL('../../../', import.meta.url)),
+});
 await Promise.all([
   writeFile(join(generated, 'docs.json'), serializeJson(docs)),
   writeFile(join(generated, 'custom-elements.json'), serializeJson(manifest)),
@@ -116,3 +124,8 @@ await mkdir(join(publicApi, 'components'), { recursive: true });
 for (const [file, contents] of splitPublicApiSnapshot(api, pkg.name)) {
   await writeFile(join(publicApi, file), contents);
 }
+
+await prunePackageOutputs({
+  packageRoot: root,
+  workspaceRoot: fileURLToPath(new URL('../../../', import.meta.url)),
+});

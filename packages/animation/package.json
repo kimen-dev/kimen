@@ -1,6 +1,7 @@
 {
   "name": "@kimen/animation",
   "version": "0.8.0",
+  "private": false,
   "license": "Apache-2.0",
   "description": "Kimen\u2019s deterministic scene engine and explainer elements.",
   "repository": {
@@ -17,10 +18,15 @@
   "sideEffects": false,
   "customElements": "generated/custom-elements.json",
   "files": [
-    "dist/index.*",
+    "dist/index.js",
+    "dist/index.js.map",
+    "dist/index.d.ts",
     "dist/engine",
-    "dist/contracts",
+    "dist/contracts/scene-definition.d.ts",
     "dist/components",
+    "!dist/components/index.js",
+    "!dist/components/index.js.map",
+    "!dist/components/index.d.ts",
     "dist/types",
     "loader/index.js",
     "loader/index.d.ts",
@@ -46,7 +52,8 @@
   "scripts": {
     "build": "node scripts/write-facades.mjs && stencil build && tsc -b tsconfig.build.json --force && node scripts/build-surfaces.mjs",
     "test": "vitest run",
-    "test-browser": "vitest run --config vitest.browser.config.ts"
+    "test-browser": "vitest run --config vitest.browser.config.ts",
+    "size": "node scripts/size.mjs"
   },
   "devDependencies": {
     "@stencil/core": "4.45.5",
@@ -100,6 +107,23 @@
           "{workspaceRoot}/packages/elements/browser-tests/**",
           "{workspaceRoot}/packages/elements/vitest.browser.config.ts",
           "{workspaceRoot}/scripts/lib/scene-paint-records.mjs"
+        ]
+      },
+      "size": {
+        "dependsOn": [
+          "build",
+          {
+            "projects": [
+              "@kimen/catalog",
+              "@kimen/adapter-a2ui"
+            ],
+            "target": "build"
+          }
+        ],
+        "inputs": [
+          "default",
+          "^default",
+          "componentBudget"
         ]
       }
     }

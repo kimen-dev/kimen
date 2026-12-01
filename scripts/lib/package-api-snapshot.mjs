@@ -1,7 +1,7 @@
 // The public surface of the generative packages: every exported name with its
 // kinds and printed signature, read from the package's built declarations.
 // scripts/gates/check-package-api.mjs compares it with the committed snapshot.
-import { realpathSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 
 import ts from 'typescript';
@@ -15,6 +15,12 @@ import { buildPublicModuleSurface } from './public-api-snapshot.mjs';
 // holds. `SURFACE_DOCUMENT` is declared `string`, so the snapshot records its
 // signature, and a return to a literal type fails this gate.
 export const GENERATIVE_PACKAGES = Object.freeze([
+  Object.freeze({
+    name: '@kimen/animation',
+    directory: 'packages/animation',
+    snapshot: 'changes/api/packages/animation.json',
+    dataExports: Object.freeze({}),
+  }),
   Object.freeze({
     name: '@kimen/catalog',
     directory: 'packages/catalog',
@@ -115,17 +121,38 @@ function unexportedLocalTypes(packageRoot, declarationFiles) {
 /** The snapshot of one package, from its package.json and built declarations. */
 export function buildPackageApiSnapshot({ name, packageRoot, packageJson, dataExports = {} }) {
   const root = realpathSync(resolve(packageRoot));
+  const animationModules =
+    name === '@kimen/animation'
+      ? JSON.parse(readFileSync(resolve(root, packageJson.customElements), 'utf8')).modules
+      : null;
+  const componentSubpaths =
+    animationModules?.map(({ path }) => ({
+      publicSubpath: `./${path.slice('dist/components/'.length, -'.js'.length)}`,
+      import: `./${path}`,
+      types: `./${path.slice(0, -'.js'.length)}.d.ts`,
+    })) ?? null;
   const modules = buildPublicModuleSurface({
     packageName: name,
     packageJson,
     declarationSources: { packageRoot: root },
+    componentSubpaths,
   });
 
   const declarationFiles = Object.values(modules)
     .map(({ declaration }) => declaration)
     .filter((declaration) => declaration !== null)
     .map((declaration) => resolve(root, declaration));
-  const unexported = unexportedLocalTypes(root, declarationFiles);
+  // Stencil's generated component interfaces are accounted for by Animation's CEM facet.
+  const componentInterfaces = new Set(
+    animationModules?.flatMap(({ declarations }) =>
+      declarations
+        .filter(({ customElement }) => customElement)
+        .map(({ name }) => `${name} (dist/types/components.d.ts)`),
+    ),
+  );
+  const unexported = unexportedLocalTypes(root, declarationFiles).filter(
+    (entry) => !componentInterfaces.has(entry),
+  );
   if (unexported.length > 0) {
     throw new Error(
       `${name}: public signatures reach ${unexported.join(', ')}, which the package does not export. Export each from the entry point, or keep it out of public signatures.`,

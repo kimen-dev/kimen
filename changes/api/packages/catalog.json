@@ -103,7 +103,13 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface CatalogPropConstraint {\n    readonly type: 'boolean' | 'enum' | 'number' | 'number-or-string' | 'string';\n    readonly structured?: ChartPropKind;\n    readonly values?: readonly string[];\n    readonly deprecatedValues?: readonly string[];\n    readonly documentedValues?: readonly string[];\n    readonly default?: boolean | number | string;\n    readonly required?: boolean;\n    readonly allowEmpty?: boolean;\n    readonly minimum?: number;\n    readonly maximum?: number;\n    readonly format?: 'idref' | 'text' | 'url';\n    readonly description: string;\n}"
+          "signature": "interface CatalogPropConstraint {\n    readonly type: 'boolean' | 'enum' | 'number' | 'number-or-string' | 'string';\n    readonly structured?: ChartPropKind;\n    readonly scene?: CatalogSceneConstraint;\n    readonly values?: readonly string[];\n    readonly deprecatedValues?: readonly string[];\n    readonly documentedValues?: readonly string[];\n    readonly default?: boolean | number | string;\n    readonly required?: boolean;\n    readonly allowEmpty?: boolean;\n    readonly minimum?: number;\n    readonly maximum?: number;\n    readonly format?: 'idref' | 'text' | 'url';\n    readonly description: string;\n}"
+        },
+        "CatalogSceneConstraint": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface CatalogSceneConstraint {\n    readonly schema: Readonly<Record<string, unknown>>;\n    readonly issues: (value: string) => readonly {\n        readonly code: string;\n        readonly path: string;\n        readonly message: string;\n    }[];\n}"
         },
         "ChartPlotContract": {
           "kinds": [
@@ -325,7 +331,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface ValidationIssue {\n    readonly code: 'action-not-allowed' | 'collect-budget' | 'collect-key-conflict' | 'collect-no-value' | 'collect-unknown-node' | 'collect-without-action' | 'depth-budget' | 'duplicate-id' | 'forbidden-key' | 'invalid-child' | 'invalid-command' | 'invalid-command-target' | 'invalid-id' | 'invalid-prop-type' | 'invalid-reference' | 'malformed-spec' | 'missing-required-prop' | 'prop-out-of-range' | 'size-budget' | 'undeclared-action' | 'undeclared-event' | 'unknown-component' | 'unknown-prop' | 'unknown-slot' | 'url-origin' | 'url-scheme';\n    readonly path: string;\n    readonly message: string;\n    readonly value?: string | undefined;\n}"
+          "signature": "interface ValidationIssue {\n    readonly sceneCode?: string;\n    readonly code: 'invalid-scene' | 'action-not-allowed' | 'collect-budget' | 'collect-key-conflict' | 'collect-no-value' | 'collect-unknown-node' | 'collect-without-action' | 'depth-budget' | 'duplicate-id' | 'forbidden-key' | 'invalid-child' | 'invalid-command' | 'invalid-command-target' | 'invalid-id' | 'invalid-prop-type' | 'invalid-reference' | 'malformed-spec' | 'missing-required-prop' | 'prop-out-of-range' | 'size-budget' | 'undeclared-action' | 'undeclared-event' | 'unknown-component' | 'unknown-prop' | 'unknown-slot' | 'url-origin' | 'url-scheme';\n    readonly path: string;\n    readonly message: string;\n    readonly value?: string | undefined;\n}"
         },
         "ValidationReport": {
           "kinds": [
@@ -455,6 +461,72 @@
         }
       },
       "target": "./dist/index.js"
+    },
+    "./animation": {
+      "declaration": "./dist/animation.d.ts",
+      "symbols": {
+        "SceneCatalogEntry": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface SceneCatalogEntry {\n    readonly descriptor: SceneDescriptor;\n    readonly schema: Readonly<Record<string, unknown>>;\n}"
+        },
+        "SceneDescriptor": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface SceneDescriptor {\n    readonly id: string;\n    readonly name: string;\n    readonly family: string;\n    readonly question: string;\n    readonly use: string;\n    readonly avoid: string;\n    readonly fields: SceneFields;\n    readonly parts: readonly {\n        readonly pattern: string;\n        readonly list?: string;\n        readonly offset?: number;\n    }[];\n    readonly schedule: {\n        readonly profile: Schedule;\n    } | {\n        readonly list: string;\n        readonly profiles: Readonly<Record<number, Schedule>>;\n    };\n    readonly rules?: readonly SceneRule[];\n}"
+        },
+        "SceneField": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type SceneField = {\n    readonly required?: boolean;\n    readonly target?: {\n        readonly pattern: string;\n        readonly slot: 'label' | 'note' | 'text' | 'number';\n    };\n} & ({\n    readonly kind: 'text';\n    readonly min?: number;\n    readonly max?: number;\n    readonly nonblank?: boolean;\n    readonly enum?: readonly string[];\n    readonly template?: '{n}';\n} | {\n    readonly kind: 'number' | 'integer';\n    readonly min?: number;\n    readonly max?: number;\n    readonly enum?: readonly number[];\n} | {\n    readonly kind: 'list';\n    readonly min: number;\n    readonly max: number;\n    readonly item: SceneField;\n} | {\n    readonly kind: 'object';\n    readonly fields: SceneFields;\n});"
+        },
+        "SceneFields": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type SceneFields = Readonly<Record<string, SceneField>>;"
+        },
+        "SceneRule": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type SceneRule = {\n    readonly path: string;\n    readonly source: string;\n    readonly code: string;\n    readonly message: string;\n} & ({\n    readonly kind: 'list-length-offset';\n    readonly offset: number;\n} | {\n    readonly kind: 'word-index';\n});"
+        },
+        "Schedule": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface Schedule {\n    readonly duration: number;\n    readonly steps: readonly Step[];\n}"
+        },
+        "Step": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type Step = readonly [\n    seconds: number,\n    say: string\n];"
+        },
+        "animationCatalog": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const animationCatalog: Catalog;"
+        },
+        "sceneCatalog": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const sceneCatalog: Readonly<Record<string, SceneCatalogEntry>>;"
+        },
+        "validateSceneSpec": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function validateSceneSpec(input: unknown): {\n    readonly ok: boolean;\n    readonly errors: readonly string[];\n};"
+        }
+      },
+      "target": "./dist/animation.js"
     }
   },
   "package": "@kimen/catalog"

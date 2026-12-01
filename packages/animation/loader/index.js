@@ -8,7 +8,7 @@ let runtime;
 let runtimePromise;
 
 function loadRuntime() {
-  runtimePromise ??= import('../dist/components/ki-scene-process.js').then(
+  runtimePromise ??= import('../dist/components/stencil-client.js').then(
     (module) => {
       runtime = module;
       if (nonce !== undefined) module.a(nonce);

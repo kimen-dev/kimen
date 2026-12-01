@@ -107,6 +107,13 @@ describe('surfaces are predeclared, self-contained and auditable', () => {
     expect(resource.text.length).toBeGreaterThan(10_000);
   });
 
+  it('keeps Animation tokens and scenes outside the base host', () => {
+    const { text } = createKimenSurfaceResource();
+    expect(text.includes('--ki-scene-')).toBe(false);
+    expect(text.includes('--ki-graphic-neutral-series-')).toBe(false);
+    expect(text.includes('ki-scene-process')).toBe(false);
+  });
+
   it(
     'S1 keeps the self-contained document inside its declared size budget',
     () => {

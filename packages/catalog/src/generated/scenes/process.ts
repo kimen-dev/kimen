@@ -37,6 +37,11 @@ export const entry: CatalogEntry = {
       "description": "Repeat playback after the final hold.",
       "default": true
     },
+    "missing-spec-label": {
+      "type": "string",
+      "description": "Instruction displayed when no single spec is supplied.",
+      "default": "Supply one scene spec."
+    },
     "motion": {
       "type": "enum",
       "values": [

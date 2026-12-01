@@ -14,3 +14,4 @@ pnpm --filter @kimen/adapter-a2ui build
 pnpm --filter @kimen/emitter build
 pnpm --filter @kimen/adapter-mcp-apps build
 pnpm --filter @kimen/mcp-server build
+pnpm api:snapshot

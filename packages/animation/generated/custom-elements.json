@@ -600,8 +600,36 @@
               "description": "Scene connector."
             },
             {
+              "name": "--ki-scene-detail-size",
+              "description": "Scene detail size."
+            },
+            {
+              "name": "--ki-scene-dim",
+              "description": "Scene dim."
+            },
+            {
+              "name": "--ki-scene-easing",
+              "description": "Scene easing."
+            },
+            {
               "name": "--ki-scene-font-body",
               "description": "Scene font body."
+            },
+            {
+              "name": "--ki-scene-font-display",
+              "description": "Scene font display."
+            },
+            {
+              "name": "--ki-scene-font-mono",
+              "description": "Scene font mono."
+            },
+            {
+              "name": "--ki-scene-font-scale",
+              "description": "Scene font scale."
+            },
+            {
+              "name": "--ki-scene-hold",
+              "description": "Scene hold."
             },
             {
               "name": "--ki-scene-ink",
@@ -614,6 +642,14 @@
             {
               "name": "--ki-scene-ink-subtle",
               "description": "Scene ink subtle."
+            },
+            {
+              "name": "--ki-scene-label-size",
+              "description": "Scene label size."
+            },
+            {
+              "name": "--ki-scene-label-weight",
+              "description": "Scene label weight."
             },
             {
               "name": "--ki-scene-mark",
@@ -640,12 +676,16 @@
               "description": "Scene node muted."
             },
             {
+              "name": "--ki-scene-note-weight",
+              "description": "Scene note weight."
+            },
+            {
               "name": "--ki-scene-on-accent",
               "description": "Scene on accent."
             },
             {
               "name": "--ki-scene-on-ink",
-              "description": "Scene on ink."
+              "description": "Ink on solid scene marks, resolved from the painted part’s local scene surface."
             },
             {
               "name": "--ki-scene-positive",
@@ -662,6 +702,14 @@
             {
               "name": "--ki-scene-radius",
               "description": "Scene radius."
+            },
+            {
+              "name": "--ki-scene-radius-mark",
+              "description": "Scene radius mark."
+            },
+            {
+              "name": "--ki-scene-rise",
+              "description": "Scene rise."
             },
             {
               "name": "--ki-scene-series-1",
@@ -694,6 +742,14 @@
             {
               "name": "--ki-scene-surface",
               "description": "Scene surface."
+            },
+            {
+              "name": "--ki-scene-tempo",
+              "description": "Scene tempo."
+            },
+            {
+              "name": "--ki-scene-transition",
+              "description": "Scene transition."
             }
           ]
         }

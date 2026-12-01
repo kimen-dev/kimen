@@ -1,6 +1,7 @@
 {
   "extends": "./tsconfig.build.json",
   "compilerOptions": {
+    "inlineSources": true,
     "composite": false,
     "noEmit": true,
     "rootDir": "../..",

@@ -179,10 +179,66 @@
         "required": false,
         "type": null
       },
+      "--ki-scene-detail-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene detail size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-dim": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene dim.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-easing": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene easing.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-scene-font-body": {
         "default": null,
         "deprecatedSince": null,
         "description": "Scene font body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-font-display": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene font display.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-font-mono": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene font mono.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-font-scale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene font scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-hold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene hold.",
         "replacement": null,
         "required": false,
         "type": null
@@ -207,6 +263,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Scene ink subtle.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-label-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene label size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-label-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene label weight.",
         "replacement": null,
         "required": false,
         "type": null
@@ -259,6 +331,14 @@
         "required": false,
         "type": null
       },
+      "--ki-scene-note-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene note weight.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-scene-on-accent": {
         "default": null,
         "deprecatedSince": null,
@@ -270,7 +350,7 @@
       "--ki-scene-on-ink": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Scene on ink.",
+        "description": "Ink on solid scene marks, resolved from the painted part’s local scene surface.",
         "replacement": null,
         "required": false,
         "type": null
@@ -303,6 +383,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Scene radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-radius-mark": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene radius mark.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-rise": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene rise.",
         "replacement": null,
         "required": false,
         "type": null
@@ -367,6 +463,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Scene surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-tempo": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene tempo.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-transition": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene transition.",
         "replacement": null,
         "required": false,
         "type": null
