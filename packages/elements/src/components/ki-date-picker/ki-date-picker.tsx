@@ -424,6 +424,9 @@ export class KiDatePicker {
     const month = this.active.slice(0, 7);
     const [start = '', end = start] = this.draft?.split('/') ?? [];
     const range = this.mode === 'range';
+    const onGridKey = this.#onGridKey;
+    const completeDraft = this.#completeDraft;
+    const applyDraft = this.#applyDraft;
     return [
       <div key="header" class="calendar-header">
         {this.#monthButton(previous, true)}
@@ -438,7 +441,7 @@ export class KiDatePicker {
         part="grid"
         aria-labelledby="month"
         aria-multiselectable={range ? 'true' : undefined}
-        onKeyDown={this.#onGridKey}
+        onKeyDown={onGridKey}
       >
         <thead key="weekdays">
           <tr>
@@ -500,8 +503,8 @@ export class KiDatePicker {
             type="button"
             tabIndex={0}
             class="apply"
-            disabled={!this.#completeDraft}
-            onClick={this.#applyDraft}
+            disabled={!completeDraft}
+            onClick={applyDraft}
           >
             <span>{this.applyLabel}</span>
           </button>
@@ -511,6 +514,10 @@ export class KiDatePicker {
   }
 
   render() {
+    const disabled = this.#effectiveDisabled;
+    const onInput = this.#onInput;
+    const commitTyped = this.#commitTyped;
+    const onCalendarToggle = this.#onCalendarToggle;
     const locale = this.#resolvedLocale;
     if (this.#formats?.locale !== locale)
       this.#formats = { locale, value: calendarFormats(locale) };
@@ -534,12 +541,12 @@ export class KiDatePicker {
           id="input"
           part="input"
           value={this.entry ?? this.#displayValue(locale, saved)}
-          disabled={this.#effectiveDisabled}
+          disabled={disabled}
           required={this.required}
           aria-describedby={error ? 'error' : help ? 'help' : undefined}
           aria-invalid={error ? 'true' : 'false'}
-          onInput={this.#onInput}
-          onBlur={this.#commitTyped}
+          onInput={onInput}
+          onBlur={commitTyped}
         />
         <button
           key="trigger"
@@ -553,7 +560,7 @@ export class KiDatePicker {
           aria-label={name}
           aria-haspopup="dialog"
           aria-expanded={String(this.#open)}
-          disabled={this.#effectiveDisabled}
+          disabled={disabled}
           popoverTarget="calendar"
         >
           <ki-icon key="calendar" name="calendar" />
@@ -575,7 +582,7 @@ export class KiDatePicker {
         id="calendar"
         part="popup"
         popover="auto"
-        onBeforeToggle={this.#onCalendarToggle}
+        onBeforeToggle={onCalendarToggle}
         role="dialog"
         aria-modal="false"
         aria-label={this.chooseLabel}
