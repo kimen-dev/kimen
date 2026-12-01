@@ -145,6 +145,14 @@
         "required": false,
         "type": "string"
       },
+      "list-view": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Shows the ordered list.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
+      },
       "move-down-label": {
         "default": "'Move down'",
         "deprecatedSince": null,
@@ -962,6 +970,14 @@
         "replacement": null,
         "required": false,
         "type": "string"
+      },
+      "listView": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Shows the ordered list.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean"
       },
       "moveDownLabel": {
         "default": "'Move down'",

@@ -98,3 +98,10 @@ Feature: Inspect and edit a workflow
     When a generated specification is validated
     Then a read-only graph is accepted for rendering
     And a request to enable editing is rejected
+
+  # S16
+  Scenario: A workflow can start in the ordered list
+    Given the application requests the ordered list for a workflow with two connected steps
+    When the workflow opens
+    Then both steps are visible in reading order
+    And the user can switch to the canvas

@@ -72107,6 +72107,15 @@
               "description": "Switch-to-list control label."
             },
             {
+              "name": "list-view",
+              "fieldName": "listView",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Shows the ordered list."
+            },
+            {
               "name": "move-down-label",
               "fieldName": "moveDownLabel",
               "type": {
@@ -72460,6 +72469,18 @@
               "description": "Switch-to-list control label.",
               "attribute": "list-label",
               "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "listView",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Shows the ordered list.",
+              "attribute": "list-view",
+              "reflects": true
             },
             {
               "kind": "field",

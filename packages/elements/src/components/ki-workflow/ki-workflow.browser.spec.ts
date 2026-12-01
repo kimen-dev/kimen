@@ -158,6 +158,24 @@ it('S1 connects both measured centres after a step changes height', async () => 
   await expect.poll(() => separation(element, true)).toBeLessThan(1);
 });
 
+it('S1 and S5 measure ports and switch views when animation frames are suspended', async () => {
+  // Stencil schedules updates by timer when the document is hidden.
+  const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+  const frame = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1);
+  try {
+    const { element } = mount();
+    await expect.poll(() => separation(element, false)).toBeLessThan(1);
+    await expect.poll(() => separation(element, true)).toBeLessThan(1);
+    element.listView = true;
+    await expect
+      .poll(() => view(element).querySelector('[part="list"]')?.children.length)
+      .toBe(nodes.length);
+  } finally {
+    frame.mockRestore();
+    hidden.mockRestore();
+  }
+});
+
 it('S2 pans with pointer and keyboard and zooms with button, wheel and keyboard', async () => {
   const { element } = mount();
   await expect.poll(() => path(element)).toBeTruthy();
@@ -257,6 +275,30 @@ it('S5 exposes ordered steps and annotated connections in an accessible list', a
   await button('Classify ticket').click();
   expect(activate).toHaveBeenCalledWith({ id: 'classify' });
   await expectAccessible(fixture);
+});
+
+it('S16 starts in the declared list and measures connections when the canvas opens', async () => {
+  fixture.innerHTML = `
+    <ki-workflow label="Urgent tickets" list-view edges='${JSON.stringify(edges)}'>
+      <ki-workflow-node step-id="ticket" type="Trigger" heading="New ticket"></ki-workflow-node>
+      <ki-workflow-node step-id="classify" type="Agent" heading="Classify ticket"></ki-workflow-node>
+    </ki-workflow>`;
+  const element = one(fixture, 'ki-workflow') as HTMLKiWorkflowElement;
+  const list = page.getByRole('list', { name: 'Urgent tickets' });
+  await expect.element(list).toBeVisible();
+  await expect.element(viewport()).not.toBeInTheDocument();
+  expect(
+    [...list.element().children].map((row) => row.querySelector('button')?.textContent.trim()),
+  ).toEqual(['New ticket', 'Classify ticket']);
+
+  await button('Show canvas').click();
+  await expect.element(viewport()).toBeVisible();
+  await expect.poll(() => separation(element, false)).toBeLessThan(1);
+  await expect.poll(() => separation(element, true)).toBeLessThan(1);
+  expect(element.hasAttribute('list-view')).toBe(false);
+
+  element.setAttribute('list-view', '');
+  await expect.element(list).toBeVisible();
 });
 
 it('S6 proposes a snapped drag and waits for host confirmation', async () => {

@@ -170,6 +170,9 @@ export class KiWorkflow {
   /** ID of the selected step. Changes when a step is opened. */
   @Prop({ mutable: true, reflect: true }) selected = '';
 
+  /** Shows the ordered list. */
+  @Prop({ mutable: true, reflect: true }) listView = false;
+
   /** Accessible name of the view controls. */
   @Prop() viewControlsLabel = 'Workflow view';
   /** Accessible name of the editing controls. */
@@ -239,7 +242,6 @@ export class KiWorkflow {
 
   @State() private graph = EMPTY_GRAPH;
   @State() private view = INITIAL_VIEW;
-  @State() private listView = false;
   @State() private current = '';
   @State() private selectedEdge = '';
   @State() private drawn: readonly DrawnEdge[] = [];
@@ -253,15 +255,12 @@ export class KiWorkflow {
   private viewport: HTMLElement | undefined;
   private world: HTMLElement | undefined;
   private directionProbe: HTMLElement | undefined;
-  private list: HTMLOListElement | undefined;
   private observer?: MutationObserver;
   private resize?: ResizeObserver;
   private observed = new Set<HTMLElement>();
-  private frame = 0;
   private autoFit = true;
   private gesture: Gesture | undefined;
-  private inputs = new Map<string, Point>();
-  private outputs = new Map<string, Point>();
+  private ports = new Map<string, { input: Point; output: Point }>();
   private outgoing = new Map<string, KiWorkflowEdge[]>();
   private titles = new Map<string, string>();
   private graphDirty = true;
@@ -306,8 +305,6 @@ export class KiWorkflow {
     this.resize?.disconnect();
     this.viewport?.removeEventListener('wheel', this.onWheel);
     this.observed.clear();
-    cancelAnimationFrame(this.frame);
-    this.frame = 0;
     this.pending.clear();
     this.cancelGesture();
   }
@@ -377,6 +374,12 @@ export class KiWorkflow {
     if (!this.editable) this.cancelGesture();
   }
 
+  @Watch('listView')
+  private onListView() {
+    this.cancelGesture();
+    this.layoutDirty = true;
+  }
+
   @Watch('selected')
   private onSelected() {
     if (this.selected) this.selectedEdge = '';
@@ -399,12 +402,6 @@ export class KiWorkflow {
   }
 
   componentDidRender() {
-    if (!this.listView && this.layoutDirty) {
-      // Only a render can consume an invalidation for pending graph or view state.
-      this.layoutDirty = false;
-      this.observeSteps();
-      this.queueLayout();
-    }
     if (this.graphDirty) {
       this.graphDirty = false;
       this.confirmEdit();
@@ -418,6 +415,12 @@ export class KiWorkflow {
       } else {
         this.host.shadowRoot?.getElementById('toggle-view')?.focus();
       }
+    }
+    if (!this.listView && this.layoutDirty) {
+      // Only a render can consume an invalidation for pending graph or view state.
+      this.layoutDirty = false;
+      this.observeSteps();
+      this.layout();
     }
   }
 
@@ -446,12 +449,11 @@ export class KiWorkflow {
 
   private observeLayout() {
     if (!this.viewport) return;
-    this.resize = new ResizeObserver(this.queueLayout);
+    this.resize = new ResizeObserver(this.layout);
     this.resize.observe(this.viewport);
     if (this.directionProbe) this.resize.observe(this.directionProbe);
     this.viewport.addEventListener('wheel', this.onWheel, { passive: false });
     this.observeSteps();
-    this.queueLayout();
   }
 
   private steps() {
@@ -470,55 +472,37 @@ export class KiWorkflow {
     this.observed = steps;
   }
 
-  private queueLayout = () => {
-    if (this.frame || !this.host.isConnected || this.listView) return;
-    this.frame = requestAnimationFrame(() => {
-      this.frame = 0;
-      this.layout();
-    });
-  };
-
   private get rtl() {
     return this.host.matches(':dir(rtl)');
   }
 
-  private layout() {
-    if (!this.viewport?.clientWidth || !this.world || this.listView) return;
+  private layout = () => {
+    if (this.layoutDirty || !this.viewport?.clientWidth || !this.world || this.listView) return;
     const rect = this.world.getBoundingClientRect();
     const transform = { x: rect.x, y: rect.y, scale: this.renderedView.scale };
-    const inputs = new Map<string, Point>();
-    const outputs = new Map<string, Point>();
+    const portCentre = ({ x, y, width, height }: DOMRect): Point =>
+      pointInWorld({ x: x + width / 2, y: y + height / 2 }, transform);
+    const ports = new Map<string, { input: Point; output: Point }>();
     for (const step of this.steps()) {
       const id = step.getAttribute('data-step') ?? '';
       const shadow = step.firstElementChild?.shadowRoot;
       const input = shadow?.querySelector('[part="input-port"]')?.getBoundingClientRect();
       const output = shadow?.querySelector('[part="output-port"]')?.getBoundingClientRect();
       if (input && output) {
-        inputs.set(
-          id,
-          pointInWorld({ x: input.x + input.width / 2, y: input.y + input.height / 2 }, transform),
-        );
-        outputs.set(
-          id,
-          pointInWorld(
-            { x: output.x + output.width / 2, y: output.y + output.height / 2 },
-            transform,
-          ),
-        );
+        ports.set(id, { input: portCentre(input), output: portCentre(output) });
       }
     }
-    if (this.autoFit && outputs.size && outputs.size === this.graph.nodes.length) {
+    if (this.autoFit && ports.size && ports.size === this.graph.nodes.length) {
       this.fit();
       // Measure at the final fit so rounded DOM bounds give the same paths on
       // a fresh mount and after a live resize or theme change.
       if (this.view !== this.renderedView) return;
     }
-    this.inputs = inputs;
-    this.outputs = outputs;
+    this.ports = ports;
     const direction = this.rtl ? -1 : 1;
     const drawn = this.graph.edges.flatMap((edge) => {
-      const from = outputs.get(edge.from);
-      const to = inputs.get(edge.to);
+      const from = ports.get(edge.from)?.output;
+      const to = ports.get(edge.to)?.input;
       return from && to ? [{ key: edgeKey(edge), edge, ...edgeCurve(from, to, direction) }] : [];
     });
     if (
@@ -530,13 +514,13 @@ export class KiWorkflow {
     )
       this.drawn = drawn;
     this.updatePreview();
-  }
+  };
 
   private updatePreview() {
     const source =
-      this.gesture?.kind === 'connect' ? this.outputs.get(this.gesture.node.id) : undefined;
-    const target = this.connection?.target ? this.inputs.get(this.connection.target) : undefined;
-    const point = target ?? this.connection?.point;
+      this.gesture?.kind === 'connect' ? this.ports.get(this.gesture.node.id)?.output : undefined;
+    const target = this.connection?.target;
+    const point = (target ? this.ports.get(target)?.input : undefined) ?? this.connection?.point;
     const preview = source && point ? edgeCurve(source, point, this.rtl ? -1 : 1).path : '';
     if (preview !== this.preview) this.preview = preview;
   }
@@ -595,9 +579,8 @@ export class KiWorkflow {
   }
 
   private focusStep(id: string) {
-    const steps = this.listView
-      ? this.list?.querySelectorAll<HTMLElement>('[data-step]')
-      : this.steps();
+    const scope = this.listView ? this.host.shadowRoot?.querySelector('[part="list"]') : this.world;
+    const steps = scope?.querySelectorAll<HTMLElement>('[data-step]');
     const target = [...(steps ?? [])].find((step) => step.getAttribute('data-step') === id);
     if (!target) return;
     if (target === this.host.shadowRoot?.activeElement) this.reveal(target);
@@ -1006,9 +989,7 @@ export class KiWorkflow {
   }
 
   private toggleView = () => {
-    this.cancelGesture();
     this.listView = !this.listView;
-    if (!this.listView) this.layoutDirty = true;
   };
 
   private renderGraph() {
@@ -1142,13 +1123,7 @@ export class KiWorkflow {
     return (
       <div class="list">
         {!this.graph.nodes.length && <p class="empty">{this.emptyLabel}</p>}
-        <ol
-          part="list"
-          aria-label={this.label}
-          ref={(element) => {
-            this.list = element;
-          }}
-        >
+        <ol part="list" aria-label={this.label}>
           {this.graph.nodes.map((node) => {
             const outgoing = this.outgoing.get(node.id);
             return (

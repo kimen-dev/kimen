@@ -3660,6 +3660,7 @@ export const catalogStructure: Catalog = {
         "fit-label": {"type":"string","description":"","default":"Fit to view"},
         "label": {"type":"string","description":"","default":"Workflow","required":true},
         "list-label": {"type":"string","description":"","default":"Show list"},
+        "list-view": {"type":"boolean","description":"","default":false},
         "move-down-label": {"type":"string","description":"","default":"Move down"},
         "move-label": {"type":"string","description":"","default":"Move step"},
         "move-left-label": {"type":"string","description":"","default":"Move left"},

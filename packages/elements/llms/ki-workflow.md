@@ -63,6 +63,7 @@ Omit `nodes` to use direct `ki-workflow-node` children. A text heading in a chil
 - `fit-label` (string, default 'Fit to view'): Fit control label.
 - `label` (string, required, default 'Workflow'): Stable accessible name of the workflow.
 - `list-label` (string, default 'Show list'): Switch-to-list control label.
+- `list-view` (boolean, default false): Shows the ordered list.
 - `move-down-label` (string, default 'Move down'): Move-down action.
 - `move-label` (string, default 'Move step'): Label of the menu group for moving a step.
 - `move-left-label` (string, default 'Move left'): Move-left action.

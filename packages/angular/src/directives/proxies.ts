@@ -3907,14 +3907,14 @@ export declare interface KiWizardStep extends Components.KiWizardStep {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiWorkflow,
-  inputs: ['actionsLabel', 'activeLabel', 'addLabel', 'canvasLabel', 'connectLabel', 'connectionsLabel', 'deleteConnectionLabel', 'deleteStepLabel', 'disconnectLabel', 'doneLabel', 'edges', 'editControlsLabel', 'editable', 'emptyLabel', 'failedLabel', 'fitLabel', 'label', 'listLabel', 'moveDownLabel', 'moveLabel', 'moveLeftLabel', 'moveRightLabel', 'moveUpLabel', 'newStepLabel', 'newStepType', 'nodes', 'runningLabel', 'selected', 'updatedLabel', 'viewControlsLabel', 'waitingLabel', 'zoomInLabel', 'zoomLabel', 'zoomOutLabel']
+  inputs: ['actionsLabel', 'activeLabel', 'addLabel', 'canvasLabel', 'connectLabel', 'connectionsLabel', 'deleteConnectionLabel', 'deleteStepLabel', 'disconnectLabel', 'doneLabel', 'edges', 'editControlsLabel', 'editable', 'emptyLabel', 'failedLabel', 'fitLabel', 'label', 'listLabel', 'listView', 'moveDownLabel', 'moveLabel', 'moveLeftLabel', 'moveRightLabel', 'moveUpLabel', 'newStepLabel', 'newStepType', 'nodes', 'runningLabel', 'selected', 'updatedLabel', 'viewControlsLabel', 'waitingLabel', 'zoomInLabel', 'zoomLabel', 'zoomOutLabel']
 })
 @Component({
   selector: 'ki-workflow',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['actionsLabel', 'activeLabel', 'addLabel', 'canvasLabel', 'connectLabel', 'connectionsLabel', 'deleteConnectionLabel', 'deleteStepLabel', 'disconnectLabel', 'doneLabel', 'edges', 'editControlsLabel', 'editable', 'emptyLabel', 'failedLabel', 'fitLabel', 'label', 'listLabel', 'moveDownLabel', 'moveLabel', 'moveLeftLabel', 'moveRightLabel', 'moveUpLabel', 'newStepLabel', 'newStepType', 'nodes', 'runningLabel', 'selected', 'updatedLabel', 'viewControlsLabel', 'waitingLabel', 'zoomInLabel', 'zoomLabel', 'zoomOutLabel'],
+  inputs: ['actionsLabel', 'activeLabel', 'addLabel', 'canvasLabel', 'connectLabel', 'connectionsLabel', 'deleteConnectionLabel', 'deleteStepLabel', 'disconnectLabel', 'doneLabel', 'edges', 'editControlsLabel', 'editable', 'emptyLabel', 'failedLabel', 'fitLabel', 'label', 'listLabel', 'listView', 'moveDownLabel', 'moveLabel', 'moveLeftLabel', 'moveRightLabel', 'moveUpLabel', 'newStepLabel', 'newStepType', 'nodes', 'runningLabel', 'selected', 'updatedLabel', 'viewControlsLabel', 'waitingLabel', 'zoomInLabel', 'zoomLabel', 'zoomOutLabel'],
 })
 export class KiWorkflow {
   protected el: HTMLKiWorkflowElement;
