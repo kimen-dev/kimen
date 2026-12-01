@@ -362,6 +362,12 @@ const ANIMATION_FULL_SHEET_DELTAS = {
   fullSheetPages: { button: 223 },
 };
 
+// Spec 274 adds the explainer verdict and scene contracts to the stdio bundle.
+// Measured against the foundation with the same generated surface.
+const ANIMATION_EXPLAINER_DELTAS = {
+  mcpServer: { raw: 17_287, gzip: 4_581, brotli: 3_196 },
+};
+
 export function deriveBundleSizeBudgets(components) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -393,6 +399,7 @@ export function deriveBundleSizeBudgets(components) {
     RELEASE_080_T6B_SHARED_DELTAS,
     RELEASE_080_T7_SHARED_DELTAS,
     ANIMATION_FULL_SHEET_DELTAS,
+    ANIMATION_EXPLAINER_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

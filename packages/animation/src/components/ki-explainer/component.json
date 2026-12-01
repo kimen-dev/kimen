@@ -1,6 +1,49 @@
 {
   "spec": "274-animation-explainer",
   "catalog": true,
-  "barePage": { "keyboardPressed": false },
-  "pointer": { "hoverWitness": false }
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  },
+  "sizeBudget": {
+    "marginal": {
+      "brotli": 1450
+    },
+    "worstCase": {
+      "brotli": 21300
+    },
+    "inventory": {
+      "loader": {
+        "raw": 62,
+        "gzip": 13,
+        "brotli": 10
+      },
+      "catalogOptIn": {
+        "raw": 6010,
+        "gzip": 1019,
+        "brotli": 1014
+      },
+      "adapterOptIn": {
+        "raw": 5913,
+        "gzip": 999,
+        "brotli": 929
+      },
+      "tarballs": {
+        "@kimen/animation": {
+          "packed": 19000,
+          "unpacked": 100000
+        },
+        "@kimen/catalog": {
+          "packed": 11000,
+          "unpacked": 29000
+        },
+        "@kimen/adapter-a2ui": {
+          "packed": 2700,
+          "unpacked": 9000
+        }
+      }
+    }
+  }
 }

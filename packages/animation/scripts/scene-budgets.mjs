@@ -31,7 +31,10 @@ export function animationDeliveryBudget(scenes, scope, base, packageName) {
 export function animationTarballBudget(packageName, base) {
   if (!packageNames.has(packageName)) return base;
   const scenes = readdirSync(source, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && sceneTag.test(entry.name))
+    .filter(
+      (entry) =>
+        entry.isDirectory() && (entry.name === 'ki-explainer' || sceneTag.test(entry.name)),
+    )
     .map(({ name: tag }) => ({
       tag,
       metadata: JSON.parse(readFileSync(join(source, tag, 'component.json'), 'utf8')),
