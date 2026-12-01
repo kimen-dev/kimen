@@ -39,7 +39,13 @@ runVideoSceneContract({
     check(svg, step) {
       const board = svgPart(svg, 'pegs');
       const [dividers, floor] = board.querySelectorAll('path');
-      expect(board.querySelectorAll('circle')).toHaveLength(28);
+      const pegs = [...board.querySelectorAll('circle')];
+      expect(pegs).toHaveLength(28);
+      for (let row = 0; row < 7; row += 1) {
+        expect(pegs.filter((peg) => Number(peg.getAttribute('cy')) === 60 + row * 24)).toHaveLength(
+          row + 1,
+        );
+      }
       const columns = Array.from({ length: 9 }, (_, index) => 184 + 34 * index);
       expect(dividers?.getAttribute('d')).toBe(
         columns.map((x) => `M${String(x)} 236V330`).join(''),

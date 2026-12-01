@@ -55,13 +55,15 @@ runVideoSceneContract({
       expectInside(number, [63, 24, 259, 280]);
       expectInside(textDrawing(svg, 'k').getBBox(), [267, 100, 581, 141]);
       if (step === 0) return;
-      const first = textDrawing(svg, 't1').getBBox();
-      const second = textDrawing(svg, 't2').getBBox();
-      expectInside(first, [267, 132, 609, 204]);
-      expectInside(second, [267, 177, 609, 249]);
-      expect(first.left).toBeGreaterThan(number.right);
-      expect(second.left).toBeGreaterThan(number.right);
-      expect(first.bottom).toBeLessThanOrEqual(second.top);
+      const lines = [...svg.querySelectorAll<SVGTextElement>('[part^="t"] text')];
+      expect(lines).toHaveLength(2);
+      const first = textDrawing(svg, 't1');
+      const second = textDrawing(svg, 't2');
+      expectInside(first.getBBox(), [267, 132, 609, 204]);
+      expectInside(second.getBBox(), [267, 177, 609, 249]);
+      expect(first.getBBox().left).toBeGreaterThan(number.right);
+      expect(second.getBBox().left).toBeGreaterThan(number.right);
+      expect(Number(second.getAttribute('y')) - Number(first.getAttribute('y'))).toBe(44);
     },
   },
   invalidData: { number: '02', kicker: 9, title: ['One'] },

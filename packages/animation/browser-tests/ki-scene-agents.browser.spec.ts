@@ -55,7 +55,10 @@ runVideoSceneContract({
       expectInside(svgPart(svg, 'enclosure').getBBox(), [44, 44, 376, 316]);
       const agents = svgPart(svg, 'sim').querySelectorAll('circle');
       expect(agents).toHaveLength(50);
-      agents.forEach((dot) => { expectInside(dot.getBBox(), [left, top, right, bottom]); });
+      agents.forEach((dot) => {
+        expectInside(dot.getBBox(), [left, top, right, bottom]);
+      });
+      expect(svg.querySelectorAll('[part^="lg"] text')).toHaveLength(3);
       expectInside(textDrawing(svg, 'ylab').getBBox(), [419, 31, 611, 60]);
       for (const [index, [start, end]] of [
         [62, 124],

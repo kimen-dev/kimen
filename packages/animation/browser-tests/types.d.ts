@@ -32,7 +32,7 @@ declare module 'virtual:kimen-component-registrations' {
 }
 
 declare module 'virtual:kimen-component-fixtures' {
-   
+  // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser harness contract.
   import type { ComponentFixture } from '../../elements/browser-tests/visual/galleries.js';
   export const componentFixtures: Readonly<Record<string, ComponentFixture>>;
 }

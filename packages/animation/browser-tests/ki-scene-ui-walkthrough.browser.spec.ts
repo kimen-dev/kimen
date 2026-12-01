@@ -60,6 +60,7 @@ runVideoSceneContract({
   geometry: {
     variants: [{ data: withLabel(long) }, { data: withLabel(arabic), rtl: true }],
     check(svg, step) {
+      expect(svg.querySelectorAll('[part^="m"] text')).toHaveLength(3);
       for (let index = 0; index < 3; index += 1) {
         const y = 94 + index * 32;
         const label = textDrawing(svg, `m${String(index)}`);

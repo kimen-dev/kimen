@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
 
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only reference comparator.
 import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Reference capture loads this same stylesheet.
 import base from '../../tokens/dist/css/tokens.css?raw';
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Font pinned by the authored reference profile.
 import fontUrl from '../../tokens/fonts/InstrumentSansVariable.woff2?url';
 import { videoScenes } from './video-systems-cases.js';
 import {
