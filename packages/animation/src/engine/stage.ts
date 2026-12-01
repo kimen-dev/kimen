@@ -87,6 +87,10 @@ export interface TextOptions extends PositionOptions {
   weight?: number;
   lines?: number;
   words?: boolean;
+  /** Keep this prefix or suffix intact when fitting a single line. */
+  preserve?: { readonly value: string; readonly side: 'start' | 'end' };
+  /** Pair ink with an adjacent filled part that shares the same highlight. */
+  onAccent?: boolean;
   anchor?: 'start' | 'middle' | 'end';
   ink?: 'ink' | 'ink-muted' | 'ink-subtle' | 'on-ink';
 }
@@ -383,7 +387,11 @@ export class Stage<Data = unknown> {
       group,
       options,
       (frame) => {
-        for (const row of rows) row.style.fill = tonePaint(options.ink ?? 'ink', 'text', frame);
+        const ink = options.ink ?? 'ink';
+        const paint = options.onAccent
+          ? paintMix(ink, 'on-accent', frame.emphasis)
+          : tonePaint(ink, 'text', frame);
+        for (const row of rows) row.style.fill = paint;
         spans.forEach((fragments, index) => {
           const emphasis = frame.wordEmphasis?.[index] ?? 0;
           for (const span of fragments) {
@@ -1214,18 +1222,41 @@ export class Stage<Data = unknown> {
     options: Omit<TextOptions, 'id'>,
     endAtBaseline = false,
   ): SVGTextElement[] {
-    const size = options.size * this.#options.fontScale;
+    let size = options.size * this.#options.fontScale;
     const weight = options.weight ?? this.#options.labelWeight ?? 600;
     const measure = (value: string) => this.#options.measureText(value, size, weight);
-    const { lineHeight } = measure(options.text);
-    const lines = fitText(
-      options.text,
-      options.width,
-      options.height ?? lineHeight,
-      options.lines ?? 1,
-      this.#options.locale,
-      measure,
-    );
+    const { preserve } = options;
+    let value = options.text;
+    if (preserve && measure(value).width > options.width) {
+      const prefix = preserve.side === 'start';
+      const affix = preserve.value;
+      const join = (label: string) => (prefix ? affix + label : label + affix);
+      const label = prefix ? value.slice(affix.length) : value.slice(0, -affix.length);
+      const minimum = measure(join('…')).width;
+      if (minimum > options.width) size *= options.width / minimum;
+      const withAffix = (text: string) => measure(join(text));
+      const fitted = fitText(
+        label,
+        options.width,
+        measure(value).lineHeight,
+        1,
+        this.#options.locale,
+        withAffix,
+      );
+      value = fitted[0] === undefined ? affix.trim() : join(fitted[0]);
+    }
+    const { lineHeight } = measure(value);
+    const lines =
+      preserve && value !== options.text && lineHeight <= (options.height ?? lineHeight)
+        ? [value]
+        : fitText(
+            value,
+            options.width,
+            options.height ?? lineHeight,
+            options.lines ?? 1,
+            this.#options.locale,
+            measure,
+          );
     if (lines.join(' ') !== options.text) this.#node(parent, 'title').textContent = options.text;
     return lines.map((line, index) => {
       const offset = (index - (endAtBaseline ? lines.length - 1 : 0)) * lineHeight;
