@@ -113,7 +113,7 @@ run_affected_gate() {
 affected_lint() {
   local paths
   IFS=, read -r -a paths <<<"$KIMEN_AFFECTED_LINT_PATHS"
-  pnpm exec eslint --no-error-on-unmatched-pattern "${paths[@]}"
+  pnpm run lint:eslint --no-error-on-unmatched-pattern "${paths[@]}"
 }
 
 # Traceability is meaningful only for a synchronized behavior contract.

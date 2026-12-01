@@ -1,0 +1,27 @@
+[extend]
+useDefault = true
+
+# pnpm api:declare writes SHA-256 digests keyed by API JSON pointers.
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+condition = "AND"
+regexTarget = "line"
+paths = ['^changes/api/[a-z0-9][a-z0-9-]*\.json$']
+# The scanner's line can include the preceding newline.
+regexes = ['^(?:\r?\n)?[ \t]*"/packages/@kimen~1[a-z0-9-]+/[^"\\]+": "[0-9a-f]{64}",?[ \t]*\r?$']
+
+# Immutable SHA-256 of changes/api/accepted/0.6.0-token-deprecations.json.
+[[rules.allowlists]]
+condition = "AND"
+regexTarget = "match"
+paths = ['^scripts/gates/check-public-api\.mjs$']
+regexes = ['^PUBLISHED_TOKEN_DEPRECATIONS_SHA256[ \t]*=[ \t]*(?:\r?\n[ \t]*)?\x2797b9b39bdd074c31f2e2573af11d08ff4ae7b4677c9e52a66fb81947eb0c86a7\x27$']
+
+# Public A2UI 1.0 capabilities metadata key in the adapter contract and its test.
+[[rules.allowlists]]
+condition = "AND"
+regexTarget = "match"
+paths = ['^changes/api/packages/adapter-a2ui\.json$', '^packages/adapter-a2ui/(?:src/coverage\.ts|tests/v1\.spec\.ts)$']
+regexes = ['^metadataKey:[ \t]+\x27a2uiRendererCapabilities\x27$']
