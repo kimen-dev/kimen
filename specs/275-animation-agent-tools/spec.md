@@ -14,7 +14,7 @@
 - The tools accept a `spec` argument containing the scene object or serialized JSON. Storyboard requests select `format` and optionally `theme` and `scheme`. The defaults are onmars and light.
 - The build combines the scene gallery's example data with the descriptor's timing and narration. It checks the resulting example with the shared validator.
 - The SVG result samples the end of each cue. Captions are returned alongside the SVG and supply its accessible name. Node measures glyph advances. Font shaping and fallback can differ from a browser using the exact fonts.
-- Browser applications register trusted definitions before mounting `ki-scene-custom`. The API uses the foundation's field tree and builder signature, with a fixed schedule. The author supplies sample data for the registration trial. The browser element uses the shared player and is outside the guarded catalog.
+- Browser applications register trusted definitions before mounting `ki-scene-custom`. Custom definitions use `duration` in seconds, a fixed list of `[time, say]` cues starting at zero, the foundation's typed field tree and a synchronous Stage builder. The `example` field supplies the data for registration's trial render. The element accepts a scene `spec` with the registered type and uses the shared player outside the guarded catalog.
 - PNG rendering is reserved for the headless renderer. The MCP tools accept scene data.
 
 ## Scenario Family Coverage

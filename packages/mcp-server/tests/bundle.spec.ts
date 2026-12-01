@@ -32,10 +32,11 @@ describe('Kimen MCP server: the shipped binary (038 S16)', () => {
     expect(PACKAGE.files).toContain('dist/kimen-mcp.mjs');
   });
 
+  // Maximum-quality Brotli compression can take over 30 seconds under load.
   it('stays within its size budget', () => {
     const binary = readFileSync(BUNDLE);
     expect(binary.length).toBeLessThanOrEqual(BUDGET.raw);
     expect(gzipSync(binary, { level: 9 }).length).toBeLessThanOrEqual(BUDGET.gzip);
     expect(brotliCompressSync(binary).length).toBeLessThanOrEqual(BUDGET.brotli);
-  });
+  }, 120_000);
 });
