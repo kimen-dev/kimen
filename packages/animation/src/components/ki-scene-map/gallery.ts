@@ -1,4 +1,4 @@
-import input from '../../../browser-tests/fixtures/references/map/three-places/spec.json';
+import input from './example.json';
 
 const example = JSON.stringify(input).replace(/</gu, '\\u003c');
 

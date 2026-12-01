@@ -2,17 +2,43 @@
 import { defineCustomElement } from '../dist/components/ki-scene-anatomy.js';
 import profile from './fixtures/references/anatomy/http-request/profile.json';
 import input from './fixtures/references/anatomy/http-request/spec.json';
-import { runThingsTests } from './things-fixture.js';
+import { expectInside, runThingsTests } from './things-fixture.js';
 
 const long = 'W'.repeat(60);
-const limits = [2, 6].map((n) => ({
-  input: {
+const cases = [
+  input,
+  ...(
+    [
+      [2, 2],
+      [2, 6],
+      [6, 2],
+      [6, 6],
+    ] as const
+  ).map(([block, body]) => ({
     ...input,
-    data: { ...input.data, block: Array<string>(n).fill(long), body: Array<string>(n).fill(long) },
-  },
+    data: {
+      ...input.data,
+      block: Array<string>(block).fill(long),
+      body: Array<string>(body).fill(long),
+    },
+  })),
+];
+const limits = cases.map((example) => ({
+  input: example,
+  fontScale: 1.15,
   time: 8.999,
   selector: '[part^="h"] > text, [part^="b"] > text',
-  count: 2 * n,
+  count: example.data.block.length + example.data.body.length,
+  inspect(_scene: HTMLElement, svg: SVGSVGElement) {
+    for (const [part, lines] of [
+      ['h', example.data.block],
+      ['b', example.data.body],
+    ] as const) {
+      for (const index of lines.keys()) {
+        expectInside(svg, `[part="${part}${String(index + 1)}"] text`, `[part="${part}"] rect`);
+      }
+    }
+  },
 }));
 
 runThingsTests({
@@ -21,6 +47,7 @@ runThingsTests({
   define: defineCustomElement,
   input,
   profile,
+  inlineDemo: true,
   captured: import.meta.glob<unknown>(
     './fixtures/references/anatomy/http-request/captured/step-*.json',
     { eager: true, import: 'default' },
@@ -43,7 +70,7 @@ runThingsTests({
   limits,
   override: { step: 1, part: 'cm', other: 'm', token: '--ki-scene-accent-text', target: 'text' },
   reference: [
-    { part: 'card', kind: 'rect', keys: ['x', 'y', 'width', 'height'] },
+    { part: 'card', kind: 'rect', keys: ['x', 'y', 'width', 'height'], paint: ['fill'] },
     { part: 'm', kind: 'rect', keys: ['x', 'y', 'width', 'height'] },
     { part: 'r', kind: 'rect', keys: ['x', 'y', 'width', 'height'] },
     { part: 'h', kind: 'rect', keys: ['x', 'y', 'width', 'height'] },

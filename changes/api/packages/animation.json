@@ -140,7 +140,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface TravelOptions extends Timed {\n    reverse?: boolean;\n    fade?: boolean;\n}"
+          "signature": "interface TravelOptions extends Timed {\n    reverse?: boolean;\n    fade?: boolean;\n    highlight?: readonly {\n        target: string;\n        from: number;\n        to?: number;\n    }[];\n}"
         },
         "WordBounds": {
           "kinds": [

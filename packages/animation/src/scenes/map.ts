@@ -8,7 +8,7 @@ interface MapData {
 
 const lines = [
   'Three sites on a map.',
-  'Each dot is sized by its order volume.',
+  'The dot sizes are illustrative.',
   'The camera moves in on the route that matters...',
   '...and the shipment travels from Center to South.',
 ] as const;
@@ -35,7 +35,7 @@ export const definition: SceneDefinition<MapData> = {
     id: 'map',
     name: 'Map',
     family: 'things',
-    question: 'Where is it, and how much is there?',
+    question: 'Where are the places, and which route connects them?',
     use: 'To situate named places on a schematic and follow the route between the final two.',
     avoid: 'For positions that carry no meaning (Network), measured amounts or exact geography.',
     fields: {

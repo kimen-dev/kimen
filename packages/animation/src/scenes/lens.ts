@@ -35,6 +35,10 @@ function field(document: Document, parent: SVGGElement): SVGRectElement | undefi
     const target = index === 7 * 20 + 14;
     if (target) finding = cell;
     else seed = (seed * 16807) % 2147483647;
+    if (target) {
+      cell.style.stroke = 'none';
+      cell.style.strokeWidth = 'var(--ki-scene-stroke-connector)';
+    }
     cell.style.setProperty('rx', 'calc(var(--ki-scene-radius-mark, var(--ki-radius-xs)) * 0.75)');
     cell.style.fill =
       !target && seed / 2147483647 < 0.1 ? 'var(--_scene-series-3)' : 'var(--_scene-connector)';
@@ -109,19 +113,26 @@ export const definition: SceneDefinition<LensData> = {
         zoom = graphic(document, 'use', { href: `#${id}` });
         inner.append(backing, zoom);
 
-        const ring = circle();
-        ring.style.fill = 'none';
-        ring.style.stroke = 'var(--_scene-accent)';
-        ring.style.strokeWidth = 'calc(var(--ki-scene-stroke-connector) * 5 / 3)';
         const inset = radius * 0.72;
-        const handle = graphic(document, 'path', {
-          d: `M${String(originX + inset)} ${String(originY + inset)}l26 26`,
-        });
-        handle.style.fill = 'none';
-        handle.style.stroke = 'var(--_scene-accent)';
-        handle.style.strokeWidth = 'calc(var(--ki-scene-stroke-connector) * 14 / 3)';
-        handle.style.strokeLinecap = 'round';
-        lens.append(defs, inner, ring, handle);
+        const handle = () =>
+          graphic(document, 'path', {
+            d: `M${String(originX + inset)} ${String(originY + inset)}l26 26`,
+          });
+        const stroke = (mark: SVGElement, role: 'surface' | 'accent', weight: number) => {
+          mark.style.fill = 'none';
+          mark.style.stroke = `var(--_scene-${role})`;
+          mark.style.strokeWidth = `calc(var(--ki-scene-stroke-connector) * ${String(weight)} / 3)`;
+          mark.style.strokeLinecap = 'round';
+          return mark;
+        };
+        lens.append(
+          defs,
+          inner,
+          stroke(circle(), 'surface', 13),
+          stroke(handle(), 'surface', 22),
+          stroke(circle(), 'accent', 5),
+          stroke(handle(), 'accent', 14),
+        );
         return lens;
       },
       { opacity: 0 },
@@ -132,6 +143,7 @@ export const definition: SceneDefinition<LensData> = {
         );
         if (finding) {
           finding.style.fill = frame.emphasis ? 'var(--_scene-accent)' : 'var(--_scene-connector)';
+          finding.style.stroke = frame.emphasis ? 'var(--_scene-surface)' : 'none';
         }
       },
     );

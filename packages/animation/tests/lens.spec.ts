@@ -37,6 +37,26 @@ it.each(['minimum', 'card', 'maximum'])(
     stage.render(4.199);
     expect(svg.find('lens')?.style['opacity']).toBe('1');
     expect(svg.find('lens')?.getAttribute('transform')).toBe('translate(110 40)');
+    stage.render(5.649);
+    const target = svg.find('field')?.children[154];
+    expect(target?.style['stroke']).toBe('none');
+    stage.render(6.399);
+    expect(target?.style['stroke']).toBe('var(--_scene-surface)');
+    expect(target?.style['strokeWidth']).toBe('var(--ki-scene-stroke-connector)');
+    expect(svg.find('co')?.style['opacity']).toBe('0');
+    const overlays = svg.find('lens')?.children.slice(2);
+    expect(overlays?.map(({ localName }) => localName)).toEqual([
+      'circle',
+      'path',
+      'circle',
+      'path',
+    ]);
+    expect(overlays?.slice(0, 2).map((mark) => mark.style['stroke'])).toEqual(
+      Array(2).fill('var(--_scene-surface)'),
+    );
+    expect(overlays?.slice(2).map((mark) => mark.style['stroke'])).toEqual(
+      Array(2).fill('var(--_scene-accent)'),
+    );
     stage.render(stage.duration);
     expect(svg.find('lens')?.getAttribute('transform')).toBe('translate(229 103)');
     expect(svg.find('co')?.style['opacity']).toBe('1');

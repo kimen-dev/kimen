@@ -8,6 +8,7 @@ import { expectAccessible } from '../../elements/browser-tests/axe.js';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only token assets.
 import tokens from '../../tokens/dist/css/tokens.css?raw';
 import { caption, changed } from './fixture.js';
+import { drawFraction, pathCommands, type PaintRecord } from './reference-paint.js';
 
 export type ThingsTag = `ki-scene-${'anatomy' | 'stack' | 'cutaway' | 'lens' | 'map'}`;
 export interface ThingsInput {
@@ -53,18 +54,14 @@ export async function mountThings(
   return scene;
 }
 
-interface PaintRecord {
-  part: string;
-  kind: string;
-  geometry: Record<string, string>;
-  effects: { opacity: number }[];
-  transform: number[];
-}
 interface ReferenceMark {
   part: string;
   selector?: string;
   kind: string;
   keys: readonly string[];
+  path?: boolean;
+  draw?: boolean;
+  paint?: readonly string[];
   /** A centered shape written in another coordinate system by the Stage. */
   worldCenter?: boolean;
   /** A documented difference in visibility compared with the reference. */
@@ -84,7 +81,34 @@ function center(mark: PaintRecord): readonly [number, number] {
   return [a * x + c * y + e, b * x + d * y + f];
 }
 
-function styles(css: string): void {
+export function bounds(svg: SVGSVGElement, mark: SVGGraphicsElement): DOMRectReadOnly {
+  const inverse = svg.getCTM()?.inverse();
+  const matrix = mark.getCTM();
+  if (!inverse || !matrix) throw new Error('Missing stage or mark transform');
+  const { x, y, width, height } = mark.getBBox();
+  const transform = inverse.multiply(matrix);
+  const a = new DOMPoint(x, y).matrixTransform(transform);
+  const b = new DOMPoint(x + width, y + height).matrixTransform(transform);
+  return new DOMRectReadOnly(a.x, a.y, b.x - a.x, b.y - a.y);
+}
+
+export function expectInside(svg: SVGSVGElement, selector: string, panelSelector: string): void {
+  const text = svg.querySelector<SVGTextElement>(selector);
+  const panel = svg.querySelector<SVGGraphicsElement>(panelSelector);
+  if (!text || !panel || !text.textContent)
+    throw new Error(`Missing visible text or panel for ${selector}`);
+  expect(text.closest('[style*="opacity: 0;"]'), selector).toBeNull();
+  const area = bounds(svg, text);
+  const panelArea = bounds(svg, panel);
+  expect(area.width, selector).toBeGreaterThan(0);
+  expect(area.height, selector).toBeGreaterThan(0);
+  expect(area.left, selector).toBeGreaterThanOrEqual(panelArea.left);
+  expect(area.top, selector).toBeGreaterThanOrEqual(panelArea.top);
+  expect(area.right, selector).toBeLessThanOrEqual(panelArea.right);
+  expect(area.bottom, selector).toBeLessThanOrEqual(panelArea.bottom);
+}
+
+export function styles(css: string): void {
   const sheet = document.createElement('style');
   sheet.textContent = css;
   document.body.append(sheet);
@@ -97,10 +121,18 @@ interface TestSuite {
   input: ThingsInput;
   profile: { times: number[] };
   captured: Record<string, unknown>;
+  inlineDemo?: boolean;
   identifiers: readonly [string, string, string, string, string, string];
   invalid: object;
   diagnostics: readonly string[];
-  limits: readonly { input: ThingsInput; time: number; selector: string; count: number }[];
+  limits: readonly {
+    input: ThingsInput;
+    time: number;
+    selector: string;
+    count: number;
+    fontScale?: number;
+    inspect?: (scene: ThingsElement, svg: SVGSVGElement) => void | Promise<void>;
+  }[];
   override: { step: number; part: string; other: string; token: string; target: string };
   reference: readonly ReferenceMark[];
 }
@@ -135,28 +167,39 @@ export function runThingsTests(suite: TestSuite): void {
     expect(sceneStage(scene).getAnimations({ subtree: true })).toEqual([]);
   }, 8000);
 
+  if (suite.inlineDemo) {
+    it(`${play} paints the named stage from an inline JSON demo`, async () => {
+      const demo = document.createElement('section');
+      const json = JSON.stringify(input).replace(/</gu, '\\u003c');
+      demo.innerHTML = `<${tag} autoplay="false" motion="reduced"><script type="application/json">${json}</script></${tag}>`;
+      document.body.append(demo);
+      await expect.element(page.getByRole('img', { name })).toBeVisible();
+      const scene = demo.querySelector(tag);
+      if (!scene) throw new Error('Missing inline scene');
+      expect(caption(scene)).toBe(input.say[0]);
+    });
+  }
+
   it.each(suite.limits)(
     `${geometry} fits all marks and text at the supported limits`,
-    async ({ input, time, selector, count }) => {
+    async ({ input, time, selector, count, fontScale, inspect }) => {
       styles(tokens);
-      const scene = await mountThings(tag, input);
+      const parent = document.createElement('section');
+      if (fontScale) parent.style.setProperty('--ki-scene-font-scale', String(fontScale));
+      document.body.append(parent);
+      const scene = await mountThings(tag, input, parent);
       await scene.seek(time);
       const svg = sceneStage(scene);
       expect(svg.querySelectorAll(selector)).toHaveLength(count);
-      const inverse = svg.getCTM()?.inverse();
-      if (!inverse) throw new Error('Missing stage viewport transform');
       for (const text of svg.querySelectorAll('text')) {
         if (text.closest('[style*="opacity: 0;"]')) continue;
-        const matrix = text.getCTM();
-        if (!matrix) throw new Error('Missing text transform');
-        const { x, y, width, height } = text.getBBox();
-        const p1 = new DOMPoint(x, y).matrixTransform(inverse.multiply(matrix));
-        const p2 = new DOMPoint(x + width, y + height).matrixTransform(inverse.multiply(matrix));
-        expect(p1.x, text.textContent).toBeGreaterThanOrEqual(0);
-        expect(p1.y, text.textContent).toBeGreaterThanOrEqual(0);
-        expect(p2.x, text.textContent).toBeLessThanOrEqual(640);
-        expect(p2.y, text.textContent).toBeLessThanOrEqual(360);
+        const { left, top, right, bottom } = bounds(svg, text);
+        expect(left, text.textContent).toBeGreaterThanOrEqual(0);
+        expect(top, text.textContent).toBeGreaterThanOrEqual(0);
+        expect(right, text.textContent).toBeLessThanOrEqual(640);
+        expect(bottom, text.textContent).toBeLessThanOrEqual(360);
       }
+      await inspect?.(scene, svg);
     },
   );
 
@@ -186,7 +229,9 @@ export function runThingsTests(suite: TestSuite): void {
     full.remove();
     await commands.emulateReducedMotion('reduce');
     try {
-      const scene = await mountThings(tag, input, document.body, 'auto');
+      const scope = document.createElement('section');
+      document.body.append(scope);
+      const scene = await mountThings(tag, input, scope, 'auto');
       await expect.element(page.getByRole('img', { name })).toBeVisible();
       for (const [step, line] of input.say.entries()) {
         await scene.goToStep(step);
@@ -197,7 +242,7 @@ export function runThingsTests(suite: TestSuite): void {
           JSON.stringify(paint).replace(/kimen-lens-\d+/gu, 'lens');
         expect(normalized(scenePaintRecords(sceneStage(scene)))).toBe(normalized(frames[step]));
       }
-      await expectAccessible(scene);
+      await expectAccessible(scope);
     } finally {
       await commands.emulateReducedMotion(null);
     }
@@ -252,6 +297,20 @@ export function runThingsTests(suite: TestSuite): void {
         const held = (record: PaintRecord) => record.effects.every(({ opacity }) => opacity > 0.5);
         if (!mark.skipVisibility) expect(held(current), mark.part).toBe(held(original));
         if (!held(original) || !held(current)) continue;
+        if (mark.path) {
+          expect(pathCommands(current.geometry['d']), `${mark.part} path`).toEqual(
+            pathCommands(original.geometry['d']),
+          );
+        }
+        if (mark.draw) {
+          expect(drawFraction(current), `${mark.part} draw`).toBeCloseTo(drawFraction(original), 3);
+        }
+        // An undrawn stroke can use the scene's neutral connector role before its accent cue.
+        if (!mark.draw || drawFraction(original) > 0) {
+          for (const key of mark.paint ?? []) {
+            expect(current.paint[key], `${mark.part} ${key}`).toBe(original.paint[key]);
+          }
+        }
         for (const key of mark.keys)
           expect(Number(current.geometry[key]), `${mark.part} ${key}`).toBeCloseTo(
             Number(original.geometry[key]),

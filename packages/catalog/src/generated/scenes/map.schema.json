@@ -88,7 +88,7 @@
       ]
     }
   ],
-  "description": "Where is it, and how much is there?",
+  "description": "Where are the places, and which route connects them?",
   "properties": {
     "data": {
       "additionalProperties": false,

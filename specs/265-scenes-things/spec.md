@@ -29,27 +29,35 @@ coordinates are outside the Map card's contract.
   neutral whole. The two line regions fit their lists independently, keeping
   the authored baselines at the card counts. The card expands for longer
   lists to keep the code legible. Callouts move with their regions and keep
-  sufficient stage margin for long labels.
+  sufficient stage margin for long labels. A scaled code row that exceeds its
+  height uses the largest fitting font size.
 - **Stack** keeps the piled and separated poses, neutral layers, descending
   request and returning response. Layer heights and gaps use count, and the
-  marker timings distribute the descent across all layers. The number of
-  layers determines the traversal window and the handoffs between accents.
+  traversal window depends on the number of layers. During descent and return,
+  the accent changes when the eased marker crosses a layer instead of using
+  independent time cues. Held end positions and accents match the card.
   Blank or omitted notes occupy no text slot.
 - **Cutaway** keeps the closed exterior, nested wrappers with one side block,
   reveal and focus beats. The depth uses the supplied count while preserving
   the card layout at four. Additional levels use tighter insets. Focus moves
   from the outer wrapper and side block to the inner detail and next wrapper
   as available. The reveal stagger is shorter so six entries fully settle.
+  The face and wrapper labels fit the requested font scale to their available
+  row height.
 - **Lens** keeps the grid, circular threefold magnifier, sweep path and final
   finding callout. Neutral marks represent the field. The singled-out cell
   uses the accent when the lens reaches it and the author supplies the finding
   in text. A stage-surface panel backs the final callout and connector where
-  they cross the grid, preserving the contrast floor. The sample's repeated
-  HTTP codes and implied negative status are
+  they cross the grid. The ring and handle have surface-colored under-strokes
+  where they cross the grid. An outline identifies the finding before its
+  callout appears. These paint changes leave the sweep geometry and timing
+  intact. The sample's repeated HTTP codes and implied negative status are
   omitted because the field contract supplies no cell values or status.
 - **Map** keeps the map silhouette, initial mark growth, camera move and
   curved route. Place order and count determine schematic positions and
   relative sizes. At three, the size factors and positions match the card.
+  The authoring example calls the sizes illustrative because the names-only
+  data cannot encode order volume.
   The outline uses the accessible connector role. At two, the zoom widens
   to keep both endpoints on stage.
   Contextual place names outside the zoomed route fade before leaving the
@@ -60,6 +68,7 @@ coordinates are outside the Map card's contract.
   accessible connector role at rest. Supported paint roles and fitted
   monospace text use the Stage writer. The scenes fit data text by width and
   height, preserving the accessible narration when visible labels truncate.
+  A change to the resolved monospace font refits code without changing playback.
 
 ## Scenario Family Coverage
 
@@ -84,7 +93,7 @@ Feature: Explain the parts, layers and locations of things
 
   # S2
   Scenario: Anatomy lays out the supported counts
-    Given Anatomy receives two or six lines in each code region
+    Given Anatomy receives two or six lines independently in each code region and uses a larger font scale
     When the viewer visits the narrated steps
     Then the callouts and code lines fit their regions
 
@@ -122,7 +131,7 @@ Feature: Explain the parts, layers and locations of things
   Scenario: Stack lays out the supported counts
     Given Stack receives two or six layers
     When the viewer visits the narrated steps
-    Then each layer and its note have room and the marker crosses the stack in both directions
+    Then each layer and its note have room and each layer is emphasized as the marker crosses it in either direction
 
   # S9
   Scenario: Stack reports all errors and leaves the stage empty
@@ -156,9 +165,9 @@ Feature: Explain the parts, layers and locations of things
 
   # S14
   Scenario: Cutaway lays out the supported counts
-    Given Cutaway receives two or six hidden entries
+    Given Cutaway receives two or six hidden entries and uses a larger font scale
     When the viewer visits the narrated steps
-    Then the hidden wrappers and innermost value fit the casing
+    Then each wrapper title and the innermost value are visible inside their panels
 
   # S15
   Scenario: Cutaway reports all errors and leaves the stage empty
@@ -194,7 +203,8 @@ Feature: Explain the parts, layers and locations of things
   Scenario: Lens lays out the supported counts
     Given Lens receives the fixed 240-mark field with a long finding and source note
     When the viewer visits the narrated steps
-    Then the magnifier keeps the field in context and the finding and note fit the stage
+    Then the circular magnifier keeps the grid in context and its finding is outlined before the callout appears
+    And the finding and note fit the stage
 
   # S21
   Scenario: Lens reports all errors and leaves the stage empty
@@ -230,7 +240,7 @@ Feature: Explain the parts, layers and locations of things
   Scenario: Map lays out the supported counts
     Given Map receives two or six named places
     When the viewer visits the narrated steps
-    Then every place has a distinct position and the marker follows the route between the final two
+    Then every place has a distinct position and the marker follows the curved route between the final two throughout the trip
 
   # S27
   Scenario: Map reports all errors and leaves the stage empty

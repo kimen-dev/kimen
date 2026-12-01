@@ -11,7 +11,13 @@ import material3 from '../../tokens/dist/css/tokens.material3.css?raw';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only token assets.
 import sceneCss from '../../tokens/dist/css/ki-scene.css?raw';
 import { defineCustomElements } from '../loader/index.js';
-import { mountThings, sceneStage, type ThingsInput, type ThingsTag } from './things-fixture.js';
+import {
+  bounds,
+  mountThings,
+  sceneStage,
+  type ThingsInput,
+  type ThingsTag,
+} from './things-fixture.js';
 
 interface Profile {
   times: number[];
@@ -33,8 +39,7 @@ const cutawayBacking: Readonly<Record<string, string>> = {
 };
 const markedShapes =
   '[part$="-line"], [part="tk"] circle, [part="face"], [part="land"], [part="rt"], ' +
-  'circle:is([part="n"], [part="c"], [part="s"]), [part="field"] rect, ' +
-  '[part="lens"] rect, [part="lens"] > circle, [part="lens"] > path';
+  'circle:is([part="n"], [part="c"], [part="s"]), [part="field"] rect, [part="lens"] rect';
 
 function visible(element: SVGElement): boolean {
   return !element.closest('[style*="opacity: 0;"], defs');
@@ -63,6 +68,61 @@ function backings(stage: SVGSVGElement, element: SVGElement, type: string): stri
   if (!background) return [surface];
   const fill = getComputedStyle(background).fill;
   return type === 'map' ? [surface, fill] : [fill];
+}
+
+/** At held sweep positions, sample each magnifier stroke where it crosses a grid cell. */
+function lensContrast(stage: SVGSVGElement): void {
+  const lens = stage.querySelector('[part="lens"]');
+  if (!lens || getComputedStyle(lens).opacity === '0') return;
+  const surface = getComputedStyle(stage).backgroundColor;
+  const grid = [...stage.querySelectorAll<SVGRectElement>('[part="field"] rect')];
+  const cells = grid.map((cell) => ({ cell, area: bounds(stage, cell) }));
+  const accents = lens.querySelectorAll<SVGGeometryElement>(':scope > circle, :scope > path');
+  expect(accents).toHaveLength(4);
+
+  for (const [backing, foreground] of [
+    [accents[0], accents[2]],
+    [accents[1], accents[3]],
+  ]) {
+    if (!backing || !foreground) throw new Error('Missing Lens stroke pair');
+    const ink = getComputedStyle(foreground);
+    const under = getComputedStyle(backing);
+    expect(under.stroke).toBe(surface);
+    expect(paintContrast(ink.stroke, under.stroke)).toBeGreaterThanOrEqual(3);
+    expect(Number.parseFloat(under.strokeWidth)).toBeGreaterThan(
+      Number.parseFloat(ink.strokeWidth),
+    );
+    const relative = stage.getCTM()?.inverse();
+    const matrix = foreground.getCTM();
+    if (!relative || !matrix) throw new Error('Missing Lens transform');
+    const transform = relative.multiply(matrix);
+    const length = foreground.getTotalLength();
+    expect(backing.getTotalLength()).toBeCloseTo(length, 3);
+    const crossings = new Set<SVGRectElement>();
+    for (let index = 0; index <= 48; index += 1) {
+      const distance = (length * index) / 48;
+      const point = foreground.getPointAtLength(distance);
+      const ground = backing.getPointAtLength(distance);
+      expect(ground.x).toBeCloseTo(point.x, 3);
+      expect(ground.y).toBeCloseTo(point.y, 3);
+      const { x, y } = point.matrixTransform(transform);
+      const overlap = cells.find(
+        ({ area }) => x > area.left && x < area.right && y > area.top && y < area.bottom,
+      );
+      if (overlap) crossings.add(overlap.cell);
+    }
+    expect(crossings.size).toBeGreaterThan(0);
+    for (const cell of crossings) {
+      expect(paintContrast(under.stroke, getComputedStyle(cell).fill)).toBeGreaterThanOrEqual(3);
+    }
+  }
+
+  const target = grid[154];
+  if (!target) throw new Error('Missing Lens finding');
+  const paint = getComputedStyle(target);
+  if (paint.stroke !== 'none') {
+    expect(paintContrast(paint.fill, paint.stroke)).toBeGreaterThanOrEqual(3);
+  }
 }
 
 beforeAll(async () => {
@@ -106,12 +166,14 @@ for (const [file, input] of Object.entries(cases)) {
             for (const time of profile.times) {
               await scene.seek(time);
               const stage = sceneStage(scene);
+              if (input.type === 'lens') lensContrast(stage);
               const checks = new Set<string>();
               for (const mark of stage.querySelectorAll<SVGElement>(`text, ${markedShapes}`)) {
                 if (!visible(mark)) continue;
                 const ink = getComputedStyle(mark);
                 const isText = mark.localName === 'text';
-                const stroke = ink.stroke !== 'none';
+                const isFieldCell = input.type === 'lens' && mark.closest('[part="field"]') != null;
+                const stroke = ink.stroke !== 'none' && !isFieldCell;
                 if (stroke && ink.strokeDashoffset === '1px') continue;
                 const paint = stroke && !isText ? ink.stroke : ink.fill;
                 for (const backing of backings(stage, mark, input.type)) {

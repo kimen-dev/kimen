@@ -27,14 +27,22 @@ it.each(['minimum', 'card', 'maximum'])(
       expect(length).toBeGreaterThanOrEqual(1.6 - 1e-9);
       expect(length).toBeLessThanOrEqual(3);
     }
-    const { svg, stage } = paintedStage(definition, data);
+    const { svg, stage } = paintedStage(definition, data, { fontScale: 1.15 });
     const firstEnd = (stage.steps[1]?.[0] ?? 0) - 0.001;
     stage.render(firstEnd);
     expect(svg.find('facet')?.style['opacity']).toBe('1');
+    expect(
+      svg.find('facet')?.children.find(({ localName }) => localName === 'text')?.textContent,
+    ).toBe(data.face);
     expect(svg.find('srt')?.style['opacity']).toBe('0');
     stage.render(4.399);
     expect(svg.find('facet')?.style['opacity']).toBe('0');
-    expect(svg.find('slv')?.children.at(-1)?.textContent).toBe(data.inner.at(-1));
+    const required = ['srt', 'btt', 'slt', 'inner0', 'inner1'].slice(0, data.inner.length - 1);
+    for (const [index, part] of [...required, 'slv'].entries()) {
+      expect(
+        svg.find(part)?.children.find(({ localName }) => localName === 'text')?.textContent,
+      ).toBe(data.inner[index]);
+    }
     expect(svg.find('st')?.style['opacity']).toBe('1');
     expect(svg.find('slt')?.style['opacity']).toBe(data.inner.length >= 4 ? '1' : undefined);
     expect(svg.find('inner1')?.style['opacity']).toBe(data.inner.length === 6 ? '1' : undefined);

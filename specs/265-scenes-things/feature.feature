@@ -8,7 +8,7 @@ Feature: Explain the parts, layers and locations of things
 
   # S2
   Scenario: Anatomy lays out the supported counts
-    Given Anatomy receives two or six lines in each code region
+    Given Anatomy receives two or six lines independently in each code region and uses a larger font scale
     When the viewer visits the narrated steps
     Then the callouts and code lines fit their regions
 
@@ -46,7 +46,7 @@ Feature: Explain the parts, layers and locations of things
   Scenario: Stack lays out the supported counts
     Given Stack receives two or six layers
     When the viewer visits the narrated steps
-    Then each layer and its note have room and the marker crosses the stack in both directions
+    Then each layer and its note have room and each layer is emphasized as the marker crosses it in either direction
 
   # S9
   Scenario: Stack reports all errors and leaves the stage empty
@@ -80,9 +80,9 @@ Feature: Explain the parts, layers and locations of things
 
   # S14
   Scenario: Cutaway lays out the supported counts
-    Given Cutaway receives two or six hidden entries
+    Given Cutaway receives two or six hidden entries and uses a larger font scale
     When the viewer visits the narrated steps
-    Then the hidden wrappers and innermost value fit the casing
+    Then each wrapper title and the innermost value are visible inside their panels
 
   # S15
   Scenario: Cutaway reports all errors and leaves the stage empty
@@ -118,7 +118,8 @@ Feature: Explain the parts, layers and locations of things
   Scenario: Lens lays out the supported counts
     Given Lens receives the fixed 240-mark field with a long finding and source note
     When the viewer visits the narrated steps
-    Then the magnifier keeps the field in context and the finding and note fit the stage
+    Then the circular magnifier keeps the grid in context and its finding is outlined before the callout appears
+    And the finding and note fit the stage
 
   # S21
   Scenario: Lens reports all errors and leaves the stage empty
@@ -154,7 +155,7 @@ Feature: Explain the parts, layers and locations of things
   Scenario: Map lays out the supported counts
     Given Map receives two or six named places
     When the viewer visits the narrated steps
-    Then every place has a distinct position and the marker follows the route between the final two
+    Then every place has a distinct position and the marker follows the curved route between the final two throughout the trip
 
   # S27
   Scenario: Map reports all errors and leaves the stage empty

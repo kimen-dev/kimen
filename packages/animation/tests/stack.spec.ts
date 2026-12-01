@@ -4,6 +4,7 @@ import { expect, it } from 'vitest';
 import { sceneSchedule } from '../src/contracts/scene-definition.js';
 import { validateScene } from '../src/contracts/scene-validation.js';
 import { definition } from '../src/scenes/stack.js';
+import { sceneEase } from '../src/player/scene-theme.js';
 import reference from '../browser-tests/fixtures/references/stack/five-layers/spec.json';
 import { paintedStage } from './fixtures/painted-stage.js';
 
@@ -64,3 +65,45 @@ it('S9 rejects every independent invalid input field and caption count', () => {
     'say',
   ]);
 });
+
+it.each([2, 6])(
+  'S8 emphasizes the layer carrying the request or response with %i layers',
+  (count) => {
+    const data = input(count === 2 ? 'minimum' : 'maximum');
+    const { svg, stage } = paintedStage(definition, data, {
+      ease: sceneEase('cubic-bezier(0.65, 0, 0.35, 1)'),
+    });
+    const start = stage.steps[2]?.[0] ?? 0;
+    const end = stage.steps[3]?.[0] ?? 0;
+    const passed = [new Set<number>(), new Set<number>()] as const;
+    for (let time = start + 0.1; time < stage.duration; time += 0.025) {
+      stage.render(time);
+      const y = Number(
+        /translate\(104 ([^)]+)\)/u.exec(svg.find('tk')?.getAttribute('transform') ?? '')?.[1],
+      );
+      const layers = data.layers.map((_, index) => {
+        const group = svg.find(`l${String(index)}`);
+        const box = group?.children[0];
+        const top =
+          Number(box?.getAttribute('y')) +
+          Number(/translate\(-90 ([^)]+)\)/u.exec(group?.getAttribute('transform') ?? '')?.[1]);
+        return {
+          top,
+          bottom: top + Number(box?.getAttribute('height')),
+          paint: box?.style['fill'],
+        };
+      });
+      const carrying = layers.findIndex(({ top, bottom }) => y >= top && y <= bottom);
+      if (carrying < 0) continue;
+      passed[time < end ? 0 : 1].add(carrying);
+      expect(
+        layers
+          .map(({ paint }, index) => [index, paint])
+          .filter(([, paint]) => paint === 'var(--_scene-accent-soft)')
+          .map(([index]) => index),
+        String(time),
+      ).toEqual([carrying]);
+    }
+    expect(passed.map((layers) => layers.size)).toEqual([count, count]);
+  },
+);

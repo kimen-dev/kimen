@@ -1,6 +1,6 @@
 import { h } from '@stencil/core';
 
-import input from '../../../browser-tests/fixtures/references/map/three-places/spec.json';
+import input from './example.json';
 import { defineCustomElement } from '../../../dist/components/ki-scene-map.js';
 
 defineCustomElement();

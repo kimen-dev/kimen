@@ -185,7 +185,7 @@ export const descriptor: SceneDescriptor = {
       "pattern": "site4t"
     }
   ],
-  "question": "Where is it, and how much is there?",
+  "question": "Where are the places, and which route connects them?",
   "schedule": {
     "list": "places",
     "profiles": {
@@ -198,7 +198,7 @@ export const descriptor: SceneDescriptor = {
           ],
           [
             2,
-            "Each dot is sized by its order volume."
+            "The dot sizes are illustrative."
           ],
           [
             4,
@@ -219,7 +219,7 @@ export const descriptor: SceneDescriptor = {
           ],
           [
             2,
-            "Each dot is sized by its order volume."
+            "The dot sizes are illustrative."
           ],
           [
             4,
@@ -240,7 +240,7 @@ export const descriptor: SceneDescriptor = {
           ],
           [
             2,
-            "Each dot is sized by its order volume."
+            "The dot sizes are illustrative."
           ],
           [
             4,
@@ -261,7 +261,7 @@ export const descriptor: SceneDescriptor = {
           ],
           [
             2,
-            "Each dot is sized by its order volume."
+            "The dot sizes are illustrative."
           ],
           [
             4,
@@ -282,7 +282,7 @@ export const descriptor: SceneDescriptor = {
           ],
           [
             2,
-            "Each dot is sized by its order volume."
+            "The dot sizes are illustrative."
           ],
           [
             4,
@@ -388,7 +388,7 @@ export const schema: Readonly<Record<string, unknown>> = {
       ]
     }
   ],
-  "description": "Where is it, and how much is there?",
+  "description": "Where are the places, and which route connects them?",
   "properties": {
     "data": {
       "additionalProperties": false,

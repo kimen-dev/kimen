@@ -166,7 +166,7 @@
                 "kinds": [
                   "type"
                 ],
-                "signature": "interface TravelOptions extends Timed {\n    reverse?: boolean;\n    fade?: boolean;\n}"
+                "signature": "interface TravelOptions extends Timed {\n    reverse?: boolean;\n    fade?: boolean;\n    highlight?: readonly {\n        target: string;\n        from: number;\n        to?: number;\n    }[];\n}"
               },
               "WordBounds": {
                 "kinds": [
@@ -224,5 +224,5 @@
       }
     }
   },
-  "surfaceSha256": "c8596cc7c76133ba997884fe84b2544184105201b2b69f7291c5175431a5c2a4"
+  "surfaceSha256": "b9bd64b1dd30f581d3840ed538c6892b8b2f8055ebfadc85795b26ec207c99ba"
 }

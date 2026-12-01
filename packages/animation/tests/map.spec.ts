@@ -58,3 +58,12 @@ it('S27 rejects every independent invalid input field and caption count', () => 
     'say',
   ]);
 });
+
+it('S26 describes position and routing without interpreting dot size as a quantity', () => {
+  const descriptor = definition.descriptor;
+  expect(descriptor.question).toBe('Where are the places, and which route connects them?');
+  for (const count of [2, 3, 4, 5, 6]) {
+    const data = { places: Array<string>(count).fill('Place') };
+    expect(sceneSchedule(descriptor, data).steps[1]?.[1]).toBe('The dot sizes are illustrative.');
+  }
+});

@@ -2794,7 +2794,7 @@
         }
       ],
       "usage": {
-        "examples": "# Map\n\nUse Map to place names on a schematic and follow the route between the final two. Pick Network for relationships where positions carry no meaning, or a geospatial map for exact positions.\n\nList two to six names in order and optionally supply a source note. Positions and sizes are schematic. Use four captions for the overview, marks, zoom and route.\n\n```json\n{\n  \"type\": \"map\",\n  \"data\": {\n    \"places\": [\n      \"North\",\n      \"Center\",\n      \"South\"\n    ],\n    \"note\": \"Sample data\"\n  },\n  \"say\": [\n    \"Three sites on a map.\",\n    \"Each dot is sized by its order volume.\",\n    \"The camera moves in on the route that matters...\",\n    \"...and the shipment travels from Center to South.\"\n  ]\n}\n```\n"
+        "examples": "# Map\n\nUse Map to place names on a schematic and follow the route between the final two. Pick Network for relationships where positions carry no meaning, or a geospatial map for exact positions.\n\nList two to six names in order and optionally supply a source note. Positions are schematic and dot sizes are illustrative. Use four captions for the overview, marks, zoom and route.\n\n```json\n{\n  \"type\": \"map\",\n  \"data\": {\n    \"places\": [\n      \"North\",\n      \"Center\",\n      \"South\"\n    ],\n    \"note\": \"Sample data\"\n  },\n  \"say\": [\n    \"Three sites on a map.\",\n    \"The dot sizes are illustrative.\",\n    \"The camera moves in on the route that matters...\",\n    \"...and the shipment travels from Center to South.\"\n  ]\n}\n```\n"
       },
       "props": [
         {

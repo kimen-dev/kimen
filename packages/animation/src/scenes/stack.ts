@@ -118,15 +118,18 @@ export const definition: SceneDefinition<StackData> = {
     stage.appear(open + 0.8, noteIds, { stagger: 0.1, rise: 0 });
     const down = schedule.steps[2]?.[0] ?? 4.4;
     const up = schedule.steps[3]?.[0] ?? 7;
-    stage.travel(down + 0.1, 'tk', 'p', { duration: up - down - 0.4 });
-    const handoff = (up - down - 0.6) / count;
-    layerIds.forEach((id, index) => {
-      const cue = down + 0.35 + index * handoff;
-      stage.highlight(cue, id, { duration: 0.25 });
-      if (index < count - 1) stage.unhl(cue + handoff - 0.1, id, { duration: 0.2 });
+    const distance = last - (first - 46);
+    const layerStart = (index: number) => (46 + index * pitch - height / 2) / distance;
+    const highlight = layerIds.map((target, index) => ({
+      target,
+      from: layerStart(index),
+      ...(index < count - 1 ? { to: layerStart(index + 1) } : {}),
+    }));
+    stage.travel(down + 0.1, 'tk', 'p', { duration: up - down - 0.4, highlight });
+    stage.travel(up + 0.1, 'tk', 'p', {
+      duration: schedule.duration - up - 0.9,
+      reverse: true,
+      highlight: highlight.map((part, index) => (index === 0 ? { ...part, from: 0 } : part)),
     });
-    stage.unhl(up, layerIds.at(-1) ?? 'l0');
-    stage.travel(up + 0.1, 'tk', 'p', { duration: schedule.duration - up - 0.9, reverse: true });
-    stage.highlight(schedule.duration - 1.1, 'l0');
   },
 };
