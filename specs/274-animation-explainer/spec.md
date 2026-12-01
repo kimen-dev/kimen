@@ -17,6 +17,9 @@
 - Fade timing is sampled in authored seconds. Independent scene timers and CSS transitions would prevent repeatable seeking and export.
 - Scene entries follow the closed scene spec plus `transition`. A locale on the element or piece applies throughout.
 - A storyboard uses the same scene definition and stage paint as playback, with a figure and caption for each sample.
+- At a cut with no hold, the selected outgoing step stops inside its own interval using the Foundation's one-millisecond step-end convention. Seeking to that stop displays the same frame. Seeking to the cut itself enters the incoming scene. The authored scene endpoints remain the storyboard and fade samples.
+- A loop re-enters the first scene even in a one-scene piece. A cue that a synchronous listener supersedes by changing position or disconnecting does not emit further events for the previous position.
+- An unknown scene type still reports independent errors in the entry fields, object shape and captions. Its descriptor is required to check fields inside the data object and count the authored steps.
 
 ## Derived from
 

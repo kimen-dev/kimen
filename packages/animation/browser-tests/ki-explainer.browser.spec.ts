@@ -2,12 +2,16 @@
 import { afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
+import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser harness.
 import { expectAccessible } from '../../elements/browser-tests/axe.js';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import base from '../../tokens/dist/css/tokens.css?raw';
 import { defineCustomElement, type KiExplainer } from '../dist/components/ki-explainer.js';
-import { caption, changed, marker } from './fixture.js';
+import { defineCustomElement as defineProcess } from '../dist/components/ki-scene-process.js';
+import { narrowTitle, narrowSceneLabel } from '../src/components/ki-explainer/gallery.js';
+import { caption, changed, marker, playbackPaint } from './fixture.js';
 
 const process = {
   type: 'process',
@@ -26,7 +30,7 @@ const piece = {
   scenes: [process, { ...release, transition: 'fade' }],
 };
 const stages = (host: HTMLElement) => [
-  ...(host.shadowRoot?.querySelectorAll('svg[role="img"]') ?? []),
+  ...(host.shadowRoot?.querySelectorAll<SVGSVGElement>('svg[role="img"]') ?? []),
 ];
 
 function create(spec: unknown = piece): InstanceType<typeof KiExplainer> {
@@ -43,13 +47,19 @@ function create(spec: unknown = piece): InstanceType<typeof KiExplainer> {
   return host;
 }
 
-async function mount(host = create()): Promise<InstanceType<typeof KiExplainer>> {
-  document.body.append(host);
+async function mount(
+  host = create(),
+  parent = document.body,
+): Promise<InstanceType<typeof KiExplainer>> {
+  parent.append(host);
   await changed(() => stages(host).length > 0);
   return host;
 }
 
-beforeAll(defineCustomElement);
+beforeAll(() => {
+  defineCustomElement();
+  defineProcess();
+});
 afterEach(() => {
   document.body.replaceChildren();
 });
@@ -77,6 +87,34 @@ it('S1 announces scenes and emits scene-local steps in order before ki-end', asy
   expect(caption(host)).toBe(release.say[2]);
 });
 
+it.each([
+  ['seek', (host: InstanceType<typeof KiExplainer>) => host.seek(0), [process.say[0]]],
+  [
+    'step selection',
+    (host: InstanceType<typeof KiExplainer>) => host.goToStep(1),
+    [process.say[1]],
+  ],
+  ['disconnect', (host: InstanceType<typeof KiExplainer>) => { host.remove(); }, []],
+] as const)(
+  'S1 suppresses superseded narration after a scene listener triggers %s',
+  async (_name, interrupt, expected) => {
+    const host = await mount();
+    const cues: string[] = [];
+    let interrupted = false;
+    host.addEventListener('ki-step', (event) => {
+      cues.push((event as CustomEvent<{ say: string }>).detail.say);
+    });
+    host.addEventListener('ki-scene-change', (event) => {
+      if ((event as CustomEvent<{ index: number }>).detail.index !== 1) return;
+      interrupted = true;
+      void interrupt(host);
+    });
+    await host.seek(6.3);
+    expect(interrupted).toBe(true);
+    expect(cues).toEqual(expected);
+  },
+);
+
 it('S2 paints a cross-fade from the piece time and restores an earlier scene on seek', async () => {
   const host = await mount();
   host.motion = 'full';
@@ -87,6 +125,12 @@ it('S2 paints a cross-fade from the piece time and restores an earlier scene on 
   expect(Number(getComputedStyle(incoming).opacity)).toBeCloseTo(0.5);
   expect(outgoing.getAttribute('aria-hidden')).toBe('true');
   expect(incoming.getAnimations({ subtree: true })).toEqual([]);
+  expect([scenePaintRecords(outgoing)]).toEqual(await playbackPaint(process, [6]));
+  const fade = incoming.style.opacity;
+  incoming.style.opacity = '1';
+  const openingPaint = scenePaintRecords(incoming);
+  incoming.style.opacity = fade;
+  expect([openingPaint]).toEqual(await playbackPaint(release, [0]));
   expect(caption(host)).toBe(release.say[0]);
   await host.seek(0);
   expect(stages(host)).toHaveLength(1);
@@ -97,9 +141,12 @@ it('S3 S4 advances with Space, keeps focus and announces the numbered scene', as
   const tokens = document.createElement('style');
   tokens.textContent = base;
   document.body.append(tokens);
+  const main = document.createElement('main');
+  document.body.append(main);
   const host = create();
+  host.motion = 'full';
   host.sceneLabel = 'Chapter {scene} of {total}';
-  await mount(host);
+  await mount(host, main);
   await host.seek(4.3);
   const next = [...(host.shadowRoot?.querySelectorAll('button') ?? [])].find(
     (button) => button.textContent === 'Next step',
@@ -122,7 +169,11 @@ it('S3 S4 advances with Space, keeps focus and announces the numbered scene', as
   expect(host.shadowRoot?.querySelector('[part="caption"][aria-live="polite"]')?.textContent).toBe(
     release.say[0],
   );
-  await expectAccessible(host);
+  expect(timeline.valueAsNumber).toBeCloseTo(8.699, 3);
+  expect(stages(host).map((svg) => scenePaintRecords(svg))).toEqual(
+    await playbackPaint(release, [2.199]),
+  );
+  await expectAccessible(main);
 });
 
 it('S6 inherits scene surface paint and respects the scene part API', async () => {
@@ -143,9 +194,34 @@ it('S7 clears a valid playback view when one scene of its replacement is invalid
     ...piece,
     scenes: [process, { ...release, say: ['Only one line'] }],
   });
-  await expect.element(page.getByRole('alert')).toHaveTextContent('scenes[1].say needs 3 lines');
+  const alert = page.getByRole('alert');
+  await expect.element(alert).toBeVisible();
+  await expect
+    .element(alert.getByText('scenes[1].say needs 3 lines, one per step (got 1)', { exact: true }))
+    .toBeVisible();
   expect(stages(host)).toHaveLength(0);
   expect(host.shadowRoot?.querySelector('[part="controls"]')).toBeNull();
+});
+
+it('S7 clears every storyboard frame and exposes all errors for an unknown scene', async () => {
+  const host = create();
+  host.motion = 'storyboard';
+  await mount(host);
+  host.spec = JSON.stringify({
+    ...piece,
+    scenes: [process, { type: 'unknown', data: 7, say: [null], color: 'blue' }],
+  });
+  const alert = page.getByRole('alert');
+  await expect.element(alert).toBeVisible();
+  for (const error of [
+    'scenes[1].type must name a supported scene type',
+    'scenes[1].color is not a scene field',
+    'scenes[1].data must be an object',
+    'scenes[1].say[0] must be a sentence',
+  ]) {
+    await expect.element(alert.getByText(error, { exact: true })).toBeVisible();
+  }
+  expect(host.shadowRoot?.querySelector('figure, svg, button, input')).toBeNull();
 });
 
 it('S8 shows the incoming step end alone when auto follows reduced motion', async () => {
@@ -179,10 +255,88 @@ it('S5 groups explainer storyboard frames in scene order with localized image la
     [...(host.shadowRoot?.querySelectorAll('figcaption') ?? [])].map((node) => node.textContent),
   ).toEqual([...process.say, ...release.say]);
   expect(host.shadowRoot?.querySelector('button, input')).toBeNull();
+  const times = [2.199, 4.199, 6];
+  expect(stages(host).map((svg) => scenePaintRecords(svg))).toEqual([
+    ...(await playbackPaint(process, times)),
+    ...(await playbackPaint(release, times)),
+  ]);
   const before = stages(host).map((svg) => svg.innerHTML);
   await host.play();
   await host.seek(8);
   expect(stages(host).map((svg) => svg.innerHTML)).toEqual(before);
+});
+
+it.each([1, 2])(
+  'S9 emits a scene entry before the first cue when %i scenes loop',
+  async (count) => {
+    const host = create({ ...piece, scenes: [process, release].slice(0, count) });
+    host.loop = true;
+    await mount(host);
+    await host.seek(6.1 * count - 0.2);
+    const events: unknown[] = [];
+    host.addEventListener('ki-end', () => events.push('end'));
+    host.addEventListener('ki-scene-change', (event) => {
+      events.push((event as CustomEvent<unknown>).detail);
+    });
+    host.addEventListener('ki-step', (event) => {
+      events.push((event as CustomEvent<unknown>).detail);
+      if (events.includes('end')) void host.pause();
+    });
+    await host.play();
+    await changed(() => events.at(-1) !== 'end' && events.length >= 2);
+    expect(events).toEqual([
+      'end',
+      { index: 0, type: 'process' },
+      { index: 0, say: process.say[0] },
+    ]);
+  },
+);
+
+it('S12 paints the selected zero-hold closing step identically when seeking to its stop time', async () => {
+  const host = create({ ...piece, scenes: [process, release] });
+  host.motion = 'full';
+  host.style.setProperty('--ki-scene-hold', '0');
+  await mount(host);
+  await host.goToStep(2);
+  await changed(() => host.shadowRoot?.querySelector('button')?.textContent === 'Play');
+  const time = host.shadowRoot?.querySelector('input')?.valueAsNumber;
+  if (time === undefined) throw new Error('Missing playback timeline');
+  expect(time).toBeCloseTo(5.999, 3);
+  expect(caption(host)).toBe(process.say[2]);
+  const closingPaint = stages(host).map((svg) => scenePaintRecords(svg));
+  expect(closingPaint).toEqual(await playbackPaint(process, [time]));
+  await host.seek(time);
+  expect(caption(host)).toBe(process.say[2]);
+  expect(stages(host).map((svg) => scenePaintRecords(svg))).toEqual(closingPaint);
+  await host.seek(6);
+  expect(caption(host)).toBe(release.say[0]);
+  expect(stages(host).map((svg) => scenePaintRecords(svg))).toEqual(
+    await playbackPaint(release, [0]),
+  );
+});
+
+it('S4 wraps long unbroken title and status text in a narrow RTL explainer', async () => {
+  const column = document.createElement('div');
+  column.dir = 'rtl';
+  column.style.inlineSize = '240px';
+  document.body.append(column);
+  const host = create({ ...piece, title: narrowTitle });
+  host.controls = false;
+  host.sceneLabel = narrowSceneLabel;
+  await mount(host, column);
+  const header = host.shadowRoot?.querySelector('header');
+  const bounds = column.getBoundingClientRect();
+  expect(header?.children).toHaveLength(2);
+  for (const child of header?.children ?? []) {
+    const text = document.createRange();
+    text.selectNodeContents(child);
+    const lines = [...text.getClientRects()];
+    expect(lines.length).toBeGreaterThan(1);
+    for (const line of lines) {
+      expect(line.left).toBeGreaterThanOrEqual(bounds.left - 1);
+      expect(line.right).toBeLessThanOrEqual(bounds.right + 1);
+    }
+  }
 });
 
 it('S4 lets an explicit locale override the piece locale even when it matches the inherited language', async () => {

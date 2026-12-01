@@ -171,6 +171,11 @@
   margin-block-end: var(--ki-layout-spacing-md);
 }
 
+.piece-header > * {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
 .storyboard-frame {
   margin-inline: 0;
   margin-block: var(--ki-layout-spacing-md);
