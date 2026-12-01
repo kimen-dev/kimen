@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import { animationDeliveryBudget } from '../../packages/animation/scripts/scene-budgets.mjs';
@@ -71,4 +72,12 @@ test('missing and non-integer inventory allowances fail enforcement', () => {
       ),
     /ki-scene-catalog.*loader/,
   );
+});
+
+test('the compiled player shares one copy of the scene stylesheet across its tags', () => {
+  const player = readFileSync(
+    new URL('../../packages/animation/dist/components/scene-player.js', import.meta.url),
+    'utf8',
+  );
+  assert.equal(player.match(/--ki-scene-font-body/gu)?.length, 1);
 });

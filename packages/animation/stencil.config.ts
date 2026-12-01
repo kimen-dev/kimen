@@ -1,3 +1,5 @@
+import { dirname, resolve } from 'node:path';
+
 import type { Config } from '@stencil/core';
 
 export const config: Config = {
@@ -7,6 +9,19 @@ export const config: Config = {
     before: [
       {
         name: 'animation-delivery-chunks',
+        resolveId(source: string, importer?: string) {
+          const [path, query] = source.split('?');
+          if (path !== '../../player/scene.css' || !query || !importer) return null;
+          const style = new URLSearchParams(query);
+          if (
+            style.get('encapsulation') !== 'shadow' ||
+            !style.get('tag')?.startsWith('ki-scene-') ||
+            style.has('mode')
+          )
+            return null;
+          // Native shadow styles need no tag-specific scoping. Resolve their one shared module.
+          return resolve(dirname(importer), path);
+        },
         outputOptions(options: { hoistTransitiveImports?: boolean; entryFileNames?: string }) {
           if (options.hoistTransitiveImports !== false || options.entryFileNames !== '[name].js')
             return null;
