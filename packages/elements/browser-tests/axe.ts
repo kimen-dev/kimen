@@ -229,7 +229,12 @@ function isNamedArtifactPreview(frame: HTMLElement | undefined): boolean {
   );
 }
 
-function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
+type VerifyIncomplete = (key: string, element: Element | undefined) => boolean;
+
+function detailsOf(
+  results: axe.AxeResults,
+  verifyIncomplete?: VerifyIncomplete,
+): IncompleteDetail[] {
   return results.incomplete.flatMap((finding) =>
     finding.nodes.flatMap((node) =>
       [...node.any, ...node.all, ...node.none].map((check) => {
@@ -248,7 +253,11 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
             hasVerifiedSvgTextContrast(node.element)) ||
           (key === 'color-contrast/nonBmp' && hasVerifiedKeycapContrast(node.element)) ||
           (key === 'frame-tested/unspecified' && isNamedArtifactPreview(node.element));
-        return { key, target: String(node.target), allowed: verified || key in UNDECIDABLE };
+        return {
+          key,
+          target: String(node.target),
+          allowed: verified || key in UNDECIDABLE || verifyIncomplete?.(key, node.element) === true,
+        };
       }),
     ),
   );
@@ -375,7 +384,7 @@ export function userAgentControls(root: ParentNode): Element[] {
 
 export async function expectAccessible(
   context: Parameters<typeof axe.run>[0] = document.body,
-  options: { keepPointer?: boolean } = {},
+  options: { keepPointer?: boolean; verifyIncomplete?: VerifyIncomplete } = {},
 ): Promise<void> {
   if (options.keepPointer !== true) {
     await parkPointer();
@@ -384,7 +393,9 @@ export async function expectAccessible(
   const results = await axe.run(context, { elementRef: true });
   expect(results.violations).toEqual([]);
 
-  const untriaged = detailsOf(results).filter((detail) => !detail.allowed);
+  const untriaged = detailsOf(results, options.verifyIncomplete).filter(
+    (detail) => !detail.allowed,
+  );
   expect(
     untriaged,
     `Unverified axe findings: ${untriaged

@@ -9,6 +9,7 @@ import base from '../../tokens/dist/css/tokens.css?raw';
 import material3 from '../../tokens/dist/css/tokens.material3.css?raw';
 
 import { sceneSchedule, type SceneDescriptor } from '../src/contracts/scene-definition.js';
+import { paintOpacity, verifySceneSvgText } from './code-ai-paint.js';
 import { caption, changed } from './fixture.js';
 
 export interface SceneInput {
@@ -70,18 +71,6 @@ export function part(scene: SceneElement, name: string): SVGElement {
   const node = stage(scene).querySelector<SVGElement>(`[part="${name}"]`);
   if (!node) throw new Error(`Missing part ${name}`);
   return node;
-}
-
-export function paintOpacity(node: Element, boundary: Element): number {
-  let opacity = 1;
-  for (
-    let current: Element | null = node;
-    current && current !== boundary;
-    current = current.parentElement
-  ) {
-    opacity *= Number(getComputedStyle(current).opacity);
-  }
-  return opacity;
 }
 
 export function inside(inner: DOMRect, outer: DOMRect): void {
@@ -260,7 +249,7 @@ export function runCodeAiSceneTests<Data>(config: SceneCase<Data>): void {
       ).toBe(example.say[index]);
     }
     // A native landmark keeps the scene in axe's composed-tree context.
-    await expectAccessible(main);
+    await expectAccessible(main, { verifyIncomplete: verifySceneSvgText(stage(scene)) });
   });
 
   it(titles[4], async () => {
