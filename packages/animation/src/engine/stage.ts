@@ -367,35 +367,68 @@ export class Stage<Data = unknown> {
         : 1;
     const rows = this.#text(group, { ...options, size: options.size * fitScale });
     const spans = new Map<number, SVGTSpanElement[]>();
+    const reveal: SVGTSpanElement[][] = [];
     const words = options.words
       ? Array.from(
           new Intl.Segmenter(this.#options.locale, { granularity: 'word' }).segment(options.text),
         ).filter(({ isWordLike }) => isWordLike)
       : [];
+    const units =
+      options.words && words.length === 0
+        ? Array.from(
+            new Intl.Segmenter(this.#options.locale, { granularity: 'grapheme' }).segment(
+              options.text,
+            ),
+          ).filter(({ segment }) => segment.trim())
+        : words;
     if (options.words) {
       let offset = 0;
       for (const row of rows) {
         const rendered = row.textContent || '';
-        const visible = rendered.endsWith('…') ? rendered.slice(0, -1) : rendered;
+        const visible =
+          rendered.endsWith('…') && !options.text.startsWith(rendered, offset)
+            ? rendered.slice(0, -1)
+            : rendered;
         const start = options.text.indexOf(visible, offset);
-        if (start < 0 || !visible) continue;
+        if (start < 0 || units.length === 0) continue;
         const end = start + visible.length;
         offset = end;
         row.textContent = '';
         let cursor = start;
-        words.forEach(({ index, segment }, word) => {
+        let previous = 0;
+        const addSpan = (value: string, unit: number) => {
+          const span = this.#node(row, 'tspan');
+          span.textContent = value;
+          (reveal[unit] ??= []).push(span);
+          return span;
+        };
+        const addGap = (gap: string, next: number) => {
+          let unit = previous;
+          for (const fragment of gap.split(/(\s+)/u)) {
+            if (!fragment) continue;
+            if (fragment.trim()) addSpan(fragment, unit);
+            else {
+              row.append(fragment);
+              unit = next;
+            }
+          }
+        };
+        units.forEach(({ index, segment }, unit) => {
           const left = Math.max(start, index);
           const right = Math.min(end, index + segment.length);
           if (left >= right) return;
-          row.append(options.text.slice(cursor, left));
-          const span = this.#node(row, 'tspan');
-          span.textContent = options.text.slice(left, right);
-          const fragments = spans.get(word) ?? [];
-          fragments.push(span);
-          spans.set(word, fragments);
+          if (cursor === start) previous = unit;
+          addGap(options.text.slice(cursor, left), unit);
+          const span = addSpan(options.text.slice(left, right), unit);
+          if (words.length > 0) {
+            const fragments = spans.get(unit) ?? [];
+            fragments.push(span);
+            spans.set(unit, fragments);
+          }
           cursor = right;
+          previous = unit;
         });
-        row.append(options.text.slice(cursor, end) + rendered.slice(visible.length));
+        addGap(options.text.slice(cursor, end) + rendered.slice(visible.length), previous);
       }
       this.#words.set(options.id, spans);
     }
@@ -404,10 +437,13 @@ export class Stage<Data = unknown> {
       options,
       (frame) => {
         for (const row of rows) row.style.fill = tonePaint(options.ink ?? 'ink', 'text', frame);
+        reveal.forEach((fragments, index) => {
+          const opacity = String(Math.max(0, Math.min(1, frame.words - index)));
+          for (const span of fragments) span.setAttribute('opacity', opacity);
+        });
         spans.forEach((fragments, index) => {
           const emphasis = frame.wordEmphasis?.[index] ?? 0;
           for (const span of fragments) {
-            span.setAttribute('opacity', String(Math.max(0, Math.min(1, frame.words - index))));
             if (emphasis > 0)
               span.setAttribute('fill', paintMix(options.ink ?? 'ink', 'accent-text', emphasis));
             else span.removeAttribute('fill');
@@ -415,7 +451,7 @@ export class Stage<Data = unknown> {
         });
       },
       [options.x, options.y],
-      { words: words.length },
+      { words: units.length },
       'text',
     );
   }
@@ -591,8 +627,8 @@ export class Stage<Data = unknown> {
           if (value === undefined) rect.removeAttribute(key);
           else rect.setAttribute(key, String(value));
         }
-        if (options.tokenRadius && frame.attributes['rx'])
-          rect.style.rx = `calc(var(--ki-scene-radius-mark, var(--ki-radius-xs)) * ${String(frame.attributes['rx'] / 4)})`;
+        if (options.tokenRadius)
+          rect.style.rx = `calc(var(--ki-scene-radius-mark, var(--ki-radius-xs)) * ${String((frame.attributes['rx'] ?? 0) / 4)})`;
         rect.style.fill = tonePaint(options.fill ?? 'mark', options.emphasis ?? 'strong', frame);
       },
       [x + width / 2, y + height / 2],

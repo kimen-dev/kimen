@@ -98,3 +98,108 @@ it('preserves a mark’s authored role and lets the active accent take it over',
   stage.render(2);
   expect(svg.part('track').style['fill']).toBe('var(--_scene-accent)');
 });
+
+it('samples tokenized corners independently of forward and backward seeks', () => {
+  const definition = {
+    schedule,
+    build(stage: ReturnType<typeof sampleStage>['stage']) {
+      stage.rect({ id: 'box', x: 0, y: 0, width: 40, height: 20, radius: 8, tokenRadius: true });
+      stage.morph(0, 'box', { rx: 0 }, { duration: 1 });
+    },
+  };
+  const direct = sampleStage(definition, null);
+  const sequential = sampleStage(definition, null);
+  direct.stage.render(1);
+  sequential.stage.render(0);
+  expect(sequential.svg.part('box').style['rx']).toContain('* 2');
+  sequential.stage.render(1);
+  expect(sequential.svg.part('box').getAttribute('rx')).toBe('0');
+  expect(sequential.svg.part('box').style['rx']).toBe(direct.svg.part('box').style['rx']);
+  sequential.stage.render(0.5);
+  expect(sequential.svg.part('box').style['rx']).toContain('* 1');
+  sequential.stage.render(1);
+  expect(sequential.svg.part('box').style['rx']).toBe(direct.svg.part('box').style['rx']);
+});
+
+it('reveals punctuation with adjacent words and keeps lexical emphasis separate', () => {
+  const { svg, stage } = sampleStage(
+    {
+      schedule,
+      build(stage) {
+        stage.text({
+          id: 'line',
+          x: 320,
+          y: 100,
+          width: 280,
+          size: 20,
+          text: '“How it works!”',
+          words: true,
+        });
+        stage.write(0, 'line', { duration: 1.5 });
+        stage.highlightWord(0, 'line', 0);
+      },
+    },
+    null,
+  );
+  const line = svg
+    .part('line')
+    .descendants()
+    .find((node) => node.localName === 'text');
+  const paint = () =>
+    line?.children.map((node) => [node.textContent, node.getAttribute('opacity')]);
+  stage.render(0);
+  expect(line?.textContent.trim()).toBe('');
+  expect(paint()).toEqual([
+    ['“', '0'],
+    ['How', '0'],
+    ['it', '0'],
+    ['works', '0'],
+    ['!”', '0'],
+  ]);
+  stage.render(0.5);
+  expect(paint()).toEqual([
+    ['“', '1'],
+    ['How', '1'],
+    ['it', '0'],
+    ['works', '0'],
+    ['!”', '0'],
+  ]);
+  expect(line?.children[0]?.getAttribute('fill')).toBeNull();
+  expect(line?.children[1]?.getAttribute('fill')).toContain('accent-text');
+  stage.render(1.5);
+  expect(paint()?.at(-1)).toEqual(['!”', '1']);
+});
+
+it('reveals a wordless line one grapheme at a time', () => {
+  const { svg, stage } = sampleStage(
+    {
+      schedule,
+      build(stage) {
+        stage.text({
+          id: 'emoji',
+          x: 320,
+          y: 100,
+          width: 200,
+          size: 20,
+          text: '👩‍🚀✨',
+          words: true,
+        });
+        stage.write(0, 'emoji', { duration: 1 });
+      },
+    },
+    null,
+  );
+  const line = svg
+    .part('emoji')
+    .descendants()
+    .find((node) => node.localName === 'text');
+  stage.render(0.5);
+  expect(line?.textContent).toBe('');
+  expect(line?.children.map((node) => [node.textContent, node.getAttribute('opacity')])).toEqual([
+    ['👩‍🚀', '1'],
+    ['✨', '0'],
+  ]);
+  expect(stage.wordBounds('emoji', 0)).toBeUndefined();
+  stage.render(1);
+  expect(line?.children.at(-1)?.getAttribute('opacity')).toBe('1');
+});
