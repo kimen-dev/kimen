@@ -79,3 +79,25 @@ it('fits a body-font box note independently of a mono label', () => {
   expect(rows.map((row) => row.textContent)).toEqual(['Label', 'Detail']);
   expect(rows[1]?.style['fontFamily']).toBeUndefined();
 });
+
+it('uses the same whitespace policy for an inline fragment’s measurement and paint', () => {
+  const measureText = vi.fn(
+    (text: string, size: number, _weight: number, _family?: string, preserveSpace?: boolean) => ({
+      width: (preserveSpace ? text.length : text.trim().length) * size,
+      lineHeight: size,
+    }),
+  );
+  const { stage, part } = paintPrimitives(
+    (writer) => {
+      expect(writer.direction).toBe('rtl');
+      const style = { family: 'display', size: 10, width: 100, preserveSpace: true } as const;
+      expect(writer.textWidth(' a  ', style)).toBe(40);
+      writer.text({ ...style, id: 'fragment', x: 60, y: 80, text: ' a  ' });
+    },
+    { direction: 'rtl', measureText },
+  );
+  stage.render(0);
+  expect(part('fragment').children[0]?.style['whiteSpace']).toBe('pre');
+  expect(part('fragment').children[0]?.textContent).toBe(' a  ');
+  expect(measureText).toHaveBeenCalledWith(' a  ', 10, 600, 'display', true);
+});

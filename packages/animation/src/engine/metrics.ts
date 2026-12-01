@@ -10,6 +10,7 @@ export type MeasureText = (
   size: number,
   weight: number,
   family?: 'mono' | 'display',
+  preserveSpace?: boolean,
 ) => TextMetrics;
 
 /** CSS value used for measurement and paint of the same text role. */

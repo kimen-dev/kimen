@@ -86,6 +86,8 @@ export interface TextOptions extends PositionOptions {
   weight?: number;
   lines?: number;
   words?: boolean;
+  /** Preserve authored whitespace in both the measured and painted text. */
+  preserveSpace?: boolean;
   ink?: 'ink' | 'ink-muted' | 'ink-subtle' | 'on-ink' | 'accent-text';
   anchor?: 'start' | 'middle' | 'end';
   family?: 'mono' | 'display';
@@ -248,10 +250,15 @@ export class Stage<Data = unknown> {
     );
   }
 
+  /** The resolved direction of the scene's text. */
+  get direction(): 'ltr' | 'rtl' {
+    return this.#options.direction ?? 'ltr';
+  }
+
   /** Measure the fitted first line, for positioning adjacent text fragments. */
   textWidth(
     text: string,
-    options: Pick<TextOptions, 'width' | 'size' | 'weight' | 'family'>,
+    options: Pick<TextOptions, 'width' | 'size' | 'weight' | 'family' | 'preserveSpace'>,
   ): number {
     const measure = this.#measure(options);
     const [line] = fitText(
@@ -1253,7 +1260,7 @@ export class Stage<Data = unknown> {
     if (lines.join(' ') !== options.text) this.#node(parent, 'title').textContent = options.text;
     return lines.map((line, index) => {
       const offset = (index - (endAtBaseline ? lines.length - 1 : 0)) * lineHeight;
-      const direction = this.#options.direction ?? 'ltr';
+      const direction = this.direction;
       const anchor = options.anchor ?? 'middle';
       const element = this.#node(parent, 'text', {
         x: options.x,
@@ -1269,16 +1276,20 @@ export class Stage<Data = unknown> {
         'font-weight': weight,
       });
       element.style.fill = `var(--_scene-${options.ink ?? 'ink'})`;
+      if (options.preserveSpace) element.style.whiteSpace = 'pre';
       if (options.family) element.style.fontFamily = textFamily(options.family);
       element.textContent = line;
       return element;
     });
   }
 
-  #measure(options: Pick<TextOptions, 'size' | 'weight' | 'family'>) {
+  #measure(options: Pick<TextOptions, 'size' | 'weight' | 'family' | 'preserveSpace'>) {
     const size = options.size * this.#options.fontScale;
     const weight = options.weight ?? this.#options.labelWeight ?? 600;
-    return (value: string) => this.#options.measureText(value, size, weight, options.family);
+    return (value: string) =>
+      options.preserveSpace
+        ? this.#options.measureText(value, size, weight, options.family, true)
+        : this.#options.measureText(value, size, weight, options.family);
   }
 
   #node<Tag extends keyof SVGElementTagNameMap>(
