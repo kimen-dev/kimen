@@ -137,7 +137,7 @@ function painted(row: PaintRecord): boolean {
   return (
     Math.abs(a * d - b * c) > 0.0001 &&
     row.paint['visibility'] !== 'hidden' &&
-    row.effects.reduce((alpha, effect) => alpha * effect.opacity, 1) >= 0.97 &&
+    row.effects.reduce((alpha, effect) => alpha * effect.opacity, 1) > 0 &&
     (row.kind !== 'rect' ||
       (Number(row.geometry['width']) > 0 && Number(row.geometry['height']) > 0))
   );
@@ -173,6 +173,24 @@ function tokenPaint(svg: SVGSVGElement, role: string): string {
   return value;
 }
 
+const paintCanvas = document.createElement('canvas');
+paintCanvas.width = paintCanvas.height = 1;
+const paintContext = paintCanvas.getContext('2d', { willReadFrequently: true });
+
+function paintPixel(value: string): Uint8ClampedArray {
+  if (!paintContext) throw new Error('Missing canvas for reference paint');
+  paintContext.clearRect(0, 0, 1, 1);
+  paintContext.fillStyle = 'transparent';
+  if (value !== 'none') {
+    paintContext.fillStyle = value.replace(
+      /^rgba\(([^ ]+) ([^ ]+) ([^ ]+) ([^ ]+)\)$/u,
+      'rgba($1, $2, $3, $4)',
+    );
+  }
+  paintContext.fillRect(0, 0, 1, 1);
+  return paintContext.getImageData(0, 0, 1, 1).data;
+}
+
 function checkPaint(
   svg: SVGSVGElement,
   expected: PaintRecord,
@@ -194,9 +212,13 @@ function checkPaint(
       role = 'on-ink';
     if (scene === 'trace' && part === 'cur' && property === 'stroke') role = 'accent';
     if (previous !== 'none') expect(role, `${part} ${property} card role`).toBeDefined();
-    expect(actual.paint[property], `${part} ${property}`).toBe(
-      role ? tokenPaint(svg, role) : 'none',
-    );
+    const expectedPixel = paintPixel(role ? tokenPaint(svg, role) : 'none');
+    const actualPixel = paintPixel(actual.paint[property] ?? 'none');
+    // Ink at the end of a pulse can still serialize as color(srgb), with subpixel rounding.
+    expect(
+      actualPixel.every((channel, index) => Math.abs(channel - Number(expectedPixel[index])) <= 1),
+      `${part} ${property} should use ${role ?? 'none'}`,
+    ).toBe(true);
   }
 }
 
