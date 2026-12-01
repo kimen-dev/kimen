@@ -27,14 +27,17 @@ export function animationDeliveryBudget(scenes, scope, base, packageName) {
   return limits;
 }
 
-/** Release build and verification read the same source allowances as the size gate. */
-export function animationTarballBudget(packageName, base) {
-  if (!packageNames.has(packageName)) return base;
-  const scenes = readdirSync(source, { withFileTypes: true })
+export function readAnimationScenes() {
+  return readdirSync(source, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && sceneTag.test(entry.name))
     .map(({ name: tag }) => ({
       tag,
       metadata: JSON.parse(readFileSync(join(source, tag, 'component.json'), 'utf8')),
     }));
-  return animationDeliveryBudget(scenes, 'tarballs', base, packageName);
+}
+
+/** Release build and verification read the same source allowances as the size gate. */
+export function animationTarballBudget(packageName, base) {
+  if (!packageNames.has(packageName)) return base;
+  return animationDeliveryBudget(readAnimationScenes(), 'tarballs', base, packageName);
 }

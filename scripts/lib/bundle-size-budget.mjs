@@ -1,6 +1,7 @@
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { readAnimationScenes } from '../../packages/animation/scripts/scene-budgets.mjs';
 import { readComponentMetadataByTag } from '../../packages/elements/scripts/component-metadata.mjs';
 
 // The pre-discovery ceilings include the headroom already granted to shared
@@ -363,11 +364,12 @@ const ANIMATION_FULL_SHEET_DELTAS = {
 };
 
 // Spec 275 adds the scene catalog, Stage renderer and glyph metrics to stdio.
+// Process is included here. New opted-in scenes record their measured increments.
 const ANIMATION_STORYBOARD_SHARED_DELTAS = {
-  mcpServer: { raw: 105_500, gzip: 19_000, brotli: 16_000 },
+  mcpServer: { raw: 108_600, gzip: 20_100, brotli: 17_000 },
 };
 
-export function deriveBundleSizeBudgets(components) {
+export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
     mcpAppsData: { ...BASE_BUDGETS.mcpAppsData },
@@ -419,6 +421,18 @@ export function deriveBundleSizeBudgets(components) {
       }
     }
   }
+  for (const { tag, metadata } of scenes) {
+    const allowance = metadata.sizeBudget?.inventory?.mcpServer;
+    if (!metadata.catalog || allowance === undefined) continue;
+    for (const metric of Object.keys(limits.mcpServer)) {
+      const bytes = allowance[metric];
+      if (!Number.isSafeInteger(bytes) || bytes < 0)
+        throw new Error(`${tag} needs a nonnegative MCP server allowance for ${metric}`);
+      limits.mcpServer[metric] += bytes;
+      if (!Number.isSafeInteger(limits.mcpServer[metric]))
+        throw new Error(`Bundle size limit overflow for mcpServer.${metric} after ${tag}`);
+    }
+  }
   return limits;
 }
 
@@ -428,7 +442,10 @@ export function readBundleSizeBudgets() {
     new URL('../../packages/elements/src/components/', import.meta.url),
   );
   const components = readComponentMetadataByTag(componentsRoot);
-  return deriveBundleSizeBudgets(Array.from(components, ([tag, metadata]) => ({ tag, metadata })));
+  return deriveBundleSizeBudgets(
+    Array.from(components, ([tag, metadata]) => ({ tag, metadata })),
+    readAnimationScenes(),
+  );
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

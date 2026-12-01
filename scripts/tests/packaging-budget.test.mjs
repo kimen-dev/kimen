@@ -144,7 +144,7 @@ test('S4: a component with no size allowance leaves every shipped limit unchange
     mcpApps: { raw: 553_584, gzip: 111_503, brotli: 83_478 },
     mcpAppsData: { raw: 201_948, gzip: 58_496, brotli: 50_487 },
     mcpAppsForm: { raw: 335_623, gzip: 78_276, brotli: 64_699 },
-    mcpServer: { raw: 2_024_030, gzip: 416_892, brotli: 377_491 },
+    mcpServer: { raw: 2_027_130, gzip: 417_992, brotli: 378_491 },
     genuiHost: { raw: 193_752, gzip: 48_723, brotli: 42_028 },
     tokenStylesheets: { onmars: 12_264, material3: 5_354, base: 228 },
     tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },
@@ -180,12 +180,34 @@ test('S4: each metric receives only its explicitly declared marginal byte allowa
     mcpApps: { raw: 555_784, gzip: 111_683, brotli: 83_643 },
     mcpAppsData: { raw: 202_298, gzip: 58_496, brotli: 50_487 },
     mcpAppsForm: { raw: 336_323, gzip: 78_276, brotli: 64_699 },
-    mcpServer: { raw: 2_025_330, gzip: 417_082, brotli: 377_666 },
+    mcpServer: { raw: 2_028_430, gzip: 418_182, brotli: 378_666 },
     genuiHost: { raw: 193_833, gzip: 48_723, brotli: 42_028 },
     tokenStylesheets: { onmars: 12_434, material3: 5_404, base: 286 },
     tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },
     pages: { button: 19_361, tenComponents: 48_151 },
     fullSheetPages: { button: 31_188, tenComponents: 56_375 },
+  });
+});
+
+test('MCP budgets include the reviewed marginal bytes of opted-in Animation scenes', () => {
+  const allowance = { raw: 1600, gzip: 240, brotli: 200 };
+  const optedIn = {
+    tag: 'ki-scene-aggregate',
+    metadata: { catalog: true, sizeBudget: { inventory: { mcpServer: allowance } } },
+  };
+  const privateScene = {
+    ...optedIn,
+    tag: 'ki-scene-custom',
+    metadata: { ...optedIn.metadata, catalog: false },
+  };
+  const base = deriveBundleSizeBudgets([]);
+  assert.deepEqual(deriveBundleSizeBudgets([], [optedIn, privateScene]), {
+    ...base,
+    mcpServer: {
+      raw: base.mcpServer.raw + allowance.raw,
+      gzip: base.mcpServer.gzip + allowance.gzip,
+      brotli: base.mcpServer.brotli + allowance.brotli,
+    },
   });
 });
 
