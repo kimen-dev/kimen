@@ -37,23 +37,29 @@ mechanismContract({
 it('S9 runs the particles down the highlighted shafts between the boxes', async () => {
   paintStyles(base);
   const scene = await mountMechanism(example, { motion: 'full' });
-  await scene.seek(3.2);
   const svg = stageOf(scene);
-  const request = svg.querySelector<SVGPathElement>('[part="rq"]');
-  expect(request).toBeTruthy();
-  const length = request?.getTotalLength() ?? 0;
-  const shaft = svg.querySelector<SVGPathElement>('[part="eg2"]');
-  const start = shaft?.getPointAtLength(0);
-  const end = shaft?.getPointAtLength(shaft.getTotalLength());
-  expect(start).toBeTruthy();
-  expect(end).toBeTruthy();
-  let witnessed = 0;
-  for (let distance = 0; distance < length; distance += 1) {
-    const point = request?.getPointAtLength(distance);
-    if (!point || !start || !end || point.x <= start.x + 1 || point.x >= end.x - 1) continue;
-    const expectedY = start.y + ((end.y - start.y) * (point.x - start.x)) / (end.x - start.x);
-    expect(point.y).toBeCloseTo(expectedY, 2);
-    witnessed++;
+  const shafts = ['eg2', 'e3'].map((part) => {
+    const shaft = svg.querySelector<SVGPathElement>(`[part="${part}"]`);
+    if (!shaft) throw new Error(`Missing route shaft ${part}`);
+    return {
+      part,
+      start: shaft.getPointAtLength(0),
+      end: shaft.getPointAtLength(shaft.getTotalLength()),
+    };
+  });
+  const witnessed = new Set<string>();
+  for (let frame = 0; frame < 14; frame++) {
+    await scene.seek(2.8 + frame * 0.15);
+    for (const particle of svg.querySelectorAll<SVGGElement>('g[part^="stream-"]')) {
+      if (Number(getComputedStyle(particle).opacity) < 0.1) continue;
+      const { e: x, f: y } = particle.transform.baseVal.getItem(0).matrix;
+      for (const { part, start, end } of shafts) {
+        if (x <= start.x + 1 || x >= end.x - 1) continue;
+        const expectedY = start.y + ((end.y - start.y) * (x - start.x)) / (end.x - start.x);
+        expect(y, part).toBeCloseTo(expectedY, 2);
+        witnessed.add(part);
+      }
+    }
   }
-  expect(witnessed).toBeGreaterThan(10);
+  expect(witnessed).toEqual(new Set(['eg2', 'e3']));
 });

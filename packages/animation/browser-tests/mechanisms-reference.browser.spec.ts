@@ -198,6 +198,13 @@ for (const [file, input] of Object.entries(inputs)) {
               expect(vertices(painted), description).toEqual(vertices(original));
               expect(painted.paint['fill'], description).toBe('none');
               expect(painted.paint['stroke'], description).not.toBe('none');
+              expect(painted.paint['stroke-opacity'], description).toBe(
+                original.paint['stroke-opacity'],
+              );
+              expect(
+                Number.parseFloat(painted.paint['stroke-width'] ?? ''),
+                description,
+              ).toBeCloseTo(Number.parseFloat(original.paint['stroke-width'] ?? ''), 2);
               expect(painted.paint['stroke-linecap'], description).toBe(
                 original.paint['stroke-linecap'],
               );

@@ -102,9 +102,14 @@ function heldPaint(svg: SVGSVGElement) {
     if (/^tr[12]$/u.test(part.getAttribute('part') ?? '')) continue;
     const alpha = Number(getComputedStyle(part).opacity);
     if (alpha < 0.99 || Number.parseFloat(style.strokeDashoffset) === 1) continue;
-    const paint = style.fill === 'none' ? style.stroke : style.fill;
-    if (paint === 'none') continue;
-    expect(ratio(paint, backing, alpha), part.getAttribute('part') ?? '').toBeGreaterThanOrEqual(3);
+    const filled = style.fill !== 'none';
+    const paint = filled ? style.fill : style.stroke;
+    const paintOpacity = Number(filled ? style.fillOpacity : style.strokeOpacity) * alpha;
+    if (paint === 'none' || paintOpacity === 0) continue;
+    expect(
+      ratio(paint, backing, paintOpacity),
+      part.getAttribute('part') ?? '',
+    ).toBeGreaterThanOrEqual(3);
   }
 }
 
