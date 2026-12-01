@@ -484,7 +484,7 @@ export class KiWorkflow {
   private layout() {
     if (!this.viewport?.clientWidth || !this.world || this.listView) return;
     const rect = this.world.getBoundingClientRect();
-    const transform = { x: rect.x, y: rect.y, scale: this.view.scale };
+    const transform = { x: rect.x, y: rect.y, scale: this.renderedView.scale };
     const inputs = new Map<string, Point>();
     const outputs = new Map<string, Point>();
     for (const step of this.steps()) {
