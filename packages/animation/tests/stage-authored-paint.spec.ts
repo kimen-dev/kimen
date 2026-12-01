@@ -52,3 +52,30 @@ it('paints muted panels, marked requests and legible travelling labels', () => {
   expect(part('value').children[1]?.textContent).toBe('42');
   expect(part('value').getAttribute('transform')).toBe('translate(30 50)');
 });
+
+it('fits a body-font box note independently of a mono label', () => {
+  const { stage, part } = paintPrimitives(
+    (writer) => {
+      writer.box({
+        id: 'panel',
+        x: 10,
+        y: 10,
+        width: 140,
+        height: 45,
+        label: 'Label',
+        note: 'Detail',
+        family: 'mono',
+      });
+    },
+    {
+      measureText: (text, size, _weight, family) => ({
+        width: (text.length * size) / 2,
+        lineHeight: size * (family === 'mono' ? 1 : 2),
+      }),
+    },
+  );
+  stage.render(0);
+  const rows = part('panel').children.filter((row) => row.localName === 'text');
+  expect(rows.map((row) => row.textContent)).toEqual(['Label', 'Detail']);
+  expect(rows[1]?.style['fontFamily']).toBeUndefined();
+});

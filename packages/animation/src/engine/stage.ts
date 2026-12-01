@@ -283,19 +283,29 @@ export class Stage<Data = unknown> {
     const scale = this.#options.fontScale;
     const labelWeight = options.weight ?? this.#options.labelWeight ?? 600;
     const noteWeight = this.#options.noteWeight ?? 450;
-    const heightFor = (text: string, size: number, weight: number) =>
-      this.#options.measureText(text, size * scale, weight, options.family).lineHeight;
+    const heightFor = (
+      text: string,
+      size: number,
+      weight: number,
+      family?: TextOptions['family'],
+    ) => this.#options.measureText(text, size * scale, weight, family).lineHeight;
     const inset = 4;
     const usable = height - 2 * inset;
-    const fitSize = (text: string, size: number, weight: number, maxHeight: number) =>
-      Math.min(size, (size * maxHeight) / heightFor(text, size, weight));
+    const fitSize = (
+      text: string,
+      size: number,
+      weight: number,
+      maxHeight: number,
+      family?: TextOptions['family'],
+    ) => Math.min(size, (size * maxHeight) / heightFor(text, size, weight, family));
     const labelSize = fitSize(
       label ?? '',
       options.size ?? this.#options.labelSize ?? 16,
       labelWeight,
       note ? usable * 0.75 : height - 12,
+      options.family,
     );
-    const labelLine = heightFor(label ?? '', labelSize, labelWeight);
+    const labelLine = heightFor(label ?? '', labelSize, labelWeight, options.family);
     const labelBounds = note ? Math.max(height * 0.52, labelLine) : height - 12;
     const noteBounds = usable - labelBounds;
     const noteSize = fitSize(note ?? '', this.#options.detailSize ?? 13, noteWeight, noteBounds);
