@@ -16,7 +16,9 @@ it('refits a paused figure when its inherited display font changes without the s
     weight: '100 900',
   }).load();
   const sans = await new FontFace('SceneTestSans', `url(${sansUrl})`, { weight: '100 900' }).load();
-  document.fonts.add(serif).add(sans);
+  // Firefox registers the face but returns undefined from add().
+  document.fonts.add(serif);
+  document.fonts.add(sans);
   const host = document.createElement('div');
   host.style.setProperty('--ki-typography-family-display', serif.family);
   document.body.append(host);
@@ -25,6 +27,8 @@ it('refits a paused figure when its inherited display font changes without the s
   const input = { ...example, data: { ...example.data, value: 999_999_999_999_999 } };
   const time = 4;
   try {
+    expect(document.fonts.has(serif)).toBe(true);
+    expect(document.fonts.has(sans)).toBe(true);
     expect(getComputedStyle(host).getPropertyValue('--ki-scene-font-display')).toBe('');
     const scene = await mountQuantities('ki-scene-big-number', input, host);
     await scene.seek(time);

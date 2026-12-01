@@ -158,6 +158,11 @@ function expectLayout(id: string, svg: SVGSVGElement, step: number, count: numbe
         `b${String(step)}`,
       ]);
       noIntersections(labels);
+      const [size, object] = labels;
+      if (!size || !object) throw new Error('Missing scale or object label');
+      // The card stacks the size above the object label. S16 keeps that
+      // separation even at enlarged type sizes and both supported count limits.
+      expect(bounds(size).bottom).toBeLessThan(bounds(object).top);
       const frames = visible(svg, 'path[part^="q"]');
       expect(frames).toHaveLength(count);
       const active = frames[step];
