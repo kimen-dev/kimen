@@ -1,12 +1,15 @@
 import { afterEach, expect, it } from 'vitest';
 
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import onmars from '../../tokens/dist/css/tokens.css?raw';
- 
+
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import material3 from '../../tokens/dist/css/tokens.material3.css?raw';
- 
+
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import core from '../../tokens/dist/css/core.css?raw';
- 
+
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import sceneCss from '../../tokens/dist/css/ki-scene.css?raw';
 import { defineCustomElements } from '../loader/index.js';
 import { mountMechanism, paintStyles, type SceneInput, stageOf } from './mechanism-fixture.js';
@@ -75,7 +78,9 @@ function heldPaint(svg: SVGSVGElement) {
   }
 }
 
-afterEach(() => { document.body.replaceChildren(); });
+afterEach(() => {
+  document.body.replaceChildren();
+});
 
 for (const [install, stylesheet] of [
   ['full', onmars],

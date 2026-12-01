@@ -1,11 +1,13 @@
 import { afterEach, expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
 
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import base from '../../tokens/dist/css/tokens.css?raw';
- 
+
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import fontUrl from '../../tokens/fonts/InstrumentSansVariable.woff2?url';
- 
+
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser paint comparator.
 import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
 import { defineCustomElements } from '../loader/index.js';
 import { mountMechanism, paintStyles, type SceneInput, stageOf } from './mechanism-fixture.js';
@@ -117,7 +119,9 @@ function bounds(shape: PaintSnapshot): readonly number[] {
 
 const vertices = (path: string) => path.match(/-?\d+(?:\.\d+)?/gu)?.map(Number);
 
-afterEach(() => { document.body.replaceChildren(); });
+afterEach(() => {
+  document.body.replaceChildren();
+});
 
 for (const [file, input] of Object.entries(inputs)) {
   const directory = file.slice(0, -'spec.json'.length);

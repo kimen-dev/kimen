@@ -111,7 +111,8 @@ export const definition: SceneDefinition<WhatIfData> = {
       hidden: true,
     });
     stage.line({ id: 'trk', d: 'M40 140H280', weight: 3, hidden: true });
-    data.ticks.forEach((text, i) => { stage.text({
+    data.ticks.forEach((text, i) => {
+      stage.text({
         id: `k${String(i)}`,
         x: 40 + i * 120,
         y: 170,
@@ -122,8 +123,8 @@ export const definition: SceneDefinition<WhatIfData> = {
         ink: 'ink-subtle',
         text,
         hidden: true,
-      }); },
-    );
+      });
+    });
     stage.dot({ id: 'kn', x: 40, y: 140, radius: 10, hidden: true });
 
     data.outputs.forEach((output, i) => {
@@ -198,7 +199,8 @@ export const definition: SceneDefinition<WhatIfData> = {
       hidden: true,
     });
     if (data.note)
-      stage.onHud(() => { stage.text({
+      stage.onHud(() => {
+        stage.text({
           id: 'note',
           x: 626,
           y: 348,
@@ -209,8 +211,8 @@ export const definition: SceneDefinition<WhatIfData> = {
           anchor: 'end',
           ink: 'ink-subtle',
           text: data.note ?? '',
-        }); },
-      );
+        });
+      });
 
     stage.appear(0.2, ['tl', 'tv', 'k0', 'k1', 'k2', 'pl1', 'tr1', 'll1'], {
       stagger: 0.05,

@@ -1,11 +1,13 @@
 import { afterEach, beforeAll, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser test harness.
 import { expectAccessible } from '../../elements/browser-tests/axe.js';
- 
+
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import base from '../../tokens/dist/css/tokens.css?raw';
- 
+
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser paint comparator.
 import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
 import { caption, changed } from './fixture.js';
 
@@ -92,7 +94,9 @@ interface Case {
 export function mechanismContract(options: Case): void {
   const { ids, name, example } = options;
   beforeAll(options.define);
-  afterEach(() => { document.body.replaceChildren(); });
+  afterEach(() => {
+    document.body.replaceChildren();
+  });
 
   it(`${ids[0]} plays every authored step with its caption`, async () => {
     paintStyles(base);

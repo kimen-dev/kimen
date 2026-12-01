@@ -119,7 +119,8 @@ export const definition: SceneDefinition<FlowVolumeData> = {
     const right = column(outcomes, scale, 'r');
     const offsets = [left.map(({ y }) => y), right.map(({ y }) => y)] as const;
     const bands: { id: string; amount: number; col: number }[] = [];
-    (data.links ?? allocation).forEach((row, i) => { row.forEach((amount, j) => {
+    (data.links ?? allocation).forEach((row, i) => {
+      row.forEach((amount, j) => {
         const from = offsets[0][i];
         const to = offsets[1][j];
         if (!amount || from === undefined || to === undefined) return;
@@ -138,8 +139,8 @@ export const definition: SceneDefinition<FlowVolumeData> = {
           hidden: true,
         });
         bands.push({ id, amount, col: j });
-      }); },
-    );
+      });
+    });
 
     const registerColumn = (
       bars: ReturnType<typeof column>,
@@ -181,7 +182,8 @@ export const definition: SceneDefinition<FlowVolumeData> = {
     const sourceParts = registerColumn(left, data.sources, 'l');
     const outcomeParts = registerColumn(right, data.outcomes, 'r');
     if (data.note)
-      stage.onHud(() => { stage.text({
+      stage.onHud(() => {
+        stage.text({
           id: 'note',
           x: 626,
           y: 348,
@@ -192,8 +194,8 @@ export const definition: SceneDefinition<FlowVolumeData> = {
           anchor: 'end',
           ink: 'ink-subtle',
           text: data.note ?? '',
-        }); },
-      );
+        });
+      });
     stage.appear(0.2, sourceParts, {
       stagger: Math.min(0.12, 1.2 / Math.max(1, sourceParts.length - 1)),
       rise: 0,

@@ -11,7 +11,9 @@ const scene = (data: Parameters<typeof definition.build>[1]) =>
   renderStage(
     {
       schedule: (value) => sceneSchedule(definition.descriptor, value),
-      build: (writer, value, timing) => { definition.build(writer, value, timing); },
+      build: (writer, value, timing) => {
+        definition.build(writer, value, timing);
+      },
     },
     data,
   );
