@@ -4,10 +4,38 @@ import { expect, it } from 'vitest';
 import { defineCustomElement } from '../dist/components/ki-scene-token-stream.js';
 import { example } from '../src/components/ki-scene-token-stream/gallery.js';
 import { definition } from '../src/scenes/token-stream.js';
-import { mountCodeAi, part, runCodeAiSceneTests, separates } from './code-ai-scene-fixture.js';
+import {
+  inside,
+  mountCodeAi,
+  part,
+  runCodeAiSceneTests,
+  separates,
+  stage,
+} from './code-ai-scene-fixture.js';
 
 const repeated = (count: number) =>
   Array.from({ length: count }, (_, i) => `W${String(i)}${'W'.repeat(58)}`);
+
+function expectInlineAdvances(phrase: readonly SVGTextElement[], direction: 'ltr' | 'rtl') {
+  const edges = phrase.map((row) => {
+    const matrix = row.getCTM();
+    if (!matrix) throw new Error('Missing inline fragment transform');
+    const x = Number(row.getAttribute('x'));
+    const y = Number(row.getAttribute('y'));
+    const advance = row.getComputedTextLength() * (direction === 'rtl' ? -1 : 1);
+    expect(advance).not.toBe(0);
+    return {
+      start: new DOMPoint(x, y).matrixTransform(matrix),
+      end: new DOMPoint(x + advance, y).matrixTransform(matrix),
+    };
+  });
+  for (const [index, { end }] of edges.entries()) {
+    const next = edges[index + 1];
+    if (!next) continue;
+    expect(next.start.x).toBeCloseTo(end.x, 0);
+    expect(next.start.y).toBeCloseTo(end.y, 1);
+  }
+}
 
 runCodeAiSceneTests({
   define: defineCustomElement,
@@ -28,12 +56,23 @@ runCodeAiSceneTests({
   ),
   checkFrame(frame, data, step) {
     const basic = data.prompt.length < 30;
-    const phrase = [frame.text('pr', basic ? data.prompt : undefined)];
-    if (step >= 2) phrase.push(frame.text('w1', basic ? data.picked[0] : undefined));
+    const svg = stage(frame.scene);
+    const ids = ['pr'];
+    if (step >= 2) ids.push('w1');
     else frame.hidden('w1');
-    if (step === 3) phrase.push(frame.text('w2', basic ? data.picked[1] : undefined));
+    if (step === 3) ids.push('w2');
     else frame.hidden('w2');
-    separates(phrase);
+    const authored = [data.prompt, ...data.picked];
+    const visible = ids.map((id, index) => {
+      inside(frame.text(id, basic ? authored[index] : undefined), svg.getBoundingClientRect());
+      const row = part(frame.scene, id).querySelector('text');
+      if (!row) throw new Error(`Missing fragment ${id}`);
+      return row;
+    });
+    // The card appends tokens on one baseline. Spec 272 requires exact authored
+    // whitespace, so their advances must meet even if Firefox's SVG text boxes
+    // overlap because of font side bearings. Their boxes must still fit the stage.
+    expectInlineAdvances(visible, 'ltr');
     const inactive = step === 3 ? data.first : data.second;
     const inactivePrefix = step === 3 ? 'a' : 'b';
     for (const [index] of inactive.entries()) {
@@ -114,14 +153,7 @@ it.each(['ltr', 'rtl'] as const)(
       return row;
     });
     expect(rows.map((row) => row.textContent).join('')).toBe('unbelievable  !');
-    for (const [index, row] of rows.entries()) {
-      expect(getComputedStyle(row).whiteSpace).toBe('pre');
-      const next = rows[index + 1];
-      if (next)
-        expect(Number(next.getAttribute('x')) - Number(row.getAttribute('x'))).toBeCloseTo(
-          row.getComputedTextLength() * (direction === 'rtl' ? -1 : 1),
-          0,
-        );
-    }
+    for (const row of rows) expect(getComputedStyle(row).whiteSpace).toBe('pre');
+    expectInlineAdvances(rows, direction);
   },
 );
