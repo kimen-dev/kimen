@@ -688,11 +688,6 @@
   --ki-typography-letter-spacing-sm:-0.01em;
   --ki-typography-letter-spacing-md:-0.015em;
   --ki-typography-letter-spacing-lg:-0.02em;
-  --ki-typography-narrative-scale:1;
-  --ki-typography-narrative-label-size:16;
-  --ki-typography-narrative-detail-size:13;
-  --ki-typography-narrative-label-weight:600;
-  --ki-typography-narrative-note-weight:450;
   --ki-glyph-size-sm:var(--ki-space-3xl);
   --ki-glyph-size-md:var(--ki-space-5xl);
   --ki-glyph-size-lg:var(--ki-space-7xl);
@@ -795,12 +790,6 @@
   --ki-motion-transform-none:var(--ki-transform-none);
   --ki-motion-transform-control-press:var(--ki-transform-control-press);
   --ki-motion-transform-control-icon-press:var(--ki-transform-control-icon-press);
-  --ki-motion-narrative-tempo:1;
-  --ki-motion-narrative-easing:cubic-bezier(0.65,0,0.35,1);
-  --ki-motion-narrative-rise:8;
-  --ki-motion-narrative-dim:0.72;
-  --ki-motion-narrative-hold:1.4;
-  --ki-motion-narrative-transition:0.45s;
   --ki-activity-size-ring-sm:var(--ki-space-3xl);
   --ki-activity-size-ring-md:var(--ki-space-5xl);
   --ki-activity-size-ring-lg:var(--ki-space-10xl);
@@ -952,14 +941,6 @@
   --ki-reduced-transparency-surface-danger-tint:var(--ki-surface-danger-base-em);
   --ki-reduced-transparency-effect-component-backdrop-filter:none;
   --ki-reduced-transparency-effect-component-listbox-backdrop-filter:none;
-  --ki-graphic-neutral-mark:light-dark(#42403d,#b9b7b3);
-  --ki-graphic-neutral-series-1:light-dark(#2e2c29,#d1cecb);
-  --ki-graphic-neutral-series-2:light-dark(#464441,#b5b3af);
-  --ki-graphic-neutral-series-3:light-dark(#5b5956,#9e9c98);
-  --ki-graphic-neutral-series-4:light-dark(#6d6b67,#8d8a87);
-  --ki-graphic-stroke-node:1.25px;
-  --ki-graphic-stroke-connector:1.5px;
-  --ki-graphic-stroke-emphasis:0.9px;
   --_ki-backdrop-filter-default: blur(var(--ki-effect-component-backdrop-blur));
   --_ki-listbox-backdrop-filter-default: blur(var(--ki-blur-48));
 }

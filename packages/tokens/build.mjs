@@ -255,7 +255,11 @@ const sceneCss = await readFile(
   'utf8',
 );
 usage.set('ki-scene', {
-  tokens: [...sceneCss.matchAll(/var\(\s*(--ki-[a-z0-9-]+)/gu)].map(([, token]) => token),
+  tokens: [
+    // The player reads numeric and shape tokens through computed styles.
+    '--ki-scene-',
+    ...[...sceneCss.matchAll(/var\(\s*(--ki-[a-z0-9-]+)/gu)].map(([, token]) => token),
+  ],
   renders: ['ki-alert', 'ki-button', 'ki-icon-button', 'ki-slider'],
 });
 const sourcesByTag = tagSources({ usage, sourceOf, expressions: [onmars, material3Theme] });

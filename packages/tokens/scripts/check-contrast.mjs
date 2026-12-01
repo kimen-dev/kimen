@@ -1516,7 +1516,15 @@ function sweepFocusRingWidths(theme, scheme, declarations) {
 }
 
 function sweepScenePaint(theme, scheme, declarations, mode) {
-  const role = (name) => resolveColour(`--ki-scene-${name}`, declarations);
+  const role = (name) => {
+    const property = `--ki-scene-${name}`;
+    return resolveColour(
+      name === 'on-ink' && declarations.get(property) === 'currentColor'
+        ? '--ki-scene-surface'
+        : property,
+      declarations,
+    );
+  };
   if (!declarations.has('--ki-scene-surface')) return [];
   const page = resolveColour('--ki-surface-base', declarations);
   const scene = compositeOver(role('surface'), page);

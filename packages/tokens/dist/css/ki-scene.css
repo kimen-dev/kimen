@@ -1,5 +1,24 @@
 :where(:root),
 :where([data-ki-theme]) {
+  --ki-typography-narrative-scale:1;
+  --ki-typography-narrative-label-size:16;
+  --ki-typography-narrative-detail-size:13;
+  --ki-typography-narrative-label-weight:600;
+  --ki-typography-narrative-note-weight:450;
+  --ki-motion-narrative-tempo:1;
+  --ki-motion-narrative-easing:cubic-bezier(0.65,0,0.35,1);
+  --ki-motion-narrative-rise:8;
+  --ki-motion-narrative-dim:0.72;
+  --ki-motion-narrative-hold:1.4;
+  --ki-motion-narrative-transition:0.45s;
+  --ki-graphic-neutral-mark:light-dark(#42403d,#b9b7b3);
+  --ki-graphic-neutral-series-1:light-dark(#2e2c29,#d1cecb);
+  --ki-graphic-neutral-series-2:light-dark(#464441,#b5b3af);
+  --ki-graphic-neutral-series-3:light-dark(#5b5956,#9e9c98);
+  --ki-graphic-neutral-series-4:light-dark(#6d6b67,#8d8a87);
+  --ki-graphic-stroke-node:1.25px;
+  --ki-graphic-stroke-connector:1.5px;
+  --ki-graphic-stroke-emphasis:0.9px;
   --ki-alert-padding-inline:var(--ki-space-xl);
   --ki-alert-padding-block:var(--ki-space-xl);
   --ki-alert-gap:var(--ki-space-xl);
@@ -422,7 +441,7 @@
   --ki-scene-ink:var(--ki-text-high-em);
   --ki-scene-ink-muted:var(--ki-text-med-em);
   --ki-scene-ink-subtle:var(--ki-text-low-em);
-  --ki-scene-on-ink:var(--ki-scene-surface);
+  --ki-scene-on-ink:currentColor;
   --ki-scene-accent:var(--ki-outline-primary-high-em);
   --ki-scene-accent-text:var(--ki-text-primary-high-em);
   --ki-scene-accent-soft:var(--ki-surface-primary-low-em);

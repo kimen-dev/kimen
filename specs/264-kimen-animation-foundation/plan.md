@@ -172,7 +172,7 @@ Every suffix below is prefixed `--ki-scene-`. The Material 3 column specifies it
 | `ink` | `ki.text.high-em` | Same alias |
 | `ink-muted` | `ki.text.med-em` | Same alias |
 | `ink-subtle` | `ki.text.low-em` | Same alias |
-| `on-ink` | `ki.scene.surface` (fallback `ki.surface.base`) | Same alias |
+| `on-ink` | Contextual colour resolved from the painted part’s local scene surface | Same role |
 | `accent` | `ki.outline.primary-high-em` | Same alias |
 | `accent-text` | `ki.text.primary-high-em` | Same alias |
 | `accent-soft` | `ki.surface.primary-low-em` | Same alias |
@@ -267,8 +267,8 @@ Discovery regenerates the same sorted inventories, CEM, API index, loader mappin
 
 | Producer | Shared generated paths |
 | --- | --- |
-| Animation compiler and registration | `packages/animation/src/components.d.ts`, `packages/animation/generated/docs.json`, `packages/animation/generated/docs.d.ts`, `packages/animation/generated/custom-elements.json`, `packages/animation/loader/**` |
-| API extractors | `packages/animation/generated/public-api/**`, `packages/elements/generated/public-api/**` (shared package signatures and API index) |
+| Animation compiler and registration | `packages/animation/src/components.d.ts`, `packages/animation/generated/docs.json`, `packages/animation/generated/docs.d.ts`, `packages/animation/generated/custom-elements.json`, `packages/animation/loader/**`, generated per-scene facades |
+| API extractors | `packages/animation/generated/public-api/**`, `packages/elements/generated/public-api/**`, `changes/api/packages/{animation,catalog,adapter-a2ui}.json` |
 | Neutral and A2UI projections | `packages/catalog/src/generated/**`, `packages/adapter-a2ui/generated/**` |
 | Tokens and agent reference | `packages/tokens/dist/css/*.css`, `packages/tokens/generated/theme-checker-data.json`, `packages/elements/docs/tokens-reference.mdx`, `AGENTS.md`, `llms.txt`, `llms-full.txt`, `llms/*.md`, `packages/elements/llms.txt`, `packages/elements/llms/*.md` |
 | Site build (untracked) | Starlight component routes and navigation, Storybook indexes, published CEM and A2UI feed copies |

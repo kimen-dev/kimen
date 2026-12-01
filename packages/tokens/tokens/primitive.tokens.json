@@ -2952,6 +2952,11 @@
         }
       },
       "narrative": {
+        "on-ink-context": {
+          "$type": "color",
+          "$value": "currentColor",
+          "$description": "Colour paired with a painted scene part’s local surface."
+        },
         "neutral-mark": {
           "$type": "color",
           "$value": "#42403d"

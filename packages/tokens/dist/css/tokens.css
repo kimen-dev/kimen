@@ -2953,7 +2953,7 @@
   --ki-scene-ink:var(--ki-text-high-em);
   --ki-scene-ink-muted:var(--ki-text-med-em);
   --ki-scene-ink-subtle:var(--ki-text-low-em);
-  --ki-scene-on-ink:var(--ki-scene-surface);
+  --ki-scene-on-ink:currentColor;
   --ki-scene-accent:var(--ki-outline-primary-high-em);
   --ki-scene-accent-text:var(--ki-text-primary-high-em);
   --ki-scene-accent-soft:var(--ki-surface-primary-low-em);

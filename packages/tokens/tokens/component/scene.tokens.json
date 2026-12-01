@@ -43,8 +43,8 @@
       },
       "on-ink": {
         "$type": "color",
-        "$value": "{ki.scene.surface}",
-        "$description": "Scene on ink."
+        "$value": "{ki.foundation.narrative.on-ink-context}",
+        "$description": "Ink on solid scene marks, resolved from the painted part’s local scene surface."
       },
       "accent": {
         "$type": "color",
