@@ -6,7 +6,7 @@ const scene = (state: string) =>
   `<${tag} data-state="${state}" autoplay="false" motion="reduced" controls="false"><script type="application/json">${spec}</script></${tag}>`;
 
 export default {
-  html: `<style>${tag}[data-state="branded"]::part(n0) { --ki-scene-node: var(--ki-surface-info-tint); }</style>
+  html: `<style>${tag}[data-state="branded"]::part(n0) { --ki-scene-node: var(--ki-surface-info-base-em); }</style>
     ${scene('opening')}${scene('branded')}`,
   width: 548,
   async prepare(root: HTMLElement): Promise<void> {

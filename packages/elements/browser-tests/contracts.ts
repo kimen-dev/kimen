@@ -227,15 +227,66 @@ function measure(
 export function isSceneSvgText(element: Element): boolean {
   if (!(element instanceof SVGTextContentElement) || !element.closest('svg[part="stage"]'))
     return false;
-  const root = element.getRootNode();
+  return isSceneShadow(element.getRootNode());
+}
+
+function isSceneShadow(root: Node): root is ShadowRoot {
   return (
     root instanceof ShadowRoot &&
     (root.host.localName.startsWith('ki-scene-') || root.host.localName === 'ki-explainer')
   );
 }
 
+/** Verify a flat caption even when axe sees different stacks for its wrapped lines. */
+export function sceneCaptionMeasurement(caption: HTMLElement): TextMeasurement | undefined {
+  const root = caption.getRootNode();
+  const view = caption.ownerDocument.defaultView;
+  if (
+    !isSceneShadow(root) ||
+    !view ||
+    !caption.matches('.scene-layers + [part="caption"][aria-live="polite"]') ||
+    caption.childNodes.length !== 1 ||
+    !(caption.firstChild instanceof Text)
+  )
+    return undefined;
+  const range = caption.ownerDocument.createRange();
+  range.selectNodeContents(caption);
+  const lines = [...range.getClientRects()];
+  const bounds = caption.getBoundingClientRect();
+  if (
+    !lines.length ||
+    lines.some((line) => {
+      if (
+        line.left < bounds.left ||
+        line.right > bounds.right ||
+        line.top < bounds.top ||
+        line.bottom > bounds.bottom
+      )
+        return true;
+      const top = Math.max(0, line.top);
+      const bottom = Math.min(view.innerHeight, line.bottom);
+      const left = Math.max(0, line.left);
+      const right = Math.min(view.innerWidth, line.right);
+      // Scrolling can bring other lines into view. Check overlap where the
+      // caption currently intersects the viewport.
+      if (top >= bottom || left >= right) return false;
+      const y = (top + bottom) / 2;
+      return [0.25, 0.5, 0.75].some((fraction) => {
+        const x = left + fraction * (right - left);
+        return (
+          caption.ownerDocument.elementFromPoint(x, y) !== root.host ||
+          root.elementFromPoint(x, y) !== caption
+        );
+      });
+    })
+  )
+    return undefined;
+  return textMeasurements(caption)[0];
+}
+
 interface SvgPaint {
   element: SVGElement;
+  order: number;
   opacity: number;
   children: SvgPaint[];
   matrix?: DOMMatrix;
@@ -278,17 +329,10 @@ export function hasEmptySceneTextClip(element: SVGTextContentElement): boolean {
   return false;
 }
 
-function svgPaintTree(stage: SVGSVGElement, text: SVGTextContentElement): SvgPaint | undefined {
-  const row = text.closest('text');
-  if (!row) return undefined;
-  const placement = Node.DOCUMENT_POSITION_FOLLOWING;
+function svgPaintFrame(stage: SVGSVGElement, canvas?: Rgba) {
+  const rows = new Map<SVGTextElement, number>();
+  let order = 0;
   const walk = (element: SVGElement): SvgPaint | undefined => {
-    if (
-      element !== row &&
-      !element.contains(row) &&
-      !(element.compareDocumentPosition(row) & placement)
-    )
-      return undefined;
     if (
       element.matches('defs, marker, clipPath, mask, pattern, symbol, title, desc, foreignObject')
     )
@@ -298,7 +342,7 @@ function svgPaintTree(stage: SVGSVGElement, text: SVGTextContentElement): SvgPai
     if (style.display === 'none' || style.visibility !== 'visible' || opacity === 0)
       return undefined;
 
-    const paint: SvgPaint = { element, opacity, children: [] };
+    const paint: SvgPaint = { element, order: order++, opacity, children: [] };
     const clip = rectangularClip(element, style.clipPath);
     const matrix =
       clip && element instanceof SVGGraphicsElement && element.getScreenCTM()?.inverse();
@@ -312,8 +356,9 @@ function svgPaintTree(stage: SVGSVGElement, text: SVGTextContentElement): SvgPai
         return right > left && bottom > top && x >= left && x <= right && y >= top && y <= bottom;
       };
     }
-    if (element === row) {
+    if (element instanceof SVGTextElement) {
       // The target contributes only its selected run. Its halo is composited below the glyph.
+      rows.set(element, paint.order);
       return paint;
     }
     if (element instanceof SVGGeometryElement) {
@@ -332,18 +377,25 @@ function svgPaintTree(stage: SVGSVGElement, text: SVGTextContentElement): SvgPai
     }
     return paint;
   };
-  return walk(stage);
+  return {
+    tree: walk(stage),
+    rows,
+    paints: backdrops(stage, canvas),
+    bounds: stage.getBoundingClientRect(),
+  };
 }
 
 function sampleSvgText(
   layer: SvgPaint,
-  row: Element,
+  order: number,
   point: DOMPoint,
   halo: Rgba,
   ink: Rgba,
 ): readonly [Rgba, Rgba, boolean] {
+  if (layer.order > order || (layer.element instanceof SVGTextElement && layer.order !== order))
+    return [CLEAR, CLEAR, false];
   if (layer.clip && !layer.clip(point)) return [CLEAR, CLEAR, false];
-  if (layer.element === row) return [halo, composite(ink, halo), true];
+  if (layer.order === order) return [halo, composite(ink, halo), true];
   let ground = CLEAR;
   if (layer.element instanceof SVGGeometryElement && layer.matrix) {
     const local = point.matrixTransform(layer.matrix);
@@ -357,7 +409,8 @@ function sampleSvgText(
   let foreground = ground;
   let paintedText = false;
   for (const child of layer.children) {
-    const [below, painted, hasText] = sampleSvgText(child, row, point, halo, ink);
+    if (child.order > order) break;
+    const [below, painted, hasText] = sampleSvgText(child, order, point, halo, ink);
     paintedText ||= hasText;
     ground = composite(below, ground, child.opacity);
     foreground = composite(painted, foreground, child.opacity);
@@ -366,11 +419,14 @@ function sampleSvgText(
 }
 
 /** Measure solid glyph ink at visible character extents in the held SVG frame. */
-function sceneSvgRatio(element: SVGTextContentElement, canvas?: Rgba): number | undefined {
-  const svg = element.ownerSVGElement;
+function sceneSvgRatio(
+  element: SVGTextContentElement,
+  { tree, rows, paints, bounds }: ReturnType<typeof svgPaintFrame>,
+): number | undefined {
   const row = element.closest('text');
   const matrix = element.getScreenCTM();
-  if (!svg || !row || !matrix) return undefined;
+  const order = row ? rows.get(row) : undefined;
+  if (!tree || order === undefined || !matrix) return undefined;
   const style = getComputedStyle(element);
   const runOpacity = element === row ? 1 : Number(style.opacity);
   const fill = parseColor(style.fill);
@@ -380,10 +436,7 @@ function sceneSvgRatio(element: SVGTextContentElement, canvas?: Rgba): number | 
     style.paintOrder.startsWith('stroke') && Number.parseFloat(style.strokeWidth) > 0
       ? { ...stroke, a: stroke.a * Number(style.strokeOpacity) * runOpacity }
       : CLEAR;
-  const tree = svgPaintTree(svg, element);
-  if (!tree || runOpacity === 0) return undefined;
-  const paints = backdrops(svg, canvas);
-  const bounds = svg.getBoundingClientRect();
+  if (runOpacity === 0) return undefined;
   let minimum: number | undefined;
   const chars = element.getNumberOfChars();
   for (let index = 0; index < chars; index += 1) {
@@ -400,7 +453,7 @@ function sceneSvgRatio(element: SVGTextContentElement, canvas?: Rgba): number | 
         point.y > bounds.bottom
       )
         continue;
-      const [below, painted, hasText] = sampleSvgText(tree, row, point, halo, ink);
+      const [below, painted, hasText] = sampleSvgText(tree, order, point, halo, ink);
       if (!hasText) continue;
       for (const surface of paints) {
         const ratio = contrast(
@@ -416,13 +469,13 @@ function sceneSvgRatio(element: SVGTextContentElement, canvas?: Rgba): number | 
 
 function measureSceneText(
   element: SVGTextContentElement,
-  canvas?: Rgba,
+  frame: ReturnType<typeof svgPaintFrame>,
 ): TextMeasurement | undefined {
   const spans = [...element.querySelectorAll('tspan')].filter(
     (span) => span.textContent.trim() && isPainted(span),
   );
   const ratios = (spans.length ? spans : [element])
-    .map((run) => sceneSvgRatio(run, canvas))
+    .map((run) => sceneSvgRatio(run, frame))
     .filter((ratio) => ratio !== undefined);
   if (!ratios.length) return undefined;
   return {
@@ -434,18 +487,26 @@ function measureSceneText(
   };
 }
 
+/**
+ * Measure multiple labels in a single held frame. Call again after changing
+ * the playhead, styles, or geometry.
+ */
+export function sceneSvgTextMeasurements(stage: SVGSVGElement, canvas?: Rgba) {
+  const frame = svgPaintFrame(stage, canvas);
+  return (element: SVGTextContentElement): TextMeasurement =>
+    measureSceneText(element, frame) ?? {
+      kind: 'text',
+      text: element.textContent.trim().slice(0, 32),
+      where: describe(element),
+      ratio: 1,
+      required: 4.5,
+    };
+}
+
 /** SVG text gets its visible ink from fill, independently of CSS color. */
 export function svgTextMeasurement(element: SVGTextContentElement, canvas?: Rgba): TextMeasurement {
-  if (isSceneSvgText(element))
-    return (
-      measureSceneText(element, canvas) ?? {
-        kind: 'text',
-        ratio: 1,
-        required: 4.5,
-        text: element.textContent.trim().slice(0, 32),
-        where: describe(element),
-      }
-    );
+  if (isSceneSvgText(element) && element.ownerSVGElement)
+    return sceneSvgTextMeasurements(element.ownerSVGElement, canvas)(element);
   const style = getComputedStyle(element);
   let ground: string | undefined;
   const root = element.getRootNode();
@@ -470,17 +531,22 @@ export function textMeasurements(
 ): TextMeasurement[] {
   const measurements: TextMeasurement[] = [];
   const seen = new Set<Element>();
+  const frames = new Map<SVGSVGElement, ReturnType<typeof svgPaintFrame>>();
   const excluded = (styled: Element): boolean => exclude.some((skip) => skip.contains(styled));
   for (const element of deepElements(root)) {
     if (isSceneSvgText(element)) {
       if (
         element instanceof SVGTextElement &&
+        element.ownerSVGElement &&
         element.textContent.trim() &&
         !excluded(element) &&
         !isInactive(element) &&
         isPainted(element)
       ) {
-        const measurement = measureSceneText(element);
+        const svg = element.ownerSVGElement;
+        const frame = frames.get(svg) ?? svgPaintFrame(svg);
+        frames.set(svg, frame);
+        const measurement = measureSceneText(element, frame);
         if (measurement) measurements.push(measurement);
       }
       continue;

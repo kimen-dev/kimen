@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from 'vitest';
 
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture.
-import { svgTextMeasurement } from '../../elements/browser-tests/contracts.js';
+import { sceneSvgTextMeasurements } from '../../elements/browser-tests/contracts.js';
 
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture asset.
 import base from '../../tokens/dist/css/tokens.css?raw';
@@ -109,7 +109,11 @@ for (const { id, define, input, profile } of examples) {
   ] as const) {
     for (const theme of ['onmars', 'material3']) {
       for (const scheme of ['light', 'dark']) {
-        it(`${id} ${install} ${theme} ${scheme} keeps held text and graphics over their contrast floors`, async () => {
+        it(`${id} ${install} ${theme} ${scheme} keeps held text and graphics over their contrast floors`, {
+          // Each scale level contains detailed SVG geometry; leave time to
+          // measure every held frame in all three modes under CI sharding.
+          timeout: id === 'scale-ladder' ? 60_000 : 15_000,
+        }, async () => {
           define();
           const styles = document.createElement('style');
           styles.textContent = stylesheet + material3;
@@ -132,6 +136,7 @@ for (const { id, define, input, profile } of examples) {
               const backdrop = getComputedStyle(svg).backgroundColor;
               const viewport = svg.getBoundingClientRect();
               controlContrast(scene, getComputedStyle(parent).backgroundColor, more);
+              const measureText = sceneSvgTextMeasurements(svg);
               for (const node of svg.querySelectorAll<SVGGraphicsElement>(
                 'text, circle, path, rect',
               )) {
@@ -152,7 +157,7 @@ for (const { id, define, input, profile } of examples) {
                 const label = `${mode} ${String(time)} ${part} ${node.localName}`;
                 if (node instanceof SVGTextElement) {
                   const accented = part === 'co' || part === 't1' || (part === 'n' && step === 3);
-                  expect(svgTextMeasurement(node).ratio, label).toBeGreaterThanOrEqual(
+                  expect(measureText(node).ratio, label).toBeGreaterThanOrEqual(
                     more && !accented ? 7 : 4.5,
                   );
                 } else if (node.localName === 'path' && ink.stroke !== 'none') {

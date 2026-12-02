@@ -24,6 +24,8 @@ import {
   fingerprint,
   fingerprintDifferences,
   hasEmptySceneTextClip,
+  sceneCaptionMeasurement,
+  sceneSvgTextMeasurements,
   svgTextMeasurement,
   textMeasurements,
 } from './contracts';
@@ -151,6 +153,8 @@ describe.each(combinations)('contracts in %s / %s', (...combination) => {
         component,
         applicationPage === undefined ? {} : { applicationPage },
       );
+      if (component.startsWith('ki-scene-') || component === 'ki-explainer')
+        await document.fonts.ready;
 
       // The gallery's own native buttons are the user agent's paint, not the
       // component's (userAgentControls): the audit covers what Kimen paints.
@@ -305,9 +309,12 @@ it('measures scene glyph ink over transformed SVG fills and clip reveals', async
   try {
     await document.fonts.ready;
     const [white, black] = root.querySelectorAll('text');
-    if (!white || !black) throw new Error('Missing contrast fixture labels');
+    if (!white?.ownerSVGElement || !black) throw new Error('Missing contrast fixture labels');
     expect(svgTextMeasurement(white)).toMatchObject({ ratio: 21, required: 4.5 });
     expect(svgTextMeasurement(black)).toMatchObject({ ratio: 21, required: 4.5 });
+    const measureFrame = sceneSvgTextMeasurements(white.ownerSVGElement);
+    expect(measureFrame(white)).toMatchObject({ ratio: 21, required: 4.5 });
+    expect(measureFrame(black)).toMatchObject({ ratio: 21, required: 4.5 });
     expect(textMeasurements(scope).map(({ text }) => text)).toEqual(['I', 'II']);
     const hidden = root.querySelector<SVGTextElement>('text[clip-path]');
     const clip = root.querySelector('clipPath > rect');
@@ -324,5 +331,31 @@ it('measures scene glyph ink over transformed SVG fills and clip reveals', async
     expect(svgTextMeasurement(white)).toMatchObject({ ratio: 21, required: 4.5 });
   } finally {
     scope.remove();
+  }
+});
+
+it('verifies a wrapped scene caption only when its paint is unobscured and meets AA', () => {
+  const scene = document.createElement('ki-scene-contrast-fixture');
+  const shadow = scene.attachShadow({ mode: 'open' });
+  shadow.innerHTML = `
+    <div style="background:white;color:black;inline-size:180px">
+      <div class="scene-layers"></div>
+      <div part="caption" aria-live="polite">A held caption wraps across several lines.</div>
+      <div part="controls"></div>
+    </div>`;
+  document.body.replaceChildren(scene);
+  const caption = shadow.querySelector<HTMLElement>('[part="caption"]');
+  if (!caption) throw new Error('Missing caption');
+  try {
+    expect(sceneCaptionMeasurement(caption)).toMatchObject({ ratio: 21, required: 4.5 });
+    caption.style.color = 'white';
+    expect(sceneCaptionMeasurement(caption)).toMatchObject({ ratio: 1, required: 4.5 });
+    caption.style.color = 'black';
+    const controls = shadow.querySelector<HTMLElement>('[part="controls"]');
+    if (!controls) throw new Error('Missing controls');
+    controls.style.cssText = 'position:absolute;inset:0;background:white;z-index:1';
+    expect(sceneCaptionMeasurement(caption)).toBeUndefined();
+  } finally {
+    scene.remove();
   }
 });

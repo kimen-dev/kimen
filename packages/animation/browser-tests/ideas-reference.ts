@@ -32,6 +32,10 @@ interface Paint {
   readonly marker?: { readonly shapes: readonly { readonly paint: Properties }[] };
 }
 
+function spanWord({ text }: Span): string {
+  return text.trim().replace(/[.!?]$/u, '');
+}
+
 const capturedPaint = import.meta.glob<Paint[]>('./fixtures/references/*/*/captured/step-*.json', {
   import: 'default',
   eager: true,
@@ -264,8 +268,7 @@ function checkText(svg: SVGSVGElement, expected: Paint, actual: Paint, row: numb
   const originalSize = Number.parseFloat(expected.paint['font-size'] ?? '');
   expect(size, part).toBeGreaterThanOrEqual(originalSize * 0.65);
   expect(size, part).toBeLessThanOrEqual(originalSize * 1.3);
-  const words = (record: Paint) =>
-    (record.spans ?? []).map(({ text }) => text.trim().replace(/[.!?]$/u, '')).filter(Boolean);
+  const words = (record: Paint) => (record.spans ?? []).map(spanWord).filter(Boolean);
   // A write cue can put trailing punctuation in its own painted span.
   // The exact text and the paint of every span are checked independently.
   expect(words(actual), part).toEqual(words(expected));
@@ -361,15 +364,24 @@ export function compareIdeaReference(input: IdeaSpec, reference: string): void {
               if (to.kind === 'text') {
                 const row = rows.get(to.part) ?? 0;
                 checkText(svg, from, to, row);
-                const spanInk = (from.spans ?? []).map(({ paint }) => {
-                  const role = capturedRoles[paint['fill'] ?? ''];
+                const capturedSpans = from.spans ?? [];
+                let word = -1;
+                for (const span of to.spans ?? []) {
+                  if (spanWord(span)) word += 1;
+                  const capturedSpan = capturedSpans[word];
+                  if (!spanWord(span))
+                    expect(
+                      capturedSpan?.text.trim().endsWith(span.text.trim()),
+                      `${key} ${id(from)} punctuation`,
+                    ).toBe(true);
+                  const role = capturedRoles[capturedSpan?.paint['fill'] ?? ''];
                   if (!role) throw new Error(`Unknown captured word ink in ${id(from)}`);
-                  return palette.resolve(role);
-                });
-                expect(
-                  (to.spans ?? []).map(({ paint }) => palette.canonical(paint['fill'] ?? 'none')),
-                  `${key} ${id(from)} word ink`,
-                ).toEqual(spanInk);
+                  expect(
+                    palette.canonical(span.paint['fill'] ?? 'none'),
+                    `${key} ${id(from)} ink for ${span.text}`,
+                  ).toBe(palette.resolve(role));
+                }
+                expect(word + 1, `${key} ${id(from)} word ink count`).toBe(capturedSpans.length);
                 rows.set(to.part, row + 1);
               }
             }

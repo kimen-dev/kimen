@@ -16,6 +16,8 @@ import { userEvent } from 'vitest/browser';
 import {
   hasEmptySceneTextClip,
   isSceneSvgText,
+  sceneCaptionMeasurement,
+  sceneSvgTextMeasurements,
   svgTextMeasurement,
   textMeasurements,
 } from './contracts';
@@ -239,6 +241,7 @@ interface AxeFixtureOptions {
 }
 
 function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
+  const frames = new Map<SVGSVGElement, ReturnType<typeof sceneSvgTextMeasurements>>();
   return results.incomplete.flatMap((finding) =>
     finding.nodes.flatMap((node) =>
       [...node.any, ...node.all, ...node.none].map((check) => {
@@ -253,12 +256,20 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
         if (
           finding.id === 'color-contrast' &&
           node.element instanceof SVGTextContentElement &&
+          node.element.ownerSVGElement &&
           isSceneSvgText(node.element)
         ) {
           if (hasEmptySceneTextClip(node.element))
             return { key, target: String(node.target), allowed: true };
-          const { ratio, required } = svgTextMeasurement(node.element);
+          const svg = node.element.ownerSVGElement;
+          const measure = frames.get(svg) ?? sceneSvgTextMeasurements(svg);
+          frames.set(svg, measure);
+          const { ratio, required } = measure(node.element);
           return { key, target: String(node.target), allowed: ratio >= required };
+        }
+        if (key === 'color-contrast/elmPartiallyObscuring' && node.element instanceof HTMLElement) {
+          const ink = sceneCaptionMeasurement(node.element);
+          if (ink) return { key, target: String(node.target), allowed: ink.ratio >= ink.required };
         }
         const verified =
           (key === 'aria-valid-attr-value/controlsWithinPopup' &&

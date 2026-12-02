@@ -16,6 +16,7 @@ export interface VideoScene extends HTMLElement {
   locale?: string;
   motion: 'auto' | 'full' | 'reduced';
   spec?: string;
+  pause(): Promise<void>;
   play(): Promise<void>;
   seek(seconds: number): Promise<void>;
 }
@@ -269,8 +270,13 @@ export function runVideoSceneContract(config: ScenesCase): void {
         .toHaveAttribute('aria-current', 'step');
       expect(scene.shadowRoot?.activeElement).toBe(next);
       expect(getComputedStyle(next).outlineStyle).toBe('solid');
+      // The keyboard starts a cue. Seeking preserves its play intent, so
+      // pause before auditing its held frame.
+      await scene.pause();
       await scene.seek(ends[1] ?? 0);
+      expect(config.beat(stageSvg(scene))).toEqual(config.beats[1]);
       await expectAccessible(host);
+      expect(config.beat(stageSvg(scene))).toEqual(config.beats[1]);
     } finally {
       remove();
     }
