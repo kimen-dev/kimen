@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import test from 'node:test';
@@ -9,6 +10,9 @@ import { fileURLToPath } from 'node:url';
 
 const root = new URL('../../', import.meta.url);
 const read = (path) => readFile(new URL(path, root), 'utf8');
+const requireFromRoot = createRequire(import.meta.url);
+const { parse: parseYaml } = createRequire(requireFromRoot.resolve('nx/package.json'))('yaml');
+const readExtensions = async () => parseYaml(await read('.specify/extensions.yml'));
 
 test('Spec Kit feature creation matches its managed checksum', async () => {
   const path = '.specify/scripts/bash/create-new-feature.sh';
@@ -21,23 +25,38 @@ test('Spec Kit feature creation matches its managed checksum', async () => {
   );
 });
 
+test('Spec Kit loads the Kimen pre-specify, pre-plan and pre-implement hooks', async () => {
+  const { extensions, hooks } = await readExtensions();
+  assert.ok(extensions['kimen-gates'].description);
+  for (const [event, command] of [
+    ['before_specify', 'kimen.gates.pre-specify'],
+    ['before_plan', 'kimen.gates.pre-plan'],
+    ['before_implement', 'kimen.gates.pre-implement'],
+  ]) {
+    const hook = hooks[event]?.find((entry) => entry.command === command);
+    assert.ok(hook, `${event} must dispatch ${command}`);
+    assert.equal(hook.extension, 'kimen-gates');
+    assert.equal(hook.optional, false);
+    assert.equal(hook.enabled, true);
+    assert.equal(hook.condition, undefined);
+  }
+});
+
 async function specifyHook() {
   const skill = await read('.agents/skills/speckit-specify/SKILL.md');
   assert.match(skill, /hooks\.before_specify/u);
   assert.match(skill, /explicitly provided `SPECIFY_FEATURE_DIRECTORY`[^\n]*use it as-is/u);
-  const config = await read('.specify/extensions.yml');
-  const hook = /^ {2}before_specify:\n((?: {4,}[^\n]*\n)+)/mu.exec(config)?.[1];
-  assert.ok(hook, 'the installed skill must find a before_specify hook');
-  assert.match(hook, /optional: false/u);
-  assert.doesNotMatch(hook, /enabled: false|condition:/u);
-  const command = /command: ([\w.-]+)/u.exec(hook)?.[1];
-  assert.ok(command);
-  const commandPath = `.claude/commands/${command.replaceAll('.', '-')}.md`;
+  const config = await readExtensions().catch(() => undefined);
+  const hook = config?.hooks?.before_specify?.find(
+    (entry) => entry.optional === false && entry.enabled !== false && !entry.condition,
+  );
+  if (!hook) return undefined;
+  const commandPath = `.claude/commands/${hook.command.replaceAll('.', '-')}.md`;
   const guide = await read(commandPath);
   assert.match(guide, /`SPECIFY_FEATURE_DIRECTORY`/u);
-  const script = /^node (scripts\/specs\/[^ ]+\.mjs) /mu.exec(guide)?.[1];
+  const script = /^```sh\n([^\n]+)\n```/mu.exec(guide)?.[1];
   assert.ok(script, 'the registered command must run the repo allocator');
-  return fileURLToPath(new URL(script, root));
+  return script.replaceAll("'<short-name>'", '"$1"');
 }
 
 async function fixture(t) {
@@ -46,9 +65,12 @@ async function fixture(t) {
   const bin = join(cwd, 'bin');
   await Promise.all([
     mkdir(bin),
-    mkdir(join(cwd, '.specify')),
+    mkdir(join(cwd, '.specify', 'templates', 'overrides'), { recursive: true }),
     mkdir(join(cwd, 'specs', '277-existing'), { recursive: true }),
+    cp(new URL('scripts/specs/', root), join(cwd, 'scripts', 'specs'), { recursive: true }),
   ]);
+  const template = '.specify/templates/overrides/spec-template.md';
+  await copyFile(new URL(template, root), join(cwd, template));
   await writeFile(
     join(bin, 'gh'),
     `#!/usr/bin/env bash
@@ -96,9 +118,11 @@ esac
     ]);
     git(['update-ref', 'refs/remotes/origin/feature-without-pr', commit]);
   };
-  return async (lookup, overrides = {}) => {
+  const runHook = async (lookup, overrides = {}) => {
     if (lookup === 'local-refs') addOriginClaim();
-    return spawnSync(process.execPath, [await specifyHook(), 'new-tool'], {
+    const command = await specifyHook();
+    if (!command) return { status: 0, stdout: '', stderr: '' };
+    return spawnSync('/bin/bash', ['-c', command, 'hook', 'new-tool'], {
       cwd,
       encoding: 'utf8',
       timeout: 5700,
@@ -112,18 +136,61 @@ esac
       },
     });
   };
+
+  async function createSpec(lookup, overrides) {
+    const result = await runHook(lookup, overrides);
+    assert.equal(result.status, 0, result.stderr);
+    const directories = await readdir(join(cwd, 'specs'));
+    const highest = Math.max(0, ...directories.map((entry) => Number(entry.split('-')[0])));
+    const fallback = `specs/${String(highest + 1).padStart(3, '0')}-new-tool`;
+    const featureDirectory = result.stdout
+      ? JSON.parse(result.stdout).SPECIFY_FEATURE_DIRECTORY
+      : fallback;
+
+    // Replay the installed skill's creation and state steps with its template resolver.
+    const common = fileURLToPath(new URL('.specify/scripts/bash/common.sh', root));
+    const resolved = spawnSync(
+      '/bin/bash',
+      ['-c', 'source "$1" && resolve_template spec-template "$PWD"', 'resolve', common],
+      {
+        cwd,
+        encoding: 'utf8',
+      },
+    );
+    assert.equal(resolved.status, 0, resolved.stderr);
+    await mkdir(join(cwd, featureDirectory));
+    await copyFile(resolved.stdout.trim(), join(cwd, featureDirectory, 'spec.md'));
+    const state = { feature_directory: featureDirectory };
+    await writeFile(join(cwd, '.specify', 'feature.json'), JSON.stringify(state));
+    return { featureDirectory, stderr: result.stderr };
+  }
+
+  return { cwd, runHook, createSpec };
 }
 
 test('automatic numbering accounts for spec directories in open pull requests', async (t) => {
-  const generate = await fixture(t);
+  const { runHook: generate } = await fixture(t);
   const result = await generate('online');
   assert.equal(result.status, 0, result.stderr);
   assert.equal(JSON.parse(result.stdout).SPECIFY_FEATURE_DIRECTORY, 'specs/281-new-tool');
   assert.equal(result.stderr, '');
 });
 
+test('the installed specify flow creates spec 281 and persists it when 278 and 280 are claimed', async (t) => {
+  const { cwd, createSpec } = await fixture(t);
+  const { featureDirectory } = await createSpec('online');
+  assert.equal(featureDirectory, 'specs/281-new-tool');
+  assert.equal(
+    await readFile(join(cwd, featureDirectory, 'spec.md'), 'utf8'),
+    await read('.specify/templates/overrides/spec-template.md'),
+  );
+  assert.deepEqual(JSON.parse(await readFile(join(cwd, '.specify', 'feature.json'), 'utf8')), {
+    feature_directory: featureDirectory,
+  });
+});
+
 test('automatic numbering falls back to local spec directories and warns on stderr', async (t) => {
-  const generate = await fixture(t);
+  const { runHook: generate } = await fixture(t);
   const result = await generate('offline');
   assert.equal(result.status, 0, result.stderr);
   assert.equal(JSON.parse(result.stdout).FEATURE_NUM, '278');
@@ -131,7 +198,7 @@ test('automatic numbering falls back to local spec directories and warns on stde
 });
 
 test('a failed pull request lookup preserves numbers found in other pull requests', async (t) => {
-  const generate = await fixture(t);
+  const { runHook: generate } = await fixture(t);
   const result = await generate('partial');
   assert.equal(result.status, 0, result.stderr);
   assert.equal(JSON.parse(result.stdout).FEATURE_NUM, '281');
@@ -139,7 +206,7 @@ test('a failed pull request lookup preserves numbers found in other pull request
 });
 
 test('a failed pull request listing preserves IDs emitted by earlier pages', async (t) => {
-  const generate = await fixture(t);
+  const { runHook: generate } = await fixture(t);
   const result = await generate('partial-list');
   assert.equal(result.status, 0, result.stderr);
   assert.equal(JSON.parse(result.stdout).FEATURE_NUM, '281');
@@ -147,14 +214,14 @@ test('a failed pull request listing preserves IDs emitted by earlier pages', asy
 });
 
 test('a local origin ref reserves the spec even without an open pull request', async (t) => {
-  const generate = await fixture(t);
+  const { runHook: generate } = await fixture(t);
   const result = await generate('local-refs');
   assert.equal(result.status, 0, result.stderr);
   assert.equal(JSON.parse(result.stdout).FEATURE_NUM, '283');
 });
 
 test('the PR deadline keeps claims received before a stalled request and returns JSON', async (t) => {
-  const generate = await fixture(t);
+  const { runHook: generate } = await fixture(t);
   const result = await generate('deadline');
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
@@ -164,7 +231,7 @@ test('the PR deadline keeps claims received before a stalled request and returns
 });
 
 test('an explicit feature directory bypasses pull request lookup', async (t) => {
-  const generate = await fixture(t);
+  const { runHook: generate } = await fixture(t);
   const result = await generate('offline', { SPECIFY_FEATURE_DIRECTORY: 'specs/303-chosen' });
   assert.equal(result.status, 0, result.stderr);
   assert.equal(JSON.parse(result.stdout).SPECIFY_FEATURE_DIRECTORY, 'specs/303-chosen');

@@ -18,7 +18,7 @@
 extensions:
   kimen-gates:
     version: "2.0.0"
-      description: "Kimen Spec Kit hooks for spec numbering, contract validation and constitution sync"
+    description: "Kimen Spec Kit hooks for spec numbering, contract validation and constitution sync"
 
 hooks:
   before_specify:
