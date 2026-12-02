@@ -14,6 +14,7 @@ interface OverlayModalProps {
   onEscape: () => void;
   onScrim?: (() => void) | undefined;
   scrim?: boolean;
+  scrimColor?: string | undefined;
   moveFocus?: boolean;
   focusReady?: boolean;
   label?: string | undefined;
@@ -30,6 +31,7 @@ export function OverlayModal({
   onEscape,
   onScrim,
   scrim = true,
+  scrimColor,
   moveFocus = true,
   focusReady = true,
   label,
@@ -95,7 +97,7 @@ export function OverlayModal({
         style={{
           flex: 1,
           direction,
-          backgroundColor: scrim ? tokens['ki-overlay-med-em'] : undefined,
+          backgroundColor: scrim ? (scrimColor ?? tokens['ki-overlay-med-em']) : undefined,
         }}
       >
         {onScrim && (

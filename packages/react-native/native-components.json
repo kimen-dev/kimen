@@ -3101,7 +3101,7 @@
     }
   },
   "ki-menu": {
-    "status": "planned",
+    "status": "landed",
     "exclusions": [
       {
         "members": ["part:filter", "part:filter-row", "part:header", "part:menu", "part:popup"],

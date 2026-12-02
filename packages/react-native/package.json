@@ -84,8 +84,8 @@
       "import": "./dist/ki-link.js"
     },
     "./ki-menu": {
-      "types": "./dist/types/react-native/src/generated/ki-menu.d.ts",
-      "import": "./dist/contracts/ki-menu.js"
+      "types": "./dist/types/react-native/src/ki-menu.d.ts",
+      "import": "./dist/ki-menu.js"
     },
     "./ki-menu-group": {
       "types": "./dist/types/react-native/src/ki-menu-group.d.ts",
