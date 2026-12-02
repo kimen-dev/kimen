@@ -79,6 +79,10 @@
       "types": "./dist/types/react-native/src/ki-filter-bar.d.ts",
       "import": "./dist/ki-filter-bar.js"
     },
+    "./ki-form": {
+      "types": "./dist/types/react-native/src/ki-form.d.ts",
+      "import": "./dist/ki-form.js"
+    },
     "./ki-icon": {
       "types": "./dist/types/react-native/src/ki-icon.d.ts",
       "import": "./dist/ki-icon.js"
@@ -363,6 +367,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-filter-bar.d.ts",
       "import": "./dist/theme/onmars/ki-filter-bar.js"
     },
+    "./theme/onmars/ki-form": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-form.d.ts",
+      "import": "./dist/theme/onmars/ki-form.js"
+    },
     "./theme/material3": {
       "types": "./dist/types/react-native/src/generated/tokens/material3.d.ts",
       "import": "./dist/theme/material3.js"
@@ -534,6 +542,10 @@
     "./theme/material3/ki-filter-bar": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-filter-bar.d.ts",
       "import": "./dist/theme/material3/ki-filter-bar.js"
+    },
+    "./theme/material3/ki-form": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-form.d.ts",
+      "import": "./dist/theme/material3/ki-form.js"
     }
   },
   "sideEffects": [

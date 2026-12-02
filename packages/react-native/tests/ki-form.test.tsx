@@ -1,0 +1,147 @@
+// @native:ki-form
+// @spec:217-ki-form
+
+import { expect, it, jest } from '@jest/globals';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { useRef, useState } from 'react';
+import { AccessibilityInfo, TextInput } from 'react-native';
+import type { ComponentRef } from 'react';
+import { KiForm, useKiFormField } from '@kimen/react-native/ki-form';
+import type { KiNativeFormController, KiNativeFormFile } from '@kimen/react-native/ki-form';
+import { tokens } from '@kimen/react-native/theme/onmars/ki-form';
+import { announce, hosts, renderThemed, styles } from './support.js';
+
+const groups = [tokens];
+const firstFile: KiNativeFormFile = {
+  name: 'routes.csv',
+  type: 'text/csv',
+  size: 23,
+  uri: 'file:///routes.csv',
+};
+const secondFile: KiNativeFormFile = {
+  name: 'map.png',
+  type: 'image/png',
+  size: 1024,
+  uri: 'file:///map.png',
+};
+
+function FileField({ name, file }: { name: string; file: KiNativeFormFile }) {
+  useKiFormField({ name, value: file });
+  return null;
+}
+
+function TextField({
+  name,
+  initial,
+  required,
+  tag,
+}: {
+  name: string;
+  initial: string;
+  required?: boolean;
+  tag?: number;
+}) {
+  const [value, setValue] = useState(initial);
+  const target = useRef<ComponentRef<typeof TextInput>>(null);
+  const { submit, error } = useKiFormField({
+    name,
+    value,
+    target,
+    validate: () => (required && value === '' ? 'Enter a value' : ''),
+    reset: () => {
+      setValue(initial);
+    },
+  });
+  return (
+    <TextInput
+      ref={(node) => {
+        if (node && tag)
+          Object.defineProperty(node, 'canonical', {
+            configurable: true,
+            value: { nativeTag: tag },
+          });
+        target.current = node;
+      }}
+      accessibilityLabel={name}
+      accessibilityHint={error}
+      value={value}
+      onChangeText={setValue}
+      onSubmitEditing={submit}
+    />
+  );
+}
+
+it('S1 S2 submits ordered files, scalar values and repeated names through the keyboard', async () => {
+  const submit = jest.fn();
+  const controller = { current: null as KiNativeFormController | null };
+  await renderThemed(
+    <KiForm heading="Routes" onKiSubmit={submit} formRef={controller}>
+      <FileField name="routes" file={firstFile} />
+      <TextField name="mixed" initial="North" />
+      <FileField name="mixed" file={secondFile} />
+    </KiForm>,
+    { groups },
+  );
+  await fireEvent(screen.getByLabelText('mixed'), 'submitEditing');
+  expect(submit).toHaveBeenCalledTimes(1);
+  expect(submit).toHaveBeenCalledWith({
+    values: { routes: firstFile, mixed: ['North', secondFile] },
+  });
+  expect(await controller.current?.getFormData()).toEqual([
+    ['routes', firstFile],
+    ['mixed', 'North'],
+    ['mixed', secondFile],
+  ]);
+});
+
+it('S3 S4 S5 reveals errors in order, requests focus and resets authored values', async () => {
+  const focus = jest
+    .spyOn(AccessibilityInfo, 'setAccessibilityFocus')
+    .mockImplementation(() => undefined);
+  const spoken = announce();
+  const submit = jest.fn();
+  await renderThemed(
+    <KiForm fieldGrid onKiSubmit={submit}>
+      <TextField name="First" initial="" required tag={421} />
+      <TextField name="Second" initial="" required tag={422} />
+    </KiForm>,
+    { groups, tokens: { 'ki-form-gap': 13 } },
+  );
+  await fireEvent.changeText(screen.getByLabelText('Second'), 'Changed');
+  await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
+  expect(focus).toHaveBeenCalledWith(421);
+  expect(spoken).toHaveBeenCalledWith('Check the following fields', { queue: true });
+  expect(screen.getByRole('button', { name: 'First: Enter a value' })).toBeTruthy();
+  expect(submit).not.toHaveBeenCalled();
+  expect(hosts('View').map(styles)).toEqual(
+    expect.arrayContaining([expect.objectContaining({ gap: 13, flexWrap: 'wrap' })]),
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Reset' }));
+  expect(screen.getByLabelText('Second').props.value).toBe('');
+  expect(screen.queryByRole('alert')).toBeNull();
+});
+
+it('S6 responds with typed schema values', async () => {
+  const respond = jest.fn();
+  await renderThemed(
+    <KiForm
+      onKiRespond={respond}
+      schema={{
+        type: 'object',
+        properties: {
+          copies: { type: 'integer', title: 'Copies', default: 1 },
+          approved: { type: 'boolean', title: 'Approved', default: false },
+          date: { type: 'string', title: 'Date', format: 'date', default: '2026-12-03' },
+        },
+      }}
+    />,
+    { groups },
+  );
+  const field = await screen.findByLabelText('Copies');
+  await fireEvent.changeText(field, '4');
+  await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
+  expect(respond).toHaveBeenCalledWith({
+    action: 'accept',
+    content: { copies: 4, approved: false, date: '2026-12-03' },
+  });
+});

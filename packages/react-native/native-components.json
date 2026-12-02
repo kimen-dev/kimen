@@ -3867,5 +3867,56 @@
         "reason": "The CEM flattened the index signature to its element values. Restore the authored object of named filters and built-in fields."
       }
     }
+  },
+  "ki-form": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "css:--ki-card-bg",
+          "css:--ki-card-body-padding",
+          "css:--ki-card-border-color",
+          "css:--ki-card-border-width",
+          "css:--ki-card-fg",
+          "css:--ki-card-radius",
+          "css:--ki-density-space-scale",
+          "css:--ki-form-field-min",
+          "css:--ki-form-gap",
+          "css:--ki-layout-spacing-md",
+          "css:--ki-layout-spacing-xs",
+          "css:--ki-text-high-em",
+          "css:--ki-text-med-em",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-1",
+          "css:--ki-typography-line-height-title-2",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-title-2",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      },
+      {
+        "members": ["method:getFormData", "method:validate"],
+        "reason": "Native form actions are exposed by the form controller and use portable values."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-form",
+        "spec": "217-ki-form"
+      }
+    ],
+    "hostMembers": {
+      "formRef": "Native instances expose validate and getFormData for composite hosts, including the wizard.",
+      "requiredFieldLabel": "Provides the native required-field feedback in schema mode."
+    },
+    "nativeTypes": {
+      "event:ki-submit": {
+        "reason": "Preserve authored files and files among repeated names for the form and wizard handoff. Descriptor type and size carry MIME type and byte count.",
+        "source": "CustomEvent<KiFormSubmission>",
+        "type": "{ values: Readonly<Record<string, string | number | boolean | { name: string; type: string; size: number; uri: string } | readonly (string | number | boolean | { name: string; type: string; size: number; uri: string })[]>> }"
+      }
+    }
   }
 }

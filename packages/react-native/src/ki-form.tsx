@@ -1,0 +1,307 @@
+import { readSchemaContent } from '#kimen-shared/ki-form-schema';
+import { aggregateFormValidity } from '#kimen-shared/ki-form-validity';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import type { ReactElement } from 'react';
+import { Pressable, Text, View } from 'react-native';
+
+import { useAnnouncement } from './activity.js';
+import { formInk } from './form-contrast.js';
+import { FormFocusRing } from './form-focus-ring.js';
+import { NativeForm, formEntries, submittedValues } from './form-controller.js';
+import type { KiNativeFormController, KiNativeFormField } from './form-controller.js';
+import { resolveKiFormProps } from './generated/ki-form.js';
+import type { KiFormContent, KiFormProps } from './generated/ki-form.js';
+import { focusOverlayTarget } from './overlay-focus.js';
+import { overlayTextRuns } from './overlay-text.js';
+import { useComponentTheme } from './theme-context.js';
+
+export { useKiForm, useKiFormField } from './form-controller.js';
+export type {
+  KiNativeFormController,
+  KiNativeFormEntry,
+  KiNativeFormEntryValue,
+  KiNativeFormField,
+  KiNativeFormFile,
+  KiNativeFormValue,
+  KiNativeFormValues,
+} from './form-controller.js';
+export type {
+  KiFormContent,
+  KiFormField,
+  KiFormProps,
+  KiFormResponse,
+  KiFormSchema,
+  Scalar,
+} from './generated/ki-form.js';
+
+const SchemaField = lazy(async () => ({
+  default: (await import('./form-schema-field.js')).FormSchemaField,
+}));
+
+interface FieldError {
+  readonly id: string;
+  readonly field: KiNativeFormField;
+  readonly message: string;
+}
+
+export function KiForm(props: KiFormProps): ReactElement {
+  const options = resolveKiFormProps(props);
+  const { tokens, direction, typography } = useComponentTheme('ki-form');
+  const fields = useRef(new Map<string, () => KiNativeFormField>());
+  const [errors, setErrors] = useState<FieldError[]>([]);
+  const [status, setStatus] = useState<string>();
+  const [focused, setFocused] = useState<string>();
+  const pendingFocus = useRef<KiNativeFormField>(null);
+  const [draft, setDraft] = useState<{ source: KiFormProps['value']; values: KiFormContent }>({
+    source: options.value,
+    values: options.value ?? {},
+  });
+  const current = draft.source === options.value ? draft.values : (options.value ?? {});
+  const register = useCallback((id: string, read: () => KiNativeFormField) => {
+    fields.current.set(id, read);
+    return () => {
+      fields.current.delete(id);
+    };
+  }, []);
+  const heading = options.heading;
+  const errorMap = new Map(errors.map(({ id, message }) => [id, message]));
+  useAnnouncement(errors.length > 0 ? options.errorsLabel : status);
+
+  useLayoutEffect(() => {
+    if (pendingFocus.current) focusOverlayTarget(pendingFocus.current.target?.current);
+    pendingFocus.current = null;
+  });
+
+  function validateFields(focus: boolean): boolean {
+    const evaluated = [...fields.current].map(([id, read]) => {
+      const field = read();
+      return { id, field, message: field.disabled ? '' : (field.validate?.() ?? '') };
+    });
+    const result = aggregateFormValidity(evaluated, ({ message }) => message.trim() !== '');
+    if (focus && result.first) pendingFocus.current = result.first.field;
+    setErrors(result.errors);
+    return result.valid;
+  }
+
+  function snapshot() {
+    return formEntries([...fields.current.values()].map((read) => read()));
+  }
+
+  function submit() {
+    setStatus(undefined);
+    if (!validateFields(true)) return;
+    const entries = snapshot();
+    const values = submittedValues(entries);
+    options.onKiSubmit?.({ values });
+    if (options.schema) {
+      const byName = new Map(entries);
+      options.onKiRespond?.({
+        action: 'accept',
+        content: readSchemaContent(options.schema, (name) => byName.get(name)),
+      });
+    }
+    setStatus(options.submittedLabel);
+  }
+
+  function reset() {
+    setDraft({ source: options.value, values: options.value ?? {} });
+    for (const read of fields.current.values()) read().reset?.();
+    setErrors([]);
+    setStatus(undefined);
+  }
+
+  function respond(action: 'decline' | 'cancel') {
+    setErrors([]);
+    options.onKiRespond?.({ action });
+    setStatus(action === 'decline' ? options.declinedLabel : options.cancelledLabel);
+  }
+
+  const controller: KiNativeFormController = {
+    submit,
+    reset,
+    validate: (focus = true) => Promise.resolve(validateFields(focus)),
+    getFormData: () => Promise.resolve(snapshot()),
+  };
+  useImperativeHandle(options.formRef, () => controller);
+
+  function button(key: string, label: string, action: () => void, primary = false) {
+    const target = tokens['ki-control-size-touch'];
+    return (
+      <Pressable
+        key={key}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        onPress={action}
+        onAccessibilityTap={action}
+        onFocus={() => {
+          setFocused(key);
+        }}
+        onBlur={() => {
+          setFocused(undefined);
+        }}
+        style={({ pressed }) => ({
+          alignSelf: 'flex-start',
+          flexShrink: 1,
+          minHeight: target,
+          minWidth: target,
+          justifyContent: 'center',
+          paddingStart: tokens['ki-layout-spacing-sm'],
+          paddingEnd: tokens['ki-layout-spacing-sm'],
+          backgroundColor:
+            tokens[
+              primary
+                ? pressed
+                  ? 'ki-surface-primary-med-em'
+                  : 'ki-surface-primary-high-em'
+                : pressed
+                  ? 'ki-surface-s2'
+                  : 'ki-surface-s0'
+            ],
+          borderRadius: tokens['ki-control-radius-item'],
+          borderColor: tokens['ki-outline-control'],
+          borderWidth: tokens['ki-control-border-width'],
+          outlineColor: focused === key && !primary ? tokens['ki-focus-ring-color'] : undefined,
+          outlineWidth: focused === key && !primary ? tokens['ki-focus-ring-width'] : undefined,
+          outlineOffset: focused === key && !primary ? tokens['ki-focus-ring-offset'] : undefined,
+        })}
+      >
+        {({ pressed }) => {
+          const fill = tokens[pressed ? 'ki-surface-primary-med-em' : 'ki-surface-primary-high-em'];
+          const ink = primary
+            ? formInk(tokens, tokens['ki-text-primary-on-primary'], fill, 4.5)
+            : tokens['ki-text-high-em'];
+          return (
+            <>
+              <Text style={{ ...typography['body-1'], color: ink }}>{label}</Text>
+              {focused === key && primary && (
+                <FormFocusRing tokens={tokens} radius={tokens['ki-control-radius-item']} />
+              )}
+            </>
+          );
+        }}
+      </Pressable>
+    );
+  }
+
+  return (
+    <NativeForm.Provider value={{ controller, register, errors: errorMap }}>
+      <View
+        role={heading ? 'form' : undefined}
+        accessibilityLabel={heading}
+        style={{ direction, gap: tokens['ki-form-gap'] }}
+      >
+        {heading && (
+          <Text
+            role="heading"
+            style={{ ...typography['heading-2'], color: tokens['ki-text-high-em'] }}
+          >
+            {heading}
+          </Text>
+        )}
+        {options.message && (
+          <Text style={{ ...typography['body-1'], color: tokens['ki-text-med-em'] }}>
+            {options.message}
+          </Text>
+        )}
+        {errors.length > 0 && (
+          <View role="alert" style={{ gap: tokens['ki-form-gap'] }}>
+            <Text style={{ ...typography['body-1'], color: tokens['ki-text-danger-high-em'] }}>
+              {options.errorsLabel}
+            </Text>
+            {errors.map(({ id, field, message }) =>
+              button(id, `${field.label ?? field.name}: ${message}`, () => {
+                focusOverlayTarget(field.target?.current);
+              }),
+            )}
+          </View>
+        )}
+        <View
+          style={{
+            gap: tokens['ki-form-gap'],
+            flexDirection: options.fieldGrid ? 'row' : 'column',
+            flexWrap: options.fieldGrid ? 'wrap' : 'nowrap',
+          }}
+        >
+          {options.schema ? (
+            <Suspense fallback={null}>
+              {Object.entries(options.schema.properties).map(([name, field]) => (
+                <View
+                  key={name}
+                  style={{
+                    flexGrow: options.fieldGrid ? 1 : undefined,
+                    flexShrink: 1,
+                    flexBasis: options.fieldGrid ? tokens['ki-form-field-min'] : undefined,
+                  }}
+                >
+                  <SchemaField
+                    name={name}
+                    field={field}
+                    required={options.schema?.required?.includes(name) ?? false}
+                    requiredLabel={options.requiredFieldLabel}
+                    draft={Object.hasOwn(current, name) ? current[name] : field.default}
+                    chooseLabel={options.chooseLabel}
+                    errorLabels={options}
+                    submitOnEnter={options.showActions && options.actions == null}
+                    onEdit={(value) => {
+                      setDraft({ source: options.value, values: { ...current, [name]: value } });
+                      setErrors((previous) => previous.filter(({ field }) => field.name !== name));
+                    }}
+                  />
+                </View>
+              ))}
+            </Suspense>
+          ) : (
+            overlayTextRuns(options.children).map((run, index) => {
+              const content = typeof run === 'string' ? <Text>{run}</Text> : run.node;
+              return options.fieldGrid ? (
+                <View
+                  key={typeof run === 'string' ? index : run.key}
+                  style={{ flexGrow: 1, flexShrink: 1, flexBasis: tokens['ki-form-field-min'] }}
+                >
+                  {content}
+                </View>
+              ) : typeof run === 'string' ? (
+                <Text key={index}>{run}</Text>
+              ) : (
+                run.node
+              );
+            })
+          )}
+        </View>
+        {options.showActions && (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens['ki-form-gap'] }}>
+            {options.actions != null ? (
+              overlayTextRuns(options.actions).map((run, index) =>
+                typeof run === 'string' ? <Text key={index}>{run}</Text> : run.node,
+              )
+            ) : (
+              <>
+                {button('submit', options.submitLabel, submit, true)}
+                {options.schema ? (
+                  <>
+                    {button('decline', options.declineLabel, () => {
+                      respond('decline');
+                    })}
+                    {button('cancel', options.cancelLabel, () => {
+                      respond('cancel');
+                    })}
+                  </>
+                ) : (
+                  button('reset', options.resetLabel, reset)
+                )}
+              </>
+            )}
+          </View>
+        )}
+      </View>
+    </NativeForm.Provider>
+  );
+}
