@@ -137,6 +137,7 @@ export class KiNotificationCenter {
   private overlay = new AnchoredOverlay();
   private loaded = false;
   private focusOnOpen = false;
+  private focusFrame: number | undefined;
   private panel: HTMLElement | undefined;
   private bell: HTMLElement | undefined;
   private anchor: HTMLElement | undefined;
@@ -186,6 +187,7 @@ export class KiNotificationCenter {
   }
 
   disconnectedCallback(): void {
+    this.cancelEntryFocus();
     this.itemsObserver?.disconnect();
     this.anchorObserver?.disconnect();
     this.unbindAnchor();
@@ -286,22 +288,50 @@ export class KiNotificationCenter {
   @Watch('open')
   protected syncOpen(): void {
     this.focusOnOpen = this.open && (this.focusOnOpen || this.loaded);
+    if (!this.open) this.cancelEntryFocus();
     this.syncOverlay();
   }
 
   private syncOverlay(): void {
     const anchor = this.for ? this.anchor : this.bell;
     if (!this.panel || !this.host.isConnected) return;
-    if (!this.open || !anchor) this.overlay.hide();
-    else {
-      this.overlay.show(this.panel, anchor, this.overlayOptions);
-      if (this.focusOnOpen && this.panel.matches(':popover-open')) {
-        this.focusOnOpen = false;
-        this.panel.focus({ preventScroll: true });
-      }
+    if (!this.open || !anchor) {
+      this.overlay.hide();
+      this.cancelEntryFocus();
+    } else if (this.overlay.show(this.panel, anchor, this.overlayOptions)) {
+      this.scheduleEntryFocus();
     }
     this.updateAnchor();
   }
+
+  private cancelEntryFocus(): void {
+    if (this.focusFrame === undefined) return;
+    cancelAnimationFrame(this.focusFrame);
+    this.focusFrame = undefined;
+  }
+
+  private scheduleEntryFocus(): void {
+    if (this.focusOnOpen && this.host.isConnected && this.focusFrame === undefined) {
+      this.focusFrame = requestAnimationFrame(this.applyEntryFocus);
+    }
+  }
+
+  private readonly applyEntryFocus = (): void => {
+    this.focusFrame = undefined;
+    const anchor = this.for ? this.anchor : this.bell;
+    if (!this.focusOnOpen || !this.open || !this.host.isConnected || !anchor?.isConnected) return;
+    const { panel } = this;
+    if (
+      !panel?.matches(':popover-open') ||
+      !panel.getClientRects().length ||
+      !anchor.getClientRects().length
+    ) {
+      this.scheduleEntryFocus();
+      return;
+    }
+    this.focusOnOpen = false;
+    panel.focus({ preventScroll: true });
+  };
 
   private toggle = (event: MouseEvent): void => {
     if (

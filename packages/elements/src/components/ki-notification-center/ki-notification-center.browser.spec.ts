@@ -245,3 +245,26 @@ it('S10: a bound external bell can request focus before the panel renders', asyn
   bell?.click();
   await expectFocused(dialog());
 });
+
+it('S11 S12: an application open uses the bell in its new container and focuses the feed once', async () => {
+  const center = mount(true);
+  const previousBell = page.getByRole('button', { name: 'Notifications' });
+  await expect.element(previousBell).toHaveAttribute('aria-expanded', 'false');
+  const destination = document.createElement('div');
+  const root = destination.attachShadow({ mode: 'open' });
+  const bell = document.createElement('button');
+  bell.textContent = 'New bell';
+  bell.id = 'outside-bell';
+  root.append(bell);
+  fixture.append(destination);
+  const entry = vi.fn();
+  center.addEventListener('focusin', entry);
+
+  center.open = true;
+  root.append(center);
+
+  await expectFocused(dialog());
+  expect(bell.getAttribute('aria-expanded')).toBe('true');
+  await expect.element(previousBell).not.toHaveAttribute('aria-expanded');
+  expect(entry).toHaveBeenCalledOnce();
+});
