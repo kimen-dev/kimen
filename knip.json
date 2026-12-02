@@ -31,6 +31,20 @@
       "project": ["**/*.{ts,tsx,mjs}", "!**/*.d.ts"],
       "stencil": false
     },
+    "packages/react-native": {
+      "entry": ["scripts/check-foundation.mjs", "scripts/generate.mjs", "scripts/*.spec.mjs"],
+      "project": ["**/*.{ts,tsx,mjs}", "!**/*.d.ts"],
+      "ignoreDependencies": [
+        "react-native",
+        "react-native-svg",
+        "@react-native/jest-preset",
+        "@react-native/babel-preset",
+        "jest",
+        "@jest/globals",
+        "@testing-library/react-native",
+        "test-renderer"
+      ]
+    },
     "packages/adapter-mcp-apps": {
       "entry": [
         "src/index.ts",

@@ -6,6 +6,7 @@ import js from '@eslint/js';
 import nxPlugin from '@nx/eslint-plugin';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import tseslint from 'typescript-eslint';
+import nativeLint from './packages/react-native/scripts/native-lint.mjs';
 
 export default tseslint.config(
   {
@@ -80,6 +81,17 @@ export default tseslint.config(
     },
   },
   {
+    files: ['packages/react-native/src/**/*.{ts,tsx}'],
+    plugins: { native: nativeLint },
+    rules: {
+      ...Object.fromEntries(
+        Object.keys(jsxA11y.flatConfigs.recommended.rules).map((rule) => [rule, 'off']),
+      ),
+      'native/styles': 'error',
+      'native/visible-text': 'error',
+    },
+  },
+  {
     plugins: { '@nx': nxPlugin },
     rules: {
       // Art. IV/VIII mechanical enforcement: no cross-package leakage, adapters isolated
@@ -118,6 +130,10 @@ export default tseslint.config(
             {
               sourceTag: 'scope:adapter',
               onlyDependOnLibsWithTags: ['scope:catalog', 'scope:elements'],
+            },
+            {
+              sourceTag: 'scope:native',
+              onlyDependOnLibsWithTags: ['scope:tokens'],
             },
             {
               sourceTag: 'scope:wrapper',

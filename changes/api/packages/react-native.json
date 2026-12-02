@@ -1,0 +1,77 @@
+{
+  "modules": {
+    "./ki-button": {
+      "declaration": "./dist/types/react-native/src/generated/ki-button.d.ts",
+      "symbols": {
+        "KiButtonDefaults": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const KiButtonDefaults: {\n    readonly current: false;\n    readonly disabled: false;\n    readonly loading: false;\n    readonly loadingLabel: \"Loading\";\n    readonly selected: false;\n    readonly size: \"md\";\n    readonly toggle: false;\n    readonly tone: \"neutral\";\n    readonly variant: \"secondary\";\n};"
+        },
+        "KiButtonProps": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface KiButtonProps {\n    current?: boolean;\n    disabled?: boolean;\n    href?: string | undefined;\n    loading?: boolean;\n    loadingLabel?: string;\n    selected?: boolean;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    toggle?: boolean;\n    tone?: \"danger\" | \"neutral\" | \"success\";\n    variant?: \"ghost\" | \"outline\" | \"primary\" | \"quaternary\" | \"secondary\" | \"tertiary\";\n    onKiChange?: (detail: {\n        selected: boolean;\n    }) => void;\n    children?: ReactNode;\n    end?: ReactNode;\n    start?: ReactNode;\n    onClick?: () => void;\n    accessibilityHint?: string;\n}"
+        }
+      },
+      "target": "./dist/contracts/ki-button.js"
+    },
+    "./ki-icon": {
+      "declaration": "./dist/types/react-native/src/generated/ki-icon.d.ts",
+      "symbols": {
+        "KiIconDefaults": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const KiIconDefaults: {\n    readonly size: \"inherit\";\n};"
+        },
+        "KiIconProps": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface KiIconProps {\n    label?: string | undefined;\n    name: string;\n    size?: \"inherit\" | \"lg\" | \"md\" | \"sm\";\n}"
+        }
+      },
+      "target": "./dist/contracts/ki-icon.js"
+    },
+    "./ki-icon-button": {
+      "declaration": "./dist/types/react-native/src/generated/ki-icon-button.d.ts",
+      "symbols": {
+        "KiIconButtonDefaults": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const KiIconButtonDefaults: {\n    readonly disabled: false;\n    readonly loading: false;\n    readonly loadingLabel: \"Loading\";\n    readonly selected: false;\n    readonly size: \"md\";\n    readonly toggle: false;\n    readonly tone: \"neutral\";\n    readonly variant: \"secondary\";\n};"
+        },
+        "KiIconButtonProps": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface KiIconButtonProps {\n    disabled?: boolean;\n    expanded?: boolean | undefined;\n    label: string;\n    loading?: boolean;\n    loadingLabel?: string;\n    pressed?: boolean | undefined;\n    selected?: boolean;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    toggle?: boolean;\n    tone?: \"danger\" | \"neutral\" | \"success\";\n    variant?: \"ghost\" | \"outline\" | \"primary\" | \"quaternary\" | \"secondary\" | \"tertiary\";\n    onKiChange?: (detail: {\n        selected: boolean;\n    }) => void;\n    children?: ReactNode;\n    counter?: ReactNode;\n    selectedSlot?: ReactNode;\n    onClick?: () => void;\n    accessibilityHint?: string;\n}"
+        }
+      },
+      "target": "./dist/contracts/ki-icon-button.js"
+    },
+    "./ki-spinner": {
+      "declaration": "./dist/types/react-native/src/generated/ki-spinner.d.ts",
+      "symbols": {
+        "KiSpinnerDefaults": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const KiSpinnerDefaults: {\n    readonly showLabel: false;\n    readonly size: \"md\";\n    readonly variant: \"ring\";\n};"
+        },
+        "KiSpinnerProps": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface KiSpinnerProps {\n    label: string;\n    showLabel?: boolean;\n    size?: \"lg\" | \"md\" | \"sm\";\n    variant?: \"dots\" | \"ring\";\n}"
+        }
+      },
+      "target": "./dist/contracts/ki-spinner.js"
+    }
+  },
+  "package": "@kimen/react-native"
+}

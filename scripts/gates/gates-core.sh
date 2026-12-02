@@ -165,6 +165,9 @@ run_core_gate tokens-sync node scripts/gates/check-generated-sync.mjs tokens
 run_core_gate surfaces-sync node scripts/gates/check-generated-sync.mjs surfaces
 run_core_gate catalog-sync node scripts/gates/check-generated-sync.mjs catalog
 run_core_gate wrappers-sync node scripts/gates/check-generated-sync.mjs wrappers
+run_core_gate native-sync node scripts/gates/check-generated-sync.mjs native
+run_core_gate native-contract node packages/react-native/scripts/check-foundation.mjs
+run_core_gate native-shared node packages/react-native/scripts/check-foundation.mjs shared
 run_core_gate design-provenance node scripts/gates/check-design-provenance.mjs
 run_core_gate public-api pnpm run check:api
 run_core_gate token-contract pnpm run check:tokens

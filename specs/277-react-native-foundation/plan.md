@@ -12,7 +12,12 @@
 
 ## Delivery
 
-Part 1 generates and verifies token and component contracts, ships the build skeleton and provides the in-place shared-logic boundary. Planned manifest entries are type-only until their component lands. Part 2 activates the theme provider and hook, per-name native icons, four pilot view entries, Jest with the official preset, native traceability and measured size checks. Expo Go, bare iOS/Android, platform announcements, real hardware focus, safe areas, font scaling and accessibility settings require device evidence.
+Part 1 generates and verifies token and component contracts, ships the build skeleton and provides the in-place shared-logic boundary. Planned entries expose generated types and defaults inside the private scaffold. Add the package to fixed release and packing inventory when the pilot views land. Part 2 activates the theme provider and hook, per-name native icons, four pilot view entries, Jest with the official preset, native traceability and measured size checks. Expo Go, bare iOS/Android, platform announcements, real hardware focus, safe areas, font scaling and accessibility settings require device evidence.
+
+For the pilots, the glyph loader uses the existing registry, the button link checks the existing URL scheme policy, and logical keyboard intent is available for hardware paths that deliver a directional key. The spinner and icon currently need no TSX extraction. Part 2 will review the button and icon button activation paths for a small shared sibling extraction, around 10–15 lines per component, covering disabled/loading precedence and toggle state if the native path can reuse it without changing their web bundles. The icon button consumes the counter slot as a React node. The display lot owns the counter's numeric behavior.
+
+The generated native theme stores one base and resolves profile differences at build time. The numeric conversion uses a 16 dp root for CSS rem and baseline em, and computes font-relative typography metrics from their role size. Host apps own font registration. Browser-only presentation expressions remain token data and require a supported native treatment before a component uses them as styles.
+
 
 API classification is additive. The new native token subpath is a public export. A manifest entry marked landed requires its implementation and public runtime export in the same patch. Use explicit export entries with a `types` condition first, and a separate theme entry. A package root can be considered after direct-entry measurements.
 

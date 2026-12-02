@@ -16,6 +16,12 @@ import { buildPublicModuleSurface } from './public-api-snapshot.mjs';
 // signature, and a return to a literal type fails this gate.
 export const GENERATIVE_PACKAGES = Object.freeze([
   Object.freeze({
+    name: '@kimen/react-native',
+    directory: 'packages/react-native',
+    snapshot: 'changes/api/packages/react-native.json',
+    dataExports: Object.freeze({}),
+  }),
+  Object.freeze({
     name: '@kimen/animation',
     directory: 'packages/animation',
     snapshot: 'changes/api/packages/animation.json',

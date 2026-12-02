@@ -122,7 +122,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Applies | Draw the default inline ring and expose its activity label. |
+| S1 | Applies | Draw the chosen ring size while the activity label remains available to assistive technology. |
 | S2 | Applies | Dots can show the activity label. |
 | S3 | Applies | Unknown presentation falls back to the default ring. |
 | S4 | Adapted | Keep the activity out of hardware focus traversal. |

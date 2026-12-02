@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "#kimen-shared/icon-registry": [
+        "../../../elements/src/utils/icon-registry.mjs"
+      ],
+      "#kimen-shared/keyboard-intent": [
+        "../../../elements/src/utils/keyboard-intent.ts"
+      ],
+      "#kimen-shared/url-scheme": [
+        "../../../elements/src/utils/url-scheme.ts"
+      ],
+      "@kimen/tokens/react-native": [
+        "../../../tokens/dist/react-native/index.d.ts"
+      ]
+    }
+  }
+}
