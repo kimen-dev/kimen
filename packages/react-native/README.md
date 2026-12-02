@@ -92,7 +92,7 @@ Use `KiMeter` with `variant="bullet"` and a `target` to show a measurement again
 </KiCalendar>
 ```
 
-Give each `KiTimelineItem` a stable React key. Keep the keys of its enclosing groups stable so React can preserve each row when groups move. Disclosure belongs to the mounted row. React reconciles the supplied tree as it would in a plain `View`. Sort your data before rendering rows to control chronology. The native `order` prop is accepted for contract parity. Connectors use registration order, then measured positions for rows in the shared vertical stack. Timeline batches announcements for rows that mount after the first commit. Without stable keys, React reuses rows by position. Replacing the content at a reused position can retain its expanded details and stays silent. Only a newly mounted row is announced.
+Give each `KiTimelineItem` a stable React key. Keep the keys of its enclosing groups stable so React can preserve each row when groups move. Disclosure belongs to the mounted row. React reconciles the supplied tree as it would in a plain `View`. Sort your data before rendering rows to control chronology. The native `order` prop is accepted for contract parity. Connectors use registration order, then measured positions for rows in the shared vertical stack. Timeline batches announcements for rows that mount after the first commit. Without stable keys, React reuses rows by position. Replacing the content at a reused position can retain its expanded details and stays silent. Suspense and Activity can hide or reveal retained rows without replaying their announcements or resetting their details.
 
 Pagination leaves page state with the app. A synchronous `false` from `onKiPageChange` cancels routing for that activation.
 

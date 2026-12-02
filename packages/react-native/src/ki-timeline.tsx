@@ -15,7 +15,7 @@ export function KiTimeline(props: KiTimelineProps): ReactElement {
   const { children, label } = resolveKiTimelineProps(props);
   const { direction } = useComponentTheme('ki-timeline');
   const rows = useRef(new Set<TimelineItemInstance>());
-  const pending = useRef(new Map<TimelineItemInstance, string>());
+  const pending = useRef<string[]>([]);
   const committed = useRef(false);
   const [last, setLast] = useState<TimelineItemInstance>();
 
@@ -33,16 +33,16 @@ export function KiTimeline(props: KiTimelineProps): ReactElement {
       rows.current.add(row);
       updateLast();
       if (committed.current && summary) {
-        if (pending.current.size === 0) {
+        if (pending.current.length === 0) {
           void Promise.resolve().then(() => {
-            const message = Array.from(pending.current.values()).join('\n');
-            pending.current.clear();
+            const message = pending.current.join('\n');
+            pending.current = [];
             if (Platform.OS === 'ios')
               AccessibilityInfo.announceForAccessibilityWithOptions(message, { queue: true });
             else AccessibilityInfo.announceForAccessibility(message);
           });
         }
-        pending.current.set(row, summary);
+        pending.current.push(summary);
       }
       return () => {
         rows.current.delete(row);

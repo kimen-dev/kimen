@@ -1,7 +1,7 @@
 import { createContext } from 'react';
 import type { RefObject } from 'react';
 
-export type TimelineItemInstance = RefObject<{ y: number | undefined }>;
+export type TimelineItemInstance = RefObject<{ y: number | undefined; announced: boolean }>;
 
 interface TimelineRegistry {
   last: TimelineItemInstance | undefined;

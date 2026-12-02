@@ -153,7 +153,7 @@ The existing Elements CLDR country lists are byte-identical to `c91c5521`. They 
 | S4 | Not applicable | This scenario covers another view in the web feature. |
 | S5 | Not applicable | This scenario covers another view in the web feature. |
 | S6 | Adapted | The named list keeps row text independently readable in native screen-reader order. |
-| S7 | Adapted | New row instances mount after the first timeline commit and are batched into one native announcement. React reconciles authored fragments and arrays as it would under a plain View. Disclosure follows the mounted row, independently of chronology. Rows without a stable key follow React’s positional identity and can retain disclosure when content at the same position changes. Give each row a stable key and keep its enclosing key scope stable. |
+| S7 | Adapted | New row instances mount after the first timeline commit and are batched into one native announcement. React reconciles the authored tree as it would under a plain View, including Promise-backed rows under Suspense. Each row contributes a summary on its first mount. Revealing a retained row preserves disclosure and slot state without a second announcement. Rows without a stable key follow React’s positional identity and can retain disclosure when content at the same position changes. Give each row a stable key and keep its enclosing key scope stable. |
 | S8 | Not applicable | This scenario covers another view in the web feature. |
 | S9 | Not applicable | This scenario covers another view in the web feature. |
 | S10 | Not applicable | This scenario covers another view in the web feature. |

@@ -5,7 +5,16 @@ import { KiTimeline } from '@kimen/react-native/ki-timeline';
 import { KiTimelineItem } from '@kimen/react-native/ki-timeline-item';
 import { tokens as timeline } from '@kimen/react-native/theme/onmars/ki-timeline';
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
-import { Children, Fragment, StrictMode, Suspense, useEffect, useRef, useState } from 'react';
+import {
+  Activity,
+  Children,
+  Fragment,
+  StrictMode,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { dataView, renderData } from './data-support.js';
@@ -438,9 +447,50 @@ it.each(['row', undefined])(
     });
     row.expectSameState();
     expect(row.nativeMounts).toHaveBeenCalledTimes(1);
+    expect(spoken).not.toHaveBeenCalled();
     await row.openAndIncrement();
     await view.rerender(dataView(feed(false), [timeline]));
     row.expectSameState();
     expect(row.nativeMounts).toHaveBeenCalledTimes(1);
+    expect(spoken).not.toHaveBeenCalled();
+  },
+);
+
+it.each(['row', undefined])(
+  'S7 preserves a live row across Activity hide and reveal (key %s)',
+  async (key) => {
+    const spoken = announce();
+    const initial = pair('Initial row', key === undefined ? undefined : 'initial');
+    const added = pair('Added row', key);
+    const feed = (mode: 'visible' | 'hidden', show: boolean) => (
+      <Activity mode={mode}>
+        <KiTimeline>
+          {initial.native}
+          {show && added.native}
+        </KiTimeline>
+        <View>
+          {initial.reference}
+          {show && added.reference}
+        </View>
+      </Activity>
+    );
+    const view = await renderData(feed('visible', false), [timeline]);
+    expect(spoken).not.toHaveBeenCalled();
+    await view.rerender(dataView(feed('visible', true), [timeline]));
+    expect(spoken).toHaveBeenCalledTimes(1);
+    expect(spoken).toHaveBeenCalledWith('Added row', { queue: true });
+    await added.openAndIncrement();
+    await view.rerender(dataView(feed('hidden', true), [timeline]));
+    await view.rerender(dataView(feed('visible', true), [timeline]));
+    added.expectSameState();
+    expect(added.nativeMounts).toHaveBeenCalledTimes(1);
+    expect(spoken).toHaveBeenCalledTimes(1);
+    expect(spoken).toHaveBeenLastCalledWith('Added row', { queue: true });
+    await view.rerender(dataView(feed('visible', false), [timeline]));
+    await view.rerender(dataView(feed('visible', true), [timeline]));
+    added.expectSameState();
+    expect(added.nativeMounts).toHaveBeenCalledTimes(2);
+    expect(spoken).toHaveBeenCalledTimes(2);
+    expect(spoken).toHaveBeenLastCalledWith('Added row', { queue: true });
   },
 );

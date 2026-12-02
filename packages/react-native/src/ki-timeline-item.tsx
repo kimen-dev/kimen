@@ -60,10 +60,16 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
     useComponentTheme('ki-timeline');
   const timeline = use(TimelineContext);
   const register = timeline?.register;
-  const row: TimelineItemInstance = useRef({ y: undefined });
-  const registerRow = useEffectEvent(() =>
-    register?.(row, summaryOf(children).replace(/\s+/gu, ' ').trim()),
-  );
+  const row: TimelineItemInstance = useRef({ y: undefined, announced: false });
+  const registerRow = useEffectEvent(() => {
+    if (!register) return;
+    // Visibility changes replay the layout effect while preserving this row.
+    const summary = row.current.announced
+      ? undefined
+      : summaryOf(children).replace(/\s+/gu, ' ').trim();
+    row.current.announced = true;
+    return register(row, summary);
+  });
   useLayoutEffect(() => registerRow(), [register]);
   const connect = timeline && timeline.last !== row;
   const [expanded, setExpanded] = useState(false);
@@ -103,7 +109,11 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
     <View
       role="listitem"
       onLayout={
-        timeline ? ({ nativeEvent }) => { timeline.place(row, nativeEvent.layout.y); } : undefined
+        timeline
+          ? ({ nativeEvent }) => {
+              timeline.place(row, nativeEvent.layout.y);
+            }
+          : undefined
       }
       style={{ direction, flexDirection: 'row', gap }}
     >
