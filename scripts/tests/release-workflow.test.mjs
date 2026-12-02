@@ -181,6 +181,10 @@ test('@spec:018-project-integrity-hardening S6 prerelease runs the full browser 
   assert.ok(browserJob.indexOf(browserGate) < browserJob.indexOf(candidateConsumer));
 });
 
+test('@spec:018-project-integrity-hardening S6 browser shards budget for Animation and candidate verification', () => {
+  assert.match(readJob(releaseWorkflow, 'browser'), /^ {4}timeout-minutes: 60$/mu);
+});
+
 // The shards of one engine together are its complete gate: every shard runs
 // its own share of the elements files (Vitest --shard=<index>/<n> runs each
 // file in exactly one), and each Chromium-only suite runs in exactly one

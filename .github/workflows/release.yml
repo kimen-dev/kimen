@@ -165,19 +165,21 @@ jobs:
           retention-days: 7
 
   # The browser gate in every engine, each split in four as ci.yml splits
-  # Chromium: a shard runs a quarter of the elements files, and the last
-  # Chromium shard also the Chromium-only suites (scripts/gates/gates-browser.sh).
+  # Chromium: each shard runs a quarter of the Elements files. The last shard
+  # also runs Animation and, on Chromium, the Chromium-only suites.
   # The four shards of an engine together run its complete gate, every file
   # once; fail-fast is off, so every engine and shard reports an outcome.
   browser:
     name: browser (${{ matrix.engine }} ${{ matrix.shard }}/4)
     needs: validate-core
     runs-on: ubuntu-latest
-    # An unsharded engine took 14-18 min in dry run 44750568442, yet the
-    # firefox 3/4 shard of dry run 44774973149 passed every file and was cut
-    # off at exactly 20 min. Shards split by file count, not duration, so one
-    # can carry most of an engine's slow files. Keep generous headroom.
-    timeout-minutes: 45
+    # Firefox shard 3/4 reached the 20 min cap in dry run 44774973149 before
+    # the 55 Animation visual specs were added. PR #727's Linux Chromium
+    # Animation suite took 8m 9s. Earlier Linux Animation visual rechecks
+    # took 127s on Chromium and 162s on Firefox. That puts the full Animation
+    # suite at about 11 min on Firefox. Allow 60 min for uneven shards, cold
+    # installs and candidate consumer checks.
+    timeout-minutes: 60
     permissions:
       contents: read
     strategy:
