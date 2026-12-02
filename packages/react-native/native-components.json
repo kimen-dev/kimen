@@ -3825,5 +3825,47 @@
         "spec": "099-ki-search"
       }
     ]
+  },
+  "ki-filter-bar": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:applied", "part:bar", "part:controls", "part:results"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-button-md-height",
+          "css:--ki-filter-bar-bg",
+          "css:--ki-filter-bar-divider-color",
+          "css:--ki-filter-bar-fg",
+          "css:--ki-filter-bar-gap",
+          "css:--ki-filter-bar-padding-block",
+          "css:--ki-filter-bar-padding-inline",
+          "css:--ki-filter-bar-radius",
+          "css:--ki-outline-hairline-width",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-size-body-1"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-filter-bar",
+        "spec": "224-ki-filter-bar"
+      }
+    ],
+    "hostMembers": {
+      "closeLabel": "Names the native filter picker dismissal action."
+    },
+    "nativeTypes": {
+      "prop:value": {
+        "source": "readonly string[] | string | undefined",
+        "type": "KiFilterValue | undefined",
+        "reason": "The CEM flattened the index signature to its element values. Restore the authored object of named filters and built-in fields."
+      }
+    }
   }
 }

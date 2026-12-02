@@ -15,6 +15,7 @@
   "ki-dialog-backdrop": "packages/elements/src/components/ki-dialog/ki-dialog.backdrop.ts",
   "ki-dialog-fullscreen": "packages/elements/src/components/ki-dialog/ki-dialog.fullscreen.ts",
   "ki-drawer-gesture": "packages/elements/src/components/ki-drawer/ki-drawer.gesture.ts",
+  "ki-filter-bar-state": "packages/elements/src/components/ki-filter-bar/ki-filter-bar.state.ts",
   "ki-indicator-position": "packages/elements/src/components/ki-indicator/ki-indicator.position.ts",
   "ki-popover-placement": "packages/elements/src/components/ki-popover/ki-popover.placement.ts",
   "ki-progress-math": "packages/elements/src/components/ki-progress/ki-progress.math.ts",

@@ -49,6 +49,9 @@
       "#kimen-shared/ki-drawer-gesture": [
         "../../../elements/src/components/ki-drawer/ki-drawer.gesture.ts"
       ],
+      "#kimen-shared/ki-filter-bar-state": [
+        "../../../elements/src/components/ki-filter-bar/ki-filter-bar.state.ts"
+      ],
       "#kimen-shared/ki-indicator-position": [
         "../../../elements/src/components/ki-indicator/ki-indicator.position.ts"
       ],
@@ -253,6 +256,9 @@
       "@kimen/react-native/theme/onmars/ki-search-suggestion": [
         "./tokens/onmars/ki-search-suggestion.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-filter-bar": [
+        "./tokens/onmars/ki-filter-bar.ts"
+      ],
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
       ],
@@ -378,6 +384,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-search-suggestion": [
         "./tokens/material3/ki-search-suggestion.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-filter-bar": [
+        "./tokens/material3/ki-filter-bar.ts"
       ]
     }
   }

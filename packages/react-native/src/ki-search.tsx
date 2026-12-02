@@ -46,6 +46,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
     open: options.open,
   });
   const [focused, setFocused] = useState(false);
+  const [focusedAction, setFocusedAction] = useState<'clear' | 'back'>();
   const opener = useRef<ComponentRef<typeof TextInput>>(null);
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const lastEdit = useRef(options.value);
@@ -125,13 +126,15 @@ export function KiSearch(props: KiSearchProps): ReactElement {
     else dismiss();
   }
 
-  function action(label: string, handler: () => void, glyph?: string) {
+  function action(id: 'clear' | 'back', label: string, handler: () => void, glyph?: string) {
     return (
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
         onPress={handler}
         onAccessibilityTap={handler}
+        onFocus={() => { setFocusedAction(id); }}
+        onBlur={() => { setFocusedAction(undefined); }}
         style={({ pressed }) => ({
           minWidth: Math.max(tokens['ki-control-size-touch'], tokens['ki-search-control-size']),
           minHeight: Math.max(tokens['ki-control-size-touch'], tokens['ki-search-control-size']),
@@ -139,6 +142,9 @@ export function KiSearch(props: KiSearchProps): ReactElement {
           justifyContent: 'center',
           borderRadius: tokens['ki-search-control-radius'] ?? tokens['ki-control-radius-item'],
           backgroundColor: pressed ? tokens['ki-search-option-active-bg'] : undefined,
+          outlineColor: focusedAction === id ? tokens['ki-focus-ring-color'] : undefined,
+          outlineWidth: focusedAction === id ? tokens['ki-focus-ring-width'] : undefined,
+          outlineOffset: focusedAction === id ? tokens['ki-focus-ring-offset'] : undefined,
         })}
       >
         {glyph ? (
@@ -177,7 +183,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
         }}
       >
         {modal ? (
-          action(options.backLabel, dismiss)
+          action('back', options.backLabel, dismiss)
         ) : options.leading != null ? (
           <FieldAffix>{options.leading}</FieldAffix>
         ) : (
@@ -232,7 +238,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
             color: tokens['ki-search-bar-fg'],
           }}
         />
-        {value !== '' && action(options.clearLabel, clear, 'x')}
+        {value !== '' && action('clear', options.clearLabel, clear, 'x')}
         {!modal && <FieldAffix>{options.trailing}</FieldAffix>}
       </View>
     );
@@ -302,7 +308,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
           }}
         >
           {content()}
-          {action(options.backLabel, dismiss)}
+          {action('back', options.backLabel, dismiss)}
         </View>
       )}
       {fullscreen && (
