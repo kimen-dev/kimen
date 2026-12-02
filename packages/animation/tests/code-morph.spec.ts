@@ -27,7 +27,11 @@ it.each([2, 5, 6])('S2 fits and moves original and new fragments at count %i', (
 
 it('S2 keeps the moving number intact with a wider monospace face', () => {
   const { stage, part } = paintScene(definition, example.data, {
-    measureText: (text, size) => ({ width: text.length * size * 0.65, lineHeight: size * 1.1 }),
+    // SVG can round a whole run differently from a single measured column.
+    measureText: (text, size) => ({
+      width: text === 'M' ? size * 0.65 : Math.ceil(text.length * size * 0.65),
+      lineHeight: size * 1.1,
+    }),
   });
   for (const time of [2.399, 4.399, 6.399, 8.6]) {
     stage.render(time);
