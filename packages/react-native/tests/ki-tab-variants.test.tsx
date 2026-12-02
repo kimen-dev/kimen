@@ -62,11 +62,7 @@ it('S2 S3 S4 keeps icons decorative and excludes icon-only tabs from selection',
   const view = await renderNavigation(roster('primary'), groups);
   expect(screen.getByRole('tab', { name: 'Inbox' })).toBeOnTheScreen();
   expect(screen.queryByLabelText('Mail graphic')).toBeNull();
-  expect(
-    hosts('View').find(
-      (node) => node.props.role === 'tabpanel' && !node.props.accessibilityElementsHidden,
-    )?.props.accessibilityLabel,
-  ).toBe('Inbox');
+  expect(screen.getByRole('header', { name: 'Inbox' })).toBeOnTheScreen();
   expect(screen.getAllByRole('tab').map((item) => item.props.focusable)).toEqual([
     true,
     false,

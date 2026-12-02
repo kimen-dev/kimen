@@ -70,10 +70,9 @@ it('S1 S2 S7 S8 S21 activates an enabled tab once and exposes only its named pan
   expect(state(email).selected).toBe(false);
   expect(screen.queryByText('Email settings')).toBeNull();
   expect(screen.getByRole('button', { name: 'Notification settings' })).toBeOnTheScreen();
-  const visible = hosts('View').find(
-    (node) => node.props.role === 'tabpanel' && !node.props.accessibilityElementsHidden,
-  );
-  expect(visible?.props.accessibilityLabel).toBe('Notifications');
+  const heading = screen.getByRole('header', { name: 'Notifications' });
+  expect(heading).toBeOnTheScreen();
+  expect(heading.queryAll((node) => node.props.accessibilityRole === 'button')).toHaveLength(0);
   expect(change.mock.calls).toEqual([[{ value: 'alerts' }]]);
 });
 
@@ -111,11 +110,7 @@ it('S4 S5 S6 S13 S14 S15 S16 S17 exposes ordered focus targets, with immediate p
   await fireEvent(alerts, 'accessibilityTap');
   expect(screen.getByRole('button', { name: 'Notification settings' })).toBeOnTheScreen();
   expect(screen.queryByText('Email settings')).toBeNull();
-  expect(
-    hosts('View').find(
-      (node) => node.props.role === 'tabpanel' && !node.props.accessibilityElementsHidden,
-    )?.props.accessibilityLabel,
-  ).toBe('Notifications');
+  expect(screen.getByRole('header', { name: 'Notifications' })).toBeOnTheScreen();
 });
 
 it('S9 S10 S11 resolves brand and scheme tokens while respecting RTL order', async () => {

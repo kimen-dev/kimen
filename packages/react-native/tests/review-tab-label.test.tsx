@@ -28,11 +28,7 @@ it('R7 a composed icon tab uses the authored accessibility label for selection a
   const tab = screen.getByRole('tab', { name: 'Bandeja de entrada' });
   expect(state(tab).selected).toBe(true);
   expect(screen.getByText('Mensajes recibidos')).toBeOnTheScreen();
-  expect(
-    hosts('View').some(
-      ({ props }) => props.role === 'tabpanel' && props.accessibilityLabel === 'Bandeja de entrada',
-    ),
-  ).toBe(true);
+  expect(screen.getByRole('header', { name: 'Bandeja de entrada' })).toBeOnTheScreen();
 });
 
 it('verification 1 literal fragments name and enable an icon tab and its panel', async () => {

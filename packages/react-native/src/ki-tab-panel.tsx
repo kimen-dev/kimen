@@ -28,7 +28,7 @@ export function KiTabPanel(props: KiTabPanelProps): ReactElement {
         paddingInline: tokens['ki-tab-panel-padding-inline'],
       }}
     >
-      {visible && panel?.label && <NavigationName role="tabpanel" label={panel.label} />}
+      {visible && panel?.label && <NavigationName role="heading" label={panel.label} />}
       <TabPanelContext.Provider value={null}>
         {textSegments(children, {
           color: tokens['ki-tab-panel-fg'],

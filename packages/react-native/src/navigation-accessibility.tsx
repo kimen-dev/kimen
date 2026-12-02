@@ -27,7 +27,7 @@ export function disabledAndroidFocus(disabled: boolean): FocusProps {
 
 interface NavigationNameProps {
   readonly label: string;
-  readonly role: 'group' | 'toolbar' | 'tabpanel' | 'listitem';
+  readonly role: 'group' | 'toolbar' | 'heading' | 'listitem';
   readonly hint?: string | undefined;
   readonly state?: AccessibilityState | undefined;
 }
@@ -36,10 +36,12 @@ interface NavigationNameProps {
 export function NavigationName({ label, role, hint, state }: NavigationNameProps): ReactElement {
   const { tokens } = useComponentTheme();
   const edge = tokens['ki-layout-spacing-zero'];
+  const heading = role === 'heading';
   return (
     <View
       {...readingFocus()}
-      role={Platform.OS === 'android' && role !== 'toolbar' ? undefined : role}
+      role={heading || (Platform.OS === 'android' && role !== 'toolbar') ? undefined : role}
+      accessibilityRole={heading && Platform.OS === 'ios' ? 'header' : undefined}
       accessibilityLabel={label}
       accessibilityHint={hint}
       accessibilityState={state}

@@ -215,10 +215,10 @@ Feature: Native navigation and structure primitives
 | S5 | Not applicable | These are tab list and tab contracts. |
 | S14 | Not applicable | These are tab list and tab contracts. |
 | S6 | Not applicable | These are tab list and tab contracts. |
-| S15 | Adapted | A separate screen-reader element names the visible panel and leaves its children reachable. Android uses a named element for its unsupported panel role. The platform owns input focus. |
+| S15 | Adapted | The platform owns input focus. A separate panel label is a heading on iOS and a passive named element on Android. Verify with VoiceOver and TalkBack that the cue is announced and the panel controls remain independently reachable. |
 | S16 | Not applicable | These are tab list and tab contracts. |
 | S7 | Not applicable | These are tab list and tab contracts. |
-| S8 | Adapted | A separate screen-reader element names the visible panel and leaves its children reachable. Android uses a named element for its unsupported panel role. The platform owns input focus. |
+| S8 | Adapted | The selected panel has a heading on iOS and a passive named cue on Android. Verify on each platform that the cue names the selected tab, changes with selection and leaves the panel controls independently reachable. |
 | S9 | Not applicable | These are tab list and tab contracts. |
 | S10 | Not applicable | These are tab list and tab contracts. |
 | S11 | Not applicable | These are tab list and tab contracts. |

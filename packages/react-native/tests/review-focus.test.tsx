@@ -73,7 +73,7 @@ const containers = (
 it('R6 iOS names panels and groups independently of their interactive descendants', async () => {
   await renderNavigation(containers, navigationGroups);
   expect(named('Inbox').props).toBeDefined();
-  const panel = first(hosts('View').filter(({ props }) => props.role === 'tabpanel'));
+  const panel = screen.getByRole('header', { name: 'Inbox' });
   expect(panel.props).toMatchObject({
     accessibilityLabel: 'Inbox',
     accessible: true,
