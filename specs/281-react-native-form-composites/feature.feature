@@ -1,0 +1,41 @@
+Feature: Native form composites expose mobile actions
+  People can reorder values, adjust ranges and dismiss pickers through platform accessibility.
+
+  # S1
+  Scenario: Reorder an input chip through an accessibility action
+    Given a reorderable group displays "Europe" before "Americas"
+    When assistive technology moves "Europe" later
+    Then "Americas" precedes "Europe"
+    And the group reports the new order
+
+  # S2
+  Scenario: Platform focus leaves a segmented choice unchanged
+    Given the native View group has "List" selected and "Grid" available
+    When the platform moves focus to "Grid"
+    Then "List" remains selected
+
+  # S3
+  Scenario: Increment a rating by its configured precision
+    Given a native rating displays 2 with half-step precision
+    When assistive technology increments the rating
+    Then the rating reports 2.5
+
+  # S4
+  Scenario: Commit a slider value through an accessibility action
+    Given a native slider displays 3 with a maximum of 4 and a step of 1
+    When assistive technology increments the slider
+    Then the slider reports a committed value of 4
+
+  # S5
+  Scenario: Dismiss a picker through the platform
+    Given the native Region picker is open with "Europe" committed
+    When the platform requests dismissal
+    Then the picker closes with "Europe" still committed
+    And screen-reader focus returns to its trigger
+
+  # S6
+  Scenario: Submit portable file descriptors alongside repeated values
+    Given a form has a file called "routes.csv" and a repeated name with text and a file
+    When the user submits the form
+    Then the response preserves both files' names, MIME types, byte sizes and URIs
+    And the repeated name retains both its text and file values

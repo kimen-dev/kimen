@@ -43,6 +43,14 @@
       "types": "./dist/types/react-native/src/ki-checkbox-group.d.ts",
       "import": "./dist/ki-checkbox-group.js"
     },
+    "./ki-chip": {
+      "types": "./dist/types/react-native/src/ki-chip.d.ts",
+      "import": "./dist/ki-chip.js"
+    },
+    "./ki-chip-group": {
+      "types": "./dist/types/react-native/src/ki-chip-group.d.ts",
+      "import": "./dist/ki-chip-group.js"
+    },
     "./ki-counter": {
       "types": "./dist/types/react-native/src/ki-counter.d.ts",
       "import": "./dist/ki-counter.js"
@@ -267,6 +275,14 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-textarea.d.ts",
       "import": "./dist/theme/onmars/ki-textarea.js"
     },
+    "./theme/onmars/ki-chip": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-chip.d.ts",
+      "import": "./dist/theme/onmars/ki-chip.js"
+    },
+    "./theme/onmars/ki-chip-group": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-chip-group.d.ts",
+      "import": "./dist/theme/onmars/ki-chip-group.js"
+    },
     "./theme/material3": {
       "types": "./dist/types/react-native/src/generated/tokens/material3.d.ts",
       "import": "./dist/theme/material3.js"
@@ -390,6 +406,14 @@
     "./theme/material3/ki-textarea": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-textarea.d.ts",
       "import": "./dist/theme/material3/ki-textarea.js"
+    },
+    "./theme/material3/ki-chip": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-chip.d.ts",
+      "import": "./dist/theme/material3/ki-chip.js"
+    },
+    "./theme/material3/ki-chip-group": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-chip-group.d.ts",
+      "import": "./dist/theme/material3/ki-chip-group.js"
     }
   },
   "sideEffects": [

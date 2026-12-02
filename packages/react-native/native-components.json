@@ -3099,5 +3099,146 @@
       "fallback": "(required)",
       "reason": "React Native has no portable required trait. Announce the same localized labelHint as the web contract. Use its English example if the host omits the hint."
     }
+  },
+  "ki-chip": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:chip",
+          "part:drag-handle",
+          "part:label",
+          "part:remove",
+          "part:selection-icon",
+          "part:start"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-chip-assist-icon-fg",
+          "css:--ki-chip-backdrop-filter",
+          "css:--ki-chip-bg",
+          "css:--ki-chip-bg-image",
+          "css:--ki-chip-border",
+          "css:--ki-chip-border-width",
+          "css:--ki-chip-disabled-border",
+          "css:--ki-chip-disabled-ink",
+          "css:--ki-chip-fg",
+          "css:--ki-chip-font-family",
+          "css:--ki-chip-font-size",
+          "css:--ki-chip-font-size-sm",
+          "css:--ki-chip-font-weight",
+          "css:--ki-chip-gap",
+          "css:--ki-chip-grip-inset",
+          "css:--ki-chip-height",
+          "css:--ki-chip-height-sm",
+          "css:--ki-chip-hover-bg",
+          "css:--ki-chip-hover-fg",
+          "css:--ki-chip-icon-size",
+          "css:--ki-chip-input-bg",
+          "css:--ki-chip-input-fg",
+          "css:--ki-chip-inset",
+          "css:--ki-chip-inset-action",
+          "css:--ki-chip-inset-sm",
+          "css:--ki-chip-line-height",
+          "css:--ki-chip-line-height-sm",
+          "css:--ki-chip-pressed-bg",
+          "css:--ki-chip-pressed-fg",
+          "css:--ki-chip-radius",
+          "css:--ki-chip-remove-bg",
+          "css:--ki-chip-remove-fg",
+          "css:--ki-chip-remove-hover-bg",
+          "css:--ki-chip-remove-hover-fg",
+          "css:--ki-chip-selected-bg",
+          "css:--ki-chip-selected-border",
+          "css:--ki-chip-selected-fg",
+          "css:--ki-chip-selected-radius",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-out"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-chip",
+        "spec": "075-ki-chip"
+      }
+    ],
+    "trackOmissions": {
+      "selected": "An omitted selection follows user activation. A host-supplied selection stays authoritative."
+    },
+    "cancellableEvents": {
+      "ki-remove": {
+        "reason": "Removal is vetoable on both platforms.",
+        "firesWhen": "Before removing the value. Return false to keep it."
+      }
+    },
+    "preserveOmitted": {
+      "reorderHelp": {
+        "source": "'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'",
+        "reason": "Platform action names replace the default web keyboard instructions."
+      }
+    },
+    "guidance": {
+      "whenToUse": {
+        "text": "Apply filters, represent picked values or offer a contextual action. A reorderable group exposes native accessibility actions.",
+        "reason": "Native reorder actions replace web tooltips."
+      }
+    },
+    "memberGuidance": {
+      "prop:reorderHelp": {
+        "text": "Optional localized hint for the native reorder actions.",
+        "reason": "The web default describes shortcuts specific to the browser."
+      }
+    }
+  },
+  "ki-chip-group": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:group"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-chip-group-font-family",
+          "css:--ki-chip-group-gap",
+          "css:--ki-chip-group-insertion-color",
+          "css:--ki-chip-group-insertion-thickness",
+          "css:--ki-chip-height-sm",
+          "css:--ki-density-target-min"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      },
+      {
+        "members": ["prop:focusTarget"],
+        "reason": "Native focus restoration uses a host ref in place of a DOM ID reference."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-chip-group",
+        "spec": "075-ki-chip"
+      }
+    ],
+    "hostMembers": {
+      "openerRef": "Native field to focus after removing the last chip.",
+      "moveEarlierLabel": "Names the native reorder action.",
+      "moveLaterLabel": "Names the native reorder action."
+    },
+    "memberGuidance": {
+      "prop:reorderable": {
+        "text": "Expose accessibility actions that move a chip earlier or later in reading order.",
+        "reason": "Native reorder actions replace HTML drag and drop."
+      }
+    }
   }
 }

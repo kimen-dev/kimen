@@ -13,6 +13,9 @@
       "#kimen-shared/icon-registry": [
         "../../../elements/src/utils/icon-registry.d.mts"
       ],
+      "#kimen-shared/keyboard-intent": [
+        "../../../elements/src/utils/keyboard-intent.ts"
+      ],
       "#kimen-shared/ki-alert-tone": [
         "../../../elements/src/components/ki-alert/ki-alert.tone.ts"
       ],
@@ -21,6 +24,12 @@
       ],
       "#kimen-shared/ki-avatar-presentation": [
         "../../../elements/src/components/ki-avatar/ki-avatar.presentation.ts"
+      ],
+      "#kimen-shared/ki-chip-activation": [
+        "../../../elements/src/components/ki-chip/ki-chip.activation.ts"
+      ],
+      "#kimen-shared/ki-chip-group-keyboard": [
+        "../../../elements/src/components/ki-chip-group/ki-chip-group.keyboard.ts"
       ],
       "#kimen-shared/ki-counter-count": [
         "../../../elements/src/components/ki-counter/ki-counter.count.ts"
@@ -172,6 +181,12 @@
       "@kimen/react-native/theme/onmars/ki-textarea": [
         "./tokens/onmars/ki-textarea.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-chip": [
+        "./tokens/onmars/ki-chip.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-chip-group": [
+        "./tokens/onmars/ki-chip-group.ts"
+      ],
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
       ],
@@ -264,6 +279,12 @@
       ],
       "@kimen/react-native/theme/material3/ki-textarea": [
         "./tokens/material3/ki-textarea.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-chip": [
+        "./tokens/material3/ki-chip.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-chip-group": [
+        "./tokens/material3/ki-chip-group.ts"
       ]
     }
   }
