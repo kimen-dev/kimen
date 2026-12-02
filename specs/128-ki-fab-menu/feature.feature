@@ -215,3 +215,9 @@ Feature: Floating action menu
     When the Create menu renders already expanded
     Then the Create actions are visible
     And focus stays on the page search field
+
+  # S31
+  Scenario: An application can open a loaded action menu with entry focus
+    Given the Create action menu is loaded and closed
+    When the application opens the menu
+    Then focus reaches its first action

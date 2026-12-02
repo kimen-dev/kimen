@@ -116,23 +116,26 @@ export class KiFabMenu {
 
   componentDidRender(): void {
     const expanded = this.open && this.hasActions;
-    if (expanded === this.expanded) return;
+    const changed = expanded !== this.expanded;
     this.expanded = expanded;
-    if (expanded) {
-      this.watchPosition();
-      if (this.openingEdge) this.focusItem(this.openingEdge);
-      this.openingEdge = undefined;
-      if (this.loaded) this.opened.emit();
-    } else {
-      this.unwatchPosition();
-      if (this.loaded) this.closed.emit();
+    if (changed) {
+      if (expanded) this.watchPosition();
+      else this.unwatchPosition();
     }
+    if (expanded && this.openingEdge) {
+      const edge = this.openingEdge;
+      this.openingEdge = undefined;
+      this.focusItem(edge);
+    }
+    if (changed && this.loaded) (expanded ? this.opened : this.closed).emit();
   }
 
   @Watch('open')
   protected onOpenChange(open: boolean): void {
-    if (open && !this.hasActions) this.open = false;
-    if (!open) {
+    if (open) {
+      if (!this.hasActions) this.open = false;
+      else if (this.loaded) this.openingEdge ??= 'first';
+    } else {
       this.openingEdge = undefined;
       if (this.panel?.matches(':focus-within')) this.trigger?.focus({ preventScroll: true });
     }

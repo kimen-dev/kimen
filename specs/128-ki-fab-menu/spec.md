@@ -230,6 +230,12 @@ Feature: Floating action menu
     When the Create menu renders already expanded
     Then the Create actions are visible
     And focus stays on the page search field
+
+  # S31
+  Scenario: An application can open a loaded action menu with entry focus
+    Given the Create action menu is loaded and closed
+    When the application opens the menu
+    Then focus reaches its first action
 ```
 
 ## Scenario family coverage
@@ -238,7 +244,7 @@ Feature: Floating action menu
 | --- | --- | --- |
 | Core behavior | S1–S5, S17–S19, S25, S29 | |
 | Keyboard path | S6–S10, S24, S26 | |
-| Assistive-tech outcome | S11, S27, S30 | |
+| Assistive-tech outcome | S11, S27, S30, S31 | |
 | Form participation | N/A | The actions are commands and native links. Buttons use `type="button"` and the component contributes no form value. |
 | Theming | S12–S16, S20–S23, S28 | |
 

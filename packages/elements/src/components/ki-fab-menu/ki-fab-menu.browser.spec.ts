@@ -485,3 +485,11 @@ it('S30: a menu expanded in markup preserves the current focus', async () => {
   await new Promise<number>((resolve) => requestAnimationFrame(resolve));
   expect(document.activeElement).toBe(search);
 });
+
+it('S31: opening a loaded FAB menu from application code focuses its first action', async () => {
+  const host = mount();
+  await expect.element(create).toBeVisible();
+  (create.element() as HTMLElement).focus();
+  (host as HTMLKiFabMenuElement).open = true;
+  await expect.poll(() => message.query()?.matches(':focus')).toBe(true);
+});
