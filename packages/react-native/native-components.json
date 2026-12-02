@@ -672,6 +672,61 @@
       }
     ]
   },
+  "ki-feature-icon": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:tile"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-feature-icon-backdrop-filter",
+          "css:--ki-feature-icon-bg",
+          "css:--ki-feature-icon-bg-image",
+          "css:--ki-feature-icon-circle-radius",
+          "css:--ki-feature-icon-danger-bg",
+          "css:--ki-feature-icon-danger-fg",
+          "css:--ki-feature-icon-fg",
+          "css:--ki-feature-icon-info-bg",
+          "css:--ki-feature-icon-info-fg",
+          "css:--ki-feature-icon-lg-radius",
+          "css:--ki-feature-icon-lg-size",
+          "css:--ki-feature-icon-primary-bg",
+          "css:--ki-feature-icon-primary-fg",
+          "css:--ki-feature-icon-primary-light-bg",
+          "css:--ki-feature-icon-primary-light-fg",
+          "css:--ki-feature-icon-radius",
+          "css:--ki-feature-icon-size",
+          "css:--ki-feature-icon-sm-radius",
+          "css:--ki-feature-icon-sm-size",
+          "css:--ki-feature-icon-success-bg",
+          "css:--ki-feature-icon-success-fg",
+          "css:--ki-feature-icon-warning-bg",
+          "css:--ki-feature-icon-warning-fg",
+          "css:--ki-feature-icon-xl-radius",
+          "css:--ki-feature-icon-xl-size",
+          "css:--ki-feature-icon-xs-radius",
+          "css:--ki-feature-icon-xs-size",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "278-react-native-display-primitives",
+        "heading": "ki-feature-icon",
+        "spec": "090-ki-feature-icon"
+      }
+    ],
+    "memberGuidance": {
+      "slot:(default)": {
+        "text": "Decorative KiIcon using a registered glyph. The tile supplies the size and ink.",
+        "reason": "Describe the supported native glyph slot."
+      }
+    }
+  },
   "ki-icon": {
     "status": "landed",
     "exclusions": [
