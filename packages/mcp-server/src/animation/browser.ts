@@ -86,8 +86,12 @@ export async function launchLocalBrowser(signal?: AbortSignal, custom = false): 
     : configured
       ? `No executable Chromium or Chrome at ${checked[0] ?? configured}.`
       : 'No executable Chromium or Chrome found in the standard install locations, PATH or the Playwright cache.';
+  const linuxSandboxHelp =
+    process.platform === 'linux' && failures.length > 0
+      ? ' On Linux, OS policy may block the browser sandbox. On Ubuntu, if AppArmor restricts unprivileged user namespaces, use a browser installation with sandbox support or ask your administrator to allow user namespaces in an AppArmor profile for this Chromium executable.'
+      : '';
   throw new Error(
-    `${found} ${setup} The executable must support headless mode with its browser sandbox enabled.`,
+    `${found} ${setup} The executable must support headless mode with its browser sandbox enabled.${linuxSandboxHelp}`,
   );
 }
 

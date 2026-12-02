@@ -234,6 +234,10 @@ jobs:
       - name: Install exact browser engine
         run: pnpm --filter @kimen/elements exec playwright install --with-deps "${{ matrix.engine }}"
 
+      - name: Allow sandboxed Chromium for MCP export
+        if: runner.os == 'Linux' && matrix.engine == 'chromium' && matrix.shard == 4
+        run: bash scripts/gates/allow-chromium-userns.sh
+
       - name: Run this shard of the browser gate
         env:
           KIMEN_BROWSER_SHARD: ${{ matrix.shard }}/4

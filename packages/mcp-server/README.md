@@ -150,6 +150,11 @@ the browser cache visible to Playwright. The browser needs to support
 headless operation with its sandbox enabled. Startup, catalog queries,
 MCP Apps and SVG storyboards work without the browser peer.
 
+On Linux, OS policy can prevent Chromium from starting its sandbox. On Ubuntu,
+use a browser installation with sandbox support or ask your administrator to
+allow unprivileged user namespaces in an AppArmor profile for the executable
+used by Kimen. See [Chromium's AppArmor guidance](https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md).
+
 Each export accepts `spec` as a JSON object or serialized JSON.
 
 - A scene uses `{ type, data, say }`, with one narration line per authored step.

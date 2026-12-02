@@ -15,4 +15,6 @@ Use `render_video` with `spec` and optional frame and size settings. It writes a
 
 PNG, video and `validate_custom_scene` require the optional `playwright-core` peer and a local Chromium or Chrome. Set `KIMEN_CHROMIUM_PATH` when the server does not find the browser automatically. SVG storyboard output uses the Node renderer. Use the [MCP setup guide](/docs/guides/connect-agents/) to install the server.
 
+Chromium needs a working browser sandbox. On Ubuntu, use a browser installation with sandbox support or ask your administrator to allow unprivileged user namespaces in an AppArmor profile for the executable. See [Chromium's AppArmor guidance](https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md).
+
 For authored extensions, see the [Custom scene](/docs/components/scene-custom/) contract. Pass a namespaced module to `validate_custom_scene` for preflight in the local browser.
