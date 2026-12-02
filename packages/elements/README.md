@@ -98,13 +98,13 @@ selectSpecIcons(["minus"]);
 await defineWithDependencies(['ki-number-input']);
 ```
 
-This defines `ki-number-input` and the `ki-icon` that draws its built-in plus
-and minus glyphs. Pass host-authored tags, including slotted children, explicitly.
+This defines `ki-number-input` and the `ki-icon` that draws its steppers.
+Pass host-authored tags explicitly. Use the catalog subset for validation
+and rendering. Declare spec glyphs with `selectSpecIcons()` to exclude
+internal glyph imports.
 
-Pass the **catalog subset** to validation and rendering. The **registration
-closure** supplies custom element definitions. A helper such as `ki-icon`
-is eligible in a spec only if the catalog includes it. Declare the spec's
-glyph list with `selectSpecIcons()` so internal glyph imports stay private.
+Enable ESM code splitting.
+Without splitting, calling the helper bundles all Elements components.
 
 ## Minimal example
 

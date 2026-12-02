@@ -34,6 +34,7 @@ export async function writeLoader({
   components,
   values,
   runtimeChunk = RUNTIME_CHUNK,
+  sharedModules = false,
 }) {
   const loader = join(packageRoot, 'loader');
   const registry = join(loader, 'register');
@@ -68,7 +69,10 @@ export async function writeLoader({
   );
 
   const modules = components
-    .map(({ tag }) => `  ${JSON.stringify(tag)}: () => import("./register/${tag}.js"),`)
+    .map(
+      ({ tag }) =>
+        `${sharedModules ? '' : '  '}${JSON.stringify(tag)}: () => import("./register/${tag}.js"),`,
+    )
     .join('\n');
   const facade = values
     ?.map(
@@ -78,10 +82,23 @@ export async function writeLoader({
     .join('\n');
 
   await Promise.all([
+    ...(sharedModules
+      ? [
+          writeFile(
+            join(loader, 'modules.js'),
+            `${generated}export const modules = {\n${modules}\n};\n`,
+          ),
+        ]
+      : []),
     writeFile(
       join(loader, 'index.js'),
       template
-        .replace('  /* MODULES */', modules)
+        .replaceAll(
+          '/* MODULES */',
+          sharedModules
+            ? "import { modules } from './modules.js';"
+            : `// Generated from the component inventory by scripts/write-loader.mjs.\nconst modules = {\n${modules}\n};`,
+        )
         .replaceAll('/* NONCE */', nonce)
         .replace('./../dist/components/stencil-client.js', `./../dist/components/${runtimeChunk}`)
         .replace('../dist/components/stencil-client.js', `../dist/components/${runtimeChunk}`),
@@ -139,7 +156,12 @@ async function main() {
     pathToFileURL(resolve(workspaceRoot, 'scripts/lib/component-inventory.mjs')).href
   );
   const components = await discoverComponents({ workspaceRoot });
-  await writeLoader({ packageRoot, components, values: FROZEN_LEGACY_ROOT.values });
+  await writeLoader({
+    packageRoot,
+    components,
+    values: FROZEN_LEGACY_ROOT.values,
+    sharedModules: true,
+  });
   await writeDependencyRegistration({ packageRoot, components });
 }
 

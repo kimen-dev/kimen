@@ -17,6 +17,7 @@
     "icons",
     "loader/index.d.ts",
     "loader/index.js",
+    "loader/modules.js",
     "loader/with-dependencies.d.ts",
     "loader/with-dependencies.js",
     "loader/register",

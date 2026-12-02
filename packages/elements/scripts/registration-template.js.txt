@@ -1,4 +1,6 @@
 // Generated from the component inventory by scripts/write-loader.mjs.
+import { modules } from './modules.js';
+
 const groups = /* GROUPS */;
 const names = groups.flatMap(([tags]) => tags.split(' ').map((name) => `ki-${name}`));
 const dependenciesByTag = new Map();
@@ -23,8 +25,8 @@ export async function defineWithDependencies(tags) {
   for (const tag of tags) visit(tag);
 
   // Load before defining so a rejected import leaves the registry untouched.
-  const modules = await Promise.all(pending.map((tag) => import(`./register/${tag}.js`)));
+  const loaded = await Promise.all(pending.map((tag) => modules[tag]()));
   for (const [index, tag] of pending.entries()) {
-    if (!customElements.get(tag)) customElements.define(tag, modules[index].default);
+    if (!customElements.get(tag)) customElements.define(tag, loaded[index].default);
   }
 }
