@@ -197,9 +197,9 @@ host-owned trigger controls the overlay.
 | S-ID | Applicability | Native outcome |
 | --- | --- | --- |
 | S1 | Not applicable | Citation markers and citation-driven ordering belong to phase B. |
-| S2 | Adapted | Both links show the validated hostname and any supplied snippets. Native renders international hosts using the punycode policy in the ki-source matrix. |
+| S2 | Adapted | Both links show the parsed hostname and any supplied snippets. The list passes each parsed result to its card for display and dispatch. International hosts follow the ki-source matrix. |
 | S3 | Not applicable | Citation hover belongs to phase B. |
-| S4 | Adapted | Disallowed destinations are removed from the native list. Citation rendering belongs to phase B. |
+| S4 | Adapted | Disallowed destinations and international labels outside the validated subset are omitted from the native list. Citation rendering belongs to phase B. |
 | S5 | Not applicable | Streamed citation numbering belongs to phase B. |
 | S6 | Not applicable | Citation numbering belongs to phase B. |
 | S15 | Not applicable | Guarded native citation resolution is future catalog work. |
@@ -229,9 +229,9 @@ host-owned trigger controls the overlay.
 | S-ID | Applicability | Native outcome |
 | --- | --- | --- |
 | S1 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
-| S2 | Adapted | Each source provides its link name, canonical hostname and optional snippet. The native approximation of UTS #46 normalizes labels with NFC and lowercase and shows RFC 3492 punycode, matching web display for supported labels and limiting homograph spoofing. User information and ports are omitted from the displayed hostname. |
+| S2 | Adapted | One parse supplies the displayed hostname and the serialized absolute URL sent to Linking. Native approximates UTS #46 with NFKC, lowercase and RFC 3492 punycode. User information and ports stay out of the displayed hostname. |
 | S3 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
-| S4 | Adapted | Disallowed destinations produce no source card or link. The native parser validates IPv4, IPv6 and ports. International labels fail closed when they contain code points outside letters, marks, decimal digits and hyphens. |
+| S4 | Adapted | Disallowed destinations produce no source card or link. The native parser validates IPv4, IPv6 and ports. Labels requiring unshipped UTS #46 data fail closed, including contextual joiners, unclassified default-ignorable characters, unsupported non-ASCII punctuation and RTL blocks outside the supported Hebrew and Arabic ranges. RTL labels also have to satisfy the native first and last character and numeral checks. |
 | S5 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
 | S6 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
 | S15 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
@@ -249,7 +249,7 @@ host-owned trigger controls the overlay.
 | S19 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
 | S20 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
 | S21 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
-| S22 | Adapted | The source uses the foundation router with the supplied destination. |
+| S22 | Adapted | Absolute links use the foundation dispatch with the serialized destination. Relative references go to the host router. |
 | S23 | Adapted | The source is one focusable link. Citation handoff belongs to phase B. |
 | S24 | Adapted | The link draws its name from sourceTitle or text children. |
 | S25 | Adapted | Generated native source tokens style each link in either theme. |

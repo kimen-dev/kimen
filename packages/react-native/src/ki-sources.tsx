@@ -8,7 +8,7 @@ import '#kimen-glyph/chevron-up';
 
 import { contentItems } from './ai-content.js';
 import { DisclosureAction, DisclosureBody, useDisclosure } from './ai-disclosure.js';
-import { sourceFields, SourceNumber } from './ai-source.js';
+import { sourceFields, SourceEntry } from './ai-source.js';
 import { resolveKiSourcesProps } from './generated/ki-sources.js';
 import type { KiSourcesProps } from './generated/ki-sources.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
@@ -29,18 +29,16 @@ export function KiSources(props: KiSourcesProps): ReactElement | null {
   );
   const [open, toggle, setOpen] = useDisclosure(props.open, resolved.open);
   const declared = contentItems(resolved.children).flatMap((element, index) => {
-    if (
-      !isValidElement<KiSourceProps>(element) ||
-      element.type !== KiSource ||
-      !sourceFields(element.props)
-    )
-      return [];
+    if (!isValidElement<KiSourceProps>(element) || element.type !== KiSource) return [];
+    const fields = sourceFields(element.props);
+    if (!fields) return [];
     return [
       {
         id: element.props.sourceId?.trim()
           ? `source:${element.props.sourceId}`
           : `position:${String(index)}`,
         element,
+        fields,
       },
     ];
   });
@@ -104,10 +102,10 @@ export function KiSources(props: KiSourcesProps): ReactElement | null {
           maxWidth: tokens['ki-sources-max-inline-size'],
         }}
       >
-        {ordered.map(({ id, element }, index) => (
-          <SourceNumber.Provider key={id} value={index + 1}>
+        {ordered.map(({ id, element, fields }, index) => (
+          <SourceEntry.Provider key={id} value={{ fields, number: index + 1 }}>
             {element}
-          </SourceNumber.Provider>
+          </SourceEntry.Provider>
         ))}
       </DisclosureBody>
     </View>

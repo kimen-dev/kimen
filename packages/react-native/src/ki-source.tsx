@@ -3,20 +3,19 @@ import type { ReactElement } from 'react';
 import { Text, View } from 'react-native';
 
 import { DisclosureAction } from './ai-disclosure.js';
-import { sourceFields, SourceNumber } from './ai-source.js';
+import { sourceFields, SourceEntry } from './ai-source.js';
 import { resolveKiSourceProps } from './generated/ki-source.js';
 import type { KiSourceProps } from './generated/ki-source.js';
-import { navigateNative } from './navigation.js';
+import { dispatchNativeLink } from './navigation.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiSourceProps } from './generated/ki-source.js';
 
 export function KiSource(props: KiSourceProps): ReactElement | null {
   const resolved = resolveKiSourceProps(props);
-  const number = use(SourceNumber);
+  const { number, fields = sourceFields(resolved) } = use(SourceEntry) ?? {};
   const { route } = useThemeContext();
   const { direction, typography, tokens } = useComponentTheme('ki-source', 'ki-sources');
-  const fields = sourceFields(resolved);
   if (!fields) return null;
   const { title, snippet, destination, domain } = fields;
   const details = [domain, snippet].filter(Boolean).join(' · ');
@@ -71,7 +70,7 @@ export function KiSource(props: KiSourceProps): ReactElement | null {
       hint={details || undefined}
       style={surface}
       onActivate={() => {
-        navigateNative(destination, route);
+        dispatchNativeLink(destination, domain !== undefined, route);
       }}
     >
       {content}

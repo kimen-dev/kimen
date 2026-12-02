@@ -1,9 +1,11 @@
 // @native:ki-source
 // @spec:110-ki-sources
+import { URL as NodeURL } from 'node:url';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Linking } from 'react-native';
 import { renderThemed, styles, themed } from './support.js';
+import { standardSourceURLs } from './source-url-fixtures.js';
 import { KiSource } from '@kimen/react-native/ki-source';
 import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as KiIconTokens } from '@kimen/react-native/theme/onmars/ki-icon';
@@ -46,3 +48,47 @@ it('S2 S4 S9 S11 S12 S14 S22 S23 S24 S25 exposes a themed logical link with a do
   expect(screen.queryByRole('link')).toBeNull();
   expect(screen.queryByText('Blocked')).toBeNull();
 });
+
+async function checkSourceURL(...[input, web, native]: (typeof standardSourceURLs)[number]) {
+  const { URL: nativeURL } = jest.requireActual<{ URL: typeof URL }>(
+    'react-native/Libraries/Blob/URL',
+  );
+  const originalURL = Object.getOwnPropertyDescriptor(globalThis, 'URL');
+  if (!originalURL) throw new Error('Expected the Jest URL runtime');
+  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined).mockClear();
+  Object.defineProperty(globalThis, 'URL', { configurable: true, value: nativeURL });
+  try {
+    const route = jest.fn<(href: string) => void>();
+    await renderThemed(<KiSource sourceTitle="Article" href={input} />, {
+      ...options,
+      onNavigate: route,
+    });
+
+    const expected = native === undefined ? web : native;
+    if (expected === null) {
+      expect(screen.queryByRole('link')).toBeNull();
+      expect(open).not.toHaveBeenCalled();
+      return;
+    }
+
+    const link = screen.getByRole('link', { name: 'Article' });
+    await fireEvent.press(link);
+    if (expected === 'relative') {
+      expect(route).toHaveBeenCalledWith(input);
+      expect(open).not.toHaveBeenCalled();
+      return;
+    }
+
+    const [href, hostname] = expected;
+    const displayed = screen.getByText(hostname);
+    const dispatched = open.mock.lastCall?.[0];
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(dispatched).toBe(href);
+    expect(new NodeURL(dispatched ?? '').hostname).toBe(displayed.props.children);
+  } finally {
+    open.mockRestore();
+    Object.defineProperty(globalThis, 'URL', originalURL);
+  }
+}
+
+it.each(standardSourceURLs)('S2 S4 shows the hostname it dispatches for %s', checkSourceURL);

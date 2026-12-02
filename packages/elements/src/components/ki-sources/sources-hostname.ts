@@ -1,13 +1,69 @@
-/** Portable HTTP host parsing for platforms without a WHATWG URL implementation. */
-export function httpHostname(href: string): string | undefined {
-  const authority = /^https?:\/{2,}([^/?#]+)/iu.exec(href.replaceAll(/[\t\r\n]/gu, ''))?.[1];
-  if (!authority) return undefined;
-  const hostAndPort = authority.slice(authority.lastIndexOf('@') + 1);
-  const match = /^(?:\[([\da-f:.]+)\]|([^:[\]]+))(?::(\d*))?$/iu.exec(hostAndPort);
+export function cleanUrlInput(value: string): string {
+  return value.replaceAll(
+    /^(?:(?![\u007f-\u009f])[\p{Cc} ])+|(?:(?![\u007f-\u009f])[\p{Cc} ])+$|[\t\r\n]/gu,
+    '',
+  );
+}
+
+/** Parse and serialize a source so display and navigation use the same host. */
+export function parseHttpSource(
+  input: string,
+): { destination: string; domain: string } | undefined {
+  const match =
+    /^(https?):\/{2,}(?:([^:/\\?#]*)(?::([^/\\?#]*))?@)?(?:\[([\da-f:.]+)\]|([^/\\?#:@[\]]+))(?::(\d*))?(\/[^\\?#]*)?(\?[^#]*)?(#.*)?$/isu.exec(
+      input,
+    );
   if (!match) return undefined;
-  const [, address, name, port] = match;
-  if (port !== undefined && Number(port) > 65535) return undefined;
-  return address === undefined ? domainHostname(name ?? '') : ipv6Hostname(address);
+  const [
+    ,
+    scheme = '',
+    username = '',
+    password = '',
+    address,
+    name,
+    portText,
+    path = '',
+    query = '',
+    fragment = '',
+  ] = match;
+  const port = Number(portText ?? '');
+  if (port > 65535) return undefined;
+  const domain = address === undefined ? domainHostname(name ?? '') : ipv6Hostname(address);
+  if (!domain) return undefined;
+  const protocol = scheme.toLowerCase();
+  const suffix = portText && port !== (protocol === 'https' ? 443 : 80) ? `:${String(port)}` : '';
+  try {
+    const credentials =
+      username || password
+        ? `${escapeCredentials(username)}${password ? ':' + escapeCredentials(password) : ''}@`
+        : '';
+    const tail =
+      serializePath(path) +
+      query.replaceAll(/[\p{Cc}\P{ASCII} "'<>]/gu, (char) =>
+        char === "'" ? '%27' : encodeURIComponent(char),
+      ) +
+      fragment.replaceAll(/[\p{Cc}\P{ASCII} "<>`]/gu, encodeURIComponent);
+    return { destination: `${protocol}://${credentials}${domain}${suffix}${tail}`, domain };
+  } catch {
+    // An isolated UTF-16 surrogate cannot be serialized by encodeURIComponent.
+    return undefined;
+  }
+}
+
+function escapeCredentials(value: string): string {
+  return value.replaceAll(/[\p{Cc}\P{ASCII} ":;<=>?@[\]^`{|}]/gu, encodeURIComponent);
+}
+
+function serializePath(path: string): string {
+  const segments = path.slice(1).split('/');
+  const output: string[] = [];
+  for (const [index, segment] of segments.entries()) {
+    const dots = segment.replaceAll(/%2e/giu, '.');
+    if (dots === '..') output.pop();
+    if (dots !== '.' && dots !== '..') output.push(segment);
+    else if (index === segments.length - 1) output.push('');
+  }
+  return ('/' + output.join('/')).replaceAll(/[\p{Cc}\P{ASCII} "<>^`{}]/gu, encodeURIComponent);
 }
 
 function ipv4Number(part: string): number | undefined {
@@ -37,53 +93,38 @@ function ipv4OrDomain(domain: string): string | undefined {
 }
 
 function ipv6Hostname(address: string): string | undefined {
+  if (address.includes('.')) {
+    const lastColon = address.lastIndexOf(':');
+    const octets = address.slice(lastColon + 1).split('.');
+    if (
+      lastColon < 0 ||
+      octets.length !== 4 ||
+      octets.some((part) => !/^(?:0|[1-9]\d{0,2})$/u.test(part) || +part > 255)
+    ) {
+      return undefined;
+    }
+    const tail = octets.reduce((value, part) => value * 256 + Number(part), 0);
+    address = `${address.slice(0, lastColon + 1)}${(tail >>> 16).toString(16)}:${(tail & 65535).toString(16)}`;
+  }
   const ranges = address.split('::');
   if (ranges.length > 2) return undefined;
-  const parts = ranges.flatMap((range) => (range ? range.split(':') : []));
-  const tail = parts.at(-1);
-  if (tail?.includes('.')) {
-    const octets = tail
-      .split('.')
-      .map((part) => (/^(?:0|[1-9]\d{0,2})$/u.test(part) ? +part : 256));
-    const [a, b, c, d] = octets;
-    if (
-      !address.includes(':') ||
-      !address.endsWith(tail) ||
-      octets.length !== 4 ||
-      a === undefined ||
-      b === undefined ||
-      c === undefined ||
-      d === undefined ||
-      octets.some((value) => value > 255)
-    )
-      return undefined;
-    parts.splice(-1, 1, (a * 256 + b).toString(16), (c * 256 + d).toString(16));
-  }
+  const sections = ranges.map((range) => (range ? range.split(':') : []));
+  const parts = sections.flat();
   if (parts.some((part) => !/^[\da-f]{1,4}$/iu.test(part))) return undefined;
-  const values = parts.map((part) => Number.parseInt(part, 16));
+  const pieces = parts.map((part) => Number.parseInt(part, 16).toString(16));
   if (ranges.length === 2) {
-    if (values.length >= 8) return undefined;
-    const left = ranges[0] ? ranges[0].split(':').length : 0;
-    values.splice(left, 0, ...Array<number>(8 - values.length).fill(0));
-  } else if (values.length !== 8) {
+    if (pieces.length >= 8) return undefined;
+    pieces.splice(sections[0]?.length ?? 0, 0, ...Array<string>(8 - pieces.length).fill('0'));
+  } else if (pieces.length !== 8) {
     return undefined;
   }
 
   // Compress the first longest run of two or more zero pieces.
-  let start = 0;
-  let length = 1;
-  let run = 0;
-  for (const [index, value] of values.entries()) {
-    run = value === 0 ? run + 1 : 0;
-    if (run > length) {
-      start = index + 1 - run;
-      length = run;
-    }
-  }
-  const pieces = values.map((value) => value.toString(16));
-  return length > 1
-    ? `[${pieces.slice(0, start).join(':')}::${pieces.slice(start + length).join(':')}]`
-    : `[${pieces.join(':')}]`;
+  const expanded = ':' + pieces.join(':');
+  const run = expanded.match(/:0(?::0)+(?=:|$)/gu)?.sort((a, b) => b.length - a.length)[0];
+  if (!run) return `[${expanded.slice(1)}]`;
+  const start = expanded.indexOf(run);
+  return `[${expanded.slice(1, start)}::${expanded.slice(start + run.length + 1)}]`;
 }
 
 const punycodeDigits = 'abcdefghijklmnopqrstuvwxyz0123456789';
@@ -146,6 +187,7 @@ function encodeLabel(label: string): string {
 function decodeLabel(input: string): string | undefined {
   // Validate authored A-labels against the same Unicode policy as raw labels.
   const delimiter = input.lastIndexOf('-');
+  if (delimiter === input.length - 1) return undefined;
   const points = Array.from(input.slice(0, Math.max(0, delimiter)), (char) => char.charCodeAt(0));
   let point = basicCodePointLimit;
   let index = 0;
@@ -175,16 +217,38 @@ function decodeLabel(input: string): string | undefined {
 }
 
 const ascii = /^\p{ASCII}*$/u;
+const forbiddenHost = /[\p{Cc} #%/:<>?@[\\\]^|]/u;
+
+// In the Hebrew and Arabic blocks, letters have bidi classes R and AL.
+const rtlLetter = /(?=[\u0590-\u06ff])\p{L}/u;
+const rtlBlock = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}]/u;
+const arabicNumber = /[\u0660-\u0669]/u;
+const europeanNumber = /[\d\u06f0-\u06f9]/u;
 
 function validInternationalLabel(label: string): boolean {
-  return /^[\p{L}\p{M}\p{Nd}-]+$/u.test(label) && !/^\p{M}/u.test(label);
+  if (
+    /^\p{M}|[^\p{ASCII}\p{L}\p{M}\p{Nd}\p{S}]|[\p{Default_Ignorable_Code_Point}\u2ff0-\u2fff\u31ef\ufffc\ufffd]/u.test(
+      label,
+    )
+  )
+    return false;
+  if (!rtlBlock.test(label)) return true;
+
+  const last = label.replaceAll(/\p{M}+$/gu, '').slice(-1);
+  return (
+    rtlLetter.test(label.charAt(0)) &&
+    (rtlLetter.test(last) || arabicNumber.test(last) || europeanNumber.test(last)) &&
+    !(arabicNumber.test(label) && europeanNumber.test(label)) &&
+    !/[^\u0590-\u06ff\d-]/u.test(label)
+  );
 }
 
 function normalizeDomain(domain: string): string {
   return domain
-    .replaceAll(/[。．｡]/gu, '.')
-    .replaceAll(/[０-９Ａ-Ｚａ-ｚ－]/gu, (char) => String.fromCharCode(char.charCodeAt(0) - 0xfee0))
-    .replaceAll(/\P{ASCII}/gu, (char) => char.toLowerCase())
+    .replaceAll(/[\u00ad\u115f\u1160\u200b\u2060\u3164\ufeff\uffa0]|\u034f|[\ufe00-\ufe0f]/gu, '')
+    .normalize('NFKC')
+    .replaceAll(/。/gu, '.')
+    .replaceAll(/[Σᲀ-ᲈ]/gu, (char) => char.toUpperCase().toLowerCase())
     .toLowerCase()
     .normalize('NFC');
 }
@@ -196,26 +260,18 @@ function domainHostname(host: string): string | undefined {
   } catch {
     return undefined;
   }
-  if (!domain || /[\p{Cc} #%/:<>?@[\\\]^|]/u.test(domain)) return undefined;
+  if (!domain || forbiddenHost.test(domain)) return undefined;
   const labels = [];
-  for (const label of domain.split('.')) {
+  for (let label of domain.split('.')) {
     if (label.startsWith('xn--')) {
       const unicode = decodeLabel(label.slice(4));
-      if (
-        !unicode ||
-        ascii.test(unicode) ||
-        !validInternationalLabel(unicode) ||
-        unicode !== normalizeDomain(unicode) ||
-        encodeLabel(unicode) !== label
-      )
+      if (!unicode || !validInternationalLabel(unicode) || unicode !== normalizeDomain(unicode))
         return undefined;
-      labels.push(label);
-    } else if (ascii.test(label)) {
-      labels.push(label);
-    } else {
+    } else if (!ascii.test(label)) {
       if (!validInternationalLabel(label)) return undefined;
-      labels.push(encodeLabel(label));
+      label = encodeLabel(label);
     }
+    labels.push(label);
   }
   return ipv4OrDomain(labels.join('.'));
 }
