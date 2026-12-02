@@ -309,3 +309,62 @@ it('S11: a tour set to open before its first connection preserves page focus', a
   await expect.element(page.getByRole('dialog', { name: 'Create a run' })).toBeVisible();
   expect(document.activeElement).toBe(search);
 });
+
+it('S1 S7: positions the spotlight on each target before entry focus', async () => {
+  const tour = mount();
+  const visits: { actual: DOMRect | undefined; target: DOMRect | undefined }[] = [];
+  tour.addEventListener('focusin', (event) => {
+    const root = tour.shadowRoot;
+    if (event.composedPath()[0] !== root?.querySelector('[part="panel"]')) return;
+    visits.push({
+      actual: root?.querySelector('[part="spotlight"]')?.getBoundingClientRect(),
+      target: fixture
+        .querySelector(tour.current === 0 ? '#create' : '#import')
+        ?.getBoundingClientRect(),
+    });
+  });
+  tour.open = true;
+  await expectFocused(page.getByRole('dialog', { name: 'Create a run' }));
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expectFocused(importDialog());
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expectFocused(page.getByRole('dialog', { name: 'Create a run' }));
+
+  expect(visits).toHaveLength(3);
+  for (const { actual, target } of visits) {
+    if (!actual || !target) throw new Error('Expected the spotlight and its target');
+    for (const edge of ['left', 'top', 'right', 'bottom'] as const) {
+      expect(actual[edge]).toBeCloseTo(target[edge], 1);
+    }
+  }
+});
+
+it('S12 S13: synchronous removal during entry focus releases every target observation', async () => {
+  const tour = mount();
+  const target = fixture.querySelector('#create');
+  const observed = new Set<IntersectionObserver>();
+  const releases = vi.spyOn(IntersectionObserver.prototype, 'disconnect');
+  class TrackingObserver extends IntersectionObserver {
+    override observe(node: Element): void {
+      if (node === target) observed.add(this);
+      super.observe(node);
+    }
+  }
+  vi.stubGlobal('IntersectionObserver', TrackingObserver);
+  const remove = vi.fn(() => { tour.remove(); });
+  tour.addEventListener('focusin', remove, { once: true });
+  try {
+    tour.open = true;
+    await expect.poll(() => remove.mock.calls.length).toBe(1);
+    expect(tour.isConnected).toBe(false);
+    expect(tour.shadowRoot?.querySelector('[part="spotlight"]')?.matches(':popover-open')).toBe(
+      false,
+    );
+    expect(observed.size).toBeGreaterThan(0);
+    for (const observer of observed) expect(releases.mock.contexts).toContain(observer);
+  } finally {
+    tour.remove();
+    vi.unstubAllGlobals();
+    releases.mockRestore();
+  }
+});

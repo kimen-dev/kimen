@@ -172,13 +172,15 @@ export class KiTour {
     }
     const focusWithin = panel.matches(':focus-within');
     step.anchor.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+    this.active = step;
     setOverlayOpen(this.spotlight, true);
-    if (this.overlay.show(panel, step.anchor, this.overlayOptions)) {
-      this.active = step;
-      this.focusOnStep ||= focusWithin;
-      this.consumeFocus(panel);
-      this.watchClipping(step.anchor);
+    if (!this.overlay.show(panel, step.anchor, this.overlayOptions)) {
+      this.hideSurfaces();
+      return;
     }
+    this.watchClipping(step.anchor);
+    this.focusOnStep ||= focusWithin;
+    this.consumeFocus(panel);
   }
 
   private consumeFocus(panel: HTMLElement): void {
@@ -200,11 +202,16 @@ export class KiTour {
     this.intersection.observe(anchor);
   }
 
+  private canTrack(): boolean {
+    return this.open && this.host.isConnected;
+  }
+
   private readonly trackStep = (): void => {
     this.frame = undefined;
-    if (!this.open || !this.host.isConnected) return;
+    if (!this.canTrack()) return;
     if (this.active && !this.available(this.active.anchor)) this.reconcile();
     this.showStep();
+    if (!this.canTrack()) return;
     const rect = this.active?.anchor.getBoundingClientRect();
     const last = this.position;
     if (
@@ -215,7 +222,7 @@ export class KiTour {
         rect.height !== last.height)
     )
       this.overlay.reposition();
-    this.frame = this.host.ownerDocument.defaultView?.requestAnimationFrame(this.trackStep);
+    this.frame ??= this.host.ownerDocument.defaultView?.requestAnimationFrame(this.trackStep);
   };
 
   private stopTracking(): void {
@@ -258,7 +265,9 @@ export class KiTour {
       attributeFilter: ['id', 'hidden', 'inert', 'for', 'heading'],
     });
     this.reconcile();
-    this.frame ??= this.host.ownerDocument.defaultView?.requestAnimationFrame(this.trackStep);
+    if (this.canTrack()) {
+      this.frame ??= this.host.ownerDocument.defaultView?.requestAnimationFrame(this.trackStep);
+    }
   }
 
   @Watch('steps')

@@ -79,6 +79,12 @@ Feature: ki-tour walks through features in place
     Given a closed tour has loaded and its target is available
     When the application moves the tour immediately after requesting it open
     Then the first tour step receives focus
+
+  # S13
+  Scenario: An application can remove a tour as it receives entry focus
+    Given the application removes the tour when its first step receives focus
+    When the application opens the tour
+    Then the tour dialog and spotlight are cleared
 ```
 
 ## Scenario Family Coverage
@@ -87,7 +93,7 @@ Feature: ki-tour walks through features in place
 |---|---|---|
 | Core behavior | S1, S5, S6, S7, S8, S9 |  |
 | Keyboard path | S2, S10 |  |
-| Assistive-tech outcome | S3, S11, S12 |  |
+| Assistive-tech outcome | S3, S11, S12, S13 |  |
 | Form participation |  | No submitted form value. |
 | Theming | S4 |  |
 

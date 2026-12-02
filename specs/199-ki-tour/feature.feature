@@ -72,3 +72,9 @@ Feature: ki-tour walks through features in place
     Given a closed tour has loaded and its target is available
     When the application moves the tour immediately after requesting it open
     Then the first tour step receives focus
+
+  # S13
+  Scenario: An application can remove a tour as it receives entry focus
+    Given the application removes the tour when its first step receives focus
+    When the application opens the tour
+    Then the tour dialog and spotlight are cleared
