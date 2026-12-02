@@ -19,7 +19,7 @@ export interface KiCalendarEventProps {
   /**
    * Stable app ID. Supply it when declaring this event inside KiCalendar.
    */
-  eventId: string | undefined;
+  eventId?: string | undefined;
   /**
    * Event title.
    *

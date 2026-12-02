@@ -150,3 +150,20 @@ it('overrides one native payload without dropping its sibling mappings', () => {
   expect(contracts[tag]).toContain('onKiCollapse?: (detail: { item: { key: string } }) => void');
   expect(contracts[tag]).toContain('onKiLoad?: (detail: { item: { key: string } }) => void');
 });
+
+it('keeps catalog-only link requirements out of the React Native props', () => {
+  const tag = 'ki-link';
+  const contracts = generateContract(cem, docs, { [tag]: auditEntry(tag) });
+  expect(contracts[tag]).toContain('href?: string | undefined;');
+  expect(contracts[tag]).toContain('externalLabel: "(opens in a new tab)"');
+});
+
+it('accepts a labeled sparkline without catalog-only copy', () => {
+  const tag = 'ki-sparkline';
+  const contracts = generateContract(cem, docs, { [tag]: auditEntry(tag) });
+  const source =
+    contracts[tag] + "resolveKiSparklineProps({ label: 'Weekly usage', values: [1, 2] });";
+  expect(
+    checkTypes(new Map([[join(nativeRoot, 'src/generated', '__wave-ki-sparkline.ts'), source]])),
+  ).toEqual([]);
+});

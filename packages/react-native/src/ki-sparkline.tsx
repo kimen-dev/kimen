@@ -10,11 +10,7 @@ import { useComponentTheme } from './theme-context.js';
 
 export type { KiSparklineProps } from './generated/ki-sparkline.js';
 
-const defaultHeight = resolveKiSparklineProps({
-  values: [],
-  heading: undefined,
-  description: undefined,
-}).height;
+const defaultHeight = resolveKiSparklineProps({ values: [] }).height;
 
 /** Draws a compact, labeled trend and its most recent observation. */
 export function KiSparkline(props: KiSparklineProps): ReactElement | null {

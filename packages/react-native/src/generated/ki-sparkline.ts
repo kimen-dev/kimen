@@ -17,11 +17,11 @@ export interface KiSparklineProps {
   /**
    * Finding to announce with an agent-generated trend.
    */
-  description: string | undefined;
+  description?: string | undefined;
   /**
    * Subject of an agent-generated trend. Used as the name when label is omitted.
    */
-  heading: string | undefined;
+  heading?: string | undefined;
   /**
    * Height in pixels. Defaults to 28.
    *
