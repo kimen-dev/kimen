@@ -3,18 +3,6 @@ import { isDeepStrictEqual } from 'node:util';
 import { gunzipSync } from 'node:zlib';
 import ts from 'typescript';
 
-// Both exports carry the same generated namespaces. This is the exact
-// published v0.9.0 surface, extracted from the tagged public API snapshot.
-// The historical declaration ledger still checks all earlier deltas.
-const published = JSON.parse(
-  gunzipSync(
-    readFileSync(
-      new URL('../../changes/api/accepted/0.9.0-elements-namespaces.json.gz', import.meta.url),
-    ),
-    { maxOutputLength: 1024 * 1024 },
-  ).toString('utf8'),
-);
-
 function interfaces(source, namespaceName) {
   const file = ts.createSourceFile('components.d.ts', source, ts.ScriptTarget.Latest, true);
   const namespace = file.statements.find(
@@ -72,18 +60,24 @@ function addsOnlyOptionalMembers(before, after, namespaceName) {
 }
 
 /** Recognize optional property additions to the two generated elements namespaces. */
-export function hasCompatibleElementsNamespaceAddition(name, before, after, historical) {
+export function hasCompatibleElementsNamespaceAddition(name, before, after) {
   const namespace = name === 'Components' ? 'Components' : name === 'JSX' ? 'LocalJSX' : undefined;
-  if (!namespace) return false;
-  return historical
-    ? addsOnlyOptionalMembers(published[name], after, namespace)
-    : addsOnlyOptionalMembers(before, after, namespace);
+  return Boolean(namespace && addsOnlyOptionalMembers(before, after, namespace));
 }
-
-const publishedJsx = interfaces(published.JSX.signature, 'LocalJSX');
 
 /** Keep newly shipped optional JSX attributes optional in the exported attribute maps. */
 export function normalizeNewJsxAttributes(source) {
+  // Retain the required keys that shipped before the normalizer existed.
+  // This inventory is used for generation only, never for API classification.
+  const published = JSON.parse(
+    gunzipSync(
+      readFileSync(
+        new URL('../../changes/api/accepted/0.9.0-elements-namespaces.json.gz', import.meta.url),
+      ),
+      { maxOutputLength: 1024 * 1024 },
+    ).toString('utf8'),
+  );
+  const publishedJsx = interfaces(published.JSX.signature, 'LocalJSX');
   const current = interfaces(source, 'LocalJSX');
   const insertions = [];
   for (const [name, attributes] of current) {

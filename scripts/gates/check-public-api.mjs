@@ -7,6 +7,7 @@ import { gunzipSync } from 'node:zlib';
 
 import { canonicalJson, canonicalJsonSha256 } from '../lib/canonical-json.mjs';
 import { readDirectoryPublicApiSnapshot } from '../lib/public-api-storage.mjs';
+import { readPublishedElementsNamespaces } from '../lib/published-elements-namespaces.mjs';
 import {
   createAcceptedPublicApiDeclaration,
   createPublicApiSnapshot,
@@ -176,7 +177,11 @@ export async function checkPublicApi({
       readPublicApiDeclarations(directory, { baseline, readText }),
       readPublishedTokenDeprecations(directory),
     ]);
-    return evaluate({ baseline, candidate, declarations, publishedTokens });
+    const releasedNamespaces =
+      baseline?.surface.packages['@kimen/elements']?.version === '0.0.0'
+        ? readPublishedElementsNamespaces()
+        : undefined;
+    return evaluate({ baseline, candidate, declarations, publishedTokens, releasedNamespaces });
   }
   const declaration = await optionalContract('declaration', options.get('--declaration'), readText);
   return evaluate({ baseline, candidate, declaration });
