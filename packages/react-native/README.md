@@ -49,6 +49,8 @@ Use `KiMeter` with `variant="bullet"` and a `target` to show a measurement again
 </KiCalendar>
 ```
 
+Give each `KiTimelineItem` in a live feed a stable React key. The feed announces newly inserted keyed rows and uses the same keys to keep disclosures with their events. Unkeyed rows stay silent and reset their disclosure state when the roster changes.
+
 Pagination leaves page state with the app. A synchronous `false` from `onKiPageChange` cancels routing for that activation. Calendar emits the visible interval with an exclusive end. In month view, additional events expand in the day cell. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual actions. Selecting a day or page requires activation.
 
 [Native data and time contract](../../specs/288-react-native-data-leaf/spec.md)

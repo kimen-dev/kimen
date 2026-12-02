@@ -147,7 +147,7 @@ Hermes has no `Intl.RelativeTimeFormat`. Both numeric modes display and speak th
 | S4 | Not applicable | This scenario covers another view in the web feature. |
 | S5 | Not applicable | This scenario covers another view in the web feature. |
 | S6 | Adapted | The named list keeps row text independently readable in native screen-reader order. |
-| S7 | Adapted | New rows are batched into one native accessibility announcement. |
+| S7 | Adapted | New rows with authored keys are batched into one native accessibility announcement. Unkeyed rows remain silent, and their disclosure state resets when the roster changes. |
 | S8 | Not applicable | This scenario covers another view in the web feature. |
 | S9 | Not applicable | This scenario covers another view in the web feature. |
 | S10 | Not applicable | This scenario covers another view in the web feature. |

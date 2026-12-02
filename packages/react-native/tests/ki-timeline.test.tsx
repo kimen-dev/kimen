@@ -1,10 +1,10 @@
 // @native:ki-timeline
 // @spec:114-ki-timeline
-import { expect, it } from '@jest/globals';
+import { expect, it, jest } from '@jest/globals';
 import { KiTimeline } from '@kimen/react-native/ki-timeline';
 import { KiTimelineItem } from '@kimen/react-native/ki-timeline-item';
 import { tokens as timeline } from '@kimen/react-native/theme/onmars/ki-timeline';
-import { screen } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 import { dataView, renderData } from './data-support.js';
 import { announce, first, hosts } from './support.js';
 
@@ -58,4 +58,44 @@ it('S6 S7 keeps a named list and announces incoming rows together', async () => 
   );
   expect(spoken).toHaveBeenCalledTimes(1);
   expect(spoken).toHaveBeenCalledWith('Retry requested\nPreview deployed', { queue: true });
+});
+
+it('S7 skips positional announcement identity and keeps disclosure with an authored key', async () => {
+  const spoken = announce();
+  const warning = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  const feed = (prepend: boolean, addKeyed = false) => (
+    <KiTimeline>
+      {prepend && (
+        <KiTimelineItem details="New details" detailsLabel="New">
+          Inserted
+        </KiTimelineItem>
+      )}
+      <KiTimelineItem details="First details" detailsLabel="First">
+        First row
+      </KiTimelineItem>
+      <KiTimelineItem details="Second details" detailsLabel="Second">
+        Second row
+      </KiTimelineItem>
+      <KiTimelineItem key="stable" details="Stable details" detailsLabel="Stable">
+        Stable row
+      </KiTimelineItem>
+      {addKeyed && <KiTimelineItem key="next">Next keyed row</KiTimelineItem>}
+    </KiTimeline>
+  );
+  const view = await renderData(feed(false), [timeline]);
+  await fireEvent.press(screen.getByRole('button', { name: 'First' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Stable' }));
+  await view.rerender(dataView(feed(true), [timeline]));
+  expect(spoken).not.toHaveBeenCalled();
+  expect(screen.queryByText('First details')).toBeNull();
+  expect(screen.queryByText('New details')).toBeNull();
+  expect(screen.getByText('Stable details')).toBeOnTheScreen();
+  await view.rerender(dataView(feed(true, true), [timeline]));
+  expect(spoken).toHaveBeenCalledTimes(1);
+  expect(spoken).toHaveBeenCalledWith('Next keyed row', { queue: true });
+  expect(
+    warning.mock.calls.filter(
+      ([message]) => typeof message === 'string' && message.includes('stable keys'),
+    ),
+  ).toHaveLength(1);
 });

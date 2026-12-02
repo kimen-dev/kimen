@@ -111,6 +111,19 @@ it('S8 S9 S11 S13 uses token-backed marks, connector and timestamp with contrast
   expect(styles(screen.getByText(/\d/u)).color).toBe('#778899');
 });
 
+it('S13 paints the unadorned marker for each remaining status tone', async () => {
+  for (const tone of ['primary', 'success', 'warning'] as const) {
+    const view = await renderData(<KiTimelineItem tone={tone}>Recorded</KiTimelineItem>, [
+      timeline,
+    ]);
+    const ink = timeline.select({})[`ki-timeline-dot-${tone}-fg`];
+    expect(hosts('View').map(styles)).toContainEqual(
+      expect.objectContaining({ backgroundColor: ink }),
+    );
+    await view.unmount();
+  }
+});
+
 it('S3 shows the absolute time for a recent event on Hermes', async () => {
   jest.useFakeTimers({ now: new Date('2026-11-19T12:05:00Z') });
   const descriptor = Object.getOwnPropertyDescriptor(Intl, 'RelativeTimeFormat');

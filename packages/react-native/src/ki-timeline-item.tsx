@@ -16,7 +16,7 @@ import { GlyphPresentationContext } from './glyph-presentation.js';
 import { KiIcon } from './ki-icon.js';
 import { nativeContent } from './native-content.js';
 import { useComponentTheme } from './theme-context.js';
-import { TimelineConnector } from './timeline-context.js';
+import { TimelineConnector, timelineRowComponents } from './timeline-context.js';
 
 export type { KiTimelineItemProps } from './generated/ki-timeline-item.js';
 
@@ -145,3 +145,5 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
     </View>
   );
 }
+
+timelineRowComponents.add(KiTimelineItem);

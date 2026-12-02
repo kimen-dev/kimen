@@ -1,14 +1,13 @@
 import { orderTimelineItems, parseTimelineDate } from '#kimen-shared/ki-timeline-time';
-import { Children, isValidElement, useEffect, useRef } from 'react';
+import { Children, isValidElement, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { AccessibilityInfo, Platform, View } from 'react-native';
 
 import { resolveKiTimelineProps } from './generated/ki-timeline.js';
 import type { KiTimelineProps } from './generated/ki-timeline.js';
-import { KiTimelineItem } from './ki-timeline-item.js';
 import type { KiTimelineItemProps } from './ki-timeline-item.js';
 import { useComponentTheme } from './theme-context.js';
-import { TimelineConnector } from './timeline-context.js';
+import { TimelineConnector, timelineRowComponents } from './timeline-context.js';
 
 export type { KiTimelineProps } from './generated/ki-timeline.js';
 
@@ -26,22 +25,41 @@ function summaryOf(children: ReactNode): string {
 export function KiTimeline(props: KiTimelineProps): ReactElement {
   const { children, label, order } = resolveKiTimelineProps(props);
   const { direction } = useComponentTheme('ki-timeline');
-  const rows = orderTimelineItems(
-    Children.toArray(children).flatMap((node) =>
-      isValidElement<KiTimelineItemProps>(node) && node.type === KiTimelineItem
-        ? [{ node, timestamp: parseTimelineDate(node.props.datetime) }]
-        : [],
-    ),
-    order,
-  );
-  const previous = useRef<Set<React.Key | null> | undefined>(undefined);
+  const rows = useMemo(() => {
+    const source: { node: ReactElement<KiTimelineItemProps>; timestamp: number | undefined }[] = [];
+    // forEach preserves the author's key, including null for an unkeyed row.
+    Children.forEach(children, (node) => {
+      if (
+        isValidElement<KiTimelineItemProps>(node) &&
+        typeof node.type !== 'string' &&
+        timelineRowComponents.has(node.type)
+      )
+        source.push({ node, timestamp: parseTimelineDate(node.props.datetime) });
+    });
+    return orderTimelineItems(source, order);
+  }, [children, order]);
+  const hasUnkeyedRows = rows.some(({ node }) => node.key === null);
+  const [roster, setRoster] = useState({ rows, revision: 0 });
+  if (hasUnkeyedRows && roster.rows !== rows) {
+    // An updated roster cannot inherit disclosure state by position.
+    setRoster({ rows, revision: roster.revision + 1 });
+  }
+  const previous = useRef<{ rows: typeof rows; keys: Set<React.Key> } | undefined>(undefined);
+  const warned = useRef(false);
   useEffect(() => {
-    const current = new Set(rows.map(({ node }) => node.key));
     const known = previous.current;
-    previous.current = current;
+    if (known?.rows === rows) return;
+    const keys = new Set(rows.flatMap(({ node }) => (node.key === null ? [] : [node.key])));
+    previous.current = { rows, keys };
     if (known === undefined) return;
+    if (__DEV__ && hasUnkeyedRows && !warned.current) {
+      warned.current = true;
+      console.warn(
+        'KiTimeline live feeds need stable keys for event announcements and disclosure state.',
+      );
+    }
     const message = rows
-      .filter(({ node }) => !known.has(node.key))
+      .filter(({ node }) => node.key !== null && !known.keys.has(node.key))
       .map(({ node }) => summaryOf(node.props.children).replace(/\s+/gu, ' ').trim())
       .filter(Boolean)
       .join('\n');
@@ -49,12 +67,19 @@ export function KiTimeline(props: KiTimelineProps): ReactElement {
     if (Platform.OS === 'ios')
       AccessibilityInfo.announceForAccessibilityWithOptions(message, { queue: true });
     else AccessibilityInfo.announceForAccessibility(message);
-  }, [rows]);
+  }, [hasUnkeyedRows, rows]);
 
   return (
     <View accessibilityRole="list" accessibilityLabel={label?.trim()} style={{ direction }}>
       {rows.map(({ node }, index) => (
-        <TimelineConnector.Provider key={node.key} value={index < rows.length - 1}>
+        <TimelineConnector.Provider
+          key={
+            node.key === null
+              ? `unkeyed:${String(roster.revision)}:${String(index)}`
+              : `authored:${node.key}`
+          }
+          value={index < rows.length - 1}
+        >
           {node}
         </TimelineConnector.Provider>
       ))}
