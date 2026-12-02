@@ -971,6 +971,59 @@
       }
     }
   },
+  "ki-page-header": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:actions",
+          "part:description",
+          "part:header",
+          "part:heading",
+          "part:meta",
+          "part:title-row"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-layout-spacing-26xl",
+          "css:--ki-layout-spacing-xxs",
+          "css:--ki-page-header-action-gap",
+          "css:--ki-page-header-detail-fg",
+          "css:--ki-page-header-heading-family",
+          "css:--ki-page-header-heading-fg",
+          "css:--ki-page-header-heading-leading",
+          "css:--ki-page-header-heading-size",
+          "css:--ki-page-header-heading-weight",
+          "css:--ki-page-header-section-gap",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-1",
+          "css:--ki-typography-size-body-1"
+        ],
+        "reason": "Native views resolve tokens through the theme provider."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Use heading for the visible title and supply native elements to the breadcrumb, actions, meta and tabs slots.",
+        "reason": "Describe the native view and host composition."
+      }
+    },
+    "memberGuidance": {
+      "prop:headingLevel": {
+        "text": "The native header role has one level. The authored headingLevel remains accepted.",
+        "reason": "Describe the native equivalent of the web member."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "191-ki-page-header",
+        "matrix": "284-react-native-navigation",
+        "heading": "ki-page-header"
+      }
+    ]
+  },
   "ki-spinner": {
     "status": "landed",
     "exclusions": [

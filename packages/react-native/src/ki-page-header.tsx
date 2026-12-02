@@ -1,0 +1,76 @@
+import { useState } from 'react';
+import type { ReactElement } from 'react';
+import { Text, View } from 'react-native';
+
+import { resolveKiPageHeaderProps } from './generated/ki-page-header.js';
+import type { KiPageHeaderProps } from './generated/ki-page-header.js';
+import { useComponentTheme } from './theme-context.js';
+
+export type { KiPageHeaderProps } from './generated/ki-page-header.js';
+
+export function KiPageHeader(props: KiPageHeaderProps): ReactElement {
+  const { actions, breadcrumb, description, heading, meta, tabs } = resolveKiPageHeaderProps(props);
+  const { tokens, direction, boldText } = useComponentTheme('ki-page-header');
+  const [width, setWidth] = useState(0);
+  const sectionGap = tokens['ki-page-header-section-gap'];
+  const actionLayout = {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: tokens['ki-page-header-action-gap'],
+  } as const;
+  const stacked = width < tokens['ki-layout-grid-fixed-breakpoint'] * (28 / 30);
+
+  return (
+    <View
+      style={{ direction, gap: sectionGap }}
+      onLayout={({ nativeEvent }) => {
+        setWidth(nativeEvent.layout.width);
+      }}
+    >
+      {breadcrumb}
+      <View
+        style={{
+          flexDirection: stacked ? 'column' : 'row',
+          gap: sectionGap,
+          alignItems: 'flex-start',
+        }}
+      >
+        <View style={{ flex: stacked ? undefined : 1, flexShrink: 1 }}>
+          {!!heading && (
+            <Text
+              accessibilityRole="header"
+              style={{
+                color: tokens['ki-page-header-heading-fg'],
+                fontFamily: tokens['ki-page-header-heading-family'],
+                fontSize: tokens['ki-page-header-heading-size'],
+                fontWeight: boldText
+                  ? tokens['ki-typography-weight-body-bold']
+                  : tokens['ki-page-header-heading-weight'],
+                lineHeight: tokens['ki-page-header-heading-leading'],
+              }}
+            >
+              {heading}
+            </Text>
+          )}
+          {!!description && (
+            <Text
+              style={{
+                color: tokens['ki-page-header-detail-fg'],
+                fontFamily: tokens['ki-typography-family-body'],
+                fontSize: tokens['ki-typography-size-body-1'],
+                lineHeight: tokens['ki-typography-line-height-body-1'],
+                marginBlockStart: tokens['ki-layout-spacing-xxs'],
+              }}
+            >
+              {description}
+            </Text>
+          )}
+        </View>
+        {actions != null && <View style={actionLayout}>{actions}</View>}
+      </View>
+      {meta != null && <View style={actionLayout}>{meta}</View>}
+      {tabs}
+    </View>
+  );
+}

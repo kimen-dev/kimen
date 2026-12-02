@@ -58,6 +58,9 @@
       "@kimen/react-native/theme/onmars/ki-icon-button": [
         "./tokens/onmars/ki-icon-button.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-page-header": [
+        "./tokens/onmars/ki-page-header.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-spinner": [
         "./tokens/onmars/ki-spinner.ts"
       ],
@@ -102,6 +105,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-icon-button": [
         "./tokens/material3/ki-icon-button.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-page-header": [
+        "./tokens/material3/ki-page-header.ts"
       ],
       "@kimen/react-native/theme/material3/ki-spinner": [
         "./tokens/material3/ki-spinner.ts"
