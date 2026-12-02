@@ -10,7 +10,7 @@ import { svgTextMeasurement } from '../../elements/browser-tests/contracts.js';
 import base from '../../tokens/dist/css/tokens.css?raw';
 import { defineCustomElement } from '../dist/components/ki-scene-custom.js';
 import { defineScene } from '../dist/index.js';
-import { checkout, checkoutSpec } from '../src/components/ki-scene-custom/gallery.js';
+import gallery, { checkout, checkoutSpec } from '../src/components/ki-scene-custom/gallery.js';
 import { caption, changed } from './fixture.js';
 
 function mount(type: string, parent: HTMLElement = document.body): HTMLElement {
@@ -63,6 +63,20 @@ it('S10 plays a registered scene with a named stage and keyboard-operable captio
   // SVG image, so measure the label against the actual box fill as well.
   expect(svgTextMeasurement(label).ratio).toBeGreaterThanOrEqual(4.5);
   await expectAccessible(document.body);
+});
+
+it('S10 prepares the custom gallery for shared consumer contracts', async () => {
+  const sheet = document.createElement('style');
+  sheet.textContent = base;
+  document.body.append(sheet);
+  const wrapper = document.createElement('main');
+  wrapper.innerHTML = gallery.html;
+  document.body.append(wrapper);
+  await gallery.prepare(wrapper);
+  const scene = wrapper.querySelector('ki-scene-custom');
+  if (!scene) throw new Error('Missing custom scene gallery');
+  await expect.element(page.getByRole('img', { name: 'Checkout flow' })).toBeVisible();
+  expect(caption(scene)).toBe('Check the cart.');
 });
 
 it('S10 measures the cart label against the visible card at the held frame', async () => {

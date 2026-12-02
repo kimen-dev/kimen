@@ -27,6 +27,17 @@ export function checkoutSpec(type = checkout.id): SceneSpec<Record<string, never
 }
 
 export default {
-  html: `<ki-scene-custom type="${checkout.id}" autoplay="false" motion="reduced"><script type="application/json">${JSON.stringify(checkoutSpec())}</script></ki-scene-custom>`,
+  html: `<ki-scene-custom autoplay="false" motion="reduced"><script type="application/json">${JSON.stringify(checkoutSpec())}</script></ki-scene-custom>`,
   width: 640,
+  async prepare(wrapper: HTMLElement): Promise<void> {
+    const { defineScene } = await import('../../../dist/index.js');
+    const result = defineScene(checkout);
+    if (!result.ok && !result.errors.some((message) => message.includes('already exists'))) {
+      throw new Error(result.errors.join('\n'));
+    }
+    const scene = wrapper.querySelector('ki-scene-custom');
+    if (!scene) throw new Error('Missing custom scene gallery');
+    scene.setAttribute('type', checkout.id);
+    await scene.goToStep(0);
+  },
 };
