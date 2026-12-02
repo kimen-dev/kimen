@@ -40,6 +40,13 @@ their labels do not run together.
 
 Human-readable documentation: https://kimen.dev/docs/
 
+## Register a catalog subset
+
+Await `defineWithDependencies(tags)` from `@kimen/elements/register`.
+Use the catalog subset for validation and rendering. For spec glyphs, import
+`@kimen/elements/icons/minus` and call `selectSpecIcons(["minus"])` from
+`@kimen/catalog`.
+
 ## Boolean attributes
 
 An absent boolean attribute uses the property's default. A present one is true
@@ -17570,7 +17577,7 @@ npm at the same version as @kimen/elements; install them at that version.
 
 Kimen neutral catalog and guardrail boundary: schema-constrained specs rendered from a closed component catalog. The durable asset (constitution Art. VIII).
 
-When to use: Any boundary where agent-emitted JSON must become Kimen UI: validate specs standalone, render them with the guardrail enforced, stream them progressively, or keep a long-lived surface current with id-addressed batches. Both protocol adapters and any custom transport build on it.
+When to use: Any boundary where agent-emitted JSON must become Kimen UI: validate specs standalone, render them with the guardrail enforced, stream them progressively, or keep a long-lived surface current with id-addressed batches. Both protocol adapters and any custom transport build on it. Use the same catalog subset for validation and rendering. A host can call defineWithDependencies from @kimen/elements/register to define its selected Elements and their rendering dependencies. Those definitions leave the subset's rules for agent-emitted specs intact.
 When NOT to use: Hand-authored pages that never render agent output — use @kimen/elements directly.
 
 Entry points:
