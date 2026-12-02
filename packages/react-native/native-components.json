@@ -3376,5 +3376,76 @@
     "trackOmissions": {
       "value": "Omission allows local rating selection; a supplied score remains host-owned."
     }
+  },
+  "ki-slider": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:center-tick",
+          "part:field",
+          "part:fill",
+          "part:help",
+          "part:label",
+          "part:mark",
+          "part:thumb",
+          "part:track",
+          "part:value"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-slider-coarse-target",
+          "css:--ki-slider-fill-backdrop-filter",
+          "css:--ki-slider-fill-bg",
+          "css:--ki-slider-fill-bg-image",
+          "css:--ki-slider-gap",
+          "css:--ki-slider-label-bg",
+          "css:--ki-slider-label-fg",
+          "css:--ki-slider-mark-bg",
+          "css:--ki-slider-mark-width",
+          "css:--ki-slider-radius",
+          "css:--ki-slider-text-bg",
+          "css:--ki-slider-text-fg",
+          "css:--ki-slider-thumb-backdrop-filter",
+          "css:--ki-slider-thumb-bg",
+          "css:--ki-slider-thumb-bg-image",
+          "css:--ki-slider-thumb-border",
+          "css:--ki-slider-thumb-border-width",
+          "css:--ki-slider-thumb-disabled-bg",
+          "css:--ki-slider-thumb-disabled-border",
+          "css:--ki-slider-thumb-radius",
+          "css:--ki-slider-thumb-shadow",
+          "css:--ki-slider-thumb-size",
+          "css:--ki-slider-track-backdrop-filter",
+          "css:--ki-slider-track-bg",
+          "css:--ki-slider-track-bg-image",
+          "css:--ki-slider-track-height",
+          "css:--ki-slider-vertical-length",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-1",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-medium"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-slider",
+        "spec": "102-ki-slider"
+      }
+    ],
+    "hostMembers": {
+      "lang": "Native locale for its value announcement."
+    }
   }
 }

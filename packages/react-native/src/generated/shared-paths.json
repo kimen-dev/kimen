@@ -64,6 +64,12 @@
       "#kimen-shared/ki-segmented-control-selection": [
         "../../../elements/src/components/ki-segmented-control/ki-segmented-control.selection.ts"
       ],
+      "#kimen-shared/ki-slider-math": [
+        "../../../elements/src/components/ki-slider/ki-slider.math.ts"
+      ],
+      "#kimen-shared/ki-slider-transition": [
+        "../../../elements/src/components/ki-slider/ki-slider.transition.ts"
+      ],
       "#kimen-shared/ki-toast-glyphs": [
         "../../../elements/src/components/ki-toast/ki-toast.glyphs.ts"
       ],
@@ -208,6 +214,9 @@
       "@kimen/react-native/theme/onmars/ki-rating": [
         "./tokens/onmars/ki-rating.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-slider": [
+        "./tokens/onmars/ki-slider.ts"
+      ],
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
       ],
@@ -315,6 +324,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-rating": [
         "./tokens/material3/ki-rating.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-slider": [
+        "./tokens/material3/ki-slider.ts"
       ]
     }
   }

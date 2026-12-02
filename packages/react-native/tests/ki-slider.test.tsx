@@ -1,0 +1,112 @@
+// @native:ki-slider
+// @spec:102-ki-slider
+
+import { expect, it, jest } from '@jest/globals';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { I18nManager } from 'react-native';
+import { KiSlider } from '@kimen/react-native/ki-slider';
+import { tokens } from '@kimen/react-native/theme/onmars/ki-slider';
+import { hosts, renderThemed, styles, themed } from './support.js';
+
+const groups = [tokens];
+const event = (pageX: number, pageY = 0) => ({
+  nativeEvent: { pageX, pageY, locationX: pageX, locationY: pageY },
+});
+
+async function layout() {
+  const scale = hosts('View').find((view) => typeof view.props.onLayout === 'function');
+  if (!scale) throw new Error('Missing layout surface');
+  await fireEvent(scale, 'layout', {
+    nativeEvent: { layout: { width: 100, height: 100, x: 0, y: 0 } },
+  });
+}
+
+it('S1 previews changes before release and commits once', async () => {
+  const input = jest.fn();
+  const change = jest.fn();
+  await renderThemed(<KiSlider label="Volume" value={20} onInput={input} onChange={change} />, {
+    groups,
+  });
+  await layout();
+  const thumb = screen.getByRole('adjustable', { name: 'Volume' });
+  await fireEvent(thumb, 'responderGrant', event(20));
+  await fireEvent(thumb, 'responderMove', event(55));
+  expect(input).toHaveBeenLastCalledWith({ value: 55 });
+  expect(change).not.toHaveBeenCalled();
+  await fireEvent(thumb, 'responderRelease', event(55));
+  expect(change).toHaveBeenCalledTimes(1);
+  expect(change).toHaveBeenCalledWith({ value: 55 });
+});
+
+it('S2 S3 S4 S10 names formatted, bounded intervals and handles accessibility steps in order', async () => {
+  const events: unknown[] = [];
+  await renderThemed(
+    <KiSlider
+      range
+      label="Price"
+      minimumLabel="from"
+      maximumLabel="to"
+      format="currency"
+      currency="EUR"
+      lang="en"
+      value="2,3"
+      max={4}
+      onInput={(value) => events.push(['input', value])}
+      onChange={(value) => events.push(['change', value])}
+    />,
+    { groups },
+  );
+  const first = screen.getByRole('adjustable', { name: 'Price from' });
+  const last = screen.getByRole('adjustable', { name: 'Price to' });
+  expect(first.props.accessibilityValue).toEqual({ min: 0, max: 3, now: 2, text: '€2.00' });
+  expect(last.props.accessibilityValue).toMatchObject({ min: 2 });
+  expect(styles(first)).toMatchObject({ width: 44, height: 44 });
+  await fireEvent(first, 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+  expect(events).toEqual([
+    ['input', { value: '3,3' }],
+    ['change', { value: '3,3' }],
+  ]);
+});
+
+it('S8 S9 adjusts upward in a vertical view and positions centered RTL fill logically', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  const change = jest.fn();
+  const view = await renderThemed(
+    <KiSlider orientation="vertical" value={20} onChange={change} />,
+    { groups },
+  );
+  await layout();
+  const thumb = screen.getByRole('adjustable');
+  await fireEvent(thumb, 'responderGrant', event(0, 80));
+  await fireEvent(thumb, 'responderMove', event(0, 50));
+  await fireEvent(thumb, 'responderRelease', event(0, 50));
+  expect(change).toHaveBeenCalledWith({ value: 50 });
+
+  await view.rerender(themed(<KiSlider centered value={20} />, { groups }));
+  expect(hosts('View').map(styles)).toEqual(
+    expect.arrayContaining([expect.objectContaining({ start: '20%', width: '30%' })]),
+  );
+});
+
+it('S7 S14 S15 tracks themed fill and keeps disabled adjustment unavailable', async () => {
+  const change = jest.fn();
+  await renderThemed(<KiSlider disabled value={9} onChange={change} />, {
+    groups,
+    tokens: {
+      'ki-slider-fill-bg': '#123456',
+      'ki-slider-thumb-radius': 3,
+      'ki-slider-thumb-disabled-bg': '#789abc',
+    },
+  });
+  const paint = hosts('View').map(styles);
+  expect(paint).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ backgroundColor: '#123456' }),
+      expect.objectContaining({ backgroundColor: '#789abc', borderRadius: 3 }),
+    ]),
+  );
+  await fireEvent(screen.getByRole('adjustable'), 'accessibilityAction', {
+    nativeEvent: { actionName: 'increment' },
+  });
+  expect(change).not.toHaveBeenCalled();
+});
