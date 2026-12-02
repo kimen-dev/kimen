@@ -1,0 +1,149 @@
+// @spec:283-react-native-overlay-composites
+import { expect, it, jest } from '@jest/globals';
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { LayoutAnimation, Platform } from 'react-native';
+
+import { KiConfirmation } from '@kimen/react-native/ki-confirmation';
+import { KiFab } from '@kimen/react-native/ki-fab';
+import { KiFabMenu } from '@kimen/react-native/ki-fab-menu';
+import { KiFabMenuItem } from '@kimen/react-native/ki-fab-menu-item';
+import { KiMenu } from '@kimen/react-native/ki-menu';
+import { KiMenuItem } from '@kimen/react-native/ki-menu-item';
+import { KiNotificationCenter } from '@kimen/react-native/ki-notification-center';
+import { KiShowMore } from '@kimen/react-native/ki-show-more';
+import { tokens as menuBase } from '@kimen/react-native/theme/onmars/ki-menu';
+import { tokens as menuMd } from '@kimen/react-native/theme/material3/ki-menu';
+import { tokens as fabBase } from '@kimen/react-native/theme/onmars/ki-fab';
+import { tokens as fabMd } from '@kimen/react-native/theme/material3/ki-fab';
+import { tokens as fabMenuBase } from '@kimen/react-native/theme/onmars/ki-fab-menu';
+import { tokens as fabMenuMd } from '@kimen/react-native/theme/material3/ki-fab-menu';
+import { tokens as fabMenuItemBase } from '@kimen/react-native/theme/onmars/ki-fab-menu-item';
+import { tokens as fabMenuItemMd } from '@kimen/react-native/theme/material3/ki-fab-menu-item';
+import { tokens as confirmationBase } from '@kimen/react-native/theme/onmars/ki-confirmation';
+import { tokens as confirmationMd } from '@kimen/react-native/theme/material3/ki-confirmation';
+import { tokens as checkboxBase } from '@kimen/react-native/theme/onmars/ki-checkbox';
+import { tokens as checkboxMd } from '@kimen/react-native/theme/material3/ki-checkbox';
+import { tokens as dialogBase } from '@kimen/react-native/theme/onmars/ki-dialog';
+import { tokens as dialogMd } from '@kimen/react-native/theme/material3/ki-dialog';
+import { tokens as notificationCenterBase } from '@kimen/react-native/theme/onmars/ki-notification-center';
+import { tokens as notificationCenterMd } from '@kimen/react-native/theme/material3/ki-notification-center';
+import { tokens as showMoreBase } from '@kimen/react-native/theme/onmars/ki-show-more';
+import { tokens as showMoreMd } from '@kimen/react-native/theme/material3/ki-show-more';
+import { state } from './support.js';
+import { compositeTests } from './composite-support.js';
+import { action, hosts, modal, styles } from './overlay-support.js';
+
+const { renderOverlay } = compositeTests(
+  [menuBase, menuMd],
+  [fabBase, fabMd],
+  [fabMenuBase, fabMenuMd],
+  [fabMenuItemBase, fabMenuItemMd],
+  [confirmationBase, confirmationMd],
+  [checkboxBase, checkboxMd],
+  [dialogBase, dialogMd],
+  [notificationCenterBase, notificationCenterMd],
+  [showMoreBase, showMoreMd],
+);
+
+it('S1 places a triggerless menu against the bottom of the safe viewport', async () => {
+  await renderOverlay(
+    <KiMenu open>
+      <KiMenuItem>Open</KiMenuItem>
+    </KiMenu>,
+  );
+  expect(screen.getByRole('menuitem', { name: 'Open' })).toBeEnabled();
+  expect(hosts('View').some((node) => styles(node).justifyContent === 'flex-end')).toBe(true);
+});
+
+it('S2 completes an Android dismissal once', async () => {
+  const platform = jest.replaceProperty(Platform, 'OS', 'android');
+  jest.useFakeTimers();
+  try {
+    const close = jest.fn();
+    await renderOverlay(
+      <KiFabMenu label="Add" open onKiClose={close}>
+        <KiFabMenuItem>Report</KiFabMenuItem>
+        <KiFabMenuItem>Folder</KiFabMenuItem>
+      </KiFabMenu>,
+    );
+    await fireEvent(modal(), 'requestClose');
+    await act(() => {
+      jest.runOnlyPendingTimers();
+    });
+    expect(screen.queryByTestId('kimen-composite-sheet')).toBeNull();
+    expect(close).toHaveBeenCalledTimes(1);
+  } finally {
+    jest.useRealTimers();
+    platform.restore();
+  }
+});
+
+it('S3 keeps accessibility actions on their stable row after grouping', async () => {
+  const select = jest.fn();
+  await renderOverlay(
+    <KiNotificationCenter
+      open
+      items={[
+        {
+          id: 'release',
+          title: 'Release',
+          read: false,
+          group: 'Today',
+          actions: [{ id: 'archive', label: 'Archive' }],
+        },
+        {
+          id: 'build',
+          title: 'Build',
+          read: false,
+          group: 'Today',
+          actions: [{ id: 'archive', label: 'Archive' }],
+        },
+      ]}
+      onKiSelect={select}
+    />,
+  );
+  await fireEvent(action('Build, unread'), 'accessibilityAction', {
+    nativeEvent: { actionName: 'archive' },
+  });
+  expect(select).toHaveBeenCalledTimes(1);
+  expect(select).toHaveBeenCalledWith({ id: 'build', value: 'archive' });
+});
+
+it('S4 expands disclosure without requesting platform animation in reduced motion', async () => {
+  const animate = jest.spyOn(LayoutAnimation, 'configureNext');
+  try {
+    await renderOverlay(
+      <KiShowMore variant="code" lines={1}>
+        {'first\nsecond'}
+      </KiShowMore>,
+    );
+    await fireEvent.press(action('Show all 2 lines'));
+    expect(state(action('Show less')).expanded).toBe(true);
+    expect(animate).not.toHaveBeenCalled();
+  } finally {
+    animate.mockRestore();
+  }
+});
+
+it('S5 shows the pilot loading affordance and rejects repeat decision activations', async () => {
+  const approve = jest.fn();
+  await renderOverlay(
+    <KiConfirmation
+      heading="Publish?"
+      action="publish"
+      approveLabel="Publish"
+      denyLabel="Keep draft"
+      onKiApprove={approve}
+    />,
+  );
+  await fireEvent(action('Publish'), 'accessibilityTap');
+  expect(screen.getByRole('button', { busy: true })).toBeDisabled();
+  await fireEvent(screen.getByRole('button', { busy: true }), 'accessibilityTap');
+  expect(approve).toHaveBeenCalledTimes(1);
+});
+
+it('S6 keeps the FAB hit surface above a host inset of 32 dp', async () => {
+  await renderOverlay(<KiFab label="Compose" position="fixed" bottomInset={32} />);
+  expect(styles(action('Compose')).minHeight).toBeGreaterThanOrEqual(56);
+  expect(hosts('View').some((node) => Number(styles(node).bottom) > 32)).toBe(true);
+});

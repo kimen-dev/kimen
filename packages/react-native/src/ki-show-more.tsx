@@ -1,0 +1,133 @@
+import '#kimen-glyph/chevron-down';
+import '#kimen-glyph/chevron-up';
+import { disclosureCodeLineCount, disclosureLineLimit } from '#kimen-shared/ki-show-more-expansion';
+import { useId, useLayoutEffect, useState } from 'react';
+import { LayoutAnimation, ScrollView, Text, View } from 'react-native';
+
+import { CompositeAction } from './composite-action.js';
+import { DecorativeGlyph } from './decorative-glyph.js';
+import type { KiShowMoreProps } from './generated/ki-show-more.js';
+import { resolveKiShowMoreProps } from './generated/ki-show-more.js';
+import { overlayTextRuns } from './overlay-text.js';
+import { useOverlayValue } from './overlay-value.js';
+import { useComponentTheme } from './theme-context.js';
+
+export type { KiShowMoreProps, KiShowMoreToggleDetail } from './generated/ki-show-more.js';
+
+const defaults = resolveKiShowMoreProps({});
+
+export function KiShowMore(props: KiShowMoreProps) {
+  const {
+    allLinesLabel,
+    children,
+    codePreviewLabel,
+    lessLabel,
+    lines,
+    moreLabel,
+    onKiToggle,
+    open: requested,
+    provided,
+    variant,
+  } = resolveKiShowMoreProps(props);
+  const { tokens, direction, reducedMotion } = useComponentTheme('ki-show-more');
+  const [open, setOpen] = useOverlayValue(requested, provided.open);
+  const [toggle, reportToggle] = useState<boolean>();
+  const [textLines, setTextLines] = useState(0);
+  const bodyId = useId();
+  const code = variant === 'code';
+  const limit = disclosureLineLimit(lines, variant);
+  const runs = overlayTextRuns(children);
+  const prose = runs.map((run) => (typeof run === 'string' ? run : run.node));
+  const codeText = runs.filter((run) => typeof run === 'string').join('');
+  const lineCount = code ? disclosureCodeLineCount(codeText) : textLines;
+  const visibleCode = open ? codeText : codeText.split(/\r?\n/u).slice(0, limit).join('\n');
+  const overflows = lineCount > limit;
+  const label = open
+    ? lessLabel
+    : code
+      ? (allLinesLabel || defaults.allLinesLabel).replaceAll('{count}', String(lineCount))
+      : moreLabel;
+  const text = {
+    color: tokens['ki-show-more-content-fg'],
+    fontFamily: tokens[code ? 'ki-typography-family-mono' : 'ki-typography-family-body'],
+    fontSize: tokens['ki-typography-size-body'],
+    lineHeight: tokens[code ? 'ki-show-more-code-line-height' : 'ki-show-more-content-line-height'],
+  };
+  const measureStyle = {
+    ...text,
+    position: 'absolute' as const,
+    opacity: tokens['ki-layout-spacing-zero'],
+    start: tokens['ki-layout-spacing-zero'],
+    end: tokens['ki-layout-spacing-zero'],
+  };
+
+  useLayoutEffect(() => {
+    if (toggle !== undefined) {
+      reportToggle(undefined);
+      onKiToggle?.({ open: toggle });
+    }
+  }, [onKiToggle, toggle]);
+
+  return (
+    <View style={{ direction, gap: tokens['ki-show-more-control-gap'] }}>
+      {!code && (
+        <Text
+          accessible={false}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          pointerEvents="none"
+          style={measureStyle}
+          onTextLayout={({ nativeEvent }) => {
+            setTextLines(nativeEvent.lines.length);
+          }}
+        >
+          {prose}
+        </Text>
+      )}
+      {code ? (
+        <ScrollView horizontal>
+          <Text
+            nativeID={bodyId}
+            accessibilityLabel={codePreviewLabel || defaults.codePreviewLabel}
+            style={text}
+          >
+            {visibleCode}
+          </Text>
+        </ScrollView>
+      ) : (
+        <Text nativeID={bodyId} numberOfLines={open ? undefined : limit} style={text}>
+          {prose}
+        </Text>
+      )}
+      {overflows && (
+        <CompositeAction
+          label={label}
+          accessibilityState={{ expanded: open }}
+          paint={{ fill: tokens['ki-surface-s0'], ink: text.color }}
+          onActivate={() => {
+            if (!reducedMotion)
+              LayoutAnimation.configureNext({
+                duration: tokens['ki-motion-duration-fast'],
+                update: { type: LayoutAnimation.Types.easeInEaseOut },
+              });
+            setOpen(!open);
+            reportToggle(!open);
+          }}
+          style={{ alignSelf: 'flex-start' }}
+        >
+          {(ink) => (
+            <>
+              <Text style={{ ...text, color: ink, flexShrink: 1 }}>{label}</Text>
+              <DecorativeGlyph
+                name={open ? 'chevron-up' : 'chevron-down'}
+                size={tokens['ki-control-size-xs']}
+                ink={ink}
+                strokeWidth={tokens['ki-glyph-stroke-width']}
+              />
+            </>
+          )}
+        </CompositeAction>
+      )}
+    </View>
+  );
+}

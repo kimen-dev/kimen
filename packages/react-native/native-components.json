@@ -3731,5 +3731,74 @@
         "reason": "React Native uses a native pressable invoker in place of a DOM id."
       }
     }
+  },
+  "ki-show-more": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:body", "part:content", "part:toggle"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-button-border-width",
+          "css:--ki-button-focus-ring-color",
+          "css:--ki-button-focus-ring-offset",
+          "css:--ki-button-focus-ring-shadow",
+          "css:--ki-button-focus-ring-width",
+          "css:--ki-button-font-family",
+          "css:--ki-button-font-weight",
+          "css:--ki-button-quaternary-neutral-active-bg",
+          "css:--ki-button-quaternary-neutral-hover-bg",
+          "css:--ki-button-quaternary-neutral-hover-fg",
+          "css:--ki-button-quaternary-neutral-rest-bg",
+          "css:--ki-button-quaternary-neutral-rest-fg",
+          "css:--ki-button-xs-font-size",
+          "css:--ki-button-xs-gap",
+          "css:--ki-button-xs-height",
+          "css:--ki-button-xs-icon-size",
+          "css:--ki-button-xs-line-height",
+          "css:--ki-button-xs-min-target",
+          "css:--ki-button-xs-padding-inline",
+          "css:--ki-button-xs-radius",
+          "css:--ki-code-bg",
+          "css:--ki-code-border",
+          "css:--ki-code-border-width",
+          "css:--ki-code-fg",
+          "css:--ki-code-font-family",
+          "css:--ki-code-font-size",
+          "css:--ki-code-padding",
+          "css:--ki-code-radius",
+          "css:--ki-density-target-min",
+          "css:--ki-layout-spacing-md",
+          "css:--ki-layout-spacing-xxs",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-show-more-code-line-height",
+          "css:--ki-show-more-content-fg",
+          "css:--ki-show-more-content-line-height",
+          "css:--ki-show-more-control-gap",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-size-body-1"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "283-react-native-overlay-composites",
+        "heading": "ki-show-more",
+        "spec": "190-ki-show-more"
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "Disclose long prose or literal code using the device motion preference.",
+        "reason": "Describe native presentation and platform interaction."
+      }
+    },
+    "trackOmissions": {
+      "open": "Distinguish an explicit collapsed state from local user expansion."
+    }
   }
 }

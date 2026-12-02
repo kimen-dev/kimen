@@ -223,6 +223,9 @@
       "@kimen/react-native/theme/onmars/ki-notification-center": [
         "./tokens/onmars/ki-notification-center.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-show-more": [
+        "./tokens/onmars/ki-show-more.ts"
+      ],
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
       ],
@@ -342,6 +345,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-notification-center": [
         "./tokens/material3/ki-notification-center.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-show-more": [
+        "./tokens/material3/ki-show-more.ts"
       ]
     }
   }

@@ -139,6 +139,10 @@
       "types": "./dist/types/react-native/src/ki-radio-group.d.ts",
       "import": "./dist/ki-radio-group.js"
     },
+    "./ki-show-more": {
+      "types": "./dist/types/react-native/src/ki-show-more.d.ts",
+      "import": "./dist/ki-show-more.js"
+    },
     "./ki-skeleton": {
       "types": "./dist/types/react-native/src/ki-skeleton.d.ts",
       "import": "./dist/ki-skeleton.js"
@@ -339,6 +343,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-notification-center.d.ts",
       "import": "./dist/theme/onmars/ki-notification-center.js"
     },
+    "./theme/onmars/ki-show-more": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-show-more.d.ts",
+      "import": "./dist/theme/onmars/ki-show-more.js"
+    },
     "./theme/material3": {
       "types": "./dist/types/react-native/src/generated/tokens/material3.d.ts",
       "import": "./dist/theme/material3.js"
@@ -498,6 +506,10 @@
     "./theme/material3/ki-notification-center": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-notification-center.d.ts",
       "import": "./dist/theme/material3/ki-notification-center.js"
+    },
+    "./theme/material3/ki-show-more": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-show-more.d.ts",
+      "import": "./dist/theme/material3/ki-show-more.js"
     }
   },
   "sideEffects": [
