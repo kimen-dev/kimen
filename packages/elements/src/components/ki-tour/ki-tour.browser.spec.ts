@@ -207,7 +207,8 @@ it('S14: follows a transformed ancestor and advances after the live target is re
   target.before(wrapper);
   wrapper.append(target);
   tour.open = true;
-  await expectFocused(page.getByRole('dialog', { name: 'Create a run' }));
+  const panel = page.getByRole('dialog', { name: 'Create a run' });
+  await expectFocused(panel);
   expectSpotlight(tour, target);
   const before = target.getBoundingClientRect().left;
   wrapper.style.transform = 'translateX(100px)';
@@ -228,7 +229,7 @@ it('S14: follows a transformed ancestor and advances after the live target is re
   const focused = vi.fn(() => {
     expectSpotlight(tour, replacement);
   });
-  tour.addEventListener('focusin', focused);
+  panel.element().addEventListener('focus', focused);
   target.remove();
   await expectFocused(importDialog());
   expect(focused).toHaveBeenCalledOnce();

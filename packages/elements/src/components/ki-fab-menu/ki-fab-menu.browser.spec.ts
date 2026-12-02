@@ -511,6 +511,7 @@ it('S31: opening a loaded FAB menu from application code focuses its first actio
 
 it('S31: an application open delivers entry focus when the menu is revealed', async () => {
   const host = mount() as HTMLKiFabMenuElement;
+  await expect.element(create).toHaveAttribute('aria-expanded', 'false');
   await expectClosedMenu(host, 0);
   const container = document.createElement('div');
   host.before(container);
