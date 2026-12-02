@@ -1,6 +1,10 @@
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
+import { performance } from 'node:perf_hooks';
+import { clearTimeout, setTimeout } from 'node:timers';
+
+const prLookupMs = 5000;
 
 function specNumber(name) {
   if (/^\d{8}-\d{6}-/u.test(name)) return 0;
@@ -37,30 +41,69 @@ function originSpecs() {
   return claims;
 }
 
-function gh(endpoint, query) {
-  return spawnSync('gh', ['api', '--paginate', endpoint, '--jq', query], {
-    encoding: 'utf8',
-    env: { ...process.env, GH_PROMPT_DISABLED: '1' },
+async function gh(endpoint, query, deadline) {
+  const remaining = deadline - performance.now();
+  if (remaining <= 0) return { stdout: '', status: null, timedOut: true };
+
+  return new Promise((resolve) => {
+    const processGroup = process.platform !== 'win32';
+    const child = spawn('gh', ['api', '--paginate', endpoint, '--jq', query], {
+      detached: processGroup,
+      stdio: ['ignore', 'pipe', 'ignore'],
+      env: { ...process.env, GH_PROMPT_DISABLED: '1' },
+    });
+    let stdout = '';
+    child.stdout.setEncoding('utf8');
+    child.stdout.on('data', (data) => {
+      stdout += data;
+    });
+    const timer = setTimeout(() => {
+      try {
+        if (processGroup && child.pid) process.kill(-child.pid, 'SIGKILL');
+        else child.kill('SIGKILL');
+      } catch (error) {
+        if (error.code !== 'ESRCH') child.kill('SIGKILL');
+      }
+      child.stdout.destroy();
+      resolve({ stdout, status: null, timedOut: true });
+    }, remaining);
+    const finish = (status) => {
+      clearTimeout(timer);
+      resolve({ stdout, status, timedOut: false });
+    };
+    child.once('error', () => finish(null));
+    child.once('close', finish);
   });
 }
 
-function pullRequestClaims() {
-  const pulls = gh('repos/{owner}/{repo}/pulls?state=open&per_page=100', '.[].number');
-  const ids = new Set((pulls.stdout ?? '').split('\n').filter((line) => /^\d+$/u.test(line)));
+async function pullRequestClaims() {
+  const deadline = performance.now() + prLookupMs;
+  const pulls = await gh(
+    'repos/{owner}/{repo}/pulls?state=open&per_page=100',
+    '.[].number',
+    deadline,
+  );
+  const ids = new Set(pulls.stdout.split('\n').filter((line) => /^\d+$/u.test(line)));
   const claims = [];
   let incomplete = pulls.status !== 0;
+  let timedOut = pulls.timedOut;
   for (const id of ids) {
-    const files = gh(
+    if (timedOut) break;
+    const files = await gh(
       `repos/{owner}/{repo}/pulls/${id}/files?per_page=100`,
       '.[] | select(.status != "removed") | .filename',
+      deadline,
     );
     if (files.status !== 0) incomplete = true;
-    for (const path of (files.stdout ?? '').split('\n')) {
+    timedOut = files.timedOut;
+    for (const path of files.stdout.split('\n')) {
       const directory = /^specs\/([^/]+)\//u.exec(path)?.[1];
       if (directory) claims.push(directory);
     }
   }
-  if (incomplete) {
+  if (timedOut) {
+    console.error('[specify] Warning: PR lookup reached its 5 s deadline. Using the claims found.');
+  } else if (incomplete) {
     console.error(
       '[specify] Warning: Could not finish scanning open pull requests. Using local spec directories, origin refs and any PR claims found.',
     );
@@ -77,7 +120,7 @@ function featureNumbering() {
   }
 }
 
-function selectFeature() {
+async function selectFeature() {
   const explicit = process.env.SPECIFY_FEATURE_DIRECTORY;
   if (explicit)
     return { SPECIFY_FEATURE_DIRECTORY: explicit, FEATURE_NUM: basename(explicit).split('-')[0] };
@@ -92,7 +135,7 @@ function selectFeature() {
     (feature_numbering ?? branch_numbering) === 'timestamp'
       ? new Date().toISOString().slice(0, 19).replaceAll(/[-:]/gu, '').replaceAll('T', '-')
       : String(
-          [...localSpecs(), ...originSpecs(), ...pullRequestClaims()].reduce(
+          [...localSpecs(), ...originSpecs(), ...(await pullRequestClaims())].reduce(
             (highest, name) => Math.max(highest, specNumber(name)),
             0,
           ) + 1,
@@ -100,4 +143,4 @@ function selectFeature() {
   return { SPECIFY_FEATURE_DIRECTORY: `specs/${number}-${slug}`, FEATURE_NUM: number };
 }
 
-console.log(JSON.stringify(selectFeature()));
+console.log(JSON.stringify(await selectFeature()));
