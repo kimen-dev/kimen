@@ -36,6 +36,13 @@ their labels do not run together.
 
 Human-readable documentation: https://kimen.dev/docs/
 
+## Register a catalog subset
+
+Await `defineWithDependencies(tags)` from `@kimen/elements/register`.
+Use the catalog subset for validation and rendering. For spec glyphs, import
+`@kimen/elements/icons/minus` and call `selectSpecIcons(["minus"])` from
+`@kimen/catalog`.
+
 ## Boolean attributes
 
 An absent boolean attribute uses the property's default. A present one is true

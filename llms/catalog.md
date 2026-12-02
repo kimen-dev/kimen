@@ -4,7 +4,7 @@
 
 ## When to use
 
-Any boundary where agent-emitted JSON must become Kimen UI: validate specs standalone, render them with the guardrail enforced, stream them progressively, or keep a long-lived surface current with id-addressed batches. Both protocol adapters and any custom transport build on it.
+Any boundary where agent-emitted JSON must become Kimen UI: validate specs standalone, render them with the guardrail enforced, stream them progressively, or keep a long-lived surface current with id-addressed batches. Both protocol adapters and any custom transport build on it. Use the same catalog subset for validation and rendering. A host can call defineWithDependencies from @kimen/elements/register to define its selected Elements and their rendering dependencies. Those definitions leave the subset's rules for agent-emitted specs intact.
 
 ## When not to use
 
