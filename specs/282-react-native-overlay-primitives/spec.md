@@ -227,7 +227,7 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | --- | --- | --- |
 | S1 | Applies | The tone lives in the icon alone. |
 | S2 | Applies | The toast is a flat raised surface with a hairline edge. |
-| S3 | Adapted | Use the supplied time. Android may extend it using the system recommendation. iOS waits for VoiceOver completion or a bounded fallback. |
+| S3 | Adapted | Use the supplied time. Android may extend it using the system recommendation. iOS serializes identical announcements and waits for VoiceOver completion or a bounded fallback. |
 | S4 | Adapted | The existing default supplies the countdown. Native accessibility may hold or extend it. |
 | S5 | Applies | A toast that needs the person never leaves on its own. |
 | S6 | Adapted | Pause remaining time for native interaction or when the app leaves the foreground. |

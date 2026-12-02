@@ -5,20 +5,51 @@ import { announceFeedback } from './feedback-announcement.js';
 
 const announcementFallback = 30000;
 
-const speech: { message: string; finish: () => void }[] = [];
+interface SpeechRequest {
+  message: string;
+  urgent: boolean;
+  finish: (() => void) | undefined;
+}
+
+const speech = new Map<string, SpeechRequest[]>();
 let subscription: { remove: () => void } | undefined;
 
-function waitForAnnouncement(message: string, complete: () => void): () => void {
+function enqueueSpeech(request: SpeechRequest) {
+  const queue = speech.get(request.message);
+  if (queue) {
+    queue.push(request);
+    return;
+  }
+  speech.set(request.message, [request]);
+  subscription ??= AccessibilityInfo.addEventListener('announcementFinished', (event) => {
+    const queue = speech.get(event.announcement);
+    if (!queue) return;
+    const finished = queue.shift();
+    const next = queue[0];
+    if (!next) speech.delete(event.announcement);
+    if (!speech.size) {
+      subscription?.remove();
+      subscription = undefined;
+    }
+    if (event.success) finished?.finish?.();
+    if (next) announceFeedback(next.message, next.urgent);
+  });
+  announceFeedback(request.message, request.urgent);
+}
+
+function waitForAnnouncement(message: string, urgent: boolean, complete: () => void): () => void {
   let active = true;
   function stop() {
     if (!active) return;
     active = false;
     clearTimeout(fallback);
-    const index = speech.indexOf(entry);
-    if (index >= 0) speech.splice(index, 1);
-    if (!speech.length) {
-      subscription?.remove();
-      subscription = undefined;
+    request.finish = undefined;
+    const queue = speech.get(message);
+    if (queue) {
+      const index = queue.indexOf(request);
+      // The first request is already with VoiceOver. Keep its place until
+      // its event arrives, even if its toast is gone or used the fallback.
+      if (index > 0) queue.splice(index, 1);
     }
   }
 
@@ -28,23 +59,17 @@ function waitForAnnouncement(message: string, complete: () => void): () => void 
     complete();
   }
 
-  const entry = { message, finish };
+  const request: SpeechRequest = { message, urgent, finish };
   const fallback = setTimeout(finish, announcementFallback);
-  speech.push(entry);
-  subscription ??= AccessibilityInfo.addEventListener('announcementFinished', (event) => {
-    // VoiceOver reports text rather than an ID. Complete the first matching
-    // request so repeated copies of one message cannot all finish together.
-    speech.find(({ message }) => message === event.announcement)?.finish();
-  });
-
-  void AccessibilityInfo.isScreenReaderEnabled().then(
-    (enabled) => {
-      if (active && !enabled) finish();
-    },
-    () => {
-      if (active) finish();
-    },
-  );
+  function speak(enabled: boolean) {
+    if (!active) return;
+    if (enabled) enqueueSpeech(request);
+    else {
+      announceFeedback(message, urgent);
+      finish();
+    }
+  }
+  void AccessibilityInfo.isScreenReaderEnabled().then(speak, () => { speak(false); });
 
   return stop;
 }
@@ -83,14 +108,12 @@ export function useToastAccessibility(
 
   useEffect(() => {
     if (!announcement.active || !announcement.message) return;
-    const cleanup =
-      Platform.OS === 'ios'
-        ? waitForAnnouncement(announcement.message, () => {
-            setSpoken(announcement);
-          })
-        : undefined;
+    if (Platform.OS === 'ios') {
+      return waitForAnnouncement(announcement.message, announcement.urgent, () => {
+        setSpoken(announcement);
+      });
+    }
     announceFeedback(announcement.message, announcement.urgent);
-    return cleanup;
   }, [announcement]);
 
   const recommendation = android?.request === request ? android.timeout : undefined;
