@@ -13,6 +13,9 @@
       "#kimen-shared/ki-counter-count": [
         "../../../elements/src/components/ki-counter/ki-counter.count.ts"
       ],
+      "#kimen-shared/ki-indicator-position": [
+        "../../../elements/src/components/ki-indicator/ki-indicator.position.ts"
+      ],
       "#kimen-shared/url-scheme": [
         "../../../elements/src/utils/url-scheme.ts"
       ],
@@ -46,6 +49,9 @@
       "@kimen/react-native/theme/onmars/ki-icon-button": [
         "./tokens/onmars/ki-icon-button.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-indicator": [
+        "./tokens/onmars/ki-indicator.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-spinner": [
         "./tokens/onmars/ki-spinner.ts"
       ],
@@ -78,6 +84,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-icon-button": [
         "./tokens/material3/ki-icon-button.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-indicator": [
+        "./tokens/material3/ki-indicator.ts"
       ],
       "@kimen/react-native/theme/material3/ki-spinner": [
         "./tokens/material3/ki-spinner.ts"

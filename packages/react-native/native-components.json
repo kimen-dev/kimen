@@ -1075,6 +1075,42 @@
       }
     }
   },
+  "ki-indicator": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:dot", "part:dot-current", "part:indicator"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-indicator-dot-block-size",
+          "css:--ki-indicator-dot-color",
+          "css:--ki-indicator-dot-current-block-size",
+          "css:--ki-indicator-dot-current-color",
+          "css:--ki-indicator-dot-current-hole-block-size",
+          "css:--ki-indicator-dot-current-inline-size",
+          "css:--ki-indicator-dot-current-radius",
+          "css:--ki-indicator-dot-inline-size",
+          "css:--ki-indicator-dot-radius",
+          "css:--ki-indicator-gap",
+          "css:--ki-indicator-motion-duration",
+          "css:--ki-indicator-motion-easing",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-standard-decelerate",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "278-react-native-display-primitives",
+        "heading": "ki-indicator",
+        "spec": "024-ki-indicator"
+      }
+    ]
+  },
   "ki-spinner": {
     "status": "landed",
     "exclusions": [
