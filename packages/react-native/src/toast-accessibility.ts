@@ -69,7 +69,9 @@ function waitForAnnouncement(message: string, urgent: boolean, complete: () => v
       finish();
     }
   }
-  void AccessibilityInfo.isScreenReaderEnabled().then(speak, () => { speak(false); });
+  void AccessibilityInfo.isScreenReaderEnabled().then(speak, () => {
+    speak(false);
+  });
 
   return stop;
 }

@@ -36,17 +36,23 @@ it.each([false, true])(
     await view.rerender(overlayTheme(sample(false)));
     await view.rerender(overlayTheme(sample(true)));
     if (!delayFirst) {
-      await act(() => { firstDismiss(); });
+      await act(() => {
+        firstDismiss();
+      });
       expect(calls).toEqual(['escape']);
     }
     expect(screen.getByText('Archive')).toBeOnTheScreen();
     const secondDismiss = modal().props.onDismiss as () => void;
     await fireEvent.press(action('Close'));
     if (delayFirst) {
-      await act(() => { firstDismiss(); });
+      await act(() => {
+        firstDismiss();
+      });
       expect(calls).toEqual(['escape']);
     }
-    await act(() => { secondDismiss(); });
+    await act(() => {
+      secondDismiss();
+    });
     expect(calls).toEqual(['escape', 'restore', 'method']);
   },
 );

@@ -39,11 +39,15 @@ it('S3 S4 serializes identical speech after the first toast unmounts', async () 
   const finish = events.mock.calls.find(([event]) => event === 'announcementFinished')?.[1] as (
     event: SpeechEvent,
   ) => void;
-  await act(() => { finish({ announcement: name, success: true }); });
+  await act(() => {
+    finish({ announcement: name, success: true });
+  });
   await advance(4000);
   expect(close).not.toHaveBeenCalled();
   expect(announce).toHaveBeenCalledTimes(2);
-  await act(() => { finish({ announcement: name, success: true }); });
+  await act(() => {
+    finish({ announcement: name, success: true });
+  });
   await advance(3999);
   expect(close).not.toHaveBeenCalled();
   await advance(1);
@@ -66,7 +70,9 @@ it('verification 2 an overdue identical announcement cannot consume a newer toas
     event: SpeechEvent,
   ) => void;
   expect(announce).toHaveBeenCalledTimes(1);
-  await act(() => { finish({ announcement: message, success: true }); });
+  await act(() => {
+    finish({ announcement: message, success: true });
+  });
   await advance(4000);
   expect(close).not.toHaveBeenCalled();
   await advance(26000);
@@ -74,5 +80,7 @@ it('verification 2 an overdue identical announcement cannot consume a newer toas
   expect(close).not.toHaveBeenCalled();
   await advance(4000);
   expect(close).toHaveBeenCalledTimes(1);
-  await act(() => { finish({ announcement: message, success: true }); });
+  await act(() => {
+    finish({ announcement: message, success: true });
+  });
 });
