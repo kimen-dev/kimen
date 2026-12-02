@@ -1,26 +1,14 @@
-import type { NavigationIntent } from '../../utils/keyboard-intent';
 import type { KiMenuItem } from '../ki-menu-item/ki-menu-item';
 
+import { menuItemMatches } from './ki-menu.selection';
+
 export type MenuItem = HTMLElement & Pick<KiMenuItem, 'value' | 'type' | 'checked' | 'disabled'>;
+
+export { menuItemMatches, menuNavigationIndex } from './ki-menu.selection';
 
 const itemTag = ['ki', 'menu', 'item'].join('-');
 const groupTag = ['ki', 'menu', 'group'].join('-');
 const dividerTag = ['ki', 'divider'].join('-');
-
-export function menuNavigationIndex(
-  intent: NavigationIntent,
-  current: number,
-  count: number,
-): number {
-  if (!count) return -1;
-  if (intent === 'first') return 0;
-  if (intent === 'last' || (intent === 'previous' && current < 0)) return count - 1;
-  return (current + (intent === 'next' ? 1 : -1) + count) % count;
-}
-
-export function menuItemMatches(label: string, query: string): boolean {
-  return label.toLowerCase().includes(query.trim().toLowerCase());
-}
 
 export function menuItemLabel(item: HTMLElement): string {
   return [...item.childNodes]

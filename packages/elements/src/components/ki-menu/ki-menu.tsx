@@ -25,6 +25,8 @@ import {
   menuNavigationIndex,
 } from './ki-menu.keyboard';
 
+import { menuKeepsOpen } from './ki-menu.selection';
+
 export type KiMenuPlacement = 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end';
 
 export interface KiMenuSelectDetail {
@@ -478,18 +480,19 @@ export class KiMenu {
     if (!item || item.disabled || event.defaultPrevented) return;
 
     const detail: KiMenuSelectDetail = { value: item.value };
-    if (item.type === 'checkbox') {
-      item.checked = !item.checked;
-      detail.checked = item.checked;
-    } else if (item.type === 'radio') {
-      for (const sibling of item.parentElement?.children ?? []) {
-        if (sibling.localName === item.localName && (sibling as MenuItem).type === 'radio') {
-          (sibling as MenuItem).checked = sibling === item;
+    if (menuKeepsOpen(item.type)) {
+      detail.checked = item.checked = !item.checked;
+    } else {
+      if (item.type === 'radio') {
+        for (const sibling of item.parentElement?.children ?? []) {
+          if (sibling.localName === item.localName && (sibling as MenuItem).type === 'radio') {
+            (sibling as MenuItem).checked = sibling === item;
+          }
         }
+        detail.checked = true;
       }
-      detail.checked = true;
+      this.close(true);
     }
-    if (item.type !== 'checkbox') this.close(true);
     this.selectAction.emit(detail);
   }
 
