@@ -1308,5 +1308,73 @@
         "reason": "Refer to progress and feedback available to a native app."
       }
     }
+  },
+  "ki-tool-call": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:body",
+          "part:disclosure",
+          "part:error",
+          "part:input",
+          "part:name",
+          "part:output",
+          "part:payload",
+          "part:retry",
+          "part:status",
+          "part:summary"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-badge-sm-height",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-width",
+          "css:--ki-tool-call-backdrop-filter",
+          "css:--ki-tool-call-bg",
+          "css:--ki-tool-call-bg-image",
+          "css:--ki-tool-call-border",
+          "css:--ki-tool-call-border-width",
+          "css:--ki-tool-call-caption-size",
+          "css:--ki-tool-call-code-bg",
+          "css:--ki-tool-call-code-fg",
+          "css:--ki-tool-call-code-radius",
+          "css:--ki-tool-call-fg",
+          "css:--ki-tool-call-font-size",
+          "css:--ki-tool-call-gap",
+          "css:--ki-tool-call-icon",
+          "css:--ki-tool-call-icon-size",
+          "css:--ki-tool-call-inline-gap",
+          "css:--ki-tool-call-line-height",
+          "css:--ki-tool-call-mono-family",
+          "css:--ki-tool-call-padding",
+          "css:--ki-tool-call-radius",
+          "css:--ki-tool-call-transition-duration",
+          "css:--ki-tool-call-transition-easing",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "React Native reads generated token values in place of CSS custom properties."
+      }
+    ],
+    "memberGuidance": {
+      "prop:open": {
+        "text": "Set true or false to override the automatic state. Failed calls open automatically until the reader toggles the summary or the application supplies an override.",
+        "reason": "React props replace the HTML attribute."
+      },
+      "event:ki-tool-retry": {
+        "text": "Requests a retry for an enabled failed tool call. The host owns the next status.",
+        "reason": "Native callbacks dispatch directly to the host."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "129-ki-tool-call",
+        "matrix": "286-react-native-ai-leaves",
+        "heading": "ki-tool-call"
+      }
+    ]
   }
 }

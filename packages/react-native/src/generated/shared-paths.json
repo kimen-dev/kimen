@@ -19,6 +19,12 @@
       "#kimen-shared/ki-reasoning-duration": [
         "../../../elements/src/components/ki-reasoning/ki-reasoning.duration.ts"
       ],
+      "#kimen-shared/ki-tool-call-behavior": [
+        "../../../elements/src/components/ki-tool-call/ki-tool-call.behavior.ts"
+      ],
+      "#kimen-shared/ki-tool-call-duration": [
+        "../../../elements/src/components/ki-tool-call/ki-tool-call.duration.ts"
+      ],
       "#kimen-shared/url-scheme": [
         "../../../elements/src/utils/url-scheme.ts"
       ],
@@ -49,6 +55,9 @@
       "@kimen/react-native/theme/onmars/ki-spinner": [
         "./tokens/onmars/ki-spinner.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-tool-call": [
+        "./tokens/onmars/ki-tool-call.ts"
+      ],
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
       ],
@@ -75,6 +84,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-spinner": [
         "./tokens/material3/ki-spinner.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-tool-call": [
+        "./tokens/material3/ki-tool-call.ts"
       ]
     }
   }

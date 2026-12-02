@@ -1,0 +1,93 @@
+// @native:ki-tool-call
+// @spec:129-ki-tool-call
+import { expect, it, jest } from '@jest/globals';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { Animated, I18nManager } from 'react-native';
+import { hosts, renderThemed, styles, themed } from './support.js';
+import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
+import { KiToolCall } from '@kimen/react-native/ki-tool-call';
+import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
+import { tokens as KiIconTokens } from '@kimen/react-native/theme/onmars/ki-icon';
+import { tokens as KiIconButtonTokens } from '@kimen/react-native/theme/onmars/ki-icon-button';
+import { tokens as KiSpinnerTokens } from '@kimen/react-native/theme/onmars/ki-spinner';
+import { tokens as KiToolCallTokens } from '@kimen/react-native/theme/onmars/ki-tool-call';
+
+const options = {
+  groups: [KiButtonTokens, KiIconTokens, KiIconButtonTokens, KiSpinnerTokens, KiToolCallTokens],
+};
+
+it('S1 S4 S5 S8 S11 S12 S13 opens named payloads and exposes status, expansion and localized duration', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  const view = await renderThemed(
+    <KiToolCall
+      name="search_docs"
+      toolTitle="Search docs"
+      status="done"
+      duration={1200}
+      input="query"
+      output="result"
+    />,
+    {
+      ...options,
+      tokens: { 'ki-tool-call-code-bg': '#123456' },
+    },
+  );
+  const button = screen.getByRole('button', { name: /Search docs.*search_docs.*Done.*1.2/ });
+  await fireEvent(button, 'accessibilityTap');
+  expect(button.props.accessibilityState).toMatchObject({ expanded: true });
+  for (const text of ['Input', 'query', 'Output', 'result'])
+    expect(screen.getByText(text)).toBeOnTheScreen();
+  expect(hosts('View').some((node) => styles(node).backgroundColor === '#123456')).toBe(true);
+  expect(styles(button)).toMatchObject({ direction: 'rtl', minHeight: 44, minWidth: 44 });
+  await view.rerender(
+    themed(<KiToolCall name="search_docs" status="approval" duration={1200} />, options),
+  );
+  expect(screen.getByRole('button', { name: 'search_docs Needs approval' })).toBeOnTheScreen();
+});
+
+it('S2 S3 S6 S7 S14 opens automatic failures, preserves explicit collapse and sends host callbacks once', async () => {
+  const onKiToolStatusChange = jest.fn();
+  const onKiToolRetry = jest.fn();
+  const tool = {
+    name: 'deploy',
+    error: 'Unavailable',
+    retryable: true,
+    onKiToolStatusChange,
+    onKiToolRetry,
+  };
+  const view = await renderThemed(<KiToolCall {...tool} status="running" />, options);
+  await view.rerender(themed(<KiToolCall {...tool} status="failed" />, options));
+  expect(screen.getByText('Unavailable')).toBeOnTheScreen();
+  expect(onKiToolStatusChange).toHaveBeenCalledTimes(1);
+  expect(onKiToolStatusChange).toHaveBeenCalledWith({
+    name: 'deploy',
+    status: 'failed',
+    label: 'Failed',
+  });
+  await fireEvent.press(screen.getByRole('button', { name: 'Retry' }));
+  expect(onKiToolRetry).toHaveBeenCalledWith({ name: 'deploy' });
+  expect(
+    screen.getByRole('button', { name: 'deploy Failed' }).props.accessibilityState,
+  ).toMatchObject({ expanded: true });
+  await view.rerender(themed(<KiToolCall {...tool} status="failed" open={false} />, options));
+  expect(screen.queryByText('Unavailable')).toBeNull();
+  await view.unmount();
+  await renderThemed(<KiToolCall {...tool} status="failed" />, options);
+  expect(screen.getByText('Unavailable')).toBeOnTheScreen();
+});
+
+it('S5 S9 S10 S15 keeps running text and a static hidden spinner under reduced motion', async () => {
+  const loop = jest.spyOn(Animated, 'loop');
+  await renderThemed(<KiToolCall name="run_tests" status="running" />, {
+    ...options,
+    theme: (input) => selectNativeTheme({ ...input, reducedMotion: true, increasedContrast: true }),
+  });
+  const summary = screen.getByRole('button', { name: 'run_tests Running' });
+  expect(screen.queryByRole('progressbar')).toBeNull();
+  expect(loop).not.toHaveBeenCalled();
+  await fireEvent(summary, 'focus');
+  expect(styles(summary).outlineWidth).toBeGreaterThan(0);
+  await fireEvent.press(summary);
+  await fireEvent.press(summary);
+  expect(summary.props.accessibilityState).toMatchObject({ expanded: false });
+});

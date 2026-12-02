@@ -5,5 +5,7 @@
   "ki-context-meter-data": "packages/elements/src/components/ki-context-meter/ki-context-meter.data.ts",
   "ki-copy-button-behavior": "packages/elements/src/components/ki-copy-button/ki-copy-button.behavior.ts",
   "ki-reasoning-duration": "packages/elements/src/components/ki-reasoning/ki-reasoning.duration.ts",
+  "ki-tool-call-behavior": "packages/elements/src/components/ki-tool-call/ki-tool-call.behavior.ts",
+  "ki-tool-call-duration": "packages/elements/src/components/ki-tool-call/ki-tool-call.duration.ts",
   "url-scheme": "packages/elements/src/utils/url-scheme.ts"
 }
