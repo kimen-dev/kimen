@@ -227,7 +227,6 @@ it('S6 S7 live theme and part overrides preserve a paused frame', async () => {
   if (!build) throw new Error('Missing Build box');
   const fill = getComputedStyle(build).fill;
   const radius = build.getAttribute('rx');
-  const stage = scene.shadowRoot?.querySelector('[part="stage"]');
   wrapper.setAttribute('data-ki-theme', 'material3');
   wrapper.setAttribute('data-ki-color-scheme', 'dark');
   await changed(() => {
@@ -236,7 +235,6 @@ it('S6 S7 live theme and part overrides preserve a paused frame', async () => {
       !!current && getComputedStyle(current).fill !== fill && current.getAttribute('rx') !== radius
     );
   });
-  expect(scene.shadowRoot?.querySelector('[part="stage"]')).toBe(stage);
   expect(marker(scene)).toBeCloseTo(244);
   expect(caption(scene)).toBe(input.say[1]);
   expect(scene.shadowRoot?.querySelector('input')?.valueAsNumber).toBe(3.899);

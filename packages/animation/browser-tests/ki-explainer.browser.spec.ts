@@ -224,6 +224,18 @@ it('S6 inherits scene surface paint and respects the scene part API', async () =
   if (!stage) throw new Error('Missing stage');
   expect(getComputedStyle(stage).backgroundColor).toBe('rgb(25, 30, 35)');
   expect(stage.querySelector('[part="b0"]')?.textContent).toContain('Review');
+  const radius = stage.querySelector('[part="b0"] rect')?.getAttribute('rx');
+  host.style.setProperty('--ki-scene-radius', '18px');
+  await changed(() => {
+    const current = stages(host)[0]?.querySelector('[part="b0"] rect');
+    return current !== null && current !== undefined && current.getAttribute('rx') !== radius;
+  });
+  expect(stages(host)[0]).toBe(stage);
+  expect(caption(host)).toBe(release.say[0]);
+  const timeline = page
+    .getByRole('slider', { name: 'Timeline', exact: true })
+    .element() as HTMLInputElement;
+  expect(timeline.valueAsNumber).toBe(8);
 });
 
 it('S7 clears a valid playback view when one scene of its replacement is invalid', async () => {
