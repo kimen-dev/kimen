@@ -124,7 +124,7 @@ export interface KiInputProps {
    */
   readonly?: boolean;
   /**
-   * Checks an empty edit on blur. Provide errorText for the validation message and helpText for any localized entry instructions.
+   * Adds the localized labelHint to the accessible name. The English fallback is “(required)”.
    *
    * @defaultValue false
    */
@@ -199,7 +199,7 @@ const KiInputDefaults = {
   value: "",
 } as const satisfies Partial<KiInputProps>;
 
-export function resolveKiInputProps(props: KiInputProps): KiInputProps & Required<Pick<KiInputProps, keyof typeof KiInputDefaults>> & { provided: { value: boolean } } {
+export function resolveKiInputProps(props: KiInputProps): KiInputProps & Required<Pick<KiInputProps, keyof typeof KiInputDefaults>> & { provided: { value: boolean } } & { requiredInstruction: string | undefined } {
   return {
     ...props,
     aiSuggestionText: props.aiSuggestionText === undefined ? KiInputDefaults.aiSuggestionText : props.aiSuggestionText,
@@ -213,5 +213,6 @@ export function resolveKiInputProps(props: KiInputProps): KiInputProps & Require
     type: props.type === undefined ? KiInputDefaults.type : props.type,
     value: props.value === undefined ? KiInputDefaults.value : props.value,
     provided: { value: props.value !== undefined },
+    requiredInstruction: props.required ? props.labelHint?.trim() || "(required)" : undefined,
   };
 }

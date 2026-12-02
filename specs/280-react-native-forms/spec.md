@@ -162,7 +162,7 @@ Feature: Native form controls participate in mobile accessibility
 | S25 | Adapted | The platform traverses every enabled option in authored reading order. Focus preserves selection, and activation selects. Verify Android Tab and D-pad and iOS Full Keyboard Access on device. |
 | S10 | Applies | The group exposes its name, role and the selected state. |
 | S11 | Applies | A disabled option is exposed as unavailable. |
-| S22 | Adapted | The group exposes the required state through the native accessibility contract. |
+| S22 | Adapted | The group name includes the localized required instruction. |
 | S23 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
 | S28 | Applies | A hidden label still names the group, and is announced once. |
 | S29 | Not applicable | Browser IDREF naming is replaced by the authored native group label. |
@@ -235,7 +235,7 @@ Feature: Native form controls participate in mobile accessibility
 | S8 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
 | S22 | Adapted | A read-only editor stays in the focus path on platforms that support it. |
 | S9 | Applies | The field is exposed as a labeled text entry. |
-| S10 | Adapted | Expose required semantics through the native accessibility contract. |
+| S10 | Adapted | The editor name includes the localized required instruction. |
 | S11 | Applies | The disabled state is exposed to assistive technology. |
 | S23 | Applies | The placeholder never becomes the accessible name. |
 | S24 | Adapted | Expose read-only state through the noneditable native text field. |
@@ -273,7 +273,7 @@ Feature: Native form controls participate in mobile accessibility
 | S8 | Adapted | Multiline native editing inserts a newline. |
 | S21 | Adapted | Platform focus traversal leaves the editor. |
 | S9 | Applies | The textarea is exposed as a named multiline text field. |
-| S10 | Adapted | Expose required semantics through the native accessibility contract. |
+| S10 | Adapted | The editor name includes the localized required instruction. |
 | S11 | Applies | The disabled state is exposed to assistive technology. |
 | S22 | Adapted | Expose read-only state through the noneditable native text field. |
 | S25 | Adapted | Supported autocomplete strings bind to native autofill hints. |

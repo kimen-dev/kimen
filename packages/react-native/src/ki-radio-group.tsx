@@ -3,7 +3,7 @@ import { Children, isValidElement } from 'react';
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
 
-import { fieldHint, FieldGroupLabel, FieldMessage, useFieldError } from './field-ui.js';
+import { fieldHint, FieldGroupLabel, FieldMessage, fieldName, useFieldError } from './field-ui.js';
 import { resolveKiRadioGroupProps } from './generated/ki-radio-group.js';
 import type { KiRadioGroupProps } from './generated/ki-radio-group.js';
 import { resolveKiRadioProps } from './generated/ki-radio.js';
@@ -36,9 +36,13 @@ export function KiRadioGroup(props: KiRadioGroupProps): ReactElement {
       <FieldGroupLabel
         role="radiogroup"
         label={options.label}
+        accessibilityLabel={fieldName(options.label, options.requiredInstruction)}
         hidden={options.labelHidden}
         disabled={options.disabled}
-        hint={fieldHint(options.labelHint, error ?? options.helpText)}
+        hint={fieldHint(
+          options.requiredInstruction ? undefined : options.labelHint,
+          error ?? options.helpText,
+        )}
         style={{
           fontFamily: tokens['ki-typography-family-base'],
           fontSize: tokens['ki-radio-group-label-font-size'],

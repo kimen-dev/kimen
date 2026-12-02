@@ -91,7 +91,10 @@ it('S16 S17 S18 S22 S34 S35 reapplies generated themes and retains names with la
     </KiRadioGroup>
   );
   const view = await renderFields(control, groups, { scheme: 'light' });
-  expect(screen.getByRole('radiogroup')).toHaveProp('accessibilityHint', 'Choose one region');
+  expect(screen.getByRole('radiogroup', { name: 'Regions (required)' })).toHaveProp(
+    'accessibilityHint',
+    'Choose one region',
+  );
   expect(option('Europe')).toHaveProp('accessibilityLabel', 'Europe');
   const dot = () => first(hosts('View').filter((node) => styles(node).borderRadius !== undefined));
   const daylight = styles(dot()).backgroundColor;

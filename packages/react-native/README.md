@@ -58,8 +58,8 @@ export function Regions() {
 - `KiNumberInput` reports numeric values through the same callbacks. Supply `lang` to override the device locale, `format` for display format and `steppers` to show separate increment and decrement buttons. The editor also exposes native adjustment actions.
 
 Labels, help and errors are exposed to assistive technology through native
-accessibility. Use localized help text for required-field instructions and
-`customError` for host validation. Sizes and colors follow the theme, including
+accessibility. Supply localized `labelHint` with `required` for input, textarea and radio groups.
+The hint becomes part of the accessible name. Use `customError` for host validation. Sizes and colors follow the theme, including
 its dark scheme and increased-contrast modes. The platform handles hardware
 Tab, Android D-pad, iOS Full Keyboard Access and screen-reader swipe traversal.
 

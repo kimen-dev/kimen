@@ -5,7 +5,7 @@ import { Text, TextInput, View } from 'react-native';
 import type { TextInputProps } from 'react-native';
 
 import { useAnnouncement } from './activity.js';
-import { FieldAffix, fieldHint, FieldMessage, useFieldError } from './field-ui.js';
+import { FieldAffix, fieldHint, FieldMessage, fieldName, useFieldError } from './field-ui.js';
 import { useComponentTheme } from './theme-context.js';
 
 type FieldTag = 'ki-input' | 'ki-textarea';
@@ -66,6 +66,7 @@ interface TextFieldProps {
   readonly appearance?: 'default' | 'filled' | 'outlined' | undefined;
   readonly readonly: boolean;
   readonly required: boolean;
+  readonly requiredInstruction: string | undefined;
   readonly disabled: boolean;
   readonly helpText?: string | undefined;
   readonly errorText?: string | undefined;
@@ -251,8 +252,11 @@ export function TextField(options: TextFieldProps): ReactElement {
       >
         <FieldAffix>{options.start}</FieldAffix>
         <TextInput
-          accessibilityLabel={options.label}
-          accessibilityHint={fieldHint(options.labelHint, error ?? options.helpText)}
+          accessibilityLabel={fieldName(options.label, options.requiredInstruction)}
+          accessibilityHint={fieldHint(
+            options.requiredInstruction ? undefined : options.labelHint,
+            error ?? options.helpText,
+          )}
           accessibilityRole={options.search ? 'search' : undefined}
           accessibilityState={{ disabled }}
           autoComplete={autocomplete(options.autocomplete)}

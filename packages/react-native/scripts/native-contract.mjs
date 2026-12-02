@@ -331,6 +331,23 @@ function generateComponent(tag, definition, stencil, entry) {
   const trackedValue = trackedDefaults.length
     ? `    provided: { ${trackedDefaults.map((field) => `${field}: props.${field} !== undefined`).join(', ')} },\n`
     : '';
+  const required = entry.requiredInstruction;
+  if (
+    required !== undefined &&
+    (!required.fallback?.trim() ||
+      !required.reason?.trim() ||
+      !fields.has('required') ||
+      !fields.has('labelHint') ||
+      fields.has('requiredInstruction'))
+  ) {
+    throw new Error(
+      `${tag}: required instruction needs required, labelHint and a reviewed fallback`,
+    );
+  }
+  const requiredType = required ? ' & { requiredInstruction: string | undefined }' : '';
+  const requiredValue = required
+    ? `    requiredInstruction: props.required ? props.labelHint?.trim() || ${JSON.stringify(required.fallback)} : undefined,\n`
+    : '';
   const output =
     generated +
     imports +
@@ -345,7 +362,7 @@ function generateComponent(tag, definition, stencil, entry) {
     ]) +
     `\nexport interface ${name}Props {\n${result}\n}\n\n` +
     `const ${name}Defaults = {\n${[...defaults].map(([key, value]) => `  ${key}: ${value},\n`).join('')}} as const satisfies Partial<${name}Props>;\n\n` +
-    `export function resolve${name}Props(props: ${name}Props): ${name}Props & Required<Pick<${name}Props, ${defaultKeys}>>${trackedType} {\n  return {\n    ...props,\n${[...fallbackValues].map(([key, fallback]) => `    ${key}: props.${key} === undefined ? ${fallback} : props.${key},\n`).join('')}${trackedValue}  };\n}\n`;
+    `export function resolve${name}Props(props: ${name}Props): ${name}Props & Required<Pick<${name}Props, ${defaultKeys}>>${trackedType}${requiredType} {\n  return {\n    ...props,\n${[...fallbackValues].map(([key, fallback]) => `    ${key}: props.${key} === undefined ? ${fallback} : props.${key},\n`).join('')}${trackedValue}${requiredValue}  };\n}\n`;
   if (output.includes('@kimen/elements'))
     throw new Error(`${tag}: replace the web import in native documentation`);
   return output;

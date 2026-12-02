@@ -1168,8 +1168,8 @@
     ],
     "memberGuidance": {
       "prop:required": {
-        "text": "Checks an empty edit on blur. Provide errorText for the validation message and helpText for any localized entry instructions.",
-        "reason": "Native fields expose authored messages without HTML form validation."
+        "text": "Adds the localized labelHint to the accessible name. The English fallback is “(required)”.",
+        "reason": "Describe the native required instruction without a platform-specific trait."
       },
       "slot:action": {
         "text": "A native action with its own accessible name and activation handler.",
@@ -1186,6 +1186,10 @@
     },
     "trackOmissions": {
       "value": "Retain local commits when omitted and treat an explicitly empty string as host-controlled."
+    },
+    "requiredInstruction": {
+      "fallback": "(required)",
+      "reason": "React Native has no portable required trait. Announce the same localized labelHint as the web contract. Use its English example if the host omits the hint."
     }
   },
   "ki-number-input": {
@@ -1427,7 +1431,15 @@
       "slot:(default)": {
         "text": "Direct KiRadio options in reading order. The platform traverses enabled options. Activating an option requests selection.",
         "reason": "Describe native traversal and host-owned selection."
+      },
+      "prop:required": {
+        "text": "Adds the localized labelHint to the accessible name. The English fallback is “(required)”.",
+        "reason": "Describe the native required instruction without a platform-specific trait."
       }
+    },
+    "requiredInstruction": {
+      "fallback": "(required)",
+      "reason": "React Native has no portable required trait. Announce the same localized labelHint as the web contract. Use its English example if the host omits the hint."
     }
   },
   "ki-spinner": {
@@ -1800,8 +1812,8 @@
     ],
     "memberGuidance": {
       "prop:required": {
-        "text": "Checks an empty edit on blur. Provide errorText for the validation message and helpText for any localized entry instructions.",
-        "reason": "Native fields expose authored messages without HTML form validation."
+        "text": "Adds the localized labelHint to the accessible name. The English fallback is “(required)”.",
+        "reason": "Describe the native required instruction without a platform-specific trait."
       },
       "prop:value": {
         "text": "Current text. Omit value to keep edits locally, or pass a string to own the committed value, including an empty field.",
@@ -1810,6 +1822,10 @@
     },
     "trackOmissions": {
       "value": "Retain local commits when omitted and treat an explicitly empty string as host-controlled."
+    },
+    "requiredInstruction": {
+      "fallback": "(required)",
+      "reason": "React Native has no portable required trait. Announce the same localized labelHint as the web contract. Use its English example if the host omits the hint."
     }
   }
 }

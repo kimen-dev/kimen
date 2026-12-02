@@ -119,7 +119,7 @@ export interface KiTextareaProps {
    */
   readonly?: boolean;
   /**
-   * Checks an empty edit on blur. Provide errorText for the validation message and helpText for any localized entry instructions.
+   * Adds the localized labelHint to the accessible name. The English fallback is “(required)”.
    *
    * @defaultValue false
    */
@@ -182,7 +182,7 @@ const KiTextareaDefaults = {
   value: "",
 } as const satisfies Partial<KiTextareaProps>;
 
-export function resolveKiTextareaProps(props: KiTextareaProps): KiTextareaProps & Required<Pick<KiTextareaProps, keyof typeof KiTextareaDefaults>> & { provided: { value: boolean } } {
+export function resolveKiTextareaProps(props: KiTextareaProps): KiTextareaProps & Required<Pick<KiTextareaProps, keyof typeof KiTextareaDefaults>> & { provided: { value: boolean } } & { requiredInstruction: string | undefined } {
   return {
     ...props,
     appearance: props.appearance === undefined ? KiTextareaDefaults.appearance : props.appearance,
@@ -195,5 +195,6 @@ export function resolveKiTextareaProps(props: KiTextareaProps): KiTextareaProps 
     size: props.size === undefined ? KiTextareaDefaults.size : props.size,
     value: props.value === undefined ? KiTextareaDefaults.value : props.value,
     provided: { value: props.value !== undefined },
+    requiredInstruction: props.required ? props.labelHint?.trim() || "(required)" : undefined,
   };
 }

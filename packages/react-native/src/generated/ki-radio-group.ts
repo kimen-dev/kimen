@@ -95,9 +95,7 @@ export interface KiRadioGroupProps {
    */
   labelHint?: string | undefined;
   /**
-   * Requires one selected option for form submission. The group uses platform
-   * `valueMissing` from its internal native radio inputs.
-   * When NOT to use: do not use required when no answer is acceptable.
+   * Adds the localized labelHint to the accessible name. The English fallback is “(required)”.
    *
    * @defaultValue false
    */
@@ -143,7 +141,7 @@ const KiRadioGroupDefaults = {
   value: "",
 } as const satisfies Partial<KiRadioGroupProps>;
 
-export function resolveKiRadioGroupProps(props: KiRadioGroupProps): KiRadioGroupProps & Required<Pick<KiRadioGroupProps, keyof typeof KiRadioGroupDefaults>> {
+export function resolveKiRadioGroupProps(props: KiRadioGroupProps): KiRadioGroupProps & Required<Pick<KiRadioGroupProps, keyof typeof KiRadioGroupDefaults>> & { requiredInstruction: string | undefined } {
   return {
     ...props,
     disabled: props.disabled === undefined ? KiRadioGroupDefaults.disabled : props.disabled,
@@ -151,5 +149,6 @@ export function resolveKiRadioGroupProps(props: KiRadioGroupProps): KiRadioGroup
     required: props.required === undefined ? KiRadioGroupDefaults.required : props.required,
     size: props.size === undefined ? KiRadioGroupDefaults.size : props.size,
     value: props.value === undefined ? KiRadioGroupDefaults.value : props.value,
+    requiredInstruction: props.required ? props.labelHint?.trim() || "(required)" : undefined,
   };
 }

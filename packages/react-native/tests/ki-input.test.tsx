@@ -84,8 +84,11 @@ it('S5 S6 S10 S23 S25 S33 S34 exposes type, label and autofill independently', a
     />,
     [tokens],
   );
-  expect(editor()).toHaveProp('accessibilityHint', 'Required field');
-  expect(editor()).toHaveProp('autoComplete', 'email');
+  expect(screen.getByLabelText('Email (required)')).toHaveProp(
+    'accessibilityHint',
+    'Required field',
+  );
+  expect(screen.getByLabelText('Email (required)')).toHaveProp('autoComplete', 'email');
   expect(screen.queryByText('Email')).toBeNull();
   expect(screen.queryByLabelText('Search...')).toBeNull();
   expect(screen.getByText('Required field')).toBeOnTheScreen();

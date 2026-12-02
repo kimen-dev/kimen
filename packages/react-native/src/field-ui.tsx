@@ -30,6 +30,10 @@ export function fieldHint(...parts: (string | undefined)[]): string | undefined 
   );
 }
 
+export function fieldName(label: string, instruction: string | undefined): string {
+  return instruction ? `${label} ${instruction}` : label;
+}
+
 export function FieldMessage({
   help,
   error,
@@ -59,11 +63,13 @@ export function FieldMessage({
 export function FieldGroupLabel({
   role,
   label,
+  accessibilityLabel = label,
   hidden,
   disabled,
   hint,
   style,
 }: {
+  readonly accessibilityLabel?: string;
   readonly role: 'group' | 'radiogroup';
   readonly label: string;
   readonly hidden: boolean;
@@ -79,7 +85,7 @@ export function FieldGroupLabel({
       importantForAccessibility="yes"
       role={role}
       accessibilityState={{ disabled }}
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel}
       accessibilityHint={hint}
       focusable={false}
     >

@@ -13,7 +13,7 @@ import { tokens as materialTokens } from '@kimen/react-native/theme/material3/ki
 import { fields, renderFields } from './fields-support.js';
 import { first, hosts, state, styles } from './support.js';
 
-const editor = () => screen.getByLabelText('Instructions');
+const editor = () => screen.getByLabelText(/^Instructions(?: \(required\))?$/u);
 
 it('S1 S2 S8 S9 S19 S20 preserves line breaks and reports commit timing', async () => {
   const edit = jest.fn();
