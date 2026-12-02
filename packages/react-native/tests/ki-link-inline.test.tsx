@@ -3,10 +3,10 @@
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
-import { AccessibilityInfo, Linking, Platform, Text } from 'react-native';
+import { Linking, Platform, Text } from 'react-native';
 import { KiLink } from '@kimen/react-native/ki-link';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-link';
-import { first, renderThemed, styles, themed } from './support.js';
+import { announce, first, renderThemed, styles, themed } from './support.js';
 
 // The preset's Text stand-in exposes onPress but never installs Pressability's
 // native onClick. Use RN Text so these tests dispatch the native event shape.
@@ -101,10 +101,8 @@ it.each(['plain', 'styled', 'wrapped'] as const)(
 );
 
 it('S5 announces an inline iOS handoff through AccessibilityInfo before starting navigation', async () => {
-  const announce = jest
-    .spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions')
-    .mockImplementation(() => undefined);
-  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  const spoken = announce();
+  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined).mockClear();
   await renderThemed(
     <Text>
       See{' '}
@@ -115,16 +113,37 @@ it('S5 announces an inline iOS handoff through AccessibilityInfo before starting
     </Text>,
     options,
   );
-  expect(announce).not.toHaveBeenCalled();
+  expect(spoken).not.toHaveBeenCalled();
   await fireEvent(screen.getByText('Source'), 'click', {
     currentTarget: 17,
     target: 17,
     nativeEvent: {},
   });
-  expect(announce).toHaveBeenCalledTimes(1);
-  expect(announce).toHaveBeenCalledWith('Opens the browser', { queue: true });
+  expect(spoken).toHaveBeenCalledTimes(1);
+  expect(spoken).toHaveBeenCalledWith('Opens the browser', { queue: true });
   expect(open).toHaveBeenCalledTimes(1);
-  expect(first(announce.mock.invocationCallOrder)).toBeLessThan(
-    first(open.mock.invocationCallOrder),
+  expect(first(spoken.mock.invocationCallOrder)).toBeLessThan(first(open.mock.invocationCallOrder));
+});
+
+it.each([
+  { href: 'tel:555', routed: [] },
+  { href: '/catalog', routed: [['/catalog']] },
+])('S5 activates $href without announcing a system handoff', async ({ href, routed }) => {
+  const spoken = announce();
+  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined).mockClear();
+  const onNavigate = jest.fn();
+  const onClick = jest.fn();
+  await renderThemed(
+    <Text>
+      <KiLink href={href} external externalLabel="Opens the browser" inline onClick={onClick}>
+        Catalog
+      </KiLink>
+    </Text>,
+    { ...options, onNavigate },
   );
+  await clickInlineText('plain');
+  expect(onClick).toHaveBeenCalledTimes(1);
+  expect(onNavigate.mock.calls).toEqual(routed);
+  expect(open).not.toHaveBeenCalled();
+  expect(spoken).not.toHaveBeenCalled();
 });

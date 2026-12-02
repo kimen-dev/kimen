@@ -40,10 +40,13 @@ export function KiLink(props: KiLinkProps): ReactElement {
 
   function activate(): void {
     if (href === undefined) return;
-    if (inline && hint && Platform.OS === 'ios') {
-      AccessibilityInfo.announceForAccessibilityWithOptions(hint, { queue: true });
-    }
-    navigateNative(href, route);
+    const announceHandoff =
+      inline && hint && Platform.OS === 'ios'
+        ? () => {
+            AccessibilityInfo.announceForAccessibilityWithOptions(hint, { queue: true });
+          }
+        : undefined;
+    navigateNative(href, route, announceHandoff);
     onClick?.();
   }
 
