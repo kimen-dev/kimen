@@ -4,6 +4,9 @@
       "#kimen-shared/anchored-overlay-position": [
         "../../../elements/src/utils/anchored-overlay-position.ts"
       ],
+      "#kimen-shared/card-interaction": [
+        "../../../elements/src/components/ki-card/card-interaction.ts"
+      ],
       "#kimen-shared/checkbox-group-constraints": [
         "../../../elements/src/components/ki-checkbox-group/ki-checkbox-group.constraints.ts"
       ],
@@ -106,6 +109,9 @@
       "@kimen/react-native/theme/onmars/ki-button": [
         "./tokens/onmars/ki-button.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-card": [
+        "./tokens/onmars/ki-card.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-checkbox": [
         "./tokens/onmars/ki-checkbox.ts"
       ],
@@ -207,6 +213,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-button": [
         "./tokens/material3/ki-button.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-card": [
+        "./tokens/material3/ki-card.ts"
       ],
       "@kimen/react-native/theme/material3/ki-checkbox": [
         "./tokens/material3/ki-checkbox.ts"

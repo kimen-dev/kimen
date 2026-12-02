@@ -722,6 +722,89 @@
       }
     }
   },
+  "ki-card": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:body",
+          "part:card",
+          "part:footer",
+          "part:header",
+          "part:media",
+          "part:trigger"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-card-backdrop-filter",
+          "css:--ki-card-bg",
+          "css:--ki-card-bg-image",
+          "css:--ki-card-body-padding",
+          "css:--ki-card-border-color",
+          "css:--ki-card-border-width",
+          "css:--ki-card-elevated-bg",
+          "css:--ki-card-elevated-fg",
+          "css:--ki-card-elevated-shadow",
+          "css:--ki-card-elevation",
+          "css:--ki-card-fg",
+          "css:--ki-card-filled-bg",
+          "css:--ki-card-filled-fg",
+          "css:--ki-card-footer-padding",
+          "css:--ki-card-gap",
+          "css:--ki-card-header-padding",
+          "css:--ki-card-hover-overlay",
+          "css:--ki-card-hover-shadow",
+          "css:--ki-card-media-padding",
+          "css:--ki-card-media-radius",
+          "css:--ki-card-outlined-bg",
+          "css:--ki-card-outlined-border",
+          "css:--ki-card-outlined-border-width",
+          "css:--ki-card-outlined-fg",
+          "css:--ki-card-padding-block",
+          "css:--ki-card-radius",
+          "css:--ki-card-title-family",
+          "css:--ki-density-space-scale",
+          "css:--ki-density-target-min",
+          "css:--ki-elevation-e2",
+          "css:--ki-elevation-none",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-motion-distance-sm",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-duration-medium-1",
+          "css:--ki-motion-easing-out",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-title-1",
+          "css:--ki-typography-size-title-1"
+        ],
+        "reason": "Native views consume generated theme values through the provider."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "279-react-native-display-content",
+        "heading": "ki-card",
+        "spec": "009-ki-card"
+      }
+    ],
+    "hostMembers": {
+      "accessibilityLabel": "Names a generated card action. Defaults to the text in the header or body."
+    },
+    "memberGuidance": {
+      "slot:header": {
+        "text": "Pass the visible title or an authored KiLink. A direct KiLink owns its destination.",
+        "reason": "Native header uses a React slot and native routing."
+      },
+      "slot:media": {
+        "text": "Optional leading visual region.",
+        "reason": "Native media takes React nodes."
+      }
+    }
+  },
   "ki-checkbox": {
     "status": "landed",
     "exclusions": [

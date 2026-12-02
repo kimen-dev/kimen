@@ -1,5 +1,6 @@
 {
   "anchored-overlay-position": "packages/elements/src/utils/anchored-overlay-position.ts",
+  "card-interaction": "packages/elements/src/components/ki-card/card-interaction.ts",
   "checkbox-group-constraints": "packages/elements/src/components/ki-checkbox-group/ki-checkbox-group.constraints.ts",
   "field-count": "packages/elements/src/utils/field-count.ts",
   "icon-registry": "packages/elements/src/utils/icon-registry.mjs",

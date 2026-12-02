@@ -1,0 +1,82 @@
+// @spec:009-ki-card
+// @native:ki-card
+import { expect, it, jest } from '@jest/globals';
+import { fireEvent, screen, userEvent } from '@testing-library/react-native';
+import { Pressable, Text } from 'react-native';
+
+import { KiCard } from '@kimen/react-native/ki-card';
+import { KiLink } from '@kimen/react-native/ki-link';
+import { tokens } from '@kimen/react-native/theme/onmars/ki-card';
+import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
+import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
+import { tokens as materialCard } from '@kimen/react-native/theme/material3/ki-card';
+import { first, hosts, renderThemed, styles, themed } from './support.js';
+
+const theme = { groups: [tokens, link] };
+const surface = () => first(hosts('View'));
+
+it('S1 S2 S3 S4 S5 presents regions in source order without a passive focus stop', async () => {
+  const view = await renderThemed(
+    <KiCard media="Illustration" header="Header" footer="Footer">
+      {0} detail
+    </KiCard>,
+    theme,
+  );
+  expect(
+    hosts('Text').map(({ children }) =>
+      children.filter((child) => typeof child === 'string').join(''),
+    ),
+  ).toEqual(['Illustration', 'Header', '0 detail', 'Footer']);
+  expect(surface().props).toMatchObject({ focusable: false, accessible: false });
+  const appearance = styles(surface());
+  await view.rerender(themed(<KiCard variant={'unknown' as never}>Body</KiCard>, theme));
+  expect(styles(surface()).backgroundColor).toBe(appearance.backgroundColor);
+  expect(hosts('Text')).toHaveLength(1);
+  expect(screen.queryByRole('button')).toBeNull();
+});
+
+it('S6 S7 S9 repaints the card with the new scheme and variant immediately', async () => {
+  const view = await renderThemed(<KiCard>Body</KiCard>, theme);
+  const original = styles(surface()).backgroundColor;
+  await view.rerender(
+    themed(<KiCard variant="filled">Body</KiCard>, {
+      theme: (settings) => material({ ...settings, reducedMotion: true }),
+      scheme: 'dark',
+      groups: [materialCard],
+    }),
+  );
+  expect(styles(surface()).backgroundColor).not.toBe(original);
+  expect(styles(surface()).backgroundColor).toBe(
+    materialCard.select({ scheme: 'dark' })['ki-card-filled-bg'],
+  );
+});
+
+it('S8 S10 S11 S12 S13 S15 preserves the authored link and a separate footer activation', async () => {
+  const route = jest.fn();
+  const footer = jest.fn();
+  const generated = jest.fn();
+  await renderThemed(
+    <KiCard
+      interactive
+      href="/override"
+      onKiActivate={generated}
+      header={<KiLink href="/project">Project</KiLink>}
+      footer={
+        <Pressable accessibilityRole="button" onPress={footer}>
+          <Text>Archive</Text>
+        </Pressable>
+      }
+    >
+      Details
+    </KiCard>,
+    { ...theme, onNavigate: route },
+  );
+  const link = screen.getByRole('link', { name: 'Project' });
+  expect(link.props.focusable).toBe(true);
+  await fireEvent(link, 'accessibilityTap');
+  expect(route).toHaveBeenCalledWith('/project');
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Archive' }));
+  expect(footer).toHaveBeenCalledTimes(1);
+  expect(generated).not.toHaveBeenCalled();
+  expect(route).toHaveBeenCalledTimes(1);
+});
