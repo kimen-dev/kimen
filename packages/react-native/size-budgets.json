@@ -3,7 +3,7 @@
   "./ki-icon": 800,
   "./ki-icon-button": 2900,
   "./ki-spinner": 1600,
-  "./theme": 1600,
+  "./theme": 1200,
   "./icons/*": 575,
   "./theme/onmars": 6500,
   "./theme/onmars/ki-button": 2700,
