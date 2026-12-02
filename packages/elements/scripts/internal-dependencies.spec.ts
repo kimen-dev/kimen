@@ -3,8 +3,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, it, vi } from 'vitest';
 
-import { defineWithDependencies } from '../loader/with-dependencies.js';
 import { checkRegistrationClosure } from './registration-closure.mjs';
+
+// The loader is a build output, so the scripts typecheck (which runs before
+// the build in CI) must not resolve it statically. The type mirrors the
+// declaration that write-loader.mjs emits.
+const loaderEntry = '../loader/with-dependencies.js';
+const { defineWithDependencies } = (await import(/* @vite-ignore */ loaderEntry)) as {
+  defineWithDependencies(tags: readonly string[]): Promise<void>;
+};
 
 function stubRegistry() {
   const definitions = new Map<string, CustomElementConstructor>();
