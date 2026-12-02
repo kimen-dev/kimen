@@ -1,0 +1,202 @@
+{
+  "ki": {
+    "surface": {
+      "s0": {
+        "$value": "{ki.foundation.orbit.light.surface-s0}"
+      },
+      "s1": {
+        "$value": "{ki.foundation.orbit.light.surface-s1}"
+      },
+      "s2": {
+        "$value": "{ki.foundation.orbit.light.surface-s2}"
+      },
+      "s3": {
+        "$value": "{ki.foundation.orbit.light.surface-s3}"
+      },
+      "s4": {
+        "$value": "{ki.foundation.orbit.light.surface-s4}",
+        "$description": "Orbit hover veil composited over s2 or s3."
+      },
+      "s5": {
+        "$value": "{ki.foundation.orbit.light.surface-s5}",
+        "$description": "Orbit hover veil composited over s2 or s3."
+      },
+      "hover-overlay": {
+        "$value": "{ki.foundation.orbit.light.surface-hover-overlay}"
+      },
+      "hover-overlay-inverse": {
+        "$value": "{ki.foundation.orbit.light.surface-hover-overlay}"
+      },
+      "pressed-overlay-inverse": {
+        "$value": "{ki.foundation.orbit.light.surface-pressed-overlay-inverse}"
+      },
+      "primary-tint": {
+        "$value": "{ki.foundation.orbit.light.surface-primary-tint}"
+      },
+      "primary-low-em": {
+        "$value": "{ki.foundation.orbit.light.surface-primary-low-em}"
+      },
+      "primary-high-em": {
+        "$value": "{ki.foundation.orbit.light.surface-primary-high-em}"
+      },
+      "danger-tint": {
+        "$value": "{ki.foundation.orbit.light.surface-danger-tint}"
+      },
+      "danger-low-em": {
+        "$value": "{ki.foundation.orbit.light.surface-danger-low-em}"
+      },
+      "danger-high-em": {
+        "$value": "{ki.foundation.orbit.light.surface-danger-high-em}"
+      },
+      "success-tint": {
+        "$value": "{ki.foundation.orbit.light.surface-success-tint}"
+      },
+      "success-low-em": {
+        "$value": "{ki.foundation.orbit.light.surface-success-low-em}"
+      },
+      "success-high-em": {
+        "$value": "{ki.foundation.orbit.light.surface-success-high-em}"
+      },
+      "warning-tint": {
+        "$value": "{ki.foundation.orbit.light.surface-warning-tint}"
+      },
+      "warning-low-em": {
+        "$value": "{ki.foundation.orbit.light.surface-warning-low-em}"
+      },
+      "warning-high-em": {
+        "$value": "{ki.foundation.orbit.light.surface-warning-high-em}"
+      },
+      "info-tint": {
+        "$value": "{ki.foundation.orbit.light.surface-info-tint}"
+      },
+      "info-low-em": {
+        "$value": "{ki.foundation.orbit.light.surface-info-low-em}"
+      },
+      "info-high-em": {
+        "$value": "{ki.foundation.orbit.light.surface-info-high-em}"
+      },
+      "primary-high-em-hover": {
+        "$value": "{ki.foundation.orbit.light.surface-primary-high-em-hover}"
+      },
+      "primary-med-em-hover": {
+        "$value": "{ki.surface.primary-high-em-hover}"
+      },
+      "danger-high-em-hover": {
+        "$value": "{ki.foundation.orbit.light.surface-danger-high-em-hover}"
+      },
+      "success-high-em-hover": {
+        "$value": "{ki.foundation.orbit.light.surface-success-high-em-hover}"
+      }
+    },
+    "text": {
+      "high-em": {
+        "$value": "{ki.foundation.orbit.light.text-high-em}"
+      },
+      "med-em": {
+        "$value": "{ki.foundation.orbit.light.text-med-em}"
+      },
+      "low-em": {
+        "$value": "{ki.foundation.orbit.light.text-low-em}"
+      },
+      "primary-high-em": {
+        "$value": "{ki.foundation.orbit.light.surface-primary-high-em}"
+      },
+      "danger-high-em": {
+        "$value": "{ki.foundation.orbit.light.text-danger-high-em}"
+      },
+      "success-high-em": {
+        "$value": "{ki.foundation.orbit.light.text-success-high-em}"
+      },
+      "warning-high-em": {
+        "$value": "{ki.foundation.orbit.light.surface-warning-high-em}"
+      },
+      "info-high-em": {
+        "$value": "{ki.foundation.orbit.light.text-info-high-em}"
+      },
+      "primary-on-primary-light": {
+        "$value": "{ki.foundation.orbit.light.text-primary-on-primary-light}"
+      }
+    },
+    "outline": {
+      "low-em": {
+        "$value": "{ki.foundation.orbit.light.outline-low-em}",
+        "$description": "Orbit decorative hairline."
+      },
+      "med-em": {
+        "$value": "{ki.foundation.orbit.light.outline-med-em}",
+        "$description": "Orbit stronger decorative hairline."
+      },
+      "control": {
+        "$value": "{ki.foundation.orbit.light.outline-control}",
+        "$description": "Contrast-adjusted interactive boundary based on Orbit line2."
+      },
+      "control-hover": {
+        "$value": "{ki.foundation.orbit.light.outline-control-hover}"
+      }
+    },
+    "overlay": {
+      "high-em": {
+        "$value": "{ki.foundation.orbit.light.overlay-high-em}"
+      }
+    },
+    "elevation": {
+      "e4": {
+        "$value": "{ki.foundation.orbit.light.elevation-e4}",
+        "$description": "Orbit dialog shadow, with the dark spread in both schemes."
+      }
+    },
+    "chart": {
+      "1": {
+        "$value": "{ki.foundation.orbit.light.chart-1}"
+      },
+      "2": {
+        "$value": "{ki.foundation.orbit.light.chart-2}"
+      },
+      "3": {
+        "$value": "{ki.foundation.orbit.light.chart-3}"
+      },
+      "4": {
+        "$value": "{ki.foundation.orbit.light.chart-4}"
+      }
+    },
+    "skeleton": {
+      "bg": {
+        "$value": "{ki.foundation.orbit.light.skeleton-bg}"
+      },
+      "highlight": {
+        "$value": "{ki.foundation.orbit.light.outline-low-em}"
+      }
+    },
+    "button": {
+      "ghost": {
+        "selected": {
+          "fg": {
+            "$value": "{ki.text.white}"
+          }
+        }
+      }
+    },
+    "icon-button": {
+      "ghost": {
+        "selected": {
+          "fg": {
+            "$value": "{ki.text.white}"
+          }
+        }
+      }
+    },
+    "scene": {
+      "on-accent": {
+        "$value": "{ki.text.white}"
+      },
+      "ink-subtle": {
+        "$value": "{ki.foundation.orbit.light.scene-ink-subtle}"
+      }
+    },
+    "transcript": {
+      "cue-hover-color": {
+        "$value": "{ki.foundation.orbit.light.transcript-cue-hover-color}"
+      }
+    }
+  }
+}

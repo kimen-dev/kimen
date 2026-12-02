@@ -1,8 +1,8 @@
-// Builds @kimen/tokens: the four token compositions (theme × scheme) merged
+// Builds @kimen/tokens: the token compositions (theme × scheme) merged
 // into the stylesheets the package exports.
 //
 //   dist/css/tokens.css            the onmars default theme, both schemes
-//   dist/css/tokens.material3.css  what material3 changes over the default
+//   dist/css/tokens.<theme>.css    what an opt-in theme changes over the default
 //   dist/css/base.css              the opt-in page contract
 //   dist/css/core.css              spec 166: every token but the component ones
 //   dist/css/ki-<tag>.css          spec 166: the component tokens one tag needs
@@ -58,6 +58,8 @@ import {
   lightConfig,
   material3DarkConfig,
   material3LightConfig,
+  orbitDarkConfig,
+  orbitLightConfig,
   sharedConfig,
   withDensity,
 } from './style-dictionary.config.mjs';
@@ -93,6 +95,7 @@ await mkdir(dist, { recursive: true });
 const themes = {
   onmars: { light: lightConfig, dark: darkConfig },
   material3: { light: material3LightConfig, dark: material3DarkConfig },
+  orbit: { light: orbitLightConfig, dark: orbitDarkConfig },
 };
 // One theme's two schemes merged into one expression per token, optionally
 // varied (a density level) in both.
@@ -108,15 +111,19 @@ async function theme(name, variant = (config) => config) {
 }
 
 const onmars = await theme('onmars');
-const material3Theme = await theme('material3');
-const material3 = themeOverrides({ base: onmars, theme: material3Theme });
+const optInThemes = await Promise.all(
+  ['material3', 'orbit'].map(async (name) => {
+    const declarations = await theme(name);
+    return { name, declarations, overrides: themeOverrides({ base: onmars, theme: declarations }) };
+  }),
+);
 
 // Each mode re-points the tokens that have a value for it to that value, in
 // the default stylesheet and for every theme at once; a theme's own mode
 // values are among its overrides (./scripts/theme-stylesheet.mjs).
 const baseModes = modeReassignments(onmars, deprecations);
-// The same re-pointing must hold with material3's own mode values.
-modeReassignments(material3Theme, deprecations);
+// The same re-pointing must hold with each theme's own mode values.
+for (const { declarations } of optInThemes) modeReassignments(declarations, deprecations);
 
 // Density (spec 045): the document-inherited tokens, declared on :root alone,
 // and one rule per level that reassigns them on any element.
@@ -125,12 +132,9 @@ const inherited = new Set(
   [...lightComposition].filter(([, token]) => token.inherited).map(([name]) => name),
 );
 assertInheritedTokens({ declarations: onmars, inherited });
-assertInheritedTokens({
-  declarations: onmars,
-  inherited,
-  overrides: material3,
-  label: 'material3',
-});
+for (const { name, overrides } of optInThemes) {
+  assertInheritedTokens({ declarations: onmars, inherited, overrides, label: name });
+}
 for (const { mode, declarations } of baseModes) {
   assertInheritedTokens({
     declarations: onmars,
@@ -202,26 +206,25 @@ console.log(
 // expressions name the foundation's own expression instead of the token. A
 // theme reassigns names the full sheet declares, never others, so it drops
 // its overrides of private foundations, which nothing reads once inlined.
-const material3Overrides = pick(
-  expandReferences(material3, material3Theme, isPrivateFoundationToken),
-  inFullSheet,
-);
-const material3Css = compactTokenStylesheet(
-  renderThemeStylesheet('material3', material3Overrides, { deprecations }),
-  {
-    declarations: material3Theme,
+const themeSheets = new Map();
+for (const { name, declarations, overrides } of optInThemes) {
+  const published = pick(
+    expandReferences(overrides, declarations, isPrivateFoundationToken),
+    inFullSheet,
+  );
+  const css = compactTokenStylesheet(renderThemeStylesheet(name, published, { deprecations }), {
+    declarations,
     modes: baseModes,
     inline: isFoundation,
     foundationsLast: true,
     transitive: true,
-  },
-);
-assertNoPrivateFoundation(material3Css, 'tokens.material3.css');
-await writeFile(new URL('tokens.material3.css', dist), material3Css);
-
-console.log(
-  `✔ dist/css/tokens.material3.css (theme: material3 — ${material3Overrides.size} overrides of onmars)`,
-);
+  });
+  const file = `tokens.${name}.css`;
+  assertNoPrivateFoundation(css, file);
+  await writeFile(new URL(file, dist), css);
+  themeSheets.set(name, css);
+  console.log(`✔ dist/css/${file} (theme: ${name} — ${published.size} overrides of onmars)`);
+}
 
 // Spec 166: the core sheet and one sheet per tag, beside the full sheet. A
 // token belongs to a component source when its base definition lives in
@@ -254,7 +257,11 @@ usage.set(
   'ki-scene',
   await readSceneTokenUsage(fileURLToPath(new URL('../animation/src/player/', import.meta.url))),
 );
-const sourcesByTag = tagSources({ usage, sourceOf, expressions: [onmars, material3Theme] });
+const sourcesByTag = tagSources({
+  usage,
+  sourceOf,
+  expressions: [onmars, ...optInThemes.map(({ declarations }) => declarations)],
+});
 const needed = new Set([...sourcesByTag.values()].flat());
 for (const source of new Set(sourceOf.values())) {
   if (!needed.has(source)) {
@@ -305,14 +312,13 @@ for (const [tag, sources] of sourcesByTag) {
     `/* ${tag} has no component tokens. Load the core and its owning component's sheet. */\n`;
   await writeFile(new URL(`${tag}.css`, dist), content);
 }
-const material3Gaps = unresolvedReferences(
-  material3Css,
-  new Set([...splitNames, ...declaredNames(material3Css)]),
-);
-if (material3Gaps.length > 0) {
-  throw new Error(
-    `material3 reads tokens the core and the tag sheets do not declare: ${material3Gaps.join(', ')}`,
-  );
+for (const [name, css] of themeSheets) {
+  const gaps = unresolvedReferences(css, new Set([...splitNames, ...declaredNames(css)]));
+  if (gaps.length > 0) {
+    throw new Error(
+      `${name} reads tokens the core and the tag sheets do not declare: ${gaps.join(', ')}`,
+    );
+  }
 }
 console.log(
   `✔ dist/css/core.css and ${sourcesByTag.size} tag sheets (dist/css/ki-*.css), from ${new Set(sourceOf.values()).size} component sources`,
@@ -401,7 +407,7 @@ await writeThemeCheckerData({
   usage,
   baseModes,
   privateDefaults: backdropDefaults,
-  sheets: [fullCss, material3Css, pageContractCss],
+  sheets: [fullCss, ...themeSheets.values(), pageContractCss],
   onmars,
   sourceOf,
 });

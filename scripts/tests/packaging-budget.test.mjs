@@ -156,7 +156,7 @@ test('S4: a component with no size allowance leaves every shipped limit unchange
     mcpAppsForm: { raw: 335_623, gzip: 78_276, brotli: 64_699 },
     mcpServer: { raw: 2_051_817, gzip: 497_767, brotli: 403_842 },
     genuiHost: { raw: 193_752, gzip: 48_723, brotli: 42_028 },
-    tokenStylesheets: { onmars: 12_264, material3: 5_354, base: 228 },
+    tokenStylesheets: { onmars: 12_264, material3: 5_354, orbit: 1_800, base: 228 },
     tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },
     pages: { button: 19_361, tenComponents: 48_111 },
     fullSheetPages: { button: 31_158, tenComponents: 56_375 },
@@ -192,7 +192,7 @@ test('S4: each metric receives only its explicitly declared marginal byte allowa
     mcpAppsForm: { raw: 336_323, gzip: 78_276, brotli: 64_699 },
     mcpServer: { raw: 2_053_117, gzip: 497_957, brotli: 404_017 },
     genuiHost: { raw: 193_833, gzip: 48_723, brotli: 42_028 },
-    tokenStylesheets: { onmars: 12_434, material3: 5_404, base: 286 },
+    tokenStylesheets: { onmars: 12_434, material3: 5_404, orbit: 1_800, base: 286 },
     tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },
     pages: { button: 19_361, tenComponents: 48_151 },
     fullSheetPages: { button: 31_188, tenComponents: 56_375 },
@@ -358,7 +358,7 @@ test('each release package has its pinned tarball and unpacked size budget', () 
     {
       // Release-train measurements with packed and unpacked headroom.
       '@kimen/elements': { packed: 2_958_682, unpacked: 12_901_850 },
-      '@kimen/tokens': { packed: 339_504, unpacked: 2_624_000 },
+      '@kimen/tokens': { packed: 339_504, unpacked: 2_636_000 },
       '@kimen/animation': { packed: 187_000, unpacked: 963_443 },
       '@kimen/mcp-server': { packed: 1_367_000, unpacked: 5_541_000 },
       '@kimen/catalog': { packed: 548_000, unpacked: 2_843_554 },
