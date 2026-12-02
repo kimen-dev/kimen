@@ -854,5 +854,180 @@
         "reason": "Refer to progress and feedback available to a native app."
       }
     }
+  },
+  "ki-tab": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:indicator", "part:tab"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-control-offset",
+          "css:--ki-density-target-min",
+          "css:--ki-motion-distance-xs",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-out",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-tab-backdrop-filter",
+          "css:--ki-tab-bg-image",
+          "css:--ki-tab-focus-ring-color",
+          "css:--ki-tab-focus-ring-offset",
+          "css:--ki-tab-focus-ring-shadow",
+          "css:--ki-tab-focus-ring-width",
+          "css:--ki-tab-font-size",
+          "css:--ki-tab-font-weight",
+          "css:--ki-tab-gap",
+          "css:--ki-tab-icon-inline-gap",
+          "css:--ki-tab-icon-size",
+          "css:--ki-tab-indicator-color",
+          "css:--ki-tab-indicator-radius",
+          "css:--ki-tab-indicator-size",
+          "css:--ki-tab-line-height",
+          "css:--ki-tab-min-block-size",
+          "css:--ki-tab-padding-block-end",
+          "css:--ki-tab-padding-inline",
+          "css:--ki-tab-radius",
+          "css:--ki-tab-selected-active-bg",
+          "css:--ki-tab-selected-active-fg",
+          "css:--ki-tab-selected-disabled-bg",
+          "css:--ki-tab-selected-disabled-fg",
+          "css:--ki-tab-selected-hover-bg",
+          "css:--ki-tab-selected-hover-fg",
+          "css:--ki-tab-selected-rest-bg",
+          "css:--ki-tab-selected-rest-fg",
+          "css:--ki-tab-unselected-active-bg",
+          "css:--ki-tab-unselected-active-fg",
+          "css:--ki-tab-unselected-disabled-bg",
+          "css:--ki-tab-unselected-disabled-fg",
+          "css:--ki-tab-unselected-hover-bg",
+          "css:--ki-tab-unselected-hover-fg",
+          "css:--ki-tab-unselected-rest-bg",
+          "css:--ki-tab-unselected-rest-fg",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native views resolve tokens through the theme provider."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Place KiTab directly inside KiTabs and provide visible text alongside an optional decorative icon.",
+        "reason": "Describe the native view and host composition."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "014-ki-tabs",
+        "matrix": "284-react-native-navigation",
+        "heading": "ki-tab"
+      },
+      {
+        "spec": "113-tabs-variants",
+        "matrix": "284-react-native-navigation",
+        "heading": "ki-tab variants"
+      }
+    ]
+  },
+  "ki-tab-panel": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:panel"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-space-scale",
+          "css:--ki-motion-distance-sm",
+          "css:--ki-motion-duration-medium-1",
+          "css:--ki-motion-easing-out",
+          "css:--ki-tab-panel-bg",
+          "css:--ki-tab-panel-fg",
+          "css:--ki-tab-panel-focus-ring-color",
+          "css:--ki-tab-panel-focus-ring-offset",
+          "css:--ki-tab-panel-focus-ring-width",
+          "css:--ki-tab-panel-padding-block",
+          "css:--ki-tab-panel-padding-inline",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native views resolve tokens through the theme provider."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Use the same value as the corresponding KiTab. Hidden panels stay mounted.",
+        "reason": "Describe the native view and host composition."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "014-ki-tabs",
+        "matrix": "284-react-native-navigation",
+        "heading": "ki-tab-panel"
+      },
+      {
+        "spec": "113-tabs-variants",
+        "matrix": "284-react-native-navigation",
+        "heading": "ki-tab-panel variants"
+      }
+    ]
+  },
+  "ki-tabs": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:tablist"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-motion-distance-xs",
+          "css:--ki-tab-icon-stacked-gap",
+          "css:--ki-tab-icon-stacked-min-block-size",
+          "css:--ki-tab-lg-font-size",
+          "css:--ki-tab-lg-line-height",
+          "css:--ki-tab-lg-min-block-size",
+          "css:--ki-tab-padding-block-end",
+          "css:--ki-tab-primary-indicator-height",
+          "css:--ki-tab-secondary-indicator-height",
+          "css:--ki-tab-sm-font-size",
+          "css:--ki-tab-sm-line-height",
+          "css:--ki-tab-sm-min-block-size",
+          "css:--ki-tab-xl-font-size",
+          "css:--ki-tab-xl-line-height",
+          "css:--ki-tab-xl-min-block-size",
+          "css:--ki-tab-xs-font-size",
+          "css:--ki-tab-xs-line-height",
+          "css:--ki-tab-xs-min-block-size",
+          "css:--ki-tabs-divider-color",
+          "css:--ki-tabs-divider-width",
+          "css:--ki-tabs-gap",
+          "css:--ki-tabs-lg-gap",
+          "css:--ki-tabs-secondary-selected-rest-bg",
+          "css:--ki-tabs-secondary-selected-rest-fg",
+          "css:--ki-tabs-secondary-unselected-rest-bg",
+          "css:--ki-tabs-secondary-unselected-rest-fg",
+          "css:--ki-tabs-sm-gap",
+          "css:--ki-tabs-xl-gap",
+          "css:--ki-tabs-xs-gap",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native views resolve tokens through the theme provider."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Place KiTab and KiTabPanel directly inside KiTabs with matching values. Native focus traverses the list and selection changes on activation.",
+        "reason": "Describe the native view and host composition."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "014-ki-tabs",
+        "matrix": "284-react-native-navigation",
+        "heading": "ki-tabs"
+      }
+    ]
   }
 }

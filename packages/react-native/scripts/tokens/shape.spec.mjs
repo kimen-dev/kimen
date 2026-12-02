@@ -1,8 +1,12 @@
 import { fileURLToPath } from 'node:url';
-import { readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { expect, it } from 'vitest';
 
 import { resolveNativeComposition } from './native-values.mjs';
+
+const manifest = JSON.parse(
+  readFileSync(new URL('../../native-components.json', import.meta.url), 'utf8'),
+);
 
 const token = (name, value, type) => ({
   name,
@@ -77,12 +81,7 @@ it('ships independently selectable semantic and component entries, including mea
         .filter((name) => name.endsWith('.js'))
         .map(async (name) => (await import(fileURLToPath(new URL(name, groupDirectory)))).tokens),
     );
-    expect(groups.map(({ component }) => component).sort()).toEqual([
-      'ki-button',
-      'ki-icon',
-      'ki-icon-button',
-      'ki-spinner',
-    ]);
+    expect(groups.map(({ component }) => component).sort()).toEqual(Object.keys(manifest).sort());
     const selectors = [(options) => theme(options).tokens, ...groups.map(({ select }) => select)];
     for (const select of selectors) {
       const keys = Object.keys(select({})).sort();
