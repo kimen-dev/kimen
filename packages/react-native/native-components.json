@@ -3173,5 +3173,58 @@
     "trackOmissions": {
       "open": "Keep a local invoker session and distinguish an explicit reset from omission."
     }
+  },
+  "ki-menu-item": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:check", "part:item", "part:shortcut"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-control-offset",
+          "css:--ki-density-target-min",
+          "css:--ki-menu-focus-color",
+          "css:--ki-menu-focus-width",
+          "css:--ki-menu-font-family",
+          "css:--ki-menu-gap",
+          "css:--ki-menu-inline-padding",
+          "css:--ki-menu-item-bg",
+          "css:--ki-menu-item-danger-bg",
+          "css:--ki-menu-item-danger-fg",
+          "css:--ki-menu-item-danger-hover-bg",
+          "css:--ki-menu-item-danger-hover-fg",
+          "css:--ki-menu-item-disabled-fg",
+          "css:--ki-menu-item-fg",
+          "css:--ki-menu-item-height",
+          "css:--ki-menu-item-hover-bg",
+          "css:--ki-menu-item-hover-fg",
+          "css:--ki-menu-item-icon-size",
+          "css:--ki-menu-item-padding",
+          "css:--ki-menu-item-radius",
+          "css:--ki-menu-meta-bg",
+          "css:--ki-menu-meta-fg",
+          "css:--ki-menu-meta-font-size",
+          "css:--ki-menu-meta-hover-bg",
+          "css:--ki-menu-meta-hover-fg",
+          "css:--ki-menu-touch-target"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "283-react-native-overlay-composites",
+        "heading": "ki-menu-item",
+        "spec": "081-ki-menu"
+      }
+    ],
+    "hostMembers": {
+      "onClick": "The host may handle activation in addition to the parent menu selection."
+    },
+    "trackOmissions": {
+      "checked": "Keep local selection unless the host supplies a new checked value."
+    }
   }
 }
