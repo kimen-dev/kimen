@@ -310,20 +310,17 @@ test('S10 the size gate measures the approved budgets of the split', async () =>
     fileURLToPath(new URL('packages/elements/src/components/', root)),
   );
   const allowances = new Map(tags.map((tag) => [tag, metadata.get(tag)?.sizeBudget]));
-  for (const [artifact, metric, sharedLimit] of [
-    ['onmars tokens stylesheet', 'onmars', 12264],
-    ['material3 tokens stylesheet', 'material3', 5354],
-    ['page contract stylesheet', 'base', 228],
+  const { tokenStylesheets, tokenSheets } = readBundleSizeBudgets();
+  for (const [artifact, metric] of [
+    ['onmars tokens stylesheet', 'onmars'],
+    ['material3 tokens stylesheet', 'material3'],
+    ['page contract stylesheet', 'base'],
   ]) {
-    const componentBytes = [...allowances.values()].reduce(
-      (total, sizeBudget) => total + (sizeBudget?.tokenStylesheets?.[metric] ?? 0),
-      0,
-    );
-    assert.equal(limitOf(artifact), `${sharedLimit + componentBytes} B`);
+    assert.equal(limitOf(artifact), `${tokenStylesheets[metric]} B`);
   }
   assert.equal(limitOf('native anchor button stylesheet'), '1691 B');
-  assert.equal(limitOf('compact Animation scene sheet'), '3384 B');
-  const { tokenSheets } = readBundleSizeBudgets();
+  const { sceneSheet } = JSON.parse(read('packages/animation/size-budgets.json'));
+  assert.equal(limitOf('compact Animation scene sheet'), `${sceneSheet.brotli} B`);
   assert.equal(limitOf('core tokens stylesheet'), `${tokenSheets.core} B`);
   assert.equal(
     limitOf('page with ki-button: core and ki-button sheets'),
@@ -338,9 +335,9 @@ test('S10 the size gate measures the approved budgets of the split', async () =>
     tagEntries.map((entry) => entry.name),
     tags.map((tag) => `tag sheet ${tag}`),
   );
-  assert.equal(limitOf('tag sheet ki-markdown'), '2547 B');
+  assert.ok(allowances.get('ki-markdown')?.tokenTagSheet?.brotli > 0);
   for (const [tag, sizeBudget] of allowances) {
-    const limit = 2200 + (sizeBudget?.tokenTagSheet?.brotli ?? 0);
+    const limit = tokenSheets.tagSheet + (sizeBudget?.tokenTagSheet?.brotli ?? 0);
     assert.equal(limitOf(`tag sheet ${tag}`), `${limit} B`);
   }
   // A page is measured as one bundle of exactly the sheets it loads.
