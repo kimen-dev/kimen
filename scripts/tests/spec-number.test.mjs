@@ -1,7 +1,17 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFile, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import {
+  copyFile,
+  cp,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  symlink,
+  writeFile,
+} from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
@@ -188,6 +198,42 @@ test('the installed specify flow creates spec 281 and persists it when 278 and 2
     feature_directory: featureDirectory,
   });
 });
+
+for (const [failure, probe] of [
+  ['the allocator fails', 'exit 17'],
+  ['the allocator prints invalid JSON', "printf 'invalid JSON\\n'"],
+  ['Node is missing', null],
+]) {
+  test(`spec creation falls back to local numbering when ${failure}`, async (t) => {
+    const { cwd, createSpec } = await fixture(t);
+    const bin = join(cwd, 'bin');
+    if (probe) {
+      await writeFile(
+        join(bin, 'node'),
+        `#!/bin/bash
+case "$1" in
+  *allocate.mjs) ${probe}; exit ;;
+esac
+exec "$SPEC_TEST_NODE" "$@"
+`,
+        { mode: 0o755 },
+      );
+    } else await symlink('/bin/bash', join(bin, 'bash'));
+    const result = await createSpec('online', {
+      PATH: probe ? `${bin}${delimiter}${process.env.PATH}` : bin,
+      SPEC_TEST_NODE: process.execPath,
+    });
+    assert.match(result.stderr, /warning:.*normal.*directory resolution/iu);
+    assert.equal(result.featureDirectory, 'specs/278-new-tool');
+    assert.equal(
+      await readFile(join(cwd, result.featureDirectory, 'spec.md'), 'utf8'),
+      await read('.specify/templates/overrides/spec-template.md'),
+    );
+    assert.deepEqual(JSON.parse(await readFile(join(cwd, '.specify', 'feature.json'), 'utf8')), {
+      feature_directory: result.featureDirectory,
+    });
+  });
+}
 
 test('automatic numbering falls back to local spec directories and warns on stderr', async (t) => {
   const { runHook: generate } = await fixture(t);
