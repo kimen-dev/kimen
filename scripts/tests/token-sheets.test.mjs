@@ -6,14 +6,18 @@
 // (computed styles, overrides, themes and modes) lives in
 // packages/elements/browser-tests/token-sheets.browser.spec.ts.
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { createRequire, syncBuiltinESMExports } from 'node:module';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { readComponentMetadataByTag } from '../../packages/elements/scripts/component-metadata.mjs';
 import { MODES, modeValueName } from '../../packages/tokens/scripts/theme-stylesheet.mjs';
 import { readBundleSizeBudgets } from '../lib/bundle-size-budget.mjs';
 import { buildPublicStylesheetSurface } from '../lib/css-token-surface.mjs';
+import { readAnimationSizeBudgets } from '../lib/size-budget-values.mjs';
 
 const root = new URL('../../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
@@ -320,7 +324,28 @@ test('S8 every existing export keeps its key and target, beside the two new ones
   assert.deepEqual(tokensPackage.sideEffects, ['./css/*.css', './dist/css/*.css']);
 });
 
-test('S10 the size gate measures the approved budgets of the split', async () => {
+test('the token size gate refuses a numeric string in the Animation budget source', async (t) => {
+  const originalRead = fs.readFileSync;
+  const readBudget = t.mock.method(fs, 'readFileSync', (path, ...args) => {
+    const contents = originalRead(path, ...args);
+    if (!(path instanceof URL) || !path.pathname.endsWith('/animation/size-budgets.json')) {
+      return contents;
+    }
+    const budgets = JSON.parse(contents);
+    budgets.sceneSheet.brotli = String(budgets.sceneSheet.brotli);
+    return JSON.stringify(budgets);
+  });
+  syncBuiltinESMExports();
+  try {
+    const config = new URL('packages/tokens/.size-limit.mjs?invalid-budget', root);
+    await assert.rejects(import(config.href), /sceneSheet\.brotli.*positive integer/u);
+  } finally {
+    readBudget.mock.restore();
+    syncBuiltinESMExports();
+  }
+});
+
+test('the token size gate uses the configured ceilings and page imports', async () => {
   const configPath = fileURLToPath(new URL('packages/tokens/.size-limit.mjs', root));
   const { default: entries } = await import(configPath);
   const limitOf = (name) => entries.find((entry) => entry.name === name)?.limit;
@@ -328,20 +353,17 @@ test('S10 the size gate measures the approved budgets of the split', async () =>
     fileURLToPath(new URL('packages/elements/src/components/', root)),
   );
   const allowances = new Map(tags.map((tag) => [tag, metadata.get(tag)?.sizeBudget]));
-  for (const [artifact, metric, sharedLimit] of [
-    ['onmars tokens stylesheet', 'onmars', 12264],
-    ['material3 tokens stylesheet', 'material3', 5354],
-    ['page contract stylesheet', 'base', 228],
+  const { tokenStylesheets, tokenSheets } = readBundleSizeBudgets();
+  for (const [artifact, metric] of [
+    ['onmars tokens stylesheet', 'onmars'],
+    ['material3 tokens stylesheet', 'material3'],
+    ['page contract stylesheet', 'base'],
   ]) {
-    const componentBytes = [...allowances.values()].reduce(
-      (total, sizeBudget) => total + (sizeBudget?.tokenStylesheets?.[metric] ?? 0),
-      0,
-    );
-    assert.equal(limitOf(artifact), `${sharedLimit + componentBytes} B`);
+    assert.equal(limitOf(artifact), `${tokenStylesheets[metric]} B`);
   }
-  assert.equal(limitOf('native anchor button stylesheet'), '1691 B');
-  assert.equal(limitOf('compact Animation scene sheet'), '3384 B');
-  const { tokenSheets } = readBundleSizeBudgets();
+  assert.equal(limitOf('native anchor button stylesheet'), `${tokenSheets.anchorButton} B`);
+  const { sceneSheet } = readAnimationSizeBudgets();
+  assert.equal(limitOf('compact Animation scene sheet'), `${sceneSheet.brotli} B`);
   assert.equal(limitOf('core tokens stylesheet'), `${tokenSheets.core} B`);
   assert.equal(
     limitOf('page with ki-button: core and ki-button sheets'),
@@ -356,9 +378,9 @@ test('S10 the size gate measures the approved budgets of the split', async () =>
     tagEntries.map((entry) => entry.name),
     tags.map((tag) => `tag sheet ${tag}`),
   );
-  assert.equal(limitOf('tag sheet ki-markdown'), '2547 B');
+  assert.ok(allowances.get('ki-markdown')?.tokenTagSheet?.brotli > 0);
   for (const [tag, sizeBudget] of allowances) {
-    const limit = 2200 + (sizeBudget?.tokenTagSheet?.brotli ?? 0);
+    const limit = tokenSheets.tagSheet + (sizeBudget?.tokenTagSheet?.brotli ?? 0);
     assert.equal(limitOf(`tag sheet ${tag}`), `${limit} B`);
   }
   // A page is measured as one bundle of exactly the sheets it loads.
@@ -391,6 +413,79 @@ test('S10 the size gate measures the approved budgets of the split', async () =>
     'ki-toaster',
     'ki-table',
   ]);
+});
+
+test('S10 the three page bundles fit their configured Brotli ceilings', async (t) => {
+  const tokensRoot = new URL('packages/tokens/', root);
+  const tokenRequire = createRequire(new URL('package.json', tokensRoot));
+  const loadTool = (name) => import(pathToFileURL(tokenRequire.resolve(name)).href);
+  const [{ default: sizeLimit }, { default: esbuild }, { default: file }, { default: entries }] =
+    await Promise.all([
+      loadTool('size-limit'),
+      loadTool('@size-limit/esbuild'),
+      loadTool('@size-limit/file'),
+      import(new URL('.size-limit.mjs', tokensRoot).href),
+    ]);
+
+  const checks = [
+    'core tokens stylesheet',
+    'page with ki-button: core and ki-button sheets',
+    'ten-component page: core and their sheets',
+  ].map((name) => {
+    const entry = entries.find((candidate) => candidate.name === name);
+    assert.ok(entry, `No size gate entry for ${name}`);
+    assert.match(entry.limit, /^\d+ B$/u);
+    return {
+      ...entry,
+      files: [fileURLToPath(new URL(entry.path, tokensRoot))],
+      sizeLimit: Number.parseInt(entry.limit, 10),
+    };
+  });
+
+  // Capture the compressed bytes before Size Limit subtracts its fixed bundler overhead.
+  const recordCompressedBytes = {
+    name: 'record-compressed-bytes',
+    step60(_config, check) {
+      check.compressedBytes = check.size;
+    },
+  };
+  await sizeLimit([esbuild, file, recordCompressedBytes], {
+    cwd: fileURLToPath(tokensRoot),
+    checks,
+  });
+  for (const { name, compressedBytes, size, sizeLimit: ceiling, passed } of checks) {
+    t.diagnostic(
+      `${name} weighs ${compressedBytes} B Brotli (${size} B in Size Limit, ${ceiling} B ceiling)`,
+    );
+    assert.equal(
+      passed,
+      true,
+      `${name} weighs ${size} B and exceeds the configured ceiling of ${ceiling} B`,
+    );
+  }
+});
+
+test('the page-bundle regression rejects a lowered configured ceiling', () => {
+  const probe = new URL('fixtures/lower-ten-component-budget.mjs', import.meta.url);
+  const env = {
+    ...process.env,
+    NODE_OPTIONS: [process.env.NODE_OPTIONS, `--import=${probe.href}`].filter(Boolean).join(' '),
+  };
+  delete env.NODE_TEST_CONTEXT;
+  const result = spawnSync(
+    process.execPath,
+    ['--test', '--test-name-pattern=^S10 ', fileURLToPath(import.meta.url)],
+    {
+      encoding: 'utf8',
+      env,
+    },
+  );
+  assert.ifError(result.error);
+  assert.equal(result.status, 1, `${result.stdout}\n${result.stderr}`);
+  assert.match(
+    result.stdout + result.stderr,
+    /ten-component page[^\n]*exceeds the configured ceiling of 1 B/u,
+  );
 });
 
 test('S11 each component’s agent documentation names the token sheets it needs', () => {

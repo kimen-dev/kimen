@@ -20,6 +20,7 @@
 import { posix } from 'node:path';
 
 import { animationTarballBudget } from '../../packages/animation/scripts/scene-budgets.mjs';
+import { validateSizeBudget } from './size-budget-values.mjs';
 
 // Each package's source-map shape, metadata assets and size budget.
 // - mapsEveryModule: its build maps every module, so a module without a map
@@ -171,6 +172,10 @@ export const packageContentRules = Object.freeze({
     budget: Object.freeze({ packed: 89_558, unpacked: 999_291 }),
   }),
 });
+
+for (const [name, { budget }] of Object.entries(packageContentRules)) {
+  validateSizeBudget(`${name} size budget`, budget, ['packed', 'unpacked']);
+}
 
 // Every tarball carries these; npm adds the first, a release requires the rest.
 const ALWAYS_REACHED = Object.freeze(['package.json', 'LICENSE', 'NOTICE', 'README.md']);

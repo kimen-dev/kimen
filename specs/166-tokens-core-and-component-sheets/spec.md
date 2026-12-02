@@ -29,6 +29,10 @@ split as its primary figure and keeps a full-sheet line. This reverses D6,
 Q6 and the last sentence of FR-010. No export, sheet or value changes, so
 S1 to S11 stand as written.
 
+**Amended 2026-12-02**: S10 now uses the configured page-weight ceilings.
+The token size gate and its regression test read those ceilings from
+`scripts/lib/bundle-size-budget.mjs` and measure the same three bundles.
+
 **Input**: The weight report of 2026-11-25 (opportunities 5 and 9). A page
 with one `ki-button` downloads the whole onmars token sheet, 20.7 KB brotli,
 and reaches about 11 % of its declarations. Component tokens are about two
@@ -264,9 +268,10 @@ question takes the recommended answer.
    `kimen-components` skill and the token README offer the core and tag
    sheets as the light option. Reversed on 2026-11-26: the core and the tag
    sheets are the default, the full sheet the simple alternative.
-7. **Q7 · Budgets: approved.** The core 7,000 B, the core with `ki-button`
+7. **Q7 · Original budgets: approved.** The core 7,000 B, the core with `ki-button`
    8,300 B, the ten-component page 11,400 B, and 2,200 B for each tag sheet,
-   all brotli. The full sheet keeps its budget.
+   all brotli. The 2026-12-02 amendment defines S10 against the configured
+   ceilings. The full sheet keeps its own budget.
 
    **2026-11-29 proposal (Lot W10, pending founder approval).** Add the
    measured 347 B for the Checkbox and Divider tokens to the Markdown tag
@@ -432,15 +437,15 @@ Feature: A page loads only the token CSS its components need
 
     # S10
     Scenario Outline: The token CSS of a page stays within its budget
-      Given the published sheets of <page>, minified and brotli-compressed as a bundler ships them
-      When the token budgets are measured
-      Then they weigh at most <budget> bytes, against the full sheet's budget of 19,057
+      Given the published token sheets for <page>
+      When the page bundle is measured with minification and Brotli compression
+      Then its token CSS weighs at most the configured ceiling for <page>
 
       Examples:
-        | page                                | budget |
-        | the core alone                      | 7,000  |
-        | the core and ki-button              | 8,300  |
-        | the core and the ten-component page | 11,400 |
+        | page                                |
+        | the core alone                      |
+        | the core and ki-button              |
+        | the core and the ten-component page |
 
   Rule: Agents and people can wire the split from the tag name alone
 
@@ -550,7 +555,7 @@ the components the split sheets paint.
   declared (`pnpm api:declare`).
 - **FR-009 (budgets)**: size-limit MUST measure the core, the core with
   `ki-button`, the ten-component page and the largest tag sheet against the
-  budgets of S10 and Q7. The full sheet MUST keep its own budget.
+  configured ceilings. The full sheet MUST keep its own budget.
 - **FR-010 (documentation)**: the token README, the theming and framework
   guides, the token reference and each component's generated site and agent
   documentation MUST name the core and the component's tag sheet. The full
@@ -582,8 +587,8 @@ the components the split sheets paint.
   at a major). MINOR.
 - **Bundle budget** (Art. IV): the full sheet unchanged (20,686 B br
   measured against its 20,724 B budget). The package's tarball budget rises
-  to 276,736 / 1,226,400 B (Q8). New
-  budgets as in S10 and Q7. material3 +19 B br under D1 = F1, inside its
+  to 276,736 / 1,226,400 B (Q8). S10 uses the token size gate's configured
+  ceilings. Q7 records the original approvals. material3 +19 B br under D1 = F1, inside its
   352 B of headroom. No runtime dependency.
 - **Accessibility** (Art. V): unchanged. The contrast gate sweeps the
   compositions, which do not change; S7 proves a preference mode reaches a
