@@ -35,6 +35,10 @@
       "types": "./dist/types/react-native/src/ki-icon-button.d.ts",
       "import": "./dist/ki-icon-button.js"
     },
+    "./ki-relative-time": {
+      "types": "./dist/types/react-native/src/ki-relative-time.d.ts",
+      "import": "./dist/ki-relative-time.js"
+    },
     "./ki-spinner": {
       "types": "./dist/types/react-native/src/ki-spinner.d.ts",
       "import": "./dist/ki-spinner.js"
@@ -71,6 +75,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-icon-button.d.ts",
       "import": "./dist/theme/onmars/ki-icon-button.js"
     },
+    "./theme/onmars/ki-relative-time": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-relative-time.d.ts",
+      "import": "./dist/theme/onmars/ki-relative-time.js"
+    },
     "./theme/onmars/ki-spinner": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-spinner.d.ts",
       "import": "./dist/theme/onmars/ki-spinner.js"
@@ -98,6 +106,10 @@
     "./theme/material3/ki-icon-button": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-icon-button.d.ts",
       "import": "./dist/theme/material3/ki-icon-button.js"
+    },
+    "./theme/material3/ki-relative-time": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-relative-time.d.ts",
+      "import": "./dist/theme/material3/ki-relative-time.js"
     },
     "./theme/material3/ki-spinner": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-spinner.d.ts",

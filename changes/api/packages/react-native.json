@@ -95,6 +95,24 @@
       },
       "target": "./dist/ki-icon-button.js"
     },
+    "./ki-relative-time": {
+      "declaration": "./dist/types/react-native/src/ki-relative-time.d.ts",
+      "symbols": {
+        "KiRelativeTime": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function KiRelativeTime(props: KiRelativeTimeProps): ReactElement | null;"
+        },
+        "KiRelativeTimeProps": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface KiRelativeTimeProps {\n    date?: string | undefined;\n    numeric?: \"always\" | \"auto\";\n    sync?: boolean;\n    threshold?: number | undefined;\n}"
+        }
+      },
+      "target": "./dist/ki-relative-time.js"
+    },
     "./ki-spinner": {
       "declaration": "./dist/types/react-native/src/ki-spinner.d.ts",
       "symbols": {
@@ -150,7 +168,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "export type NativeComponentTag = \"ki-button\" | \"ki-format-date\" | \"ki-format-number\" | \"ki-icon\" | \"ki-icon-button\" | \"ki-spinner\";"
+          "signature": "export type NativeComponentTag = \"ki-button\" | \"ki-format-date\" | \"ki-format-number\" | \"ki-icon\" | \"ki-icon-button\" | \"ki-relative-time\" | \"ki-spinner\";"
         },
         "NativeComponentTokens": {
           "kinds": [
@@ -317,6 +335,18 @@
       },
       "target": "./dist/theme/material3/ki-icon-button.js"
     },
+    "./theme/material3/ki-relative-time": {
+      "declaration": "./dist/types/react-native/src/generated/tokens/material3/ki-relative-time.d.ts",
+      "symbols": {
+        "tokens": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const tokens: NativeTokenGroup;"
+        }
+      },
+      "target": "./dist/theme/material3/ki-relative-time.js"
+    },
     "./theme/material3/ki-spinner": {
       "declaration": "./dist/types/react-native/src/generated/tokens/material3/ki-spinner.d.ts",
       "symbols": {
@@ -400,6 +430,18 @@
         }
       },
       "target": "./dist/theme/onmars/ki-icon-button.js"
+    },
+    "./theme/onmars/ki-relative-time": {
+      "declaration": "./dist/types/react-native/src/generated/tokens/onmars/ki-relative-time.d.ts",
+      "symbols": {
+        "tokens": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const tokens: NativeTokenGroup;"
+        }
+      },
+      "target": "./dist/theme/onmars/ki-relative-time.js"
     },
     "./theme/onmars/ki-spinner": {
       "declaration": "./dist/types/react-native/src/generated/tokens/onmars/ki-spinner.d.ts",

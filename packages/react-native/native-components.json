@@ -842,6 +842,22 @@
       }
     }
   },
+  "ki-relative-time": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["css:--ki-relative-time-font-family"],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-relative-time",
+        "spec": "093-ki-format"
+      }
+    ]
+  },
   "ki-spinner": {
     "status": "landed",
     "exclusions": [
