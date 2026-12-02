@@ -1,0 +1,86 @@
+// @native:ki-code-block
+// @spec:127-ki-code-block
+import { expect, it, jest } from '@jest/globals';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { I18nManager } from 'react-native';
+import { hosts, renderThemed, styles, themed } from './support.js';
+import { KiCodeBlock } from '@kimen/react-native/ki-code-block';
+import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
+import { tokens as KiIconTokens } from '@kimen/react-native/theme/onmars/ki-icon';
+import { tokens as KiIconButtonTokens } from '@kimen/react-native/theme/onmars/ki-icon-button';
+import { tokens as KiSpinnerTokens } from '@kimen/react-native/theme/onmars/ki-spinner';
+import { tokens as KiCodeBlockTokens } from '@kimen/react-native/theme/onmars/ki-code-block';
+import { tokens as KiCopyButtonTokens } from '@kimen/react-native/theme/onmars/ki-copy-button';
+
+const options = {
+  groups: [
+    KiButtonTokens,
+    KiIconTokens,
+    KiIconButtonTokens,
+    KiSpinnerTokens,
+    KiCodeBlockTokens,
+    KiCopyButtonTokens,
+  ],
+};
+
+it('S1 S2 S7 S8 S9 S10 S15 shows literal, named source with a decorative gutter and highlighted lines', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  await renderThemed(
+    <KiCodeBlock language="txt" filename="main.txt" lineNumbers highlight="2">
+      {'literal <tag>\nsecond'}
+    </KiCodeBlock>,
+    {
+      ...options,
+      tokens: { 'ki-code-highlight-bg': '#220022' },
+    },
+  );
+  const area = screen.getByLabelText('txt · main.txt');
+  expect(area.props.accessibilityHint).toBe('Highlighted lines: 2');
+  expect(screen.getByText('literal <tag>')).toBeOnTheScreen();
+  expect(screen.getByText('second')).toBeOnTheScreen();
+  expect(screen.queryByText('2')).toBeNull();
+  expect(hosts('View').some((node) => styles(node).backgroundColor === '#220022')).toBe(true);
+  expect(hosts('RCTScrollView').some((node) => styles(node).direction === 'ltr')).toBe(true);
+});
+
+it('S3 S6 S11 S17 S19 S21 copies updated text through the stable action with a native target', async () => {
+  const writeClipboard = jest.fn<(value: string) => void>();
+  const onKiCopy = jest.fn();
+  const view = await renderThemed(<KiCodeBlock copyable={false}>old</KiCodeBlock>, options);
+  expect(screen.queryByRole('button')).toBeNull();
+  await view.rerender(
+    themed(
+      <KiCodeBlock language="ts" filename="main.ts" headerHidden {...{ writeClipboard, onKiCopy }}>
+        {'  new\n'}
+      </KiCodeBlock>,
+      options,
+    ),
+  );
+  const button = screen.getByRole('button', { name: 'Copy code' });
+  expect(styles(button)).toMatchObject({ minWidth: 44, minHeight: 44 });
+  expect(screen.getByRole('text', { name: 'ts · main.ts' })).toBeOnTheScreen();
+  await fireEvent(button, 'accessibilityTap');
+  expect(writeClipboard).toHaveBeenCalledTimes(1);
+  expect(writeClipboard).toHaveBeenCalledWith('  new\n');
+  expect(onKiCopy).toHaveBeenCalledWith({ value: '  new\n' });
+});
+
+it('S4 S5 S18 allows horizontal scrolling unless wrap is enabled and can hide the header', async () => {
+  const view = await renderThemed(<KiCodeBlock language="ts">a long line</KiCodeBlock>, options);
+  const scroll = () =>
+    hosts('RCTScrollView').some(
+      (node) => node.props.horizontal === true || node.props.alwaysBounceHorizontal === true,
+    );
+  expect(scroll()).toBe(true);
+  await view.rerender(
+    themed(
+      <KiCodeBlock language="ts" wrap copyable={false} headerHidden>
+        a long line
+      </KiCodeBlock>,
+      options,
+    ),
+  );
+  expect(scroll()).toBe(false);
+  expect(screen.queryByText('ts')).toBeNull();
+  expect(screen.getByText('a long line')).toBeOnTheScreen();
+});

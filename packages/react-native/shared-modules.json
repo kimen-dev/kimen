@@ -1,5 +1,6 @@
 {
   "icon-registry": "packages/elements/src/utils/icon-registry.mjs",
+  "ki-code-block-behavior": "packages/elements/src/components/ki-code-block/ki-code-block.behavior.ts",
   "ki-copy-button-behavior": "packages/elements/src/components/ki-copy-button/ki-copy-button.behavior.ts",
   "url-scheme": "packages/elements/src/utils/url-scheme.ts"
 }

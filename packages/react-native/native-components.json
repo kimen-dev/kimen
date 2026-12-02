@@ -401,6 +401,77 @@
       }
     }
   },
+  "ki-code-block": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:code", "part:figure", "part:header", "part:scroll"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-code-backdrop-filter",
+          "css:--ki-code-bg",
+          "css:--ki-code-bg-image",
+          "css:--ki-code-border",
+          "css:--ki-code-border-width",
+          "css:--ki-code-comment",
+          "css:--ki-code-fg",
+          "css:--ki-code-focus-color",
+          "css:--ki-code-focus-width",
+          "css:--ki-code-font-family",
+          "css:--ki-code-font-size",
+          "css:--ki-code-function",
+          "css:--ki-code-header-fg",
+          "css:--ki-code-header-padding",
+          "css:--ki-code-highlight-bg",
+          "css:--ki-code-highlight-marker",
+          "css:--ki-code-highlight-marker-width",
+          "css:--ki-code-keyword",
+          "css:--ki-code-keyword-weight",
+          "css:--ki-code-line-height",
+          "css:--ki-code-line-number",
+          "css:--ki-code-number",
+          "css:--ki-code-padding",
+          "css:--ki-code-radius",
+          "css:--ki-code-string",
+          "css:--ki-density-target-min",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "React Native reads generated token values in place of CSS custom properties."
+      }
+    ],
+    "hostMembers": {
+      "writeClipboard": "Supply the application’s clipboard writer for the copy action."
+    },
+    "guidance": {
+      "description": {
+        "text": "Presents named, monospaced source with line controls and clipboard feedback.",
+        "reason": "Native source uses a single syntax ink."
+      },
+      "whenNotToUse": {
+        "text": "Use a text input when the reader should edit the source.",
+        "reason": "Native views require no HTML element."
+      }
+    },
+    "memberGuidance": {
+      "prop:language": {
+        "text": "Language label shown in the header.",
+        "reason": "Native source uses a single syntax ink."
+      },
+      "slot:(default)": {
+        "text": "Plain source text. Pass a string or adjacent text fragments.",
+        "reason": "React children supply the source and the clipboard text."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "127-ki-code-block",
+        "matrix": "286-react-native-ai-leaves",
+        "heading": "ki-code-block"
+      }
+    ]
+  },
   "ki-copy-button": {
     "status": "landed",
     "exclusions": [
