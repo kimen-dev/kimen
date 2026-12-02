@@ -468,6 +468,12 @@
         "reason": "Describe the native view and host composition."
       }
     },
+    "memberGuidance": {
+      "prop:toolbar": {
+        "text": "Displays a framed toolbar and keeps each enabled action independently reachable through platform focus in reading order.",
+        "reason": "Android Tab and D-pad, iOS Full Keyboard Access, and screen-reader gestures own traversal."
+      }
+    },
     "traceability": [
       {
         "spec": "083-ki-button-group",

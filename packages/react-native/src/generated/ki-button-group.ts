@@ -29,8 +29,7 @@ export interface KiButtonGroupProps {
    */
   size?: "lg" | "md" | "sm" | "xl" | "xs" | undefined;
   /**
-   * Gives the group toolbar semantics, a framed surface and one Tab stop.
-   * Horizontal arrows, Home and End move between the toolbar's actions.
+   * Displays a framed toolbar and keeps each enabled action independently reachable through platform focus in reading order.
    *
    * @defaultValue false
    */
