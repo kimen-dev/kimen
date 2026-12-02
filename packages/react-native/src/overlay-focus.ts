@@ -1,0 +1,130 @@
+import { useCallback, useLayoutEffect, useRef } from 'react';
+import type { ComponentRef, RefObject } from 'react';
+import { AccessibilityInfo, Platform, findNodeHandle } from 'react-native';
+import type { View } from 'react-native';
+
+export type OverlayFocusTarget = ComponentRef<typeof View>;
+export type OverlayOpenerRef = RefObject<OverlayFocusTarget | null>;
+
+function focusOverlayTarget(target: OverlayFocusTarget | null | undefined): void {
+  if (!target) return;
+  const handle = findNodeHandle(target);
+  if (typeof handle !== 'number') return;
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- Article XII uses node-handle accessibility focus on the supported RN versions.
+  AccessibilityInfo.setAccessibilityFocus(handle);
+}
+
+interface OverlayFocusOptions {
+  present: boolean;
+  moveFocus: boolean;
+  ready?: boolean;
+  openerRef?: OverlayOpenerRef | undefined;
+  initialFocus?: (() => void) | undefined;
+  restoreFocus?: (() => void) | undefined;
+  onClosed?: (() => void) | undefined;
+}
+
+interface Presentation {
+  openerRef: OverlayOpenerRef | undefined;
+  opener: OverlayFocusTarget | null | undefined;
+  shown: boolean;
+  entered: boolean;
+}
+
+interface Dismissal {
+  presentation: Presentation;
+  restoreFocus: OverlayFocusOptions['restoreFocus'];
+  onClosed: OverlayFocusOptions['onClosed'];
+}
+
+export function useOverlayFocus({
+  present,
+  moveFocus,
+  ready = true,
+  openerRef,
+  initialFocus,
+  restoreFocus,
+  onClosed,
+}: OverlayFocusOptions): {
+  target: OverlayOpenerRef;
+  onShow: () => void;
+  onDismiss: () => void;
+} {
+  const target = useRef<OverlayFocusTarget>(null);
+  const active = useRef<Presentation | null>(null);
+  const latest = useRef<Presentation | null>(null);
+  const pending = useRef<Dismissal[]>([]);
+  const frames = useRef(new Set<number>());
+
+  const finish = useCallback(({ presentation, restoreFocus, onClosed }: Dismissal) => {
+    if (latest.current === presentation) {
+      if (presentation.openerRef?.current === presentation.opener)
+        focusOverlayTarget(presentation.opener);
+      restoreFocus?.();
+    }
+    onClosed?.();
+  }, []);
+
+  useLayoutEffect(() => {
+    if (present) {
+      if (!active.current) {
+        active.current = {
+          openerRef: moveFocus ? openerRef : undefined,
+          opener: moveFocus ? openerRef?.current : undefined,
+          shown: false,
+          entered: false,
+        };
+        latest.current = active.current;
+      }
+      return;
+    }
+    if (!active.current) return;
+    const dismissal = { presentation: active.current, restoreFocus, onClosed };
+    active.current = null;
+    if (Platform.OS === 'ios') {
+      // The native Modal reports dismissals in order even if it is visible again.
+      pending.current.push(dismissal);
+      return;
+    }
+    const scheduled = frames.current;
+    const frame = requestAnimationFrame(() => {
+      scheduled.delete(frame);
+      finish(dismissal);
+    });
+    scheduled.add(frame);
+  }, [present, moveFocus, openerRef, restoreFocus, onClosed, finish]);
+
+  useLayoutEffect(() => {
+    const queued = pending.current;
+    const scheduled = frames.current;
+    return () => {
+      for (const frame of scheduled) cancelAnimationFrame(frame);
+      scheduled.clear();
+      queued.length = 0;
+      active.current = null;
+      latest.current = null;
+    };
+  }, []);
+
+  const enter = useCallback(() => {
+    const presentation = active.current;
+    if (!presentation?.shown || presentation.entered || !moveFocus || !ready) return;
+    presentation.entered = true;
+    if (initialFocus) initialFocus();
+    else focusOverlayTarget(target.current);
+  }, [moveFocus, ready, initialFocus]);
+
+  useLayoutEffect(enter, [enter]);
+
+  return {
+    target,
+    onShow: () => {
+      if (active.current) active.current.shown = true;
+      enter();
+    },
+    onDismiss: () => {
+      const dismissal = pending.current.shift();
+      if (dismissal) finish(dismissal);
+    },
+  };
+}
