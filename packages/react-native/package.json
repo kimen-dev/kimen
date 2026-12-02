@@ -63,6 +63,10 @@
       "types": "./dist/types/react-native/src/ki-drawer.d.ts",
       "import": "./dist/ki-drawer.js"
     },
+    "./ki-empty-state": {
+      "types": "./dist/types/react-native/src/ki-empty-state.d.ts",
+      "import": "./dist/ki-empty-state.js"
+    },
     "./ki-feature-icon": {
       "types": "./dist/types/react-native/src/ki-feature-icon.d.ts",
       "import": "./dist/ki-feature-icon.js"
@@ -211,6 +215,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-drawer.d.ts",
       "import": "./dist/theme/onmars/ki-drawer.js"
     },
+    "./theme/onmars/ki-empty-state": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-empty-state.d.ts",
+      "import": "./dist/theme/onmars/ki-empty-state.js"
+    },
     "./theme/onmars/ki-feature-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-feature-icon.d.ts",
       "import": "./dist/theme/onmars/ki-feature-icon.js"
@@ -350,6 +358,10 @@
     "./theme/material3/ki-drawer": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-drawer.d.ts",
       "import": "./dist/theme/material3/ki-drawer.js"
+    },
+    "./theme/material3/ki-empty-state": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-empty-state.d.ts",
+      "import": "./dist/theme/material3/ki-empty-state.js"
     },
     "./theme/material3/ki-feature-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-feature-icon.d.ts",

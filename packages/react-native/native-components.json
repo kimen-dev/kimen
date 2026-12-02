@@ -1275,6 +1275,87 @@
       }
     }
   },
+  "ki-empty-state": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:actions",
+          "part:container",
+          "part:description",
+          "part:heading",
+          "part:media"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-card-bg",
+          "css:--ki-card-body-padding",
+          "css:--ki-card-border-color",
+          "css:--ki-card-border-width",
+          "css:--ki-card-padding-block",
+          "css:--ki-card-radius",
+          "css:--ki-density-space-scale",
+          "css:--ki-empty-state-backdrop-filter",
+          "css:--ki-empty-state-bg",
+          "css:--ki-empty-state-bg-image",
+          "css:--ki-empty-state-description-bg",
+          "css:--ki-empty-state-description-fg",
+          "css:--ki-empty-state-description-line-height",
+          "css:--ki-empty-state-description-size",
+          "css:--ki-empty-state-fg",
+          "css:--ki-empty-state-gap",
+          "css:--ki-empty-state-gap-sm",
+          "css:--ki-empty-state-heading-font-family",
+          "css:--ki-empty-state-heading-line-height",
+          "css:--ki-empty-state-heading-line-height-sm",
+          "css:--ki-empty-state-heading-size",
+          "css:--ki-empty-state-heading-size-sm",
+          "css:--ki-empty-state-heading-weight",
+          "css:--ki-empty-state-max-width",
+          "css:--ki-empty-state-padding",
+          "css:--ki-empty-state-tile-danger-bg",
+          "css:--ki-empty-state-tile-danger-fg",
+          "css:--ki-empty-state-tile-info-bg",
+          "css:--ki-empty-state-tile-info-fg",
+          "css:--ki-empty-state-tile-neutral-bg",
+          "css:--ki-empty-state-tile-neutral-fg",
+          "css:--ki-empty-state-tile-primary-bg",
+          "css:--ki-empty-state-tile-primary-fg",
+          "css:--ki-empty-state-tile-primary-light-bg",
+          "css:--ki-empty-state-tile-primary-light-fg",
+          "css:--ki-empty-state-tile-radius",
+          "css:--ki-empty-state-tile-radius-sm",
+          "css:--ki-empty-state-tile-size",
+          "css:--ki-empty-state-tile-size-sm",
+          "css:--ki-empty-state-tile-success-bg",
+          "css:--ki-empty-state-tile-success-fg",
+          "css:--ki-empty-state-tile-warning-bg",
+          "css:--ki-empty-state-tile-warning-fg",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native views consume generated theme values through the provider."
+      },
+      {
+        "members": ["prop:headingLevel"],
+        "reason": "Native header semantics have no document outline or numbered heading level."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "279-react-native-display-content",
+        "heading": "ki-empty-state",
+        "spec": "087-ki-empty-state"
+      }
+    ],
+    "memberGuidance": {
+      "prop:iconName": {
+        "text": "A registered glyph name. Import @kimen/react-native/icons/<name> for its side effect before mounting. Media takes precedence.",
+        "reason": "Native per-glyph registration."
+      }
+    }
+  },
   "ki-feature-icon": {
     "status": "landed",
     "exclusions": [

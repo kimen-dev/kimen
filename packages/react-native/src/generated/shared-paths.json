@@ -130,6 +130,9 @@
       "@kimen/react-native/theme/onmars/ki-drawer": [
         "./tokens/onmars/ki-drawer.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-empty-state": [
+        "./tokens/onmars/ki-empty-state.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-feature-icon": [
         "./tokens/onmars/ki-feature-icon.ts"
       ],
@@ -234,6 +237,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-drawer": [
         "./tokens/material3/ki-drawer.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-empty-state": [
+        "./tokens/material3/ki-empty-state.ts"
       ],
       "@kimen/react-native/theme/material3/ki-feature-icon": [
         "./tokens/material3/ki-feature-icon.ts"
