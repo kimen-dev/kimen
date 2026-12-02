@@ -202,6 +202,12 @@
       "@kimen/react-native/theme/onmars/ki-fab": [
         "./tokens/onmars/ki-fab.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-fab-menu": [
+        "./tokens/onmars/ki-fab-menu.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-fab-menu-item": [
+        "./tokens/onmars/ki-fab-menu-item.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-menu": [
         "./tokens/onmars/ki-menu.ts"
       ],
@@ -309,6 +315,12 @@
       ],
       "@kimen/react-native/theme/material3/ki-fab": [
         "./tokens/material3/ki-fab.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-fab-menu": [
+        "./tokens/material3/ki-fab-menu.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-fab-menu-item": [
+        "./tokens/material3/ki-fab-menu-item.ts"
       ],
       "@kimen/react-native/theme/material3/ki-menu": [
         "./tokens/material3/ki-menu.ts"

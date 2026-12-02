@@ -3298,6 +3298,158 @@
       }
     }
   },
+  "ki-fab-menu": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:menu", "part:scrim", "part:trigger"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-target-min",
+          "css:--ki-fab-active-bg",
+          "css:--ki-fab-active-overlay",
+          "css:--ki-fab-backdrop-filter",
+          "css:--ki-fab-bg",
+          "css:--ki-fab-bg-image",
+          "css:--ki-fab-coarse-min-size",
+          "css:--ki-fab-fg",
+          "css:--ki-fab-font-family",
+          "css:--ki-fab-forced-colors-border-width",
+          "css:--ki-fab-hover-bg",
+          "css:--ki-fab-hover-overlay",
+          "css:--ki-fab-hover-shadow",
+          "css:--ki-fab-icon-size",
+          "css:--ki-fab-menu-gap",
+          "css:--ki-fab-menu-scrim-backdrop-filter",
+          "css:--ki-fab-menu-scrim-bg",
+          "css:--ki-fab-menu-scrim-bg-image",
+          "css:--ki-fab-menu-trigger-active-bg",
+          "css:--ki-fab-menu-trigger-active-overlay",
+          "css:--ki-fab-menu-trigger-bg",
+          "css:--ki-fab-menu-trigger-fg",
+          "css:--ki-fab-menu-trigger-gap",
+          "css:--ki-fab-menu-trigger-hover-bg",
+          "css:--ki-fab-menu-trigger-hover-overlay",
+          "css:--ki-fab-mobile-nav-block-size",
+          "css:--ki-fab-offset",
+          "css:--ki-fab-primary-active-bg",
+          "css:--ki-fab-primary-active-overlay",
+          "css:--ki-fab-primary-bg",
+          "css:--ki-fab-primary-fg",
+          "css:--ki-fab-primary-hover-bg",
+          "css:--ki-fab-primary-hover-overlay",
+          "css:--ki-fab-radius",
+          "css:--ki-fab-shadow",
+          "css:--ki-fab-size",
+          "css:--ki-fab-state-easing",
+          "css:--ki-fab-surface-active-bg",
+          "css:--ki-fab-surface-active-overlay",
+          "css:--ki-fab-surface-bg",
+          "css:--ki-fab-surface-fg",
+          "css:--ki-fab-surface-hover-bg",
+          "css:--ki-fab-surface-hover-overlay",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-out"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "283-react-native-overlay-composites",
+        "heading": "ki-fab-menu",
+        "spec": "128-ki-fab-menu"
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "Present two to six native actions in a floating menu.",
+        "reason": "Describe native presentation and platform interaction."
+      }
+    },
+    "hostMembers": {
+      "bottomInset": "Provide the bottom safe-area inset in dp when the parent does not already consume it."
+    },
+    "trackOmissions": {
+      "open": "Distinguish a host reset from the omitted presentation prop."
+    },
+    "memberGuidance": {
+      "event:ki-close": {
+        "text": "Called after the native modal dismisses and screen-reader focus is restored.",
+        "reason": "A completion notification follows native dismissal."
+      }
+    }
+  },
+  "ki-fab-menu-item": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:control", "part:icon"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-target-min",
+          "css:--ki-fab-coarse-min-size",
+          "css:--ki-fab-forced-colors-border-width",
+          "css:--ki-fab-menu-item-active-bg",
+          "css:--ki-fab-menu-item-active-overlay",
+          "css:--ki-fab-menu-item-backdrop-filter",
+          "css:--ki-fab-menu-item-bg",
+          "css:--ki-fab-menu-item-bg-image",
+          "css:--ki-fab-menu-item-border-color",
+          "css:--ki-fab-menu-item-border-width",
+          "css:--ki-fab-menu-item-content-gap",
+          "css:--ki-fab-menu-item-fg",
+          "css:--ki-fab-menu-item-font-family",
+          "css:--ki-fab-menu-item-font-size",
+          "css:--ki-fab-menu-item-font-weight",
+          "css:--ki-fab-menu-item-height",
+          "css:--ki-fab-menu-item-hover-bg",
+          "css:--ki-fab-menu-item-hover-overlay",
+          "css:--ki-fab-menu-item-hover-shadow",
+          "css:--ki-fab-menu-item-icon-size",
+          "css:--ki-fab-menu-item-line-height",
+          "css:--ki-fab-menu-item-padding-block",
+          "css:--ki-fab-menu-item-padding-end",
+          "css:--ki-fab-menu-item-padding-start",
+          "css:--ki-fab-menu-item-primary-active-bg",
+          "css:--ki-fab-menu-item-primary-active-overlay",
+          "css:--ki-fab-menu-item-primary-bg",
+          "css:--ki-fab-menu-item-primary-fg",
+          "css:--ki-fab-menu-item-primary-hover-bg",
+          "css:--ki-fab-menu-item-primary-hover-overlay",
+          "css:--ki-fab-menu-item-radius",
+          "css:--ki-fab-menu-item-shadow",
+          "css:--ki-fab-menu-item-surface-active-bg",
+          "css:--ki-fab-menu-item-surface-active-overlay",
+          "css:--ki-fab-menu-item-surface-bg",
+          "css:--ki-fab-menu-item-surface-fg",
+          "css:--ki-fab-menu-item-surface-hover-bg",
+          "css:--ki-fab-menu-item-surface-hover-overlay",
+          "css:--ki-fab-state-easing",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-out"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "283-react-native-overlay-composites",
+        "heading": "ki-fab-menu-item",
+        "spec": "128-ki-fab-menu"
+      }
+    ]
+  },
   "ki-menu": {
     "status": "landed",
     "exclusions": [

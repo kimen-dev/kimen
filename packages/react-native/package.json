@@ -67,6 +67,14 @@
       "types": "./dist/types/react-native/src/ki-fab.d.ts",
       "import": "./dist/ki-fab.js"
     },
+    "./ki-fab-menu": {
+      "types": "./dist/types/react-native/src/ki-fab-menu.d.ts",
+      "import": "./dist/ki-fab-menu.js"
+    },
+    "./ki-fab-menu-item": {
+      "types": "./dist/types/react-native/src/ki-fab-menu-item.d.ts",
+      "import": "./dist/ki-fab-menu-item.js"
+    },
     "./ki-feature-icon": {
       "types": "./dist/types/react-native/src/ki-feature-icon.d.ts",
       "import": "./dist/ki-feature-icon.js"
@@ -295,6 +303,14 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-fab.d.ts",
       "import": "./dist/theme/onmars/ki-fab.js"
     },
+    "./theme/onmars/ki-fab-menu": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-fab-menu.d.ts",
+      "import": "./dist/theme/onmars/ki-fab-menu.js"
+    },
+    "./theme/onmars/ki-fab-menu-item": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-fab-menu-item.d.ts",
+      "import": "./dist/theme/onmars/ki-fab-menu-item.js"
+    },
     "./theme/onmars/ki-menu": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-menu.d.ts",
       "import": "./dist/theme/onmars/ki-menu.js"
@@ -438,6 +454,14 @@
     "./theme/material3/ki-fab": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-fab.d.ts",
       "import": "./dist/theme/material3/ki-fab.js"
+    },
+    "./theme/material3/ki-fab-menu": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-fab-menu.d.ts",
+      "import": "./dist/theme/material3/ki-fab-menu.js"
+    },
+    "./theme/material3/ki-fab-menu-item": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-fab-menu-item.d.ts",
+      "import": "./dist/theme/material3/ki-fab-menu-item.js"
     },
     "./theme/material3/ki-menu": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-menu.d.ts",
