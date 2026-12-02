@@ -369,10 +369,11 @@ const ANIMATION_EXPLAINER_DELTAS = {
   mcpServer: { raw: 133_287, gzip: 8_581, brotli: 10_196 },
 };
 
-// Spec 275 adds the scene catalog, Stage renderer and glyph metrics to stdio.
-// Process is included here. New opted-in scenes record their measured increments.
+// Spec 275. The contained SVG renderer and discovery data extend the stdio build.
+// Versioned startup measures 4_409_537 raw, 1_038_581 gzip and 751_444 Brotli bytes.
+// The existing raw limit covers startup. Compressed limits leave room for compressor variance.
 const ANIMATION_STORYBOARD_SHARED_DELTAS = {
-  mcpServer: { raw: 108_825, gzip: 20_162, brotli: 17_000 },
+  mcpServer: { raw: 0, gzip: 91_294, brotli: 32_155 },
 };
 
 export function deriveBundleSizeBudgets(components, scenes = []) {

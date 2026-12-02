@@ -66,7 +66,8 @@ export const packageContentRules = Object.freeze({
     // its original rebase left 3,303 / 3,661 B of packed / unpacked headroom.
     // The combined scene candidate unpacks to 3,097,015 B.
     // Scene allowances contribute 2,282,848 B unpacked, leaving 4,833 B of headroom.
-    budget: Object.freeze({ packed: 187_000, unpacked: 819_000 }),
+    // Whole-train versioned pack measures 549_087 B packed and 4_182_689 B unpacked.
+    budget: Object.freeze({ packed: 187_000, unpacked: 963_443 }),
   }),
   '@kimen/mcp-server': Object.freeze({
     mapsEveryModule: false,
@@ -95,7 +96,8 @@ export const packageContentRules = Object.freeze({
     // Spec 263 adds 732 B packed through the shared live renderer.
     // Spec 274 versioned candidate with validate_explainer measures
     // 970_572 B packed and 4_478_268 B unpacked.
-    budget: Object.freeze({ packed: 975_000, unpacked: 4_483_000 }),
+    // Whole-train versioned pack measures 1_358_865 B packed and 5_535_590 B unpacked.
+    budget: Object.freeze({ packed: 1_367_000, unpacked: 5_541_000 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
@@ -111,7 +113,8 @@ export const packageContentRules = Object.freeze({
     // The opt-in runtime is shared. Each opted-in scene adds its own allowance.
     // The combined scene candidate unpacks to 3,648,023 B, including the shared
     // validators. With 1,063,331 B of scene allowances, this leaves 5,308 B.
-    budget: Object.freeze({ packed: 548_000, unpacked: 2_590_000 }),
+    // Whole-train versioned pack measures 737_290 B packed and 4_868_988 B unpacked.
+    budget: Object.freeze({ packed: 548_000, unpacked: 2_843_554 }),
   }),
   '@kimen/emitter': Object.freeze({
     mapsEveryModule: true,
@@ -127,7 +130,8 @@ export const packageContentRules = Object.freeze({
     // Spec 263 adds 49,087 B packed and 349,541 B unpacked. The two
     // generated schemas are standalone exports, outside the JS bundle.
     // The two opt-in catalog files grow through scene-local allowances.
-    budget: Object.freeze({ packed: 186_000, unpacked: 1_305_000 }),
+    // Whole-train versioned pack measures 215_009 B packed and 1_732_663 B unpacked.
+    budget: Object.freeze({ packed: 186_000, unpacked: 1_355_676 }),
   }),
   '@kimen/adapter-mcp-apps': Object.freeze({
     mapsEveryModule: true,
