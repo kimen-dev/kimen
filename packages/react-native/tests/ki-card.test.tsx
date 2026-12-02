@@ -80,3 +80,36 @@ it('S8 S10 S11 S12 S13 S15 preserves the authored link and a separate footer act
   expect(generated).not.toHaveBeenCalled();
   expect(route).toHaveBeenCalledTimes(1);
 });
+
+it('S10 S13 delegates a passive surface hit to the authored link and preserves its theme treatment', async () => {
+  const route = jest.fn();
+  const onClick = jest.fn();
+  await renderThemed(
+    <KiCard
+      href="/ignored"
+      header={
+        <KiLink href="/project" onClick={onClick}>
+          Project
+        </KiLink>
+      }
+    >
+      <Text>Details</Text>
+    </KiCard>,
+    { ...theme, onNavigate: route },
+  );
+  expect(screen.getAllByRole('link')).toHaveLength(1);
+  const title = screen.getByText('Project');
+  expect(styles(title).color).toBe(link.select({})['ki-link-fg']);
+  const surfaceTarget = first(
+    hosts('View').filter(
+      (node) =>
+        node.props.accessible === false &&
+        typeof node.props.onClick === 'function' &&
+        styles(node).position === 'absolute',
+    ),
+  );
+  expect(surfaceTarget.props.focusable).toBe(false);
+  await userEvent.setup().press(surfaceTarget);
+  expect(route.mock.calls).toEqual([['/project']]);
+  expect(onClick).toHaveBeenCalledTimes(1);
+});

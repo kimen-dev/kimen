@@ -1,20 +1,52 @@
 import { getCardAction } from '#kimen-shared/card-interaction';
-import { isValidElement, useState } from 'react';
+import { Fragment, cloneElement, isValidElement, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import type { TextStyle } from 'react-native';
+import type { TextStyle, ViewProps } from 'react-native';
 
+import { countAuthoredControls, isAuthoredControl } from './authored-interaction.js';
 import { ContentFocus } from './content-focus.js';
 import { feedbackText } from './feedback-announcement.js';
 import { resolveKiCardProps } from './generated/ki-card.js';
 import type { KiCardProps } from './generated/ki-card.js';
 import { KiLink } from './ki-link.js';
+import type { KiLinkProps } from './ki-link.js';
 import { navigateNative } from './navigation.js';
 import { OverlayContent } from './overlay-content.js';
 import { overlayTextRuns } from './overlay-text.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiCardProps } from './generated/ki-card.js';
+
+function hitThroughContent(content: ReactNode, style: TextStyle): ReactNode {
+  return overlayTextRuns(content).map((run, index) => {
+    if (typeof run === 'string') {
+      return (
+        <View key={index} pointerEvents="none">
+          <OverlayContent style={style}>{run}</OverlayContent>
+        </View>
+      );
+    }
+    const { node, key } = run;
+    if (!countAuthoredControls(node))
+      return (
+        <View key={key} pointerEvents="none">
+          {node}
+        </View>
+      );
+    if (isValidElement<ViewProps>(node) && node.type === View && !isAuthoredControl(node)) {
+      return (
+        <Fragment key={key}>
+          {cloneElement(node, {
+            pointerEvents: 'box-none',
+            children: hitThroughContent(node.props.children, style),
+          })}
+        </Fragment>
+      );
+    }
+    return <Fragment key={key}>{node}</Fragment>;
+  });
+}
 
 /** Composes a themed panel with an optional, separately accessible primary action. */
 export function KiCard(props: KiCardProps): ReactElement {
@@ -33,11 +65,16 @@ export function KiCard(props: KiCardProps): ReactElement {
   const { route } = useThemeContext();
   const [focused, setFocused] = useState(false);
   const [pressed, setPressed] = useState(false);
-  const authored = isValidElement(header) && header.type === KiLink;
+  const authored =
+    isValidElement<KiLinkProps>(header) &&
+    header.type === KiLink &&
+    header.props.href !== undefined;
   const name = [accessibilityLabel?.trim(), feedbackText(header), feedbackText(children)].find(
     Boolean,
   );
-  const action = getCardAction(href, interactive, !authored && Boolean(name));
+  const action = authored
+    ? { role: 'link' as const, href: header.props.href ?? '' }
+    : getCardAction(href, interactive, Boolean(name));
   const style =
     variant === 'elevated' || variant === 'filled' || variant === 'outlined'
       ? (`${variant}-` as const)
@@ -65,7 +102,10 @@ export function KiCard(props: KiCardProps): ReactElement {
   };
 
   function activate(): void {
-    if (action?.role === 'link') navigateNative(action.href, route);
+    if (action?.role === 'link') {
+      navigateNative(action.href, route);
+      if (authored) header.props.onClick?.();
+    }
     if (action?.role === 'button') onKiActivate?.();
   }
 
@@ -77,7 +117,7 @@ export function KiCard(props: KiCardProps): ReactElement {
   ) {
     const runs = overlayTextRuns(content);
     if (!runs.some((entry) => typeof entry !== 'string' || entry.trim())) return undefined;
-    const plain = runs.every((entry) => typeof entry === 'string');
+    const plain = countAuthoredControls(content) === 0;
     return (
       <View
         pointerEvents={action && plain ? 'none' : 'box-none'}
@@ -85,7 +125,11 @@ export function KiCard(props: KiCardProps): ReactElement {
         importantForAccessibility={repeatedTitle && plain ? 'no-hide-descendants' : 'auto'}
         style={{ paddingInline: padding * density }}
       >
-        <OverlayContent style={textStyle}>{content}</OverlayContent>
+        {action && !plain ? (
+          hitThroughContent(content, textStyle)
+        ) : (
+          <OverlayContent style={textStyle}>{content}</OverlayContent>
+        )}
       </View>
     );
   }
@@ -116,12 +160,13 @@ export function KiCard(props: KiCardProps): ReactElement {
     >
       {action && (
         <Pressable
-          accessible
-          accessibilityRole={action.role}
-          accessibilityLabel={name}
-          focusable
+          accessible={!authored}
+          accessibilityRole={authored ? undefined : action.role}
+          accessibilityLabel={authored ? undefined : name}
+          importantForAccessibility={authored ? 'no' : 'auto'}
+          focusable={!authored}
           onPress={activate}
-          onAccessibilityTap={activate}
+          onAccessibilityTap={authored ? undefined : activate}
           onFocus={() => {
             setFocused(true);
           }}
