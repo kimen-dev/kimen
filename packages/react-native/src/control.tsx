@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
-import type { AccessibilityRole, AccessibilityState, ViewStyle } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
+import type { AccessibilityRole, AccessibilityState, ViewProps, ViewStyle } from 'react-native';
 
 import { ActivityRing, useAnnouncement } from './activity.js';
 import type { KiButtonProps } from './generated/ki-button.js';
@@ -58,15 +58,16 @@ interface ControlProps {
   readonly role: AccessibilityRole;
   readonly hint?: string | undefined;
   readonly label?: string | undefined;
-  readonly state: AccessibilityState;
-  readonly disabled: boolean;
-  readonly loading: boolean;
-  readonly loadingLabel: string;
-  readonly toggle: boolean;
-  readonly selected: boolean;
+  readonly state?: AccessibilityState;
+  readonly disabled?: boolean;
+  readonly loading?: boolean;
+  readonly loadingLabel?: string;
+  readonly toggle?: boolean;
+  readonly selected?: boolean;
   readonly iconOnly?: boolean;
   readonly counter?: ReactNode;
   readonly onActivate: () => void;
+  readonly disclosure?: Pick<ViewProps, 'accessibilityActions' | 'onAccessibilityAction'>;
   readonly children: (ink: string) => ReactNode;
 }
 
@@ -92,14 +93,20 @@ export function Control({
   iconOnly = false,
   counter,
   onActivate,
+  disclosure,
   children,
 }: ControlProps): ReactElement {
   const { tokens, direction, reducedMotion } = useComponentTheme('ki-button', 'ki-spinner');
   const [pressed, setPressed] = useState(false);
   const [focused, setFocused] = useState(false);
-  const pending = loading && !disabled;
-  const blocked = disabled || pending;
+  const pending = !!loading && !disabled;
+  const blocked = !!disabled || pending;
   useAnnouncement(pending ? loadingLabel : undefined);
+  const accessibilityState = { ...state, disabled: blocked, busy: pending };
+  const android = Platform.OS === 'android';
+  if (blocked && android) delete accessibilityState.expanded;
+  // Android keeps its native expanded tag when the state prop loses that field.
+  const disclosureKey = android && accessibilityState.expanded !== undefined ? 1 : undefined;
 
   const palette = `ki-button-${variant === 'outline' ? 'secondary' : variant}-${tone}` as const;
   const interacting = pressed && !blocked;
@@ -159,10 +166,12 @@ export function Control({
 
   return (
     <Pressable
+      key={disclosureKey}
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityHint={hint}
-      accessibilityState={{ ...state, disabled: blocked, busy: pending }}
+      accessibilityState={accessibilityState}
+      {...(!blocked && disclosure)}
       onAccessibilityTap={activate}
       focusable={!disabled}
       disabled={disabled ? true : undefined}

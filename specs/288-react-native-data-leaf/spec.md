@@ -160,7 +160,7 @@ Feature: Native data and time views
 | S2 | Not applicable | This scenario covers another view in the web feature. |
 | S3 | Adapted | Relative and absolute text are preserved. Native text has no machine-readable time element. |
 | S4 | Applies | The start slot replaces the decorative icon. |
-| S5 | Adapted | The platform activates the focused details action, with hardware traversal verified on device. |
+| S5 | Adapted | The platform activates the focused details action. Android also registers explicit Expand and Collapse actions. Hardware traversal is verified on device. |
 | S6 | Applies | The failure stays readable and the marker is decorative. |
 | S7 | Not applicable | This scenario covers another view in the web feature. |
 | S8 | Applies | Theme tokens style marker, connector and timestamp. |
@@ -207,7 +207,7 @@ Feature: Native data and time views
 | S1 | Applies | Period navigation reports the new exclusive interval after rendering. |
 | S2 | Adapted | Locale and any explicit override set the first weekday. Without `Intl.Locale`, CLDR 48 uses the tag’s region or the world default Monday when there is no region. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual cells. Activation selects the date. |
 | S3 | Applies | The event button name includes localized timing. |
-| S4 | Adapted | Overflow opens inline and its events remain actionable. |
+| S4 | Adapted | Overflow opens inline and its events remain actionable. Android registers explicit Expand and Collapse actions. |
 | S5 | Applies | Today uses the token and is identified as the current date. |
 | S6 | Applies | Selecting Day narrows the visible interval. A newly supplied host view takes precedence over local navigation. |
 | S7 | Applies | The shared date model honors exclusive ends across a midnight offset change. |

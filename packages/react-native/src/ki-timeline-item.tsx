@@ -8,6 +8,7 @@ import type { ReactElement } from 'react';
 import { Text, View } from 'react-native';
 
 import { Control } from './control.js';
+import { disclosureActions } from './disclosure-actions.js';
 import { useForegroundClock } from './foreground-clock.js';
 import { resolveKiTimelineItemProps } from './generated/ki-timeline-item.js';
 import type { KiTimelineItemProps } from './generated/ki-timeline-item.js';
@@ -23,9 +24,10 @@ function readableTime(datetime: string, timestamp: number, now: number): string 
   try {
     return formatTimelineDate(datetime, timestamp, now);
   } catch {
-    return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(
-      timestamp,
-    );
+    return new Date(timestamp).toLocaleString(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    });
   }
 }
 
@@ -142,14 +144,10 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
             variant="quaternary"
             tone="neutral"
             size="sm"
-            disabled={false}
-            loading={false}
-            loadingLabel=""
-            toggle={false}
-            selected={false}
             state={{ expanded }}
+            disclosure={disclosureActions(expanded, false, setExpanded)}
             onActivate={() => {
-              setExpanded(!expanded);
+              setExpanded((open) => !open);
             }}
           >
             {(color) => <Text style={{ ...contentStyle, color, flexShrink: 1 }}>{detailName}</Text>}

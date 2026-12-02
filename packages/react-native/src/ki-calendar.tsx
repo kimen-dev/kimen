@@ -23,6 +23,7 @@ import type { ReactElement } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Control } from './control.js';
+import { disclosureActions } from './disclosure-actions.js';
 import { resolveKiCalendarEventProps } from './generated/ki-calendar-event.js';
 import type { KiCalendarEventProps } from './generated/ki-calendar-event.js';
 import { resolveKiCalendarProps } from './generated/ki-calendar.js';
@@ -31,7 +32,6 @@ import type {
   KiCalendarProps,
   KiCalendarRange,
 } from './generated/ki-calendar.js';
-import { KiButton } from './ki-button.js';
 import { KiCalendarEvent } from './ki-calendar-event.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -52,6 +52,13 @@ function declaredEvents(children: KiCalendarProps['children']) {
     return eventId ? [{ id: eventId, title: heading, start, end, calendar }] : [];
   });
 }
+
+const calendarAction = {
+  role: 'button',
+  variant: 'quaternary',
+  tone: 'neutral',
+  size: 'sm',
+} as const;
 
 interface DayProps {
   day: string;
@@ -126,18 +133,9 @@ function CalendarDay({
       )[calendarEventSeries(event.calendar)] ?? 'ki-calendar-series-1';
     return (
       <Control
+        {...calendarAction}
         key={event.id}
         label={label}
-        role="button"
-        variant="quaternary"
-        tone="neutral"
-        size="sm"
-        disabled={false}
-        loading={false}
-        loadingLabel=""
-        toggle={false}
-        selected={false}
-        state={{}}
         onActivate={() => {
           if (expanded) setExpanded(false);
           calendar.onKiEventActivate?.({ id: event.id });
@@ -203,19 +201,12 @@ function CalendarDay({
       {visible.map(renderEvent)}
       {moreCount > 0 && (
         <Control
+          {...calendarAction}
           label={more}
-          role="button"
-          variant="quaternary"
-          tone="neutral"
-          size="sm"
-          disabled={false}
-          loading={false}
-          loadingLabel=""
-          toggle={false}
-          selected={false}
           state={{ expanded }}
+          disclosure={disclosureActions(expanded, false, setExpanded)}
           onActivate={() => {
-            setExpanded(!expanded);
+            setExpanded((open) => !open);
           }}
         >
           {() => <Text style={{ ...text, flexShrink: 1 }}>{more}</Text>}
@@ -305,33 +296,30 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
         {title}
       </Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
-        <KiButton
-          size="sm"
-          variant="outline"
-          onClick={() => {
-            select(today);
-          }}
-        >
-          {calendar.todayLabel}
-        </KiButton>
-        <KiButton
-          size="sm"
-          variant="quaternary"
-          onClick={() => {
-            select(changeCalendarPeriod(anchor, mode, -1));
-          }}
-        >
-          {calendar.previousLabel}
-        </KiButton>
-        <KiButton
-          size="sm"
-          variant="quaternary"
-          onClick={() => {
-            select(changeCalendarPeriod(anchor, mode, 1));
-          }}
-        >
-          {calendar.nextLabel}
-        </KiButton>
+        {(
+          [
+            ['today', calendar.todayLabel, today, 'outline'],
+            [
+              'previous',
+              calendar.previousLabel,
+              changeCalendarPeriod(anchor, mode, -1),
+              'quaternary',
+            ],
+            ['next', calendar.nextLabel, changeCalendarPeriod(anchor, mode, 1), 'quaternary'],
+          ] as const
+        ).map(([key, label, day, variant]) => (
+          <Control
+            {...calendarAction}
+            key={key}
+            label={label}
+            variant={variant}
+            onActivate={() => {
+              select(day);
+            }}
+          >
+            {(ink) => <Text style={{ ...text, color: ink, flexShrink: 1 }}>{label}</Text>}
+          </Control>
+        ))}
       </View>
       <View
         role="group"
@@ -340,17 +328,10 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
       >
         {calendarViews.map((option) => (
           <Control
+            {...calendarAction}
             key={option}
-            role="button"
             label={viewLabels[option]}
-            variant="quaternary"
-            tone="neutral"
-            size="sm"
             state={{ selected: option === mode }}
-            disabled={false}
-            loading={false}
-            loadingLabel=""
-            toggle={false}
             selected={option === mode}
             onActivate={() => {
               setPeriod({ ...input, date: anchor, view: option });
