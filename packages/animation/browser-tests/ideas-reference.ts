@@ -264,13 +264,11 @@ function checkText(svg: SVGSVGElement, expected: Paint, actual: Paint, row: numb
   const originalSize = Number.parseFloat(expected.paint['font-size'] ?? '');
   expect(size, part).toBeGreaterThanOrEqual(originalSize * 0.65);
   expect(size, part).toBeLessThanOrEqual(originalSize * 1.3);
-  const capturedWords = (expected.spans ?? []).map(({ text }) => text.trim());
-  const currentWords = (actual.spans ?? []).map(({ text }) => text.trim());
-  // Locale segmentation leaves punctuation in the text node.
-  expect(
-    currentWords.map((word) => word.replace(/[.!?]$/u, '')),
-    part,
-  ).toEqual(capturedWords.map((word) => word.replace(/[.!?]$/u, '')));
+  const words = (record: Paint) =>
+    (record.spans ?? []).map(({ text }) => text.trim().replace(/[.!?]$/u, '')).filter(Boolean);
+  // A write cue can put trailing punctuation in its own painted span.
+  // The exact text and the paint of every span are checked independently.
+  expect(words(actual), part).toEqual(words(expected));
   for (const span of node.querySelectorAll('tspan'))
     expect(visibleOpacity(span, svg), part).toBeCloseTo(opacity(actual), 2);
 
