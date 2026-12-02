@@ -87,6 +87,10 @@
       "types": "./dist/types/react-native/src/ki-icon-button.d.ts",
       "import": "./dist/ki-icon-button.js"
     },
+    "./ki-image": {
+      "types": "./dist/types/react-native/src/ki-image.d.ts",
+      "import": "./dist/ki-image.js"
+    },
     "./ki-indicator": {
       "types": "./dist/types/react-native/src/ki-indicator.d.ts",
       "import": "./dist/ki-indicator.js"
@@ -247,6 +251,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-icon-button.d.ts",
       "import": "./dist/theme/onmars/ki-icon-button.js"
     },
+    "./theme/onmars/ki-image": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-image.d.ts",
+      "import": "./dist/theme/onmars/ki-image.js"
+    },
     "./theme/onmars/ki-indicator": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-indicator.d.ts",
       "import": "./dist/theme/onmars/ki-indicator.js"
@@ -398,6 +406,10 @@
     "./theme/material3/ki-icon-button": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-icon-button.d.ts",
       "import": "./dist/theme/material3/ki-icon-button.js"
+    },
+    "./theme/material3/ki-image": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-image.d.ts",
+      "import": "./dist/theme/material3/ki-image.js"
     },
     "./theme/material3/ki-indicator": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-indicator.d.ts",

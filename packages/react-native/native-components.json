@@ -1865,6 +1865,75 @@
       }
     }
   },
+  "ki-image": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:caption",
+          "part:fallback",
+          "part:figure",
+          "part:frame",
+          "part:image",
+          "part:invoker"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-image-caption-fg",
+          "css:--ki-image-caption-font-family",
+          "css:--ki-image-caption-font-size",
+          "css:--ki-image-caption-gap",
+          "css:--ki-image-caption-line-height",
+          "css:--ki-image-fallback-backdrop-filter",
+          "css:--ki-image-fallback-bg",
+          "css:--ki-image-fallback-bg-image",
+          "css:--ki-image-fallback-fg",
+          "css:--ki-image-fallback-icon-size",
+          "css:--ki-image-fallback-icon-stroke-width",
+          "css:--ki-image-radius",
+          "css:--ki-image-radius-md",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-motion-scale-pressed",
+          "css:--ki-surface-hover-overlay-inverse",
+          "css:--ki-surface-pressed-overlay-inverse",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native views consume generated theme values through the provider."
+      },
+      {
+        "members": ["prop:lightbox", "prop:lightboxItem"],
+        "reason": "Native enlargement is host-owned through onEnlarge. The browser gallery is excluded."
+      },
+      {
+        "members": ["prop:loading"],
+        "reason": "Native Image has no browser loading attribute. Schedule mounting through the host list or screen."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "279-react-native-display-content",
+        "heading": "ki-image",
+        "spec": "076-ki-image"
+      }
+    ],
+    "hostMembers": {
+      "onEnlarge": "The host opens and dismisses its viewer and restores accessibility focus. The callback receives the loaded safe source."
+    },
+    "memberGuidance": {
+      "prop:src": {
+        "text": "A safe source for Native Image. Resolve relative paths into absolute HTTP(S) URLs in the host when needed.",
+        "reason": "Native applications have no browser document base URL."
+      }
+    }
+  },
   "ki-indicator": {
     "status": "landed",
     "exclusions": [

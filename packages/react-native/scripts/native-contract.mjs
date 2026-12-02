@@ -358,6 +358,7 @@ function generateComponent(tag, definition, stencil, entry) {
       'false',
     ],
     accessibilityLabel: ['string', 'Accessible name for the control.'],
+    onEnlarge: ['(source: string) => void', 'Called once to enlarge the loaded image.'],
     lang: ['string', 'Explicit locale for formatting and editing.'],
   };
   const hostMembersUsed = Object.keys(entry.hostMembers ?? {});

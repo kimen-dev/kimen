@@ -37,6 +37,9 @@
       "#kimen-shared/ki-drawer-gesture": [
         "../../../elements/src/components/ki-drawer/ki-drawer.gesture.ts"
       ],
+      "#kimen-shared/ki-image-presentation": [
+        "../../../elements/src/components/ki-image/ki-image.presentation.ts"
+      ],
       "#kimen-shared/ki-indicator-position": [
         "../../../elements/src/components/ki-indicator/ki-indicator.position.ts"
       ],
@@ -147,6 +150,9 @@
       ],
       "@kimen/react-native/theme/onmars/ki-icon-button": [
         "./tokens/onmars/ki-icon-button.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-image": [
+        "./tokens/onmars/ki-image.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-indicator": [
         "./tokens/onmars/ki-indicator.ts"
@@ -261,6 +267,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-icon-button": [
         "./tokens/material3/ki-icon-button.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-image": [
+        "./tokens/material3/ki-image.ts"
       ],
       "@kimen/react-native/theme/material3/ki-indicator": [
         "./tokens/material3/ki-indicator.ts"
