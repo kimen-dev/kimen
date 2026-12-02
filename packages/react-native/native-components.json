@@ -1147,6 +1147,10 @@
       {
         "members": ["prop:name"],
         "reason": "Browser form serialization is outside this native field."
+      },
+      {
+        "members": ["prop:aiSuggestionText"],
+        "reason": "The browser discovers a directly slotted AI label by DOM tag. Native React affixes have no DOM provenance discovery. Supply the localized description with labelHint."
       }
     ],
     "guidance": {

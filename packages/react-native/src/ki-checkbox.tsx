@@ -3,7 +3,7 @@ import '#kimen-glyph/minus';
 import { getIcon } from '#kimen-shared/icon-registry';
 import { use, useState } from 'react';
 import type { ReactElement } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
 import { CheckboxOption } from './checkbox-option.js';
@@ -17,7 +17,8 @@ export type { KiCheckboxProps } from './generated/ki-checkbox.js';
 
 export function KiCheckbox(props: KiCheckboxProps): ReactElement {
   const options = resolveKiCheckboxProps(props);
-  const { tokens, direction, boldText, reducedMotion } = useComponentTheme('ki-checkbox');
+  const { tokens, direction, boldText, reducedMotion, typography } =
+    useComponentTheme('ki-checkbox');
   const group = use(CheckboxOption);
   const [mixedOverride, setMixedOverride] = useState(false);
   const [observed, setObserved] = useState(options.indeterminate);
@@ -47,6 +48,7 @@ export function KiCheckbox(props: KiCheckboxProps): ReactElement {
       : size === 'lg'
         ? tokens['ki-checkbox-lg-min-target']
         : tokens['ki-checkbox-min-target'];
+  const labelHint = fieldHint(options.labelHint);
   const state = mixed ? 'indeterminate' : checked ? 'checked' : 'unchecked';
 
   return (
@@ -54,7 +56,19 @@ export function KiCheckbox(props: KiCheckboxProps): ReactElement {
       <FieldChoice
         role="checkbox"
         label={options.accessibilityLabel}
-        hint={fieldHint(options.labelHint, error ?? options.helpText)}
+        hint={fieldHint(labelHint, error ?? options.helpText)}
+        labelDetailGap={tokens['ki-checkbox-label-hint-gap']}
+        labelDetail={
+          labelHint ? (
+            <Text
+              accessible={false}
+              importantForAccessibility="no"
+              style={{ ...typography['caption-1'], color: tokens['ki-checkbox-label-hint-fg'] }}
+            >
+              {labelHint}
+            </Text>
+          ) : undefined
+        }
         disabled={disabled}
         checked={mixed ? 'mixed' : checked}
         minTarget={minTarget}

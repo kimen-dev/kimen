@@ -14,13 +14,6 @@ import type { ReactNode } from "react";
  */
 export interface KiInputProps {
   /**
-   * Localized provenance description read alongside help or an error when
-   * the end slot contains an AI label. Use this to translate the description.
-   *
-   * @defaultValue 'Suggested by AI'
-   */
-  aiSuggestionText?: string;
-  /**
    * Field appearance. `default` uses the current theme, `outlined` draws a
    * full border, and `filled` uses a tinted surface with a theme-defined
    * shape. Material 3 draws a bottom indicator. The label stays above.
@@ -187,7 +180,6 @@ export interface KiInputProps {
 }
 
 const KiInputDefaults = {
-  aiSuggestionText: "Suggested by AI",
   appearance: "default",
   disabled: false,
   labelHidden: false,
@@ -202,7 +194,6 @@ const KiInputDefaults = {
 export function resolveKiInputProps(props: KiInputProps): KiInputProps & Required<Pick<KiInputProps, keyof typeof KiInputDefaults>> & { provided: { value: boolean } } & { requiredInstruction: string | undefined } {
   return {
     ...props,
-    aiSuggestionText: props.aiSuggestionText === undefined ? KiInputDefaults.aiSuggestionText : props.aiSuggestionText,
     appearance: props.appearance === undefined ? KiInputDefaults.appearance : props.appearance,
     disabled: props.disabled === undefined ? KiInputDefaults.disabled : props.disabled,
     labelHidden: props.labelHidden === undefined ? KiInputDefaults.labelHidden : props.labelHidden,

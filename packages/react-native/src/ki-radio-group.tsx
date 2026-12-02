@@ -1,7 +1,7 @@
 import { rovingFocusIndex } from '#kimen-shared/roving-focus';
 import { Children, isValidElement } from 'react';
 import type { ReactElement } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { fieldHint, FieldGroupLabel, FieldMessage, fieldName, useFieldError } from './field-ui.js';
 import { resolveKiRadioGroupProps } from './generated/ki-radio-group.js';
@@ -16,7 +16,7 @@ export type { KiRadioGroupProps } from './generated/ki-radio-group.js';
 
 export function KiRadioGroup(props: KiRadioGroupProps): ReactElement {
   const options = resolveKiRadioGroupProps(props);
-  const { tokens, direction, boldText } = useComponentTheme('ki-radio-group');
+  const { tokens, direction, boldText, typography } = useComponentTheme('ki-radio-group');
   const custom = useFieldError(options.customError);
   const roster = Children.toArray(options.children).flatMap((child) =>
     isValidElement<KiRadioProps>(child) && child.type === KiRadio
@@ -30,6 +30,7 @@ export function KiRadioGroup(props: KiRadioGroupProps): ReactElement {
           isFocusable: ({ option }) => option.value === options.value,
         });
   const error = options.disabled ? undefined : custom.error;
+  const labelHint = fieldHint(options.labelHint);
 
   return (
     <View style={{ direction, gap: tokens['ki-radio-group-gap'] }}>
@@ -39,8 +40,20 @@ export function KiRadioGroup(props: KiRadioGroupProps): ReactElement {
         accessibilityLabel={fieldName(options.label, options.requiredInstruction)}
         hidden={options.labelHidden}
         disabled={options.disabled}
+        labelDetailGap={tokens['ki-radio-group-label-hint-gap']}
+        labelDetail={
+          labelHint ? (
+            <Text
+              accessible={false}
+              importantForAccessibility="no"
+              style={{ ...typography['caption-1'], color: tokens['ki-radio-group-label-hint-fg'] }}
+            >
+              {labelHint}
+            </Text>
+          ) : undefined
+        }
         hint={fieldHint(
-          options.requiredInstruction ? undefined : options.labelHint,
+          options.requiredInstruction ? undefined : labelHint,
           error ?? options.helpText,
         )}
         style={{

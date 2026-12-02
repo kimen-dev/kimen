@@ -67,6 +67,8 @@ export function FieldGroupLabel({
   hidden,
   disabled,
   hint,
+  labelDetail,
+  labelDetailGap,
   style,
 }: {
   readonly accessibilityLabel?: string;
@@ -75,6 +77,8 @@ export function FieldGroupLabel({
   readonly hidden: boolean;
   readonly disabled: boolean;
   readonly hint?: string | undefined;
+  readonly labelDetail?: ReactElement | undefined;
+  readonly labelDetailGap?: number;
   readonly style?: TextStyle;
 }): ReactElement {
   // On Android, accessible also makes a View hardware-focusable. Keep the
@@ -88,12 +92,18 @@ export function FieldGroupLabel({
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={hint}
       focusable={false}
+      style={
+        !hidden && labelDetail
+          ? { flexDirection: 'row', flexWrap: 'wrap', gap: labelDetailGap }
+          : undefined
+      }
     >
       {!hidden && (
         <Text accessible={false} importantForAccessibility="no" style={style}>
           {label}
         </Text>
       )}
+      {!hidden && labelDetail}
     </View>
   );
 }

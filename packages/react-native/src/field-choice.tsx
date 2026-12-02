@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import type { TextStyle } from 'react-native';
 
 import { useComponentTheme } from './theme-context.js';
@@ -14,6 +14,8 @@ interface ChoiceProps {
   readonly minTarget: number;
   readonly gap: number;
   readonly labelStyle: TextStyle;
+  readonly labelDetail?: ReactElement | undefined;
+  readonly labelDetailGap?: number;
   readonly children: ReactNode;
   readonly onActivate?: (() => void) | undefined;
   readonly indicator: (pressed: boolean, focused: boolean) => ReactNode;
@@ -28,6 +30,8 @@ export function FieldChoice({
   minTarget,
   gap,
   labelStyle,
+  labelDetail,
+  labelDetailGap,
   children,
   onActivate,
   indicator,
@@ -35,6 +39,10 @@ export function FieldChoice({
   const { tokens, direction } = useComponentTheme();
   const [focused, setFocused] = useState(false);
   const target = Math.max(tokens['ki-control-size-touch'], minTarget);
+  const labelText =
+    children != null && children !== '' && children !== false ? (
+      <Text style={labelStyle}>{children}</Text>
+    ) : null;
 
   function activate(): void {
     if (!disabled) onActivate?.();
@@ -72,8 +80,15 @@ export function FieldChoice({
       {({ pressed }) => (
         <>
           {indicator(pressed && !disabled, focused && !disabled)}
-          {children != null && children !== '' && children !== false && (
-            <Text style={labelStyle}>{children}</Text>
+          {labelDetail ? (
+            <View
+              style={{ flexDirection: 'row', flexWrap: 'wrap', gap: labelDetailGap, flexShrink: 1 }}
+            >
+              {labelText}
+              {labelDetail}
+            </View>
+          ) : (
+            labelText
           )}
         </>
       )}
