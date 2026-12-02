@@ -1,6 +1,10 @@
 import '../../../icons/x.js';
 import { Component, Element, Event, h, Method, Prop, State, Watch } from '@stencil/core';
-import { focusThroughShadow, shadowFocusTarget } from '../../utils/shadow-focus';
+import {
+  activeElementThroughShadow,
+  focusThroughShadow,
+  shadowFocusTarget,
+} from '../../utils/shadow-focus';
 import { isOutsideRect } from '../ki-dialog/ki-dialog.backdrop';
 import { isNativePlayer, resolveSlotFocusableTargets } from '../ki-dialog/ki-dialog.focus';
 import { isDownwardSwipe } from './ki-drawer.gesture';
@@ -81,6 +85,8 @@ export class KiDrawer {
   private content: HTMLElement | undefined;
   private bodyObserver?: ResizeObserver;
   private focusFrame: number | undefined;
+  private loaded = false;
+  private focusOnOpen = false;
   private internalOpenWrite = false;
   private requestingClose = false;
   private backdropArmed = false;
@@ -91,11 +97,12 @@ export class KiDrawer {
   }
 
   componentDidLoad(): void {
-    this.syncDialog(false);
+    this.loaded = true;
+    this.syncDialog();
   }
 
   connectedCallback(): void {
-    this.syncDialog(false);
+    this.syncDialog();
   }
 
   disconnectedCallback(): void {
@@ -114,6 +121,7 @@ export class KiDrawer {
       this.requestClose('method');
       return;
     }
+    this.focusOnOpen = open && (this.focusOnOpen || this.loaded);
     this.syncDialog();
   }
 
@@ -125,6 +133,7 @@ export class KiDrawer {
   /** Opens the sheet. A focused invoker receives focus again after modal dismissal. */
   @Method()
   show(): Promise<void> {
+    this.focusOnOpen = true;
     this.writeOpen(true);
     this.syncDialog();
     return Promise.resolve();
@@ -152,11 +161,12 @@ export class KiDrawer {
     this.requestingClose = false;
     if (request.defaultPrevented) return;
 
+    this.focusOnOpen = false;
     this.writeOpen(false);
     this.syncDialog();
   }
 
-  private syncDialog(moveFocus = true): void {
+  private syncDialog(): void {
     const dialog = this.dialog;
     if (!dialog || !this.host.isConnected) return;
 
@@ -166,16 +176,21 @@ export class KiDrawer {
       return;
     }
 
-    if (dialog.open && dialog.matches(':modal') === this.modal) return;
-    if (dialog.open) {
-      this.releaseOpenEffects();
-      dialog.close();
+    const needsOpening = !dialog.open || dialog.matches(':modal') !== this.modal;
+    if (needsOpening) {
+      if (dialog.open) {
+        this.releaseOpenEffects();
+        dialog.close();
+      }
+      if (this.modal) dialog.showModal();
+      else if (this.focusOnOpen) dialog.show();
+      else dialog.open = true;
+      this.observeBody();
     }
-    if (this.modal) dialog.showModal();
-    else if (moveFocus) dialog.show();
-    else dialog.open = true;
-    this.observeBody();
-    if (this.modal || moveFocus) this.focusEntry();
+    if (this.focusOnOpen || (needsOpening && this.modal)) {
+      this.focusOnOpen = false;
+      this.focusEntry();
+    }
   }
 
   private releaseOpenEffects(): void {
@@ -306,16 +321,20 @@ export class KiDrawer {
     const target = choose();
     focusThroughShadow(target);
 
-    // Slotted controls can hydrate just after the sheet opens. Retry briefly
-    // while the built-in button still holds the focus we placed there.
-    if (target !== closeButton || this.host.childElementCount === 0) return;
+    // Slot assignment and the native dialog's entry focus can settle a frame
+    // later. Retry while the focus destination is still under our control.
+    const active = () => activeElementThroughShadow(this.host.ownerDocument);
+    if (target !== closeButton && active() === (shadowFocusTarget(target) ?? target)) return;
+    if (this.host.childElementCount === 0) return;
+    const startingFocus = active();
     let remaining = 10;
     const retry = (): void => {
       this.focusFrame = undefined;
-      if (this.host.shadowRoot?.activeElement !== this.closeButton) return;
+      if (active() !== startingFocus || !this.dialog?.open) return;
       const ready = choose();
-      if (ready !== target) focusThroughShadow(ready);
-      else if (--remaining > 0) this.focusFrame = requestAnimationFrame(retry);
+      if (ready !== closeButton) focusThroughShadow(ready);
+      if (active() === startingFocus && --remaining > 0)
+        this.focusFrame = requestAnimationFrame(retry);
     };
     this.focusFrame = requestAnimationFrame(retry);
   }

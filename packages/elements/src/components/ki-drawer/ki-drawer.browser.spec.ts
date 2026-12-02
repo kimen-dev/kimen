@@ -4,6 +4,7 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer, settleEntryMotion } from '../../../browser-tests/axe';
+import { expectFocused } from '../../../browser-tests/release-focus';
 import { defineCustomElement } from '../../../dist/components/ki-drawer.js';
 import { defineCustomElement as defineInput } from '../../../dist/components/ki-input.js';
 
@@ -492,5 +493,24 @@ it('S19: an initially open non-modal drawer preserves the focused page control',
   await drawer?.close();
   await expect.element(dialog).not.toBeInTheDocument();
   await drawer?.show();
-  await expect.element(dialog.getByRole('textbox', { name: 'Name' })).toHaveFocus();
+  await expectFocused(dialog.getByRole('textbox', { name: 'Name' }));
+});
+
+it('S19: calling show on a passively open non-modal drawer requests focus', async () => {
+  const drawer = mount({ modal: 'false', open: '' }, '<input aria-label="Name">');
+  await expect.element(dialog()).toBeVisible();
+  await drawer.show();
+  await expectFocused(dialog().getByRole('textbox', { name: 'Name' }));
+});
+
+it('S20: a non-modal drawer set to open while detached focuses its field on reconnection', async () => {
+  const drawer = mount({ modal: 'false' }, '<input aria-label="Name">');
+  const before = document.createElement('input');
+  fixture.prepend(before);
+  await expect.poll(() => Boolean(drawer.shadowRoot?.querySelector('dialog'))).toBe(true);
+  before.focus();
+  drawer.remove();
+  drawer.open = true;
+  fixture.append(drawer);
+  await expectFocused(dialog().getByRole('textbox', { name: 'Name' }));
 });

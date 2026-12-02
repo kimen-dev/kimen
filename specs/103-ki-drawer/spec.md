@@ -12,7 +12,7 @@ need continued interaction can open a non-modal drawer.
 | --- | --- | --- |
 | Core behavior | S1, S2, S3, S4, S5, S6, S14, S15, S16, S17, S18 | |
 | Keyboard path | S7, S8 | |
-| Assistive-tech outcome | S9, S19 | |
+| Assistive-tech outcome | S9, S19, S20 | |
 | Form participation | | N/A. the drawer contributes no form value or validity. Slotted controls retain their own form behavior. |
 | Theming | S10, S11, S12, S13 | |
 
@@ -207,4 +207,10 @@ Feature: Drawer
     When the non-modal Filters drawer renders already open
     Then the Filters drawer is visible
     And focus stays on the page search field
+
+  # S20
+  Scenario: A detached drawer opens with entry focus when reattached
+    Given the loaded non-modal Filters drawer is closed and detached
+    When the application reattaches it after requesting it open
+    Then focus reaches the first available field in Filters
 ```

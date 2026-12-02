@@ -152,3 +152,9 @@ Feature: Drawer
     When the non-modal Filters drawer renders already open
     Then the Filters drawer is visible
     And focus stays on the page search field
+
+  # S20
+  Scenario: A detached drawer opens with entry focus when reattached
+    Given the loaded non-modal Filters drawer is closed and detached
+    When the application reattaches it after requesting it open
+    Then focus reaches the first available field in Filters
