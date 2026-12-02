@@ -196,6 +196,9 @@
       "@kimen/react-native/theme/onmars/ki-textarea": [
         "./tokens/onmars/ki-textarea.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-confirmation": [
+        "./tokens/onmars/ki-confirmation.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-menu": [
         "./tokens/onmars/ki-menu.ts"
       ],
@@ -297,6 +300,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-textarea": [
         "./tokens/material3/ki-textarea.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-confirmation": [
+        "./tokens/material3/ki-confirmation.ts"
       ],
       "@kimen/react-native/theme/material3/ki-menu": [
         "./tokens/material3/ki-menu.ts"

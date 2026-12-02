@@ -3100,6 +3100,108 @@
       "reason": "React Native has no portable required trait. Announce the same localized labelHint as the web contract. Use its English example if the host omits the hint."
     }
   },
+  "ki-confirmation": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:decisions",
+          "part:group",
+          "part:heading",
+          "part:remember",
+          "part:summary"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-checkbox-border-width",
+          "css:--ki-checkbox-checked-disabled-bg",
+          "css:--ki-checkbox-checked-disabled-border",
+          "css:--ki-checkbox-checked-disabled-fg",
+          "css:--ki-checkbox-checked-hover-bg",
+          "css:--ki-checkbox-checked-rest-bg",
+          "css:--ki-checkbox-checked-rest-border",
+          "css:--ki-checkbox-checked-rest-fg",
+          "css:--ki-checkbox-control-size",
+          "css:--ki-checkbox-focus-ring-color",
+          "css:--ki-checkbox-focus-ring-offset",
+          "css:--ki-checkbox-focus-ring-shadow",
+          "css:--ki-checkbox-focus-ring-width",
+          "css:--ki-checkbox-gap",
+          "css:--ki-checkbox-label-font-size",
+          "css:--ki-checkbox-label-font-weight",
+          "css:--ki-checkbox-label-line-height",
+          "css:--ki-checkbox-min-target",
+          "css:--ki-checkbox-radius",
+          "css:--ki-checkbox-unchecked-disabled-bg",
+          "css:--ki-checkbox-unchecked-disabled-border",
+          "css:--ki-checkbox-unchecked-disabled-fg",
+          "css:--ki-checkbox-unchecked-hover-bg",
+          "css:--ki-checkbox-unchecked-hover-border",
+          "css:--ki-checkbox-unchecked-rest-bg",
+          "css:--ki-checkbox-unchecked-rest-border",
+          "css:--ki-confirmation-backdrop-filter",
+          "css:--ki-confirmation-bg",
+          "css:--ki-confirmation-bg-image",
+          "css:--ki-confirmation-border",
+          "css:--ki-confirmation-border-width",
+          "css:--ki-confirmation-fg",
+          "css:--ki-confirmation-gap",
+          "css:--ki-confirmation-heading-font-family",
+          "css:--ki-confirmation-heading-gap",
+          "css:--ki-confirmation-inline-gap",
+          "css:--ki-confirmation-padding",
+          "css:--ki-confirmation-radius",
+          "css:--ki-confirmation-supporting-fg",
+          "css:--ki-corner-inline",
+          "css:--ki-density-space-scale",
+          "css:--ki-density-target-min",
+          "css:--ki-effect-component-primary-default-shadow",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-layout-spacing-xs",
+          "css:--ki-markdown-inline-code-backdrop-filter",
+          "css:--ki-markdown-inline-code-bg",
+          "css:--ki-markdown-inline-code-bg-image",
+          "css:--ki-spacing-action-hairline",
+          "css:--ki-surface-primary-med-em",
+          "css:--ki-surface-special-dark-s0-light-s2",
+          "css:--ki-surface-special-light-s0-dark-s4",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-family-mono",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-line-height-para",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-body-2",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-visually-hidden-size"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      },
+      {
+        "members": ["method:focusPrompt"],
+        "reason": "Present the request when input is needed. The native modal owns entry focus."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "283-react-native-overlay-composites",
+        "heading": "ki-confirmation",
+        "spec": "098-ki-confirmation"
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "Present a decision in a native dialog. Mount the request when the decision is needed.",
+        "reason": "Describe native presentation and platform interaction."
+      }
+    },
+    "hostMembers": {
+      "closeLabel": "Names the close control. Closing the presentation reports no decision. Replace the request or remount it to present it again."
+    }
+  },
   "ki-menu": {
     "status": "landed",
     "exclusions": [

@@ -43,6 +43,10 @@
       "types": "./dist/types/react-native/src/ki-checkbox-group.d.ts",
       "import": "./dist/ki-checkbox-group.js"
     },
+    "./ki-confirmation": {
+      "types": "./dist/types/react-native/src/ki-confirmation.d.ts",
+      "import": "./dist/ki-confirmation.js"
+    },
     "./ki-counter": {
       "types": "./dist/types/react-native/src/ki-counter.d.ts",
       "import": "./dist/ki-counter.js"
@@ -279,6 +283,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-textarea.d.ts",
       "import": "./dist/theme/onmars/ki-textarea.js"
     },
+    "./theme/onmars/ki-confirmation": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-confirmation.d.ts",
+      "import": "./dist/theme/onmars/ki-confirmation.js"
+    },
     "./theme/onmars/ki-menu": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-menu.d.ts",
       "import": "./dist/theme/onmars/ki-menu.js"
@@ -414,6 +422,10 @@
     "./theme/material3/ki-textarea": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-textarea.d.ts",
       "import": "./dist/theme/material3/ki-textarea.js"
+    },
+    "./theme/material3/ki-confirmation": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-confirmation.d.ts",
+      "import": "./dist/theme/material3/ki-confirmation.js"
     },
     "./theme/material3/ki-menu": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-menu.d.ts",
