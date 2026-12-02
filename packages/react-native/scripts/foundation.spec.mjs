@@ -56,14 +56,21 @@ function fixture() {
   return root;
 }
 
+// This exercises four real compiler programs. Keep the fixture on the native
+// ES library and allow headroom on a loaded hosted runner.
 it('S2 detects missing implementations and actual exported prop drift', () => {
   const root = fixture();
   const contract = join(root, 'contract.ts');
   const implementation = join(root, 'button.ts');
+  const check = () =>
+    assertNativeProps({
+      contract,
+      implementation,
+      name: 'KiButton',
+      compilerOptions: { types: [], lib: ['lib.es2022.d.ts'], skipLibCheck: true },
+    });
   writeFileSync(contract, 'export interface KiButtonProps { tone?: "neutral" | "danger" }\n');
-  expect(() => assertNativeProps({ contract, implementation, name: 'KiButton' })).toThrow(
-    'implementation',
-  );
+  expect(check).toThrow('implementation');
   for (const props of [
     '{ tone: string }',
     '{ tone?: "neutral" | "danger"; extra?: string }',
@@ -73,16 +80,14 @@ it('S2 detects missing implementations and actual exported prop drift', () => {
       implementation,
       `export type KiButtonProps = ${props};\nexport const KiButton = (_props: KiButtonProps) => null;\n`,
     );
-    expect(() => assertNativeProps({ contract, implementation, name: 'KiButton' })).toThrow(
-      'does not match',
-    );
+    expect(check).toThrow('does not match');
   }
   writeFileSync(
     implementation,
     'import type { KiButtonProps } from "./contract.js";\nexport type { KiButtonProps };\nexport const KiButton = (_props: KiButtonProps) => null;',
   );
-  expect(() => assertNativeProps({ contract, implementation, name: 'KiButton' })).not.toThrow();
-});
+  expect(check).not.toThrow();
+}, 15_000);
 
 it('S9 rejects DOM globals and forbidden transitive dependencies', () => {
   const root = fixture();

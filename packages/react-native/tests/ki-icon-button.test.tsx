@@ -158,12 +158,14 @@ it('S29 S30 uses active paint and shadow and disabled tone paint', async () => {
       tokens,
     },
   );
+  await fireEvent(button(), 'focus');
   await fireEvent(button(), 'pressIn');
   expect(painted()).toMatchObject({
     backgroundColor: '#123456',
     borderColor: '#556677',
     boxShadow: [expect.objectContaining({ offsetX: 2, offsetY: 3 })],
   });
+  expect(painted().outlineWidth).toBeGreaterThan(0);
   expect(hosts('RNSVGGroup').some((node) => paint(node.props.stroke) === paint('#fedcba'))).toBe(
     true,
   );
