@@ -19,6 +19,24 @@ function localSpecs() {
   }
 }
 
+function originSpecs() {
+  const options = { encoding: 'utf8', env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } };
+  const refs = spawnSync(
+    'git',
+    ['for-each-ref', '--format=%(objectname)', 'refs/remotes/origin/'],
+    options,
+  );
+  const commits = new Set(
+    (refs.stdout ?? '').split('\n').filter((oid) => /^[0-9a-f]{40,64}$/u.test(oid)),
+  );
+  const claims = [];
+  for (const oid of commits) {
+    const tree = spawnSync('git', ['ls-tree', '-dz', '--name-only', `${oid}:specs`], options);
+    if (tree.status === 0) claims.push(...tree.stdout.split('\0'));
+  }
+  return claims;
+}
+
 function gh(endpoint, query) {
   return spawnSync('gh', ['api', '--paginate', endpoint, '--jq', query], {
     encoding: 'utf8',
@@ -28,31 +46,23 @@ function gh(endpoint, query) {
 
 function pullRequestClaims() {
   const pulls = gh('repos/{owner}/{repo}/pulls?state=open&per_page=100', '.[].number');
-  if (pulls.status !== 0) {
-    console.error(
-      '[specify] Warning: Could not check open pull requests. Using local spec directories.',
-    );
-    return [];
-  }
-
+  const ids = new Set((pulls.stdout ?? '').split('\n').filter((line) => /^\d+$/u.test(line)));
   const claims = [];
-  let incomplete = false;
-  for (const id of pulls.stdout.split('\n').filter((line) => /^\d+$/u.test(line))) {
+  let incomplete = pulls.status !== 0;
+  for (const id of ids) {
     const files = gh(
       `repos/{owner}/{repo}/pulls/${id}/files?per_page=100`,
       '.[] | select(.status != "removed") | .filename',
     );
     if (files.status !== 0) incomplete = true;
-    else {
-      for (const path of files.stdout.split('\n')) {
-        const directory = /^specs\/([^/]+)\//u.exec(path)?.[1];
-        if (directory) claims.push(directory);
-      }
+    for (const path of (files.stdout ?? '').split('\n')) {
+      const directory = /^specs\/([^/]+)\//u.exec(path)?.[1];
+      if (directory) claims.push(directory);
     }
   }
   if (incomplete) {
     console.error(
-      '[specify] Warning: Could not read every open pull request. Using the claims found.',
+      '[specify] Warning: Could not finish scanning open pull requests. Using local spec directories, origin refs and any PR claims found.',
     );
   }
   return claims;
@@ -82,7 +92,10 @@ function selectFeature() {
     (feature_numbering ?? branch_numbering) === 'timestamp'
       ? new Date().toISOString().slice(0, 19).replaceAll(/[-:]/gu, '').replaceAll('T', '-')
       : String(
-          Math.max(0, ...localSpecs().map(specNumber), ...pullRequestClaims().map(specNumber)) + 1,
+          [...localSpecs(), ...originSpecs(), ...pullRequestClaims()].reduce(
+            (highest, name) => Math.max(highest, specNumber(name)),
+            0,
+          ) + 1,
         ).padStart(3, '0');
   return { SPECIFY_FEATURE_DIRECTORY: `specs/${number}-${slug}`, FEATURE_NUM: number };
 }

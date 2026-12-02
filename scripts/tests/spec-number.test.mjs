@@ -54,18 +54,46 @@ async function fixture(t) {
     `#!/usr/bin/env bash
 if [[ "$SPEC_LOOKUP" == offline ]]; then exit 1; fi
 case "$*" in
-  *'pulls?state=open&per_page=100'*) printf '739\n741\n' ;;
+  *'pulls?state=open&per_page=100'*)
+    if [[ "$SPEC_LOOKUP" == local-refs ]]; then exit 0; fi
+    printf '741\n'
+    if [[ "$SPEC_LOOKUP" == partial-list ]]; then exit 1; fi
+    printf '739\n' ;;
   *'pulls/739/files?per_page=100'*) printf 'specs/278-theme/spec.md\nspecs/20261202-200000-draft/spec.md\n' ;;
   *'pulls/741/files?per_page=100'*)
-    if [[ "$SPEC_LOOKUP" == partial ]]; then exit 1; fi
-    printf 'specs/278-display/spec.md\nspecs/280-another/feature.feature\ndocs/specs/999-unrelated/spec.md\n' ;;
+    printf 'specs/278-display/spec.md\nspecs/280-another/feature.feature\ndocs/specs/999-unrelated/spec.md\n'
+    if [[ "$SPEC_LOOKUP" == partial ]]; then exit 1; fi ;;
   *) exit 2 ;;
 esac
 `,
     { mode: 0o755 },
   );
-  return async (lookup, overrides = {}) =>
-    spawnSync(process.execPath, [await specifyHook(), 'new-tool'], {
+  const git = (args, input) => {
+    const result = spawnSync('git', args, { cwd, encoding: 'utf8', input });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+  const addOriginClaim = () => {
+    git(['init', '-q']);
+    const blob = git(['hash-object', '-w', '--stdin'], 'feature');
+    const spec = git(['mktree'], `100644 blob ${blob}\tspec.md\n`);
+    const specs = git(['mktree'], `040000 tree ${spec}\t282-remote-only\n`);
+    const tree = git(['mktree'], `040000 tree ${specs}\tspecs\n`);
+    const commit = git([
+      '-c',
+      'user.name=Fixture',
+      '-c',
+      'user.email=fixture@example.test',
+      'commit-tree',
+      tree,
+      '-m',
+      'spec claim',
+    ]);
+    git(['update-ref', 'refs/remotes/origin/feature-without-pr', commit]);
+  };
+  return async (lookup, overrides = {}) => {
+    if (lookup === 'local-refs') addOriginClaim();
+    return spawnSync(process.execPath, [await specifyHook(), 'new-tool'], {
       cwd,
       encoding: 'utf8',
       env: {
@@ -77,6 +105,7 @@ esac
         ...overrides,
       },
     });
+  };
 }
 
 test('automatic numbering accounts for spec directories in open pull requests', async (t) => {
@@ -99,8 +128,23 @@ test('a failed pull request lookup preserves numbers found in other pull request
   const generate = await fixture(t);
   const result = await generate('partial');
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(JSON.parse(result.stdout).FEATURE_NUM, '279');
+  assert.equal(JSON.parse(result.stdout).FEATURE_NUM, '281');
   assert.match(result.stderr, /warning:.*open pull request/iu);
+});
+
+test('a failed pull request listing preserves IDs emitted by earlier pages', async (t) => {
+  const generate = await fixture(t);
+  const result = await generate('partial-list');
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).FEATURE_NUM, '281');
+  assert.match(result.stderr, /warning:.*open pull request/iu);
+});
+
+test('a local origin ref reserves the spec even without an open pull request', async (t) => {
+  const generate = await fixture(t);
+  const result = await generate('local-refs');
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).FEATURE_NUM, '283');
 });
 
 test('an explicit feature directory bypasses pull request lookup', async (t) => {
