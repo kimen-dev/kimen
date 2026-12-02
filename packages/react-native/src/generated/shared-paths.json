@@ -52,6 +52,9 @@
       "#kimen-shared/ki-progress-math": [
         "../../../elements/src/components/ki-progress/ki-progress.math.ts"
       ],
+      "#kimen-shared/ki-segmented-control-selection": [
+        "../../../elements/src/components/ki-segmented-control/ki-segmented-control.selection.ts"
+      ],
       "#kimen-shared/ki-toast-glyphs": [
         "../../../elements/src/components/ki-toast/ki-toast.glyphs.ts"
       ],
@@ -187,6 +190,12 @@
       "@kimen/react-native/theme/onmars/ki-chip-group": [
         "./tokens/onmars/ki-chip-group.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-segment": [
+        "./tokens/onmars/ki-segment.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-segmented-control": [
+        "./tokens/onmars/ki-segmented-control.ts"
+      ],
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
       ],
@@ -285,6 +294,12 @@
       ],
       "@kimen/react-native/theme/material3/ki-chip-group": [
         "./tokens/material3/ki-chip-group.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-segment": [
+        "./tokens/material3/ki-segment.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-segmented-control": [
+        "./tokens/material3/ki-segmented-control.ts"
       ]
     }
   }

@@ -3240,5 +3240,91 @@
         "reason": "Native reorder actions replace HTML drag and drop."
       }
     }
+  },
+  "ki-segment": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:button"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-control-offset",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-width",
+          "css:--ki-segment-font-size",
+          "css:--ki-segment-font-weight",
+          "css:--ki-segment-gap",
+          "css:--ki-segment-icon-size",
+          "css:--ki-segment-line-height",
+          "css:--ki-segment-padding-inline",
+          "css:--ki-segmented-control-track-size-md",
+          "css:--ki-segmented-item-backdrop-filter",
+          "css:--ki-segmented-item-bg",
+          "css:--ki-segmented-item-bg-image",
+          "css:--ki-segmented-item-disabled-fg",
+          "css:--ki-segmented-item-fg",
+          "css:--ki-segmented-item-hover-fg",
+          "css:--ki-segmented-item-radius",
+          "css:--ki-segmented-selected-backdrop-filter",
+          "css:--ki-segmented-selected-bg",
+          "css:--ki-segmented-selected-bg-image",
+          "css:--ki-segmented-selected-border-color",
+          "css:--ki-segmented-selected-border-width",
+          "css:--ki-segmented-selected-fg",
+          "css:--ki-segmented-selected-shadow",
+          "css:--ki-segmented-track-padding",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-segment",
+        "spec": "082-ki-segmented-control"
+      }
+    ]
+  },
+  "ki-segmented-control": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:track"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-space-scale",
+          "css:--ki-segment-font-size-xs",
+          "css:--ki-segment-line-height-xs",
+          "css:--ki-segment-padding-inline-xs",
+          "css:--ki-segmented-control-track-size-md",
+          "css:--ki-segmented-control-track-size-sm",
+          "css:--ki-segmented-control-track-size-xs",
+          "css:--ki-segmented-radius",
+          "css:--ki-segmented-track-backdrop-filter",
+          "css:--ki-segmented-track-bg",
+          "css:--ki-segmented-track-bg-image",
+          "css:--ki-segmented-track-gap",
+          "css:--ki-segmented-track-padding",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-segmented-control",
+        "spec": "082-ki-segmented-control"
+      }
+    ],
+    "trackOmissions": {
+      "value": "Omission lets activation update local selection while an explicit value is host-owned."
+    }
   }
 }

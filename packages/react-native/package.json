@@ -111,6 +111,14 @@
       "types": "./dist/types/react-native/src/ki-radio-group.d.ts",
       "import": "./dist/ki-radio-group.js"
     },
+    "./ki-segment": {
+      "types": "./dist/types/react-native/src/ki-segment.d.ts",
+      "import": "./dist/ki-segment.js"
+    },
+    "./ki-segmented-control": {
+      "types": "./dist/types/react-native/src/ki-segmented-control.d.ts",
+      "import": "./dist/ki-segmented-control.js"
+    },
     "./ki-skeleton": {
       "types": "./dist/types/react-native/src/ki-skeleton.d.ts",
       "import": "./dist/ki-skeleton.js"
@@ -283,6 +291,14 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-chip-group.d.ts",
       "import": "./dist/theme/onmars/ki-chip-group.js"
     },
+    "./theme/onmars/ki-segment": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-segment.d.ts",
+      "import": "./dist/theme/onmars/ki-segment.js"
+    },
+    "./theme/onmars/ki-segmented-control": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-segmented-control.d.ts",
+      "import": "./dist/theme/onmars/ki-segmented-control.js"
+    },
     "./theme/material3": {
       "types": "./dist/types/react-native/src/generated/tokens/material3.d.ts",
       "import": "./dist/theme/material3.js"
@@ -414,6 +430,14 @@
     "./theme/material3/ki-chip-group": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-chip-group.d.ts",
       "import": "./dist/theme/material3/ki-chip-group.js"
+    },
+    "./theme/material3/ki-segment": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-segment.d.ts",
+      "import": "./dist/theme/material3/ki-segment.js"
+    },
+    "./theme/material3/ki-segmented-control": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-segmented-control.d.ts",
+      "import": "./dist/theme/material3/ki-segmented-control.js"
     }
   },
   "sideEffects": [
