@@ -1,6 +1,8 @@
 {
   "checkbox-group-constraints": "packages/elements/src/components/ki-checkbox-group/ki-checkbox-group.constraints.ts",
+  "field-count": "packages/elements/src/utils/field-count.ts",
   "icon-registry": "packages/elements/src/utils/icon-registry.mjs",
   "roving-focus": "packages/elements/src/utils/roving-focus.ts",
+  "textarea-rows": "packages/elements/src/components/ki-textarea/ki-textarea.form.ts",
   "url-scheme": "packages/elements/src/utils/url-scheme.ts"
 }

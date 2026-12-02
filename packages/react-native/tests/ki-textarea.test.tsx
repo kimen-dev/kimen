@@ -1,0 +1,116 @@
+// @native:ki-textarea
+// @spec:004-ki-textarea
+
+import { expect, it, jest } from '@jest/globals';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { useState } from 'react';
+import { I18nManager } from 'react-native';
+
+import { KiTextarea } from '@kimen/react-native/ki-textarea';
+import { tokens } from '@kimen/react-native/theme/onmars/ki-textarea';
+import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
+import { tokens as materialTokens } from '@kimen/react-native/theme/material3/ki-textarea';
+import { fields, renderFields } from './fields-support.js';
+import { first, hosts, state, styles } from './support.js';
+
+const editor = () => screen.getByLabelText('Instructions');
+
+it('S1 S2 S8 S9 S19 S20 preserves line breaks and reports commit timing', async () => {
+  const edit = jest.fn();
+  const change = jest.fn();
+  function Example() {
+    const [value, setValue] = useState('');
+    return (
+      <KiTextarea
+        label="Instructions"
+        value={value}
+        placeholder="Details"
+        onInput={edit}
+        onChange={(detail) => {
+          setValue(detail.value);
+          change(detail);
+        }}
+      />
+    );
+  }
+  await renderFields(<Example />, [tokens]);
+  expect(editor()).toHaveProp('multiline', true);
+  expect(editor()).toHaveProp('submitBehavior', 'newline');
+  expect(screen.getByPlaceholderText('Details')).toHaveProp('value', '');
+  await fireEvent.changeText(editor(), 'One\nTwo');
+  expect(editor()).toHaveProp('value', 'One\nTwo');
+  expect(edit).toHaveBeenCalledWith({ value: 'One\nTwo' });
+  expect(change).not.toHaveBeenCalled();
+  await fireEvent(editor(), 'blur');
+  expect(change.mock.calls).toEqual([[{ value: 'One\nTwo' }]]);
+  expect(editor()).toHaveProp('value', 'One\nTwo');
+});
+
+it('S4 S5 S7 S10 S11 S21 S22 S25 exposes editable, focusable and autofill state', async () => {
+  const input = jest.fn();
+  const view = await renderFields(
+    <KiTextarea
+      label="Instructions"
+      readonly
+      value="saved"
+      autocomplete="street-address"
+      helpText="Required for delivery"
+      required
+      onInput={input}
+    />,
+    [tokens],
+  );
+  expect(editor()).toHaveProp('accessibilityHint', 'Required for delivery');
+  expect(editor()).toHaveProp('autoComplete', 'street-address');
+  expect(editor()).toHaveProp('readOnly', true);
+  expect(editor()).toHaveProp('focusable', true);
+  await fireEvent.changeText(editor(), 'replaced');
+  expect(editor()).toHaveProp('value', 'saved');
+  expect(input).not.toHaveBeenCalled();
+  await view.rerender(fields(<KiTextarea label="Instructions" value="saved" />, [tokens]));
+  await fireEvent(editor(), 'focus');
+  expect(hosts('View').some((node) => Number(styles(node).outlineWidth) > 0)).toBe(true);
+  await view.rerender(
+    fields(<KiTextarea label="Instructions" disabled onInput={input} />, [tokens]),
+  );
+  expect(state(editor()).disabled).toBe(true);
+  expect(editor()).toHaveProp('focusable', false);
+  await fireEvent.changeText(editor(), 'replaced');
+  expect(input).not.toHaveBeenCalled();
+});
+
+it('S3 S6 S17 S18 S24 S26 S27 S28 applies sized rows, scheme and error styling in RTL', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  const shell = () =>
+    first(hosts('View').filter((node) => styles(node).borderRadius !== undefined));
+  const view = await renderFields(
+    <KiTextarea label="Instructions" rows={4} size="lg" customError="Too long" />,
+    [tokens],
+    { scheme: 'light' },
+  );
+  const rowsHeight = Number(styles(editor()).minHeight);
+  const daylight = styles(shell()).backgroundColor;
+  expect(styles(editor()).writingDirection).toBe('rtl');
+  expect(editor()).toHaveProp('accessibilityHint', 'Too long');
+  await view.rerender(
+    fields(
+      <KiTextarea label="Instructions" rows={0} size="lg" customError="Too long" />,
+      [tokens],
+      { scheme: 'dark' },
+    ),
+  );
+  expect(styles(editor()).minHeight).toBeLessThan(rowsHeight);
+  expect(styles(shell()).backgroundColor).not.toBe(daylight);
+  await view.rerender(
+    fields(
+      <KiTextarea label="Instructions" appearance="filled" showCount maxlength={3} value="four" />,
+      [materialTokens],
+      { theme: material },
+    ),
+  );
+  expect(screen.getByText('4 / 3')).toBeOnTheScreen();
+  expect(editor()).toHaveProp('accessibilityHint', 'Shorten the text to fit the character limit.');
+  expect(styles(shell()).borderBottomWidth).toBeGreaterThan(
+    Number(styles(shell()).borderStartWidth),
+  );
+});

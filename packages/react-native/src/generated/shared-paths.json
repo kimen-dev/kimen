@@ -4,11 +4,17 @@
       "#kimen-shared/checkbox-group-constraints": [
         "../../../elements/src/components/ki-checkbox-group/ki-checkbox-group.constraints.ts"
       ],
+      "#kimen-shared/field-count": [
+        "../../../elements/src/utils/field-count.ts"
+      ],
       "#kimen-shared/icon-registry": [
         "../../../elements/src/utils/icon-registry.d.mts"
       ],
       "#kimen-shared/roving-focus": [
         "../../../elements/src/utils/roving-focus.ts"
+      ],
+      "#kimen-shared/textarea-rows": [
+        "../../../elements/src/components/ki-textarea/ki-textarea.form.ts"
       ],
       "#kimen-shared/url-scheme": [
         "../../../elements/src/utils/url-scheme.ts"
@@ -34,6 +40,9 @@
       "@kimen/react-native/theme/onmars/ki-icon-button": [
         "./tokens/onmars/ki-icon-button.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-input": [
+        "./tokens/onmars/ki-input.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-radio": [
         "./tokens/onmars/ki-radio.ts"
       ],
@@ -45,6 +54,9 @@
       ],
       "@kimen/react-native/theme/onmars/ki-switch": [
         "./tokens/onmars/ki-switch.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-textarea": [
+        "./tokens/onmars/ki-textarea.ts"
       ],
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
@@ -64,6 +76,9 @@
       "@kimen/react-native/theme/material3/ki-icon-button": [
         "./tokens/material3/ki-icon-button.ts"
       ],
+      "@kimen/react-native/theme/material3/ki-input": [
+        "./tokens/material3/ki-input.ts"
+      ],
       "@kimen/react-native/theme/material3/ki-radio": [
         "./tokens/material3/ki-radio.ts"
       ],
@@ -75,6 +90,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-switch": [
         "./tokens/material3/ki-switch.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-textarea": [
+        "./tokens/material3/ki-textarea.ts"
       ]
     }
   }
