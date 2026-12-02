@@ -22,6 +22,12 @@
       "#kimen-shared/ki-reasoning-duration": [
         "../../../elements/src/components/ki-reasoning/ki-reasoning.duration.ts"
       ],
+      "#kimen-shared/ki-suggestion-title": [
+        "../../../elements/src/components/ki-suggestion/ki-suggestion.title.ts"
+      ],
+      "#kimen-shared/ki-suggestions-behavior": [
+        "../../../elements/src/components/ki-suggestions/ki-suggestions.behavior.ts"
+      ],
       "#kimen-shared/ki-tool-call-behavior": [
         "../../../elements/src/components/ki-tool-call/ki-tool-call.behavior.ts"
       ],
@@ -73,6 +79,12 @@
       "@kimen/react-native/theme/onmars/ki-spinner": [
         "./tokens/onmars/ki-spinner.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-suggestion": [
+        "./tokens/onmars/ki-suggestion.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-suggestions": [
+        "./tokens/onmars/ki-suggestions.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-tool-call": [
         "./tokens/onmars/ki-tool-call.ts"
       ],
@@ -114,6 +126,12 @@
       ],
       "@kimen/react-native/theme/material3/ki-spinner": [
         "./tokens/material3/ki-spinner.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-suggestion": [
+        "./tokens/material3/ki-suggestion.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-suggestions": [
+        "./tokens/material3/ki-suggestions.ts"
       ],
       "@kimen/react-native/theme/material3/ki-tool-call": [
         "./tokens/material3/ki-tool-call.ts"

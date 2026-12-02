@@ -1526,6 +1526,109 @@
       }
     }
   },
+  "ki-suggestion": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:button", "part:description"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-suggestion-backdrop-filter",
+          "css:--ki-suggestion-bg",
+          "css:--ki-suggestion-bg-image",
+          "css:--ki-suggestion-border",
+          "css:--ki-suggestion-border-width",
+          "css:--ki-suggestion-card-description-bg",
+          "css:--ki-suggestion-card-description-fg",
+          "css:--ki-suggestion-card-gap",
+          "css:--ki-suggestion-card-hover-description-bg",
+          "css:--ki-suggestion-card-hover-description-fg",
+          "css:--ki-suggestion-card-pressed-description-bg",
+          "css:--ki-suggestion-card-pressed-description-fg",
+          "css:--ki-suggestion-description-line-height",
+          "css:--ki-suggestion-description-size",
+          "css:--ki-suggestion-description-weight",
+          "css:--ki-suggestion-fg",
+          "css:--ki-suggestion-font-family",
+          "css:--ki-suggestion-font-size",
+          "css:--ki-suggestion-height",
+          "css:--ki-suggestion-hover-bg",
+          "css:--ki-suggestion-hover-fg",
+          "css:--ki-suggestion-hover-overlay",
+          "css:--ki-suggestion-inset",
+          "css:--ki-suggestion-line-height",
+          "css:--ki-suggestion-pressed-bg",
+          "css:--ki-suggestion-pressed-fg",
+          "css:--ki-suggestion-pressed-scale",
+          "css:--ki-suggestion-radius",
+          "css:--ki-suggestion-weight"
+        ],
+        "reason": "React Native reads generated token values in place of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "spec": "117-ki-suggestions",
+        "matrix": "286-react-native-ai-leaves",
+        "heading": "ki-suggestion"
+      }
+    ]
+  },
+  "ki-suggestions": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:group"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-space-scale",
+          "css:--ki-suggestion-card-backdrop-filter",
+          "css:--ki-suggestion-card-bg",
+          "css:--ki-suggestion-card-bg-image",
+          "css:--ki-suggestion-card-border",
+          "css:--ki-suggestion-card-fg",
+          "css:--ki-suggestion-card-hover-bg",
+          "css:--ki-suggestion-card-hover-fg",
+          "css:--ki-suggestion-card-inset",
+          "css:--ki-suggestion-card-pressed-bg",
+          "css:--ki-suggestion-card-pressed-fg",
+          "css:--ki-suggestion-card-radius",
+          "css:--ki-suggestion-card-weight",
+          "css:--ki-suggestions-card-width",
+          "css:--ki-suggestions-font-family",
+          "css:--ki-suggestions-gap"
+        ],
+        "reason": "React Native reads generated token values in place of CSS custom properties."
+      }
+    ],
+    "cancellableEvents": {
+      "ki-select": {
+        "reason": "React callbacks return false in place of canceling the web event.",
+        "firesWhen": "Called before an activated suggestion updates or focuses the application composer."
+      }
+    },
+    "memberGuidance": {
+      "prop:composer": {
+        "text": "Optional application-owned adapter. Fill sets its value before focus. A synchronous false from onKiSelect cancels both.",
+        "reason": "The application owns the editor and focus workflow."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "117-ki-suggestions",
+        "matrix": "286-react-native-ai-leaves",
+        "heading": "ki-suggestions"
+      }
+    ]
+  },
   "ki-tool-call": {
     "status": "landed",
     "exclusions": [

@@ -70,6 +70,14 @@
       "types": "./dist/types/react-native/src/ki-spinner.d.ts",
       "import": "./dist/ki-spinner.js"
     },
+    "./ki-suggestion": {
+      "types": "./dist/types/react-native/src/ki-suggestion.d.ts",
+      "import": "./dist/ki-suggestion.js"
+    },
+    "./ki-suggestions": {
+      "types": "./dist/types/react-native/src/ki-suggestions.d.ts",
+      "import": "./dist/ki-suggestions.js"
+    },
     "./ki-tool-call": {
       "types": "./dist/types/react-native/src/ki-tool-call.d.ts",
       "import": "./dist/ki-tool-call.js"
@@ -134,6 +142,14 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-spinner.d.ts",
       "import": "./dist/theme/onmars/ki-spinner.js"
     },
+    "./theme/onmars/ki-suggestion": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-suggestion.d.ts",
+      "import": "./dist/theme/onmars/ki-suggestion.js"
+    },
+    "./theme/onmars/ki-suggestions": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-suggestions.d.ts",
+      "import": "./dist/theme/onmars/ki-suggestions.js"
+    },
     "./theme/onmars/ki-tool-call": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-tool-call.d.ts",
       "import": "./dist/theme/onmars/ki-tool-call.js"
@@ -189,6 +205,14 @@
     "./theme/material3/ki-spinner": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-spinner.d.ts",
       "import": "./dist/theme/material3/ki-spinner.js"
+    },
+    "./theme/material3/ki-suggestion": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-suggestion.d.ts",
+      "import": "./dist/theme/material3/ki-suggestion.js"
+    },
+    "./theme/material3/ki-suggestions": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-suggestions.d.ts",
+      "import": "./dist/theme/material3/ki-suggestions.js"
     },
     "./theme/material3/ki-tool-call": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-tool-call.d.ts",
