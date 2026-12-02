@@ -3326,5 +3326,55 @@
     "trackOmissions": {
       "value": "Omission lets activation update local selection while an explicit value is host-owned."
     }
+  },
+  "ki-rating": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:choice", "part:glyph", "part:label", "part:scale", "part:score"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-width",
+          "css:--ki-rating-disabled-fg",
+          "css:--ki-rating-gap",
+          "css:--ki-rating-hover-backdrop-filter",
+          "css:--ki-rating-hover-bg",
+          "css:--ki-rating-hover-bg-image",
+          "css:--ki-rating-label-bg",
+          "css:--ki-rating-label-fg",
+          "css:--ki-rating-label-gap",
+          "css:--ki-rating-off-bg",
+          "css:--ki-rating-off-fg",
+          "css:--ki-rating-on-bg",
+          "css:--ki-rating-on-fg",
+          "css:--ki-rating-primary-on-fg",
+          "css:--ki-rating-score-bg",
+          "css:--ki-rating-score-fg",
+          "css:--ki-rating-score-gap",
+          "css:--ki-rating-size",
+          "css:--ki-rating-target-radius",
+          "css:--ki-rating-target-size",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-1",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-weight-body-medium"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-rating",
+        "spec": "120-ki-rating"
+      }
+    ],
+    "trackOmissions": {
+      "value": "Omission allows local rating selection; a supplied score remains host-owned."
+    }
   }
 }

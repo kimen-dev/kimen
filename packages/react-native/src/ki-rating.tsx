@@ -1,0 +1,207 @@
+import '#kimen-glyph/heart';
+import '#kimen-glyph/star';
+import { getIcon } from '#kimen-shared/icon-registry';
+import { resolveRatingIcon } from '#kimen-shared/ki-rating-glyph';
+import { ratingMax, ratingStep, ratingValue } from '#kimen-shared/ki-rating-scale';
+import { changedRating, ratingArtwork, ratingLabel } from '#kimen-shared/ki-rating-selection';
+import { useState } from 'react';
+import type { ReactElement } from 'react';
+import { Platform, Pressable, Text, View } from 'react-native';
+import { SvgXml } from 'react-native-svg';
+
+import { accessibleGraphic } from './accessible-graphic.js';
+import { resolveKiRatingProps } from './generated/ki-rating.js';
+import type { KiRatingProps } from './generated/ki-rating.js';
+import { useComponentTheme } from './theme-context.js';
+
+export type { KiRatingProps } from './generated/ki-rating.js';
+
+export function KiRating(props: KiRatingProps): ReactElement {
+  const options = resolveKiRatingProps(props);
+  const { tokens, direction, typography } = useComponentTheme('ki-rating');
+  const [picked, setPicked] = useState(options.value);
+  const [focused, setFocused] = useState(false);
+  const max = ratingMax(options.max);
+  const step = ratingStep(options.precision);
+  const value = ratingValue(
+    options.provided.value ? options.value : picked,
+    max,
+    options.readonly ? 0 : step,
+  );
+  const artwork = options.readonly ? ratingValue(value, max, 0.5) : value;
+  const icon = resolveRatingIcon(
+    options.iconName,
+    options.optionSingularLabel,
+    options.optionLabel,
+    __DEV__
+      ? (message) => {
+          console.warn(message);
+        }
+      : undefined,
+    '@kimen/react-native',
+  );
+  const geometry = getIcon(icon) ?? getIcon('star');
+  const target = Math.max(tokens['ki-control-size-touch'], tokens['ki-rating-target-size']);
+  const size = tokens['ki-rating-size'];
+  const off = tokens[options.disabled ? 'ki-rating-disabled-fg' : 'ki-rating-off-fg'];
+  const on =
+    tokens[
+      options.disabled
+        ? 'ki-rating-disabled-fg'
+        : options.tone === 'primary'
+          ? 'ki-rating-primary-on-fg'
+          : 'ki-rating-on-fg'
+    ];
+  const score = ratingLabel(options.scoreLabel, value, max);
+
+  function commit(candidate: number) {
+    const next = changedRating(
+      value,
+      ratingValue(candidate, max, step),
+      options.disabled || options.readonly,
+    );
+    if (next === undefined) return;
+    setPicked(next);
+    options.onKiChange?.({ value: next });
+  }
+
+  function glyph(ink: string, filled: boolean) {
+    return (
+      geometry && (
+        <SvgXml
+          xml={`<svg viewBox="0 0 24 24">${geometry}</svg>`}
+          fill={filled ? ink : tokens['ki-surface-transparent']}
+          stroke={ink}
+          strokeWidth={tokens['ki-control-border-width']}
+          width={size}
+          height={size}
+        />
+      )
+    );
+  }
+
+  function mark(position: number) {
+    const shape = ratingArtwork(position, artwork);
+    return (
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={{
+          width: size,
+          height: size,
+          backgroundColor: tokens[shape === 'empty' ? 'ki-rating-off-bg' : 'ki-rating-on-bg'],
+        }}
+      >
+        {glyph(shape === 'filled' ? on : off, shape === 'filled')}
+        {shape === 'half' && (
+          <View
+            style={{
+              position: 'absolute',
+              start: tokens['ki-layout-spacing-zero'],
+              top: tokens['ki-layout-spacing-zero'],
+              width: size / 2,
+              overflow: 'hidden',
+            }}
+          >
+            {glyph(on, true)}
+          </View>
+        )}
+      </View>
+    );
+  }
+
+  const accessibility = options.readonly
+    ? accessibleGraphic(ratingLabel(options.ratedLabel, value, max))
+    : {
+        accessible: Platform.OS !== 'android' || !options.disabled,
+        screenReaderFocusable: options.disabled && Platform.OS === 'android',
+        importantForAccessibility: 'yes' as const,
+        focusable: !options.disabled,
+        accessibilityRole: 'adjustable' as const,
+        accessibilityLabel: options.label,
+        accessibilityHint: options.required && value === 0 ? options.requiredMessage : undefined,
+        accessibilityState: { disabled: options.disabled },
+        accessibilityValue: { min: 0, max, now: value, text: score },
+        accessibilityActions: options.disabled
+          ? []
+          : [{ name: 'increment' }, { name: 'decrement' }],
+      };
+
+  return (
+    <View style={{ direction, gap: tokens['ki-rating-label-gap'] }}>
+      {!options.readonly && (
+        <Text
+          accessible={false}
+          importantForAccessibility="no"
+          style={{ ...typography['body-1'], color: tokens['ki-rating-label-fg'] }}
+        >
+          {options.label}
+        </Text>
+      )}
+      <View
+        {...accessibility}
+        onFocus={() => {
+          setFocused(true);
+        }}
+        onBlur={() => {
+          setFocused(false);
+        }}
+        onAccessibilityAction={({ nativeEvent: { actionName } }) => {
+          if (actionName === 'increment') commit(value + step);
+          if (actionName === 'decrement') commit(value - step);
+        }}
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: tokens['ki-rating-gap'],
+          outlineWidth: focused && !options.readonly ? tokens['ki-focus-ring-width'] : undefined,
+          outlineOffset: focused && !options.readonly ? tokens['ki-focus-ring-offset'] : undefined,
+          outlineColor: focused && !options.readonly ? tokens['ki-focus-ring-color'] : undefined,
+        }}
+      >
+        {Array.from({ length: max }, (_, index) => {
+          const position = index + 1;
+          if (options.readonly) return <View key={position}>{mark(position)}</View>;
+          return (
+            <Pressable
+              key={position}
+              accessible={false}
+              focusable={false}
+              importantForAccessibility="no-hide-descendants"
+              disabled={options.disabled}
+              onPress={({ nativeEvent }) => {
+                const earlier =
+                  direction === 'rtl'
+                    ? nativeEvent.locationX > target / 2
+                    : nativeEvent.locationX < target / 2;
+                commit(position - (step === 0.5 && earlier ? step : 0));
+              }}
+              style={({ pressed }) => ({
+                width: target,
+                minHeight: target,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: tokens['ki-rating-target-radius'],
+                backgroundColor: pressed ? tokens['ki-surface-s2'] : undefined,
+              })}
+            >
+              {mark(position)}
+            </Pressable>
+          );
+        })}
+        <Text
+          accessible={false}
+          importantForAccessibility="no"
+          style={{
+            ...typography['body-1'],
+            color: tokens['ki-rating-score-fg'],
+            marginStart: tokens['ki-rating-score-gap'],
+          }}
+        >
+          {options.readonly ? value : score}
+        </Text>
+      </View>
+    </View>
+  );
+}
