@@ -38,7 +38,10 @@ it('finding 4 Android adopts the recommended timeout without shortening it on re
   expect(close).toHaveBeenCalledTimes(1);
 });
 
-interface SpeechEvent { announcement: string; success: boolean }
+interface SpeechEvent {
+  announcement: string;
+  success: boolean;
+}
 function listenForSpeech() {
   jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(true);
   return jest.spyOn(AccessibilityInfo, 'addEventListener').mockClear();
