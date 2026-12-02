@@ -72,6 +72,8 @@ export interface KiPopoverProps {
    * Accessible name of the native close action.
    *
    * A native modal backplane needs a named close control because iOS has no general hardware Escape event.
+   *
+   * @defaultValue "Close"
    */
   closeLabel?: string;
 }

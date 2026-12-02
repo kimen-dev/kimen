@@ -1,0 +1,196 @@
+{
+  "ki": {
+    "surface": {
+      "s0": {
+        "$value": "{ki.foundation.orbit.dark.surface-s0}"
+      },
+      "s1": {
+        "$value": "{ki.foundation.orbit.dark.surface-s1}"
+      },
+      "s2": {
+        "$value": "{ki.foundation.orbit.dark.surface-s2}"
+      },
+      "s3": {
+        "$value": "{ki.foundation.orbit.dark.surface-s3}"
+      },
+      "s4": {
+        "$value": "{ki.foundation.orbit.dark.surface-s4}"
+      },
+      "s5": {
+        "$value": "{ki.foundation.orbit.dark.surface-s5}"
+      },
+      "hover-overlay": {
+        "$value": "{ki.foundation.orbit.dark.surface-hover-overlay}"
+      },
+      "hover-overlay-inverse": {
+        "$value": "{ki.foundation.orbit.dark.surface-hover-overlay}"
+      },
+      "pressed-overlay-inverse": {
+        "$value": "{ki.foundation.orbit.dark.surface-pressed-overlay-inverse}"
+      },
+      "primary-tint": {
+        "$value": "{ki.foundation.orbit.dark.surface-primary-tint}"
+      },
+      "primary-low-em": {
+        "$value": "{ki.foundation.orbit.dark.surface-primary-low-em}"
+      },
+      "primary-high-em": {
+        "$value": "{ki.foundation.orbit.dark.surface-primary-high-em}"
+      },
+      "danger-tint": {
+        "$value": "{ki.foundation.orbit.dark.surface-danger-tint}"
+      },
+      "danger-low-em": {
+        "$value": "{ki.foundation.orbit.dark.surface-danger-low-em}"
+      },
+      "danger-high-em": {
+        "$value": "{ki.foundation.orbit.dark.surface-danger-high-em}"
+      },
+      "success-tint": {
+        "$value": "{ki.foundation.orbit.dark.surface-success-tint}"
+      },
+      "success-low-em": {
+        "$value": "{ki.foundation.orbit.dark.surface-success-low-em}"
+      },
+      "success-high-em": {
+        "$value": "{ki.foundation.orbit.dark.surface-success-high-em}"
+      },
+      "warning-tint": {
+        "$value": "{ki.foundation.orbit.dark.surface-warning-tint}"
+      },
+      "warning-low-em": {
+        "$value": "{ki.foundation.orbit.dark.surface-warning-low-em}"
+      },
+      "warning-high-em": {
+        "$value": "{ki.foundation.orbit.dark.surface-warning-high-em}"
+      },
+      "info-tint": {
+        "$value": "{ki.foundation.orbit.dark.surface-info-tint}"
+      },
+      "info-low-em": {
+        "$value": "{ki.foundation.orbit.dark.surface-info-low-em}"
+      },
+      "info-high-em": {
+        "$value": "{ki.foundation.orbit.dark.surface-info-high-em}"
+      },
+      "primary-high-em-hover": {
+        "$value": "{ki.foundation.orbit.dark.surface-primary-high-em-hover}"
+      },
+      "primary-med-em-hover": {
+        "$value": "{ki.foundation.orbit.dark.surface-primary-med-em-hover}"
+      },
+      "danger-high-em-hover": {
+        "$value": "{ki.foundation.orbit.dark.surface-danger-high-em-hover}"
+      },
+      "success-high-em-hover": {
+        "$value": "{ki.foundation.orbit.dark.surface-success-high-em-hover}"
+      }
+    },
+    "text": {
+      "high-em": {
+        "$value": "{ki.foundation.orbit.dark.text-high-em}"
+      },
+      "med-em": {
+        "$value": "{ki.foundation.orbit.dark.text-med-em}"
+      },
+      "low-em": {
+        "$value": "{ki.foundation.orbit.dark.text-low-em}"
+      },
+      "primary-high-em": {
+        "$value": "{ki.foundation.orbit.dark.text-primary-high-em}"
+      },
+      "danger-high-em": {
+        "$value": "{ki.foundation.orbit.dark.text-danger-high-em}"
+      },
+      "success-high-em": {
+        "$value": "{ki.foundation.orbit.dark.text-success-high-em}"
+      },
+      "warning-high-em": {
+        "$value": "{ki.foundation.orbit.dark.surface-warning-high-em}"
+      },
+      "info-high-em": {
+        "$value": "{ki.foundation.orbit.dark.surface-info-high-em}"
+      },
+      "primary-on-primary-light": {
+        "$value": "{ki.text.primary-high-em}"
+      }
+    },
+    "outline": {
+      "low-em": {
+        "$value": "{ki.foundation.orbit.dark.outline-low-em}"
+      },
+      "med-em": {
+        "$value": "{ki.foundation.orbit.dark.outline-med-em}"
+      },
+      "control": {
+        "$value": "{ki.foundation.orbit.dark.outline-control}"
+      },
+      "control-hover": {
+        "$value": "{ki.foundation.orbit.dark.outline-control-hover}"
+      }
+    },
+    "overlay": {
+      "high-em": {
+        "$value": "{ki.foundation.orbit.dark.overlay-high-em}"
+      }
+    },
+    "elevation": {
+      "e4": {
+        "$value": "{ki.foundation.orbit.dark.elevation-e4}"
+      }
+    },
+    "chart": {
+      "1": {
+        "$value": "{ki.foundation.orbit.dark.chart-1}"
+      },
+      "2": {
+        "$value": "{ki.foundation.orbit.dark.surface-info-high-em}"
+      },
+      "3": {
+        "$value": "{ki.foundation.orbit.dark.text-success-high-em}"
+      },
+      "4": {
+        "$value": "{ki.foundation.orbit.dark.chart-4}"
+      }
+    },
+    "skeleton": {
+      "bg": {
+        "$value": "{ki.foundation.orbit.dark.skeleton-bg}"
+      },
+      "highlight": {
+        "$value": "{ki.foundation.orbit.dark.skeleton-highlight}"
+      }
+    },
+    "button": {
+      "ghost": {
+        "selected": {
+          "fg": {
+            "$value": "{ki.surface.s0}"
+          }
+        }
+      }
+    },
+    "icon-button": {
+      "ghost": {
+        "selected": {
+          "fg": {
+            "$value": "{ki.surface.s0}"
+          }
+        }
+      }
+    },
+    "scene": {
+      "on-accent": {
+        "$value": "{ki.surface.s0}"
+      },
+      "ink-subtle": {
+        "$value": "{ki.text.low-em}"
+      }
+    },
+    "transcript": {
+      "cue-hover-color": {
+        "$value": "{ki.foundation.orbit.dark.transcript-cue-hover-color}"
+      }
+    }
+  }
+}

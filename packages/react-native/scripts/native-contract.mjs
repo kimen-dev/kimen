@@ -184,6 +184,7 @@ function generateComponent(tag, definition, stencil, entry) {
     }
   }
   const dependentDefaults = new Map();
+  const trackedDefaults = [];
   for (const [field, adaptation] of Object.entries(entry.dependentDefaults ?? {})) {
     const key = `prop:${field}`;
     const initial = byKey.get(key)?.default;
@@ -201,6 +202,7 @@ function generateComponent(tag, definition, stencil, entry) {
       field,
       literalDefault(JSON.stringify(adaptation.value), `${tag}.${field}`),
     );
+    if (adaptation.trackOmission === true) trackedDefaults.push(field);
   }
   const preserveOmitted = entry.preserveOmitted ?? {};
   for (const [field, { source }] of Object.entries(preserveOmitted)) {
@@ -266,7 +268,10 @@ function generateComponent(tag, definition, stencil, entry) {
         field,
         nativeTypes[key]?.type ??
           restoreLibraryReferences(member.type?.text ?? sourceType?.resolved, sourceType?.original),
-        member.required === true,
+        props.get(field)?.docsTags?.some(({ name }) => name === 'catalogRequired') &&
+          props.get(field)?.optional === true
+          ? false
+          : member.required === true,
         [
           ...doc(description),
           ...(defaultValue === undefined ? [] : ['', `@defaultValue ${defaultValue}`]),
@@ -347,15 +352,27 @@ function generateComponent(tag, definition, stencil, entry) {
     initialFocus: ['() => void', 'Called when the native modal is ready to receive focus.'],
     closeLabel: ['string', 'Accessible name of the native close action.', '"Close"'],
     restoreFocus: ['() => void', 'Called after the native modal is dismissed.'],
+    inline: [
+      'boolean',
+      'Set this when the link is part of a React Native Text paragraph.',
+      'false',
+    ],
+    accessibilityLabel: ['string', 'Accessible name for the control.'],
+    lang: ['string', 'Explicit locale for formatting and editing.'],
   };
   const hostMembersUsed = Object.keys(entry.hostMembers ?? {});
   for (const field of hostMembersUsed) {
     if (!Object.hasOwn(hostMembers, field) || !entry.hostMembers[field].trim()) {
       throw new Error(`${tag}: unreviewed host prop ${field}`);
     }
-    const [type, description, fallback] = hostMembers[field];
-    add(field, type, false, [description, '', entry.hostMembers[field]]);
-    if (fallback !== undefined) defaults.set(field, fallback);
+    const [type, description, initial] = hostMembers[field];
+    add(field, type, false, [
+      description,
+      '',
+      entry.hostMembers[field],
+      ...(initial === undefined ? [] : ['', `@defaultValue ${initial}`]),
+    ]);
+    if (initial !== undefined) defaults.set(field, initial);
   }
   const result = [...fields.values()].join('\n');
   const opener = hostMembersUsed.includes('openerRef');
@@ -385,6 +402,39 @@ function generateComponent(tag, definition, stencil, entry) {
     ...[...defaults.keys()].map((key) => [key, `${name}Defaults.${key}`]),
     ...dependentDefaults,
   ]);
+  for (const [field, reason] of Object.entries(entry.trackOmissions ?? {})) {
+    if (!defaults.has(field) || typeof reason !== 'string' || !reason.trim()) {
+      throw new Error(
+        `${tag}: omission tracking needs a literal default and a reason for ${field}`,
+      );
+    }
+    trackedDefaults.push(field);
+  }
+  if (trackedDefaults.length && fields.has('provided'))
+    throw new Error(`${tag}: collision with generated default metadata`);
+  const trackedType = trackedDefaults.length
+    ? ` & { provided: { ${trackedDefaults.map((field) => `${field}: boolean`).join('; ')} } }`
+    : '';
+  const trackedValue = trackedDefaults.length
+    ? `    provided: { ${trackedDefaults.map((field) => `${field}: props.${field} !== undefined`).join(', ')} },\n`
+    : '';
+  const required = entry.requiredInstruction;
+  if (
+    required !== undefined &&
+    (!required.fallback?.trim() ||
+      !required.reason?.trim() ||
+      !fields.has('required') ||
+      !fields.has('labelHint') ||
+      fields.has('requiredInstruction'))
+  ) {
+    throw new Error(
+      `${tag}: required instruction needs required, labelHint and a reviewed fallback`,
+    );
+  }
+  const requiredType = required ? ' & { requiredInstruction: string | undefined }' : '';
+  const requiredValue = required
+    ? `    requiredInstruction: props.required ? props.labelHint?.trim() || ${JSON.stringify(required.fallback)} : undefined,\n`
+    : '';
   const output =
     generated +
     imports +
@@ -399,7 +449,7 @@ function generateComponent(tag, definition, stencil, entry) {
     ]) +
     `\nexport interface ${name}Props {\n${result}\n}\n\n` +
     `const ${name}Defaults = {\n${[...defaults].map(([key, value]) => `  ${key}: ${value},\n`).join('')}} as const satisfies Partial<${name}Props>;\n\n` +
-    `export function resolve${name}Props(props: ${name}Props): ${name}Props & Required<Pick<${name}Props, ${defaultKeys}>> {\n  return {\n    ...props,\n${[...fallbackValues].map(([key, fallback]) => `    ${key}: props.${key} === undefined ? ${fallback} : props.${key},\n`).join('')}  };\n}\n`;
+    `export function resolve${name}Props(props: ${name}Props): ${name}Props & Required<Pick<${name}Props, ${defaultKeys}>>${trackedType}${requiredType} {\n  return {\n    ...props,\n${[...fallbackValues].map(([key, fallback]) => `    ${key}: props.${key} === undefined ? ${fallback} : props.${key},\n`).join('')}${trackedValue}${requiredValue}  };\n}\n`;
   if (output.includes('@kimen/elements'))
     throw new Error(`${tag}: replace the web import in native documentation`);
   return output;
@@ -415,6 +465,7 @@ const keyedAdaptations = [
   'preserveOmitted',
   'slotNames',
   'standardEvents',
+  'trackOmissions',
 ];
 
 export function generateContract(cem, docs, manifest) {

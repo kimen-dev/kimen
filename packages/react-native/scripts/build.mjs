@@ -1,6 +1,6 @@
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 import { build } from 'esbuild';
 import { nativeRoot, sharedAliases, checkSharedLogic, workspace } from './shared-logic.mjs';
@@ -14,7 +14,6 @@ const nativeSource = realpathSync(join(nativeRoot, 'src'));
 const webIcons = realpathSync(join(workspace, 'packages/elements/icons'));
 const glyphNames = (await readdir(webIcons)).filter((file) => /^[a-z][a-z0-9-]*\.js$/u.test(file));
 const glyphSources = new Set(glyphNames.map((file) => join(webIcons, file)));
-const reviewedGlyphs = new Set(Object.values(manifest).flatMap(({ glyphs }) => glyphs ?? []));
 const entries = Object.fromEntries(
   Object.entries(manifest).map(([tag, { status }]) =>
     status === 'landed'
@@ -45,20 +44,32 @@ await build({
   platform: 'neutral',
   target: 'es2022',
   splitting: true,
+  // Splitting can put a glyph's top-level registration in a shared chunk.
+  // Keep this path covered by the package's sideEffects patterns.
+  chunkNames: 'chunks/[name]-[hash]',
   jsx: 'automatic',
   external: Object.keys(pkg.peerDependencies),
   plugins: [
     {
       name: 'reviewed-source-boundary',
       setup(builder) {
-        // esbuild uses Go regex syntax, with no JavaScript unicode flag.
         builder.onResolve({ filter: /^#kimen-glyph\/[a-z][a-z0-9-]*$/ }, ({ path }) => {
-          const name = path.slice('#kimen-glyph/'.length);
-          const glyph = join(webIcons, name + '.js');
-          return reviewedGlyphs.has(name) && glyphSources.has(glyph)
+          const glyph = join(webIcons, `${path.slice('#kimen-glyph/'.length)}.js`);
+          return glyphSources.has(glyph)
             ? { path: glyph }
-            : { errors: [{ text: `Unknown registered glyph ${path}` }] };
+            : { errors: [{ text: `Unknown native glyph ${path}` }] };
         });
+        // esbuild uses Go regex syntax, with no JavaScript unicode flag.
+        builder.onResolve({ filter: /^#kimen-glyph\// }, ({ path }) => {
+          const glyph = join(webIcons, path.slice('#kimen-glyph/'.length) + '.js');
+          return glyphSources.has(glyph)
+            ? { path: glyph, namespace: 'native-glyph' }
+            : { errors: [{ text: `Unknown native glyph registration ${path}` }] };
+        });
+        builder.onLoad({ filter: /./, namespace: 'native-glyph' }, ({ path }) => ({
+          contents: `import ${JSON.stringify(path)}; export default ${JSON.stringify(basename(path, '.js'))};`,
+          resolveDir: webIcons,
+        }));
         builder.onResolve({ filter: /^\.\/_registry\.mjs$/ }, ({ importer }) =>
           glyphSources.has(importer)
             ? { path: sharedAliases['#kimen-shared/icon-registry'] }
