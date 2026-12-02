@@ -1,25 +1,13 @@
-import { Children, Fragment, isValidElement, use, useState } from 'react';
+import { use, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 
 import type { KiMenuGroupProps } from './generated/ki-menu-group.js';
 import { resolveKiMenuGroupProps } from './generated/ki-menu-group.js';
-import type { ReactNode } from 'react';
-import type { KiMenuItemProps } from './generated/ki-menu-item.js';
-import { KiMenuItem } from './ki-menu-item.js';
-import { MenuGroupedContent, MenuRadios, menuRadioOption } from './menu-selection.js';
+import { MenuGroupedContent, MenuRadios } from './menu-selection.js';
 import { OverlayContent } from './overlay-content.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiMenuGroupProps } from './generated/ki-menu-group.js';
-
-function optionsFor(children: ReactNode): ReturnType<typeof menuRadioOption> {
-  return Children.toArray(children).flatMap((node) => {
-    if (!isValidElement<KiMenuItemProps>(node)) return [];
-    if (node.type === KiMenuItem) return menuRadioOption(node.props);
-    if (node.type === Fragment) return optionsFor(node.props.children);
-    return [];
-  });
-}
 
 export function KiMenuGroup(props: KiMenuGroupProps) {
   const { label, children } = resolveKiMenuGroupProps(props);
@@ -33,7 +21,7 @@ export function KiMenuGroup(props: KiMenuGroupProps) {
     fontWeight: tokens['ki-menu-group-label-weight'],
   };
   return (
-    <MenuRadios.Provider value={{ selected, select, options: optionsFor(children) }}>
+    <MenuRadios.Provider value={{ selected, select }}>
       <View>
         {!!label && (
           <View

@@ -6,6 +6,7 @@ import {
   Fragment,
   cloneElement,
   isValidElement,
+  useCallback,
   useLayoutEffect,
   useRef,
   useState,
@@ -22,47 +23,65 @@ import type { KiMenuGroupProps } from './generated/ki-menu-group.js';
 import type { KiMenuItemProps } from './generated/ki-menu-item.js';
 import { KiMenuGroup } from './ki-menu-group.js';
 import { KiMenuItem } from './ki-menu-item.js';
-import type { CheckedAction } from './menu-selection.js';
+import type { MenuRowState, RegisterMenuRow } from './menu-row-owner.js';
+import { MenuRowOwner } from './menu-row-owner.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
-import {
-  MenuActions,
-  MenuEntry,
-  MenuGroupedContent,
-  MenuRadios,
-  menuRadioOption,
-} from './menu-selection.js';
+import { MenuActions, MenuEntry, MenuGroupedContent, MenuRow } from './menu-selection.js';
 import { OverlayContent } from './overlay-content.js';
 import { useOverlayValue } from './overlay-value.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiMenuProps, KiMenuSelectDetail } from './generated/ki-menu.js';
 
-function menuContent(children: ReactNode, query: string, entry?: Ref<OverlayFocusTarget>) {
+function menuContent(
+  children: ReactNode,
+  query: string,
+  render?: { entry: Ref<OverlayFocusTarget>; rows: ReadonlyMap<number, MenuRowState> },
+  register?: RegisterMenuRow,
+) {
   const entries: { label: string; disabled?: boolean }[] = [];
-  const radios: ReturnType<typeof menuRadioOption> = [];
   const matching = new Set<number>();
   const filtering = Boolean(query.trim());
   let index = 0;
+  let groups = 0;
 
-  function visit(content: ReactNode, render: boolean, first = -1, grouped = false): ReactNode {
+  function visit(content: ReactNode, parentGroup: number, first?: number): ReactNode {
     return Children.map(content, (node) => {
       if (isValidElement<KiMenuItemProps>(node) && node.type === KiMenuItem) {
         const current = index++;
-        if (!render) {
+        if (first === undefined) {
           const label = feedbackText(node.props.children);
           entries.push({ label, disabled: node.props.disabled ?? false });
           if (menuItemMatches(label, query)) matching.add(current);
-          if (!grouped) radios.push(...menuRadioOption(node.props));
-          return null;
+          return register ? (
+            <MenuRowOwner
+              item={node.props}
+              group={parentGroup}
+              position={current}
+              register={register}
+            />
+          ) : null;
         }
+        const row = render?.rows.get(current);
+        const binding = row && {
+          checked: row.checked,
+          select: (checked: boolean) => {
+            if (row.type !== 'radio') row.setChecked(checked);
+            else
+              for (const option of render?.rows.values() ?? []) {
+                if (option.type === 'radio' && option.group === row.group)
+                  option.setChecked(option === row);
+              }
+          },
+        };
         return (
           <View
             style={matching.has(current) ? undefined : { display: 'none' }}
             accessibilityElementsHidden={!matching.has(current)}
             importantForAccessibility={matching.has(current) ? 'auto' : 'no-hide-descendants'}
           >
-            <MenuEntry.Provider value={first === current ? entry : undefined}>
-              {node}
+            <MenuEntry.Provider value={first === current ? render?.entry : undefined}>
+              <MenuRow.Provider value={binding ?? null}>{node}</MenuRow.Provider>
             </MenuEntry.Provider>
           </View>
         );
@@ -74,11 +93,10 @@ function menuContent(children: ReactNode, query: string, entry?: Ref<OverlayFocu
         const before = index;
         const nested = visit(
           node.props.children,
-          render,
+          node.type === KiMenuGroup ? ++groups : parentGroup,
           first,
-          grouped || node.type === KiMenuGroup,
         );
-        if (!render) return null;
+        if (first === undefined) return <>{nested}</>;
         const visible = !filtering || [...matching].some((item) => item >= before && item < index);
         if (node.type === Fragment) return cloneElement(node, undefined, nested);
         return (
@@ -91,11 +109,11 @@ function menuContent(children: ReactNode, query: string, entry?: Ref<OverlayFocu
           </View>
         );
       }
-      return render && !filtering ? node : null;
+      return first !== undefined && !filtering ? node : null;
     });
   }
 
-  void visit(children, false);
+  const owners = visit(children, 0);
   const intent: NavigationIntent = 'first';
   const edge = menuNavigationIndex(intent, -1, entries.length);
   const first = typeaheadIndex(
@@ -105,10 +123,11 @@ function menuContent(children: ReactNode, query: string, entry?: Ref<OverlayFocu
     (item) => !item.disabled && menuItemMatches(item.label, query),
   );
   index = 0;
+  groups = 0;
   return {
-    nodes: entry ? visit(children, true, first) : null,
+    nodes: render ? visit(children, 0, first) : null,
     count: matching.size,
-    radios,
+    owners,
     first,
   };
 }
@@ -131,11 +150,21 @@ export function KiMenu(props: KiMenuProps) {
   const { tokens } = useComponentTheme('ki-menu');
   const [open, setOpen] = useOverlayValue(requested, provided.open);
   const [query, setQuery] = useState('');
-  const [selected, select] = useState<string | null>(null);
-  const [checked, setChecked] = useState<ReadonlyMap<string, CheckedAction>>(() => new Map());
+  const [rows, setRows] = useState<ReadonlyMap<number, MenuRowState>>(() => new Map());
+  const register = useCallback<RegisterMenuRow>((position, row) => {
+    setRows((previous) => new Map(previous).set(position, row));
+    return () => {
+      setRows((previous) => {
+        if (previous.get(position) !== row) return previous;
+        const next = new Map(previous);
+        next.delete(position);
+        return next;
+      });
+    };
+  }, []);
   const [notification, setNotification] = useState<KiMenuSelectDetail>();
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
-  const actions = menuContent(children, query);
+  const actions = menuContent(children, query, undefined, register);
   const ink = tokens['ki-menu-fg'];
   const text = {
     color: ink,
@@ -175,93 +204,82 @@ export function KiMenu(props: KiMenuProps) {
     }
   }
 
-  function remember(actions: CheckedAction[]) {
-    setChecked((previous) => {
-      const next = new Map(previous);
-      for (const action of actions) next.set(action.value, action);
-      return next;
-    });
-  }
-
   return (
-    <CompositeSheet
-      label={accessibilityLabel}
-      open={open}
-      setOpen={updateOpen}
-      trigger={anchor}
-      role="menu"
-      placement={placement}
-      closeLabel={closeLabel}
-      scrim={!anchor}
-      ink={ink}
-      initialFocus={filterLabel ? focusFilter : undefined}
-      childEntry={!filterLabel && actions.first !== -1}
-      surface={{
-        backgroundColor: tokens['ki-menu-bg'],
-        maxWidth: tokens['ki-menu-max-inline-size'],
-        maxHeight: tokens['ki-menu-max-block-size'],
-        minWidth: tokens['ki-menu-min-inline-size'],
-        borderColor: tokens['ki-menu-border'],
-        borderWidth: tokens['ki-menu-border-width'],
-        borderRadius: tokens['ki-menu-radius'],
-        boxShadow: [...tokens['ki-menu-shadow']],
-        padding: tokens['ki-menu-padding'],
-      }}
-    >
-      {(entry, closeSheet) => (
-        <>
-          <OverlayContent style={text}>{header}</OverlayContent>
-          {!!filterLabel && (
-            <View
-              style={{ flexDirection: 'row', alignItems: 'center', gap: tokens['ki-menu-gap'] }}
-            >
-              <TextInput
-                ref={inputRef}
-                accessibilityLabel={filterLabel}
-                value={query}
-                onChangeText={updateQuery}
-                style={{
-                  ...text,
-                  flex: 1,
-                  minHeight: tokens['ki-layout-touch-target'],
-                  paddingHorizontal: tokens['ki-menu-inline-padding'],
-                  borderColor: tokens['ki-outline-control'],
-                  borderWidth: tokens['ki-menu-border-width'],
-                  borderRadius: tokens['ki-menu-item-radius'],
-                }}
-              />
-              {!!query && (
-                <CompositeAction
-                  label={clearLabel}
-                  paint={{ fill: tokens['ki-menu-bg'], ink }}
-                  onActivate={() => {
-                    updateQuery('');
-                    focusFilter();
+    <>
+      {actions.owners}
+      <CompositeSheet
+        label={accessibilityLabel}
+        open={open}
+        setOpen={updateOpen}
+        trigger={anchor}
+        role="menu"
+        placement={placement}
+        closeLabel={closeLabel}
+        scrim={!anchor}
+        ink={ink}
+        initialFocus={filterLabel ? focusFilter : undefined}
+        childEntry={!filterLabel && actions.first !== -1}
+        surface={{
+          backgroundColor: tokens['ki-menu-bg'],
+          maxWidth: tokens['ki-menu-max-inline-size'],
+          maxHeight: tokens['ki-menu-max-block-size'],
+          minWidth: tokens['ki-menu-min-inline-size'],
+          borderColor: tokens['ki-menu-border'],
+          borderWidth: tokens['ki-menu-border-width'],
+          borderRadius: tokens['ki-menu-radius'],
+          boxShadow: [...tokens['ki-menu-shadow']],
+          padding: tokens['ki-menu-padding'],
+        }}
+      >
+        {(entry, closeSheet) => (
+          <>
+            <OverlayContent style={text}>{header}</OverlayContent>
+            {!!filterLabel && (
+              <View
+                style={{ flexDirection: 'row', alignItems: 'center', gap: tokens['ki-menu-gap'] }}
+              >
+                <TextInput
+                  ref={inputRef}
+                  accessibilityLabel={filterLabel}
+                  value={query}
+                  onChangeText={updateQuery}
+                  style={{
+                    ...text,
+                    flex: 1,
+                    minHeight: tokens['ki-layout-touch-target'],
+                    paddingHorizontal: tokens['ki-menu-inline-padding'],
+                    borderColor: tokens['ki-outline-control'],
+                    borderWidth: tokens['ki-menu-border-width'],
+                    borderRadius: tokens['ki-menu-item-radius'],
                   }}
-                >
-                  {(color) => <Text style={{ ...text, color }}>{clearLabel}</Text>}
-                </CompositeAction>
-              )}
-            </View>
-          )}
-          <MenuActions.Provider
-            value={{
-              checked,
-              remember,
-              report: (detail, close) => {
+                />
+                {!!query && (
+                  <CompositeAction
+                    label={clearLabel}
+                    paint={{ fill: tokens['ki-menu-bg'], ink }}
+                    onActivate={() => {
+                      updateQuery('');
+                      focusFilter();
+                    }}
+                  >
+                    {(color) => <Text style={{ ...text, color }}>{clearLabel}</Text>}
+                  </CompositeAction>
+                )}
+              </View>
+            )}
+            <MenuActions.Provider
+              value={(detail, close) => {
                 if (close) closeSheet();
                 setNotification(detail);
-              },
-            }}
-          >
-            <MenuRadios.Provider value={{ selected, select, options: actions.radios }}>
+              }}
+            >
               <OverlayContent style={text}>
-                {menuContent(children, query, entry).nodes}
+                {menuContent(children, query, { entry, rows }).nodes}
               </OverlayContent>
-            </MenuRadios.Provider>
-          </MenuActions.Provider>
-        </>
-      )}
-    </CompositeSheet>
+            </MenuActions.Provider>
+          </>
+        )}
+      </CompositeSheet>
+    </>
   );
 }

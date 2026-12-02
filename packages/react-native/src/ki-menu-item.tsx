@@ -8,7 +8,7 @@ import { DecorativeGlyph } from './decorative-glyph.js';
 import { feedbackText } from './feedback-announcement.js';
 import type { KiMenuItemProps } from './generated/ki-menu-item.js';
 import { resolveKiMenuItemProps } from './generated/ki-menu-item.js';
-import { MenuActions, MenuEntry, MenuRadios } from './menu-selection.js';
+import { MenuActions, MenuEntry, MenuRadios, MenuRow } from './menu-selection.js';
 import { OverlayContent } from './overlay-content.js';
 import { useOverlayValue } from './overlay-value.js';
 import { useComponentTheme } from './theme-context.js';
@@ -19,36 +19,27 @@ export function KiMenuItem(props: KiMenuItemProps) {
   const { checked, children, disabled, onClick, provided, shortcut, start, tone, type, value } =
     resolveKiMenuItemProps(props);
   const { tokens } = useComponentTheme('ki-menu');
-  const menu = use(MenuActions);
+  const report = use(MenuActions);
+  const row = use(MenuRow);
   const entry = use(MenuEntry);
   const radios = use(MenuRadios);
   const id = useId();
   const [localChecked, setChecked] = useOverlayValue(checked, provided.checked);
   const checkable = type !== 'item';
-  const saved = value ? menu?.checked.get(value) : undefined;
-  const authored = provided.checked ? checked : undefined;
   const selected =
-    saved && saved.authored === authored
-      ? saved.checked
-      : type === 'radio' && radios?.selected != null && !value
-        ? radios.selected === id
-        : localChecked;
+    row?.checked ??
+    (type === 'radio' && radios?.selected != null ? radios.selected === id : localChecked);
   const role = type === 'item' ? 'menuitem' : type;
   function activate() {
     const selection = menuSelection({ value, type, checked: selected, disabled });
     if (!selection) return;
-    onClick?.();
-    if (type === 'radio' && radios) {
-      radios.select(id);
-      menu?.remember(
-        radios.options.map((option) => ({ ...option, checked: option.value === value })),
-      );
-    }
     if (selection.checked !== undefined) {
-      setChecked(selection.checked);
-      if (value) menu?.remember([{ value, authored, checked: selection.checked }]);
+      if (row) row.select(selection.checked);
+      else if (type === 'radio' && radios) radios.select(id);
+      else setChecked(selection.checked);
     }
-    menu?.report(selection, !menuKeepsOpen(type));
+    report?.(selection, !menuKeepsOpen(type));
+    onClick?.();
   }
   const toneInk = tone === 'danger' ? tokens['ki-menu-item-danger-fg'] : tokens['ki-menu-item-fg'];
   const toneFill = tone === 'danger' ? tokens['ki-menu-item-danger-bg'] : tokens['ki-menu-item-bg'];
