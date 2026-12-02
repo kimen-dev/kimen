@@ -17,13 +17,31 @@ export function plainText(children: ReactNode): string {
     .join('');
 }
 
+// Suspended mounts can discard useMemo before a one-shot iterator is rendered again.
+const iteratorContent = new WeakMap<Iterator<ReactNode>, ReactNode[]>();
+
+function replayIterables(children: ReactNode): ReactNode {
+  if (Array.isArray(children)) return children.map(replayIterables);
+  if (typeof children !== 'object' || children === null || !(Symbol.iterator in children))
+    return children;
+
+  const iterator = children[Symbol.iterator]();
+  const cached = iteratorContent.get(iterator);
+  if (cached) return cached;
+
+  const items = Array.from({ [Symbol.iterator]: () => iterator }, replayIterables);
+  iteratorContent.set(iterator, items);
+  return items;
+}
+
 function mapContent(
   children: ReactNode,
   render: (child: ReactNode) => ReactNode,
+  prepare?: (children: ReactNode) => ReactNode,
 ): ReactNode[] | null | undefined {
-  return Children.map(children, (child) => {
+  return Children.map(prepare ? prepare(children) : children, (child) => {
     if (isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment) {
-      const nested = mapContent(child.props.children, render);
+      const nested = mapContent(child.props.children, render, prepare);
       return nested?.length ? cloneElement(child, undefined, nested) : null;
     }
     return render(child);
@@ -31,7 +49,7 @@ function mapContent(
 }
 
 export function normalizeContent(children: ReactNode): ReactNode[] | null | undefined {
-  return mapContent(children, (child) => child);
+  return mapContent(children, (child) => child, replayIterables);
 }
 
 export function renderTextContent(children: ReactNode, style: StyleProp<TextStyle>): ReactNode {

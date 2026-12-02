@@ -159,7 +159,7 @@ host-owned trigger controls the overlay.
 | S1 | Applies | The title, tool id, Done status and 1.2-second duration identify the call. |
 | S2 | Applies | The call is expanded and its error message is visible. |
 | S3 | Adapted | The call stays collapsed and the Failed status is visible. If an error payload supplies a separate native window, the host gates it with its controlled open state. |
-| S4 | Adapted | Platform activation toggles the same focusable summary. The body stays mounted while collapsed. The host supplies a separate trigger for a tool call's overlay. |
+| S4 | Adapted | Platform activation toggles the same focusable summary. The body stays mounted while collapsed, and one-shot payloads survive retries after initial suspension. The host supplies a separate trigger for a tool call's overlay. |
 | S5 | Applies | Assistive technology can read "run_tests", "Running" and the expanded state. |
 | S6 | Adapted | The host callback carries one status transition for the application log. |
 | S7 | Adapted | The host supplies the retry action directly. The caller still owns status. |

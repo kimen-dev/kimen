@@ -3,8 +3,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, screen } from '@testing-library/react-native';
-import { useState } from 'react';
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { Fragment, Suspense, use, useState } from 'react';
 import { Animated, I18nManager, Modal, Pressable, Text } from 'react-native';
 import { hosts, renderThemed, styles, themed } from './support.js';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
@@ -177,3 +177,44 @@ it('S4 preserves the output of a one-shot iterator across disclosure activation'
   await fireEvent.press(summary);
   expect(screen.getByText('one pass')).toBeOnTheScreen();
 });
+
+it.each([false, true])(
+  'S4 preserves iterator output after initial suspension (nested: %s)',
+  async (nested) => {
+    let reveal: (() => void) | undefined;
+    const pending = new Promise<void>((resolve) => {
+      reveal = resolve;
+    });
+    if (!reveal) throw new Error('Expected the output to be pending');
+    const started = jest.fn();
+
+    function WaitingLine() {
+      started();
+      use(pending);
+      return <Text>Ready</Text>;
+    }
+
+    function* output() {
+      yield <WaitingLine key="waiting" />;
+      yield 'one pass';
+    }
+
+    const entries = output();
+    await renderThemed(
+      <Suspense fallback={<Text>Loading</Text>}>
+        <KiToolCall
+          name="deploy"
+          open
+          output={nested ? [<Fragment key="payload">{[entries]}</Fragment>] : entries}
+        />
+      </Suspense>,
+      options,
+    );
+    expect(started).toHaveBeenCalled();
+    expect(screen.queryByText('Ready')).toBeNull();
+    await act(reveal);
+    expect(screen.getByText('Output')).toBeOnTheScreen();
+    expect(screen.getByText('Ready')).toBeOnTheScreen();
+    expect(screen.getByText('one pass')).toBeOnTheScreen();
+  },
+);
