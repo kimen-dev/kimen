@@ -41,34 +41,18 @@ The generator evaluates combinations against the source stack and emits scheme, 
 
 ## Wave contract readiness
 
-The wave audit generates and checks every tag in the wave plan against the real CEM, Stencil docs and built declarations, with no DOM library. It exercises candidate slot adaptations for the icon in `ki-note` and the summary in `ki-details`, the sibling timing declaration for `ki-toast`, and the synchronous close veto for `ki-drawer`. These candidates preserve the React prop names. Each lot reviews its own native manifest entries before landing.
+The wave audit generates and typechecks all 118 wave contracts from the real CEM, Stencil docs and built declarations, with no DOM library. It fails on any diagnostic or missing component. The generator loads the reviewed baseline mappings from [wave-contract-adaptations.json](../../packages/react-native/wave-contract-adaptations.json). A lot can override a reviewed mapping explicitly in its native manifest with a reason.
 
-The remaining adaptations are listed below. The audit fails on a new diagnostic or a stale row. Each lot can start with the listed adaptation and remove its row once the manifest records the native contract.
-
-| Component | Current diagnostic | Adaptation to review in the component lot |
-| --- | --- | --- |
-| `ki-checkbox` | `review native payload for standard event change` | Keep `onChange` and carry the checked state on a user toggle. |
-| `ki-checkbox-group` | `Nonliteral default for ki-checkbox-group.value: this.defaultValue` | Preserve the dependency of the initial value on the host's default-value prop. Use the existing defaults as the source for that resolution. |
-| `ki-combobox` | `review native payload for standard event change` | Carry the committed option on `onChange`. Keep draft text updates on the reviewed input callback. |
-| `ki-fab` | `review native payload for standard event click` | Keep `onClick` and use the shared guarded native activation path. |
-| `ki-form` | `portable declaration lacks FormData` | Give submission a native values payload through the host form controller. The web FormData object belongs to HTML form ownership. |
-| `ki-input` | `review native payload for standard event change` | Keep the React event names. Separate text edits from a committed change and document exactly when each fires. |
-| `ki-number-input` | `review native payload for standard event change` | Carry the committed numeric or empty state. Keep incomplete numeric text local while editing. |
-| `ki-prompt-input` | `portable declaration lacks File` | Carry host-owned attachment descriptors. File selection and transfer remain host capabilities. |
-| `ki-radio-group` | `review native payload for standard event change` | Carry the selected item value after an enabled action. |
-| `ki-select` | `review native payload for standard event change` | Use the tested native value mapping in the form fixture and the picker commit order below. |
-| `ki-slider` | `review native payload for standard event change` | Separate live thumb updates from committed adjustment through the reviewed callbacks. |
-| `ki-switch` | `review native payload for standard event change` | Carry the new checked state after an enabled activation. |
-| `ki-textarea` | `review native payload for standard event change` | Review the text input payload and the commit event timing for a multiline editor. |
-| `ki-time-input` | `review native payload for standard event change` | Carry the normalized committed time or empty state. Invalid draft text remains local. |
-| `ki-tree` | `portable declaration lacks HTMLKiTreeItemElement` | Map selected DOM item references to stable native item keys. |
-| `ki-tree-item` | `portable declaration lacks HTMLKiTreeItemElement` | Carry a stable key and the relevant item state in selection and expansion events. |
-| `ki-wizard` | `portable declaration lacks FormData` | Reuse the native form controller's submission values after step validation. |
+- Checkbox group resolves the web instance's private empty selection as a fresh array whenever the caller omits `value`.
+- Form keeps `onKiSubmit` and wizard keeps `onKiFinish`. Both report `values` keyed by field name, with scalars or arrays for repeated controls. The form's initial schema values remain scalar.
+- Prompt input reports attachment descriptors supplied by the app's picker. Its submission keeps the text, file list and mention tokens.
+- Tree and tree item report stable item keys in selection, expansion, collapse and load callbacks.
+- The other reviewed entries cover standard input and commit events, colliding slots for note and details, toast's portable timing declaration and the drawer's synchronous veto.
 
 ## Recipe for native components
 
 1. Use the lot's assigned spec number for genuinely native behavior. Reference the existing web spec and account for every web S-ID in the applicability matrix. Record the observed native equivalent or the reason for omission.
-2. Add the tag to the native manifest, with a reason for each excluded member and adaptation, including slot collisions. Run regeneration. Import generated props and defaults directly. Keep declared actions typed with their event detail. Add each entry with its approved name, and mark it landed in the implementation patch.
+2. Add the tag to the native manifest, with a reason for each excluded member and adaptation, including slot collisions. Reuse the reviewed wave mappings. For a dependent default, record the exact web initializer and the equivalent native literal. For a browser-bearing prop or event detail, record the exact CEM type and the replacement native type. The generator checks both descriptions against the current source contract. Run regeneration. Import generated props and defaults directly. Keep declared actions typed with their event detail. Add each entry with its approved name, and mark it landed in the implementation patch.
 3. Put the entry at `packages/react-native/src/ki-<name>.tsx`, implementation helpers beside it, and its behavior tests under `packages/react-native/tests/`. If a pure rule lives inside an elements component, extract it into a sibling module, test it, and verify unchanged web behavior with web browser tests, size checks and the API snapshot in a component-specific commit. Add genuinely reused paths to the shared allowlist and use the build's scoped aliases.
 4. Read visuals through the theme hook. Use token-backed component and semantic values, native logical start/end keys, flexible layouts and native text scaling. Match role, name, state, value and actions to platform accessibility. Expose host callbacks for capabilities outside the peer set. Nested providers inherit same-brand group sources, replace any explicitly supplied group with the same tag, and reselect all of them for the child's scheme, density and accessibility settings. Supply fresh groups when switching brands. For icons, register only the required per-glyph modules.
 5. Write Jest tests with accessible queries and one relevant `@spec:<web-spec-dir>` marker per component test file. Test names start with the reused S-ID. Use a separate marked file for lot-only scenarios. Cover scheme changes, preference behavior, RTL and scaled text. Use the shared `native-test-discovery.json` pattern for the Jest and traceability inputs. Record device-only outcomes in the PR.

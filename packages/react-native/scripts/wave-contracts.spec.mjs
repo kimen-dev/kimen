@@ -18,26 +18,6 @@ const definitionByTag = new Map(
   ),
 );
 
-const candidates = {
-  'ki-note': {
-    slotNames: { icon: { name: 'iconSlot', reason: 'The icon prop keeps its React name.' } },
-  },
-  'ki-details': {
-    slotNames: {
-      summary: { name: 'summarySlot', reason: 'The summary prop keeps its React name.' },
-    },
-  },
-  'ki-toast': { portableDeclaration: 'components/ki-toast/ki-toast.timing.d.ts' },
-  'ki-drawer': {
-    cancellableEvents: {
-      'ki-close': {
-        reason: 'Web close can be vetoed.',
-        firesWhen: 'Before dismissal. Return false to keep the drawer open.',
-      },
-    },
-  },
-};
-
 function auditEntry(tag) {
   if (Object.hasOwn(nativeManifest, tag)) return nativeManifest[tag];
   const definition = definitionByTag.get(tag);
@@ -53,8 +33,6 @@ function auditEntry(tag) {
     exclusions: members.length
       ? [{ members, reason: 'Browser-specific members in the wave audit.' }]
       : [],
-    portableDeclaration: `components/${tag}/${tag}.d.ts`,
-    ...candidates[tag],
   };
 }
 
@@ -85,14 +63,11 @@ function checkTypes(sources) {
     ]);
 }
 
-it('generates and typechecks every wave contract or records its precise native adaptation', () => {
+it('generates and typechecks all 118 wave contracts without browser types', () => {
   const wave = read(`${specPath}/spec.md`).split('## Wave plan')[1];
   const tags = [...wave.matchAll(/^\| `(ki-[\w-]+)` \|/gmu)].map((match) => match[1]);
   expect(tags).toHaveLength(118);
   expect(new Set(tags).size).toBe(tags.length);
-  const documented = [
-    ...read(`${specPath}/plan.md`).matchAll(/^\| `(ki-[\w-]+)` \| `([^`]+)` \|/gmu),
-  ].map(([, tag, message]) => [tag, message]);
   const sources = new Map();
   const actual = [];
   for (const tag of tags) {
@@ -104,5 +79,55 @@ it('generates and typechecks every wave contract or records its precise native a
     }
   }
   actual.push(...checkTypes(sources));
-  expect(actual.sort()).toEqual(documented.sort());
+  expect(actual).toEqual([]);
+  expect(sources.size).toBe(tags.length);
 }, 15_000);
+
+it('resolves fresh omitted checkbox selections and keeps caller-owned selections', async () => {
+  const tag = 'ki-checkbox-group';
+  const contracts = generateContract(cem, docs, { [tag]: auditEntry(tag) });
+  const emitted = ts.transpileModule(contracts[tag], {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+  });
+  const source = `data:text/javascript;base64,${Buffer.from(emitted.outputText).toString('base64')}`;
+  const { resolveKiCheckboxGroupProps } = await import(source);
+  const props = { label: 'Options' };
+  const initial = resolveKiCheckboxGroupProps(props).value;
+  expect(initial).toEqual([]);
+  initial.push('first');
+  expect(resolveKiCheckboxGroupProps(props).value).toEqual([]);
+  const selected = ['chosen'];
+  expect(resolveKiCheckboxGroupProps({ ...props, value: selected }).value).toBe(selected);
+});
+
+it('rejects native adaptations if the reviewed web default or payload changes', () => {
+  const cases = [
+    [
+      'ki-checkbox-group',
+      {
+        dependentDefaults: {
+          value: { source: 'this.oldDefault', value: [], reason: 'Reviewed fixture.' },
+        },
+      },
+      'invalid dependent default adaptation value',
+    ],
+    [
+      'ki-form',
+      {
+        nativeTypes: {
+          'event:ki-submit': {
+            source: 'CustomEvent<OldSubmission>',
+            type: '{ values: string[] }',
+            reason: 'Reviewed fixture.',
+          },
+        },
+      },
+      'invalid native type adaptation event:ki-submit',
+    ],
+  ];
+  for (const [tag, adaptation, error] of cases) {
+    expect(() =>
+      generateContract(cem, docs, { [tag]: { ...auditEntry(tag), ...adaptation } }),
+    ).toThrow(error);
+  }
+});

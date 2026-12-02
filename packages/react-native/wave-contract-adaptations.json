@@ -1,0 +1,222 @@
+{
+  "ki-checkbox": {
+    "standardEvents": {
+      "change": {
+        "firesWhen": "After the user changes the checked state.",
+        "reason": "The native callback carries the value that listeners read from the web control.",
+        "type": "{ checked: boolean }"
+      }
+    }
+  },
+  "ki-checkbox-group": {
+    "dependentDefaults": {
+      "value": {
+        "reason": "The web initializer reads a private empty array owned by the instance. Allocate a fresh empty selection for omitted native values.",
+        "source": "this.defaultValue",
+        "value": []
+      }
+    }
+  },
+  "ki-combobox": {
+    "standardEvents": {
+      "change": {
+        "firesWhen": "After the user commits a different option or selection.",
+        "reason": "The native callback carries the value that listeners read from the web control.",
+        "type": "{ value: string | string[] }"
+      }
+    }
+  },
+  "ki-details": {
+    "slotNames": {
+      "summary": {
+        "name": "summarySlot",
+        "reason": "The summary prop keeps its React name."
+      }
+    }
+  },
+  "ki-drawer": {
+    "cancellableEvents": {
+      "ki-close": {
+        "firesWhen": "Before dismissal. Return false to keep the drawer open.",
+        "reason": "The close request can be vetoed."
+      }
+    }
+  },
+  "ki-fab": {
+    "standardEvents": {
+      "click": {
+        "firesWhen": "After an enabled activation.",
+        "reason": "The same named callback exposes native activation.",
+        "type": "void"
+      }
+    }
+  },
+  "ki-form": {
+    "nativeTypes": {
+      "event:ki-submit": {
+        "reason": "The native form controller reports submitted field values keyed by name, including multiple values for repeated controls.",
+        "source": "CustomEvent<KiFormSubmission>",
+        "type": "{ values: Readonly<Record<string, string | number | boolean | readonly (string | number | boolean)[]>> }"
+      },
+      "prop:value": {
+        "reason": "Keep the schema values as portable scalars keyed by field name.",
+        "source": "undefined | { [x: string]: Scalar; }",
+        "type": "Record<string, string | number | boolean> | undefined"
+      }
+    }
+  },
+  "ki-input": {
+    "standardEvents": {
+      "change": {
+        "firesWhen": "After the user commits a different value.",
+        "reason": "The native callback carries the value that listeners read from the web control.",
+        "type": "{ value: string }"
+      },
+      "input": {
+        "firesWhen": "On each user edit.",
+        "reason": "The native callback carries the value that listeners read from the web control.",
+        "type": "{ value: string }"
+      }
+    }
+  },
+  "ki-note": {
+    "slotNames": {
+      "icon": {
+        "name": "iconSlot",
+        "reason": "The icon prop keeps its React name."
+      }
+    }
+  },
+  "ki-number-input": {
+    "standardEvents": {
+      "change": {
+        "firesWhen": "After the user commits a different value.",
+        "reason": "The native callback carries the value that listeners read from the web control.",
+        "type": "{ value: number | undefined }"
+      },
+      "input": {
+        "firesWhen": "On each user edit.",
+        "reason": "The native callback carries the value that listeners read from the web control.",
+        "type": "{ value: number | undefined }"
+      }
+    }
+  },
+  "ki-prompt-input": {
+    "nativeTypes": {
+      "event:ki-submit": {
+        "reason": "The app supplies attachment descriptors from its picker. The composer preserves text and mention tokens.",
+        "source": "CustomEvent<KiPromptInputSubmitDetail>",
+        "type": "{ text: string; files: readonly { uri: string; name: string; type?: string; size?: number }[]; tokens?: KiPromptMentionToken[] }"
+      }
+    }
+  },
+  "ki-radio-group": {
+    "standardEvents": {
+      "change": {
+        "firesWhen": "After the user selects a different available option.",
+        "reason": "The native callback carries the value that listeners read from the web control.",
+        "type": "{ value: string }"
+      }
+    }
+  },
+  "ki-select": {
+    "standardEvents": {
+      "change": {
+        "firesWhen": "After the user commits a different value.",
+        "reason": "The native callback carries the value that listeners read from the web control.",
+        "type": "{ value: string }"
+      },
+      "input": {
+        "firesWhen": "Immediately before onChange for a different selection.",
+        "reason": "The native callback carries the value that listeners read from the web control.",
+        "type": "{ value: string }"
+      }
+    }
+  },
+  "ki-slider": {
+    "standardEvents": {
+      "change": {
+        "firesWhen": "After the user commits a different value.",
+        "reason": "The native callback carries the value that listeners read from the web control.",
+        "type": "{ value: number | string }"
+      },
+      "input": {
+        "firesWhen": "On each adjustment before commit.",
+        "reason": "The native callback carries the value that listeners read from the web control.",
+        "type": "{ value: number | string }"
+      }
+    }
+  },
+  "ki-switch": {
+    "standardEvents": {
+      "change": {
+        "firesWhen": "After the user changes the checked state.",
+        "reason": "The native callback carries the value that listeners read from the web control.",
+        "type": "{ checked: boolean }"
+      }
+    }
+  },
+  "ki-textarea": {
+    "standardEvents": {
+      "change": {
+        "firesWhen": "After the user commits a different value.",
+        "reason": "The native callback carries the value that listeners read from the web control.",
+        "type": "{ value: string }"
+      },
+      "input": {
+        "firesWhen": "On each user edit.",
+        "reason": "The native callback carries the value that listeners read from the web control.",
+        "type": "{ value: string }"
+      }
+    }
+  },
+  "ki-time-input": {
+    "standardEvents": {
+      "change": {
+        "firesWhen": "After the user commits a different canonical time or clears it.",
+        "reason": "The native callback carries the value that listeners read from the web control.",
+        "type": "{ value: string }"
+      }
+    }
+  },
+  "ki-toast": {
+    "portableDeclaration": "components/ki-toast/ki-toast.timing.d.ts"
+  },
+  "ki-tree": {
+    "nativeTypes": {
+      "event:ki-selection-change": {
+        "reason": "The app identifies selected native items by their stable item keys.",
+        "source": "CustomEvent<{ selectedItems: HTMLKiTreeItemElement[] }>",
+        "type": "{ selectedItems: readonly { key: string }[] }"
+      }
+    }
+  },
+  "ki-tree-item": {
+    "nativeTypes": {
+      "event:ki-collapse": {
+        "reason": "The native tree identifies the item by the stable key used in its roster.",
+        "source": "CustomEvent<{ item: HTMLKiTreeItemElement }>",
+        "type": "{ item: { key: string } }"
+      },
+      "event:ki-expand": {
+        "reason": "The native tree identifies the item by the stable key used in its roster.",
+        "source": "CustomEvent<{ item: HTMLKiTreeItemElement }>",
+        "type": "{ item: { key: string } }"
+      },
+      "event:ki-load": {
+        "reason": "The native tree identifies the item by the stable key used in its roster.",
+        "source": "CustomEvent<{ item: HTMLKiTreeItemElement }>",
+        "type": "{ item: { key: string } }"
+      }
+    }
+  },
+  "ki-wizard": {
+    "nativeTypes": {
+      "event:ki-finish": {
+        "reason": "The native form controller reports field values from the validated steps.",
+        "source": "CustomEvent<KiFormSubmission>",
+        "type": "{ values: Readonly<Record<string, string | number | boolean | readonly (string | number | boolean)[]>> }"
+      }
+    }
+  }
+}

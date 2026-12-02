@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import ts from 'typescript';
+import waveAdaptations from '../wave-contract-adaptations.json' with { type: 'json' };
 import { portableTypes, restoreLibraryReferences } from './portable-types.mjs';
 
 const tagPattern = /^ki-[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
@@ -122,6 +123,50 @@ function generateComponent(tag, definition, stencil, entry) {
       excluded.add(key);
     }
   }
+  const nativeTypes = entry.nativeTypes ?? {};
+  for (const [key, { source, type, reason }] of Object.entries(nativeTypes)) {
+    const member = byKey.get(key);
+    if (
+      !/^(?:prop|event):/u.test(key) ||
+      !member ||
+      excluded.has(key) ||
+      !source ||
+      source !== member.type?.text ||
+      !type?.trim() ||
+      !reason?.trim() ||
+      (key.startsWith('event:') && Object.hasOwn(hostEventNames, member.name))
+    ) {
+      throw new Error(`${tag}: invalid native type adaptation ${key}`);
+    }
+    const declaration = ts.createSourceFile(
+      'adapted.ts',
+      `type Adapted = ${type};`,
+      ts.ScriptTarget.Latest,
+      true,
+    );
+    if (declaration.parseDiagnostics.length || declaration.statements.length !== 1) {
+      throw new Error(`${tag}: expected one native type for ${key}`);
+    }
+  }
+  const dependentDefaults = new Map();
+  for (const [field, adaptation] of Object.entries(entry.dependentDefaults ?? {})) {
+    const key = `prop:${field}`;
+    const initial = byKey.get(key)?.default;
+    if (
+      !initial ||
+      excluded.has(key) ||
+      !/^this\.[a-zA-Z_$][\w$]*$/u.test(initial) ||
+      initial !== adaptation.source ||
+      !Object.hasOwn(adaptation, 'value') ||
+      !adaptation.reason?.trim()
+    ) {
+      throw new Error(`${tag}: invalid dependent default adaptation ${field}`);
+    }
+    dependentDefaults.set(
+      field,
+      literalDefault(JSON.stringify(adaptation.value), `${tag}.${field}`),
+    );
+  }
   const slots = entry.slotNames ?? {};
   for (const [slot, adaptation] of Object.entries(slots)) {
     if (
@@ -162,13 +207,20 @@ function generateComponent(tag, definition, stencil, entry) {
     if (omittedKinds.has(kind)) throw new Error(`${tag}: review native exclusion for ${key}`);
     if (kind === 'prop') {
       const sourceType = props.get(field)?.complexType;
+      const defaultValue = dependentDefaults.get(field) ?? initial;
       add(
         field,
-        restoreLibraryReferences(member.type?.text ?? sourceType?.resolved, sourceType?.original),
+        nativeTypes[key]?.type ??
+          restoreLibraryReferences(member.type?.text ?? sourceType?.resolved, sourceType?.original),
         member.required === true,
-        [...doc(description), ...(initial === undefined ? [] : ['', `@defaultValue ${initial}`])],
+        [
+          ...doc(description),
+          ...(defaultValue === undefined ? [] : ['', `@defaultValue ${defaultValue}`]),
+        ],
       );
-      if (initial !== undefined) defaults.set(field, literalDefault(initial, `${tag}.${field}`));
+      if (initial !== undefined && !dependentDefaults.has(field)) {
+        defaults.set(field, literalDefault(initial, `${tag}.${field}`));
+      }
     } else if (kind === 'event') {
       if (Object.hasOwn(hostEventNames, field)) {
         if (!Object.hasOwn(standardEvents, field))
@@ -176,10 +228,9 @@ function generateComponent(tag, definition, stencil, entry) {
         continue;
       }
       const event = events.get(field);
-      const detail = restoreLibraryReferences(
-        detailType(member, event),
-        event?.complexType?.original,
-      );
+      const detail =
+        nativeTypes[key]?.type ??
+        restoreLibraryReferences(detailType(member, event), event?.complexType?.original);
       const adaptation = cancellableEvents[field];
       const result = adaptation ? 'false | void' : 'void';
       add(
@@ -239,6 +290,14 @@ function generateComponent(tag, definition, stencil, entry) {
     : '';
   const portable = portableTypes(tag, `interface Props {\n${result}\n}`, entry.portableDeclaration);
   const guidance = nativeGuidance(tag, definition, entry.guidance);
+  const defaultKeys = [
+    `keyof typeof ${name}Defaults`,
+    ...[...dependentDefaults.keys()].map((key) => JSON.stringify(key)),
+  ].join(' | ');
+  const fallbackValues = new Map([
+    ...[...defaults.keys()].map((key) => [key, `${name}Defaults.${key}`]),
+    ...dependentDefaults,
+  ]);
   const output =
     generated +
     imports +
@@ -253,7 +312,7 @@ function generateComponent(tag, definition, stencil, entry) {
     ]) +
     `\nexport interface ${name}Props {\n${result}\n}\n\n` +
     `const ${name}Defaults = {\n${[...defaults].map(([key, value]) => `  ${key}: ${value},\n`).join('')}} as const satisfies Partial<${name}Props>;\n\n` +
-    `export function resolve${name}Props(props: ${name}Props): ${name}Props & Required<Pick<${name}Props, keyof typeof ${name}Defaults>> {\n  return {\n    ...props,\n${[...defaults.keys()].map((key) => `    ${key}: props.${key} === undefined ? ${name}Defaults.${key} : props.${key},\n`).join('')}  };\n}\n`;
+    `export function resolve${name}Props(props: ${name}Props): ${name}Props & Required<Pick<${name}Props, ${defaultKeys}>> {\n  return {\n    ...props,\n${[...fallbackValues].map(([key, fallback]) => `    ${key}: props.${key} === undefined ? ${fallback} : props.${key},\n`).join('')}  };\n}\n`;
   if (output.includes('@kimen/elements'))
     throw new Error(`${tag}: replace the web import in native documentation`);
   return output;
@@ -276,7 +335,12 @@ export function generateContract(cem, docs, manifest) {
           throw new Error(`Unknown native component ${tag}`);
         if (!['planned', 'landed'].includes(entry.status))
           throw new Error(`${tag}: expected planned or landed status`);
-        return [tag, generateComponent(tag, components.get(tag), stencilDocs.get(tag), entry)];
+        const review = {
+          portableDeclaration: `components/${tag}/${tag}.d.ts`,
+          ...waveAdaptations[tag],
+          ...entry,
+        };
+        return [tag, generateComponent(tag, components.get(tag), stencilDocs.get(tag), review)];
       }),
   );
 }
