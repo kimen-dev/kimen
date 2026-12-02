@@ -113,6 +113,7 @@ export class KiUserMenu {
   private actions: HTMLSlotElement | undefined;
   private loaded = false;
   private openingEdge: 'first' | 'last' | undefined;
+  private focusFrame: number | undefined;
   private typed = '';
   private lastTypedAt = 0;
   private overlay = new AnchoredOverlay();
@@ -139,13 +140,17 @@ export class KiUserMenu {
   }
 
   disconnectedCallback(): void {
+    this.cancelEntryFocus();
     this.overlay.hide();
   }
 
   @Watch('open')
   protected syncOpen(): void {
     if (this.open && this.loaded) this.openingEdge ??= 'first';
-    if (!this.open) this.openingEdge = undefined;
+    if (!this.open) {
+      this.openingEdge = undefined;
+      this.cancelEntryFocus();
+    }
     this.syncOverlay();
   }
 
@@ -154,11 +159,7 @@ export class KiUserMenu {
     if (!panel || !trigger || !this.host.isConnected) return;
     if (this.open) {
       if (!panel.matches(':popover-open')) this.overlay.show(panel, trigger, this.overlayOptions);
-      const edge = this.openingEdge;
-      if (edge && panel.matches(':popover-open')) {
-        this.openingEdge = undefined;
-        this.focusItem(edge);
-      }
+      this.scheduleEntryFocus();
     } else {
       this.overlay.hide();
       this.typed = '';
@@ -185,19 +186,37 @@ export class KiUserMenu {
       : item;
   }
 
-  private focusItem(edge: 'first' | 'last'): void {
-    const items = this.items();
-    const item = edge === 'first' ? items[0] : items.at(-1);
-    const control = this.itemControl(item);
-    (control ?? this.menu)?.focus();
-    if (!control) {
-      requestAnimationFrame(() => {
-        if (this.open && this.host.shadowRoot?.activeElement === this.menu) {
-          this.itemControl(item)?.focus();
-        }
-      });
+  private cancelEntryFocus(): void {
+    if (this.focusFrame === undefined) return;
+    cancelAnimationFrame(this.focusFrame);
+    this.focusFrame = undefined;
+  }
+
+  private scheduleEntryFocus(): void {
+    if (this.openingEdge && this.host.isConnected && this.focusFrame === undefined) {
+      this.focusFrame = requestAnimationFrame(this.applyEntryFocus);
     }
   }
+
+  private readonly applyEntryFocus = (): void => {
+    this.focusFrame = undefined;
+    const { openingEdge, panel, trigger } = this;
+    if (!openingEdge || !this.open || !this.host.isConnected) return;
+    const items = this.items();
+    const item = openingEdge === 'first' ? items[0] : items.at(-1);
+    const target = item ? this.itemControl(item) : this.menu;
+    if (
+      !trigger?.isConnected ||
+      !trigger.getClientRects().length ||
+      !panel?.matches(':popover-open') ||
+      !target?.getClientRects().length
+    ) {
+      this.scheduleEntryFocus();
+      return;
+    }
+    this.openingEdge = undefined;
+    target.focus();
+  };
 
   private openAt(edge: 'first' | 'last'): void {
     this.openingEdge = edge;

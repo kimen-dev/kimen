@@ -186,3 +186,18 @@ it('S9: opening a loaded account menu from application code focuses its first ac
   account.open = true;
   await expectFocused(menu().getByRole('menuitem', { name: 'Acme Studio' }));
 });
+
+it('S9 S10: an application open preserves entry focus when the menu moves in the same task', async () => {
+  const account = mount('Acme Studio');
+  const destination = document.createElement('div');
+  fixture.append(destination);
+  await expect.element(trigger()).toBeVisible();
+  const entry = vi.fn();
+  account.addEventListener('focusin', entry);
+
+  account.open = true;
+  destination.append(account);
+
+  await expectFocused(menu().getByRole('menuitem', { name: 'Acme Studio' }));
+  expect(entry).toHaveBeenCalledOnce();
+});

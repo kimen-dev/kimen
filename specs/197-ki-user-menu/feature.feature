@@ -54,3 +54,9 @@ Feature: ki-user-menu opens account actions and scheme choices
     Given the Account menu is loaded and closed
     When the application opens the menu
     Then focus reaches its first action
+
+  # S10
+  Scenario: Moving an opening account menu preserves entry focus
+    Given the account menu is loaded and closed
+    When the application moves the menu immediately after requesting it open
+    Then focus reaches its first action in the new location

@@ -61,6 +61,12 @@ Feature: ki-user-menu opens account actions and scheme choices
     Given the Account menu is loaded and closed
     When the application opens the menu
     Then focus reaches its first action
+
+  # S10
+  Scenario: Moving an opening account menu preserves entry focus
+    Given the account menu is loaded and closed
+    When the application moves the menu immediately after requesting it open
+    Then focus reaches its first action in the new location
 ```
 
 ## Scenario Family Coverage
@@ -69,7 +75,7 @@ Feature: ki-user-menu opens account actions and scheme choices
 |---|---|---|
 | Core behavior | S1, S2, S6, S7 |  |
 | Keyboard path | S4, S6 |  |
-| Assistive-tech outcome | S1, S3, S4, S8, S9 |  |
+| Assistive-tech outcome | S1, S3, S4, S8, S9, S10 |  |
 | Form participation |  | No submitted form value. |
 | Theming | S5 |  |
 
