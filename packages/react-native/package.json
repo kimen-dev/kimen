@@ -39,6 +39,10 @@
       "types": "./dist/types/react-native/src/ki-input.d.ts",
       "import": "./dist/ki-input.js"
     },
+    "./ki-number-input": {
+      "types": "./dist/types/react-native/src/ki-number-input.d.ts",
+      "import": "./dist/ki-number-input.js"
+    },
     "./ki-radio": {
       "types": "./dist/types/react-native/src/ki-radio.d.ts",
       "import": "./dist/ki-radio.js"
@@ -95,6 +99,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-input.d.ts",
       "import": "./dist/theme/onmars/ki-input.js"
     },
+    "./theme/onmars/ki-number-input": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-number-input.d.ts",
+      "import": "./dist/theme/onmars/ki-number-input.js"
+    },
     "./theme/onmars/ki-radio": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-radio.d.ts",
       "import": "./dist/theme/onmars/ki-radio.js"
@@ -142,6 +150,10 @@
     "./theme/material3/ki-input": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-input.d.ts",
       "import": "./dist/theme/material3/ki-input.js"
+    },
+    "./theme/material3/ki-number-input": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-number-input.d.ts",
+      "import": "./dist/theme/material3/ki-number-input.js"
     },
     "./theme/material3/ki-radio": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-radio.d.ts",

@@ -1,0 +1,145 @@
+// @native:ki-number-input
+// @spec:091-ki-number-input
+
+import { expect, it, jest } from '@jest/globals';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { useState } from 'react';
+import { I18nManager } from 'react-native';
+
+import { KiNumberInput } from '@kimen/react-native/ki-number-input';
+import type { KiNumberInputProps } from '@kimen/react-native/ki-number-input';
+import { tokens } from '@kimen/react-native/theme/onmars/ki-number-input';
+import { fields, renderFields } from './fields-support.js';
+import { first, announce, hosts, state, styles } from './support.js';
+
+const editor = () => screen.getByLabelText('Seats');
+const increment = () => screen.getByRole('button', { name: 'Increase Seats' });
+const decrement = () => screen.getByRole('button', { name: 'Decrease Seats' });
+
+function Controlled(options: KiNumberInputProps) {
+  const [value, setValue] = useState(options.value);
+  return (
+    <KiNumberInput
+      {...options}
+      {...(value === undefined ? { value: undefined } : { value })}
+      onChange={(detail) => {
+        setValue(detail.value);
+        options.onChange?.(detail);
+      }}
+    />
+  );
+}
+
+it('S1 S3 S4 steps once, in callback order, and disables the reached bound', async () => {
+  const events: unknown[] = [];
+  await renderFields(
+    <Controlled
+      label="Seats"
+      value={3}
+      min={1}
+      max={4}
+      steppers
+      unit="seats"
+      helpText="Team size"
+      onInput={(detail) => events.push(['input', detail.value])}
+      onChange={(detail) => events.push(['change', detail.value])}
+    />,
+    [tokens],
+  );
+  expect(editor()).toHaveProp('accessibilityValue', { min: 1, max: 4, now: 3, text: '3 seats' });
+  expect(editor()).toHaveProp('accessibilityHint', 'Team size');
+  expect(screen.getAllByRole('button')).toEqual([decrement(), increment()]);
+  await fireEvent.press(increment());
+  expect(events).toEqual([
+    ['input', 4],
+    ['change', 4],
+  ]);
+  expect(editor()).toHaveProp('value', '4');
+  expect(state(increment()).disabled).toBe(true);
+  await fireEvent(increment(), 'accessibilityTap');
+  expect(events).toHaveLength(2);
+  await fireEvent(editor(), 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
+  expect(events).toEqual([
+    ['input', 4],
+    ['change', 4],
+    ['input', 3],
+    ['change', 3],
+  ]);
+});
+
+it.each([
+  ['-3', 1, 'Value adjusted to the minimum of 1.'],
+  ['85', 50, 'Value adjusted to the maximum of 50.'],
+])('S5 clamps %s on commit and announces the adjusted bound', async (text, value, message) => {
+  const spoken = announce();
+  const events: unknown[] = [];
+  await renderFields(
+    <Controlled
+      label="Seats"
+      min={1}
+      max={50}
+      value={3}
+      onInput={(detail) => events.push(['input', detail.value])}
+      onChange={(detail) => events.push(['change', detail.value])}
+    />,
+    [tokens],
+  );
+  await fireEvent(editor(), 'focus');
+  await fireEvent.changeText(editor(), text);
+  expect(editor()).toHaveProp('value', text);
+  await fireEvent(editor(), 'blur');
+  expect(editor()).toHaveProp('value', String(value));
+  expect(events).toEqual([
+    ['input', Number(text)],
+    ['input', value],
+    ['change', value],
+  ]);
+  expect(spoken).toHaveBeenCalledWith(message, { queue: true });
+});
+
+it('S2 S6 S15 keeps an invalid draft and commits a locale-aware percent as a plain number', async () => {
+  const change = jest.fn();
+  const format = { style: 'percent', maximumFractionDigits: 1 } as const;
+  await renderFields(
+    <Controlled
+      label="Seats"
+      lang="de-DE"
+      format={format}
+      value={0.3}
+      unit="seats"
+      onChange={change}
+    />,
+    [tokens],
+  );
+  expect(screen.getByText('seats')).toBeOnTheScreen();
+  expect(screen.queryAllByRole('button')).toHaveLength(0);
+  await fireEvent(editor(), 'focus');
+  await fireEvent.changeText(editor(), 'oops');
+  await fireEvent(editor(), 'blur');
+  expect(editor()).toHaveProp('value', 'oops');
+  expect(editor()).toHaveProp('accessibilityHint', 'Enter a number.');
+  await fireEvent(editor(), 'focus');
+  await fireEvent.changeText(editor(), '12,5');
+  await fireEvent(editor(), 'blur');
+  expect(change).toHaveBeenLastCalledWith({ value: 0.125 });
+  expect(editor().props.value).toMatch(/12,5\s?%/u);
+  expect(screen.queryByText('Enter a number.')).toBeNull();
+});
+
+it('S10 S11 S12 S13 S14 styles logical touch targets and focus without motion', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  const control = <KiNumberInput label="Seats" value={3} steppers unit="seats" />;
+  const view = await renderFields(control, [tokens], {
+    density: 'touch',
+    tokens: { 'ki-number-input-stepper-bg': '#123456' },
+  });
+  const button = increment();
+  expect(styles(button)).toMatchObject({ minHeight: 44, minWidth: 44, backgroundColor: '#123456' });
+  expect(styles(editor()).writingDirection).toBe('rtl');
+  const row = () => first(hosts('View').filter((node) => styles(node).borderRadius !== undefined));
+  await fireEvent(editor(), 'focus');
+  expect(styles(row()).outlineWidth).toBeGreaterThan(0);
+  expect(styles(row()).transform).toBeUndefined();
+  await view.rerender(fields(control, [tokens], { scheme: 'dark' }));
+  expect(styles(button).backgroundColor).not.toBe('#123456');
+});

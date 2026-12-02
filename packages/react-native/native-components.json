@@ -1181,6 +1181,104 @@
       }
     }
   },
+  "ki-number-input": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:decrease",
+          "part:error",
+          "part:field",
+          "part:help",
+          "part:increase",
+          "part:input",
+          "part:label",
+          "part:status",
+          "part:unit"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-control-offset",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-number-input-border-block-end-width",
+          "css:--ki-number-input-border-block-start-width",
+          "css:--ki-number-input-border-inline-width",
+          "css:--ki-number-input-field-backdrop-filter",
+          "css:--ki-number-input-field-bg",
+          "css:--ki-number-input-field-bg-image",
+          "css:--ki-number-input-field-border",
+          "css:--ki-number-input-field-disabled-bg",
+          "css:--ki-number-input-field-disabled-border",
+          "css:--ki-number-input-field-disabled-fg",
+          "css:--ki-number-input-field-fg",
+          "css:--ki-number-input-field-focus-bg",
+          "css:--ki-number-input-field-focus-fg",
+          "css:--ki-number-input-field-invalid-border",
+          "css:--ki-number-input-font-size",
+          "css:--ki-number-input-font-size-touch",
+          "css:--ki-number-input-height",
+          "css:--ki-number-input-label-font-size",
+          "css:--ki-number-input-label-font-weight",
+          "css:--ki-number-input-label-gap",
+          "css:--ki-number-input-label-line-height",
+          "css:--ki-number-input-line-height",
+          "css:--ki-number-input-padding-inline",
+          "css:--ki-number-input-radius",
+          "css:--ki-number-input-stepper-bg",
+          "css:--ki-number-input-stepper-disabled-fg",
+          "css:--ki-number-input-stepper-fg",
+          "css:--ki-number-input-stepper-hover-bg",
+          "css:--ki-number-input-stepper-hover-fg",
+          "css:--ki-number-input-stepper-padding-inline",
+          "css:--ki-number-input-unit-bg",
+          "css:--ki-number-input-unit-fg",
+          "css:--ki-text-danger-high-em",
+          "css:--ki-text-high-em",
+          "css:--ki-text-supporting",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-normal"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      },
+      {
+        "members": ["prop:name"],
+        "reason": "Browser form serialization is outside this native field."
+      }
+    ],
+    "hostMembers": {
+      "lang": "Supplies the same explicit locale as a web field lang attribute. By default the native device locale is used."
+    },
+    "guidance": {
+      "whenToUse": {
+        "text": "Edit localized quantities or activate bounded steppers.",
+        "reason": "Describe when to render the native field."
+      },
+      "whenNotToUse": {
+        "text": "Use an application-owned form to collect and submit values.",
+        "reason": "Native field controls do not submit an HTML form."
+      }
+    },
+    "traceability": [
+      {
+        "matrix": "280-react-native-forms",
+        "heading": "ki-number-input",
+        "spec": "091-ki-number-input"
+      }
+    ],
+    "memberGuidance": {
+      "prop:required": {
+        "text": "Checks an empty edit on blur. Provide errorText for the validation message and helpText for any localized entry instructions.",
+        "reason": "Native fields expose authored messages without HTML form validation."
+      }
+    }
+  },
   "ki-radio": {
     "status": "landed",
     "exclusions": [

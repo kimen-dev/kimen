@@ -10,6 +10,9 @@
       "#kimen-shared/icon-registry": [
         "../../../elements/src/utils/icon-registry.d.mts"
       ],
+      "#kimen-shared/number-input-numeric": [
+        "../../../elements/src/components/ki-number-input/ki-number-input.numeric.ts"
+      ],
       "#kimen-shared/roving-focus": [
         "../../../elements/src/utils/roving-focus.ts"
       ],
@@ -42,6 +45,9 @@
       ],
       "@kimen/react-native/theme/onmars/ki-input": [
         "./tokens/onmars/ki-input.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-number-input": [
+        "./tokens/onmars/ki-number-input.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-radio": [
         "./tokens/onmars/ki-radio.ts"
@@ -78,6 +84,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-input": [
         "./tokens/material3/ki-input.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-number-input": [
+        "./tokens/material3/ki-number-input.ts"
       ],
       "@kimen/react-native/theme/material3/ki-radio": [
         "./tokens/material3/ki-radio.ts"
