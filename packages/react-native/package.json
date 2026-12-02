@@ -51,6 +51,10 @@
       "types": "./dist/types/react-native/src/ki-indicator.d.ts",
       "import": "./dist/ki-indicator.js"
     },
+    "./ki-skeleton": {
+      "types": "./dist/types/react-native/src/ki-skeleton.d.ts",
+      "import": "./dist/ki-skeleton.js"
+    },
     "./ki-spinner": {
       "types": "./dist/types/react-native/src/ki-spinner.d.ts",
       "import": "./dist/ki-spinner.js"
@@ -107,6 +111,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-indicator.d.ts",
       "import": "./dist/theme/onmars/ki-indicator.js"
     },
+    "./theme/onmars/ki-skeleton": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-skeleton.d.ts",
+      "import": "./dist/theme/onmars/ki-skeleton.js"
+    },
     "./theme/onmars/ki-spinner": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-spinner.d.ts",
       "import": "./dist/theme/onmars/ki-spinner.js"
@@ -154,6 +162,10 @@
     "./theme/material3/ki-indicator": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-indicator.d.ts",
       "import": "./dist/theme/material3/ki-indicator.js"
+    },
+    "./theme/material3/ki-skeleton": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-skeleton.d.ts",
+      "import": "./dist/theme/material3/ki-skeleton.js"
     },
     "./theme/material3/ki-spinner": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-spinner.d.ts",

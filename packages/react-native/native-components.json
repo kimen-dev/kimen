@@ -1111,6 +1111,60 @@
       }
     ]
   },
+  "ki-skeleton": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:shape"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-skeleton-backdrop-filter",
+          "css:--ki-skeleton-bg",
+          "css:--ki-skeleton-bg-image",
+          "css:--ki-skeleton-circle-radius",
+          "css:--ki-skeleton-circle-size",
+          "css:--ki-skeleton-highlight",
+          "css:--ki-skeleton-last-line-scale",
+          "css:--ki-skeleton-line-gap",
+          "css:--ki-skeleton-line-size",
+          "css:--ki-skeleton-radius",
+          "css:--ki-skeleton-rect-size",
+          "css:--ki-skeleton-shimmer-duration",
+          "css:--ki-skeleton-shimmer-easing",
+          "css:--ki-skeleton-shimmer-image",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "278-react-native-display-primitives",
+        "heading": "ki-skeleton",
+        "spec": "084-ki-skeleton"
+      }
+    ],
+    "memberGuidance": {
+      "prop:size": {
+        "text": "Use a dp value as a string, a px length, a rem length, or a percentage. Relative percentages follow native layout. Unsupported CSS expressions use the themed fallback.",
+        "reason": "Describe the portable subset of the web length string."
+      },
+      "prop:inlineSize": {
+        "text": "Use a dp value as a string, a px length, a rem length, or a percentage. Relative percentages follow native layout. Unsupported CSS expressions use the themed fallback.",
+        "reason": "Describe the portable subset of the web length string."
+      },
+      "prop:blockSize": {
+        "text": "Use a dp value as a string, a px length, a rem length, or a percentage. Relative percentages follow native layout. Unsupported CSS expressions use the themed fallback.",
+        "reason": "Describe the portable subset of the web length string."
+      },
+      "prop:animated": {
+        "text": "Sweep the highlight while the device permits motion. Disable for a static placeholder. Reduced motion and increased contrast select the static treatment.",
+        "reason": "Use native accessibility preferences."
+      }
+    }
+  },
   "ki-spinner": {
     "status": "landed",
     "exclusions": [

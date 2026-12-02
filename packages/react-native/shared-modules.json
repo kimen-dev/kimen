@@ -4,5 +4,6 @@
   "ki-avatar-presentation": "packages/elements/src/components/ki-avatar/ki-avatar.presentation.ts",
   "ki-counter-count": "packages/elements/src/components/ki-counter/ki-counter.count.ts",
   "ki-indicator-position": "packages/elements/src/components/ki-indicator/ki-indicator.position.ts",
+  "normalize-lines": "packages/elements/src/components/ki-skeleton/normalize-lines.ts",
   "url-scheme": "packages/elements/src/utils/url-scheme.ts"
 }

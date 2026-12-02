@@ -23,6 +23,13 @@ Feature: Native display primitives
     When the system text size is set to 200 percent
     Then the badge keeps its complete label
     And the pill can grow with the text
+
+  # S4
+  Scenario: The next system motion preference stops an active placeholder
+    Given a native placeholder is animating while its region loads
+    When the system enables reduced motion
+    Then the placeholder becomes static
+    And it keeps its reserved dimensions
 ```
 
 ## Scenario Family Coverage
@@ -33,7 +40,7 @@ Feature: Native display primitives
 | Keyboard path | | Link focus and activation reuse web S3 through the matrix. |
 | Assistive-tech outcome | S2 | |
 | Form participation | | Display primitives have no form participation. |
-| Theming | | The current entries reuse their web theming behavior. |
+| Theming | S4 | |
 
 ## Constitution impact
 

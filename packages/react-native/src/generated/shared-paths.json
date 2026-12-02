@@ -16,6 +16,9 @@
       "#kimen-shared/ki-indicator-position": [
         "../../../elements/src/components/ki-indicator/ki-indicator.position.ts"
       ],
+      "#kimen-shared/normalize-lines": [
+        "../../../elements/src/components/ki-skeleton/normalize-lines.ts"
+      ],
       "#kimen-shared/url-scheme": [
         "../../../elements/src/utils/url-scheme.ts"
       ],
@@ -52,6 +55,9 @@
       "@kimen/react-native/theme/onmars/ki-indicator": [
         "./tokens/onmars/ki-indicator.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-skeleton": [
+        "./tokens/onmars/ki-skeleton.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-spinner": [
         "./tokens/onmars/ki-spinner.ts"
       ],
@@ -87,6 +93,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-indicator": [
         "./tokens/material3/ki-indicator.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-skeleton": [
+        "./tokens/material3/ki-skeleton.ts"
       ],
       "@kimen/react-native/theme/material3/ki-spinner": [
         "./tokens/material3/ki-spinner.ts"
