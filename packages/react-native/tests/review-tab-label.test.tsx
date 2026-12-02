@@ -34,3 +34,23 @@ it('R7 a composed icon tab uses the authored accessibility label for selection a
     ),
   ).toBe(true);
 });
+
+it('verification 1 literal fragments name and enable an icon tab and its panel', async () => {
+  await renderNavigation(
+    <KiTabs value="inbox">
+      <KiTab value="inbox" icon={<Text>✉</Text>}>
+        <>Inbox{[' ', <>updates</>]}</>
+      </KiTab>
+      <KiTab value="sent">Sent</KiTab>
+      <KiTabPanel value="inbox">
+        <Text>New messages</Text>
+      </KiTabPanel>
+    </KiTabs>,
+    navigationGroups,
+  );
+  expect(state(screen.getByRole('tab', { name: 'Inbox updates' })).selected).toBe(true);
+  expect(screen.getByText('New messages')).toBeOnTheScreen();
+  expect(
+    hosts('View').filter(({ props }) => props.accessibilityLabel === 'Inbox updates'),
+  ).toHaveLength(2);
+});
