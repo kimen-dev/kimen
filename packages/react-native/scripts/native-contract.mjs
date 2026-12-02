@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import ts from 'typescript';
+import { portableTypes, restoreLibraryReferences } from './portable-types.mjs';
 
 const tagPattern = /^ki-[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
 const identifier = /^[a-zA-Z_$][a-zA-Z0-9_$]*$/u;
@@ -83,58 +84,6 @@ const hostEventNames = {
   keydown: 'onKeyDown',
   keyup: 'onKeyUp',
 };
-const intrinsicTypes = new Set([
-  'ReactNode',
-  'Array',
-  'ReadonlyArray',
-  'Readonly',
-  'Record',
-  'Partial',
-  'Required',
-  'Pick',
-  'Omit',
-  'Exclude',
-  'Extract',
-  'NonNullable',
-]);
-
-function portableTypes(tag, syntax, declaration) {
-  function names(source) {
-    const referenced = new Set();
-    function visit(node) {
-      if (ts.isTypeReferenceNode(node)) referenced.add(node.typeName.getText());
-      ts.forEachChild(node, visit);
-    }
-    visit(source);
-    return [...referenced].filter((name) => !intrinsicTypes.has(name));
-  }
-  const parse = (text) => ts.createSourceFile('portable.d.ts', text, ts.ScriptTarget.Latest, true);
-  const pending = names(parse(syntax));
-  if (!pending.length) return '';
-  if (!declaration || !/^[a-z0-9-]+(?:\/[a-z0-9-]+)*\.d\.ts$/u.test(declaration)) {
-    throw new Error(`${tag}: use a reviewed portable declaration for ${pending.join(', ')}`);
-  }
-  const source = parse(
-    readFileSync(new URL(`../../elements/dist/types/${declaration}`, import.meta.url), 'utf8'),
-  );
-  const declarations = new Map(
-    source.statements
-      .filter((node) => ts.isTypeAliasDeclaration(node) || ts.isInterfaceDeclaration(node))
-      .map((node) => [node.name.text, node]),
-  );
-  const chosen = new Map();
-  while (pending.length) {
-    const name = pending.shift();
-    if (chosen.has(name)) continue;
-    const node = declarations.get(name);
-    if (!node) throw new Error(`${tag}: portable declaration lacks ${name}`);
-    const text = node.getText(source);
-    chosen.set(name, text.startsWith('export ') ? text : `export ${text}`);
-    pending.push(...names(node));
-  }
-  return [...chosen.values()].join('\n\n') + '\n\n';
-}
-
 function nativeGuidance(tag, definition, guidance = {}) {
   const keys = ['description', 'whenToUse', 'whenNotToUse'];
   for (const [key, adaptation] of Object.entries(guidance)) {
@@ -186,6 +135,20 @@ function generateComponent(tag, definition, stencil, entry) {
   }
   const fields = new Map();
   const standardEvents = entry.standardEvents ?? {};
+  const cancellableEvents = entry.cancellableEvents ?? {};
+  for (const [field, { reason, firesWhen }] of Object.entries(cancellableEvents)) {
+    const key = `event:${field}`;
+    if (
+      Object.hasOwn(hostEventNames, field) ||
+      !byKey.has(key) ||
+      excluded.has(key) ||
+      events.get(field)?.cancelable !== true ||
+      !reason?.trim() ||
+      !firesWhen?.trim()
+    ) {
+      throw new Error(`${tag}: invalid cancellable event adaptation ${field}`);
+    }
+  }
   const defaults = new Map();
   function add(field, type, required, docs) {
     if (!identifier.test(field) || fields.has(field) || !type)
@@ -198,9 +161,10 @@ function generateComponent(tag, definition, stencil, entry) {
     if (excluded.has(key)) continue;
     if (omittedKinds.has(kind)) throw new Error(`${tag}: review native exclusion for ${key}`);
     if (kind === 'prop') {
+      const sourceType = props.get(field)?.complexType;
       add(
         field,
-        member.type?.text ?? props.get(field)?.complexType?.resolved,
+        restoreLibraryReferences(member.type?.text ?? sourceType?.resolved, sourceType?.original),
         member.required === true,
         [...doc(description), ...(initial === undefined ? [] : ['', `@defaultValue ${initial}`])],
       );
@@ -211,12 +175,18 @@ function generateComponent(tag, definition, stencil, entry) {
           throw new Error(`${tag}: review native payload for standard event ${field}`);
         continue;
       }
-      const detail = detailType(member, events.get(field));
+      const event = events.get(field);
+      const detail = restoreLibraryReferences(
+        detailType(member, event),
+        event?.complexType?.original,
+      );
+      const adaptation = cancellableEvents[field];
+      const result = adaptation ? 'false | void' : 'void';
       add(
         `on${pascal(field)}`,
-        detail === 'void' ? '() => void' : `(detail: ${detail}) => void`,
+        detail === 'void' ? `() => ${result}` : `(detail: ${detail}) => ${result}`,
         false,
-        doc(description),
+        doc(adaptation?.firesWhen ?? description),
       );
     } else {
       add(

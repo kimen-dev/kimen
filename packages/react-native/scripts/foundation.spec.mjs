@@ -148,28 +148,60 @@ it('retains reviewed React host event names and payload timing for form controls
   ).toThrow('change');
 });
 
-it('resolves drawer event types through the portable built declaration closure', () => {
-  const drawer = cem.modules
+function waveFixture(tag) {
+  const component = cem.modules
     .flatMap((module) => module.declarations ?? [])
-    .find((item) => item.tagName === 'ki-drawer');
-  const exclusions = [
-    ...(drawer.cssParts ?? []).map(({ name }) => `part:${name}`),
-    ...(drawer.cssProperties ?? []).map(({ name }) => `css:${name}`),
-    ...(drawer.members ?? [])
-      .filter(({ kind }) => kind === 'method')
+    .find((item) => item.tagName === tag);
+  const members = [
+    ...(component.cssParts ?? []).map(({ name }) => `part:${name}`),
+    ...(component.cssProperties ?? []).map(({ name }) => `css:${name}`),
+    ...(component.members ?? [])
+      .filter(({ kind, privacy }) => kind === 'method' && privacy === 'public')
       .map(({ name }) => `method:${name}`),
   ];
-  const generated = generateContract(cem, docs, {
-    'ki-drawer': {
-      status: 'planned',
-      exclusions: [{ members: exclusions, reason: 'Browser surface.' }],
-      portableDeclaration: 'components/ki-drawer/ki-drawer.d.ts',
-    },
-  })['ki-drawer'];
-  expect(generated).toContain('onKiClose?: (detail: KiDrawerCloseDetail) => void');
+  return {
+    status: 'planned',
+    exclusions: members.length ? [{ members, reason: 'Browser surface.' }] : [],
+    portableDeclaration: `components/${tag}/${tag}.d.ts`,
+  };
+}
+
+it('restores Intl library references flattened by Stencil', () => {
+  const generated = generateContract(cem, docs, { 'ki-stat': waveFixture('ki-stat') })['ki-stat'];
+  expect(generated).toContain('format?: Intl.NumberFormatOptions');
+  expect(generated).toContain('deltaFormat?: Intl.NumberFormatOptions');
+});
+
+it('resolves chart declaration types through their portable sibling imports', () => {
+  const generated = generateContract(cem, docs, { 'ki-chart': waveFixture('ki-chart') })[
+    'ki-chart'
+  ];
+  expect(generated).toContain('hrefField?: ChartField');
+  expect(generated).toContain('export interface ChartField');
+  expect(generated).toContain('declare const chartUnits:');
+  expect(generated).not.toContain('stencil-public-runtime');
+});
+
+it('keeps the drawer event name and detail with a reviewed synchronous veto', () => {
+  const event = {
+    firesWhen: 'Before dismissal. Return false to leave the drawer open.',
+    reason: 'The web close request can be cancelled synchronously.',
+  };
+  const entry = {
+    ...waveFixture('ki-drawer'),
+    cancellableEvents: { 'ki-close': event },
+  };
+  const generated = generateContract(cem, docs, { 'ki-drawer': entry })['ki-drawer'];
+  expect(generated).toContain('onKiClose?: (detail: KiDrawerCloseDetail) => false | void');
+  expect(generated).toContain(event.firesWhen);
   expect(generated).toContain('export interface KiDrawerCloseDetail');
   expect(generated).toContain('export type KiDrawerCloseReason');
   expect(generated).not.toContain('HTMLElement');
+  expect(() =>
+    generateContract(cem, docs, {
+      'ki-drawer': { ...entry, cancellableEvents: { 'ki-missing': event } },
+    }),
+  ).toThrow('ki-missing');
 });
 
 it('uses reviewed native guidance for per-glyph imports', () => {
