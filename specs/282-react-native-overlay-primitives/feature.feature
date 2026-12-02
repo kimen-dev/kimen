@@ -1,0 +1,54 @@
+Feature: Native overlay primitives
+  Native screens present dialogs, sheets, anchored content and feedback.
+
+  # S1
+  Scenario: A modal handles the Android dismissal request
+    Given a modal with focus on its named close action
+    When Android requests dismissal
+    Then the modal asks to close once
+    And focus returns to the opener when the modal leaves
+
+  # S2
+  Scenario: VoiceOver can dismiss a modal
+    Given an iOS modal with a named close action
+    When the user performs the accessibility escape action
+    Then the modal asks to close once
+
+  # S3
+  Scenario: A veto protects the drawer during dismissal
+    Given an open drawer whose application vetoes dismissal
+    When the drawer receives a close request
+    Then the application receives the close reason once
+    And the drawer remains presented
+
+  # S4
+  Scenario: The safe area constrains an anchored overlay
+    Given a trigger near an inset screen edge
+    When the user opens its popover
+    Then the measured panel fits inside the usable screen area
+
+  # S5
+  Scenario: A long press reveals supplementary information
+    Given a trigger that already has an activation action
+    When the user long presses the trigger
+    Then the tooltip shows its content next to the trigger
+    And the original action does not run
+
+  # S6
+  Scenario: A queued message announces when it becomes visible
+    Given a toaster with a message waiting for a visible place
+    When an active toast is dismissed
+    Then the newly visible toast announces its title and message
+
+  # S7
+  Scenario: A device motion preference suppresses overlay motion
+    Given a device that requests reduced motion
+    When a modal is presented
+    Then its content appears at its final position without movement
+
+  # S8
+  Scenario: Large text can wrap within the modal
+    Given the device uses 200 percent text scaling
+    When a dialog with a long title opens
+    Then its title is allowed to wrap
+    And its scrollable body remains available

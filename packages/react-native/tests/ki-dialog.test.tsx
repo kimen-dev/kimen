@@ -1,0 +1,123 @@
+// @native:ki-dialog
+// @spec:012-ki-dialog
+import { tokens as baseDialog } from '@kimen/react-native/theme/onmars/ki-dialog';
+import { tokens as dialogMaterial } from '@kimen/react-native/theme/material3/ki-dialog';
+import { expect, it, jest } from '@jest/globals';
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { I18nManager, Platform, Text } from 'react-native';
+
+import { KiDialog } from '@kimen/react-native/ki-dialog';
+import {
+  action,
+  first,
+  hosts,
+  material,
+  measurePanel,
+  modal,
+  modalContainer,
+  overlayTests,
+  scrim,
+  styles,
+} from './overlay-support.js';
+
+const { overlayTheme, renderOverlay } = overlayTests([baseDialog, dialogMaterial]);
+
+const heading = 'Delete account';
+
+it('S1 S6 S7 S9 S10 presents an isolated named modal and uses native focus entry', async () => {
+  const initialFocus = jest.fn();
+  await renderOverlay(
+    <KiDialog heading={heading} open initialFocus={initialFocus}>
+      Account details
+    </KiDialog>,
+  );
+  expect(modal().props.visible).toBe(true);
+  expect(modalContainer().props).toMatchObject({
+    accessibilityLabel: heading,
+    accessibilityViewIsModal: true,
+    importantForAccessibility: 'yes',
+  });
+  expect(screen.getByRole('header', { name: heading }).props.focusable).toBe(true);
+  expect(action('Close')).toBeEnabled();
+  await fireEvent(modal(), 'show');
+  expect(initialFocus).toHaveBeenCalledTimes(1);
+});
+
+it('S2 S15 reports a single application close and leaves confirm and footer actions authored', async () => {
+  const close = jest.fn();
+  const confirm = jest.fn();
+  const view = await renderOverlay(
+    <KiDialog
+      heading={heading}
+      open
+      onKiClose={close}
+      confirmLabel="Delete"
+      onKiConfirm={confirm}
+      footer={<Text>Legal notice</Text>}
+    >
+      Are you sure?
+    </KiDialog>,
+  );
+  expect(screen.getByText('Legal notice')).toBeOnTheScreen();
+  await fireEvent.press(action('Delete'));
+  expect(confirm).toHaveBeenCalledTimes(1);
+  expect(close).not.toHaveBeenCalled();
+  await view.rerender(overlayTheme(<KiDialog heading={heading} open={false} onKiClose={close} />));
+  expect(screen.queryByText(heading)).toBeNull();
+  expect(close).toHaveBeenCalledTimes(1);
+  expect(close).toHaveBeenCalledWith({ reason: 'method' });
+});
+
+it('S3 S4 only allows scrim dismissal when enabled', async () => {
+  const close = jest.fn();
+  const view = await renderOverlay(<KiDialog heading={heading} open onKiClose={close} />);
+  expect(screen.queryByTestId('kimen-overlay-scrim', { includeHiddenElements: true })).toBeNull();
+  await view.rerender(
+    overlayTheme(<KiDialog heading={heading} open closeOnBackdrop onKiClose={close} />),
+  );
+  measurePanel(50, 50, 200, 300);
+  await fireEvent.press(scrim(), { nativeEvent: { locationX: 25, locationY: 110 } });
+  expect(close).toHaveBeenCalledWith({ reason: 'backdrop' });
+  expect(screen.queryByText(heading)).toBeNull();
+});
+
+it('S8 restores focus after Android Back or hardware Escape uses the native close callback', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  jest.useFakeTimers();
+  const close = jest.fn();
+  const restore = jest.fn();
+  await renderOverlay(<KiDialog heading={heading} open onKiClose={close} restoreFocus={restore} />);
+  await fireEvent(modal(), 'requestClose');
+  await act(() => jest.advanceTimersByTimeAsync(17));
+  expect(restore).toHaveBeenCalledTimes(1);
+  expect(close).toHaveBeenCalledWith({ reason: 'escape' });
+  expect(screen.queryByText(heading)).toBeNull();
+});
+
+it('S8 uses accessibility escape on iOS', async () => {
+  const close = jest.fn();
+  await renderOverlay(<KiDialog heading={heading} open onKiClose={close} />);
+  await fireEvent(modalContainer(), 'accessibilityEscape');
+  expect(close).toHaveBeenCalledWith({ reason: 'escape' });
+});
+
+it('S5 S11 S12 S13 S14 S18 uses token-backed scheme, reading direction and a wrapping footer', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  const surface = () => styles(first(hosts('View').filter((node) => node.props.role === 'dialog')));
+  const view = await renderOverlay(
+    <KiDialog heading={heading} open confirmLabel="Delete" fullscreen={'bogus' as 'never'} />,
+  );
+  expect(surface()).toMatchObject({ direction: 'rtl', opacity: 1 });
+  const firstPaint = surface().backgroundColor;
+  await view.rerender(
+    overlayTheme(<KiDialog heading={heading} open confirmLabel="Delete" />, {
+      theme: material,
+      scheme: 'dark',
+      density: 'compact',
+    }),
+  );
+  expect(surface().backgroundColor).not.toBe(firstPaint);
+  expect(hosts('View').some((node) => styles(node).flexWrap === 'wrap')).toBe(true);
+  expect(screen.getByText(heading).props.numberOfLines).toBeUndefined();
+  expect(modal().props.animationType).toBe('none');
+});

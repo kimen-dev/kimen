@@ -288,14 +288,18 @@ function generateComponent(tag, definition, stencil, entry) {
       'Called once when the app or assistive technology activates the control.',
     ],
     accessibilityHint: ['string', 'Additional accessibility information for the control.'],
+    initialFocus: ['() => void', 'Called when the native modal is ready to receive focus.'],
+    closeLabel: ['string', 'Accessible name of the native close action.', '"Close"'],
+    restoreFocus: ['() => void', 'Called after the native modal is dismissed.'],
   };
   const hostMembersUsed = Object.keys(entry.hostMembers ?? {});
   for (const field of hostMembersUsed) {
     if (!Object.hasOwn(hostMembers, field) || !entry.hostMembers[field].trim()) {
       throw new Error(`${tag}: unreviewed host prop ${field}`);
     }
-    const [type, description] = hostMembers[field];
+    const [type, description, fallback] = hostMembers[field];
     add(field, type, false, [description, '', entry.hostMembers[field]]);
+    if (fallback !== undefined) defaults.set(field, fallback);
   }
   const result = [...fields.values()].join('\n');
   const imports = result.includes(': ReactNode;')

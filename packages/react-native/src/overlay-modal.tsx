@@ -1,0 +1,103 @@
+import { isOutsideRect } from '#kimen-shared/ki-dialog-backdrop';
+import { useRef } from 'react';
+import type { ReactNode, Ref } from 'react';
+import { Modal, Pressable, View } from 'react-native';
+import type { GestureResponderEvent } from 'react-native';
+
+import type { OverlayFocusTarget } from './overlay-focus.js';
+import { useOverlayFocus } from './overlay-focus.js';
+import { OverlaySafeArea } from './overlay-safe-area.js';
+import { useThemeContext } from './theme-context.js';
+
+interface OverlayModalProps {
+  present: boolean;
+  onEscape: () => void;
+  onScrim?: (() => void) | undefined;
+  scrim?: boolean;
+  moveFocus?: boolean;
+  label?: string | undefined;
+  initialFocus?: (() => void) | undefined;
+  restoreFocus?: (() => void) | undefined;
+  children: (entry: Ref<OverlayFocusTarget>, panel: Ref<OverlayFocusTarget>) => ReactNode;
+}
+
+/** Present on an OS modal window, with the scrim and safe content as siblings. */
+export function OverlayModal({
+  present,
+  onEscape,
+  onScrim,
+  scrim = true,
+  moveFocus = true,
+  label,
+  initialFocus,
+  restoreFocus,
+  children,
+}: OverlayModalProps) {
+  const { direction, tokens } = useThemeContext().value;
+  const focus = useOverlayFocus(present, moveFocus, initialFocus, restoreFocus);
+  const root = useRef<OverlayFocusTarget>(null);
+  const panel = useRef<OverlayFocusTarget>(null);
+  const zero = tokens['ki-layout-spacing-zero'];
+
+  function dismissFromScrim(event: GestureResponderEvent) {
+    if (!onScrim) return;
+    const surface = root.current;
+    const content = panel.current;
+    if (!surface || !content) return;
+    const { locationX, locationY } = event.nativeEvent;
+    content.measureLayout(surface, (left, top, width, height) => {
+      if (panel.current !== content) return;
+      if (
+        isOutsideRect(locationX, locationY, {
+          left,
+          top,
+          right: left + width,
+          bottom: top + height,
+        })
+      ) {
+        onScrim();
+      }
+    });
+  }
+
+  return (
+    <Modal
+      visible={present}
+      transparent
+      animationType="none"
+      presentationStyle="overFullScreen"
+      allowSwipeDismissal={false}
+      onShow={focus.onShow}
+      onDismiss={focus.onDismiss}
+      onRequestClose={onEscape}
+    >
+      <View
+        ref={root}
+        collapsable={false}
+        accessibilityViewIsModal
+        accessibilityLabel={label}
+        importantForAccessibility="yes"
+        onAccessibilityEscape={onEscape}
+        style={{
+          flex: 1,
+          direction,
+          backgroundColor: scrim ? tokens['ki-overlay-med-em'] : undefined,
+        }}
+      >
+        {onScrim && (
+          <Pressable
+            testID="kimen-overlay-scrim"
+            accessible={false}
+            focusable={false}
+            importantForAccessibility="no-hide-descendants"
+            onPress={dismissFromScrim}
+            style={{ position: 'absolute', top: zero, bottom: zero, start: zero, end: zero }}
+          />
+        )}
+        <OverlaySafeArea pointerEvents="box-none" style={{ flex: 1 }}>
+          {children(focus.target, panel)}
+        </OverlaySafeArea>
+      </View>
+    </Modal>
+  );
+}

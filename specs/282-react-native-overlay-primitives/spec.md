@@ -1,0 +1,350 @@
+# Native overlay primitives
+
+## Behavior
+
+Native overlays use platform dismissal and focus. A drawer asks its host
+before closing. Anchored content uses native window measurements. Feedback
+uses the native accessibility and application lifecycle APIs.
+
+## Gherkin
+
+```gherkin
+Feature: Native overlay primitives
+  Native screens present dialogs, sheets, anchored content and feedback.
+
+  # S1
+  Scenario: A modal handles the Android dismissal request
+    Given a modal with focus on its named close action
+    When Android requests dismissal
+    Then the modal asks to close once
+    And focus returns to the opener when the modal leaves
+
+  # S2
+  Scenario: VoiceOver can dismiss a modal
+    Given an iOS modal with a named close action
+    When the user performs the accessibility escape action
+    Then the modal asks to close once
+
+  # S3
+  Scenario: A veto protects the drawer during dismissal
+    Given an open drawer whose application vetoes dismissal
+    When the drawer receives a close request
+    Then the application receives the close reason once
+    And the drawer remains presented
+
+  # S4
+  Scenario: The safe area constrains an anchored overlay
+    Given a trigger near an inset screen edge
+    When the user opens its popover
+    Then the measured panel fits inside the usable screen area
+
+  # S5
+  Scenario: A long press reveals supplementary information
+    Given a trigger that already has an activation action
+    When the user long presses the trigger
+    Then the tooltip shows its content next to the trigger
+    And the original action does not run
+
+  # S6
+  Scenario: A queued message announces when it becomes visible
+    Given a toaster with a message waiting for a visible place
+    When an active toast is dismissed
+    Then the newly visible toast announces its title and message
+
+  # S7
+  Scenario: A device motion preference suppresses overlay motion
+    Given a device that requests reduced motion
+    When a modal is presented
+    Then its content appears at its final position without movement
+
+  # S8
+  Scenario: Large text can wrap within the modal
+    Given the device uses 200 percent text scaling
+    When a dialog with a long title opens
+    Then its title is allowed to wrap
+    And its scrollable body remains available
+```
+
+## Scenario Family Coverage
+
+| Family | Scenario IDs | Justification |
+| --- | --- | --- |
+| Core behavior | S1, S3, S4, S5 | |
+| Keyboard path | S1 | Android Modal owns hardware dismissal. |
+| Assistive-tech outcome | S2, S6 | |
+| Form participation | | None of these native views is a form control. |
+| Theming | S7, S8 | |
+
+## Constitution impact
+
+Article XII covers these native adaptations. iOS uses the named close action,
+allowed scrim presses and accessibility escape on the modal container. Android
+uses the Modal dismissal callback for both Back and hardware Escape.
+
+## Derived from
+
+- `ki-alert` reuses [011-ki-alert](../011-ki-alert/feature.feature).
+- `ki-dialog` reuses [012-ki-dialog](../012-ki-dialog/feature.feature).
+- `ki-drawer` reuses [103-ki-drawer](../103-ki-drawer/feature.feature).
+- `ki-popover` reuses [080-ki-popover](../080-ki-popover/feature.feature).
+- `ki-progress` reuses [015-ki-progress](../015-ki-progress/feature.feature).
+- `ki-toast` reuses [049-ki-toast](../049-ki-toast/feature.feature).
+- `ki-toaster` reuses [049-ki-toast](../049-ki-toast/feature.feature).
+- `ki-tooltip` reuses [013-ki-tooltip](../013-ki-tooltip/feature.feature).
+
+## Native applicability
+
+### ki-alert
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | The alert presents its message with the tone's appearance. |
+| S2 | Applies | An optional heading introduces the message. |
+| S3 | Applies | Dismissing the alert removes it and notifies the page. |
+| S4 | Applies | A non-dismissible alert offers no dismiss control. |
+| S5 | Applies | Unknown tone values fall back to the default. |
+| S19 | Applies | Clearing the dismissed state shows the alert again. |
+| S6 | Adapted | Use native focusable buttons and native activation. Hardware traversal is checked on device. |
+| S7 | Adapted | Use native focusable buttons and native activation. Hardware traversal is checked on device. |
+| S8 | Adapted | Use native focusable buttons and native activation. Hardware traversal is checked on device. |
+| S16 | Not applicable | The inline alert cannot enumerate neighboring native focus targets owned by the app. |
+| S9 | Adapted | Expose a native live message separately from the interactive controls and decorative glyph. |
+| S10 | Adapted | Expose a native live message separately from the interactive controls and decorative glyph. |
+| S17 | Adapted | Expose a native live message separately from the interactive controls and decorative glyph. |
+| S18 | Adapted | Expose a native live message separately from the interactive controls and decorative glyph. |
+| S11 | Applies | The dismiss control is exposed as a named button. |
+| S12 | Applies | The dismiss label is overridable for localization. |
+| S13 | Applies | A second theme restyles the alert through tokens alone. |
+| S14 | Applies | The alert honors a forced dark scheme. |
+| S15 | Applies | Alert content follows the document's writing direction. |
+| S20 | Applies | The alert paints its content as one flat card. |
+| S21 | Applies | A slotted icon leads the heading in a round 24px frame. |
+| S22 | Applies | An alert without an icon reserves no space for one. |
+| S23 | Applies | Slotted actions sit in a row after the message. |
+| S24 | Applies | An alert without actions reserves no space for them. |
+| S25 | Applies | Activating an action leaves the alert in place. |
+| S26 | Applies | Every tone keeps the same anatomy and wears its own colors. |
+| S35 | Applies | Without an icon the heading leaves room for the dismiss control. |
+| S27 | Adapted | Use native focusable buttons and native activation. Hardware traversal is checked on device. |
+| S28 | Not applicable | The inline alert cannot enumerate neighboring native focus targets owned by the app. |
+| S29 | Adapted | Expose a native live message separately from the interactive controls and decorative glyph. |
+| S30 | Adapted | Expose a native live message separately from the interactive controls and decorative glyph. |
+| S31 | Applies | A theme flattens the shell and the card into one box through tokens alone. |
+| S32 | Applies | Icon, dismiss control and actions follow a right-to-left document. |
+| S33 | Not applicable | Browser forced colors do not apply. Native high contrast uses the shared theme. |
+| S34 | Applies | Reduced transparency makes the shell opaque and keeps the card's elevation. |
+| S36 | Applies | A non-neutral alert without an icon draws its tone's glyph. |
+| S37 | Applies | A slotted icon replaces the tone's glyph. |
+| S38 | Applies | An alert can stack its icon above its text. |
+| S39 | Applies | The icon leads the message when an alert has no heading. |
+
+### ki-dialog
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Adapted | Use a native Modal, move focus into its container and isolate the accessible modal subtree. |
+| S2 | Adapted | The host closes through the open prop. Footer actions remain authored React content. |
+| S3 | Applies | Clicking the backdrop does not close the dialog by default. |
+| S4 | Applies | Opt-in backdrop dismissal closes the dialog. |
+| S5 | Adapted | Normalize unsupported fullscreen values to the default presentation. |
+| S15 | Adapted | The host closes through the open prop. Footer actions remain authored React content. |
+| S17 | Not applicable | Native uses JavaScript booleans. There is no markup attribute reflection. |
+| S6 | Adapted | Use a native Modal, move focus into its container and isolate the accessible modal subtree. |
+| S7 | Adapted | Use a native Modal, move focus into its container and isolate the accessible modal subtree. |
+| S8 | Adapted | Android Back or hardware Escape uses Modal dismissal. iOS hardware Escape is unavailable in the pure-JavaScript baseline. VoiceOver escape and the named action close it. |
+| S9 | Adapted | Use a native Modal, move focus into its container and isolate the accessible modal subtree. |
+| S10 | Adapted | Use a native Modal, move focus into its container and isolate the accessible modal subtree. |
+| S11 | Applies | A second theme restyles the dialog through tokens alone. |
+| S12 | Applies | The dialog honors a forced dark scheme. |
+| S13 | Applies | Dialog actions follow the document's writing direction. |
+| S14 | Adapted | Use token-driven transitions and skip motion when the device requests it. |
+| S18 | Applies | The compact onmars footer leaves room for the keyboard focus indicator. |
+
+### ki-drawer
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Adapted | Use the open prop and native controls. Ask the host for synchronous permission before closing. |
+| S2 | Applies | A drawer follows the selected edge and text direction. |
+| S3 | Applies | A non-modal drawer keeps the page usable. |
+| S4 | Adapted | Use the open prop and native controls. Ask the host for synchronous permission before closing. |
+| S5 | Adapted | Only a deliberate downward handle gesture requests dismissal. A scrim press uses its own responder. |
+| S6 | Adapted | Only a deliberate downward handle gesture requests dismissal. A scrim press uses its own responder. |
+| S7 | Adapted | Android Back or hardware Escape uses Modal dismissal. iOS hardware Escape is unavailable in the pure-JavaScript baseline. VoiceOver escape and the named action close it. Scrim dismissal respects the configured opt-in and the close veto. |
+| S8 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
+| S9 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
+| S10 | Applies | Sizing and appearance can be customized. |
+| S11 | Adapted | Keep the reduced-motion surface at its final position. |
+| S12 | Not applicable | Browser forced colors do not apply. Native high contrast uses the shared theme. |
+| S13 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
+| S14 | Adapted | Android Back or hardware Escape uses Modal dismissal. iOS hardware Escape is unavailable in the pure-JavaScript baseline. VoiceOver escape and the named action close it. Scrim dismissal respects the configured opt-in and the close veto. |
+| S15 | Adapted | Android Back or hardware Escape uses Modal dismissal. iOS hardware Escape is unavailable in the pure-JavaScript baseline. VoiceOver escape and the named action close it. Scrim dismissal respects the configured opt-in and the close veto. |
+| S16 | Adapted | Only a deliberate downward handle gesture requests dismissal. A scrim press uses its own responder. |
+| S17 | Adapted | Android Back or hardware Escape uses Modal dismissal. iOS hardware Escape is unavailable in the pure-JavaScript baseline. VoiceOver escape and the named action close it. Scrim dismissal respects the configured opt-in and the close veto. |
+| S18 | Applies | Clicking the page leaves a non-modal drawer open. |
+
+### ki-popover
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Adapted | Use a native trigger identified by the reviewed React mapping and a light-dismiss backplane. |
+| S2 | Adapted | Use a native trigger identified by the reviewed React mapping and a light-dismiss backplane. |
+| S3 | Adapted | Android Back or hardware Escape uses Modal dismissal. iOS hardware Escape is unavailable in the pure-JavaScript baseline. VoiceOver escape and the named action close it. Presentation transfers focus to interactive content. |
+| S4 | Adapted | Android Back or hardware Escape uses Modal dismissal. iOS hardware Escape is unavailable in the pure-JavaScript baseline. VoiceOver escape and the named action close it. Presentation transfers focus to interactive content. |
+| S5 | Not applicable | The native Modal backplane owns traversal while the popover is visible. |
+| S6 | Adapted | Expose the dialog name or announce text from a toggletip without requesting focus. |
+| S7 | Adapted | Expose the dialog name or announce text from a toggletip without requesting focus. |
+| S8 | Adapted | Measure in window coordinates, resolve logical placement and clamp to the safe viewport. |
+| S9 | Applies | Follow a semantic surface override. |
+| S10 | Adapted | Measure in window coordinates, resolve logical placement and clamp to the safe viewport. |
+| S11 | Adapted | Use a native trigger identified by the reviewed React mapping and a light-dismiss backplane. |
+| S12 | Not applicable | Native does not serialize browser forms. |
+| S13 | Adapted | Use a native trigger identified by the reviewed React mapping and a light-dismiss backplane. |
+
+### ki-progress
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | The indicator fills to the task's completed fraction. |
+| S2 | Applies | The circular shape presents the same progress as a ring. |
+| S3 | Adapted | Expose native progressbar state and omit a current value while activity is indeterminate. |
+| S4 | Applies | Out-of-range values clamp to the track's bounds. |
+| S5 | Applies | Unknown appearance values fall back to defaults. |
+| S6 | Adapted | Expose native progressbar state and omit a current value while activity is indeterminate. |
+| S13 | Applies | The indicator follows the task as it advances. |
+| S14 | Applies | Malformed numbers fall back to safe defaults. |
+| S15 | Adapted | Expose native progressbar state and omit a current value while activity is indeterminate. |
+| S7 | Adapted | Expose native progressbar state and omit a current value while activity is indeterminate. |
+| S8 | Applies | The progress exposes its name, role and current value. |
+| S9 | Adapted | Expose native progressbar state and omit a current value while activity is indeterminate. |
+| S10 | Applies | A second theme restyles the progress through tokens alone. |
+| S11 | Applies | The progress honors a forced dark scheme. |
+| S12 | Applies | The bar fills along the document's writing direction. |
+
+### ki-toast
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | The tone lives in the icon alone. |
+| S2 | Applies | The toast is a flat raised surface with a hairline edge. |
+| S3 | Applies | A toast leaves when its time runs out. |
+| S4 | Applies | A toast without a duration leaves after five seconds. |
+| S5 | Applies | A toast that needs the person never leaves on its own. |
+| S6 | Adapted | Pause remaining time for native interaction or when the app leaves the foreground. |
+| S7 | Adapted | Pause remaining time for native interaction or when the app leaves the foreground. |
+| S8 | Adapted | Pause remaining time for native interaction or when the app leaves the foreground. |
+| S9 | Applies | The dismiss button removes the toast and says so. |
+| S10 | Applies | Activating the action runs it and the toast leaves. |
+| S11 | Applies | A toast that is not dismissible has no dismiss button. |
+| S12 | Applies | Clearing the dismissed state shows the toast again with its full time. |
+| S13 | Applies | Unknown tone values fall back to the neutral appearance. |
+| S14 | Not applicable | The toaster owns this stack behavior. See its matrix. |
+| S15 | Not applicable | The toaster owns this stack behavior. See its matrix. |
+| S16 | Not applicable | The toaster owns this stack behavior. See its matrix. |
+| S17 | Not applicable | The toaster owns this stack behavior. See its matrix. |
+| S18 | Not applicable | The toaster owns this stack behavior. See its matrix. |
+| S19 | Not applicable | The toaster owns this stack behavior. See its matrix. |
+| S20 | Not applicable | The toaster owns this stack behavior. See its matrix. |
+| S21 | Not applicable | The toaster owns this stack behavior. See its matrix. |
+| S46 | Applies | Removing a boolean override restores its default on state. |
+| S22 | Adapted | Native controls retain reading order and support platform activation. |
+| S23 | Adapted | Pause remaining time for native interaction or when the app leaves the foreground. |
+| S24 | Not applicable | The toaster owns this stack behavior. See its matrix. |
+| S25 | Adapted | iOS hardware Escape is unavailable in the pure-JavaScript baseline. Use the named dismiss action. |
+| S26 | Not applicable | The toaster owns this stack behavior. See its matrix. |
+| S44 | Not applicable | The toaster owns this stack behavior. See its matrix. |
+| S45 | Not applicable | The toaster owns this stack behavior. See its matrix. |
+| S27 | Adapted | Announce the title and message through AccessibilityInfo and expose native urgency. |
+| S28 | Adapted | Announce the title and message through AccessibilityInfo and expose native urgency. |
+| S29 | Adapted | Announce the title and message through AccessibilityInfo and expose native urgency. |
+| S30 | Applies | The dismiss button is named Dismiss. |
+| S31 | Not applicable | The toaster owns this stack behavior. See its matrix. |
+| S32 | Not applicable | The toaster owns this stack behavior. See its matrix. |
+| S33 | Not applicable | The toaster owns this stack behavior. See its matrix. |
+| S34 | Not applicable | The toaster owns this stack behavior. See its matrix. |
+| S35 | Applies | A second theme restyles the toast through tokens alone. |
+| S36 | Applies | The toast honors a forced dark scheme. |
+| S37 | Not applicable | The toaster owns this stack behavior. See its matrix. |
+| S38 | Not applicable | The toaster owns this stack behavior. See its matrix. |
+| S39 | Not applicable | The browser blur and image test does not apply to a native toast. |
+| S40 | Adapted | Use no movement under the reduced-motion preference. |
+| S41 | Applies | Reduced transparency keeps the toast opaque and raised. |
+| S42 | Not applicable | Browser forced colors do not apply. Native high contrast uses the shared theme. |
+| S43 | Applies | Touch density gives the toast's controls touch-sized targets. |
+| S47 | Applies | The onmars toast and alert share neutral dismiss ink. |
+| S48 | Adapted | Match native resting and press paint. Browser hover has no touch equivalent. |
+
+### ki-toaster
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S2 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S3 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S4 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S5 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S6 | Adapted | Native engagement pauses the stack and preserves the remaining time. |
+| S7 | Adapted | Native engagement pauses the stack and preserves the remaining time. |
+| S8 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S9 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S10 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S11 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S12 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S13 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S14 | Applies | The toaster stacks toasts in arrival order in its corner. |
+| S15 | Applies | The placement chooses the edge and the side of the stack. |
+| S16 | Applies | Unknown placement values fall back to the bottom end. |
+| S17 | Adapted | Use measured screen width and pass through touches outside the native stack. |
+| S18 | Applies | The toaster shows its newest toasts and queues the older ones. |
+| S19 | Applies | A queued toast comes back when a place frees, with its full time. |
+| S20 | Adapted | The host raises a toast by adding a keyed React child. |
+| S21 | Adapted | Use measured screen width and pass through touches outside the native stack. |
+| S46 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S22 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S23 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S24 | Not applicable | The Expo Go baseline has no global F6 shortcut. |
+| S25 | Adapted | iOS hardware Escape is unavailable in the pure-JavaScript baseline. Use the named dismiss action. |
+| S26 | Not applicable | The native app owns focus outside individual toast controls. |
+| S44 | Adapted | Pin the focused native toast until its control loses focus. |
+| S45 | Adapted | Pin the focused native toast until its control loses focus. |
+| S27 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S28 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S29 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S30 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S31 | Applies | The built-in words are overridable for localization. |
+| S32 | Adapted | Expose a named native group while the stack has visible children. |
+| S33 | Applies | An empty toaster exposes nothing. |
+| S34 | Applies | A queued toast is not exposed until its turn. |
+| S35 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S36 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S37 | Applies | Toasts follow a right-to-left document. |
+| S38 | Applies | The toaster's distance from the viewport edges comes from tokens. |
+| S39 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S40 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S41 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S42 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S43 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S47 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S48 | Not applicable | The individual toast owns this behavior. See its matrix. |
+
+### ki-tooltip
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Adapted | A long press reveals supplementary content and the trigger exposes it as an accessibility hint. |
+| S2 | Adapted | Release or losing focus clears the touch preview. |
+| S3 | Applies | Unknown placement values fall back to the default. |
+| S12 | Not applicable | The touch bubble is supplementary and receives no pointer input. |
+| S13 | Applies | An empty label never shows a tooltip. |
+| S14 | Adapted | Clamp the measured preview and respect the native reduced-motion setting. |
+| S4 | Adapted | A long press reveals supplementary content and the trigger exposes it as an accessibility hint. |
+| S5 | Adapted | iOS hardware Escape is unavailable in the pure-JavaScript baseline. Release or move focus to dismiss the preview. |
+| S6 | Adapted | Release or losing focus clears the touch preview. |
+| S15 | Not applicable | A touch bubble has no page-wide keyboard shortcut. |
+| S16 | Not applicable | A touch bubble has no global keyboard listener that can intercept a dialog dismissal. |
+| S7 | Adapted | A long press reveals supplementary content and the trigger exposes it as an accessibility hint. |
+| S8 | Adapted | The duplicate visual preview stays out of the accessibility tree. The trigger owns the hint. |
+| S9 | Applies | A second theme restyles the tooltip through tokens alone. |
+| S10 | Applies | The tooltip honors a forced dark scheme. |
+| S11 | Applies | Logical placements follow the document's writing direction. |
+| S17 | Adapted | Clamp the measured preview and respect the native reduced-motion setting. |

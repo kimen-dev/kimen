@@ -401,6 +401,118 @@
       }
     }
   },
+  "ki-dialog": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:body", "part:dialog", "part:footer", "part:header", "part:heading"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-button-primary-neutral-rest-bg",
+          "css:--ki-button-primary-neutral-rest-fg",
+          "css:--ki-control-radius-item",
+          "css:--ki-control-size-md",
+          "css:--ki-density-space-scale",
+          "css:--ki-density-target-min",
+          "css:--ki-dialog-backdrop-bg",
+          "css:--ki-dialog-backdrop-filter",
+          "css:--ki-dialog-bg",
+          "css:--ki-dialog-bg-image",
+          "css:--ki-dialog-body-padding-block-end",
+          "css:--ki-dialog-body-padding-block-start",
+          "css:--ki-dialog-body-padding-inline",
+          "css:--ki-dialog-border",
+          "css:--ki-dialog-divider-color",
+          "css:--ki-dialog-divider-width",
+          "css:--ki-dialog-fg",
+          "css:--ki-dialog-focus-ring-color",
+          "css:--ki-dialog-focus-ring-offset",
+          "css:--ki-dialog-focus-ring-width",
+          "css:--ki-dialog-footer-padding-block-end",
+          "css:--ki-dialog-footer-padding-block-start",
+          "css:--ki-dialog-footer-padding-inline",
+          "css:--ki-dialog-fullscreen-backdrop-filter",
+          "css:--ki-dialog-fullscreen-bg",
+          "css:--ki-dialog-fullscreen-bg-image",
+          "css:--ki-dialog-fullscreen-fg",
+          "css:--ki-dialog-fullscreen-header-border",
+          "css:--ki-dialog-fullscreen-header-height",
+          "css:--ki-dialog-gap",
+          "css:--ki-dialog-heading-font-family",
+          "css:--ki-dialog-heading-font-size",
+          "css:--ki-dialog-heading-font-weight",
+          "css:--ki-dialog-heading-letter-spacing",
+          "css:--ki-dialog-heading-line-height",
+          "css:--ki-dialog-heading-padding-block-end",
+          "css:--ki-dialog-heading-padding-block-start",
+          "css:--ki-dialog-heading-padding-inline",
+          "css:--ki-dialog-max-width",
+          "css:--ki-dialog-min-width",
+          "css:--ki-dialog-motion-duration",
+          "css:--ki-dialog-motion-easing",
+          "css:--ki-dialog-padding",
+          "css:--ki-dialog-radius",
+          "css:--ki-dialog-shadow",
+          "css:--ki-elevation-none",
+          "css:--ki-focus-primary",
+          "css:--ki-layout-spacing-md",
+          "css:--ki-layout-spacing-xs",
+          "css:--ki-motion-distance-md",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-out",
+          "css:--ki-motion-easing-standard-accelerate",
+          "css:--ki-spacing-action-hairline",
+          "css:--ki-state-layer-hover",
+          "css:--ki-state-layer-pressed",
+          "css:--ki-surface-transparent",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-family-heading",
+          "css:--ki-typography-line-height-para",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-weight-body-normal",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      },
+      {
+        "members": ["method:close", "method:show"],
+        "reason": "React callers update the open prop or the keyed child list to control presentation."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "282-react-native-overlay-primitives",
+        "heading": "ki-dialog",
+        "spec": "012-ki-dialog"
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "Present focused content in a native modal.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenToUse": {
+        "text": "Drive visibility through open and handle ki-close. Use restoreFocus to return to a custom opener.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenNotToUse": {
+        "text": "Use an inline drawer when the surrounding screen must remain interactive.",
+        "reason": "Describe native views, slots and platform interaction."
+      }
+    },
+    "hostMembers": {
+      "restoreFocus": "The host can restore focus to the opener after native dismissal.",
+      "initialFocus": "The host can focus the first appropriate control when native presentation completes."
+    },
+    "memberGuidance": {
+      "prop:open": {
+        "text": "Set the open prop to present the native surface. Update it again to reopen after a dismissal.",
+        "reason": "React controls visibility without DOM attributes."
+      }
+    }
+  },
   "ki-icon": {
     "status": "landed",
     "exclusions": [

@@ -1,4 +1,5 @@
 {
   "icon-registry": "packages/elements/src/utils/icon-registry.mjs",
+  "ki-dialog-backdrop": "packages/elements/src/components/ki-dialog/ki-dialog.backdrop.ts",
   "url-scheme": "packages/elements/src/utils/url-scheme.ts"
 }

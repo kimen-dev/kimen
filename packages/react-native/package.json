@@ -19,6 +19,10 @@
       "types": "./dist/types/react-native/src/ki-button.d.ts",
       "import": "./dist/ki-button.js"
     },
+    "./ki-dialog": {
+      "types": "./dist/types/react-native/src/ki-dialog.d.ts",
+      "import": "./dist/ki-dialog.js"
+    },
     "./ki-icon": {
       "types": "./dist/types/react-native/src/ki-icon.d.ts",
       "import": "./dist/ki-icon.js"
@@ -47,6 +51,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-button.d.ts",
       "import": "./dist/theme/onmars/ki-button.js"
     },
+    "./theme/onmars/ki-dialog": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-dialog.d.ts",
+      "import": "./dist/theme/onmars/ki-dialog.js"
+    },
     "./theme/onmars/ki-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-icon.d.ts",
       "import": "./dist/theme/onmars/ki-icon.js"
@@ -66,6 +74,10 @@
     "./theme/material3/ki-button": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-button.d.ts",
       "import": "./dist/theme/material3/ki-button.js"
+    },
+    "./theme/material3/ki-dialog": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-dialog.d.ts",
+      "import": "./dist/theme/material3/ki-dialog.js"
     },
     "./theme/material3/ki-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-icon.d.ts",
@@ -136,7 +148,8 @@
         "inputs": [
           "default",
           "^default",
-          "{workspaceRoot}/specs/277-react-native-foundation/**/*"
+          "{workspaceRoot}/specs/277-react-native-foundation/**/*",
+          "{workspaceRoot}/specs/282-react-native-overlay-primitives/**/*"
         ]
       },
       "test-native": {
