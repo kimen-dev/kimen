@@ -377,6 +377,13 @@ const ANIMATION_STORYBOARD_SHARED_DELTAS = {
   mcpServer: { raw: 0, gzip: 91_294, brotli: 32_155 },
 };
 
+// 0.9.0 corrections. With the Animation corrections (#735) and the focus and
+// landmark fixes combined, kimen-mcp startup measures 4_421_859 raw bytes,
+// 1_942 B over the limit. Keep 64 B above the overrun.
+const RELEASE_090_FOCUS_SHARED_DELTAS = {
+  mcpServer: { raw: 2_006 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -410,6 +417,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     ANIMATION_FULL_SHEET_DELTAS,
     ANIMATION_EXPLAINER_DELTAS,
     ANIMATION_STORYBOARD_SHARED_DELTAS,
+    RELEASE_090_FOCUS_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
