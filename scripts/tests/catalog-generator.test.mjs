@@ -57,6 +57,37 @@ test('S2 rejects bare instructions to set, use, pass, supply, provide, add, bind
 });
 
 // @spec:301-catalog-host-options
+test('S2 rejects unbound identifiers across spelling and sentence forms', () => {
+  const cases = [
+    ['href', 'href controls navigation.'],
+    ['href', 'href props control navigation.'],
+    ['href', 'Set hrefs to open the destination.'],
+    ['href', 'Set Href to open the destination.'],
+    ['href', 'SET HREF to open the destination.'],
+    ['href', 'Use the HREF prop.'],
+    ['href', 'Use your href to open the destination.'],
+    ['href', 'Provide optional href to open the destination.'],
+    ['transcript-href', 'Pass transcriptHref as a destination.'],
+    ['transcript-href', 'Supply your transcriptHrefs.'],
+  ];
+  for (const [name, sentence] of cases) {
+    const manifest = manifestWith([{ name, type: { text: 'string' } }]);
+    manifest.modules[0].declarations[0].whenToUse = sentence;
+    assert.throws(
+      () => deriveCatalog(manifest, catalogOptions),
+      /ki-probe.*whenToUse.*bind/u,
+      sentence,
+    );
+    assert.doesNotThrow(() =>
+      deriveCatalog(manifest, {
+        ...catalogOptions,
+        propGuidance: { 'ki-probe': { whenToUse: [[sentence, [name]]] } },
+      }),
+    );
+  }
+});
+
+// @spec:301-catalog-host-options
 test('S9 generation requires a closed-tree mark for HTML authoring prose', () => {
   for (const sentence of [
     'Use a plain IMG for a logo.',

@@ -8,11 +8,11 @@ const { build } = requireFromCatalog('esbuild');
 const emitter = fileURLToPath(new URL('packages/emitter/dist/index.js', workspace));
 const animation = fileURLToPath(new URL('packages/animation', workspace));
 
-// Spec 301. The existing chart resolver now rejects charts with no eligible
-// type. After isolating prompt authoring, bundled gzip grew 647 B from the
-// 72,011 B merge base. The approved ceiling includes a further 24 B.
+// Spec 301. Rejecting charts without an eligible type raised bundled gzip
+// growth to 647 B at the chart checkpoint. Isolating closed-tree prose then
+// brought growth back within the original 600 B ceiling.
 const cases = {
-  bundled: { external: [], baseline: 72_011, growth: 671 },
+  bundled: { external: [], baseline: 72_011, growth: 600 },
   external: { external: ['@kimen/catalog'], baseline: 9_225, growth: 600 },
 };
 for (const [name, { external, baseline, growth }] of Object.entries(cases)) {

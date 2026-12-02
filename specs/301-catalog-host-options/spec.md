@@ -30,7 +30,7 @@ Feature: Catalog options for an MCP host
   Scenario: Catalog generation requires prop bindings in component guidance
     Given component guidance that names a prop without binding the sentence to it
     When the catalog is generated
-    Then generation rejects the unbound reference or bare prop instruction
+    Then generation rejects the unbound reference across spelling and sentence forms
 
   # S3
   Scenario: A compact announcement carries the component tree shape

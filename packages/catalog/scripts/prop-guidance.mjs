@@ -57,31 +57,48 @@ export function guidanceTerms(name) {
   ]);
 }
 
-/** Attribute references are code spans, quoted names, assignments, selectors or hyphenated names. */
+const BARE_INSTRUCTION =
+  /\b(?:set|use|pass|supply|provide|add|bind|give|fill)\s+(?:(?:the|your|a|an|this|optional|required|existing|new)\s+)*([a-z][a-z0-9]*(?:-[a-z0-9]+)*)/giu;
+
+const PROP_PREDICATE =
+  /^\s+(?:props?|attributes?|controls?|determines?|specifies?|sets?|governs?|configures?|drives?|allows?|contains?)\b/iu;
+
+function normalizedIdentifier(text) {
+  return guidanceWords(text).join('-');
+}
+
+/** Match explicit identifiers in quotations, instructions and declarations. */
 function mentionedProps(text, props) {
-  const tokens = text.matchAll(/([a-z][a-z0-9]*(?:-[a-z0-9]+)*)/gu);
+  const vocabulary = new Map([...props].map((name) => [normalizedIdentifier(name), name]));
+  const match = (token) => {
+    const exact = token.toLowerCase();
+    return props.has(exact) ? exact : vocabulary.get(normalizedIdentifier(token));
+  };
   const names = new Set();
-  for (const { 0: name, index } of tokens) {
-    if (!props.has(name)) continue;
+  for (const { 0: token, index } of text.matchAll(/[a-z][a-z0-9]*(?:-[a-z0-9]+)*/giu)) {
+    const name = match(token);
+    if (name === undefined) continue;
     const before = text[index - 1];
-    const after = text[index + name.length];
+    const end = index + token.length;
     if (
-      name.includes('-') ||
+      token.includes('-') ||
+      /[a-z][A-Z]/u.test(token) ||
       before === '`' ||
       before === '"' ||
       before === "'" ||
       before === '[' ||
-      after === '=' ||
-      /^(?:\s+(?:prop|attribute)\b)/u.test(text.slice(index + name.length))
+      text[end] === '=' ||
+      PROP_PREDICATE.test(text.slice(end))
     ) {
       names.add(name);
     }
   }
+  for (const [, token] of text.matchAll(BARE_INSTRUCTION)) {
+    const name = match(token);
+    if (name !== undefined) names.add(name);
+  }
   return [...names];
 }
-
-const BARE_INSTRUCTION =
-  /\b(?:set|use|pass|supply|provide|add|bind|give|fill)\s+(?:the\s+)?([a-z][a-z0-9]*(?:-[a-z0-9]+)*)/giu;
 
 export function sentences(text) {
   return text.match(/\S[\s\S]*?(?:[.!?](?=\s|$)|$)/gu) ?? [];
@@ -142,30 +159,30 @@ export function bindPropGuidance(entry, annotations, markup, propReferences, vio
       }
     }
     for (const [index, sentence] of phrases.entries()) {
-      const explicit = mentionedProps(sentence, names);
-      const bound = [
-        ...(authored.find(([phrase]) => phrase === sentence)?.[1] ?? []),
-        ...(indexedProps[index] ?? []),
-      ];
-      if (entry.tag.includes('-') && nativeMarkup.test(sentence) && !marked.has(index)) {
+      const legacy = authored.find(([phrase]) => phrase === sentence)?.[1] ?? [];
+      const indexed = indexedProps[index] ?? [];
+      const bound = new Set([...legacy, ...indexed]);
+      const usesMarkup = nativeMarkup.test(sentence);
+      if (entry.tag.includes('-') && usesMarkup && !marked.has(index)) {
         violations.push(`${entry.tag}.${field}: mark native markup in ${JSON.stringify(sentence)}`);
       }
-      for (const [, name] of sentence.matchAll(BARE_INSTRUCTION)) {
-        if (names.has(name) && !bound?.includes(name)) {
+      for (const name of mentionedProps(sentence, names)) {
+        if (!bound.has(name)) {
           violations.push(
-            `${entry.tag}.${field}: write "${name}" in backticks in ${JSON.stringify(sentence)}`,
+            `${entry.tag}.${field}: bind "${name}" and write the identifier in backticks in ${JSON.stringify(sentence)}`,
           );
         }
       }
-      if (componentFields.includes(field)) {
-        for (const name of explicit) {
-          if (!bound?.includes(name)) {
-            violations.push(`${entry.tag}.${field}: bind "${name}" in ${JSON.stringify(sentence)}`);
-          }
-        }
-      }
-      const props = [...new Set([...(bound ?? []), ...explicit])];
-      if (marked.has(index)) props.push(NATIVE_MARK);
+      // The prompt already checks these words and markup. Ship explicit
+      // dependencies that those checks cannot recover from the sentence.
+      const words = new Set(guidanceWords(sentence));
+      const props = [
+        ...new Set([
+          ...legacy,
+          ...indexed.filter((name) => !guidanceTerms(name).some((term) => words.has(term))),
+        ]),
+      ];
+      if (marked.has(index) && !usesMarkup) props.push(NATIVE_MARK);
       if (props.length > 0) bindings.push([field, index, ...props]);
     }
   }
