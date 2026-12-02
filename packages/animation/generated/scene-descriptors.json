@@ -1,6 +1,289 @@
 [
   {
     "descriptor": {
+      "avoid": "For next-token selection (token-stream) or a two-party exchange (exchange).",
+      "family": "code-and-ai",
+      "fields": {
+        "answer": {
+          "kind": "text",
+          "max": 60,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "anst",
+            "slot": "text"
+          }
+        },
+        "ask": {
+          "kind": "text",
+          "max": 60,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "u",
+            "slot": "label"
+          }
+        },
+        "call": {
+          "kind": "text",
+          "max": 60,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "call",
+            "slot": "label"
+          }
+        },
+        "callTitle": {
+          "kind": "text",
+          "max": 60,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "cl",
+            "slot": "text"
+          }
+        },
+        "model": {
+          "kind": "text",
+          "max": 60,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "mo",
+            "slot": "label"
+          }
+        },
+        "note": {
+          "kind": "text",
+          "max": 60,
+          "target": {
+            "pattern": "note",
+            "slot": "text"
+          }
+        },
+        "result": {
+          "kind": "text",
+          "max": 60,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "res",
+            "slot": "label"
+          }
+        },
+        "resultTitle": {
+          "kind": "text",
+          "max": 60,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "rl",
+            "slot": "text"
+          }
+        },
+        "tool": {
+          "kind": "text",
+          "max": 60,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "to",
+            "slot": "label"
+          }
+        },
+        "verbs": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "nonblank": true,
+            "required": true
+          },
+          "kind": "list",
+          "max": 2,
+          "min": 2,
+          "required": true
+        }
+      },
+      "id": "agent-loop",
+      "name": "Agent loop",
+      "parts": [
+        {
+          "pattern": "u"
+        },
+        {
+          "pattern": "cl"
+        },
+        {
+          "pattern": "call"
+        },
+        {
+          "pattern": "rl"
+        },
+        {
+          "pattern": "res"
+        },
+        {
+          "pattern": "ans"
+        },
+        {
+          "pattern": "anst"
+        },
+        {
+          "pattern": "mo"
+        },
+        {
+          "pattern": "to"
+        },
+        {
+          "pattern": "dn"
+        },
+        {
+          "pattern": "up"
+        },
+        {
+          "pattern": "cl2"
+        },
+        {
+          "pattern": "rl2"
+        },
+        {
+          "pattern": "tk"
+        },
+        {
+          "pattern": "note"
+        }
+      ],
+      "question": "How does an agent use tools?",
+      "schedule": {
+        "profile": {
+          "duration": 8.6,
+          "steps": [
+            [
+              0,
+              "You ask the agent for something."
+            ],
+            [
+              1.8,
+              "The model decides it needs a fact and calls a tool."
+            ],
+            [
+              4,
+              "The tool returns the result..."
+            ],
+            [
+              6,
+              "...and the model answers with it."
+            ]
+          ]
+        }
+      },
+      "use": "To explain one request, tool call, result and answer grounded in that result."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "How does an agent use tools?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "answer": {
+              "maxLength": 60,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "ask": {
+              "maxLength": 60,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "call": {
+              "maxLength": 60,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "callTitle": {
+              "maxLength": 60,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "model": {
+              "maxLength": 60,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "note": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "result": {
+              "maxLength": 60,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "resultTitle": {
+              "maxLength": 60,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "tool": {
+              "maxLength": 60,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "verbs": {
+              "items": {
+                "maxLength": 60,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "ask",
+            "model",
+            "tool",
+            "callTitle",
+            "call",
+            "resultTitle",
+            "result",
+            "answer",
+            "verbs"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
+        "type": {
+          "const": "agent-loop"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Agent loop",
+      "type": "object"
+    },
+    "tag": "ki-scene-agent-loop"
+  },
+  {
+    "descriptor": {
       "avoid": "For a known formula, use Exponential. For dated events, use Timeline.",
       "family": "systems-and-chance",
       "fields": {
@@ -1423,6 +1706,337 @@
   },
   {
     "descriptor": {
+      "avoid": "For one function executing (trace) or a static hierarchy (tree).",
+      "family": "code-and-ai",
+      "fields": {
+        "code": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "nonblank": true,
+            "required": true,
+            "target": {
+              "pattern": "c{i}",
+              "slot": "text"
+            }
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        },
+        "frames": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "nonblank": true,
+            "required": true,
+            "target": {
+              "pattern": "f{i}",
+              "slot": "label"
+            }
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        },
+        "result": {
+          "kind": "text",
+          "max": 60,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "res",
+            "slot": "text"
+          }
+        },
+        "returns": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "nonblank": true,
+            "required": true
+          },
+          "kind": "list",
+          "max": 5,
+          "min": 1,
+          "required": true
+        },
+        "stackTitle": {
+          "kind": "text",
+          "max": 60,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "sh",
+            "slot": "text"
+          }
+        }
+      },
+      "id": "call-stack",
+      "name": "Call stack",
+      "parts": [
+        {
+          "pattern": "code"
+        },
+        {
+          "pattern": "sh"
+        },
+        {
+          "pattern": "res"
+        },
+        {
+          "list": "code",
+          "pattern": "c{i}"
+        },
+        {
+          "list": "frames",
+          "pattern": "f{i}"
+        },
+        {
+          "list": "returns",
+          "pattern": "r{i}"
+        },
+        {
+          "pattern": "p1"
+        },
+        {
+          "pattern": "k1"
+        },
+        {
+          "pattern": "p2"
+        },
+        {
+          "pattern": "k2"
+        },
+        {
+          "pattern": "p3"
+        },
+        {
+          "pattern": "k3"
+        },
+        {
+          "pattern": "p4"
+        },
+        {
+          "pattern": "k4"
+        },
+        {
+          "pattern": "p5"
+        },
+        {
+          "pattern": "k5"
+        }
+      ],
+      "question": "Who calls whom, and how does it unwind?",
+      "rules": [
+        {
+          "code": "return-count",
+          "kind": "list-length-offset",
+          "message": "needs one return per non-root frame",
+          "offset": -1,
+          "path": "returns",
+          "source": "frames"
+        }
+      ],
+      "schedule": {
+        "profile": {
+          "duration": 9,
+          "steps": [
+            [
+              0,
+              "main calls factorial(3): a frame is pushed."
+            ],
+            [
+              2,
+              "factorial(3) needs factorial(2), which needs factorial(1)."
+            ],
+            [
+              4.2,
+              "factorial(1) is the base case: it returns 1."
+            ],
+            [
+              6,
+              "Each return pops a frame and multiplies: 2, then 6."
+            ]
+          ]
+        }
+      },
+      "use": "To follow nested calls as frames are pushed and returned values come back to their callers."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "frames": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    },
+                    "returns": {
+                      "maxItems": 1,
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "frames": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    },
+                    "returns": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "frames": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    },
+                    "returns": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "frames": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    },
+                    "returns": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "frames": {
+                      "maxItems": 6,
+                      "minItems": 6
+                    },
+                    "returns": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Who calls whom, and how does it unwind?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "items": {
+                "maxLength": 60,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            },
+            "frames": {
+              "items": {
+                "maxLength": 60,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            },
+            "result": {
+              "maxLength": 60,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "returns": {
+              "items": {
+                "maxLength": 60,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 5,
+              "minItems": 1,
+              "type": "array"
+            },
+            "stackTitle": {
+              "maxLength": 60,
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "frames",
+            "stackTitle",
+            "returns",
+            "result"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
+        "type": {
+          "const": "call-stack"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Call stack",
+      "type": "object"
+    },
+    "tag": "ki-scene-call-stack"
+  },
+  {
+    "descriptor": {
       "avoid": "For an ordered procedure or a ring of repeated stages.",
       "family": "mechanisms",
       "fields": {
@@ -2075,6 +2689,204 @@
       "type": "object"
     },
     "tag": "ki-scene-checklist"
+  },
+  {
+    "descriptor": {
+      "avoid": "For unrelated snippets (versus) or execution (trace).",
+      "family": "ideas-and-language",
+      "fields": {
+        "added": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "nonblank": true,
+            "required": true
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        },
+        "after": {
+          "kind": "text",
+          "max": 60,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "tb",
+            "slot": "label"
+          }
+        },
+        "before": {
+          "kind": "text",
+          "max": 60,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "ta",
+            "slot": "label"
+          }
+        },
+        "tokens": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "nonblank": true,
+            "required": true
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        }
+      },
+      "id": "code-morph",
+      "name": "Code and formula",
+      "parts": [
+        {
+          "pattern": "ta"
+        },
+        {
+          "pattern": "tb"
+        },
+        {
+          "pattern": "pn"
+        },
+        {
+          "pattern": "a"
+        },
+        {
+          "pattern": "b"
+        },
+        {
+          "pattern": "c"
+        },
+        {
+          "pattern": "d"
+        },
+        {
+          "pattern": "e"
+        },
+        {
+          "pattern": "f"
+        },
+        {
+          "pattern": "n1"
+        },
+        {
+          "pattern": "n2"
+        },
+        {
+          "pattern": "n3"
+        },
+        {
+          "pattern": "n4"
+        },
+        {
+          "pattern": "n5"
+        },
+        {
+          "pattern": "n6"
+        }
+      ],
+      "question": "What changed in the code, and why?",
+      "schedule": {
+        "profile": {
+          "duration": 8.6,
+          "steps": [
+            [
+              0,
+              "Before: the 1.21 is hidden inside the function."
+            ],
+            [
+              2.4,
+              "What is shared moves to its new place..."
+            ],
+            [
+              4.4,
+              "...and the new part comes in: a named constant."
+            ],
+            [
+              6.4,
+              "Same result, easier to read and to change."
+            ]
+          ]
+        }
+      },
+      "use": "To show a code change where shared fragments move and additions appear."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "What changed in the code, and why?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "added": {
+              "items": {
+                "maxLength": 60,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            },
+            "after": {
+              "maxLength": 60,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "before": {
+              "maxLength": 60,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "tokens": {
+              "items": {
+                "maxLength": 60,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "before",
+            "after",
+            "tokens",
+            "added"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
+        "type": {
+          "const": "code-morph"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Code and formula",
+      "type": "object"
+    },
+    "tag": "ki-scene-code-morph"
   },
   {
     "descriptor": {
@@ -8547,6 +9359,342 @@
   },
   {
     "descriptor": {
+      "avoid": "For source code execution (trace) or an already ordered result (ranking).",
+      "family": "code-and-ai",
+      "fields": {
+        "values": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "pattern": {
+              "code": "format",
+              "message": "must be a decimal number",
+              "source": "^[+-]?(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)$"
+            },
+            "target": {
+              "pattern": "t{i}",
+              "slot": "text"
+            }
+          },
+          "kind": "list",
+          "max": 7,
+          "min": 2,
+          "required": true
+        }
+      },
+      "id": "sorting",
+      "name": "Algorithm step by step",
+      "parts": [
+        {
+          "list": "values",
+          "pattern": "b{i}"
+        },
+        {
+          "list": "values",
+          "pattern": "t{i}"
+        },
+        {
+          "list": "values",
+          "pattern": "s{i}"
+        },
+        {
+          "pattern": "axis"
+        }
+      ],
+      "question": "How does the algorithm get there?",
+      "schedule": {
+        "list": "values",
+        "profiles": {
+          "2": {
+            "duration": 6,
+            "steps": [
+              [
+                0,
+                "Two values in their starting order."
+              ],
+              [
+                2,
+                "Put the smallest first."
+              ],
+              [
+                4,
+                "Sorted."
+              ]
+            ]
+          },
+          "3": {
+            "duration": 7.4,
+            "steps": [
+              [
+                0,
+                "The values are in their starting order."
+              ],
+              [
+                1.6,
+                "Put the smallest first."
+              ],
+              [
+                3.8,
+                "Repeat with the values still to place."
+              ],
+              [
+                5.8,
+                "Sorted."
+              ]
+            ]
+          },
+          "4": {
+            "duration": 7.4,
+            "steps": [
+              [
+                0,
+                "The values are in their starting order."
+              ],
+              [
+                1.6,
+                "Put the smallest first."
+              ],
+              [
+                3.8,
+                "Repeat with the values still to place."
+              ],
+              [
+                5.8,
+                "Sorted."
+              ]
+            ]
+          },
+          "5": {
+            "duration": 9.4,
+            "steps": [
+              [
+                0,
+                "The values are in their starting order."
+              ],
+              [
+                1.6,
+                "It finds the smallest and puts it first."
+              ],
+              [
+                3.5,
+                "It repeats with the rest: find, compare, swap."
+              ],
+              [
+                6.2,
+                "What is already in place changes state."
+              ],
+              [
+                7.8,
+                "Sorted."
+              ]
+            ]
+          },
+          "6": {
+            "duration": 9.4,
+            "steps": [
+              [
+                0,
+                "The values are in their starting order."
+              ],
+              [
+                1.6,
+                "It finds the smallest and puts it first."
+              ],
+              [
+                3.5,
+                "It repeats with the rest: find, compare, swap."
+              ],
+              [
+                6.2,
+                "What is already in place changes state."
+              ],
+              [
+                7.8,
+                "Sorted."
+              ]
+            ]
+          },
+          "7": {
+            "duration": 9.4,
+            "steps": [
+              [
+                0,
+                "Seven values, out of order."
+              ],
+              [
+                1.6,
+                "It finds the smallest and puts it first."
+              ],
+              [
+                3.5,
+                "It repeats with the rest: find, compare, swap."
+              ],
+              [
+                6.2,
+                "What is already in place changes state."
+              ],
+              [
+                7.8,
+                "Sorted."
+              ]
+            ]
+          }
+        }
+      },
+      "use": "To show a small numeric array being compared and settled by selection sort."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "values": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 3,
+                  "minItems": 3
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "values": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "values": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "values": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 5,
+                  "minItems": 5
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "values": {
+                      "maxItems": 6,
+                      "minItems": 6
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 5,
+                  "minItems": 5
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "values": {
+                      "maxItems": 7,
+                      "minItems": 7
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 5,
+                  "minItems": 5
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "description": "How does the algorithm get there?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "values": {
+              "items": {
+                "maxLength": 60,
+                "pattern": "^[+-]?(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)$",
+                "type": "string"
+              },
+              "maxItems": 7,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "values"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "const": "sorting"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Algorithm step by step",
+      "type": "object"
+    },
+    "tag": "ki-scene-sorting"
+  },
+  {
+    "descriptor": {
       "avoid": "For unordered peers (Network) or a sequence in time (Process).",
       "family": "things",
       "fields": {
@@ -10602,6 +11750,948 @@
       "type": "object"
     },
     "tag": "ki-scene-title-card"
+  },
+  {
+    "descriptor": {
+      "avoid": "For an entire tool-assisted turn (agent-loop) or a definition (term).",
+      "family": "code-and-ai",
+      "fields": {
+        "first": {
+          "item": {
+            "fields": {
+              "p": {
+                "kind": "text",
+                "max": 60,
+                "nonblank": true,
+                "pattern": {
+                  "code": "format",
+                  "message": "must be a percentage from 0% to 100%",
+                  "source": "^(?:100(?:\\.0+)?|[0-9]{1,2}(?:\\.[0-9]+)?)%$"
+                },
+                "required": true,
+                "target": {
+                  "pattern": "av{i}",
+                  "slot": "text"
+                }
+              },
+              "token": {
+                "kind": "text",
+                "max": 60,
+                "min": 1,
+                "required": true,
+                "target": {
+                  "pattern": "al{i}",
+                  "slot": "text"
+                }
+              }
+            },
+            "kind": "object"
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        },
+        "note": {
+          "kind": "text",
+          "max": 60,
+          "target": {
+            "pattern": "note",
+            "slot": "text"
+          }
+        },
+        "picked": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "required": true
+          },
+          "kind": "list",
+          "max": 2,
+          "min": 2,
+          "required": true
+        },
+        "prompt": {
+          "kind": "text",
+          "max": 60,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "pr",
+            "slot": "text"
+          }
+        },
+        "second": {
+          "item": {
+            "fields": {
+              "p": {
+                "kind": "text",
+                "max": 60,
+                "nonblank": true,
+                "pattern": {
+                  "code": "format",
+                  "message": "must be a percentage from 0% to 100%",
+                  "source": "^(?:100(?:\\.0+)?|[0-9]{1,2}(?:\\.[0-9]+)?)%$"
+                },
+                "required": true,
+                "target": {
+                  "pattern": "bv{i}",
+                  "slot": "text"
+                }
+              },
+              "token": {
+                "kind": "text",
+                "max": 60,
+                "min": 1,
+                "required": true,
+                "target": {
+                  "pattern": "bl{i}",
+                  "slot": "text"
+                }
+              }
+            },
+            "kind": "object"
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        },
+        "title": {
+          "kind": "text",
+          "max": 60,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "nh",
+            "slot": "text"
+          }
+        }
+      },
+      "id": "token-stream",
+      "name": "Token by token",
+      "parts": [
+        {
+          "pattern": "pr"
+        },
+        {
+          "pattern": "w1"
+        },
+        {
+          "pattern": "w2"
+        },
+        {
+          "pattern": "nh"
+        },
+        {
+          "pattern": "note"
+        },
+        {
+          "list": "first",
+          "pattern": "al{i}"
+        },
+        {
+          "list": "first",
+          "pattern": "ab{i}"
+        },
+        {
+          "list": "first",
+          "pattern": "av{i}"
+        },
+        {
+          "list": "second",
+          "pattern": "bl{i}"
+        },
+        {
+          "list": "second",
+          "pattern": "bb{i}"
+        },
+        {
+          "list": "second",
+          "pattern": "bv{i}"
+        }
+      ],
+      "question": "How does a model write?",
+      "rules": [
+        {
+          "code": "candidate-pick",
+          "field": "token",
+          "index": 0,
+          "kind": "candidate-pick",
+          "message": "must occur in the first candidate list",
+          "path": "picked",
+          "source": "first"
+        },
+        {
+          "code": "duplicate-token",
+          "field": "token",
+          "kind": "row-unique",
+          "message": "must be unique in the candidate list",
+          "path": "first",
+          "source": "first"
+        },
+        {
+          "code": "probability-total",
+          "field": "p",
+          "kind": "percentage-total",
+          "message": "must total at most 100%",
+          "path": "first",
+          "source": "first"
+        },
+        {
+          "code": "candidate-pick",
+          "field": "token",
+          "index": 1,
+          "kind": "candidate-pick",
+          "message": "must occur in the second candidate list",
+          "path": "picked",
+          "source": "second"
+        },
+        {
+          "code": "duplicate-token",
+          "field": "token",
+          "kind": "row-unique",
+          "message": "must be unique in the candidate list",
+          "path": "second",
+          "source": "second"
+        },
+        {
+          "code": "probability-total",
+          "field": "p",
+          "kind": "percentage-total",
+          "message": "must total at most 100%",
+          "path": "second",
+          "source": "second"
+        }
+      ],
+      "schedule": {
+        "profile": {
+          "duration": 8.6,
+          "steps": [
+            [
+              0,
+              "The model does not write sentences: it picks the next token."
+            ],
+            [
+              1.8,
+              "It works out the probability of each candidate..."
+            ],
+            [
+              3.8,
+              "...picks one and adds it to the text."
+            ],
+            [
+              5.6,
+              "And repeats with the new text."
+            ]
+          ]
+        }
+      },
+      "use": "To show two rounds of candidate probabilities and the picks appended to a prompt."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "candidate-pick: data.picked must occur in the first candidate list\nduplicate-token: data.first must be unique in the candidate list\nprobability-total: data.first must total at most 100%\ncandidate-pick: data.picked must occur in the second candidate list\nduplicate-token: data.second must be unique in the candidate list\nprobability-total: data.second must total at most 100%",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "How does a model write?\n\nRun Kimen scene validation after JSON Schema validation for these additional rules:\ncandidate-pick: data.picked must occur in the first candidate list\nduplicate-token: data.first must be unique in the candidate list\nprobability-total: data.first must total at most 100%\ncandidate-pick: data.picked must occur in the second candidate list\nduplicate-token: data.second must be unique in the candidate list\nprobability-total: data.second must total at most 100%",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "first": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "p": {
+                    "allOf": [
+                      {
+                        "pattern": "\\S"
+                      },
+                      {
+                        "pattern": "^(?:100(?:\\.0+)?|[0-9]{1,2}(?:\\.[0-9]+)?)%$"
+                      }
+                    ],
+                    "maxLength": 60,
+                    "type": "string"
+                  },
+                  "token": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "token",
+                  "p"
+                ],
+                "type": "object"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            },
+            "note": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "picked": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "prompt": {
+              "maxLength": 60,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "second": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "p": {
+                    "allOf": [
+                      {
+                        "pattern": "\\S"
+                      },
+                      {
+                        "pattern": "^(?:100(?:\\.0+)?|[0-9]{1,2}(?:\\.[0-9]+)?)%$"
+                      }
+                    ],
+                    "maxLength": 60,
+                    "type": "string"
+                  },
+                  "token": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "token",
+                  "p"
+                ],
+                "type": "object"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            },
+            "title": {
+              "maxLength": 60,
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "prompt",
+            "picked",
+            "first",
+            "second",
+            "title"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
+        "type": {
+          "const": "token-stream"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Token by token",
+      "type": "object"
+    },
+    "tag": "ki-scene-token-stream"
+  },
+  {
+    "descriptor": {
+      "avoid": "For call structure (call-stack) or a diff (code-morph).",
+      "family": "code-and-ai",
+      "fields": {
+        "code": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "nonblank": true,
+            "required": true,
+            "target": {
+              "pattern": "lc{i}",
+              "slot": "text"
+            }
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        },
+        "outTitle": {
+          "kind": "text",
+          "max": 60,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "oh",
+            "slot": "text"
+          }
+        },
+        "output": {
+          "kind": "text",
+          "max": 60,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "out",
+            "slot": "text"
+          }
+        },
+        "snapshots": {
+          "item": {
+            "fields": {
+              "line": {
+                "kind": "integer",
+                "min": 0,
+                "required": true
+              },
+              "values": {
+                "item": {
+                  "kind": "text",
+                  "max": 60
+                },
+                "kind": "list",
+                "max": 6,
+                "min": 2,
+                "required": true
+              }
+            },
+            "kind": "object"
+          },
+          "kind": "list",
+          "max": 4,
+          "min": 4
+        },
+        "vars": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "nonblank": true,
+            "required": true
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        },
+        "varsTitle": {
+          "kind": "text",
+          "max": 60,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "vh",
+            "slot": "text"
+          }
+        }
+      },
+      "id": "trace",
+      "name": "Execution trace",
+      "parts": [
+        {
+          "pattern": "code"
+        },
+        {
+          "pattern": "cur"
+        },
+        {
+          "pattern": "vars"
+        },
+        {
+          "pattern": "vh"
+        },
+        {
+          "pattern": "outb"
+        },
+        {
+          "pattern": "oh"
+        },
+        {
+          "pattern": "out"
+        },
+        {
+          "pattern": "vt"
+        },
+        {
+          "pattern": "vp"
+        },
+        {
+          "pattern": "v2"
+        },
+        {
+          "pattern": "v3"
+        },
+        {
+          "pattern": "v4"
+        },
+        {
+          "pattern": "v5"
+        },
+        {
+          "list": "code",
+          "pattern": "ln{i}"
+        },
+        {
+          "list": "code",
+          "pattern": "lc{i}"
+        },
+        {
+          "list": "vars",
+          "pattern": "v{i}s0"
+        },
+        {
+          "list": "vars",
+          "pattern": "v{i}s1"
+        },
+        {
+          "list": "vars",
+          "pattern": "v{i}s2"
+        },
+        {
+          "list": "vars",
+          "pattern": "v{i}s3"
+        }
+      ],
+      "question": "What does the code do, line by line?",
+      "rules": [
+        {
+          "code": "code-line",
+          "field": "line",
+          "kind": "row-index",
+          "message": "must index a supplied code line",
+          "path": "snapshots",
+          "source": "code"
+        },
+        {
+          "code": "variable-count",
+          "field": "values",
+          "kind": "row-length",
+          "message": "needs one value per variable",
+          "path": "snapshots",
+          "source": "vars"
+        }
+      ],
+      "schedule": {
+        "profile": {
+          "duration": 9.8,
+          "steps": [
+            [
+              0,
+              "It starts: total is 0."
+            ],
+            [
+              1.8,
+              "First pass: p is 5 and total becomes 5."
+            ],
+            [
+              4,
+              "Second: p is 10 and total, 15."
+            ],
+            [
+              6,
+              "Third: p is 20 and total, 35."
+            ],
+            [
+              8,
+              "It leaves the loop and prints 35."
+            ]
+          ]
+        }
+      },
+      "use": "To follow the active line, recorded variable values and output of one execution."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "code-line: data.snapshots must index a supplied code line\nvariable-count: data.snapshots needs one value per variable",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "data": {
+                "allOf": [
+                  {
+                    "required": [
+                      "snapshots"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "then": {
+            "oneOf": [
+              {
+                "properties": {
+                  "data": {
+                    "properties": {
+                      "code": {
+                        "maxItems": 2,
+                        "minItems": 2
+                      },
+                      "snapshots": {
+                        "items": {
+                          "properties": {
+                            "line": {
+                              "maximum": 1,
+                              "minimum": 0
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "data": {
+                    "properties": {
+                      "code": {
+                        "maxItems": 3,
+                        "minItems": 3
+                      },
+                      "snapshots": {
+                        "items": {
+                          "properties": {
+                            "line": {
+                              "maximum": 2,
+                              "minimum": 0
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "data": {
+                    "properties": {
+                      "code": {
+                        "maxItems": 4,
+                        "minItems": 4
+                      },
+                      "snapshots": {
+                        "items": {
+                          "properties": {
+                            "line": {
+                              "maximum": 3,
+                              "minimum": 0
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "data": {
+                    "properties": {
+                      "code": {
+                        "maxItems": 5,
+                        "minItems": 5
+                      },
+                      "snapshots": {
+                        "items": {
+                          "properties": {
+                            "line": {
+                              "maximum": 4,
+                              "minimum": 0
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "data": {
+                    "properties": {
+                      "code": {
+                        "maxItems": 6,
+                        "minItems": 6
+                      },
+                      "snapshots": {
+                        "items": {
+                          "properties": {
+                            "line": {
+                              "maximum": 5,
+                              "minimum": 0
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "data": {
+                "allOf": [
+                  {
+                    "required": [
+                      "snapshots"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "then": {
+            "oneOf": [
+              {
+                "properties": {
+                  "data": {
+                    "properties": {
+                      "snapshots": {
+                        "items": {
+                          "properties": {
+                            "values": {
+                              "maxItems": 2,
+                              "minItems": 2
+                            }
+                          }
+                        }
+                      },
+                      "vars": {
+                        "maxItems": 2,
+                        "minItems": 2
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "data": {
+                    "properties": {
+                      "snapshots": {
+                        "items": {
+                          "properties": {
+                            "values": {
+                              "maxItems": 3,
+                              "minItems": 3
+                            }
+                          }
+                        }
+                      },
+                      "vars": {
+                        "maxItems": 3,
+                        "minItems": 3
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "data": {
+                    "properties": {
+                      "snapshots": {
+                        "items": {
+                          "properties": {
+                            "values": {
+                              "maxItems": 4,
+                              "minItems": 4
+                            }
+                          }
+                        }
+                      },
+                      "vars": {
+                        "maxItems": 4,
+                        "minItems": 4
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "data": {
+                    "properties": {
+                      "snapshots": {
+                        "items": {
+                          "properties": {
+                            "values": {
+                              "maxItems": 5,
+                              "minItems": 5
+                            }
+                          }
+                        }
+                      },
+                      "vars": {
+                        "maxItems": 5,
+                        "minItems": 5
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "data": {
+                    "properties": {
+                      "snapshots": {
+                        "items": {
+                          "properties": {
+                            "values": {
+                              "maxItems": 6,
+                              "minItems": 6
+                            }
+                          }
+                        }
+                      },
+                      "vars": {
+                        "maxItems": 6,
+                        "minItems": 6
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "description": "What does the code do, line by line?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "items": {
+                "maxLength": 60,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            },
+            "outTitle": {
+              "maxLength": 60,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "output": {
+              "maxLength": 60,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "snapshots": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "line": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "values": {
+                    "items": {
+                      "maxLength": 60,
+                      "type": "string"
+                    },
+                    "maxItems": 6,
+                    "minItems": 2,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "line",
+                  "values"
+                ],
+                "type": "object"
+              },
+              "maxItems": 4,
+              "minItems": 4,
+              "type": "array"
+            },
+            "vars": {
+              "items": {
+                "maxLength": 60,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            },
+            "varsTitle": {
+              "maxLength": 60,
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "varsTitle",
+            "vars",
+            "outTitle",
+            "output"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 5,
+          "minItems": 5,
+          "type": "array"
+        },
+        "type": {
+          "const": "trace"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Execution trace",
+      "type": "object"
+    },
+    "tag": "ki-scene-trace"
   },
   {
     "descriptor": {

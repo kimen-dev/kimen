@@ -5,6 +5,7 @@ import {
   type SceneDescriptor,
   type SceneField,
   type SceneFields,
+  codeTextFormats,
   quantityPatterns,
   sceneSchedule,
   type SceneSpec,
@@ -411,6 +412,53 @@ function checkQuantityList(
     issues.push(issue(rule.code, percentage ? path : entry(end), rule.message));
 }
 
+function listIssues(
+  rule: SceneRule,
+  source: readonly unknown[],
+  target: readonly unknown[],
+  issues: SceneIssue[],
+): void {
+  const path = `data.${rule.path}`;
+  const report = (at = path) => issues.push(issue(rule.code, at, rule.message));
+  if (!('field' in rule)) return;
+  if (rule.kind === 'candidate-pick') {
+    const pick = target[rule.index];
+    if (typeof pick === 'string' && !source.some((row) => fieldValue(row, rule.field) === pick))
+      report(`${path}[${String(rule.index)}]`);
+    return;
+  }
+  const cells = target.map((row) => fieldValue(row, rule.field));
+  if (rule.kind === 'percentage-total') {
+    const total = cells.reduce<bigint>((sum, cell) => {
+      if (
+        typeof cell !== 'string' ||
+        !sceneTextPattern(codeTextFormats.percentage.source)?.test(cell)
+      )
+        return sum;
+      return sum + (decimalQuantity(cell.slice(0, -1)) ?? 0n);
+    }, 0n);
+    if (total > 100n * unit) report();
+    return;
+  }
+  const seen = new Set<string>();
+  cells.forEach((value, index) => {
+    const at = `${path}[${String(index)}].${rule.field}`;
+    if (
+      rule.kind === 'row-index' &&
+      typeof value === 'number' &&
+      Number.isInteger(value) &&
+      (value < 0 || value >= source.length)
+    )
+      report(at);
+    if (rule.kind === 'row-length' && Array.isArray(value) && value.length !== source.length)
+      report(at);
+    if (rule.kind === 'row-unique' && typeof value === 'string') {
+      if (seen.has(value)) report(at);
+      seen.add(value);
+    }
+  });
+}
+
 /** Parse and bound plain JSON before examining its fields. */
 export function readSceneInput(
   input: unknown,
@@ -469,6 +517,7 @@ export function validateScene<Data>(
     for (const rule of descriptor.rules ?? []) {
       const source = fieldValue(data, rule.source);
       const target = fieldValue(data, rule.path);
+      if (Array.isArray(source) && Array.isArray(target)) listIssues(rule, source, target, issues);
       if (rule.kind === 'nonincreasing') {
         if (Array.isArray(target)) {
           checkOrder(

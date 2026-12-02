@@ -1,0 +1,99 @@
+{
+  "$comment": "",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "How does an agent use tools?",
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "answer": {
+          "maxLength": 60,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "ask": {
+          "maxLength": 60,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "call": {
+          "maxLength": 60,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "callTitle": {
+          "maxLength": 60,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "model": {
+          "maxLength": 60,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "note": {
+          "maxLength": 60,
+          "type": "string"
+        },
+        "result": {
+          "maxLength": 60,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "resultTitle": {
+          "maxLength": 60,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "tool": {
+          "maxLength": 60,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "verbs": {
+          "items": {
+            "maxLength": 60,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "required": [
+        "ask",
+        "model",
+        "tool",
+        "callTitle",
+        "call",
+        "resultTitle",
+        "result",
+        "answer",
+        "verbs"
+      ],
+      "type": "object"
+    },
+    "say": {
+      "items": {
+        "maxLength": 280,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "maxItems": 4,
+      "minItems": 4,
+      "type": "array"
+    },
+    "type": {
+      "const": "agent-loop"
+    }
+  },
+  "required": [
+    "type",
+    "data",
+    "say"
+  ],
+  "title": "Agent loop",
+  "type": "object"
+}

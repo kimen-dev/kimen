@@ -1,0 +1,129 @@
+{
+  "$comment": "candidate-pick: data.picked must occur in the first candidate list\nduplicate-token: data.first must be unique in the candidate list\nprobability-total: data.first must total at most 100%\ncandidate-pick: data.picked must occur in the second candidate list\nduplicate-token: data.second must be unique in the candidate list\nprobability-total: data.second must total at most 100%",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "How does a model write?\n\nRun Kimen scene validation after JSON Schema validation for these additional rules:\ncandidate-pick: data.picked must occur in the first candidate list\nduplicate-token: data.first must be unique in the candidate list\nprobability-total: data.first must total at most 100%\ncandidate-pick: data.picked must occur in the second candidate list\nduplicate-token: data.second must be unique in the candidate list\nprobability-total: data.second must total at most 100%",
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "first": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "p": {
+                "allOf": [
+                  {
+                    "pattern": "\\S"
+                  },
+                  {
+                    "pattern": "^(?:100(?:\\.0+)?|[0-9]{1,2}(?:\\.[0-9]+)?)%$"
+                  }
+                ],
+                "maxLength": 60,
+                "type": "string"
+              },
+              "token": {
+                "maxLength": 60,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "token",
+              "p"
+            ],
+            "type": "object"
+          },
+          "maxItems": 6,
+          "minItems": 2,
+          "type": "array"
+        },
+        "note": {
+          "maxLength": 60,
+          "type": "string"
+        },
+        "picked": {
+          "items": {
+            "maxLength": 60,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "prompt": {
+          "maxLength": 60,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "second": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "p": {
+                "allOf": [
+                  {
+                    "pattern": "\\S"
+                  },
+                  {
+                    "pattern": "^(?:100(?:\\.0+)?|[0-9]{1,2}(?:\\.[0-9]+)?)%$"
+                  }
+                ],
+                "maxLength": 60,
+                "type": "string"
+              },
+              "token": {
+                "maxLength": 60,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "token",
+              "p"
+            ],
+            "type": "object"
+          },
+          "maxItems": 6,
+          "minItems": 2,
+          "type": "array"
+        },
+        "title": {
+          "maxLength": 60,
+          "pattern": "\\S",
+          "type": "string"
+        }
+      },
+      "required": [
+        "prompt",
+        "picked",
+        "first",
+        "second",
+        "title"
+      ],
+      "type": "object"
+    },
+    "say": {
+      "items": {
+        "maxLength": 280,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "maxItems": 4,
+      "minItems": 4,
+      "type": "array"
+    },
+    "type": {
+      "const": "token-stream"
+    }
+  },
+  "required": [
+    "type",
+    "data",
+    "say"
+  ],
+  "title": "Token by token",
+  "type": "object"
+}

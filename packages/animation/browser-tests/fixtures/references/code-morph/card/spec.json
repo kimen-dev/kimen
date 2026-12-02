@@ -1,0 +1,15 @@
+{
+  "type": "code-morph",
+  "data": {
+    "before": "Before",
+    "after": "After",
+    "tokens": ["function finalPrice(p) {", "return p *", "1.21", ";", "}"],
+    "added": ["const VAT =", ";", "VAT"]
+  },
+  "say": [
+    "Before: the 1.21 is hidden inside the function.",
+    "What is shared moves to its new place...",
+    "...and the new part comes in: a named constant.",
+    "Same result, easier to read and to change."
+  ]
+}

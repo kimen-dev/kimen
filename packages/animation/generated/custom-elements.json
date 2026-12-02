@@ -715,6 +715,745 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/ki-scene-agent-loop.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiSceneAgentLoop",
+          "customElement": true,
+          "tagName": "ki-scene-agent-loop",
+          "description": "Presents a token-themed, narrated scene.",
+          "whenToUse": "To explain one request, tool call, result and answer grounded in that result.",
+          "whenNotToUse": "For next-token selection (token-stream) or a two-party exchange (exchange).",
+          "attributes": [
+            {
+              "name": "autoplay",
+              "fieldName": "autoplay",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Start playing on initial valid input."
+            },
+            {
+              "name": "controls",
+              "fieldName": "controls",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Show the controls and enable pointer play on the stage."
+            },
+            {
+              "name": "controls-label",
+              "fieldName": "controlsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Playback controls'",
+              "description": "Name of the playback controls group."
+            },
+            {
+              "name": "error-label",
+              "fieldName": "errorLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Unable to display scene'",
+              "description": "Heading of the invalid input alert."
+            },
+            {
+              "name": "locale",
+              "fieldName": "locale",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Locale for formatting and word segmentation."
+            },
+            {
+              "name": "loop",
+              "fieldName": "loop",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Repeat playback after the final hold."
+            },
+            {
+              "name": "missing-spec-label",
+              "fieldName": "missingSpecLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Supply one scene spec.'",
+              "description": "Instruction displayed when no single spec is supplied."
+            },
+            {
+              "name": "motion",
+              "fieldName": "motion",
+              "type": {
+                "text": "\"auto\" | \"full\" | \"reduced\" | \"storyboard\""
+              },
+              "default": "'auto'",
+              "description": "Use continuous frames, step ends, the user’s motion preference or a static storyboard."
+            },
+            {
+              "name": "next-label",
+              "fieldName": "nextLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Next step'",
+              "description": "Label of the next step control."
+            },
+            {
+              "name": "pause-label",
+              "fieldName": "pauseLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Pause'",
+              "description": "Label of the pause control."
+            },
+            {
+              "name": "play-label",
+              "fieldName": "playLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Play'",
+              "description": "Label of the play control."
+            },
+            {
+              "name": "previous-label",
+              "fieldName": "previousLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous step'",
+              "description": "Label of the previous step control."
+            },
+            {
+              "name": "spec",
+              "fieldName": "spec",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Serialized scene spec. Takes precedence over a direct application/json script.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "stage-label",
+              "fieldName": "stageLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "definition.descriptor.name",
+              "description": "Accessible name of the stage."
+            },
+            {
+              "name": "step-label",
+              "fieldName": "stepLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Step {step}'",
+              "description": "Label of each step, with a {step} placeholder."
+            },
+            {
+              "name": "steps-label",
+              "fieldName": "stepsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Steps'",
+              "description": "Name of the step selection group."
+            },
+            {
+              "name": "timeline-label",
+              "fieldName": "timelineLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Timeline'",
+              "description": "Label of the timeline control."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "autoplay",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Start playing on initial valid input.",
+              "attribute": "autoplay",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "controls",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Show the controls and enable pointer play on the stage.",
+              "attribute": "controls",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "controlsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Playback controls'",
+              "description": "Name of the playback controls group.",
+              "attribute": "controls-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "errorLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Unable to display scene'",
+              "description": "Heading of the invalid input alert.",
+              "attribute": "error-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "locale",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Locale for formatting and word segmentation.",
+              "attribute": "locale",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "loop",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Repeat playback after the final hold.",
+              "attribute": "loop",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "missingSpecLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Supply one scene spec.'",
+              "description": "Instruction displayed when no single spec is supplied.",
+              "attribute": "missing-spec-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "motion",
+              "privacy": "public",
+              "type": {
+                "text": "\"auto\" | \"full\" | \"reduced\" | \"storyboard\""
+              },
+              "default": "'auto'",
+              "description": "Use continuous frames, step ends, the user’s motion preference or a static storyboard.",
+              "attribute": "motion",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "nextLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Next step'",
+              "description": "Label of the next step control.",
+              "attribute": "next-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "pauseLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Pause'",
+              "description": "Label of the pause control.",
+              "attribute": "pause-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "playLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Play'",
+              "description": "Label of the play control.",
+              "attribute": "play-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "previousLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous step'",
+              "description": "Label of the previous step control.",
+              "attribute": "previous-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "spec",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Serialized scene spec. Takes precedence over a direct application/json script.",
+              "attribute": "spec",
+              "reflects": false,
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "kind": "field",
+              "name": "stageLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "definition.descriptor.name",
+              "description": "Accessible name of the stage.",
+              "attribute": "stage-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "stepLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Step {step}'",
+              "description": "Label of each step, with a {step} placeholder.",
+              "attribute": "step-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "stepsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Steps'",
+              "description": "Name of the step selection group.",
+              "attribute": "steps-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "timelineLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Timeline'",
+              "description": "Label of the timeline control.",
+              "attribute": "timeline-label",
+              "reflects": false
+            },
+            {
+              "kind": "method",
+              "name": "goToStep",
+              "privacy": "public",
+              "description": "Play the selected zero-based step and pause at its end.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  },
+                  "description": "",
+                  "optional": false,
+                  "rest": false
+                }
+              ],
+              "signature": "goToStep(index: number) => Promise<void>"
+            },
+            {
+              "kind": "method",
+              "name": "pause",
+              "privacy": "public",
+              "description": "Pause playback at its current position.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [],
+              "signature": "pause() => Promise<void>"
+            },
+            {
+              "kind": "method",
+              "name": "play",
+              "privacy": "public",
+              "description": "Resume playback or restart after completion.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [],
+              "signature": "play() => Promise<void>"
+            },
+            {
+              "kind": "method",
+              "name": "seek",
+              "privacy": "public",
+              "description": "Display a time in authored seconds and keep the current play intent.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "seconds",
+                  "type": {
+                    "text": "number"
+                  },
+                  "description": "",
+                  "optional": false,
+                  "rest": false
+                }
+              ],
+              "signature": "seek(seconds: number) => Promise<void>"
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-end",
+              "type": {
+                "text": "CustomEvent<void>"
+              },
+              "description": "Reports completion after the final hold."
+            },
+            {
+              "name": "ki-step",
+              "type": {
+                "text": "CustomEvent<{ index: number; say: string }>"
+              },
+              "description": "Reports the entered step and its supplied narration."
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "stage",
+              "description": "Scene part stage."
+            },
+            {
+              "name": "caption",
+              "description": "Scene part caption."
+            },
+            {
+              "name": "controls",
+              "description": "Scene part controls."
+            },
+            {
+              "name": "timeline",
+              "description": "Scene part timeline."
+            },
+            {
+              "name": "frame",
+              "description": "Scene part frame."
+            },
+            {
+              "name": "u",
+              "description": "Scene part u."
+            },
+            {
+              "name": "cl",
+              "description": "Scene part cl."
+            },
+            {
+              "name": "call",
+              "description": "Scene part call."
+            },
+            {
+              "name": "rl",
+              "description": "Scene part rl."
+            },
+            {
+              "name": "res",
+              "description": "Scene part res."
+            },
+            {
+              "name": "ans",
+              "description": "Scene part ans."
+            },
+            {
+              "name": "anst",
+              "description": "Scene part anst."
+            },
+            {
+              "name": "mo",
+              "description": "Scene part mo."
+            },
+            {
+              "name": "to",
+              "description": "Scene part to."
+            },
+            {
+              "name": "dn",
+              "description": "Scene part dn."
+            },
+            {
+              "name": "up",
+              "description": "Scene part up."
+            },
+            {
+              "name": "cl2",
+              "description": "Scene part cl2."
+            },
+            {
+              "name": "rl2",
+              "description": "Scene part rl2."
+            },
+            {
+              "name": "tk",
+              "description": "Scene part tk."
+            },
+            {
+              "name": "note",
+              "description": "Scene part note."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-scene-accent",
+              "description": "Scene accent."
+            },
+            {
+              "name": "--ki-scene-accent-soft",
+              "description": "Scene accent soft."
+            },
+            {
+              "name": "--ki-scene-accent-text",
+              "description": "Scene accent text."
+            },
+            {
+              "name": "--ki-scene-border",
+              "description": "Scene border."
+            },
+            {
+              "name": "--ki-scene-connector",
+              "description": "Scene connector."
+            },
+            {
+              "name": "--ki-scene-detail-size",
+              "description": "Scene detail size."
+            },
+            {
+              "name": "--ki-scene-dim",
+              "description": "Scene dim."
+            },
+            {
+              "name": "--ki-scene-easing",
+              "description": "Scene easing."
+            },
+            {
+              "name": "--ki-scene-font-body",
+              "description": "Scene font body."
+            },
+            {
+              "name": "--ki-scene-font-display",
+              "description": "Scene font display."
+            },
+            {
+              "name": "--ki-scene-font-mono",
+              "description": "Scene font mono."
+            },
+            {
+              "name": "--ki-scene-font-scale",
+              "description": "Scene font scale."
+            },
+            {
+              "name": "--ki-scene-hold",
+              "description": "Scene hold."
+            },
+            {
+              "name": "--ki-scene-ink",
+              "description": "Scene ink."
+            },
+            {
+              "name": "--ki-scene-ink-muted",
+              "description": "Scene ink muted."
+            },
+            {
+              "name": "--ki-scene-ink-subtle",
+              "description": "Scene ink subtle."
+            },
+            {
+              "name": "--ki-scene-label-size",
+              "description": "Scene label size."
+            },
+            {
+              "name": "--ki-scene-label-weight",
+              "description": "Scene label weight."
+            },
+            {
+              "name": "--ki-scene-mark",
+              "description": "Scene mark."
+            },
+            {
+              "name": "--ki-scene-negative",
+              "description": "Scene negative."
+            },
+            {
+              "name": "--ki-scene-negative-soft",
+              "description": "Scene negative soft."
+            },
+            {
+              "name": "--ki-scene-negative-text",
+              "description": "Scene negative text."
+            },
+            {
+              "name": "--ki-scene-node",
+              "description": "Scene node."
+            },
+            {
+              "name": "--ki-scene-node-muted",
+              "description": "Scene node muted."
+            },
+            {
+              "name": "--ki-scene-note-weight",
+              "description": "Scene note weight."
+            },
+            {
+              "name": "--ki-scene-on-accent",
+              "description": "Scene on accent."
+            },
+            {
+              "name": "--ki-scene-on-ink",
+              "description": "Ink on solid scene marks, resolved from the painted part’s local scene surface."
+            },
+            {
+              "name": "--ki-scene-positive",
+              "description": "Scene positive."
+            },
+            {
+              "name": "--ki-scene-positive-soft",
+              "description": "Scene positive soft."
+            },
+            {
+              "name": "--ki-scene-positive-text",
+              "description": "Scene positive text."
+            },
+            {
+              "name": "--ki-scene-radius",
+              "description": "Scene radius."
+            },
+            {
+              "name": "--ki-scene-radius-mark",
+              "description": "Scene radius mark."
+            },
+            {
+              "name": "--ki-scene-rise",
+              "description": "Scene rise."
+            },
+            {
+              "name": "--ki-scene-series-1",
+              "description": "Scene series 1."
+            },
+            {
+              "name": "--ki-scene-series-2",
+              "description": "Scene series 2."
+            },
+            {
+              "name": "--ki-scene-series-3",
+              "description": "Scene series 3."
+            },
+            {
+              "name": "--ki-scene-series-4",
+              "description": "Scene series 4."
+            },
+            {
+              "name": "--ki-scene-stroke",
+              "description": "Scene stroke."
+            },
+            {
+              "name": "--ki-scene-stroke-connector",
+              "description": "Scene stroke connector."
+            },
+            {
+              "name": "--ki-scene-stroke-emphasis",
+              "description": "Scene stroke emphasis."
+            },
+            {
+              "name": "--ki-scene-surface",
+              "description": "Scene surface."
+            },
+            {
+              "name": "--ki-scene-tempo",
+              "description": "Scene tempo."
+            },
+            {
+              "name": "--ki-scene-transition",
+              "description": "Scene transition."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiSceneAgentLoop",
+          "declaration": {
+            "name": "KiSceneAgentLoop",
+            "module": "dist/components/ki-scene-agent-loop.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-scene-agent-loop",
+          "declaration": {
+            "name": "KiSceneAgentLoop",
+            "module": "dist/components/ki-scene-agent-loop.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/ki-scene-agents.js",
       "declarations": [
         {
@@ -5205,6 +5944,805 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/ki-scene-call-stack.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiSceneCallStack",
+          "customElement": true,
+          "tagName": "ki-scene-call-stack",
+          "description": "Presents a token-themed, narrated scene.",
+          "whenToUse": "To follow nested calls as frames are pushed and returned values come back to their callers.",
+          "whenNotToUse": "For one function executing (trace) or a static hierarchy (tree).",
+          "attributes": [
+            {
+              "name": "autoplay",
+              "fieldName": "autoplay",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Start playing on initial valid input."
+            },
+            {
+              "name": "controls",
+              "fieldName": "controls",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Show the controls and enable pointer play on the stage."
+            },
+            {
+              "name": "controls-label",
+              "fieldName": "controlsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Playback controls'",
+              "description": "Name of the playback controls group."
+            },
+            {
+              "name": "error-label",
+              "fieldName": "errorLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Unable to display scene'",
+              "description": "Heading of the invalid input alert."
+            },
+            {
+              "name": "locale",
+              "fieldName": "locale",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Locale for formatting and word segmentation."
+            },
+            {
+              "name": "loop",
+              "fieldName": "loop",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Repeat playback after the final hold."
+            },
+            {
+              "name": "missing-spec-label",
+              "fieldName": "missingSpecLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Supply one scene spec.'",
+              "description": "Instruction displayed when no single spec is supplied."
+            },
+            {
+              "name": "motion",
+              "fieldName": "motion",
+              "type": {
+                "text": "\"auto\" | \"full\" | \"reduced\" | \"storyboard\""
+              },
+              "default": "'auto'",
+              "description": "Use continuous frames, step ends, the user’s motion preference or a static storyboard."
+            },
+            {
+              "name": "next-label",
+              "fieldName": "nextLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Next step'",
+              "description": "Label of the next step control."
+            },
+            {
+              "name": "pause-label",
+              "fieldName": "pauseLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Pause'",
+              "description": "Label of the pause control."
+            },
+            {
+              "name": "play-label",
+              "fieldName": "playLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Play'",
+              "description": "Label of the play control."
+            },
+            {
+              "name": "previous-label",
+              "fieldName": "previousLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous step'",
+              "description": "Label of the previous step control."
+            },
+            {
+              "name": "spec",
+              "fieldName": "spec",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Serialized scene spec. Takes precedence over a direct application/json script.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "stage-label",
+              "fieldName": "stageLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "definition.descriptor.name",
+              "description": "Accessible name of the stage."
+            },
+            {
+              "name": "step-label",
+              "fieldName": "stepLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Step {step}'",
+              "description": "Label of each step, with a {step} placeholder."
+            },
+            {
+              "name": "steps-label",
+              "fieldName": "stepsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Steps'",
+              "description": "Name of the step selection group."
+            },
+            {
+              "name": "timeline-label",
+              "fieldName": "timelineLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Timeline'",
+              "description": "Label of the timeline control."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "autoplay",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Start playing on initial valid input.",
+              "attribute": "autoplay",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "controls",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Show the controls and enable pointer play on the stage.",
+              "attribute": "controls",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "controlsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Playback controls'",
+              "description": "Name of the playback controls group.",
+              "attribute": "controls-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "errorLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Unable to display scene'",
+              "description": "Heading of the invalid input alert.",
+              "attribute": "error-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "locale",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Locale for formatting and word segmentation.",
+              "attribute": "locale",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "loop",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Repeat playback after the final hold.",
+              "attribute": "loop",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "missingSpecLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Supply one scene spec.'",
+              "description": "Instruction displayed when no single spec is supplied.",
+              "attribute": "missing-spec-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "motion",
+              "privacy": "public",
+              "type": {
+                "text": "\"auto\" | \"full\" | \"reduced\" | \"storyboard\""
+              },
+              "default": "'auto'",
+              "description": "Use continuous frames, step ends, the user’s motion preference or a static storyboard.",
+              "attribute": "motion",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "nextLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Next step'",
+              "description": "Label of the next step control.",
+              "attribute": "next-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "pauseLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Pause'",
+              "description": "Label of the pause control.",
+              "attribute": "pause-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "playLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Play'",
+              "description": "Label of the play control.",
+              "attribute": "play-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "previousLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous step'",
+              "description": "Label of the previous step control.",
+              "attribute": "previous-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "spec",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Serialized scene spec. Takes precedence over a direct application/json script.",
+              "attribute": "spec",
+              "reflects": false,
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "kind": "field",
+              "name": "stageLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "definition.descriptor.name",
+              "description": "Accessible name of the stage.",
+              "attribute": "stage-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "stepLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Step {step}'",
+              "description": "Label of each step, with a {step} placeholder.",
+              "attribute": "step-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "stepsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Steps'",
+              "description": "Name of the step selection group.",
+              "attribute": "steps-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "timelineLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Timeline'",
+              "description": "Label of the timeline control.",
+              "attribute": "timeline-label",
+              "reflects": false
+            },
+            {
+              "kind": "method",
+              "name": "goToStep",
+              "privacy": "public",
+              "description": "Play the selected zero-based step and pause at its end.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  },
+                  "description": "",
+                  "optional": false,
+                  "rest": false
+                }
+              ],
+              "signature": "goToStep(index: number) => Promise<void>"
+            },
+            {
+              "kind": "method",
+              "name": "pause",
+              "privacy": "public",
+              "description": "Pause playback at its current position.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [],
+              "signature": "pause() => Promise<void>"
+            },
+            {
+              "kind": "method",
+              "name": "play",
+              "privacy": "public",
+              "description": "Resume playback or restart after completion.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [],
+              "signature": "play() => Promise<void>"
+            },
+            {
+              "kind": "method",
+              "name": "seek",
+              "privacy": "public",
+              "description": "Display a time in authored seconds and keep the current play intent.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "seconds",
+                  "type": {
+                    "text": "number"
+                  },
+                  "description": "",
+                  "optional": false,
+                  "rest": false
+                }
+              ],
+              "signature": "seek(seconds: number) => Promise<void>"
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-end",
+              "type": {
+                "text": "CustomEvent<void>"
+              },
+              "description": "Reports completion after the final hold."
+            },
+            {
+              "name": "ki-step",
+              "type": {
+                "text": "CustomEvent<{ index: number; say: string }>"
+              },
+              "description": "Reports the entered step and its supplied narration."
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "stage",
+              "description": "Scene part stage."
+            },
+            {
+              "name": "caption",
+              "description": "Scene part caption."
+            },
+            {
+              "name": "controls",
+              "description": "Scene part controls."
+            },
+            {
+              "name": "timeline",
+              "description": "Scene part timeline."
+            },
+            {
+              "name": "frame",
+              "description": "Scene part frame."
+            },
+            {
+              "name": "code",
+              "description": "Scene part code."
+            },
+            {
+              "name": "sh",
+              "description": "Scene part sh."
+            },
+            {
+              "name": "res",
+              "description": "Scene part res."
+            },
+            {
+              "name": "c0",
+              "description": "Scene part c0."
+            },
+            {
+              "name": "c1",
+              "description": "Scene part c1."
+            },
+            {
+              "name": "c2",
+              "description": "Scene part c2."
+            },
+            {
+              "name": "c3",
+              "description": "Scene part c3."
+            },
+            {
+              "name": "c4",
+              "description": "Scene part c4."
+            },
+            {
+              "name": "c5",
+              "description": "Scene part c5."
+            },
+            {
+              "name": "f0",
+              "description": "Scene part f0."
+            },
+            {
+              "name": "f1",
+              "description": "Scene part f1."
+            },
+            {
+              "name": "f2",
+              "description": "Scene part f2."
+            },
+            {
+              "name": "f3",
+              "description": "Scene part f3."
+            },
+            {
+              "name": "f4",
+              "description": "Scene part f4."
+            },
+            {
+              "name": "f5",
+              "description": "Scene part f5."
+            },
+            {
+              "name": "r0",
+              "description": "Scene part r0."
+            },
+            {
+              "name": "r1",
+              "description": "Scene part r1."
+            },
+            {
+              "name": "r2",
+              "description": "Scene part r2."
+            },
+            {
+              "name": "r3",
+              "description": "Scene part r3."
+            },
+            {
+              "name": "r4",
+              "description": "Scene part r4."
+            },
+            {
+              "name": "p1",
+              "description": "Scene part p1."
+            },
+            {
+              "name": "k1",
+              "description": "Scene part k1."
+            },
+            {
+              "name": "p2",
+              "description": "Scene part p2."
+            },
+            {
+              "name": "k2",
+              "description": "Scene part k2."
+            },
+            {
+              "name": "p3",
+              "description": "Scene part p3."
+            },
+            {
+              "name": "k3",
+              "description": "Scene part k3."
+            },
+            {
+              "name": "p4",
+              "description": "Scene part p4."
+            },
+            {
+              "name": "k4",
+              "description": "Scene part k4."
+            },
+            {
+              "name": "p5",
+              "description": "Scene part p5."
+            },
+            {
+              "name": "k5",
+              "description": "Scene part k5."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-scene-accent",
+              "description": "Scene accent."
+            },
+            {
+              "name": "--ki-scene-accent-soft",
+              "description": "Scene accent soft."
+            },
+            {
+              "name": "--ki-scene-accent-text",
+              "description": "Scene accent text."
+            },
+            {
+              "name": "--ki-scene-border",
+              "description": "Scene border."
+            },
+            {
+              "name": "--ki-scene-connector",
+              "description": "Scene connector."
+            },
+            {
+              "name": "--ki-scene-detail-size",
+              "description": "Scene detail size."
+            },
+            {
+              "name": "--ki-scene-dim",
+              "description": "Scene dim."
+            },
+            {
+              "name": "--ki-scene-easing",
+              "description": "Scene easing."
+            },
+            {
+              "name": "--ki-scene-font-body",
+              "description": "Scene font body."
+            },
+            {
+              "name": "--ki-scene-font-display",
+              "description": "Scene font display."
+            },
+            {
+              "name": "--ki-scene-font-mono",
+              "description": "Scene font mono."
+            },
+            {
+              "name": "--ki-scene-font-scale",
+              "description": "Scene font scale."
+            },
+            {
+              "name": "--ki-scene-hold",
+              "description": "Scene hold."
+            },
+            {
+              "name": "--ki-scene-ink",
+              "description": "Scene ink."
+            },
+            {
+              "name": "--ki-scene-ink-muted",
+              "description": "Scene ink muted."
+            },
+            {
+              "name": "--ki-scene-ink-subtle",
+              "description": "Scene ink subtle."
+            },
+            {
+              "name": "--ki-scene-label-size",
+              "description": "Scene label size."
+            },
+            {
+              "name": "--ki-scene-label-weight",
+              "description": "Scene label weight."
+            },
+            {
+              "name": "--ki-scene-mark",
+              "description": "Scene mark."
+            },
+            {
+              "name": "--ki-scene-negative",
+              "description": "Scene negative."
+            },
+            {
+              "name": "--ki-scene-negative-soft",
+              "description": "Scene negative soft."
+            },
+            {
+              "name": "--ki-scene-negative-text",
+              "description": "Scene negative text."
+            },
+            {
+              "name": "--ki-scene-node",
+              "description": "Scene node."
+            },
+            {
+              "name": "--ki-scene-node-muted",
+              "description": "Scene node muted."
+            },
+            {
+              "name": "--ki-scene-note-weight",
+              "description": "Scene note weight."
+            },
+            {
+              "name": "--ki-scene-on-accent",
+              "description": "Scene on accent."
+            },
+            {
+              "name": "--ki-scene-on-ink",
+              "description": "Ink on solid scene marks, resolved from the painted part’s local scene surface."
+            },
+            {
+              "name": "--ki-scene-positive",
+              "description": "Scene positive."
+            },
+            {
+              "name": "--ki-scene-positive-soft",
+              "description": "Scene positive soft."
+            },
+            {
+              "name": "--ki-scene-positive-text",
+              "description": "Scene positive text."
+            },
+            {
+              "name": "--ki-scene-radius",
+              "description": "Scene radius."
+            },
+            {
+              "name": "--ki-scene-radius-mark",
+              "description": "Scene radius mark."
+            },
+            {
+              "name": "--ki-scene-rise",
+              "description": "Scene rise."
+            },
+            {
+              "name": "--ki-scene-series-1",
+              "description": "Scene series 1."
+            },
+            {
+              "name": "--ki-scene-series-2",
+              "description": "Scene series 2."
+            },
+            {
+              "name": "--ki-scene-series-3",
+              "description": "Scene series 3."
+            },
+            {
+              "name": "--ki-scene-series-4",
+              "description": "Scene series 4."
+            },
+            {
+              "name": "--ki-scene-stroke",
+              "description": "Scene stroke."
+            },
+            {
+              "name": "--ki-scene-stroke-connector",
+              "description": "Scene stroke connector."
+            },
+            {
+              "name": "--ki-scene-stroke-emphasis",
+              "description": "Scene stroke emphasis."
+            },
+            {
+              "name": "--ki-scene-surface",
+              "description": "Scene surface."
+            },
+            {
+              "name": "--ki-scene-tempo",
+              "description": "Scene tempo."
+            },
+            {
+              "name": "--ki-scene-transition",
+              "description": "Scene transition."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiSceneCallStack",
+          "declaration": {
+            "name": "KiSceneCallStack",
+            "module": "dist/components/ki-scene-call-stack.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-scene-call-stack",
+          "declaration": {
+            "name": "KiSceneCallStack",
+            "module": "dist/components/ki-scene-call-stack.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/ki-scene-causal-chain.js",
       "declarations": [
         {
@@ -6741,6 +8279,745 @@
           "declaration": {
             "name": "KiSceneChecklist",
             "module": "dist/components/ki-scene-checklist.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/ki-scene-code-morph.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiSceneCodeMorph",
+          "customElement": true,
+          "tagName": "ki-scene-code-morph",
+          "description": "Presents a token-themed, narrated scene.",
+          "whenToUse": "To show a code change where shared fragments move and additions appear.",
+          "whenNotToUse": "For unrelated snippets (versus) or execution (trace).",
+          "attributes": [
+            {
+              "name": "autoplay",
+              "fieldName": "autoplay",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Start playing on initial valid input."
+            },
+            {
+              "name": "controls",
+              "fieldName": "controls",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Show the controls and enable pointer play on the stage."
+            },
+            {
+              "name": "controls-label",
+              "fieldName": "controlsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Playback controls'",
+              "description": "Name of the playback controls group."
+            },
+            {
+              "name": "error-label",
+              "fieldName": "errorLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Unable to display scene'",
+              "description": "Heading of the invalid input alert."
+            },
+            {
+              "name": "locale",
+              "fieldName": "locale",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Locale for formatting and word segmentation."
+            },
+            {
+              "name": "loop",
+              "fieldName": "loop",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Repeat playback after the final hold."
+            },
+            {
+              "name": "missing-spec-label",
+              "fieldName": "missingSpecLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Supply one scene spec.'",
+              "description": "Instruction displayed when no single spec is supplied."
+            },
+            {
+              "name": "motion",
+              "fieldName": "motion",
+              "type": {
+                "text": "\"auto\" | \"full\" | \"reduced\" | \"storyboard\""
+              },
+              "default": "'auto'",
+              "description": "Use continuous frames, step ends, the user’s motion preference or a static storyboard."
+            },
+            {
+              "name": "next-label",
+              "fieldName": "nextLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Next step'",
+              "description": "Label of the next step control."
+            },
+            {
+              "name": "pause-label",
+              "fieldName": "pauseLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Pause'",
+              "description": "Label of the pause control."
+            },
+            {
+              "name": "play-label",
+              "fieldName": "playLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Play'",
+              "description": "Label of the play control."
+            },
+            {
+              "name": "previous-label",
+              "fieldName": "previousLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous step'",
+              "description": "Label of the previous step control."
+            },
+            {
+              "name": "spec",
+              "fieldName": "spec",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Serialized scene spec. Takes precedence over a direct application/json script.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "stage-label",
+              "fieldName": "stageLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "definition.descriptor.name",
+              "description": "Accessible name of the stage."
+            },
+            {
+              "name": "step-label",
+              "fieldName": "stepLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Step {step}'",
+              "description": "Label of each step, with a {step} placeholder."
+            },
+            {
+              "name": "steps-label",
+              "fieldName": "stepsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Steps'",
+              "description": "Name of the step selection group."
+            },
+            {
+              "name": "timeline-label",
+              "fieldName": "timelineLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Timeline'",
+              "description": "Label of the timeline control."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "autoplay",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Start playing on initial valid input.",
+              "attribute": "autoplay",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "controls",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Show the controls and enable pointer play on the stage.",
+              "attribute": "controls",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "controlsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Playback controls'",
+              "description": "Name of the playback controls group.",
+              "attribute": "controls-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "errorLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Unable to display scene'",
+              "description": "Heading of the invalid input alert.",
+              "attribute": "error-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "locale",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Locale for formatting and word segmentation.",
+              "attribute": "locale",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "loop",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Repeat playback after the final hold.",
+              "attribute": "loop",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "missingSpecLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Supply one scene spec.'",
+              "description": "Instruction displayed when no single spec is supplied.",
+              "attribute": "missing-spec-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "motion",
+              "privacy": "public",
+              "type": {
+                "text": "\"auto\" | \"full\" | \"reduced\" | \"storyboard\""
+              },
+              "default": "'auto'",
+              "description": "Use continuous frames, step ends, the user’s motion preference or a static storyboard.",
+              "attribute": "motion",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "nextLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Next step'",
+              "description": "Label of the next step control.",
+              "attribute": "next-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "pauseLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Pause'",
+              "description": "Label of the pause control.",
+              "attribute": "pause-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "playLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Play'",
+              "description": "Label of the play control.",
+              "attribute": "play-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "previousLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous step'",
+              "description": "Label of the previous step control.",
+              "attribute": "previous-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "spec",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Serialized scene spec. Takes precedence over a direct application/json script.",
+              "attribute": "spec",
+              "reflects": false,
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "kind": "field",
+              "name": "stageLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "definition.descriptor.name",
+              "description": "Accessible name of the stage.",
+              "attribute": "stage-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "stepLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Step {step}'",
+              "description": "Label of each step, with a {step} placeholder.",
+              "attribute": "step-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "stepsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Steps'",
+              "description": "Name of the step selection group.",
+              "attribute": "steps-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "timelineLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Timeline'",
+              "description": "Label of the timeline control.",
+              "attribute": "timeline-label",
+              "reflects": false
+            },
+            {
+              "kind": "method",
+              "name": "goToStep",
+              "privacy": "public",
+              "description": "Play the selected zero-based step and pause at its end.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  },
+                  "description": "",
+                  "optional": false,
+                  "rest": false
+                }
+              ],
+              "signature": "goToStep(index: number) => Promise<void>"
+            },
+            {
+              "kind": "method",
+              "name": "pause",
+              "privacy": "public",
+              "description": "Pause playback at its current position.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [],
+              "signature": "pause() => Promise<void>"
+            },
+            {
+              "kind": "method",
+              "name": "play",
+              "privacy": "public",
+              "description": "Resume playback or restart after completion.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [],
+              "signature": "play() => Promise<void>"
+            },
+            {
+              "kind": "method",
+              "name": "seek",
+              "privacy": "public",
+              "description": "Display a time in authored seconds and keep the current play intent.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "seconds",
+                  "type": {
+                    "text": "number"
+                  },
+                  "description": "",
+                  "optional": false,
+                  "rest": false
+                }
+              ],
+              "signature": "seek(seconds: number) => Promise<void>"
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-end",
+              "type": {
+                "text": "CustomEvent<void>"
+              },
+              "description": "Reports completion after the final hold."
+            },
+            {
+              "name": "ki-step",
+              "type": {
+                "text": "CustomEvent<{ index: number; say: string }>"
+              },
+              "description": "Reports the entered step and its supplied narration."
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "stage",
+              "description": "Scene part stage."
+            },
+            {
+              "name": "caption",
+              "description": "Scene part caption."
+            },
+            {
+              "name": "controls",
+              "description": "Scene part controls."
+            },
+            {
+              "name": "timeline",
+              "description": "Scene part timeline."
+            },
+            {
+              "name": "frame",
+              "description": "Scene part frame."
+            },
+            {
+              "name": "ta",
+              "description": "Scene part ta."
+            },
+            {
+              "name": "tb",
+              "description": "Scene part tb."
+            },
+            {
+              "name": "pn",
+              "description": "Scene part pn."
+            },
+            {
+              "name": "a",
+              "description": "Scene part a."
+            },
+            {
+              "name": "b",
+              "description": "Scene part b."
+            },
+            {
+              "name": "c",
+              "description": "Scene part c."
+            },
+            {
+              "name": "d",
+              "description": "Scene part d."
+            },
+            {
+              "name": "e",
+              "description": "Scene part e."
+            },
+            {
+              "name": "f",
+              "description": "Scene part f."
+            },
+            {
+              "name": "n1",
+              "description": "Scene part n1."
+            },
+            {
+              "name": "n2",
+              "description": "Scene part n2."
+            },
+            {
+              "name": "n3",
+              "description": "Scene part n3."
+            },
+            {
+              "name": "n4",
+              "description": "Scene part n4."
+            },
+            {
+              "name": "n5",
+              "description": "Scene part n5."
+            },
+            {
+              "name": "n6",
+              "description": "Scene part n6."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-scene-accent",
+              "description": "Scene accent."
+            },
+            {
+              "name": "--ki-scene-accent-soft",
+              "description": "Scene accent soft."
+            },
+            {
+              "name": "--ki-scene-accent-text",
+              "description": "Scene accent text."
+            },
+            {
+              "name": "--ki-scene-border",
+              "description": "Scene border."
+            },
+            {
+              "name": "--ki-scene-connector",
+              "description": "Scene connector."
+            },
+            {
+              "name": "--ki-scene-detail-size",
+              "description": "Scene detail size."
+            },
+            {
+              "name": "--ki-scene-dim",
+              "description": "Scene dim."
+            },
+            {
+              "name": "--ki-scene-easing",
+              "description": "Scene easing."
+            },
+            {
+              "name": "--ki-scene-font-body",
+              "description": "Scene font body."
+            },
+            {
+              "name": "--ki-scene-font-display",
+              "description": "Scene font display."
+            },
+            {
+              "name": "--ki-scene-font-mono",
+              "description": "Scene font mono."
+            },
+            {
+              "name": "--ki-scene-font-scale",
+              "description": "Scene font scale."
+            },
+            {
+              "name": "--ki-scene-hold",
+              "description": "Scene hold."
+            },
+            {
+              "name": "--ki-scene-ink",
+              "description": "Scene ink."
+            },
+            {
+              "name": "--ki-scene-ink-muted",
+              "description": "Scene ink muted."
+            },
+            {
+              "name": "--ki-scene-ink-subtle",
+              "description": "Scene ink subtle."
+            },
+            {
+              "name": "--ki-scene-label-size",
+              "description": "Scene label size."
+            },
+            {
+              "name": "--ki-scene-label-weight",
+              "description": "Scene label weight."
+            },
+            {
+              "name": "--ki-scene-mark",
+              "description": "Scene mark."
+            },
+            {
+              "name": "--ki-scene-negative",
+              "description": "Scene negative."
+            },
+            {
+              "name": "--ki-scene-negative-soft",
+              "description": "Scene negative soft."
+            },
+            {
+              "name": "--ki-scene-negative-text",
+              "description": "Scene negative text."
+            },
+            {
+              "name": "--ki-scene-node",
+              "description": "Scene node."
+            },
+            {
+              "name": "--ki-scene-node-muted",
+              "description": "Scene node muted."
+            },
+            {
+              "name": "--ki-scene-note-weight",
+              "description": "Scene note weight."
+            },
+            {
+              "name": "--ki-scene-on-accent",
+              "description": "Scene on accent."
+            },
+            {
+              "name": "--ki-scene-on-ink",
+              "description": "Ink on solid scene marks, resolved from the painted part’s local scene surface."
+            },
+            {
+              "name": "--ki-scene-positive",
+              "description": "Scene positive."
+            },
+            {
+              "name": "--ki-scene-positive-soft",
+              "description": "Scene positive soft."
+            },
+            {
+              "name": "--ki-scene-positive-text",
+              "description": "Scene positive text."
+            },
+            {
+              "name": "--ki-scene-radius",
+              "description": "Scene radius."
+            },
+            {
+              "name": "--ki-scene-radius-mark",
+              "description": "Scene radius mark."
+            },
+            {
+              "name": "--ki-scene-rise",
+              "description": "Scene rise."
+            },
+            {
+              "name": "--ki-scene-series-1",
+              "description": "Scene series 1."
+            },
+            {
+              "name": "--ki-scene-series-2",
+              "description": "Scene series 2."
+            },
+            {
+              "name": "--ki-scene-series-3",
+              "description": "Scene series 3."
+            },
+            {
+              "name": "--ki-scene-series-4",
+              "description": "Scene series 4."
+            },
+            {
+              "name": "--ki-scene-stroke",
+              "description": "Scene stroke."
+            },
+            {
+              "name": "--ki-scene-stroke-connector",
+              "description": "Scene stroke connector."
+            },
+            {
+              "name": "--ki-scene-stroke-emphasis",
+              "description": "Scene stroke emphasis."
+            },
+            {
+              "name": "--ki-scene-surface",
+              "description": "Scene surface."
+            },
+            {
+              "name": "--ki-scene-tempo",
+              "description": "Scene tempo."
+            },
+            {
+              "name": "--ki-scene-transition",
+              "description": "Scene transition."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiSceneCodeMorph",
+          "declaration": {
+            "name": "KiSceneCodeMorph",
+            "module": "dist/components/ki-scene-code-morph.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-scene-code-morph",
+          "declaration": {
+            "name": "KiSceneCodeMorph",
+            "module": "dist/components/ki-scene-code-morph.js"
           }
         }
       ]
@@ -25307,6 +27584,773 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/ki-scene-sorting.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiSceneSorting",
+          "customElement": true,
+          "tagName": "ki-scene-sorting",
+          "description": "Presents a token-themed, narrated scene.",
+          "whenToUse": "To show a small numeric array being compared and settled by selection sort.",
+          "whenNotToUse": "For source code execution (trace) or an already ordered result (ranking).",
+          "attributes": [
+            {
+              "name": "autoplay",
+              "fieldName": "autoplay",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Start playing on initial valid input."
+            },
+            {
+              "name": "controls",
+              "fieldName": "controls",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Show the controls and enable pointer play on the stage."
+            },
+            {
+              "name": "controls-label",
+              "fieldName": "controlsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Playback controls'",
+              "description": "Name of the playback controls group."
+            },
+            {
+              "name": "error-label",
+              "fieldName": "errorLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Unable to display scene'",
+              "description": "Heading of the invalid input alert."
+            },
+            {
+              "name": "locale",
+              "fieldName": "locale",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Locale for formatting and word segmentation."
+            },
+            {
+              "name": "loop",
+              "fieldName": "loop",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Repeat playback after the final hold."
+            },
+            {
+              "name": "missing-spec-label",
+              "fieldName": "missingSpecLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Supply one scene spec.'",
+              "description": "Instruction displayed when no single spec is supplied."
+            },
+            {
+              "name": "motion",
+              "fieldName": "motion",
+              "type": {
+                "text": "\"auto\" | \"full\" | \"reduced\" | \"storyboard\""
+              },
+              "default": "'auto'",
+              "description": "Use continuous frames, step ends, the user’s motion preference or a static storyboard."
+            },
+            {
+              "name": "next-label",
+              "fieldName": "nextLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Next step'",
+              "description": "Label of the next step control."
+            },
+            {
+              "name": "pause-label",
+              "fieldName": "pauseLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Pause'",
+              "description": "Label of the pause control."
+            },
+            {
+              "name": "play-label",
+              "fieldName": "playLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Play'",
+              "description": "Label of the play control."
+            },
+            {
+              "name": "previous-label",
+              "fieldName": "previousLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous step'",
+              "description": "Label of the previous step control."
+            },
+            {
+              "name": "spec",
+              "fieldName": "spec",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Serialized scene spec. Takes precedence over a direct application/json script.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "stage-label",
+              "fieldName": "stageLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "definition.descriptor.name",
+              "description": "Accessible name of the stage."
+            },
+            {
+              "name": "step-label",
+              "fieldName": "stepLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Step {step}'",
+              "description": "Label of each step, with a {step} placeholder."
+            },
+            {
+              "name": "steps-label",
+              "fieldName": "stepsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Steps'",
+              "description": "Name of the step selection group."
+            },
+            {
+              "name": "timeline-label",
+              "fieldName": "timelineLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Timeline'",
+              "description": "Label of the timeline control."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "autoplay",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Start playing on initial valid input.",
+              "attribute": "autoplay",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "controls",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Show the controls and enable pointer play on the stage.",
+              "attribute": "controls",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "controlsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Playback controls'",
+              "description": "Name of the playback controls group.",
+              "attribute": "controls-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "errorLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Unable to display scene'",
+              "description": "Heading of the invalid input alert.",
+              "attribute": "error-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "locale",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Locale for formatting and word segmentation.",
+              "attribute": "locale",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "loop",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Repeat playback after the final hold.",
+              "attribute": "loop",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "missingSpecLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Supply one scene spec.'",
+              "description": "Instruction displayed when no single spec is supplied.",
+              "attribute": "missing-spec-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "motion",
+              "privacy": "public",
+              "type": {
+                "text": "\"auto\" | \"full\" | \"reduced\" | \"storyboard\""
+              },
+              "default": "'auto'",
+              "description": "Use continuous frames, step ends, the user’s motion preference or a static storyboard.",
+              "attribute": "motion",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "nextLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Next step'",
+              "description": "Label of the next step control.",
+              "attribute": "next-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "pauseLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Pause'",
+              "description": "Label of the pause control.",
+              "attribute": "pause-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "playLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Play'",
+              "description": "Label of the play control.",
+              "attribute": "play-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "previousLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous step'",
+              "description": "Label of the previous step control.",
+              "attribute": "previous-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "spec",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Serialized scene spec. Takes precedence over a direct application/json script.",
+              "attribute": "spec",
+              "reflects": false,
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "kind": "field",
+              "name": "stageLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "definition.descriptor.name",
+              "description": "Accessible name of the stage.",
+              "attribute": "stage-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "stepLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Step {step}'",
+              "description": "Label of each step, with a {step} placeholder.",
+              "attribute": "step-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "stepsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Steps'",
+              "description": "Name of the step selection group.",
+              "attribute": "steps-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "timelineLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Timeline'",
+              "description": "Label of the timeline control.",
+              "attribute": "timeline-label",
+              "reflects": false
+            },
+            {
+              "kind": "method",
+              "name": "goToStep",
+              "privacy": "public",
+              "description": "Play the selected zero-based step and pause at its end.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  },
+                  "description": "",
+                  "optional": false,
+                  "rest": false
+                }
+              ],
+              "signature": "goToStep(index: number) => Promise<void>"
+            },
+            {
+              "kind": "method",
+              "name": "pause",
+              "privacy": "public",
+              "description": "Pause playback at its current position.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [],
+              "signature": "pause() => Promise<void>"
+            },
+            {
+              "kind": "method",
+              "name": "play",
+              "privacy": "public",
+              "description": "Resume playback or restart after completion.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [],
+              "signature": "play() => Promise<void>"
+            },
+            {
+              "kind": "method",
+              "name": "seek",
+              "privacy": "public",
+              "description": "Display a time in authored seconds and keep the current play intent.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "seconds",
+                  "type": {
+                    "text": "number"
+                  },
+                  "description": "",
+                  "optional": false,
+                  "rest": false
+                }
+              ],
+              "signature": "seek(seconds: number) => Promise<void>"
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-end",
+              "type": {
+                "text": "CustomEvent<void>"
+              },
+              "description": "Reports completion after the final hold."
+            },
+            {
+              "name": "ki-step",
+              "type": {
+                "text": "CustomEvent<{ index: number; say: string }>"
+              },
+              "description": "Reports the entered step and its supplied narration."
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "stage",
+              "description": "Scene part stage."
+            },
+            {
+              "name": "caption",
+              "description": "Scene part caption."
+            },
+            {
+              "name": "controls",
+              "description": "Scene part controls."
+            },
+            {
+              "name": "timeline",
+              "description": "Scene part timeline."
+            },
+            {
+              "name": "frame",
+              "description": "Scene part frame."
+            },
+            {
+              "name": "b0",
+              "description": "Scene part b0."
+            },
+            {
+              "name": "b1",
+              "description": "Scene part b1."
+            },
+            {
+              "name": "b2",
+              "description": "Scene part b2."
+            },
+            {
+              "name": "b3",
+              "description": "Scene part b3."
+            },
+            {
+              "name": "b4",
+              "description": "Scene part b4."
+            },
+            {
+              "name": "b5",
+              "description": "Scene part b5."
+            },
+            {
+              "name": "b6",
+              "description": "Scene part b6."
+            },
+            {
+              "name": "t0",
+              "description": "Scene part t0."
+            },
+            {
+              "name": "t1",
+              "description": "Scene part t1."
+            },
+            {
+              "name": "t2",
+              "description": "Scene part t2."
+            },
+            {
+              "name": "t3",
+              "description": "Scene part t3."
+            },
+            {
+              "name": "t4",
+              "description": "Scene part t4."
+            },
+            {
+              "name": "t5",
+              "description": "Scene part t5."
+            },
+            {
+              "name": "t6",
+              "description": "Scene part t6."
+            },
+            {
+              "name": "s0",
+              "description": "Scene part s0."
+            },
+            {
+              "name": "s1",
+              "description": "Scene part s1."
+            },
+            {
+              "name": "s2",
+              "description": "Scene part s2."
+            },
+            {
+              "name": "s3",
+              "description": "Scene part s3."
+            },
+            {
+              "name": "s4",
+              "description": "Scene part s4."
+            },
+            {
+              "name": "s5",
+              "description": "Scene part s5."
+            },
+            {
+              "name": "s6",
+              "description": "Scene part s6."
+            },
+            {
+              "name": "axis",
+              "description": "Scene part axis."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-scene-accent",
+              "description": "Scene accent."
+            },
+            {
+              "name": "--ki-scene-accent-soft",
+              "description": "Scene accent soft."
+            },
+            {
+              "name": "--ki-scene-accent-text",
+              "description": "Scene accent text."
+            },
+            {
+              "name": "--ki-scene-border",
+              "description": "Scene border."
+            },
+            {
+              "name": "--ki-scene-connector",
+              "description": "Scene connector."
+            },
+            {
+              "name": "--ki-scene-detail-size",
+              "description": "Scene detail size."
+            },
+            {
+              "name": "--ki-scene-dim",
+              "description": "Scene dim."
+            },
+            {
+              "name": "--ki-scene-easing",
+              "description": "Scene easing."
+            },
+            {
+              "name": "--ki-scene-font-body",
+              "description": "Scene font body."
+            },
+            {
+              "name": "--ki-scene-font-display",
+              "description": "Scene font display."
+            },
+            {
+              "name": "--ki-scene-font-mono",
+              "description": "Scene font mono."
+            },
+            {
+              "name": "--ki-scene-font-scale",
+              "description": "Scene font scale."
+            },
+            {
+              "name": "--ki-scene-hold",
+              "description": "Scene hold."
+            },
+            {
+              "name": "--ki-scene-ink",
+              "description": "Scene ink."
+            },
+            {
+              "name": "--ki-scene-ink-muted",
+              "description": "Scene ink muted."
+            },
+            {
+              "name": "--ki-scene-ink-subtle",
+              "description": "Scene ink subtle."
+            },
+            {
+              "name": "--ki-scene-label-size",
+              "description": "Scene label size."
+            },
+            {
+              "name": "--ki-scene-label-weight",
+              "description": "Scene label weight."
+            },
+            {
+              "name": "--ki-scene-mark",
+              "description": "Scene mark."
+            },
+            {
+              "name": "--ki-scene-negative",
+              "description": "Scene negative."
+            },
+            {
+              "name": "--ki-scene-negative-soft",
+              "description": "Scene negative soft."
+            },
+            {
+              "name": "--ki-scene-negative-text",
+              "description": "Scene negative text."
+            },
+            {
+              "name": "--ki-scene-node",
+              "description": "Scene node."
+            },
+            {
+              "name": "--ki-scene-node-muted",
+              "description": "Scene node muted."
+            },
+            {
+              "name": "--ki-scene-note-weight",
+              "description": "Scene note weight."
+            },
+            {
+              "name": "--ki-scene-on-accent",
+              "description": "Scene on accent."
+            },
+            {
+              "name": "--ki-scene-on-ink",
+              "description": "Ink on solid scene marks, resolved from the painted part’s local scene surface."
+            },
+            {
+              "name": "--ki-scene-positive",
+              "description": "Scene positive."
+            },
+            {
+              "name": "--ki-scene-positive-soft",
+              "description": "Scene positive soft."
+            },
+            {
+              "name": "--ki-scene-positive-text",
+              "description": "Scene positive text."
+            },
+            {
+              "name": "--ki-scene-radius",
+              "description": "Scene radius."
+            },
+            {
+              "name": "--ki-scene-radius-mark",
+              "description": "Scene radius mark."
+            },
+            {
+              "name": "--ki-scene-rise",
+              "description": "Scene rise."
+            },
+            {
+              "name": "--ki-scene-series-1",
+              "description": "Scene series 1."
+            },
+            {
+              "name": "--ki-scene-series-2",
+              "description": "Scene series 2."
+            },
+            {
+              "name": "--ki-scene-series-3",
+              "description": "Scene series 3."
+            },
+            {
+              "name": "--ki-scene-series-4",
+              "description": "Scene series 4."
+            },
+            {
+              "name": "--ki-scene-stroke",
+              "description": "Scene stroke."
+            },
+            {
+              "name": "--ki-scene-stroke-connector",
+              "description": "Scene stroke connector."
+            },
+            {
+              "name": "--ki-scene-stroke-emphasis",
+              "description": "Scene stroke emphasis."
+            },
+            {
+              "name": "--ki-scene-surface",
+              "description": "Scene surface."
+            },
+            {
+              "name": "--ki-scene-tempo",
+              "description": "Scene tempo."
+            },
+            {
+              "name": "--ki-scene-transition",
+              "description": "Scene transition."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiSceneSorting",
+          "declaration": {
+            "name": "KiSceneSorting",
+            "module": "dist/components/ki-scene-sorting.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-scene-sorting",
+          "declaration": {
+            "name": "KiSceneSorting",
+            "module": "dist/components/ki-scene-sorting.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/ki-scene-stack.js",
       "declarations": [
         {
@@ -29835,6 +32879,1724 @@
           "declaration": {
             "name": "KiSceneTitleCard",
             "module": "dist/components/ki-scene-title-card.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/ki-scene-token-stream.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiSceneTokenStream",
+          "customElement": true,
+          "tagName": "ki-scene-token-stream",
+          "description": "Presents a token-themed, narrated scene.",
+          "whenToUse": "To show two rounds of candidate probabilities and the picks appended to a prompt.",
+          "whenNotToUse": "For an entire tool-assisted turn (agent-loop) or a definition (term).",
+          "attributes": [
+            {
+              "name": "autoplay",
+              "fieldName": "autoplay",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Start playing on initial valid input."
+            },
+            {
+              "name": "controls",
+              "fieldName": "controls",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Show the controls and enable pointer play on the stage."
+            },
+            {
+              "name": "controls-label",
+              "fieldName": "controlsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Playback controls'",
+              "description": "Name of the playback controls group."
+            },
+            {
+              "name": "error-label",
+              "fieldName": "errorLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Unable to display scene'",
+              "description": "Heading of the invalid input alert."
+            },
+            {
+              "name": "locale",
+              "fieldName": "locale",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Locale for formatting and word segmentation."
+            },
+            {
+              "name": "loop",
+              "fieldName": "loop",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Repeat playback after the final hold."
+            },
+            {
+              "name": "missing-spec-label",
+              "fieldName": "missingSpecLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Supply one scene spec.'",
+              "description": "Instruction displayed when no single spec is supplied."
+            },
+            {
+              "name": "motion",
+              "fieldName": "motion",
+              "type": {
+                "text": "\"auto\" | \"full\" | \"reduced\" | \"storyboard\""
+              },
+              "default": "'auto'",
+              "description": "Use continuous frames, step ends, the user’s motion preference or a static storyboard."
+            },
+            {
+              "name": "next-label",
+              "fieldName": "nextLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Next step'",
+              "description": "Label of the next step control."
+            },
+            {
+              "name": "pause-label",
+              "fieldName": "pauseLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Pause'",
+              "description": "Label of the pause control."
+            },
+            {
+              "name": "play-label",
+              "fieldName": "playLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Play'",
+              "description": "Label of the play control."
+            },
+            {
+              "name": "previous-label",
+              "fieldName": "previousLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous step'",
+              "description": "Label of the previous step control."
+            },
+            {
+              "name": "spec",
+              "fieldName": "spec",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Serialized scene spec. Takes precedence over a direct application/json script.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "stage-label",
+              "fieldName": "stageLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "definition.descriptor.name",
+              "description": "Accessible name of the stage."
+            },
+            {
+              "name": "step-label",
+              "fieldName": "stepLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Step {step}'",
+              "description": "Label of each step, with a {step} placeholder."
+            },
+            {
+              "name": "steps-label",
+              "fieldName": "stepsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Steps'",
+              "description": "Name of the step selection group."
+            },
+            {
+              "name": "timeline-label",
+              "fieldName": "timelineLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Timeline'",
+              "description": "Label of the timeline control."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "autoplay",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Start playing on initial valid input.",
+              "attribute": "autoplay",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "controls",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Show the controls and enable pointer play on the stage.",
+              "attribute": "controls",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "controlsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Playback controls'",
+              "description": "Name of the playback controls group.",
+              "attribute": "controls-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "errorLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Unable to display scene'",
+              "description": "Heading of the invalid input alert.",
+              "attribute": "error-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "locale",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Locale for formatting and word segmentation.",
+              "attribute": "locale",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "loop",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Repeat playback after the final hold.",
+              "attribute": "loop",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "missingSpecLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Supply one scene spec.'",
+              "description": "Instruction displayed when no single spec is supplied.",
+              "attribute": "missing-spec-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "motion",
+              "privacy": "public",
+              "type": {
+                "text": "\"auto\" | \"full\" | \"reduced\" | \"storyboard\""
+              },
+              "default": "'auto'",
+              "description": "Use continuous frames, step ends, the user’s motion preference or a static storyboard.",
+              "attribute": "motion",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "nextLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Next step'",
+              "description": "Label of the next step control.",
+              "attribute": "next-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "pauseLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Pause'",
+              "description": "Label of the pause control.",
+              "attribute": "pause-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "playLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Play'",
+              "description": "Label of the play control.",
+              "attribute": "play-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "previousLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous step'",
+              "description": "Label of the previous step control.",
+              "attribute": "previous-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "spec",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Serialized scene spec. Takes precedence over a direct application/json script.",
+              "attribute": "spec",
+              "reflects": false,
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "kind": "field",
+              "name": "stageLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "definition.descriptor.name",
+              "description": "Accessible name of the stage.",
+              "attribute": "stage-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "stepLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Step {step}'",
+              "description": "Label of each step, with a {step} placeholder.",
+              "attribute": "step-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "stepsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Steps'",
+              "description": "Name of the step selection group.",
+              "attribute": "steps-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "timelineLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Timeline'",
+              "description": "Label of the timeline control.",
+              "attribute": "timeline-label",
+              "reflects": false
+            },
+            {
+              "kind": "method",
+              "name": "goToStep",
+              "privacy": "public",
+              "description": "Play the selected zero-based step and pause at its end.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  },
+                  "description": "",
+                  "optional": false,
+                  "rest": false
+                }
+              ],
+              "signature": "goToStep(index: number) => Promise<void>"
+            },
+            {
+              "kind": "method",
+              "name": "pause",
+              "privacy": "public",
+              "description": "Pause playback at its current position.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [],
+              "signature": "pause() => Promise<void>"
+            },
+            {
+              "kind": "method",
+              "name": "play",
+              "privacy": "public",
+              "description": "Resume playback or restart after completion.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [],
+              "signature": "play() => Promise<void>"
+            },
+            {
+              "kind": "method",
+              "name": "seek",
+              "privacy": "public",
+              "description": "Display a time in authored seconds and keep the current play intent.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "seconds",
+                  "type": {
+                    "text": "number"
+                  },
+                  "description": "",
+                  "optional": false,
+                  "rest": false
+                }
+              ],
+              "signature": "seek(seconds: number) => Promise<void>"
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-end",
+              "type": {
+                "text": "CustomEvent<void>"
+              },
+              "description": "Reports completion after the final hold."
+            },
+            {
+              "name": "ki-step",
+              "type": {
+                "text": "CustomEvent<{ index: number; say: string }>"
+              },
+              "description": "Reports the entered step and its supplied narration."
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "stage",
+              "description": "Scene part stage."
+            },
+            {
+              "name": "caption",
+              "description": "Scene part caption."
+            },
+            {
+              "name": "controls",
+              "description": "Scene part controls."
+            },
+            {
+              "name": "timeline",
+              "description": "Scene part timeline."
+            },
+            {
+              "name": "frame",
+              "description": "Scene part frame."
+            },
+            {
+              "name": "pr",
+              "description": "Scene part pr."
+            },
+            {
+              "name": "w1",
+              "description": "Scene part w1."
+            },
+            {
+              "name": "w2",
+              "description": "Scene part w2."
+            },
+            {
+              "name": "nh",
+              "description": "Scene part nh."
+            },
+            {
+              "name": "note",
+              "description": "Scene part note."
+            },
+            {
+              "name": "al0",
+              "description": "Scene part al0."
+            },
+            {
+              "name": "al1",
+              "description": "Scene part al1."
+            },
+            {
+              "name": "al2",
+              "description": "Scene part al2."
+            },
+            {
+              "name": "al3",
+              "description": "Scene part al3."
+            },
+            {
+              "name": "al4",
+              "description": "Scene part al4."
+            },
+            {
+              "name": "al5",
+              "description": "Scene part al5."
+            },
+            {
+              "name": "ab0",
+              "description": "Scene part ab0."
+            },
+            {
+              "name": "ab1",
+              "description": "Scene part ab1."
+            },
+            {
+              "name": "ab2",
+              "description": "Scene part ab2."
+            },
+            {
+              "name": "ab3",
+              "description": "Scene part ab3."
+            },
+            {
+              "name": "ab4",
+              "description": "Scene part ab4."
+            },
+            {
+              "name": "ab5",
+              "description": "Scene part ab5."
+            },
+            {
+              "name": "av0",
+              "description": "Scene part av0."
+            },
+            {
+              "name": "av1",
+              "description": "Scene part av1."
+            },
+            {
+              "name": "av2",
+              "description": "Scene part av2."
+            },
+            {
+              "name": "av3",
+              "description": "Scene part av3."
+            },
+            {
+              "name": "av4",
+              "description": "Scene part av4."
+            },
+            {
+              "name": "av5",
+              "description": "Scene part av5."
+            },
+            {
+              "name": "bl0",
+              "description": "Scene part bl0."
+            },
+            {
+              "name": "bl1",
+              "description": "Scene part bl1."
+            },
+            {
+              "name": "bl2",
+              "description": "Scene part bl2."
+            },
+            {
+              "name": "bl3",
+              "description": "Scene part bl3."
+            },
+            {
+              "name": "bl4",
+              "description": "Scene part bl4."
+            },
+            {
+              "name": "bl5",
+              "description": "Scene part bl5."
+            },
+            {
+              "name": "bb0",
+              "description": "Scene part bb0."
+            },
+            {
+              "name": "bb1",
+              "description": "Scene part bb1."
+            },
+            {
+              "name": "bb2",
+              "description": "Scene part bb2."
+            },
+            {
+              "name": "bb3",
+              "description": "Scene part bb3."
+            },
+            {
+              "name": "bb4",
+              "description": "Scene part bb4."
+            },
+            {
+              "name": "bb5",
+              "description": "Scene part bb5."
+            },
+            {
+              "name": "bv0",
+              "description": "Scene part bv0."
+            },
+            {
+              "name": "bv1",
+              "description": "Scene part bv1."
+            },
+            {
+              "name": "bv2",
+              "description": "Scene part bv2."
+            },
+            {
+              "name": "bv3",
+              "description": "Scene part bv3."
+            },
+            {
+              "name": "bv4",
+              "description": "Scene part bv4."
+            },
+            {
+              "name": "bv5",
+              "description": "Scene part bv5."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-scene-accent",
+              "description": "Scene accent."
+            },
+            {
+              "name": "--ki-scene-accent-soft",
+              "description": "Scene accent soft."
+            },
+            {
+              "name": "--ki-scene-accent-text",
+              "description": "Scene accent text."
+            },
+            {
+              "name": "--ki-scene-border",
+              "description": "Scene border."
+            },
+            {
+              "name": "--ki-scene-connector",
+              "description": "Scene connector."
+            },
+            {
+              "name": "--ki-scene-detail-size",
+              "description": "Scene detail size."
+            },
+            {
+              "name": "--ki-scene-dim",
+              "description": "Scene dim."
+            },
+            {
+              "name": "--ki-scene-easing",
+              "description": "Scene easing."
+            },
+            {
+              "name": "--ki-scene-font-body",
+              "description": "Scene font body."
+            },
+            {
+              "name": "--ki-scene-font-display",
+              "description": "Scene font display."
+            },
+            {
+              "name": "--ki-scene-font-mono",
+              "description": "Scene font mono."
+            },
+            {
+              "name": "--ki-scene-font-scale",
+              "description": "Scene font scale."
+            },
+            {
+              "name": "--ki-scene-hold",
+              "description": "Scene hold."
+            },
+            {
+              "name": "--ki-scene-ink",
+              "description": "Scene ink."
+            },
+            {
+              "name": "--ki-scene-ink-muted",
+              "description": "Scene ink muted."
+            },
+            {
+              "name": "--ki-scene-ink-subtle",
+              "description": "Scene ink subtle."
+            },
+            {
+              "name": "--ki-scene-label-size",
+              "description": "Scene label size."
+            },
+            {
+              "name": "--ki-scene-label-weight",
+              "description": "Scene label weight."
+            },
+            {
+              "name": "--ki-scene-mark",
+              "description": "Scene mark."
+            },
+            {
+              "name": "--ki-scene-negative",
+              "description": "Scene negative."
+            },
+            {
+              "name": "--ki-scene-negative-soft",
+              "description": "Scene negative soft."
+            },
+            {
+              "name": "--ki-scene-negative-text",
+              "description": "Scene negative text."
+            },
+            {
+              "name": "--ki-scene-node",
+              "description": "Scene node."
+            },
+            {
+              "name": "--ki-scene-node-muted",
+              "description": "Scene node muted."
+            },
+            {
+              "name": "--ki-scene-note-weight",
+              "description": "Scene note weight."
+            },
+            {
+              "name": "--ki-scene-on-accent",
+              "description": "Scene on accent."
+            },
+            {
+              "name": "--ki-scene-on-ink",
+              "description": "Ink on solid scene marks, resolved from the painted part’s local scene surface."
+            },
+            {
+              "name": "--ki-scene-positive",
+              "description": "Scene positive."
+            },
+            {
+              "name": "--ki-scene-positive-soft",
+              "description": "Scene positive soft."
+            },
+            {
+              "name": "--ki-scene-positive-text",
+              "description": "Scene positive text."
+            },
+            {
+              "name": "--ki-scene-radius",
+              "description": "Scene radius."
+            },
+            {
+              "name": "--ki-scene-radius-mark",
+              "description": "Scene radius mark."
+            },
+            {
+              "name": "--ki-scene-rise",
+              "description": "Scene rise."
+            },
+            {
+              "name": "--ki-scene-series-1",
+              "description": "Scene series 1."
+            },
+            {
+              "name": "--ki-scene-series-2",
+              "description": "Scene series 2."
+            },
+            {
+              "name": "--ki-scene-series-3",
+              "description": "Scene series 3."
+            },
+            {
+              "name": "--ki-scene-series-4",
+              "description": "Scene series 4."
+            },
+            {
+              "name": "--ki-scene-stroke",
+              "description": "Scene stroke."
+            },
+            {
+              "name": "--ki-scene-stroke-connector",
+              "description": "Scene stroke connector."
+            },
+            {
+              "name": "--ki-scene-stroke-emphasis",
+              "description": "Scene stroke emphasis."
+            },
+            {
+              "name": "--ki-scene-surface",
+              "description": "Scene surface."
+            },
+            {
+              "name": "--ki-scene-tempo",
+              "description": "Scene tempo."
+            },
+            {
+              "name": "--ki-scene-transition",
+              "description": "Scene transition."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiSceneTokenStream",
+          "declaration": {
+            "name": "KiSceneTokenStream",
+            "module": "dist/components/ki-scene-token-stream.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-scene-token-stream",
+          "declaration": {
+            "name": "KiSceneTokenStream",
+            "module": "dist/components/ki-scene-token-stream.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/ki-scene-trace.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "KiSceneTrace",
+          "customElement": true,
+          "tagName": "ki-scene-trace",
+          "description": "Presents a token-themed, narrated scene.",
+          "whenToUse": "To follow the active line, recorded variable values and output of one execution.",
+          "whenNotToUse": "For call structure (call-stack) or a diff (code-morph).",
+          "attributes": [
+            {
+              "name": "autoplay",
+              "fieldName": "autoplay",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Start playing on initial valid input."
+            },
+            {
+              "name": "controls",
+              "fieldName": "controls",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Show the controls and enable pointer play on the stage."
+            },
+            {
+              "name": "controls-label",
+              "fieldName": "controlsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Playback controls'",
+              "description": "Name of the playback controls group."
+            },
+            {
+              "name": "error-label",
+              "fieldName": "errorLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Unable to display scene'",
+              "description": "Heading of the invalid input alert."
+            },
+            {
+              "name": "locale",
+              "fieldName": "locale",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Locale for formatting and word segmentation."
+            },
+            {
+              "name": "loop",
+              "fieldName": "loop",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Repeat playback after the final hold."
+            },
+            {
+              "name": "missing-spec-label",
+              "fieldName": "missingSpecLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Supply one scene spec.'",
+              "description": "Instruction displayed when no single spec is supplied."
+            },
+            {
+              "name": "motion",
+              "fieldName": "motion",
+              "type": {
+                "text": "\"auto\" | \"full\" | \"reduced\" | \"storyboard\""
+              },
+              "default": "'auto'",
+              "description": "Use continuous frames, step ends, the user’s motion preference or a static storyboard."
+            },
+            {
+              "name": "next-label",
+              "fieldName": "nextLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Next step'",
+              "description": "Label of the next step control."
+            },
+            {
+              "name": "pause-label",
+              "fieldName": "pauseLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Pause'",
+              "description": "Label of the pause control."
+            },
+            {
+              "name": "play-label",
+              "fieldName": "playLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Play'",
+              "description": "Label of the play control."
+            },
+            {
+              "name": "previous-label",
+              "fieldName": "previousLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous step'",
+              "description": "Label of the previous step control."
+            },
+            {
+              "name": "spec",
+              "fieldName": "spec",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Serialized scene spec. Takes precedence over a direct application/json script.",
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "name": "stage-label",
+              "fieldName": "stageLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "definition.descriptor.name",
+              "description": "Accessible name of the stage."
+            },
+            {
+              "name": "step-label",
+              "fieldName": "stepLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Step {step}'",
+              "description": "Label of each step, with a {step} placeholder."
+            },
+            {
+              "name": "steps-label",
+              "fieldName": "stepsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Steps'",
+              "description": "Name of the step selection group."
+            },
+            {
+              "name": "timeline-label",
+              "fieldName": "timelineLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Timeline'",
+              "description": "Label of the timeline control."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "autoplay",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Start playing on initial valid input.",
+              "attribute": "autoplay",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "controls",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Show the controls and enable pointer play on the stage.",
+              "attribute": "controls",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "controlsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Playback controls'",
+              "description": "Name of the playback controls group.",
+              "attribute": "controls-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "errorLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Unable to display scene'",
+              "description": "Heading of the invalid input alert.",
+              "attribute": "error-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "locale",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Locale for formatting and word segmentation.",
+              "attribute": "locale",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "loop",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Repeat playback after the final hold.",
+              "attribute": "loop",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "missingSpecLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Supply one scene spec.'",
+              "description": "Instruction displayed when no single spec is supplied.",
+              "attribute": "missing-spec-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "motion",
+              "privacy": "public",
+              "type": {
+                "text": "\"auto\" | \"full\" | \"reduced\" | \"storyboard\""
+              },
+              "default": "'auto'",
+              "description": "Use continuous frames, step ends, the user’s motion preference or a static storyboard.",
+              "attribute": "motion",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "nextLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Next step'",
+              "description": "Label of the next step control.",
+              "attribute": "next-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "pauseLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Pause'",
+              "description": "Label of the pause control.",
+              "attribute": "pause-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "playLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Play'",
+              "description": "Label of the play control.",
+              "attribute": "play-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "previousLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Previous step'",
+              "description": "Label of the previous step control.",
+              "attribute": "previous-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "spec",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Serialized scene spec. Takes precedence over a direct application/json script.",
+              "attribute": "spec",
+              "reflects": false,
+              "required": true,
+              "catalogRequired": true
+            },
+            {
+              "kind": "field",
+              "name": "stageLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "definition.descriptor.name",
+              "description": "Accessible name of the stage.",
+              "attribute": "stage-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "stepLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Step {step}'",
+              "description": "Label of each step, with a {step} placeholder.",
+              "attribute": "step-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "stepsLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Steps'",
+              "description": "Name of the step selection group.",
+              "attribute": "steps-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "timelineLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Timeline'",
+              "description": "Label of the timeline control.",
+              "attribute": "timeline-label",
+              "reflects": false
+            },
+            {
+              "kind": "method",
+              "name": "goToStep",
+              "privacy": "public",
+              "description": "Play the selected zero-based step and pause at its end.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  },
+                  "description": "",
+                  "optional": false,
+                  "rest": false
+                }
+              ],
+              "signature": "goToStep(index: number) => Promise<void>"
+            },
+            {
+              "kind": "method",
+              "name": "pause",
+              "privacy": "public",
+              "description": "Pause playback at its current position.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [],
+              "signature": "pause() => Promise<void>"
+            },
+            {
+              "kind": "method",
+              "name": "play",
+              "privacy": "public",
+              "description": "Resume playback or restart after completion.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [],
+              "signature": "play() => Promise<void>"
+            },
+            {
+              "kind": "method",
+              "name": "seek",
+              "privacy": "public",
+              "description": "Display a time in authored seconds and keep the current play intent.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "seconds",
+                  "type": {
+                    "text": "number"
+                  },
+                  "description": "",
+                  "optional": false,
+                  "rest": false
+                }
+              ],
+              "signature": "seek(seconds: number) => Promise<void>"
+            }
+          ],
+          "events": [
+            {
+              "name": "ki-end",
+              "type": {
+                "text": "CustomEvent<void>"
+              },
+              "description": "Reports completion after the final hold."
+            },
+            {
+              "name": "ki-step",
+              "type": {
+                "text": "CustomEvent<{ index: number; say: string }>"
+              },
+              "description": "Reports the entered step and its supplied narration."
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "stage",
+              "description": "Scene part stage."
+            },
+            {
+              "name": "caption",
+              "description": "Scene part caption."
+            },
+            {
+              "name": "controls",
+              "description": "Scene part controls."
+            },
+            {
+              "name": "timeline",
+              "description": "Scene part timeline."
+            },
+            {
+              "name": "frame",
+              "description": "Scene part frame."
+            },
+            {
+              "name": "code",
+              "description": "Scene part code."
+            },
+            {
+              "name": "cur",
+              "description": "Scene part cur."
+            },
+            {
+              "name": "vars",
+              "description": "Scene part vars."
+            },
+            {
+              "name": "vh",
+              "description": "Scene part vh."
+            },
+            {
+              "name": "outb",
+              "description": "Scene part outb."
+            },
+            {
+              "name": "oh",
+              "description": "Scene part oh."
+            },
+            {
+              "name": "out",
+              "description": "Scene part out."
+            },
+            {
+              "name": "vt",
+              "description": "Scene part vt."
+            },
+            {
+              "name": "vp",
+              "description": "Scene part vp."
+            },
+            {
+              "name": "v2",
+              "description": "Scene part v2."
+            },
+            {
+              "name": "v3",
+              "description": "Scene part v3."
+            },
+            {
+              "name": "v4",
+              "description": "Scene part v4."
+            },
+            {
+              "name": "v5",
+              "description": "Scene part v5."
+            },
+            {
+              "name": "ln0",
+              "description": "Scene part ln0."
+            },
+            {
+              "name": "ln1",
+              "description": "Scene part ln1."
+            },
+            {
+              "name": "ln2",
+              "description": "Scene part ln2."
+            },
+            {
+              "name": "ln3",
+              "description": "Scene part ln3."
+            },
+            {
+              "name": "ln4",
+              "description": "Scene part ln4."
+            },
+            {
+              "name": "ln5",
+              "description": "Scene part ln5."
+            },
+            {
+              "name": "lc0",
+              "description": "Scene part lc0."
+            },
+            {
+              "name": "lc1",
+              "description": "Scene part lc1."
+            },
+            {
+              "name": "lc2",
+              "description": "Scene part lc2."
+            },
+            {
+              "name": "lc3",
+              "description": "Scene part lc3."
+            },
+            {
+              "name": "lc4",
+              "description": "Scene part lc4."
+            },
+            {
+              "name": "lc5",
+              "description": "Scene part lc5."
+            },
+            {
+              "name": "v0s0",
+              "description": "Scene part v0s0."
+            },
+            {
+              "name": "v1s0",
+              "description": "Scene part v1s0."
+            },
+            {
+              "name": "v2s0",
+              "description": "Scene part v2s0."
+            },
+            {
+              "name": "v3s0",
+              "description": "Scene part v3s0."
+            },
+            {
+              "name": "v4s0",
+              "description": "Scene part v4s0."
+            },
+            {
+              "name": "v5s0",
+              "description": "Scene part v5s0."
+            },
+            {
+              "name": "v0s1",
+              "description": "Scene part v0s1."
+            },
+            {
+              "name": "v1s1",
+              "description": "Scene part v1s1."
+            },
+            {
+              "name": "v2s1",
+              "description": "Scene part v2s1."
+            },
+            {
+              "name": "v3s1",
+              "description": "Scene part v3s1."
+            },
+            {
+              "name": "v4s1",
+              "description": "Scene part v4s1."
+            },
+            {
+              "name": "v5s1",
+              "description": "Scene part v5s1."
+            },
+            {
+              "name": "v0s2",
+              "description": "Scene part v0s2."
+            },
+            {
+              "name": "v1s2",
+              "description": "Scene part v1s2."
+            },
+            {
+              "name": "v2s2",
+              "description": "Scene part v2s2."
+            },
+            {
+              "name": "v3s2",
+              "description": "Scene part v3s2."
+            },
+            {
+              "name": "v4s2",
+              "description": "Scene part v4s2."
+            },
+            {
+              "name": "v5s2",
+              "description": "Scene part v5s2."
+            },
+            {
+              "name": "v0s3",
+              "description": "Scene part v0s3."
+            },
+            {
+              "name": "v1s3",
+              "description": "Scene part v1s3."
+            },
+            {
+              "name": "v2s3",
+              "description": "Scene part v2s3."
+            },
+            {
+              "name": "v3s3",
+              "description": "Scene part v3s3."
+            },
+            {
+              "name": "v4s3",
+              "description": "Scene part v4s3."
+            },
+            {
+              "name": "v5s3",
+              "description": "Scene part v5s3."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ki-scene-accent",
+              "description": "Scene accent."
+            },
+            {
+              "name": "--ki-scene-accent-soft",
+              "description": "Scene accent soft."
+            },
+            {
+              "name": "--ki-scene-accent-text",
+              "description": "Scene accent text."
+            },
+            {
+              "name": "--ki-scene-border",
+              "description": "Scene border."
+            },
+            {
+              "name": "--ki-scene-connector",
+              "description": "Scene connector."
+            },
+            {
+              "name": "--ki-scene-detail-size",
+              "description": "Scene detail size."
+            },
+            {
+              "name": "--ki-scene-dim",
+              "description": "Scene dim."
+            },
+            {
+              "name": "--ki-scene-easing",
+              "description": "Scene easing."
+            },
+            {
+              "name": "--ki-scene-font-body",
+              "description": "Scene font body."
+            },
+            {
+              "name": "--ki-scene-font-display",
+              "description": "Scene font display."
+            },
+            {
+              "name": "--ki-scene-font-mono",
+              "description": "Scene font mono."
+            },
+            {
+              "name": "--ki-scene-font-scale",
+              "description": "Scene font scale."
+            },
+            {
+              "name": "--ki-scene-hold",
+              "description": "Scene hold."
+            },
+            {
+              "name": "--ki-scene-ink",
+              "description": "Scene ink."
+            },
+            {
+              "name": "--ki-scene-ink-muted",
+              "description": "Scene ink muted."
+            },
+            {
+              "name": "--ki-scene-ink-subtle",
+              "description": "Scene ink subtle."
+            },
+            {
+              "name": "--ki-scene-label-size",
+              "description": "Scene label size."
+            },
+            {
+              "name": "--ki-scene-label-weight",
+              "description": "Scene label weight."
+            },
+            {
+              "name": "--ki-scene-mark",
+              "description": "Scene mark."
+            },
+            {
+              "name": "--ki-scene-negative",
+              "description": "Scene negative."
+            },
+            {
+              "name": "--ki-scene-negative-soft",
+              "description": "Scene negative soft."
+            },
+            {
+              "name": "--ki-scene-negative-text",
+              "description": "Scene negative text."
+            },
+            {
+              "name": "--ki-scene-node",
+              "description": "Scene node."
+            },
+            {
+              "name": "--ki-scene-node-muted",
+              "description": "Scene node muted."
+            },
+            {
+              "name": "--ki-scene-note-weight",
+              "description": "Scene note weight."
+            },
+            {
+              "name": "--ki-scene-on-accent",
+              "description": "Scene on accent."
+            },
+            {
+              "name": "--ki-scene-on-ink",
+              "description": "Ink on solid scene marks, resolved from the painted part’s local scene surface."
+            },
+            {
+              "name": "--ki-scene-positive",
+              "description": "Scene positive."
+            },
+            {
+              "name": "--ki-scene-positive-soft",
+              "description": "Scene positive soft."
+            },
+            {
+              "name": "--ki-scene-positive-text",
+              "description": "Scene positive text."
+            },
+            {
+              "name": "--ki-scene-radius",
+              "description": "Scene radius."
+            },
+            {
+              "name": "--ki-scene-radius-mark",
+              "description": "Scene radius mark."
+            },
+            {
+              "name": "--ki-scene-rise",
+              "description": "Scene rise."
+            },
+            {
+              "name": "--ki-scene-series-1",
+              "description": "Scene series 1."
+            },
+            {
+              "name": "--ki-scene-series-2",
+              "description": "Scene series 2."
+            },
+            {
+              "name": "--ki-scene-series-3",
+              "description": "Scene series 3."
+            },
+            {
+              "name": "--ki-scene-series-4",
+              "description": "Scene series 4."
+            },
+            {
+              "name": "--ki-scene-stroke",
+              "description": "Scene stroke."
+            },
+            {
+              "name": "--ki-scene-stroke-connector",
+              "description": "Scene stroke connector."
+            },
+            {
+              "name": "--ki-scene-stroke-emphasis",
+              "description": "Scene stroke emphasis."
+            },
+            {
+              "name": "--ki-scene-surface",
+              "description": "Scene surface."
+            },
+            {
+              "name": "--ki-scene-tempo",
+              "description": "Scene tempo."
+            },
+            {
+              "name": "--ki-scene-transition",
+              "description": "Scene transition."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "KiSceneTrace",
+          "declaration": {
+            "name": "KiSceneTrace",
+            "module": "dist/components/ki-scene-trace.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ki-scene-trace",
+          "declaration": {
+            "name": "KiSceneTrace",
+            "module": "dist/components/ki-scene-trace.js"
           }
         }
       ]

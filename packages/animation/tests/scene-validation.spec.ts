@@ -1,3 +1,5 @@
+import { definition as trace } from '../src/scenes/trace.js';
+import { example as traceExample } from '../src/components/ki-scene-trace/gallery.js';
 // @spec:264-kimen-animation-foundation
 import { createRequire } from 'node:module';
 import { expect, expectTypeOf, it } from 'vitest';
@@ -338,6 +340,41 @@ it('agrees with runtime validation for every bounded integer split', () => {
       expect(check(input), `${String(markedCount)}/${String(total)}`).toBe(
         validateScene(unitChart.descriptor, input).ok,
       );
+    }
+  }
+});
+
+it('S9 publishes the same line and row-width bounds that Trace validates at runtime', () => {
+  const schema = sceneSchema(trace.descriptor);
+  delete schema['$schema'];
+  const check = new Ajv().compile(schema);
+  const { snapshots, ...withoutSnapshots } = traceExample.data;
+  expect(snapshots).toHaveLength(4);
+  expect(check({ ...traceExample, data: withoutSnapshots })).toBe(true);
+  for (const lineCount of [2, 5, 6]) {
+    for (const variableCount of [2, 3, 6]) {
+      const data = {
+        ...withoutSnapshots,
+        code: Array.from({ length: lineCount }, () => 'code'),
+        vars: Array.from({ length: variableCount }, () => 'v'),
+      };
+      for (const [line, width, valid] of [
+        [lineCount - 1, variableCount, true],
+        [lineCount, variableCount, false],
+        [lineCount - 1, variableCount - 1, false],
+        [99, variableCount, false],
+      ] as const) {
+        const rows = Array.from({ length: 4 }, () => ({
+          line,
+          values: Array.from({ length: width }, () => 'value'),
+        }));
+        const input = { ...traceExample, data: { ...data, snapshots: rows } };
+        expect(validateScene(trace.descriptor, input).ok).toBe(valid);
+        expect(
+          check(input),
+          `${String(lineCount)} lines, ${String(variableCount)} vars, line ${String(line)}, width ${String(width)}`,
+        ).toBe(valid);
+      }
     }
   }
 });

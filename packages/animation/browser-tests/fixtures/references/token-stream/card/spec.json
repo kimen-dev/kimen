@@ -1,0 +1,51 @@
+{
+  "type": "token-stream",
+  "data": {
+    "prompt": "The sky is",
+    "picked": [" blue", "."],
+    "first": [
+      {
+        "token": " blue",
+        "p": "62%"
+      },
+      {
+        "token": "gray",
+        "p": "18%"
+      },
+      {
+        "token": "clear",
+        "p": "9%"
+      },
+      {
+        "token": "cloudless",
+        "p": "6%"
+      }
+    ],
+    "second": [
+      {
+        "token": ".",
+        "p": "41%"
+      },
+      {
+        "token": ", ",
+        "p": "27%"
+      },
+      {
+        "token": "and",
+        "p": "18%"
+      },
+      {
+        "token": "today",
+        "p": "7%"
+      }
+    ],
+    "title": "Next token",
+    "note": "Sample values"
+  },
+  "say": [
+    "The model does not write sentences: it picks the next token.",
+    "It works out the probability of each candidate...",
+    "...picks one and adds it to the text.",
+    "And repeats with the new text."
+  ]
+}

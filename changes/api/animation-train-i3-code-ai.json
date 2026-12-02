@@ -1,0 +1,37 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/animation": null
+  },
+  "deltas": {
+    "/packages/@kimen~1animation/components/ki-scene-agent-loop/attributes/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/components/ki-scene-agent-loop/parts/frame": "0accd1f10a11b6e75d90add334611d7e37f2ca7622b3a57f51b5743b7c77e792",
+    "/packages/@kimen~1animation/components/ki-scene-agent-loop/properties/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/components/ki-scene-call-stack/attributes/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/components/ki-scene-call-stack/parts/frame": "0accd1f10a11b6e75d90add334611d7e37f2ca7622b3a57f51b5743b7c77e792",
+    "/packages/@kimen~1animation/components/ki-scene-call-stack/properties/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/components/ki-scene-code-morph/attributes/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/components/ki-scene-code-morph/parts/frame": "0accd1f10a11b6e75d90add334611d7e37f2ca7622b3a57f51b5743b7c77e792",
+    "/packages/@kimen~1animation/components/ki-scene-code-morph/properties/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/components/ki-scene-sorting/attributes/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/components/ki-scene-sorting/parts/frame": "0accd1f10a11b6e75d90add334611d7e37f2ca7622b3a57f51b5743b7c77e792",
+    "/packages/@kimen~1animation/components/ki-scene-sorting/properties/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/components/ki-scene-token-stream/attributes/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/components/ki-scene-token-stream/parts/frame": "0accd1f10a11b6e75d90add334611d7e37f2ca7622b3a57f51b5743b7c77e792",
+    "/packages/@kimen~1animation/components/ki-scene-token-stream/properties/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/components/ki-scene-trace/attributes/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/components/ki-scene-trace/parts/frame": "0accd1f10a11b6e75d90add334611d7e37f2ca7622b3a57f51b5743b7c77e792",
+    "/packages/@kimen~1animation/components/ki-scene-trace/properties/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/modules/./symbols/BoxOptions": "0d1291fc9c089b059156455cb63690d2a26c56c4d537fd49a1f68706d9979a43",
+    "/packages/@kimen~1animation/modules/./symbols/MeasureText": "abe770c5556fc051a5752e584efbdd279465375b40305403885f6db5d02039d6",
+    "/packages/@kimen~1animation/modules/./symbols/SceneRule": "97fc48ff5eacb774972d986da50a99dc5c2b8f28f6414e4a1755619bfac523fe",
+    "/packages/@kimen~1animation/modules/./symbols/Stage": "91152223d5ab6740c93bf5908862750bfb1afe8d1c7614aa5f736b859aeecf69",
+    "/packages/@kimen~1animation/modules/./symbols/TextOptions": "8a92d95397d4ba15303dd2814e353248014687df7495c2fe9bb71c5d081cef67"
+  },
+  "packages": [
+    "@kimen/animation"
+  ],
+  "reason": "feat(animation): merge Code and AI scenes and authored row checks",
+  "release": "minor",
+  "schemaVersion": 2
+}

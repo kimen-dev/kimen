@@ -95,7 +95,7 @@ export interface BoxOptions extends PositionOptions {
   labelSize?: number;
   labelWeight?: number;
   labelFamily?: TextFamily;
-  fill?: 'node' | 'node-muted' | 'surface';
+  fill?: 'node' | 'node-muted' | 'surface' | 'mark';
   note?: string;
   radius?: number;
   labelScale?: number;
@@ -122,6 +122,8 @@ export interface TextOptions extends PositionOptions {
   weight?: number;
   lines?: number;
   words?: boolean;
+  /** Keep whitespace in a measured and painted code fragment. */
+  preserveSpace?: boolean;
   /** Fit the complete line by reducing its font size. */
   fit?: 'shrink';
   ink?: TextInk;
@@ -417,10 +419,18 @@ export class Stage<Data = unknown> {
       group,
       options,
       (frame) => {
-        rect.style.fill = tonePaint(options.fill ?? 'node', 'soft', frame);
-        rect.style.stroke = tonePaint(options.outline ?? 'border', 'strong', frame);
+        const marked = options.fill === 'mark';
+        rect.style.fill = marked
+          ? 'var(--_scene-mark)'
+          : tonePaint(options.fill ?? 'node', 'soft', frame);
+        rect.style.stroke = tonePaint(
+          options.outline ?? (marked ? 'mark' : 'border'),
+          'strong',
+          frame,
+        );
         rect.style.strokeWidth = `calc(var(--_scene-stroke) + ${String(frame.emphasis)} * var(--_scene-stroke-emphasis))`;
-        for (const row of labels) row.style.fill = 'var(--_scene-ink)';
+        for (const row of labels)
+          row.style.fill = marked ? 'var(--_scene-on-ink)' : 'var(--_scene-ink)';
       },
       [center, mid],
       undefined,
@@ -660,14 +670,63 @@ export class Stage<Data = unknown> {
     this.#register(path, options, () => undefined);
   }
 
+  /** Resolved text direction of the scene. */
+  get direction(): 'ltr' | 'rtl' {
+    return this.#options.direction ?? 'ltr';
+  }
+
+  /** Measure the first fitted line when laying out adjacent text fragments. */
+  textWidth(
+    text: string,
+    options: Pick<TextOptions, 'width' | 'size' | 'weight' | 'family' | 'preserveSpace'>,
+  ): number {
+    const size = options.size * this.#options.fontScale;
+    const weight = options.weight ?? this.#options.labelWeight ?? 600;
+    const measure = (value: string) => this.#measureText(value, size, weight, options);
+    const [line] = fitText(
+      text,
+      options.width,
+      measure(text).lineHeight,
+      1,
+      this.#options.locale,
+      measure,
+    );
+    return line === undefined ? 0 : measure(line).width;
+  }
+
+  #measureText(
+    value: string,
+    size: number,
+    weight: number,
+    { family, preserveSpace }: Pick<TextOptions, 'family' | 'preserveSpace'>,
+    parent?: SVGElement,
+  ) {
+    return preserveSpace
+      ? this.#options.measureText(value, size, weight, family, parent, true)
+      : parent
+        ? this.#options.measureText(value, size, weight, family, parent)
+        : this.#options.measureText(value, size, weight, family);
+  }
+
   /** Register the travelling marker. */
-  token(options: ElementOptions & { radius?: number; ink?: 'mark' | 'accent' }): void {
+  token(
+    options: ElementOptions & { radius?: number; ink?: 'mark' | 'accent'; label?: string },
+  ): void {
     this.#checkId(options.id);
     const group = this.#node(this.#layer, 'g');
     this.#node(group, 'circle', {
       r: options.radius ?? 8,
       fill: `var(--_scene-${options.ink ?? 'accent'})`,
     });
+    if (options.label !== undefined)
+      this.#text(group, {
+        x: 0,
+        y: -14,
+        text: options.label,
+        width: 76,
+        size: 13,
+        ink: 'accent-text',
+      });
     this.#register(
       group,
       { ...options, hidden: true },
@@ -715,11 +774,6 @@ export class Stage<Data = unknown> {
   ): void {
     this.#checkId(options.id);
     const path = this.#node(this.#layer, 'path', { d: options.d });
-    if (options.fixedStroke) path.setAttribute('vector-effect', 'non-scaling-stroke');
-    if (options.outline) {
-      path.style.stroke = 'var(--_scene-connector)';
-      path.style.strokeWidth = 'var(--_scene-stroke-connector)';
-    }
     if (options.fixedStroke) path.setAttribute('vector-effect', 'non-scaling-stroke');
     if (options.outline) {
       path.style.stroke = 'var(--_scene-connector)';
@@ -1709,8 +1763,7 @@ export class Stage<Data = unknown> {
         size,
         options.width,
         options.height ?? Infinity,
-        (value, fontSize) =>
-          this.#options.measureText(value, fontSize, weight, options.family, parent),
+        (value, fontSize) => this.#measureText(value, fontSize, weight, options, parent),
       );
       const row = this.#textNode(parent, options, options.y, size, weight);
       row.textContent = options.text;
@@ -1719,8 +1772,7 @@ export class Stage<Data = unknown> {
     if (options.fitWithin) {
       return this.#boundedText(parent, options, size, weight, options.fitWithin);
     }
-    const measure = (value: string) =>
-      this.#options.measureText(value, size, weight, options.family);
+    const measure = (value: string) => this.#measureText(value, size, weight, options);
     let { lineHeight } = measure(options.text);
     const height = options.height ?? lineHeight;
     if (height > 0) {
@@ -1807,6 +1859,7 @@ export class Stage<Data = unknown> {
       'font-size': size,
       'font-weight': weight,
     });
+    if (options.preserveSpace) element.style.whiteSpace = 'pre';
     if (options.family && options.family !== 'body')
       element.style.fontFamily = sceneFont(options.family);
     if (options.halo) {

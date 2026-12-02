@@ -80,13 +80,14 @@ export function sceneLocale(
 }
 
 export function textMeasurer(svg: SVGSVGElement, direction: 'ltr' | 'rtl'): MeasureText {
-  return (value, size, weight, family, parent = svg) => {
+  return (value, size, weight, family, parent = svg, preserveSpace) => {
     const node = svg.ownerDocument.createElementNS(svg.namespaceURI, 'text') as SVGTextElement;
     node.setAttribute('font-size', String(size));
     node.setAttribute('font-weight', String(weight));
     node.setAttribute('direction', direction);
     node.setAttribute('visibility', 'hidden');
     if (family && family !== 'body') node.style.fontFamily = sceneFont(family);
+    if (preserveSpace) node.style.whiteSpace = 'pre';
     node.textContent = value;
     parent.append(node);
     try {

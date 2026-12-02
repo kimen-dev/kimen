@@ -64,9 +64,10 @@ async function explainerDelivery(entry) {
 
 const scenes = await animationInventory();
 const cssDirectory = join(root, '../tokens/dist/css');
+const player = readFileSync(emittedChunk('scene-player'));
 const checks = {
   engine: await bundle("export * from './dist/index.js'"),
-  player: metrics(readFileSync(join(root, 'dist/components/scene-player.js'))),
+  player: metrics(player),
   loader: metrics(readFileSync(join(root, 'loader/index.js'))),
   sceneSheet: metrics(readFileSync(join(cssDirectory, 'ki-scene.css'))),
   compactCss: await bundle(
@@ -86,6 +87,9 @@ const measure = process.argv.includes('--measure');
 const budgets =
   measure || !existsSync(budgetsPath) ? {} : JSON.parse(readFileSync(budgetsPath, 'utf8'));
 const failures = [];
+const styleCopies = player.toString('utf8').match(/\.stage\[data-playable\]/gu)?.length ?? 0;
+if (styleCopies !== 1)
+  failures.push(`shared player stylesheet: expected one copy, found ${String(styleCopies)}`);
 for (const scene of scenes) {
   const direct = `export * from ${JSON.stringify(emittedChunk(scene.tag))}`;
   if (scene.tag === 'ki-explainer') {

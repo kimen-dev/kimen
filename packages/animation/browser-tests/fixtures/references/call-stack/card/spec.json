@@ -1,0 +1,21 @@
+{
+  "type": "call-stack",
+  "data": {
+    "code": [
+      "function factorial(n) {",
+      "  if (n === 1) return 1",
+      "  return n * factorial(n - 1)",
+      "}"
+    ],
+    "frames": ["main()", "factorial(3)", "factorial(2)", "factorial(1)"],
+    "stackTitle": "Call stack",
+    "returns": ["1", "2", "6"],
+    "result": "main gets 6"
+  },
+  "say": [
+    "main calls factorial(3): a frame is pushed.",
+    "factorial(3) needs factorial(2), which needs factorial(1).",
+    "factorial(1) is the base case: it returns 1.",
+    "Each return pops a frame and multiplies: 2, then 6."
+  ]
+}

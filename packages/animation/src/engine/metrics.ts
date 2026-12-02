@@ -18,6 +18,7 @@ export type MeasureText = (
   weight: number,
   family?: TextFamily,
   parent?: SVGElement,
+  preserveSpace?: boolean,
 ) => TextMetrics;
 
 /** Reduce a glyph run to fit the usable width and height in authored stage units. */
@@ -29,6 +30,8 @@ export function fitFontSize(
 ): number {
   return size * Math.min(1, width / (metrics.width || 1), height / (metrics.lineHeight || 1));
 }
+
+const closingPunctuation = /^[\p{Pe}\p{Pf}!?,.:;…،؛؟、。！，．：；？]/u;
 
 /** Fit text to both bounds. Prefer word boundaries and truncate at graphemes. */
 export function fitText(
@@ -57,6 +60,7 @@ export function fitText(
       for (const segment of segments) {
         const candidate = segment.index + segment.segment.length;
         if (measure(remaining.slice(0, candidate).trimEnd() + suffix).width > width) break;
+        if (!last && closingPunctuation.test(remaining.slice(candidate).trimStart())) continue;
         end = candidate;
       }
       return end;

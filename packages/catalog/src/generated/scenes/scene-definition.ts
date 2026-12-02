@@ -14,9 +14,23 @@ export const measurementFirst =
 export const measurementLast =
   /^\S(?:[^\r\n]{0,58}\S)? {2,}(?<amount>(?<value>[+−-]?(?:[0-9]{1,7}(?:\.[0-9]{1,8})?|\.[0-9]{1,8}))(?: ?(?<unit>[^\s.0-9][^\s0-9]*))?)$/u;
 
+const codeDecimal = /^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/u;
+const boundedPercentage = /^(?:100(?:\.0+)?|[0-9]{1,2}(?:\.[0-9]+)?)%$/u;
+
+export const codeTextFormats = {
+  decimal: { source: codeDecimal.source, code: 'format', message: 'must be a decimal number' },
+  percentage: {
+    source: boundedPercentage.source,
+    code: 'format',
+    message: 'must be a percentage from 0% to 100%',
+  },
+} as const;
+
 /** Recognize a declared format without constructing an expression from data. */
 export function sceneTextPattern(source: string): RegExp | undefined {
-  return [measurementFirst, measurementLast].find((pattern) => pattern.source === source);
+  return [measurementFirst, measurementLast, codeDecimal, boundedPercentage].find(
+    (pattern) => pattern.source === source,
+  );
 }
 
 /** The closed field tree that drives validation, authoring and JSON Schema. */
@@ -61,6 +75,11 @@ export type SceneRule = {
   | { readonly kind: 'list-length-offset'; readonly offset: number }
   | { readonly kind: 'number-max-offset'; readonly offset: number }
   | { readonly kind: 'word-index' }
+  | {
+      readonly kind: 'row-index' | 'row-length' | 'row-unique' | 'percentage-total';
+      readonly field: string;
+    }
+  | { readonly kind: 'candidate-pick'; readonly field: string; readonly index: number }
   | { readonly kind: 'nonincreasing' }
   | { readonly kind: 'percent-crossing' }
   | {
@@ -279,6 +298,29 @@ export function assertSceneDescriptor(descriptor: SceneDescriptor): void {
               return field?.kind === 'text' && field.pattern?.source === pattern.source;
             })
           );
+        }
+        case 'row-index':
+        case 'row-length':
+        case 'row-unique':
+        case 'percentage-total':
+        case 'candidate-pick': {
+          if (source?.kind !== 'list' || target?.kind !== 'list') return false;
+          const rows = rule.kind === 'candidate-pick' ? source : target;
+          const field =
+            rows.item.kind === 'object' ? fieldAt(rows.item.fields, rule.field) : undefined;
+          if (rule.kind === 'candidate-pick') {
+            return (
+              target.item.kind === 'text' &&
+              field?.kind === 'text' &&
+              Number.isInteger(rule.index) &&
+              rule.index >= 0 &&
+              rule.index < target.max
+            );
+          }
+          if (rule.kind === 'row-index') return field?.kind === 'integer';
+          if (rule.kind === 'row-length') return field?.kind === 'list';
+          if (rule.kind === 'row-unique') return field?.kind === 'text';
+          return field?.kind === 'text' && field.pattern?.source === boundedPercentage.source;
         }
         case 'stock-balance':
           return (

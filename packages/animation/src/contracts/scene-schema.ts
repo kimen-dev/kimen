@@ -107,7 +107,13 @@ export function sceneSchema(descriptor: SceneDescriptor): JsonSchema & {
     });
   }
   for (const rule of rules) {
-    if (rule.kind !== 'number-max-offset' && rule.kind !== 'list-length-offset') continue;
+    if (
+      rule.kind !== 'number-max-offset' &&
+      rule.kind !== 'list-length-offset' &&
+      rule.kind !== 'row-index' &&
+      rule.kind !== 'row-length'
+    )
+      continue;
     const source = fieldAt(descriptor.fields, rule.source);
     const target = fieldAt(descriptor.fields, rule.path);
     if (rule.kind === 'number-max-offset') {
@@ -143,13 +149,23 @@ export function sceneSchema(descriptor: SceneDescriptor): JsonSchema & {
     if (source?.kind !== 'list' || target?.kind !== 'list') continue;
     const branches: JsonSchema[] = [];
     for (let count = source.min; count <= source.max; count += 1) {
-      const linked = count + rule.offset;
-      if (linked < target.min || linked > target.max) continue;
+      let constraint: JsonSchema;
+      if (rule.kind === 'list-length-offset') {
+        const linked = count + rule.offset;
+        if (linked < target.min || linked > target.max) continue;
+        constraint = exact(linked);
+      } else {
+        const cell = rule.kind === 'row-index' ? { minimum: 0, maximum: count - 1 } : exact(count);
+        constraint = { items: dataChecks([[rule.field, cell]]) };
+      }
       branches.push({
         properties: {
           data: dataChecks([
             [rule.source, exact(count)],
-            [rule.path, exact(linked)],
+            [
+              rule.path,
+              rule.path === rule.source ? { ...exact(count), ...constraint } : constraint,
+            ],
           ]),
         },
       });
@@ -195,10 +211,19 @@ export function sceneSchema(descriptor: SceneDescriptor): JsonSchema & {
       properties: { data: dataChecks([[rule.path, { items: entry(pattern), ...positions }]]) },
     });
   }
+  const runtime = rules
+    .filter(
+      ({ kind }) =>
+        kind === 'row-unique' || kind === 'percentage-total' || kind === 'candidate-pick',
+    )
+    .map(({ code, path, message }) => `${code}: data.${path} ${message}`);
+  const description = runtime.length
+    ? `${descriptor.question}\n\nRun Kimen scene validation after JSON Schema validation for these additional rules:\n${runtime.join('\n')}`
+    : descriptor.question;
   return {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     title: descriptor.name,
-    description: descriptor.question,
+    description,
     $comment: [
       ...rules.filter((rule) => rule.kind !== 'list-length-offset'),
       ...(descriptor.quantityRules ?? []),

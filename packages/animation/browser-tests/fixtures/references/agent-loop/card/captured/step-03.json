@@ -1,0 +1,1063 @@
+[
+  {
+    "part": "u",
+    "kind": "rect",
+    "geometry": {
+      "x": "104",
+      "y": "30",
+      "rx": "16",
+      "width": "290",
+      "height": "42"
+    },
+    "effects": [],
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "paint": {
+      "fill": "rgb(66 64 61)",
+      "fill-rule": "nonzero",
+      "fill-opacity": "1",
+      "stroke": "rgb(66 64 61)",
+      "stroke-width": "1.25px",
+      "stroke-dasharray": "none",
+      "stroke-dashoffset": "0px",
+      "stroke-opacity": "1",
+      "stroke-linecap": "butt",
+      "stroke-linejoin": "miter",
+      "paint-order": "normal",
+      "visibility": "visible",
+      "vector-effect": "none",
+      "mix-blend-mode": "normal"
+    }
+  },
+  {
+    "part": "u",
+    "kind": "text",
+    "geometry": {
+      "x": "249",
+      "y": "55.725"
+    },
+    "effects": [],
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "paint": {
+      "fill": "rgb(24 22 19)",
+      "fill-rule": "nonzero",
+      "fill-opacity": "1",
+      "stroke": "none",
+      "stroke-width": "1px",
+      "stroke-dasharray": "none",
+      "stroke-dashoffset": "0px",
+      "stroke-opacity": "1",
+      "stroke-linecap": "butt",
+      "stroke-linejoin": "miter",
+      "paint-order": "normal",
+      "visibility": "visible",
+      "font-family": "\"Instrument Sans\"",
+      "font-size": "13.5px",
+      "font-weight": "500",
+      "font-style": "normal",
+      "letter-spacing": "normal",
+      "direction": "ltr",
+      "text-anchor": "middle",
+      "dominant-baseline": "auto",
+      "vector-effect": "none",
+      "mix-blend-mode": "normal"
+    },
+    "text": "What's the weather in Madrid tomorrow?",
+    "spans": []
+  },
+  {
+    "part": "cl",
+    "kind": "text",
+    "geometry": {
+      "x": "40",
+      "y": "104"
+    },
+    "effects": [],
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "paint": {
+      "fill": "rgb(94 89 83)",
+      "fill-rule": "nonzero",
+      "fill-opacity": "1",
+      "stroke": "none",
+      "stroke-width": "1px",
+      "stroke-dasharray": "none",
+      "stroke-dashoffset": "0px",
+      "stroke-opacity": "1",
+      "stroke-linecap": "butt",
+      "stroke-linejoin": "miter",
+      "paint-order": "normal",
+      "visibility": "visible",
+      "font-family": "\"Instrument Sans\"",
+      "font-size": "12px",
+      "font-weight": "600",
+      "font-style": "normal",
+      "letter-spacing": "normal",
+      "direction": "ltr",
+      "text-anchor": "start",
+      "dominant-baseline": "auto",
+      "vector-effect": "none",
+      "mix-blend-mode": "normal"
+    },
+    "text": "Tool call",
+    "spans": []
+  },
+  {
+    "part": "call",
+    "kind": "rect",
+    "geometry": {
+      "x": "40",
+      "y": "112",
+      "rx": "10",
+      "width": "280",
+      "height": "40"
+    },
+    "effects": [],
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "paint": {
+      "fill": "rgb(243 240 235)",
+      "fill-rule": "nonzero",
+      "fill-opacity": "1",
+      "stroke": "rgba(24 22 19 0.16)",
+      "stroke-width": "1.25px",
+      "stroke-dasharray": "none",
+      "stroke-dashoffset": "0px",
+      "stroke-opacity": "1",
+      "stroke-linecap": "butt",
+      "stroke-linejoin": "miter",
+      "paint-order": "normal",
+      "visibility": "visible",
+      "vector-effect": "none",
+      "mix-blend-mode": "normal"
+    }
+  },
+  {
+    "part": "call",
+    "kind": "text",
+    "geometry": {
+      "x": "180",
+      "y": "136.55"
+    },
+    "effects": [],
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "paint": {
+      "fill": "rgb(24 22 19)",
+      "fill-rule": "nonzero",
+      "fill-opacity": "1",
+      "stroke": "none",
+      "stroke-width": "1px",
+      "stroke-dasharray": "none",
+      "stroke-dashoffset": "0px",
+      "stroke-opacity": "1",
+      "stroke-linecap": "butt",
+      "stroke-linejoin": "miter",
+      "paint-order": "normal",
+      "visibility": "visible",
+      "font-family": "\"JetBrains Mono\" ui-monospace monospace",
+      "font-size": "13px",
+      "font-weight": "450",
+      "font-style": "normal",
+      "letter-spacing": "normal",
+      "direction": "ltr",
+      "text-anchor": "middle",
+      "dominant-baseline": "auto",
+      "vector-effect": "none",
+      "mix-blend-mode": "normal"
+    },
+    "text": "weather(\"Madrid\", \"tomorrow\")",
+    "spans": []
+  },
+  {
+    "part": "rl",
+    "kind": "text",
+    "geometry": {
+      "x": "40",
+      "y": "182"
+    },
+    "effects": [],
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "paint": {
+      "fill": "rgb(94 89 83)",
+      "fill-rule": "nonzero",
+      "fill-opacity": "1",
+      "stroke": "none",
+      "stroke-width": "1px",
+      "stroke-dasharray": "none",
+      "stroke-dashoffset": "0px",
+      "stroke-opacity": "1",
+      "stroke-linecap": "butt",
+      "stroke-linejoin": "miter",
+      "paint-order": "normal",
+      "visibility": "visible",
+      "font-family": "\"Instrument Sans\"",
+      "font-size": "12px",
+      "font-weight": "600",
+      "font-style": "normal",
+      "letter-spacing": "normal",
+      "direction": "ltr",
+      "text-anchor": "start",
+      "dominant-baseline": "auto",
+      "vector-effect": "none",
+      "mix-blend-mode": "normal"
+    },
+    "text": "Result",
+    "spans": []
+  },
+  {
+    "part": "res",
+    "kind": "rect",
+    "geometry": {
+      "x": "40",
+      "y": "190",
+      "rx": "10",
+      "width": "280",
+      "height": "40"
+    },
+    "effects": [],
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "paint": {
+      "fill": "rgb(243 240 235)",
+      "fill-rule": "nonzero",
+      "fill-opacity": "1",
+      "stroke": "rgba(24 22 19 0.16)",
+      "stroke-width": "1.25px",
+      "stroke-dasharray": "none",
+      "stroke-dashoffset": "0px",
+      "stroke-opacity": "1",
+      "stroke-linecap": "butt",
+      "stroke-linejoin": "miter",
+      "paint-order": "normal",
+      "visibility": "visible",
+      "vector-effect": "none",
+      "mix-blend-mode": "normal"
+    }
+  },
+  {
+    "part": "res",
+    "kind": "text",
+    "geometry": {
+      "x": "180",
+      "y": "214.2"
+    },
+    "effects": [],
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "paint": {
+      "fill": "rgb(24 22 19)",
+      "fill-rule": "nonzero",
+      "fill-opacity": "1",
+      "stroke": "none",
+      "stroke-width": "1px",
+      "stroke-dasharray": "none",
+      "stroke-dashoffset": "0px",
+      "stroke-opacity": "1",
+      "stroke-linecap": "butt",
+      "stroke-linejoin": "miter",
+      "paint-order": "normal",
+      "visibility": "visible",
+      "font-family": "\"JetBrains Mono\" ui-monospace monospace",
+      "font-size": "12px",
+      "font-weight": "450",
+      "font-style": "normal",
+      "letter-spacing": "normal",
+      "direction": "ltr",
+      "text-anchor": "middle",
+      "dominant-baseline": "auto",
+      "vector-effect": "none",
+      "mix-blend-mode": "normal"
+    },
+    "text": "{ \"max\":  18, \"sky\":  \"clear\" }",
+    "spans": []
+  },
+  {
+    "part": "ans",
+    "kind": "rect",
+    "geometry": {
+      "x": "40",
+      "y": "254",
+      "rx": "16",
+      "width": "310",
+      "height": "42"
+    },
+    "effects": [],
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "paint": {
+      "fill": "rgb(255 255 255)",
+      "fill-rule": "nonzero",
+      "fill-opacity": "1",
+      "stroke": "rgba(24 22 19 0.16)",
+      "stroke-width": "1.25px",
+      "stroke-dasharray": "none",
+      "stroke-dashoffset": "0px",
+      "stroke-opacity": "1",
+      "stroke-linecap": "butt",
+      "stroke-linejoin": "miter",
+      "paint-order": "normal",
+      "visibility": "visible",
+      "vector-effect": "none",
+      "mix-blend-mode": "normal"
+    }
+  },
+  {
+    "part": "anst",
+    "kind": "text",
+    "geometry": {
+      "x": "58",
+      "y": "280"
+    },
+    "effects": [],
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "paint": {
+      "fill": "rgb(24 22 19)",
+      "fill-rule": "nonzero",
+      "fill-opacity": "1",
+      "stroke": "none",
+      "stroke-width": "1px",
+      "stroke-dasharray": "none",
+      "stroke-dashoffset": "0px",
+      "stroke-opacity": "1",
+      "stroke-linecap": "butt",
+      "stroke-linejoin": "miter",
+      "paint-order": "normal",
+      "visibility": "visible",
+      "font-family": "\"Instrument Sans\"",
+      "font-size": "13.5px",
+      "font-weight": "500",
+      "font-style": "normal",
+      "letter-spacing": "normal",
+      "direction": "ltr",
+      "text-anchor": "start",
+      "dominant-baseline": "auto",
+      "vector-effect": "none",
+      "mix-blend-mode": "normal"
+    },
+    "text": "Tomorrow, 18 °C and clear in Madrid.",
+    "spans": [
+      {
+        "text": "Tomorrow,",
+        "geometry": {},
+        "paint": {
+          "fill": "rgb(24 22 19)",
+          "fill-rule": "nonzero",
+          "fill-opacity": "1",
+          "stroke": "none",
+          "stroke-width": "1px",
+          "stroke-dasharray": "none",
+          "stroke-dashoffset": "0px",
+          "stroke-opacity": "1",
+          "stroke-linecap": "butt",
+          "stroke-linejoin": "miter",
+          "paint-order": "normal",
+          "visibility": "visible",
+          "font-family": "\"Instrument Sans\"",
+          "font-size": "13.5px",
+          "font-weight": "500",
+          "font-style": "normal",
+          "letter-spacing": "normal",
+          "direction": "ltr",
+          "text-anchor": "start",
+          "dominant-baseline": "auto",
+          "vector-effect": "none",
+          "mix-blend-mode": "normal"
+        }
+      },
+      {
+        "text": " 18",
+        "geometry": {},
+        "paint": {
+          "fill": "rgb(24 22 19)",
+          "fill-rule": "nonzero",
+          "fill-opacity": "1",
+          "stroke": "none",
+          "stroke-width": "1px",
+          "stroke-dasharray": "none",
+          "stroke-dashoffset": "0px",
+          "stroke-opacity": "1",
+          "stroke-linecap": "butt",
+          "stroke-linejoin": "miter",
+          "paint-order": "normal",
+          "visibility": "visible",
+          "font-family": "\"Instrument Sans\"",
+          "font-size": "13.5px",
+          "font-weight": "500",
+          "font-style": "normal",
+          "letter-spacing": "normal",
+          "direction": "ltr",
+          "text-anchor": "start",
+          "dominant-baseline": "auto",
+          "vector-effect": "none",
+          "mix-blend-mode": "normal"
+        }
+      },
+      {
+        "text": " °C",
+        "geometry": {},
+        "paint": {
+          "fill": "rgb(24 22 19)",
+          "fill-rule": "nonzero",
+          "fill-opacity": "1",
+          "stroke": "none",
+          "stroke-width": "1px",
+          "stroke-dasharray": "none",
+          "stroke-dashoffset": "0px",
+          "stroke-opacity": "1",
+          "stroke-linecap": "butt",
+          "stroke-linejoin": "miter",
+          "paint-order": "normal",
+          "visibility": "visible",
+          "font-family": "\"Instrument Sans\"",
+          "font-size": "13.5px",
+          "font-weight": "500",
+          "font-style": "normal",
+          "letter-spacing": "normal",
+          "direction": "ltr",
+          "text-anchor": "start",
+          "dominant-baseline": "auto",
+          "vector-effect": "none",
+          "mix-blend-mode": "normal"
+        }
+      },
+      {
+        "text": " and",
+        "geometry": {},
+        "paint": {
+          "fill": "rgb(24 22 19)",
+          "fill-rule": "nonzero",
+          "fill-opacity": "1",
+          "stroke": "none",
+          "stroke-width": "1px",
+          "stroke-dasharray": "none",
+          "stroke-dashoffset": "0px",
+          "stroke-opacity": "1",
+          "stroke-linecap": "butt",
+          "stroke-linejoin": "miter",
+          "paint-order": "normal",
+          "visibility": "visible",
+          "font-family": "\"Instrument Sans\"",
+          "font-size": "13.5px",
+          "font-weight": "500",
+          "font-style": "normal",
+          "letter-spacing": "normal",
+          "direction": "ltr",
+          "text-anchor": "start",
+          "dominant-baseline": "auto",
+          "vector-effect": "none",
+          "mix-blend-mode": "normal"
+        }
+      },
+      {
+        "text": " clear",
+        "geometry": {},
+        "paint": {
+          "fill": "rgb(24 22 19)",
+          "fill-rule": "nonzero",
+          "fill-opacity": "1",
+          "stroke": "none",
+          "stroke-width": "1px",
+          "stroke-dasharray": "none",
+          "stroke-dashoffset": "0px",
+          "stroke-opacity": "1",
+          "stroke-linecap": "butt",
+          "stroke-linejoin": "miter",
+          "paint-order": "normal",
+          "visibility": "visible",
+          "font-family": "\"Instrument Sans\"",
+          "font-size": "13.5px",
+          "font-weight": "500",
+          "font-style": "normal",
+          "letter-spacing": "normal",
+          "direction": "ltr",
+          "text-anchor": "start",
+          "dominant-baseline": "auto",
+          "vector-effect": "none",
+          "mix-blend-mode": "normal"
+        }
+      },
+      {
+        "text": " in",
+        "geometry": {},
+        "paint": {
+          "fill": "rgb(24 22 19)",
+          "fill-rule": "nonzero",
+          "fill-opacity": "1",
+          "stroke": "none",
+          "stroke-width": "1px",
+          "stroke-dasharray": "none",
+          "stroke-dashoffset": "0px",
+          "stroke-opacity": "1",
+          "stroke-linecap": "butt",
+          "stroke-linejoin": "miter",
+          "paint-order": "normal",
+          "visibility": "visible",
+          "font-family": "\"Instrument Sans\"",
+          "font-size": "13.5px",
+          "font-weight": "500",
+          "font-style": "normal",
+          "letter-spacing": "normal",
+          "direction": "ltr",
+          "text-anchor": "start",
+          "dominant-baseline": "auto",
+          "vector-effect": "none",
+          "mix-blend-mode": "normal"
+        }
+      },
+      {
+        "text": " Madrid.",
+        "geometry": {},
+        "paint": {
+          "fill": "rgb(24 22 19)",
+          "fill-rule": "nonzero",
+          "fill-opacity": "1",
+          "stroke": "none",
+          "stroke-width": "1px",
+          "stroke-dasharray": "none",
+          "stroke-dashoffset": "0px",
+          "stroke-opacity": "1",
+          "stroke-linecap": "butt",
+          "stroke-linejoin": "miter",
+          "paint-order": "normal",
+          "visibility": "visible",
+          "font-family": "\"Instrument Sans\"",
+          "font-size": "13.5px",
+          "font-weight": "500",
+          "font-style": "normal",
+          "letter-spacing": "normal",
+          "direction": "ltr",
+          "text-anchor": "start",
+          "dominant-baseline": "auto",
+          "vector-effect": "none",
+          "mix-blend-mode": "normal"
+        }
+      }
+    ]
+  },
+  {
+    "part": "mo",
+    "kind": "rect",
+    "geometry": {
+      "x": "450",
+      "y": "74",
+      "rx": "10",
+      "width": "140",
+      "height": "46"
+    },
+    "effects": [],
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "paint": {
+      "fill": "rgb(255 235 229)",
+      "fill-rule": "nonzero",
+      "fill-opacity": "1",
+      "stroke": "rgb(188 76 38)",
+      "stroke-width": "2.15px",
+      "stroke-dasharray": "none",
+      "stroke-dashoffset": "0px",
+      "stroke-opacity": "1",
+      "stroke-linecap": "butt",
+      "stroke-linejoin": "miter",
+      "paint-order": "normal",
+      "visibility": "visible",
+      "vector-effect": "none",
+      "mix-blend-mode": "normal"
+    }
+  },
+  {
+    "part": "mo",
+    "kind": "text",
+    "geometry": {
+      "x": "520",
+      "y": "102.25"
+    },
+    "effects": [],
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "paint": {
+      "fill": "rgb(24 22 19)",
+      "fill-rule": "nonzero",
+      "fill-opacity": "1",
+      "stroke": "none",
+      "stroke-width": "1px",
+      "stroke-dasharray": "none",
+      "stroke-dashoffset": "0px",
+      "stroke-opacity": "1",
+      "stroke-linecap": "butt",
+      "stroke-linejoin": "miter",
+      "paint-order": "normal",
+      "visibility": "visible",
+      "font-family": "\"Instrument Sans\"",
+      "font-size": "15px",
+      "font-weight": "600",
+      "font-style": "normal",
+      "letter-spacing": "normal",
+      "direction": "ltr",
+      "text-anchor": "middle",
+      "dominant-baseline": "auto",
+      "vector-effect": "none",
+      "mix-blend-mode": "normal"
+    },
+    "text": "Model",
+    "spans": []
+  },
+  {
+    "part": "to",
+    "kind": "rect",
+    "geometry": {
+      "x": "450",
+      "y": "206",
+      "rx": "10",
+      "width": "140",
+      "height": "46"
+    },
+    "effects": [],
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "paint": {
+      "fill": "rgb(255 255 255)",
+      "fill-rule": "nonzero",
+      "fill-opacity": "1",
+      "stroke": "rgba(24 22 19 0.16)",
+      "stroke-width": "1.25px",
+      "stroke-dasharray": "none",
+      "stroke-dashoffset": "0px",
+      "stroke-opacity": "1",
+      "stroke-linecap": "butt",
+      "stroke-linejoin": "miter",
+      "paint-order": "normal",
+      "visibility": "visible",
+      "vector-effect": "none",
+      "mix-blend-mode": "normal"
+    }
+  },
+  {
+    "part": "to",
+    "kind": "text",
+    "geometry": {
+      "x": "520",
+      "y": "234.25"
+    },
+    "effects": [],
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "paint": {
+      "fill": "rgb(24 22 19)",
+      "fill-rule": "nonzero",
+      "fill-opacity": "1",
+      "stroke": "none",
+      "stroke-width": "1px",
+      "stroke-dasharray": "none",
+      "stroke-dashoffset": "0px",
+      "stroke-opacity": "1",
+      "stroke-linecap": "butt",
+      "stroke-linejoin": "miter",
+      "paint-order": "normal",
+      "visibility": "visible",
+      "font-family": "\"Instrument Sans\"",
+      "font-size": "15px",
+      "font-weight": "600",
+      "font-style": "normal",
+      "letter-spacing": "normal",
+      "direction": "ltr",
+      "text-anchor": "middle",
+      "dominant-baseline": "auto",
+      "vector-effect": "none",
+      "mix-blend-mode": "normal"
+    },
+    "text": "Tool",
+    "spans": []
+  },
+  {
+    "part": "dn",
+    "kind": "path",
+    "geometry": {
+      "d": "M 490 120 V 206",
+      "pathLength": "1"
+    },
+    "effects": [],
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "paint": {
+      "fill": "none",
+      "fill-rule": "nonzero",
+      "fill-opacity": "1",
+      "stroke": "rgb(134 130 123)",
+      "stroke-width": "1.5px",
+      "stroke-dasharray": "1px 1px",
+      "stroke-dashoffset": "0px",
+      "stroke-opacity": "1",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "paint-order": "normal",
+      "visibility": "visible",
+      "vector-effect": "none",
+      "mix-blend-mode": "normal"
+    },
+    "marker": {
+      "kind": "marker",
+      "geometry": {
+        "viewBox": "0 0 10 10",
+        "refX": "8.5",
+        "refY": "5",
+        "markerWidth": "7",
+        "markerHeight": "7",
+        "orient": "auto-start-reverse"
+      },
+      "shapes": [
+        {
+          "kind": "path",
+          "geometry": {
+            "d": "M 0 0 L 10 5 L 0 10 Z"
+          },
+          "paint": {
+            "fill": "rgb(134 130 123)",
+            "fill-rule": "nonzero",
+            "fill-opacity": "1",
+            "stroke": "none",
+            "stroke-width": "1px",
+            "stroke-dasharray": "none",
+            "stroke-dashoffset": "0px",
+            "stroke-opacity": "1",
+            "stroke-linecap": "butt",
+            "stroke-linejoin": "miter",
+            "paint-order": "normal",
+            "visibility": "visible",
+            "vector-effect": "none",
+            "mix-blend-mode": "normal"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "part": "up",
+    "kind": "path",
+    "geometry": {
+      "d": "M 550 206 V 120",
+      "pathLength": "1"
+    },
+    "effects": [],
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "paint": {
+      "fill": "none",
+      "fill-rule": "nonzero",
+      "fill-opacity": "1",
+      "stroke": "rgb(134 130 123)",
+      "stroke-width": "1.5px",
+      "stroke-dasharray": "1px 1px",
+      "stroke-dashoffset": "0px",
+      "stroke-opacity": "1",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "paint-order": "normal",
+      "visibility": "visible",
+      "vector-effect": "none",
+      "mix-blend-mode": "normal"
+    },
+    "marker": {
+      "kind": "marker",
+      "geometry": {
+        "viewBox": "0 0 10 10",
+        "refX": "8.5",
+        "refY": "5",
+        "markerWidth": "7",
+        "markerHeight": "7",
+        "orient": "auto-start-reverse"
+      },
+      "shapes": [
+        {
+          "kind": "path",
+          "geometry": {
+            "d": "M 0 0 L 10 5 L 0 10 Z"
+          },
+          "paint": {
+            "fill": "rgb(134 130 123)",
+            "fill-rule": "nonzero",
+            "fill-opacity": "1",
+            "stroke": "none",
+            "stroke-width": "1px",
+            "stroke-dasharray": "none",
+            "stroke-dashoffset": "0px",
+            "stroke-opacity": "1",
+            "stroke-linecap": "butt",
+            "stroke-linejoin": "miter",
+            "paint-order": "normal",
+            "visibility": "visible",
+            "vector-effect": "none",
+            "mix-blend-mode": "normal"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "part": "cl2",
+    "kind": "text",
+    "geometry": {
+      "x": "482",
+      "y": "168"
+    },
+    "effects": [],
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "paint": {
+      "fill": "rgb(94 89 83)",
+      "fill-rule": "nonzero",
+      "fill-opacity": "1",
+      "stroke": "none",
+      "stroke-width": "1px",
+      "stroke-dasharray": "none",
+      "stroke-dashoffset": "0px",
+      "stroke-opacity": "1",
+      "stroke-linecap": "butt",
+      "stroke-linejoin": "miter",
+      "paint-order": "normal",
+      "visibility": "visible",
+      "font-family": "\"Instrument Sans\"",
+      "font-size": "12px",
+      "font-weight": "500",
+      "font-style": "normal",
+      "letter-spacing": "normal",
+      "direction": "ltr",
+      "text-anchor": "end",
+      "dominant-baseline": "auto",
+      "vector-effect": "none",
+      "mix-blend-mode": "normal"
+    },
+    "text": "calls",
+    "spans": []
+  },
+  {
+    "part": "rl2",
+    "kind": "text",
+    "geometry": {
+      "x": "558",
+      "y": "168"
+    },
+    "effects": [],
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "paint": {
+      "fill": "rgb(94 89 83)",
+      "fill-rule": "nonzero",
+      "fill-opacity": "1",
+      "stroke": "none",
+      "stroke-width": "1px",
+      "stroke-dasharray": "none",
+      "stroke-dashoffset": "0px",
+      "stroke-opacity": "1",
+      "stroke-linecap": "butt",
+      "stroke-linejoin": "miter",
+      "paint-order": "normal",
+      "visibility": "visible",
+      "font-family": "\"Instrument Sans\"",
+      "font-size": "12px",
+      "font-weight": "500",
+      "font-style": "normal",
+      "letter-spacing": "normal",
+      "direction": "ltr",
+      "text-anchor": "start",
+      "dominant-baseline": "auto",
+      "vector-effect": "none",
+      "mix-blend-mode": "normal"
+    },
+    "text": "returns",
+    "spans": []
+  },
+  {
+    "part": "tk",
+    "kind": "circle",
+    "geometry": {
+      "r": "8",
+      "cx": "0",
+      "cy": "0"
+    },
+    "effects": [
+      {
+        "layer": 0,
+        "opacity": 0
+      }
+    ],
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      550,
+      120
+    ],
+    "paint": {
+      "fill": "rgb(188 76 38)",
+      "fill-rule": "nonzero",
+      "fill-opacity": "1",
+      "stroke": "none",
+      "stroke-width": "1px",
+      "stroke-dasharray": "none",
+      "stroke-dashoffset": "0px",
+      "stroke-opacity": "1",
+      "stroke-linecap": "butt",
+      "stroke-linejoin": "miter",
+      "paint-order": "normal",
+      "visibility": "visible",
+      "vector-effect": "none",
+      "mix-blend-mode": "normal"
+    }
+  },
+  {
+    "part": "note",
+    "kind": "text",
+    "geometry": {
+      "x": "626",
+      "y": "348"
+    },
+    "effects": [],
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "paint": {
+      "fill": "rgb(107 102 95)",
+      "fill-rule": "nonzero",
+      "fill-opacity": "1",
+      "stroke": "none",
+      "stroke-width": "1px",
+      "stroke-dasharray": "none",
+      "stroke-dashoffset": "0px",
+      "stroke-opacity": "1",
+      "stroke-linecap": "butt",
+      "stroke-linejoin": "miter",
+      "paint-order": "normal",
+      "visibility": "visible",
+      "font-family": "\"Instrument Sans\"",
+      "font-size": "12px",
+      "font-weight": "450",
+      "font-style": "normal",
+      "letter-spacing": "normal",
+      "direction": "ltr",
+      "text-anchor": "end",
+      "dominant-baseline": "auto",
+      "vector-effect": "none",
+      "mix-blend-mode": "normal"
+    },
+    "text": "Example",
+    "spans": []
+  }
+]
