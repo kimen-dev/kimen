@@ -126,6 +126,31 @@ it('S2 renders the loading-ring diameter for every button size', async () => {
   }
 });
 
+it('S3 keeps the painted surface and label dimensions in either compact or RTL independently', async () => {
+  const view = await renderThemed(<KiButton>{label}</KiButton>);
+  for (const [direction, density] of [
+    ['ltr', 'compact'],
+    ['rtl', 'default'],
+  ] as const) {
+    const rtl = jest.replaceProperty(I18nManager, 'isRTL', direction === 'rtl');
+    await view.rerender(themed(<KiButton>{label}</KiButton>, { density }));
+    const layout = () => {
+      const surface = first(
+        button().queryAll((node) => typeof styles(node).borderWidth === 'number'),
+      );
+      const { minHeight, width } = styles(surface);
+      const { fontSize, lineHeight } = styles(screen.getByText(label));
+      return { minHeight, width, fontSize, lineHeight };
+    };
+    const rest = layout();
+    expect(styles(button()).direction).toBe(direction);
+    expect(rest.minHeight).toEqual(expect.any(Number));
+    await view.rerender(themed(<KiButton loading>{label}</KiButton>, { density }));
+    expect(layout()).toEqual(rest);
+    rtl.restore();
+  }
+});
+
 it('S3 S4 S5 retains RTL compact layout, restores the action and honors disabled precedence', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   const spoken = announce();

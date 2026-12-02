@@ -1,6 +1,7 @@
 // @native:ki-icon-button
 // @spec:022-ki-icon-button
 import { expect, it, jest } from '@jest/globals';
+import { Platform } from 'react-native';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { KiIcon } from '@kimen/react-native/ki-icon';
 import { KiIconButton } from '@kimen/react-native/ki-icon-button';
@@ -52,6 +53,19 @@ it('S1 S2 S4 S5 S6 S7 S8 S12 S13 S14 defaults to an enabled named action and kee
   await fireEvent.press(button());
   await activate();
   expect(action).toHaveBeenCalledTimes(2);
+});
+
+it('S5 Android activates through a standard accessibility click once and blocks it while loading', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const action = jest.fn();
+  const view = await renderThemed(<KiIconButton label={label} onClick={action} />);
+  await fireEvent(button(), 'click', { nativeEvent: {} });
+  expect(action).toHaveBeenCalledTimes(1);
+  await view.rerender(themed(<KiIconButton label={label} loading onClick={action} />));
+  await fireEvent(button(), 'click', { nativeEvent: {} });
+  await view.rerender(themed(<KiIconButton label={label} disabled onClick={action} />));
+  await fireEvent(button(), 'click', { nativeEvent: {} });
+  expect(action).toHaveBeenCalledTimes(1);
 });
 
 it('S3 S10 S11 S15 S16 resolves fallback variants and schemes and warns on tertiary', async () => {

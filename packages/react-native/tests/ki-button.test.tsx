@@ -121,7 +121,8 @@ it('S19 S31 selected toggle reports one detail and honors selected outline ink',
 
 it('S20 S21 S22 S23 S25 routes relative and fragment links through the host and HTTP(S) through Linking', async () => {
   const nativeUrl = jest.requireActual<{ URL: typeof URL }>('react-native/Libraries/Blob/URL');
-  jest.spyOn(globalThis, 'URL', 'get').mockReturnValue(nativeUrl.URL);
+  const globals: { readonly URL: unknown } = globalThis;
+  jest.spyOn(globals, 'URL', 'get').mockReturnValue(nativeUrl.URL);
   const route = jest.fn();
   const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   const options = { onNavigate: route, tokens: { 'ki-button-primary-neutral-rest-bg': '#223344' } };
@@ -160,6 +161,12 @@ it('S20 S21 S22 S23 S25 routes relative and fragment links through the host and 
   );
   await fireEvent.press(link());
   expect(open).toHaveBeenCalledTimes(1);
+  for (const href of ['//example.test', 'https:///example.test', 'javascript:noop()']) {
+    await view.rerender(themed(<KiButton href={href}>{name}</KiButton>, options));
+    await fireEvent.press(link());
+  }
+  expect(open).toHaveBeenCalledTimes(1);
+  expect(route).toHaveBeenCalledTimes(4);
 });
 
 it('S13 S15 S26 S33 S34 S35 S38 lays out token-sized glyphs, logical alignment and scalable compact text', async () => {
@@ -184,6 +191,7 @@ it('S13 S15 S26 S33 S34 S35 S38 lays out token-sized glyphs, logical alignment a
   expect(styles(label).fontSize).toBeGreaterThanOrEqual(12);
   expect(label.props.allowFontScaling).not.toBe(false);
   expect(label.props.numberOfLines).toBeUndefined();
+  expect(styles(label).flexShrink).toBe(1);
   expect(svgHost().props.bbWidth).toBe(27);
   expect(
     button().queryAll((node) => styles(node).justifyContent === 'flex-start').length,
