@@ -493,7 +493,19 @@ export function assertNativeDefaults({ implementation, name, tag }) {
     if (node === initializer) return;
     if (ts.isIdentifier(node) && node.text === propName) {
       const parent = node.parent;
+      // A generated default can erase the distinction between absent and explicit.
+      const checksPresence =
+        ts.isCallExpression(parent) &&
+        parent.arguments.length === 2 &&
+        parent.arguments[0] === node &&
+        ts.isStringLiteral(parent.arguments[1]) &&
+        ts.isPropertyAccessExpression(parent.expression) &&
+        ts.isIdentifier(parent.expression.expression) &&
+        parent.expression.expression.text === 'Object' &&
+        parent.expression.name.text === 'hasOwn';
+
       if (
+        !checksPresence &&
         !(
           (ts.isPropertyAccessExpression(parent) || ts.isPropertyAssignment(parent)) &&
           parent.name === node
