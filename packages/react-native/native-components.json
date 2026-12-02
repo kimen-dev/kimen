@@ -359,7 +359,47 @@
         "heading": "ki-button loading",
         "spec": "046-button-loading"
       }
-    ]
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Use a visible label for primary actions and supporting actions. Set `toggle` for a persistent state, `href` for a navigation action, or `loading` while the action is pending.",
+        "reason": "Describe the public native actions and state props."
+      },
+      "whenNotToUse": {
+        "text": "Use `KiIconButton` for icon-only actions. Use the app's text links for destinations embedded in prose and `KiSpinner` for independent indeterminate activity.",
+        "reason": "Name available native alternatives for actions, links and activity."
+      }
+    },
+    "memberGuidance": {
+      "prop:disabled": {
+        "text": "Reports the action as unavailable and prevents activation. Disabled takes precedence over loading.",
+        "reason": "Reflect native activation and unavailable state."
+      },
+      "prop:loading": {
+        "text": "Marks the action as pending. The ring replaces the visible content while its layout and accessible name are retained. The control remains focusable where the platform supports it and blocks activation. Set `loadingLabel` for the status announcement.",
+        "reason": "Describe native busy state, focus and announcement behavior."
+      },
+      "prop:loadingLabel": {
+        "text": "Localized status announced when loading begins. Name the work in progress, such as “Saving changes”.",
+        "reason": "Describe the native announcement string."
+      },
+      "prop:toggle": {
+        "text": "Makes the action persistent. Each enabled activation updates `selected` and reports the checked accessibility state. Keep the same name in both states.",
+        "reason": "Use native toggle semantics and public props."
+      },
+      "prop:href": {
+        "text": "Nonblank destinations expose link semantics. Absolute HTTP(S) opens through React Native Linking. The theme provider’s `onNavigate` receives relative paths, queries and fragments.",
+        "reason": "Describe both valid navigation paths for native links."
+      },
+      "prop:current": {
+        "text": "Marks a link as the current navigation destination and exposes that state to assistive technology.",
+        "reason": "Name the native link state."
+      },
+      "prop:size": {
+        "text": "Choose a visual size for the surrounding layout. The outer touch target is at least 44 by 44 dp.",
+        "reason": "Describe the native hit target."
+      }
+    }
   },
   "ki-icon": {
     "status": "landed",
@@ -387,7 +427,13 @@
         "heading": "ki-icon",
         "spec": "069-ki-icon"
       }
-    ]
+    ],
+    "memberGuidance": {
+      "prop:size": {
+        "text": "Glyph size. The `inherit` value uses the theme body size on its own. A surrounding Kimen button supplies its own glyph size.",
+        "reason": "Describe actual native sizing and inheritance."
+      }
+    }
   },
   "ki-icon-button": {
     "status": "landed",
@@ -700,7 +746,63 @@
         "heading": "ki-icon-button loading",
         "spec": "046-button-loading"
       }
-    ]
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Use a familiar icon for a compact action such as closing a panel or refreshing a view. Supply `label` to name the action. Set `toggle` for persistent state and `loading` while the action is pending.",
+        "reason": "Describe the native glyph button and its required name."
+      },
+      "whenNotToUse": {
+        "text": "Use `KiButton` with a visible label for an unfamiliar action or for an action with a destination.",
+        "reason": "Name the native labeled control that accepts a destination."
+      }
+    },
+    "memberGuidance": {
+      "prop:disabled": {
+        "text": "Reports the action as unavailable and prevents activation. Disabled takes precedence over loading.",
+        "reason": "Reflect native activation and unavailable state."
+      },
+      "prop:loading": {
+        "text": "Marks the action as pending. The ring replaces the visible content while its layout and accessible name are retained. The control remains focusable where the platform supports it and blocks activation. Set `loadingLabel` for the status announcement.",
+        "reason": "Describe native busy state, focus and announcement behavior."
+      },
+      "prop:loadingLabel": {
+        "text": "Localized status announced when loading begins. Name the work in progress, such as “Saving changes”.",
+        "reason": "Describe the native announcement string."
+      },
+      "prop:toggle": {
+        "text": "Makes the action persistent. Each enabled activation updates `selected` and reports the checked accessibility state. Keep the same name in both states.",
+        "reason": "Use native toggle semantics and public props."
+      },
+      "prop:expanded": {
+        "text": "App-owned expanded accessibility state for the action that opens a menu or panel. Omit it for actions without disclosure state.",
+        "reason": "Document the supported native accessibility state."
+      },
+      "prop:label": {
+        "text": "Required accessible name of the action, such as “Close” or “Play”. Use `KiButton` when a visible label fits.",
+        "reason": "Use the native accessible name contract."
+      },
+      "prop:pressed": {
+        "text": "App-owned checked accessibility state when `toggle` is off. Omit it for a momentary action.",
+        "reason": "Describe the native state without suggesting additional props."
+      },
+      "prop:size": {
+        "text": "Choose the visual square size. The outer touch target is at least 44 by 44 dp.",
+        "reason": "Describe the native hit target."
+      },
+      "slot:(default)": {
+        "text": "Decorative glyph content. Supply `label` to name the action. The button sizes `KiIcon` with its icon tokens.",
+        "reason": "Describe native children and glyph sizing."
+      },
+      "slot:counter": {
+        "text": "Supplemental counter in the logical block-start, inline-end corner. Include its meaning in `label`.",
+        "reason": "Describe the native React child placement."
+      },
+      "slot:selected": {
+        "text": "Optional decorative glyph for the selected toggle state. When omitted, the default glyph remains visible.",
+        "reason": "Describe the native slot fallback."
+      }
+    }
   },
   "ki-spinner": {
     "status": "landed",
@@ -745,6 +847,12 @@
         "heading": "ki-spinner",
         "spec": "071-ki-spinner"
       }
-    ]
+    ],
+    "guidance": {
+      "whenNotToUse": {
+        "text": "Use the app's progress or message view for a known fraction of work or a persistent notice.",
+        "reason": "Refer to progress and feedback available to a native app."
+      }
+    }
   }
 }

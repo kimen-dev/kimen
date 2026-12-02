@@ -7,8 +7,7 @@
  * tool. Choose typing dots for an assistant that is thinking. Set a localized
  * label that names the activity and mount the spinner when the wait starts.
  *
- * When NOT to use: use ki-progress for page-level work or a known fraction of
- * a task. Use ki-alert for persistent notices.
+ * When NOT to use: Use the app's progress or message view for a known fraction of work or a persistent notice.
  */
 export interface KiSpinnerProps {
   /**

@@ -4,66 +4,35 @@ import type { ReactNode } from "react";
 /**
  * A token-styled action button with native button semantics.
  *
- * When to use: trigger the single main action of a view, supporting actions
- * in descending hierarchy, confirming/destructive actions through tone,
- * persistent actions such as Bold with `toggle`, or with `href` a call to
- * action that navigates.
- * While the action a button started is in progress, set `loading` on that
- * button instead of disabling it.
+ * When to use: Use a visible label for primary actions and supporting actions. Set `toggle` for a persistent state, `href` for a navigation action, or `loading` while the action is pending.
  *
- * When NOT to use: links in text (ki-link), icon-only actions, form values, or
- * the progress of a page or region (use ki-progress).
- * For script-free navigation with Kimen button styles, use `<a data-ki-button href="…">`.
- * The `href` prop creates a link after registration.
+ * When NOT to use: Use `KiIconButton` for icon-only actions. Use the app's text links for destinations embedded in prose and `KiSpinner` for independent indeterminate activity.
  */
 export interface KiButtonProps {
   /**
-   * Mark the internal control as the current page when it represents a navigation destination.
+   * Marks a link as the current navigation destination and exposes that state to assistive technology.
    *
    * @defaultValue false
    */
   current?: boolean;
   /**
-   * Prevents activation, removes the button from keyboard reach, and exposes
-   * the unavailable state through the internal native button. Wins over
-   * `loading` when both are set.
-   * When NOT to use: do not use disabled for pending/loading semantics; use
-   * `loading`.
+   * Reports the action as unavailable and prevents activation. Disabled takes precedence over loading.
    *
    * @defaultValue false
    */
   disabled?: boolean;
   /**
-   * Destination URL. Nonblank, it renders a native link with the same look;
-   * toggle, form and dialog props are then ignored.
+   * Nonblank destinations expose link semantics. Absolute HTTP(S) opens through React Native Linking. The theme provider’s `onNavigate` receives relative paths, queries and fragments.
    */
   href?: string | undefined;
   /**
-   * Pending state of the action this button started (saving, sending).
-   * While set, every activation is blocked (pointer, Enter and Space) and the
-   * button neither submits nor resets its form, but it stays focusable, in
-   * the Tab order and at its width: the label stays laid out, transparent,
-   * and a spinner is drawn in its place. The internal native button is
-   * exposed with `aria-disabled="true"` and keeps its name, and
-   * `loadingLabel` is announced as a polite status message. `disabled`, and
-   * a disabled fieldset, win over it. The application sets it when the
-   * action starts and clears it when the action ends.
-   * When to use: while the work a click on this button started is running,
-   * so a second activation cannot repeat it.
-   * When NOT to use: for a button the person cannot use yet (use
-   * `disabled`), or for the progress of a page or region (use ki-progress).
+   * Marks the action as pending. The ring replaces the visible content while its layout and accessible name are retained. The control remains focusable where the platform supports it and blocks activation. Set `loadingLabel` for the status announcement.
    *
    * @defaultValue false
    */
   loading?: boolean;
   /**
-   * Text of the polite status message announced while `loading` is set.
-   * Override for localization; the default English string is the button's
-   * only built-in user-visible text.
-   * When to use: provide a localized message whenever the document language
-   * is not English, or a more specific one ("Saving").
-   * When NOT to use: do not repeat the button's label here; the person
-   * already hears it on focus.
+   * Localized status announced when loading begins. Name the work in progress, such as “Saving changes”.
    *
    * @defaultValue 'Loading'
    */
@@ -76,17 +45,13 @@ export interface KiButtonProps {
    */
   selected?: boolean;
   /**
-   * Token-backed button size. Every size keeps at least the minimum pointer
-   * target; choose the size that matches the density of the surrounding UI.
-   * When NOT to use: do not use `ki-button` for icon-only compact controls.
+   * Choose a visual size for the surrounding layout. The outer touch target is at least 44 by 44 dp.
    *
    * @defaultValue 'md'
    */
   size?: "lg" | "md" | "sm" | "xl" | "xs";
   /**
-   * Enables persistent press state for an action such as Bold. The native
-   * button exposes `aria-pressed` and each activation switches `selected`.
-   * Use the same label in both states. A toggle does not submit or reset a form.
+   * Makes the action persistent. Each enabled activation updates `selected` and reports the checked accessibility state. Keep the same name in both states.
    *
    * @defaultValue false
    */

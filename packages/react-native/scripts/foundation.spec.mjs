@@ -257,3 +257,12 @@ it('requires the native component marker and an executable test title for each r
   );
   expect(() => requireEvidence([native], 'ki-button', spec, ['S1'])).not.toThrow();
 });
+
+it('S1 uses native component guidance and documents supported button members', () => {
+  const contracts = generateContract(cem, docs, manifest);
+  for (const tag of ['ki-button', 'ki-icon-button', 'ki-icon', 'ki-spinner']) {
+    expect(contracts[tag]).not.toMatch(/<a\s|\baria-[\w-]+|fieldset|shadow root|inline SVG/u);
+  }
+  expect(contracts['ki-button']).toContain('onNavigate');
+  expect(contracts['ki-icon-button']).toContain('expanded accessibility state');
+});

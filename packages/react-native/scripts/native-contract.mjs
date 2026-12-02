@@ -123,6 +123,18 @@ function generateComponent(tag, definition, stencil, entry) {
       excluded.add(key);
     }
   }
+  const memberGuidance = entry.memberGuidance ?? {};
+  for (const [key, { text, reason }] of Object.entries(memberGuidance)) {
+    if (
+      !/^(?:prop|event|slot):/u.test(key) ||
+      !byKey.has(key) ||
+      excluded.has(key) ||
+      !text?.trim() ||
+      !reason?.trim()
+    ) {
+      throw new Error(`${tag}: invalid native member documentation ${key}`);
+    }
+  }
   const nativeTypes = entry.nativeTypes ?? {};
   for (const [key, { source, type, reason }] of Object.entries(nativeTypes)) {
     const member = byKey.get(key);
@@ -201,9 +213,10 @@ function generateComponent(tag, definition, stencil, entry) {
     fields.set(field, `${comment(docs, '  ')}\n  ${field}${required ? '' : '?'}: ${type};`);
   }
   for (const [kind, member] of members) {
-    const { name: field, description, default: initial } = member;
+    const { name: field, default: initial } = member;
     const key = `${kind}:${field || '(default)'}`;
     if (excluded.has(key)) continue;
+    const description = memberGuidance[key]?.text ?? member.description;
     if (omittedKinds.has(kind)) throw new Error(`${tag}: review native exclusion for ${key}`);
     if (kind === 'prop') {
       const sourceType = props.get(field)?.complexType;
@@ -237,7 +250,7 @@ function generateComponent(tag, definition, stencil, entry) {
         `on${pascal(field)}`,
         detail === 'void' ? `() => ${result}` : `(detail: ${detail}) => ${result}`,
         false,
-        doc(adaptation?.firesWhen ?? description),
+        doc(memberGuidance[key]?.text ?? adaptation?.firesWhen ?? description),
       );
     } else {
       add(
@@ -266,7 +279,7 @@ function generateComponent(tag, definition, stencil, entry) {
       hostEventNames[field],
       type === 'void' ? '() => void' : `(detail: ${type}) => void`,
       false,
-      doc(firesWhen),
+      doc(memberGuidance[key]?.text ?? firesWhen),
     );
   }
   const hostMembers = {

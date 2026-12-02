@@ -5,73 +5,39 @@ import type { ReactNode } from "react";
  * A token-styled, icon-only action button with native button semantics and a
  * mandatory accessible name.
  *
- * When to use: a compact, widely understood action where space precludes a
- * visible label: toolbars, card and dialog corners (close), media transport,
- * data-row actions. Always supply `label`; usually pair with ki-tooltip for
- * sighted discoverability. Enable `toggle` for persistent actions such as
- * Bookmark. While the action it started is in progress, set `loading`.
+ * When to use: Use a familiar icon for a compact action such as closing a panel or refreshing a view. Supply `label` to name the action. Set `toggle` for persistent state and `loading` while the action is pending.
  *
- * When NOT to use: whenever a visible label fits (use ki-button),
- * navigation (use a link), or form
- * submit/reset (ki-icon-button is not form-associated; use ki-button, whose
- * visible label communicates the consequence).
+ * When NOT to use: Use `KiButton` with a visible label for an unfamiliar action or for an action with a destination.
  */
 export interface KiIconButtonProps {
   /**
-   * Prevents activation, removes the icon button from keyboard reach, and
-   * exposes the unavailable state through the internal native button. Wins
-   * over `loading` when both are set.
-   * When NOT to use: do not use disabled for pending/loading semantics; use
-   * `loading`.
+   * Reports the action as unavailable and prevents activation. Disabled takes precedence over loading.
    *
    * @defaultValue false
    */
   disabled?: boolean;
   /**
-   * Application-owned disclosure state for a trigger that opens a popup.
-   * The native icon button exposes this as `aria-expanded`. Use with
-   * `aria-haspopup="menu"` for a menu trigger. Omit for other actions.
+   * App-owned expanded accessibility state for the action that opens a menu or panel. Omit it for actions without disclosure state.
    */
   expanded?: boolean | undefined;
   /**
-   * Accessible name of the internal focusable button ("Close", "Play").
-   * Required in the catalog. When slotted as a trailing list control, the
-   * row text supplies a fallback through the host aria-label.
-   * Use ki-button when the action has a visible label.
+   * Required accessible name of the action, such as “Close” or “Play”. Use `KiButton` when a visible label fits.
    */
   label: string;
   /**
-   * Pending state of the action this icon button started (refreshing,
-   * sending). While set, every activation is blocked (pointer, Enter and
-   * Space), but the icon button stays focusable, in the Tab order and at its
-   * size: the icon stays laid out, transparent, and a spinner is drawn in its
-   * place. The internal native button is exposed with `aria-disabled="true"`
-   * and keeps its `label`, and `loadingLabel` is announced as a polite status
-   * message. `disabled` wins over it. The application sets it when the
-   * action starts and clears it when the action ends.
-   * When to use: while the work a click on this icon button started is
-   * running, so a second activation cannot repeat it.
-   * When NOT to use: for an icon button the person cannot use yet (use
-   * `disabled`), or for the progress of a page or region (use ki-progress).
+   * Marks the action as pending. The ring replaces the visible content while its layout and accessible name are retained. The control remains focusable where the platform supports it and blocks activation. Set `loadingLabel` for the status announcement.
    *
    * @defaultValue false
    */
   loading?: boolean;
   /**
-   * Text of the polite status message announced while `loading` is set.
-   * Override for localization; the default English string is the icon
-   * button's only built-in user-visible text.
-   * When to use: provide a localized message whenever the document language
-   * is not English, or a more specific one ("Refreshing").
-   * When NOT to use: do not repeat `label` here; the person already hears it
-   * on focus.
+   * Localized status announced when loading begins. Name the work in progress, such as “Saving changes”.
    *
    * @defaultValue 'Loading'
    */
   loadingLabel?: string;
   /**
-   * Application-owned toggle state. The native icon button exposes this as
-   * `aria-pressed` when `toggle` is off. Omit for a momentary action.
+   * App-owned checked accessibility state when `toggle` is off. Omit it for a momentary action.
    */
   pressed?: boolean | undefined;
   /**
@@ -82,19 +48,13 @@ export interface KiIconButtonProps {
    */
   selected?: boolean;
   /**
-   * Token-backed square size. Every size keeps at least the 24×24 minimum
-   * pointer target (`xs` sits exactly on it); choose the size that matches
-   * the density of the surrounding UI.
-   * When NOT to use: do not shrink below `xs` through tokens; no theme may
-   * go under the WCAG 2.2 pointer-target floor.
+   * Choose the visual square size. The outer touch target is at least 44 by 44 dp.
    *
    * @defaultValue 'md'
    */
   size?: "lg" | "md" | "sm" | "xl" | "xs";
   /**
-   * Enables persistent press state for an action such as Bookmark. The
-   * native button exposes `aria-pressed` and each activation switches
-   * `selected`. Keep the same accessible label in both states.
+   * Makes the action persistent. Each enabled activation updates `selected` and reports the checked accessibility state. Keep the same name in both states.
    *
    * @defaultValue false
    */
@@ -124,20 +84,15 @@ export interface KiIconButtonProps {
    */
   onKiChange?: (detail: { selected: boolean }) => void;
   /**
-   * Exactly one decorative icon. The slot is presentational: its
-   * content is hidden from assistive technology and never contributes to the
-   * accessible name. Supply `label` or use a named trailing list control.
-   * Button tokens size ki-icon glyphs in both slots, overriding their size.
+   * Decorative glyph content. Supply `label` to name the action. The button sizes `KiIcon` with its icon tokens.
    */
   children?: ReactNode;
   /**
-   * Decorative ki-counter in the block-start inline-end corner.
-   * Include its meaning in the button label.
+   * Supplemental counter in the logical block-start, inline-end corner. Include its meaning in `label`.
    */
   counter?: ReactNode;
   /**
-   * Optional decorative icon shown when the toggle is selected.
-   * If omitted, the default icon stays visible and an inline SVG takes a current-colour fill.
+   * Optional decorative glyph for the selected toggle state. When omitted, the default glyph remains visible.
    *
    * The selected prop remains the boolean selection state.
    */

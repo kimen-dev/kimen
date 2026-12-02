@@ -18,9 +18,7 @@ export interface KiIconProps {
    */
   name: string;
   /**
-   * Glyph size. Inherit follows the surrounding text at 1em. A width and height
-   * set on the element itself, by the page or a component's slot, size the glyph
-   * instead: it fills the element's box.
+   * Glyph size. The `inherit` value uses the theme body size on its own. A surrounding Kimen button supplies its own glyph size.
    *
    * @defaultValue 'inherit'
    */
