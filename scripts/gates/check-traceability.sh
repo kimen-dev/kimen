@@ -439,6 +439,15 @@ for FEATURE in "${FEATURES[@]}"; do
   CHECKED=$((CHECKED + 1))
 done
 
+# The ordinary pipeline runs this check as a separate path-scoped gate.
+# Direct repository and foundation-spec runs also verify the native matrices.
+if [ "$FAIL" -eq 0 ] && [ -z "$TEST_ROOT_OVERRIDE" ] &&
+  [ -f packages/react-native/scripts/check-foundation.mjs ] &&
+  { [ "${ONLY##*/}" = 277-react-native-foundation ] ||
+    { [ -z "$ONLY" ] && [ "${KIMEN_DEFER_NATIVE_TRACEABILITY:-0}" != 1 ]; }; }; then
+  node packages/react-native/scripts/check-foundation.mjs traceability || FAIL=1
+fi
+
 if [ "$FAIL" -eq 0 ]; then
   echo "GATE traceability: PASS ($CHECKED feature(s); every scenario ID referenced by a test traceable to its own feature)"
 fi

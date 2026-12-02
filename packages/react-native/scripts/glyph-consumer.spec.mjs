@@ -1,0 +1,65 @@
+import { createRequire } from 'node:module';
+import { runInNewContext } from 'node:vm';
+import { buildSync } from 'esbuild';
+import { expect, it } from 'vitest';
+
+import manifest from '../native-components.json' with { type: 'json' };
+import { nativeRoot } from './shared-logic.mjs';
+
+const require = createRequire(import.meta.url);
+
+function consumer(entries, glyphs) {
+  const { outputFiles } = buildSync({
+    absWorkingDir: nativeRoot,
+    stdin: {
+      resolveDir: nativeRoot,
+      contents: `
+        ${entries}
+        import { getIcon } from './dist/shared/icon-registry.js';
+        export const registered = ${JSON.stringify(glyphs)}.map(getIcon);
+      `,
+    },
+    tsconfigRaw: {},
+    bundle: true,
+    minify: true,
+    treeShaking: true,
+    format: 'cjs',
+    platform: 'neutral',
+    logLevel: 'silent',
+    external: ['react', 'react-native', 'react-native-svg'],
+    define: { __DEV__: 'false', 'process.env.NODE_ENV': '"production"' },
+    write: false,
+  });
+  const module = { exports: {} };
+  runInNewContext(outputFiles[0].text, {
+    module,
+    require: (peer) =>
+      peer === 'react-native' || peer === 'react-native-svg' ? {} : require(peer),
+  });
+  return module.exports.registered;
+}
+
+const formsConsumers = [
+  ['ki-checkbox', 'KiCheckbox', ['check', 'minus']],
+  ['ki-switch', 'KiSwitch', ['check', 'minus']],
+  ['ki-number-input', 'KiNumberInput', ['minus', 'plus']],
+];
+
+// Direct imports are also tested on wave branches that lack the Forms entries.
+for (const [tag, component, glyphs] of formsConsumers) {
+  if (manifest[tag]?.status !== 'landed') continue;
+  it(`keeps the glyph registrations in a production consumer of ${tag}`, () => {
+    const registered = consumer(`export { ${component} } from '@kimen/react-native/${tag}';`, [
+      ...glyphs,
+      'calendar',
+    ]);
+    expect(registered).toEqual([...glyphs.map(() => expect.stringContaining('<path')), undefined]);
+  });
+}
+
+it.each(['check', 'minus', 'plus'])('keeps direct production registration for %s', (glyph) => {
+  expect(consumer(`import '@kimen/react-native/icons/${glyph}';`, [glyph, 'calendar'])).toEqual([
+    expect.stringContaining('<path'),
+    undefined,
+  ]);
+});

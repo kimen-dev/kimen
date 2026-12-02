@@ -77,12 +77,13 @@ const REFERENCE = /^var\((--[a-z0-9-]+)\)$/u;
 /**
  * A private foundation literal is inlined where it is referenced and never
  * declared: `ki.foundation.onmars-v2.*`, `ki.foundation.keyword.*` and
- * `ki.foundation.material3.text-ink.*`.
+ * `ki.foundation.material3.text-ink.*`, and `ki.foundation.orbit.*`.
  */
 export function isPrivateFoundation([group, subgroup]) {
   return (
     group === 'onmars-v2' ||
     group === 'keyword' ||
+    group === 'orbit' ||
     (group === 'material3' && subgroup === 'text-ink')
   );
 }

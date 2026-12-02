@@ -38,6 +38,7 @@ const tokens = Object.freeze([
   ...componentTags.map((tag) => `packages/tokens/dist/css/${tag}.css`),
   'packages/tokens/dist/css/tokens.css',
   'packages/tokens/dist/css/tokens.material3.css',
+  'packages/tokens/dist/css/tokens.orbit.css',
   'packages/tokens/generated/theme-checker-data.json',
 ]);
 const catalog = Object.freeze([
@@ -159,6 +160,17 @@ const wrappers = Object.freeze([
   ...wrapperShells,
 ]);
 
+const nativeContracts = Object.keys(
+  JSON.parse(
+    readFileSync(
+      new URL('../../packages/react-native/native-components.json', import.meta.url),
+      'utf8',
+    ),
+  ),
+)
+  .sort()
+  .map((tag) => `packages/react-native/src/generated/${tag}.ts`);
+
 export const generatedGroups = Object.freeze({
   tokens: Object.freeze({
     required: tokens,
@@ -193,6 +205,32 @@ export const generatedGroups = Object.freeze({
     required: catalog,
     handWritten: Object.freeze([]),
     scopes: Object.freeze(['packages/catalog/src/generated', 'packages/adapter-a2ui/generated']),
+  }),
+  native: Object.freeze({
+    required: Object.freeze([
+      ...nativeContracts,
+      'packages/react-native/src/generated/shared-paths.json',
+      'packages/react-native/src/generated/theme-types.ts',
+      ...['onmars', 'material3'].flatMap((theme) => [
+        `packages/react-native/src/generated/tokens/${theme}.ts`,
+        ...Object.keys(
+          JSON.parse(
+            readFileSync(
+              new URL('../../packages/react-native/native-components.json', import.meta.url),
+              'utf8',
+            ),
+          ),
+        )
+          .sort()
+          .map((tag) => `packages/react-native/src/generated/tokens/${theme}/${tag}.ts`),
+      ]),
+      'changes/api/packages/react-native.json',
+    ]),
+    handWritten: Object.freeze([]),
+    scopes: Object.freeze([
+      'packages/react-native/src/generated',
+      'changes/api/packages/react-native.json',
+    ]),
   }),
   wrappers: Object.freeze({
     required: wrappers,
@@ -233,7 +271,7 @@ export function validateGeneratedSync({ root, group, executeGit = git }) {
   const contract = generatedGroups[group];
   if (contract === undefined) {
     throw new Error(
-      `generated sync group must be tokens, surfaces, catalog or wrappers; received ${String(group)}`,
+      `generated sync group must be tokens, surfaces, catalog, native or wrappers; received ${String(group)}`,
     );
   }
   const required = new Set(contract.required);
@@ -275,7 +313,7 @@ export function runGeneratedSyncCli({
   executeGit = git,
 } = {}) {
   if (arguments_.length !== 1) {
-    throw new Error('usage: check-generated-sync.mjs <tokens|surfaces|catalog|wrappers>');
+    throw new Error('usage: check-generated-sync.mjs <tokens|surfaces|catalog|native|wrappers>');
   }
   const result = validateGeneratedSync({ root, group: arguments_[0], executeGit });
   stdout.write(`PASS generated-sync ${result.group}: ${String(result.files)} tracked files\n`);
