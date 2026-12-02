@@ -3,21 +3,15 @@ import { Component, Event, type EventEmitter, h, Prop, State, Watch } from '@ste
 import '../../../icons/chevron-down.js';
 import '../../../icons/wrench.js';
 
+import {
+  canRetryToolCall,
+  toolCallExpanded,
+  toolStatusTones,
+  visibleStatus,
+} from './ki-tool-call.behavior';
 import { formatToolCallDuration } from './ki-tool-call.duration';
 
-const tones = {
-  pending: 'neutral',
-  running: 'info',
-  done: 'success',
-  failed: 'danger',
-  approval: 'warning',
-} as const;
-
-type KiToolCallStatus = keyof typeof tones;
-
-function visibleStatus(status: KiToolCallStatus): KiToolCallStatus {
-  return Object.hasOwn(tones, status) ? status : 'pending';
-}
+type KiToolCallStatus = KiToolCall['status'];
 
 /**
  * A disclosure for one assistant tool call, with a status and optional payloads.
@@ -127,7 +121,7 @@ export class KiToolCall {
   }
 
   private get expanded(): boolean {
-    return this.open ?? this.status === 'failed';
+    return toolCallExpanded(this.open, this.status);
   }
 
   private labelFor(status: KiToolCallStatus): string {
@@ -164,7 +158,7 @@ export class KiToolCall {
   };
 
   private readonly requestRetry = (): void => {
-    if (this.status === 'failed' && this.retryable) this.kiToolRetry.emit({ name: this.name });
+    if (canRetryToolCall(this.status, this.retryable)) this.kiToolRetry.emit({ name: this.name });
   };
 
   private renderPayload(name: 'input' | 'output', label: string) {
@@ -184,7 +178,7 @@ export class KiToolCall {
     const elapsed =
       status === 'done' ? formatToolCallDuration(this.duration, this.locale) : undefined;
     const showError = status === 'failed' && this.populatedSlots.has('error');
-    const showRetry = status === 'failed' && this.retryable;
+    const showRetry = canRetryToolCall(status, this.retryable);
     const hasPayload = this.populatedSlots.has('input') || this.populatedSlots.has('output');
     // Native toggles and synchronous property updates share the same element state.
     return (
@@ -205,7 +199,7 @@ export class KiToolCall {
           </span>{' '}
           <span key="state" class="state">
             {status === 'running' && <ki-spinner size="sm" label="" aria-hidden="true" />}
-            <ki-badge part="status" size="sm" tone={tones[status]}>
+            <ki-badge part="status" size="sm" tone={toolStatusTones[status]}>
               {elapsed ? [label, elapsed].join(' · ') : label}
             </ki-badge>
           </span>
