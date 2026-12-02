@@ -6,6 +6,7 @@ import {
   AccessibilityInfo,
   Dimensions,
   I18nManager,
+  Platform,
   Pressable,
   Text,
   View,
@@ -86,6 +87,30 @@ it('S5 S6 reads preferences, follows events and removes subscriptions', async ()
   expect(screen.getByTestId('swatch')).toHaveTextContent('light/false/true/true/true/2');
   await result.unmount();
   expect(remove).toHaveBeenCalledTimes(4);
+});
+
+it('S5 Android follows high contrast and subscribes only to supported preferences', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const handlers = new Map<string, (flag: boolean) => void>();
+  const remove = jest.fn();
+  jest.spyOn(AccessibilityInfo, 'addEventListener').mockImplementation((name, handler) => {
+    handlers.set(name, (flag) => {
+      (handler as (flag: boolean) => void)(flag);
+    });
+    return { remove };
+  });
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+  const contrast = jest
+    .spyOn(AccessibilityInfo, 'isHighTextContrastEnabled')
+    .mockResolvedValue(true);
+  const result = await render(themed(<Swatch />, { scheme: 'light' }));
+  expect(contrast).toHaveBeenCalledTimes(1);
+  expect(screen.getByTestId('swatch')).toHaveTextContent(/^light\/true\/true\/false\/false\//u);
+  expect([...handlers.keys()].sort()).toEqual(['highTextContrastChanged', 'reduceMotionChanged']);
+  await act(() => handlers.get('highTextContrastChanged')?.(false));
+  expect(screen.getByTestId('swatch')).toHaveTextContent(/^light\/false\/false\//u);
+  await result.unmount();
+  expect(remove).toHaveBeenCalledTimes(2);
 });
 
 function DirectionalGroup() {
