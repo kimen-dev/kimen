@@ -184,7 +184,7 @@
                 "kinds": [
                   "type"
                 ],
-                "signature": "interface TextOptions extends PositionOptions {\n    text: string;\n    width: number;\n    height?: number;\n    size: number;\n    weight?: number;\n    lines?: number;\n    words?: boolean;\n    ink?: TextInk;\n    anchor?: TextAnchor;\n    family?: TextFamily;\n    preserve?: {\n        readonly value: string;\n        readonly side: 'start' | 'end';\n    };\n    onAccent?: boolean;\n    halo?: boolean;\n}"
+                "signature": "interface TextOptions extends PositionOptions {\n    text: string;\n    width: number;\n    height?: number;\n    size: number;\n    weight?: number;\n    lines?: number;\n    words?: boolean;\n    ink?: TextInk;\n    anchor?: TextAnchor;\n    family?: TextFamily;\n    fitWithin?: {\n        readonly contains: (bounds: WordBounds) => boolean;\n        readonly scale?: number;\n    };\n    preserve?: {\n        readonly value: string;\n        readonly side: 'start' | 'end';\n    };\n    onAccent?: boolean;\n    halo?: boolean;\n}"
               },
               "Timed": {
                 "kinds": [
@@ -254,5 +254,5 @@
       }
     }
   },
-  "surfaceSha256": "752ea622de30c4c5a4e143367b04dab151af4da053f9f6e814b6552f70986d05"
+  "surfaceSha256": "05c1c5d54fb9ae91b933a3a565664ad732a54363d42fccb132ebc64cbab604d4"
 }

@@ -1,0 +1,15 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/animation": null
+  },
+  "deltas": {
+    "/packages/@kimen~1animation/modules/./symbols/TextOptions": "982093d5793b5bd157f6c98f104535c6f386256f788ce7e0b3d5ac1db023bd61"
+  },
+  "packages": [
+    "@kimen/animation"
+  ],
+  "reason": "fix(animation): merge Compare region-aware labels",
+  "release": "minor",
+  "schemaVersion": 2
+}

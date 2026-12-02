@@ -32,6 +32,7 @@ const messages = [
 
 function memberInRegion(svg: SVGSVGElement, region: 'a' | 'b' | 'i', index: number) {
   const glyphs = drawnPart(svg, region + String(index));
+  expect(glyphs.textContent, `Visible ${region}${String(index)} member`).toBeTruthy();
   const box = glyphs.getBBox();
   const corners = [
     [box.x, box.y],
@@ -41,9 +42,10 @@ function memberInRegion(svg: SVGSVGElement, region: 'a' | 'b' | 'i', index: numb
   ] as const;
   const inside = (center: number) =>
     corners.every(([x, y]) => Math.hypot(x - center, y - 178) <= 95.1);
-  expect(inside(region === 'b' ? 370 : 270), glyphs.textContent).toBe(true);
+  const label = `${region}${String(index)} ${glyphs.textContent} at ${JSON.stringify(corners)}`;
+  expect(inside(region === 'b' ? 370 : 270), label).toBe(true);
   if (region === 'i') {
-    expect(inside(370), glyphs.textContent).toBe(true);
+    expect(inside(370), label).toBe(true);
   } else {
     // The full label sits outside the other circle's horizontal extent.
     if (region === 'a') expect(box.x + box.width).toBeLessThanOrEqual(275);

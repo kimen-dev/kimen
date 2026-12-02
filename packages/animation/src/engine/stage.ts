@@ -124,6 +124,12 @@ export interface TextOptions extends PositionOptions {
   ink?: TextInk;
   anchor?: TextAnchor;
   family?: TextFamily;
+  /** Fit a single line into a region using its rendered SVG bounding box. */
+  fitWithin?: {
+    readonly contains: (bounds: WordBounds) => boolean;
+    /** Try this fraction of the authored font size before shortening an overflowing label. */
+    readonly scale?: number;
+  };
   /** Keep this prefix or suffix intact when fitting a single line. */
   preserve?: { readonly value: string; readonly side: 'start' | 'end' };
   onAccent?: boolean;
@@ -1639,7 +1645,11 @@ export class Stage<Data = unknown> {
     return anchor === 'start' ? 'end' : 'start';
   }
 
-  #fitTextWidth(rows: readonly SVGTextElement[], { x, width, anchor }: TextOptions): void {
+  #fitTextWidth(
+    rows: readonly SVGTextElement[],
+    { x, width, anchor, fitWithin }: TextOptions,
+  ): void {
+    if (fitWithin) return;
     const left = x - (anchor === 'start' ? 0 : anchor === 'end' ? width : width / 2);
     const right = left + width;
     for (const row of rows) {
@@ -1668,6 +1678,9 @@ export class Stage<Data = unknown> {
   ): SVGTextElement[] {
     let size = options.size * this.#options.fontScale;
     const weight = options.weight ?? this.#options.labelWeight ?? 600;
+    if (options.fitWithin) {
+      return this.#boundedText(parent, options, size, weight, options.fitWithin);
+    }
     const measure = (value: string) =>
       this.#options.measureText(value, size, weight, options.family);
     let { lineHeight } = measure(options.text);
@@ -1702,28 +1715,70 @@ export class Stage<Data = unknown> {
     if (lines.join(' ') !== options.text) this.#node(parent, 'title').textContent = options.text;
     return lines.map((line, index) => {
       const offset = (index - (endAtBaseline ? lines.length - 1 : 0)) * lineHeight;
-      const element = this.#node(parent, 'text', {
-        x: options.x,
-        y: options.y + offset,
-        'text-anchor': this.#anchor(options.anchor),
-        direction: this.#options.direction ?? 'ltr',
-        'font-size': size,
-        'font-weight': weight,
-      });
-      if (options.family && options.family !== 'body')
-        element.style.fontFamily = sceneFont(options.family);
-      if (options.halo) {
-        element.style.paintOrder = 'stroke';
-        element.style.stroke = 'var(--_scene-surface)';
-        element.style.strokeWidth = 'calc(3 * var(--_scene-stroke-connector))';
-        element.style.strokeLinejoin = 'round';
-      }
-      element.style.fill = `var(--_scene-${options.ink ?? 'ink'})`;
-      if (options.family && options.family !== 'body')
-        element.style.fontFamily = sceneFont(options.family);
+      const element = this.#textNode(parent, options, options.y + offset, size, weight);
       element.textContent = line;
       return element;
     });
+  }
+
+  #boundedText(
+    parent: SVGElement,
+    options: Omit<TextOptions, 'id'>,
+    size: number,
+    weight: number,
+    { contains, scale }: NonNullable<TextOptions['fitWithin']>,
+  ): SVGTextElement[] {
+    const element = this.#textNode(parent, options, options.y, size, weight);
+    const measure = (value: string) => {
+      element.textContent = value;
+      const bounds = element.getBBox();
+      const fits = bounds.height <= (options.height ?? Infinity) && contains(bounds);
+      return { width: fits ? bounds.width : Infinity, lineHeight: size };
+    };
+    const { text, width } = options;
+    let rendered = text;
+    if (measure(text).width > width) {
+      if (scale !== undefined) element.setAttribute('font-size', String(size * scale));
+      if (scale === undefined || measure(text).width > width) {
+        element.setAttribute('font-size', String(size));
+        rendered = fitText(text, width, size, 1, this.#options.locale, measure)[0] ?? '';
+      }
+    }
+
+    if (rendered !== text) this.#node(parent, 'title').textContent = text;
+    if (!rendered) {
+      element.remove();
+      return [];
+    }
+    element.textContent = rendered;
+    return [element];
+  }
+
+  #textNode(
+    parent: SVGElement,
+    options: Omit<TextOptions, 'id'>,
+    y: number,
+    size: number,
+    weight: number,
+  ): SVGTextElement {
+    const element = this.#node(parent, 'text', {
+      x: options.x,
+      y,
+      'text-anchor': this.#anchor(options.anchor),
+      direction: this.#options.direction ?? 'ltr',
+      'font-size': size,
+      'font-weight': weight,
+    });
+    if (options.family && options.family !== 'body')
+      element.style.fontFamily = sceneFont(options.family);
+    if (options.halo) {
+      element.style.paintOrder = 'stroke';
+      element.style.stroke = 'var(--_scene-surface)';
+      element.style.strokeWidth = 'calc(3 * var(--_scene-stroke-connector))';
+      element.style.strokeLinejoin = 'round';
+    }
+    element.style.fill = `var(--_scene-${options.ink ?? 'ink'})`;
+    return element;
   }
 
   #node<Tag extends keyof SVGElementTagNameMap>(
