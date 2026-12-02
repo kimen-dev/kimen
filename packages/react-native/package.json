@@ -99,6 +99,10 @@
       "types": "./dist/types/react-native/src/ki-progress.d.ts",
       "import": "./dist/ki-progress.js"
     },
+    "./ki-qr": {
+      "types": "./dist/types/react-native/src/ki-qr.d.ts",
+      "import": "./dist/ki-qr.js"
+    },
     "./ki-radio": {
       "types": "./dist/types/react-native/src/ki-radio.d.ts",
       "import": "./dist/ki-radio.js"
@@ -239,6 +243,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-progress.d.ts",
       "import": "./dist/theme/onmars/ki-progress.js"
     },
+    "./theme/onmars/ki-qr": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-qr.d.ts",
+      "import": "./dist/theme/onmars/ki-qr.js"
+    },
     "./theme/onmars/ki-radio": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-radio.d.ts",
       "import": "./dist/theme/onmars/ki-radio.js"
@@ -370,6 +378,10 @@
     "./theme/material3/ki-progress": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-progress.d.ts",
       "import": "./dist/theme/material3/ki-progress.js"
+    },
+    "./theme/material3/ki-qr": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-qr.d.ts",
+      "import": "./dist/theme/material3/ki-qr.js"
     },
     "./theme/material3/ki-radio": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-radio.d.ts",

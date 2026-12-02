@@ -23,6 +23,7 @@
   "ki-tooltip-rich-text": "packages/elements/src/components/ki-tooltip/ki-tooltip.rich-text.ts",
   "normalize-lines": "packages/elements/src/components/ki-skeleton/normalize-lines.ts",
   "number-input-numeric": "packages/elements/src/components/ki-number-input/ki-number-input.numeric.ts",
+  "qr-encoder": "packages/elements/src/components/ki-qr/qr-encoder.ts",
   "roving-focus": "packages/elements/src/utils/roving-focus.ts",
   "textarea-rows": "packages/elements/src/components/ki-textarea/ki-textarea.form.ts",
   "url-scheme": "packages/elements/src/utils/url-scheme.ts"

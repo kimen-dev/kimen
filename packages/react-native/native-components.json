@@ -2298,6 +2298,39 @@
       }
     }
   },
+  "ki-qr": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:code"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-duration-medium-1",
+          "css:--ki-motion-easing-out",
+          "css:--ki-motion-easing-standard-decelerate",
+          "css:--ki-qr-background",
+          "css:--ki-qr-color",
+          "css:--ki-qr-finder-radius",
+          "css:--ki-qr-module-radius",
+          "css:--ki-qr-quiet-zone",
+          "css:--ki-qr-radius",
+          "css:--ki-qr-size",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native views consume generated theme values through the provider."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "279-react-native-display-content",
+        "heading": "ki-qr",
+        "spec": "026-ki-qr"
+      }
+    ]
+  },
   "ki-radio": {
     "status": "landed",
     "exclusions": [
