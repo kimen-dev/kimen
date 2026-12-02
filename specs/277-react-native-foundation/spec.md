@@ -310,6 +310,17 @@ The four pilots are foundation scope. The next six lots can work in separate wor
 
 Display, forms primitives, overlay primitives, navigation primitives, AI leaf views and data leaf views can start after 277. Land display primitives and the overlay menu before the Display lot’s user menu. Forms lands field controls before the Navigation lot’s wizard and before AI’s prompt input. Land native menu and inputs before AI’s conversation list. Data and time lands calendar/date helpers before date-picker and time-input composites. Overlays lands Modal, focus restoration and anchoring before forms select/combobox and the navigation and AI disclosure consumers. A dependent composite waits for those published entries through the merge queue. Native GenUI waits for its mapped component lots, and gallery/docs follows the public entries it demonstrates.
 
+### Wave acceptance items
+
+Each owning lot reviews and tests the following behavior before exporting the component contract.
+
+- **Forms · `ki-form` (217 S1)** — Submit a file from an authored field and a file among repeated values under the same name. The host’s `onKiSubmit` receives portable file descriptors alongside scalar values, with the original MIME type and byte size.
+- **Navigation · `ki-wizard` (218 S6)** — Finish with files supplied by validated steps, including a repeated field. The host’s `onKiFinish` receives the aggregated file descriptors with their MIME types and byte sizes intact. Coordinate the payload with Forms.
+- **AI · `ki-prompt-input` (116 S1, S3, S4)** — Attach a CSV at `maxSize` and try one byte over. The picker supplies the byte size needed for the limit. The accepted file retains that size in `onKiSubmit`. The oversized file is rejected with the size feedback.
+- **Forms · `ki-checkbox-group` (077 S1, S11)** — Initialize a Regions group with Europe checked. Omitting `value` preserves Europe as the initial selection. Passing an explicit `[]` clears it. Test each case with checked children.
+- **Navigation · `ki-tree` (122 S2, S3)** — Select `index` rows in separate branches and verify the host can tell the selected items apart by stable, tree-wide identities.
+- **Navigation · `ki-tree-item` (122 S1, S4)** — Expand, collapse and request lazy children for `index` rows in separate branches. Give the host the same documented, tree-wide item identity used by the selection callback so each event resolves to the intended row. React’s sibling-scoped JSX `key` alone does not provide that identity.
+
 ### Display
 
 | Component | Reused web spec | Existing pure modules | TSX logic to extract | Native mapping and host capability |
