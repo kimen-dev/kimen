@@ -134,7 +134,11 @@ function documentLandmarks(path: string, source: string): string[] {
   return violations;
 }
 
-it('S1: component templates leave document landmarks to the page', () => {
+// Parsing every component template takes longer as the component count grows,
+// and a loaded CI runner takes several seconds. The limit only catches a hang.
+const sourceScanOptions = { timeout: 20_000 };
+
+it('S1: component templates leave document landmarks to the page', sourceScanOptions, () => {
   const root = fileURLToPath(new URL('../../../', import.meta.url));
   const sources = globSync('packages/{elements,animation}/src/**/*.tsx', {
     cwd: root,
