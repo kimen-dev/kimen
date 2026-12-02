@@ -16,6 +16,7 @@ import {
   h,
 } from '@stencil/core';
 import { setOverlayOpen } from '../../utils/anchored-overlay';
+import { createSearchRequests, dismissSearch } from './ki-search.request.js';
 import { highlightSegments } from './ki-search.text';
 
 export type KiSearchMode = 'auto' | 'docked' | 'fullscreen';
@@ -33,7 +34,6 @@ interface SearchRow {
 }
 
 const COMPACT_VIEWPORT = '(width < 600px)';
-const INPUT_DEBOUNCE_MS = 200;
 const OPTION_TAG = ['ki', 'search', 'suggestion'].join('-');
 const LIST_ID = 'search-suggestions';
 
@@ -144,7 +144,15 @@ export class KiSearch {
   private dock: HTMLElement | undefined;
   private dialog: HTMLDialogElement | undefined;
   private dialogInput: HTMLInputElement | undefined;
-  private pendingInput: ReturnType<typeof setTimeout> | undefined;
+  private readonly requests = createSearchRequests(
+    (callback, delay) => {
+      const timeout = setTimeout(callback, delay);
+      return () => {
+        clearTimeout(timeout);
+      };
+    },
+    () => this.kiInput.emit({ value: this.value }),
+  );
   private announcementFrame: number | undefined;
   private wasModal = false;
   private scrolledIndex = -1;
@@ -195,13 +203,13 @@ export class KiSearch {
     this.syncDock(false);
     if (this.dialog?.open) this.dialog.close();
     this.wasModal = false;
-    this.cancelInput();
+    this.requests.cancel();
     this.cancelAnnouncement();
   }
 
   @Watch('value')
   protected valueChanged(): void {
-    this.cancelInput();
+    this.requests.cancel();
     this.activeIndex = -1;
     this.syncFormValue();
   }
@@ -222,7 +230,7 @@ export class KiSearch {
   }
 
   formResetCallback(): void {
-    this.cancelInput();
+    this.requests.cancel();
     this.value = this.defaultValue;
     // The edit and reset can share a render, leaving the virtual value unchanged.
     if (this.activeInput) this.activeInput.value = this.value;
@@ -368,27 +376,14 @@ export class KiSearch {
     }
   }
 
-  private cancelInput(): void {
-    clearTimeout(this.pendingInput);
-    this.pendingInput = undefined;
-  }
-
-  private readonly queueInput = (): void => {
-    this.cancelInput();
-    this.pendingInput = setTimeout(() => {
-      this.pendingInput = undefined;
-      this.kiInput.emit({ value: this.value });
-    }, INPUT_DEBOUNCE_MS);
-  };
-
   private readonly handleInput = (event: InputEvent): void => {
     this.value = (event.currentTarget as HTMLInputElement).value;
     this.openFromBar();
-    if (!event.isComposing) this.queueInput();
+    if (!event.isComposing) this.requests.queue();
   };
 
   private runSearch(value: string): void {
-    this.cancelInput();
+    this.requests.cancel();
     this.value = value;
     this.activeIndex = -1;
     this.activeInput?.focus();
@@ -396,7 +391,7 @@ export class KiSearch {
   }
 
   private readonly clear = (): void => {
-    this.cancelInput();
+    this.requests.cancel();
     this.value = '';
     this.activeInput?.focus();
     this.kiClear.emit();
@@ -409,7 +404,7 @@ export class KiSearch {
 
   private readonly handleCancel = (event: Event): void => {
     event.preventDefault();
-    if (this.value) this.clear();
+    if (dismissSearch(this.value) === 'clear') this.clear();
     else this.closeToBar();
   };
 
@@ -520,7 +515,7 @@ export class KiSearch {
           onFocus={this.openFromBar}
           onClick={this.openFromBar}
           onInput={this.handleInput}
-          onCompositionend={this.queueInput}
+          onCompositionend={this.requests.queue}
           ref={(node) => {
             if (modal) this.dialogInput = node;
             else this.barInput = node;
