@@ -32,7 +32,7 @@ it('S5 S6 S7 S10 S13 stacks only the first members in RTL and names the overflow
     'Member 2',
     'Member 3',
   ]);
-  expect(members().map((node) => styles(node).minWidth)).toEqual(
+  expect(members().map((node) => styles(node).width)).toEqual(
     Array(3).fill(avatar.select({})['ki-avatar-sm-size']),
   );
   expect(screen.getByText('+5')).toBeOnTheScreen();
@@ -48,7 +48,7 @@ it('S5 S6 S7 S10 S13 stacks only the first members in RTL and names the overflow
 it('S4 S14 S15 invalid or omitted caps show everyone and invalid size uses medium', async () => {
   const view = await renderThemed(roster({ max: 0, size: 'invalid' as 'md' }, 3), options);
   expect(members()).toHaveLength(3);
-  expect(styles(first(members())).minWidth).toBe(avatar.select({})['ki-avatar-md-size']);
+  expect(styles(first(members())).width).toBe(avatar.select({})['ki-avatar-md-size']);
   expect(screen.queryByText(/^\+/u)).toBeNull();
   await view.rerender(themed(roster({}, 3), options));
   expect(members()).toHaveLength(3);

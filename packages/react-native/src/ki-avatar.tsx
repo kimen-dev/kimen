@@ -36,7 +36,13 @@ function AvatarContent({
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       resizeMode="cover"
-      style={{ width: extent, height: extent, position: 'absolute' }}
+      style={{
+        width: extent,
+        height: extent,
+        position: 'absolute',
+        borderRadius: tokens['ki-avatar-radius'],
+        overflow: 'hidden',
+      }}
     />
   ) : fallbackInitials ? (
     <Text
@@ -44,6 +50,7 @@ function AvatarContent({
       importantForAccessibility="no-hide-descendants"
       allowFontScaling
       style={{
+        position: 'absolute',
         color: ink,
         fontFamily: tokens['ki-avatar-font-family'],
         fontSize: tokens[`ki-avatar-${size}-font-size`],
@@ -83,15 +90,16 @@ export function KiAvatar(props: KiAvatarProps): ReactElement {
       <View
         {...accessibleGraphic(label)}
         style={{
+          flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
-          minWidth: extent,
-          minHeight: extent,
+          width: extent,
+          height: extent,
           borderRadius: tokens['ki-avatar-radius'],
           borderColor: tokens['ki-avatar-border-color'],
           borderWidth: tokens['ki-avatar-border-width'],
           backgroundColor: tokens['ki-avatar-bg'],
-          overflow: 'hidden',
+          overflow: 'visible',
         }}
       >
         <AvatarContent key={src} src={src} initials={initials} size={step} />

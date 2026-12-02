@@ -2,7 +2,7 @@
 // @spec:019-ki-avatar
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { I18nManager, View } from 'react-native';
+import { Dimensions, I18nManager, View } from 'react-native';
 import { KiAvatar } from '@kimen/react-native/ki-avatar';
 import { tokens as avatar } from '@kimen/react-native/theme/onmars/ki-avatar';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
@@ -30,7 +30,7 @@ it('S3 S4 S7 S9 draws a decorative person glyph at the fallback medium size', as
   expect(screen.queryByRole('image')).toBeNull();
   expect(svgHost().props.bbWidth).toBe(avatar.select({})['ki-avatar-md-icon-size']);
   expect(
-    hosts('View').some((node) => styles(node).minWidth === avatar.select({})['ki-avatar-md-size']),
+    hosts('View').some((node) => styles(node).width === avatar.select({})['ki-avatar-md-size']),
   ).toBe(true);
   expect(hosts('View').some((node) => node.props.focusable === true)).toBe(false);
 });
@@ -87,4 +87,42 @@ it('S16 S17 puts presence at the logical edge and exposes its name independently
   expect(screen.queryByRole('image', { name: label })).toBeNull();
   expect(screen.getByRole('image', { name: 'Online' })).toBeOnTheScreen();
   for (const style of overlays()) expect(style).toMatchObject({ bottom: 0, end: 0 });
+});
+
+it('S2 S16 keeps the portrait footprint and presence position when large initials replace it', async () => {
+  jest
+    .spyOn(Dimensions, 'get')
+    .mockReturnValue({ width: 320, height: 640, scale: 2, fontScale: 2 });
+  await renderThemed(
+    <KiAvatar
+      label={label}
+      src={uri}
+      size="xxs"
+      initials="AG"
+      status={<View accessible accessibilityLabel="Online" />}
+    />,
+    { ...options, tokens: { 'ki-status-size': 8 } },
+  );
+  const image = first(hosts('Image'));
+  const painted = () => styles(screen.getByRole('image', { name: label }));
+  const slot = () => styles(first(hosts('View').filter((node) => styles(node).end !== undefined)));
+  const before = slot();
+  const extent = avatar.select({})['ki-avatar-xxs-size'];
+  expect(painted()).toMatchObject({ width: extent, height: extent });
+  expect(styles(image)).toMatchObject({
+    borderRadius: avatar.select({})['ki-avatar-radius'],
+    overflow: 'hidden',
+  });
+  await fireEvent(image, 'error');
+  expect(painted()).toMatchObject({
+    width: extent,
+    height: extent,
+    overflow: 'visible',
+    flexDirection: 'row',
+  });
+  expect(slot()).toEqual(before);
+  const initials = screen.getByText('AG', { includeHiddenElements: true });
+  expect(initials.props.allowFontScaling).toBe(true);
+  expect(initials.props.numberOfLines).toBeUndefined();
+  expect(styles(initials).position).toBe('absolute');
 });
