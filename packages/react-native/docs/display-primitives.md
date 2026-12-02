@@ -37,11 +37,11 @@ import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
 
 <KimenThemeProvider theme={selectNativeTheme} groups={[link]} onNavigate={navigate}>
-  <Text>Read the <KiLink href="/catalog">catalog contract</KiLink>.</Text>
+  <Text>Read the <KiLink inline href="/catalog">catalog contract</KiLink>.</Text>
   <KiLink href="https://example.com" underline="hover" external externalLabel="Opens the browser">
     Source
   </KiLink>
 </KimenThemeProvider>
 ```
 
-Inline links inherit surrounding text metrics. The standalone presentation supplies a 44 dp touch target and a themed focus outline. Relative destinations go to the app router and allowed absolute URLs go to system Linking. An external link displays a marker and can supply a localized accessibility hint. The app owns download and custom-scheme flows.
+Standalone links supply a 44 × 44 dp target and a themed focus outline. Within a React Native Text paragraph, set `inline` to inherit the paragraph metrics and use the text span as the target under the WCAG 2.5.8 inline exception. `underline` controls appearance in either placement. Relative destinations go to the app router and allowed absolute URLs go to system Linking. An external link displays a marker and can supply localized handoff text through `externalLabel`. Standalone links expose it as a hint. Inline links on iOS announce it at activation. The app owns download and custom-scheme flows.

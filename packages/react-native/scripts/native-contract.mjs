@@ -291,14 +291,29 @@ function generateComponent(tag, definition, stencil, entry) {
       'Called once when the app or assistive technology activates the control.',
     ],
     accessibilityHint: ['string', 'Additional accessibility information for the control.'],
+    ...(tag === 'ki-link'
+      ? {
+          inline: [
+            'boolean',
+            'Set this when the link is part of a React Native Text paragraph.',
+            'false',
+          ],
+        }
+      : {}),
   };
   const hostMembersUsed = Object.keys(entry.hostMembers ?? {});
   for (const field of hostMembersUsed) {
     if (!Object.hasOwn(hostMembers, field) || !entry.hostMembers[field].trim()) {
       throw new Error(`${tag}: unreviewed host prop ${field}`);
     }
-    const [type, description] = hostMembers[field];
-    add(field, type, false, [description, '', entry.hostMembers[field]]);
+    const [type, description, initial] = hostMembers[field];
+    add(field, type, false, [
+      description,
+      '',
+      entry.hostMembers[field],
+      ...(initial === undefined ? [] : ['', `@defaultValue ${initial}`]),
+    ]);
+    if (initial !== undefined) defaults.set(field, initial);
   }
   const result = [...fields.values()].join('\n');
   const imports = result.includes(': ReactNode;')

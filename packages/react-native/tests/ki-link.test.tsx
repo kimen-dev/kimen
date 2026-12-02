@@ -20,7 +20,11 @@ it('S1 S4 S6 exposes inline inherited text as a link and routes a fragment throu
   const onNavigate = jest.fn();
   await renderThemed(
     <Text style={{ fontSize: 24, fontWeight: '700' }}>
-      Read <KiLink href="#catalog">{label}</KiLink> first.
+      Read{' '}
+      <KiLink inline href="#catalog">
+        {label}
+      </KiLink>{' '}
+      first.
     </Text>,
     { ...options, onNavigate },
   );
@@ -100,8 +104,10 @@ it('S5 S11 shows the trailing glyph before the external marker and takes the app
 it('S8 changes primary and neutral ink with the selected theme', async () => {
   const links = (
     <Text>
-      <KiLink href="/a">Primary</KiLink>
-      <KiLink href="/b" variant="neutral">
+      <KiLink inline href="/a">
+        Primary
+      </KiLink>
+      <KiLink inline href="/b" variant="neutral">
         Neutral
       </KiLink>
     </Text>

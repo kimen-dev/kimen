@@ -28,3 +28,10 @@ Feature: Native display primitives
     When the system enables reduced motion
     Then the placeholder becomes static
     And it keeps its reserved dimensions
+
+  # S5
+  Scenario: Placement determines a native link's touch target
+    Given a link to the catalog is available on screen
+    When the app places the link inline in a paragraph
+    Then the text span is the touch target
+    And the standalone presentation has a target of at least 44 by 44 dp

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 /**
  * A native navigation link with Kimen ink and underline.
  *
- * When to use: Navigate to a page, section or resource. Keep the default underline in running text and use the app router for relative destinations.
+ * When to use: Navigate to a page, section or resource. Set inline inside running text and use the app router for relative destinations.
  *
  * When NOT to use: Perform an action on the current screen. Use KiButton for an action.
  */
@@ -16,7 +16,7 @@ export interface KiLinkProps {
    */
   external?: boolean;
   /**
-   * Optional app-supplied accessible hint for an external destination. The legacy new-tab default is not spoken on native.
+   * Optional app-supplied handoff text for an external destination. Standalone links expose a hint. Inline links on iOS announce it on activation. The legacy new-tab default is not spoken on native.
    *
    * @defaultValue '(opens in a new tab)'
    */
@@ -26,7 +26,7 @@ export interface KiLinkProps {
    */
   href?: string | undefined;
   /**
-   * Use always for inline text and hover for a standalone link with a native touch target. Both presentations preserve a visible underline on touch.
+   * Control the visible underline in either placement. Touch keeps the underline visible.
    *
    * @defaultValue 'always'
    */
@@ -38,7 +38,7 @@ export interface KiLinkProps {
    */
   variant?: "neutral" | "primary";
   /**
-   * Descriptive text or native Text content. Supply the destination with href.
+   * Descriptive text or styled React Native Text fragments. The link owns activation. Supply the destination with href.
    */
   children?: ReactNode;
   /**
@@ -49,6 +49,14 @@ export interface KiLinkProps {
    * Called once on native press or accessibility activation of a link with a destination.
    */
   onClick?: () => void;
+  /**
+   * Set this when the link is part of a React Native Text paragraph.
+   *
+   * React Native has no stable public text ancestry API across the supported minors. Explicit inline placement preserves the text span under the approved WCAG 2.5.8 exception. Standalone placement provides a 44 by 44 dp target.
+   *
+   * @defaultValue false
+   */
+  inline?: boolean;
 }
 
 const KiLinkDefaults = {
@@ -56,6 +64,7 @@ const KiLinkDefaults = {
   externalLabel: "(opens in a new tab)",
   underline: "always",
   variant: "primary",
+  inline: false,
 } as const satisfies Partial<KiLinkProps>;
 
 export function resolveKiLinkProps(props: KiLinkProps): KiLinkProps & Required<Pick<KiLinkProps, keyof typeof KiLinkDefaults>> {
@@ -65,5 +74,6 @@ export function resolveKiLinkProps(props: KiLinkProps): KiLinkProps & Required<P
     externalLabel: props.externalLabel === undefined ? KiLinkDefaults.externalLabel : props.externalLabel,
     underline: props.underline === undefined ? KiLinkDefaults.underline : props.underline,
     variant: props.variant === undefined ? KiLinkDefaults.variant : props.variant,
+    inline: props.inline === undefined ? KiLinkDefaults.inline : props.inline,
   };
 }

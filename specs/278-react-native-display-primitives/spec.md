@@ -37,13 +37,20 @@ Feature: Native display primitives
     When the system enables reduced motion
     Then the placeholder becomes static
     And it keeps its reserved dimensions
+
+  # S5
+  Scenario: Placement determines a native link's touch target
+    Given a link to the catalog is available on screen
+    When the app places the link inline in a paragraph
+    Then the text span is the touch target
+    And the standalone presentation has a target of at least 44 by 44 dp
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1 | |
+| Core behavior | S1, S5 | |
 | Keyboard path | | Link focus and activation reuse web S3 through the matrix. |
 | Assistive-tech outcome | S2, S3 | |
 | Form participation | | Display primitives have no form participation. |
@@ -219,11 +226,11 @@ Rows refer to the web feature linked in each component's native manifest entry. 
 | S2 | Not applicable | Download, browsing-context and relationship settings belong to a browser. |
 | S3 | Adapted | Native focus shows the theme outline and activates through the press path; hardware traversal is device-only. |
 | S4 | Adapted | The native link role exposes the content's name. |
-| S5 | Adapted | External links render the registered marker and use the app's optional announcement for the system handoff. |
-| S6 | Adapted | The default inline underline and text inheritance use native Text. |
-| S7 | Adapted | A hover-capable pointer underlines the standalone Pressable. |
+| S5 | Adapted | External links render the marker. Standalone links expose the optional hint. Inline links on iOS announce the supplied handoff text at activation. |
+| S6 | Adapted | Explicit inline placement uses native Text and inherits paragraph metrics. Styled Android fragments own the same activation as the enclosing link. |
+| S7 | Adapted | The hover appearance underlines either placement with a hover-capable pointer. |
 | S8 | Applies | Primary and neutral inks follow the theme. |
-| S9 | Adapted | Standalone links stay underlined and preserve a 44 dp touch target. |
+| S9 | Adapted | Standalone links default to a 44 × 44 dp minimum with either underline value. Explicit inline links use the text span under the WCAG 2.5.8 inline exception. |
 | S10 | Adapted | The shared URL scheme policy gates platform navigation; the guarded renderer stays with the GenUI lot. |
 | S11 | Adapted | The native glyph slot follows the text before the external marker. |
 | S12 | Adapted | The standalone hover state uses themed ink and weight. |

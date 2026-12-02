@@ -198,7 +198,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiLinkProps {\n    external?: boolean;\n    externalLabel?: string;\n    href?: string | undefined;\n    underline?: \"always\" | \"hover\";\n    variant?: \"neutral\" | \"primary\";\n    children?: ReactNode;\n    end?: ReactNode;\n    onClick?: () => void;\n}"
+          "signature": "interface KiLinkProps {\n    external?: boolean;\n    externalLabel?: string;\n    href?: string | undefined;\n    underline?: \"always\" | \"hover\";\n    variant?: \"neutral\" | \"primary\";\n    children?: ReactNode;\n    end?: ReactNode;\n    onClick?: () => void;\n    inline?: boolean;\n}"
         }
       },
       "target": "./dist/ki-link.js"

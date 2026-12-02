@@ -1,9 +1,9 @@
 import externalLinkGlyph from '#kimen-glyph/external-link';
 
-import { useState } from 'react';
-import type { ReactElement } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import type { TextStyle } from 'react-native';
+import { Children, Fragment, cloneElement, isValidElement, useState } from 'react';
+import type { ReactElement, ReactNode } from 'react';
+import { AccessibilityInfo, Platform, Pressable, Text, View } from 'react-native';
+import type { TextProps, TextStyle } from 'react-native';
 
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiLinkProps } from './generated/ki-link.js';
@@ -16,16 +16,30 @@ export type { KiLinkProps } from './generated/ki-link.js';
 
 const defaultExternalLabel = resolveKiLinkProps({}).externalLabel;
 
+// Android Fabric dispatches a span click to the Text that owns its fragment.
+function bindInlineFragments(children: ReactNode, activate: () => void): ReactNode {
+  return Children.map(children, (child) => {
+    if (!isValidElement<TextProps>(child)) return child;
+    if (child.type === Fragment) {
+      return cloneElement(child, { children: bindInlineFragments(child.props.children, activate) });
+    }
+    if (child.type !== Text) return child;
+    return cloneElement(child, {
+      children: bindInlineFragments(child.props.children, activate),
+      onPress: activate,
+    });
+  });
+}
+
 /** Navigates an inline or standalone link through native Linking or the app router. */
 export function KiLink(props: KiLinkProps): ReactElement {
-  const { children, end, external, externalLabel, href, onClick, underline, variant } =
+  const { children, end, external, externalLabel, href, inline, onClick, underline, variant } =
     resolveKiLinkProps(props);
   const { route } = useThemeContext();
   const { boldText, direction, tokens, fontScale } = useComponentTheme('ki-link');
   const [hovered, setHovered] = useState(false);
   const [hasHover, setHasHover] = useState(false);
   const [focused, setFocused] = useState(false);
-  const standalone = underline === 'hover';
   const active = href !== undefined;
   const neutral = variant === 'neutral';
   const rest = tokens[neutral ? 'ki-link-neutral-fg' : 'ki-link-fg'];
@@ -41,8 +55,25 @@ export function KiLink(props: KiLinkProps): ReactElement {
 
   function activate(): void {
     if (href === undefined) return;
+    if (inline && hint && Platform.OS === 'ios') {
+      AccessibilityInfo.announceForAccessibilityWithOptions(hint, { queue: true });
+    }
     navigateNative(href, route);
     onClick?.();
+  }
+
+  function enterHover(): void {
+    setHasHover(true);
+    setHovered(true);
+  }
+
+  function leaveHover(): void {
+    setHovered(false);
+  }
+
+  function resetHover(): void {
+    setHasHover(false);
+    setHovered(false);
   }
 
   const textStyle: TextStyle = {
@@ -53,7 +84,8 @@ export function KiLink(props: KiLinkProps): ReactElement {
       : typeof nominalWeight === 'number'
         ? nominalWeight
         : undefined,
-    textDecorationLine: !standalone || !hasHover || hovered || focused ? 'underline' : 'none',
+    textDecorationLine:
+      underline !== 'hover' || !hasHover || hovered || focused ? 'underline' : 'none',
   };
   const trailing = (end != null || external) && (
     <View
@@ -82,17 +114,23 @@ export function KiLink(props: KiLinkProps): ReactElement {
     </View>
   );
 
-  if (!standalone || !active) {
+  if (inline || !active) {
     return (
       <Text
         accessible={active || undefined}
         accessibilityRole={active ? 'link' : undefined}
-        accessibilityHint={hint}
         onPress={active ? activate : undefined}
+        onPressIn={active ? resetHover : undefined}
+        onPointerEnter={(event) => {
+          if (event.nativeEvent.pointerType !== 'touch') enterHover();
+        }}
+        onPointerLeave={leaveHover}
         allowFontScaling
         style={textStyle}
       >
-        {children}
+        {active && inline && Platform.OS === 'android'
+          ? bindInlineFragments(children, activate)
+          : children}
         {trailing}
       </Text>
     );
@@ -106,13 +144,8 @@ export function KiLink(props: KiLinkProps): ReactElement {
       focusable
       onPress={activate}
       onAccessibilityTap={activate}
-      onHoverIn={() => {
-        setHasHover(true);
-        setHovered(true);
-      }}
-      onHoverOut={() => {
-        setHovered(false);
-      }}
+      onHoverIn={enterHover}
+      onHoverOut={leaveHover}
       onFocus={() => {
         setFocused(true);
       }}
@@ -120,10 +153,7 @@ export function KiLink(props: KiLinkProps): ReactElement {
         setFocused(false);
       }}
       onPointerDown={(event) => {
-        if (event.nativeEvent.pointerType === 'touch') {
-          setHasHover(false);
-          setHovered(false);
-        }
+        if (event.nativeEvent.pointerType === 'touch') resetHover();
       }}
       style={{
         direction,

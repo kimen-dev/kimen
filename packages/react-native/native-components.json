@@ -1214,6 +1214,9 @@
         "spec": "070-ki-link"
       }
     ],
+    "hostMembers": {
+      "inline": "React Native has no stable public text ancestry API across the supported minors. Explicit inline placement preserves the text span under the approved WCAG 2.5.8 exception. Standalone placement provides a 44 by 44 dp target."
+    },
     "standardEvents": {
       "click": {
         "type": "void",
@@ -1227,7 +1230,7 @@
         "reason": "Describe the native link without HTML authoring instructions."
       },
       "whenToUse": {
-        "text": "Navigate to a page, section or resource. Keep the default underline in running text and use the app router for relative destinations.",
+        "text": "Navigate to a page, section or resource. Set inline inside running text and use the app router for relative destinations.",
         "reason": "Describe system Linking and host routing."
       },
       "whenNotToUse": {
@@ -1245,15 +1248,15 @@
         "reason": "Native navigation has no new browser tab."
       },
       "prop:externalLabel": {
-        "text": "Optional app-supplied accessible hint for an external destination. The legacy new-tab default is not spoken on native.",
+        "text": "Optional app-supplied handoff text for an external destination. Standalone links expose a hint. Inline links on iOS announce it on activation. The legacy new-tab default is not spoken on native.",
         "reason": "Describe the platform handoff without announcing a new browser tab."
       },
       "prop:underline": {
-        "text": "Use always for inline text and hover for a standalone link with a native touch target. Both presentations preserve a visible underline on touch.",
-        "reason": "Expose the inline and standalone native treatments."
+        "text": "Control the visible underline in either placement. Touch keeps the underline visible.",
+        "reason": "Present underline independently from the native touch target."
       },
       "slot:(default)": {
-        "text": "Descriptive text or native Text content. Supply the destination with href.",
+        "text": "Descriptive text or styled React Native Text fragments. The link owns activation. Supply the destination with href.",
         "reason": "Native views have no authored HTML anchor mode."
       },
       "slot:end": {
