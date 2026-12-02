@@ -1,0 +1,78 @@
+import { isValidElement, use } from 'react';
+import type { ReactElement } from 'react';
+import { Text, View } from 'react-native';
+
+import { accessibleGraphic } from './accessible-graphic.js';
+import { DescriptionFlowContext } from './description-flow.js';
+import { feedbackText } from './feedback-announcement.js';
+import { resolveKiDescriptionProps } from './generated/ki-description.js';
+import type { KiDescriptionProps } from './generated/ki-description.js';
+import { OverlayContent } from './overlay-content.js';
+import { overlayTextRuns } from './overlay-text.js';
+import { useComponentTheme } from './theme-context.js';
+
+export type { KiDescriptionProps } from './generated/ki-description.js';
+
+/** Displays a record term and value, keeping any authored value controls independently available. */
+export function KiDescription(props: KiDescriptionProps): ReactElement {
+  const { children, name } = resolveKiDescriptionProps(props);
+  const { tokens, direction, boldText } = useComponentTheme('ki-description-list');
+  const { stacked, columns, compact, separator, basis } = use(DescriptionFlowContext);
+  const plain = overlayTextRuns(children).every(
+    (entry) =>
+      typeof entry === 'string' ||
+      (isValidElement(entry.node) &&
+        entry.node.type === Text &&
+        !Object.hasOwn(entry.node.props as object, 'onPress')),
+  );
+  const summary = plain
+    ? [name.trim(), feedbackText(children)].filter(Boolean).join(': ')
+    : undefined;
+  const typography = {
+    fontFamily: tokens['ki-typography-family-body'],
+    fontSize: tokens['ki-typography-size-body'],
+    fontWeight: boldText ? tokens['ki-typography-weight-body-bold'] : undefined,
+  };
+  const padding = compact
+    ? tokens['ki-description-list-row-compact-padding']
+    : tokens['ki-description-list-row-padding'];
+
+  return (
+    <View
+      {...(summary ? { ...accessibleGraphic(summary), accessibilityRole: 'text' as const } : {})}
+      style={{
+        direction,
+        flexDirection: stacked ? 'column' : 'row',
+        alignItems: stacked ? 'stretch' : 'baseline',
+        flexBasis: basis,
+        flexGrow: columns ? 1 : undefined,
+        gap: stacked ? tokens['ki-layout-spacing-xxs'] : tokens['ki-description-list-row-gap'],
+        paddingBlock: columns ? undefined : padding,
+        borderTopWidth: separator ? tokens['ki-outline-hairline-width'] : undefined,
+        borderColor: separator ? tokens['ki-outline-strong'] : undefined,
+      }}
+    >
+      <Text
+        accessibilityElementsHidden={Boolean(summary)}
+        importantForAccessibility={summary ? 'no-hide-descendants' : 'auto'}
+        allowFontScaling
+        style={{
+          ...typography,
+          color: tokens['ki-description-list-term-fg'],
+          flex: stacked ? undefined : 1,
+        }}
+      >
+        {name}
+      </Text>
+      <View
+        accessibilityElementsHidden={Boolean(summary)}
+        importantForAccessibility={summary ? 'no-hide-descendants' : 'auto'}
+        style={{ flex: stacked ? undefined : 3 }}
+      >
+        <OverlayContent style={{ ...typography, color: tokens['ki-description-list-value-fg'] }}>
+          {children}
+        </OverlayContent>
+      </View>
+    </View>
+  );
+}

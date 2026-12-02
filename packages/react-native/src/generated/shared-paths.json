@@ -121,6 +121,12 @@
       "@kimen/react-native/theme/onmars/ki-counter": [
         "./tokens/onmars/ki-counter.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-description": [
+        "./tokens/onmars/ki-description.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-description-list": [
+        "./tokens/onmars/ki-description-list.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-dialog": [
         "./tokens/onmars/ki-dialog.ts"
       ],
@@ -228,6 +234,12 @@
       ],
       "@kimen/react-native/theme/material3/ki-counter": [
         "./tokens/material3/ki-counter.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-description": [
+        "./tokens/material3/ki-description.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-description-list": [
+        "./tokens/material3/ki-description-list.ts"
       ],
       "@kimen/react-native/theme/material3/ki-dialog": [
         "./tokens/material3/ki-dialog.ts"

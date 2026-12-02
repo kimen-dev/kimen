@@ -139,7 +139,7 @@ Visual parts derive from the counterpart of the same name. The empty-state tile 
 | S3 | Adapted | Named records and term/value grouping use native accessibility. |
 | S4 | Applies | Theme overrides repaint the term text. |
 | S5 | Applies | Columns stack the term above its value. |
-| S6 | Adapted | Development warns about children that cannot supply a native row. |
+| S6 | Not applicable | Rejection and rollback belong to the guarded catalog renderer. |
 
 ### ki-empty-state
 

@@ -51,6 +51,14 @@
       "types": "./dist/types/react-native/src/ki-counter.d.ts",
       "import": "./dist/ki-counter.js"
     },
+    "./ki-description": {
+      "types": "./dist/types/react-native/src/ki-description.d.ts",
+      "import": "./dist/ki-description.js"
+    },
+    "./ki-description-list": {
+      "types": "./dist/types/react-native/src/ki-description-list.d.ts",
+      "import": "./dist/ki-description-list.js"
+    },
     "./ki-dialog": {
       "types": "./dist/types/react-native/src/ki-dialog.d.ts",
       "import": "./dist/ki-dialog.js"
@@ -203,6 +211,14 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-counter.d.ts",
       "import": "./dist/theme/onmars/ki-counter.js"
     },
+    "./theme/onmars/ki-description": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-description.d.ts",
+      "import": "./dist/theme/onmars/ki-description.js"
+    },
+    "./theme/onmars/ki-description-list": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-description-list.d.ts",
+      "import": "./dist/theme/onmars/ki-description-list.js"
+    },
     "./theme/onmars/ki-dialog": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-dialog.d.ts",
       "import": "./dist/theme/onmars/ki-dialog.js"
@@ -346,6 +362,14 @@
     "./theme/material3/ki-counter": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-counter.d.ts",
       "import": "./dist/theme/material3/ki-counter.js"
+    },
+    "./theme/material3/ki-description": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-description.d.ts",
+      "import": "./dist/theme/material3/ki-description.js"
+    },
+    "./theme/material3/ki-description-list": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-description-list.d.ts",
+      "import": "./dist/theme/material3/ki-description-list.js"
     },
     "./theme/material3/ki-dialog": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-dialog.d.ts",

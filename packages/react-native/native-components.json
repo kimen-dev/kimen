@@ -1029,6 +1029,57 @@
       }
     ]
   },
+  "ki-description": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["css:--ki-description-value-gap"],
+        "reason": "Native views consume generated theme values through the provider."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "279-react-native-display-content",
+        "heading": "ki-description",
+        "spec": "189-ki-description-list"
+      }
+    ]
+  },
+  "ki-description-list": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:list", "part:row", "part:term", "part:value"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-description-list-column-width",
+          "css:--ki-description-list-row-compact-padding",
+          "css:--ki-description-list-row-divider-color",
+          "css:--ki-description-list-row-gap",
+          "css:--ki-description-list-row-padding",
+          "css:--ki-description-list-term-fg",
+          "css:--ki-description-list-value-fg",
+          "css:--ki-divider-thickness",
+          "css:--ki-layout-spacing-3xl",
+          "css:--ki-layout-spacing-xxs",
+          "css:--ki-list-item-primary-font-size",
+          "css:--ki-list-item-primary-font-weight",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-1"
+        ],
+        "reason": "Native views consume generated theme values through the provider."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "279-react-native-display-content",
+        "heading": "ki-description-list",
+        "spec": "189-ki-description-list"
+      }
+    ]
+  },
   "ki-dialog": {
     "status": "landed",
     "exclusions": [
