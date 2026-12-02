@@ -26,7 +26,7 @@ Feature: Page landmarks belong to the page
     Given a page with a banner, main region and content information
     When the page renders Kimen component surfaces
     Then the page exposes its own banner, main region and content information
-    And component templates create no additional landmarks of those kinds or complementary regions
+    And only explicit page-layout components supply document landmarks
 
   # S2
   Scenario: Component navigation exposes its purpose

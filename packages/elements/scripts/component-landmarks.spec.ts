@@ -5,6 +5,113 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { expect, it } from 'vitest';
 
+const bannedTags = new Set(['header', 'footer', 'main', 'aside']);
+const bannedRoles = new Set(['banner', 'contentinfo', 'main', 'complementary']);
+const shellPath = 'packages/elements/src/components/ki-app-shell/ki-app-shell.tsx';
+const pageHeaderPath = 'packages/elements/src/components/ki-page-header/ki-page-header.tsx';
+
+function documentLandmarks(path: string, source: string): string[] {
+  const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true);
+  const options = { noResolve: true, noLib: true, types: [] };
+  const host = {
+    ...ts.createCompilerHost(options),
+    getSourceFile: (name: string) => (name === path ? file : undefined),
+  };
+  const checker = ts.createProgram([path], options, host).getTypeChecker();
+  const violations: string[] = [];
+
+  const variants = (node: ts.Node | undefined, seen = new Set<ts.Node>()): ts.Node[] => {
+    if (!node || seen.has(node)) return [];
+    seen.add(node);
+    if (
+      ts.isJsxExpression(node) ||
+      ts.isParenthesizedExpression(node) ||
+      ts.isAsExpression(node) ||
+      ts.isSatisfiesExpression(node) ||
+      ts.isTypeAssertionExpression(node)
+    ) {
+      return variants(node.expression, seen);
+    }
+    if (ts.isConditionalExpression(node)) {
+      return [...variants(node.whenTrue, seen), ...variants(node.whenFalse, seen)];
+    }
+    if (!ts.isIdentifier(node)) return [node];
+    const declaration = checker.getSymbolAtLocation(node)?.valueDeclaration;
+    if (
+      declaration &&
+      ts.isVariableDeclaration(declaration) &&
+      (declaration.parent.flags & ts.NodeFlags.Const) !== 0
+    )
+      return variants(declaration.initializer, seen);
+    return [node];
+  };
+
+  const words = (node: ts.Node | undefined) =>
+    variants(node).flatMap((value) =>
+      ts.isStringLiteralLike(value) || ts.isIdentifier(value) ? [value.text] : [],
+    );
+
+  const roles = (node: ts.Node | undefined): string[] =>
+    variants(node).flatMap((choice) =>
+      ts.isObjectLiteralExpression(choice)
+        ? choice.properties.flatMap((property) => {
+            if (ts.isSpreadAssignment(property)) return roles(property.expression);
+            if (!ts.isPropertyAssignment(property)) return [];
+            const name = property.name;
+            return (ts.isIdentifier(name) || ts.isStringLiteralLike(name)) && name.text === 'role'
+              ? words(property.initializer)
+              : [];
+          })
+        : [],
+    );
+
+  const report = (node: ts.Node, finding: string): void => {
+    const { line } = file.getLineAndCharacterOfPosition(node.getStart(file));
+    violations.push(`${path}:${String(line + 1)} ${finding}`);
+  };
+
+  const inspect = (node: ts.Node): void => {
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const attributes = node.attributes.properties;
+      const attr = (name: string) =>
+        attributes.find(
+          (item): item is ts.JsxAttribute =>
+            ts.isJsxAttribute(item) && item.name.getText(file) === name,
+        );
+      const part = words(attr('part')?.initializer);
+      const shell = path === shellPath;
+      for (const tag of words(node.tagName)) {
+        const suppliedByShell =
+          shell &&
+          ((tag === 'header' && words(attr('class')?.initializer).includes('header-content')) ||
+            (tag === 'aside' && part.includes('aside')));
+        const pageHeader = path === pageHeaderPath && part.includes('header') && tag === 'header';
+        if (bannedTags.has(tag) && !suppliedByShell && !pageHeader) report(node, `<${tag}>`);
+      }
+      const explicitRoles = [
+        ...words(attr('role')?.initializer),
+        ...attributes.flatMap((item) =>
+          ts.isJsxSpreadAttribute(item) ? roles(item.expression) : [],
+        ),
+      ];
+      for (const role of explicitRoles.flatMap((token) => token.split(/\s+/u))) {
+        if (bannedRoles.has(role) && !(shell && role === 'main' && part.includes('main'))) {
+          report(node, `role="${role}"`);
+        }
+      }
+    } else if (ts.isCallExpression(node) && node.expression.getText(file) === 'h') {
+      const [tagExpression, props] = node.arguments;
+      for (const tag of words(tagExpression)) if (bannedTags.has(tag)) report(node, `<${tag}>`);
+      for (const role of roles(props).flatMap((token) => token.split(/\s+/u))) {
+        if (bannedRoles.has(role)) report(node, `role="${role}"`);
+      }
+    }
+    ts.forEachChild(node, inspect);
+  };
+  inspect(file);
+  return violations;
+}
+
 it('S1: component templates leave document landmarks to the page', () => {
   const root = fileURLToPath(new URL('../../../', import.meta.url));
   const sources = globSync('packages/{elements,animation}/src/**/*.tsx', {
@@ -13,31 +120,32 @@ it('S1: component templates leave document landmarks to the page', () => {
   });
   expect(sources.length).toBeGreaterThan(0);
 
-  const landmarks = new Set(['header', 'footer', 'main', 'aside']);
-  const violations: string[] = [];
-  for (const path of sources.sort()) {
-    const file = ts.createSourceFile(
-      path,
-      readFileSync(join(root, path), 'utf8'),
-      ts.ScriptTarget.Latest,
-      true,
-    );
-    const inspect = (node: ts.Node): void => {
-      let tag: string | undefined;
-      if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
-        tag = node.tagName.getText(file);
-      } else if (ts.isCallExpression(node) && node.expression.getText(file) === 'h') {
-        const [name] = node.arguments;
-        if (name && ts.isStringLiteralLike(name)) tag = name.text;
-      }
-      if (tag && landmarks.has(tag)) {
-        const { line } = file.getLineAndCharacterOfPosition(node.getStart(file));
-        violations.push(`${path}:${String(line + 1)} <${tag}>`);
-      }
-      ts.forEachChild(node, inspect);
-    };
-    inspect(file);
-  }
-
+  const violations = sources
+    .sort()
+    .flatMap((path) => documentLandmarks(path, readFileSync(join(root, path), 'utf8')));
   expect(violations).toEqual([]);
+});
+
+it('S1: rejects aliased tags and explicit document landmark roles', () => {
+  const source = `
+    const Header = 'header' as const;
+    const Footer = visible ? 'footer' : 'div';
+    const Other = Header;
+    <Header />;
+    <div role="unknown banner" />;
+    <Footer />;
+    <div role={visible ? 'complementary' : undefined} />;
+    h(Other, { role: 'main' });
+    <div {...(visible ? { role: 'contentinfo' } : {})} />;
+    <nav aria-label="Primary" />;
+  `;
+  expect(documentLandmarks('fixture.tsx', source)).toEqual([
+    'fixture.tsx:5 <header>',
+    'fixture.tsx:6 role="banner"',
+    'fixture.tsx:7 <footer>',
+    'fixture.tsx:8 role="complementary"',
+    'fixture.tsx:9 <header>',
+    'fixture.tsx:9 role="main"',
+    'fixture.tsx:10 role="contentinfo"',
+  ]);
 });
