@@ -178,6 +178,39 @@ it('S4 preserves the output of a one-shot iterator across disclosure activation'
   expect(screen.getByText('one pass')).toBeOnTheScreen();
 });
 
+it('S4 keeps authored payloads separate when they share an iterator cursor', async () => {
+  let nextPayload: string | undefined;
+  const cursor: Iterator<string> = {
+    next() {
+      const payload = nextPayload;
+      nextPayload = undefined;
+      return payload === undefined
+        ? { done: true, value: undefined }
+        : { done: false, value: payload };
+    },
+  };
+  function output(label: string): Iterable<string> {
+    return {
+      [Symbol.iterator]() {
+        nextPayload = label;
+        return cursor;
+      },
+    };
+  }
+
+  await renderThemed(
+    <>
+      <KiToolCall name="alpha" open output={output('Payload Alpha')} />
+      <KiToolCall name="beta" open output={output('Payload Beta')} />
+    </>,
+    options,
+  );
+  expect(screen.getAllByText(/^Payload /).map(({ props }) => props.children)).toEqual([
+    'Payload Alpha',
+    'Payload Beta',
+  ]);
+});
+
 it.each([false, true])(
   'S4 preserves iterator output after initial suspension (nested: %s)',
   async (nested) => {

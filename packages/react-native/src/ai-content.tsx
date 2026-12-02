@@ -17,20 +17,19 @@ export function plainText(children: ReactNode): string {
     .join('');
 }
 
-// Suspended mounts can discard useMemo before a one-shot iterator is rendered again.
-const iteratorContent = new WeakMap<Iterator<ReactNode>, ReactNode[]>();
+// Cache the authored iterable so a retry never requests another cursor.
+const iterableContent = new WeakMap<Iterable<ReactNode>, ReactNode[]>();
 
 function replayIterables(children: ReactNode): ReactNode {
   if (Array.isArray(children)) return children.map(replayIterables);
   if (typeof children !== 'object' || children === null || !(Symbol.iterator in children))
     return children;
 
-  const iterator = children[Symbol.iterator]();
-  const cached = iteratorContent.get(iterator);
+  const cached = iterableContent.get(children);
   if (cached) return cached;
 
-  const items = Array.from({ [Symbol.iterator]: () => iterator }, replayIterables);
-  iteratorContent.set(iterator, items);
+  const items = Array.from(children, replayIterables);
+  iterableContent.set(children, items);
   return items;
 }
 
