@@ -33,7 +33,8 @@
     },
     "packages/react-native": {
       "entry": ["src/ki-*.tsx", "scripts/**/*.mjs", "tests/**/*.test.{ts,tsx}", "*.config.cjs"],
-      "project": ["**/*.{ts,tsx,mjs,cjs}", "!**/*.d.ts"]
+      "project": ["**/*.{ts,tsx,mjs,cjs}", "!**/*.d.ts"],
+      "ignoreDependencies": ["@babel/runtime"]
     },
     "packages/adapter-mcp-apps": {
       "entry": [
