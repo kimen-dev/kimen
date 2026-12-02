@@ -440,7 +440,7 @@ it('S22: the inline tool identifier uses a tighter gap than the five sections', 
     expect(getComputedStyle(surface).rowGap).toBe('12px');
     // Beneath the question, 4px below it and start-aligned, at caption size.
     const question = header.querySelector('h3')?.getBoundingClientRect();
-    const identifier = action.closest('header > *')?.getBoundingClientRect();
+    const identifier = action.closest('.confirmation-heading > *')?.getBoundingClientRect();
     if (!question || !identifier) throw new Error('Expected the question and its identifier');
     expect(identifier.top - question.bottom).toBeCloseTo(4);
     expect(identifier.left).toBeCloseTo(question.left);
