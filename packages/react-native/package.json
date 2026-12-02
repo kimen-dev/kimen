@@ -26,6 +26,10 @@
       "types": "./dist/types/react-native/src/ki-button.d.ts",
       "import": "./dist/ki-button.js"
     },
+    "./ki-checkpoint": {
+      "types": "./dist/types/react-native/src/ki-checkpoint.d.ts",
+      "import": "./dist/ki-checkpoint.js"
+    },
     "./ki-code-block": {
       "types": "./dist/types/react-native/src/ki-code-block.d.ts",
       "import": "./dist/ki-code-block.js"
@@ -98,6 +102,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-button.d.ts",
       "import": "./dist/theme/onmars/ki-button.js"
     },
+    "./theme/onmars/ki-checkpoint": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-checkpoint.d.ts",
+      "import": "./dist/theme/onmars/ki-checkpoint.js"
+    },
     "./theme/onmars/ki-code-block": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-code-block.d.ts",
       "import": "./dist/theme/onmars/ki-code-block.js"
@@ -161,6 +169,10 @@
     "./theme/material3/ki-button": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-button.d.ts",
       "import": "./dist/theme/material3/ki-button.js"
+    },
+    "./theme/material3/ki-checkpoint": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-checkpoint.d.ts",
+      "import": "./dist/theme/material3/ki-checkpoint.js"
     },
     "./theme/material3/ki-code-block": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-code-block.d.ts",

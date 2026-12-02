@@ -23,3 +23,42 @@ export function SaveAction({ label, onSave }: { label: string; onSave: () => voi
 For Material 3, import the selector and groups from `theme/material3`. Install the matching `ki-icon` group when rendering a `KiIcon`. Register each glyph with a side-effect import such as `@kimen/react-native/icons/x`. The app owns native font registration and handles relative links through the provider's `onNavigate` callback.
 
 The package is private during pilot device review. [Foundation spec](../../specs/277-react-native-foundation/spec.md) · [Component recipe](../../specs/277-react-native-foundation/plan.md#recipe-for-native-components)
+
+## AI leaf views
+
+Import each view and its token group by tag. Supply the groups for any views
+composed together. The same groups carry each brand's light, dark and preference
+variants.
+
+| View | Use |
+| --- | --- |
+| `KiCopyButton` | Pass the exact current `value` and an application-owned `writeClipboard` callback. The button keeps its accessible name while it announces the result. Add the button, icon and spinner token groups. |
+| `KiCodeBlock` | Pass source as text children. Long lines scroll horizontally unless `wrap` is set. Use `lineNumbers` and `highlight` to point to a line. To enable writing, pass `writeClipboard` and the copy button's token groups. |
+| `KiContextMeter` | Pass `used`, `max` and optional `segments`. The breakdown opens inline, and an opt-in compaction action reports `onKiCompact`. Add button and spinner groups if compactable. |
+| `KiReasoning` | Supply progress content as children. The summary announces status changes while collapsed. Add the icon group. |
+| `KiToolCall` | Supply `input`, `output` and `error` as named content props. Set `open` for an explicit expansion choice and use the retry and status callbacks for host actions. Add icon and spinner groups and the button group for Retry. |
+| `KiPlan` and `KiPlanStep` | Pass structured `steps` or author direct step children for custom labels. The plan reports progress and changes to active steps. Steps with `detail` expand on activation. Add the icon group for detail and the button and spinner groups for proposal actions. |
+| `KiSources` and `KiSource` | Pass direct sources in reading order. Give links a `sourceTitle` and `href`, or supply a local `snippet`. Use both source groups for cards and add the icon group for the disclosure. Relative references go to the provider's router. |
+| `KiSuggestions` and `KiSuggestion` | Pass a group `label` and title text children. Handle `onKiSelect` or supply an application-owned `composer`. In fill mode the composer receives the title and focus. Return `false` from `onKiSelect` to keep control of both. |
+| `KiCheckpoint` | Pass the checkpoint label and time. Set `restorable` with `checkpointId` to offer inline confirmation. Handle `onKiRestore` to perform the restore. Add the icon group and button and spinner groups for the action. |
+
+```tsx
+import { KiCopyButton } from '@kimen/react-native/ki-copy-button';
+import type { KiCopyButtonProps } from '@kimen/react-native/ki-copy-button';
+
+export function CopyInvite({
+  invite,
+  writeClipboard,
+}: {
+  invite: string;
+  writeClipboard: NonNullable<KiCopyButtonProps['writeClipboard']>;
+}) {
+  return <KiCopyButton value={invite} label="Copy invite" writeClipboard={writeClipboard} />;
+}
+```
+
+All disclosure actions expose expanded state and keep their summary independently
+focusable. Suggestions and sources follow platform reading order. Clipboard
+controls report `onKiCopyError` when the writer is absent, throws, or rejects.
+See [spec 286](../../specs/286-react-native-ai-leaves/spec.md) for native behavior
+and the inherited web scenarios.

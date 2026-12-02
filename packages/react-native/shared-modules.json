@@ -1,6 +1,7 @@
 {
   "array-data": "packages/elements/src/utils/array-data.ts",
   "icon-registry": "packages/elements/src/utils/icon-registry.mjs",
+  "ki-checkpoint-behavior": "packages/elements/src/components/ki-checkpoint/ki-checkpoint.behavior.ts",
   "ki-code-block-behavior": "packages/elements/src/components/ki-code-block/ki-code-block.behavior.ts",
   "ki-context-meter-data": "packages/elements/src/components/ki-context-meter/ki-context-meter.data.ts",
   "ki-copy-button-behavior": "packages/elements/src/components/ki-copy-button/ki-copy-button.behavior.ts",

@@ -7,6 +7,9 @@
       "#kimen-shared/icon-registry": [
         "../../../elements/src/utils/icon-registry.d.mts"
       ],
+      "#kimen-shared/ki-checkpoint-behavior": [
+        "../../../elements/src/components/ki-checkpoint/ki-checkpoint.behavior.ts"
+      ],
       "#kimen-shared/ki-code-block-behavior": [
         "../../../elements/src/components/ki-code-block/ki-code-block.behavior.ts"
       ],
@@ -45,6 +48,9 @@
       ],
       "@kimen/react-native/theme/onmars/ki-button": [
         "./tokens/onmars/ki-button.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-checkpoint": [
+        "./tokens/onmars/ki-checkpoint.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-code-block": [
         "./tokens/onmars/ki-code-block.ts"
@@ -93,6 +99,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-button": [
         "./tokens/material3/ki-button.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-checkpoint": [
+        "./tokens/material3/ki-checkpoint.ts"
       ],
       "@kimen/react-native/theme/material3/ki-code-block": [
         "./tokens/material3/ki-code-block.ts"

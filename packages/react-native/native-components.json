@@ -401,6 +401,52 @@
       }
     }
   },
+  "ki-checkpoint": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:label", "part:line", "part:row"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-checkpoint-fg",
+          "css:--ki-checkpoint-line-color",
+          "css:--ki-outline-hairline-width",
+          "css:--ki-spacing-action-gap",
+          "css:--ki-spacing-action-inset",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-size-caption-1",
+          "css:--ki-typography-visually-hidden-size",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "React Native reads generated token values in place of CSS custom properties."
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "A named conversation checkpoint with optional inline confirmation and host-owned restoration.",
+        "reason": "The checkpoint leaf has no overlay dependency."
+      }
+    },
+    "memberGuidance": {
+      "prop:checkpointId": {
+        "text": "Identifier passed to the host when restoration is confirmed. Supply it when the checkpoint is restorable.",
+        "reason": "Native checkpoints have no DOM element ID fallback."
+      },
+      "prop:confirmationLabel": {
+        "text": "Heading for the inline restore decision.",
+        "reason": "The native checkpoint uses an inline confirmation."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "210-ki-checkpoint",
+        "matrix": "286-react-native-ai-leaves",
+        "heading": "ki-checkpoint"
+      }
+    ]
+  },
   "ki-code-block": {
     "status": "landed",
     "exclusions": [
