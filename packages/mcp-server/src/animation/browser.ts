@@ -207,6 +207,9 @@ export async function isolatedPage(
   return { page, blocked, worker: workerUrl };
 }
 
-export async function capture(page: Page): Promise<Buffer> {
-  return page.screenshot({ type: 'png', timeout: 10_000 });
+export async function capture(
+  page: Page,
+  options: { readonly omitBackground?: boolean } = {},
+): Promise<Buffer> {
+  return page.screenshot({ type: 'png', timeout: 10_000, ...options });
 }

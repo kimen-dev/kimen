@@ -187,8 +187,11 @@ describe.skipIf(disabled)('Animation export through local Chromium', () => {
     expect(Boolean(video.files.mp4)).toBe(availableH264);
     const mp4 = video.files.mp4 ? await readFile(video.files.mp4) : undefined;
     if (mp4) expect(mp4.subarray(4, 8).toString()).toBe('ftyp');
-    const times = [1, 3.75, 5.25];
+    // The Process card moves the marker during the handoff and holds the last highlight
+    // for the closing beat (spec 264). For S1, sample three distinct authored frames.
+    const times = [1, 2.875, 3.75];
     const stills = await webStills(160, 90, 'onmars', 'light', times);
+    expect(new Set(stills).size).toBe(times.length);
     for (const [mime, bytes] of [
       ['video/webm', webm],
       ['video/mp4', mp4],
@@ -278,7 +281,9 @@ describe.skipIf(disabled)('Animation export through local Chromium', () => {
       for (const [index, distances] of playback.distances.entries()) {
         const matching = distances[index] ?? Infinity;
         expect(matching, `${mime} at ${String(times[index])} seconds`).toBeLessThan(12);
-        expect(matching).toBeLessThan(Math.min(...distances.filter((_, i) => i !== index)));
+        expect(matching, `${mime} at ${String(times[index])} seconds`).toBeLessThan(
+          Math.min(...distances.filter((_, i) => i !== index)),
+        );
       }
       expect(playback.duration).toBeCloseTo(6, 3);
     }
@@ -335,7 +340,7 @@ describe.skipIf(disabled)('Animation export through local Chromium', () => {
     });
     expect(result.isError, textOf(result)).not.toBe(true);
     const output = result.structuredContent as {
-      frames: { path: string; say: string; time: number }[];
+      frames: { path: string; say: string; time: number; scene: number; step: number }[];
     };
     expect(output.frames.map(({ say }) => say)).toEqual(spec.say);
     const images = await Promise.all(output.frames.map(({ path }) => readFile(path)));
@@ -346,9 +351,18 @@ describe.skipIf(disabled)('Animation export through local Chromium', () => {
     }
     const stepEnds = [2.199, 4.199, 6];
     expect(output.frames.map(({ time }) => time)).toEqual(stepEnds);
+    expect(output.frames.map(({ scene, step }) => [scene, step])).toEqual([
+      [0, 0],
+      [0, 1],
+      [0, 2],
+    ]);
+    expect(new Set(output.frames.map(({ path }) => path)).size).toBe(3);
     const themed = await webStills(320, 180, 'material3', 'dark', stepEnds);
     expect(images.map((image) => image.toString('base64'))).toEqual(themed);
-    expect(new Set(themed).size).toBe(3);
+    // The Process card and spec 264 hold the last highlight during the closing narration.
+    // S4 exports one file per step, including the closing beat with its own narration.
+    expect(themed[0]).not.toBe(themed[1]);
+    expect(themed[1]).toBe(themed[2]);
     const [light] = await webStills(320, 180, 'onmars', 'light', [stepEnds[0] ?? 0]);
     expect(light).not.toBe(themed[0]);
   });
@@ -421,6 +435,19 @@ ${custom}`);
     });`);
     expect(result.ok).toBe(false);
     expect(result.errors.join('\n')).toMatch(/step 1.*no visible information/iu);
+  });
+
+  it('S7 S8: counts the visible segment of a compound path at the stage edge', async () => {
+    const result = await validate(`defineScene({
+      id: 'acme/crossing', dur: 2, steps: [[0, 'The mark enters the stage.']],
+      build(stage) {
+        stage.shape({
+          id: 'corners', x: 0, y: 0,
+          d: 'M-80 -80h20v20h-20z M-8 150h16v16h-16z M700 420h20v20h-20z',
+        });
+      },
+    });`);
+    expect(result).toEqual({ ok: true, errors: [] });
   });
 
   it('S9: reports a blocked request and sends no traffic to the endpoint', async () => {

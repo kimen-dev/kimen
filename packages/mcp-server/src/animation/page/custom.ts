@@ -4,6 +4,7 @@ import { Stage, type Step } from '../../../../animation/dist/index.js';
 import { sceneContrastLimit } from '../../../../animation/src/player/scene-contrast.js';
 import { sceneEase, textMeasurer } from '../../../../animation/src/player/scene-theme.js';
 
+import { decodePng } from './bitmap.js';
 import { type Command, readBuild, tokenReference } from './custom-commands.js';
 import { loadThemeFonts } from './fonts.js';
 
@@ -40,7 +41,11 @@ function sourceErrors(source: string): string[] {
 
 function stageFrame(commands: readonly Command[], duration: number, steps: readonly Step[]) {
   const style = document.createElement('style');
-  style.textContent = `${stageCss}\nsvg[data-validation-blank] > * { display: none; }`;
+  style.textContent = `${stageCss}
+    .stage[data-validation-paint] {
+      background: none;
+      border-color: transparent;
+    }`;
   const host = document.createElement('main');
   const root = host.attachShadow({ mode: 'closed' });
   root.append(style);
@@ -217,7 +222,27 @@ async function authorBuild(url: string) {
   }
 }
 
-let drawHeld: ((step: number | null) => void) | undefined;
+let drawHeld: ((step: number) => string) | undefined;
+
+async function hasVisiblePaint(png: string, surface: string): Promise<boolean> {
+  const image = await decodePng(png);
+  try {
+    const { width, height } = image;
+    const context = new OffscreenCanvas(width, height).getContext('2d', {
+      willReadFrequently: true,
+    });
+    if (!context) throw new Error('The browser could not inspect the custom-scene paint.');
+    context.fillStyle = surface;
+    context.fillRect(0, 0, width, height);
+    const [blank] = new Uint32Array(context.getImageData(0, 0, 1, 1).data.buffer);
+    context.drawImage(image, 0, 0);
+    return new Uint32Array(context.getImageData(0, 0, width, height).data.buffer).some(
+      (pixel) => pixel !== blank,
+    );
+  } finally {
+    image.close();
+  }
+}
 
 async function validate(
   source: string,
@@ -234,8 +259,15 @@ async function validate(
       return next === undefined ? duration : Math.max(start, next - 0.001);
     });
     drawHeld = (step) => {
-      svg.toggleAttribute('data-validation-blank', step === null);
-      if (step !== null) stage.render(ends[step] ?? duration);
+      svg.removeAttribute('data-validation-paint');
+      stage.render(ends[step] ?? duration);
+      const surface = getComputedStyle(svg).backgroundColor;
+      // Capture the clipped SVG graphics with the stage's geometry and without its
+      // decoration. The pixel check composites them over the resolved theme surface.
+      svg.setAttribute('data-validation-paint', '');
+      document.documentElement.style.background = 'none';
+      document.body.style.background = 'none';
+      return surface;
     };
     for (const [index, [start]] of steps.entries()) {
       const end = ends[index] ?? duration;
@@ -273,8 +305,10 @@ async function validate(
 export const customValidator = {
   prepare: loadThemeFonts,
   validate,
-  drawHeld(step: number | null): void {
-    drawHeld?.(step);
+  heldPaintSurface(step: number): string {
+    if (!drawHeld) throw new Error('No custom scene is ready to render.');
+    return drawHeld(step);
   },
+  hasVisiblePaint,
 };
 Object.assign(globalThis, { kimenCustomValidator: customValidator });

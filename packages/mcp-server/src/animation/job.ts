@@ -85,20 +85,21 @@ async function validateCustom(browser: Browser, source: string, limit: (error: E
           [source, worker] as const,
         );
         const errors = new Set([...report.errors, ...blocked]);
-        if (report.heldSteps.length) {
-          await page.evaluate(() => {
-            globalThis.kimenCustomValidator.drawHeld(null);
-          });
-          const blank = await capture(page);
-          for (const index of report.heldSteps) {
-            await page.evaluate((step) => {
-              globalThis.kimenCustomValidator.drawHeld(step);
-            }, index);
-            if ((await capture(page)).equals(blank))
-              errors.add(
-                `Step ${String(index + 1)}: the reduced-motion step end contains no visible information.`,
-              );
-          }
+        for (const index of report.heldSteps) {
+          const surface = await page.evaluate(
+            (step) => globalThis.kimenCustomValidator.heldPaintSurface(step),
+            index,
+          );
+          const png = (await capture(page, { omitBackground: true })).toString('base64');
+          const visible = await page.evaluate(
+            ([image, background]) =>
+              globalThis.kimenCustomValidator.hasVisiblePaint(image, background),
+            [png, surface] as const,
+          );
+          if (!visible)
+            errors.add(
+              `Step ${String(index + 1)}: the reduced-motion step end contains no visible information.`,
+            );
         }
         return { ok: errors.size === 0, errors: [...errors].slice(0, 30) };
       })(),

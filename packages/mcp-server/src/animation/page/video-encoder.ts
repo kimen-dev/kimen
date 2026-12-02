@@ -1,5 +1,6 @@
 import type { VideoSize } from '../bytes.js';
 import type { WebmCodec } from '../encoding.js';
+import { decodePng } from './bitmap.js';
 
 type Codec = WebmCodec | 'avc';
 interface Packet {
@@ -43,11 +44,6 @@ function descriptionBytes(description: AllowSharedBufferSource): Uint8Array {
   return ArrayBuffer.isView(description)
     ? new Uint8Array(description.buffer, description.byteOffset, description.byteLength)
     : new Uint8Array(description);
-}
-
-async function bitmap(png: string) {
-  const bytes = Uint8Array.from(atob(png), (character) => character.charCodeAt(0));
-  return createImageBitmap(new Blob([bytes], { type: 'image/png' }));
 }
 
 function collect() {
@@ -127,7 +123,7 @@ export async function beginEncoding(
   encodedBytes = 0;
   mp4Unavailable = undefined;
   const { width, height, fps } = size;
-  const image = await bitmap(png);
+  const image = await decodePng(png);
   const first = new VideoFrame(image, { timestamp: 0, duration });
   try {
     const common = {
@@ -175,7 +171,7 @@ export async function encodeStill(
   duration: number,
   keyFrame: boolean,
 ): Promise<EncoderOutput> {
-  const image = await bitmap(png);
+  const image = await decodePng(png);
   const frame = new VideoFrame(image, { timestamp, duration });
   try {
     await Promise.all(
