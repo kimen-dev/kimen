@@ -263,3 +263,19 @@ it('announces the true position and total in a long tour', async () => {
   await expect.element(panel).toHaveAccessibleDescription('Choose a CSV. Step 21 of 21');
   await expect.element(panel.getByRole('img')).not.toBeInTheDocument();
 });
+
+it('S11: a tour opened by markup preserves page focus', async () => {
+  fixture.innerHTML =
+    '<input aria-label="Page search"><button type="button" id="create">Create</button>';
+  const search = fixture.querySelector('input');
+  search?.focus();
+  fixture.insertAdjacentHTML(
+    'beforeend',
+    `<ki-tour open>
+      <ki-tour-step for="create" heading="Create a run">Start a new run.</ki-tour-step>
+    </ki-tour>`,
+  );
+
+  await expect.element(page.getByRole('dialog', { name: 'Create a run' })).toBeVisible();
+  expect(document.activeElement).toBe(search);
+});

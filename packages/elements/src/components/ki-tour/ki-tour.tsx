@@ -128,11 +128,17 @@ export class KiTour {
     },
   };
 
+  private focusOnStep = true;
+
   connectedCallback(): void {
-    if (this.panel) this.syncOpen();
+    if (this.panel) {
+      this.focusOnStep = false;
+      this.syncOpen();
+    }
   }
 
   componentWillLoad(): void {
+    this.focusOnStep = !this.host.hasAttribute('open');
     this.syncOpen();
   }
 
@@ -166,7 +172,7 @@ export class KiTour {
     step.anchor.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
     setOverlayOpen(this.spotlight, true);
     if (this.overlay.show(panel, step.anchor, this.overlayOptions)) {
-      panel.focus({ preventScroll: true });
+      if (this.focusOnStep) panel.focus({ preventScroll: true });
       this.watchClipping(step.anchor);
     }
   }
@@ -216,7 +222,12 @@ export class KiTour {
   }
 
   @Watch('open')
-  protected syncOpen(): void {
+  protected openChanged(open: boolean): void {
+    if (open) this.focusOnStep = true;
+    this.syncOpen();
+  }
+
+  private syncOpen(): void {
     this.observer?.disconnect();
     if (!this.open) {
       this.stopTracking();
@@ -302,10 +313,13 @@ export class KiTour {
 
   private closeSurfaces(): void {
     const target = this.active?.anchor;
+    const restoreFocus = this.focusOnStep || this.panel?.matches(':focus-within');
     this.hideSurfaces();
-    if (target instanceof HTMLElement && target.isConnected) focusThroughShadow(target);
-    if (!target?.matches(':focus-within') && this.invoker?.isConnected)
-      focusThroughShadow(this.invoker);
+    if (restoreFocus) {
+      if (target instanceof HTMLElement && target.isConnected) focusThroughShadow(target);
+      if (!target?.matches(':focus-within') && this.invoker?.isConnected)
+        focusThroughShadow(this.invoker);
+    }
     this.invoker = undefined;
   }
 
@@ -316,6 +330,7 @@ export class KiTour {
   }
 
   private go(step: ResolvedStep): void {
+    this.focusOnStep = true;
     this.current = step.index;
     this.value = step.target;
     this.stepChange.emit({ current: step.index, target: step.target });

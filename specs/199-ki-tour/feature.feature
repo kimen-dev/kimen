@@ -59,3 +59,10 @@ Feature: ki-tour walks through features in place
     Given a tour and its spotlighted target are inside an open modal
     When the user presses Escape while focused on the target
     Then the tour closes and the modal stays open
+
+  # S11
+  Scenario: An initially open tour preserves page focus
+    Given the tour target is available and the user is focused on the page search field
+    When the tour renders already open
+    Then the first tour step is visible
+    And focus stays on the page search field
