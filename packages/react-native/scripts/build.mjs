@@ -14,6 +14,7 @@ const nativeSource = realpathSync(join(nativeRoot, 'src'));
 const webIcons = realpathSync(join(workspace, 'packages/elements/icons'));
 const glyphNames = (await readdir(webIcons)).filter((file) => /^[a-z][a-z0-9-]*\.js$/u.test(file));
 const glyphSources = new Set(glyphNames.map((file) => join(webIcons, file)));
+const reviewedGlyphs = new Set(Object.values(manifest).flatMap(({ glyphs }) => glyphs ?? []));
 const entries = Object.fromEntries(
   Object.entries(manifest).map(([tag, { status }]) =>
     status === 'landed'
@@ -52,8 +53,9 @@ await build({
       setup(builder) {
         // esbuild uses Go regex syntax, with no JavaScript unicode flag.
         builder.onResolve({ filter: /^#kimen-glyph\/[a-z][a-z0-9-]*$/ }, ({ path }) => {
-          const glyph = join(webIcons, path.slice('#kimen-glyph/'.length) + '.js');
-          return glyphSources.has(glyph)
+          const name = path.slice('#kimen-glyph/'.length);
+          const glyph = join(webIcons, name + '.js');
+          return reviewedGlyphs.has(name) && glyphSources.has(glyph)
             ? { path: glyph }
             : { errors: [{ text: `Unknown registered glyph ${path}` }] };
         });

@@ -43,6 +43,21 @@
       "#kimen-shared/url-scheme": [
         "../../../elements/src/utils/url-scheme.ts"
       ],
+      "#kimen-glyph/circle-check": [
+        "../../../elements/icons/circle-check.js"
+      ],
+      "#kimen-glyph/info": [
+        "../../../elements/icons/info.js"
+      ],
+      "#kimen-glyph/octagon-alert": [
+        "../../../elements/icons/octagon-alert.js"
+      ],
+      "#kimen-glyph/triangle-alert": [
+        "../../../elements/icons/triangle-alert.js"
+      ],
+      "#kimen-glyph/x": [
+        "../../../elements/icons/x.js"
+      ],
       "@kimen/react-native/theme/onmars": [
         "./tokens/onmars.ts"
       ],

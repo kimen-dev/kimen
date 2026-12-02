@@ -20,6 +20,12 @@ const paths = Object.fromEntries(
     [relative(fileURLToPath(generated), file.replaceAll(/\.mjs$/gu, '.d.mts'))],
   ]),
 );
+const glyphs = new Set(Object.values(manifest).flatMap(({ glyphs }) => glyphs ?? []));
+for (const name of [...glyphs].sort()) {
+  if (!/^[a-z][a-z0-9-]*$/u.test(name)) throw new Error(`Invalid native glyph name ${name}`);
+  const glyph = fileURLToPath(new URL(`../../elements/icons/${name}.js`, import.meta.url));
+  paths[`#kimen-glyph/${name}`] = [relative(fileURLToPath(generated), glyph)];
+}
 const packagePath = new URL('../package.json', import.meta.url);
 const pkg = await read('../package.json');
 pkg.exports = Object.fromEntries(

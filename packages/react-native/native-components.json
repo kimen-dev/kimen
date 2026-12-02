@@ -113,7 +113,8 @@
         "text": "Use a toast for a transient message out of the content flow.",
         "reason": "Describe native views, slots and platform interaction."
       }
-    }
+    },
+    "glyphs": ["circle-check", "info", "octagon-alert", "triangle-alert", "x"]
   },
   "ki-button": {
     "status": "landed",
@@ -1376,7 +1377,8 @@
         "text": "Use an alert for feedback that belongs next to the affected content.",
         "reason": "Describe native views, slots and platform interaction."
       }
-    }
+    },
+    "glyphs": ["x"]
   },
   "ki-toaster": {
     "status": "landed",
