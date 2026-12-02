@@ -36,7 +36,10 @@ function documentLandmarks(path: string, source: string): string[] {
       return [...variants(node.whenTrue, seen), ...variants(node.whenFalse, seen)];
     }
     if (!ts.isIdentifier(node)) return [node];
-    const declaration = checker.getSymbolAtLocation(node)?.valueDeclaration;
+    const symbol = ts.isShorthandPropertyAssignment(node.parent)
+      ? checker.getShorthandAssignmentValueSymbol(node.parent)
+      : checker.getSymbolAtLocation(node);
+    const declaration = symbol?.valueDeclaration;
     if (
       declaration &&
       ts.isVariableDeclaration(declaration) &&
@@ -56,6 +59,9 @@ function documentLandmarks(path: string, source: string): string[] {
       ts.isObjectLiteralExpression(choice)
         ? choice.properties.flatMap((property) => {
             if (ts.isSpreadAssignment(property)) return roles(property.expression);
+            if (ts.isShorthandPropertyAssignment(property)) {
+              return property.name.text === 'role' ? words(property.name) : [];
+            }
             if (!ts.isPropertyAssignment(property)) return [];
             const name = property.name;
             return (ts.isIdentifier(name) || ts.isStringLiteralLike(name)) && name.text === 'role'
@@ -68,6 +74,20 @@ function documentLandmarks(path: string, source: string): string[] {
   const report = (node: ts.Node, finding: string): void => {
     const { line } = file.getLineAndCharacterOfPosition(node.getStart(file));
     violations.push(`${path}:${String(line + 1)} ${finding}`);
+  };
+
+  const isStencilFactory = (expression: ts.Expression): boolean => {
+    if (!ts.isIdentifier(expression)) return false;
+    const declaration = checker.getSymbolAtLocation(expression)?.declarations?.[0];
+    if (!declaration) return expression.text === 'h';
+    if (!ts.isImportSpecifier(declaration)) return false;
+    const statement = declaration.parent.parent.parent;
+    return (
+      (declaration.propertyName ?? declaration.name).text === 'h' &&
+      ts.isImportDeclaration(statement) &&
+      ts.isStringLiteral(statement.moduleSpecifier) &&
+      statement.moduleSpecifier.text === '@stencil/core'
+    );
   };
 
   const inspect = (node: ts.Node): void => {
@@ -99,7 +119,7 @@ function documentLandmarks(path: string, source: string): string[] {
           report(node, `role="${role}"`);
         }
       }
-    } else if (ts.isCallExpression(node) && node.expression.getText(file) === 'h') {
+    } else if (ts.isCallExpression(node) && isStencilFactory(node.expression)) {
       const [tagExpression, props] = node.arguments;
       for (const tag of words(tagExpression)) if (bannedTags.has(tag)) report(node, `<${tag}>`);
       for (const role of roles(props).flatMap((token) => token.split(/\s+/u))) {
@@ -138,6 +158,10 @@ it('S1: rejects aliased tags and explicit document landmark roles', () => {
     h(Other, { role: 'main' });
     <div {...(visible ? { role: 'contentinfo' } : {})} />;
     <nav aria-label="Primary" />;
+    const role = 'banner';
+    <div {...{ role }} />;
+    import { h as create } from '@stencil/core';
+    create('header', {});
   `;
   expect(documentLandmarks('fixture.tsx', source)).toEqual([
     'fixture.tsx:5 <header>',
@@ -147,5 +171,7 @@ it('S1: rejects aliased tags and explicit document landmark roles', () => {
     'fixture.tsx:9 <header>',
     'fixture.tsx:9 role="main"',
     'fixture.tsx:10 role="contentinfo"',
+    'fixture.tsx:13 role="banner"',
+    'fixture.tsx:15 <header>',
   ]);
 });
