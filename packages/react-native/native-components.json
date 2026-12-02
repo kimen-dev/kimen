@@ -401,6 +401,186 @@
       }
     }
   },
+  "ki-checkbox": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:control", "part:error", "part:help", "part:label", "part:label-hint"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-checkbox-border-width",
+          "css:--ki-checkbox-checked-active-bg",
+          "css:--ki-checkbox-checked-active-border",
+          "css:--ki-checkbox-checked-active-fg",
+          "css:--ki-checkbox-checked-disabled-bg",
+          "css:--ki-checkbox-checked-disabled-border",
+          "css:--ki-checkbox-checked-disabled-fg",
+          "css:--ki-checkbox-checked-hover-bg",
+          "css:--ki-checkbox-checked-hover-border",
+          "css:--ki-checkbox-checked-hover-fg",
+          "css:--ki-checkbox-checked-rest-bg",
+          "css:--ki-checkbox-checked-rest-border",
+          "css:--ki-checkbox-checked-rest-fg",
+          "css:--ki-checkbox-control-size",
+          "css:--ki-checkbox-focus-ring-color",
+          "css:--ki-checkbox-focus-ring-offset",
+          "css:--ki-checkbox-focus-ring-shadow",
+          "css:--ki-checkbox-focus-ring-width",
+          "css:--ki-checkbox-gap",
+          "css:--ki-checkbox-indeterminate-active-bg",
+          "css:--ki-checkbox-indeterminate-active-border",
+          "css:--ki-checkbox-indeterminate-active-fg",
+          "css:--ki-checkbox-indeterminate-disabled-bg",
+          "css:--ki-checkbox-indeterminate-disabled-border",
+          "css:--ki-checkbox-indeterminate-disabled-fg",
+          "css:--ki-checkbox-indeterminate-hover-bg",
+          "css:--ki-checkbox-indeterminate-hover-border",
+          "css:--ki-checkbox-indeterminate-hover-fg",
+          "css:--ki-checkbox-indeterminate-rest-bg",
+          "css:--ki-checkbox-indeterminate-rest-border",
+          "css:--ki-checkbox-indeterminate-rest-fg",
+          "css:--ki-checkbox-invalid-bg",
+          "css:--ki-checkbox-invalid-border",
+          "css:--ki-checkbox-invalid-fg",
+          "css:--ki-checkbox-label-font-size",
+          "css:--ki-checkbox-label-font-weight",
+          "css:--ki-checkbox-label-hint-fg",
+          "css:--ki-checkbox-label-hint-gap",
+          "css:--ki-checkbox-label-line-height",
+          "css:--ki-checkbox-lg-control-size",
+          "css:--ki-checkbox-lg-min-target",
+          "css:--ki-checkbox-min-target",
+          "css:--ki-checkbox-radius",
+          "css:--ki-checkbox-sm-control-size",
+          "css:--ki-checkbox-sm-gap",
+          "css:--ki-checkbox-sm-label-font-size",
+          "css:--ki-checkbox-sm-label-line-height",
+          "css:--ki-checkbox-sm-min-target",
+          "css:--ki-checkbox-unchecked-active-bg",
+          "css:--ki-checkbox-unchecked-active-border",
+          "css:--ki-checkbox-unchecked-active-fg",
+          "css:--ki-checkbox-unchecked-disabled-bg",
+          "css:--ki-checkbox-unchecked-disabled-border",
+          "css:--ki-checkbox-unchecked-disabled-fg",
+          "css:--ki-checkbox-unchecked-hover-bg",
+          "css:--ki-checkbox-unchecked-hover-border",
+          "css:--ki-checkbox-unchecked-hover-fg",
+          "css:--ki-checkbox-unchecked-rest-bg",
+          "css:--ki-checkbox-unchecked-rest-border",
+          "css:--ki-checkbox-unchecked-rest-fg",
+          "css:--ki-density-target-min",
+          "css:--ki-effect-component-primary-default-shadow",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-emphasized-out",
+          "css:--ki-motion-easing-out",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-surface-special-dark-s0-light-s2",
+          "css:--ki-surface-special-light-s0-dark-s4",
+          "css:--ki-text-danger-high-em",
+          "css:--ki-text-high-em",
+          "css:--ki-text-supporting",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-normal"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      },
+      {
+        "members": ["prop:name"],
+        "reason": "Browser form serialization is outside this native field."
+      }
+    ],
+    "hostMembers": {
+      "accessibilityLabel": "Supports a label for icon-only or custom React children, in place of the browser host aria-label."
+    },
+    "guidance": {
+      "whenToUse": {
+        "text": "Choose an independent option, including a mixed selection.",
+        "reason": "Describe when to render the native field."
+      },
+      "whenNotToUse": {
+        "text": "Use an application-owned form to collect and submit values.",
+        "reason": "Native field controls do not submit an HTML form."
+      }
+    },
+    "traceability": [
+      {
+        "matrix": "280-react-native-forms",
+        "heading": "ki-checkbox",
+        "spec": "006-ki-checkbox"
+      }
+    ],
+    "memberGuidance": {
+      "prop:checked": {
+        "text": "Current state. Store the value reported by onChange and pass it back.",
+        "reason": "Committed choices are owned by the app."
+      }
+    }
+  },
+  "ki-checkbox-group": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:error", "part:help", "part:label"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-checkbox-group-gap",
+          "css:--ki-radio-group-label-font-size",
+          "css:--ki-radio-group-label-font-weight",
+          "css:--ki-radio-group-label-line-height",
+          "css:--ki-text-danger-high-em",
+          "css:--ki-text-high-em",
+          "css:--ki-text-med-em",
+          "css:--ki-text-supporting",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-normal"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      },
+      {
+        "members": ["prop:name"],
+        "reason": "Browser form serialization is outside this native field."
+      }
+    ],
+    "dependentDefaults": {
+      "value": {
+        "source": "this.defaultValue",
+        "value": [],
+        "trackOmission": true,
+        "reason": "Native rendering distinguishes omitted value (checked children) from an explicitly empty selection. The generated default remains a per-resolution empty array."
+      }
+    },
+    "guidance": {
+      "whenToUse": {
+        "text": "Collect independent choices under a shared label and validation message.",
+        "reason": "Describe when to render the native field."
+      },
+      "whenNotToUse": {
+        "text": "Use an application-owned form to collect and submit values.",
+        "reason": "Native field controls do not submit an HTML form."
+      }
+    },
+    "traceability": [
+      {
+        "matrix": "280-react-native-forms",
+        "heading": "ki-checkbox-group",
+        "spec": "077-ki-checkbox-group"
+      }
+    ],
+    "memberGuidance": {
+      "prop:value": {
+        "text": "Selected option values. Omit to use the children’s initial checked states. Pass an empty array to clear the selection.",
+        "reason": "Distinguish omitted and explicitly empty values on native."
+      }
+    }
+  },
   "ki-icon": {
     "status": "landed",
     "exclusions": [
@@ -804,6 +984,468 @@
       }
     }
   },
+  "ki-input": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:count",
+          "part:error",
+          "part:field",
+          "part:help",
+          "part:input",
+          "part:label",
+          "part:label-hint"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-control-offset",
+          "css:--ki-density-target-min",
+          "css:--ki-input-action-gap",
+          "css:--ki-input-action-padding-end",
+          "css:--ki-input-appearance-border-width",
+          "css:--ki-input-appearance-state-mix",
+          "css:--ki-input-border-block-end-width",
+          "css:--ki-input-border-block-start-width",
+          "css:--ki-input-border-inline-end-width",
+          "css:--ki-input-border-inline-start-width",
+          "css:--ki-input-count-bg",
+          "css:--ki-input-count-fg",
+          "css:--ki-input-count-over-bg",
+          "css:--ki-input-count-over-fg",
+          "css:--ki-input-disabled-bg",
+          "css:--ki-input-disabled-border",
+          "css:--ki-input-disabled-fg",
+          "css:--ki-input-disabled-label-fg",
+          "css:--ki-input-disabled-placeholder-fg",
+          "css:--ki-input-filled-backdrop-filter",
+          "css:--ki-input-filled-bg",
+          "css:--ki-input-filled-bg-image",
+          "css:--ki-input-filled-border-block-end-width",
+          "css:--ki-input-filled-border-block-start-width",
+          "css:--ki-input-filled-border-inline-width",
+          "css:--ki-input-filled-end-radius-scale",
+          "css:--ki-input-filled-fg",
+          "css:--ki-input-filled-focus-indicator-strength",
+          "css:--ki-input-filled-focus-width",
+          "css:--ki-input-filled-indicator",
+          "css:--ki-input-filled-placeholder-fg",
+          "css:--ki-input-filled-radius",
+          "css:--ki-input-focus-bg",
+          "css:--ki-input-focus-fg",
+          "css:--ki-input-focus-label-fg",
+          "css:--ki-input-focus-placeholder-fg",
+          "css:--ki-input-focus-ring-color",
+          "css:--ki-input-focus-ring-offset",
+          "css:--ki-input-focus-ring-shadow",
+          "css:--ki-input-focus-ring-width",
+          "css:--ki-input-font-size",
+          "css:--ki-input-font-size-touch",
+          "css:--ki-input-font-weight",
+          "css:--ki-input-gap",
+          "css:--ki-input-height",
+          "css:--ki-input-hover-bg",
+          "css:--ki-input-hover-border",
+          "css:--ki-input-hover-fg",
+          "css:--ki-input-hover-label-fg",
+          "css:--ki-input-hover-placeholder-fg",
+          "css:--ki-input-icon-size",
+          "css:--ki-input-invalid-bg",
+          "css:--ki-input-invalid-border",
+          "css:--ki-input-invalid-fg",
+          "css:--ki-input-invalid-label-fg",
+          "css:--ki-input-invalid-placeholder-fg",
+          "css:--ki-input-invalid-ring",
+          "css:--ki-input-label-font-size",
+          "css:--ki-input-label-font-weight",
+          "css:--ki-input-label-gap",
+          "css:--ki-input-label-hint-fg",
+          "css:--ki-input-label-hint-gap",
+          "css:--ki-input-label-line-height",
+          "css:--ki-input-label-padding-inline",
+          "css:--ki-input-lg-filled-radius",
+          "css:--ki-input-lg-font-size",
+          "css:--ki-input-lg-height",
+          "css:--ki-input-lg-icon-size",
+          "css:--ki-input-lg-label-font-size",
+          "css:--ki-input-lg-label-line-height",
+          "css:--ki-input-lg-line-height",
+          "css:--ki-input-lg-outlined-radius",
+          "css:--ki-input-lg-padding-inline",
+          "css:--ki-input-lg-radius",
+          "css:--ki-input-lg-text-padding-inline",
+          "css:--ki-input-line-height",
+          "css:--ki-input-min-target",
+          "css:--ki-input-outlined-bg",
+          "css:--ki-input-outlined-border",
+          "css:--ki-input-outlined-fg",
+          "css:--ki-input-outlined-placeholder-fg",
+          "css:--ki-input-outlined-radius",
+          "css:--ki-input-padding-inline",
+          "css:--ki-input-radius",
+          "css:--ki-input-readonly-bg",
+          "css:--ki-input-readonly-border",
+          "css:--ki-input-readonly-fg",
+          "css:--ki-input-readonly-label-fg",
+          "css:--ki-input-readonly-placeholder-fg",
+          "css:--ki-input-rest-bg",
+          "css:--ki-input-rest-border",
+          "css:--ki-input-rest-fg",
+          "css:--ki-input-rest-label-fg",
+          "css:--ki-input-rest-placeholder-fg",
+          "css:--ki-input-sm-filled-radius",
+          "css:--ki-input-sm-font-size",
+          "css:--ki-input-sm-height",
+          "css:--ki-input-sm-icon-size",
+          "css:--ki-input-sm-label-font-size",
+          "css:--ki-input-sm-label-line-height",
+          "css:--ki-input-sm-line-height",
+          "css:--ki-input-sm-outlined-radius",
+          "css:--ki-input-sm-padding-inline",
+          "css:--ki-input-sm-radius",
+          "css:--ki-input-sm-text-padding-inline",
+          "css:--ki-input-xl-filled-radius",
+          "css:--ki-input-xl-font-size",
+          "css:--ki-input-xl-height",
+          "css:--ki-input-xl-icon-size",
+          "css:--ki-input-xl-label-font-size",
+          "css:--ki-input-xl-label-line-height",
+          "css:--ki-input-xl-line-height",
+          "css:--ki-input-xl-outlined-radius",
+          "css:--ki-input-xl-padding-inline",
+          "css:--ki-input-xl-radius",
+          "css:--ki-input-xl-text-padding-inline",
+          "css:--ki-input-xs-filled-radius",
+          "css:--ki-input-xs-font-size",
+          "css:--ki-input-xs-height",
+          "css:--ki-input-xs-icon-size",
+          "css:--ki-input-xs-label-font-size",
+          "css:--ki-input-xs-label-line-height",
+          "css:--ki-input-xs-line-height",
+          "css:--ki-input-xs-outlined-radius",
+          "css:--ki-input-xs-padding-inline",
+          "css:--ki-input-xs-radius",
+          "css:--ki-input-xs-text-padding-inline",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-out",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-text-danger-high-em",
+          "css:--ki-text-supporting",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-2",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-body-2",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-visually-hidden-size",
+          "css:--ki-typography-weight-body-normal",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      },
+      {
+        "members": ["prop:name"],
+        "reason": "Browser form serialization is outside this native field."
+      },
+      {
+        "members": ["prop:aiSuggestionText"],
+        "reason": "The browser discovers a directly slotted AI label by DOM tag. Native React affixes carry their own accessible name for provenance."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Edit a single line of text, optionally with inline adornments.",
+        "reason": "Describe when to render the native field."
+      },
+      "whenNotToUse": {
+        "text": "Use an application-owned form to collect and submit values.",
+        "reason": "Native field controls do not submit an HTML form."
+      }
+    },
+    "traceability": [
+      {
+        "matrix": "280-react-native-forms",
+        "heading": "ki-input",
+        "spec": "003-ki-input"
+      }
+    ],
+    "memberGuidance": {
+      "prop:required": {
+        "text": "Adds the localized labelHint to the accessible name. The English fallback is “(required)”.",
+        "reason": "Describe the native required instruction without a platform-specific trait."
+      },
+      "slot:action": {
+        "text": "A native action with its own accessible name and activation handler.",
+        "reason": "The host owns submission."
+      },
+      "slot:end": {
+        "text": "A trailing affix in reading order. Make an AI affix accessible and set its own accessibilityLabel to the localized provenance.",
+        "reason": "Keep provenance separate from the localized field qualifier."
+      },
+      "prop:value": {
+        "text": "Current text. Omit value to keep edits locally, or pass a string to own the committed value, including an empty field.",
+        "reason": "Describe controlled and uncontrolled text entry on native."
+      }
+    },
+    "trackOmissions": {
+      "value": "Retain local commits when omitted and treat an explicitly empty string as host-controlled."
+    },
+    "requiredInstruction": {
+      "fallback": "(required)",
+      "reason": "React Native has no portable required trait. Announce the same localized labelHint as the web contract. Use its English example if the host omits the hint."
+    }
+  },
+  "ki-number-input": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:decrease",
+          "part:error",
+          "part:field",
+          "part:help",
+          "part:increase",
+          "part:input",
+          "part:label",
+          "part:status",
+          "part:unit"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-control-offset",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-number-input-border-block-end-width",
+          "css:--ki-number-input-border-block-start-width",
+          "css:--ki-number-input-border-inline-width",
+          "css:--ki-number-input-field-backdrop-filter",
+          "css:--ki-number-input-field-bg",
+          "css:--ki-number-input-field-bg-image",
+          "css:--ki-number-input-field-border",
+          "css:--ki-number-input-field-disabled-bg",
+          "css:--ki-number-input-field-disabled-border",
+          "css:--ki-number-input-field-disabled-fg",
+          "css:--ki-number-input-field-fg",
+          "css:--ki-number-input-field-focus-bg",
+          "css:--ki-number-input-field-focus-fg",
+          "css:--ki-number-input-field-invalid-border",
+          "css:--ki-number-input-font-size",
+          "css:--ki-number-input-font-size-touch",
+          "css:--ki-number-input-height",
+          "css:--ki-number-input-label-font-size",
+          "css:--ki-number-input-label-font-weight",
+          "css:--ki-number-input-label-gap",
+          "css:--ki-number-input-label-line-height",
+          "css:--ki-number-input-line-height",
+          "css:--ki-number-input-padding-inline",
+          "css:--ki-number-input-radius",
+          "css:--ki-number-input-stepper-bg",
+          "css:--ki-number-input-stepper-disabled-fg",
+          "css:--ki-number-input-stepper-fg",
+          "css:--ki-number-input-stepper-hover-bg",
+          "css:--ki-number-input-stepper-hover-fg",
+          "css:--ki-number-input-stepper-padding-inline",
+          "css:--ki-number-input-unit-bg",
+          "css:--ki-number-input-unit-fg",
+          "css:--ki-text-danger-high-em",
+          "css:--ki-text-high-em",
+          "css:--ki-text-supporting",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-normal"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      },
+      {
+        "members": ["prop:name"],
+        "reason": "Browser form serialization is outside this native field."
+      }
+    ],
+    "hostMembers": {
+      "lang": "Supplies the same explicit locale as a web field lang attribute. By default the native device locale is used."
+    },
+    "guidance": {
+      "whenToUse": {
+        "text": "Edit localized quantities or activate bounded steppers.",
+        "reason": "Describe when to render the native field."
+      },
+      "whenNotToUse": {
+        "text": "Use an application-owned form to collect and submit values.",
+        "reason": "Native field controls do not submit an HTML form."
+      }
+    },
+    "traceability": [
+      {
+        "matrix": "280-react-native-forms",
+        "heading": "ki-number-input",
+        "spec": "091-ki-number-input"
+      }
+    ],
+    "memberGuidance": {
+      "prop:required": {
+        "text": "Checks an empty edit on blur. Provide errorText for the validation message and helpText for any localized entry instructions.",
+        "reason": "Native fields expose authored messages without HTML form validation."
+      }
+    }
+  },
+  "ki-radio": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:control", "part:label"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-target-min",
+          "css:--ki-effect-component-primary-default-shadow",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-emphasized-out",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-radio-border-width",
+          "css:--ki-radio-control-radius",
+          "css:--ki-radio-control-size",
+          "css:--ki-radio-dot-shadow",
+          "css:--ki-radio-dot-size",
+          "css:--ki-radio-focus-ring-color",
+          "css:--ki-radio-focus-ring-offset",
+          "css:--ki-radio-focus-ring-shadow",
+          "css:--ki-radio-focus-ring-width",
+          "css:--ki-radio-gap",
+          "css:--ki-radio-label-font-size",
+          "css:--ki-radio-label-font-weight",
+          "css:--ki-radio-label-line-height",
+          "css:--ki-radio-min-target",
+          "css:--ki-radio-selected-active-bg",
+          "css:--ki-radio-selected-active-border",
+          "css:--ki-radio-selected-active-fg",
+          "css:--ki-radio-selected-active-overlay",
+          "css:--ki-radio-selected-disabled-bg",
+          "css:--ki-radio-selected-disabled-border",
+          "css:--ki-radio-selected-disabled-fg",
+          "css:--ki-radio-selected-hover-bg",
+          "css:--ki-radio-selected-hover-border",
+          "css:--ki-radio-selected-hover-fg",
+          "css:--ki-radio-selected-rest-bg",
+          "css:--ki-radio-selected-rest-border",
+          "css:--ki-radio-selected-rest-fg",
+          "css:--ki-radio-unselected-active-bg",
+          "css:--ki-radio-unselected-active-border",
+          "css:--ki-radio-unselected-active-fg",
+          "css:--ki-radio-unselected-disabled-bg",
+          "css:--ki-radio-unselected-disabled-border",
+          "css:--ki-radio-unselected-disabled-fg",
+          "css:--ki-radio-unselected-hover-bg",
+          "css:--ki-radio-unselected-hover-border",
+          "css:--ki-radio-unselected-hover-fg",
+          "css:--ki-radio-unselected-rest-bg",
+          "css:--ki-radio-unselected-rest-border",
+          "css:--ki-radio-unselected-rest-fg",
+          "css:--ki-surface-special-dark-s0-light-s2",
+          "css:--ki-surface-special-light-s0-dark-s4",
+          "css:--ki-text-high-em",
+          "css:--ki-text-med-em",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "hostMembers": {
+      "accessibilityLabel": "Supports a label for icon-only or custom React children, in place of the browser host aria-label."
+    },
+    "guidance": {
+      "whenToUse": {
+        "text": "Provide one option as a direct child of KiRadioGroup.",
+        "reason": "Describe when to render the native field."
+      },
+      "whenNotToUse": {
+        "text": "Use an application-owned form to collect and submit values.",
+        "reason": "Native field controls do not submit an HTML form."
+      }
+    },
+    "traceability": [
+      {
+        "matrix": "280-react-native-forms",
+        "heading": "ki-radio",
+        "spec": "007-ki-radio-group"
+      }
+    ]
+  },
+  "ki-radio-group": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:error", "part:help", "part:label", "part:label-hint"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-radio-group-gap",
+          "css:--ki-radio-group-label-font-size",
+          "css:--ki-radio-group-label-font-weight",
+          "css:--ki-radio-group-label-hint-fg",
+          "css:--ki-radio-group-label-hint-gap",
+          "css:--ki-radio-group-label-line-height",
+          "css:--ki-radio-sm-control-size",
+          "css:--ki-radio-sm-dot-size",
+          "css:--ki-radio-sm-gap",
+          "css:--ki-radio-sm-label-font-size",
+          "css:--ki-radio-sm-label-line-height",
+          "css:--ki-radio-sm-min-target",
+          "css:--ki-text-danger-high-em",
+          "css:--ki-text-high-em",
+          "css:--ki-text-med-em",
+          "css:--ki-text-supporting",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-normal"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      },
+      {
+        "members": ["prop:name"],
+        "reason": "Browser form serialization is outside this native field."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Choose a single value from individually focusable KiRadio options.",
+        "reason": "Describe when to render the native field."
+      },
+      "whenNotToUse": {
+        "text": "Use an application-owned form to collect and submit values.",
+        "reason": "Native field controls do not submit an HTML form."
+      }
+    },
+    "traceability": [
+      {
+        "matrix": "280-react-native-forms",
+        "heading": "ki-radio-group",
+        "spec": "007-ki-radio-group"
+      }
+    ],
+    "memberGuidance": {
+      "slot:(default)": {
+        "text": "Direct KiRadio options in reading order. The platform traverses enabled options. Activating an option requests selection.",
+        "reason": "Describe native traversal and host-owned selection."
+      },
+      "prop:required": {
+        "text": "Adds the localized labelHint to the accessible name. The English fallback is “(required)”.",
+        "reason": "Describe the native required instruction without a platform-specific trait."
+      }
+    },
+    "requiredInstruction": {
+      "fallback": "(required)",
+      "reason": "React Native has no portable required trait. Announce the same localized labelHint as the web contract. Use its English example if the host omits the hint."
+    }
+  },
   "ki-spinner": {
     "status": "landed",
     "exclusions": [
@@ -853,6 +1495,341 @@
         "text": "Use the app's progress or message view for a known fraction of work or a persistent notice.",
         "reason": "Refer to progress and feedback available to a native app."
       }
+    }
+  },
+  "ki-switch": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:error", "part:help", "part:label", "part:thumb", "part:track"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-target-min",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-out",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-switch-border-width",
+          "css:--ki-switch-checked-active-border",
+          "css:--ki-switch-checked-active-thumb",
+          "css:--ki-switch-checked-active-track",
+          "css:--ki-switch-checked-disabled-border",
+          "css:--ki-switch-checked-disabled-thumb",
+          "css:--ki-switch-checked-disabled-track",
+          "css:--ki-switch-checked-hover-border",
+          "css:--ki-switch-checked-hover-thumb",
+          "css:--ki-switch-checked-hover-track",
+          "css:--ki-switch-checked-rest-border",
+          "css:--ki-switch-checked-rest-thumb",
+          "css:--ki-switch-checked-rest-track",
+          "css:--ki-switch-control-height",
+          "css:--ki-switch-control-width",
+          "css:--ki-switch-focus-ring-color",
+          "css:--ki-switch-focus-ring-offset",
+          "css:--ki-switch-focus-ring-shadow",
+          "css:--ki-switch-focus-ring-width",
+          "css:--ki-switch-gap",
+          "css:--ki-switch-glyph-checked",
+          "css:--ki-switch-glyph-dash-height",
+          "css:--ki-switch-glyph-disabled",
+          "css:--ki-switch-glyph-height",
+          "css:--ki-switch-glyph-unchecked",
+          "css:--ki-switch-glyph-width",
+          "css:--ki-switch-label-font-size",
+          "css:--ki-switch-label-line-height",
+          "css:--ki-switch-lg-control-height",
+          "css:--ki-switch-lg-control-width",
+          "css:--ki-switch-lg-label-font-size",
+          "css:--ki-switch-lg-label-line-height",
+          "css:--ki-switch-lg-min-target",
+          "css:--ki-switch-lg-thumb-inset",
+          "css:--ki-switch-lg-thumb-radius",
+          "css:--ki-switch-lg-thumb-size",
+          "css:--ki-switch-lg-thumb-width",
+          "css:--ki-switch-lg-track-height",
+          "css:--ki-switch-lg-track-radius",
+          "css:--ki-switch-lg-track-width",
+          "css:--ki-switch-lg-well-radius",
+          "css:--ki-switch-min-target",
+          "css:--ki-switch-sm-control-height",
+          "css:--ki-switch-sm-control-width",
+          "css:--ki-switch-sm-gap",
+          "css:--ki-switch-sm-label-font-size",
+          "css:--ki-switch-sm-label-line-height",
+          "css:--ki-switch-sm-min-target",
+          "css:--ki-switch-sm-thumb-inset",
+          "css:--ki-switch-sm-thumb-radius",
+          "css:--ki-switch-sm-thumb-size",
+          "css:--ki-switch-sm-thumb-width",
+          "css:--ki-switch-sm-track-height",
+          "css:--ki-switch-sm-track-radius",
+          "css:--ki-switch-sm-track-width",
+          "css:--ki-switch-sm-well-radius",
+          "css:--ki-switch-thumb-inset",
+          "css:--ki-switch-thumb-radius",
+          "css:--ki-switch-thumb-shadow",
+          "css:--ki-switch-thumb-size",
+          "css:--ki-switch-thumb-width",
+          "css:--ki-switch-track-height",
+          "css:--ki-switch-track-radius",
+          "css:--ki-switch-track-width",
+          "css:--ki-switch-unchecked-active-border",
+          "css:--ki-switch-unchecked-active-thumb",
+          "css:--ki-switch-unchecked-active-track",
+          "css:--ki-switch-unchecked-disabled-border",
+          "css:--ki-switch-unchecked-disabled-thumb",
+          "css:--ki-switch-unchecked-disabled-track",
+          "css:--ki-switch-unchecked-hover-border",
+          "css:--ki-switch-unchecked-hover-thumb",
+          "css:--ki-switch-unchecked-hover-track",
+          "css:--ki-switch-unchecked-rest-border",
+          "css:--ki-switch-unchecked-rest-thumb",
+          "css:--ki-switch-unchecked-rest-track",
+          "css:--ki-switch-well-bg-end",
+          "css:--ki-switch-well-bg-start",
+          "css:--ki-switch-well-radius",
+          "css:--ki-switch-xl-control-height",
+          "css:--ki-switch-xl-control-width",
+          "css:--ki-switch-xl-label-font-size",
+          "css:--ki-switch-xl-label-line-height",
+          "css:--ki-switch-xl-min-target",
+          "css:--ki-switch-xl-thumb-inset",
+          "css:--ki-switch-xl-thumb-radius",
+          "css:--ki-switch-xl-thumb-size",
+          "css:--ki-switch-xl-thumb-width",
+          "css:--ki-switch-xl-track-height",
+          "css:--ki-switch-xl-track-radius",
+          "css:--ki-switch-xl-track-width",
+          "css:--ki-switch-xl-well-radius",
+          "css:--ki-text-danger-high-em",
+          "css:--ki-text-high-em",
+          "css:--ki-text-supporting",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-normal"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      },
+      {
+        "members": ["prop:name", "prop:value"],
+        "reason": "Browser form serialization is outside this native field."
+      }
+    ],
+    "hostMembers": {
+      "accessibilityLabel": "Supports a label for icon-only or custom React children, in place of the browser host aria-label."
+    },
+    "guidance": {
+      "whenToUse": {
+        "text": "Turn a setting on or off.",
+        "reason": "Describe when to render the native field."
+      },
+      "whenNotToUse": {
+        "text": "Use an application-owned form to collect and submit values.",
+        "reason": "Native field controls do not submit an HTML form."
+      }
+    },
+    "traceability": [
+      {
+        "matrix": "280-react-native-forms",
+        "heading": "ki-switch",
+        "spec": "008-ki-switch"
+      }
+    ],
+    "memberGuidance": {
+      "prop:checked": {
+        "text": "Current state. Store the value reported by onChange and pass it back.",
+        "reason": "Committed choices are owned by the app."
+      }
+    }
+  },
+  "ki-textarea": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:count",
+          "part:error",
+          "part:field",
+          "part:help",
+          "part:label",
+          "part:label-hint",
+          "part:textarea"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-control-offset",
+          "css:--ki-density-target-min",
+          "css:--ki-input-appearance-border-width",
+          "css:--ki-input-appearance-state-mix",
+          "css:--ki-input-count-bg",
+          "css:--ki-input-count-fg",
+          "css:--ki-input-count-over-bg",
+          "css:--ki-input-count-over-fg",
+          "css:--ki-input-filled-backdrop-filter",
+          "css:--ki-input-filled-bg",
+          "css:--ki-input-filled-bg-image",
+          "css:--ki-input-filled-border-block-end-width",
+          "css:--ki-input-filled-border-block-start-width",
+          "css:--ki-input-filled-border-inline-width",
+          "css:--ki-input-filled-end-radius-scale",
+          "css:--ki-input-filled-fg",
+          "css:--ki-input-filled-focus-indicator-strength",
+          "css:--ki-input-filled-focus-width",
+          "css:--ki-input-filled-indicator",
+          "css:--ki-input-filled-placeholder-fg",
+          "css:--ki-input-filled-radius",
+          "css:--ki-input-label-gap",
+          "css:--ki-input-lg-filled-radius",
+          "css:--ki-input-lg-outlined-radius",
+          "css:--ki-input-outlined-bg",
+          "css:--ki-input-outlined-border",
+          "css:--ki-input-outlined-fg",
+          "css:--ki-input-outlined-placeholder-fg",
+          "css:--ki-input-outlined-radius",
+          "css:--ki-input-sm-filled-radius",
+          "css:--ki-input-sm-outlined-radius",
+          "css:--ki-input-xl-filled-radius",
+          "css:--ki-input-xl-outlined-radius",
+          "css:--ki-input-xs-filled-radius",
+          "css:--ki-input-xs-outlined-radius",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-out",
+          "css:--ki-text-danger-high-em",
+          "css:--ki-text-supporting",
+          "css:--ki-textarea-border-block-end-width",
+          "css:--ki-textarea-border-block-start-width",
+          "css:--ki-textarea-border-inline-end-width",
+          "css:--ki-textarea-border-inline-start-width",
+          "css:--ki-textarea-disabled-bg",
+          "css:--ki-textarea-disabled-border",
+          "css:--ki-textarea-disabled-fg",
+          "css:--ki-textarea-disabled-label-fg",
+          "css:--ki-textarea-disabled-placeholder-fg",
+          "css:--ki-textarea-focus-bg",
+          "css:--ki-textarea-focus-fg",
+          "css:--ki-textarea-focus-label-fg",
+          "css:--ki-textarea-focus-placeholder-fg",
+          "css:--ki-textarea-focus-ring-color",
+          "css:--ki-textarea-focus-ring-offset",
+          "css:--ki-textarea-focus-ring-shadow",
+          "css:--ki-textarea-focus-ring-width",
+          "css:--ki-textarea-font-size",
+          "css:--ki-textarea-font-size-touch",
+          "css:--ki-textarea-font-weight",
+          "css:--ki-textarea-hover-bg",
+          "css:--ki-textarea-hover-border",
+          "css:--ki-textarea-hover-fg",
+          "css:--ki-textarea-hover-label-fg",
+          "css:--ki-textarea-hover-placeholder-fg",
+          "css:--ki-textarea-invalid-bg",
+          "css:--ki-textarea-invalid-border",
+          "css:--ki-textarea-invalid-fg",
+          "css:--ki-textarea-invalid-label-fg",
+          "css:--ki-textarea-invalid-placeholder-fg",
+          "css:--ki-textarea-invalid-ring",
+          "css:--ki-textarea-label-font-size",
+          "css:--ki-textarea-label-font-weight",
+          "css:--ki-textarea-label-gap",
+          "css:--ki-textarea-label-hint-fg",
+          "css:--ki-textarea-label-hint-gap",
+          "css:--ki-textarea-label-line-height",
+          "css:--ki-textarea-label-padding-inline",
+          "css:--ki-textarea-lg-font-size",
+          "css:--ki-textarea-lg-label-font-size",
+          "css:--ki-textarea-lg-label-line-height",
+          "css:--ki-textarea-lg-line-height",
+          "css:--ki-textarea-lg-padding-block",
+          "css:--ki-textarea-lg-padding-inline",
+          "css:--ki-textarea-lg-radius",
+          "css:--ki-textarea-line-height",
+          "css:--ki-textarea-min-target",
+          "css:--ki-textarea-padding-block",
+          "css:--ki-textarea-padding-inline",
+          "css:--ki-textarea-radius",
+          "css:--ki-textarea-readonly-bg",
+          "css:--ki-textarea-readonly-border",
+          "css:--ki-textarea-readonly-fg",
+          "css:--ki-textarea-readonly-label-fg",
+          "css:--ki-textarea-readonly-placeholder-fg",
+          "css:--ki-textarea-rest-bg",
+          "css:--ki-textarea-rest-border",
+          "css:--ki-textarea-rest-fg",
+          "css:--ki-textarea-rest-label-fg",
+          "css:--ki-textarea-rest-placeholder-fg",
+          "css:--ki-textarea-sm-font-size",
+          "css:--ki-textarea-sm-label-font-size",
+          "css:--ki-textarea-sm-label-line-height",
+          "css:--ki-textarea-sm-line-height",
+          "css:--ki-textarea-sm-padding-block",
+          "css:--ki-textarea-sm-padding-inline",
+          "css:--ki-textarea-sm-radius",
+          "css:--ki-textarea-xl-font-size",
+          "css:--ki-textarea-xl-label-font-size",
+          "css:--ki-textarea-xl-label-line-height",
+          "css:--ki-textarea-xl-line-height",
+          "css:--ki-textarea-xl-padding-block",
+          "css:--ki-textarea-xl-padding-inline",
+          "css:--ki-textarea-xl-radius",
+          "css:--ki-textarea-xs-font-size",
+          "css:--ki-textarea-xs-label-font-size",
+          "css:--ki-textarea-xs-label-line-height",
+          "css:--ki-textarea-xs-line-height",
+          "css:--ki-textarea-xs-padding-block",
+          "css:--ki-textarea-xs-padding-inline",
+          "css:--ki-textarea-xs-radius",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-2",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-body-2",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-visually-hidden-size",
+          "css:--ki-typography-weight-body-normal",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      },
+      {
+        "members": ["prop:name"],
+        "reason": "Browser form serialization is outside this native field."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Edit multiline text, optionally with a character count.",
+        "reason": "Describe when to render the native field."
+      },
+      "whenNotToUse": {
+        "text": "Use an application-owned form to collect and submit values.",
+        "reason": "Native field controls do not submit an HTML form."
+      }
+    },
+    "traceability": [
+      {
+        "matrix": "280-react-native-forms",
+        "heading": "ki-textarea",
+        "spec": "004-ki-textarea"
+      }
+    ],
+    "memberGuidance": {
+      "prop:required": {
+        "text": "Adds the localized labelHint to the accessible name. The English fallback is “(required)”.",
+        "reason": "Describe the native required instruction without a platform-specific trait."
+      },
+      "prop:value": {
+        "text": "Current text. Omit value to keep edits locally, or pass a string to own the committed value, including an empty field.",
+        "reason": "Describe controlled and uncontrolled text entry on native."
+      }
+    },
+    "trackOmissions": {
+      "value": "Retain local commits when omitted and treat an explicitly empty string as host-controlled."
+    },
+    "requiredInstruction": {
+      "fallback": "(required)",
+      "reason": "React Native has no portable required trait. Announce the same localized labelHint as the web contract. Use its English example if the host omits the hint."
     }
   }
 }

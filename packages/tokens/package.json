@@ -80,6 +80,14 @@
     "./css/onmars-fonts.css": {
       "types": "./css/css.d.ts",
       "default": "./css/onmars-fonts.css"
+    },
+    "./css/orbit": {
+      "types": "./css/css.d.ts",
+      "default": "./dist/css/tokens.orbit.css"
+    },
+    "./css/orbit.css": {
+      "types": "./css/css.d.ts",
+      "default": "./dist/css/tokens.orbit.css"
     }
   },
   "sideEffects": [

@@ -19,6 +19,14 @@
       "types": "./dist/types/react-native/src/ki-button.d.ts",
       "import": "./dist/ki-button.js"
     },
+    "./ki-checkbox": {
+      "types": "./dist/types/react-native/src/ki-checkbox.d.ts",
+      "import": "./dist/ki-checkbox.js"
+    },
+    "./ki-checkbox-group": {
+      "types": "./dist/types/react-native/src/ki-checkbox-group.d.ts",
+      "import": "./dist/ki-checkbox-group.js"
+    },
     "./ki-icon": {
       "types": "./dist/types/react-native/src/ki-icon.d.ts",
       "import": "./dist/ki-icon.js"
@@ -27,9 +35,33 @@
       "types": "./dist/types/react-native/src/ki-icon-button.d.ts",
       "import": "./dist/ki-icon-button.js"
     },
+    "./ki-input": {
+      "types": "./dist/types/react-native/src/ki-input.d.ts",
+      "import": "./dist/ki-input.js"
+    },
+    "./ki-number-input": {
+      "types": "./dist/types/react-native/src/ki-number-input.d.ts",
+      "import": "./dist/ki-number-input.js"
+    },
+    "./ki-radio": {
+      "types": "./dist/types/react-native/src/ki-radio.d.ts",
+      "import": "./dist/ki-radio.js"
+    },
+    "./ki-radio-group": {
+      "types": "./dist/types/react-native/src/ki-radio-group.d.ts",
+      "import": "./dist/ki-radio-group.js"
+    },
     "./ki-spinner": {
       "types": "./dist/types/react-native/src/ki-spinner.d.ts",
       "import": "./dist/ki-spinner.js"
+    },
+    "./ki-switch": {
+      "types": "./dist/types/react-native/src/ki-switch.d.ts",
+      "import": "./dist/ki-switch.js"
+    },
+    "./ki-textarea": {
+      "types": "./dist/types/react-native/src/ki-textarea.d.ts",
+      "import": "./dist/ki-textarea.js"
     },
     "./theme": {
       "types": "./dist/types/react-native/src/theme.d.ts",
@@ -47,6 +79,14 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-button.d.ts",
       "import": "./dist/theme/onmars/ki-button.js"
     },
+    "./theme/onmars/ki-checkbox": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-checkbox.d.ts",
+      "import": "./dist/theme/onmars/ki-checkbox.js"
+    },
+    "./theme/onmars/ki-checkbox-group": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-checkbox-group.d.ts",
+      "import": "./dist/theme/onmars/ki-checkbox-group.js"
+    },
     "./theme/onmars/ki-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-icon.d.ts",
       "import": "./dist/theme/onmars/ki-icon.js"
@@ -55,9 +95,33 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-icon-button.d.ts",
       "import": "./dist/theme/onmars/ki-icon-button.js"
     },
+    "./theme/onmars/ki-input": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-input.d.ts",
+      "import": "./dist/theme/onmars/ki-input.js"
+    },
+    "./theme/onmars/ki-number-input": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-number-input.d.ts",
+      "import": "./dist/theme/onmars/ki-number-input.js"
+    },
+    "./theme/onmars/ki-radio": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-radio.d.ts",
+      "import": "./dist/theme/onmars/ki-radio.js"
+    },
+    "./theme/onmars/ki-radio-group": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-radio-group.d.ts",
+      "import": "./dist/theme/onmars/ki-radio-group.js"
+    },
     "./theme/onmars/ki-spinner": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-spinner.d.ts",
       "import": "./dist/theme/onmars/ki-spinner.js"
+    },
+    "./theme/onmars/ki-switch": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-switch.d.ts",
+      "import": "./dist/theme/onmars/ki-switch.js"
+    },
+    "./theme/onmars/ki-textarea": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-textarea.d.ts",
+      "import": "./dist/theme/onmars/ki-textarea.js"
     },
     "./theme/material3": {
       "types": "./dist/types/react-native/src/generated/tokens/material3.d.ts",
@@ -67,6 +131,14 @@
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-button.d.ts",
       "import": "./dist/theme/material3/ki-button.js"
     },
+    "./theme/material3/ki-checkbox": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-checkbox.d.ts",
+      "import": "./dist/theme/material3/ki-checkbox.js"
+    },
+    "./theme/material3/ki-checkbox-group": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-checkbox-group.d.ts",
+      "import": "./dist/theme/material3/ki-checkbox-group.js"
+    },
     "./theme/material3/ki-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-icon.d.ts",
       "import": "./dist/theme/material3/ki-icon.js"
@@ -75,13 +147,38 @@
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-icon-button.d.ts",
       "import": "./dist/theme/material3/ki-icon-button.js"
     },
+    "./theme/material3/ki-input": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-input.d.ts",
+      "import": "./dist/theme/material3/ki-input.js"
+    },
+    "./theme/material3/ki-number-input": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-number-input.d.ts",
+      "import": "./dist/theme/material3/ki-number-input.js"
+    },
+    "./theme/material3/ki-radio": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-radio.d.ts",
+      "import": "./dist/theme/material3/ki-radio.js"
+    },
+    "./theme/material3/ki-radio-group": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-radio-group.d.ts",
+      "import": "./dist/theme/material3/ki-radio-group.js"
+    },
     "./theme/material3/ki-spinner": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-spinner.d.ts",
       "import": "./dist/theme/material3/ki-spinner.js"
+    },
+    "./theme/material3/ki-switch": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-switch.d.ts",
+      "import": "./dist/theme/material3/ki-switch.js"
+    },
+    "./theme/material3/ki-textarea": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-textarea.d.ts",
+      "import": "./dist/theme/material3/ki-textarea.js"
     }
   },
   "sideEffects": [
-    "./dist/icons/*.js"
+    "./dist/icons/*.js",
+    "./dist/chunks/*.js"
   ],
   "scripts": {
     "build": "node scripts/tokens/generate-theme.mjs && node scripts/generate.mjs && tsc -p tsconfig.json && node scripts/build.mjs",
@@ -136,7 +233,8 @@
         "inputs": [
           "default",
           "^default",
-          "{workspaceRoot}/specs/277-react-native-foundation/**/*"
+          "{workspaceRoot}/specs/277-react-native-foundation/**/*",
+          "{workspaceRoot}/specs/280-react-native-forms/**/*"
         ]
       },
       "test-native": {
