@@ -674,3 +674,38 @@ test('[S10] the frozen legacy root rejects a new symbol even with complete metad
   assert.equal(result.decision, 'blocked');
   assert.match(result.reasons.join('\n'), /root.*(?:frozen|new symbol)|new.*root symbol/i);
 });
+
+test('adding optional members to the elements loader namespaces is minor', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  for (const [subpath, symbol, namespace] of [
+    ['./loader', 'Components', 'Components'],
+    ['./loader', 'JSX', 'LocalJSX'],
+    ['./components', 'Components', 'Components'],
+    ['./components', 'JSX', 'LocalJSX'],
+  ]) {
+    const surface = aSurface();
+    const elements = surface.packages[elementsPackage];
+    const target = `${subpath}/index.js`;
+    const declaration = `${subpath}/index.d.ts`;
+    const prefix = `declare namespace ${namespace} {\n    interface KiMenu {\n`;
+    const suffix = '    }\n}';
+    const entry = {
+      kinds: ['namespace'],
+      signature: `${prefix}        "anchor": string;\n${suffix}`,
+    };
+    elements.exports[subpath] = publicExport(target);
+    elements.modules = { [subpath]: { target, declaration, symbols: { [symbol]: entry } } };
+    const baseline = createPublicApiSnapshot(surface);
+
+    for (const [member, release] of [
+      ['        "label"?: string;\n', 'minor'],
+      ['        "label": string;\n', 'major'],
+      ['        "anchor"?: string;\n', 'major'],
+    ]) {
+      const anchor = member.includes('"anchor"') ? '' : '        "anchor": string;\n';
+      entry.signature = `${prefix}${anchor}${member}${suffix}`;
+      const candidate = createPublicApiSnapshot(surface);
+      assert.equal(classifyPublicApiChange({ baseline, candidate }).release, release);
+    }
+  }
+});

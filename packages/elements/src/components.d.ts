@@ -23208,7 +23208,7 @@ declare namespace LocalJSX {
     }
     interface KiMenuAttributes {
         "anchor": string;
-        "label": string;
+        "label"?: string;
         "open": boolean;
         "placement": KiMenuPlacement;
         "filterLabel": string;

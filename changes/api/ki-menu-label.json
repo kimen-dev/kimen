@@ -1,0 +1,21 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-menu/attributes/label": "58f0d603a3734641e6d77319e96961e40919408e88bce1df1273549a9fae6fde",
+    "/packages/@kimen~1elements/components/ki-menu/description": "30573ecdd8ccf16d27a8cb3592bf46c3b63c2b76f5368972aed7aad2b9a4b80b",
+    "/packages/@kimen~1elements/components/ki-menu/properties/label": "58f0d603a3734641e6d77319e96961e40919408e88bce1df1273549a9fae6fde",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "dc6839ee37f18c5d6636065795a27f08ee143e8203e10223a87ad0707cbea531",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "3d7a06ece5e863939930f18ee3d30d68eb915f8b70be99bfb13d489b2fdf1f81",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "8182cc2cde585e5bfe38faa979a28d764aec791e0f35f608a4920db62ff2da4a",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "abf1d0ec24e50432c54c5feb8245cc6c34796be4e5f266e9d6a5a6c5fcd21b46"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Add an optional accessible label to the action menu and its generated JSX attribute types",
+  "release": "minor",
+  "schemaVersion": 2
+}

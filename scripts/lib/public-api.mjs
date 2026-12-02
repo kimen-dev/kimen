@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 
 import { canonicalJson, canonicalJsonSha256 } from './canonical-json.mjs';
+import { hasCompatibleElementsNamespaceAddition } from './public-api-namespaces.mjs';
 
 const RELEASE_RANK = Object.freeze({ patch: 0, minor: 1, major: 2 });
 const SNAPSHOT_SCHEMA_VERSION = 1;
@@ -544,7 +545,7 @@ function compareRootSymbols(before, after, path, packageName, addChange, removal
   }
 }
 
-function compareModules(before, after, path, packageName, addChange, removals) {
+function compareModules(before, after, path, packageName, addChange, removals, historical) {
   const beforeModules = assertRecord(before ?? {}, `${path.join('.')} baseline`);
   const afterModules = assertRecord(after ?? {}, `${path.join('.')} candidate`);
   for (const subpath of new Set([...Object.keys(beforeModules), ...Object.keys(afterModules)])) {
@@ -584,7 +585,16 @@ function compareModules(before, after, path, packageName, addChange, removals) {
       } else if (!Object.hasOwn(beforeSymbols, symbol)) {
         addChange('minor', symbolPath, 'added', packageName);
       } else if (!isDeepStrictEqual(beforeSymbols[symbol], afterSymbols[symbol])) {
-        addChange('major', symbolPath, 'signature', packageName);
+        const additive =
+          packageName === ELEMENTS_PACKAGE &&
+          (subpath === './loader' || subpath === './components') &&
+          hasCompatibleElementsNamespaceAddition(
+            symbol,
+            beforeSymbols[symbol],
+            afterSymbols[symbol],
+            historical,
+          );
+        addChange(additive ? 'minor' : 'major', symbolPath, 'signature', packageName);
       }
     }
     changedUnknownKeys(
@@ -786,6 +796,7 @@ function comparePackage(packageName, before, after, addChange, removals, newRoot
     packageName,
     addChange,
     removals,
+    before.version === '0.0.0',
   );
   compareEntryMap(
     before.tokens,

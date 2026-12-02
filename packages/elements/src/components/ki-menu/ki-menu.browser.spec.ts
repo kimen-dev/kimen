@@ -602,3 +602,9 @@ it('S23: preserves the legacy name and falls back to the trigger when both names
   menu.removeAttribute('aria-label');
   await expect.element(page.getByRole('menu', { name: 'Actions', exact: true })).toBeVisible();
 });
+
+it('S23: an explicit name wins when both names are present', async () => {
+  mount('label="Row actions" aria-label="Legacy actions"');
+  await trigger().click();
+  await expect.element(page.getByRole('menu', { name: 'Row actions' })).toBeVisible();
+});
