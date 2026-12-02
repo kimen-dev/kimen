@@ -45,3 +45,14 @@ it('flags literal JSX content and accessible labels', () => {
   `);
   expect(messages.map((message) => message.messageId)).toEqual(['text', 'text', 'text', 'text']);
 });
+
+it('follows style factories and local aliases that hide CSS keys or literal values', () => {
+  const messages = lint(`
+    const color = '#fff';
+    const ink = color;
+    function makeStyles() { return { paddingLeft: spacing, borderRadius: 2, color: ink }; }
+    const compose = () => makeStyles();
+    const screen = <View style={compose()} />;
+  `);
+  expect(messages.map((message) => message.messageId)).toEqual(['direction', 'visual', 'visual']);
+});

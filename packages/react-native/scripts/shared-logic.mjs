@@ -20,6 +20,29 @@ const isUnder = (root, path) => {
   return part !== '..' && !part.startsWith('../') && !isAbsolute(part);
 };
 
+// A reviewed bare dependency would need an exact specifier and locked resolution,
+// a side-effect and transitive-import audit, and explicit admission to both the
+// typecheck and bundler. Until that is supplied, all bare imports fail closed.
+function assertNoSuppressions(file) {
+  const scanner = ts.createScanner(
+    ts.ScriptTarget.Latest,
+    false,
+    ts.LanguageVariant.Standard,
+    file.text,
+  );
+  for (let token = scanner.scan(); token !== ts.SyntaxKind.EndOfFileToken; token = scanner.scan()) {
+    if (
+      (token === ts.SyntaxKind.SingleLineCommentTrivia ||
+        token === ts.SyntaxKind.MultiLineCommentTrivia) &&
+      /(?:@ts-(?:nocheck|ignore|expect-error)|eslint-(?:disable|enable)|(?:eslint|global|globals)\s)/u.test(
+        scanner.getTokenText(),
+      )
+    ) {
+      throw new Error(`Shared source contains a suppression directive: ${file.fileName}`);
+    }
+  }
+}
+
 function moduleReferences(file, check) {
   function visit(node) {
     if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier) {
@@ -68,6 +91,7 @@ export function checkSharedLogic({
     if (!scopes.some((scope) => isUnder(scope, path)) || !/\.(?:[cm]?ts|[cm]?js)$/u.test(path))
       throw new Error(`Shared source escapes its portable roots: ${path}`);
     const file = host.getSourceFile(path, options.target);
+    assertNoSuppressions(file);
     checked.add(path);
     if (
       file.libReferenceDirectives.length ||

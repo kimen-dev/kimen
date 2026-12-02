@@ -61,6 +61,47 @@ const styles = {
   create(context) {
     const source = context.sourceCode;
     const visited = new WeakSet();
+    function definitions(node) {
+      if (node?.type !== 'Identifier') return [];
+      let scope = source.getScope(node);
+      while (scope && !scope.set.has(node.name)) scope = scope.upper;
+      return scope?.set.get(node.name)?.defs ?? [];
+    }
+    function aliases(node) {
+      return definitions(node).flatMap((definition) =>
+        definition.type === 'Variable' ? [definition.node.init] : [],
+      );
+    }
+    function literal(node, seen = new WeakSet()) {
+      if (!node || seen.has(node)) return false;
+      seen.add(node);
+      if (containsLiteral(node, literalVisual)) return true;
+      return [
+        ...aliases(node),
+        ...branches(node),
+        ...(node.type === 'ArrayExpression' ? node.elements : []),
+      ].some((value) => literal(value, seen));
+    }
+    function factory(node) {
+      if (!node) return;
+      if (node.type !== 'BlockStatement') {
+        visit(node);
+        return;
+      }
+      const visitReturns = (child) => {
+        if (child.type === 'ReturnStatement') visit(child.argument);
+        else if (
+          !['ArrowFunctionExpression', 'FunctionExpression', 'FunctionDeclaration'].includes(
+            child.type,
+          )
+        ) {
+          for (const key of source.visitorKeys[child.type] ?? []) {
+            for (const item of [child[key]].flat()) if (item?.type) visitReturns(item);
+          }
+        }
+      };
+      visitReturns(node);
+    }
     function visit(node) {
       if (!node || visited.has(node)) return;
       visited.add(node);
@@ -76,17 +117,24 @@ const styles = {
             !property.computed || property.key.type === 'Literal' ? stringName(property.key) : '';
           if (physicalDirection.test(key))
             context.report({ node: property.key, messageId: 'direction' });
-          if (visualProperty.test(key) && containsLiteral(property.value, literalVisual)) {
+          if (visualProperty.test(key) && literal(property.value)) {
             context.report({ node: property.value, messageId: 'visual' });
           }
           visit(property.value);
         }
       }
-      if (node.type === 'Identifier') {
-        let scope = source.getScope(node);
-        while (scope && !scope.set.has(node.name)) scope = scope.upper;
-        for (const definition of scope?.set.get(node.name)?.defs ?? []) {
-          if (definition.type === 'Variable') visit(definition.node.init);
+      if (node.type === 'Identifier') aliases(node).forEach(visit);
+      if (node.type === 'CallExpression') {
+        for (const definition of definitions(node.callee)) {
+          const candidate = definition.type === 'Variable' ? definition.node.init : definition.node;
+          if (
+            candidate &&
+            ['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression'].includes(
+              candidate.type,
+            )
+          ) {
+            factory(candidate.body);
+          }
         }
       }
     }
@@ -98,7 +146,7 @@ const styles = {
         if (name === 'style' || name?.endsWith('Style')) visit(value);
         if (
           ['fill', 'stroke', 'strokeWidth', 'color', 'stopColor'].includes(name) &&
-          containsLiteral(value, literalVisual)
+          literal(value)
         )
           context.report({ node, messageId: 'visual' });
       },
