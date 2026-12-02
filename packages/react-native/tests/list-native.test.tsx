@@ -1,0 +1,110 @@
+// @spec:279-react-native-display-content
+import { expect, it, jest } from '@jest/globals';
+import { fireEvent, screen, userEvent } from '@testing-library/react-native';
+import { AccessibilityInfo, Platform } from 'react-native';
+
+import { KiList } from '@kimen/react-native/ki-list';
+import { KiListItem } from '@kimen/react-native/ki-list-item';
+import { tokens } from '@kimen/react-native/theme/onmars/ki-list';
+import { tokens as item } from '@kimen/react-native/theme/onmars/ki-list-item';
+import { renderThemed, state, themed } from './support.js';
+
+const theme = { groups: [tokens, item] };
+const option = (name: string) => screen.getByRole('option', { name });
+
+it('S5 S6 projects host changes silently on the mounted list and never selects on focus', async () => {
+  const onKiChange = jest.fn();
+  const entries = [
+    <KiListItem key="north" value="north" selected>
+      North
+    </KiListItem>,
+    <KiListItem key="central" disabled>
+      Central
+    </KiListItem>,
+    <KiListItem key="south" value="south">
+      South
+    </KiListItem>,
+  ];
+  const render = (value?: string | null) =>
+    themed(
+      <KiList
+        selection="single"
+        label="Regions"
+        {...(value === undefined ? {} : { value })}
+        onKiChange={onKiChange}
+      >
+        {entries}
+      </KiList>,
+      theme,
+    );
+  const view = await renderThemed(
+    <KiList selection="single" label="Regions" onKiChange={onKiChange}>
+      {entries}
+    </KiList>,
+    theme,
+  );
+  expect(state(option('North')).selected).toBe(true);
+  await fireEvent(option('South'), 'focus');
+  expect(state(option('North')).selected).toBe(true);
+  await view.rerender(render(null));
+  expect(state(option('North')).selected).toBe(false);
+  await view.rerender(render('south'));
+  expect(state(option('South')).selected).toBe(true);
+  expect(onKiChange).not.toHaveBeenCalled();
+});
+
+it('keeps duplicate values distinct through reordering and announces newly mounted rows', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const speak = jest
+    .spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions')
+    .mockImplementation(() => undefined);
+  const alpha = (
+    <KiListItem key="alpha" value="duplicate">
+      Alpha
+    </KiListItem>
+  );
+  const beta = (
+    <KiListItem key="beta" value="duplicate">
+      Beta
+    </KiListItem>
+  );
+  const onKiChange = jest.fn();
+  const render = (rows: readonly React.ReactNode[]) => (
+    <KiList selection="single" label="Regions" onKiChange={onKiChange}>
+      {rows}
+    </KiList>
+  );
+  const view = await renderThemed(render([alpha, beta]), theme);
+  expect(speak).not.toHaveBeenCalled();
+  await userEvent.setup().press(option('Beta'));
+  expect(state(option('Alpha')).selected).toBe(false);
+  await view.rerender(
+    themed(render([beta, alpha, <KiListItem key="gamma">Gamma</KiListItem>]), theme),
+  );
+  expect(state(option('Beta')).selected).toBe(true);
+  expect(state(option('Alpha')).selected).toBe(false);
+  expect(speak.mock.calls).toEqual([['Gamma', { queue: true }]]);
+  expect(onKiChange.mock.calls).toEqual([[{ value: 'duplicate' }]]);
+});
+
+it('S5 clears authored multiple choices with an explicit empty array on the same list', async () => {
+  const change = jest.fn();
+  const rows = <KiListItem selected>North</KiListItem>;
+  const view = await renderThemed(
+    <KiList selection="multiple" label="Regions" onKiChange={change}>
+      {rows}
+    </KiList>,
+    theme,
+  );
+  expect(state(option('North')).selected).toBe(true);
+  await view.rerender(
+    themed(
+      <KiList selection="multiple" label="Regions" value={[]} onKiChange={change}>
+        {rows}
+      </KiList>,
+      theme,
+    ),
+  );
+  expect(state(option('North')).selected).toBe(false);
+  expect(change).not.toHaveBeenCalled();
+});
