@@ -126,15 +126,85 @@ it('requires a parent-managed child to be defined from the parent lifecycle', ()
   const managed = { 'ki-owner': ['ki-child'] };
   try {
     writeFileSync(path, source);
-    expect(() => checkRegistrationClosure(directory, eager, managed)).not.toThrow();
+    expect(() => checkRegistrationClosure(directory, eager, { managed })).not.toThrow();
     writeFileSync(path, source.replaceAll('componentWillRender', 'unused'));
-    expect(() => checkRegistrationClosure(directory, eager, managed)).toThrow(
+    expect(() => checkRegistrationClosure(directory, eager, { managed })).toThrow(
       'ki-owner declares parent-managed ki-child without a lifecycle registration',
     );
     writeFileSync(path, source.replaceAll('child.defineCustomElement()', 'child'));
-    expect(() => checkRegistrationClosure(directory, eager, managed)).toThrow(
+    expect(() => checkRegistrationClosure(directory, eager, { managed })).toThrow(
       'ki-owner declares parent-managed ki-child without a lifecycle registration',
     );
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+it.each([
+  ['object property', "const tags = { calendar: 'ki-calendar' } as const;", 'tags.calendar'],
+  [
+    'interpolated template',
+    "const tags = { calendar: 'calendar' } as const;",
+    '`ki-${tags.calendar}`',
+  ],
+  ['concatenation', "const name = 'calendar';", "'ki-' + name"],
+  [
+    'partly unresolved ternary',
+    "declare const dynamic: string; const native = 'div';",
+    'Math.random() ? native : dynamic',
+  ],
+])('rejects a render tag outside its recorded closure through %s', (_form, setup, expression) => {
+  const directory = mkdtempSync(join(tmpdir(), 'kimen-render-tag-'));
+  const root = join(directory, 'ki-owner');
+  mkdirSync(root);
+  try {
+    writeFileSync(
+      join(root, 'ki-owner.tsx'),
+      `${setup}\nexport function render() { return h(${expression}, null); }`,
+    );
+    const graph = new Map<string, string[]>([
+      ['ki-owner', []],
+      ['ki-calendar', []],
+    ]);
+    expect(() => checkRegistrationClosure(directory, graph)).toThrow(
+      /renders ki-calendar outside the closure|unresolved render tag/iu,
+    );
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+it('requires a complete review for each unresolved site and checks its tags against the closure', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'kimen-render-review-'));
+  const root = join(directory, 'ki-owner');
+  mkdirSync(root);
+  try {
+    writeFileSync(
+      join(root, 'ki-owner.tsx'),
+      [
+        'declare const props: { tag: string };',
+        'declare const internal: boolean;',
+        "export const render = () => h(internal ? props.tag : 'div', null);",
+      ].join('\n'),
+    );
+    const graph = new Map<string, string[]>([
+      ['ki-owner', []],
+      ['ki-child', []],
+    ]);
+    const reviews = (tags: string[]) => ({
+      'ki-owner/ki-owner.tsx': { "internal ? props.tag : 'div'": tags },
+    });
+    expect(() => checkRegistrationClosure(directory, graph)).toThrow('unresolved render tag');
+    expect(() =>
+      checkRegistrationClosure(directory, graph, { reviews: reviews(['ki-child']) }),
+    ).toThrow('unresolved render tag');
+    expect(() =>
+      checkRegistrationClosure(directory, graph, { reviews: reviews(['ki-child', 'div']) }),
+    ).toThrow('renders ki-child outside the closure');
+    graph.set('ki-owner', ['ki-child']);
+    expect(() =>
+      checkRegistrationClosure(directory, graph, { reviews: reviews(['ki-child', 'div']) }),
+    ).not.toThrow();
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
