@@ -137,6 +137,24 @@
       },
       "target": "./dist/ki-spinner.js"
     },
+    "./ki-stack": {
+      "declaration": "./dist/types/react-native/src/ki-stack.d.ts",
+      "symbols": {
+        "KiStack": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function KiStack(props: KiStackProps): ReactElement;"
+        },
+        "KiStackProps": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface KiStackProps {\n    align?: \"baseline\" | \"center\" | \"end\" | \"start\" | \"stretch\";\n    direction?: \"column\" | \"row\";\n    gap?: \"10xl\" | \"11xl\" | \"12xl\" | \"13xl\" | \"14xl\" | \"15xl\" | \"16xl\" | \"17xl\" | \"18xl\" | \"19xl\" | \"20xl\" | \"21xl\" | \"22xl\" | \"23xl\" | \"24xl\" | \"25xl\" | \"26xl\" | \"2xl\" | \"3xl\" | \"4xl\" | \"5xl\" | \"6xl\" | \"7xl\" | \"8xl\" | \"9xl\" | \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\" | \"xxs\" | \"zero\";\n    justify?: \"between\" | \"center\" | \"end\" | \"start\";\n    wrap?: boolean;\n    children?: ReactNode;\n}"
+        }
+      },
+      "target": "./dist/ki-stack.js"
+    },
     "./ki-step": {
       "declaration": "./dist/types/react-native/src/ki-step.d.ts",
       "symbols": {
@@ -264,7 +282,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "export type NativeComponentTag = \"ki-accordion\" | \"ki-button\" | \"ki-button-group\" | \"ki-details\" | \"ki-icon\" | \"ki-icon-button\" | \"ki-spinner\" | \"ki-step\" | \"ki-stepper\" | \"ki-tab\" | \"ki-tab-panel\" | \"ki-tabs\";"
+          "signature": "export type NativeComponentTag = \"ki-accordion\" | \"ki-button\" | \"ki-button-group\" | \"ki-details\" | \"ki-icon\" | \"ki-icon-button\" | \"ki-spinner\" | \"ki-stack\" | \"ki-step\" | \"ki-stepper\" | \"ki-tab\" | \"ki-tab-panel\" | \"ki-tabs\";"
         },
         "NativeComponentTokens": {
           "kinds": [
@@ -455,6 +473,18 @@
       },
       "target": "./dist/theme/material3/ki-spinner.js"
     },
+    "./theme/material3/ki-stack": {
+      "declaration": "./dist/types/react-native/src/generated/tokens/material3/ki-stack.d.ts",
+      "symbols": {
+        "tokens": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const tokens: NativeTokenGroup;"
+        }
+      },
+      "target": "./dist/theme/material3/ki-stack.js"
+    },
     "./theme/material3/ki-step": {
       "declaration": "./dist/types/react-native/src/generated/tokens/material3/ki-step.d.ts",
       "symbols": {
@@ -610,6 +640,18 @@
         }
       },
       "target": "./dist/theme/onmars/ki-spinner.js"
+    },
+    "./theme/onmars/ki-stack": {
+      "declaration": "./dist/types/react-native/src/generated/tokens/onmars/ki-stack.d.ts",
+      "symbols": {
+        "tokens": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const tokens: NativeTokenGroup;"
+        }
+      },
+      "target": "./dist/theme/onmars/ki-stack.js"
     },
     "./theme/onmars/ki-step": {
       "declaration": "./dist/types/react-native/src/generated/tokens/onmars/ki-step.d.ts",

@@ -3,6 +3,7 @@
   "disclosure-state": "packages/elements/src/components/ki-details/disclosure-state.ts",
   "icon-registry": "packages/elements/src/utils/icon-registry.mjs",
   "keyboard-intent": "packages/elements/src/utils/keyboard-intent.ts",
+  "layout-gap": "packages/elements/src/utils/layout-gap.ts",
   "roving-focus": "packages/elements/src/utils/roving-focus.ts",
   "stepper-state": "packages/elements/src/components/ki-stepper/ki-stepper.state.ts",
   "tabs-presentation": "packages/elements/src/components/ki-tabs/ki-tabs.presentation.ts",

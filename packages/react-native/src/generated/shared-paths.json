@@ -13,6 +13,9 @@
       "#kimen-shared/keyboard-intent": [
         "../../../elements/src/utils/keyboard-intent.ts"
       ],
+      "#kimen-shared/layout-gap": [
+        "../../../elements/src/utils/layout-gap.ts"
+      ],
       "#kimen-shared/roving-focus": [
         "../../../elements/src/utils/roving-focus.ts"
       ],
@@ -52,6 +55,9 @@
       "@kimen/react-native/theme/onmars/ki-spinner": [
         "./tokens/onmars/ki-spinner.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-stack": [
+        "./tokens/onmars/ki-stack.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-step": [
         "./tokens/onmars/ki-step.ts"
       ],
@@ -90,6 +96,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-spinner": [
         "./tokens/material3/ki-spinner.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-stack": [
+        "./tokens/material3/ki-stack.ts"
       ],
       "@kimen/react-native/theme/material3/ki-step": [
         "./tokens/material3/ki-step.ts"

@@ -979,6 +979,42 @@
       }
     }
   },
+  "ki-stack": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:stack"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-layout-spacing-md",
+          "css:--ki-stack-gap",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native views resolve tokens through the theme provider."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Give direct children a native flexGrow style to share free space.",
+        "reason": "Describe the native view and host composition."
+      }
+    },
+    "memberGuidance": {
+      "slot:(default)": {
+        "text": "Native children in reading order. A child can use flexGrow to share free space.",
+        "reason": "Describe the native equivalent of the web member."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "074-ki-stack-grid",
+        "matrix": "284-react-native-navigation",
+        "heading": "ki-stack"
+      }
+    ]
+  },
   "ki-step": {
     "status": "landed",
     "exclusions": [
