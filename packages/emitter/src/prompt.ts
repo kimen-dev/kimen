@@ -130,14 +130,20 @@ interface PropGuidance {
 
 // Where an action name alone fires (spec 154): three components pick the
 // event from their own state, others declare it or have just one.
-const modeEvents: Readonly<Record<string, string>> = {
-  'ki-chip':
+const modeEvents = new Map([
+  [
+    'ki-chip',
     'an action name fires on ki-change for filter, ki-remove for removable input, and ki-activate for assist, based on the chip or parent group type',
-  'ki-dialog':
+  ],
+  [
+    'ki-dialog',
     'an action name fires on ki-confirm when "confirm-label" is set and on ki-close otherwise',
-  'ki-prompt-input':
+  ],
+  [
+    'ki-prompt-input',
     'an action name fires on ki-submit while idle and on ki-stop while streaming, and its data includes status and draft value; local files stay on the DOM event',
-};
+  ],
+]);
 
 function componentBlock(
   [tag, entry]: ResolvedEntry,
@@ -202,7 +208,7 @@ function componentBlock(
     const activation =
       entry.activationEvent ?? (eventNames.length === 1 ? eventNames[0] : undefined);
     const named =
-      (filtered ? undefined : modeEvents[tag]) ??
+      (filtered ? undefined : modeEvents.get(tag)) ??
       (activation === undefined
         ? 'an action name alone is rejected, so map each event that should act'
         : `an action name fires on \`${activation}\``);

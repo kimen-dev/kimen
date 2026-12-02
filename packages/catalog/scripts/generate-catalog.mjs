@@ -38,7 +38,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { validActionDetails } from '../src/action-detail.ts';
 import { NATIVE_PRIMITIVES } from './primitives.mjs';
-import { bindPropGuidance } from './prop-guidance.mjs';
+import { bindPropGuidance, own } from './prop-guidance.mjs';
 
 /**
  * The version of the catalog document format itself (FR-010, Art. IX).
@@ -423,11 +423,11 @@ export function deriveCatalog(
   for (const [tag, entry] of components) {
     const spans = bindPropGuidance(
       entry,
-      propGuidance[tag] ?? {},
-      propGuidance['$html']?.[tag] ?? {},
-      propGuidance['$props']?.[tag] ?? {},
+      own(propGuidance, tag) ?? {},
+      own(own(propGuidance, '$html'), tag) ?? {},
+      own(own(propGuidance, '$props'), tag) ?? {},
       violations,
-      propGuidance['$allow']?.[tag] ?? {},
+      own(own(propGuidance, '$allow'), tag) ?? {},
     );
     if (spans.length > 0) bindings?.set(tag, spans);
   }

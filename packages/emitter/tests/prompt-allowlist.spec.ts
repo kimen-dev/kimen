@@ -72,3 +72,40 @@ it('S9 closed consumer prose needs an affirmative review in either verbosity', (
     expect(prompt.ok && prompt.artifact).toContain('Put plain text in the default slot.');
   }
 });
+
+it('S2 inherited property names are neither bindings nor catalog props', () => {
+  const prop = { type: 'string', description: '' } as const;
+  const tag = 'demo-own-keys';
+  const entry = {
+    tag,
+    description: 'Use a reviewed display mode. Unreviewed mode.',
+    whenToUse: '',
+    whenNotToUse: '',
+    props: { 'constructor-mode': prop, constructor: prop, toString: prop, ['__proto__']: prop },
+    slots: {},
+    events: {},
+    propGuidance: [
+      {
+        field: 'description',
+        text: 'Use a reviewed display mode.',
+        props: ['constructor', 'toString', '__proto__'],
+      },
+    ],
+    guidanceProps: ['constructor-mode', 'constructor', 'toString', '__proto__'],
+  };
+  const prompt = (props: typeof entry.props | Partial<typeof entry.props>) =>
+    catalogPrompt(
+      {
+        catalogSchemaVersion: catalogData.catalogSchemaVersion,
+        components: { [tag]: { ...entry, props } },
+      },
+      { guidance: 'available-props' },
+    );
+  const surviving: Partial<typeof entry.props> = { ...entry.props };
+  delete surviving['constructor-mode'];
+  const kept = prompt(surviving);
+  expect(kept.ok && kept.artifact).toContain('Use a reviewed display mode.');
+  expect(kept.ok && kept.artifact).not.toContain('Unreviewed mode.');
+  const removed = prompt({});
+  expect(removed.ok && removed.artifact).not.toContain('Use a reviewed display mode.');
+});

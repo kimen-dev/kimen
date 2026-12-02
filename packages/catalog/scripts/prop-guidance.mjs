@@ -25,10 +25,14 @@ export const nativeMarkupSource = [
 export const nativeMarkup = new RegExp(nativeMarkupSource, 'iu');
 
 // Terms used in catalog prose to describe an attribute without naming it.
-export const guidanceSynonyms = {
-  href: ['link', 'URL', 'destination', 'navigate', 'navigation', 'navigating'],
-  src: ['source', 'URL'],
-};
+const guidanceSynonyms = new Map([
+  ['href', ['link', 'URL', 'destination', 'navigate', 'navigation', 'navigating']],
+  ['src', ['source', 'URL']],
+]);
+
+export function own(record, key) {
+  return record && Object.hasOwn(record, key) ? record[key] : undefined;
+}
 
 export function guidanceWords(text) {
   return (
@@ -52,7 +56,7 @@ export function guidanceTerms(name) {
   const words = guidanceWords(name);
   return words.flatMap((word) => [
     word,
-    ...guidanceWords((guidanceSynonyms[word] ?? []).join(' ')),
+    ...guidanceWords((guidanceSynonyms.get(word) ?? []).join(' ')),
   ]);
 }
 
@@ -141,16 +145,16 @@ export function bindPropGuidance(
   }
   for (const [field, text] of Object.entries(sources)) {
     if (typeof text !== 'string') continue;
-    const authored = annotations[field] ?? [];
+    const authored = own(annotations, field) ?? [];
     const phrases = sentences(text);
-    const marked = new Set(markup[field] ?? []);
+    const marked = new Set(own(markup, field) ?? []);
     for (const index of marked) {
       if (phrases[index] === undefined) {
         violations.push(`${entry.tag}.${field}: unknown native markup sentence ${index}`);
       }
     }
     const indexedProps = Object.fromEntries(
-      Object.entries(propReferences[field] ?? {}).map(([index, props]) => [
+      Object.entries(own(propReferences, field) ?? {}).map(([index, props]) => [
         index,
         props.split(' '),
       ]),
@@ -169,7 +173,7 @@ export function bindPropGuidance(
         );
       }
     }
-    const reviews = approved[field] ?? [];
+    const reviews = own(approved, field) ?? [];
     const seen = new Set();
     for (const { text: sentence, binds, closedSafe } of reviews) {
       const index = phrases.indexOf(sentence);
@@ -189,7 +193,7 @@ export function bindPropGuidance(
     }
     for (const [index, sentence] of phrases.entries()) {
       const legacy = authored.find(([phrase]) => phrase === sentence)?.[1] ?? [];
-      const indexed = indexedProps[index] ?? [];
+      const indexed = own(indexedProps, index) ?? [];
       const approval = reviews.find(({ text }) => text === sentence);
       const bound = new Set([...legacy, ...indexed, ...(approval?.binds ?? [])]);
       const usesMarkup = nativeMarkup.test(sentence);

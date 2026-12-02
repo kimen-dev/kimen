@@ -422,3 +422,20 @@ test('S2 only explicit approvals enter the sentence allowlist', () => {
   review.binds = ['missing'];
   assert.throws(() => deriveCatalog(manifest, options), /stale reviewed guidance/u);
 });
+
+// @spec:301-catalog-host-options
+test('S2 does not look up inherited keys when compiling prop guidance', () => {
+  const names = ['constructor-mode', 'constructor', 'toString', '__proto__'];
+  const manifest = manifestWith(names.map((name) => ({ name, type: { text: 'string' } })));
+  const text = 'An independent instruction.';
+  manifest.modules[0].declarations[0].whenToUse = text;
+  assert.doesNotThrow(() =>
+    deriveCatalog(manifest, {
+      ...catalogOptions,
+      propGuidance: {
+        $props: { 'ki-probe': { whenToUse: { 0: 'constructor-mode' } } },
+        $allow: { 'ki-probe': { whenToUse: [{ text, binds: ['constructor-mode'] }] } },
+      },
+    }),
+  );
+});
