@@ -23,7 +23,11 @@ import {
 import { menuNavigationIndex } from '../ki-menu/ki-menu.keyboard';
 import type { KiFabPosition, KiFabVariant } from '../ki-fab/ki-fab';
 import type { KiFabMenuItem } from '../ki-fab-menu-item/ki-fab-menu-item';
-import { fabMenuActionValue } from './ki-fab-menu.actions';
+import {
+  FAB_MENU_MAX_ACTIONS,
+  FAB_MENU_MIN_ACTIONS,
+  fabMenuActionValue,
+} from './ki-fab-menu.actions';
 
 type Action = HTMLElement & Pick<KiFabMenuItem, 'value'>;
 const itemTag = ['ki', 'fab', 'menu', 'item'].join('-');
@@ -137,7 +141,7 @@ export class KiFabMenu {
   }
 
   private readonly syncItems = (): void => {
-    this.hasActions = this.items().length >= 2;
+    this.hasActions = this.items().length >= FAB_MENU_MIN_ACTIONS;
     if (!this.hasActions && this.open) this.open = false;
   };
 
@@ -149,7 +153,7 @@ export class KiFabMenu {
           !child.hasAttribute('hidden') &&
           !child.getAttribute('slot'),
       )
-      .slice(0, 6);
+      .slice(0, FAB_MENU_MAX_ACTIONS);
   }
 
   private watchPosition(): void {
