@@ -87,6 +87,8 @@
   "namedInputs": {
     "componentBudget": [
       "{workspaceRoot}/scripts/lib/bundle-size-budget.mjs",
+      "{workspaceRoot}/scripts/lib/size-budget-values.mjs",
+      "{workspaceRoot}/packages/animation/size-budgets.json",
       "{workspaceRoot}/packages/adapter-mcp-apps/scripts/surface-profiles.mjs",
       "{workspaceRoot}/packages/elements/scripts/component-metadata.mjs",
       "{workspaceRoot}/packages/elements/src/components/*/component.json"

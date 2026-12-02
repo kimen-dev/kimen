@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -62,6 +62,11 @@ async function explainerDelivery(entry) {
   return { registration: sum(registration), cold };
 }
 
+const { readAnimationSizeBudgets } = await import(
+  new URL('../../../scripts/lib/size-budget-values.mjs', import.meta.url).href
+);
+const measure = process.argv.includes('--measure');
+const budgets = measure ? {} : readAnimationSizeBudgets();
 const scenes = await animationInventory();
 const cssDirectory = join(root, '../tokens/dist/css');
 const player = readFileSync(emittedChunk('scene-player'));
@@ -82,10 +87,6 @@ const checks = {
     { external: ['zod/*', 'zod'] },
   ),
 };
-const budgetsPath = join(root, 'size-budgets.json');
-const measure = process.argv.includes('--measure');
-const budgets =
-  measure || !existsSync(budgetsPath) ? {} : JSON.parse(readFileSync(budgetsPath, 'utf8'));
 const failures = [];
 const styleCopies = player.toString('utf8').match(/\.stage\[data-playable\]/gu)?.length ?? 0;
 if (styleCopies !== 1)

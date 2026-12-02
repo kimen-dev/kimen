@@ -117982,7 +117982,7 @@
                 "--ki-chart-2": "#2b7cd0",
                 "--ki-chart-3": "#13936b",
                 "--ki-chart-4": "#b07a12",
-                "--ki-chart-5": "#b98717",
+                "--ki-chart-5": "#b78515",
                 "--ki-chart-6": "#1b7bb0",
                 "--ki-chart-7": "#2f8f4e",
                 "--ki-chart-8": "#7b4fa6",
@@ -125264,7 +125264,7 @@
                 "--ki-chart-2": "#2b7cd0",
                 "--ki-chart-3": "#13936b",
                 "--ki-chart-4": "#b07a12",
-                "--ki-chart-5": "#b98717",
+                "--ki-chart-5": "#b78515",
                 "--ki-chart-6": "#1b7bb0",
                 "--ki-chart-7": "#2f8f4e",
                 "--ki-chart-8": "#7b4fa6",
@@ -132546,7 +132546,7 @@
                 "--ki-chart-2": "#2b7cd0",
                 "--ki-chart-3": "#13936b",
                 "--ki-chart-4": "#b07a12",
-                "--ki-chart-5": "#b98717",
+                "--ki-chart-5": "#b78515",
                 "--ki-chart-6": "#1b7bb0",
                 "--ki-chart-7": "#2f8f4e",
                 "--ki-chart-8": "#7b4fa6",
@@ -139828,7 +139828,7 @@
                 "--ki-chart-2": "#2b7cd0",
                 "--ki-chart-3": "#13936b",
                 "--ki-chart-4": "#b07a12",
-                "--ki-chart-5": "#b98717",
+                "--ki-chart-5": "#b78515",
                 "--ki-chart-6": "#1b7bb0",
                 "--ki-chart-7": "#2f8f4e",
                 "--ki-chart-8": "#7b4fa6",
@@ -147110,7 +147110,7 @@
                 "--ki-chart-2": "#2b7cd0",
                 "--ki-chart-3": "#13936b",
                 "--ki-chart-4": "#b07a12",
-                "--ki-chart-5": "#b98717",
+                "--ki-chart-5": "#b78515",
                 "--ki-chart-6": "#1b7bb0",
                 "--ki-chart-7": "#2f8f4e",
                 "--ki-chart-8": "#7b4fa6",
@@ -180207,5 +180207,5 @@
       }
     }
   },
-  "surfaceSha256": "0986394f6beccaa5553dd4699b1f5aefdb0c60465cbdce77ea5ab7f7167697bb"
+  "surfaceSha256": "8b1eafa01dd09be712d6137447bf8a829d1bac4d0f90890abdd9bfaa21e7f2dd"
 }

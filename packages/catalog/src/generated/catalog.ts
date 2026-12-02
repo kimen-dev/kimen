@@ -4595,7 +4595,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
     readonly "ki-input": {
       readonly description: "A token-styled single-line text field with native input semantics.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.";
       readonly events: {
-        readonly change: "Fired when the user commits an edited value (native text-field\ntiming, such as on blur), composed across the shadow boundary; `value` is\nalready current when listeners run. When to use: react to a committed\nvalue. When NOT to use: do not use it for per-keystroke updates; the native\n`input` event carries those.";
+        readonly change: "Re-dispatched by the host as a composed event when the native\ninput commits an edit, for example on blur. The value is current when listeners\nrun. For live edits, listen to the browser's composed `input` event.";
       };
       readonly props: {
         readonly "ai-suggestion-text": {
@@ -4693,7 +4693,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly value: {
           readonly type: "string";
-          readonly description: "Live text value. The attribute declares the initial default; the property\nis the current value and programmatic assignments are silent.\nDeviation from native (deliberate, research D2): assigning the ATTRIBUTE\nprogrammatically also replaces the displayed value, silently — native\ninputs would keep the user's dirty value. Form reset restores the\nattribute's current value.\nWhen NOT to use: do not observe user edits by polling; listen for `input`\nand `change` (both re-dispatched composed across the shadow boundary).";
+          readonly description: "Live text value. The attribute declares the initial default; the property\nis the current value and programmatic assignments are silent.\nDeviation from native (deliberate, research D2): assigning the ATTRIBUTE\nprogrammatically also replaces the displayed value, silently — native\ninputs would keep the user's dirty value. Form reset restores the\nattribute's current value.\nListen to the native composed `input` event for live edits and the host's\ncomposed `change` event for commits. To simulate typing on the inner input\nin a test, dispatch `input` with `bubbles: true` and `composed: true`.";
           readonly default: "";
         };
       };
