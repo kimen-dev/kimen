@@ -15,12 +15,13 @@ const keyboards = {
 
 export function KiInput(props: KiInputProps): ReactElement {
   const options = resolveKiInputProps(props);
-  const { type, showCount, ...field } = options;
+  const { type, showCount, provided, ...field } = options;
   const keyboardType =
     type === 'email' || type === 'tel' || type === 'url' ? keyboards[type] : 'default';
   return (
     <TextField
       {...field}
+      valueProvided={provided.value}
       tag="ki-input"
       showCount={showCount === true}
       keyboardType={keyboardType}

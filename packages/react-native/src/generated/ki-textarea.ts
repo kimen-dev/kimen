@@ -155,11 +155,7 @@ export interface KiTextareaProps {
    */
   size?: "lg" | "md" | "sm" | "xl" | "xs";
   /**
-   * Live current text. The `value` attribute declares the reset default;
-   * element text content is ignored. Programmatic assignments replace the
-   * display and emit no events.
-   * When to use: preload or read free-form text, line breaks included. When
-   * NOT to use: do not put initial text between the element tags.
+   * Current text. Omit value to keep edits locally, or pass a string to own the committed value, including an empty field.
    *
    * @defaultValue ''
    */
@@ -186,7 +182,7 @@ const KiTextareaDefaults = {
   value: "",
 } as const satisfies Partial<KiTextareaProps>;
 
-export function resolveKiTextareaProps(props: KiTextareaProps): KiTextareaProps & Required<Pick<KiTextareaProps, keyof typeof KiTextareaDefaults>> {
+export function resolveKiTextareaProps(props: KiTextareaProps): KiTextareaProps & Required<Pick<KiTextareaProps, keyof typeof KiTextareaDefaults>> & { provided: { value: boolean } } {
   return {
     ...props,
     appearance: props.appearance === undefined ? KiTextareaDefaults.appearance : props.appearance,
@@ -198,5 +194,6 @@ export function resolveKiTextareaProps(props: KiTextareaProps): KiTextareaProps 
     showCount: props.showCount === undefined ? KiTextareaDefaults.showCount : props.showCount,
     size: props.size === undefined ? KiTextareaDefaults.size : props.size,
     value: props.value === undefined ? KiTextareaDefaults.value : props.value,
+    provided: { value: props.value !== undefined },
   };
 }

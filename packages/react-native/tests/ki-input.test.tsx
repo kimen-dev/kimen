@@ -18,12 +18,12 @@ const editor = () => screen.getByLabelText('Email');
 it('S1 S2 S9 S19 S20 sends live edits and commits once, with silent host updates', async () => {
   const change = jest.fn();
   const input = jest.fn();
-  function Example() {
+  function Example({ assigned }: { assigned?: string }) {
     const [value, setValue] = useState('');
     return (
       <KiInput
         label="Email"
-        value={value}
+        value={assigned ?? value}
         onInput={(detail) => {
           input(detail);
           setValue(detail.value);
@@ -43,9 +43,7 @@ it('S1 S2 S9 S19 S20 sends live edits and commits once, with silent host updates
   await fireEvent(editor(), 'blur');
   await fireEvent(editor(), 'blur');
   expect(change.mock.calls).toEqual([[{ value: 'ab' }]]);
-  await view.rerender(
-    fields(<KiInput label="Email" value="host" onInput={input} onChange={change} />, [tokens]),
-  );
+  await view.rerender(fields(<Example assigned="host" />, [tokens]));
   expect(editor()).toHaveProp('value', 'host');
   expect(change).toHaveBeenCalledTimes(1);
 });

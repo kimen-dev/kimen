@@ -9,10 +9,11 @@ export type { KiTextareaProps } from './generated/ki-textarea.js';
 
 export function KiTextarea(props: KiTextareaProps): ReactElement {
   const options = resolveKiTextareaProps(props);
-  const { rows, showCount, ...field } = options;
+  const { rows, showCount, provided, ...field } = options;
   return (
     <TextField
       {...field}
+      valueProvided={provided.value}
       tag="ki-textarea"
       showCount={showCount === true}
       rows={normalizeKiTextareaRows(rows)}

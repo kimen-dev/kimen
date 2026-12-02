@@ -159,14 +159,7 @@ export interface KiInputProps {
    */
   type?: "email" | "password" | "search" | "tel" | "text" | "url";
   /**
-   * Live text value. The attribute declares the initial default; the property
-   * is the current value and programmatic assignments are silent.
-   * Deviation from native (deliberate, research D2): assigning the ATTRIBUTE
-   * programmatically also replaces the displayed value, silently — native
-   * inputs would keep the user's dirty value. Form reset restores the
-   * attribute's current value.
-   * When NOT to use: do not observe user edits by polling; listen for `input`
-   * and `change` (both re-dispatched composed across the shadow boundary).
+   * Current text. Omit value to keep edits locally, or pass a string to own the committed value, including an empty field.
    *
    * @defaultValue ''
    */
@@ -206,7 +199,7 @@ const KiInputDefaults = {
   value: "",
 } as const satisfies Partial<KiInputProps>;
 
-export function resolveKiInputProps(props: KiInputProps): KiInputProps & Required<Pick<KiInputProps, keyof typeof KiInputDefaults>> {
+export function resolveKiInputProps(props: KiInputProps): KiInputProps & Required<Pick<KiInputProps, keyof typeof KiInputDefaults>> & { provided: { value: boolean } } {
   return {
     ...props,
     aiSuggestionText: props.aiSuggestionText === undefined ? KiInputDefaults.aiSuggestionText : props.aiSuggestionText,
@@ -219,5 +212,6 @@ export function resolveKiInputProps(props: KiInputProps): KiInputProps & Require
     size: props.size === undefined ? KiInputDefaults.size : props.size,
     type: props.type === undefined ? KiInputDefaults.type : props.type,
     value: props.value === undefined ? KiInputDefaults.value : props.value,
+    provided: { value: props.value !== undefined },
   };
 }

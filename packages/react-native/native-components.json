@@ -1178,7 +1178,14 @@
       "slot:end": {
         "text": "A trailing affix in reading order. An AI-label affix can have its description supplied with labelHint.",
         "reason": "React cannot inspect the content of an arbitrary affix component."
+      },
+      "prop:value": {
+        "text": "Current text. Omit value to keep edits locally, or pass a string to own the committed value, including an empty field.",
+        "reason": "Describe controlled and uncontrolled text entry on native."
       }
+    },
+    "trackOmissions": {
+      "value": "Retain local commits when omitted and treat an explicitly empty string as host-controlled."
     }
   },
   "ki-number-input": {
@@ -1795,7 +1802,14 @@
       "prop:required": {
         "text": "Checks an empty edit on blur. Provide errorText for the validation message and helpText for any localized entry instructions.",
         "reason": "Native fields expose authored messages without HTML form validation."
+      },
+      "prop:value": {
+        "text": "Current text. Omit value to keep edits locally, or pass a string to own the committed value, including an empty field.",
+        "reason": "Describe controlled and uncontrolled text entry on native."
       }
+    },
+    "trackOmissions": {
+      "value": "Retain local commits when omitted and treat an explicitly empty string as host-controlled."
     }
   }
 }

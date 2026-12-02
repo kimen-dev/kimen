@@ -315,6 +315,14 @@ function generateComponent(tag, definition, stencil, entry) {
     ...[...defaults.keys()].map((key) => [key, `${name}Defaults.${key}`]),
     ...dependentDefaults,
   ]);
+  for (const [field, reason] of Object.entries(entry.trackOmissions ?? {})) {
+    if (!defaults.has(field) || typeof reason !== 'string' || !reason.trim()) {
+      throw new Error(
+        `${tag}: omission tracking needs a literal default and a reason for ${field}`,
+      );
+    }
+    trackedDefaults.push(field);
+  }
   if (trackedDefaults.length && fields.has('provided'))
     throw new Error(`${tag}: collision with generated default metadata`);
   const trackedType = trackedDefaults.length
@@ -352,6 +360,7 @@ const keyedAdaptations = [
   'nativeTypes',
   'slotNames',
   'standardEvents',
+  'trackOmissions',
 ];
 
 export function generateContract(cem, docs, manifest) {

@@ -61,6 +61,7 @@ interface TextFieldProps {
   readonly labelHint?: string | undefined;
   readonly placeholder?: string | undefined;
   readonly value: string;
+  readonly valueProvided: boolean;
   readonly size: FieldSize;
   readonly appearance?: 'default' | 'filled' | 'outlined' | undefined;
   readonly readonly: boolean;
@@ -89,22 +90,23 @@ export function TextField(options: TextFieldProps): ReactElement {
   const { tag, value, disabled } = options;
   const theme = useComponentTheme(tag);
   const { tokens, direction, boldText } = theme;
-  const [external, setExternal] = useState(value);
-  const [draft, setDraft] = useState(value);
-  const [committed, setCommitted] = useState(value);
-  const [edited, setEdited] = useState(false);
+  const controlled = options.valueProvided ? value : undefined;
+  const [previous, setPrevious] = useState(controlled);
+  const [local, setLocal] = useState(value);
+  const [editSession, setEditSession] = useState<{ start: string; text: string }>();
   const [focused, setFocused] = useState(false);
   const [touched, setTouched] = useState(false);
   const [announcement, setAnnouncement] = useState<string>();
   const custom = useFieldError(options.customError);
-  if (external !== value) {
-    setExternal(value);
-    if (draft !== value) {
-      setDraft(value);
-      setCommitted(value);
-      setEdited(false);
-    }
+  if (previous !== controlled) {
+    setPrevious(controlled);
+    if (controlled === undefined) setLocal(previous ?? value);
+    // A live callback echo keeps the edit's original baseline. A new owner
+    // or an unrelated host write replaces the draft without committing it.
+    if (previous === undefined || controlled !== editSession?.text) setEditSession(undefined);
   }
+  const settled = controlled ?? local;
+  const draft = editSession?.text ?? settled;
   useAnnouncement(announcement);
   const editable = !disabled && !options.readonly;
   const multiline = options.rows !== undefined;
@@ -173,8 +175,7 @@ export function TextField(options: TextFieldProps): ReactElement {
   function edit(next: string): void {
     if (!editable || next === draft) return;
     custom.withdraw();
-    setDraft(next);
-    setEdited(true);
+    setEditSession({ start: editSession?.start ?? settled, text: next });
     if (options.showCount) {
       const update = fieldCountAnnouncement(draft.length, next.length, max);
       if (update !== undefined) setAnnouncement(update);
@@ -186,13 +187,10 @@ export function TextField(options: TextFieldProps): ReactElement {
     setFocused(false);
     if (!editable) return;
     setTouched(true);
-    if (!edited) return;
-    setEdited(false);
-    setDraft(value);
-    if (draft !== committed) {
-      setCommitted(draft);
-      options.onChange?.({ value: draft });
-    }
+    if (!editSession) return;
+    setEditSession(undefined);
+    if (controlled === undefined) setLocal(draft);
+    if (draft !== editSession.start) options.onChange?.({ value: draft });
   }
 
   return (
