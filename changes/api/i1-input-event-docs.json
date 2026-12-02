@@ -1,0 +1,17 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-input/attributes/value/description": "47145dbe52ae475f1a6326113d2108e38dec0e808fe032a8afd00db2d4acd1ae",
+    "/packages/@kimen~1elements/components/ki-input/events/change": "7600b20a64bad4e7fb2babd4c200a255227ab72ce5f56e3193a313fbbf6748a9",
+    "/packages/@kimen~1elements/components/ki-input/properties/value/description": "47145dbe52ae475f1a6326113d2108e38dec0e808fe032a8afd00db2d4acd1ae"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Correct the documented source and timing of ki-input events. This lot changes descriptions only. The API gate classifies the existing change event as an addition against its 0.0.0 baseline.",
+  "release": "minor",
+  "schemaVersion": 2
+}

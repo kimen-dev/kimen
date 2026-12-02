@@ -1,7 +1,7 @@
 // @spec:034-framework-wrappers
 // React wrapper behavior in a real browser: typed rendering (S1), ki-*
 // custom events as callback props (S2), controlled form usage over the
-// re-dispatched native input event (S7), and per-component lazy
+// native composed input event (S7), and per-component lazy
 // registration (S11 — importing and rendering only ki-button must not
 // define ki-dialog).
 import { type ComponentRef, createRef, StrictMode, useState } from 'react';
@@ -237,13 +237,13 @@ describe('react wrapper', () => {
     expect(input.value).toBe('start');
 
     const inner = input.shadowRoot?.querySelector('input');
-    expect(inner).not.toBeNull();
-    if (inner) {
-      inner.value = 'edited';
-      inner.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));
-    }
+    assert.exists(inner);
+    inner.value = 'edited';
+    inner.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(seen).toEqual([]);
+    inner.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));
     await flush();
-    expect(seen).toContain('edited');
+    expect(seen).toEqual(['edited']);
     expect(input.value).toBe('edited');
   });
 

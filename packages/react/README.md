@@ -41,10 +41,10 @@ export function Form() {
 }
 ```
 
-- **Form components** re-dispatch the native `input`/`change` events
-  composed across the shadow boundary and keep their `value`/`checked`
-  properties live — controlled usage works exactly like native inputs
-  (React's own `onInput`/`onChange`).
+- **Form events** vary by control. `KiInput` uses the browser's composed
+  `input` for live edits and re-dispatches composed `change` on commit.
+  For a synthetic `input` on the inner field, set `bubbles: true` and
+  `composed: true`. See [form events by control](https://github.com/kimen-dev/kimen/blob/main/packages/react/docs/form-events.md).
 - **Custom events** (`ki-dismiss`, `ki-close`, `ki-change`) surface as
   typed props: `onKiDismiss`, `onKiClose`, `onKiChange`.
 - **Peers**: `react` and `react-dom` `^18 || ^19`. Consumer TypeScript
