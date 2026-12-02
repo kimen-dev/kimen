@@ -499,3 +499,10 @@ test('exposes every opted-in scene in the Animation docs and agent skill', async
   const install = await readSiteFile('docs/src/content/docs/guides/connect-agents.mdx');
   assert.match(install, /--skill kimen-animation/u);
 });
+
+test('the docs build depends on the compiled Animation registrations', async () => {
+  const config = await readSiteFile('docs/astro.config.mjs');
+  assert.match(config, /componentRegistrationPlugin\(\{[^}]*includeAnimation: true/u);
+  const { nx } = JSON.parse(await readSiteFile('docs/package.json'));
+  assert.ok(nx.implicitDependencies?.includes('@kimen/animation'));
+});

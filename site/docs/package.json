@@ -18,6 +18,9 @@
   "nx": {
     "tags": [
       "scope:docs"
+    ],
+    "implicitDependencies": [
+      "@kimen/animation"
     ]
   },
   "dependencies": {
