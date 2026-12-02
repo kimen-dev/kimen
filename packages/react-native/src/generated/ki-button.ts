@@ -22,7 +22,7 @@ export interface KiButtonProps {
    */
   disabled?: boolean;
   /**
-   * Nonblank destinations expose link semantics. Absolute HTTP(S) opens through React Native Linking. The theme provider’s `onNavigate` receives relative paths, queries and fragments.
+   * Nonblank destinations expose link semantics. `href` takes precedence over `toggle`. Activating the link leaves `selected` unchanged and does not emit `onKiChange`. Absolute HTTP(S) opens through React Native Linking. The theme provider’s `onNavigate` receives relative paths, queries and fragments.
    */
   href?: string | undefined;
   /**
@@ -51,7 +51,7 @@ export interface KiButtonProps {
    */
   size?: "lg" | "md" | "sm" | "xl" | "xs";
   /**
-   * Makes the action persistent. Each enabled activation updates `selected` and reports the checked accessibility state. Keep the same name in both states.
+   * Makes the action persistent when there is no destination. Each enabled toggle activation updates `selected` and reports the checked accessibility state. Keep the same name in both states.
    *
    * @defaultValue false
    */

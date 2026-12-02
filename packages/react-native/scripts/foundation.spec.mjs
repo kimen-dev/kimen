@@ -271,5 +271,6 @@ it('S1 uses native component guidance and documents supported button members', (
     expect(contracts[tag]).not.toMatch(/<a\s|\baria-[\w-]+|fieldset|shadow root|inline SVG/u);
   }
   expect(contracts['ki-button']).toContain('onNavigate');
+  expect(contracts['ki-button']).toContain('`href` takes precedence over `toggle`.');
   expect(contracts['ki-icon-button']).toContain('expanded accessibility state');
 });
