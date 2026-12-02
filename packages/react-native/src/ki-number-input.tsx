@@ -33,9 +33,8 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
   const value = finiteNumber(options.value);
   const [external, setExternal] = useState(value);
   const [draft, setDraft] = useState<string>();
-  const [committed, setCommitted] = useState(value);
   const [focused, setFocused] = useState(false);
-  const [edited, setEdited] = useState(false);
+  const [editStart, setEditStart] = useState<{ value: number | undefined }>();
   const [touched, setTouched] = useState(false);
   const [adjustment, setAdjustment] = useState<string>();
   const custom = useFieldError(options.customError);
@@ -44,8 +43,7 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
     setExternal(value);
     if (draft === undefined || candidate !== value) {
       setDraft(undefined);
-      setCommitted(value);
-      setEdited(false);
+      setEditStart(undefined);
     }
   }
   useAnnouncement(adjustment);
@@ -81,21 +79,17 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
     if (disabled || next === text) return;
     custom.withdraw();
     setDraft(next);
-    setEdited(true);
+    setEditStart((start) => start ?? { value });
     setAdjustment(undefined);
     options.onInput?.({ value: codec.parse(next) });
   }
 
-  function publish(next: number | undefined): void {
-    setCommitted(next);
-    options.onChange?.({ value: next });
-  }
-
   function commit(): void {
     setFocused(false);
-    if (disabled || (!focused && !edited)) return;
-    setEdited(false);
+    if (disabled) return;
     setTouched(true);
+    if (!editStart) return;
+    setEditStart(undefined);
     const clamped = clampNumber(candidate, min, max);
     setDraft(invalid ? draft : undefined);
     if (clamped !== undefined && clamped !== candidate) {
@@ -104,17 +98,17 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
       setAdjustment(template.replaceAll('{value}', () => adjusted));
       options.onInput?.({ value: clamped });
     }
-    if (clamped !== committed) publish(clamped);
+    if (clamped !== editStart.value) options.onChange?.({ value: clamped });
   }
 
   function step(next: number, available: boolean): void {
     if (!available) return;
-    setEdited(false);
+    setEditStart(undefined);
     custom.withdraw();
     setDraft(undefined);
     setAdjustment(undefined);
     options.onInput?.({ value: next });
-    publish(next);
+    options.onChange?.({ value: next });
   }
 
   function stepper(up: boolean): ReactElement {

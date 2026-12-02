@@ -143,3 +143,18 @@ it('S10 S11 S12 S13 S14 styles logical touch targets and focus without motion', 
   await view.rerender(fields(control, [tokens], { scheme: 'dark' }));
   expect(styles(button).backgroundColor).not.toBe('#123456');
 });
+
+it('S3 step actions do not create a pending edit when the host declines the value', async () => {
+  const change = jest.fn();
+  const edit = jest.fn();
+  await renderFields(
+    <KiNumberInput label="Seats" value={3} min={1} max={5} onChange={change} onInput={edit} />,
+    [tokens],
+  );
+  await fireEvent(editor(), 'focus');
+  await fireEvent(editor(), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+  await fireEvent(editor(), 'blur');
+  expect(edit.mock.calls).toEqual([[{ value: 4 }]]);
+  expect(change.mock.calls).toEqual([[{ value: 4 }]]);
+  expect(editor()).toHaveProp('value', '3');
+});
