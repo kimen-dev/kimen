@@ -12,7 +12,6 @@ out/
 !packages/tokens/dist/
 packages/tokens/dist/*
 !packages/tokens/dist/css/
-!packages/tokens/dist/react-native/
 
 # Stencil build artifacts (generated/docs.json IS committed, Art. I)
 packages/elements/loader/

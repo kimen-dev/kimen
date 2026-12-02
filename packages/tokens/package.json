@@ -21,10 +21,6 @@
     "NOTICE"
   ],
   "exports": {
-    "./react-native": {
-      "types": "./dist/react-native/index.d.ts",
-      "import": "./dist/react-native/index.js"
-    },
     "./check-theme": {
       "types": "./theme-checker/check-theme.d.mts",
       "default": "./theme-checker/check-theme.mjs"
