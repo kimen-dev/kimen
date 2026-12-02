@@ -64,6 +64,12 @@
       "#kimen-shared/ki-segmented-control-selection": [
         "../../../elements/src/components/ki-segmented-control/ki-segmented-control.selection.ts"
       ],
+      "#kimen-shared/ki-select-keyboard": [
+        "../../../elements/src/components/ki-select/ki-select.keyboard.ts"
+      ],
+      "#kimen-shared/ki-select-selection": [
+        "../../../elements/src/components/ki-select/ki-select.selection.ts"
+      ],
       "#kimen-shared/ki-slider-math": [
         "../../../elements/src/components/ki-slider/ki-slider.math.ts"
       ],
@@ -99,6 +105,9 @@
       ],
       "#kimen-shared/textarea-rows": [
         "../../../elements/src/components/ki-textarea/ki-textarea.form.ts"
+      ],
+      "#kimen-shared/typeahead": [
+        "../../../elements/src/utils/typeahead.ts"
       ],
       "#kimen-shared/url-scheme": [
         "../../../elements/src/utils/url-scheme.ts"
@@ -217,6 +226,12 @@
       "@kimen/react-native/theme/onmars/ki-slider": [
         "./tokens/onmars/ki-slider.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-select": [
+        "./tokens/onmars/ki-select.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-option": [
+        "./tokens/onmars/ki-option.ts"
+      ],
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
       ],
@@ -327,6 +342,12 @@
       ],
       "@kimen/react-native/theme/material3/ki-slider": [
         "./tokens/material3/ki-slider.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-select": [
+        "./tokens/material3/ki-select.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-option": [
+        "./tokens/material3/ki-option.ts"
       ]
     }
   }

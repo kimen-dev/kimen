@@ -95,6 +95,10 @@
       "types": "./dist/types/react-native/src/ki-number-input.d.ts",
       "import": "./dist/ki-number-input.js"
     },
+    "./ki-option": {
+      "types": "./dist/types/react-native/src/ki-option.d.ts",
+      "import": "./dist/ki-option.js"
+    },
     "./ki-popover": {
       "types": "./dist/types/react-native/src/ki-popover.d.ts",
       "import": "./dist/ki-popover.js"
@@ -122,6 +126,10 @@
     "./ki-segmented-control": {
       "types": "./dist/types/react-native/src/ki-segmented-control.d.ts",
       "import": "./dist/ki-segmented-control.js"
+    },
+    "./ki-select": {
+      "types": "./dist/types/react-native/src/ki-select.d.ts",
+      "import": "./dist/ki-select.js"
     },
     "./ki-skeleton": {
       "types": "./dist/types/react-native/src/ki-skeleton.d.ts",
@@ -315,6 +323,14 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-slider.d.ts",
       "import": "./dist/theme/onmars/ki-slider.js"
     },
+    "./theme/onmars/ki-select": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-select.d.ts",
+      "import": "./dist/theme/onmars/ki-select.js"
+    },
+    "./theme/onmars/ki-option": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-option.d.ts",
+      "import": "./dist/theme/onmars/ki-option.js"
+    },
     "./theme/material3": {
       "types": "./dist/types/react-native/src/generated/tokens/material3.d.ts",
       "import": "./dist/theme/material3.js"
@@ -462,6 +478,14 @@
     "./theme/material3/ki-slider": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-slider.d.ts",
       "import": "./dist/theme/material3/ki-slider.js"
+    },
+    "./theme/material3/ki-select": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-select.d.ts",
+      "import": "./dist/theme/material3/ki-select.js"
+    },
+    "./theme/material3/ki-option": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-option.d.ts",
+      "import": "./dist/theme/material3/ki-option.js"
     }
   },
   "sideEffects": [

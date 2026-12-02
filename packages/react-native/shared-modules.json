@@ -20,6 +20,8 @@
   "ki-rating-scale": "packages/elements/src/components/ki-rating/ki-rating.scale.ts",
   "ki-rating-selection": "packages/elements/src/components/ki-rating/ki-rating.selection.ts",
   "ki-segmented-control-selection": "packages/elements/src/components/ki-segmented-control/ki-segmented-control.selection.ts",
+  "ki-select-keyboard": "packages/elements/src/components/ki-select/ki-select.keyboard.ts",
+  "ki-select-selection": "packages/elements/src/components/ki-select/ki-select.selection.ts",
   "ki-slider-math": "packages/elements/src/components/ki-slider/ki-slider.math.ts",
   "ki-slider-transition": "packages/elements/src/components/ki-slider/ki-slider.transition.ts",
   "ki-toast-glyphs": "packages/elements/src/components/ki-toast/ki-toast.glyphs.ts",
@@ -32,5 +34,6 @@
   "number-input-numeric": "packages/elements/src/components/ki-number-input/ki-number-input.numeric.ts",
   "roving-focus": "packages/elements/src/utils/roving-focus.ts",
   "textarea-rows": "packages/elements/src/components/ki-textarea/ki-textarea.form.ts",
+  "typeahead": "packages/elements/src/utils/typeahead.ts",
   "url-scheme": "packages/elements/src/utils/url-scheme.ts"
 }
