@@ -12,7 +12,7 @@ import { navigateNative } from './navigation.js';
 import { OverlayContent } from './overlay-content.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
-export type { KiFabMenuItemProps } from './generated/ki-fab-menu-item.js';
+export type { KiFabMenuItemProps, KiFabMenuSelectDetail } from './generated/ki-fab-menu-item.js';
 
 export function KiFabMenuItem(props: KiFabMenuItemProps) {
   const { children, href, iconName, onKiSelect, value, variant } = resolveKiFabMenuItemProps(props);

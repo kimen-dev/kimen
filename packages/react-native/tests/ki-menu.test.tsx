@@ -144,6 +144,7 @@ it('S15 S16 S17 S18 anchors within the usable frame and obtains its paint from t
       <Text>Files</Text>
     </Pressable>
   );
+  measureFrames([40, 260, 80, 20], [40, 260, 80, 20], [0, 0, 320, 300]);
   const view = await renderOverlay(
     <KiMenu anchor={anchor} open>
       {choices}
@@ -151,7 +152,9 @@ it('S15 S16 S17 S18 anchors within the usable frame and obtains its paint from t
   );
   const panel = () => screen.getByTestId('kimen-composite-sheet');
   const onmars = styles(panel()).backgroundColor;
-  measureFrames([40, 260, 80, 20], [0, 0, 320, 300]);
+  await fireEvent(panel(), 'layout', layout(110, 100));
+  expect(styles(panel()).position).toBe('absolute');
+  expect(Number(styles(panel()).top)).toBeLessThan(260);
   await view.rerender(
     overlayTheme(
       <KiMenu anchor={anchor} open>

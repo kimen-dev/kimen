@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ReactNode, Ref } from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import type { PressableProps, ViewStyle } from 'react-native';
 
 import { overlayActivation } from './overlay-activation.js';
@@ -72,7 +72,7 @@ export function CompositeAction({
     <Pressable
       ref={controlRef}
       nativeID={nativeID}
-      accessible={!disabled || undefined}
+      accessible={Platform.OS !== 'android' || !disabled}
       focusable={!disabled}
       importantForAccessibility="yes"
       disabled={disabled}

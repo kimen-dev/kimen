@@ -1,6 +1,7 @@
 // @native:ki-menu-item
 // @spec:081-ki-menu
 import { expect, it, jest } from '@jest/globals';
+import { Platform } from 'react-native';
 import { fireEvent, screen } from '@testing-library/react-native';
 
 import { KiMenuItem } from '@kimen/react-native/ki-menu-item';
@@ -8,7 +9,7 @@ import { tokens as menuBase } from '@kimen/react-native/theme/onmars/ki-menu';
 import { tokens as menuMd } from '@kimen/react-native/theme/material3/ki-menu';
 import { state } from './support.js';
 import { compositeTests } from './composite-support.js';
-import { material, styles } from './overlay-support.js';
+import { first, hosts, material, styles } from './overlay-support.js';
 
 const { overlayTheme, renderOverlay } = compositeTests([menuBase, menuMd]);
 
@@ -55,4 +56,22 @@ it('S18 changes action paint when brand, scheme and checked state change', async
   );
   expect(state(row()).checked).toBe(true);
   expect(styles(row()).backgroundColor).not.toBe(background);
+});
+
+it('S13 leaves disabled Android actions in the accessibility tree without a hardware focus stop', async () => {
+  const platform = jest.replaceProperty(Platform, 'OS', 'android');
+  try {
+    await renderOverlay(<KiMenuItem disabled>Restricted</KiMenuItem>);
+    const row = first(
+      hosts('View').filter((node) => node.props.accessibilityLabel === 'Restricted'),
+    );
+    expect(row.props).toMatchObject({
+      accessible: false,
+      focusable: false,
+      importantForAccessibility: 'yes',
+      accessibilityState: { disabled: true },
+    });
+  } finally {
+    platform.restore();
+  }
 });
