@@ -65,9 +65,12 @@ export function KiMeter(props: KiMeterProps): ReactElement {
   const valueText = reading(level.value);
   const targetText = reference ? `${targetLabel}: ${reading(reference.value)}` : undefined;
   const range = { min: level.min, max: level.max, now: level.value };
-  // Android reads range fields as signed 32-bit integers.
+  // Android reads signed 32-bit integers and stores the range as float32.
   const textRange =
-    Platform.OS === 'android' && Object.values(range).some((amount) => (amount | 0) !== amount);
+    Platform.OS === 'android' &&
+    Object.values(range).some(
+      (amount) => (amount | 0) !== amount || Math.fround(amount) !== amount,
+    );
   const bounds = textRange ? `${reading(level.min)} – ${reading(level.max)}` : undefined;
   const spoken = [valueText, bounds, message?.status, targetText].filter(Boolean).join(', ');
   const edges = bullet

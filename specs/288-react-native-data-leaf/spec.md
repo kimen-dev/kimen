@@ -119,7 +119,7 @@ The pinned Hermes release documents `Intl.getCanonicalLocales` for iOS and Andro
 | S1 | Applies | A bar and value show the measured level. |
 | S2 | Applies | A bullet track shows three bands and a target. |
 | S3 | Applies | A gauge shows the level, target and reading. |
-| S4 | Adapted | Native exposes the named reading and status. Android reports exact localized bounds in the value text when its integer range cannot represent them. |
+| S4 | Adapted | Native exposes the named reading and status. Android reports exact localized bounds in the value text when its signed integer or float32 range loses precision. |
 | S5 | Applies | The native track uses the same component token. |
 | S6 | Adapted | The reading is available to screen readers without a hardware navigation stop. |
 | S7 | Not applicable | The guarded catalog renderer is a later lot. |

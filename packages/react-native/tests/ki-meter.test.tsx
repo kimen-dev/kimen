@@ -88,3 +88,19 @@ it('S4 exposes exact localized fractional bounds without an Android hardware foc
     text: expect.stringContaining(format(0.9)),
   });
 });
+
+it('S4 preserves exact localized bounds when Android float32 rounds adjacent integers together', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await renderData(
+    <KiMeter label="Storage" min={16777216} max={16777217} value={16777217} unit="B" />,
+    [meter],
+  );
+  const reading = first(
+    hosts('View').filter(({ props }) => props.accessibilityLabel === 'Storage'),
+  );
+  const format = (value: number) => new Intl.NumberFormat().format(value);
+  expect(reading.props.accessible).toBe(false);
+  expect(reading.props.accessibilityValue).toEqual({
+    text: `${format(16777217)} B, ${format(16777216)} B – ${format(16777217)} B`,
+  });
+});
