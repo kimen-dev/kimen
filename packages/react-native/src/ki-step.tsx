@@ -69,8 +69,6 @@ export function KiStep(props: KiStepProps): ReactElement {
   const title =
     typeof children === 'string' || typeof children === 'number' ? (
       <Text
-        accessible={passive ? false : undefined}
-        importantForAccessibility={passive ? 'no' : undefined}
         style={{
           color: destination ? tokens['ki-text-primary-high-em'] : tokens['ki-stepper-label-fg'],
           backgroundColor: tokens['ki-stepper-label-bg'],
@@ -166,6 +164,8 @@ export function KiStep(props: KiStepProps): ReactElement {
         )}
       </View>
       <View
+        accessibilityElementsHidden={passive || undefined}
+        importantForAccessibility={passive ? 'no-hide-descendants' : undefined}
         style={{
           flex: 1,
           gap: tokens['ki-layout-spacing-xxs'],
@@ -199,8 +199,6 @@ export function KiStep(props: KiStepProps): ReactElement {
         )}
         {!!description && (
           <Text
-            accessible={passive ? false : undefined}
-            importantForAccessibility={passive ? 'no' : undefined}
             style={{
               color: tokens['ki-step-description-fg'],
               backgroundColor: tokens['ki-step-description-bg'],

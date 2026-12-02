@@ -9,6 +9,7 @@ import { KiStepper } from '@kimen/react-native/ki-stepper';
 import { tokens as step } from '@kimen/react-native/theme/onmars/ki-step';
 import { tokens as stepper } from '@kimen/react-native/theme/onmars/ki-stepper';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
+import { android } from './review-support.js';
 import { first, hosts, state, styles } from './support.js';
 
 const groups = [stepper, step];
@@ -40,7 +41,7 @@ async function layout(width: number) {
 
 it('S1 S6 S7 reads authored steps, distinct state labels and native progress in order', async () => {
   await renderNavigation(vertical(), groups, { tokens: { 'ki-stepper-done-bg': '#660055' } });
-  expect(screen.getByText('Verify details')).toBeOnTheScreen();
+  expect(screen.getByText('Verify details', { includeHiddenElements: true })).toBeOnTheScreen();
   const items = hosts('View').filter((node) => node.props.role === 'listitem');
   expect(items.map((item) => item.props.accessibilityLabel)).toEqual([
     'Invite, Current',
@@ -117,3 +118,23 @@ it('S13 S14 S15 S16 leaves an authored native link with its own destination, nam
   expect(styles(link).backgroundColor).toBe('#225511');
   expect(state(link).selected).toBe(true);
 });
+
+it.each(['ios', 'android'])(
+  'verification 6 a styled passive label is represented once on %s',
+  async (platform) => {
+    if (platform === 'android') android();
+    await renderNavigation(
+      <KiStepper label="Setup" orientation="vertical">
+        <KiStep state="current">
+          <Text style={{ fontWeight: 'bold' }}>Invite</Text>
+        </KiStep>
+      </KiStepper>,
+      groups,
+    );
+    expect(screen.getByText('Invite', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.queryByText('Invite')).toBeNull();
+    expect(
+      hosts('View').filter(({ props }) => props.accessibilityLabel === 'Invite, Current'),
+    ).toHaveLength(1);
+  },
+);
