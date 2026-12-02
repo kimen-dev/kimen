@@ -27,6 +27,7 @@ Feature: Catalog options for an MCP host
     When the host requests the chart contract
     Then the returned schema enforces chart plot props and their limits
     And the common chart props are defined once
+    And the full and on-demand schemas agree on the filtered chart at every depth
 
   # S5
   Scenario: Compact derivation requires a supporting target

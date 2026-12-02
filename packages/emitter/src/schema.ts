@@ -1,9 +1,4 @@
-import {
-  chartPlotContracts,
-  chartPlotProfile,
-  chartPropSchema,
-  isChartPlotField,
-} from '@kimen/catalog';
+import { chartPlotProfile, chartPropSchema, isChartPlotField } from '@kimen/catalog';
 /**
  * Catalog-specialized JSON Schema derivation (spec 033, FR-002/FR-003):
  * the neutral UI-spec format narrowed to exactly one catalog — one branch
@@ -20,6 +15,7 @@ import { emissionBlocks, strictBlockSchema } from './blocks.js';
 import type { Derivation, EmitterIssue, ResolvedEntry } from './issues.js';
 import {
   failure,
+  availableChartPlots,
   invalidOption,
   isNonblank,
   isRecord,
@@ -261,7 +257,7 @@ function chartProps(entry: CatalogEntry, strict: boolean): Record<string, unknow
     ([name]) => name !== 'type' && !isChartPlotField(name),
   );
   return {
-    anyOf: chartPlotContracts().map(([type, plot]) => {
+    anyOf: availableChartPlots(entry).map(([type, plot]) => {
       const properties: Record<string, unknown> = {
         type: { const: type },
         ...Object.fromEntries(
@@ -269,6 +265,7 @@ function chartProps(entry: CatalogEntry, strict: boolean): Record<string, unknow
         ),
       };
       for (const [name, profile] of Object.entries({ ...plot.required, ...plot.optional })) {
+        if (!Object.hasOwn(entry.props, name)) continue;
         const shape =
           profile === 'chart-data' || profile === 'chart-statuses'
             ? structuredPropSchema(profile, strict)

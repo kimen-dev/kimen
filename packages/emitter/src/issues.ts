@@ -5,7 +5,12 @@
  * offenders (FR-009) — and reports failures in the 032 diagnostic idiom.
  */
 import type { Catalog, CatalogEntry } from '@kimen/catalog';
-import { CATALOG_SCHEMA_VERSION, NATIVE_PRIMITIVE_TAGS, NODE_ID_GRAMMAR } from '@kimen/catalog';
+import {
+  CATALOG_SCHEMA_VERSION,
+  chartPlotContracts,
+  NATIVE_PRIMITIVE_TAGS,
+  NODE_ID_GRAMMAR,
+} from '@kimen/catalog';
 import type { DerivationOptions } from './schema.js';
 
 /** Machine-readable derivation rejection classes (spec 033 FR-007/FR-009). */
@@ -128,6 +133,16 @@ function isEntryShaped(value: unknown): value is CatalogEntry {
   );
 }
 
+export function availableChartPlots({
+  props,
+}: CatalogEntry): ReturnType<typeof chartPlotContracts> {
+  return chartPlotContracts().filter(
+    ([type, plot]) =>
+      props['type']?.values?.includes(type) &&
+      Object.keys(plot.required).every((name) => Object.hasOwn(props, name)),
+  );
+}
+
 export function resolveEntries(
   catalog: Catalog,
   { closedTree, components, icons }: DerivationOptions,
@@ -203,15 +218,6 @@ export function resolveEntries(
   const sorted = [...new Set(tags)]
     .filter((tag) => closedTree !== true || !NATIVE_PRIMITIVE_TAGS.includes(tag))
     .sort();
-  if (sorted.length === 0) {
-    return failure([
-      {
-        code: 'empty-subset',
-        message: 'a closed tree needs a custom component',
-        path: 'options.components',
-      },
-    ]);
-  }
   const entries: ResolvedEntry[] = [];
   for (const tag of sorted) {
     const entry = componentsRecord[tag];
@@ -224,9 +230,18 @@ export function resolveEntries(
       });
       continue;
     }
-    entries.push([tag, entry] as const);
+    if (tag !== 'ki-chart' || availableChartPlots(entry).length > 0) entries.push([tag, entry]);
   }
   if (issues.length > 0) return failure(issues);
+  if (entries.length === 0) {
+    return failure([
+      {
+        code: 'empty-subset',
+        message: 'the selection has no usable components',
+        path: 'options.components',
+      },
+    ]);
+  }
   return icons === undefined ? success(entries) : restrictIcons(entries, icons);
 }
 

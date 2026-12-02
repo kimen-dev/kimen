@@ -1,7 +1,6 @@
 import {
   type Catalog,
   type CatalogEntry,
-  chartPlotContracts,
   chartPlotProfile,
   COLLECT_MAX_ENTRIES,
   isChartPlotField,
@@ -9,6 +8,7 @@ import {
 } from '@kimen/catalog';
 import { emissionBlocks } from './blocks.js';
 import {
+  availableChartPlots,
   type Derivation,
   failure,
   invalidOption,
@@ -33,13 +33,7 @@ function sharedChartProps(entry: CatalogEntry): Record<string, unknown> {
     ([name]) => name !== 'type' && !isChartPlotField(name),
   );
   const profiles: Record<string, unknown> = {};
-  const anyOf = chartPlotContracts().flatMap(([type, plot]) => {
-    if (
-      entry.props['type']?.values?.includes(type) !== true ||
-      !Object.keys(plot.required).every((name) => Object.hasOwn(entry.props, name))
-    ) {
-      return [];
-    }
+  const anyOf = availableChartPlots(entry).map(([type, plot]) => {
     const properties: Record<string, unknown> = { type: { const: type } };
     for (const [name, profile] of Object.entries({ ...plot.required, ...plot.optional })) {
       if (!Object.hasOwn(entry.props, name)) continue;
@@ -49,12 +43,11 @@ function sharedChartProps(entry: CatalogEntry): Record<string, unknown> {
           : chartPlotProfile(profile);
       properties[name] = { $ref: `#/$defs/ki-chart/properties/props/$defs/${profile}` };
     }
-    return [{ properties, required: ['type', ...Object.keys(plot.required)] }];
+    return { properties, required: ['type', ...Object.keys(plot.required)] };
   });
   const required = common
     .filter(([, constraint]) => constraint.required === true)
     .map(([name]) => name);
-  if (anyOf.length === 0) return { not: {} };
   return {
     type: 'object',
     properties: Object.fromEntries(
