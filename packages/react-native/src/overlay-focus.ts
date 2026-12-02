@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useCallback, useLayoutEffect, useRef } from 'react';
 import type { ComponentRef, RefObject } from 'react';
 import { AccessibilityInfo, Platform, findNodeHandle } from 'react-native';
 import type { View } from 'react-native';
@@ -24,6 +24,19 @@ interface OverlayFocusOptions {
   onClosed?: (() => void) | undefined;
 }
 
+interface Presentation {
+  openerRef: OverlayOpenerRef | undefined;
+  opener: OverlayFocusTarget | null | undefined;
+  shown: boolean;
+  entered: boolean;
+}
+
+interface Dismissal {
+  presentation: Presentation;
+  restoreFocus: OverlayFocusOptions['restoreFocus'];
+  onClosed: OverlayFocusOptions['onClosed'];
+}
+
 export function useOverlayFocus({
   present,
   moveFocus,
@@ -38,68 +51,80 @@ export function useOverlayFocus({
   onDismiss: () => void;
 } {
   const target = useRef<OverlayFocusTarget>(null);
-  const showing = useRef(false);
-  const nativeShown = useRef(false);
-  const entered = useRef(false);
-  const session = useRef<{
-    openerRef: OverlayOpenerRef | undefined;
-    opener: OverlayFocusTarget | null | undefined;
-  } | null>(null);
-  const latest = useRef({ restoreFocus, onClosed });
+  const active = useRef<Presentation | null>(null);
+  const latest = useRef<Presentation | null>(null);
+  const pending = useRef<Dismissal[]>([]);
+  const frames = useRef(new Set<number>());
+
+  const finish = useCallback(({ presentation, restoreFocus, onClosed }: Dismissal) => {
+    if (latest.current === presentation) {
+      if (presentation.openerRef?.current === presentation.opener)
+        focusOverlayTarget(presentation.opener);
+      restoreFocus?.();
+    }
+    onClosed?.();
+  }, []);
 
   useLayoutEffect(() => {
-    latest.current = { restoreFocus, onClosed };
-  }, [restoreFocus, onClosed]);
-
-  function finish() {
-    const capture = session.current;
-    if (showing.current || !capture) return;
-    session.current = null;
-    if (capture.openerRef?.current === capture.opener) focusOverlayTarget(capture.opener);
-    latest.current.restoreFocus?.();
-    latest.current.onClosed?.();
-  }
-
-  useLayoutEffect(() => {
-    const wasShowing = showing.current;
-    showing.current = present;
     if (present) {
-      if (!wasShowing)
-        session.current = {
+      if (!active.current) {
+        active.current = {
           openerRef: moveFocus ? openerRef : undefined,
           opener: moveFocus ? openerRef?.current : undefined,
+          shown: false,
+          entered: false,
         };
+        latest.current = active.current;
+      }
       return;
     }
-    if (!session.current || Platform.OS === 'ios') return;
-    const frame = requestAnimationFrame(finish);
-    return () => {
-      cancelAnimationFrame(frame);
-    };
-  }, [present, moveFocus, openerRef]);
-
-  function enter() {
-    if (!present || !nativeShown.current || !moveFocus || !ready || entered.current) return;
-    entered.current = true;
-    if (initialFocus) initialFocus();
-    else focusOverlayTarget(target.current);
-  }
+    if (!active.current) return;
+    const dismissal = { presentation: active.current, restoreFocus, onClosed };
+    active.current = null;
+    if (Platform.OS === 'ios') {
+      // The native Modal reports dismissals in order even if it is visible again.
+      pending.current.push(dismissal);
+      return;
+    }
+    const scheduled = frames.current;
+    const frame = requestAnimationFrame(() => {
+      scheduled.delete(frame);
+      finish(dismissal);
+    });
+    scheduled.add(frame);
+  }, [present, moveFocus, openerRef, restoreFocus, onClosed, finish]);
 
   useLayoutEffect(() => {
-    if (!present) {
-      nativeShown.current = false;
-      entered.current = false;
-      return;
-    }
-    enter();
-  }, [present, ready, moveFocus, initialFocus]);
+    const queued = pending.current;
+    const scheduled = frames.current;
+    return () => {
+      for (const frame of scheduled) cancelAnimationFrame(frame);
+      scheduled.clear();
+      queued.length = 0;
+      active.current = null;
+      latest.current = null;
+    };
+  }, []);
+
+  const enter = useCallback(() => {
+    const presentation = active.current;
+    if (!presentation?.shown || presentation.entered || !moveFocus || !ready) return;
+    presentation.entered = true;
+    if (initialFocus) initialFocus();
+    else focusOverlayTarget(target.current);
+  }, [moveFocus, ready, initialFocus]);
+
+  useLayoutEffect(enter, [enter]);
 
   return {
     target,
     onShow: () => {
-      nativeShown.current = true;
+      if (active.current) active.current.shown = true;
       enter();
     },
-    onDismiss: finish,
+    onDismiss: () => {
+      const dismissal = pending.current.shift();
+      if (dismissal) finish(dismissal);
+    },
   };
 }

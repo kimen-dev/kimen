@@ -1,5 +1,5 @@
 import { normalizePopoverPlacement } from '#kimen-shared/ki-popover-placement';
-import { isValidElement, useCallback, useEffect, useRef, useState } from 'react';
+import { isValidElement, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, ScrollView, View } from 'react-native';
 
 import { feedbackText } from './feedback-announcement.js';
@@ -53,19 +53,16 @@ export function KiPopover(props: KiPopoverProps) {
     tokens['ki-motion-duration-fast'],
     tokens['ki-motion-easing-standard'],
   );
-  const completeClose = useCallback(() => {
-    if (!announcedOpen.current) return;
-    announcedOpen.current = false;
-    onKiClose?.();
-  }, [onKiClose]);
-
   useEffect(() => {
     if (open && !announcedOpen.current) {
       announcedOpen.current = true;
       onKiOpen?.();
     }
-    if (plain && !present) completeClose();
-  }, [completeClose, onKiOpen, open, plain, present]);
+    if (!present && announcedOpen.current) {
+      announcedOpen.current = false;
+      if (plain) onKiClose?.();
+    }
+  }, [onKiClose, onKiOpen, open, plain, present]);
 
   useEffect(() => {
     if (open && message) AccessibilityInfo.announceForAccessibility(message);
@@ -146,7 +143,7 @@ export function KiPopover(props: KiPopoverProps) {
           initialFocus={initialFocus}
           openerRef={opener}
           focusReady={Boolean(position)}
-          onClosed={completeClose}
+          onClosed={onKiClose}
         >
           {(entry, surface) => (
             <View

@@ -1,5 +1,5 @@
 import { COMPACT_VIEWPORT, usesFullscreen } from '#kimen-shared/ki-dialog-fullscreen';
-import { useRef } from 'react';
+import { useState } from 'react';
 import { Animated, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 
 import type { KiDialogCloseReason, KiDialogProps } from './generated/ki-dialog.js';
@@ -39,7 +39,7 @@ export function KiDialog(props: KiDialogProps) {
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-dialog');
   const { width } = useWindowDimensions();
   const full = usesFullscreen(fullscreen, width < compactWidth);
-  const pending = useRef<KiDialogCloseReason | null>(null);
+  const [reason, setReason] = useState<KiDialogCloseReason | null>(null);
   const { close, open } = useOverlayDismissal<KiDialogCloseReason>(
     requested,
     (reason, fromProp) => {
@@ -50,7 +50,7 @@ export function KiDialog(props: KiDialogProps) {
         onKiRequestClose?.({ reason }) === false
       )
         return false;
-      pending.current = reason;
+      setReason(reason);
     },
     'method',
   );
@@ -80,8 +80,6 @@ export function KiDialog(props: KiDialogProps) {
       }
       openerRef={openerRef}
       onClosed={() => {
-        const reason = pending.current;
-        pending.current = null;
         if (reason !== null) onKiClose?.({ reason });
       }}
       initialFocus={initialFocus}
