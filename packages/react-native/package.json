@@ -132,6 +132,13 @@
           "{projectRoot}/tsconfig.tsbuildinfo"
         ]
       },
+      "test": {
+        "inputs": [
+          "default",
+          "^default",
+          "{workspaceRoot}/specs/277-react-native-foundation/**/*"
+        ]
+      },
       "test-native": {
         "dependsOn": [
           "build"

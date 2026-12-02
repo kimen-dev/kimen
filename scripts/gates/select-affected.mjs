@@ -82,6 +82,7 @@ const nativeTraceabilityInputs = new Set(
     traceability.flatMap(({ matrix, spec }) => [
       `specs/${matrix}/spec.md`,
       `specs/${matrix}/feature.feature`,
+      `specs/${matrix}/plan.md`,
       `specs/${spec}/spec.md`,
       `specs/${spec}/feature.feature`,
     ]),
