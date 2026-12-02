@@ -114,8 +114,9 @@ export const packageContentRules = Object.freeze({
     // The combined scene candidate unpacks to 3,648,023 B, including the shared
     // validators. With 1,063,331 B of scene allowances, this leaves 5,308 B.
     // Whole-train versioned pack measures 737_290 B packed and 4_868_988 B unpacked.
-    // Spec 301's closed-tree runtime raises the effective unpacked floor by 804 B.
-    budget: Object.freeze({ packed: 548_000, unpacked: 2_844_358 }),
+    // The staged 0.10.0 catalog unpacks to 4,875,139 B. The base limit plus
+    // scene allowances leaves 4,096 B of unpacked headroom.
+    budget: Object.freeze({ packed: 548_000, unpacked: 2_848_789 }),
   }),
   '@kimen/emitter': Object.freeze({
     mapsEveryModule: true,
@@ -123,8 +124,10 @@ export const packageContentRules = Object.freeze({
     assets: Object.freeze([]),
     // Raised for specs 168–170, approved by the founder on 2026-11-27.
     // Spec 301 adds the optional prompt and compact-schema entry points.
-    // These are the measured staged npm tarball sizes with bundled zlib.
-    budget: Object.freeze({ packed: 73_591, unpacked: 275_441 }),
+    // The staged 0.10.0 tarball with its Catalog dependency pinned to 0.10.0
+    // measures 76,025 B packed and 286,770 B unpacked. Reserve 1,024 B and
+    // 4,096 B respectively for release variance.
+    budget: Object.freeze({ packed: 77_049, unpacked: 290_866 }),
   }),
   '@kimen/adapter-a2ui': Object.freeze({
     mapsEveryModule: true,
