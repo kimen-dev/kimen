@@ -188,3 +188,29 @@ it('accepts defaults on web-compatible meter and calendar-event calls', () => {
     ),
   ).toEqual([]);
 });
+
+it('generates the Display link and Data call shapes together from the landed manifest', () => {
+  const calls = {
+    'ki-link': 'resolveKiLinkProps({});',
+    'ki-sparkline': "resolveKiSparklineProps({ label: 'Weekly usage', values: [1, 2] });",
+    'ki-meter': "resolveKiMeterProps({ label: 'Usage' });",
+    'ki-calendar-event': "resolveKiCalendarEventProps({ eventId: 'release' });",
+  };
+  const entries = Object.fromEntries(
+    Object.keys(calls).map((tag) => {
+      expect(nativeManifest[tag]?.status).toBe('landed');
+      return [tag, nativeManifest[tag]];
+    }),
+  );
+  const contracts = generateContract(cem, docs, entries);
+  expect(
+    checkTypes(
+      new Map(
+        Object.entries(contracts).map(([tag, source]) => [
+          join(nativeRoot, 'src/generated', `__integration-${tag}.ts`),
+          source + calls[tag],
+        ]),
+      ),
+    ),
+  ).toEqual([]);
+});

@@ -170,8 +170,18 @@ export function numberBounds(
   return [min, max !== undefined && min !== undefined && max < min ? undefined : max];
 }
 
-export function clampNumber(value: number, min?: number, max?: number): number {
-  return Math.min(max ?? Infinity, Math.max(min ?? -Infinity, value));
+export function clampNumber(value: number, min?: number, max?: number): number;
+export function clampNumber(
+  value: number | undefined,
+  min?: number,
+  max?: number,
+): number | undefined;
+export function clampNumber(
+  value: number | undefined,
+  min?: number,
+  max?: number,
+): number | undefined {
+  return value === undefined ? value : Math.min(max ?? Infinity, Math.max(min ?? -Infinity, value));
 }
 
 export function stepNumber(

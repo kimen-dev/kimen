@@ -396,7 +396,7 @@ export class KiNumberInput {
   private commit(): void {
     const value = finiteNumber(this.value);
     const [min, max] = numberBounds(this.min, this.max);
-    const clamped = value === undefined ? undefined : clampNumber(value, min, max);
+    const clamped = clampNumber(value, min, max);
     const adjusted = value !== clamped;
     if (clamped !== undefined && adjusted) {
       const template = min === clamped ? this.minimumMessage : this.maximumMessage;
@@ -519,8 +519,7 @@ export class KiNumberInput {
     const disabled = this.effectiveDisabled;
     const value = finiteNumber(this.value);
     const [min, max] = numberBounds(this.min, this.max);
-    const numericValue =
-      value !== undefined && value === clampNumber(value, min, max) ? value : undefined;
+    const numericValue = value === clampNumber(value, min, max) ? value : undefined;
     const displayValue = numericValue === undefined ? undefined : this.codec.display(numericValue);
     const messages = { help: fieldText(this.helpText), error: this.showError ? this.message : '' };
     const description = [unit && 'unit', fieldDescribedBy(messages), this.adjustment && 'status']
