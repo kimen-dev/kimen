@@ -1,0 +1,35 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, expect, it } from 'vitest';
+
+const roots = [];
+afterEach(() => {
+  for (const root of roots.splice(0)) rmSync(root, { force: true, recursive: true });
+});
+
+it('shares TypeScript test discovery between Jest and native traceability', async () => {
+  const { nativeTestPaths } = await import('./native-traceability.mjs');
+  const root = mkdtempSync(join(tmpdir(), 'kimen-rn-discovery-'));
+  roots.push(root);
+  const tests = join(root, 'tests');
+  mkdirSync(tests);
+  for (const file of ['button.test.ts', 'theme.test.tsx', 'helper.tsx']) {
+    writeFileSync(join(tests, file), '');
+  }
+  expect(nativeTestPaths(root).sort()).toEqual(['tests/button.test.ts', 'tests/theme.test.tsx']);
+  const { default: discovery } = await import('../native-test-discovery.json', {
+    with: { type: 'json' },
+  });
+  const { default: config } = await import('../jest.config.cjs');
+  expect(config.testMatch).toEqual([`<rootDir>/${discovery.pattern}`]);
+});
+
+it('bundles public theme entries through the packed export targets', async () => {
+  const { bundleNativeEntry } = await import('./size.mjs');
+  const result = bundleNativeEntry('./theme/onmars', { metafile: true });
+  const inputs = Object.keys(result.metafile.inputs);
+  expect(inputs).toContain('dist/theme/onmars.js');
+  expect(inputs.some((path) => path.startsWith('src/'))).toBe(false);
+  expect(() => bundleNativeEntry('./theme/missing')).toThrow('Could not resolve');
+});

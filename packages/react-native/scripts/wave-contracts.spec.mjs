@@ -1,0 +1,152 @@
+import { readFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import ts from 'typescript';
+import { expect, it } from 'vitest';
+
+import { generateContract } from './native-contract.mjs';
+import { nativeRoot, workspace } from './shared-logic.mjs';
+
+const read = (file) => readFileSync(join(workspace, file), 'utf8');
+const readJson = (file) => JSON.parse(read(file));
+const specPath = 'specs/277-react-native-foundation';
+const cem = readJson('packages/elements/generated/custom-elements.json');
+const docs = readJson('packages/elements/generated/docs.json');
+const nativeManifest = readJson('packages/react-native/native-components.json');
+const definitionByTag = new Map(
+  cem.modules.flatMap(({ declarations = [] }) =>
+    declarations.map((definition) => [definition.tagName, definition]),
+  ),
+);
+
+function auditEntry(tag) {
+  if (Object.hasOwn(nativeManifest, tag)) return nativeManifest[tag];
+  const definition = definitionByTag.get(tag);
+  const members = [
+    ...(definition.cssParts ?? []).map(({ name }) => `part:${name}`),
+    ...(definition.cssProperties ?? []).map(({ name }) => `css:${name}`),
+    ...(definition.members ?? [])
+      .filter(({ kind, privacy }) => kind === 'method' && privacy === 'public')
+      .map(({ name }) => `method:${name}`),
+  ];
+  return {
+    status: 'planned',
+    exclusions: members.length
+      ? [{ members, reason: 'Browser-specific members in the wave audit.' }]
+      : [],
+  };
+}
+
+function checkTypes(sources) {
+  const options = {
+    strict: true,
+    noEmit: true,
+    skipLibCheck: true,
+    exactOptionalPropertyTypes: true,
+    target: ts.ScriptTarget.ES2022,
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    lib: ['lib.es2022.d.ts'],
+    types: [],
+  };
+  const host = ts.createCompilerHost(options);
+  const original = host.getSourceFile.bind(host);
+  host.getSourceFile = (file, languageVersion, ...rest) =>
+    sources.has(file)
+      ? ts.createSourceFile(file, sources.get(file), languageVersion)
+      : original(file, languageVersion, ...rest);
+  const program = ts.createProgram([...sources.keys()], options, host);
+  return ts
+    .getPreEmitDiagnostics(program)
+    .map(({ file, messageText }) => [
+      file ? basename(file.fileName, '.ts').slice('__wave-'.length) : 'TypeScript',
+      ts.flattenDiagnosticMessageText(messageText, ' '),
+    ]);
+}
+
+it('generates and typechecks all 118 wave contracts without browser types', () => {
+  const wave = read(`${specPath}/spec.md`).split('## Wave plan')[1];
+  const tags = [...wave.matchAll(/^\| `(ki-[\w-]+)` \|/gmu)].map((match) => match[1]);
+  expect(tags).toHaveLength(118);
+  expect(new Set(tags).size).toBe(tags.length);
+  const sources = new Map();
+  const actual = [];
+  for (const tag of tags) {
+    try {
+      const result = generateContract(cem, docs, { [tag]: auditEntry(tag) });
+      sources.set(join(nativeRoot, 'src/generated', `__wave-${tag}.ts`), result[tag]);
+    } catch (error) {
+      actual.push([tag, error.message.replaceAll(new RegExp(`^${tag}: `, 'gu'), '')]);
+    }
+  }
+  actual.push(...checkTypes(sources));
+  expect(actual).toEqual([]);
+  expect(sources.size).toBe(tags.length);
+}, 15_000);
+
+it('resolves fresh omitted checkbox selections and keeps caller-owned selections', async () => {
+  const tag = 'ki-checkbox-group';
+  const contracts = generateContract(cem, docs, { [tag]: auditEntry(tag) });
+  const emitted = ts.transpileModule(contracts[tag], {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+  });
+  const source = `data:text/javascript;base64,${Buffer.from(emitted.outputText).toString('base64')}`;
+  const { resolveKiCheckboxGroupProps } = await import(source);
+  const props = { label: 'Options' };
+  const initial = resolveKiCheckboxGroupProps(props).value;
+  expect(initial).toEqual([]);
+  initial.push('first');
+  expect(resolveKiCheckboxGroupProps(props).value).toEqual([]);
+  const selected = ['chosen'];
+  expect(resolveKiCheckboxGroupProps({ ...props, value: selected }).value).toBe(selected);
+});
+
+it('rejects native adaptations if the reviewed web default or payload changes', () => {
+  const cases = [
+    [
+      'ki-checkbox-group',
+      {
+        dependentDefaults: {
+          value: { source: 'this.oldDefault', value: [], reason: 'Reviewed fixture.' },
+        },
+      },
+      'invalid dependent default adaptation value',
+    ],
+    [
+      'ki-form',
+      {
+        nativeTypes: {
+          'event:ki-submit': {
+            source: 'CustomEvent<OldSubmission>',
+            type: '{ values: string[] }',
+            reason: 'Reviewed fixture.',
+          },
+        },
+      },
+      'invalid native type adaptation event:ki-submit',
+    ],
+  ];
+  for (const [tag, adaptation, error] of cases) {
+    expect(() =>
+      generateContract(cem, docs, { [tag]: { ...auditEntry(tag), ...adaptation } }),
+    ).toThrow(error);
+  }
+});
+
+it('overrides one native payload without dropping its sibling mappings', () => {
+  const tag = 'ki-tree-item';
+  const contracts = generateContract(cem, docs, {
+    [tag]: {
+      ...auditEntry(tag),
+      nativeTypes: {
+        'event:ki-expand': {
+          source: 'CustomEvent<{ item: HTMLKiTreeItemElement }>',
+          type: '{ expandedItem: string }',
+          reason: 'Single-member override fixture.',
+        },
+      },
+    },
+  });
+  expect(contracts[tag]).toContain('onKiExpand?: (detail: { expandedItem: string }) => void');
+  expect(contracts[tag]).toContain('onKiCollapse?: (detail: { item: { key: string } }) => void');
+  expect(contracts[tag]).toContain('onKiLoad?: (detail: { item: { key: string } }) => void');
+});

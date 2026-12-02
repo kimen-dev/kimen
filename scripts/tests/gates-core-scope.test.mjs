@@ -63,6 +63,12 @@ async function fixture(t) {
     join(gates, 'check-packaging.mjs'),
     "import { appendFileSync } from 'node:fs';\nappendFileSync(process.env.KIMEN_TEST_COMMAND_LOG, `packaging ${process.argv[2]}\\n`);\n",
   );
+  const nativeScripts = join(root, 'packages/react-native/scripts');
+  await mkdir(nativeScripts, { recursive: true });
+  await writeFile(
+    join(nativeScripts, 'check-foundation.mjs'),
+    "import { appendFileSync } from 'node:fs';\nappendFileSync(process.env.KIMEN_TEST_COMMAND_LOG, `native ${process.argv[2] ?? 'contract'}\\n`);\n",
+  );
   const pnpm = join(bin, 'pnpm');
   await writeFile(
     pnpm,
@@ -133,6 +139,10 @@ test('with no scope the core gate is complete', async (t) => {
   assert.equal(result.status, 0, diagnostic(result));
   assert.deepEqual(result.commands, [
     ...repositoryWide,
+    'sync native',
+    'native contract',
+    'native shared',
+    'native traceability',
     'packaging --animation',
     'pnpm run lint',
     'pnpm run lint:styles',
@@ -224,5 +234,77 @@ test('the affected scope must name its lists, and only two scopes exist', async 
     assert.notEqual(result.status, 0, JSON.stringify(environment));
     assert.match(result.stderr, /KIMEN_AFFECTED_|KIMEN_GATE_SCOPE/u);
     assert.deepEqual(result.commands, []);
+  }
+});
+
+test('affected native scope runs contract, shared-source and native-only traceability', async (t) => {
+  const core = await fixture(t);
+  const result = await core.run({
+    KIMEN_GATE_SCOPE: 'affected',
+    KIMEN_AFFECTED_PROJECTS: '@kimen/react-native',
+    KIMEN_AFFECTED_LINT_PATHS: 'packages/react-native',
+  });
+  assert.equal(result.status, 0, diagnostic(result));
+  assert.deepEqual(
+    result.commands.filter((line) => /^(?:sync native|native )/u.test(line)),
+    ['sync native', 'native contract', 'native shared', 'native traceability'],
+  );
+  assert.ok(
+    result.commands.includes('pnpm exec nx run-many -t test --projects=@kimen/react-native'),
+  );
+});
+
+test('native-affecting file changes keep Jest in the affected project set', async () => {
+  const { selectAffected } = await import('../gates/select-affected.mjs');
+  const native = '@kimen/react-native';
+  const roots = new Map([
+    [native, 'packages/react-native'],
+    ['@kimen/tokens', 'packages/tokens'],
+  ]);
+  for (const file of [
+    'packages/react-native/src/ki-button.tsx',
+    'packages/react-native/native-components.json',
+    'packages/react-native/shared-modules.json',
+    'packages/react-native/scripts/tokens/generate-theme.mjs',
+    'specs/277-react-native-foundation/spec.md',
+    'specs/277-react-native-foundation/feature.feature',
+    'specs/277-react-native-foundation/plan.md',
+    'specs/002-ki-button/feature.feature',
+    'specs/046-button-loading/spec.md',
+    'packages/tokens/tokens/semantic.tokens.json',
+  ]) {
+    assert.ok(selectAffected({ files: [file], roots, affected: [] }).projects.includes(native));
+  }
+  assert.deepEqual(
+    selectAffected({ files: ['packages/elements/README.md'], roots, affected: [] }).projects,
+    [],
+  );
+});
+
+test('the real Nx graph keeps native as a build dependent and excludes it from README verification', {
+  timeout: 30_000,
+}, async (t) => {
+  const { projectRoots, selectAffected } = await import('../gates/select-affected.mjs');
+  const directory = await mkdtemp(join(tmpdir(), 'kimen-real-affected-'));
+  t.after(() => rm(directory, { force: true, recursive: true }));
+  const nx = (...args) =>
+    execFileSync('pnpm', ['exec', 'nx', ...args], {
+      cwd: repository,
+      encoding: 'utf8',
+      env: { ...process.env, NX_DAEMON: 'false', NX_TUI: 'false' },
+    });
+  const graphPath = join(directory, 'graph.json');
+  nx('graph', `--file=${graphPath}`);
+  const roots = projectRoots(JSON.parse(await readFile(graphPath, 'utf8')));
+  const native = '@kimen/react-native';
+  for (const [file, runsNative] of [
+    ['packages/elements/README.md', false],
+    ['packages/elements/src/utils/url-scheme.ts', true],
+  ]) {
+    const affected = JSON.parse(nx('show', 'projects', '--affected', `--files=${file}`, '--json'));
+    assert.ok(affected.includes(native), 'Nx should still see the native build dependency');
+    const selected = selectAffected({ files: [file], roots, affected });
+    assert.ok(selected.projects.includes('@kimen/elements'));
+    assert.equal(selected.projects.includes(native), runsNative, file);
   }
 });

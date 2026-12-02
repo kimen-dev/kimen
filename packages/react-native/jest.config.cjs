@@ -1,0 +1,28 @@
+const preset = require('@react-native/jest-preset');
+const { pattern } = require('./native-test-discovery.json');
+const { paths } = require('./src/generated/shared-paths.json').compilerOptions;
+
+const aliases = Object.fromEntries(
+  Object.entries(paths).map(([name, [path]]) => [
+    `^${name}$`,
+    `<rootDir>/src/generated/${path.replaceAll(/\.d\.mts$/gu, '.mjs')}`,
+  ]),
+);
+const native =
+  '(?:(jest-)?react-native|@react-native(-community)?|@testing-library/react-native|test-renderer)';
+
+module.exports = {
+  preset: '@react-native/jest-preset',
+  rootDir: __dirname,
+  testMatch: [`<rootDir>/${pattern}`],
+  moduleNameMapper: {
+    ...preset.moduleNameMapper,
+    '^@kimen/react-native/(.*)$': '<rootDir>/dist/$1.js',
+    ...aliases,
+    '^(\\.{1,2}/.*)\\.js$': '$1',
+  },
+  transformIgnorePatterns: [
+    `node_modules/\\.pnpm/(?!(?:react-native(?:[-+@])|@react-native\\+|@testing-library\\+react-native@|test-renderer@))`,
+    `node_modules/(?!\\.pnpm/|${native}(?:/|$)|@react-native/)`,
+  ],
+};

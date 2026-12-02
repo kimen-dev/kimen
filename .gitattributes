@@ -24,3 +24,5 @@
 /changes/api/packages/animation.json merge=kimen-generated
 /changes/api/packages/adapter-a2ui.json merge=kimen-generated
 /changes/api/packages/catalog.json merge=kimen-generated
+/packages/react-native/src/generated/** merge=kimen-generated
+/changes/api/packages/react-native.json merge=kimen-generated
