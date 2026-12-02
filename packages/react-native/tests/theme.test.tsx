@@ -148,7 +148,9 @@ function DirectionalGroup() {
     <View style={{ direction, flexDirection: 'row' }}>
       <TextInput
         accessibilityLabel="Group key input"
-        onKeyPress={({ nativeEvent }) => { handleKey(nativeEvent.key); }}
+        onKeyPress={({ nativeEvent }) => {
+          handleKey(nativeEvent.key);
+        }}
       />
       <KiButton toggle selected={selected === 0}>
         Overview
