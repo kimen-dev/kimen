@@ -2,7 +2,8 @@ import { type DisclosureState } from '#kimen-shared/disclosure-state';
 import { createContext } from 'react';
 
 interface DisclosureGroupValue {
-  readonly members: Set<DisclosureState>;
+  readonly members: Map<string, DisclosureState>;
+  readonly memberKey: string;
   readonly exclusive: boolean;
 }
 

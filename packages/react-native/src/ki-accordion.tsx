@@ -15,11 +15,17 @@ export type { KiAccordionProps } from './generated/ki-accordion.js';
 export function KiAccordion(props: KiAccordionProps): ReactElement {
   const { children, exclusive } = resolveKiAccordionProps(props);
   const { direction, tokens } = useComponentTheme('ki-accordion', 'ki-details');
-  const [members] = useState(() => new Set<DisclosureState>());
+  const [members] = useState(() => new Map<string, DisclosureState>());
+  const items = Children.toArray(children);
 
   useLayoutEffect(() => {
-    keepFirstOpenDisclosure(members, exclusive, false);
-  }, [exclusive, members]);
+    if (!exclusive) return;
+    const rendered = items.flatMap((item) => {
+      const member = isValidElement(item) && item.key !== null ? members.get(item.key) : undefined;
+      return member ? [member] : [];
+    });
+    keepFirstOpenDisclosure(rendered, exclusive, false);
+  });
 
   let directCount = 0;
   return (
@@ -29,11 +35,12 @@ export function KiAccordion(props: KiAccordionProps): ReactElement {
         overflow: 'hidden',
         borderColor: tokens['ki-details-border'],
         borderWidth: tokens['ki-details-border-width'],
+        minWidth: tokens['ki-layout-touch-target'] + tokens['ki-details-border-width'] * 2,
         borderRadius: tokens['ki-details-radius'],
       }}
     >
-      {Children.map(children, (child) => {
-        if (!isValidElement(child) || child.type !== KiDetails) return child;
+      {Children.map(items, (child) => {
+        if (!isValidElement(child) || child.type !== KiDetails || child.key === null) return child;
         const divider = directCount++ > 0;
         return (
           <View
@@ -42,7 +49,7 @@ export function KiAccordion(props: KiAccordionProps): ReactElement {
               borderTopWidth: divider ? tokens['ki-accordion-divider-width'] : undefined,
             }}
           >
-            <DisclosureGroup.Provider value={{ exclusive, members }}>
+            <DisclosureGroup.Provider value={{ exclusive, members, memberKey: child.key }}>
               {child}
             </DisclosureGroup.Provider>
           </View>

@@ -43,8 +43,9 @@ export function KiDetails(props: KiDetailsProps): ReactElement {
   }));
 
   const groupMembers = group?.members;
+  const memberKey = group?.memberKey;
   function* peers(): Iterable<DisclosureState> {
-    for (const peer of group?.exclusive ? (groupMembers ?? []) : []) {
+    for (const peer of group?.exclusive ? (groupMembers?.values() ?? []) : []) {
       if (peer !== member) yield peer;
     }
     for (const peer of namedDisclosures(scope, name) ?? []) {
@@ -54,14 +55,14 @@ export function KiDetails(props: KiDetailsProps): ReactElement {
 
   useLayoutEffect(() => {
     const unregister = registerNamedDisclosure(scope, name, member);
-    groupMembers?.add(member);
+    if (memberKey !== undefined) groupMembers?.set(memberKey, member);
     reconcileOpenDisclosure(member, peers(), !initialized.current);
     return () => {
       unregister?.();
-      groupMembers?.delete(member);
+      if (memberKey !== undefined) groupMembers?.delete(memberKey);
     };
     // KiAccordion owns reconciliation when exclusivity changes.
-  }, [groupMembers, member, name, scope]);
+  }, [groupMembers, member, memberKey, name, scope]);
 
   useLayoutEffect(() => {
     initialized.current = true;
