@@ -5,6 +5,8 @@ export interface OverlayPressProps
   onAccessibilityTap?: (() => void) | undefined;
 }
 
+type Preventable = Pick<GestureResponderEvent, 'defaultPrevented'>;
+
 export function isOverlayPressDisabled(props: OverlayPressProps): boolean {
   return props.disabled === true || props.accessibilityState?.disabled === true;
 }
@@ -14,23 +16,25 @@ export function overlayActivation(
   activate: () => void,
 ): {
   onPress: (event: GestureResponderEvent) => void;
-  onAccessibilityTap: (event?: GestureResponderEvent) => void;
+  onAccessibilityTap: (event?: Preventable) => void;
 } {
-  function run(event: GestureResponderEvent | undefined, accessibility: boolean) {
-    if (isOverlayPressDisabled(props) || event?.defaultPrevented === true) return;
-    if (accessibility && props.onAccessibilityTap) props.onAccessibilityTap();
-    else if (event) props.onPress?.(event);
-    else if (props.onPress?.length === 0) (props.onPress as () => void)();
-    const prevented = (): boolean => event?.defaultPrevented === true;
+  function run(action: () => void, event?: Preventable) {
+    const prevented = () => event?.defaultPrevented === true;
+    if (isOverlayPressDisabled(props) || prevented()) return;
+    action();
     if (!prevented()) activate();
   }
 
   return {
     onPress: (event) => {
-      run(event, false);
+      run(() => props.onPress?.(event), event);
     },
     onAccessibilityTap: (event) => {
-      run(event, true);
+      if (props.onAccessibilityTap) run(props.onAccessibilityTap, event);
+      else if (!props.onPress || props.onPress.length === 0) {
+        // Fabric supplies no touch data for an accessibility tap.
+        run(() => (props.onPress as (() => void) | undefined)?.(), event);
+      }
     },
   };
 }

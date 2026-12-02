@@ -90,6 +90,10 @@ function IncidentEditor() {
   and a supplementary `label`. Its long press reveals the preview and a
   normal tap runs the original action. For a rich tooltip, pass the trigger
   through `for` and supply `heading` and direct text children.
+- **Pressable actions and popover triggers** can share an event-free
+  `onPress` callback across touch and VoiceOver. If the touch handler reads
+  gesture data, supply an event-free `onAccessibilityTap` handler for the
+  same action.
 - **Alert and progress** use the current theme and scale native text. Alerts
   accept authored icon and action slots plus a localized dismiss label.
   Progress indicators use `label`, `value`, and `max`. Set `indeterminate`
