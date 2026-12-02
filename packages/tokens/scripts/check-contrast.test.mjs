@@ -681,6 +681,22 @@ test('S5 the built stylesheets pass every sweep in every context', () => {
   );
 });
 
+test('S6 text at about 4.496:1 fails the 4.5:1 threshold', () => {
+  const failures = evaluateCss(
+    'onmars',
+    `${built('tokens.css')}\n:root { --ki-text-med-em: #777773; --ki-surface-s0: #ffffff; }`,
+  );
+  assert.ok(
+    failures.some((failure) =>
+      failure.startsWith('onmars/light --ki-text-med-em on --ki-surface-s0:'),
+    ),
+    'the threshold must reject #777773 on #ffffff',
+  );
+
+  const ratio = contrastRatio(parseColor('#777773'), parseColor('#ffffff'));
+  assert.ok(Math.abs(ratio - 4.496) < 0.0005, `expected about 4.496:1, got ${ratio}:1`);
+});
+
 test('the pressed text sweep includes the wash painted above the active fill', () => {
   const failures = evaluateCss(
     'onmars',
