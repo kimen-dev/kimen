@@ -63,3 +63,31 @@ it.each(['check', 'minus', 'plus'])('keeps direct production registration for %s
     undefined,
   ]);
 });
+
+const displayConsumers = [
+  ['ki-image', 'KiImage', ['image']],
+  ['ki-list-item', 'KiListItem', ['check', 'chevron-left', 'chevron-right']],
+  ['ki-stat', 'KiStat', ['trending-down', 'trending-up']],
+];
+
+for (const [tag, component, glyphs] of displayConsumers) {
+  if (manifest[tag]?.status !== 'landed') continue;
+  it(`keeps the glyph registrations in a production consumer of ${tag}`, () => {
+    const registered = consumer(`export { ${component} } from '@kimen/react-native/${tag}';`, [
+      ...glyphs,
+      'calendar',
+    ]);
+    expect(registered).toEqual([...glyphs.map(() => expect.stringContaining('<path')), undefined]);
+  });
+}
+
+it('keeps an authored empty-state glyph in a production consumer', () => {
+  if (manifest['ki-empty-state']?.status !== 'landed') return;
+  expect(
+    consumer(
+      `import '@kimen/react-native/icons/inbox';
+     export { KiEmptyState } from '@kimen/react-native/ki-empty-state';`,
+      ['inbox', 'calendar'],
+    ),
+  ).toEqual([expect.stringContaining('<path'), undefined]);
+});
