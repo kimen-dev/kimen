@@ -1,0 +1,122 @@
+// @native:ki-stepper
+// @native:ki-step
+// @spec:092-ki-stepper
+import { expect, it, jest } from '@jest/globals';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { AccessibilityInfo, I18nManager, Pressable, Text } from 'react-native';
+import { KiStep } from '@kimen/react-native/ki-step';
+import { KiStepper } from '@kimen/react-native/ki-stepper';
+import { tokens as step } from '@kimen/react-native/theme/onmars/ki-step';
+import { tokens as stepper } from '@kimen/react-native/theme/onmars/ki-stepper';
+import { navigationThemed, renderNavigation } from './navigation-support.js';
+import { first, hosts, state, styles } from './support.js';
+
+const groups = [stepper, step];
+const steps = [
+  <KiStep key="account" state="done" href="/account">
+    Account
+  </KiStep>,
+  <KiStep key="invite" state="current" href="/invite">
+    Invite
+  </KiStep>,
+  <KiStep key="review" description="Verify details">
+    Review
+  </KiStep>,
+  <KiStep key="publish" state="error">
+    Publish
+  </KiStep>,
+];
+
+const vertical = (items = steps) => (
+  <KiStepper label="Setup progress" orientation="vertical">
+    {items}
+  </KiStepper>
+);
+const horizontal = (items = steps) => <KiStepper label="Setup progress">{items}</KiStepper>;
+
+async function layout(width: number) {
+  await fireEvent(first(hosts('View')), 'layout', { nativeEvent: { layout: { width } } });
+}
+
+it('S1 S6 S7 reads authored steps, distinct state labels and native progress in order', async () => {
+  await renderNavigation(vertical(), groups, { tokens: { 'ki-stepper-done-bg': '#660055' } });
+  expect(screen.getByText('Verify details')).toBeOnTheScreen();
+  const items = hosts('View').filter((node) => node.props.role === 'listitem');
+  expect(items.map((item) => item.props.accessibilityLabel)).toEqual([
+    'Account, Completed',
+    'Invite, Current',
+    'Review, Not started',
+    'Publish, Error',
+  ]);
+  expect(items.map((item) => state(item).selected)).toEqual([false, true, false, false]);
+  expect(hosts('View').some((node) => styles(node).backgroundColor === '#660055')).toBe(true);
+  expect(
+    screen.getByRole('progressbar', { name: 'Setup progress' }).props.accessibilityValue,
+  ).toEqual({ min: 0, max: 4, now: 2, text: 'Step 2 of 4' });
+});
+
+it('S2 S3 S5 S11 S12 reveals a measured compact list and keeps its localized summary current', async () => {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+  const view = await renderNavigation(horizontal(), groups);
+  await layout(240);
+  expect(screen.queryByRole('link')).toBeNull();
+  const summary = screen.getByRole('button', { name: 'Step 2 of 4, Setup progress' });
+  await fireEvent(summary, 'accessibilityTap');
+  expect(state(summary).expanded).toBe(true);
+  expect(screen.getByRole('link', { name: 'Account, Completed' })).toBeOnTheScreen();
+  await view.rerender(
+    navigationThemed(horizontal([<KiStep key="intro">Welcome</KiStep>, ...steps]), groups),
+  );
+  expect(screen.getByRole('button', { name: 'Step 3 of 5, Setup progress' })).toBeOnTheScreen();
+  await view.rerender(
+    navigationThemed(
+      <KiStepper label="Configuration" countLabel="{total} étapes">
+        <KiStep>Accueil</KiStep>
+      </KiStepper>,
+      groups,
+    ),
+  );
+  expect(screen.getByRole('button', { name: '1 étapes, Configuration' })).toBeOnTheScreen();
+});
+
+it('S4 S8 S9 sends only completed destinations through the router and mirrors a wide row', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  const route = jest.fn();
+  await renderNavigation(horizontal(), groups, { density: 'touch', onNavigate: route });
+  await layout(800);
+  expect(styles(first(hosts('View').filter((node) => node.props.role === 'list')))).toMatchObject({
+    direction: 'rtl',
+    flexDirection: 'row',
+  });
+  const account = screen.getByRole('link', { name: 'Account, Completed' });
+  expect(styles(account)).toMatchObject({ minWidth: 44, minHeight: 44 });
+  expect(screen.getAllByRole('link')).toHaveLength(1);
+  await fireEvent.press(account);
+  expect(route.mock.calls).toEqual([['/account']]);
+});
+
+it('S13 S14 S15 S16 leaves an authored native link with its own destination, name and appearance', async () => {
+  const author = jest.fn();
+  const route = jest.fn();
+  await renderNavigation(
+    vertical([
+      <KiStep key="account" state="current" href="/unused">
+        <Pressable accessibilityRole="link" style={{ backgroundColor: '#225511' }} onPress={author}>
+          <Text>Account</Text>
+        </Pressable>
+      </KiStep>,
+    ]),
+    groups,
+    { onNavigate: route },
+  );
+  const link = screen.getByRole('link', { name: 'Account' });
+  expect(screen.getAllByRole('link')).toHaveLength(1);
+  await fireEvent.press(link);
+  expect(author).toHaveBeenCalledTimes(1);
+  expect(route).not.toHaveBeenCalled();
+  expect(styles(link).backgroundColor).toBe('#225511');
+  expect(state(link).selected).toBe(true);
+  expect(
+    state(first(hosts('View').filter((node) => node.props.role === 'listitem'))).selected,
+  ).toBe(true);
+});

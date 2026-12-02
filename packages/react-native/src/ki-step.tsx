@@ -1,0 +1,209 @@
+import '../../elements/icons/check.js';
+import '../../elements/icons/circle-alert.js';
+
+import { completedStepHref } from '#kimen-shared/stepper-state';
+import { Children, cloneElement, isValidElement, use } from 'react';
+import type { ReactElement, ReactNode } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import type { AccessibilityState } from 'react-native';
+
+import { resolveKiStepProps } from './generated/ki-step.js';
+import type { KiStepProps } from './generated/ki-step.js';
+import { GlyphPresentationContext } from './glyph-presentation.js';
+import { KiIcon } from './ki-icon.js';
+import { navigateNative } from './navigation.js';
+import { StepContext, defaultStepLabels } from './step-context.js';
+import { textContent } from './text-content.js';
+import { useComponentTheme, useThemeContext } from './theme-context.js';
+
+export type { KiStepProps } from './generated/ki-step.js';
+
+interface LinkProps {
+  role?: string;
+  accessibilityRole?: string;
+  accessibilityState?: AccessibilityState;
+  href?: string;
+}
+
+function authoredLink(children: ReactNode): ReactElement<LinkProps> | null {
+  const elements = Children.toArray(children);
+  const child = elements[0];
+  return elements.length === 1 &&
+    isValidElement<LinkProps>(child) &&
+    (child.props.role === 'link' || child.props.accessibilityRole === 'link' || !!child.props.href)
+    ? child
+    : null;
+}
+
+export function KiStep(props: KiStepProps): ReactElement {
+  const { children, description, href, state } = resolveKiStepProps(props);
+  const row = use(StepContext);
+  const { route } = useThemeContext();
+  const { tokens, direction, boldText } = useComponentTheme('ki-step', 'ki-stepper', 'ki-icon');
+  const status = row?.state ?? state;
+  const isCurrent = status === 'current';
+  const label = row?.label ?? defaultStepLabels[status];
+  const accessibleName = [textContent(children), label].filter(Boolean).join(', ');
+  const authored = authoredLink(children);
+  const destination = completedStepHref(status, href, authored !== null);
+  const glyph = status === 'done' ? 'check' : status === 'error' ? 'circle-alert' : undefined;
+  const extent = tokens['ki-stepper-dot-size'];
+  const ink = tokens[`ki-stepper-${status}-fg`];
+  const target = Math.max(tokens['ki-layout-touch-target'], tokens['ki-density-target-min']);
+  const horizontal = row?.horizontal === true;
+  const canGroup = !authored && !destination;
+  const title =
+    typeof children === 'string' || typeof children === 'number' ? (
+      <Text
+        style={{
+          color: destination ? tokens['ki-text-primary-high-em'] : tokens['ki-stepper-label-fg'],
+          backgroundColor: tokens['ki-stepper-label-bg'],
+          fontFamily: tokens['ki-typography-family-body'],
+          fontSize: tokens['ki-typography-size-body-1'],
+          lineHeight: tokens['ki-typography-line-height-body-1'],
+          fontWeight:
+            isCurrent || boldText
+              ? tokens['ki-typography-weight-body-semibold']
+              : tokens['ki-typography-weight-body-normal'],
+          textDecorationLine: destination ? 'underline' : 'none',
+        }}
+      >
+        {children}
+      </Text>
+    ) : (
+      children
+    );
+
+  function activate() {
+    if (destination) navigateNative(destination, route);
+  }
+
+  return (
+    <View
+      role="listitem"
+      accessible={canGroup}
+      accessibilityLabel={accessibleName}
+      accessibilityHint={description}
+      accessibilityState={{ selected: isCurrent }}
+      style={{
+        direction,
+        flex: horizontal ? 1 : undefined,
+        flexDirection: 'row',
+        gap: tokens['ki-layout-spacing-sm'],
+      }}
+    >
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={{ alignItems: 'center', gap: tokens['ki-layout-spacing-xs'] }}
+      >
+        <View
+          style={{
+            minHeight: extent,
+            minWidth: extent,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: tokens[`ki-stepper-${status}-bg`],
+            borderColor:
+              status === 'done'
+                ? tokens['ki-stepper-done-bg']
+                : tokens[`ki-stepper-${status}-border`],
+            borderWidth: tokens['ki-stepper-stroke'],
+            borderRadius: tokens['ki-corner-activity-mark'],
+          }}
+        >
+          {glyph ? (
+            <GlyphPresentationContext.Provider
+              value={{ color: ink, size: tokens['ki-stepper-glyph-size'] }}
+            >
+              <KiIcon name={glyph} />
+            </GlyphPresentationContext.Provider>
+          ) : (
+            <Text
+              style={{
+                color: ink,
+                fontFamily: tokens['ki-typography-family-body'],
+                fontSize: tokens['ki-typography-size-caption-2'],
+                fontWeight: tokens['ki-typography-weight-body-semibold'],
+              }}
+            >
+              {row?.index ?? 1}
+            </Text>
+          )}
+        </View>
+        {row && !row.ends && !horizontal && (
+          <View
+            style={{
+              flexGrow: 1,
+              minHeight: tokens['ki-layout-spacing-xs'],
+              width: tokens['ki-stepper-stroke'],
+              backgroundColor:
+                status === 'done'
+                  ? tokens['ki-stepper-connector-done']
+                  : tokens['ki-stepper-connector'],
+            }}
+          />
+        )}
+      </View>
+      <View
+        style={{
+          flex: 1,
+          gap: tokens['ki-layout-spacing-xxs'],
+          paddingBlockEnd: horizontal ? undefined : tokens['ki-layout-spacing-sm'],
+        }}
+      >
+        {destination ? (
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel={accessibleName}
+            focusable
+            onAccessibilityTap={activate}
+            onPress={activate}
+            style={{
+              minWidth: target,
+              minHeight: target,
+              alignSelf: 'flex-start',
+              justifyContent: 'center',
+            }}
+          >
+            {title}
+          </Pressable>
+        ) : authored && isCurrent ? (
+          cloneElement(authored, {
+            accessibilityState: { selected: true, ...authored.props.accessibilityState },
+          })
+        ) : (
+          title
+        )}
+        {!!description && (
+          <Text
+            style={{
+              color: tokens['ki-step-description-fg'],
+              backgroundColor: tokens['ki-step-description-bg'],
+              fontFamily: tokens['ki-typography-family-body'],
+              fontSize: tokens['ki-typography-size-caption-2'],
+              lineHeight: tokens['ki-typography-line-height-caption-2'],
+            }}
+          >
+            {description}
+          </Text>
+        )}
+      </View>
+      {row && !row.ends && horizontal && (
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{
+            marginBlockStart: (extent - tokens['ki-stepper-stroke']) / 2,
+            width: tokens['ki-layout-spacing-xs'],
+            height: tokens['ki-stepper-stroke'],
+            backgroundColor:
+              status === 'done'
+                ? tokens['ki-stepper-connector-done']
+                : tokens['ki-stepper-connector'],
+          }}
+        />
+      )}
+    </View>
+  );
+}

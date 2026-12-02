@@ -855,6 +855,109 @@
       }
     }
   },
+  "ki-step": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-stepper-label-bg",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native views resolve tokens through the theme provider."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Place KiStep directly inside KiStepper. Use href on a completed step or provide an authored native link.",
+        "reason": "Describe the native view and host composition."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "092-ki-stepper",
+        "matrix": "284-react-native-navigation",
+        "heading": "ki-step"
+      }
+    ]
+  },
+  "ki-stepper": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:connector",
+          "part:description",
+          "part:list",
+          "part:marker",
+          "part:step",
+          "part:summary",
+          "part:title"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-corner-activity-mark",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-layout-spacing-7xl",
+          "css:--ki-layout-spacing-md",
+          "css:--ki-layout-spacing-sm",
+          "css:--ki-layout-spacing-xl",
+          "css:--ki-layout-spacing-xs",
+          "css:--ki-layout-spacing-xxs",
+          "css:--ki-step-description-bg",
+          "css:--ki-step-description-fg",
+          "css:--ki-stepper-connector",
+          "css:--ki-stepper-connector-done",
+          "css:--ki-stepper-current-bg",
+          "css:--ki-stepper-current-border",
+          "css:--ki-stepper-current-fg",
+          "css:--ki-stepper-done-bg",
+          "css:--ki-stepper-done-fg",
+          "css:--ki-stepper-dot-size",
+          "css:--ki-stepper-error-bg",
+          "css:--ki-stepper-error-border",
+          "css:--ki-stepper-error-fg",
+          "css:--ki-stepper-glyph-size",
+          "css:--ki-stepper-label-bg",
+          "css:--ki-stepper-label-fg",
+          "css:--ki-stepper-stroke",
+          "css:--ki-stepper-summary-bg",
+          "css:--ki-stepper-summary-fg",
+          "css:--ki-stepper-upcoming-bg",
+          "css:--ki-stepper-upcoming-border",
+          "css:--ki-stepper-upcoming-fg",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-1",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "Native views resolve tokens through the theme provider."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "The compact disclosure opens the ordered step list. The host owns the steps and their states.",
+        "reason": "Describe the native view and host composition."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "092-ki-stepper",
+        "matrix": "284-react-native-navigation",
+        "heading": "ki-stepper"
+      }
+    ]
+  },
   "ki-tab": {
     "status": "landed",
     "exclusions": [

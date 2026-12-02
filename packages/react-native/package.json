@@ -31,6 +31,14 @@
       "types": "./dist/types/react-native/src/ki-spinner.d.ts",
       "import": "./dist/ki-spinner.js"
     },
+    "./ki-step": {
+      "types": "./dist/types/react-native/src/ki-step.d.ts",
+      "import": "./dist/ki-step.js"
+    },
+    "./ki-stepper": {
+      "types": "./dist/types/react-native/src/ki-stepper.d.ts",
+      "import": "./dist/ki-stepper.js"
+    },
     "./ki-tab": {
       "types": "./dist/types/react-native/src/ki-tab.d.ts",
       "import": "./dist/ki-tab.js"
@@ -71,6 +79,14 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-spinner.d.ts",
       "import": "./dist/theme/onmars/ki-spinner.js"
     },
+    "./theme/onmars/ki-step": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-step.d.ts",
+      "import": "./dist/theme/onmars/ki-step.js"
+    },
+    "./theme/onmars/ki-stepper": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-stepper.d.ts",
+      "import": "./dist/theme/onmars/ki-stepper.js"
+    },
     "./theme/onmars/ki-tab": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-tab.d.ts",
       "import": "./dist/theme/onmars/ki-tab.js"
@@ -102,6 +118,14 @@
     "./theme/material3/ki-spinner": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-spinner.d.ts",
       "import": "./dist/theme/material3/ki-spinner.js"
+    },
+    "./theme/material3/ki-step": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-step.d.ts",
+      "import": "./dist/theme/material3/ki-step.js"
+    },
+    "./theme/material3/ki-stepper": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-stepper.d.ts",
+      "import": "./dist/theme/material3/ki-stepper.js"
     },
     "./theme/material3/ki-tab": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-tab.d.ts",

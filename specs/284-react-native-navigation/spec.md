@@ -15,15 +15,21 @@ Feature: Native navigation and structure primitives
     Given a native tab list with Email selected and Notifications available
     When keyboard focus reaches Notifications
     Then Email remains selected and its panel remains visible
+
+  # S2
+  Scenario: A stepper exposes its current position as a native value
+    Given a native stepper with Invite current in a sequence of three steps
+    When assistive technology queries Setup progress
+    Then it can read step 2 of 3 as the current progress value
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | | The core behavior is covered in the web matrices. |
+| Core behavior | S2 | The native progress value supplements the core behavior in the web matrices. |
 | Keyboard path | S1 | The adapted web scenarios cover activation and platform traversal. |
-| Assistive-tech outcome | | The web matrices cover the reused roles and states. |
+| Assistive-tech outcome | S2 | The web matrices cover the reused roles and states. |
 | Form participation | | These primitives have no form value or validation. |
 | Theming | | The web matrices cover theming through native token composition. |
 

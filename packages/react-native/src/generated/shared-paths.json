@@ -10,6 +10,9 @@
       "#kimen-shared/roving-focus": [
         "../../../elements/src/utils/roving-focus.ts"
       ],
+      "#kimen-shared/stepper-state": [
+        "../../../elements/src/components/ki-stepper/ki-stepper.state.ts"
+      ],
       "#kimen-shared/tabs-presentation": [
         "../../../elements/src/components/ki-tabs/ki-tabs.presentation.ts"
       ],
@@ -34,6 +37,12 @@
       "@kimen/react-native/theme/onmars/ki-spinner": [
         "./tokens/onmars/ki-spinner.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-step": [
+        "./tokens/onmars/ki-step.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-stepper": [
+        "./tokens/onmars/ki-stepper.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-tab": [
         "./tokens/onmars/ki-tab.ts"
       ],
@@ -57,6 +66,12 @@
       ],
       "@kimen/react-native/theme/material3/ki-spinner": [
         "./tokens/material3/ki-spinner.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-step": [
+        "./tokens/material3/ki-step.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-stepper": [
+        "./tokens/material3/ki-stepper.ts"
       ],
       "@kimen/react-native/theme/material3/ki-tab": [
         "./tokens/material3/ki-tab.ts"

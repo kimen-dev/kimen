@@ -1,0 +1,138 @@
+import '../../elements/icons/chevron-down.js';
+import '../../elements/icons/chevron-up.js';
+
+import { formatStepSummary, resolveStepState } from '#kimen-shared/stepper-state';
+import { Children, isValidElement, useState } from 'react';
+import type { ReactElement, ReactNode } from 'react';
+import { Pressable, Text, View } from 'react-native';
+
+import { resolveKiStepProps } from './generated/ki-step.js';
+import { resolveKiStepperProps } from './generated/ki-stepper.js';
+import type { KiStepperProps } from './generated/ki-stepper.js';
+import { GlyphPresentationContext } from './glyph-presentation.js';
+import { KiIcon } from './ki-icon.js';
+import { KiStep } from './ki-step.js';
+import type { KiStepProps } from './ki-step.js';
+import { StepContext, stepperLabels } from './step-context.js';
+import { useComponentTheme } from './theme-context.js';
+
+export type { KiStepperProps } from './generated/ki-stepper.js';
+
+function isStep(child: ReactNode): child is ReactElement<KiStepProps> {
+  return isValidElement(child) && child.type === KiStep;
+}
+
+export function KiStepper(props: KiStepperProps): ReactElement {
+  const resolved = resolveKiStepperProps(props);
+  const { children, label, orientation } = resolved;
+  const { direction, fontScale, tokens } = useComponentTheme('ki-stepper', 'ki-step', 'ki-icon');
+  const [width, setWidth] = useState(0);
+  const [expanded, setExpanded] = useState(false);
+  const labels = stepperLabels(resolved);
+  let current = 0;
+  const steps = Children.toArray(children)
+    .filter(isStep)
+    .map((child, index) => {
+      const { state } = resolveKiStepProps(child.props);
+      const resolved = resolveStepState(state, current > 0);
+      if (resolved === 'current') current = index + 1;
+      return { child, state: resolved };
+    });
+  const total = steps.length;
+  const threshold = tokens['ki-layout-grid-fixed-breakpoint'] * (22 / 30) * Math.max(fontScale, 1);
+  const horizontal = orientation !== 'vertical' && width >= threshold;
+  const compact = orientation !== 'vertical' && !horizontal;
+  const visible = !compact || expanded;
+  const summary = formatStepSummary(current, total, labels.summary, labels.count);
+  const progress = { min: 0, max: total, now: current, text: summary };
+  function activate() {
+    setExpanded((previous) => !previous);
+  }
+  const summaryStyle = {
+    color: tokens['ki-stepper-summary-fg'],
+    fontFamily: tokens['ki-typography-family-body'],
+    fontSize: tokens['ki-typography-size-body-1'],
+    lineHeight: tokens['ki-typography-line-height-body-1'],
+    fontWeight: tokens['ki-typography-weight-body-semibold'],
+  };
+  return (
+    <View
+      style={{ direction, gap: tokens['ki-layout-spacing-md'] }}
+      onLayout={({ nativeEvent }) => {
+        setWidth(nativeEvent.layout.width);
+      }}
+    >
+      {total > 0 &&
+        (compact ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={label ? `${summary}, ${label}` : summary}
+            accessibilityState={{ expanded }}
+            accessibilityValue={progress}
+            focusable
+            onAccessibilityTap={activate}
+            onPress={activate}
+            style={{
+              direction,
+              backgroundColor: tokens['ki-stepper-summary-bg'],
+              flexDirection: 'row',
+              alignItems: 'center',
+              alignSelf: 'flex-start',
+              gap: tokens['ki-layout-spacing-sm'],
+              minHeight: tokens['ki-layout-touch-target'],
+              minWidth: tokens['ki-layout-touch-target'],
+            }}
+          >
+            <Text style={[summaryStyle, { flexShrink: 1 }]}>{summary}</Text>
+            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <GlyphPresentationContext.Provider
+                value={{
+                  color: tokens['ki-stepper-summary-fg'],
+                  size: tokens['ki-stepper-glyph-size'],
+                }}
+              >
+                <KiIcon name={expanded ? 'chevron-up' : 'chevron-down'} />
+              </GlyphPresentationContext.Provider>
+            </View>
+          </Pressable>
+        ) : (
+          <Text
+            accessibilityRole="progressbar"
+            accessibilityLabel={label}
+            accessibilityValue={progress}
+            style={summaryStyle}
+          >
+            {summary}
+          </Text>
+        ))}
+      <View
+        role="list"
+        accessibilityLabel={label}
+        accessibilityElementsHidden={!visible}
+        importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}
+        style={{
+          direction,
+          display: visible ? 'flex' : 'none',
+          flexDirection: horizontal ? 'row' : 'column',
+          flexWrap: horizontal ? 'wrap' : 'nowrap',
+          gap: horizontal ? tokens['ki-layout-spacing-md'] : tokens['ki-layout-spacing-xl'],
+        }}
+      >
+        {steps.map(({ child, state }, index) => (
+          <StepContext.Provider
+            key={child.key}
+            value={{
+              state,
+              label: labels[state],
+              index: index + 1,
+              horizontal,
+              ends: index === total - 1,
+            }}
+          >
+            {child}
+          </StepContext.Provider>
+        ))}
+      </View>
+    </View>
+  );
+}

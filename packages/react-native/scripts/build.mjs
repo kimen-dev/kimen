@@ -14,6 +14,7 @@ const nativeSource = realpathSync(join(nativeRoot, 'src'));
 const webIcons = realpathSync(join(workspace, 'packages/elements/icons'));
 const glyphNames = (await readdir(webIcons)).filter((file) => /^[a-z][a-z0-9-]*\.js$/u.test(file));
 const glyphSources = new Set(glyphNames.map((file) => join(webIcons, file)));
+const nativeGlyph = /^\.\.\/\.\.\/elements\/icons\/([a-z][a-z0-9-]*\.js)$/u;
 const entries = Object.fromEntries(
   Object.entries(manifest).map(([tag, { status }]) =>
     status === 'landed'
@@ -26,7 +27,6 @@ for (const subpath of Object.keys(pkg.exports).filter((entry) => entry.startsWit
   const name = subpath.slice('./theme/'.length);
   entries[`theme/${name}`] = join(nativeRoot, 'src/generated/tokens', `${name}.ts`);
 }
-for (const file of glyphNames) entries[`icons/${file.slice(0, -3)}`] = join(webIcons, file);
 for (const [alias, file] of Object.entries(sharedAliases)) {
   entries[alias.replaceAll('#kimen-shared/', 'shared/')] = file;
 }
@@ -50,19 +50,18 @@ await build({
     {
       name: 'reviewed-source-boundary',
       setup(builder) {
-        // esbuild uses Go regex syntax, with no JavaScript unicode flag.
-        builder.onResolve({ filter: /^\.\/_registry\.mjs$/ }, ({ importer }) =>
-          glyphSources.has(importer)
-            ? { path: sharedAliases['#kimen-shared/icon-registry'] }
-            : undefined,
-        );
+        // Keep registration inside side-effectful public glyph files so a
+        // production consumer retains it even when several entries use a glyph.
+        builder.onResolve({ filter: /elements\/icons\// }, ({ path }) => {
+          const glyph = nativeGlyph.exec(path)?.[1];
+          if (!glyph || !glyphSources.has(join(webIcons, glyph))) {
+            return { errors: [{ text: `Unreviewed native glyph ${path}` }] };
+          }
+          return { path: `./icons/${glyph}`, external: true };
+        });
         builder.onLoad({ filter: /./, namespace: 'file' }, ({ path }) => {
           const source = realpathSync(path);
-          if (
-            source.startsWith(nativeSource + '/') ||
-            portableSources.has(source) ||
-            glyphSources.has(source)
-          ) {
+          if (source.startsWith(nativeSource + '/') || portableSources.has(source)) {
             return undefined;
           }
           return { errors: [{ text: `Unreviewed native runtime source ${path}` }] };
@@ -71,6 +70,32 @@ await build({
     },
   ],
   alias: sharedAliases,
+});
+await build({
+  absWorkingDir: nativeRoot,
+  entryPoints: glyphNames.map((file) => join(webIcons, file)),
+  outdir: join(dist, 'icons'),
+  bundle: true,
+  format: 'esm',
+  platform: 'neutral',
+  target: 'es2022',
+  plugins: [
+    {
+      name: 'native-glyph-registry',
+      setup(builder) {
+        builder.onResolve({ filter: /^\.\/_registry\.mjs$/ }, ({ importer }) => {
+          if (!glyphSources.has(importer)) {
+            return { errors: [{ text: `Unreviewed native glyph source ${importer}` }] };
+          }
+          return { path: '../shared/icon-registry.js', external: true };
+        });
+        builder.onLoad({ filter: /./, namespace: 'file' }, ({ path }) => {
+          if (glyphSources.has(path)) return undefined;
+          return { errors: [{ text: `Unreviewed native glyph source ${path}` }] };
+        });
+      },
+    },
+  ],
 });
 await mkdir(join(nativeRoot, 'dist/icons'), { recursive: true });
 await writeFile(join(nativeRoot, 'dist/icons/_glyph.d.ts'), 'export {};\n');
