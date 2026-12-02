@@ -177,7 +177,8 @@
     }
   },
   "sideEffects": [
-    "./dist/icons/*.js"
+    "./dist/icons/*.js",
+    "./dist/chunks/*.js"
   ],
   "scripts": {
     "build": "node scripts/tokens/generate-theme.mjs && node scripts/generate.mjs && tsc -p tsconfig.json && node scripts/build.mjs",
