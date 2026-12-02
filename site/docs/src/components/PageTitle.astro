@@ -6,9 +6,8 @@ const isDocsHome = Astro.url.pathname.replace(/\/$/u, '') === docsBase.slice(0, 
 const component = entry.id.startsWith('components/')
   ? `ki-${entry.id.slice('components/'.length)}`
   : null;
-const packageName = component === 'ki-explainer' || component?.startsWith('ki-scene-')
-  ? 'animation'
-  : 'elements';
+const packageName =
+  component === 'ki-explainer' || component?.startsWith('ki-scene-') ? 'animation' : 'elements';
 ---
 
 {!isDocsHome && <h1 id="_top">{entry.data.title}</h1>}
