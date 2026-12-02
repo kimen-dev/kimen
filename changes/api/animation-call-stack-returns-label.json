@@ -1,0 +1,17 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/animation": null
+  },
+  "deltas": {
+    "/packages/@kimen~1animation/components/ki-scene-call-stack/attributes/returns-label": "e82b54fd4da755efacb9f02033cb0a688f94c1e7ac98561fd7158bb7e344f815",
+    "/packages/@kimen~1animation/components/ki-scene-call-stack/parts/returns-heading": "20a348cc27275fa8c4d437dcf9952cd51a2fd29612007e6eb168363b93ca875e",
+    "/packages/@kimen~1animation/components/ki-scene-call-stack/properties/returnsLabel": "e82b54fd4da755efacb9f02033cb0a688f94c1e7ac98561fd7158bb7e344f815"
+  },
+  "packages": [
+    "@kimen/animation"
+  ],
+  "reason": "Expose a localizable heading for delivered call stack returns",
+  "release": "minor",
+  "schemaVersion": 2
+}

@@ -267,6 +267,12 @@ export class ScenePlayer<Data> {
     this.#request();
   }
 
+  layoutChanged(): void {
+    this.#buildKey = '';
+    this.#themeDirty = true;
+    this.#request();
+  }
+
   settingsChanged(): void {
     this.#themeDirty = true;
     this.#controlsDirty = true;

@@ -97,6 +97,14 @@
         "required": false,
         "type": "string"
       },
+      "returns-label": {
+        "default": "'Returns'",
+        "deprecatedSince": null,
+        "description": "Heading above the delivered return values.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
       "spec": {
         "default": null,
         "deprecatedSince": null,
@@ -818,6 +826,14 @@
         "required": false,
         "type": null
       },
+      "returns-heading": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part returns-heading.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "sh": {
         "default": null,
         "deprecatedSince": null,
@@ -936,6 +952,14 @@
         "default": "'Previous step'",
         "deprecatedSince": null,
         "description": "Label of the previous step control.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
+      "returnsLabel": {
+        "default": "'Returns'",
+        "deprecatedSince": null,
+        "description": "Heading above the delivered return values.",
         "replacement": null,
         "required": false,
         "type": "string"

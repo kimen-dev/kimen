@@ -73,6 +73,11 @@ export const entry: CatalogEntry = {
       "description": "Label of the previous step control.",
       "default": "Previous step"
     },
+    "returns-label": {
+      "type": "string",
+      "description": "Heading above the delivered return values.",
+      "default": "Returns"
+    },
     "spec": {
       "type": "string",
       "description": "Serialized scene spec. Takes precedence over a direct application/json script.",
@@ -101,7 +106,7 @@ export const entry: CatalogEntry = {
   "slots": {},
   "tag": "ki-scene-call-stack",
   "whenNotToUse": "For one function executing (trace) or a static hierarchy (tree).",
-  "whenToUse": "To follow nested calls as frames are pushed and returned values come back to their callers."
+  "whenToUse": "To follow nested calls as frames are pushed and values collect beneath the Returns heading."
 };
 export const descriptor: SceneDescriptor = {
   "avoid": "For one function executing (trace) or a static hierarchy (tree).",
@@ -185,6 +190,9 @@ export const descriptor: SceneDescriptor = {
       "pattern": "res"
     },
     {
+      "pattern": "returns-heading"
+    },
+    {
       "list": "code",
       "pattern": "c{i}"
     },
@@ -261,7 +269,7 @@ export const descriptor: SceneDescriptor = {
       ]
     }
   },
-  "use": "To follow nested calls as frames are pushed and returned values come back to their callers."
+  "use": "To follow nested calls as frames are pushed and values collect beneath the Returns heading."
 };
 export const schema: Readonly<Record<string, unknown>> = {
   "$comment": "",

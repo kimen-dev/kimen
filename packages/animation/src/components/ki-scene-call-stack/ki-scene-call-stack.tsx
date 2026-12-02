@@ -12,7 +12,7 @@ import {
 } from '@stencil/core';
 
 import { ScenePlayer } from '../../player/scene-player.js';
-import { definition } from '../../scenes/call-stack.js';
+import { defaultReturnsLabel, definition } from '../../scenes/call-stack.js';
 
 /** Presents a token-themed, narrated scene. */
 @Component({ tag: 'ki-scene-call-stack', styleUrl: '../../player/scene.css', shadow: true })
@@ -20,6 +20,21 @@ export class KiSceneCallStack {
   @Element() private host!: HTMLElement;
   private container: HTMLElement | undefined;
   private player?: ScenePlayer<Parameters<typeof definition.build>[1]>;
+
+  /** Heading above the delivered return values. */
+  @Prop() returnsLabel = defaultReturnsLabel;
+
+  @Watch('returnsLabel')
+  protected returnsLabelChanged(): void {
+    this.player?.layoutChanged();
+  }
+
+  private resolveCallStack() {
+    const build: typeof definition.build = (stage, data, timing) => {
+      definition.build(stage, data, timing, this.returnsLabel);
+    };
+    return { ...definition, build };
+  }
 
   /** Serialized scene spec. Takes precedence over a direct application/json script.
    * @catalogRequired
@@ -112,7 +127,7 @@ export class KiSceneCallStack {
 
   componentDidLoad(): void {
     if (!this.container) return;
-    this.player = new ScenePlayer(this.host, this.container, definition, this, {
+    this.player = new ScenePlayer(this.host, this.container, this.resolveCallStack(), this, {
       step: (detail) => {
         this.stepChange.emit(detail);
       },

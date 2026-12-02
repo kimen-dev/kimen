@@ -235,3 +235,9 @@ Feature: Code and AI scenes narrate authored examples
     Given a paused scene with one customised part
     When the step is shown
     Then the part takes the supplied token and the surrounding scene retains its paint
+
+  # S37
+  Scenario: Delivered return values have a localizable heading
+    Given a call stack explaining nested calls
+    When the first returned value reaches the register
+    Then the register shows the heading "Returns" unless the author supplies another label

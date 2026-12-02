@@ -929,6 +929,11 @@ export namespace Components {
          */
         "previousLabel": string;
         /**
+          * Heading above the delivered return values.
+          * @default 'Returns'
+         */
+        "returnsLabel": string;
+        /**
           * Display a time in authored seconds and keep the current play intent.
          */
         "seek": (seconds: number) => Promise<void>;
@@ -7964,6 +7969,11 @@ declare namespace LocalJSX {
          */
         "previousLabel"?: string;
         /**
+          * Heading above the delivered return values.
+          * @default 'Returns'
+         */
+        "returnsLabel"?: string;
+        /**
           * Serialized scene spec. Takes precedence over a direct application/json script.
           * @catalogRequired
          */
@@ -12518,6 +12528,7 @@ declare namespace LocalJSX {
         "missingSpecLabel": string;
     }
     interface KiSceneCallStackAttributes {
+        "returnsLabel": string;
         "spec": string;
         "locale": string;
         "autoplay": boolean;
