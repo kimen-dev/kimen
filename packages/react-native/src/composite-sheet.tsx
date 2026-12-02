@@ -6,7 +6,7 @@ import type { OverlayPlacement } from '#kimen-shared/anchored-overlay-position';
 
 import type { Frame } from './overlay-anchor.js';
 import { anchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
-import { useOverlayClosing } from './overlay-closing.js';
+import { OverlayClosing, overlayInteractionProps, useOverlayClosing } from './overlay-closing.js';
 import { CompositeAction } from './composite-action.js';
 import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
@@ -121,8 +121,8 @@ export function CompositeSheet({
       )}
       <OverlayModal
         present={present}
-        active={open}
-        closingRef={closing}
+        interaction={overlayInteractionProps(open)}
+        focusReady={open}
         openerRef={openerRef ?? ownRef}
         label={name}
         initialFocus={initialFocus}
@@ -133,63 +133,65 @@ export function CompositeSheet({
         onClosed={onClosed}
       >
         {(entry, panelRef) => (
-          <View
-            ref={viewport.ref}
-            onLayout={viewport.measure}
-            collapsable={false}
-            pointerEvents="box-none"
-            style={{ flex: 1, justifyContent: 'flex-end', alignItems: 'center' }}
-          >
-            {present && (
-              <Animated.View
-                ref={panelRef}
-                onLayout={onLayout}
-                collapsable={false}
-                role={role}
-                accessibilityLabel={name}
-                testID="kimen-composite-sheet"
-                style={{
-                  ...surface,
-                  opacity,
-                  direction,
-                  alignSelf: sheet ? 'center' : (surface.alignSelf ?? 'stretch'),
-                  position: effective || sheet ? 'absolute' : undefined,
-                  bottom: sheet ? zero : undefined,
-                  marginBottom: fallbackBottom,
-                  width: sheet ? maxWidth : undefined,
-                  start: effective?.start,
-                  top: effective?.y,
-                  maxWidth,
-                  minWidth: Math.min(
-                    typeof surface.minWidth === 'number' ? surface.minWidth : zero,
-                    usable.width,
-                  ),
-                  maxHeight:
-                    fallbackBottom === undefined
-                      ? maxHeight
-                      : Math.min(maxHeight, Math.max(zero, usable.height - fallbackBottom)),
-                }}
-              >
-                <ScrollView keyboardShouldPersistTaps="handled" style={{ flexShrink: 1 }}>
-                  {children(entry, close)}
-                </ScrollView>
-                <View style={{ alignSelf: 'flex-end' }}>
-                  <CompositeAction
-                    controlRef={childEntry ? undefined : entry}
-                    label={closeLabel}
-                    paint={{ fill: surface.backgroundColor, ink }}
-                    onActivate={close}
-                  >
-                    {(color) => (
-                      <Text style={{ color, fontSize: tokens['ki-typography-size-body'] }}>
-                        {closeLabel}
-                      </Text>
-                    )}
-                  </CompositeAction>
-                </View>
-              </Animated.View>
-            )}
-          </View>
+          <OverlayClosing.Provider value={closing}>
+            <View
+              ref={viewport.ref}
+              onLayout={viewport.measure}
+              collapsable={false}
+              pointerEvents="box-none"
+              style={{ flex: 1, justifyContent: 'flex-end', alignItems: 'center' }}
+            >
+              {present && (
+                <Animated.View
+                  ref={panelRef}
+                  onLayout={onLayout}
+                  collapsable={false}
+                  role={role}
+                  accessibilityLabel={name}
+                  testID="kimen-composite-sheet"
+                  style={{
+                    ...surface,
+                    opacity,
+                    direction,
+                    alignSelf: sheet ? 'center' : (surface.alignSelf ?? 'stretch'),
+                    position: effective || sheet ? 'absolute' : undefined,
+                    bottom: sheet ? zero : undefined,
+                    marginBottom: fallbackBottom,
+                    width: sheet ? maxWidth : undefined,
+                    start: effective?.start,
+                    top: effective?.y,
+                    maxWidth,
+                    minWidth: Math.min(
+                      typeof surface.minWidth === 'number' ? surface.minWidth : zero,
+                      usable.width,
+                    ),
+                    maxHeight:
+                      fallbackBottom === undefined
+                        ? maxHeight
+                        : Math.min(maxHeight, Math.max(zero, usable.height - fallbackBottom)),
+                  }}
+                >
+                  <ScrollView keyboardShouldPersistTaps="handled" style={{ flexShrink: 1 }}>
+                    {children(entry, close)}
+                  </ScrollView>
+                  <View style={{ alignSelf: 'flex-end' }}>
+                    <CompositeAction
+                      controlRef={childEntry ? undefined : entry}
+                      label={closeLabel}
+                      paint={{ fill: surface.backgroundColor, ink }}
+                      onActivate={close}
+                    >
+                      {(color) => (
+                        <Text style={{ color, fontSize: tokens['ki-typography-size-body'] }}>
+                          {closeLabel}
+                        </Text>
+                      )}
+                    </CompositeAction>
+                  </View>
+                </Animated.View>
+              )}
+            </View>
+          </OverlayClosing.Provider>
         )}
       </OverlayModal>
     </>
