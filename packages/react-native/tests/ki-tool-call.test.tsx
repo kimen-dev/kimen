@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { Animated, I18nManager, Modal, Text } from 'react-native';
+import { useState } from 'react';
+import { Animated, I18nManager, Modal, Pressable, Text } from 'react-native';
 import { hosts, renderThemed, styles, themed } from './support.js';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { KiToolCall } from '@kimen/react-native/ki-tool-call';
@@ -116,7 +117,37 @@ it('S3 S4 closes a host-owned overlay gated by the same open prop as the disclos
   await view.rerender(themed(call(false), options));
   expect(screen.getByRole('button', { name: 'deploy Failed', expanded: false })).toBeOnTheScreen();
   expect(overlay()).toBeNull();
+});
+
+it('S3 S4 uses a host-owned trigger for a tool overlay', async () => {
+  function Host() {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <KiToolCall name="deploy" status="failed" open={false} error="Unavailable" />
+        <Pressable accessibilityRole="button" onPress={() => { setOpen(true); }}>
+          <Text>Show error details</Text>
+        </Pressable>
+        <Modal visible={open}>
+          <Text>Overlay error details</Text>
+          <Pressable accessibilityRole="button" onPress={() => { setOpen(false); }}>
+            <Text>Close error details</Text>
+          </Pressable>
+        </Modal>
+      </>
+    );
+  }
+
+  await renderThemed(<Host />, options);
+  await fireEvent.press(screen.getByRole('button', { name: 'deploy Failed' }));
+  expect(screen.getByRole('button', { name: 'deploy Failed', expanded: true })).toBeOnTheScreen();
+  expect(screen.queryByText('Overlay error details')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Show error details' }));
+  expect(screen.getByText('Overlay error details')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Close error details' }));
+  expect(screen.queryByText('Overlay error details')).toBeNull();
 
   const readme = readFileSync(join(__dirname, '../README.md'), 'utf8');
-  expect(readme).toContain('`<Modal visible={open}>`');
+  expect(readme).toContain('host-driven transitions');
+  expect(readme).toContain('host-owned trigger');
 });

@@ -77,8 +77,9 @@ verification.
 Collapsed disclosure bodies stay mounted and hidden to preserve child state.
 A host-authored `Modal` inside a disclosure opens a separate native window.
 The host gates its `visible` prop with the committed `open` from `onKiToggle`
-where available, or with the same host-controlled `open` prop it passes to
-the disclosure.
+where available, or drives both props from its own state for host-driven
+transitions. Tool call summaries toggle the inline body. A separate
+host-owned trigger controls the overlay.
 
 ### ki-copy-button
 
@@ -158,7 +159,7 @@ the disclosure.
 | S1 | Applies | The title, tool id, Done status and 1.2-second duration identify the call. |
 | S2 | Applies | The call is expanded and its error message is visible. |
 | S3 | Adapted | The call stays collapsed and the Failed status is visible. If an error payload supplies a separate native window, the host gates it with its controlled open state. |
-| S4 | Adapted | Platform activation toggles the same focusable summary. The body stays mounted while collapsed. |
+| S4 | Adapted | Platform activation toggles the same focusable summary. The body stays mounted while collapsed. The host supplies a separate trigger for a tool call's overlay. |
 | S5 | Applies | Assistive technology can read "run_tests", "Running" and the expanded state. |
 | S6 | Adapted | The host callback carries one status transition for the application log. |
 | S7 | Adapted | The host supplies the retry action directly. The caller still owns status. |

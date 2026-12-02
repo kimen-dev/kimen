@@ -63,9 +63,11 @@ controls report `onKiCopyError` when the writer is absent, throws, or rejects.
 
 Collapsed disclosure bodies stay mounted to preserve child state. A React Native
 `Modal` inside a body opens a separate window whose visibility the app owns.
-Gate it with `<Modal visible={open}>` using the disclosure's `open` from
-`onKiToggle` where available, or drive both from the same host-controlled
-`open` prop.
+For host-driven transitions, pass the same host state to the disclosure's
+`open` prop and to `<Modal visible={open}>`. Components that emit
+`onKiToggle` also let the host follow summary activation.
+`KiToolCall` summary activation updates its inline disclosure. Use a
+host-owned trigger and visibility state for a tool call's overlay.
 
 See [spec 286](../../specs/286-react-native-ai-leaves/spec.md) for native behavior
 and the inherited web scenarios.
