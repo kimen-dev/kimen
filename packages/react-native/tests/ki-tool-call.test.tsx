@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Fragment, Suspense, use, useState } from 'react';
+import type { ReactNode } from 'react';
 import { Animated, I18nManager, Modal, Pressable, Text } from 'react-native';
 import { hosts, renderThemed, styles, themed } from './support.js';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
@@ -211,9 +212,9 @@ it('S4 keeps authored payloads separate when they share an iterator cursor', asy
   ]);
 });
 
-it.each([false, true])(
-  'S4 preserves iterator output after initial suspension (nested: %s)',
-  async (nested) => {
+it.each(['generator', 'nested generator', 'one-shot wrapper'] as const)(
+  'S4 preserves %s output after initial suspension',
+  async (shape) => {
     let reveal: (() => void) | undefined;
     const pending = new Promise<void>((resolve) => {
       reveal = resolve;
@@ -233,13 +234,17 @@ it.each([false, true])(
     }
 
     const entries = output();
+    const requestIterator = jest
+      .fn<() => Iterator<ReactNode>>(() => [][Symbol.iterator]())
+      .mockReturnValueOnce(entries);
+    const payloads = {
+      generator: entries,
+      'nested generator': [<Fragment key="payload">{[entries]}</Fragment>],
+      'one-shot wrapper': { [Symbol.iterator]: requestIterator },
+    };
     await renderThemed(
       <Suspense fallback={<Text>Loading</Text>}>
-        <KiToolCall
-          name="deploy"
-          open
-          output={nested ? [<Fragment key="payload">{[entries]}</Fragment>] : entries}
-        />
+        <KiToolCall name="deploy" open output={payloads[shape]} />
       </Suspense>,
       options,
     );
@@ -249,5 +254,6 @@ it.each([false, true])(
     expect(screen.getByText('Output')).toBeOnTheScreen();
     expect(screen.getByText('Ready')).toBeOnTheScreen();
     expect(screen.getByText('one pass')).toBeOnTheScreen();
+    if (shape === 'one-shot wrapper') expect(requestIterator).toHaveBeenCalledTimes(1);
   },
 );
