@@ -109,6 +109,22 @@ it('S1: stacks actions above the FAB and uses a close control while open', async
   expect(closed).toHaveBeenCalledTimes(1);
 });
 
+it('S1 S33: entry focus precedes ki-open and a listener can move it elsewhere', async () => {
+  const host = mount();
+  const outside = fixture.querySelector('button');
+  const opened = vi.fn(() => {
+    expect(control(0).matches(':focus')).toBe(true);
+    outside?.focus();
+  });
+  host.addEventListener('ki-open', opened);
+
+  await create.click();
+  await expect.element(message).toBeVisible();
+  expect(opened).toHaveBeenCalledOnce();
+  await new Promise<number>((resolve) => requestAnimationFrame(resolve));
+  expect(document.activeElement).toBe(outside);
+});
+
 it('S2: selecting a command emits its value, closes and restores focus', async () => {
   const host = mount();
   const selected = vi.fn();

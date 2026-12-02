@@ -243,6 +243,13 @@ Feature: Floating action menu
     When the user opens the Create menu
     Then the menu receives focus while its first action is unavailable
     And that action receives focus when it becomes available while the menu still has focus
+
+  # S33
+  Scenario: An application can take focus after the menu opens
+    Given the Create menu and its actions are ready
+    When the user opens the Create menu
+    Then its first action receives focus before the application hears that it is open
+    And focus stays where the application moves it after opening
 ```
 
 ## Scenario family coverage
@@ -251,7 +258,7 @@ Feature: Floating action menu
 | --- | --- | --- |
 | Core behavior | S1–S5, S17–S19, S25, S29 | |
 | Keyboard path | S6–S10, S24, S26 | |
-| Assistive-tech outcome | S11, S27, S30, S31, S32 | |
+| Assistive-tech outcome | S11, S27, S30, S31, S32, S33 | |
 | Form participation | N/A | The actions are commands and native links. Buttons use `type="button"` and the component contributes no form value. |
 | Theming | S12–S16, S20–S23, S28 | |
 

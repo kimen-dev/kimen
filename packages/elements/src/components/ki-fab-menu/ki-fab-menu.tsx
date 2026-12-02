@@ -111,13 +111,13 @@ export class KiFabMenu {
     });
     if (this.expanded) {
       this.watchPosition();
-      this.scheduleItemFocus();
+      if (this.pendingFocus) this.applyItemFocus();
     }
   }
 
   disconnectedCallback(): void {
     this.cancelItemFocus();
-    if (this.pendingFocus) this.pendingFocus.onPanel = false;
+    if (this.pendingFocus?.onPanel) this.pendingFocus = undefined;
     this.observer?.disconnect();
     this.unwatchPosition();
   }
@@ -131,10 +131,11 @@ export class KiFabMenu {
     const changed = expanded !== this.expanded;
     this.expanded = expanded;
     if (changed) {
-      if (expanded) this.watchPosition();
-      else this.unwatchPosition();
+      if (expanded) {
+        this.watchPosition();
+        if (this.pendingFocus) this.applyItemFocus();
+      } else this.unwatchPosition();
     }
-    if (expanded) this.scheduleItemFocus();
     if (changed && this.loaded) (expanded ? this.opened : this.closed).emit();
   }
 
@@ -210,7 +211,11 @@ export class KiFabMenu {
   }
 
   private scheduleItemFocus(): void {
-    if (this.pendingFocus && this.open && this.host.isConnected && this.focusFrame === undefined) {
+    if (
+      this.pendingFocus?.onPanel &&
+      this.panel?.matches(':focus') &&
+      this.focusFrame === undefined
+    ) {
       this.focusFrame = requestAnimationFrame(this.applyItemFocus);
     }
   }
@@ -221,10 +226,6 @@ export class KiFabMenu {
     if (!this.open || !this.host.isConnected || !pendingFocus || !panel || !trigger) return;
     if (pendingFocus.onPanel && !panel.matches(':focus')) {
       this.pendingFocus = undefined;
-      return;
-    }
-    if (!panel.getClientRects().length || !trigger.getClientRects().length) {
-      this.scheduleItemFocus();
       return;
     }
     const items = this.items();
@@ -243,6 +244,12 @@ export class KiFabMenu {
       panel.focus();
     }
     this.scheduleItemFocus();
+  };
+
+  private readonly onPanelBlur = (): void => {
+    if (!this.pendingFocus?.onPanel) return;
+    this.pendingFocus = undefined;
+    this.cancelItemFocus();
   };
 
   private focusItem(intent: 'first' | 'last' | 'next' | 'previous', current = -1): void {
@@ -376,6 +383,7 @@ export class KiFabMenu {
           hidden={!open}
           tabIndex={-1}
           onKeyDown={this.onMenuKeyDown}
+          onBlur={this.onPanelBlur}
           onClick={this.onMenuClick}
           ref={(panel) => {
             this.panel = panel;
