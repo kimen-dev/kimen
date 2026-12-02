@@ -1,28 +1,15 @@
 // @spec:277-react-native-foundation
 import { expect, it, jest } from '@jest/globals';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { useState } from 'react';
-import {
-  AccessibilityInfo,
-  Dimensions,
-  I18nManager,
-  Platform,
-  Text,
-  TextInput,
-  View,
-  useColorScheme,
-} from 'react-native';
+import { act, render, screen } from '@testing-library/react-native';
+import { AccessibilityInfo, Dimensions, Platform, Text, useColorScheme } from 'react-native';
 
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiIcon } from '@kimen/react-native/ki-icon';
 import '@kimen/react-native/icons/x';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
-import {
-  KimenThemeProvider,
-  useKimenDirectionalNavigation,
-  useKimenTheme,
-} from '@kimen/react-native/theme';
-import { themed, state, styles } from './support.js';
+import * as nativeTheme from '@kimen/react-native/theme';
+import { KimenThemeProvider, useKimenTheme } from '@kimen/react-native/theme';
+import { themed, styles } from './support.js';
 
 function Swatch() {
   const view = useKimenTheme();
@@ -139,45 +126,6 @@ it('S5 Android follows high contrast and subscribes only to supported preference
   expect(remove).toHaveBeenCalledTimes(2);
 });
 
-function DirectionalGroup() {
-  const { direction } = useKimenTheme();
-  const [selected, setSelected] = useState(0);
-  const items = [{ disabled: false }, { disabled: true }, { disabled: false }];
-  const handleKey = useKimenDirectionalNavigation(items, selected, setSelected);
-  return (
-    <View style={{ direction, flexDirection: 'row' }}>
-      <TextInput
-        accessibilityLabel="Group key input"
-        onKeyPress={({ nativeEvent }) => {
-          handleKey(nativeEvent.key);
-        }}
-      />
-      <KiButton toggle selected={selected === 0}>
-        Overview
-      </KiButton>
-      <KiButton toggle disabled>
-        Unavailable
-      </KiButton>
-      <KiButton toggle selected={selected === 2}>
-        Details
-      </KiButton>
-    </View>
-  );
-}
-
-it('S7 a host Left key requests the next enabled Kimen control in an RTL group', async () => {
-  jest.replaceProperty(I18nManager, 'isRTL', true);
-  await render(themed(<DirectionalGroup />));
-  const overview = screen.getByRole('togglebutton', { name: 'Overview' });
-  const details = screen.getByRole('togglebutton', { name: 'Details' });
-  expect(state(overview).checked).toBe(true);
-  await fireEvent(screen.getByLabelText('Group key input'), 'keyPress', {
-    nativeEvent: { key: 'ArrowLeft' },
-  });
-  expect(state(details).checked).toBe(true);
-  expect(state(overview).checked).toBe(false);
-});
-
 it('S8 the public glyph entry registers a named image and preserves unknown-name behavior', async () => {
   await render(
     themed(
@@ -189,4 +137,8 @@ it('S8 the public glyph entry registers a named image and preserves unknown-name
   );
   expect(screen.getByRole('image', { name: 'Close' })).toBeOnTheScreen();
   expect(screen.queryByRole('image', { name: 'Missing' })).toBeNull();
+});
+
+it('leaves group navigation to the first component that can move focus', () => {
+  expect(nativeTheme).not.toHaveProperty('useKimenDirectionalNavigation');
 });

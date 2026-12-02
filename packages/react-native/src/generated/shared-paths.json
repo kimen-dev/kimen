@@ -4,14 +4,8 @@
       "#kimen-shared/icon-registry": [
         "../../../elements/src/utils/icon-registry.d.mts"
       ],
-      "#kimen-shared/keyboard-intent": [
-        "../../../elements/src/utils/keyboard-intent.ts"
-      ],
       "#kimen-shared/url-scheme": [
         "../../../elements/src/utils/url-scheme.ts"
-      ],
-      "#kimen-shared/roving-focus": [
-        "../../../elements/src/utils/roving-focus.ts"
       ],
       "@kimen/react-native/theme/onmars": [
         "./tokens/onmars.ts"

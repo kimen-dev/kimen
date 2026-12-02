@@ -1,6 +1,4 @@
 {
   "icon-registry": "packages/elements/src/utils/icon-registry.mjs",
-  "keyboard-intent": "packages/elements/src/utils/keyboard-intent.ts",
-  "url-scheme": "packages/elements/src/utils/url-scheme.ts",
-  "roving-focus": "packages/elements/src/utils/roving-focus.ts"
+  "url-scheme": "packages/elements/src/utils/url-scheme.ts"
 }

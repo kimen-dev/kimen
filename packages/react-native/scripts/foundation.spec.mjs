@@ -106,11 +106,9 @@ it('S9 rejects DOM globals and forbidden transitive dependencies', () => {
   expect(() => checkSharedLogic({ roots: [entry], sourceRoots: [root] })).not.toThrow();
 });
 
-it('S7 reuses logical reading-order keyboard intent and S8 reads the existing glyph registration', async () => {
-  const { getKeyboardIntent } = await import('../dist/shared/keyboard-intent.js');
+it('S8 reads the existing glyph registration', async () => {
   const { getIcon } = await import('../dist/shared/icon-registry.js');
   await import(new URL('../../elements/icons/x.js', import.meta.url).href);
-  expect(getKeyboardIntent('ArrowLeft', 'horizontal', 'rtl')).toBe('next');
   expect(getIcon('x')).toContain('<path');
   expect(getIcon('unknown-kimen-glyph')).toBeUndefined();
 });

@@ -56,12 +56,6 @@ Feature: Kimen React Native foundation
     Then reduced motion and bold text are enabled
     And the app receives the device text scale
 
-  # S7
-  Scenario: A directional key follows reading order
-    Given a horizontal native control group in a right-to-left screen
-    When the host delivers the Left key to the group
-    Then the next enabled control in reading order is requested
-
   # S8
   Scenario: Applications select named glyphs
     Given an app has registered its close glyph
@@ -81,7 +75,7 @@ Feature: Kimen React Native foundation
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
 | Core behavior | S1, S2, S8, S9 | |
-| Keyboard path | S7 | |
+| Keyboard path | | The pilot matrices cover button activation. Directional traversal belongs to the first group lot. |
 | Assistive-tech outcome | S5, S6 | |
 | Form participation | | The foundation has no form owner. Native form integration belongs to the forms lot. |
 | Theming | S3, S4, S5 | |

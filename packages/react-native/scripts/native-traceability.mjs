@@ -131,5 +131,5 @@ export function checkNativeTraceability(manifest) {
     for (const matrix of traceability)
       requireEvidence(tests, tag, matrix.spec, verifyMatrix(matrix));
   }
-  requireEvidence(tests, null, '277-react-native-foundation', ['S3', 'S4', 'S5', 'S6', 'S7', 'S8']);
+  requireEvidence(tests, null, '277-react-native-foundation', ['S3', 'S4', 'S5', 'S6', 'S8']);
 }

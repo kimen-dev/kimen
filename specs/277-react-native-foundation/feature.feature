@@ -39,12 +39,6 @@ Feature: Kimen React Native foundation
     Then reduced motion and bold text are enabled
     And the app receives the device text scale
 
-  # S7
-  Scenario: A directional key follows reading order
-    Given a horizontal native control group in a right-to-left screen
-    When the host delivers the Left key to the group
-    Then the next enabled control in reading order is requested
-
   # S8
   Scenario: Applications select named glyphs
     Given an app has registered its close glyph
