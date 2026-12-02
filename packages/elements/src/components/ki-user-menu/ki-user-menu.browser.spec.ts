@@ -178,3 +178,11 @@ it('S8: the account menu opens from markup without moving page focus', async () 
   await trigger().click();
   await expectFocused(menu().getByRole('menuitem', { name: 'Sign out' }));
 });
+
+it('S9: opening a loaded account menu from application code focuses its first action', async () => {
+  const account = mount('Acme Studio');
+  await expect.element(trigger()).toBeVisible();
+  (trigger().element() as HTMLElement).focus();
+  account.open = true;
+  await expectFocused(menu().getByRole('menuitem', { name: 'Acme Studio' }));
+});

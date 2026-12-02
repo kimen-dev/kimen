@@ -111,6 +111,8 @@ export class KiUserMenu {
   private panel: HTMLElement | undefined;
   private menu: HTMLElement | undefined;
   private actions: HTMLSlotElement | undefined;
+  private loaded = false;
+  private openingEdge: 'first' | 'last' | undefined;
   private typed = '';
   private lastTypedAt = 0;
   private overlay = new AnchoredOverlay();
@@ -128,11 +130,12 @@ export class KiUserMenu {
   };
 
   connectedCallback(): void {
-    this.syncOpen();
+    this.syncOverlay();
   }
 
   componentDidLoad(): void {
-    this.syncOpen();
+    this.loaded = true;
+    this.syncOverlay();
   }
 
   disconnectedCallback(): void {
@@ -141,11 +144,21 @@ export class KiUserMenu {
 
   @Watch('open')
   protected syncOpen(): void {
+    if (this.open && this.loaded) this.openingEdge ??= 'first';
+    if (!this.open) this.openingEdge = undefined;
+    this.syncOverlay();
+  }
+
+  private syncOverlay(): void {
     const { panel, trigger } = this;
     if (!panel || !trigger || !this.host.isConnected) return;
     if (this.open) {
-      if (panel.matches(':popover-open')) return;
-      this.overlay.show(panel, trigger, this.overlayOptions);
+      if (!panel.matches(':popover-open')) this.overlay.show(panel, trigger, this.overlayOptions);
+      const edge = this.openingEdge;
+      if (edge && panel.matches(':popover-open')) {
+        this.openingEdge = undefined;
+        this.focusItem(edge);
+      }
     } else {
       this.overlay.hide();
       this.typed = '';
@@ -186,6 +199,12 @@ export class KiUserMenu {
     }
   }
 
+  private openAt(edge: 'first' | 'last'): void {
+    this.openingEdge = edge;
+    this.open = true;
+    this.syncOverlay();
+  }
+
   private closeWithFocus(): void {
     this.overlay.hide(true);
     this.open = false;
@@ -196,8 +215,7 @@ export class KiUserMenu {
     const intent = getVerticalKeyboardIntent(event.key);
     if (event.isComposing || (intent !== 'next' && intent !== 'previous')) return;
     event.preventDefault();
-    this.open = true;
-    this.focusItem(intent === 'previous' ? 'last' : 'first');
+    this.openAt(intent === 'previous' ? 'last' : 'first');
   };
 
   private onMenuKeyDown = (event: KeyboardEvent): void => {
@@ -291,8 +309,8 @@ export class KiUserMenu {
               this.trigger = element;
             }}
             onClick={() => {
-              this.open = !this.open;
-              if (this.open) this.focusItem('first');
+              if (this.open) this.open = false;
+              else this.openAt('first');
             }}
             onKeyDown={this.onTriggerKeyDown}
             onKeyUp={releaseKeyboardPress}

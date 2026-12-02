@@ -48,3 +48,9 @@ Feature: ki-user-menu opens account actions and scheme choices
     When the account menu renders already open
     Then the Account menu is visible
     And focus stays on the page search field
+
+  # S9
+  Scenario: An application can open a loaded account menu with entry focus
+    Given the Account menu is loaded and closed
+    When the application opens the menu
+    Then focus reaches its first action
