@@ -17,6 +17,7 @@ module.exports = {
   testMatch: [`<rootDir>/${pattern}`],
   moduleNameMapper: {
     ...preset.moduleNameMapper,
+    '^@babel/runtime/(.*)$': '<rootDir>/node_modules/@babel/runtime/$1',
     '^@kimen/react-native/(.*)$': '<rootDir>/dist/$1.js',
     ...aliases,
     '^(\\.{1,2}/.*)\\.js$': '$1',
