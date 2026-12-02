@@ -213,15 +213,33 @@ export function createKimenServer(): McpServer {
       annotations: QUERY_ANNOTATIONS,
       title: 'Validate an Animation explainer',
       description:
-        'Validate an Animation explainer, including its frame, transitions and nested scene specs. Fix each diagnostic before rendering.',
+        'Validate an Animation explainer, including its frame, transitions and nested scene specs. Fix errors and review fit warnings before rendering.',
       inputSchema: z.object({
         spec: z.unknown().describe('An explainer spec as an object or JSON text.'),
       }),
-      outputSchema: z.object({ ok: z.boolean(), errors: z.array(z.string()) }),
+      outputSchema: z.object({
+        ok: z.boolean(),
+        errors: z.array(z.string()),
+        warnings: z.array(
+          z.object({
+            code: z.literal('text-fit'),
+            path: z.string(),
+            part: z.string(),
+            text: z.string(),
+            rendered: z.string(),
+            cut: z.string(),
+            capacity: z.object({
+              width: z.number(),
+              lines: z.number(),
+              approximateGraphemes: z.number(),
+            }),
+          }),
+        ),
+      }),
     },
     ({ spec }) => {
-      const { ok, errors } = validateExplainerSpec(spec);
-      const verdict = { ok, errors: [...errors] };
+      const { ok, errors, warnings } = validateExplainerSpec(spec);
+      const verdict = { ok, errors: [...errors], warnings: [...warnings] };
       return {
         content: [{ type: 'text', text: JSON.stringify(verdict) }],
         structuredContent: verdict,

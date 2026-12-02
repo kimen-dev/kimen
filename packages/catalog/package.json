@@ -27,6 +27,12 @@
       "import": "./dist/animation.js"
     }
   },
+  "imports": {
+    "#scene-fit": {
+      "types": "./dist/scene-fit-runtime.d.ts",
+      "default": "./dist/scene-fit-runtime.js"
+    }
+  },
   "scripts": {
     "build": "node scripts/generate-catalog.mjs && tsc -b --pretty false && node ../../scripts/lib/generated-source-maps.mjs",
     "size": "node scripts/host-weight.mjs",
@@ -75,7 +81,13 @@
           "{workspaceRoot}/packages/animation/generated/custom-elements.json",
           "{workspaceRoot}/packages/animation/generated/scene-descriptors.json",
           "{workspaceRoot}/packages/animation/generated/explainer.json",
-          "{workspaceRoot}/packages/animation/src/contracts/**/*.ts"
+          "{workspaceRoot}/packages/animation/src/contracts/**/*.ts",
+          "{workspaceRoot}/packages/animation/src/engine/**/*.ts",
+          "{workspaceRoot}/packages/animation/src/scenes/**/*.ts",
+          "{workspaceRoot}/packages/animation/src/storyboard/**/*.ts",
+          "{workspaceRoot}/packages/animation/scripts/storyboard-themes.mjs",
+          "{workspaceRoot}/packages/tokens/dist/css/tokens*.css",
+          "{workspaceRoot}/scripts/lib/css-token-surface.mjs"
         ],
         "outputs": [
           "{projectRoot}/dist",

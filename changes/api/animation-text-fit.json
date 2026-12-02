@@ -1,0 +1,18 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/animation": null
+  },
+  "deltas": {
+    "/packages/@kimen~1animation/modules/./symbols/ElementOptions": "54d7013110fee4e4754709e60fc5971ad6d14968018cfd849f57074256ad7b5b",
+    "/packages/@kimen~1animation/modules/./symbols/FittedSceneText": "28a57696d73a9417d3fe4a1ce5a8fe61e2e0cba63c762f5aca36d73e55d71a14",
+    "/packages/@kimen~1animation/modules/./symbols/SceneTextCapacity": "7a127ffcda6b77da4bf21647bdcdd33a59a314618c0c339b0fccc8d30e638a5a",
+    "/packages/@kimen~1animation/modules/./symbols/StageOptions": "541650c7a74824c1004cab8076439f54c3a824b0ede578d6a84f76cd8e836ba4"
+  },
+  "packages": [
+    "@kimen/animation"
+  ],
+  "reason": "Report non-blocking stage text fit diagnostics and approximate authored slot capacity",
+  "release": "minor",
+  "schemaVersion": 2
+}

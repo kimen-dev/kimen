@@ -105,6 +105,7 @@ export const definition: SceneDefinition<FlowData> = {
         width: node.width,
         height: 50,
         label: data.yes[index] ?? '',
+        sourcePath: `data.yes[${String(index)}]`,
         labelScale: 15 / 16,
         hidden: true,
       });

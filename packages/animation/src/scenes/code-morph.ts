@@ -115,6 +115,7 @@ export const definition: SceneDefinition<CodeMorphData> = {
       stage.text({
         id,
         text: data.tokens[index] ?? '',
+        sourcePath: `data.tokens[${String(index)}]`,
         ...from,
         width: Math.min(from.width, to.width),
         ...textStyle,
@@ -130,6 +131,7 @@ export const definition: SceneDefinition<CodeMorphData> = {
       stage.text({
         id,
         text: data.added[index] ?? '',
+        sourcePath: `data.added[${String(index)}]`,
         ...position,
         ...textStyle,
       });

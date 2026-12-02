@@ -1,3 +1,5 @@
+import type { SceneTextCapacity } from '../contracts/scene-text-fit.js';
+
 /** Measured width and line height in authored stage units. */
 export interface TextMetrics {
   width: number;
@@ -31,6 +33,23 @@ export function fitFontSize(
   return size * Math.min(1, width / (metrics.width || 1), height / (metrics.lineHeight || 1));
 }
 
+const capacitySample = 'Hamburgefontsiv 0123456789';
+
+export function textCapacity(
+  width: number,
+  height: number,
+  maxLines: number,
+  measure: (text: string) => TextMetrics,
+): SceneTextCapacity {
+  const sample = measure(capacitySample);
+  const lines = Math.max(0, Math.min(maxLines, Math.floor(height / sample.lineHeight)));
+  const approximateGraphemes =
+    sample.width > 0
+      ? lines * Math.max(0, Math.floor((width * capacitySample.length) / sample.width))
+      : 0;
+  return { width, lines, approximateGraphemes };
+}
+
 const closingPunctuation = /^[\p{Pe}\p{Pf}!?,.:;…،؛؟、。！，．：；？]/u;
 
 /** Fit text to both bounds. Prefer word boundaries and truncate at graphemes. */
@@ -41,9 +60,13 @@ export function fitText(
   maxLines: number,
   locale: string,
   measure: (text: string) => TextMetrics,
+  onCut?: (text: string) => void,
 ): readonly string[] {
   const capacity = Math.min(maxLines, Math.floor(height / measure(value).lineHeight));
-  if (capacity < 1 || width <= 0) return [];
+  if (capacity < 1 || width <= 0) {
+    onCut?.(value);
+    return [];
+  }
   const words = new Intl.Segmenter(locale, { granularity: 'word' });
   const letters = new Intl.Segmenter(locale, { granularity: 'grapheme' });
   const lines: string[] = [];
@@ -51,6 +74,7 @@ export function fitText(
   for (let i = 0; i < capacity && remaining; i += 1) {
     if (measure(remaining).width <= width) {
       lines.push(remaining);
+      remaining = '';
       break;
     }
     const last = i === capacity - 1;
@@ -70,6 +94,7 @@ export function fitText(
     lines.push(remaining.slice(0, end).trimEnd() + suffix);
     remaining = remaining.slice(end).trimStart();
   }
+  if (remaining) onCut?.(remaining);
   return lines;
 }
 
@@ -81,13 +106,14 @@ export function fitNumberLabel(
   width: number,
   locale: string,
   measure: (text: string) => TextMetrics,
+  onCut?: (text: string) => void,
 ): string {
   const full = before + number + after;
   if (measure(full).width <= width) return full;
   const fit = (fragment: string, limit: number, join: (text: string) => string) => {
     const trimmed = fragment.trim();
     const bounded = (text: string) => measure(join(text));
-    return fitText(trimmed, limit, bounded(trimmed).lineHeight, 1, locale, bounded)[0] ?? '';
+    return fitText(trimmed, limit, bounded(trimmed).lineHeight, 1, locale, bounded, onCut)[0] ?? '';
   };
   const partBefore = fit(
     before,
@@ -99,7 +125,9 @@ export function fitNumberLabel(
     left + after.slice(0, after.length - after.trimStart().length) + text;
   const partAfter = fit(after, width, joinAfter);
   const label = partAfter ? joinAfter(partAfter) : left;
-  return measure(label).width <= width ? label : number;
+  if (measure(label).width <= width) return label;
+  onCut?.((before + after).trim());
+  return number;
 }
 
 /** Reduce a single line to fit both authored bounds while retaining all glyphs. */

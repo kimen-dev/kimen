@@ -142,6 +142,7 @@ export const definition: SceneDefinition<WhatIfData> = {
         weight: 400,
         ink: 'ink-muted',
         text: output.label,
+        sourcePath: `data.outputs[${String(i)}].label`,
         hidden: true,
       });
       stage.rect({
@@ -187,6 +188,7 @@ export const definition: SceneDefinition<WhatIfData> = {
         weight: 400,
         ink: 'ink-muted',
         text: output.limit,
+        sourcePath: `data.outputs[${String(i)}].limit`,
         hidden: true,
       });
     });

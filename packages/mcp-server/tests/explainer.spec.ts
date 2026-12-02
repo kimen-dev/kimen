@@ -25,6 +25,7 @@ it('S11 returns an indexed explainer diagnostic over stdio', async () => {
     const invalid = await server.client.callTool({ ...tool, arguments: { spec } });
     expect(invalid.structuredContent).toEqual({
       ok: false,
+      warnings: [],
       errors: ['scenes[1].data.items needs 2 to 6 items (got 1)'],
     });
     const unknown = await server.client.callTool({
@@ -38,6 +39,7 @@ it('S11 returns an indexed explainer diagnostic over stdio', async () => {
     });
     expect(unknown.structuredContent).toEqual({
       ok: false,
+      warnings: [],
       errors: [
         'scenes[1].type must name a supported scene type',
         'scenes[1].color is not a scene field',
@@ -46,7 +48,7 @@ it('S11 returns an indexed explainer diagnostic over stdio', async () => {
       ],
     });
     const valid = await server.client.callTool({ ...tool, arguments: { spec: piece } });
-    expect(valid.structuredContent).toEqual({ ok: true, errors: [] });
+    expect(valid.structuredContent).toEqual({ ok: true, errors: [], warnings: [] });
   } finally {
     await server.close();
   }

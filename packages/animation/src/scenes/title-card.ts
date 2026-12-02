@@ -70,6 +70,7 @@ export const definition: SceneDefinition<TitleCardData> = {
     data.title.forEach((line, index) => {
       stage.text({
         id: `t${String(index + 1)}`,
+        sourcePath: `data.title[${String(index)}]`,
         x: 268,
         y: 178 + 44 * index,
         width: 340,

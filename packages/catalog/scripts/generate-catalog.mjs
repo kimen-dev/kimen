@@ -24,6 +24,7 @@
 // two-space indent and one trailing newline; no timestamps, no absolute
 // paths, no machine state. Byte-identical output from any checkout location
 // follows by construction — nothing here reads the environment.
+import { generateSceneFit } from './generate-scene-fit.mjs';
 import {
   existsSync,
   mkdirSync,
@@ -656,7 +657,12 @@ if (
   for (const file of readdirSync(sceneOutput)) {
     if (/^[a-z][a-z0-9-]*\.(?:ts|schema\.json)$/u.test(file)) rmSync(join(sceneOutput, file));
   }
-  for (const source of ['scene-definition', 'scene-validation', 'explainer-validation']) {
+  for (const source of [
+    'scene-definition',
+    'scene-validation',
+    'explainer-validation',
+    'scene-text-fit',
+  ]) {
     const path = `packages/animation/src/contracts/${source}.ts`;
     writeFileSync(
       join(sceneOutput, `${source}.ts`),
@@ -664,6 +670,7 @@ if (
       'utf8',
     );
   }
+  await generateSceneFit(scenes);
   const explainerEntry = animation.components['ki-explainer'];
   if (explainer.optIn && !explainerEntry?.props.spec?.required)
     throw new Error('Invalid generated catalog explainer');

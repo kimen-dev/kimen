@@ -22,6 +22,7 @@ export type {
   Step,
 } from './contracts/scene-definition.js';
 export type { SceneDefinition } from './engine/stage.js';
+export type { FittedSceneText, SceneTextCapacity } from './contracts/scene-text-fit.js';
 
 export type {
   ElementOptions,

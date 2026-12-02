@@ -85,6 +85,7 @@ export const definition: SceneDefinition<MythFactData> = {
         const part = `${id}${String(index + 1)}`;
         stage.text({
           id: part,
+          sourcePath: `data.${lines === data.mythText ? 'mythText' : 'factText'}[${String(index)}]`,
           x,
           y: y + index * 34,
           text,

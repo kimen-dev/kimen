@@ -133,6 +133,7 @@ export const definition: SceneDefinition<TermData> = {
     data.definition.forEach((text, i) => {
       stage.text({
         id: `d${String(i + 1)}`,
+        sourcePath: `data.definition[${String(i)}]`,
         x: 40,
         y: 124 + i * 26,
         text,

@@ -18,6 +18,7 @@ it('S17 rejects signed limit labels and values beyond the supported precision in
     }),
   ).toEqual({
     ok: false,
+    warnings: [],
     errors: [
       'data.outputs[0].limit must state one integer percentage from 1% to 99%',
       'data.outputs[0].value must have at most two decimal places',
@@ -40,6 +41,7 @@ it('S31 rejects signed rates in the catalog', () => {
     }),
   ).toEqual({
     ok: false,
+    warnings: [],
     errors: ['data.outflow must state one nonnegative integer rate and its unit'],
   });
 });

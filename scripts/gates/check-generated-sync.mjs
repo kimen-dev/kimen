@@ -50,6 +50,7 @@ const catalog = Object.freeze([
   'packages/catalog/src/generated/scenes/index.ts',
   'packages/catalog/src/generated/scenes/scene-definition.ts',
   'packages/catalog/src/generated/scenes/scene-validation.ts',
+  'packages/catalog/src/generated/scenes/scene-text-fit.ts',
   ...[
     'explainer-validation.ts',
     'explainer.schema.json',

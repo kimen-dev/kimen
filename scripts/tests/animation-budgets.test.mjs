@@ -136,3 +136,21 @@ test('the published engine reaches its shared typography module', () => {
   const manifest = JSON.parse(bytes('package.json').toString('utf8'));
   assert.ok(reachablePaths(files, manifest, []).has('dist/engine/metrics.js'));
 });
+
+test('the packaged Animation catalog reaches its private fit runtime', () => {
+  const files = new Map([
+    ['dist/animation.js', Buffer.from("import { fitLayout } from '#scene-fit';")],
+    ['dist/scene-fit-runtime.js', Buffer.from('export const fitLayout = () => [];')],
+    ['dist/scene-fit-runtime.d.ts', Buffer.from('export declare function fitLayout(): [];')],
+  ]);
+  const manifest = {
+    exports: { './animation': './dist/animation.js' },
+    imports: {
+      '#scene-fit': {
+        types: './dist/scene-fit-runtime.d.ts',
+        default: './dist/scene-fit-runtime.js',
+      },
+    },
+  };
+  assert.deepEqual(reachablePaths(files, manifest, []), new Set(files.keys()));
+});

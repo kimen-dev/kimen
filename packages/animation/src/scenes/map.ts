@@ -122,6 +122,7 @@ export const definition: SceneDefinition<MapData> = {
       stage.dot({ id, x, y, radius: 7, hidden: true });
       stage.text({
         id: labelId,
+        sourcePath: `data.places[${String(index)}]`,
         x: labelX,
         y: y + 5,
         text: label,

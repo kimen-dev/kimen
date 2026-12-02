@@ -48,7 +48,9 @@ stylesheet when the host uses that theme.
 
 Agents can read all scene schemas and validation guidance from
 `@kimen/catalog/animation`. Hosts enable `animationCatalog` explicitly when
-creating a guarded render surface.
+creating a guarded render surface. `validateSceneSpec` reports default-theme
+clipping in its `warnings` array while retaining the validity verdict. The
+player reports fit warnings using the stage's active fonts.
 
 Use `play()`, `pause()`, `seek(seconds)` and `goToStep(index)` on a registered
 element. The last two take authored seconds and a zero-based step index.

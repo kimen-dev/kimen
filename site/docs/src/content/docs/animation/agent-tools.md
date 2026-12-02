@@ -7,6 +7,12 @@ Start with the viewer's question. Use `list_scenes` to narrow the catalog and `d
 
 Call `validate_scene` for a scene, or `validate_explainer` for a piece. Correct the reported issues before rendering. A host that embeds an agent-authored spec can opt in to `animationCatalog` from `@kimen/catalog/animation`, including through the Kimen Animation extension for A2UI.
 
+The `textFit` section of `describe_scene` gives approximate capacities for the
+example's text fields, in graphemes. Slot sizes can vary with count, layout and
+glyph widths. `validate_scene` measures the supplied data in the default theme.
+A fit warning identifies the indexed field, slot capacity, visible text and cut
+text. Valid scenes with warnings still render.
+
 ## Storyboard and video export
 
 Use `render_storyboard` with `spec` and `format: "svg"` for standalone SVG frames with their captions. Select `format: "png"` for PNG files. The browser element's `motion="storyboard"` view displays the same authored step ends in a page.

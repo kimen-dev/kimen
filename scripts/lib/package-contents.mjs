@@ -105,6 +105,7 @@ export const packageContentRules = Object.freeze({
       'dist/generated/catalog-guidance.js',
       'dist/generated/catalog-structure.js',
       'dist/generated/catalog.js',
+      'dist/scene-fit-runtime.js',
     ]),
     assets: Object.freeze([]),
     // The 0.6.0 batch measures +91 B packed and +612 B unpacked.
@@ -459,6 +460,7 @@ function manifestTargets(manifest) {
   }
   collect(manifest.bin);
   collect(manifest.exports);
+  collect(manifest.imports);
   return targets.map((target) => posix.normalize(target.replace(/^\.\//u, '')));
 }
 

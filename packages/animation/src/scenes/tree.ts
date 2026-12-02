@@ -90,6 +90,7 @@ export const definition: SceneDefinition<TreeData> = {
         width: 92,
         height: 34,
         label,
+        sourcePath: `data.nodes[${String(i)}]`,
         labelFamily: 'mono',
         labelSize: 14,
         hidden: true,

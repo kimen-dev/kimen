@@ -167,6 +167,14 @@ async function bundle() {
     platform: 'node',
     plugins: [
       {
+        name: 'shared-animation-fit',
+        setup(plugin) {
+          plugin.onResolve({ filter: /^#scene-fit$/ }, () => ({
+            path: resolve(packageRoot, 'src/animation/scene-fit.ts'),
+          }));
+        },
+      },
+      {
         name: 'lazy-animation-job',
         setup(plugin) {
           plugin.onResolve({ filter: /^\.\/animation\/job\.js$/ }, ({ path }) => ({

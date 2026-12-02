@@ -164,13 +164,15 @@ export const definition = {
         id: path,
         d: `M560 ${String(y(depth) + frameHeight / 2)}V${String(y(depth - 1) + frameHeight / 2)}`,
       });
-      stage.token({ id, label });
+      const sourcePath = `data.returns[${String(index)}]`;
+      stage.token({ id, label, sourcePath });
       stage.travel(t, id, path, { duration: index === 0 ? 0.7 : travel, fade: true });
       const exit = t + (index === 0 ? 0.7 : travel);
       const receipt = `r${String(index)}`;
       stage.text({
         id: receipt,
         text: label,
+        sourcePath,
         x: 36,
         y: 262 + index * 19,
         width: 268,

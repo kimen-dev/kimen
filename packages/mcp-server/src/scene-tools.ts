@@ -1,11 +1,11 @@
-import { sceneCatalog, validateSceneSpec } from '@kimen/catalog/animation';
+import { sceneCatalog, sceneTextCapacities, validateSceneSpec } from '@kimen/catalog/animation';
 import type { McpServer } from '@modelcontextprotocol/server';
 import * as z from 'zod';
 
 import { sceneExamples } from './generated/scene-tools.js';
 
 export const SCENE_INSTRUCTIONS =
-  'For an animated explanation, write the viewer’s question in one line and pick a type with list_scenes. Read describe_scene for its fields, counts and steps. Fill data with real content and write one say line per step, keeping the example’s text lengths in mind. Call validate_scene, fix every error and validate again. Use the scene element for playback on a page or render_storyboard for stills.';
+  'For an animated explanation, write the viewer’s question in one line and pick a type with list_scenes. Read describe_scene for its fields, counts and steps. Fill data with real content and write one say line per step, using the approximate text capacities as a guide. Call validate_scene, fix every error and validate again. Review fit warnings before publication. Use the scene element for playback on a page or render_storyboard for stills.';
 
 const sceneArgument = z
   .unknown()
@@ -46,7 +46,8 @@ export function registerSceneTools(server: McpServer): void {
   server.registerTool(
     'describe_scene',
     {
-      description: 'Get a scene’s fields, rules, timing profiles, parts and example spec.',
+      description:
+        'Get a scene’s fields, approximate text capacities, rules, timing, parts and example spec.',
       annotations,
       inputSchema: z.strictObject({ type: z.string().min(1).max(128) }),
     },
@@ -62,13 +63,15 @@ export function registerSceneTools(server: McpServer): void {
         ...descriptor,
         rules: descriptor.rules ?? [],
         example: sceneExamples[id],
+        textFit: sceneTextCapacities(sceneExamples[id]),
       });
     },
   );
   server.registerTool(
     'validate_scene',
     {
-      description: 'Validate a scene spec and report field errors before rendering.',
+      description:
+        'Validate a scene spec and report field errors and non-blocking default-theme text fit warnings.',
       annotations,
       inputSchema: z.strictObject({ spec: sceneArgument }),
     },

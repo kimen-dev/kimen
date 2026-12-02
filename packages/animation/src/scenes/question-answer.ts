@@ -58,6 +58,7 @@ export const definition: SceneDefinition<QuestionAnswerData> = {
         const heading = answer && index === 0;
         stage.text({
           id: part,
+          sourcePath: `data.${answer ? 'answer' : 'question'}[${String(index)}]`,
           x: 320,
           y: 152 + index * (answer ? 36 : 34),
           text,
