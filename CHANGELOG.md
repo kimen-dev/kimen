@@ -7,6 +7,20 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release entries
 are generated through [the release pull request](./docs/releasing.md).
 
+## [0.9.0] - 2026-12-02
+
+### Added
+
+- **animation:** add the Kimen Animation foundation (engine, ki-scene-process, scene tokens, opt-in catalog) ([#721](https://github.com/kimen-dev/kimen/pull/721))
+- **animation:** Kimen Animation scenes, explainer, agent tools and video export ([#727](https://github.com/kimen-dev/kimen/pull/727))
+
+### Fixed
+
+- **deps:** update sandbox toolchain ([#692](https://github.com/kimen-dev/kimen/pull/692))
+- **security:** scope new minimatch advisory exception to tooling ([#728](https://github.com/kimen-dev/kimen/pull/728))
+- **test:** prevent timeouts in Elements build scans ([#729](https://github.com/kimen-dev/kimen/pull/729))
+- **test:** verify exact samples in MCP video exports ([#730](https://github.com/kimen-dev/kimen/pull/730))
+
 ## [0.8.0] - 2026-12-01
 
 ### Added
