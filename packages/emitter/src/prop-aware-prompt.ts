@@ -1,5 +1,5 @@
 import { type Catalog, type CatalogEntry, catalogData, chartPlotContracts } from '@kimen/catalog';
-import { propBindings } from './generated/prop-guidance.js';
+import { nativeMarkup, propBindings } from './generated/prop-guidance.js';
 import { type Derivation, invalidOption, isRecord, type ResolvedEntry } from './issues.js';
 import { formatCatalogPrompt } from './prompt.js';
 import type { DerivationOptions } from './schema.js';
@@ -45,18 +45,39 @@ function quoteProps(sentence: string, names: readonly string[]): string {
   );
 }
 
-function availableGuidance(entry: CatalogEntry, field: string, text: string): string {
+function boundSentences(entry: CatalogEntry, field: string): Map<string, readonly string[]> {
   const builtInSentences = builtInProse(entry, field)?.match(SENTENCE) ?? [];
   const bound = new Map<string, readonly string[]>();
   for (const [source, index, ...names] of propBindings[entry.tag] ?? []) {
     const sentence = builtInSentences[index];
     if (source === field && sentence !== undefined) bound.set(sentence, names);
   }
+  return bound;
+}
+
+function literalGuidance(entry: CatalogEntry, field: string, text: string): string {
+  const bound = boundSentences(entry, field);
+  return text
+    .replaceAll(SENTENCE, (sentence) =>
+      nativeMarkup.test(sentence) || bound.get(sentence)?.includes('$html') ? '' : sentence,
+    )
+    .trim();
+}
+
+function availableGuidance(
+  entry: CatalogEntry,
+  field: string,
+  text: string,
+  closedTree: boolean,
+): string {
+  const bound = boundSentences(entry, field);
   const original = Object.hasOwn(builtIn.components, entry.tag)
     ? builtIn.components[entry.tag]
     : undefined;
   let prose = text.replaceAll(SENTENCE, (sentence) => {
-    const names = bound.get(sentence) ?? [];
+    const binding = bound.get(sentence);
+    if (closedTree && (nativeMarkup.test(sentence) || binding?.includes('$html'))) return '';
+    const names = binding?.filter((name) => name !== '$html') ?? [];
     const quoted = [...sentence.matchAll(PROP_REFERENCE)]
       .map(([, name]) => name)
       .filter(
@@ -84,16 +105,21 @@ function availableGuidance(entry: CatalogEntry, field: string, text: string): st
   return prose === text ? text : prose.trim();
 }
 
+function narrowEntry(entry: CatalogEntry): CatalogEntry {
+  if (entry.tag !== 'ki-chart') return entry;
+  const type = entry.props['type'];
+  if (type?.values === undefined) return entry;
+  const values = chartPlotContracts(entry.props).map(([name]) => name);
+  if (values.length === type.values.length) return entry;
+  return { ...entry, props: { ...entry.props, type: { ...type, values } } };
+}
+
+const CHART_GUIDANCE = { narrowEntry };
+const CLOSED_GUIDANCE = { narrowEntry, prose: literalGuidance };
+
 const PROP_GUIDANCE = {
   prose: availableGuidance,
-  narrowEntry(entry: CatalogEntry): CatalogEntry {
-    if (entry.tag !== 'ki-chart') return entry;
-    const type = entry.props['type'];
-    if (type?.values === undefined) return entry;
-    const values = chartPlotContracts(entry.props).map(([name]) => name);
-    if (values.length === type.values.length) return entry;
-    return { ...entry, props: { ...entry.props, type: { ...type, values } } };
-  },
+  narrowEntry,
   collectionFields(entries: readonly ResolvedEntry[]): string {
     const candidates = ['checked', 'selected', 'value'];
     const names = entries.map(([, entry]) =>
@@ -123,7 +149,13 @@ const PROP_GUIDANCE = {
 /** Derives a prompt with optional guidance bound to props available in the catalog. */
 export function catalogPrompt(catalog: Catalog, options: PromptOptions = {}): Derivation<string> {
   const mode: string | undefined = options.guidance;
-  if (mode === undefined) return formatCatalogPrompt(catalog, options);
+  if (mode === undefined) {
+    return formatCatalogPrompt(
+      catalog,
+      options,
+      options.closedTree === true ? CLOSED_GUIDANCE : CHART_GUIDANCE,
+    );
+  }
   if (mode !== 'available-props') {
     return invalidOption('options.guidance', 'guidance must be available-props when provided');
   }

@@ -1,5 +1,30 @@
 const componentFields = ['description', 'whenToUse', 'whenNotToUse'];
 
+const htmlElementNames = `
+  abbr acronym address applet area article aside audio base basefont bdi bdo big blockquote body br
+  button canvas caption center cite code col colgroup data datalist dd del details dfn dialog dir div
+  dl dt em embed fencedframe fieldset figcaption figure font footer form frame frameset h1 h2 h3 h4 h5 h6
+  head header hgroup hr html iframe image img input ins kbd keygen label legend li link main map mark
+  marquee menu menuitem meta meter nav nobr noembed noframes noscript object ol optgroup option output
+  param picture plaintext portal pre progress rb rp rt rtc ruby samp script search section select slot
+  small source span strike strong style sub summary sup table tbody td template textarea tfoot th thead
+  time title tr track tt ul var video wbr xmp
+`
+  .trim()
+  .split(/\s+/u);
+
+// Longer element names count even in prose. Inline tags with article or
+// pronoun spellings require a code span, selector, or element context.
+export const nativeMarkupSource = [
+  String.raw`<\/?[a-z][a-z0-9]*(?=[\s/>])`,
+  String.raw`(?<![\w-])(?:${htmlElementNames.join('|')})(?:s|es)?(?![\w-])`,
+  '`(?:a|b|i|p|q|s|u)\\b',
+  String.raw`(?<![\w-])(?:native|html|markup|light-DOM|anchors?|data-[\w-]+|aria-sort|href, labels|b|p|q|s|u)\b`,
+  String.raw`\b(?:a|i)(?=\s+(?:element|tag)\b|\[)`,
+].join('|');
+export const nativeMarkup = new RegExp(nativeMarkupSource, 'iu');
+const NATIVE_MARK = '$html';
+
 /** Attribute references are code spans, quoted names, assignments, selectors or hyphenated names. */
 function mentionedProps(text, props) {
   const tokens = text.matchAll(/([a-z][a-z0-9]*(?:-[a-z0-9]+)*)/gu);
@@ -26,17 +51,12 @@ function mentionedProps(text, props) {
 const BARE_INSTRUCTION =
   /\b(?:set|use|pass|supply|provide|add|bind|give|fill)\s+(?:the\s+)?([a-z][a-z0-9]*(?:-[a-z0-9]+)*)/giu;
 
-function sentences(text) {
+export function sentences(text) {
   return text.match(/\S[\s\S]*?(?:[.!?](?=\s|$)|$)/gu) ?? [];
 }
 
-/**
- * Bind catalog guidance without changing its published prose. Explicit
- * annotations also cover plain-English references, where a word such as
- * "label" could name a prop, a slot, or simply the visible copy.
- */
-export function bindPropGuidance(entry, annotations, violations) {
-  const sources = {
+export function guidanceSources(entry) {
+  return {
     ...Object.fromEntries(componentFields.map((field) => [field, entry[field]])),
     ...Object.fromEntries(
       Object.entries(entry.props).map(([name, prop]) => [`props.${name}`, prop.description]),
@@ -48,12 +68,27 @@ export function bindPropGuidance(entry, annotations, violations) {
       Object.entries(entry.events).map(([name, text]) => [`events.${name}`, text]),
     ),
   };
+}
+
+/**
+ * Bind catalog guidance without changing its published prose. Explicit
+ * annotations also cover plain-English references, where a word such as
+ * "label" could name a prop, a slot, or simply the visible copy.
+ */
+export function bindPropGuidance(entry, annotations, markup, violations) {
+  const sources = guidanceSources(entry);
   const names = new Set(Object.keys(entry.props));
   const bindings = [];
   for (const [field, text] of Object.entries(sources)) {
     if (typeof text !== 'string') continue;
     const authored = annotations[field] ?? [];
     const phrases = sentences(text);
+    const marked = new Set(markup[field] ?? []);
+    for (const index of marked) {
+      if (phrases[index] === undefined) {
+        violations.push(`${entry.tag}.${field}: unknown native markup sentence ${index}`);
+      }
+    }
     for (const [sentence, props] of authored) {
       if (!phrases.includes(sentence) || props.some((prop) => !names.has(prop))) {
         violations.push(
@@ -64,6 +99,9 @@ export function bindPropGuidance(entry, annotations, violations) {
     for (const [index, sentence] of phrases.entries()) {
       const explicit = mentionedProps(sentence, names);
       const bound = authored.find(([phrase]) => phrase === sentence)?.[1];
+      if (entry.tag.includes('-') && nativeMarkup.test(sentence) && !marked.has(index)) {
+        violations.push(`${entry.tag}.${field}: mark native markup in ${JSON.stringify(sentence)}`);
+      }
       for (const [, name] of sentence.matchAll(BARE_INSTRUCTION)) {
         if (names.has(name) && !bound?.includes(name)) {
           violations.push(
@@ -79,6 +117,7 @@ export function bindPropGuidance(entry, annotations, violations) {
         }
       }
       const props = [...new Set([...(bound ?? []), ...explicit])];
+      if (marked.has(index)) props.push(NATIVE_MARK);
       if (props.length > 0) bindings.push([field, index, ...props]);
     }
   }

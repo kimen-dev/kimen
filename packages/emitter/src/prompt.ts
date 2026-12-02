@@ -113,23 +113,15 @@ function exampleValue(constraint: CatalogPropConstraint): boolean | number | str
 }
 
 interface PropGuidance {
-  readonly narrowEntry: (entry: CatalogEntry) => CatalogEntry;
-  readonly prose: (entry: CatalogEntry, field: string, text: string) => string;
-  readonly collectionFields: (entries: readonly ResolvedEntry[]) => string;
-  readonly boundActions: (entries: readonly ResolvedEntry[]) => readonly string[];
-}
-
-// These markers identify directions for authored HTML and native children.
-// Prompt examples use only component nodes and slot text in a closed tree.
-const NATIVE_AUTHORING =
-  /<\/?[a-z][a-z0-9]*(?=[\s/>])|`a\b|\b(?:native|light-DOM|HTML|anchors?\b|aria-sort|data-|href, labels)/iu;
-
-function literalTreeGuidance(text: string): string {
-  return text
-    .replaceAll(/\S[\s\S]*?(?:[.!?](?=\s|$)|$)/gu, (sentence) =>
-      NATIVE_AUTHORING.test(sentence) ? '' : sentence,
-    )
-    .trim();
+  readonly narrowEntry?: (entry: CatalogEntry) => CatalogEntry;
+  readonly prose?: (
+    entry: CatalogEntry,
+    field: string,
+    text: string,
+    closedTree: boolean,
+  ) => string;
+  readonly collectionFields?: (entries: readonly ResolvedEntry[]) => string;
+  readonly boundActions?: (entries: readonly ResolvedEntry[]) => readonly string[];
 }
 
 function componentBlock(
@@ -140,11 +132,9 @@ function componentBlock(
   filter: PropGuidance | undefined,
   closedTree: boolean,
 ): readonly string[] {
-  const guidance = (field: string, text: string) => {
-    const prose = filter?.prose(entry, field, text) ?? text;
-    return closedTree ? literalTreeGuidance(prose) : prose;
-  };
-  const filtered = filter !== undefined || closedTree;
+  const guidance = (field: string, text: string) =>
+    filter?.prose?.(entry, field, text, closedTree) ?? (closedTree ? '' : text);
+  const filtered = filter?.prose !== undefined || closedTree;
   const lines: string[] = [`### <${tag}>`];
   const description = guidance('description', entry.description);
   const whenToUse = guidance('whenToUse', entry.whenToUse);
@@ -194,7 +184,9 @@ function componentBlock(
     const activation =
       entry.activationEvent ?? (eventNames.length === 1 ? eventNames[0] : undefined);
     const named =
-      (filter !== undefined && tag === 'ki-dialog' && !Object.hasOwn(entry.props, 'confirm-label')
+      (filter?.collectionFields !== undefined &&
+      tag === 'ki-dialog' &&
+      !Object.hasOwn(entry.props, 'confirm-label')
         ? 'an action name fires on ki-close'
         : modeEvents[tag]) ??
       (activation === undefined
@@ -284,7 +276,8 @@ export function formatCatalogPrompt(
   }
   const resolved = resolveEntries(catalog, options);
   if (!resolved.ok) return resolved;
-  const fields = filter?.collectionFields(resolved.artifact) ?? '"checked", "selected" or "value"';
+  const fields =
+    filter?.collectionFields?.(resolved.artifact) ?? '"checked", "selected" or "value"';
   const lines: string[] = [
     '# Kimen UI-spec emission guide',
     `Catalog: ${versionStamp(catalog)}.`,
@@ -310,7 +303,7 @@ export function formatCatalogPrompt(
   if (compact) {
     // Dialog pairing is already in the retained command/commandfor guidance.
     lines.push(
-      ...(filter?.boundActions(resolved.artifact) ?? [
+      ...(filter?.boundActions?.(resolved.artifact) ?? [
         '- For bound actions, use type "button" on ki-button, omit "href-template" on ki-pagination, and set "removable" to true on input chips.',
       ]),
     );
@@ -341,7 +334,7 @@ export function formatCatalogPrompt(
     lines.push(
       ...componentBlock(
         tag,
-        filter?.narrowEntry(entry) ?? entry,
+        filter?.narrowEntry?.(entry) ?? entry,
         compact,
         options.icons !== undefined,
         filter,

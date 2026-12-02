@@ -11,6 +11,7 @@ import {
 import Ajv2020 from 'ajv/dist/2020.js';
 import { describe, expect, it, vi } from 'vitest';
 import { catalogPrompt, repairPrompt, uiSpecJsonSchema } from '../src/index.js';
+import { catalogPrompt as hostPrompt } from '../src/prop-aware-prompt.js';
 import { uiSpecCompactJsonSchema, uiSpecComponentJsonSchema } from '../src/compact.js';
 
 describe('closed tree artifacts', () => {
@@ -51,7 +52,7 @@ describe('closed tree artifacts', () => {
   });
 
   it('S9 omits authored anchors and HTML table attribute instructions', () => {
-    const result = catalogPrompt(catalogData, {
+    const result = hostPrompt(catalogData, {
       closedTree: true,
       components: [
         'ki-breadcrumb-item',
@@ -67,7 +68,18 @@ describe('closed tree artifacts', () => {
       /\banchors?\b|\bdata-(?:key|sort|numeric|meta)\b|\baria-sort\b|`a \{/iu,
     );
     expect(text).not.toContain('Set href, labels');
-    expect(text).toContain('Give a clickable card one text heading');
+    expect(text).toContain('- Slots:');
+  });
+
+  it('S9 suppresses advice for plain images and non-interactive native slot markup', () => {
+    const options = { components: ['ki-avatar', 'ki-chip', 'ki-copy-button'] };
+    const open = hostPrompt(catalogData, options);
+    expect(open.ok && open.artifact).toMatch(/plain img|non-interactive markup/iu);
+    for (const emit of [catalogPrompt, hostPrompt]) {
+      const closed = emit(catalogData, { ...options, closedTree: true });
+      expect(closed.ok).toBe(true);
+      expect(closed.ok && closed.artifact).not.toMatch(/plain img|non-interactive markup/iu);
+    }
   });
 
   it('S10 turns a closed-tree diagnostic into one repair message', () => {
@@ -162,7 +174,7 @@ it('S9 closed guidance for each component omits native authoring directions and 
   vi.stubGlobal(Symbol.for('kimen.icon-registry.v1'), new Map([['info', '<path />']]));
   try {
     for (const tag of Object.keys(catalogData.components).filter((tag) => tag.startsWith('ki-'))) {
-      const result = catalogPrompt(catalogData, {
+      const result = hostPrompt(catalogData, {
         closedTree: true,
         components: [tag],
         icons: ['info'],
@@ -191,6 +203,41 @@ it('S9 closed guidance for each component omits native authoring directions and 
       expect(surface.querySelector(tag)?.localName, tag).toBe(tag);
     }
     expect(leaks).toEqual([]);
+
+    // Exercise the compositions mentioned in the open advice and the
+    // literal alternatives advertised by the closed prompt.
+    const surface = window.document.createElement('div');
+    const pairs = [
+      {
+        native: { component: 'img', props: { src: '/mark.webp', alt: 'Logo' } },
+        literal: { component: 'ki-avatar', props: { label: 'Logo' } },
+      },
+      ...['ki-chip', 'ki-copy-button'].map((component) => {
+        const sample = (child: string | UiSpecNode) => ({
+          component,
+          props: component === 'ki-copy-button' ? { value: 'New' } : {},
+          slots: { '': [child] },
+        });
+        return {
+          native: sample({ component: 'strong', slots: { '': ['New'] } }),
+          literal: sample('New'),
+        };
+      }),
+    ];
+    for (const { native, literal } of pairs) {
+      expect(renderUiSpec({ version: 1, root: native }, { surface }).ok).toBe(true);
+      const previous = surface.innerHTML;
+      expect(
+        renderUiSpec({ version: 1, root: native }, { surface, closedTree: true }),
+      ).toMatchObject({
+        ok: false,
+        diagnostics: [{ rule: 'native-primitive-not-allowed' }],
+      });
+      expect(surface.innerHTML).toBe(previous);
+      expect(renderUiSpec({ version: 1, root: literal }, { surface, closedTree: true }).ok).toBe(
+        true,
+      );
+    }
   } finally {
     vi.unstubAllGlobals();
     await window.happyDOM.close();

@@ -56,6 +56,30 @@ test('S2 rejects bare instructions to set, use, pass, supply, provide, add, bind
   }
 });
 
+// @spec:301-catalog-host-options
+test('S9 generation requires a closed-tree mark for HTML authoring prose', () => {
+  for (const sentence of [
+    'Use a plain IMG for a logo.',
+    'Supply non-interactive markup.',
+    'Insert a strong child.',
+    'Include a `span`.',
+    'Place one direct a[href] in the slot.',
+  ]) {
+    const manifest = manifestWith([]);
+    manifest.modules[0].declarations[0].whenToUse = sentence;
+    assert.throws(
+      () => deriveCatalog(manifest, catalogOptions),
+      /ki-probe.*whenToUse.*native markup/u,
+    );
+    assert.doesNotThrow(() =>
+      deriveCatalog(manifest, {
+        ...catalogOptions,
+        propGuidance: { $html: { 'ki-probe': { whenToUse: [0] } } },
+      }),
+    );
+  }
+});
+
 test('S2 a deprecated enum value is separate from the values offered to agents', () => {
   const props = propsOf([
     {
@@ -244,7 +268,7 @@ const guidedManifest = () => {
       name: 'tone',
       type: { text: '"neutral" | "danger"' },
     },
-    { description: 'The label.', name: 'label', required: true, type: { text: 'string' } },
+    { description: 'The visible name.', name: 'label', required: true, type: { text: 'string' } },
   ]);
   Object.assign(manifest.modules[0].declarations[0], {
     events: [{ description: 'Fires on change.', name: 'ki-change' }],
@@ -277,7 +301,7 @@ test('the structure blanks a custom element guidance prose in place and keeps na
     'ki-probe': {
       description: 'A probe.',
       events: { 'ki-change': 'Fires on change.' },
-      props: { label: 'The label.', tone: 'The tone.' },
+      props: { label: 'The visible name.', tone: 'The tone.' },
       slots: { '': 'The content.', start: 'Leading.' },
       whenNotToUse: 'Never.',
       whenToUse: 'Only in this test.',

@@ -107,6 +107,9 @@ Use `closedTree: true` for a host that accepts only literal custom-element
 nodes and slot text. Pass it to the prompt, schema or tool and to the
 host's catalog validation and rendering calls. When a host narrows its
 vocabulary, pass the same narrowed catalog to the runtime boundary.
+The root prompt offers the allowed node structure without component prose in
+closed mode. Import the prompt subpath to retain guidance that passes the
+HTML-authoring check.
 
 ```ts
 import { renderUiSpec } from '@kimen/catalog';

@@ -62,7 +62,7 @@ Feature: Catalog options for an MCP host
     When the host derives prompt and schema artifacts for a closed tree
     Then the artifacts offer only literal catalog components and slot text
     And the schema rejects blocks and native primitives at any depth
-    And the prompt omits directions for native children
+    And the prompt offers slot text in place of native markup
 
   # S10
   Scenario: The repair prompt explains a closed-tree violation
