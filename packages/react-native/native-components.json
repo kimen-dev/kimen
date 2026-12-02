@@ -1142,5 +1142,101 @@
         "reason": "Refer to progress and feedback available to a native app."
       }
     }
+  },
+  "ki-tooltip": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:tooltip"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-space-scale",
+          "css:--ki-effect-component-secondary-default-shadow",
+          "css:--ki-motion-distance-sm",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-duration-instant",
+          "css:--ki-motion-easing-out",
+          "css:--ki-motion-easing-standard-accelerate",
+          "css:--ki-surface-image-tooltip-arrow-end",
+          "css:--ki-surface-image-tooltip-arrow-start",
+          "css:--ki-tooltip-arrow-radius",
+          "css:--ki-tooltip-arrow-size",
+          "css:--ki-tooltip-backdrop-filter",
+          "css:--ki-tooltip-bg",
+          "css:--ki-tooltip-bg-image",
+          "css:--ki-tooltip-border-color",
+          "css:--ki-tooltip-border-width",
+          "css:--ki-tooltip-fg",
+          "css:--ki-tooltip-font-size",
+          "css:--ki-tooltip-font-weight",
+          "css:--ki-tooltip-hide-delay",
+          "css:--ki-tooltip-line-height",
+          "css:--ki-tooltip-max-inline-size",
+          "css:--ki-tooltip-offset",
+          "css:--ki-tooltip-padding-block",
+          "css:--ki-tooltip-padding-inline",
+          "css:--ki-tooltip-radius",
+          "css:--ki-tooltip-rich-backdrop-filter",
+          "css:--ki-tooltip-rich-bg",
+          "css:--ki-tooltip-rich-bg-image",
+          "css:--ki-tooltip-rich-border-color",
+          "css:--ki-tooltip-rich-border-width",
+          "css:--ki-tooltip-rich-fg",
+          "css:--ki-tooltip-rich-font-size",
+          "css:--ki-tooltip-rich-font-weight",
+          "css:--ki-tooltip-rich-heading-family",
+          "css:--ki-tooltip-rich-heading-fg",
+          "css:--ki-tooltip-rich-heading-gap",
+          "css:--ki-tooltip-rich-heading-size",
+          "css:--ki-tooltip-rich-heading-weight",
+          "css:--ki-tooltip-rich-line-height",
+          "css:--ki-tooltip-rich-max-width",
+          "css:--ki-tooltip-rich-padding-block",
+          "css:--ki-tooltip-rich-padding-inline",
+          "css:--ki-tooltip-rich-radius",
+          "css:--ki-tooltip-rich-shadow",
+          "css:--ki-tooltip-shadow",
+          "css:--ki-tooltip-show-delay",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "282-react-native-overlay-primitives",
+        "heading": "ki-tooltip",
+        "spec": "013-ki-tooltip"
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "Reveal supplementary information beside a trigger on long press.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenToUse": {
+        "text": "Pass a Pressable as children for a plain hint. Pass it as for to display a heading and rich children.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenNotToUse": {
+        "text": "Put essential information directly in the screen or in the accessible name.",
+        "reason": "Describe native views, slots and platform interaction."
+      }
+    },
+    "nativeTypes": {
+      "prop:for": {
+        "source": "string | undefined",
+        "type": "ReactNode",
+        "reason": "A React trigger replaces document ID lookup."
+      }
+    },
+    "memberGuidance": {
+      "prop:for": {
+        "text": "Pass the native Pressable trigger. Its own activation remains available.",
+        "reason": "The measured trigger is authored as React content."
+      }
+    }
   }
 }

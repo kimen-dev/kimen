@@ -1,0 +1,182 @@
+import { parseDelay } from '#kimen-shared/ki-tooltip-delay';
+import { normalizePlacement } from '#kimen-shared/ki-tooltip-position';
+import { readRichTooltipText } from '#kimen-shared/ki-tooltip-rich-text';
+import { Children, useEffect, useRef, useState } from 'react';
+import { Animated, BackHandler, Text, View, useWindowDimensions } from 'react-native';
+
+import type { KiTooltipProps } from './generated/ki-tooltip.js';
+import { resolveKiTooltipProps } from './generated/ki-tooltip.js';
+import { anchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
+import { OverlayArrow } from './overlay-arrow.js';
+import { useOverlayMotion } from './overlay-motion.js';
+import { OverlayTrigger } from './overlay-trigger.js';
+import { useComponentTheme } from './theme-context.js';
+
+export type { KiTooltipProps } from './generated/ki-tooltip.js';
+
+export function KiTooltip(props: KiTooltipProps) {
+  const { children, for: external, heading, label, placement } = resolveKiTooltipProps(props);
+  const { direction, reducedMotion, tokens } = useComponentTheme('ki-tooltip');
+  const { width, height } = useWindowDimensions();
+  const [held, setHeld] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const title = heading?.trim();
+  const rich = external != null;
+  const text = rich
+    ? readRichTooltipText(
+        Children.toArray(children).flatMap((node) =>
+          typeof node === 'string' || typeof node === 'number'
+            ? [{ nodeName: '#text', textContent: String(node) }]
+            : [],
+        ),
+      )
+    : label.trim();
+  const hint = rich ? title && [title, text].filter(Boolean).join(' ') : text;
+  const open = Boolean(hint && held);
+  const { present, opacity } = useOverlayMotion(
+    open,
+    reducedMotion,
+    tokens['ki-motion-duration-fast'],
+    tokens['ki-motion-easing-standard'],
+  );
+  const anchor = useMeasuredFrame(present);
+  const { panel, onLayout } = usePanelLayout();
+  const zero = tokens['ki-layout-spacing-zero'];
+  const arrowSize = tokens['ki-tooltip-arrow-size'];
+  const position =
+    anchor.frame && panel
+      ? anchorPosition(
+          anchor.frame,
+          panel,
+          { x: 0, y: 0, width, height },
+          normalizePlacement(placement),
+          direction,
+          tokens['ki-tooltip-offset'],
+        )
+      : undefined;
+  const maxWidth = Math.min(
+    width,
+    tokens[rich ? 'ki-tooltip-rich-max-width' : 'ki-tooltip-max-inline-size'],
+  );
+  const maxHeight = height;
+  const frame = anchor.frame;
+  const start =
+    position && frame
+      ? position.start - (direction === 'rtl' ? width - frame.x - frame.width : frame.x)
+      : zero;
+  const top = position && frame ? position.y - frame.y : zero;
+  const bg = tokens[rich ? 'ki-tooltip-rich-bg' : 'ki-tooltip-bg'];
+
+  function cancelHide() {
+    if (timer.current !== null) clearTimeout(timer.current);
+    timer.current = null;
+  }
+
+  useEffect(() => cancelHide, []);
+  useEffect(() => {
+    if (!open) return;
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      cancelHide();
+      setHeld(false);
+      return true;
+    });
+    return () => {
+      back.remove();
+    };
+  }, [open]);
+
+  return (
+    <View pointerEvents="box-none" style={{ direction, alignSelf: 'flex-start' }}>
+      <OverlayTrigger
+        anchorRef={anchor.ref}
+        onLayout={anchor.measure}
+        hint={hint === '' ? undefined : hint}
+        delayLongPress={parseDelay(`${String(tokens['ki-tooltip-show-delay'])}ms`)}
+        onHold={
+          hint
+            ? () => {
+                cancelHide();
+                setHeld(true);
+              }
+            : undefined
+        }
+        onRelease={
+          hint
+            ? () => {
+                cancelHide();
+                timer.current = setTimeout(
+                  () => {
+                    setHeld(false);
+                  },
+                  parseDelay(`${String(tokens['ki-tooltip-hide-delay'])}ms`),
+                );
+              }
+            : undefined
+        }
+      >
+        {external ?? children}
+      </OverlayTrigger>
+      {present && (
+        <Animated.View
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          testID="kimen-tooltip-preview"
+          onLayout={onLayout}
+          style={{
+            opacity: position ? opacity : zero,
+            position: 'absolute',
+            top,
+            start,
+            maxWidth,
+            maxHeight,
+            backgroundColor: bg,
+            borderColor: tokens[rich ? 'ki-tooltip-rich-border-color' : 'ki-tooltip-border-color'],
+            borderWidth: tokens[rich ? 'ki-tooltip-rich-border-width' : 'ki-tooltip-border-width'],
+            borderRadius: tokens[rich ? 'ki-tooltip-rich-radius' : 'ki-tooltip-radius'],
+            paddingHorizontal:
+              tokens[rich ? 'ki-tooltip-rich-padding-inline' : 'ki-tooltip-padding-inline'],
+            paddingVertical:
+              tokens[rich ? 'ki-tooltip-rich-padding-block' : 'ki-tooltip-padding-block'],
+            boxShadow: [...tokens[rich ? 'ki-tooltip-rich-shadow' : 'ki-tooltip-shadow']],
+            gap: rich ? tokens['ki-tooltip-rich-heading-gap'] : undefined,
+          }}
+        >
+          {!rich && position && (
+            <OverlayArrow
+              color={bg}
+              direction={direction}
+              placement={position.effectivePlacement}
+              size={arrowSize}
+              zero={zero}
+            />
+          )}
+          {rich && (
+            <Text
+              style={{
+                color: tokens['ki-tooltip-rich-heading-fg'],
+                fontFamily: tokens['ki-tooltip-rich-heading-family'],
+                fontSize: tokens['ki-tooltip-rich-heading-size'],
+                fontWeight: tokens['ki-tooltip-rich-heading-weight'],
+              }}
+            >
+              {title}
+            </Text>
+          )}
+          {text && (
+            <Text
+              style={{
+                color: tokens[rich ? 'ki-tooltip-rich-fg' : 'ki-tooltip-fg'],
+                fontSize: tokens[rich ? 'ki-tooltip-rich-font-size' : 'ki-tooltip-font-size'],
+                fontWeight: tokens[rich ? 'ki-tooltip-rich-font-weight' : 'ki-tooltip-font-weight'],
+                lineHeight: tokens[rich ? 'ki-tooltip-rich-line-height' : 'ki-tooltip-line-height'],
+              }}
+            >
+              {text}
+            </Text>
+          )}
+        </Animated.View>
+      )}
+    </View>
+  );
+}

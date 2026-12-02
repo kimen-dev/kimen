@@ -4,5 +4,8 @@
   "ki-dialog-backdrop": "packages/elements/src/components/ki-dialog/ki-dialog.backdrop.ts",
   "ki-drawer-gesture": "packages/elements/src/components/ki-drawer/ki-drawer.gesture.ts",
   "ki-popover-placement": "packages/elements/src/components/ki-popover/ki-popover.placement.ts",
+  "ki-tooltip-delay": "packages/elements/src/components/ki-tooltip/ki-tooltip.delay.ts",
+  "ki-tooltip-position": "packages/elements/src/components/ki-tooltip/ki-tooltip.position.ts",
+  "ki-tooltip-rich-text": "packages/elements/src/components/ki-tooltip/ki-tooltip.rich-text.ts",
   "url-scheme": "packages/elements/src/utils/url-scheme.ts"
 }
