@@ -1,15 +1,20 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Pressable, Text } from 'react-native';
 import type { TextStyle } from 'react-native';
 
+import { overlayTextRuns } from './overlay-text.js';
 import { useThemeContext } from './theme-context.js';
 
 export function OverlayContent({ children, style }: { children: ReactNode; style: TextStyle }) {
-  return typeof children === 'string' || typeof children === 'number' ? (
-    <Text style={style}>{children}</Text>
-  ) : (
-    children
+  return overlayTextRuns(children).map((child, index) =>
+    typeof child === 'string' ? (
+      <Text key={index} style={style}>
+        {child}
+      </Text>
+    ) : (
+      <Fragment key={child.key}>{child.node}</Fragment>
+    ),
   );
 }
 

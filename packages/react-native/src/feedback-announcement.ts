@@ -1,15 +1,17 @@
-import { Children, isValidElement, useEffect } from 'react';
+import { isValidElement, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { AccessibilityInfo, Platform, Text } from 'react-native';
 
+import { overlayTextRuns } from './overlay-text.js';
+
 export function feedbackText(children: ReactNode): string {
-  return Children.toArray(children)
+  return overlayTextRuns(children)
     .flatMap((node) => {
-      if (typeof node === 'string' || typeof node === 'number') return [String(node)];
-      if (isValidElement<{ children?: ReactNode }>(node) && node.type === Text) {
-        return [feedbackText(node.props.children)];
-      }
-      return [];
+      if (typeof node === 'string') return [node];
+      const child = node.node;
+      return isValidElement<{ children?: ReactNode }>(child) && child.type === Text
+        ? [feedbackText(child.props.children)]
+        : [];
     })
     .join(' ')
     .trim();
