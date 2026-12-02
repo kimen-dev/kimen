@@ -109,3 +109,12 @@ it('S5 exposes one Android hardware stop for multiline source and preserves Copy
   );
   expect(lines().every(({ props }) => props.selectable === true)).toBe(true);
 });
+
+it('S7 S19 exposes the Android caption once, on the readable code group', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await renderThemed(<KiCodeBlock filename="run.ts">code</KiCodeBlock>, options);
+  const group = screen.getByLabelText('run.ts');
+  expect(group.props.screenReaderFocusable).toBe(true);
+  expect(screen.queryByText('run.ts')).toBeNull();
+  expect(screen.getByText('run.ts', { includeHiddenElements: true })).toBeOnTheScreen();
+});

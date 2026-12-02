@@ -62,6 +62,8 @@ export function KiCodeBlock(props: KiCodeBlockProps): ReactElement {
         >
           {!resolved.headerHidden && (
             <Text
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
               style={{
                 ...typography['caption-1'],
                 color: tokens['ki-code-header-fg'],

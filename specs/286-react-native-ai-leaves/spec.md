@@ -107,7 +107,7 @@ host-owned trigger controls the overlay.
 | S4 | Applies | The line wraps within the code area. |
 | S5 | Adapted | A native horizontal scroll view owns traversal and scrolling. It is the only hardware stop in the Android code area, with copying available through the separate Copy action. iOS lines remain selectable. Verify Android Tab and D-pad traversal on a device. |
 | S6 | Adapted | Native focus and activation replace browser key dispatch. |
-| S7 | Adapted | The code surface exposes the caption and highlight hint. The gutter is decorative. |
+| S7 | Adapted | The code surface exposes the caption and highlight hint. The visible header caption and gutter are hidden from assistive technology. Verify one caption entry in TalkBack on a device. |
 | S8 | Adapted | The highlight fill and marker use native tokens. Syntax-specific inks have no native rendering. |
 | S9 | Adapted | Native contrast mode replaces browser forced colors and the static surface needs no animation. |
 | S10 | Applies | The header follows the interface direction and the code reads left to right. |
