@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { Animated, Easing, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { accessibleGraphic } from './accessible-graphic.js';
 import { resolveKiStatusProps } from './generated/ki-status.js';
 import type { KiStatusProps } from './generated/ki-status.js';
 import { useComponentTheme } from './theme-context.js';
@@ -76,12 +77,7 @@ export function KiStatus(props: KiStatusProps): ReactElement {
 
   return (
     <View
-      accessible={Boolean(label)}
-      accessibilityRole={label ? 'image' : undefined}
-      accessibilityLabel={label}
-      accessibilityElementsHidden={!label}
-      importantForAccessibility={label ? 'yes' : 'no-hide-descendants'}
-      focusable={false}
+      {...accessibleGraphic(label)}
       pointerEvents="none"
       style={{
         width: extent,

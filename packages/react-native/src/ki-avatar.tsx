@@ -5,6 +5,7 @@ import { isValidElement, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Image, Text, View } from 'react-native';
 
+import { accessibleGraphic } from './accessible-graphic.js';
 import { avatarSize } from './avatar-layout.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiAvatarProps } from './generated/ki-avatar.js';
@@ -68,7 +69,6 @@ export function KiAvatar(props: KiAvatarProps): ReactElement {
   const { src, initials, label, size, counter, status } = resolveKiAvatarProps(props);
   const { direction, tokens } = useComponentTheme('ki-avatar');
   const step = avatarSize(size);
-  const named = Boolean(label);
   const extent = tokens[`ki-avatar-${step}-size`];
   const radius = tokens['ki-avatar-radius'];
   const zero = tokens['ki-layout-spacing-zero'];
@@ -81,12 +81,7 @@ export function KiAvatar(props: KiAvatarProps): ReactElement {
   return (
     <View style={{ direction, alignSelf: 'flex-start', position: 'relative' }} focusable={false}>
       <View
-        accessible={named}
-        accessibilityRole={named ? 'image' : undefined}
-        accessibilityLabel={named ? label : undefined}
-        accessibilityElementsHidden={!named}
-        importantForAccessibility={named ? 'yes' : 'no-hide-descendants'}
-        focusable={false}
+        {...accessibleGraphic(label)}
         style={{
           alignItems: 'center',
           justifyContent: 'center',

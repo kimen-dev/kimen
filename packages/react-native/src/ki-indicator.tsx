@@ -6,6 +6,7 @@ import { useEffect, useRef } from 'react';
 import type { ReactElement } from 'react';
 import { Animated, Easing, View } from 'react-native';
 
+import { accessibleGraphic } from './accessible-graphic.js';
 import { resolveKiIndicatorProps } from './generated/ki-indicator.js';
 import type { KiIndicatorProps } from './generated/ki-indicator.js';
 import { useComponentTheme } from './theme-context.js';
@@ -88,10 +89,7 @@ export function KiIndicator(props: KiIndicatorProps): ReactElement | null {
   const position = `${String(current)} / ${String(count)}`;
   return (
     <View
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={resolved.label ? `${resolved.label}, ${position}` : position}
-      focusable={false}
+      {...accessibleGraphic(resolved.label ? `${resolved.label}, ${position}` : position)}
       pointerEvents="none"
       style={{
         direction,
