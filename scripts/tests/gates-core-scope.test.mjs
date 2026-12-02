@@ -280,3 +280,31 @@ test('native-affecting file changes keep Jest in the affected project set', asyn
     [],
   );
 });
+
+test('the real Nx graph keeps native as a build dependent and excludes it from README verification', {
+  timeout: 30_000,
+}, async (t) => {
+  const { projectRoots, selectAffected } = await import('../gates/select-affected.mjs');
+  const directory = await mkdtemp(join(tmpdir(), 'kimen-real-affected-'));
+  t.after(() => rm(directory, { force: true, recursive: true }));
+  const nx = (...args) =>
+    execFileSync('pnpm', ['exec', 'nx', ...args], {
+      cwd: repository,
+      encoding: 'utf8',
+      env: { ...process.env, NX_DAEMON: 'false', NX_TUI: 'false' },
+    });
+  const graphPath = join(directory, 'graph.json');
+  nx('graph', `--file=${graphPath}`);
+  const roots = projectRoots(JSON.parse(await readFile(graphPath, 'utf8')));
+  const native = '@kimen/react-native';
+  for (const [file, runsNative] of [
+    ['packages/elements/README.md', false],
+    ['packages/elements/src/utils/url-scheme.ts', true],
+  ]) {
+    const affected = JSON.parse(nx('show', 'projects', '--affected', `--files=${file}`, '--json'));
+    assert.ok(affected.includes(native), 'Nx should still see the native build dependency');
+    const selected = selectAffected({ files: [file], roots, affected });
+    assert.ok(selected.projects.includes('@kimen/elements'));
+    assert.equal(selected.projects.includes(native), runsNative, file);
+  }
+});

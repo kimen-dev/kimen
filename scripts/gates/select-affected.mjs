@@ -89,20 +89,34 @@ const nativeTraceabilityInputs = new Set(
   ),
 );
 
+const native = '@kimen/react-native';
+const nativeInputs = [
+  /^packages\/react-native\//u,
+  /^packages\/tokens\/(?:tokens\/|style-dictionary\.config\.mjs$|scripts\/(?:component-sheets|theme-stylesheet)\.mjs$)/u,
+  /^packages\/elements\/(?:package\.json$|(?:stencil\.config|tsconfig)[^/]*\.(?:ts|json)$|scripts\/|icons\/|vendor\/|generated\/(?:custom-elements|docs)\.json$)/u,
+  /^packages\/(?:elements|catalog)\/src\/.*\.[cm]?[jt]sx?$/u,
+];
+
 export function selectAffected({ files, roots, affected, exists = existsSync }) {
   if (requiresFullSuite(files)) return { scope: 'full' };
-  const native = '@kimen/react-native';
-  const nativeInputs =
-    /^(?:packages\/react-native\/|packages\/tokens\/(?:tokens\/|style-dictionary\.config\.mjs$))/u;
-  const selected =
-    roots.has(native) &&
-    files.some((path) => nativeInputs.test(path) || nativeTraceabilityInputs.has(path))
-      ? [...affected, native]
-      : affected;
-  const projects = [...new Set(selected)].sort((left, right) => left.localeCompare(right));
-  for (const project of projects) {
+  const selected = new Set(affected);
+  for (const project of selected) {
     if (!roots.has(project)) throw new Error(`Nx reported an unknown project: ${project}`);
   }
+  if (roots.has(native)) {
+    if (
+      files.some(
+        (path) =>
+          nativeTraceabilityInputs.has(path) || nativeInputs.some((pattern) => pattern.test(path)),
+      )
+    ) {
+      selected.add(native);
+    } else {
+      // Nx follows build edges even when an upstream edit cannot change native inputs.
+      selected.delete(native);
+    }
+  }
+  const projects = [...selected].sort((left, right) => left.localeCompare(right));
   const paths = lintPaths({ files, roots, projects, exists });
   if ([...projects, ...paths].some((value) => !LIST_ITEM.test(value))) {
     return { scope: 'full' };
