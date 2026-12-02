@@ -27,6 +27,7 @@ const compareText = (left, right) => (left < right ? -1 : left > right ? 1 : 0);
 const READ_TOKEN = /var\(\s*(--ki-[a-z0-9-]+)/gu;
 const RENDERED_TAG =
   /<(ki-[a-z0-9]+(?:-[a-z0-9]+)*)[\s/>]|(?:createElement|\bh)\(\s*['"](ki-[a-z0-9]+(?:-[a-z0-9]+)*)['"]/gu;
+const OPTIONAL_COMPONENT_IMPORT = /\bimport\(\s*['"]kimen-optional:(ki-[a-z0-9-]+)['"]\s*\)/gu;
 // A child kept out of Stencil's registration graph names its tag in pieces,
 // `['ki', 'tooltip'].join('-')`, in a constant or in a function over a typed
 // union (`childTag(name: 'link' | 'note')`). A constant's tag is rendered only
@@ -45,6 +46,7 @@ const literals = (list) => [...list.matchAll(/'([a-z0-9-]+)'/gu)].map((match) =>
 function renderedTags(script) {
   const tags = [
     ...[...script.matchAll(RENDERED_TAG)].map((match) => match[1] ?? match[2]),
+    ...[...script.matchAll(OPTIONAL_COMPONENT_IMPORT)].map((match) => match[1]),
     ...[...script.matchAll(JOINED_RENDER)].map((match) => ['ki', ...literals(match[1])].join('-')),
   ];
   for (const [, name, pieces] of script.matchAll(JOINED_CONSTANT)) {
@@ -181,9 +183,10 @@ async function scriptsBelow(directory) {
 /**
  * Every tag under `componentsRoot`, sorted, with the token names (or name
  * prefixes ending in `-`) its styles and scripts read and the other tags it
- * renders or declares as token dependencies.
+ * renders or declares as token dependencies. Registration uses rendered tags
+ * only because token dependencies can include host-authored content.
  */
-export async function readComponentTokenUsage({ componentsRoot }) {
+export async function readComponentTokenUsage({ componentsRoot, includeTokenDependencies = true }) {
   const cssByTag = await readComponentCss({ componentsRoot });
   const usage = new Map();
   for (const tag of Object.keys(cssByTag).sort(compareText)) {
@@ -196,7 +199,7 @@ export async function readComponentTokenUsage({ componentsRoot }) {
       scripts.flatMap(renderedTags).filter((tag) => Object.hasOwn(cssByTag, tag)),
     );
     // A slotted component can share the sheet without having its tokens read in CSS.
-    if (existsSync(join(componentRoot, 'component.json'))) {
+    if (includeTokenDependencies && existsSync(join(componentRoot, 'component.json'))) {
       const metadata = readComponentMetadata(componentRoot, tag);
       for (const dependency of metadata.tokenDependencies ?? []) renders.add(dependency);
     }

@@ -3,11 +3,11 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 
-import { KiNumberInput } from '../dist/components/ki-number-input.js';
+import { defineWithDependencies } from '../loader/with-dependencies.js';
 
 it('S1: paints both stepper glyphs with only the number input selected', async () => {
   expect(customElements.get('ki-icon')).toBeUndefined();
-  customElements.define('ki-number-input', KiNumberInput);
+  await defineWithDependencies(['ki-number-input']);
 
   const styles = document.createElement('style');
   styles.textContent = tokensCss;

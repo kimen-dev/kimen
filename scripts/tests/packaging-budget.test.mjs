@@ -29,7 +29,7 @@ test('ATTW component entrypoints are derived and sorted from inventory', () => {
 
   assert.deepEqual(plan.componentEntrypoints, ['./ki-alpha', './ki-beta', './ki-gamma']);
   assert.deepEqual(plan.rootEntrypoints, ['.']);
-  assert.deepEqual(plan.loaderEntrypoints, ['./loader']);
+  assert.deepEqual(plan.loaderEntrypoints, ['./loader', './register']);
 });
 
 test('S1: packaging invokes publint once per publishable package and checks every component in one ATTW batch', async () => {
@@ -138,7 +138,7 @@ test('packaging type-checks all elements and representative glyph entrypoints', 
   );
   assert.equal(elementsAttw.length, 3);
   const entrypoints = elementsAttw.map(({ args }) => args.slice(args.indexOf('--entrypoints') + 1));
-  assert.deepEqual(entrypoints.slice(0, 2), [['.'], ['./loader']]);
+  assert.deepEqual(entrypoints.slice(0, 2), [['.'], ['./loader', './register']]);
   assert.ok(entrypoints[2].some((path) => path.startsWith('./ki-')));
   assert.deepEqual(
     entrypoints[2].filter((path) => path.startsWith('./icons/')),

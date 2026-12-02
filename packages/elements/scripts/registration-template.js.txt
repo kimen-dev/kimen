@@ -1,0 +1,25 @@
+// Generated from the component inventory by scripts/write-loader.mjs.
+const registrations = {
+  /* REGISTRATIONS */
+};
+
+export async function defineWithDependencies(tags) {
+  if (typeof customElements === 'undefined') return;
+
+  const visited = new Set();
+  const pending = [];
+  function visit(tag) {
+    if (visited.has(tag)) return;
+    if (!Object.hasOwn(registrations, tag)) throw new TypeError(`Unknown Kimen element: ${tag}`);
+    visited.add(tag);
+    for (const dependency of registrations[tag].dependencies) visit(dependency);
+    if (!customElements.get(tag)) pending.push(tag);
+  }
+  for (const tag of tags) visit(tag);
+
+  // Load before defining so a rejected import leaves the registry untouched.
+  const modules = await Promise.all(pending.map((tag) => registrations[tag].load()));
+  for (const [index, tag] of pending.entries()) {
+    if (!customElements.get(tag)) customElements.define(tag, modules[index].default);
+  }
+}
