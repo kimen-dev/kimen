@@ -26,7 +26,7 @@ export type { KiToastDismissDetail, KiToastProps } from './generated/ki-toast.js
 
 function ToastAction({ action, dismiss }: { action: ReactNode; dismiss: () => void }) {
   if (!isValidElement<OverlayPressProps & { onClick?: () => void }>(action)) return action;
-  if (action.type === KiButton || action.props.onClick) {
+  if (action.type === KiButton) {
     return cloneElement(action, {
       onClick: () => {
         if (isOverlayPressDisabled(action.props)) return;

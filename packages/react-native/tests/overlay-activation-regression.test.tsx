@@ -1,3 +1,5 @@
+// @native:ki-toast
+// @spec:049-ki-toast
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import type { GestureResponderEvent } from 'react-native';
@@ -16,6 +18,48 @@ const { renderOverlay, overlayTheme } = overlayTests(
   [toast, toastMaterial],
 );
 const fabricTap = { nativeEvent: {}, defaultPrevented: false };
+const nativePress = {
+  nativeEvent: { changedTouches: [{ identifier: 17 }] },
+  target: 1,
+  currentTarget: 1,
+};
+
+it.each([
+  [
+    'declared event parameter',
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- Model an authored handler that declares and ignores its event.
+    (_event: GestureResponderEvent): undefined => undefined,
+  ],
+  [
+    'rest event parameter',
+    (...events: [GestureResponderEvent]) => events[0].nativeEvent.changedTouches[0]?.identifier,
+  ],
+  ['zero arguments', (): undefined => undefined],
+] as const)(
+  'S10 leaves Fabric activation on the native button with %s',
+  async (_signature, handler) => {
+    const authored = jest.fn(handler);
+    const close = jest.fn();
+    await renderOverlay(
+      <KiToast
+        heading="Draft deleted"
+        onKiDismiss={close}
+        action={
+          <Pressable accessibilityRole="button" accessibilityLabel="Undo" onPress={authored} />
+        }
+      />,
+    );
+    const button = action('Undo');
+    await fireEvent(button, 'accessibilityTap', fabricTap);
+    expect(authored).not.toHaveBeenCalled();
+    expect(close).not.toHaveBeenCalled();
+    expect(button.props.onAccessibilityTap).toBeUndefined();
+
+    await fireEvent(button, 'click', nativePress);
+    expect(authored.mock.calls).toEqual([[nativePress]]);
+    expect(close).toHaveBeenCalledWith({ reason: 'action' });
+  },
+);
 
 it('verification 1 a Fabric accessibility tap never delivers empty touch data to a toast action', async () => {
   const undo = jest.fn();
@@ -80,30 +124,7 @@ it('verification 1 a Fabric accessibility tap uses the event-free popover trigge
   expect(open).toHaveBeenCalledTimes(1);
 });
 
-it('finding 2 performs the authored toast action once before dismissal on accessibility tap', async () => {
-  const calls: string[] = [];
-  await renderOverlay(
-    <KiToast
-      heading="Draft deleted"
-      onKiDismiss={({ reason }) => {
-        calls.push(reason);
-      }}
-      action={
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Undo"
-          onPress={() => {
-            calls.push('undo');
-          }}
-        />
-      }
-    />,
-  );
-  await fireEvent(action('Undo'), 'accessibilityTap');
-  expect(calls).toEqual(['undo', 'action']);
-});
-
-it('finding 2 performs the authored popover action once before opening on accessibility tap', async () => {
+it('keeps Fabric activation on the native popover trigger', async () => {
   const calls: string[] = [];
   await renderOverlay(
     <KiPopover
@@ -123,7 +144,11 @@ it('finding 2 performs the authored popover action once before opening on access
       Options
     </KiPopover>,
   );
-  await fireEvent(action('Filters'), 'accessibilityTap');
+  const trigger = action('Filters');
+  await fireEvent(trigger, 'accessibilityTap', fabricTap);
+  expect(trigger.props.onAccessibilityTap).toBeUndefined();
+  expect(calls).toEqual([]);
+  await fireEvent(trigger, 'click', nativePress);
   expect(calls).toEqual(['filter', 'open']);
 });
 
@@ -144,7 +169,7 @@ it('finding 2 blocks an accessibility-disabled toast action', async () => {
       }
     />,
   );
-  await fireEvent(action('Undo'), 'accessibilityTap');
+  await fireEvent(action('Undo'), 'click', nativePress);
   expect(undo).not.toHaveBeenCalled();
   expect(close).not.toHaveBeenCalled();
 });

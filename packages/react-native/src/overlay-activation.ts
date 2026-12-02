@@ -16,7 +16,7 @@ export function overlayActivation(
   activate: () => void,
 ): {
   onPress: (event: GestureResponderEvent) => void;
-  onAccessibilityTap: (event?: Preventable) => void;
+  onAccessibilityTap?: (event?: Preventable) => void;
 } {
   function run(action: () => void, event?: Preventable) {
     const prevented = () => event?.defaultPrevented === true;
@@ -26,15 +26,20 @@ export function overlayActivation(
   }
 
   return {
-    onPress: (event) => {
-      run(() => props.onPress?.(event), event);
+    onPress: (event?: GestureResponderEvent) => {
+      if (props.onPress && !event?.nativeEvent) return;
+      run(() => {
+        if (event) props.onPress?.(event);
+      }, event);
     },
-    onAccessibilityTap: (event) => {
-      if (props.onAccessibilityTap) run(props.onAccessibilityTap, event);
-      else if (!props.onPress || props.onPress.length === 0) {
-        // Fabric supplies no touch data for an accessibility tap.
-        run(() => (props.onPress as (() => void) | undefined)?.(), event);
-      }
-    },
+    // Let Pressability deliver native activation unless the author explicitly
+    // supplies the platform's event-free accessibility callback.
+    ...(props.onAccessibilityTap && {
+      onAccessibilityTap: (event?: Preventable) => {
+        run(() => {
+          props.onAccessibilityTap?.();
+        }, event);
+      },
+    }),
   };
 }
