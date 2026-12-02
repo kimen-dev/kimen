@@ -140,11 +140,9 @@ export function KiCard(props: KiCardProps): ReactElement {
       focusable={false}
       style={{
         direction,
-        backgroundColor: active
-          ? tokens['ki-surface-primary-low-em']
-          : tokens[`ki-card-${style}bg`],
+        backgroundColor: tokens[`ki-card-${style}bg`],
         borderRadius: radius,
-        borderColor: active ? tokens['ki-text-high-em'] : restBorder,
+        borderColor: restBorder,
         borderWidth: restBorderWidth,
         boxShadow:
           variant === 'elevated'
@@ -158,6 +156,24 @@ export function KiCard(props: KiCardProps): ReactElement {
         minHeight: action ? target : undefined,
       }}
     >
+      {active && (
+        <View
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{
+            position: 'absolute',
+            top: zero,
+            bottom: zero,
+            start: zero,
+            end: zero,
+            borderRadius: radius,
+            backgroundColor: tokens['ki-surface-pressed-overlay-inverse'],
+            borderColor: tokens['ki-text-high-em'],
+            borderWidth: tokens['ki-focus-ring-width'],
+          }}
+        />
+      )}
       {action && (
         <Pressable
           accessible={!authored}
