@@ -120,14 +120,12 @@ it('S19 S31 selected toggle reports one detail and honors selected outline ink',
 });
 
 it('S20 S21 S22 S23 S25 routes relative and fragment links through the host and HTTP(S) through Linking', async () => {
-  const nativeUrl = jest.requireActual<{ URL: typeof URL }>('react-native/Libraries/Blob/URL');
-  const globals: { readonly URL: unknown } = globalThis;
-  jest.spyOn(globals, 'URL', 'get').mockReturnValue(nativeUrl.URL);
   const route = jest.fn();
+  const changed = jest.fn();
   const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   const options = { onNavigate: route, tokens: { 'ki-button-primary-neutral-rest-bg': '#223344' } };
   const view = await renderThemed(
-    <KiButton variant="primary" href="/start">
+    <KiButton variant="primary" href="/start" toggle onKiChange={changed}>
       {name}
     </KiButton>,
     options,
@@ -136,6 +134,7 @@ it('S20 S21 S22 S23 S25 routes relative and fragment links through the host and 
   expect(painted('link').backgroundColor).toBe('#223344');
   await fireEvent.press(link());
   expect(route).toHaveBeenLastCalledWith('/start');
+  expect(changed).not.toHaveBeenCalled();
   await view.rerender(themed(<KiButton href="#start">{name}</KiButton>, options));
   await fireEvent.press(link());
   expect(route).toHaveBeenLastCalledWith('#start');
@@ -161,18 +160,48 @@ it('S20 S21 S22 S23 S25 routes relative and fragment links through the host and 
   );
   await fireEvent.press(link());
   expect(open).toHaveBeenCalledTimes(1);
-  for (const href of [
-    '//example.test',
-    'https:///example.test',
-    'https://?q=1',
-    'https://example.test:99999',
-    'javascript:noop()',
-  ]) {
+  for (const href of ['//example.test', 'javascript:noop()']) {
     await view.rerender(themed(<KiButton href={href}>{name}</KiButton>, options));
     await fireEvent.press(link());
   }
   expect(open).toHaveBeenCalledTimes(1);
   expect(route).toHaveBeenCalledTimes(4);
+});
+
+it('S20 passes allowed internationalized and malformed destinations to the system and handles rejection', async () => {
+  const route = jest.fn();
+  const action = jest.fn();
+  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined).mockClear();
+  const options = { onNavigate: route };
+  const idn = 'https://bücher.example/docs';
+  const encoded = 'https://b%C3%BCcher.example:443/docs';
+  const malformed = 'https://?q=1';
+  const view = await renderThemed(<KiButton href={idn}>{name}</KiButton>, options);
+  const link = () => screen.getByRole('link', { name });
+  await fireEvent.press(link());
+  expect(open).toHaveBeenLastCalledWith(idn);
+  await view.rerender(themed(<KiButton href={encoded}>{name}</KiButton>, options));
+  await fireEvent.press(link());
+  expect(open).toHaveBeenLastCalledWith(encoded);
+
+  open.mockRejectedValueOnce(new Error('The system could not open this URL'));
+  await view.rerender(
+    themed(
+      <KiButton href={malformed} onClick={action}>
+        {name}
+      </KiButton>,
+      options,
+    ),
+  );
+  await fireEvent.press(link());
+  expect(open).toHaveBeenLastCalledWith(malformed);
+  expect(action).toHaveBeenCalledTimes(1);
+  // Give Jest a turn to report an unhandled rejection before checking the next press.
+  await new Promise<void>((resolve) => setImmediate(resolve));
+  await view.rerender(themed(<KiButton href={idn}>{name}</KiButton>, options));
+  await fireEvent.press(link());
+  expect(open).toHaveBeenCalledTimes(4);
+  expect(route).not.toHaveBeenCalled();
 });
 
 it('S13 S15 S26 S33 S34 S35 S38 lays out token-sized glyphs, logical alignment and scalable compact text', async () => {
