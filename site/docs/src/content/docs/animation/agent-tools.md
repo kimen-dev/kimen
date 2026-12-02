@@ -1,0 +1,18 @@
+---
+title: Agent tools and export
+description: Choose and validate scenes, render SVG or PNG storyboards, and export WebM or MP4 with captions.
+---
+
+Start with the viewer's question. Use `list_scenes` to narrow the catalog and `describe_scene` to learn each field, count, timing profile, and part. Supply one `say` line per step and use the schema returned by the installed package. Put “Sample data” in the scene's `note` when it contains illustrative numbers. See the [agent installation guide](/docs/guides/connect-agents/) for the `kimen-animation` skill.
+
+Call `validate_scene` for a scene, or `validate_explainer` for a piece. Correct the reported issues before rendering. A host that embeds an agent-authored spec can opt in to `animationCatalog` from `@kimen/catalog/animation`, including through the Kimen Animation extension for A2UI.
+
+## Storyboard and video export
+
+Use `render_storyboard` with `spec` and `format: "svg"` for standalone SVG frames with their captions. Select `format: "png"` for PNG files. The browser element's `motion="storyboard"` view displays the same authored step ends in a page.
+
+Use `render_video` with `spec` and optional frame and size settings. It writes a WebM and SRT captions to a local job directory, and includes MP4 when the browser can encode H.264. The result names the files and reports the frame count and size. Rendering takes its frame and caption timing from the same clock as playback.
+
+PNG, video and `validate_custom_scene` require the optional `playwright-core` peer and a local Chromium or Chrome. Set `KIMEN_CHROMIUM_PATH` when the server does not find the browser automatically. SVG storyboard output uses the Node renderer. Use the [MCP setup guide](/docs/guides/connect-agents/) to install the server.
+
+For authored extensions, see the [Custom scene](/docs/components/scene-custom/) contract. Pass a namespaced module to `validate_custom_scene` for preflight in the local browser.

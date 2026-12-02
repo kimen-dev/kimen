@@ -6,12 +6,14 @@ description: Give Claude Code, Claude Desktop, Codex, Antigravity, OpenCode and 
 Kimen is built to be used by coding agents as much as by people. An agent
 gets three things from it:
 
-- **Know-how**: two agent skills, `kimen-components` (build ordinary pages
-  with `ki-*` components) and `kimen-genui` (wire the generative UI layer).
+- **Know-how**: three agent skills, `kimen-components` (build ordinary pages
+  with `ki-*` components), `kimen-genui` (wire the generative UI layer), and
+  `kimen-animation` (choose and validate narrated scenes).
   They tell the agent where Kimen's contracts live and which mistakes to
   avoid.
 - **Tools**: the `kimen-mcp` server lists and describes the catalog,
-  validates UI specs and renders them.
+  validates UI specs and renders them. It also discovers scenes and exports
+  [Animation storyboards and video](/docs/animation/agent-tools/).
 - **UI**: in a host that supports MCP Apps, a spec the agent renders appears
   as real, interactive Kimen components in the conversation.
 
@@ -54,7 +56,7 @@ claude plugin install kimen@kimen
 
 Inside a session the same commands are `/plugin marketplace add
 kimen-dev/kimen` and `/plugin install kimen@kimen`. The skills then appear as
-`kimen:kimen-components` and `kimen:kimen-genui`, and the plugin starts
+`kimen:kimen-components`, `kimen:kimen-genui` and `kimen:kimen-animation`. The plugin starts
 `kimen-mcp` too, so you can skip step 2.
 
 To update an installed copy, run these from your project:
@@ -116,7 +118,7 @@ gemini extensions install ./kimen/plugins/kimen
 ```
 
 Use `gemini extensions link` instead to follow your clone as it updates.
-`gemini skills list` should show both skills and `gemini mcp list` should
+`gemini skills list` should show all three skills and `gemini mcp list` should
 show `kimen` as connected.
 
 ### Other agents
@@ -126,22 +128,23 @@ For OpenCode, GitHub Copilot, Cursor and the other agents the open
 22.20 or later):
 
 ```sh
-npx skills add kimen-dev/kimen --skill kimen-components --skill kimen-genui
+npx skills add kimen-dev/kimen --skill kimen-components --skill kimen-genui --skill kimen-animation
 ```
 
 It asks which agents to install for and puts the skills in each one's skills
-folder; add `-g` to install them for every project instead. Name both
-skills: the repository also holds the skills Kimen's own maintainers use,
+folder; add `-g` to install them for every project instead. List the three
+skills. the repository also holds the skills Kimen's own maintainers use,
 and the CLI lists those too.
 
 To install by hand instead: OpenCode, Gemini CLI, GitHub Copilot, Cursor and
 Devin Desktop read skills from `.agents/skills/` in the project, and most
-also from `~/.agents/skills/` for every project. Copy the two folders there:
+also from `~/.agents/skills/` for every project. Copy the three folders there:
 
 ```sh
 mkdir -p .agents/skills
 cp -R /path/to/kimen/plugins/kimen/skills/kimen-components .agents/skills/
 cp -R /path/to/kimen/plugins/kimen/skills/kimen-genui .agents/skills/
+cp -R /path/to/kimen/plugins/kimen/skills/kimen-animation .agents/skills/
 ```
 
 OpenCode also reads `.claude/skills/` and `~/.claude/skills/`, and Claude

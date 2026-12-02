@@ -6,7 +6,7 @@
     {
       "name": "kimen",
       "source": "./plugins/kimen",
-      "description": "Skills for Kimen components and Kimen generative UI (kimen-components, kimen-genui)."
+      "description": "Kimen skills for components, generative UI, and animation (kimen-components, kimen-genui, kimen-animation)."
     }
   ]
 }

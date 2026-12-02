@@ -124,18 +124,11 @@ any errors. Use a scene element for playback and an SVG storyboard for stills.
 | `list_scenes` | None | `{ scenes }` with each `type`, `family` and `question`. |
 | `describe_scene` | `{ type }` | Fields, cross-field rules, schedule profiles, part patterns and example spec. |
 | `validate_scene` | `{ spec }` | `{ ok, errors }`, using the scene catalog validator. |
-| `render_storyboard` | `{ spec, format, theme?, scheme? }` | `{ ok, errors, frames, diagnostics? }` on success. Each frame has authored `time` in seconds, `say` and `svg`. |
+| `validate_explainer` | `{ spec }` | The verdict and indexed errors for the piece, including its frame. |
 
-Pass `spec` as a JSON object or serialized JSON with `type`, `data` and
-`say`. Choose `format: "svg"` and optionally `theme: "onmars" | "material3"`
-and `scheme: "light" | "dark"`. Defaults are onmars and light. The SVG
-contains resolved paint, numeric stroke widths and font family names. Node lays
-out body, display and monospace text with the corresponding font advances.
-When Node estimates missing font or glyph metrics, `diagnostics` identifies
-the affected font. An SVG viewer uses its installed fonts, which can affect
-shaping and fallback. Both forms of the spec have a 65,536-byte UTF-8 limit.
-Invalid specs return errors without frames.
-PNG requests require the headless renderer.
+Pass a scene as a JSON object or serialized JSON with `type`, `data`, and
+`say`. Standalone specs have a 65,536-byte UTF-8 limit. Invalid specs return
+field errors before rendering.
 
 The binary size gate uses the Node version pinned in `.node-version`. New
 opted-in scenes can record measured binary growth in
@@ -175,8 +168,8 @@ Each export accepts `spec` as a JSON object or serialized JSON.
 
 `frame.aspect` is `"16:9"`. Set `frame.fps` to 24, 25, 30, 50 or 60.
 The tool-level frame rate takes precedence over the explainer rate, then
-defaults to 30. Size defaults to 1920 × 1080 and accepts even 16:9 dimensions
-from 32 × 18 to 1920 × 1080. Use `theme: "onmars" | "material3"` and
+defaults to 30. Video and PNG default to 1920 × 1080. SVG defaults to
+640 × 360. All formats accept even 16:9 dimensions from 32 × 18 to 1920 × 1080. Use `theme: "onmars" | "material3"` and
 `scheme: "light" | "dark"`. The defaults are OnMars and light.
 
 Video is silent and uses a separate SRT track. The clock samples exactly
@@ -188,7 +181,11 @@ job deadline and PNG has a 60-second job deadline. Video payloads and PNG
 output are limited to 96 MiB per job. The server creates a unique
 subdirectory under `outputDir` or the system temporary directory and
 removes its partial files when a job is cancelled or fails. SVG stills
-carry accessible names from their narration.
+carry accessible names from their narration. The SVG contains resolved paint,
+numeric stroke widths, and font family names. Node uses the body, display,
+and monospace font advances for layout. The optional `diagnostics` field
+names any font whose missing metrics were estimated. The final glyphs depend
+on the fonts available to the SVG viewer.
 
 Custom source uses the provided `defineScene` binding and the documented
 Stage primitives. Chromium runs the module in an offline worker. The
@@ -205,7 +202,7 @@ the result in the intended theme and context before publishing.
 ```js
 defineScene({
   id: 'acme/checkout',
-  dur: 2,
+  duration: 2,
   steps: [[0, 'Choose an item.'], [1, 'Confirm the order.']],
   build(stage) {
     stage.box({ id: 'item', x: 80, y: 120, width: 160, height: 72, label: 'Choose' });

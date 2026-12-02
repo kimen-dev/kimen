@@ -1,8 +1,13 @@
 # Kimen Animation
 
 `@kimen/animation` renders narrated SVG scenes with theme tokens and
-keyboard playback controls. Process depicts an ordered sequence with two to six
-stages. Agents can author its content against `@kimen/catalog/animation`.
+keyboard playback controls. The 52 scenes answer questions about quantities,
+comparisons, time, mechanisms, ideas, systems, code and AI, and video
+assembly. Each scene accepts a closed `{ type, data, say }` spec with one
+narration line per step. Browse the [scene families and examples](https://kimen.dev/docs/animation/)
+to pick a scene and read its count, timing, and styling contract.
+
+This example uses Process to show an ordered sequence.
 
 ```sh
 npm install @kimen/animation @kimen/tokens
@@ -41,7 +46,7 @@ The property takes precedence when both are supplied. For a compact install, loa
 `@kimen/tokens/css/core` and `@kimen/tokens/css/ki-scene`. Add the Material 3
 stylesheet when the host uses that theme.
 
-Agents can read the Process schema and validation guidance from
+Agents can read all scene schemas and validation guidance from
 `@kimen/catalog/animation`. Hosts enable `animationCatalog` explicitly when
 creating a guarded render surface.
 
@@ -146,5 +151,21 @@ use the shipped scene definitions.
 Describe the viewer’s question in a line. Use `list_scenes` to match it to
 a scene, then `describe_scene` for field and timing guidance. Fill the fields
 with real content and write one `say` line per cue. Call `validate_scene`,
-correct any errors, and validate again. Use the scene element for playback or
-`render_storyboard` with `format: "svg"` for a still of each step.
+correct any errors, and validate again. For a piece, use `validate_explainer`.
+Mark illustrative figures as sample data in the scene's `note` when it has one.
+
+| Tool | Purpose |
+| --- | --- |
+| `list_scenes` | Discover the published types by family and viewer question. |
+| `describe_scene` | Read fields, count ranges, timing profiles, parts, and an example. |
+| `validate_scene` | Validate a scene spec and report precise field paths. |
+| `validate_explainer` | Validate the frame settings and each scene in a piece. |
+| `render_storyboard` | Render one still with narration per step. SVG is the default. Choose PNG for local image files. |
+| `render_video` | Write WebM, SRT captions, and MP4 when the browser can encode H.264. |
+| `validate_custom_scene` | Preflight a namespaced `defineScene` module in an offline browser. |
+
+SVG storyboards run in Node. PNG, video, and custom-scene preflight require the
+optional `playwright-core` peer and a local Chromium or Chrome. Use
+`KIMEN_CHROMIUM_PATH` to select the browser executable. See the [tool inputs and setup](https://kimen.dev/docs/animation/agent-tools/).
+The `kimen-animation` skill ships in the same Kimen plugin as the component
+and GenUI skills.

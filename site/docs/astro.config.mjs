@@ -122,6 +122,21 @@ export default defineConfig({
           items: ['guides/ui-spec', 'guides/emitting-specs', 'guides/a2ui', 'guides/mcp-apps'],
         },
         {
+          label: 'Animation',
+          items: [
+            'animation',
+            'animation/agent-tools',
+            'animation/things-and-quantities',
+            'animation/compare-and-compose',
+            'animation/time-and-change',
+            'animation/mechanisms',
+            'animation/ideas-and-language',
+            'animation/systems-and-chance',
+            'animation/code-and-ai',
+            'animation/video-pieces',
+          ],
+        },
+        {
           label: 'Components',
           items: componentSidebarGroups(),
         },

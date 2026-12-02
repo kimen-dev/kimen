@@ -441,3 +441,61 @@ test('no file under site/ references a stale /kimen/ route prefix', async () => 
     `every route under site/ is served from the domain root now; found stale /kimen/ prefixes at:\n${violations.join('\n')}`,
   );
 });
+
+test('exposes every opted-in scene in the Animation docs and agent skill', async () => {
+  const inventory = JSON.parse(
+    await readFile(
+      join(repositoryRoot, 'packages/animation/generated/scene-descriptors.json'),
+      'utf8',
+    ),
+  ).filter(({ optIn }) => optIn);
+  assert.equal(inventory.length, 52);
+
+  const handbook = 'plugins/kimen/skills/kimen-animation';
+  const skill = await readFile(join(repositoryRoot, handbook, 'SKILL.md'), 'utf8');
+  assert.match(skill, /^name: kimen-animation$/mu);
+  const reference = await readFile(
+    join(repositoryRoot, handbook, 'references/scene-choice.md'),
+    'utf8',
+  );
+  const families = 'docs/src/content/docs/animation';
+  const [sidebar, overview] = await Promise.all([
+    readSiteFile('docs/astro.config.mjs'),
+    readSiteFile(`${families}/index.md`),
+  ]);
+  assert.match(sidebar, /label: 'Animation'/u);
+  const routes = new Set(componentSidebarItems());
+  const paths = new Map();
+  for (const { descriptor } of inventory) {
+    const family =
+      { ideas: 'ideas-and-language', things: 'things-and-quantities' }[descriptor.family] ??
+      descriptor.family;
+    paths.set(descriptor.id, family);
+    assert.ok(
+      reference.includes(`| \`${descriptor.id}\` | ${descriptor.question} | ${descriptor.avoid} |`),
+    );
+    assert.ok(routes.has(`components/scene-${descriptor.id}`));
+  }
+  assert.equal((reference.match(/^\| `[^\n]+` \|/gmu) ?? []).length, 52);
+  const distinctFamilies = new Set(paths.values());
+  assert.equal(distinctFamilies.size, 8);
+  for (const family of distinctFamilies) {
+    assert.ok(sidebar.includes(`'animation/${family}'`));
+    assert.ok(overview.includes(`/docs/animation/${family}/`));
+    const page = await readSiteFile(`${families}/${family}.md`);
+    for (const [id, group] of paths) {
+      if (group === family) assert.ok(page.includes(`/docs/components/scene-${id}/`));
+    }
+  }
+
+  for (const path of [
+    '.claude-plugin/marketplace.json',
+    'plugins/kimen/.claude-plugin/plugin.json',
+    'plugins/kimen/.antigravity-plugin/plugin.json',
+    'plugins/kimen/gemini-extension.json',
+  ]) {
+    assert.match(await readFile(join(repositoryRoot, path), 'utf8'), /kimen-animation/u, path);
+  }
+  const install = await readSiteFile('docs/src/content/docs/guides/connect-agents.mdx');
+  assert.match(install, /--skill kimen-animation/u);
+});
