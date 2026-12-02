@@ -1,7 +1,7 @@
 // @spec:283-react-native-overlay-composites
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { Animated, LayoutAnimation, Platform } from 'react-native';
+import { Animated, Dimensions, LayoutAnimation, Platform } from 'react-native';
 
 import { KiConfirmation } from '@kimen/react-native/ki-confirmation';
 import { KiFab } from '@kimen/react-native/ki-fab';
@@ -46,13 +46,22 @@ const { renderOverlay } = compositeTests(
 );
 
 it('S1 places a triggerless menu against the bottom of the safe viewport', async () => {
+  const get = Dimensions.get.bind(Dimensions);
+  jest
+    .spyOn(Dimensions, 'get')
+    .mockImplementation((target) => ({ ...get(target), width: 320, height: 480 }));
   await renderOverlay(
     <KiMenu open>
       <KiMenuItem>Open</KiMenuItem>
     </KiMenu>,
   );
   expect(screen.getByRole('menuitem', { name: 'Open' })).toBeEnabled();
-  expect(hosts('View').some((node) => styles(node).justifyContent === 'flex-end')).toBe(true);
+  const sheet = screen.getByTestId('kimen-composite-sheet');
+  const bounds = styles(sheet);
+  expect(bounds).toMatchObject({ position: 'absolute', bottom: 0 });
+  expect(Number(bounds.width)).toBeGreaterThan(0);
+  expect(Number(bounds.width)).toBeLessThanOrEqual(320);
+  expect(Number(bounds.maxHeight)).toBeLessThanOrEqual(480);
 });
 
 it('S2 completes an Android dismissal once', async () => {
@@ -150,6 +159,7 @@ it('S5 shows the pilot loading affordance and rejects repeat decision activation
 
 it('S6 keeps the FAB hit surface above a host inset of 32 dp', async () => {
   await renderOverlay(<KiFab label="Compose" position="fixed" bottomInset={32} />);
+  expect(styles(action('Compose')).minWidth).toBeGreaterThanOrEqual(56);
   expect(styles(action('Compose')).minHeight).toBeGreaterThanOrEqual(56);
   expect(hosts('View').some((node) => Number(styles(node).bottom) > 32)).toBe(true);
 });

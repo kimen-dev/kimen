@@ -23,6 +23,7 @@ interface CompositeActionProps
     | 'accessibilityActions'
     | 'onAccessibilityAction'
     | 'nativeID'
+    | 'onLayout'
   > {
   label: string;
   disabled?: boolean;
@@ -51,6 +52,7 @@ export function CompositeAction({
   accessibilityActions,
   onAccessibilityAction,
   nativeID,
+  onLayout,
 }: CompositeActionProps) {
   const { direction, tokens } = useThemeContext().value;
   const [focused, setFocused] = useState(false);
@@ -75,6 +77,7 @@ export function CompositeAction({
     <Pressable
       ref={controlRef}
       nativeID={nativeID}
+      onLayout={onLayout}
       accessible={!screenReaderHidden && (Platform.OS !== 'android' || !disabled)}
       focusable={!disabled}
       importantForAccessibility={screenReaderHidden ? 'no' : 'yes'}

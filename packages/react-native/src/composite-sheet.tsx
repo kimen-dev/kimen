@@ -4,6 +4,7 @@ import { Animated, ScrollView, Text, View, useWindowDimensions } from 'react-nat
 import type { ViewStyle } from 'react-native';
 import type { OverlayPlacement } from '#kimen-shared/anchored-overlay-position';
 
+import type { Frame } from './overlay-anchor.js';
 import { anchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
 import { useOverlayClosing } from './overlay-closing.js';
 import { CompositeAction } from './composite-action.js';
@@ -22,6 +23,7 @@ interface CompositeSheetProps {
   ink: string;
   trigger?: ReactNode;
   placement?: OverlayPlacement;
+  stackAnchor?: { frame: Frame | undefined; gap: number; bottomClearance: number | undefined };
   openerRef?: OverlayOpenerRef | undefined;
   scrim?: boolean;
   scrimColor?: string | undefined;
@@ -42,6 +44,7 @@ export function CompositeSheet({
   ink,
   trigger,
   placement = 'bottom-start',
+  stackAnchor,
   openerRef,
   scrim = true,
   scrimColor,
@@ -67,21 +70,31 @@ export function CompositeSheet({
   useLayoutEffect(() => {
     measureTrigger();
   }, [measureTrigger, trigger]);
-  const viewport = useMeasuredFrame(external && present);
-  const { panel, onLayout } = usePanelLayout(external && present);
+  const anchored = external || stackAnchor !== undefined;
+  const viewport = useMeasuredFrame(present && anchored);
+  const { panel, onLayout } = usePanelLayout(present && anchored);
   const zero = tokens['ki-layout-spacing-zero'];
   const usable = viewport.frame ?? { x: zero, y: zero, width, height };
+  const frame = stackAnchor?.frame ?? anchor.frame;
+  const gap = stackAnchor?.gap ?? tokens['ki-anchored-surface-gap'];
+  const maxWidth = Math.min(surface.maxWidth, usable.width);
+  const roomAbove = frame ? frame.y - usable.y - gap : zero;
+  const stackHeight =
+    stackAnchor && roomAbove >= 2 * tokens['ki-layout-touch-target'] ? roomAbove : usable.height;
+  const maxHeight = Math.min(surface.maxHeight ?? usable.height, usable.height, stackHeight);
   const effective =
-    anchor.frame &&
+    frame &&
     panel &&
     anchorPosition(
-      anchor.frame,
-      panel,
+      frame,
+      { width: Math.min(panel.width, maxWidth), height: Math.min(panel.height, maxHeight) },
       usable,
-      placement,
+      stackAnchor ? 'top-end' : placement,
       direction,
-      tokens['ki-anchored-surface-gap'],
+      gap,
     );
+  const fallbackBottom = effective ? undefined : stackAnchor?.bottomClearance;
+  const sheet = !anchored;
   const closing = useOverlayClosing(open);
   const close = () => {
     if (closing.current) return;
@@ -139,16 +152,22 @@ export function CompositeSheet({
                   ...surface,
                   opacity,
                   direction,
-                  alignSelf: surface.alignSelf ?? 'stretch',
-                  position: effective ? 'absolute' : undefined,
+                  alignSelf: sheet ? 'center' : (surface.alignSelf ?? 'stretch'),
+                  position: effective || sheet ? 'absolute' : undefined,
+                  bottom: sheet ? zero : undefined,
+                  marginBottom: fallbackBottom,
+                  width: sheet ? maxWidth : undefined,
                   start: effective?.start,
                   top: effective?.y,
-                  maxWidth: Math.min(surface.maxWidth, usable.width),
+                  maxWidth,
                   minWidth: Math.min(
                     typeof surface.minWidth === 'number' ? surface.minWidth : zero,
                     usable.width,
                   ),
-                  maxHeight: Math.min(surface.maxHeight ?? usable.height, usable.height),
+                  maxHeight:
+                    fallbackBottom === undefined
+                      ? maxHeight
+                      : Math.min(maxHeight, Math.max(zero, usable.height - fallbackBottom)),
                 }}
               >
                 <ScrollView keyboardShouldPersistTaps="handled" style={{ flexShrink: 1 }}>

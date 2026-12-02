@@ -22,6 +22,7 @@ interface FabControlProps {
   expanded?: boolean;
   openPaint?: { fill: string; ink: string; pressedFill: string; pressedOverlay: string };
   controlRef?: Ref<OverlayFocusTarget> | undefined;
+  onLayout?: PressableProps['onLayout'];
 }
 
 export function FabControl({
@@ -36,6 +37,7 @@ export function FabControl({
   expanded,
   openPaint,
   controlRef,
+  onLayout,
 }: FabControlProps) {
   const { tokens } = useComponentTheme('ki-fab');
   const prefix = variant === 'secondary' ? 'ki-fab' : (`ki-fab-${variant}` as const);
@@ -58,6 +60,7 @@ export function FabControl({
   return (
     <CompositeAction
       controlRef={controlRef}
+      onLayout={onLayout}
       label={label}
       onActivate={onActivate}
       accessibilityRole={role ?? 'button'}

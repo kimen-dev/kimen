@@ -10,7 +10,7 @@ import { FabMenuSelection } from './fab-menu-selection.js';
 import type { KiFabMenuProps, KiFabMenuSelectDetail } from './generated/ki-fab-menu.js';
 import { resolveKiFabMenuProps } from './generated/ki-fab-menu.js';
 import { KiFabMenuItem } from './ki-fab-menu-item.js';
-import type { OverlayFocusTarget } from './overlay-focus.js';
+import { useMeasuredFrame } from './overlay-anchor.js';
 import { useOverlayValue } from './overlay-value.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -35,12 +35,20 @@ export function KiFabMenu(props: KiFabMenuProps) {
   const { tokens } = useComponentTheme('ki-fab-menu', 'ki-fab');
   const [visible, setOpen] = useOverlayValue(requested, provided.open);
   const [selection, setSelection] = useState<KiFabMenuSelectDetail>();
-  const trigger = useRef<OverlayFocusTarget>(null);
   const actions = Children.toArray(children)
     .filter((node) => isValidElement(node) && node.type === KiFabMenuItem)
     .slice(0, FAB_MENU_MAX_ACTIONS);
   const available = actions.length >= FAB_MENU_MIN_ACTIONS;
   const open = visible && available;
+  const trigger = useMeasuredFrame(available);
+  const stackGap = tokens['ki-fab-menu-gap'];
+  const bottomClearance =
+    position === 'fixed'
+      ? tokens['ki-fab-offset'] +
+        (bottomInset ?? tokens['ki-layout-spacing-zero']) +
+        Math.max(tokens['ki-fab-size'], tokens['ki-fab-coarse-min-size']) +
+        stackGap
+      : undefined;
   const wasOpen = useRef(open);
 
   useLayoutEffect(() => {
@@ -62,7 +70,8 @@ export function KiFabMenu(props: KiFabMenuProps) {
       {available && (
         <FabPosition position={position} bottomInset={bottomInset}>
           <FabControl
-            controlRef={trigger}
+            controlRef={trigger.ref}
+            onLayout={trigger.measure}
             label={open ? closeLabel : label}
             iconName={open ? 'x' : iconName}
             size="md"
@@ -77,6 +86,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
             })}
             expanded={open}
             onActivate={() => {
+              if (!open) trigger.measure();
               setOpen(!open);
             }}
           />
@@ -89,15 +99,14 @@ export function KiFabMenu(props: KiFabMenuProps) {
         label={label}
         closeLabel={closeLabel}
         ink={tokens['ki-text-high-em']}
-        openerRef={trigger}
+        openerRef={trigger.ref}
+        stackAnchor={{ frame: trigger.frame, gap: stackGap, bottomClearance }}
         scrim={scrim}
         scrimColor={tokens['ki-fab-menu-scrim-bg']}
         lightDismiss={scrim}
         onClosed={onKiClose}
         surface={{
           alignSelf: 'flex-end',
-          marginEnd: tokens['ki-fab-offset'],
-          marginBottom: tokens['ki-fab-offset'],
           padding: tokens['ki-layout-spacing-md'],
           maxWidth: tokens['ki-anchored-surface-max-width'],
           backgroundColor: tokens['ki-surface-s0'],
