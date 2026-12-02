@@ -1,4 +1,4 @@
-import userGlyph from '#kimen-glyph/user';
+import '#kimen-glyph/user';
 
 import { avatarPresentation } from '#kimen-shared/ki-avatar-presentation';
 import { isValidElement, useState } from 'react';
@@ -63,7 +63,7 @@ function AvatarContent({
     </Text>
   ) : (
     <DecorativeGlyph
-      name={userGlyph}
+      name="user"
       size={tokens[`ki-avatar-${size}-icon-size`]}
       ink={ink}
       strokeWidth={tokens['ki-glyph-stroke-width']}

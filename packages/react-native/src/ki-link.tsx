@@ -1,4 +1,4 @@
-import externalLinkGlyph from '#kimen-glyph/external-link';
+import '#kimen-glyph/external-link';
 
 import { useState } from 'react';
 import type { ReactElement } from 'react';
@@ -101,7 +101,7 @@ export function KiLink(props: KiLinkProps): ReactElement {
       </GlyphPresentationContext.Provider>
       {external && (
         <DecorativeGlyph
-          name={externalLinkGlyph}
+          name="external-link"
           size={iconSize}
           ink={ink}
           strokeWidth={tokens['ki-glyph-stroke-width']}

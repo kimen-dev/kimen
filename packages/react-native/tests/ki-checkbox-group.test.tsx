@@ -1,0 +1,90 @@
+// @native:ki-checkbox-group
+// @spec:077-ki-checkbox-group
+
+import { expect, it, jest } from '@jest/globals';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { I18nManager } from 'react-native';
+
+import { KiCheckbox } from '@kimen/react-native/ki-checkbox';
+import { KiCheckboxGroup } from '@kimen/react-native/ki-checkbox-group';
+import type { KiCheckboxGroupProps } from '@kimen/react-native/ki-checkbox-group';
+import { tokens as group } from '@kimen/react-native/theme/onmars/ki-checkbox-group';
+import { tokens as checkbox } from '@kimen/react-native/theme/onmars/ki-checkbox';
+import { fields, renderFields } from './fields-support.js';
+import { hosts, state, styles } from './support.js';
+
+const groups = [group, checkbox];
+const regions = (props: Partial<KiCheckboxGroupProps> = {}) => (
+  <KiCheckboxGroup label="Regions" helpText="Choose your regions" {...props}>
+    <KiCheckbox value="eu" checked>
+      Europe
+    </KiCheckbox>
+    <KiCheckbox value="am">Americas</KiCheckbox>
+  </KiCheckboxGroup>
+);
+const europe = () => screen.getByRole('checkbox', { name: 'Europe' });
+const americas = () => screen.getByRole('checkbox', { name: 'Americas' });
+
+it('S1 S3 S4 keeps prechecked children when value is omitted and reports ordered changes', async () => {
+  const change = jest.fn();
+  await renderFields(regions({ onKiChange: change }), groups);
+  expect(screen.getByRole('group', { name: 'Regions' })).toHaveProp(
+    'accessibilityHint',
+    'Choose your regions',
+  );
+  expect(state(europe()).checked).toBe(true);
+  expect(state(americas()).checked).toBe(false);
+  await fireEvent(americas(), 'accessibilityTap');
+  expect(state(americas()).checked).toBe(true);
+  expect(state(europe()).checked).toBe(true);
+  expect(change).toHaveBeenCalledTimes(1);
+  expect(change).toHaveBeenCalledWith({ value: ['eu', 'am'] });
+});
+
+it('S11 an explicit empty array clears a checked child and later host writes are silent', async () => {
+  const change = jest.fn();
+  const view = await renderFields(regions({ value: [], onKiChange: change }), groups);
+  expect(state(europe()).checked).toBe(false);
+  expect(state(americas()).checked).toBe(false);
+  await view.rerender(fields(regions({ value: ['am'], onKiChange: change }), groups));
+  expect(state(europe()).checked).toBe(false);
+  expect(state(americas()).checked).toBe(true);
+  expect(change).not.toHaveBeenCalled();
+  await fireEvent.press(europe());
+  expect(change).toHaveBeenCalledWith({ value: ['eu', 'am'] });
+  expect(state(europe()).checked).toBe(false);
+});
+
+it('S2 S9 S10 S13 exposes option order and skips disabled options without losing selection', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  const view = await renderFields(
+    regions({ orientation: 'horizontal', labelHidden: true }),
+    groups,
+    {
+      tokens: { 'ki-checkbox-group-gap': 13 },
+    },
+  );
+  const options = screen.getAllByRole('checkbox');
+  expect(options).toEqual([europe(), americas()]);
+  expect(options.every((option) => option.props.focusable)).toBe(true);
+  expect(
+    hosts('View').some((node) => {
+      const style = styles(node);
+      return style.flexDirection === 'row' && style.direction === 'rtl' && style.gap === 13;
+    }),
+  ).toBe(true);
+  expect(screen.getByRole('group', { name: 'Regions' })).toBeOnTheScreen();
+  expect(screen.queryByText('Regions')).toBeNull();
+  await view.rerender(fields(regions({ disabled: true }), groups));
+  expect(europe()).toHaveProp('focusable', false);
+  expect(americas()).toHaveProp('focusable', false);
+  expect(state(europe()).checked).toBe(true);
+});
+
+it('S7 exposes the authored range error after a user exceeds the maximum', async () => {
+  await renderFields(regions({ max: 1, errorText: 'Choose at most one region.' }), groups);
+  expect(screen.queryByText('Choose at most one region.')).toBeNull();
+  await fireEvent.press(americas());
+  expect(screen.getByText('Choose at most one region.')).toBeOnTheScreen();
+  expect(screen.getByRole('group')).toHaveProp('accessibilityHint', 'Choose at most one region.');
+});
