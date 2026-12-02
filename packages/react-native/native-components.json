@@ -3612,5 +3612,124 @@
     "trackOmissions": {
       "checked": "Keep local selection unless the host supplies a new checked value."
     }
+  },
+  "ki-notification": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["css:--ki-typography-family-body"],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "283-react-native-overlay-composites",
+        "heading": "ki-notification",
+        "spec": "198-ki-notification-center"
+      }
+    ]
+  },
+  "ki-notification-center": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:feed",
+          "part:filters",
+          "part:header",
+          "part:item",
+          "part:panel",
+          "part:row-action",
+          "part:trigger"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-button-border-width",
+          "css:--ki-button-quaternary-neutral-active-bg",
+          "css:--ki-button-quaternary-neutral-disabled-fg",
+          "css:--ki-button-quaternary-neutral-hover-bg",
+          "css:--ki-button-quaternary-neutral-rest-bg",
+          "css:--ki-button-quaternary-neutral-rest-fg",
+          "css:--ki-button-secondary-neutral-hover-bg",
+          "css:--ki-button-secondary-neutral-rest-bg",
+          "css:--ki-button-secondary-neutral-rest-border",
+          "css:--ki-button-secondary-neutral-rest-fg",
+          "css:--ki-button-xs-font-size",
+          "css:--ki-button-xs-gap",
+          "css:--ki-button-xs-height",
+          "css:--ki-button-xs-padding-inline",
+          "css:--ki-button-xs-radius",
+          "css:--ki-corner-activity-mark",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-layout-spacing-3xl",
+          "css:--ki-layout-spacing-md",
+          "css:--ki-layout-spacing-xl",
+          "css:--ki-layout-spacing-xs",
+          "css:--ki-list-item-hover-bg",
+          "css:--ki-list-item-interactive-radius",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-motion-scale-pressed",
+          "css:--ki-notification-center-panel-bg",
+          "css:--ki-notification-center-panel-fg",
+          "css:--ki-notification-center-panel-width",
+          "css:--ki-notification-center-unread-mark",
+          "css:--ki-popover-border",
+          "css:--ki-popover-border-width",
+          "css:--ki-popover-gap",
+          "css:--ki-popover-radius",
+          "css:--ki-popover-shadow",
+          "css:--ki-surface-s3",
+          "css:--ki-text-high-em",
+          "css:--ki-text-med-em",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-para",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-caption-1",
+          "css:--ki-typography-size-title-1",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "283-react-native-overlay-composites",
+        "heading": "ki-notification-center",
+        "spec": "198-ki-notification-center"
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "Collect and group native notifications in a modal feed.",
+        "reason": "Describe native presentation and platform interaction."
+      }
+    },
+    "nativeTypes": {
+      "prop:for": {
+        "source": "string | undefined",
+        "type": "ReactNode",
+        "reason": "React Native uses a native pressable invoker in place of a DOM id."
+      }
+    },
+    "hostMembers": {
+      "closeLabel": "Localize the action that closes the notification feed."
+    },
+    "trackOmissions": {
+      "open": "Distinguish a host reset from an invoker session.",
+      "filter": "Distinguish an explicit filter change from the default filter."
+    },
+    "memberGuidance": {
+      "prop:for": {
+        "text": "Pass a native Pressable as the invoker. Omit it for the built-in bell.",
+        "reason": "React Native uses a native pressable invoker in place of a DOM id."
+      }
+    }
   }
 }

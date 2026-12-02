@@ -111,6 +111,14 @@
       "types": "./dist/types/react-native/src/ki-menu-item.d.ts",
       "import": "./dist/ki-menu-item.js"
     },
+    "./ki-notification": {
+      "types": "./dist/types/react-native/src/ki-notification.d.ts",
+      "import": "./dist/ki-notification.js"
+    },
+    "./ki-notification-center": {
+      "types": "./dist/types/react-native/src/ki-notification-center.d.ts",
+      "import": "./dist/ki-notification-center.js"
+    },
     "./ki-number-input": {
       "types": "./dist/types/react-native/src/ki-number-input.d.ts",
       "import": "./dist/ki-number-input.js"
@@ -323,6 +331,14 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-menu-item.d.ts",
       "import": "./dist/theme/onmars/ki-menu-item.js"
     },
+    "./theme/onmars/ki-notification": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-notification.d.ts",
+      "import": "./dist/theme/onmars/ki-notification.js"
+    },
+    "./theme/onmars/ki-notification-center": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-notification-center.d.ts",
+      "import": "./dist/theme/onmars/ki-notification-center.js"
+    },
     "./theme/material3": {
       "types": "./dist/types/react-native/src/generated/tokens/material3.d.ts",
       "import": "./dist/theme/material3.js"
@@ -474,6 +490,14 @@
     "./theme/material3/ki-menu-item": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-menu-item.d.ts",
       "import": "./dist/theme/material3/ki-menu-item.js"
+    },
+    "./theme/material3/ki-notification": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-notification.d.ts",
+      "import": "./dist/theme/material3/ki-notification.js"
+    },
+    "./theme/material3/ki-notification-center": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-notification-center.d.ts",
+      "import": "./dist/theme/material3/ki-notification-center.js"
     }
   },
   "sideEffects": [

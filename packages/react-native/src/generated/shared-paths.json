@@ -217,6 +217,12 @@
       "@kimen/react-native/theme/onmars/ki-menu-item": [
         "./tokens/onmars/ki-menu-item.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-notification": [
+        "./tokens/onmars/ki-notification.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-notification-center": [
+        "./tokens/onmars/ki-notification-center.ts"
+      ],
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
       ],
@@ -330,6 +336,12 @@
       ],
       "@kimen/react-native/theme/material3/ki-menu-item": [
         "./tokens/material3/ki-menu-item.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-notification": [
+        "./tokens/material3/ki-notification.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-notification-center": [
+        "./tokens/material3/ki-notification-center.ts"
       ]
     }
   }
