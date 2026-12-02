@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { RUNTIME_CHUNK } from './component-chunk-names.mjs';
+import { checkRegistrationClosure, registrationGraph } from './registration-closure.mjs';
 
 const templatePath = new URL('loader-template.js.txt', import.meta.url);
 const registrationTemplatePath = new URL('registration-template.js.txt', import.meta.url);
@@ -93,27 +94,17 @@ export async function writeLoader({
   ]);
 }
 
-async function writeDependencyRegistration({ packageRoot, workspaceRoot, components }) {
-  const { readComponentTokenUsage } = await import(
-    pathToFileURL(resolve(workspaceRoot, 'scripts/lib/component-token-usage.mjs')).href
-  );
-  const [template, docs, usage] = await Promise.all([
+async function writeDependencyRegistration({ packageRoot, components }) {
+  const [template, docs] = await Promise.all([
     readFile(registrationTemplatePath, 'utf8'),
     readFile(join(packageRoot, 'generated/docs.json'), 'utf8').then(JSON.parse),
-    readComponentTokenUsage({
-      componentsRoot: join(packageRoot, 'src/components'),
-      includeTokenDependencies: false,
-    }),
   ]);
-  const compilerDependencies = new Map(
-    docs.components.map(({ tag, dependencies }) => [tag, dependencies]),
-  );
-  const tags = new Set(components.map(({ tag }) => tag));
+  const graph = registrationGraph(docs.components);
+  checkRegistrationClosure(join(packageRoot, 'src/components'), graph);
   const groups = new Map();
   for (const { tag } of components) {
-    const dependencies = [...new Set([...compilerDependencies.get(tag), ...usage.get(tag).renders])]
-      .filter((dependency) => tags.has(dependency) && dependency !== tag)
-      .sort()
+    const dependencies = graph
+      .get(tag)
       .map((dependency) => dependency.slice(3))
       .join(' ');
     const group = groups.get(dependencies) ?? [];
@@ -149,7 +140,7 @@ async function main() {
   );
   const components = await discoverComponents({ workspaceRoot });
   await writeLoader({ packageRoot, components, values: FROZEN_LEGACY_ROOT.values });
-  await writeDependencyRegistration({ packageRoot, workspaceRoot, components });
+  await writeDependencyRegistration({ packageRoot, components });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

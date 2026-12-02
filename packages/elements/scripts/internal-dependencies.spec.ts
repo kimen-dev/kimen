@@ -1,7 +1,10 @@
-import { statSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { defineWithDependencies } from '../loader/with-dependencies.js';
+import { checkRegistrationClosure } from './registration-closure.mjs';
 
 function stubRegistry() {
   const definitions = new Map<string, CustomElementConstructor>();
@@ -43,8 +46,83 @@ it('rejects unknown tags before defining any component', async () => {
   expect(registry.size).toBe(0);
 });
 
-it('defines conditional children loaded through optional component imports', async () => {
+const supplementalEdges: Readonly<Record<string, readonly string[]>> = {
+  'ki-chip-group': ['ki-tooltip'],
+  'ki-data-table': [
+    'ki-avatar',
+    'ki-badge',
+    'ki-format-date',
+    'ki-format-number',
+    'ki-menu',
+    'ki-menu-item',
+  ],
+  'ki-dialog': ['ki-button'],
+  'ki-filter-bar': [
+    'ki-button',
+    'ki-chip',
+    'ki-chip-group',
+    'ki-menu',
+    'ki-menu-item',
+    'ki-option',
+    'ki-segment',
+    'ki-segmented-control',
+    'ki-select',
+  ],
+  'ki-markdown': ['ki-code-block', 'ki-divider', 'ki-link', 'ki-note'],
+  'ki-segment': ['ki-tooltip'],
+  'ki-sidebar-item': ['ki-tooltip'],
+  'ki-table': ['ki-checkbox'],
+  'ki-toaster': ['ki-button', 'ki-toast'],
+};
+
+const docs = JSON.parse(
+  readFileSync(new URL('../generated/docs.json', import.meta.url), 'utf8'),
+) as { components: { tag: string; dependencies: string[] }[] };
+const compilerEdges = new Map(docs.components.map(({ tag, dependencies }) => [tag, dependencies]));
+
+function closure(root: string): string[] {
+  const pending = new Set([root]);
+  for (const tag of pending) {
+    for (const child of [...(compilerEdges.get(tag) ?? []), ...(supplementalEdges[tag] ?? [])]) {
+      pending.add(child);
+    }
+  }
+  return [...pending].sort();
+}
+
+const registrationCases = docs.components.map(({ tag }) => [tag, closure(tag)] as const);
+
+it.each(registrationCases)('defines the exact closure for %s', async (tag, expected) => {
   const registry = stubRegistry();
-  await defineWithDependencies(['ki-data-table']);
-  expect(registry.has('ki-format-number')).toBe(true);
+  await defineWithDependencies([tag]);
+  expect([...registry.keys()].sort()).toEqual(expected);
+});
+
+it('gates executable render sites without reading comment or documentation examples as edges', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'kimen-closure-'));
+  const root = join(directory, 'ki-owner');
+  mkdirSync(root);
+  try {
+    writeFileSync(
+      join(root, 'ki-owner.tsx'),
+      [
+        '// <ki-comment />',
+        "/** Example: h('ki-jsdoc'); */",
+        "const guide = '<ki-documentation />';",
+        "const Child = ['ki', 'child'].join('-');",
+        'export const render = () => <Child />;',
+      ].join('\n'),
+    );
+    const incomplete = new Map<string, string[]>([
+      ['ki-owner', []],
+      ['ki-child', []],
+    ]);
+    expect(() => checkRegistrationClosure(directory, incomplete)).toThrow(
+      'renders ki-child outside the closure of ki-owner',
+    );
+    const complete = new Map(incomplete).set('ki-owner', ['ki-child']);
+    expect(() => checkRegistrationClosure(directory, complete)).not.toThrow();
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
