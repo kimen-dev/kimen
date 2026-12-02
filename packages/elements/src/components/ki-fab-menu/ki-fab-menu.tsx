@@ -91,6 +91,7 @@ export class KiFabMenu {
   private resize?: ResizeObserver;
   private loaded = false;
   private expanded = false;
+  private openEventPending = false;
   private pendingFocus:
     | {
         intent: 'first' | 'last' | 'next' | 'previous';
@@ -128,15 +129,23 @@ export class KiFabMenu {
 
   componentDidRender(): void {
     const expanded = this.open && this.hasActions;
-    const changed = expanded !== this.expanded;
+    if (expanded === this.expanded) return;
     this.expanded = expanded;
-    if (changed) {
-      if (expanded) {
-        this.watchPosition();
-        if (this.pendingFocus) this.applyItemFocus();
-      } else this.unwatchPosition();
+    if (expanded) {
+      this.watchPosition();
+      this.openEventPending = this.loaded;
+      if (this.pendingFocus) this.applyItemFocus();
+      else this.emitOpened();
+    } else {
+      this.unwatchPosition();
+      if (this.loaded) this.closed.emit();
     }
-    if (changed && this.loaded) (expanded ? this.opened : this.closed).emit();
+  }
+
+  private emitOpened(): void {
+    if (!this.openEventPending) return;
+    this.openEventPending = false;
+    this.opened.emit();
   }
 
   @Watch('open')
@@ -145,6 +154,7 @@ export class KiFabMenu {
       if (!this.hasActions) this.open = false;
       else if (this.loaded) this.pendingFocus ??= { intent: 'first', current: -1, onPanel: false };
     } else {
+      this.openEventPending = false;
       this.pendingFocus = undefined;
       this.cancelItemFocus();
       if (this.panel?.matches(':focus-within')) this.trigger?.focus({ preventScroll: true });
@@ -211,38 +221,43 @@ export class KiFabMenu {
   }
 
   private scheduleItemFocus(): void {
-    if (
-      this.pendingFocus?.onPanel &&
-      this.panel?.matches(':focus') &&
-      this.focusFrame === undefined
-    ) {
+    if (this.pendingFocus && this.focusFrame === undefined) {
       this.focusFrame = requestAnimationFrame(this.applyItemFocus);
     }
   }
 
   private readonly applyItemFocus = (): void => {
     this.focusFrame = undefined;
-    const { panel, trigger, pendingFocus } = this;
-    if (!this.open || !this.host.isConnected || !pendingFocus || !panel || !trigger) return;
+    const { panel, pendingFocus } = this;
+    if (!this.open || !this.host.isConnected || !pendingFocus || !panel) return;
     if (pendingFocus.onPanel && !panel.matches(':focus')) {
       this.pendingFocus = undefined;
       return;
     }
+    if (!panel.checkVisibility({ visibilityProperty: true })) {
+      this.scheduleItemFocus();
+      return;
+    }
+
     const items = this.items();
     const item =
       items[menuNavigationIndex(pendingFocus.intent, pendingFocus.current, items.length)];
     const control =
       item &&
       (anchorChild(item) ?? item.shadowRoot?.querySelector<HTMLElement>('[part="control"]'));
-    if (control?.getClientRects().length) {
-      this.pendingFocus = undefined;
-      control.focus();
-      return;
+    const target = control?.checkVisibility({ visibilityProperty: true }) ? control : panel;
+    if (!pendingFocus.onPanel || target !== panel) {
+      pendingFocus.onPanel ||= target === panel;
+      target.focus();
+      if (this.pendingFocus !== pendingFocus) return;
+      if (!target.matches(':focus')) {
+        pendingFocus.onPanel = panel.matches(':focus');
+        this.scheduleItemFocus();
+        return;
+      }
+      if (target !== panel) this.pendingFocus = undefined;
     }
-    if (!pendingFocus.onPanel) {
-      pendingFocus.onPanel = true;
-      panel.focus();
-    }
+    this.emitOpened();
     this.scheduleItemFocus();
   };
 

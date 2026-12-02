@@ -119,9 +119,8 @@ it('S1 S33: entry focus precedes ki-open and a listener can move it elsewhere', 
   host.addEventListener('ki-open', opened);
 
   await create.click();
-  await expect.element(message).toBeVisible();
-  expect(opened).toHaveBeenCalledOnce();
-  await new Promise<number>((resolve) => requestAnimationFrame(resolve));
+  await expect.poll(() => opened.mock.calls.length).toBe(1);
+  await expectClosedMenu(host, 0);
   expect(document.activeElement).toBe(outside);
 });
 
@@ -508,4 +507,39 @@ it('S31: opening a loaded FAB menu from application code focuses its first actio
   (create.element() as HTMLElement).focus();
   (host as HTMLKiFabMenuElement).open = true;
   await expect.poll(() => message.query()?.matches(':focus')).toBe(true);
+});
+
+it('S31: an application open delivers entry focus when the menu is revealed', async () => {
+  const host = mount() as HTMLKiFabMenuElement;
+  await expectClosedMenu(host, 0);
+  const container = document.createElement('div');
+  host.before(container);
+  container.append(host);
+  const panel = part(host, 'menu');
+  const action = control(0);
+  const outside = fixture.querySelector('button');
+  const visited = vi.fn();
+  const opened = vi.fn(() => {
+    expect(action.matches(':focus')).toBe(true);
+  });
+  action.addEventListener('focus', visited);
+  host.addEventListener('ki-open', opened);
+  outside?.focus();
+  container.hidden = true;
+  host.open = true;
+
+  // Reveal the container a frame after the menu has rendered its open state.
+  await expect.element(panel).not.toHaveAttribute('hidden');
+  expect(document.activeElement).toBe(outside);
+  expect(visited).not.toHaveBeenCalled();
+  expect(opened).not.toHaveBeenCalled();
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => {
+      container.hidden = false;
+      resolve();
+    });
+  });
+  await expect.poll(() => action.matches(':focus')).toBe(true);
+  expect(visited).toHaveBeenCalledOnce();
+  expect(opened).toHaveBeenCalledOnce();
 });
