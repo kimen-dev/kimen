@@ -128,18 +128,17 @@ export class KiTour {
     },
   };
 
-  private focusOnStep = true;
+  private initiallyOpen: boolean | undefined;
+  private focusOnStep = false;
 
   connectedCallback(): void {
-    if (this.panel) {
-      this.focusOnStep = false;
-      this.syncOpen();
-    }
+    this.initiallyOpen ??= this.open;
+    if (this.panel) this.syncSurfaces();
   }
 
   componentWillLoad(): void {
-    this.focusOnStep = !this.host.hasAttribute('open');
-    this.syncOpen();
+    this.focusOnStep = this.open && this.initiallyOpen === false;
+    this.syncSurfaces();
   }
 
   componentDidRender(): void {
@@ -167,13 +166,25 @@ export class KiTour {
       return;
     }
     const changed = step.index !== this.active?.index || step.anchor !== this.active.anchor;
-    this.active = step;
-    if (!changed) return;
+    if (!changed) {
+      this.consumeFocus(panel);
+      return;
+    }
+    const focusWithin = panel.matches(':focus-within');
     step.anchor.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
     setOverlayOpen(this.spotlight, true);
     if (this.overlay.show(panel, step.anchor, this.overlayOptions)) {
-      if (this.focusOnStep) panel.focus({ preventScroll: true });
+      this.active = step;
+      this.focusOnStep ||= focusWithin;
+      this.consumeFocus(panel);
       this.watchClipping(step.anchor);
+    }
+  }
+
+  private consumeFocus(panel: HTMLElement): void {
+    if (this.focusOnStep && panel.matches(':popover-open')) {
+      this.focusOnStep = false;
+      panel.focus({ preventScroll: true });
     }
   }
 
@@ -222,12 +233,12 @@ export class KiTour {
   }
 
   @Watch('open')
-  protected openChanged(open: boolean): void {
-    if (open) this.focusOnStep = true;
-    this.syncOpen();
+  protected syncOpen(): void {
+    this.focusOnStep = this.open;
+    this.syncSurfaces();
   }
 
-  private syncOpen(): void {
+  private syncSurfaces(): void {
     this.observer?.disconnect();
     if (!this.open) {
       this.stopTracking();
@@ -313,7 +324,7 @@ export class KiTour {
 
   private closeSurfaces(): void {
     const target = this.active?.anchor;
-    const restoreFocus = this.focusOnStep || this.panel?.matches(':focus-within');
+    const restoreFocus = this.panel?.matches(':focus-within');
     this.hideSurfaces();
     if (restoreFocus) {
       if (target instanceof HTMLElement && target.isConnected) focusThroughShadow(target);

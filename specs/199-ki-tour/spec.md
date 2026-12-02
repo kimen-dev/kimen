@@ -73,6 +73,12 @@ Feature: ki-tour walks through features in place
     When the tour renders already open
     Then the first tour step is visible
     And focus stays on the page search field
+
+  # S12
+  Scenario: Moving an opening tour preserves its requested entry focus
+    Given a closed tour has loaded and its target is available
+    When the application moves the tour immediately after requesting it open
+    Then the first tour step receives focus
 ```
 
 ## Scenario Family Coverage
@@ -81,7 +87,7 @@ Feature: ki-tour walks through features in place
 |---|---|---|
 | Core behavior | S1, S5, S6, S7, S8, S9 |  |
 | Keyboard path | S2, S10 |  |
-| Assistive-tech outcome | S3, S11 |  |
+| Assistive-tech outcome | S3, S11, S12 |  |
 | Form participation |  | No submitted form value. |
 | Theming | S4 |  |
 

@@ -66,3 +66,9 @@ Feature: ki-tour walks through features in place
     When the tour renders already open
     Then the first tour step is visible
     And focus stays on the page search field
+
+  # S12
+  Scenario: Moving an opening tour preserves its requested entry focus
+    Given a closed tour has loaded and its target is available
+    When the application moves the tour immediately after requesting it open
+    Then the first tour step receives focus

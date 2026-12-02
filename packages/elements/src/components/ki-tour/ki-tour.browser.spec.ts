@@ -279,3 +279,33 @@ it('S11: a tour opened by markup preserves page focus', async () => {
   await expect.element(page.getByRole('dialog', { name: 'Create a run' })).toBeVisible();
   expect(document.activeElement).toBe(search);
 });
+
+it('S12: a tour opened by application code keeps its focus request through a DOM move', async () => {
+  const tour = mount();
+  const destination = document.createElement('div');
+  fixture.append(destination);
+  await expect.poll(() => Boolean(tour.shadowRoot?.querySelector('[part="panel"]'))).toBe(true);
+  const trigger = page.getByRole('button', { name: 'Create', exact: true });
+  (trigger.element() as HTMLElement).focus();
+
+  tour.open = true;
+  destination.append(tour);
+
+  await expectFocused(page.getByRole('dialog', { name: 'Create a run' }));
+  await userEvent.keyboard('{Escape}');
+  await expectFocused(trigger);
+});
+
+it('S11: a tour set to open before its first connection preserves page focus', async () => {
+  fixture.innerHTML =
+    '<input aria-label="Page search"><button type="button" id="create">Create</button>';
+  const search = fixture.querySelector('input');
+  search?.focus();
+  const tour = document.createElement('ki-tour');
+  tour.steps = [{ target: 'create', heading: 'Create a run', body: 'Start a new run.' }];
+  tour.open = true;
+  fixture.append(tour);
+
+  await expect.element(page.getByRole('dialog', { name: 'Create a run' })).toBeVisible();
+  expect(document.activeElement).toBe(search);
+});
