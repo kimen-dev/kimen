@@ -83,6 +83,24 @@
       },
       "target": "./dist/ki-details.js"
     },
+    "./ki-grid": {
+      "declaration": "./dist/types/react-native/src/ki-grid.d.ts",
+      "symbols": {
+        "KiGrid": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function KiGrid(props: KiGridProps): ReactElement;"
+        },
+        "KiGridProps": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface KiGridProps {\n    columns?: number | undefined;\n    gap?: \"10xl\" | \"11xl\" | \"12xl\" | \"13xl\" | \"14xl\" | \"15xl\" | \"16xl\" | \"17xl\" | \"18xl\" | \"19xl\" | \"20xl\" | \"21xl\" | \"22xl\" | \"23xl\" | \"24xl\" | \"25xl\" | \"26xl\" | \"2xl\" | \"3xl\" | \"4xl\" | \"5xl\" | \"6xl\" | \"7xl\" | \"8xl\" | \"9xl\" | \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\" | \"xxs\" | \"zero\";\n    minColumn?: string;\n    children?: ReactNode;\n}"
+        }
+      },
+      "target": "./dist/ki-grid.js"
+    },
     "./ki-icon": {
       "declaration": "./dist/types/react-native/src/ki-icon.d.ts",
       "symbols": {
@@ -282,7 +300,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "export type NativeComponentTag = \"ki-accordion\" | \"ki-button\" | \"ki-button-group\" | \"ki-details\" | \"ki-icon\" | \"ki-icon-button\" | \"ki-spinner\" | \"ki-stack\" | \"ki-step\" | \"ki-stepper\" | \"ki-tab\" | \"ki-tab-panel\" | \"ki-tabs\";"
+          "signature": "export type NativeComponentTag = \"ki-accordion\" | \"ki-button\" | \"ki-button-group\" | \"ki-details\" | \"ki-grid\" | \"ki-icon\" | \"ki-icon-button\" | \"ki-spinner\" | \"ki-stack\" | \"ki-step\" | \"ki-stepper\" | \"ki-tab\" | \"ki-tab-panel\" | \"ki-tabs\";"
         },
         "NativeComponentTokens": {
           "kinds": [
@@ -436,6 +454,18 @@
         }
       },
       "target": "./dist/theme/material3/ki-details.js"
+    },
+    "./theme/material3/ki-grid": {
+      "declaration": "./dist/types/react-native/src/generated/tokens/material3/ki-grid.d.ts",
+      "symbols": {
+        "tokens": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const tokens: NativeTokenGroup;"
+        }
+      },
+      "target": "./dist/theme/material3/ki-grid.js"
     },
     "./theme/material3/ki-icon": {
       "declaration": "./dist/types/react-native/src/generated/tokens/material3/ki-icon.d.ts",
@@ -604,6 +634,18 @@
         }
       },
       "target": "./dist/theme/onmars/ki-details.js"
+    },
+    "./theme/onmars/ki-grid": {
+      "declaration": "./dist/types/react-native/src/generated/tokens/onmars/ki-grid.d.ts",
+      "symbols": {
+        "tokens": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const tokens: NativeTokenGroup;"
+        }
+      },
+      "target": "./dist/theme/onmars/ki-grid.js"
     },
     "./theme/onmars/ki-icon": {
       "declaration": "./dist/types/react-native/src/generated/tokens/onmars/ki-icon.d.ts",

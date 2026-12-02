@@ -7,6 +7,9 @@
       "#kimen-shared/disclosure-state": [
         "../../../elements/src/components/ki-details/disclosure-state.ts"
       ],
+      "#kimen-shared/grid-columns": [
+        "../../../elements/src/components/ki-grid/ki-grid.columns.ts"
+      ],
       "#kimen-shared/icon-registry": [
         "../../../elements/src/utils/icon-registry.d.mts"
       ],
@@ -45,6 +48,9 @@
       ],
       "@kimen/react-native/theme/onmars/ki-details": [
         "./tokens/onmars/ki-details.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-grid": [
+        "./tokens/onmars/ki-grid.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-icon": [
         "./tokens/onmars/ki-icon.ts"
@@ -87,6 +93,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-details": [
         "./tokens/material3/ki-details.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-grid": [
+        "./tokens/material3/ki-grid.ts"
       ],
       "@kimen/react-native/theme/material3/ki-icon": [
         "./tokens/material3/ki-icon.ts"

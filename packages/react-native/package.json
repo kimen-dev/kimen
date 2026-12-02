@@ -31,6 +31,10 @@
       "types": "./dist/types/react-native/src/ki-details.d.ts",
       "import": "./dist/ki-details.js"
     },
+    "./ki-grid": {
+      "types": "./dist/types/react-native/src/ki-grid.d.ts",
+      "import": "./dist/ki-grid.js"
+    },
     "./ki-icon": {
       "types": "./dist/types/react-native/src/ki-icon.d.ts",
       "import": "./dist/ki-icon.js"
@@ -95,6 +99,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-details.d.ts",
       "import": "./dist/theme/onmars/ki-details.js"
     },
+    "./theme/onmars/ki-grid": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-grid.d.ts",
+      "import": "./dist/theme/onmars/ki-grid.js"
+    },
     "./theme/onmars/ki-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-icon.d.ts",
       "import": "./dist/theme/onmars/ki-icon.js"
@@ -150,6 +158,10 @@
     "./theme/material3/ki-details": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-details.d.ts",
       "import": "./dist/theme/material3/ki-details.js"
+    },
+    "./theme/material3/ki-grid": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-grid.d.ts",
+      "import": "./dist/theme/material3/ki-grid.js"
     },
     "./theme/material3/ki-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-icon.d.ts",

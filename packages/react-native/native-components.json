@@ -525,6 +525,49 @@
       }
     ]
   },
+  "ki-grid": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:grid"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-grid-gap",
+          "css:--ki-grid-min",
+          "css:--ki-layout-grid-fixed-breakpoint",
+          "css:--ki-layout-grid-min",
+          "css:--ki-layout-spacing-xl",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native views resolve tokens through the theme provider."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "The grid measures available width and wraps in reading order. Set data-span={2} on a direct child to span two measured tracks.",
+        "reason": "Describe the native view and host composition."
+      }
+    },
+    "memberGuidance": {
+      "prop:minColumn": {
+        "text": "Positive dp, px or rem length. One rem maps to 16 dp, as in the native token generator.",
+        "reason": "Describe the native equivalent of the web member."
+      },
+      "slot:(default)": {
+        "text": "Native children in reading order. A direct child with data-span={2} can span two tracks.",
+        "reason": "Describe the native equivalent of the web member."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "074-ki-stack-grid",
+        "matrix": "284-react-native-navigation",
+        "heading": "ki-grid"
+      }
+    ]
+  },
   "ki-icon": {
     "status": "landed",
     "exclusions": [
