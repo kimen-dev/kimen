@@ -1,0 +1,176 @@
+import '../../elements/icons/chevron-down.js';
+import '../../elements/icons/chevron-up.js';
+
+import { closeOpenDisclosures, reconcileOpenDisclosure } from '#kimen-shared/disclosure-state';
+import type { DisclosureState } from '#kimen-shared/disclosure-state';
+import { use, useLayoutEffect, useRef, useState } from 'react';
+import type { ReactElement } from 'react';
+import { Pressable, Text, View } from 'react-native';
+
+import { DisclosureGroup, namedDisclosures, registerNamedDisclosure } from './disclosure-group.js';
+import { resolveKiDetailsProps } from './generated/ki-details.js';
+import type { KiDetailsProps } from './generated/ki-details.js';
+import { GlyphPresentationContext } from './glyph-presentation.js';
+import { KiIcon } from './ki-icon.js';
+import { useComponentTheme, useThemeContext } from './theme-context.js';
+
+export type { KiDetailsProps, KiDetailsToggleDetail } from './generated/ki-details.js';
+
+export function KiDetails(props: KiDetailsProps): ReactElement {
+  const { children, disabled, name, onKiToggle, open, summary, summarySlot } =
+    resolveKiDetailsProps(props);
+  const { direction, tokens, boldText } = useComponentTheme('ki-details', 'ki-icon');
+  const { scope } = useThemeContext();
+  const group = use(DisclosureGroup);
+  const [expanded, setExpanded] = useState(open);
+  const [focused, setFocused] = useState(false);
+  const current = useRef(open);
+  const callback = useRef(onKiToggle);
+  const previousOpen = useRef(open);
+  const initialized = useRef(false);
+  const [member] = useState<DisclosureState>(() => ({
+    isOpen: () => current.current,
+    close(initializing) {
+      current.current = false;
+      setExpanded(false);
+      if (!initializing) callback.current?.({ open: false });
+    },
+  }));
+
+  const groupMembers = group?.members;
+  function* peers(): Iterable<DisclosureState> {
+    for (const peer of group?.exclusive ? (groupMembers ?? []) : []) {
+      if (peer !== member) yield peer;
+    }
+    for (const peer of namedDisclosures(scope, name) ?? []) {
+      if (peer !== member) yield peer;
+    }
+  }
+
+  useLayoutEffect(() => {
+    callback.current = onKiToggle;
+  }, [onKiToggle]);
+
+  useLayoutEffect(() => {
+    const unregister = registerNamedDisclosure(scope, name, member);
+    groupMembers?.add(member);
+    reconcileOpenDisclosure(member, peers(), !initialized.current);
+    return () => {
+      unregister?.();
+      groupMembers?.delete(member);
+    };
+    // KiAccordion owns reconciliation when exclusivity changes.
+  }, [groupMembers, member, name, scope]);
+
+  useLayoutEffect(() => {
+    initialized.current = true;
+    if (previousOpen.current === open) return;
+    previousOpen.current = open;
+    current.current = open;
+    setExpanded(open);
+    if (open) closeOpenDisclosures(peers());
+  });
+
+  function activate() {
+    if (disabled) return;
+    const next = !current.current;
+    current.current = next;
+    setExpanded(next);
+    if (next) closeOpenDisclosures(peers());
+    onKiToggle?.({ open: next });
+  }
+
+  const scale = tokens['ki-density-space-scale'];
+  const padding = tokens['ki-details-padding'] * scale;
+  const ink = disabled ? tokens['ki-details-disabled-fg'] : tokens['ki-details-fg'];
+  const fallbackSummary = summarySlot ?? summary;
+
+  return (
+    <View
+      style={{
+        direction,
+        backgroundColor: tokens['ki-details-bg'],
+        borderColor: tokens['ki-details-border'],
+        borderWidth: group === null ? tokens['ki-details-border-width'] : undefined,
+        borderRadius: group === null ? tokens['ki-details-radius'] : undefined,
+        overflow: 'hidden',
+      }}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ disabled, expanded }}
+        disabled={disabled}
+        focusable={!disabled}
+        onAccessibilityTap={activate}
+        onPress={activate}
+        onFocus={() => {
+          setFocused(true);
+        }}
+        onBlur={() => {
+          setFocused(false);
+        }}
+        style={({ pressed }) => ({
+          direction,
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          minHeight: tokens['ki-layout-touch-target'],
+          gap: padding,
+          paddingInline: padding,
+          paddingBlock: tokens['ki-details-summary-padding-block'] * scale,
+          backgroundColor: pressed && !disabled ? tokens['ki-state-layer-pressed'] : undefined,
+          outlineColor: focused && !disabled ? tokens['ki-focus-ring-color'] : undefined,
+          outlineWidth: focused && !disabled ? tokens['ki-focus-ring-width'] : undefined,
+          outlineOffset: -tokens['ki-focus-ring-width'],
+          outlineStyle: 'solid',
+        })}
+      >
+        <View style={{ flexShrink: 1 }}>
+          {typeof fallbackSummary === 'string' || typeof fallbackSummary === 'number' ? (
+            <Text
+              style={{
+                color: ink,
+                fontFamily: tokens['ki-typography-family-body'],
+                fontSize: tokens['ki-typography-size-body-1'],
+                lineHeight: tokens['ki-typography-line-height-body-1'],
+                fontWeight: boldText
+                  ? tokens['ki-typography-weight-body-bold']
+                  : tokens['ki-typography-weight-body-medium'],
+              }}
+            >
+              {fallbackSummary}
+            </Text>
+          ) : (
+            fallbackSummary
+          )}
+        </View>
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <GlyphPresentationContext.Provider
+            value={{ color: ink, size: tokens['ki-icon-size-md'] }}
+          >
+            <KiIcon name={expanded ? 'chevron-up' : 'chevron-down'} />
+          </GlyphPresentationContext.Provider>
+        </View>
+      </Pressable>
+      <View
+        accessibilityElementsHidden={!expanded}
+        importantForAccessibility={expanded ? 'auto' : 'no-hide-descendants'}
+        style={{
+          display: expanded ? 'flex' : 'none',
+          paddingInline: padding,
+          paddingBlockStart: tokens['ki-details-body-padding-block-start'] * scale,
+          paddingBlockEnd: padding,
+          backgroundColor: tokens['ki-details-body-bg'],
+        }}
+      >
+        <DisclosureGroup.Provider value={null}>
+          {typeof children === 'string' || typeof children === 'number' ? (
+            <Text style={{ color: tokens['ki-details-body-fg'] }}>{children}</Text>
+          ) : (
+            children
+          )}
+        </DisclosureGroup.Provider>
+      </View>
+    </View>
+  );
+}

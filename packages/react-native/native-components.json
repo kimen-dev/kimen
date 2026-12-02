@@ -1,4 +1,36 @@
 {
+  "ki-accordion": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:group"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-accordion-divider-width",
+          "css:--ki-details-border",
+          "css:--ki-details-border-width",
+          "css:--ki-details-radius",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native views resolve tokens through the theme provider."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Place KiDetails directly inside KiAccordion in reading order. An exclusive group keeps one disclosure open.",
+        "reason": "Describe the native view and host composition."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "085-ki-details",
+        "matrix": "284-react-native-navigation",
+        "heading": "ki-accordion"
+      }
+    ]
+  },
   "ki-button": {
     "status": "landed",
     "exclusions": [
@@ -400,6 +432,55 @@
         "reason": "Describe the native hit target."
       }
     }
+  },
+  "ki-details": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "css:--ki-density-space-scale",
+          "css:--ki-density-target-min",
+          "css:--ki-details-backdrop-filter",
+          "css:--ki-details-bg",
+          "css:--ki-details-bg-image",
+          "css:--ki-details-body-bg",
+          "css:--ki-details-body-fg",
+          "css:--ki-details-body-padding-block-start",
+          "css:--ki-details-border",
+          "css:--ki-details-border-width",
+          "css:--ki-details-disabled-fg",
+          "css:--ki-details-fg",
+          "css:--ki-details-motion-duration",
+          "css:--ki-details-motion-easing",
+          "css:--ki-details-padding",
+          "css:--ki-details-radius",
+          "css:--ki-details-summary-hover-bg",
+          "css:--ki-details-summary-hover-fg",
+          "css:--ki-details-summary-padding-block",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-width",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-1",
+          "css:--ki-typography-line-height-para",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-weight-body-medium"
+        ],
+        "reason": "Native views resolve tokens through the theme provider."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Native disclosure content stays mounted and is hidden when collapsed. Named disclosures share exclusivity within a theme provider.",
+        "reason": "Describe the native view and host composition."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "085-ki-details",
+        "matrix": "284-react-native-navigation",
+        "heading": "ki-details"
+      }
+    ]
   },
   "ki-icon": {
     "status": "landed",

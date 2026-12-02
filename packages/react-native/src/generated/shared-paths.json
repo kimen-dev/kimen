@@ -1,6 +1,9 @@
 {
   "compilerOptions": {
     "paths": {
+      "#kimen-shared/disclosure-state": [
+        "../../../elements/src/components/ki-details/disclosure-state.ts"
+      ],
       "#kimen-shared/icon-registry": [
         "../../../elements/src/utils/icon-registry.d.mts"
       ],
@@ -25,8 +28,14 @@
       "@kimen/react-native/theme/onmars": [
         "./tokens/onmars.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-accordion": [
+        "./tokens/onmars/ki-accordion.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-button": [
         "./tokens/onmars/ki-button.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-details": [
+        "./tokens/onmars/ki-details.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-icon": [
         "./tokens/onmars/ki-icon.ts"
@@ -55,8 +64,14 @@
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
       ],
+      "@kimen/react-native/theme/material3/ki-accordion": [
+        "./tokens/material3/ki-accordion.ts"
+      ],
       "@kimen/react-native/theme/material3/ki-button": [
         "./tokens/material3/ki-button.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-details": [
+        "./tokens/material3/ki-details.ts"
       ],
       "@kimen/react-native/theme/material3/ki-icon": [
         "./tokens/material3/ki-icon.ts"

@@ -3,6 +3,7 @@ import { bundleNativeEntry } from './size.mjs';
 
 it('keeps required glyph registrations in a production consumer bundle', () => {
   for (const [entry, glyphs] of [
+    ['./ki-details', ['chevron-down', 'chevron-up']],
     ['./ki-stepper', ['chevron-down', 'chevron-up', 'check', 'circle-alert']],
   ]) {
     const { outputFiles } = bundleNativeEntry(entry);

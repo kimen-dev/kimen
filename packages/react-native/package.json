@@ -15,9 +15,17 @@
     "NOTICE"
   ],
   "exports": {
+    "./ki-accordion": {
+      "types": "./dist/types/react-native/src/ki-accordion.d.ts",
+      "import": "./dist/ki-accordion.js"
+    },
     "./ki-button": {
       "types": "./dist/types/react-native/src/ki-button.d.ts",
       "import": "./dist/ki-button.js"
+    },
+    "./ki-details": {
+      "types": "./dist/types/react-native/src/ki-details.d.ts",
+      "import": "./dist/ki-details.js"
     },
     "./ki-icon": {
       "types": "./dist/types/react-native/src/ki-icon.d.ts",
@@ -63,9 +71,17 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars.d.ts",
       "import": "./dist/theme/onmars.js"
     },
+    "./theme/onmars/ki-accordion": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-accordion.d.ts",
+      "import": "./dist/theme/onmars/ki-accordion.js"
+    },
     "./theme/onmars/ki-button": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-button.d.ts",
       "import": "./dist/theme/onmars/ki-button.js"
+    },
+    "./theme/onmars/ki-details": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-details.d.ts",
+      "import": "./dist/theme/onmars/ki-details.js"
     },
     "./theme/onmars/ki-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-icon.d.ts",
@@ -103,9 +119,17 @@
       "types": "./dist/types/react-native/src/generated/tokens/material3.d.ts",
       "import": "./dist/theme/material3.js"
     },
+    "./theme/material3/ki-accordion": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-accordion.d.ts",
+      "import": "./dist/theme/material3/ki-accordion.js"
+    },
     "./theme/material3/ki-button": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-button.d.ts",
       "import": "./dist/theme/material3/ki-button.js"
+    },
+    "./theme/material3/ki-details": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-details.d.ts",
+      "import": "./dist/theme/material3/ki-details.js"
     },
     "./theme/material3/ki-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-icon.d.ts",
