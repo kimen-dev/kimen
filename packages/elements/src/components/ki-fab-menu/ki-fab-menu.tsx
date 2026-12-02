@@ -91,7 +91,14 @@ export class KiFabMenu {
   private resize?: ResizeObserver;
   private loaded = false;
   private expanded = false;
-  private openingEdge: 'first' | 'last' | undefined;
+  private pendingFocus:
+    | {
+        intent: 'first' | 'last' | 'next' | 'previous';
+        current: number;
+        onPanel: boolean;
+      }
+    | undefined;
+  private focusFrame: number | undefined;
 
   connectedCallback(): void {
     this.syncItems();
@@ -102,10 +109,15 @@ export class KiFabMenu {
       attributes: true,
       attributeFilter: ['hidden', 'slot'],
     });
-    if (this.expanded) this.watchPosition();
+    if (this.expanded) {
+      this.watchPosition();
+      this.scheduleItemFocus();
+    }
   }
 
   disconnectedCallback(): void {
+    this.cancelItemFocus();
+    if (this.pendingFocus) this.pendingFocus.onPanel = false;
     this.observer?.disconnect();
     this.unwatchPosition();
   }
@@ -122,11 +134,7 @@ export class KiFabMenu {
       if (expanded) this.watchPosition();
       else this.unwatchPosition();
     }
-    if (expanded && this.openingEdge) {
-      const edge = this.openingEdge;
-      this.openingEdge = undefined;
-      this.focusItem(edge);
-    }
+    if (expanded) this.scheduleItemFocus();
     if (changed && this.loaded) (expanded ? this.opened : this.closed).emit();
   }
 
@@ -134,9 +142,10 @@ export class KiFabMenu {
   protected onOpenChange(open: boolean): void {
     if (open) {
       if (!this.hasActions) this.open = false;
-      else if (this.loaded) this.openingEdge ??= 'first';
+      else if (this.loaded) this.pendingFocus ??= { intent: 'first', current: -1, onPanel: false };
     } else {
-      this.openingEdge = undefined;
+      this.pendingFocus = undefined;
+      this.cancelItemFocus();
       if (this.panel?.matches(':focus-within')) this.trigger?.focus({ preventScroll: true });
     }
   }
@@ -194,22 +203,52 @@ export class KiFabMenu {
     );
   };
 
-  private focusItem(intent: 'first' | 'last' | 'next' | 'previous', current = -1): void {
+  private cancelItemFocus(): void {
+    if (this.focusFrame === undefined) return;
+    cancelAnimationFrame(this.focusFrame);
+    this.focusFrame = undefined;
+  }
+
+  private scheduleItemFocus(): void {
+    if (this.pendingFocus && this.open && this.host.isConnected && this.focusFrame === undefined) {
+      this.focusFrame = requestAnimationFrame(this.applyItemFocus);
+    }
+  }
+
+  private readonly applyItemFocus = (): void => {
+    this.focusFrame = undefined;
+    const { panel, trigger, pendingFocus } = this;
+    if (!this.open || !this.host.isConnected || !pendingFocus || !panel || !trigger) return;
+    if (pendingFocus.onPanel && !panel.matches(':focus')) {
+      this.pendingFocus = undefined;
+      return;
+    }
+    if (!panel.getClientRects().length || !trigger.getClientRects().length) {
+      this.scheduleItemFocus();
+      return;
+    }
     const items = this.items();
-    const item = items[menuNavigationIndex(intent, current, items.length)];
-    const itemControl = () =>
+    const item =
+      items[menuNavigationIndex(pendingFocus.intent, pendingFocus.current, items.length)];
+    const control =
       item &&
       (anchorChild(item) ?? item.shadowRoot?.querySelector<HTMLElement>('[part="control"]'));
-    const control = itemControl();
-    if (control) {
+    if (control?.getClientRects().length) {
+      this.pendingFocus = undefined;
       control.focus();
       return;
     }
-    // Slotted custom elements can render a frame after their parent.
-    this.panel?.focus();
-    this.host.ownerDocument.defaultView?.requestAnimationFrame(() => {
-      if (this.open && this.panel?.matches(':focus')) itemControl()?.focus();
-    });
+    if (!pendingFocus.onPanel) {
+      pendingFocus.onPanel = true;
+      panel.focus();
+    }
+    this.scheduleItemFocus();
+  };
+
+  private focusItem(intent: 'first' | 'last' | 'next' | 'previous', current = -1): void {
+    this.cancelItemFocus();
+    this.pendingFocus = { intent, current, onPanel: false };
+    this.applyItemFocus();
   }
 
   private dismiss(restoreFocus: boolean): void {
@@ -220,7 +259,7 @@ export class KiFabMenu {
   private readonly onTriggerClick = (): void => {
     if (this.open) this.dismiss(true);
     else if (this.hasActions) {
-      this.openingEdge = 'first';
+      this.pendingFocus = { intent: 'first', current: -1, onPanel: false };
       this.open = true;
     }
   };
@@ -235,7 +274,7 @@ export class KiFabMenu {
       const edge = intent === 'next' ? 'first' : 'last';
       if (this.expanded) this.focusItem(edge);
       else {
-        this.openingEdge = edge;
+        this.pendingFocus = { intent: edge, current: -1, onPanel: false };
         this.open = true;
       }
     } else if (this.open && intent === 'close') {

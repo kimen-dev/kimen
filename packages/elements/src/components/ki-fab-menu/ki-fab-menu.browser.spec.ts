@@ -100,7 +100,7 @@ it('S1: stacks actions above the FAB and uses a close control while open', async
   expect(control(1).getBoundingClientRect().bottom).toBeLessThan(
     part(host, 'trigger').getBoundingClientRect().top,
   );
-  expect(control(0).matches(':focus')).toBe(true);
+  await expect.poll(() => control(0).matches(':focus')).toBe(true);
   expect(opened).toHaveBeenCalledTimes(1);
 
   await close.click();
@@ -173,7 +173,7 @@ it('S4: limits the stack and keyboard range to six visible direct items', async 
   await expect.element(page.getByRole('menuitem', { name: 'Action 7' })).not.toBeInTheDocument();
   expect(page.getByRole('menuitem').all()).toHaveLength(6);
   await userEvent.keyboard('{End}');
-  expect(control(6).matches(':focus')).toBe(true);
+  await expect.poll(() => control(6).matches(':focus')).toBe(true);
 });
 
 it('S5: enables the trigger when a second action becomes available', async () => {
@@ -221,7 +221,7 @@ it.each([
 
   await userEvent.keyboard(`{${key}}`);
 
-  expect(control(next).matches(':focus')).toBe(true);
+  await expect.poll(() => control(next).matches(':focus')).toBe(true);
 });
 
 it('S8: Escape closes the menu and restores focus', async () => {

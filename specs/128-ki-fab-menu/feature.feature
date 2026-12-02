@@ -221,3 +221,10 @@ Feature: Floating action menu
     Given the Create action menu is loaded and closed
     When the application opens the menu
     Then focus reaches its first action
+
+  # S32
+  Scenario: Opening focus follows the first action when it becomes available
+    Given the Create action menu is ready before its actions
+    When the user opens the Create menu
+    Then the menu receives focus while its first action is unavailable
+    And that action receives focus when it becomes available while the menu still has focus
