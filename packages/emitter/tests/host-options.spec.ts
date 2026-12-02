@@ -20,9 +20,50 @@ describe('host guidance', () => {
     expect(prompt.ok && prompt.artifact).not.toMatch(/\bhref\b|native anchor/u);
     expect(prompt.ok && prompt.artifact).toContain('group related media');
     expect(prompt.ok && prompt.artifact).toContain('`interactive`');
-    expect(propAwarePrompt(catalogData, options)).toEqual(
-      catalogPrompt(catalogData, { components: ['ki-card'] }),
+    expect(propAwarePrompt(catalogData, options).ok).toBe(true);
+  });
+
+  it('S1 binds the icon name and preserves edits to unrelated sentences', () => {
+    const catalog = filteredCard();
+    const card = catalog.components['ki-card'];
+    const icon = catalog.components['ki-icon'];
+    const iconProps = Object.fromEntries(
+      Object.entries(icon.props).filter(([name]) => name !== 'name'),
     );
+    const customized: Catalog = {
+      ...catalog,
+      components: {
+        ...catalog.components,
+        'ki-card': { ...card, whenToUse: `${card.whenToUse} Show related details together.` },
+        'ki-icon': { ...icon, props: iconProps },
+      },
+    };
+    for (const verbosity of [undefined, 'compact'] as const) {
+      const result = propAwarePrompt(customized, {
+        components: ['ki-card', 'ki-icon'],
+        guidance: 'available-props',
+        verbosity,
+      });
+      const prompt = result.ok && result.artifact;
+      expect(prompt).not.toMatch(/\bhref\b|by name/u);
+      expect(prompt).toContain('Show related details together.');
+    }
+    const original = propAwarePrompt(catalogData, {
+      components: ['ki-icon'],
+      guidance: 'available-props',
+    });
+    expect(original.ok && original.artifact).toContain('by `name`');
+  });
+
+  it('S1 derives collection guidance from the offered field props', () => {
+    const options = { components: ['ki-checkbox'], guidance: 'available-props' } as const;
+    const result = propAwarePrompt(catalogData, options);
+    const collection =
+      result.ok && result.artifact.split('\n').find((line) => line.startsWith('- "collect"'));
+    expect(collection).toContain('`checked`');
+    expect(collection).not.toMatch(/["`](?:selected|value)["`]/u);
+    const withoutFields = propAwarePrompt(filteredCard(), { ...options, components: ['ki-card'] });
+    expect(withoutFields.ok && withoutFields.artifact).not.toContain('- "collect"');
   });
 
   it('preserves the full, compact and filtered legacy prompt bytes', () => {

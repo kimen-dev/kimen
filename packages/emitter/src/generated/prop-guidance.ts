@@ -29,6 +29,7 @@ export const propBindings: Readonly<Record<string, readonly Binding[]>> = {
   "ki-fab-menu-item": [["whenNotToUse",1,"href"]],
   "ki-file-upload": [["props.size-error",0,"max-size"],["slots.help",0,"help-text"]],
   "ki-format-number": [["props.currency",1,"format-style"],["props.unit",1,"format-style"]],
+  "ki-icon": [["description",0,"name"]],
   "ki-icon-button": [["whenToUse",1,"label"],["whenToUse",2,"toggle"],["whenToUse",3,"loading"],["props.command",0,"commandfor"],["props.commandfor",1,"command"],["props.disabled",1,"loading"],["props.disabled",2,"loading"],["props.loading",2,"label"],["props.loading",3,"disabled"],["props.loading",6,"disabled"],["props.loading-label",0,"loading"],["props.loading-label",3,"label"],["props.pressed",1,"toggle"],["props.toggle",1,"selected"],["props.tone",3,"variant"],["props.variant",2,"tone"],["slots.",2,"label"]],
   "ki-image": [["whenToUse",1,"alt","decorative"],["whenToUse",2,"ratio"],["whenNotToUse",1,"lightbox"],["props.lightbox",1,"lightbox-item"]],
   "ki-indicator": [["whenToUse",1,"count","current","label"],["props.current",1,"count"],["props.current",3,"count"]],

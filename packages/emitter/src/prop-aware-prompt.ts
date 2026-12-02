@@ -32,19 +32,36 @@ function builtInProse(entry: CatalogEntry, field: string): string | undefined {
   return undefined;
 }
 
+const SENTENCE = /\S[\s\S]*?(?:[.!?](?=\s|$)|$)/gu;
+const PROP_REFERENCE = /`([a-z][a-z0-9]*(?:-[a-z0-9]+)*)`/gu;
+
+function quoteProps(sentence: string, names: readonly string[]): string {
+  return sentence.replaceAll(
+    /`[^`]*`|"[a-z][a-z0-9-]*"|'[a-z][a-z0-9-]*'|[a-z][a-z0-9-]*/gu,
+    (token) => {
+      const name = /^["']/u.test(token) ? token.slice(1, -1) : token;
+      return names.includes(name) ? `\`${name}\`` : token;
+    },
+  );
+}
+
 function availableGuidance(entry: CatalogEntry, field: string, text: string): string {
-  let prose = text;
-  if (text === builtInProse(entry, field)) {
-    const bindings =
-      propBindings[entry.tag]?.filter(
-        ([name, , ...props]) =>
-          name === field && props.some((prop) => !Object.hasOwn(entry.props, prop)),
-      ) ?? [];
-    if (bindings.length > 0) {
-      const sentences = text.match(/\S[\s\S]*?(?:[.!?](?=\s|$)|$)/gu) ?? [];
-      for (const [, index] of bindings) prose = prose.replaceAll(sentences[index] ?? '', '');
-    }
+  const builtInSentences = builtInProse(entry, field)?.match(SENTENCE) ?? [];
+  const bound = new Map<string, readonly string[]>();
+  for (const [source, index, ...names] of propBindings[entry.tag] ?? []) {
+    if (source === field) bound.set(builtInSentences[index], names);
   }
+  const original = Object.hasOwn(builtIn.components, entry.tag)
+    ? builtIn.components[entry.tag]
+    : undefined;
+  let prose = text.replaceAll(SENTENCE, (sentence) => {
+    const names = bound.get(sentence) ?? [];
+    const quoted = [...sentence.matchAll(PROP_REFERENCE)]
+      .map(([, name]) => name)
+      .filter((name) => original !== undefined && Object.hasOwn(original.props, name));
+    if ([...names, ...quoted].some((name) => !Object.hasOwn(entry.props, name))) return '';
+    return quoteProps(sentence, names);
+  });
   const authored: readonly unknown[] = Array.isArray(entry.propGuidance) ? entry.propGuidance : [];
   for (const binding of authored) {
     if (
@@ -65,13 +82,23 @@ function availableGuidance(entry: CatalogEntry, field: string, text: string): st
 
 const PROP_GUIDANCE = {
   prose: availableGuidance,
+  collectionFields(entries: readonly ResolvedEntry[]): string {
+    const candidates = ['checked', 'selected', 'value'];
+    const names = entries.map(([, entry]) =>
+      candidates.find((name) => Object.hasOwn(entry.props, name)),
+    );
+    return candidates
+      .filter((name) => names.includes(name))
+      .map((name) => `\`${name}\``)
+      .join(' or ');
+  },
   boundActions(entries: readonly ResolvedEntry[]): readonly string[] {
     const byTag = new Map(entries);
     const lines: string[] = [];
     for (const [tag, prop, instruction] of [
-      ['ki-button', 'type', 'use type "button" on ki-button'],
-      ['ki-pagination', 'href-template', 'omit "href-template" on ki-pagination'],
-      ['ki-chip', 'removable', 'set "removable" to true on input chips'],
+      ['ki-button', 'type', 'use `type` "button" on ki-button'],
+      ['ki-pagination', 'href-template', 'omit `href-template` on ki-pagination'],
+      ['ki-chip', 'removable', 'set `removable` to true on input chips'],
     ] as const) {
       if (Object.hasOwn(byTag.get(tag)?.props ?? {}, prop)) {
         lines.push(`- For bound actions, ${instruction}.`);

@@ -114,6 +114,7 @@ function exampleValue(constraint: CatalogPropConstraint): boolean | number | str
 
 interface PropGuidance {
   readonly prose: (entry: CatalogEntry, field: string, text: string) => string;
+  readonly collectionFields: (entries: readonly ResolvedEntry[]) => string;
   readonly boundActions: (entries: readonly ResolvedEntry[]) => readonly string[];
 }
 
@@ -282,6 +283,7 @@ export function formatCatalogPrompt(
   }
   const resolved = resolveEntries(catalog, options);
   if (!resolved.ok) return resolved;
+  const fields = filter?.collectionFields(resolved.artifact) ?? '"checked", "selected" or "value"';
   const lines: string[] = [
     '# Kimen UI-spec emission guide',
     `Catalog: ${versionStamp(catalog)}.`,
@@ -296,7 +298,11 @@ export function formatCatalogPrompt(
     '- Props marked "node id" name another node of the same spec: give that node an "id" and use the same value; any other value is rejected.',
     '- Every "action" you bind MUST appear in the top-level "actions" list; actions are named intents delivered to the host as data.',
     '- "action" is one action name, which fires on the event its component\'s "Events" line names (on click when the component lists no events), or an object mapping events listed under that component to action names, so each event reports its own action: {"ki-approve": "tool.approved", "ki-deny": "tool.denied"} on a confirmation. Only listed events may be keys, and the object names at least one.',
-    `- "collect" lets a node with an "action" carry the values of other fields, so a form needs one action on its button and none on its fields: each key names an entry of the action data, each value is the "id" of a node of the same spec whose component has a "checked", "selected" or "value" prop. Each bound event fires only when every collected field is valid. At most ${String(COLLECT_MAX_ENTRIES)} entries, and a key may not be one of the node's own props.`,
+    ...(fields === ''
+      ? []
+      : [
+          `- "collect" lets a node with an "action" carry the values of other fields, so a form needs one action on its button and none on its fields: each key names an entry of the action data, each value is the "id" of a node of the same spec whose component has a ${fields} prop. Each bound event fires only when every collected field is valid. At most ${String(COLLECT_MAX_ENTRIES)} entries, and a key may not be one of the node's own props.`,
+        ]),
     '- Slot children are nodes or plain text strings — never HTML, never code, never URLs with schemes other than http(s).',
     '- Styling is not expressible in a spec; appearance belongs to the host theme.',
   ];

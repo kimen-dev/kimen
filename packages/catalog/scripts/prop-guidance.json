@@ -179,6 +179,11 @@
       ]
     ]
   },
+  "ki-icon": {
+    "description": [
+      ["A static Lucide glyph selected by name from the application's per-icon imports.", ["name"]]
+    ]
+  },
   "ki-icon-button": {
     "whenToUse": [
       [
