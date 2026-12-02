@@ -3,6 +3,7 @@
   "icon-registry": "packages/elements/src/utils/icon-registry.mjs",
   "ki-alert-tone": "packages/elements/src/components/ki-alert/ki-alert.tone.ts",
   "ki-dialog-backdrop": "packages/elements/src/components/ki-dialog/ki-dialog.backdrop.ts",
+  "ki-dialog-fullscreen": "packages/elements/src/components/ki-dialog/ki-dialog.fullscreen.ts",
   "ki-drawer-gesture": "packages/elements/src/components/ki-drawer/ki-drawer.gesture.ts",
   "ki-popover-placement": "packages/elements/src/components/ki-popover/ki-popover.placement.ts",
   "ki-progress-math": "packages/elements/src/components/ki-progress/ki-progress.math.ts",

@@ -52,7 +52,7 @@ export interface KiDrawerProps {
    */
   placement?: "bottom" | "end" | "start";
   /**
-   * Optional CSS length. Overrides the 18rem themed width or bottom height cap.
+   * Optional positive length in dp (default or dp), px, rem (16 dp), or percent of the relevant window axis. Overrides the themed width or bottom height cap.
    */
   size?: string | undefined;
   /**

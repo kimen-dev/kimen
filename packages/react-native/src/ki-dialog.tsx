@@ -1,3 +1,4 @@
+import { COMPACT_VIEWPORT, usesFullscreen } from '#kimen-shared/ki-dialog-fullscreen';
 import { useRef } from 'react';
 import { Animated, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 
@@ -14,6 +15,9 @@ export type {
   KiDialogCloseReason,
   KiDialogProps,
 } from './generated/ki-dialog.js';
+
+// The shared media query owns the breakpoint. Native has window dimensions in dp.
+const compactWidth = Number(/^\(width < ([0-9.]+)px\)$/u.exec(COMPACT_VIEWPORT)?.[1]);
 
 export function KiDialog(props: KiDialogProps) {
   const {
@@ -34,9 +38,7 @@ export function KiDialog(props: KiDialogProps) {
   } = resolveKiDialogProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-dialog');
   const { width } = useWindowDimensions();
-  const full =
-    fullscreen === 'always' ||
-    (fullscreen === 'compact' && width <= tokens['ki-layout-grid-fixed-breakpoint']);
+  const full = usesFullscreen(fullscreen, width < compactWidth);
   const pending = useRef<KiDialogCloseReason | null>(null);
   const { close, open } = useOverlayDismissal<KiDialogCloseReason>(
     requested,

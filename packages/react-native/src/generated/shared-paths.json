@@ -13,6 +13,9 @@
       "#kimen-shared/ki-dialog-backdrop": [
         "../../../elements/src/components/ki-dialog/ki-dialog.backdrop.ts"
       ],
+      "#kimen-shared/ki-dialog-fullscreen": [
+        "../../../elements/src/components/ki-dialog/ki-dialog.fullscreen.ts"
+      ],
       "#kimen-shared/ki-drawer-gesture": [
         "../../../elements/src/components/ki-drawer/ki-drawer.gesture.ts"
       ],

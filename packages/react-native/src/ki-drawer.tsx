@@ -18,11 +18,17 @@ export type {
   KiDrawerProps,
 } from './generated/ki-drawer.js';
 
+// Match the native token projection's 16 dp root unit.
+const rootRem = 16;
+
 function drawerSize(size: string | undefined, viewport: number, fallback: number) {
-  const match = /^(\d+(?:\.\d+)?)(px|%)?$/u.exec(size?.trim() ?? '');
+  const match = /^(\d+(?:\.\d+)?)(dp|px|rem|%)?$/u.exec(size?.trim() ?? '');
   if (!match) return Math.min(fallback, viewport);
   const amount = Number(match[1]);
-  return Math.min(match[2] === '%' ? (amount / 100) * viewport : amount, viewport);
+  const unit = match[2];
+  const extent =
+    unit === '%' ? (amount / 100) * viewport : unit === 'rem' ? amount * rootRem : amount;
+  return Math.min(extent, viewport);
 }
 
 export function KiDrawer(props: KiDrawerProps) {

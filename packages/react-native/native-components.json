@@ -735,6 +735,10 @@
       "prop:open": {
         "text": "Set the open prop to present the native surface. Update it again to reopen after a dismissal.",
         "reason": "React controls visibility without DOM attributes."
+      },
+      "prop:size": {
+        "text": "Optional positive length in dp (default or dp), px, rem (16 dp), or percent of the relevant window axis. Overrides the themed width or bottom height cap.",
+        "reason": "Native interprets these documented lengths without a browser CSS parser."
       }
     }
   },

@@ -173,7 +173,7 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | S7 | Adapted | Use a native modal for isolation and restore screen-reader focus to the explicit opener. Android Back and Escape use the close guard. iOS uses the close action and VoiceOver escape. Hardware focus return remains platform-owned and is checked on device. |
 | S8 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
 | S9 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
-| S10 | Applies | Sizing and appearance can be customized. |
+| S10 | Adapted | Override the native theme or pass a supported dp, px, rem or percentage length. A bottom drawer applies the cap on the block axis. |
 | S11 | Adapted | Keep the reduced-motion surface at its final position. |
 | S12 | Not applicable | Browser forced colors do not apply. Native high contrast uses the shared theme. |
 | S13 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
