@@ -1,9 +1,4 @@
-import type { KiListSelection, KiListValue } from './ki-list';
-
-export function listSelectionValue(mode: KiListSelection, selected: string[]): KiListValue {
-  if (mode === 'multiple') return selected;
-  return mode === 'single' ? (selected[0] ?? null) : null;
-}
+import type { KiListValue } from './ki-list';
 
 export function listFormValue(
   name: string | undefined,
