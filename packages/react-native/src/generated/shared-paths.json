@@ -25,6 +25,9 @@
       "#kimen-shared/ki-meter-math": [
         "../../../elements/src/components/ki-meter/ki-meter.math.ts"
       ],
+      "#kimen-shared/ki-pagination-model": [
+        "../../../elements/src/components/ki-pagination/ki-pagination.model.ts"
+      ],
       "#kimen-shared/ki-relative-time-timing": [
         "../../../elements/src/components/ki-relative-time/ki-relative-time.timing.ts"
       ],
@@ -63,6 +66,9 @@
       ],
       "@kimen/react-native/theme/onmars/ki-meter": [
         "./tokens/onmars/ki-meter.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-pagination": [
+        "./tokens/onmars/ki-pagination.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-relative-time": [
         "./tokens/onmars/ki-relative-time.ts"
@@ -105,6 +111,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-meter": [
         "./tokens/material3/ki-meter.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-pagination": [
+        "./tokens/material3/ki-pagination.ts"
       ],
       "@kimen/react-native/theme/material3/ki-relative-time": [
         "./tokens/material3/ki-relative-time.ts"

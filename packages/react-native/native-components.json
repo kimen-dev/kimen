@@ -1009,6 +1009,79 @@
       }
     }
   },
+  "ki-pagination": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:compact",
+          "part:gap",
+          "part:list",
+          "part:load-more",
+          "part:navigation",
+          "part:next",
+          "part:page",
+          "part:previous",
+          "part:status"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-pagination-arrow-fg",
+          "css:--ki-pagination-arrow-hover-bg",
+          "css:--ki-pagination-arrow-hover-fg",
+          "css:--ki-pagination-compact-gap",
+          "css:--ki-pagination-current-bg",
+          "css:--ki-pagination-current-fg",
+          "css:--ki-pagination-gap",
+          "css:--ki-pagination-item-backdrop-filter",
+          "css:--ki-pagination-item-bg",
+          "css:--ki-pagination-item-bg-image",
+          "css:--ki-pagination-item-fg",
+          "css:--ki-pagination-item-hover-bg",
+          "css:--ki-pagination-item-hover-fg",
+          "css:--ki-pagination-item-radius",
+          "css:--ki-pagination-item-size",
+          "css:--ki-pagination-link-arrow-icon-size",
+          "css:--ki-pagination-more-gap",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-medium"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-pagination",
+        "spec": "100-ki-pagination"
+      }
+    ],
+    "cancellableEvents": {
+      "ki-page-change": {
+        "reason": "A synchronous false replaces cancellation of the web page-change event.",
+        "firesWhen": "Requests a different page before routing. Return false to prevent native navigation."
+      }
+    },
+    "memberGuidance": {
+      "prop:hrefTemplate": {
+        "text": "HTTP(S) or app-relative destination containing {page}. App-relative links use the theme provider router.",
+        "reason": "Native routing has no document base URI."
+      },
+      "slot:(default)": {
+        "text": "Authored actions replacing generated page numbers and directions. Compose with previous and next in reading order.",
+        "reason": "Native slots carry React content."
+      }
+    }
+  },
   "ki-relative-time": {
     "status": "landed",
     "exclusions": [

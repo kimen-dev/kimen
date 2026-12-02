@@ -47,6 +47,10 @@
       "types": "./dist/types/react-native/src/ki-meter.d.ts",
       "import": "./dist/ki-meter.js"
     },
+    "./ki-pagination": {
+      "types": "./dist/types/react-native/src/ki-pagination.d.ts",
+      "import": "./dist/ki-pagination.js"
+    },
     "./ki-relative-time": {
       "types": "./dist/types/react-native/src/ki-relative-time.d.ts",
       "import": "./dist/ki-relative-time.js"
@@ -111,6 +115,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-meter.d.ts",
       "import": "./dist/theme/onmars/ki-meter.js"
     },
+    "./theme/onmars/ki-pagination": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-pagination.d.ts",
+      "import": "./dist/theme/onmars/ki-pagination.js"
+    },
     "./theme/onmars/ki-relative-time": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-relative-time.d.ts",
       "import": "./dist/theme/onmars/ki-relative-time.js"
@@ -166,6 +174,10 @@
     "./theme/material3/ki-meter": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-meter.d.ts",
       "import": "./dist/theme/material3/ki-meter.js"
+    },
+    "./theme/material3/ki-pagination": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-pagination.d.ts",
+      "import": "./dist/theme/material3/ki-pagination.js"
     },
     "./theme/material3/ki-relative-time": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-relative-time.d.ts",
