@@ -1,8 +1,8 @@
 {
   "engine": {
-    "raw": 43525,
+    "raw": 43550,
     "gzip": 16200,
-    "brotli": 14525
+    "brotli": 14550
   },
   "loader": {
     "raw": 2420,
@@ -30,8 +30,8 @@
     "brotli": 133335
   },
   "player": {
-    "raw": 33075,
-    "gzip": 10525,
-    "brotli": 9550
+    "raw": 33200,
+    "gzip": 10575,
+    "brotli": 9600
   }
 }

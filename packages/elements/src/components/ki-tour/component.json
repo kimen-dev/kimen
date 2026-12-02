@@ -64,7 +64,7 @@
       "tenComponents": 25
     },
     "marginal": {
-      "brotli": 10871
+      "brotli": 10900
     },
     "worstCase": {
       "brotli": 17186

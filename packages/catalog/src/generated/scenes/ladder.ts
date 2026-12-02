@@ -105,7 +105,7 @@ export const entry: CatalogEntry = {
 };
 export const descriptor: SceneDescriptor = {
   "avoid": "For a single definition or a measured distribution.",
-  "family": "ideas",
+  "family": "ideas-and-language",
   "fields": {
     "case": {
       "kind": "text",

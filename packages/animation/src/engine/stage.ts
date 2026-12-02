@@ -14,6 +14,13 @@ import {
   sceneFont,
   type TextFamily,
 } from './metrics.js';
+import { captureTextLayout, type TextLayout, type TextLayoutSvg } from './text-layout.js';
+
+interface TextFitSource {
+  sourcePath?: string | undefined;
+}
+
+type TextSlot = Omit<TextOptions, 'id'> & TextFitSource & { fitSlot?: TextLayout['slot'] };
 
 const namespace = 'http://www.w3.org/2000/svg';
 const cameraId = '$camera';
@@ -235,7 +242,7 @@ export class Stage<Data = unknown> {
   readonly duration: number;
   readonly steps: readonly Step[];
   readonly #options: StageOptions;
-  readonly #svg: SVGSVGElement;
+  readonly #svg: TextLayoutSvg;
   readonly #world: SVGGElement;
   readonly #hud: SVGGElement;
   readonly #defs: SVGDefsElement;
@@ -381,6 +388,7 @@ export class Stage<Data = unknown> {
             x: center,
             y: labelY,
             text: label,
+            ...(captureTextLayout ? { sourcePath: (options as TextFitSource).sourcePath } : {}),
             width: textWidth,
             height: labelBounds,
             size: labelSize,
@@ -402,6 +410,7 @@ export class Stage<Data = unknown> {
           weight: noteWeight,
           ink: 'ink-muted',
           lines: 2,
+          ...(captureTextLayout ? { fitSlot: 'note' as const } : {}),
         })
       : [];
     // Keep a gap when the rows compete for height. Touching SVG bounds can
@@ -734,6 +743,9 @@ export class Stage<Data = unknown> {
         width: 76,
         size: 13,
         ink: 'accent-text',
+        ...(captureTextLayout
+          ? { fitSlot: 'label' as const, sourcePath: (options as TextFitSource).sourcePath }
+          : {}),
       });
     this.#register(
       group,
@@ -873,6 +885,7 @@ export class Stage<Data = unknown> {
         text: label,
         width: halfWidth,
         size: (this.#options.labelSize ?? 16) * (options.labelScale ?? 1),
+        ...(captureTextLayout ? { fitSlot: 'label' as const } : {}),
       });
     this.#register(
       group,
@@ -1048,6 +1061,17 @@ export class Stage<Data = unknown> {
               );
             }
           }
+          if (captureTextLayout && options.width !== undefined)
+            this.#svg.observeTextLayout?.({
+              node: text,
+              slot: 'number',
+              text: label,
+              lines: [fitted],
+              width: options.width,
+              height: options.height ?? height,
+              maxLines: 1,
+              measure: (value) => measureAt(value, size),
+            });
           text.setAttribute('font-size', String(size));
           text.textContent = fitted;
           if (fitted !== label) text.setAttribute('aria-label', label);
@@ -1760,14 +1784,22 @@ export class Stage<Data = unknown> {
     }
   }
 
-  #text(
-    parent: SVGElement,
-    options: Omit<TextOptions, 'id'>,
-    endAtBaseline = false,
-  ): SVGTextElement[] {
+  #text(parent: SVGElement, options: TextSlot, endAtBaseline = false): SVGTextElement[] {
     let size = options.size * this.#options.fontScale;
     const weight = options.weight ?? this.#options.labelWeight ?? 600;
     if (options.fit === 'shrink') {
+      if (captureTextLayout)
+        this.#svg.observeTextLayout?.({
+          node: parent,
+          slot: options.fitSlot ?? (endAtBaseline ? 'label' : 'text'),
+          sourcePath: options.sourcePath,
+          text: options.text,
+          lines: [options.text],
+          width: options.width,
+          height: options.height ?? Infinity,
+          maxLines: 1,
+          measure: (value) => this.#measureText(value, size, weight, options, parent),
+        });
       size = measureToFit(
         options.text,
         size,
@@ -1812,6 +1844,18 @@ export class Stage<Data = unknown> {
       preserve && value !== options.text && lineHeight <= height
         ? [value]
         : fitText(value, width, height, options.lines ?? 1, this.#options.locale, measure);
+    if (captureTextLayout)
+      this.#svg.observeTextLayout?.({
+        node: parent,
+        slot: options.fitSlot ?? (endAtBaseline ? 'label' : 'text'),
+        sourcePath: options.sourcePath,
+        text: options.text,
+        lines,
+        width,
+        height,
+        maxLines: options.lines ?? 1,
+        measure,
+      });
     if (lines.join(' ') !== options.text) this.#node(parent, 'title').textContent = options.text;
     return lines.map((line, index) => {
       const offset = (index - (endAtBaseline ? lines.length - 1 : 0)) * lineHeight;
@@ -1823,7 +1867,7 @@ export class Stage<Data = unknown> {
 
   #boundedText(
     parent: SVGElement,
-    options: Omit<TextOptions, 'id'>,
+    options: TextSlot,
     size: number,
     weight: number,
     { contains, scale }: NonNullable<TextOptions['fitWithin']>,
@@ -1845,6 +1889,19 @@ export class Stage<Data = unknown> {
       }
     }
 
+    if (captureTextLayout)
+      this.#svg.observeTextLayout?.({
+        node: parent,
+        slot: options.fitSlot ?? 'text',
+        sourcePath: options.sourcePath,
+        text,
+        lines: rendered ? [rendered] : [],
+        width,
+        height: size,
+        maxLines: 1,
+        measure,
+        bounded: true,
+      });
     if (rendered !== text) this.#node(parent, 'title').textContent = text;
     if (!rendered) {
       element.remove();

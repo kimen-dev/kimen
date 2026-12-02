@@ -1,3 +1,4 @@
+import { captureTextLayout } from '../engine/text-layout.js';
 import type { SceneDefinition } from '../engine/stage.js';
 
 interface CutawayData {
@@ -16,7 +17,7 @@ export const definition: SceneDefinition<CutawayData> = {
   descriptor: {
     id: 'cutaway',
     name: 'Cutaway',
-    family: 'things',
+    family: 'things-and-quantities',
     question: 'What is inside, under the surface?',
     use: 'To open an object and reveal its hidden wrappers and innermost value.',
     avoid: 'For visible parts (Anatomy) or layers that carry a request (Stack).',
@@ -91,6 +92,7 @@ export const definition: SceneDefinition<CutawayData> = {
         x: centered ? 320 : x + (index === 0 ? 18 : 16),
         y: y + (index === 0 ? 24 : nested ? 16 : index === 1 ? 22 : 20),
         text: label,
+        ...(captureTextLayout ? { sourcePath: `data.inner[${String(index)}]` } : {}),
         width: width - 32,
         height: 15,
         size: nested ? 11 : index === 0 ? 13 : 12,
@@ -108,6 +110,7 @@ export const definition: SceneDefinition<CutawayData> = {
       x: 320,
       y: nested ? 202 : 188,
       text: data.inner.at(-1) ?? '',
+      ...(captureTextLayout ? { sourcePath: `data.inner[${String(data.inner.length - 1)}]` } : {}),
       width: innerWidth - 24,
       height: 18,
       size: nested ? 13 : 16,

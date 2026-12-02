@@ -1,13 +1,5 @@
 import { Component, Host, h, Prop } from '@stencil/core';
-
-/**
- * The most positions an indicator renders: the bound the catalog declares
- * through `@maximum` on `count` and `current`. Markup and scripts reach the
- * element without the catalog, and one dot renders per position, so the
- * component holds the same line itself (a browser test reads the bound from
- * the generated manifest, so the two cannot drift).
- */
-const MAX_POSITIONS = 20;
+import { normalizeIndicatorCount, normalizeIndicatorCurrent } from './ki-indicator.position';
 
 /**
  * A non-interactive page-position indicator: one dot per position of a
@@ -78,35 +70,21 @@ export class KiIndicator {
    */
   @Prop() label!: string;
 
-  /** FR-002: non-negative integer up to the bound, or zero dots — never a failure. */
-  private normalizedCount(): number {
-    const count = Math.floor(Number(this.count));
-    return Number.isFinite(count) && count > 0 ? Math.min(count, MAX_POSITIONS) : 0;
-  }
-
-  /** FR-003: clamp into [1, count]; non-numeric falls back to 1. */
-  private normalizedCurrent(count: number): number {
-    const current = Math.floor(Number(this.current));
-    if (!Number.isFinite(current)) {
-      return 1;
-    }
-    return Math.min(count, Math.max(1, current));
-  }
-
   render() {
-    const count = this.normalizedCount();
-    const current = count >= 1 ? this.normalizedCurrent(count) : 0;
+    const count = normalizeIndicatorCount(this.count);
+    const current = normalizeIndicatorCurrent(this.current, count);
     const position = `${String(current)} / ${String(count)}`;
     // FR-005: one structural graphic on the host — dots stay presentational
     // by construction (descendants of an img role expose nothing of their
     // own). Zero dots convey nothing, so the empty row is decorative — an
     // unnamed graphic would be an axe violation, not information.
-    const semantics =
-      count >= 1
-        ? { role: 'img', 'aria-label': this.label ? `${this.label}, ${position}` : position }
-        : { 'aria-hidden': 'true' };
+    const label = this.label ? `${this.label}, ${position}` : position;
     return (
-      <Host {...semantics}>
+      <Host
+        role={count ? 'img' : undefined}
+        aria-label={count ? label : undefined}
+        aria-hidden={count ? undefined : 'true'}
+      >
         <div part="indicator">
           {Array.from({ length: count }, (_, index) => (
             <span part={index + 1 === current ? 'dot dot-current' : 'dot'}></span>

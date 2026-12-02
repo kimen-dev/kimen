@@ -227,7 +227,10 @@ function generateComponent(tag, definition, stencil, entry) {
         field,
         nativeTypes[key]?.type ??
           restoreLibraryReferences(member.type?.text ?? sourceType?.resolved, sourceType?.original),
-        member.required === true,
+        props.get(field)?.docsTags?.some(({ name }) => name === 'catalogRequired') &&
+          props.get(field)?.optional === true
+          ? false
+          : member.required === true,
         [
           ...doc(description),
           ...(defaultValue === undefined ? [] : ['', `@defaultValue ${defaultValue}`]),
@@ -290,6 +293,11 @@ function generateComponent(tag, definition, stencil, entry) {
       'Called once when the app or assistive technology activates the control.',
     ],
     accessibilityHint: ['string', 'Additional accessibility information for the control.'],
+    inline: [
+      'boolean',
+      'Set this when the link is part of a React Native Text paragraph.',
+      'false',
+    ],
     accessibilityLabel: ['string', 'Accessible name for the control.'],
     lang: ['string', 'Explicit locale for formatting and editing.'],
   };
@@ -298,8 +306,14 @@ function generateComponent(tag, definition, stencil, entry) {
     if (!Object.hasOwn(hostMembers, field) || !entry.hostMembers[field].trim()) {
       throw new Error(`${tag}: unreviewed host prop ${field}`);
     }
-    const [type, description] = hostMembers[field];
-    add(field, type, false, [description, '', entry.hostMembers[field]]);
+    const [type, description, initial] = hostMembers[field];
+    add(field, type, false, [
+      description,
+      '',
+      entry.hostMembers[field],
+      ...(initial === undefined ? [] : ['', `@defaultValue ${initial}`]),
+    ]);
+    if (initial !== undefined) defaults.set(field, initial);
   }
   const result = [...fields.values()].join('\n');
   const imports = result.includes(': ReactNode;')

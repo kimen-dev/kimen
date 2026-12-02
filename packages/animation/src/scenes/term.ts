@@ -1,3 +1,4 @@
+import { captureTextLayout } from '../engine/text-layout.js';
 import type { SceneDefinition } from '../engine/stage.js';
 
 interface TermData {
@@ -32,7 +33,7 @@ export const definition: SceneDefinition<TermData> = {
   descriptor: {
     id: 'term',
     name: 'Term',
-    family: 'ideas',
+    family: 'ideas-and-language',
     question: 'What does this word mean?',
     use: 'To define a term and show examples and how they relate.',
     avoid: 'For a comparison with an everyday idea or an ordered process.',
@@ -133,6 +134,7 @@ export const definition: SceneDefinition<TermData> = {
     data.definition.forEach((text, i) => {
       stage.text({
         id: `d${String(i + 1)}`,
+        ...(captureTextLayout ? { sourcePath: `data.definition[${String(i)}]` } : {}),
         x: 40,
         y: 124 + i * 26,
         text,

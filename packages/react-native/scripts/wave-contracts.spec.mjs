@@ -150,3 +150,10 @@ it('overrides one native payload without dropping its sibling mappings', () => {
   expect(contracts[tag]).toContain('onKiCollapse?: (detail: { item: { key: string } }) => void');
   expect(contracts[tag]).toContain('onKiLoad?: (detail: { item: { key: string } }) => void');
 });
+
+it('keeps catalog-only link requirements out of the React Native props', () => {
+  const tag = 'ki-link';
+  const contracts = generateContract(cem, docs, { [tag]: auditEntry(tag) });
+  expect(contracts[tag]).toContain('href?: string | undefined;');
+  expect(contracts[tag]).toContain('externalLabel: "(opens in a new tab)"');
+});

@@ -51,7 +51,7 @@ export const definition: SceneDefinition<LensData> = {
   descriptor: {
     id: 'lens',
     name: 'Lens',
-    family: 'things',
+    family: 'things-and-quantities',
     question: 'Where is the detail inside the whole?',
     use: 'To single out a detail with a moving magnifier while keeping the surrounding field in view.',
     avoid: 'For a few distinct objects or a detail that needs a scene of its own (Anatomy).',

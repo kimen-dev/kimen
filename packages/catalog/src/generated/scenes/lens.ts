@@ -105,7 +105,7 @@ export const entry: CatalogEntry = {
 };
 export const descriptor: SceneDescriptor = {
   "avoid": "For a few distinct objects or a detail that needs a scene of its own (Anatomy).",
-  "family": "things",
+  "family": "things-and-quantities",
   "fields": {
     "finding": {
       "kind": "text",

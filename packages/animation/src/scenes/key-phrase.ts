@@ -10,7 +10,7 @@ export const definition: SceneDefinition<KeyPhraseData> = {
   descriptor: {
     id: 'key-phrase',
     name: 'Key phrase',
-    family: 'ideas',
+    family: 'ideas-and-language',
     question: 'What is the one idea to remember?',
     use: 'To write a takeaway and keep one word in focus.',
     avoid: 'For a recap of several ideas or a term that needs a definition.',
