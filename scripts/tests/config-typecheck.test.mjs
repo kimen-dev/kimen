@@ -49,6 +49,8 @@ test('@spec:018-project-integrity-hardening S6 the configuration project typeche
     'packages/elements/vitest.config.ts',
     'packages/elements/vitest.node.config.ts',
     'packages/elements/vitest.browser.config.ts',
+    'packages/mcp-server/vitest.config.ts',
+    'packages/mcp-server/vitest.browser.config.ts',
     'vitest.mutation.config.ts',
     'vitest.mutation.elements.config.ts',
     'vitest.mutation.node.config.ts',

@@ -28,15 +28,16 @@ const custom = `defineScene({
 });`;
 
 const required = process.env['KIMEN_REQUIRE_ANIMATION_BROWSER'] === '1';
-const disabled = process.env['KIMEN_SKIP_ANIMATION_BROWSER'] === '1';
-if (disabled && required)
+const skip = process.env['KIMEN_SKIP_ANIMATION_BROWSER'];
+const enabled = required || skip === '0';
+if (skip === '1' && required)
   throw new Error('Required Animation browser integration cannot be skipped.');
-if (disabled)
+if (!enabled)
   process.stderr.write(
-    'Animation browser integration skipped because KIMEN_SKIP_ANIMATION_BROWSER=1.\n',
+    'Animation browser integration skipped. Set KIMEN_REQUIRE_ANIMATION_BROWSER=1 or KIMEN_SKIP_ANIMATION_BROWSER=0 to opt in.\n',
   );
 
-describe.skipIf(disabled)('Animation export through local Chromium', () => {
+describe.skipIf(!enabled)('Animation export through local Chromium', () => {
   let directory: string;
   let connection: Connection | undefined;
   let unavailable: string | undefined;
@@ -44,6 +45,9 @@ describe.skipIf(disabled)('Animation export through local Chromium', () => {
   let local: Browser | undefined;
   let probe: Page;
 
+  // The passing 23-case train run spent about 0.9 s outside the test bodies.
+  // Cold CI gets 8 s for the pinned Chromium launch, up to 30 s for the offline
+  // probe navigation and 7 s for codec detection and the MCP handshake.
   beforeAll(async () => {
     try {
       local = await launchLocalBrowser();
@@ -58,7 +62,7 @@ describe.skipIf(disabled)('Animation export through local Chromium', () => {
     await probe.route(origin, async (route) => {
       await route.fulfill({ contentType: 'text/html', body: '<!doctype html><body></body>' });
     });
-    await probe.goto(origin);
+    await probe.goto(origin, { timeout: 30_000 });
     availableH264 = await probe.evaluate(async () => {
       if (typeof VideoEncoder === 'undefined') return false;
       const config: VideoEncoderConfig = {
@@ -102,7 +106,7 @@ describe.skipIf(disabled)('Animation export through local Chromium', () => {
       if (value) env[name] = value;
     }
     connection = await connect({ env });
-  }, 30_000);
+  }, 45_000);
 
   beforeEach((context) => {
     if (unavailable) context.skip(unavailable);

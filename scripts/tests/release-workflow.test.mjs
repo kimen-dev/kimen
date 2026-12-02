@@ -203,6 +203,7 @@ test('@spec:018-project-integrity-hardening S6 the shards of every engine togeth
   };
   const chromiumOnly = plan('chromium', count).filter((suite) => suite !== 'elements');
   assert.ok(chromiumOnly.length > 0, 'the last Chromium shard carries the Chromium-only suites');
+  assert.ok(chromiumOnly.includes('mcp-server'), 'Chromium release validation must run MCP export');
 
   for (const engine of engines) {
     const plans = shards.map((shard) => plan(engine, shard));

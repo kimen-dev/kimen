@@ -625,3 +625,26 @@ test('the MCP browser suite runs in required mode with the exact prepared Chromi
   );
   assert.equal(commands.length, 2);
 });
+
+test('S6 MCP export belongs to the Chromium target even when Core inherits an opt-in', async () => {
+  const packageRoot = join(repositoryRoot, 'packages/mcp-server');
+  const spec = 'tests/animation-browser.spec.ts';
+  const environment = {
+    KIMEN_REQUIRE_ANIMATION_BROWSER: '1',
+    KIMEN_SKIP_ANIMATION_BROWSER: '0',
+  };
+  const unit = inspectVitestConfig(join(packageRoot, 'vitest.config.ts'), environment);
+  const discovers = ({ include, exclude }, file) =>
+    include.some((pattern) => matchesGlob(file, pattern)) &&
+    !exclude?.some((pattern) => matchesGlob(file, pattern));
+
+  assert.ok(discovers(unit, 'tests/animation-tools.spec.ts'), 'Core keeps browser-free tool tests');
+  assert.equal(discovers(unit, spec), false, 'Core must never collect the real Chromium suite');
+
+  const manifest = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));
+  assert.equal(manifest.scripts.test, 'vitest run');
+  assert.equal(manifest.scripts['test-browser'], 'vitest run --config vitest.browser.config.ts');
+  const browser = inspectVitestConfig(join(packageRoot, 'vitest.browser.config.ts'), environment);
+  assert.deepEqual(browser.include, [spec]);
+  assert.ok(discovers(browser, spec));
+});

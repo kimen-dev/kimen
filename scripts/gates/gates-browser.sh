@@ -223,6 +223,8 @@ if selected adapter-mcp-apps; then
   run_browser_gate "test-browser-adapter-mcp-apps:$ENGINE" pnpm exec nx run @kimen/adapter-mcp-apps:test-browser --skipNxCache
 fi
 if selected mcp-server; then
+  # The dedicated Chromium config is outside Core's Node test collection.
+  # Require the prepared executable here so a skipped browser cannot go green.
   run_browser_gate "test-browser-mcp-server:$ENGINE" env \
     KIMEN_REQUIRE_ANIMATION_BROWSER=1 KIMEN_SKIP_ANIMATION_BROWSER=0 KIMEN_CHROMIUM_PATH="$BROWSER_EXECUTABLE" \
     pnpm exec nx run @kimen/mcp-server:test-browser --skipNxCache --parallel=1
