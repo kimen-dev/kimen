@@ -95,6 +95,29 @@ function nativeGuidance(tag, definition, guidance = {}) {
   return Object.fromEntries(keys.map((key) => [key, guidance[key]?.text ?? definition[key]]));
 }
 
+function isRecord(value) {
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null)
+  );
+}
+
+function validateOmittedProps(tag, map) {
+  if (map === undefined) return;
+  if (!isRecord(map)) throw new Error(`${tag}: invalid omitted prop adaptation map`);
+  for (const [field, adaptation] of Object.entries(map)) {
+    if (
+      !isRecord(adaptation) ||
+      typeof adaptation.source !== 'string' ||
+      typeof adaptation.reason !== 'string' ||
+      !adaptation.reason.trim()
+    ) {
+      throw new Error(`${tag}: invalid omitted prop adaptation ${field}`);
+    }
+  }
+}
+
 function generateComponent(tag, definition, stencil, entry) {
   const name = componentName(tag);
   const props = new Map((stencil?.props ?? []).map((prop) => [prop.name, prop]));
@@ -180,7 +203,7 @@ function generateComponent(tag, definition, stencil, entry) {
     );
   }
   const preserveOmitted = entry.preserveOmitted ?? {};
-  for (const [field, { source, reason }] of Object.entries(preserveOmitted)) {
+  for (const [field, { source }] of Object.entries(preserveOmitted)) {
     const key = `prop:${field}`;
     const member = byKey.get(key);
     if (
@@ -189,9 +212,7 @@ function generateComponent(tag, definition, stencil, entry) {
       member.default !== source ||
       member.default === undefined ||
       dependentDefaults.has(field) ||
-      excluded.has(key) ||
-      typeof reason !== 'string' ||
-      !reason.trim()
+      excluded.has(key)
     ) {
       throw new Error(`${tag}: invalid omitted prop adaptation ${field}`);
     }
@@ -217,7 +238,9 @@ function generateComponent(tag, definition, stencil, entry) {
       !byKey.has(key) ||
       excluded.has(key) ||
       events.get(field)?.cancelable !== true ||
-      (requestCallback !== undefined && !/^onKi[A-Z][A-Za-z0-9]*$/u.test(requestCallback)) ||
+      (requestCallback !== undefined &&
+        (typeof requestCallback !== 'string' ||
+          !/^onKi[A-Z][A-Za-z0-9]*$/u.test(requestCallback))) ||
       !reason?.trim() ||
       !firesWhen?.trim()
     ) {
@@ -340,11 +363,19 @@ function generateComponent(tag, definition, stencil, entry) {
     ...(result.includes(': ReactNode;') ? ['ReactNode'] : []),
     ...(opener ? ['ComponentRef', 'RefObject'] : []),
   ];
+  const nativeImports = opener ? ['View'] : [];
   const imports = [
     reactTypes.length ? `import type { ${reactTypes.join(', ')} } from "react";\n` : '',
-    opener ? 'import type { View } from "react-native";\n' : '',
+    nativeImports.length
+      ? `import type { ${nativeImports.join(', ')} } from "react-native";\n`
+      : '',
   ].join('');
-  const portable = portableTypes(tag, `interface Props {\n${result}\n}`, entry.portableDeclaration);
+  const portable = portableTypes(
+    tag,
+    `interface Props {\n${result}\n}`,
+    entry.portableDeclaration,
+    new Set([...reactTypes, ...nativeImports]),
+  );
   const guidance = nativeGuidance(tag, definition, entry.guidance);
   const defaultKeys = [
     `keyof typeof ${name}Defaults`,
@@ -404,6 +435,8 @@ export function generateContract(cem, docs, manifest) {
         if (!['planned', 'landed'].includes(entry.status))
           throw new Error(`${tag}: expected planned or landed status`);
         const baseline = waveAdaptations[tag];
+        validateOmittedProps(tag, baseline?.preserveOmitted);
+        validateOmittedProps(tag, entry.preserveOmitted);
         const review = {
           portableDeclaration: `components/${tag}/${tag}.d.ts`,
           ...baseline,

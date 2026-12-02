@@ -6,9 +6,6 @@ import ts from 'typescript';
 const typesDirectory = fileURLToPath(new URL('../../elements/dist/types/', import.meta.url));
 const builtins = new Set([
   'ReactNode',
-  'ComponentRef',
-  'RefObject',
-  'View',
   'Array',
   'ReadonlyArray',
   'Readonly',
@@ -42,7 +39,7 @@ export function restoreLibraryReferences(type, authored = '') {
   return type;
 }
 
-function references(node) {
+function references(node, imports) {
   const names = new Set();
   function visit(child, parameters) {
     if (ts.isImportTypeNode(child))
@@ -59,7 +56,13 @@ function references(node) {
           : undefined;
     if (target) {
       const name = target.getText();
-      if (!builtins.has(name) && !scope.has(name) && !/^Intl\.\w+$/u.test(name)) names.add(name);
+      if (
+        !builtins.has(name) &&
+        !imports.has(name) &&
+        !scope.has(name) &&
+        !/^Intl\.\w+$/u.test(name)
+      )
+        names.add(name);
     }
     ts.forEachChild(child, (item) => visit(item, scope));
   }
@@ -97,8 +100,8 @@ function declarationContext(source) {
   return symbols;
 }
 
-export function portableTypes(tag, syntax, declaration) {
-  const pending = references(parse('props.ts', syntax));
+export function portableTypes(tag, syntax, declaration, imports) {
+  const pending = references(parse('props.ts', syntax), imports);
   if (!pending.size) return '';
   if (!declaration || !/^(?:[a-z0-9-]+\/)*[a-z0-9-]+(?:\.[a-z0-9-]+)*\.d\.ts$/u.test(declaration)) {
     throw new Error(`${tag}: use a reviewed portable declaration for ${[...pending].join(', ')}`);
@@ -151,7 +154,7 @@ export function portableTypes(tag, syntax, declaration) {
         ? renamed
         : `export ${renamed}`;
     chosen.set(name, { node, statement });
-    for (const dependency of references(node)) add(dependency, resolved.context);
+    for (const dependency of references(node, imports)) add(dependency, resolved.context);
   }
 
   const entry = scope(join(root, declaration));

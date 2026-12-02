@@ -114,6 +114,51 @@ it('preserves the toast reset signal in the generated resolver', async () => {
   expect(contracts[tag]).toMatch(/@defaultValue false\s+\*\/\s+dismissed\?: boolean/u);
 });
 
+it.each([[null], [''], [[]], [{ dismissed: null }]])(
+  'verification 6 rejects a malformed preserveOmitted map %j',
+  (preserveOmitted) => {
+    const tag = 'ki-toast';
+    expect(() =>
+      generateContract(cem, docs, { [tag]: { ...auditEntry(tag), preserveOmitted } }),
+    ).toThrow(/ki-toast: invalid omitted prop adaptation/u);
+  },
+);
+
+it('verification 6 rejects a non-string cancellable request callback', () => {
+  const tag = 'ki-dialog';
+  const entry = auditEntry(tag);
+  expect(() =>
+    generateContract(cem, docs, {
+      [tag]: {
+        ...entry,
+        cancellableEvents: {
+          'ki-close': {
+            ...entry.cancellableEvents['ki-close'],
+            requestCallback: ['onKiRequestClose'],
+          },
+        },
+      },
+    }),
+  ).toThrow('ki-dialog: invalid cancellable event adaptation ki-close');
+});
+
+it.each(['View', 'RefObject<unknown>', 'ComponentRef<never>'])(
+  'verification 6 requires an emitted import for %s',
+  (type) => {
+    const tag = 'ki-toast';
+    expect(() =>
+      generateContract(cem, docs, {
+        [tag]: {
+          ...auditEntry(tag),
+          nativeTypes: {
+            'prop:heading': { source: 'string | undefined', type, reason: 'Reviewed fixture.' },
+          },
+        },
+      }),
+    ).toThrow(/portable declaration lacks/u);
+  },
+);
+
 it('rejects native adaptations if the reviewed web default or payload changes', () => {
   const cases = [
     [
