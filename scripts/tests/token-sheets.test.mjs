@@ -6,7 +6,9 @@
 // (computed styles, overrides, themes and modes) lives in
 // packages/elements/browser-tests/token-sheets.browser.spec.ts.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -14,6 +16,7 @@ import { readComponentMetadataByTag } from '../../packages/elements/scripts/comp
 import { MODES, modeValueName } from '../../packages/tokens/scripts/theme-stylesheet.mjs';
 import { readBundleSizeBudgets } from '../lib/bundle-size-budget.mjs';
 import { buildPublicStylesheetSurface } from '../lib/css-token-surface.mjs';
+import { readAnimationSizeBudgets } from '../lib/size-budget-values.mjs';
 
 const root = new URL('../../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
@@ -302,6 +305,27 @@ test('S8 every existing export keeps its key and target, beside the two new ones
   assert.deepEqual(tokensPackage.sideEffects, ['./css/*.css', './dist/css/*.css']);
 });
 
+test('the token size gate refuses a numeric string in the Animation budget source', async (t) => {
+  const originalRead = fs.readFileSync;
+  const readBudget = t.mock.method(fs, 'readFileSync', (path, ...args) => {
+    const contents = originalRead(path, ...args);
+    if (!(path instanceof URL) || !path.pathname.endsWith('/animation/size-budgets.json')) {
+      return contents;
+    }
+    const budgets = JSON.parse(contents);
+    budgets.sceneSheet.brotli = String(budgets.sceneSheet.brotli);
+    return JSON.stringify(budgets);
+  });
+  syncBuiltinESMExports();
+  try {
+    const config = new URL('packages/tokens/.size-limit.mjs?invalid-budget', root);
+    await assert.rejects(import(config.href), /sceneSheet\.brotli.*positive integer/u);
+  } finally {
+    readBudget.mock.restore();
+    syncBuiltinESMExports();
+  }
+});
+
 test('S10 the size gate measures the approved budgets of the split', async () => {
   const configPath = fileURLToPath(new URL('packages/tokens/.size-limit.mjs', root));
   const { default: entries } = await import(configPath);
@@ -318,8 +342,8 @@ test('S10 the size gate measures the approved budgets of the split', async () =>
   ]) {
     assert.equal(limitOf(artifact), `${tokenStylesheets[metric]} B`);
   }
-  assert.equal(limitOf('native anchor button stylesheet'), '1691 B');
-  const { sceneSheet } = JSON.parse(read('packages/animation/size-budgets.json'));
+  assert.equal(limitOf('native anchor button stylesheet'), `${tokenSheets.anchorButton} B`);
+  const { sceneSheet } = readAnimationSizeBudgets();
   assert.equal(limitOf('compact Animation scene sheet'), `${sceneSheet.brotli} B`);
   assert.equal(limitOf('core tokens stylesheet'), `${tokenSheets.core} B`);
   assert.equal(

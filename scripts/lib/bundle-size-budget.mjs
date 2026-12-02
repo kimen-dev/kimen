@@ -3,6 +3,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { readAnimationScenes } from '../../packages/animation/scripts/scene-budgets.mjs';
 import { readComponentMetadataByTag } from '../../packages/elements/scripts/component-metadata.mjs';
+import { validateSizeBudget } from './size-budget-values.mjs';
 
 // The pre-discovery ceilings include the headroom already granted to shared
 // code and existing components. Keep that headroom fixed. Merge main and
@@ -148,7 +149,13 @@ const BASE_BUDGETS = {
   // weight report (core and its fourteen sheets), and a ceiling for every tag
   // sheet. Fixed: no component marginal adds to them. Measured on macOS at
   // 6,812 / 8,075 / 11,187 B and 1,971 B for the largest sheet (ki-prompt-input).
-  tokenSheets: { core: 7_012, buttonPage: 8_331, tenComponentPage: 11_448, tagSheet: 2_200 },
+  tokenSheets: {
+    core: 7_012,
+    buttonPage: 8_331,
+    tenComponentPage: 11_448,
+    tagSheet: 2_200,
+    anchorButton: 1_691,
+  },
   // Whole pages, script and token stylesheets, in brotli bytes
   // (packages/elements/scripts/page-weight.mjs): one ki-button, and the ten
   // components of a typical form page. `pages` is the primary figure, the
@@ -160,6 +167,14 @@ const BASE_BUDGETS = {
   pages: { button: 18_902, tenComponents: 47_389 },
   fullSheetPages: { button: 29_936, tenComponents: 55_238 },
 };
+
+function validateBudgets(budgets) {
+  for (const [target, limits] of Object.entries(budgets)) {
+    validateSizeBudget(`Bundle budget ${target}`, limits);
+  }
+}
+
+validateBudgets(BASE_BUDGETS);
 
 // Shared byte deltas for the 0.6.0 integration batch against ec60e8a8.
 // Component allowances cover the earlier raw MCP Apps changes. These deltas
@@ -441,6 +456,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
         throw new Error(`Bundle size limit overflow for mcpServer.${metric} after ${tag}`);
     }
   }
+  validateBudgets(limits);
   return limits;
 }
 

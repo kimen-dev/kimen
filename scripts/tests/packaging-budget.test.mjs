@@ -158,7 +158,7 @@ test('S4: a component with no size allowance leaves every shipped limit unchange
     mcpServer: compressed,
     genuiHost: compressed,
     tokenStylesheets: ['onmars', 'material3', 'base'],
-    tokenSheets: ['core', 'buttonPage', 'tenComponentPage', 'tagSheet'],
+    tokenSheets: ['core', 'buttonPage', 'tenComponentPage', 'tagSheet', 'anchorButton'],
     pages: ['button', 'tenComponents'],
     fullSheetPages: ['button', 'tenComponents'],
   };
