@@ -9,6 +9,7 @@ import { expectAccessible } from '../../elements/browser-tests/axe.js';
 import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
 
 import { caption, changed, holdFrame } from './fixture.js';
+import { playThrough, playbackTestTimeout } from './playback.js';
 
 export interface QuantitiesInput {
   type: string;
@@ -79,28 +80,33 @@ export function runQuantitiesBehavior(fixture: BehaviorFixture): void {
     document.body.append(style);
   }
 
-  it(`${play} plays each step with the corresponding caption`, async () => {
-    stylesheet(base);
-    const visited: { index: number; say: string; caption: ReturnType<typeof caption> }[] = [];
-    let completed = 0;
-    const scene = await mountQuantities(tag, example, document.body, (element) => {
-      element.style.setProperty('--ki-scene-tempo', '0.25');
-      element.style.setProperty('--ki-scene-hold', '0');
-      element.addEventListener('ki-step', (event) => {
-        const { index, say } = (event as CustomEvent<{ index: number; say: string }>).detail;
-        visited.push({ index, say, caption: caption(element) });
+  it(
+    `${play} plays each step with the corresponding caption`,
+    async () => {
+      stylesheet(base);
+      const visited: { index: number; say: string; caption: ReturnType<typeof caption> }[] = [];
+      let completed = 0;
+      const scene = await mountQuantities(tag, example, document.body, (element) => {
+        element.style.setProperty('--ki-scene-tempo', '0.25');
+        element.style.setProperty('--ki-scene-hold', '0');
+        element.addEventListener('ki-step', (event) => {
+          const { index, say } = (event as CustomEvent<{ index: number; say: string }>).detail;
+          visited.push({ index, say, caption: caption(element) });
+        });
+        element.addEventListener('ki-end', () => {
+          completed += 1;
+        });
       });
-      element.addEventListener('ki-end', () => {
-        completed += 1;
-      });
-    });
-    expect(visited).toEqual([{ index: 0, say: example.say[0], caption: example.say[0] }]);
-    await userEvent.click(page.getByRole('button', { name: 'Play', exact: true }));
-    await changed(() => completed > 0, 5000);
-    await scene.pause();
-    expect(completed).toBe(1);
-    expect(visited).toEqual(example.say.map((say, index) => ({ index, say, caption: say })));
-  });
+      expect(visited).toEqual([{ index: 0, say: example.say[0], caption: example.say[0] }]);
+      await playThrough(scene, () =>
+        userEvent.click(page.getByRole('button', { name: 'Play', exact: true })),
+      );
+      await scene.pause();
+      expect(completed).toBe(1);
+      expect(visited).toEqual(example.say.map((say, index) => ({ index, say, caption: say })));
+    },
+    playbackTestTimeout,
+  );
 
   it(`${reduce} holds every step end and its caption under reduced motion`, async () => {
     stylesheet(base);

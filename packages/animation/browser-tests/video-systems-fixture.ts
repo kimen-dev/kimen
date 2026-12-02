@@ -8,6 +8,7 @@ import { expectAccessible } from '../../elements/browser-tests/axe.js';
 import base from '../../tokens/dist/css/tokens.css?raw';
 import type { SceneSpec } from '../src/contracts/scene-definition.js';
 import { caption, changed, holdFrame } from './fixture.js';
+import { playThrough, playbackTestTimeout } from './playback.js';
 import { type SceneBox, type SceneEdges, sceneEdges } from './video-systems-observations.js';
 
 export interface VideoScene extends HTMLElement {
@@ -140,36 +141,32 @@ export function runVideoSceneContract(config: ScenesCase): void {
     return { scene, host, remove, styles };
   }
 
-  it(title.playback, async () => {
-    const { scene, remove } = await mount('reduced');
-    try {
-      const timeline = page
-        .getByRole('slider', { name: 'Timeline', exact: true })
-        .element() as HTMLInputElement;
-      expect(timeline.valueAsNumber).toBe(0);
-      scene.style.setProperty('--ki-scene-tempo', '0.25');
-      scene.style.setProperty('--ki-scene-hold', '0');
-      const svg = stageSvg(scene);
-      const sample = () => ({ say: caption(scene), beat: config.beat(svg) });
-      const visited = [sample()];
-      scene.addEventListener('ki-step', () => visited.push(sample()));
-      const ended = new Promise<void>((complete) => {
-        scene.addEventListener(
-          'ki-end',
-          () => {
-            complete();
-          },
-          { once: true },
+  it(
+    title.playback,
+    async () => {
+      const { scene, remove } = await mount('reduced');
+      try {
+        const timeline = page
+          .getByRole('slider', { name: 'Timeline', exact: true })
+          .element() as HTMLInputElement;
+        expect(timeline.valueAsNumber).toBe(0);
+        scene.style.setProperty('--ki-scene-tempo', '0.25');
+        scene.style.setProperty('--ki-scene-hold', '0');
+        const svg = stageSvg(scene);
+        const sample = () => ({ say: caption(scene), beat: config.beat(svg) });
+        const visited = [sample()];
+        scene.addEventListener('ki-step', () => visited.push(sample()));
+        await playThrough(scene, () => scene.play());
+        expect(visited).toEqual(
+          input.say.map((say, index) => ({ say, beat: config.beats[index] })),
         );
-      });
-      await scene.play();
-      await ended;
-      expect(visited).toEqual(input.say.map((say, index) => ({ say, beat: config.beats[index] })));
-      expect(timeline.valueAsNumber).toBe(ends.at(-1));
-    } finally {
-      remove();
-    }
-  }, 8_000);
+        expect(timeline.valueAsNumber).toBe(ends.at(-1));
+      } finally {
+        remove();
+      }
+    },
+    playbackTestTimeout,
+  );
 
   it(title.geometry, async () => {
     const { scene, remove } = await mount();

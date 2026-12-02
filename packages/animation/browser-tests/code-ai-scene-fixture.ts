@@ -11,6 +11,7 @@ import material3 from '../../tokens/dist/css/tokens.material3.css?raw';
 import { sceneSchedule, type SceneDescriptor } from '../src/contracts/scene-definition.js';
 import { paintOpacity } from './code-ai-paint.js';
 import { caption, changed, settleFrame } from './fixture.js';
+import { playThrough, playbackTestTimeout } from './playback.js';
 
 export interface SceneInput {
   readonly type: string;
@@ -160,34 +161,29 @@ export function runCodeAiSceneTests<Data>(config: SceneCase<Data>): void {
     document.body.replaceChildren();
   });
 
-  it(titles[0], async () => {
-    install(base);
-    const scene = await mountCodeAi(example);
-    scene.style.setProperty('--ki-scene-tempo', '0.25');
-    scene.style.setProperty('--ki-scene-hold', '0');
-    scene.motion = 'full';
-    const narration = [caption(scene)];
-    scene.addEventListener('ki-step', (event) => {
-      const { say } = (event as CustomEvent<{ say: string }>).detail;
-      expect(caption(scene)).toBe(say);
-      narration.push(say);
-    });
-    let ended = false;
-    scene.addEventListener(
-      'ki-end',
-      () => {
-        ended = true;
-      },
-      { once: true },
-    );
-    await scene.play();
-    await changed(() => ended, 5000);
-    expect(narration).toEqual(example.say);
-    for (const [step, time] of heldTimes(descriptor, example.data).entries()) {
-      await scene.seek(time);
-      checkFrame(new SceneFrame(scene), example.data, step);
-    }
-  });
+  it(
+    titles[0],
+    async () => {
+      install(base);
+      const scene = await mountCodeAi(example);
+      scene.style.setProperty('--ki-scene-tempo', '0.25');
+      scene.style.setProperty('--ki-scene-hold', '0');
+      scene.motion = 'full';
+      const narration = [caption(scene)];
+      scene.addEventListener('ki-step', (event) => {
+        const { say } = (event as CustomEvent<{ say: string }>).detail;
+        expect(caption(scene)).toBe(say);
+        narration.push(say);
+      });
+      await playThrough(scene, () => scene.play());
+      expect(narration).toEqual(example.say);
+      for (const [step, time] of heldTimes(descriptor, example.data).entries()) {
+        await scene.seek(time);
+        checkFrame(new SceneFrame(scene), example.data, step);
+      }
+    },
+    playbackTestTimeout,
+  );
 
   it(titles[1], async () => {
     install(base);

@@ -10,6 +10,7 @@ import base from '../../tokens/dist/css/tokens.css?raw';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser paint comparator.
 import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
 import { caption, changed, holdFrame } from './fixture.js';
+import { playThrough, playbackTestTimeout } from './playback.js';
 
 export interface SceneInput {
   readonly type: string;
@@ -99,26 +100,20 @@ export function mechanismContract(options: Case): void {
     document.body.replaceChildren();
   });
 
-  it(`${ids[0]} plays every authored step with its caption`, async () => {
-    paintStyles(base);
-    const scene = await mountMechanism(example, { motion: 'full' });
-    scene.style.setProperty('--ki-scene-tempo', '0.25');
-    scene.style.setProperty('--ki-scene-hold', '0');
-    const visited = [caption(scene)];
-    scene.addEventListener('ki-step', () => visited.push(caption(scene)));
-    const done = new Promise<void>((resolve) => {
-      scene.addEventListener(
-        'ki-end',
-        () => {
-          resolve();
-        },
-        { once: true },
-      );
-    });
-    await page.getByRole('img', { name }).click();
-    await done;
-    expect(visited).toEqual(example.say);
-  });
+  it(
+    `${ids[0]} plays every authored step with its caption`,
+    async () => {
+      paintStyles(base);
+      const scene = await mountMechanism(example, { motion: 'full' });
+      scene.style.setProperty('--ki-scene-tempo', '0.25');
+      scene.style.setProperty('--ki-scene-hold', '0');
+      const visited = [caption(scene)];
+      scene.addEventListener('ki-step', () => visited.push(caption(scene)));
+      await playThrough(scene, () => page.getByRole('img', { name }).click());
+      expect(visited).toEqual(example.say);
+    },
+    playbackTestTimeout,
+  );
 
   it(`${ids[1]} fits the boundary data inside the stage`, async () => {
     paintStyles(base);
@@ -159,38 +154,32 @@ export function mechanismContract(options: Case): void {
     ).toBeNull();
   });
 
-  it(`${ids[3]} holds each complete frame in reduced motion`, async () => {
-    paintStyles(base);
-    const full = await mountMechanism(example, { motion: 'full' });
-    const expected = [];
-    for (const time of options.ends) {
-      await full.seek(time);
-      expected.push(scenePaintRecords(stageOf(full)));
-    }
-    full.remove();
-    const scene = await mountMechanism(example);
-    scene.style.setProperty('--ki-scene-tempo', '0.25');
-    scene.style.setProperty('--ki-scene-hold', '0');
-    const states = [scenePaintRecords(stageOf(scene))];
-    const narration = [caption(scene)];
-    scene.addEventListener('ki-step', () => {
-      states.push(scenePaintRecords(stageOf(scene)));
-      narration.push(caption(scene));
-    });
-    const done = new Promise<void>((resolve) => {
-      scene.addEventListener(
-        'ki-end',
-        () => {
-          resolve();
-        },
-        { once: true },
-      );
-    });
-    await scene.play();
-    await done;
-    expect(narration).toEqual(example.say);
-    expect(states).toEqual(expected);
-  });
+  it(
+    `${ids[3]} holds each complete frame in reduced motion`,
+    async () => {
+      paintStyles(base);
+      const full = await mountMechanism(example, { motion: 'full' });
+      const expected = [];
+      for (const time of options.ends) {
+        await full.seek(time);
+        expected.push(scenePaintRecords(stageOf(full)));
+      }
+      full.remove();
+      const scene = await mountMechanism(example);
+      scene.style.setProperty('--ki-scene-tempo', '0.25');
+      scene.style.setProperty('--ki-scene-hold', '0');
+      const states = [scenePaintRecords(stageOf(scene))];
+      const narration = [caption(scene)];
+      scene.addEventListener('ki-step', () => {
+        states.push(scenePaintRecords(stageOf(scene)));
+        narration.push(caption(scene));
+      });
+      await playThrough(scene, () => scene.play());
+      expect(narration).toEqual(example.say);
+      expect(states).toEqual(expected);
+    },
+    playbackTestTimeout,
+  );
 
   it(`${ids[4]} advances using Enter and retains focus`, async () => {
     paintStyles(base);

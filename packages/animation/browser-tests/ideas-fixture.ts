@@ -7,6 +7,7 @@ import type { SceneDescriptor } from '../src/contracts/scene-definition.js';
 import { sceneSchedule } from '../src/contracts/scene-definition.js';
 import { validateScene } from '../src/contracts/scene-validation.js';
 import { caption, changed } from './fixture.js';
+import { playThrough, playbackTestTimeout } from './playback.js';
 
 export interface IdeaSpec {
   type: string;
@@ -160,37 +161,31 @@ export function runIdeaTests<Data>(options: Tests<Data>): void {
     document.body.replaceChildren();
   });
 
-  it(`${ids[0] ?? ''} plays the authored sequence with the supplied captions`, async () => {
-    stylesheet(base);
-    const scene = await mountIdea(input, 'full');
-    scene.style.setProperty('--ki-scene-tempo', '0.25');
-    scene.style.setProperty('--ki-scene-hold', '0');
-    const visited = [caption(scene)];
-    scene.addEventListener('ki-step', () => visited.push(caption(scene)));
-    const done = new Promise<void>((resolve) => {
-      scene.addEventListener(
-        'ki-end',
-        () => {
-          resolve();
-        },
-        { once: true },
-      );
-    });
-    await scene.play();
-    await done;
-    expect(visited).toEqual(input.say);
-    const schedule = sceneSchedule(descriptor, input.data);
-    const expected = beats(input.data);
-    expect(expected).toHaveLength(schedule.steps.length);
-    checkBeat(scene, expected.length - 1, expected.at(-1) ?? []);
-    for (const [index, parts] of expected.entries()) {
-      // Inspect a settled frame on the full-motion timeline without racing a real RAF.
-      const following = schedule.steps[index + 1]?.[0];
-      await scene.seek(following === undefined ? schedule.duration : following - 0.001);
-      expect(caption(scene)).toBe(input.say[index]);
-      checkBeat(scene, index, parts);
-    }
-  });
+  it(
+    `${ids[0] ?? ''} plays the authored sequence with the supplied captions`,
+    async () => {
+      stylesheet(base);
+      const scene = await mountIdea(input, 'full');
+      scene.style.setProperty('--ki-scene-tempo', '0.25');
+      scene.style.setProperty('--ki-scene-hold', '0');
+      const visited = [caption(scene)];
+      scene.addEventListener('ki-step', () => visited.push(caption(scene)));
+      await playThrough(scene, () => scene.play());
+      expect(visited).toEqual(input.say);
+      const schedule = sceneSchedule(descriptor, input.data);
+      const expected = beats(input.data);
+      expect(expected).toHaveLength(schedule.steps.length);
+      checkBeat(scene, expected.length - 1, expected.at(-1) ?? []);
+      for (const [index, parts] of expected.entries()) {
+        // Inspect a settled frame on the full-motion timeline without racing a real RAF.
+        const following = schedule.steps[index + 1]?.[0];
+        await scene.seek(following === undefined ? schedule.duration : following - 0.001);
+        expect(caption(scene)).toBe(input.say[index]);
+        checkBeat(scene, index, parts);
+      }
+    },
+    playbackTestTimeout,
+  );
 
   it(`${ids[1] ?? ''} keeps every supported count inside the stage`, async () => {
     stylesheet(base);

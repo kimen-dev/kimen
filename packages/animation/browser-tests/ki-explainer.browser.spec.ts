@@ -14,6 +14,7 @@ import { defineCustomElement, type KiExplainer } from '../dist/components/ki-exp
 import { defineCustomElement as defineProcess } from '../dist/components/ki-scene-process.js';
 import { narrowTitle, narrowSceneLabel } from '../src/components/ki-explainer/gallery.js';
 import { caption, changed, marker, playbackPaint, settleFrame } from './fixture.js';
+import { playThrough, playbackTestTimeout } from './playback.js';
 
 const process = {
   type: 'process',
@@ -66,28 +67,31 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-it('S1 announces scenes and emits scene-local steps in order before ki-end', async () => {
-  const host = create({ ...piece, scenes: [process, release] });
-  const sequence: unknown[] = [];
-  host.addEventListener('ki-scene-change', (event) =>
-    sequence.push((event as CustomEvent<unknown>).detail),
-  );
-  host.addEventListener('ki-step', (event) =>
-    sequence.push((event as CustomEvent<unknown>).detail),
-  );
-  host.addEventListener('ki-end', () => sequence.push('end'));
-  await mount(host);
-  await host.play();
-  await changed(() => sequence.includes('end'), 6000);
-  expect(sequence).toEqual([
-    { index: 0, type: 'process' },
-    ...process.say.map((say, index) => ({ index, say })),
-    { index: 1, type: 'process' },
-    ...release.say.map((say, index) => ({ index, say })),
-    'end',
-  ]);
-  expect(caption(host)).toBe(release.say[2]);
-});
+it(
+  'S1 announces scenes and emits scene-local steps in order before ki-end',
+  async () => {
+    const host = create({ ...piece, scenes: [process, release] });
+    const sequence: unknown[] = [];
+    host.addEventListener('ki-scene-change', (event) =>
+      sequence.push((event as CustomEvent<unknown>).detail),
+    );
+    host.addEventListener('ki-step', (event) =>
+      sequence.push((event as CustomEvent<unknown>).detail),
+    );
+    host.addEventListener('ki-end', () => sequence.push('end'));
+    await mount(host);
+    await playThrough(host, () => host.play());
+    expect(sequence).toEqual([
+      { index: 0, type: 'process' },
+      ...process.say.map((say, index) => ({ index, say })),
+      { index: 1, type: 'process' },
+      ...release.say.map((say, index) => ({ index, say })),
+      'end',
+    ]);
+    expect(caption(host)).toBe(release.say[2]);
+  },
+  playbackTestTimeout,
+);
 
 it.each([
   ['seek', (host: InstanceType<typeof KiExplainer>) => host.seek(0), [process.say[0]]],

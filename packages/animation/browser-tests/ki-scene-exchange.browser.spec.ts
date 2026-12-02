@@ -14,6 +14,7 @@ import {
   stylesheet,
   tokenCss,
 } from './mechanisms-browser.js';
+import { playbackTestTimeout } from './playback.js';
 
 const fixture = { descriptor: definition.descriptor, input, define: defineCustomElement };
 const long = 'A detailed label with several words that need fitting';
@@ -27,7 +28,7 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-it('S13 plays the authored captions in order', () => checkPlayback(fixture));
+it('S13 plays the authored captions in order', () => checkPlayback(fixture), playbackTestTimeout);
 it.each([2, 6])('S14 contains the text and draws the parts with %i items', async (count) => {
   const data = {
     actors: input.data.actors

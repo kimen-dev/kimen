@@ -10,6 +10,7 @@ import { sceneSchedule } from '../src/contracts/scene-definition.js';
 import { sceneIssueText, validateScene } from '../src/contracts/scene-validation.js';
 import { stepEnd } from '../src/player/player-clock.js';
 import { caption, changed } from './fixture.js';
+import { playThrough } from './playback.js';
 
 export const tokenCss = base;
 
@@ -83,17 +84,7 @@ export async function checkPlayback({ descriptor, input }: SceneCase): Promise<v
   scene.addEventListener('ki-step', () => {
     seen.push(live());
   });
-  const done = new Promise<void>((resolve) => {
-    scene.addEventListener(
-      'ki-end',
-      () => {
-        resolve();
-      },
-      { once: true },
-    );
-  });
-  await scene.play();
-  await done;
+  await playThrough(scene, () => scene.play());
   expect(seen).toEqual(input.say);
 }
 

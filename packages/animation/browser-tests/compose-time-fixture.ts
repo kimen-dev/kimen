@@ -14,6 +14,7 @@ import { sceneIssueText, validateScene } from '../src/contracts/scene-validation
 import { stepEnd } from '../src/player/player-clock.js';
 import { caption, changed, holdFrame } from './fixture.js';
 import { examples } from './fixtures/compose-time.js';
+import { playThrough, playbackTestTimeout } from './playback.js';
 import { type Paint, visible } from './reference-paint.js';
 
 export type SceneHost = HTMLElement & {
@@ -225,36 +226,31 @@ export function runComposeTimeBrowserSuite({
     document.body.replaceChildren();
   });
 
-  it(`${play} plays all timed captions and ends on the completed frame`, async () => {
-    install(tokens);
-    const scene = await mountScene(id, card);
-    scene.style.setProperty('--ki-scene-tempo', '0.25');
-    scene.style.setProperty('--ki-scene-hold', '0');
-    const visited = [{ index: 0, say: caption(scene) }];
-    scene.addEventListener('ki-step', (event) => {
-      const { index, say } = (event as CustomEvent<{ index: number; say: string }>).detail;
-      expect(caption(scene)).toBe(say);
-      visited.push({ index, say });
-    });
-    let ended = false;
-    scene.addEventListener(
-      'ki-end',
-      () => {
-        ended = true;
-      },
-      { once: true },
-    );
-    await scene.play();
-    await changed(() => ended, 7000);
-    expect(visited).toEqual(card.say.map((say, index) => ({ index, say })));
-    const paint = scenePaintRecords(stageOf(scene));
-    for (const index of schedule.steps.keys()) {
-      await scene.seek(stepEnd(schedule, index));
-      expect(caption(scene)).toBe(card.say[index]);
-      expectHeldParts(scene, id, index);
-    }
-    expect(scenePaintRecords(stageOf(scene))).toEqual(paint);
-  });
+  it(
+    `${play} plays all timed captions and ends on the completed frame`,
+    async () => {
+      install(tokens);
+      const scene = await mountScene(id, card);
+      scene.style.setProperty('--ki-scene-tempo', '0.25');
+      scene.style.setProperty('--ki-scene-hold', '0');
+      const visited = [{ index: 0, say: caption(scene) }];
+      scene.addEventListener('ki-step', (event) => {
+        const { index, say } = (event as CustomEvent<{ index: number; say: string }>).detail;
+        expect(caption(scene)).toBe(say);
+        visited.push({ index, say });
+      });
+      await playThrough(scene, () => scene.play());
+      expect(visited).toEqual(card.say.map((say, index) => ({ index, say })));
+      const paint = scenePaintRecords(stageOf(scene));
+      for (const index of schedule.steps.keys()) {
+        await scene.seek(stepEnd(schedule, index));
+        expect(caption(scene)).toBe(card.say[index]);
+        expectHeldParts(scene, id, index);
+      }
+      expect(scenePaintRecords(stageOf(scene))).toEqual(paint);
+    },
+    playbackTestTimeout,
+  );
 
   it(`${geometry} fits visible labels and marks across the count range`, async () => {
     install(tokens);

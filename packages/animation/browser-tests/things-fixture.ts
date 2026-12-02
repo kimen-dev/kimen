@@ -8,6 +8,7 @@ import { expectAccessible } from '../../elements/browser-tests/axe.js';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only token assets.
 import tokens from '../../tokens/dist/css/tokens.css?raw';
 import { caption, changed, settleFrame } from './fixture.js';
+import { playThrough, playbackTestTimeout } from './playback.js';
 import { drawFraction, pathCommands, type PaintRecord } from './reference-paint.js';
 
 export type ThingsTag = `ki-scene-${'anatomy' | 'stack' | 'cutaway' | 'lens' | 'map'}`;
@@ -145,27 +146,21 @@ export function runThingsTests(suite: TestSuite): void {
     document.body.replaceChildren();
   });
 
-  it(`${play} plays all authored captions in order`, async () => {
-    styles(tokens);
-    const scene = await mountThings(tag, input);
-    scene.style.setProperty('--ki-scene-tempo', '0.25');
-    scene.style.setProperty('--ki-scene-hold', '0');
-    const visited = [caption(scene)];
-    scene.addEventListener('ki-step', () => visited.push(caption(scene)));
-    const done = new Promise<void>((resolve) => {
-      scene.addEventListener(
-        'ki-end',
-        () => {
-          resolve();
-        },
-        { once: true },
-      );
-    });
-    await scene.play();
-    await done;
-    expect(visited).toEqual(input.say);
-    expect(sceneStage(scene).getAnimations({ subtree: true })).toEqual([]);
-  }, 8000);
+  it(
+    `${play} plays all authored captions in order`,
+    async () => {
+      styles(tokens);
+      const scene = await mountThings(tag, input);
+      scene.style.setProperty('--ki-scene-tempo', '0.25');
+      scene.style.setProperty('--ki-scene-hold', '0');
+      const visited = [caption(scene)];
+      scene.addEventListener('ki-step', () => visited.push(caption(scene)));
+      await playThrough(scene, () => scene.play());
+      expect(visited).toEqual(input.say);
+      expect(sceneStage(scene).getAnimations({ subtree: true })).toEqual([]);
+    },
+    playbackTestTimeout,
+  );
 
   if (suite.inlineDemo) {
     it(`${play} paints the named stage from an inline JSON demo`, async () => {

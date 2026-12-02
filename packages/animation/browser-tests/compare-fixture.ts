@@ -10,6 +10,7 @@ import base from '../../tokens/dist/css/tokens.css?raw';
 import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
 
 import { changed, holdFrame } from './fixture.js';
+import { playThrough, playbackTestTimeout } from './playback.js';
 
 export interface CompareElement extends HTMLElement {
   autoplay: boolean;
@@ -122,30 +123,24 @@ export function compareSuite(config: SceneTest): void {
     document.body.replaceChildren();
   });
 
-  it(`${ids.playback} plays each caption in the named, accessible comparison`, async () => {
-    stylesheet(base);
-    const scene = await mountCompare(sample);
-    const received = [{ index: 0, line: caption(scene) }];
-    scene.style.setProperty('--ki-scene-tempo', '0.25');
-    scene.style.setProperty('--ki-scene-hold', '0');
-    scene.addEventListener('ki-step', (event) => {
-      const { index } = (event as CustomEvent<{ index: number }>).detail;
-      received.push({ index, line: caption(scene) });
-    });
-    const done = new Promise<void>((resolve) => {
-      scene.addEventListener(
-        'ki-end',
-        () => {
-          resolve();
-        },
-        { once: true },
-      );
-    });
-    await expect.element(page.getByRole('img', { name })).toBeVisible();
-    await scene.play();
-    await done;
-    expect(received).toEqual(sample.say.map((line, index) => ({ index, line })));
-  }, 8000);
+  it(
+    `${ids.playback} plays each caption in the named, accessible comparison`,
+    async () => {
+      stylesheet(base);
+      const scene = await mountCompare(sample);
+      const received = [{ index: 0, line: caption(scene) }];
+      scene.style.setProperty('--ki-scene-tempo', '0.25');
+      scene.style.setProperty('--ki-scene-hold', '0');
+      scene.addEventListener('ki-step', (event) => {
+        const { index } = (event as CustomEvent<{ index: number }>).detail;
+        received.push({ index, line: caption(scene) });
+      });
+      await expect.element(page.getByRole('img', { name })).toBeVisible();
+      await playThrough(scene, () => scene.play());
+      expect(received).toEqual(sample.say.map((line, index) => ({ index, line })));
+    },
+    playbackTestTimeout,
+  );
 
   it.each(config.edges)(
     `${ids.geometry} fits $count in the final held frame`,
