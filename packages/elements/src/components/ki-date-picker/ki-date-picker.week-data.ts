@@ -16,8 +16,14 @@ const deprecatedRegions = new Map([
 ]);
 const weekdays = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
-function weekStartFromTag(locale: string): number {
-  const tag = locale.toLowerCase();
+function weekStartFromTag(language: string, source: string): number {
+  let canonical = language;
+  try {
+    canonical = Intl.getCanonicalLocales(language)[0] ?? language;
+  } catch {
+    // Some native engines reject or preserve deprecated region spellings.
+  }
+  const tag = canonical.toLowerCase();
   const publicTag = tag.split('-x-')[0] ?? tag;
   const unicodeExtension = /-u-([a-z0-9]{2,8}(?:-[a-z0-9]{2,8})*)/u.exec(publicTag)?.[1] ?? '';
   const fw = /(?:^|-)fw-(sun|mon|tue|wed|thu|fri|sat)(?=$|-[a-z0-9]{2}(?:-|$))/u.exec(
@@ -26,18 +32,9 @@ function weekStartFromTag(locale: string): number {
   if (fw !== undefined) return weekdays.indexOf(fw);
   if (
     /(?:^|-)rg(?:-|$)/u.test(unicodeExtension) ||
-    /^[0-9]{3}$/u.test(regionTag.exec(tag)?.[1] ?? '')
+    /^[0-9]{3}$/u.test(regionTag.exec(source)?.[1] ?? '')
   )
     return 1;
-
-  let canonical = locale;
-  try {
-    if (typeof Intl.getCanonicalLocales === 'function') {
-      canonical = Intl.getCanonicalLocales(locale)[0] ?? locale;
-    }
-  } catch {
-    // Some native engines reject or preserve deprecated region spellings.
-  }
   const region = regionTag.exec(canonical)?.[1]?.toUpperCase() ?? '';
   return firstWeekdayForRegion(deprecatedRegions.get(region) ?? region);
 }
@@ -54,5 +51,5 @@ export function nativeFirstWeekday(language: string, source: string, override?: 
     const first = (locale.getWeekInfo?.() ?? locale.weekInfo)?.firstDay;
     if (first !== undefined) return first % 7;
   }
-  return weekStartFromTag(source);
+  return weekStartFromTag(language, source);
 }

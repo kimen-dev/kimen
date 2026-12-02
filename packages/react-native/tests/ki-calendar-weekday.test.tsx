@@ -132,3 +132,45 @@ it.each(['modern week info', 'legacy constructor', 'missing constructor'] as con
     }
   },
 );
+
+it.each(['modern week info', 'legacy constructor', 'missing constructor'] as const)(
+  'S2 uses the canonical fw keyword with %s',
+  async (shape) => {
+    const descriptor = Object.getOwnPropertyDescriptor(Intl, 'Locale');
+    const RealLocale = Intl.Locale;
+    class LegacyLocale {
+      constructor(private readonly tag: string) {}
+      toString() {
+        return new RealLocale(this.tag).toString();
+      }
+    }
+    class ModernLocale extends LegacyLocale {
+      getWeekInfo() {
+        const first = /-fw-(fri|sat)(?:-|$)/u.exec(this.toString().split('-x-')[0] ?? '')?.[1];
+        return { firstDay: first === 'fri' ? 5 : first === 'sat' ? 6 : 1 };
+      }
+    }
+    if (shape === 'missing constructor') Reflect.deleteProperty(Intl, 'Locale');
+    else
+      Object.defineProperty(Intl, 'Locale', {
+        configurable: true,
+        value: shape === 'legacy constructor' ? LegacyLocale : ModernLocale,
+      });
+    try {
+      const feed = (locale: string) => <KiCalendar date="2026-11-18" view="week" locale={locale} />;
+      const view = await renderData(feed('es-ES'), [calendar]);
+      for (const [locale, weekday] of [
+        ['es-ES-u-fw-invalid-fw-sat', 'lunes'],
+        ['es-ES-u-fw-fri-fw-sat', 'viernes'],
+        ['es-ES-u-fw-sat-ca-gregory-fw-fri', 'sábado'],
+        ['es-ES-x-u-fw-sat', 'lunes'],
+      ] as const) {
+        await view.rerender(dataView(feed(locale), [calendar]));
+        const headers = hosts('Text').filter(({ props }) => props.role === 'columnheader');
+        expect(first(headers).props.accessibilityLabel).toBe(weekday);
+      }
+    } finally {
+      if (descriptor) Object.defineProperty(Intl, 'Locale', descriptor);
+    }
+  },
+);

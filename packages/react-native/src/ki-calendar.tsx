@@ -294,7 +294,7 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
   const mode = calendarView(shownView);
   const supported = supportedCalendarLocale(locale);
   const language = supported ?? calendarLocale();
-  // Canonicalization can erase M49 or Unicode keywords from a supported input.
+  // The original region preserves the M49 fallback when Intl canonicalizes it.
   const first = nativeFirstWeekday(
     language,
     supported ? (locale ?? supported) : language,
