@@ -133,13 +133,14 @@ it('S5 long press reveals supplementary information without activating the trigg
     <KiTooltip label="Edits haven’t been saved">
       <Pressable accessibilityRole="button" accessibilityLabel="Edit" onPress={onPress} />
     </KiTooltip>,
+    { tokens: { 'ki-tooltip-offset': 6 } },
   );
   expect(action('Edit').props.accessibilityHint).toBe('Edits haven’t been saved');
   await fireEvent(action('Edit'), 'longPress', { defaultPrevented: false });
   const preview = () =>
     screen.getByTestId('kimen-tooltip-preview', { includeHiddenElements: true });
   await fireEvent(preview(), 'layout', layout(110, 30));
-  expect(styles(preview()).opacity).toBe(1);
+  expect(styles(preview())).toMatchObject({ opacity: 1, start: -33, top: -36 });
   expect(
     screen.getByText('Edits haven’t been saved', { includeHiddenElements: true }),
   ).toBeOnTheScreen();

@@ -80,12 +80,14 @@ it('S3 S4 S11 exposes focus entry on presentation and closes from native escape'
 
 it('S7 S13 announces a textual toggletip and leaves its content out of focus traversal', async () => {
   const announce = spoken();
+  measureFrames([40, 100, 40, 20]);
   await renderOverlay(
     <KiPopover for={trigger()} kind="toggletip">
       Logs are kept for 30 days.
     </KiPopover>,
   );
   await fireEvent.press(action('Filters'));
+  await fireEvent(box(), 'layout', layout(110, 30));
   expect(announce).toHaveBeenCalledWith('Logs are kept for 30 days.');
   expect(screen.getByLabelText('Logs are kept for 30 days.').props.focusable).toBe(false);
   expect(hosts('Modal')).toHaveLength(0);

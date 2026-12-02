@@ -6,7 +6,7 @@ import { Animated, BackHandler, Text, View, useWindowDimensions } from 'react-na
 
 import type { KiTooltipProps } from './generated/ki-tooltip.js';
 import { resolveKiTooltipProps } from './generated/ki-tooltip.js';
-import { anchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
+import { inlineAnchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
 import { OverlayArrow } from './overlay-arrow.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { OverlayTrigger } from './overlay-trigger.js';
@@ -45,10 +45,10 @@ export function KiTooltip(props: KiTooltipProps) {
   const arrowSize = tokens['ki-tooltip-arrow-size'];
   const position =
     anchor.frame && panel
-      ? anchorPosition(
+      ? inlineAnchorPosition(
           anchor.frame,
           panel,
-          { x: 0, y: 0, width, height },
+          { width, height },
           normalizePlacement(placement),
           direction,
           tokens['ki-tooltip-offset'],
@@ -59,12 +59,6 @@ export function KiTooltip(props: KiTooltipProps) {
     tokens[rich ? 'ki-tooltip-rich-max-width' : 'ki-tooltip-max-inline-size'],
   );
   const maxHeight = height;
-  const frame = anchor.frame;
-  const start =
-    position && frame
-      ? position.start - (direction === 'rtl' ? width - frame.x - frame.width : frame.x)
-      : zero;
-  const top = position && frame ? position.y - frame.y : zero;
   const bg = tokens[rich ? 'ki-tooltip-rich-bg' : 'ki-tooltip-bg'];
 
   function cancelHide() {
@@ -126,8 +120,8 @@ export function KiTooltip(props: KiTooltipProps) {
           style={{
             opacity: position ? opacity : zero,
             position: 'absolute',
-            top,
-            start,
+            top: position?.y ?? zero,
+            start: position?.start ?? zero,
             maxWidth,
             maxHeight,
             backgroundColor: bg,

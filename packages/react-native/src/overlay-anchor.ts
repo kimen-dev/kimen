@@ -59,6 +59,31 @@ export function anchorPosition(
   };
 }
 
+/** Use window bounds for placement, then position the result beside the inline trigger. */
+export function inlineAnchorPosition(
+  trigger: Frame,
+  panel: Dimensions,
+  window: Dimensions,
+  placement: OverlayPlacement,
+  direction: 'ltr' | 'rtl',
+  offset: number,
+): { effectivePlacement: OverlayPlacement; start: number; y: number } {
+  const position = anchorPosition(
+    trigger,
+    panel,
+    { ...window, x: 0, y: 0 },
+    placement,
+    direction,
+    offset,
+  );
+  const triggerStart = direction === 'rtl' ? window.width - trigger.x - trigger.width : trigger.x;
+  return {
+    effectivePlacement: position.effectivePlacement,
+    start: position.start - triggerStart,
+    y: position.y - trigger.y,
+  };
+}
+
 export function useMeasuredFrame(active: boolean): {
   ref: RefObject<OverlayFocusTarget | null>;
   measure: () => void;

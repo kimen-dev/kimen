@@ -194,9 +194,9 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | S5 | Not applicable | The native Modal backplane owns traversal while the popover is visible. |
 | S6 | Adapted | Expose the dialog name or announce text from a toggletip without requesting focus. |
 | S7 | Adapted | A plain toggletip stays inline and announces its text. The same trigger remains available and keeps focus. |
-| S8 | Adapted | Measure in window coordinates, resolve logical placement and clamp to the safe viewport. |
+| S8 | Adapted | Measure in window coordinates and resolve logical placement for inline and modal panels. The inline arrow follows the resolved edge. |
 | S9 | Applies | Follow a semantic surface override. |
-| S10 | Adapted | Measure in window coordinates, resolve logical placement and clamp to the safe viewport. |
+| S10 | Adapted | Flip or clamp in the native viewport, then place an inline panel relative to its trigger without taking focus. |
 | S11 | Adapted | Use a native trigger identified by the reviewed React mapping and a light-dismiss backplane. |
 | S12 | Not applicable | Native does not serialize browser forms. |
 | S13 | Adapted | The same trigger toggles the inline panel closed. The modal backplane handles outside presses for interactive popovers. |
