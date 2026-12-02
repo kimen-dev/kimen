@@ -135,6 +135,8 @@ export class KiNotificationCenter {
   @State() private announcement = { text: '', revision: 0 };
 
   private overlay = new AnchoredOverlay();
+  private loaded = false;
+  private focusOnOpen = false;
   private panel: HTMLElement | undefined;
   private bell: HTMLElement | undefined;
   private anchor: HTMLElement | undefined;
@@ -179,7 +181,8 @@ export class KiNotificationCenter {
   }
 
   componentDidLoad(): void {
-    this.syncOpen();
+    this.loaded = true;
+    this.syncOverlay();
   }
 
   disconnectedCallback(): void {
@@ -258,7 +261,7 @@ export class KiNotificationCenter {
         external.addEventListener('focusin', this.updateAnchor, { signal });
       }
     }
-    this.syncOpen();
+    this.syncOverlay();
   };
 
   private updateAnchor = (): void => {
@@ -282,10 +285,21 @@ export class KiNotificationCenter {
 
   @Watch('open')
   protected syncOpen(): void {
+    this.focusOnOpen = this.open && (this.focusOnOpen || this.loaded);
+    this.syncOverlay();
+  }
+
+  private syncOverlay(): void {
     const anchor = this.for ? this.anchor : this.bell;
     if (!this.panel || !this.host.isConnected) return;
     if (!this.open || !anchor) this.overlay.hide();
-    else this.overlay.show(this.panel, anchor, this.overlayOptions);
+    else {
+      this.overlay.show(this.panel, anchor, this.overlayOptions);
+      if (this.focusOnOpen && this.panel.matches(':popover-open')) {
+        this.focusOnOpen = false;
+        this.panel.focus({ preventScroll: true });
+      }
+    }
     this.updateAnchor();
   }
 
@@ -300,10 +314,9 @@ export class KiNotificationCenter {
             node.matches('[disabled], [aria-disabled="true"]'),
         )
     ) {
-      this.open = !this.open;
-      if (this.open && this.panel?.matches(':popover-open')) {
-        this.panel.focus({ preventScroll: true });
-      }
+      this.focusOnOpen = !this.open;
+      this.open = this.focusOnOpen;
+      this.syncOverlay();
     }
   };
 
@@ -438,7 +451,7 @@ export class KiNotificationCenter {
               this.bell = element;
               if (element && this.open)
                 queueMicrotask(() => {
-                  this.syncOpen();
+                  this.syncOverlay();
                 });
             }}
           >

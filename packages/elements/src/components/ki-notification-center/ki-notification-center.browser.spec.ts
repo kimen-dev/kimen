@@ -226,3 +226,22 @@ it.each(['', 'for="outside-bell"'])(
     await expectFocused(dialog());
   },
 );
+
+it('S11: opening a loaded notification center from application code focuses its panel', async () => {
+  const center = mount(true);
+  const bell = page.getByRole('button', { name: 'Notifications' });
+  await expect.element(bell).toHaveAttribute('aria-expanded', 'false');
+  (bell.element() as HTMLElement).focus();
+  center.open = true;
+  await expectFocused(dialog());
+});
+
+it('S10: a bound external bell can request focus before the panel renders', async () => {
+  const center = mount(true);
+  const bell = fixture.querySelector('button');
+  bell?.focus();
+  expect(bell?.getAttribute('aria-expanded')).toBe('false');
+  expect(center.shadowRoot?.querySelector('[part="panel"]')).toBeFalsy();
+  bell?.click();
+  await expectFocused(dialog());
+});

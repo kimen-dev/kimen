@@ -60,3 +60,9 @@ Feature: ki-notification-center groups and filters recent events
     When the notification center renders already open
     Then the Notifications dialog is visible
     And focus stays on the page search field
+
+  # S11
+  Scenario: An application can open loaded notifications with entry focus
+    Given the Notifications center is loaded and closed
+    When the application opens the feed
+    Then focus reaches the Notifications dialog

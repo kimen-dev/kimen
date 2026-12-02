@@ -67,6 +67,12 @@ Feature: ki-notification-center groups and filters recent events
     When the notification center renders already open
     Then the Notifications dialog is visible
     And focus stays on the page search field
+
+  # S11
+  Scenario: An application can open loaded notifications with entry focus
+    Given the Notifications center is loaded and closed
+    When the application opens the feed
+    Then focus reaches the Notifications dialog
 ```
 
 ## Scenario Family Coverage
@@ -75,7 +81,7 @@ Feature: ki-notification-center groups and filters recent events
 |---|---|---|
 | Core behavior | S1, S3, S4, S8, S9 |  |
 | Keyboard path | S2, S7 |  |
-| Assistive-tech outcome | S1, S3, S5, S10 |  |
+| Assistive-tech outcome | S1, S3, S5, S10, S11 |  |
 | Form participation |  | No submitted form value. |
 | Theming | S6 |  |
 
