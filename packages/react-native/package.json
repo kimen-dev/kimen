@@ -35,6 +35,10 @@
       "types": "./dist/types/react-native/src/ki-counter.d.ts",
       "import": "./dist/ki-counter.js"
     },
+    "./ki-divider": {
+      "types": "./dist/types/react-native/src/ki-divider.d.ts",
+      "import": "./dist/ki-divider.js"
+    },
     "./ki-icon": {
       "types": "./dist/types/react-native/src/ki-icon.d.ts",
       "import": "./dist/ki-icon.js"
@@ -83,6 +87,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-counter.d.ts",
       "import": "./dist/theme/onmars/ki-counter.js"
     },
+    "./theme/onmars/ki-divider": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-divider.d.ts",
+      "import": "./dist/theme/onmars/ki-divider.js"
+    },
     "./theme/onmars/ki-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-icon.d.ts",
       "import": "./dist/theme/onmars/ki-icon.js"
@@ -122,6 +130,10 @@
     "./theme/material3/ki-counter": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-counter.d.ts",
       "import": "./dist/theme/material3/ki-counter.js"
+    },
+    "./theme/material3/ki-divider": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-divider.d.ts",
+      "import": "./dist/theme/material3/ki-divider.js"
     },
     "./theme/material3/ki-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-icon.d.ts",

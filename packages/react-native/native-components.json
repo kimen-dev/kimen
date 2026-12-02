@@ -644,6 +644,34 @@
       }
     ]
   },
+  "ki-divider": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:divider"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-divider-color",
+          "css:--ki-divider-radius",
+          "css:--ki-divider-spacing",
+          "css:--ki-divider-thickness",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-standard-decelerate",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "278-react-native-display-primitives",
+        "heading": "ki-divider",
+        "spec": "020-ki-divider"
+      }
+    ]
+  },
   "ki-icon": {
     "status": "landed",
     "exclusions": [

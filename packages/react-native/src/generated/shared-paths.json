@@ -37,6 +37,9 @@
       "@kimen/react-native/theme/onmars/ki-counter": [
         "./tokens/onmars/ki-counter.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-divider": [
+        "./tokens/onmars/ki-divider.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-icon": [
         "./tokens/onmars/ki-icon.ts"
       ],
@@ -66,6 +69,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-counter": [
         "./tokens/material3/ki-counter.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-divider": [
+        "./tokens/material3/ki-divider.ts"
       ],
       "@kimen/react-native/theme/material3/ki-icon": [
         "./tokens/material3/ki-icon.ts"
