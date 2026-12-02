@@ -34,7 +34,7 @@ import type {
   KiCalendarRange,
 } from './generated/ki-calendar.js';
 import { KiCalendarEvent } from './ki-calendar-event.js';
-import { useComponentTheme } from './theme-context.js';
+import { Theme, useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type {
   KiCalendarProps,
@@ -86,7 +86,9 @@ function CalendarDay({
   calendar,
   select,
 }: DayProps) {
-  const { tokens, typography, direction, boldText } = useComponentTheme('ki-calendar');
+  const themeContext = useThemeContext();
+  const { tokens, typography, direction, boldText, theme, scheme } =
+    useComponentTheme('ki-calendar');
   const [expanded, setExpanded] = useState(false);
   const [focused, setFocused] = useState(false);
   const date = fromIso(day);
@@ -107,6 +109,27 @@ function CalendarDay({
       tokens[boldText ? 'ki-typography-weight-body-bold' : 'ki-typography-weight-body-normal'],
   };
   const hairline = tokens['ki-control-border-width'];
+  const ringWidth = tokens['ki-focus-ring-width'];
+  const ringOffset = tokens['ki-focus-ring-offset'];
+  // An offset ring needs distinct ink against both the surface and selection.
+  const ringColor = !selected
+    ? tokens['ki-focus-ring-color']
+    : theme === 'material3'
+      ? tokens[scheme === 'dark' ? 'ki-surface-warning-low-em' : 'ki-outline-black']
+      : tokens['ki-surface-tint'];
+  const eventTheme =
+    theme === 'material3' && scheme === 'dark'
+      ? {
+          ...themeContext,
+          value: {
+            ...themeContext.value,
+            tokens: {
+              ...tokens,
+              'ki-button-quaternary-neutral-active-bg': tokens['ki-state-layer-pressed'],
+            },
+          },
+        }
+      : themeContext;
   const moreCount = month ? Math.max(0, events.length - monthEventLimit) : 0;
   const visible = moreCount ? events.slice(0, monthEventLimit) : events;
   const overflow = expanded && moreCount ? events.slice(monthEventLimit) : [];
@@ -132,31 +155,32 @@ function CalendarDay({
         ] as const
       )[calendarEventSeries(event.calendar)] ?? 'ki-calendar-series-1';
     return (
-      <Control
-        {...calendarAction}
-        key={event.id}
-        label={label}
-        onActivate={() => {
-          if (expanded) setExpanded(false);
-          calendar.onKiEventActivate?.({ id: event.id });
-        }}
-      >
-        {(color) => (
-          <>
-            <View
-              accessibilityElementsHidden
-              importantForAccessibility="no-hide-descendants"
-              style={{
-                backgroundColor: tokens[series],
-                width: tokens['ki-calendar-event-mark-size'],
-                height: tokens['ki-calendar-event-mark-size'],
-                borderRadius: tokens['ki-calendar-event-mark-size'] / 2,
-              }}
-            />
-            <Text style={{ ...text, color, flexShrink: 1 }}>{label}</Text>
-          </>
-        )}
-      </Control>
+      <Theme.Provider key={event.id} value={eventTheme}>
+        <Control
+          {...calendarAction}
+          label={label}
+          onActivate={() => {
+            if (expanded) setExpanded(false);
+            calendar.onKiEventActivate?.({ id: event.id });
+          }}
+        >
+          {(color) => (
+            <>
+              <View
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                style={{
+                  backgroundColor: tokens[series],
+                  width: tokens['ki-calendar-event-mark-size'],
+                  height: tokens['ki-calendar-event-mark-size'],
+                  borderRadius: tokens['ki-calendar-event-mark-size'] / 2,
+                }}
+              />
+              <Text style={{ ...text, color, flexShrink: 1 }}>{label}</Text>
+            </>
+          )}
+        </Control>
+      </Theme.Provider>
     );
   };
   return (
@@ -189,6 +213,7 @@ function CalendarDay({
           backgroundColor:
             pressed && !selected ? tokens['ki-button-quaternary-neutral-active-bg'] : fill,
           minHeight: tokens['ki-control-size-touch'],
+          margin: ringWidth + ringOffset,
           justifyContent: 'center',
           alignItems: 'center',
           ...(today && {
@@ -196,8 +221,9 @@ function CalendarDay({
             borderColor: selected ? ink : tokens['ki-outline-primary-high-em'],
           }),
           ...(focused && {
-            borderWidth: tokens['ki-focus-ring-width'],
-            borderColor: tokens['ki-focus-ring-color'],
+            outlineWidth: ringWidth,
+            outlineOffset: ringOffset,
+            outlineColor: ringColor,
           }),
         })}
       >

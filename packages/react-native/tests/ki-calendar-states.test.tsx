@@ -7,7 +7,7 @@ import { tokens as materialCalendar } from '@kimen/react-native/theme/material3/
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { tokens as calendar } from '@kimen/react-native/theme/onmars/ki-calendar';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { processColor } from 'react-native';
+import { AccessibilityInfo, processColor } from 'react-native';
 import { renderData } from './data-support.js';
 import { first, state, styles } from './support.js';
 
@@ -62,12 +62,14 @@ function contrast(ink: unknown, background: number[]) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-it.each([
+const appearances = [
   ['onmars light', selectNativeTheme, calendar, 'light'],
   ['onmars dark', selectNativeTheme, calendar, 'dark'],
   ['material3 light', material, materialCalendar, 'light'],
   ['material3 dark', material, materialCalendar, 'dark'],
-] as const)(
+] as const;
+
+it.each(appearances)(
   'S5 keeps selected-day text, outline and event labels readable in %s',
   async (_name, theme, group, scheme) => {
     jest.useFakeTimers({ now: new Date(2026, 10, 18, 12) });
@@ -112,6 +114,92 @@ it.each([
       expect(contrast(styles(day()).borderColor, pressed)).toBeGreaterThanOrEqual(3);
     } finally {
       jest.useRealTimers();
+    }
+  },
+);
+
+const profiles = appearances.flatMap(([label, theme, group, scheme]) =>
+  [false, true].map(
+    (increasedContrast) =>
+      [
+        `${label} (${increasedContrast ? 'increased contrast' : 'standard contrast'})`,
+        theme,
+        group,
+        scheme,
+        increasedContrast,
+      ] as const,
+  ),
+);
+
+it.each(profiles)(
+  'S5 separates the focused selection from its ring in %s',
+  async (_label, theme, group, scheme, increasedContrast) => {
+    jest
+      .spyOn(AccessibilityInfo, 'isDarkerSystemColorsEnabled')
+      .mockResolvedValue(increasedContrast);
+    await renderData(<KiCalendar date="2026-11-18" locale="en-US" />, [group], { theme, scheme });
+    const day = () => screen.getByRole('button', { name: /^November 18, 2026/u });
+    const surface = paintColor(group.select({ scheme, increasedContrast })['ki-calendar-bg']).rgb;
+    const fill = painted(styles(day()).backgroundColor, surface);
+    await fireEvent(day(), 'focus');
+    const indicator = styles(day());
+    expect(state(day()).selected).toBe(true);
+    expect(contrast(indicator.outlineColor ?? indicator.borderColor, fill)).toBeGreaterThanOrEqual(
+      3,
+    );
+    expect(
+      contrast(indicator.outlineColor ?? indicator.borderColor, surface),
+    ).toBeGreaterThanOrEqual(3);
+    expect(indicator.outlineWidth).toBe(
+      theme({ scheme, increasedContrast }).tokens['ki-focus-ring-width'],
+    );
+    const offset = theme({ scheme, increasedContrast }).tokens['ki-focus-ring-offset'];
+    expect(indicator.outlineOffset).toBe(offset);
+    expect(indicator.margin).toBe(
+      offset + theme({ scheme, increasedContrast }).tokens['ki-focus-ring-width'],
+    );
+  },
+);
+
+it.each(profiles)(
+  'S5 keeps all pressed event category marks readable in %s',
+  async (_label, theme, group, scheme, increasedContrast) => {
+    const date = '2026-11-18';
+    const categories = ['D', 'A', 'B', 'Work'] as const;
+    const series = [
+      'ki-calendar-series-1',
+      'ki-calendar-series-2',
+      'ki-calendar-series-3',
+      'ki-calendar-series-4',
+    ] as const;
+    const events = categories.map((calendar) => ({
+      id: calendar,
+      title: 'Review',
+      start: date,
+      calendar,
+    }));
+    jest
+      .spyOn(AccessibilityInfo, 'isDarkerSystemColorsEnabled')
+      .mockResolvedValue(increasedContrast);
+    await renderData(
+      <KiCalendar date={date} view="day" locale="en-US" events={events} />,
+      [group],
+      { theme, scheme },
+    );
+    const tokenValues = group.select({ scheme, increasedContrast });
+    const surface = paintColor(tokenValues['ki-calendar-bg']).rgb;
+    for (const [index, category] of categories.entries()) {
+      const event = () => screen.getByRole('button', { name: `Review, All day, ${category}` });
+      await fireEvent(event(), 'pressIn');
+      const views = event().queryAll((node) => node.type.startsWith('View'));
+      const mark = first(
+        views.filter((node) => styles(node).width === tokenValues['ki-calendar-event-mark-size']),
+      );
+      const token = first(series.slice(index));
+      expect(styles(mark).backgroundColor).toBe(tokenValues[token]);
+      const pressed = painted(styles(first(views)).backgroundColor, surface);
+      expect(contrast(styles(mark).backgroundColor, pressed)).toBeGreaterThanOrEqual(3);
+      await fireEvent(event(), 'pressOut');
     }
   },
 );
