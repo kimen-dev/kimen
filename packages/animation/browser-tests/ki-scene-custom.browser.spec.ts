@@ -8,16 +8,19 @@ import { expectAccessible } from '../../elements/browser-tests/axe.js';
 import { svgTextMeasurement } from '../../elements/browser-tests/contracts.js';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import base from '../../tokens/dist/css/tokens.css?raw';
-import { defineCustomElement } from '../dist/components/ki-scene-custom.js';
+import { defineCustomElement, type KiSceneCustom } from '../dist/components/ki-scene-custom.js';
 import { defineScene } from '../dist/index.js';
 import gallery, { checkout, checkoutSpec } from '../src/components/ki-scene-custom/gallery.js';
-import { caption, changed } from './fixture.js';
+import { caption, changed, holdFrame } from './fixture.js';
 
-function mount(type: string, parent: HTMLElement = document.body): HTMLElement {
+function mount(
+  type: string,
+  parent: HTMLElement = document.body,
+): InstanceType<typeof KiSceneCustom> {
   const sheet = document.createElement('style');
   sheet.textContent = base;
   document.body.append(sheet);
-  const scene = document.createElement('ki-scene-custom');
+  const scene = document.createElement('ki-scene-custom') as InstanceType<typeof KiSceneCustom>;
   scene.setAttribute('type', type);
   scene.setAttribute('autoplay', 'false');
   scene.setAttribute('motion', 'reduced');
@@ -55,6 +58,7 @@ it('S10 plays a registered scene with a named stage and keyboard-operable captio
   (next.element() as HTMLElement).focus();
   await userEvent.keyboard(' ');
   await changed(() => caption(scene) === 'Place the order.');
+  await holdFrame(scene);
   const cart = scene.shadowRoot?.querySelector('svg[part="stage"] [part="cart"]');
   const label = cart?.querySelector('text');
   const box = cart?.querySelector('rect');

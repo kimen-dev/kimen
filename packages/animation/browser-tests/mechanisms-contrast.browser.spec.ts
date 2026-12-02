@@ -15,6 +15,7 @@ import core from '../../tokens/dist/css/core.css?raw';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import sceneCss from '../../tokens/dist/css/ki-scene.css?raw';
 import { defineCustomElements } from '../loader/index.js';
+import { holdFrame } from './fixture.js';
 import { ratio } from './quantities-paint.js';
 import { mountMechanism, paintStyles, type SceneInput, stageOf } from './mechanism-fixture.js';
 
@@ -114,6 +115,7 @@ for (const [install, stylesheet] of [
               parent.setAttribute('data-ki-transparency', 'reduce');
             for (const index of input.say.keys()) {
               await scene.goToStep(index);
+              await holdFrame(scene);
               const svg = stageOf(scene);
               heldPaint(svg);
               if (input.type === 'what-if') limitContrast(svg);

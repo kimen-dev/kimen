@@ -9,7 +9,7 @@ import base from '../../tokens/dist/css/tokens.css?raw';
 
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser paint comparator.
 import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
-import { caption, changed } from './fixture.js';
+import { caption, changed, holdFrame } from './fixture.js';
 
 export interface SceneInput {
   readonly type: string;
@@ -22,6 +22,7 @@ interface Scene extends HTMLElement {
   seek(time: number): Promise<void>;
   goToStep(index: number): Promise<void>;
   play(): Promise<void>;
+  pause(): Promise<void>;
 }
 
 export function paintStyles(css: string): HTMLStyleElement {
@@ -214,6 +215,7 @@ export function mechanismContract(options: Case): void {
     expect(description?.textContent).toBe(example.say[0]);
     await scene.goToStep(1);
     expect(description?.textContent).toBe(example.say[1]);
+    await holdFrame(scene, options.ends[1]);
     await expectAccessible(fixture);
   });
 

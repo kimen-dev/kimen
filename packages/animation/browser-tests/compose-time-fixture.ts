@@ -12,7 +12,7 @@ import type { SceneDescriptor } from '../src/contracts/scene-definition.js';
 import { sceneSchedule } from '../src/contracts/scene-definition.js';
 import { sceneIssueText, validateScene } from '../src/contracts/scene-validation.js';
 import { stepEnd } from '../src/player/player-clock.js';
-import { caption, changed } from './fixture.js';
+import { caption, changed, holdFrame } from './fixture.js';
 import { examples } from './fixtures/compose-time.js';
 import { type Paint, visible } from './reference-paint.js';
 
@@ -351,6 +351,7 @@ export function runComposeTimeBrowserSuite({
     expect(getComputedStyle(button).outlineStyle).toBe('solid');
     expect(button.getBoundingClientRect().width).toBeGreaterThanOrEqual(24);
     expect(button.getBoundingClientRect().height).toBeGreaterThanOrEqual(24);
+    await holdFrame(scene, stepEnd(schedule, 1));
     await expectAccessible(scope);
   });
 }

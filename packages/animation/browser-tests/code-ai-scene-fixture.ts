@@ -10,7 +10,7 @@ import material3 from '../../tokens/dist/css/tokens.material3.css?raw';
 
 import { sceneSchedule, type SceneDescriptor } from '../src/contracts/scene-definition.js';
 import { paintOpacity } from './code-ai-paint.js';
-import { caption, changed } from './fixture.js';
+import { caption, changed, settleFrame } from './fixture.js';
 
 export interface SceneInput {
   readonly type: string;
@@ -249,6 +249,7 @@ export function runCodeAiSceneTests<Data>(config: SceneCase<Data>): void {
       ).toBe(example.say[index]);
     }
     // A native landmark keeps the scene in axe's composed-tree context.
+    await settleFrame(scene);
     await expectAccessible(main);
   });
 

@@ -7,7 +7,7 @@ import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs'
 import { expectAccessible } from '../../elements/browser-tests/axe.js';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only token assets.
 import tokens from '../../tokens/dist/css/tokens.css?raw';
-import { caption, changed } from './fixture.js';
+import { caption, changed, settleFrame } from './fixture.js';
 import { drawFraction, pathCommands, type PaintRecord } from './reference-paint.js';
 
 export type ThingsTag = `ki-scene-${'anatomy' | 'stack' | 'cutaway' | 'lens' | 'map'}`;
@@ -242,6 +242,7 @@ export function runThingsTests(suite: TestSuite): void {
           JSON.stringify(paint).replace(/kimen-lens-\d+/gu, 'lens');
         expect(normalized(scenePaintRecords(sceneStage(scene)))).toBe(normalized(frames[step]));
       }
+      await settleFrame(scene);
       await expectAccessible(scope);
     } finally {
       await commands.emulateReducedMotion(null);

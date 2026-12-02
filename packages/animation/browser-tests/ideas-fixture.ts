@@ -22,6 +22,7 @@ interface IdeaElement extends HTMLElement {
   seek(time: number): Promise<void>;
   goToStep(index: number): Promise<void>;
   play(): Promise<void>;
+  pause(): Promise<void>;
 }
 
 interface Tests<Data> {

@@ -8,7 +8,7 @@ import { expectAccessible } from '../../elements/browser-tests/axe.js';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only SVG comparator.
 import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
 
-import { caption, changed } from './fixture.js';
+import { caption, changed, holdFrame } from './fixture.js';
 
 export interface QuantitiesInput {
   type: string;
@@ -148,8 +148,7 @@ export function runQuantitiesBehavior(fixture: BehaviorFixture): void {
     await expect
       .element(page.getByRole('button', { name: 'Step 2', exact: true }))
       .toHaveAttribute('aria-current', 'step');
-    await scene.pause();
-    await scene.seek(times[1] ?? 0);
+    await holdFrame(scene, times[1] ?? 0);
     // Stencil exposes @Element() as scene.host. Axe treats a node with a host
     // property as a ShadowRoot; resolving the same scene by selector audits its tree.
     expect(document.querySelector(tag)).toBe(scene);

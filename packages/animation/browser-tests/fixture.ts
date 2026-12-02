@@ -1,6 +1,7 @@
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
 import type { KiSceneProcess } from '../dist/components/ki-scene-process.js';
+import { type ScenePaintHost, scenePaintSettled } from '../src/player/scene-settled.js';
 
 export const input = {
   type: 'process',
@@ -31,6 +32,25 @@ export async function changed(check: () => boolean, timeout = 2500): Promise<voi
       }),
     );
   }
+}
+
+export async function settleFrame(scene: ScenePaintHost): Promise<void> {
+  const settle = scene[scenePaintSettled];
+  if (!settle) throw new Error(`Missing the paint settlement signal for ${scene.localName}`);
+  await settle();
+}
+
+export async function holdFrame(
+  scene: ScenePaintHost & {
+    pause(): Promise<void>;
+    seek(time: number): Promise<void>;
+  },
+  time?: number,
+): Promise<void> {
+  // Seeking preserves play intent. Stop the clock before fixing the paint time.
+  await scene.pause();
+  if (time !== undefined) await scene.seek(time);
+  await settleFrame(scene);
 }
 
 export async function mount(

@@ -7,7 +7,7 @@ import { expectAccessible } from '../../elements/browser-tests/axe.js';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import base from '../../tokens/dist/css/tokens.css?raw';
 import type { SceneSpec } from '../src/contracts/scene-definition.js';
-import { caption, changed } from './fixture.js';
+import { caption, changed, holdFrame } from './fixture.js';
 import { type SceneBox, type SceneEdges, sceneEdges } from './video-systems-observations.js';
 
 export interface VideoScene extends HTMLElement {
@@ -270,10 +270,7 @@ export function runVideoSceneContract(config: ScenesCase): void {
         .toHaveAttribute('aria-current', 'step');
       expect(scene.shadowRoot?.activeElement).toBe(next);
       expect(getComputedStyle(next).outlineStyle).toBe('solid');
-      // The keyboard starts a cue. Seeking preserves its play intent, so
-      // pause before auditing its held frame.
-      await scene.pause();
-      await scene.seek(ends[1] ?? 0);
+      await holdFrame(scene, ends[1] ?? 0);
       expect(config.beat(stageSvg(scene))).toEqual(config.beats[1]);
       await expectAccessible(host);
       expect(config.beat(stageSvg(scene))).toEqual(config.beats[1]);

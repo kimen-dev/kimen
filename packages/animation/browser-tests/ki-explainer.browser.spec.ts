@@ -13,7 +13,7 @@ import base from '../../tokens/dist/css/tokens.css?raw';
 import { defineCustomElement, type KiExplainer } from '../dist/components/ki-explainer.js';
 import { defineCustomElement as defineProcess } from '../dist/components/ki-scene-process.js';
 import { narrowTitle, narrowSceneLabel } from '../src/components/ki-explainer/gallery.js';
-import { caption, changed, marker, playbackPaint } from './fixture.js';
+import { caption, changed, marker, playbackPaint, settleFrame } from './fixture.js';
 
 const process = {
   type: 'process',
@@ -166,6 +166,7 @@ it('S3 S4 advances with Space, keeps focus and announces the numbered scene', as
   await userEvent.keyboard(' ');
   await changed(() => caption(host) === release.say[0]);
   await expect.element(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+  await settleFrame(host);
   expect(host.shadowRoot?.activeElement).toBe(next);
   expect(getComputedStyle(next).outlineStyle).toBe('solid');
   await expect.element(page.getByRole('region', { name: piece.title })).toBeVisible();

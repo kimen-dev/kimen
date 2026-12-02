@@ -11,6 +11,7 @@ import core from '../../tokens/dist/css/core.css?raw';
 import sceneCss from '../../tokens/dist/css/ki-scene.css?raw';
 import { sceneSchedule } from '../src/contracts/scene-definition.js';
 import { stepEnd } from '../src/player/player-clock.js';
+import { settleFrame } from './fixture.js';
 import { mountScene, stage, stylesheet, tokenCss } from './mechanisms-browser.js';
 import { cases } from './mechanisms-cases.js';
 
@@ -139,6 +140,7 @@ for (const { descriptor, define, input } of cases) {
           document.body.append(parent);
           const scene = await mountScene(descriptor.id, input, parent, 'reduced');
           await scene.seek(sceneSchedule(descriptor, input.data).duration);
+          await settleFrame(scene);
           const caption = scene.shadowRoot?.querySelector('[part="caption"]');
           if (!caption) throw new Error('Missing caption');
           const backing = parent.getBoundingClientRect();

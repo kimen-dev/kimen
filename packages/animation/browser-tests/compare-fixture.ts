@@ -9,7 +9,7 @@ import base from '../../tokens/dist/css/tokens.css?raw';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser paint comparator.
 import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
 
-import { changed } from './fixture.js';
+import { changed, holdFrame } from './fixture.js';
 
 export interface CompareElement extends HTMLElement {
   autoplay: boolean;
@@ -210,8 +210,15 @@ export function compareSuite(config: SceneTest): void {
     expect(scene.shadowRoot?.activeElement).toBe(next);
     expect(getComputedStyle(next).outlineStyle).toBe('solid');
     await expect.element(page.getByRole('img', { name, exact: true })).toBeVisible();
-    await scene.seek(times[1] ?? 0);
+    const heldTime = times[1] ?? 0;
+    await holdFrame(scene, heldTime);
+    const timeline = page
+      .getByRole('slider', { name: 'Timeline', exact: true })
+      .element() as HTMLInputElement;
+    await expect.element(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
     await expectAccessible(scope);
+    expect(timeline.valueAsNumber).toBeCloseTo(heldTime, 3);
+    expect(caption(scene)).toBe(sample.say[1]);
   });
 
   it(`${ids.part} repaints one part without changing its neighbor`, async () => {
