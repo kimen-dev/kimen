@@ -231,7 +231,7 @@ host-owned trigger controls the overlay.
 | S1 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
 | S2 | Adapted | One parse supplies the displayed hostname and the serialized absolute URL sent to Linking. Native approximates UTS #46 with NFKC, lowercase and RFC 3492 punycode. User information and ports stay out of the displayed hostname. |
 | S3 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
-| S4 | Adapted | Disallowed destinations produce no source card or link. The native parser validates IPv4, IPv6 and ports. Labels requiring unshipped UTS #46 data fail closed, including contextual joiners, unclassified default-ignorable characters, unsupported non-ASCII punctuation and RTL blocks outside the supported Hebrew and Arabic ranges. RTL labels also have to satisfy the native first and last character and numeral checks. |
+| S4 | Adapted | Disallowed destinations produce no source card or link. Native validates IPv4, IPv6 and ports. Labels fail closed for contextual joiners, unclassified default-ignorable characters, unsupported non-ASCII punctuation, and RTL blocks outside the supported Hebrew and Arabic ranges. Missing case-fold mappings include Cherokee, Greek Extended U+1F80–U+1FFC, mathematical Greek U+1D6D3–U+1D7BB, U+0345 and U+03F2. Only WHATWG dot separators divide labels. RTL labels must meet native first and last character and numeral checks. |
 | S5 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
 | S6 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
 | S15 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
@@ -249,7 +249,7 @@ host-owned trigger controls the overlay.
 | S19 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
 | S20 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
 | S21 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
-| S22 | Adapted | Absolute links use the foundation dispatch with the serialized destination. Relative references go to the host router. |
+| S22 | Adapted | Absolute HTTP(S) links use the foundation dispatch with a serialized destination. Extra authority slashes and backslashes in the authority or path follow special-scheme rules. Native parses scheme-prefixed URLs without a document base and treats a colon in the first segment as requiring a valid HTTP(S) scheme. Relative references go to the host router. |
 | S23 | Adapted | The source is one focusable link. Citation handoff belongs to phase B. |
 | S24 | Adapted | The link draws its name from sourceTitle or text children. |
 | S25 | Adapted | Generated native source tokens style each link in either theme. |

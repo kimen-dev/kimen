@@ -1,5 +1,4 @@
 import { cleanUrlInput, parseHttpSource } from '#kimen-shared/sources-hostname';
-import { offendingScheme } from '#kimen-shared/url-scheme';
 import { createContext } from 'react';
 
 import { plainText } from './ai-content.js';
@@ -22,13 +21,14 @@ export function sourceFields({
   href,
   snippet,
 }: KiSourceProps): NativeSourceFields | undefined {
-  const authoredTitle = sourceTitle?.trim();
-  const title = authoredTitle?.length ? authoredTitle : plainText(children).trim();
+  let title = sourceTitle?.trim();
+  if (!title?.length) title = plainText(children).trim();
   if (!title) return undefined;
   if (href === undefined) return snippet ? { title, snippet } : undefined;
   const destination = cleanUrlInput(href);
-  if (!destination || offendingScheme(destination)) return undefined;
-  if (/^[a-zA-Z][a-zA-Z\d+.-]*:/u.test(destination)) {
+  if (!destination) return undefined;
+  // A colon in the first segment requires a validated absolute HTTP(S) URL.
+  if (/^[^/?#]*:/u.test(destination)) {
     const source = parseHttpSource(destination);
     return source ? { title, snippet, ...source } : undefined;
   }

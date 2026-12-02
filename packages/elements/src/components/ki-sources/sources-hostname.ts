@@ -9,8 +9,9 @@ export function cleanUrlInput(value: string): string {
 export function parseHttpSource(
   input: string,
 ): { destination: string; domain: string } | undefined {
+  // The scheme uses ASCII case matching. Only the hostname uses Unicode mapping.
   const match =
-    /^(https?):\/{2,}(?:([^:/\\?#]*)(?::([^/\\?#]*))?@)?(?:\[([\da-f:.]+)\]|([^/\\?#:@[\]]+))(?::(\d*))?(\/[^\\?#]*)?(\?[^#]*)?(#.*)?$/isu.exec(
+    /^(https?):[/\\]*(?:([^:/\\?#]*)(?::([^/\\?#]*))?@)?(?:\[([\da-f:.]+)\]|([^/\\?#:@[\]]+))(?::(\d*))?([/\\][^?#]*)?(\?[^#]*)?(#.*)?$/is.exec(
       input,
     );
   if (!match) return undefined;
@@ -26,7 +27,7 @@ export function parseHttpSource(
     query = '',
     fragment = '',
   ] = match;
-  const port = Number(portText ?? '');
+  const port = +(portText ?? '');
   if (port > 65535) return undefined;
   const domain = address === undefined ? domainHostname(name ?? '') : ipv6Hostname(address);
   if (!domain) return undefined;
@@ -34,16 +35,17 @@ export function parseHttpSource(
   const suffix = portText && port !== (protocol === 'https' ? 443 : 80) ? `:${String(port)}` : '';
   try {
     const credentials =
-      username || password
-        ? `${escapeCredentials(username)}${password ? ':' + escapeCredentials(password) : ''}@`
-        : '';
+      escapeCredentials(username) + (password ? ':' + escapeCredentials(password) : '');
     const tail =
       serializePath(path) +
       query.replaceAll(/[\p{Cc}\P{ASCII} "'<>]/gu, (char) =>
         char === "'" ? '%27' : encodeURIComponent(char),
       ) +
       fragment.replaceAll(/[\p{Cc}\P{ASCII} "<>`]/gu, encodeURIComponent);
-    return { destination: `${protocol}://${credentials}${domain}${suffix}${tail}`, domain };
+    return {
+      destination: `${protocol}://${credentials ? credentials + '@' : ''}${domain}${suffix}${tail}`,
+      domain,
+    };
   } catch {
     // An isolated UTF-16 surrogate cannot be serialized by encodeURIComponent.
     return undefined;
@@ -55,7 +57,7 @@ function escapeCredentials(value: string): string {
 }
 
 function serializePath(path: string): string {
-  const segments = path.slice(1).split('/');
+  const segments = path.slice(1).split(/[/\\]/u);
   const output: string[] = [];
   for (const [index, segment] of segments.entries()) {
     const dots = segment.replaceAll(/%2e/giu, '.');
@@ -108,13 +110,16 @@ function ipv6Hostname(address: string): string | undefined {
   }
   const ranges = address.split('::');
   if (ranges.length > 2) return undefined;
-  const sections = ranges.map((range) => (range ? range.split(':') : []));
-  const parts = sections.flat();
+  const parts = ranges.flatMap((range) => (range ? range.split(':') : []));
   if (parts.some((part) => !/^[\da-f]{1,4}$/iu.test(part))) return undefined;
   const pieces = parts.map((part) => Number.parseInt(part, 16).toString(16));
   if (ranges.length === 2) {
     if (pieces.length >= 8) return undefined;
-    pieces.splice(sections[0]?.length ?? 0, 0, ...Array<string>(8 - pieces.length).fill('0'));
+    pieces.splice(
+      ranges[0] ? ranges[0].split(':').length : 0,
+      0,
+      ...Array<string>(8 - pieces.length).fill('0'),
+    );
   } else if (pieces.length !== 8) {
     return undefined;
   }
@@ -122,9 +127,8 @@ function ipv6Hostname(address: string): string | undefined {
   // Compress the first longest run of two or more zero pieces.
   const expanded = ':' + pieces.join(':');
   const run = expanded.match(/:0(?::0)+(?=:|$)/gu)?.sort((a, b) => b.length - a.length)[0];
-  if (!run) return `[${expanded.slice(1)}]`;
-  const start = expanded.indexOf(run);
-  return `[${expanded.slice(1, start)}::${expanded.slice(start + run.length + 1)}]`;
+  const start = run ? expanded.indexOf(run) : 0;
+  return `[${run ? expanded.slice(1, start) + '::' + expanded.slice(start + run.length + 1) : expanded.slice(1)}]`;
 }
 
 const punycodeDigits = 'abcdefghijklmnopqrstuvwxyz0123456789';
@@ -216,8 +220,7 @@ function decodeLabel(input: string): string | undefined {
   return points.map((value) => String.fromCodePoint(value)).join('');
 }
 
-const ascii = /^\p{ASCII}*$/u;
-const forbiddenHost = /[\p{Cc} #%/:<>?@[\\\]^|]/u;
+const forbiddenHost = /[\p{Cc} #%./:<>?@[\\\]^|]/u;
 
 // In the Hebrew and Arabic blocks, letters have bidi classes R and AL.
 const rtlLetter = /(?=[\u0590-\u06ff])\p{L}/u;
@@ -243,31 +246,36 @@ function validInternationalLabel(label: string): boolean {
   );
 }
 
-function normalizeDomain(domain: string): string {
-  return domain
+function normalizeLabel(label: string): string | undefined {
+  // These ranges need case-fold mappings beyond NFKC and lowercase.
+  if (/[\u0345\u03f2\u13a0-\u13ff\u1f80-\u1ffc\uab70-\uabbf\u{1d6d3}-\u{1d7bb}]/u.test(label)) {
+    return undefined;
+  }
+  return label
     .replaceAll(/[\u00ad\u115f\u1160\u200b\u2060\u3164\ufeff\uffa0]|\u034f|[\ufe00-\ufe0f]/gu, '')
     .normalize('NFKC')
-    .replaceAll(/。/gu, '.')
     .replaceAll(/[Σᲀ-ᲈ]/gu, (char) => char.toUpperCase().toLowerCase())
     .toLowerCase()
     .normalize('NFC');
 }
 
 function domainHostname(host: string): string | undefined {
-  let domain: string;
+  let decoded: string;
   try {
-    domain = normalizeDomain(decodeURIComponent(host));
+    decoded = decodeURIComponent(host);
   } catch {
     return undefined;
   }
-  if (!domain || forbiddenHost.test(domain)) return undefined;
   const labels = [];
-  for (let label of domain.split('.')) {
+  // Only the four WHATWG separators may divide labels.
+  for (const raw of decoded.split(/[.。．｡]/u)) {
+    let label = normalizeLabel(raw);
+    if (label === undefined || forbiddenHost.test(label)) return undefined;
     if (label.startsWith('xn--')) {
       const unicode = decodeLabel(label.slice(4));
-      if (!unicode || !validInternationalLabel(unicode) || unicode !== normalizeDomain(unicode))
+      if (!unicode || !validInternationalLabel(unicode) || unicode !== normalizeLabel(unicode))
         return undefined;
-    } else if (!ascii.test(label)) {
+    } else if (/\P{ASCII}/u.test(label)) {
       if (!validInternationalLabel(label)) return undefined;
       label = encodeLabel(label);
     }

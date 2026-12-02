@@ -177,6 +177,20 @@ export const standardSourceURLs: readonly Fixture[] = [
   ['https://́e.test/', null],
   ['https://e\u202eb.test/', null],
   ['https://ㅤ.test/', ['https://.test/', '.test']],
+  ['https://a\u2024b.test/', null],
+  ['https://a\u33c2b.test/', null],
+  ['https://a\ufe52b.test/', null],
+  ['https://aᎠb.test/', ['https://xn--ab-y8l.test/', 'xn--ab-y8l.test'], null],
+  ['https://aᾀb.test/', ['https://xn--ab-09b540z.test/', 'xn--ab-09b540z.test'], null],
+  ['https://a\u0345b.test/', ['https://xn--ab-09b.test/', 'xn--ab-09b.test'], null],
+  ['https://aϲb.test/', ['https://xn--ab-vbc.test/', 'xn--ab-vbc.test'], null],
+  ['https://a𝛓b.test/', ['https://xn--ab-vbc.test/', 'xn--ab-vbc.test'], null],
+  [
+    'httpſ://example.test/',
+    ['https://base.example/http%C5%BF://example.test/', 'base.example'],
+    null,
+  ],
+  ['note%20name:part', ['https://base.example/note%20name:part', 'base.example'], null],
   ['https://a\ufe0fb.test/', ['https://ab.test/', 'ab.test']],
   ['https://Ⓢhop.test/', ['https://shop.test/', 'shop.test']],
   ['https://℀.test/', null],
@@ -215,4 +229,30 @@ export const standardSourceURLs: readonly Fixture[] = [
   ['/study', ['https://base.example/study', 'base.example'], 'relative'],
   ['../study', ['https://base.example/study', 'base.example'], 'relative'],
   ['?preview=1', ['https://base.example/?preview=1', 'base.example'], 'relative'],
+];
+
+export const specialAuthorityURLs: readonly Fixture[] = [
+  ['https://example.test\\path', ['https://example.test/path', 'example.test']],
+  ['https://example.test\\@other.test/', ['https://example.test/@other.test/', 'example.test']],
+  [
+    'https:\\example.test',
+    ['https://base.example/example.test', 'base.example'],
+    ['https://example.test/', 'example.test'],
+  ],
+  ['https://example.test/p\\x', ['https://example.test/p/x', 'example.test']],
+  ['HTTPS:///example.test/', ['https://example.test/', 'example.test']],
+  [
+    'https:example.test/',
+    ['https://base.example/example.test/', 'base.example'],
+    ['https://example.test/', 'example.test'],
+  ],
+  [
+    'https:/example.test/',
+    ['https://base.example/example.test/', 'base.example'],
+    ['https://example.test/', 'example.test'],
+  ],
+  ['http:example.test/', ['http://example.test/', 'example.test']],
+  ['https:///example.test/', ['https://example.test/', 'example.test']],
+  ['https://example.test/a\\b', ['https://example.test/a/b', 'example.test']],
+  ['https:/\\\\example.test/a\\b?x=\\#\\', ['https://example.test/a/b?x=\\#\\', 'example.test']],
 ];
