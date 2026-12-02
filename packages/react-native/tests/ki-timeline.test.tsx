@@ -1,5 +1,7 @@
 // @native:ki-timeline
 // @spec:114-ki-timeline
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, it, jest } from '@jest/globals';
 import { KiTimeline } from '@kimen/react-native/ki-timeline';
 import { KiTimelineItem } from '@kimen/react-native/ki-timeline-item';
@@ -371,39 +373,46 @@ const shapes: [string, Shape, Shape][] = [
   ['fragment and array', (row) => <>{row}</>, (row) => [row]],
   ['array and Children.map', (row) => [row], (row) => Children.map([row], (element) => [element])],
   ['array and Children.toArray', (row) => [row], (row) => Children.toArray([row])],
+  [
+    'one and two Children.map passes',
+    (row) => Children.map([row], (element) => [element]),
+    (row) =>
+      Children.map(
+        Children.map([row], (element) => [element]),
+        (element) => [[element]],
+      ),
+  ],
+  [
+    'Children.map and Children.toArray after mapping',
+    (row) => Children.map([row], (element) => [element]),
+    (row) => Children.toArray(Children.map([row], (element) => [element])),
+  ],
 ];
 
 it.each(shapes)('S7 follows plain React across %s in both directions', async (_name, from, to) => {
   const spoken = announce();
-  const mounted = jest.fn();
   for (const key of ['row', undefined]) {
+    const row = pair('A', key);
     const feed = (shape: Shape) => (
       <>
-        <KiTimeline>{shape(item('A', key))}</KiTimeline>
-        <View>{shape(<ReferenceRow key={key} mounted={mounted} />)}</View>
+        <KiTimeline>{shape(row.native)}</KiTimeline>
+        <View>{shape(row.reference)}</View>
       </>
     );
     const view = await renderData(feed(from), [timeline]);
-    const timelineRow = () => screen.getByRole('button', { name: 'A' });
-    const referenceRow = () => screen.getByRole('button', { name: 'Reference' });
-    expect(mounted).toHaveBeenCalledTimes(1);
+    expect(row.nativeMounts).toHaveBeenCalledTimes(1);
     expect(spoken).not.toHaveBeenCalled();
     for (const shape of [to, from]) {
-      if (!state(referenceRow()).expanded) {
-        await fireEvent.press(timelineRow());
-        await fireEvent.press(referenceRow());
-      }
-      expect(state(timelineRow()).expanded).toBe(true);
-      expect(state(referenceRow()).expanded).toBe(true);
-      mounted.mockClear();
+      await row.openAndIncrement();
+      const mounted = row.referenceMounts.mock.calls.length;
       spoken.mockClear();
       await view.rerender(dataView(feed(shape), [timeline]));
-      expect(state(timelineRow()).expanded).toBe(state(referenceRow()).expanded);
-      expect(spoken).toHaveBeenCalledTimes(mounted.mock.calls.length);
-      if (mounted.mock.calls.length) expect(spoken).toHaveBeenCalledWith('A', { queue: true });
+      row.expectSameState();
+      const arrivals = row.referenceMounts.mock.calls.length - mounted;
+      expect(spoken).toHaveBeenCalledTimes(arrivals);
+      if (arrivals) expect(spoken).toHaveBeenCalledWith('A', { queue: true });
     }
     await view.unmount();
-    mounted.mockClear();
     spoken.mockClear();
   }
 });
@@ -494,3 +503,8 @@ it.each(['row', undefined])(
     expect(spoken).toHaveBeenLastCalledWith('Added row', { queue: true });
   },
 );
+
+it('S7 renders the authored children without React child-traversal helpers', () => {
+  const source = readFileSync(join(__dirname, '../src/ki-timeline.tsx'), 'utf8');
+  expect(source).not.toMatch(/\b(?:Children|cloneElement|isValidElement)\b/u);
+});
