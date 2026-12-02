@@ -113,6 +113,31 @@ get_highest_from_specs() {
     echo "$highest"
 }
 
+# Pull request file paths also cover forks and branches without numeric names.
+get_open_pr_spec_paths() {
+    local pulls pull files incomplete=false
+    if ! pulls=$(GH_PROMPT_DISABLED=1 gh api --paginate \
+        'repos/{owner}/{repo}/pulls?state=open&per_page=100' --jq '.[].number' 2>/dev/null); then
+        echo '[specify] Warning: Could not check open pull requests with gh; using local spec directories.' >&2
+        return 0
+    fi
+
+    while IFS= read -r pull; do
+        [[ "$pull" =~ ^[0-9]+$ ]] || continue
+        if files=$(GH_PROMPT_DISABLED=1 gh api --paginate \
+            "repos/{owner}/{repo}/pulls/$pull/files?per_page=100" \
+            --jq '.[] | select(.status != "removed") | .filename' 2>/dev/null); then
+            printf '%s\n' "$files"
+        else
+            incomplete=true
+        fi
+    done <<< "$pulls"
+
+    if [ "$incomplete" = true ]; then
+        echo '[specify] Warning: Could not read every open pull request; using local spec directories and the pull requests found.' >&2
+    fi
+}
+
 # Function to clean and format a branch name
 clean_branch_name() {
     local name="$1"
@@ -202,9 +227,20 @@ if [ "$USE_TIMESTAMP" = true ]; then
     FEATURE_NUM=$(date +%Y%m%d-%H%M%S)
     BRANCH_NAME="${FEATURE_NUM}-${BRANCH_SUFFIX}"
 else
-    # Determine branch number from existing feature directories
+    # Determine branch number from local feature directories and open pull requests.
     if [ -z "$BRANCH_NUMBER" ]; then
         HIGHEST=$(get_highest_from_specs "$SPECS_DIR")
+        while IFS= read -r path; do
+            if [[ "$path" =~ ^specs/[0-9]{8}-[0-9]{6}- ]]; then
+                continue
+            fi
+            if [[ "$path" =~ ^specs/([0-9]{3,})-[^/]+/ ]]; then
+                number=$((10#${BASH_REMATCH[1]}))
+                if [ "$number" -gt "$HIGHEST" ]; then
+                    HIGHEST=$number
+                fi
+            fi
+        done <<< "$(get_open_pr_spec_paths)"
         BRANCH_NUMBER=$((HIGHEST + 1))
     fi
 
