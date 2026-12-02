@@ -533,3 +533,17 @@ it('wakes on positive area after edge contact and continues in an adopted docume
   expect(marker(scene)).toBeLessThan(398);
   expect(scene.ownerDocument).toBe(destination);
 });
+
+it('S24 shows the first held frame before play and starts playback at zero', async () => {
+  stylesheet(base);
+  const scene = await mount();
+  scene.motion = 'full';
+  const marker = scene.shadowRoot?.querySelector<SVGElement>('[part="tk"]');
+  const timeline = scene.shadowRoot?.querySelector<HTMLInputElement>('input[type="range"]');
+  expect(marker?.style.opacity).toBe('1');
+  expect(caption(scene)).toBe(input.say[0]);
+  expect(timeline?.valueAsNumber).toBe(0);
+  await scene.play();
+  await scene.pause();
+  expect(Number(marker?.style.opacity)).toBeLessThan(1);
+});

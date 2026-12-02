@@ -408,3 +408,17 @@ it('S4 lets an explicit locale override the piece locale even when it matches th
   host.locale = 'en';
   await changed(() => position() === 'Scene 1 of 2');
 });
+
+it('S13 shows the first scene’s held frame before starting playback', async () => {
+  const host = create();
+  host.motion = 'full';
+  await mount(host);
+  const marker = stages(host)[0]?.querySelector<SVGElement>('[part="tk"]');
+  const timeline = host.shadowRoot?.querySelector<HTMLInputElement>('input[type="range"]');
+  expect(marker?.style.opacity).toBe('1');
+  expect(caption(host)).toBe(process.say[0]);
+  expect(timeline?.valueAsNumber).toBe(0);
+  await host.play();
+  await host.pause();
+  expect(Number(marker?.style.opacity)).toBeLessThan(1);
+});

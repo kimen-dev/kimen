@@ -847,7 +847,8 @@ export class ScenePlayer<Data> {
     const sample = this.#timeline?.sample(time) ?? { scene: 0, time, progress: 1 };
     const interval = this.#timeline?.scenes[sample.scene];
     const localIndex = index - (interval?.firstStep ?? 0);
-    const frame = this.#reduced ? stepEnd(interval?.schedule ?? schedule, localIndex) : sample.time;
+    const holdFrame = this.#reduced || this.#clock?.poster;
+    const frame = holdFrame ? stepEnd(interval?.schedule ?? schedule, localIndex) : sample.time;
     const outgoing = !this.#reduced && sample.progress < 1 ? sample.scene - 1 : -1;
     for (const [key, { stage, svg }] of this.#stages) {
       if (key === sample.scene || key === outgoing) continue;

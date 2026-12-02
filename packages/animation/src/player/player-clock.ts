@@ -39,6 +39,7 @@ export class PlayerClock {
   #elapsed = 0;
   #step = 0;
   #playing = false;
+  #positioned = false;
   #completed = false;
   #origin: number | undefined;
   #stop: number | undefined;
@@ -65,6 +66,11 @@ export class PlayerClock {
     };
   }
 
+  /** A paused player with no playback position yet can display its first step as a poster. */
+  get poster(): boolean {
+    return !this.#positioned;
+  }
+
   sleep(): void {
     this.#origin = undefined;
   }
@@ -72,6 +78,7 @@ export class PlayerClock {
   play(): readonly number[] {
     const restart = this.#completed;
     const steps = restart ? this.seek(0) : [];
+    this.#positioned = true;
     this.#playing = true;
     return steps;
   }
@@ -83,6 +90,7 @@ export class PlayerClock {
 
   seek(seconds: number): readonly number[] {
     if (!Number.isFinite(seconds)) return [];
+    this.#positioned = true;
     this.#stop = undefined;
     this.#completed = false;
     this.#elapsed = Math.min(this.#schedule.duration, Math.max(0, seconds)) * this.#timing.tempo;
