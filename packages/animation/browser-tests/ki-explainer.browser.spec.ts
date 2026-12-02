@@ -413,12 +413,13 @@ it('S13 shows the first scene’s held frame before starting playback', async ()
   const host = create();
   host.motion = 'full';
   await mount(host);
-  const marker = stages(host)[0]?.querySelector<SVGElement>('[part="tk"]');
+  await settleFrame(host);
+  const opacity = () => stages(host)[0]?.querySelector<SVGElement>('[part="tk"]')?.style.opacity;
   const timeline = host.shadowRoot?.querySelector<HTMLInputElement>('input[type="range"]');
-  expect(marker?.style.opacity).toBe('1');
+  expect(opacity()).toBe('1');
   expect(caption(host)).toBe(process.say[0]);
   expect(timeline?.valueAsNumber).toBe(0);
   await host.play();
+  expect(opacity()).toBe('0');
   await host.pause();
-  expect(Number(marker?.style.opacity)).toBeLessThan(1);
 });

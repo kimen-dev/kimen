@@ -5,7 +5,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser paint comparator.
 import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
 import { defineCustomElement } from '../dist/components/ki-scene-process.js';
-import { caption, changed, input, marker, mount } from './fixture.js';
+import { caption, changed, input, marker, mount, settleFrame } from './fixture.js';
 import { playThrough, playbackTestTimeout, remainingPlaybackDeadline } from './playback.js';
 
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
@@ -538,12 +538,19 @@ it('S24 shows the first held frame before play and starts playback at zero', asy
   stylesheet(base);
   const scene = await mount();
   scene.motion = 'full';
-  const marker = scene.shadowRoot?.querySelector<SVGElement>('[part="tk"]');
-  const timeline = scene.shadowRoot?.querySelector<HTMLInputElement>('input[type="range"]');
-  expect(marker?.style.opacity).toBe('1');
+  scene.style.setProperty('--ki-scene-tempo', '4');
+  await settleFrame(scene);
+  const opacity = () => scene.shadowRoot?.querySelector<SVGElement>('[part="tk"]')?.style.opacity;
+  const time = () =>
+    scene.shadowRoot?.querySelector<HTMLInputElement>('input[type="range"]')?.valueAsNumber;
+  expect(opacity()).toBe('1');
   expect(caption(scene)).toBe(input.say[0]);
-  expect(timeline?.valueAsNumber).toBe(0);
+  expect(time()).toBe(0);
   await scene.play();
+  expect(time()).toBe(0);
+  expect(opacity()).toBe('0');
+  await changed(() => (time() ?? 0) > 0);
   await scene.pause();
-  expect(Number(marker?.style.opacity)).toBeLessThan(1);
+  expect(time()).toBeLessThan(1.5);
+  expect(opacity()).toBe('0');
 });
