@@ -18,6 +18,7 @@ it('rejects native evidence when all marked cases are skipped or the file is foc
     'test.todo("S7 skipped");',
     'describe.only("suite", () => { it("S7 focused", () => null); });',
     'fdescribe("suite", () => { test("S7 focused", () => null); });',
+    'test("S7 filtered by another test", () => null); test.only("focused", () => null);',
     'it("S7 filtered by another test", () => null); fit("focused", () => null);',
     'test("S7 filtered by another suite", () => null); describe.only("focused", () => { it("other", () => null); });',
   ];
@@ -35,4 +36,26 @@ it('rejects native evidence when all marked cases are skipped or the file is foc
       ['S7'],
     ),
   ).not.toThrow();
+});
+
+it('keeps test evidence when local helpers or parameters shadow Jest names', async () => {
+  const { testEvidence } = await import('./native-traceability.mjs');
+  const source = `
+    import { test as caseTest } from '@jest/globals';
+    import * as jestCases from '@jest/globals';
+    function fit(width, limit) { return width <= limit; }
+    const xit = (run) => run();
+    function run(test, jestCases) {
+      test.only('calculate size');
+      jestCases.describe.skip('local helper');
+    }
+    caseTest('S1 fits', () => fit(3, 5));
+    xit(() => it('S2 registered by a local helper', () => null));
+    {
+      const caseTest = (label, run) => run();
+      caseTest('S9 local helper', () => null);
+    }
+    jestCases.test('S3 is also registered', () => null);
+  `;
+  expect(testEvidence(source).ids).toEqual(new Set(['S1', 'S2', 'S3']));
 });

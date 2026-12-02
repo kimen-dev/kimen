@@ -10,7 +10,11 @@ const focusedNames = new Set(['fdescribe', 'fit']);
 const jestNames = new Set(['describe', 'it', 'test', ...skippedNames, ...focusedNames]);
 
 function jestCalls(source) {
-  const aliases = new Map([...jestNames].map((name) => [name, name]));
+  const options = { noLib: true, noResolve: true, types: [] };
+  const host = ts.createCompilerHost(options);
+  host.getSourceFile = (file) => (file === source.fileName ? source : undefined);
+  const checker = ts.createProgram([source.fileName], options, host).getTypeChecker();
+  const imports = new Map();
   const namespaces = new Set();
   for (const statement of source.statements) {
     if (
@@ -20,11 +24,11 @@ function jestCalls(source) {
     )
       continue;
     const bindings = statement.importClause?.namedBindings;
-    if (bindings && ts.isNamespaceImport(bindings)) namespaces.add(bindings.name.text);
+    if (bindings && ts.isNamespaceImport(bindings)) namespaces.add(bindings);
     if (bindings && ts.isNamedImports(bindings)) {
       for (const binding of bindings.elements) {
         const name = binding.propertyName?.text ?? binding.name.text;
-        if (jestNames.has(name)) aliases.set(binding.name.text, name);
+        if (jestNames.has(name)) imports.set(binding, name);
       }
     }
   }
@@ -50,7 +54,13 @@ function jestCalls(source) {
       }
     }
     if (!ts.isIdentifier(root)) return null;
-    const name = namespaces.has(root.text) ? members.shift() : aliases.get(root.text);
+    const symbol = checker.getSymbolAtLocation(root);
+    const declaration = symbol?.declarations?.[0];
+    const name = !symbol
+      ? root.text
+      : namespaces.has(declaration)
+        ? members.shift()
+        : imports.get(declaration);
     return jestNames.has(name) ? { name, members } : null;
   };
 }
