@@ -101,6 +101,7 @@ export class KiWizard {
   private observer: MutationObserver | undefined;
   private moving = false;
   private rendered = false;
+  private reconcilingCurrent = false;
   private pendingFocus: { id: string; invalid: boolean } | undefined;
 
   connectedCallback(): void {
@@ -200,13 +201,18 @@ export class KiWizard {
 
   private syncCurrent(): void {
     const active = this.roster[this.activeIndex];
-    if (active && !this.roster.some(({ id }) => id === this.current)) this.current = active.id;
+    if (!active || active.id === this.current) return;
+    this.reconcilingCurrent = true;
+    this.current = active.id;
+    this.reconcilingCurrent = false;
   }
 
   @Watch('current')
   focusCurrent(): void {
     const active = this.roster[this.activeIndex];
-    if (this.rendered && active) this.pendingFocus = { id: active.id, invalid: false };
+    if (this.rendered && !this.reconcilingCurrent && active) {
+      this.pendingFocus = { id: active.id, invalid: false };
+    }
   }
 
   private get roster(): readonly KiWizardItem[] {
