@@ -21,8 +21,8 @@ export type {
 // Match the native token projection's 16 dp root unit.
 const rootRem = 16;
 
-function drawerSize(size: string | undefined, viewport: number, fallback: number) {
-  const match = /^(\d+(?:\.\d+)?)(dp|px|rem|%)?$/u.exec(size?.trim() ?? '');
+function drawerSize(size: string | number | undefined, viewport: number, fallback: number) {
+  const match = /^(\d+(?:\.\d+)?)(dp|px|rem|%)?$/u.exec(String(size ?? '').trim());
   if (!match) return Math.min(fallback, viewport);
   const amount = Number(match[1]);
   const unit = match[2];

@@ -36,3 +36,11 @@ it('finding 9 a drawer accepts its documented rem length and bottom size uses th
   );
   expect(surface().maxHeight).toBe(128);
 });
+
+it('verification 7 a unitless drawer size also tolerates a numeric JavaScript prop', async () => {
+  const view = await renderOverlay(<KiDrawer heading="Edit" open size="128" />);
+  expect(surface().width).toBe(128);
+  const jsSize = 144 as unknown as string;
+  await view.rerender(overlayTheme(<KiDrawer heading="Edit" open size={jsSize} />));
+  expect(surface().width).toBe(144);
+});

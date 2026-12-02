@@ -79,8 +79,9 @@ function IncidentEditor() {
   an enabled scrim or VoiceOver's accessibility escape. A bottom drawer's
   handle can request dismissal by swiping down. The same synchronous veto
   applies to each drawer close request. Set `modal={false}` for an inline
-  drawer that leaves sibling controls available. Drawer size accepts a number in
-  dp, or a length in dp, px, rem (16 dp), or percent of its window axis.
+  drawer that leaves sibling controls available. Use a unitless string such
+  as `size="128"` for dp. A size string can also use dp, px, rem (16 dp), or
+  percent of the window axis.
 - **Popover and tooltip** measure a React Native `Pressable` trigger.
   `<KiPopover for={<Pressable>…</Pressable>}>…</KiPopover>` uses `for` for
   the trigger and `children` for the panel. Localize its native close action
