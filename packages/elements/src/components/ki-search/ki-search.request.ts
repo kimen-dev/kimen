@@ -2,6 +2,13 @@ type Schedule = (callback: () => void, delay: number) => () => void;
 
 const INPUT_DEBOUNCE_MS = 200;
 
+export function scheduleSearchRequest<T>(
+  schedule: (callback: () => void, delay: number) => T,
+  request: () => void,
+): T {
+  return schedule(request, INPUT_DEBOUNCE_MS);
+}
+
 export function createSearchRequests(
   schedule: Schedule,
   request: () => void,
@@ -17,10 +24,10 @@ export function createSearchRequests(
     cancel,
     queue() {
       cancel();
-      pending = schedule(() => {
+      pending = scheduleSearchRequest(schedule, () => {
         pending = undefined;
         request();
-      }, INPUT_DEBOUNCE_MS);
+      });
     },
   };
 }
