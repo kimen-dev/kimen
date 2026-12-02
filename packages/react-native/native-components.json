@@ -461,6 +461,50 @@
       }
     }
   },
+  "ki-counter": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:indicator"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-counter-backdrop-filter",
+          "css:--ki-counter-bg",
+          "css:--ki-counter-bg-image",
+          "css:--ki-counter-dot-size",
+          "css:--ki-counter-fg",
+          "css:--ki-counter-font-family",
+          "css:--ki-counter-font-size",
+          "css:--ki-counter-font-weight",
+          "css:--ki-counter-neutral-bg",
+          "css:--ki-counter-neutral-fg",
+          "css:--ki-counter-padding-inline",
+          "css:--ki-counter-primary-bg",
+          "css:--ki-counter-primary-fg",
+          "css:--ki-counter-radius",
+          "css:--ki-counter-ring",
+          "css:--ki-counter-ring-width",
+          "css:--ki-counter-size",
+          "css:--ki-counter-success-bg",
+          "css:--ki-counter-success-fg"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      },
+      {
+        "members": ["prop:for"],
+        "reason": "Native layout has no document IDs or scrollport anchoring. Place the counter in the trigger slot."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "278-react-native-display-primitives",
+        "heading": "ki-counter",
+        "spec": "072-ki-counter"
+      }
+    ]
+  },
   "ki-icon": {
     "status": "landed",
     "exclusions": [
