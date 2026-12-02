@@ -31,6 +31,12 @@
       "#kimen-shared/ki-chip-group-keyboard": [
         "../../../elements/src/components/ki-chip-group/ki-chip-group.keyboard.ts"
       ],
+      "#kimen-shared/ki-combobox-options": [
+        "../../../elements/src/components/ki-combobox/ki-combobox.options.ts"
+      ],
+      "#kimen-shared/ki-combobox-selection": [
+        "../../../elements/src/components/ki-combobox/ki-combobox.selection.ts"
+      ],
       "#kimen-shared/ki-counter-count": [
         "../../../elements/src/components/ki-counter/ki-counter.count.ts"
       ],
@@ -232,6 +238,9 @@
       "@kimen/react-native/theme/onmars/ki-option": [
         "./tokens/onmars/ki-option.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-combobox": [
+        "./tokens/onmars/ki-combobox.ts"
+      ],
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
       ],
@@ -348,6 +357,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-option": [
         "./tokens/material3/ki-option.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-combobox": [
+        "./tokens/material3/ki-combobox.ts"
       ]
     }
   }

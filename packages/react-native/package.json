@@ -51,6 +51,10 @@
       "types": "./dist/types/react-native/src/ki-chip-group.d.ts",
       "import": "./dist/ki-chip-group.js"
     },
+    "./ki-combobox": {
+      "types": "./dist/types/react-native/src/ki-combobox.d.ts",
+      "import": "./dist/ki-combobox.js"
+    },
     "./ki-counter": {
       "types": "./dist/types/react-native/src/ki-counter.d.ts",
       "import": "./dist/ki-counter.js"
@@ -331,6 +335,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-option.d.ts",
       "import": "./dist/theme/onmars/ki-option.js"
     },
+    "./theme/onmars/ki-combobox": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-combobox.d.ts",
+      "import": "./dist/theme/onmars/ki-combobox.js"
+    },
     "./theme/material3": {
       "types": "./dist/types/react-native/src/generated/tokens/material3.d.ts",
       "import": "./dist/theme/material3.js"
@@ -486,6 +494,10 @@
     "./theme/material3/ki-option": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-option.d.ts",
       "import": "./dist/theme/material3/ki-option.js"
+    },
+    "./theme/material3/ki-combobox": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-combobox.d.ts",
+      "import": "./dist/theme/material3/ki-combobox.js"
     }
   },
   "sideEffects": [
