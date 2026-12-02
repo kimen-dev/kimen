@@ -43,6 +43,7 @@ function propLine(
   constraint: CatalogPropConstraint,
   compact: boolean,
   quoteValues: boolean,
+  description: string,
 ): string {
   const kind =
     constraint.structured ??
@@ -53,11 +54,10 @@ function propLine(
     constraint.format === 'url' ? ', URL' : constraint.format === 'idref' ? ', node id' : '';
   const emptiable = constraint.allowEmpty === true ? ', may be empty' : '';
   const required = constraint.required === true ? `, required${emptiable}` : '';
-  const prose = compact ? compactPropDescription(constraint.description) : constraint.description;
-  const description = prose === '' ? '' : ` — ${prose}`;
+  const prose = compact ? compactPropDescription(description) : description;
   const fallback =
     constraint.default === undefined ? '' : ` (default: ${JSON.stringify(constraint.default)})`;
-  return `  - \`${name}\` (${kind}${url}${required})${description}${fallback}`;
+  return `  - \`${name}\` (${kind}${url}${required})${prose === '' ? '' : ` — ${prose}`}${fallback}`;
 }
 
 /** A value that satisfies a prop constraint, for the embedded example. */
@@ -118,16 +118,17 @@ interface PropGuidance {
   readonly boundActions: (entries: readonly ResolvedEntry[]) => readonly string[];
 }
 
-// Catalog prose also serves people writing HTML. Omit those authoring
-// recipes when the model's tree can contain only literal catalog nodes.
+// These markers identify directions for authored HTML and native children.
+// Prompt examples use only component nodes and slot text in a closed tree.
 const NATIVE_AUTHORING =
-  /<\/?[a-z][a-z0-9]*(?=[\s/>])|\b(?:native (?:HTML )?(?:anchor|element|heading|details|a\[href\])|native primitives|(?:direct|authored) anchors?|script-free (?:HTML|navigation)|static pages)\b/u;
+  /<\/?[a-z][a-z0-9]*(?=[\s/>])|`a\b|\b(?:native|light-DOM|HTML|anchors?\b|aria-sort|data-|href, labels)/iu;
 
 function literalTreeGuidance(text: string): string {
-  if (!NATIVE_AUTHORING.test(text)) return text;
-  return (text.match(/\S[\s\S]*?(?:[.!?](?=\s|$)|$)/gu) ?? [])
-    .filter((sentence) => !NATIVE_AUTHORING.test(sentence))
-    .join(' ');
+  return text
+    .replaceAll(/\S[\s\S]*?(?:[.!?](?=\s|$)|$)/gu, (sentence) =>
+      NATIVE_AUTHORING.test(sentence) ? '' : sentence,
+    )
+    .trim();
 }
 
 function componentBlock(
@@ -138,12 +139,11 @@ function componentBlock(
   filter: PropGuidance | undefined,
   closedTree: boolean,
 ): readonly string[] {
-  const availableProps = filter !== undefined;
   const guidance = (field: string, text: string) => {
     const prose = filter?.prose(entry, field, text) ?? text;
     return closedTree ? literalTreeGuidance(prose) : prose;
   };
-  const filtered = availableProps || closedTree;
+  const filtered = filter !== undefined || closedTree;
   const lines: string[] = [`### <${tag}>`];
   const description = guidance('description', entry.description);
   const whenToUse = guidance('whenToUse', entry.whenToUse);
@@ -158,13 +158,13 @@ function componentBlock(
   if (propEntries.length > 0) {
     lines.push('- Props:');
     for (const [name, constraint] of propEntries) {
-      const description = guidance(`props.${name}`, constraint.description);
       lines.push(
         propLine(
           name,
-          { ...constraint, description },
+          constraint,
           compact && tag.startsWith('ki-'),
           quoteValues,
+          guidance(`props.${name}`, constraint.description),
         ),
       );
     }
@@ -193,7 +193,7 @@ function componentBlock(
     const activation =
       entry.activationEvent ?? (eventNames.length === 1 ? eventNames[0] : undefined);
     const named =
-      (availableProps && tag === 'ki-dialog' && !Object.hasOwn(entry.props, 'confirm-label')
+      (filter !== undefined && tag === 'ki-dialog' && !Object.hasOwn(entry.props, 'confirm-label')
         ? 'an action name fires on ki-close'
         : modeEvents[tag]) ??
       (activation === undefined

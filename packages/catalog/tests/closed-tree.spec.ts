@@ -51,6 +51,26 @@ describe('closed catalog trees', () => {
     expect(lookup).not.toHaveBeenCalled();
   });
 
+  it('S6 rejects a source-backed dashboard before calling the host lookup', () => {
+    const example = getBlock('dashboard')?.example;
+    if (example === undefined) throw new Error('Missing dashboard example');
+    const chart = example.root['chart'];
+    if (chart === null || typeof chart !== 'object') throw new Error('Missing dashboard chart');
+    const input = {
+      ...example,
+      root: { ...example.root, chart: { ...chart, data: { source: 'runs.by_day' } } },
+    };
+    const resolveSource = vi.fn(() => [{ label: 'Mon', value: 4 }]);
+    expect(preflightUiSpec(input, { resolveSource }).ok).toBe(true);
+    expect(resolveSource).toHaveBeenCalledWith('runs.by_day');
+    resolveSource.mockClear();
+    expect(preflightUiSpec(input, { ...closed, resolveSource })).toMatchObject({
+      diagnostics: [{ path: 'root.block', rule: 'block-not-allowed' }],
+      ok: false,
+    });
+    expect(resolveSource).not.toHaveBeenCalled();
+  });
+
   it('S7 rejects native nodes at any depth and keeps previously rendered content', () => {
     const surface = document.createElement('div');
     expect(renderUiSpec(spec(card), { ...closed, surface }).ok).toBe(true);
@@ -90,6 +110,26 @@ describe('closed catalog trees', () => {
       live.apply({ ops: [{ op: 'insert', parent: 'card', node: { ...native, id: 'native' } }] }),
     ).toMatchObject({ diagnostics: [{ rule: 'native-primitive-not-allowed' }], ok: false });
     expect(liveSurface.innerHTML).toBe(previous);
+  });
+
+  it('S8 rejects block inserts and replacements without changing the live surface', () => {
+    const surface = document.createElement('div');
+    const live = createLiveSurface({ ...closed, surface });
+    expect(live.apply({ ops: [{ op: 'insert', node: { ...card, id: 'card' } }] }).ok).toBe(true);
+    const previous = surface.innerHTML;
+    const node = { ...blockExample().root, id: 'card' };
+    for (const op of [
+      { op: 'insert', parent: 'card', node: { ...node, id: 'states' } },
+      { op: 'replace', id: 'card', node },
+    ] as const) {
+      const outcome = live.apply({ ops: [op] });
+      expect(outcome).toMatchObject({
+        diagnostics: [{ rule: 'block-not-allowed' }],
+        ok: false,
+      });
+      expect(outcome.diagnostics[0]?.path).toMatch(/\.node\.block$/u);
+      expect(surface.innerHTML).toBe(previous);
+    }
   });
 
   it('keeps the existing default block render byte-identical with the option omitted or off', () => {

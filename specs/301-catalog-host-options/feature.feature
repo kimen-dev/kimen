@@ -38,8 +38,9 @@ Feature: Catalog options for an MCP host
   # S6
   Scenario: A closed tree rejects page patterns before expansion
     Given a host accepting only literal catalog nodes
-    When the host checks a document containing a page pattern
+    When the host checks a document containing a page pattern with a source-backed chart
     Then the diagnostic names the block rule and the authored block path
+    And the host lookup is never called
 
   # S7
   Scenario: A closed tree rejects native primitives atomically
@@ -51,7 +52,7 @@ Feature: Catalog options for an MCP host
   # S8
   Scenario: A closed surface applies the same policy to incremental content
     Given a streaming or live surface configured for literal catalog nodes
-    When it receives a subtree with a native paragraph
+    When it receives a subtree with a native primitive or a page pattern
     Then it rejects the subtree and keeps the accepted content
 
   # S9
@@ -60,6 +61,7 @@ Feature: Catalog options for an MCP host
     When the host derives prompt and schema artifacts for a closed tree
     Then the artifacts offer only literal catalog components and slot text
     And the schema rejects blocks and native primitives at any depth
+    And the prompt omits directions for native children
 
   # S10
   Scenario: The repair prompt explains a closed-tree violation

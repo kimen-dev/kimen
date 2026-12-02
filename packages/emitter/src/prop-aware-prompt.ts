@@ -49,7 +49,8 @@ function availableGuidance(entry: CatalogEntry, field: string, text: string): st
   const builtInSentences = builtInProse(entry, field)?.match(SENTENCE) ?? [];
   const bound = new Map<string, readonly string[]>();
   for (const [source, index, ...names] of propBindings[entry.tag] ?? []) {
-    if (source === field) bound.set(builtInSentences[index], names);
+    const sentence = builtInSentences[index];
+    if (source === field && sentence !== undefined) bound.set(sentence, names);
   }
   const original = Object.hasOwn(builtIn.components, entry.tag)
     ? builtIn.components[entry.tag]
@@ -58,7 +59,10 @@ function availableGuidance(entry: CatalogEntry, field: string, text: string): st
     const names = bound.get(sentence) ?? [];
     const quoted = [...sentence.matchAll(PROP_REFERENCE)]
       .map(([, name]) => name)
-      .filter((name) => original !== undefined && Object.hasOwn(original.props, name));
+      .filter(
+        (name): name is string =>
+          name !== undefined && original !== undefined && Object.hasOwn(original.props, name),
+      );
     if ([...names, ...quoted].some((name) => !Object.hasOwn(entry.props, name))) return '';
     return quoteProps(sentence, names);
   });

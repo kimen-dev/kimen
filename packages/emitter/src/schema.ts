@@ -256,29 +256,25 @@ function chartProps(entry: CatalogEntry, strict: boolean): Record<string, unknow
   const common = Object.entries(entry.props).filter(
     ([name]) => name !== 'type' && !isChartPlotField(name),
   );
+  const commonProps = Object.fromEntries(
+    common.map(([name, constraint]) => [name, propSchema(constraint, strict)]),
+  );
+  const commonRequired = common
+    .filter(([, constraint]) => constraint.required === true)
+    .map(([name]) => name);
   return {
     anyOf: availableChartPlots(entry).map(([type, plot]) => {
-      const properties: Record<string, unknown> = {
-        type: { const: type },
-        ...Object.fromEntries(
-          common.map(([name, constraint]) => [name, propSchema(constraint, strict)]),
-        ),
-      };
+      const properties: Record<string, unknown> = { type: { const: type }, ...commonProps };
       for (const [name, profile] of Object.entries({ ...plot.required, ...plot.optional })) {
         if (!Object.hasOwn(entry.props, name)) continue;
-        const shape =
-          profile === 'chart-data' || profile === 'chart-statuses'
-            ? structuredPropSchema(profile, strict)
-            : strict
-              ? lowerChartShape(chartPlotProfile(profile))
-              : chartPlotProfile(profile);
+        const shape = !strict
+          ? chartPlotProfile(profile)
+          : profile === 'chart-data' || profile === 'chart-statuses'
+            ? structuredPropSchema(profile, true)
+            : lowerChartShape(chartPlotProfile(profile));
         properties[name] = nullable(shape, strict && !Object.hasOwn(plot.required, name));
       }
-      const required = [
-        'type',
-        ...Object.keys(plot.required),
-        ...common.filter(([, constraint]) => constraint.required === true).map(([name]) => name),
-      ];
+      const required = ['type', ...Object.keys(plot.required), ...commonRequired];
       return closedObject(properties, strict ? Object.keys(properties) : required);
     }),
   };

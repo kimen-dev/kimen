@@ -143,6 +143,12 @@ export function availableChartPlots({
   );
 }
 
+const EMPTY_SUBSET: EmitterIssue = {
+  code: 'empty-subset',
+  message: 'a component subset must name at least one component',
+  path: 'options.components',
+};
+
 export function resolveEntries(
   catalog: Catalog,
   { closedTree, components, icons }: DerivationOptions,
@@ -195,11 +201,7 @@ export function resolveEntries(
             message: 'the catalog declares no components',
             path: 'catalog.components',
           }
-        : {
-            code: 'empty-subset',
-            message: 'a component subset must name at least one component',
-            path: 'options.components',
-          },
+        : { ...EMPTY_SUBSET },
     );
   }
   for (const tag of components ?? []) {
@@ -215,11 +217,9 @@ export function resolveEntries(
   if (issues.length > 0) return failure(issues);
   // A subset is a selection SET: repeats collapse instead of duplicating
   // guidance blocks, anyOf branches and limit tallies (review finding).
-  const sorted = [...new Set(tags)]
-    .filter((tag) => closedTree !== true || !NATIVE_PRIMITIVE_TAGS.includes(tag))
-    .sort();
   const entries: ResolvedEntry[] = [];
-  for (const tag of sorted) {
+  for (const tag of [...new Set(tags)].sort()) {
+    if (closedTree === true && NATIVE_PRIMITIVE_TAGS.includes(tag)) continue;
     const entry = componentsRecord[tag];
     if (!isEntryShaped(entry)) {
       issues.push({
@@ -233,15 +233,7 @@ export function resolveEntries(
     if (tag !== 'ki-chart' || availableChartPlots(entry).length > 0) entries.push([tag, entry]);
   }
   if (issues.length > 0) return failure(issues);
-  if (entries.length === 0) {
-    return failure([
-      {
-        code: 'empty-subset',
-        message: 'the selection has no usable components',
-        path: 'options.components',
-      },
-    ]);
-  }
+  if (entries.length === 0) return failure([{ ...EMPTY_SUBSET }]);
   return icons === undefined ? success(entries) : restrictIcons(entries, icons);
 }
 
