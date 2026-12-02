@@ -85,6 +85,19 @@ function isStringArray(value: unknown): boolean {
   return Array.isArray(value) && value.every((entry) => typeof entry === 'string');
 }
 
+function isPropGuidance(value: unknown): boolean {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (binding: unknown) =>
+        isRecord(binding) &&
+        isNonblank(binding['field']) &&
+        isNonblank(binding['text']) &&
+        isStringArray(binding['props']),
+    )
+  );
+}
+
 const OPTIONAL_CONSTRAINT_CHECKS = Object.entries({
   default: (value: unknown) => ['boolean', 'number', 'string'].includes(typeof value),
   documentedValues: isStringArray,
@@ -122,6 +135,7 @@ function isEntryShaped(value: unknown): value is CatalogEntry {
     ) &&
     isRecord(value['props']) &&
     Object.values(value['props']).every(isConstraintShaped) &&
+    (value['propGuidance'] === undefined || isPropGuidance(value['propGuidance'])) &&
     isStringRecord(value['slots']) &&
     isStringRecord(value['events'])
   );

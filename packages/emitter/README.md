@@ -75,6 +75,11 @@ list with `selectSpecIcons(icons)` after importing the host's glyphs. Add
 `verbosity: 'compact'` to the prompt for shorter guidance. Omission preserves
 the standard text. [See the cart surface recipe](https://kimen.dev/docs/guides/emitting-specs/#configure-the-cart-surface).
 
+When a host copies the catalog and removes props, pass
+`{ guidance: 'available-props' }` to `catalogPrompt`. The prompt omits
+guidance whose required props are absent and keeps guidance that still applies.
+This works with either prompt verbosity.
+
 The prompt and schema close icon props over `icons` when provided. Other
 props get their closed set from the catalog's `enum` constraint. In the built-in catalog that includes
 `ki-alert` and `ki-toast` `tone` and `ki-toaster` `placement`, whose elements

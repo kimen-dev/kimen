@@ -97,13 +97,19 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface CatalogEntry {\n    readonly tag: string;\n    readonly description: string;\n    readonly whenToUse: string;\n    readonly whenNotToUse: string;\n    readonly props: Readonly<Record<string, CatalogPropConstraint>>;\n    readonly slots: Readonly<Record<string, string>>;\n    readonly events: Readonly<Record<string, string>>;\n    readonly activationEvent?: string;\n    readonly actionDetails?: ActionDetails;\n}"
+          "signature": "interface CatalogEntry {\n    readonly tag: string;\n    readonly description: string;\n    readonly whenToUse: string;\n    readonly whenNotToUse: string;\n    readonly propGuidance?: readonly CatalogPropGuidance[];\n    readonly props: Readonly<Record<string, CatalogPropConstraint>>;\n    readonly slots: Readonly<Record<string, string>>;\n    readonly events: Readonly<Record<string, string>>;\n    readonly activationEvent?: string;\n    readonly actionDetails?: ActionDetails;\n}"
         },
         "CatalogPropConstraint": {
           "kinds": [
             "type"
           ],
           "signature": "interface CatalogPropConstraint {\n    readonly type: 'boolean' | 'enum' | 'number' | 'number-or-string' | 'string';\n    readonly structured?: ChartPropKind;\n    readonly scene?: CatalogSceneConstraint;\n    readonly values?: readonly string[];\n    readonly deprecatedValues?: readonly string[];\n    readonly documentedValues?: readonly string[];\n    readonly default?: boolean | number | string;\n    readonly required?: boolean;\n    readonly allowEmpty?: boolean;\n    readonly minimum?: number;\n    readonly maximum?: number;\n    readonly format?: 'idref' | 'text' | 'url';\n    readonly description: string;\n}"
+        },
+        "CatalogPropGuidance": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface CatalogPropGuidance {\n    readonly field: string;\n    readonly text: string;\n    readonly props: readonly string[];\n}"
         },
         "CatalogSceneConstraint": {
           "kinds": [

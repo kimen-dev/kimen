@@ -37,6 +37,13 @@ const catalogOptions = { elementsVersion: '0.0.0', catalogTags: new Set(['ki-pro
 const propsOf = (attributes) =>
   deriveCatalog(manifestWith(attributes), catalogOptions).components['ki-probe'].props;
 
+// @spec:301-catalog-host-options
+test('S2 catalog guidance naming a prop must bind the reference', () => {
+  const manifest = manifestWith([{ name: 'href', type: { text: 'string' } }]);
+  manifest.modules[0].declarations[0].whenToUse = 'Set `href` to navigate.';
+  assert.throws(() => deriveCatalog(manifest, catalogOptions), /ki-probe.*whenToUse.*href/u);
+});
+
 test('S2 a deprecated enum value is separate from the values offered to agents', () => {
   const props = propsOf([
     {

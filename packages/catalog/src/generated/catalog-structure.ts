@@ -135,7 +135,8 @@ export const catalogStructure: Catalog = {
       "slots": {},
       "tag": "img",
       "whenNotToUse": "Do not use it for avatars (ki-avatar), for icons inside controls, for text set as an image, or as a button. Never bind an action.",
-      "whenToUse": "Show a chart, a photo or an illustration that carries content (describe it in alt) or decoration (alt \"\")."
+      "whenToUse": "Show a chart, a photo or an illustration that carries content (describe it in alt) or decoration (alt \"\").",
+      "propGuidance": [{"field":"whenToUse","props":["alt"],"text":"Show a chart, a photo or an illustration that carries content (describe it in alt) or decoration (alt \"\")."}]
     },
     "ki-accordion": {
       "description": "",
@@ -3891,7 +3892,8 @@ export const catalogStructure: Catalog = {
       },
       "tag": "th",
       "whenNotToUse": "Do not use it outside a tr or only to make text bold. A spec cannot sort a column. Never bind an action.",
-      "whenToUse": "Head each column in the header row (scope `col`) and, when one field identifies the record, head each body row with it (scope `row`)."
+      "whenToUse": "Head each column in the header row (scope `col`) and, when one field identifies the record, head each body row with it (scope `row`).",
+      "propGuidance": [{"field":"whenToUse","props":["scope"],"text":"Head each column in the header row (scope `col`) and, when one field identifies the record, head each body row with it (scope `row`)."}]
     },
     "thead": {
       "description": "The native header row group of a table (`<thead>`) that holds the row of column headers.",

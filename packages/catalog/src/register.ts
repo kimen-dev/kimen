@@ -114,6 +114,9 @@ const scalarDetailFieldSchema = z.strictObject({
 });
 
 const entrySchema = z.strictObject({
+  propGuidance: z.optional(
+    z.array(z.strictObject({ field: z.string(), props: z.array(z.string()), text: z.string() })),
+  ),
   actionDetails: z.optional(
     z.record(
       z.string(),
@@ -550,6 +553,7 @@ function normalizeEntry(input: ParsedEntry): CatalogEntry {
     tag: input.tag,
     whenNotToUse: input.whenNotToUse,
     whenToUse: input.whenToUse,
+    ...(input.propGuidance === undefined ? {} : { propGuidance: input.propGuidance }),
   };
 }
 

@@ -51,6 +51,8 @@ export interface DerivationOptions {
   readonly icons?: readonly string[];
   /** Compact catalogPrompt output. Omit for the standard prompt. */
   readonly verbosity?: 'compact';
+  /** Keep authoring guidance only while its bound props are available. */
+  readonly guidance?: 'available-props';
   /** Exact data keys by named button action, for the openai-strict schema and tool. */
   readonly collect?: Readonly<Record<string, readonly string[]>>;
   /** Schema lowering target; default `draft-2020-12`. */

@@ -58,7 +58,7 @@
         {
           "name": "createCatalog",
           "signature": "createCatalog(definition, options?) => CatalogCreationResult",
-          "summary": "Registers your own components behind a data-only JSON facade — the exact entry shape of the generated catalog (tag, usage guidance, typed prop constraints, slots, events) — and returns a deeply frozen catalog that validateUiSpec and both renderers accept via options.catalog. The definition is untrusted input: it crosses the same purity wall as UI specs, tags must be conservative custom-element names, collisions with the extended catalog fail closed, usage guidance is mandatory, and every rejection is a RegistrationIssue naming code, path and offender. Pass { extend: catalogData } to compose with the built-in components, or omit it for a standalone catalog."
+          "summary": "Registers your own components behind a data-only JSON facade — the exact entry shape of the generated catalog (tag, usage guidance, typed prop constraints, slots, events) — and returns a deeply frozen catalog that validateUiSpec and both renderers accept via options.catalog. The definition is untrusted input: it crosses the same purity wall as UI specs, tags must be conservative custom-element names, collisions with the extended catalog fail closed, usage guidance is mandatory, and every rejection is a RegistrationIssue naming code, path and offender. Pass { extend: catalogData } to compose with the built-in components, or omit it for a standalone catalog. To remove props, narrow a copy of the catalog entry and keep its propGuidance so the emitter can omit dependent prose."
         },
         {
           "name": "DEFAULT_RENDER_BUDGETS",
@@ -82,7 +82,7 @@
         {
           "name": "catalogPrompt",
           "signature": "catalogPrompt(catalog, options?) => Derivation<string>",
-          "summary": "Model-facing prompt: format rules, usage, prop and composition rules plus a validated example. Use { components, icons, verbosity: 'compact' } for shorter guidance and the host's exact glyph vocabulary. Register the glyphs and pass the same list to selectSpecIcons in the renderer realm. The universal fallback — works with any model, no structured-output support required."
+          "summary": "Model-facing prompt: format rules, usage, prop and composition rules plus a validated example. Use { components, icons, verbosity: 'compact' } for shorter guidance and the host's exact glyph vocabulary. Register the glyphs and pass the same list to selectSpecIcons in the renderer realm. Use guidance: 'available-props' when a copied catalog has props removed, so dependent sentences are omitted. Works with any model."
         },
         {
           "name": "uiSpecJsonSchema",

@@ -112,14 +112,35 @@ function exampleValue(constraint: CatalogPropConstraint): boolean | number | str
   }
 }
 
+function propGuidance(entry: CatalogEntry, field: string, text: string): string {
+  let prose = text;
+  for (const binding of entry.propGuidance ?? []) {
+    if (
+      binding.field === field &&
+      binding.props.some((name) => !Object.hasOwn(entry.props, name))
+    ) {
+      prose = prose.replaceAll(binding.text, '');
+    }
+  }
+  return prose === text ? text : prose.trim();
+}
+
 function componentBlock(
   tag: string,
   entry: CatalogEntry,
   compact: boolean,
   quoteValues: boolean,
+  availableProps: boolean,
 ): readonly string[] {
-  const lines: string[] = [`### <${tag}>`, entry.description];
-  lines.push(`- Use when: ${entry.whenToUse}`, `- Avoid when: ${entry.whenNotToUse}`);
+  const guidance = (field: string, text: string) =>
+    availableProps ? propGuidance(entry, field, text) : text;
+  const lines: string[] = [`### <${tag}>`];
+  const description = guidance('description', entry.description);
+  const whenToUse = guidance('whenToUse', entry.whenToUse);
+  const whenNotToUse = guidance('whenNotToUse', entry.whenNotToUse);
+  if (!availableProps || description !== '') lines.push(description);
+  if (!availableProps || whenToUse !== '') lines.push(`- Use when: ${whenToUse}`);
+  if (!availableProps || whenNotToUse !== '') lines.push(`- Avoid when: ${whenNotToUse}`);
   if (NATIVE_PRIMITIVE_TAGS.includes(tag)) {
     lines.push('- Native HTML element: it never binds an action.');
   }
@@ -127,14 +148,24 @@ function componentBlock(
   if (propEntries.length > 0) {
     lines.push('- Props:');
     for (const [name, constraint] of propEntries) {
-      lines.push(propLine(name, constraint, compact && tag.startsWith('ki-'), quoteValues));
+      const description = guidance(`props.${name}`, constraint.description);
+      lines.push(
+        propLine(
+          name,
+          { ...constraint, description },
+          compact && tag.startsWith('ki-'),
+          quoteValues,
+        ),
+      );
     }
   }
   const slotNames = Object.keys(entry.slots);
   if (slotNames.length > 0) {
     lines.push('- Slots:');
     for (const name of slotNames) {
-      lines.push(`  - \`${name === '' ? '"" (default)' : name}\` — ${entry.slots[name] ?? ''}`);
+      lines.push(
+        `  - \`${name === '' ? '"" (default)' : name}\` — ${guidance(`slots.${name}`, entry.slots[name] ?? '')}`,
+      );
     }
   }
   const eventNames = Object.keys(entry.events);
@@ -152,7 +183,9 @@ function componentBlock(
     const activation =
       entry.activationEvent ?? (eventNames.length === 1 ? eventNames[0] : undefined);
     const named =
-      modeEvents[tag] ??
+      (availableProps && tag === 'ki-dialog' && !Object.hasOwn(entry.props, 'confirm-label')
+        ? 'an action name fires on ki-close'
+        : modeEvents[tag]) ??
       (activation === undefined
         ? 'an action name alone is rejected, so map each event that should act'
         : `an action name fires on \`${activation}\``);
@@ -160,7 +193,7 @@ function componentBlock(
       `- Events (${named}; {"<event>": "<action>"} fires each listed event's own action):`,
     );
     for (const name of eventNames) {
-      lines.push(`  - \`${name}\` — ${entry.events[name] ?? ''}`);
+      lines.push(`  - \`${name}\` — ${guidance(`events.${name}`, entry.events[name] ?? '')}`);
     }
   }
   return lines;
@@ -225,6 +258,10 @@ export function catalogPrompt(
   options: DerivationOptions = {},
 ): Derivation<string> {
   const compact = options.verbosity === 'compact';
+  const availableProps = options.guidance === 'available-props';
+  if (options.guidance !== undefined && !availableProps) {
+    return invalidOption('options.guidance', 'guidance must be available-props when provided');
+  }
   if (options.verbosity !== undefined && !compact) {
     return invalidOption('options.verbosity', 'verbosity must be compact when provided');
   }
@@ -248,11 +285,22 @@ export function catalogPrompt(
     '- Slot children are nodes or plain text strings — never HTML, never code, never URLs with schemes other than http(s).',
     '- Styling is not expressible in a spec; appearance belongs to the host theme.',
   ];
-  if (compact) {
+  if (compact && !availableProps) {
     // Dialog pairing is already in the retained command/commandfor guidance.
     lines.push(
       '- For bound actions, use type "button" on ki-button, omit "href-template" on ki-pagination, and set "removable" to true on input chips.',
     );
+  } else if (compact) {
+    const entries = new Map(resolved.artifact);
+    for (const [tag, prop, instruction] of [
+      ['ki-button', 'type', 'use type "button" on ki-button'],
+      ['ki-pagination', 'href-template', 'omit "href-template" on ki-pagination'],
+      ['ki-chip', 'removable', 'set "removable" to true on input chips'],
+    ] as const) {
+      if (Object.hasOwn(entries.get(tag)?.props ?? {}, prop)) {
+        lines.push(`- For bound actions, ${instruction}.`);
+      }
+    }
   }
   const blocks = emissionBlocks(resolved.artifact, options.icons);
   if (blocks.length > 0) {
@@ -274,7 +322,10 @@ export function catalogPrompt(
   }
   lines.push('', '## Components');
   for (const [tag, entry] of resolved.artifact) {
-    lines.push(...componentBlock(tag, entry, compact, options.icons !== undefined), '');
+    lines.push(
+      ...componentBlock(tag, entry, compact, options.icons !== undefined, availableProps),
+      '',
+    );
   }
   const example = exampleSpec(catalog, resolved.artifact);
   if (example !== undefined) {

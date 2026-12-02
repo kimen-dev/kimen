@@ -38,6 +38,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { validActionDetails } from '../src/action-detail.ts';
 import { NATIVE_PRIMITIVES } from './primitives.mjs';
+import { bindPropGuidance } from './prop-guidance.mjs';
 
 /**
  * The version of the catalog document format itself (FR-010, Art. IX).
@@ -251,6 +252,7 @@ export function deriveCatalog(
     catalogActions = new Map(),
     catalogActionDetails = new Map(),
     primitives = NATIVE_PRIMITIVES,
+    propGuidance = {},
   },
 ) {
   const violations = [];
@@ -417,6 +419,9 @@ export function deriveCatalog(
       slots: sortedRecord(Object.entries(entry.slots)),
     });
   }
+  for (const [tag, entry] of components) {
+    components.set(tag, bindPropGuidance(entry, propGuidance[tag] ?? {}, violations));
+  }
   if (violations.length > 0) {
     throw new Error(`catalog generation failed (Art. I):\n${violations.join('\n')}`);
   }
@@ -447,8 +452,9 @@ export function splitGuidance(catalog, primitiveTags = Object.keys(NATIVE_PRIMIT
       components[tag] = entry;
       continue;
     }
+    const { propGuidance, ...shape } = entry;
     components[tag] = {
-      ...entry,
+      ...shape,
       description: '',
       events: blankRecord(entry.events),
       props: Object.fromEntries(
@@ -470,6 +476,7 @@ export function splitGuidance(catalog, primitiveTags = Object.keys(NATIVE_PRIMIT
       slots: entry.slots,
       whenNotToUse: entry.whenNotToUse,
       whenToUse: entry.whenToUse,
+      ...(propGuidance === undefined ? {} : { propGuidance }),
     };
   }
   return {
@@ -601,9 +608,12 @@ export async function readCatalogInputs(repoRoot) {
       .filter(([, entry]) => entry.catalogActionDetails !== undefined)
       .map(([tag, entry]) => [tag, entry.catalogActionDetails]),
   );
+  const propGuidance = JSON.parse(
+    readFileSync(join(repoRoot, 'packages/catalog/scripts/prop-guidance.json'), 'utf8'),
+  );
   return {
     manifest,
-    options: { elementsVersion, catalogTags, catalogActions, catalogActionDetails },
+    options: { elementsVersion, catalogTags, catalogActions, catalogActionDetails, propGuidance },
   };
 }
 

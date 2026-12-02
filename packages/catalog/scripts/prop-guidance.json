@@ -1,0 +1,424 @@
+{
+  "img": {
+    "whenToUse": [
+      [
+        "Show a chart, a photo or an illustration that carries content (describe it in alt) or decoration (alt \"\").",
+        ["alt"]
+      ]
+    ]
+  },
+  "ki-accordion": {
+    "whenToUse": [
+      ["Enable exclusive when readers benefit from one open section at a time.", ["exclusive"]]
+    ]
+  },
+  "ki-ai-label": {
+    "whenToUse": [
+      [
+        "Include the source in\n`explanation` when people can inspect how it was generated.",
+        ["explanation"]
+      ]
+    ]
+  },
+  "ki-alert": {
+    "whenToUse": [["Express\nseverity with `tone`, never custom styling.", ["tone"]]],
+    "whenNotToUse": [
+      [
+        "Assistive technology note: alerts that must be announced should be inserted\ndynamically, or re-shown by clearing `dismissed`; alerts present at initial\npage load are exposed with their role but platform announcement is not\nguaranteed.",
+        ["dismissed"]
+      ],
+      [
+        "Every non-neutral alert draws its tone's glyph in the icon frame (`info`,\n`circle-check`, `triangle-alert`, `octagon-alert`) unless an icon is slotted.",
+        ["tone"]
+      ]
+    ]
+  },
+  "ki-avatar": {
+    "description": [
+      [
+        "A static identity visual that shows a person or entity at a glance through\na fallback chain: portrait, then initials, then a built-in generic figure.",
+        ["initials"]
+      ]
+    ],
+    "whenToUse": [
+      [
+        "Set `label` whenever the\navatar is the only carrier of the identity (no adjacent visible name);\ncompose several into `ki-avatar-group` for a compact \"who is involved\"\nstack with overflow.",
+        ["label"]
+      ]
+    ]
+  },
+  "ki-breadcrumb-item": {
+    "description": [
+      ["Place one native a[href] in the default slot to link before registration.", ["href"]]
+    ]
+  },
+  "ki-button": {
+    "whenToUse": [
+      [
+        "trigger the single main action of a view, supporting actions\nin descending hierarchy, confirming/destructive actions through tone,\npersistent actions such as Bold with `toggle`, or with `href` a call to\naction that navigates.",
+        ["href", "toggle", "tone"]
+      ],
+      [
+        "While the action a button started is in progress, set `loading` on that\nbutton instead of disabling it.",
+        ["loading"]
+      ]
+    ],
+    "whenNotToUse": [
+      [
+        "For script-free navigation with Kimen button styles, use `<a data-ki-button href=\"…\">`.",
+        ["href"]
+      ],
+      ["The `href` prop creates a link after registration.", ["href"]]
+    ]
+  },
+  "ki-card": {
+    "whenToUse": [
+      [
+        "Set `href` for navigation or `interactive` for a\ndeclared action.",
+        ["href", "interactive"]
+      ]
+    ],
+    "props.interactive": [["Use href\nfor navigation.", ["href"]]],
+    "slots.header": [
+      [
+        "Use one direct native anchor for static navigation or one text heading when generating the trigger.",
+        ["href"]
+      ]
+    ],
+    "slots.media": [
+      [
+        "For static pages, search engines and agents, use a direct `<a slot=\"header\" href=\"/project\">Project</a>`.",
+        ["href"]
+      ],
+      ["Plain surface clicks follow the link.", ["href"]],
+      ["Body text remains selectable and footer controls act independently.", ["href"]],
+      [
+        "The authored anchor owns navigation and current state, taking precedence over href and interactive.",
+        ["href", "interactive"]
+      ]
+    ],
+    "props.href": [["A nonblank href takes precedence over interactive.", ["interactive"]]]
+  },
+  "ki-carousel": {
+    "whenToUse": [
+      ["Give the carousel a meaningful label and supply one ki-carousel-item per slide.", ["label"]]
+    ]
+  },
+  "ki-checkbox": {
+    "whenToUse": [
+      [
+        "selecting one or more independent options that a form submits\nlater, including a \"select all\" parent that presents partial selection with\n`indeterminate`.",
+        ["indeterminate"]
+      ]
+    ]
+  },
+  "ki-checkbox-group": {
+    "whenNotToUse": [["Provide a group label.", ["label"]]]
+  },
+  "ki-combobox": {
+    "whenToUse": [
+      [
+        "choose from a long list of options, let people search an option\nsource, or allow multiple selections that remain visible as tags.",
+        ["multiple"]
+      ]
+    ]
+  },
+  "ki-data-table": {
+    "whenToUse": [
+      ["Supply a caption, named columns and rows with stable IDs.", ["caption", "columns", "rows"]],
+      [
+        "Allow selection with selectable, or enable row activation with activatable.",
+        ["activatable", "selectable"]
+      ]
+    ]
+  },
+  "ki-diagram": {
+    "whenToUse": [
+      ["Supply source, heading\nand description.", ["description", "heading", "source"]],
+      ["Keep the source plain text.", ["source"]]
+    ]
+  },
+  "ki-dialog": {
+    "whenToUse": [
+      [
+        "Always\nprovide a `heading`, place actions in the `footer` slot, wire each\ndismissal to `close()` or a close command, and in destructive confirmations put `autofocus` on\nthe least destructive action.",
+        ["heading"]
+      ],
+      [
+        "Use `fullscreen=\"compact\"` for longer tasks\nthat need the whole window on compact screens.",
+        ["fullscreen"]
+      ]
+    ]
+  },
+  "ki-drawer": {
+    "whenToUse": [["Supply a heading and wire slotted actions in the application.", ["heading"]]]
+  },
+  "ki-empty-state": {
+    "whenToUse": [
+      ["Supply a localized heading that names what is empty and a short next step.", ["heading"]],
+      ["Use announce for results that change after an interaction.", ["announce"]]
+    ]
+  },
+  "ki-fab": {
+    "whenToUse": [
+      ["Supply a descriptive label and a registered icon or decorative icon slot.", ["label"]]
+    ],
+    "whenNotToUse": [
+      [
+        "For static pages, search engines and agents, use a direct `<a href=\"/compose\">Compose</a>`.",
+        ["href"]
+      ],
+      ["The href attribute on ki-fab links after registration.", ["href"]]
+    ]
+  },
+  "ki-fab-menu-item": {
+    "whenNotToUse": [
+      [
+        "For static pages, search engines and agents, put a direct `<a href=\"/events/new\">New event</a>`\nin the label slot.",
+        ["href"]
+      ]
+    ]
+  },
+  "ki-icon-button": {
+    "whenToUse": [
+      [
+        "Always supply `label`; usually pair with ki-tooltip for\nsighted discoverability.",
+        ["label"]
+      ],
+      ["Enable `toggle` for persistent actions such as\nBookmark.", ["toggle"]],
+      ["While the action it started is in progress, set `loading`.", ["loading"]]
+    ]
+  },
+  "ki-image": {
+    "whenToUse": [
+      [
+        "Supply task-relevant alt text, or mark purely decorative media as\ndecorative.",
+        ["alt", "decorative"]
+      ],
+      ["Set an explicit ratio when the layout must stay fixed.", ["ratio"]]
+    ],
+    "whenNotToUse": [["Use lightbox to open a gallery.", ["lightbox"]]]
+  },
+  "ki-indicator": {
+    "whenToUse": [
+      [
+        "Wire `count` and `current` (1-based) to\nthe sequence the consumer renders and give it a `label` (required\nauthoring: assistive technology reads one graphic named\n\"<label>, <current> / <count>\").",
+        ["count", "current", "label"]
+      ]
+    ]
+  },
+  "ki-input": {
+    "whenToUse": [
+      [
+        "collect one line of free text from a person, always with a\nvisible `label`; choose the `type` and `autocomplete` that match the entry\npurpose.",
+        ["autocomplete", "label", "type"]
+      ]
+    ]
+  },
+  "ki-link": {
+    "description": [
+      ["For script-free HTML, author a direct `<a href>` in the default slot.", ["href"]],
+      [
+        "It supplies all navigation attributes and content, including any trailing\nicon or new-tab announcement.",
+        ["href"]
+      ],
+      ["`variant` and `underline` still apply.", ["underline", "variant"]]
+    ],
+    "whenNotToUse": [["Use ki-button variant=\"ghost\" for that.", ["variant"]]]
+  },
+  "ki-list-item": {
+    "description": [
+      [
+        "For static navigation in a non-selection list, put one native a[href] in\nthe default slot.",
+        ["href"]
+      ],
+      ["The host href only applies to the generated link.", ["href"]]
+    ]
+  },
+  "ki-mobile-nav-item": {
+    "description": [
+      ["For static pages, put one native a[href] in the default slot.", ["href"]],
+      ["The host href and current only apply to the generated link.", ["current", "href"]]
+    ]
+  },
+  "ki-option": {
+    "whenToUse": [
+      [
+        "declare one choice inside a `ki-select` or `ki-combobox`; its text is the\nhuman-facing label and its `value` is the submitted value.",
+        ["value"]
+      ]
+    ]
+  },
+  "ki-pagination": {
+    "whenNotToUse": [
+      [
+        "For static pages, search engines and agents, supply direct anchors, for\nexample `<a href=\"?page=2\" aria-current=\"page\">2</a>`.",
+        ["page"]
+      ]
+    ]
+  },
+  "ki-progress": {
+    "whenToUse": [
+      [
+        "Use `value`/`max` when\nthe completed fraction is known; use `indeterminate` when work is ongoing\nbut its duration cannot be measured, including loading-indicator use cases.",
+        ["indeterminate", "max", "value"]
+      ],
+      ["Always set `label` to what is progressing.", ["label"]]
+    ]
+  },
+  "ki-qr": {
+    "whenToUse": [
+      [
+        "Declare `value` (encoded verbatim, always\nlocally) and a purpose-stating `label` (\"Open onmars.dev on your phone\"),\nand always offer the same payload through an accessible alternative next\nto the code — a visible link or copyable text — because a QR code is only\nuseful to someone who can point a second device's camera at the screen.",
+        ["label", "value"]
+      ]
+    ]
+  },
+  "ki-radio": {
+    "whenNotToUse": [
+      [
+        "`ki-radio` standalone, multiple selection,\nor authored selection state; set the parent group's `value` instead.",
+        ["value"]
+      ]
+    ]
+  },
+  "ki-radio-group": {
+    "whenNotToUse": [
+      [
+        "many options or tight space (use `ki-select`), independent\non/off settings (use `ki-checkbox` or `ki-switch`), multiple selection, or\nauthored selection on options; set this group's `value` instead.",
+        ["value"]
+      ]
+    ]
+  },
+  "ki-rating": {
+    "whenToUse": [
+      [
+        "Show an average review score in readonly mode or ask people to rate\nan answer, experience, or product on a small scale.",
+        ["readonly"]
+      ]
+    ]
+  },
+  "ki-scroller": {
+    "whenToUse": [
+      [
+        "Give it bounds (its size comes entirely from your\nlayout) and a `label` (required: the accessible name of the scroll\nregion).",
+        ["label"]
+      ]
+    ]
+  },
+  "ki-sidebar-item": {
+    "description": [
+      ["For static pages, put one native a[href] in the default slot.", ["href"]],
+      ["The host href and current only apply to the generated link.", ["current", "href"]]
+    ]
+  },
+  "ki-source": {
+    "whenToUse": [
+      ["In HTML provide an `id`,\n`title` and either a destination or a local excerpt.", ["title"]],
+      [
+        "In guarded specs\nuse `source-id` as the identifier on both the source and its citations.",
+        ["source-id"]
+      ]
+    ],
+    "whenNotToUse": [
+      [
+        "For static pages, search engines and agents, give the source an id and a\ndirect `<a href=\"https://example.org/study\">Study</a>`.",
+        ["href"]
+      ]
+    ]
+  },
+  "ki-status": {
+    "whenToUse": [["Label it (`label`) or pair it with visible state text.", ["label"]]]
+  },
+  "ki-step": {
+    "whenNotToUse": [
+      [
+        "For static pages, search engines and agents, use `<a href=\"#account\">Account</a>`\nas the direct step label.",
+        ["href"]
+      ]
+    ]
+  },
+  "ki-stepper": {
+    "whenToUse": [["Provide a label and direct ki-step children in task order.", ["label"]]]
+  },
+  "ki-tab": {
+    "whenNotToUse": [
+      [
+        "standalone, for form value\nselection, or for page navigation; use the parent group's `value` instead\nof authoring `selected`.",
+        ["selected", "value"]
+      ]
+    ]
+  },
+  "ki-tab-panel": {
+    "whenToUse": [
+      ["hold the content for one peer tab view, sharing `value` with\nits `ki-tab`.", ["value"]]
+    ]
+  },
+  "ki-textarea": {
+    "whenToUse": [
+      [
+        "free-form text longer than one line, such as comments,\ndescriptions, messages, delivery notes, or addresses when paired with a\nmatching `autocomplete` purpose.",
+        ["autocomplete"]
+      ]
+    ],
+    "whenNotToUse": [
+      [
+        "Agent note: initial text is declared through the `value` attribute; element\ntext content is ignored.",
+        ["value"]
+      ]
+    ]
+  },
+  "ki-time-input": {
+    "whenToUse": [
+      ["Provide a visible label and set bounding times when the schedule is limited.", ["label"]]
+    ]
+  },
+  "ki-toast": {
+    "whenToUse": [
+      [
+        "Raise it into a `ki-toaster`, in markup or with its\n`show()` method; express urgency with `tone`.",
+        ["tone"]
+      ]
+    ]
+  },
+  "ki-toaster": {
+    "whenToUse": [["Choose the corner with `placement`.", ["placement"]]],
+    "whenNotToUse": [
+      [
+        "Assistive technology note: while it shows toasts the toaster is a group\nnamed by `label`, never a landmark; F6 moves focus into it and Escape on a\ntoast returns focus to where it was.",
+        ["label"]
+      ]
+    ]
+  },
+  "ki-tree-item": {
+    "description": [
+      ["For static pages, use a direct native a[href] as the default-slot row\nlabel.", ["href"]],
+      ["The host href only applies to the generated link.", ["href"]]
+    ]
+  },
+  "ki-video": {
+    "whenToUse": [
+      [
+        "Slot exactly one native `<video>` carrying its own\n`poster`, sources and `<track>` captions, omit `controls` (the component\nenables the native chrome the moment the facade yields, FR-002), and give\nthe control a `label` (required: the accessible name of the play button).",
+        ["label"]
+      ]
+    ]
+  },
+  "ki-wizard-step": {
+    "whenToUse": [["Supply a label and either fields or a schema.", ["label"]]]
+  },
+  "ki-workflow": {
+    "whenToUse": [["Supply nodes and edges, or direct step children.", ["edges"]]]
+  },
+  "ki-workflow-node": {
+    "whenToUse": [["Set step-id and heading.", ["heading", "step-id"]]]
+  },
+  "th": {
+    "whenToUse": [
+      [
+        "Head each column in the header row (scope `col`) and, when one field identifies the record, head each body row with it (scope `row`).",
+        ["scope"]
+      ]
+    ]
+  }
+}

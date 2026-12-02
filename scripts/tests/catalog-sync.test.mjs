@@ -105,6 +105,8 @@ test('S10 catalog regeneration from checkouts at different paths is byte-identic
       'packages/animation/src/contracts/scene-validation.ts',
       'packages/animation/src/contracts/explainer-validation.ts',
       'packages/catalog/scripts/generate-catalog.mjs',
+      'packages/catalog/scripts/prop-guidance.mjs',
+      'packages/catalog/scripts/prop-guidance.json',
       'packages/catalog/src/action-detail.ts',
       // The native primitives' one definition (spec 037), read by the generator.
       'packages/catalog/scripts/primitives.mjs',

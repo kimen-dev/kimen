@@ -124,12 +124,21 @@ export interface CatalogPropConstraint {
   readonly description: string;
 }
 
+/** An exact span of authoring guidance that depends on catalog props. */
+export interface CatalogPropGuidance {
+  /** A top-level guidance field, or `props.<name>`, `slots.<name>` or `events.<name>`. */
+  readonly field: string;
+  readonly text: string;
+  readonly props: readonly string[];
+}
+
 /** One published custom element's schema (tag, props, slots, guidance). */
 export interface CatalogEntry {
   readonly tag: string;
   readonly description: string;
   readonly whenToUse: string;
   readonly whenNotToUse: string;
+  readonly propGuidance?: readonly CatalogPropGuidance[];
   readonly props: Readonly<Record<string, CatalogPropConstraint>>;
   readonly slots: Readonly<Record<string, string>>;
   readonly events: Readonly<Record<string, string>>;
