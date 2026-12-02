@@ -50,7 +50,12 @@ found="$(installed_version)"
 if [ "$found" = "$SEMGREP_VERSION" ]; then
   runner=(semgrep)
 elif command -v uvx >/dev/null 2>&1; then
-  runner=(uvx --from "semgrep==${SEMGREP_VERSION}" semgrep)
+  # Standalone invocations get the same private cache layout as the suite.
+  runner=(bash scripts/gates/cache-env.sh -- bash -c '
+    export UV_CACHE_DIR="$XDG_CACHE_HOME/uv"
+    mkdir -p "$UV_CACHE_DIR" || exit 1
+    exec uvx "$@"
+  ' semgrep-uvx --from "semgrep==${SEMGREP_VERSION}" semgrep)
 else
   echo "GATE semgrep: FAIL (need semgrep ${SEMGREP_VERSION}, or uvx to fetch it)" >&2
   echo "  on PATH: ${found:-none}" >&2

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
@@ -57,4 +57,46 @@ if [[ "$1" == --version ]]; then printf '%s\\n' "$MOCK_SEMGREP_VERSION"; fi
 
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.equal(await readFile(join(scratch, 'invocations'), 'utf8'), '--version\nscan\n');
+});
+
+test('the uvx fallback reuses the writable cache from cache-env', async (t) => {
+  const fixture = await mkdtemp(join(await realpath(tmpdir()), 'kimen-semgrep-uvx-'));
+  t.after(() => rm(fixture, { force: true, recursive: true }));
+  const scratch = join(fixture, 'scratch');
+  const cache = join(fixture, 'cache');
+  await mkdir(scratch);
+  await writeFile(join(fixture, 'semgrep'), '#!/usr/bin/env bash\necho 0.0.0\n', { mode: 0o755 });
+  await writeFile(
+    join(fixture, 'uvx'),
+    `#!/usr/bin/env bash
+set -eu
+[[ "$UV_CACHE_DIR" == "$XDG_CACHE_HOME/uv" && "$UV_CACHE_DIR" == "$KIMEN_CACHE_ROOT/"* ]]
+test -d "$UV_CACHE_DIR"
+printf '%s\\n' "$UV_CACHE_DIR" >> "$TMPDIR/uvx-caches"
+printf '%s\\n' "$*" >> "$UV_CACHE_DIR/invocations"
+`,
+    { mode: 0o755 },
+  );
+  const env = {
+    PATH: `${fixture}${delimiter}${process.env.PATH}`,
+    HOME: process.env.HOME,
+    TMPDIR: scratch,
+    KIMEN_CACHE_ROOT: cache,
+    UV_CACHE_DIR: join(fixture, 'unusable-home-cache'),
+  };
+  const gate = 'scripts/gates/semgrep-scan.sh';
+  for (const command of [[gate], ['scripts/gates/cache-env.sh', '--', 'bash', gate]]) {
+    const result = spawnSync('bash', command, { cwd: root, encoding: 'utf8', env });
+    assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  }
+  const caches = (await readFile(join(scratch, 'uvx-caches'), 'utf8')).trim().split('\n');
+  assert.equal(caches.length, 2);
+  assert.equal(caches[0], caches[1]);
+  const invocations = (await readFile(join(caches[0], 'invocations'), 'utf8')).trim().split('\n');
+  assert.equal(invocations.length, 2);
+  assert.ok(
+    invocations.every((line) =>
+      /--from semgrep==[^ ]+ semgrep scan --config \.semgrep\//u.test(line),
+    ),
+  );
 });
