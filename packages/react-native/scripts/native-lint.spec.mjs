@@ -56,3 +56,24 @@ it('follows style factories and local aliases that hide CSS keys or literal valu
   `);
   expect(messages.map((message) => message.messageId)).toEqual(['direction', 'visual', 'visual']);
 });
+
+it('inspects Pressable callback returns and permits a token-backed callback', () => {
+  const messages = lint(`
+    const screen = <Pressable style={({ pressed }) => ({
+      paddingLeft: space, borderRadius: 2, opacity: pressed ? 0.5 : 1,
+    })} />;
+    const alternate = <Pressable style={({ pressed }) => {
+      if (pressed) return { paddingRight: space };
+      return { opacity: tokens.restOpacity };
+    }} />;
+    const valid = <Pressable style={({ pressed }) => ({
+      paddingStart: space, opacity: pressed ? tokens.activeOpacity : tokens.restOpacity,
+    })} />;
+  `);
+  expect(messages.map((message) => message.messageId)).toEqual([
+    'direction',
+    'visual',
+    'visual',
+    'direction',
+  ]);
+});

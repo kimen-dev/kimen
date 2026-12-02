@@ -106,6 +106,9 @@ const styles = {
       if (!node || visited.has(node)) return;
       visited.add(node);
       for (const branch of branches(node)) visit(branch);
+      if (node.type === 'ArrowFunctionExpression' || node.type === 'FunctionExpression') {
+        factory(node.body);
+      }
       if (node.type === 'ArrayExpression') node.elements.forEach(visit);
       if (node.type === 'ObjectExpression') {
         for (const property of node.properties) {
