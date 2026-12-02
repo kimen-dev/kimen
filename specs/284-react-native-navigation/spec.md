@@ -232,7 +232,7 @@ Feature: Native navigation and structure primitives
 | S1 | Applies | Icon arrangement, accessible label and label requirement carry over. |
 | S2 | Adapted | Platform traversal reaches enabled tabs in order. Activation alone selects. |
 | S3 | Applies | Icon arrangement, accessible label and label requirement carry over. |
-| S4 | Applies | Icon arrangement, accessible label and label requirement carry over. |
+| S4 | Adapted | Icon tabs still require visible content. Plain text names the tab and panel, or an authored accessibilityLabel names both when a component renders the visible label. |
 | S5 | Not applicable | CSS forced colors are browser-specific. |
 | S6 | Adapted | Token-backed primary indicator spans content; secondary spans the target. |
 | S7 | Adapted | Native direction mirrors the inline icon placement. |

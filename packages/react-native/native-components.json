@@ -1278,6 +1278,15 @@
         "reason": "Describe the native view and host composition."
       }
     },
+    "hostMembers": {
+      "accessibilityLabel": "Supply this when a native element renders the visible tab label. The paired panel shares this name."
+    },
+    "memberGuidance": {
+      "slot:(default)": {
+        "text": "Supply visible text. For composed labels, provide accessibilityLabel as the explicit name for the tab and panel.",
+        "reason": "React Native cannot read the text a label component renders before composing the tab list."
+      }
+    },
     "traceability": [
       {
         "spec": "014-ki-tabs",

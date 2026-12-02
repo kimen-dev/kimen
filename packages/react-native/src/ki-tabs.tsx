@@ -14,7 +14,7 @@ import type { KiTabPanelProps } from './ki-tab-panel.js';
 import { KiTab } from './ki-tab.js';
 import type { KiTabProps } from './ki-tab.js';
 import { TabPanelContext, TabPresentationContext } from './tab-context.js';
-import { textContent } from './text-content.js';
+import { tabName } from './tab-name.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiTabsProps } from './generated/ki-tabs.js';
@@ -45,10 +45,9 @@ export function KiTabs(props: KiTabsProps): ReactElement {
   const seen = new Set<string>();
   const tabs = items.filter(isTab).map((node) => {
     const tab = resolveKiTabProps(node.props);
-    const label = textContent(tab.children);
-    const unlabelled = tab.icon != null && !label;
-    const duplicate = unlabelled || seen.has(tab.value);
-    if (!unlabelled) seen.add(tab.value);
+    const { label, unlabeledIcon } = tabName(tab);
+    const duplicate = unlabeledIcon || seen.has(tab.value);
+    if (!unlabeledIcon) seen.add(tab.value);
     return { node, label, duplicate, value: tab.value, disabled: tab.disabled };
   });
   const panels = items.filter(isPanel).map((node) => ({

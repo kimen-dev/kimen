@@ -5,7 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { resolveKiTabProps } from './generated/ki-tab.js';
 import type { KiTabProps } from './generated/ki-tab.js';
 import { TabPresentationContext } from './tab-context.js';
-import { textContent } from './text-content.js';
+import { tabName } from './tab-name.js';
 import { textSegments } from './text-segments.js';
 import { disabledAndroidFocus } from './navigation-accessibility.js';
 import { useComponentTheme } from './theme-context.js';
@@ -13,12 +13,14 @@ import { useComponentTheme } from './theme-context.js';
 export type { KiTabProps } from './generated/ki-tab.js';
 
 export function KiTab(props: KiTabProps): ReactElement | null {
-  const { children, disabled, end, icon, selected, start } = resolveKiTabProps(props);
+  const resolved = resolveKiTabProps(props);
+  const { children, disabled, end, icon, selected, start } = resolved;
   const presentation = use(TabPresentationContext);
   const { tokens, direction, boldText } = useComponentTheme('ki-tab');
   const [focused, setFocused] = useState(false);
-  const label = presentation?.label ?? textContent(children);
-  if (icon != null && !label) return null;
+  const name = tabName(resolved);
+  const label = presentation?.label ?? name.label;
+  if (name.unlabeledIcon) return null;
   const active = presentation?.selected ?? selected;
   const available = presentation?.focusable ?? !disabled;
   const size = presentation?.size ?? 'md';
@@ -52,7 +54,7 @@ export function KiTab(props: KiTabProps): ReactElement | null {
   return (
     <Pressable
       accessibilityRole="tab"
-      accessibilityLabel={label}
+      accessibilityLabel={label ? label : undefined}
       accessibilityState={{ disabled: !available, selected: active }}
       disabled={!available}
       focusable={available}

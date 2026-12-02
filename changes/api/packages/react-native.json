@@ -240,7 +240,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiTabProps {\n    disabled?: boolean;\n    selected?: boolean;\n    value?: string;\n    children?: ReactNode;\n    end?: ReactNode;\n    icon?: ReactNode;\n    start?: ReactNode;\n}"
+          "signature": "interface KiTabProps {\n    disabled?: boolean;\n    selected?: boolean;\n    value?: string;\n    children?: ReactNode;\n    end?: ReactNode;\n    icon?: ReactNode;\n    start?: ReactNode;\n    accessibilityLabel?: string;\n}"
         }
       },
       "target": "./dist/ki-tab.js"

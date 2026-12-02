@@ -32,7 +32,7 @@ export interface KiTabProps {
    */
   value?: string;
   /**
-   * Required visible text label and accessible name source.
+   * Supply visible text. For composed labels, provide accessibilityLabel as the explicit name for the tab and panel.
    */
   children?: ReactNode;
   /**
@@ -47,6 +47,12 @@ export interface KiTabProps {
    * Leading icon or media. Follows writing direction.
    */
   start?: ReactNode;
+  /**
+   * The accessible name for the native control.
+   *
+   * Supply this when a native element renders the visible tab label. The paired panel shares this name.
+   */
+  accessibilityLabel?: string;
 }
 
 const KiTabDefaults = {
