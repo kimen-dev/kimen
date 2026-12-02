@@ -2,7 +2,7 @@
 // @spec:127-ki-code-block
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { I18nManager } from 'react-native';
+import { I18nManager, Platform } from 'react-native';
 import { hosts, renderThemed, styles, themed } from './support.js';
 import { KiCodeBlock } from '@kimen/react-native/ki-code-block';
 import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
@@ -83,4 +83,29 @@ it('S4 S5 S18 allows horizontal scrolling unless wrap is enabled and can hide th
   expect(scroll()).toBe(false);
   expect(screen.queryByText('ts')).toBeNull();
   expect(screen.getByText('a long line')).toBeOnTheScreen();
+});
+
+it('S5 exposes one Android hardware stop for multiline source and preserves Copy', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const writeClipboard = jest.fn<(value: string) => void>();
+  const source = 'first line\nsecond line\nthird line';
+  const block = <KiCodeBlock writeClipboard={writeClipboard}>{source}</KiCodeBlock>;
+  const view = await renderThemed(block, options);
+  const lines = () => source.split('\n').map((line) => screen.getByText(line));
+  const hardwareStops = [
+    ...hosts('RCTScrollView'),
+    screen.getByLabelText('Code'),
+    ...lines(),
+  ].filter(({ props }) => props.focusable === true || props.selectable === true);
+  expect(hardwareStops.map(({ type }) => type)).toEqual(['RCTScrollView']);
+  const copy = screen.getByRole('button', { name: 'Copy code' });
+  expect(copy.props.focusable).toBe(true);
+  await fireEvent.press(copy);
+  expect(writeClipboard).toHaveBeenCalledWith(source);
+
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  await view.rerender(
+    themed(<KiCodeBlock writeClipboard={writeClipboard}>{source}</KiCodeBlock>, options),
+  );
+  expect(lines().every(({ props }) => props.selectable === true)).toBe(true);
 });

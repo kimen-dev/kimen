@@ -104,7 +104,7 @@ the disclosure.
 | S2 | Applies | The original text is readable without syntax colors or interpreted markup. |
 | S3 | Adapted | The current source is passed to the host clipboard writer, preserving whitespace. |
 | S4 | Applies | The line wraps within the code area. |
-| S5 | Adapted | A native horizontal scroll view owns traversal and scrolling. Arrow-key delivery is platform dependent. |
+| S5 | Adapted | A native horizontal scroll view owns traversal and scrolling. It is the only hardware stop in the Android code area, with copying available through the separate Copy action. iOS lines remain selectable. Verify Android Tab and D-pad traversal on a device. |
 | S6 | Adapted | Native focus and activation replace browser key dispatch. |
 | S7 | Adapted | The code surface exposes the caption and highlight hint. The gutter is decorative. |
 | S8 | Adapted | The highlight fill and marker use native tokens. Syntax-specific inks have no native rendering. |

@@ -1,7 +1,7 @@
 import { resolveHighlights } from '#kimen-shared/ki-code-block-behavior';
 import { useState } from 'react';
 import type { ReactElement } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Platform, ScrollView, Text, View } from 'react-native';
 
 import { plainText } from './ai-content.js';
 import { passiveAccessibility } from './ai-passive-focus.js';
@@ -138,7 +138,10 @@ export function KiCodeBlock(props: KiCodeBlockProps): ReactElement {
                     {String(number).padStart(String(lines.length).length, ' ')}
                   </Text>
                 )}
-                <Text style={{ ...codeStyle, flexShrink: resolved.wrap ? 1 : 0 }} selectable>
+                <Text
+                  style={{ ...codeStyle, flexShrink: resolved.wrap ? 1 : 0 }}
+                  selectable={Platform.OS === 'ios'}
+                >
                   {text || '\n'}
                 </Text>
               </View>
