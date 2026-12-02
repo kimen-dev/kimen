@@ -26,6 +26,7 @@ interface CompositeActionProps
   > {
   label: string;
   disabled?: boolean;
+  screenReaderHidden?: boolean;
   onActivate: () => void;
   controlRef?: Ref<OverlayFocusTarget> | undefined;
   paint: CompositePaint;
@@ -38,6 +39,7 @@ interface CompositeActionProps
 export function CompositeAction({
   label,
   disabled = false,
+  screenReaderHidden = false,
   onActivate,
   controlRef,
   paint,
@@ -73,9 +75,9 @@ export function CompositeAction({
     <Pressable
       ref={controlRef}
       nativeID={nativeID}
-      accessible={Platform.OS !== 'android' || !disabled}
+      accessible={!screenReaderHidden && (Platform.OS !== 'android' || !disabled)}
       focusable={!disabled}
-      importantForAccessibility="yes"
+      importantForAccessibility={screenReaderHidden ? 'no' : 'yes'}
       disabled={disabled}
       accessibilityLabel={label}
       accessibilityRole={accessibilityRole}

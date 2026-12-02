@@ -295,7 +295,7 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 | S1 | Not applicable | The containing composite owns this behavior. |
 | S2 | Not applicable | The containing composite owns this behavior. |
 | S3 | Not applicable | The containing composite owns this behavior. |
-| S4 | Adapted | Native row accessibility actions carry the same stable notification identifier. |
+| S4 | Adapted | The row exposes custom accessibility actions with the same stable notification identifier. Visible secondary buttons are keyboard-focusable and hidden from screen readers. |
 | S5 | Adapted | Unread state contributes to the row name while the row remains one accessibility element. |
 | S6 | Applies | The panel follows the consumer surface. |
 | S7 | Not applicable | The containing composite owns this behavior. |
@@ -309,7 +309,7 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 | S1 | Applies | The bell opens grouped notifications. |
 | S2 | Applies | The unread filter selects unread items. |
 | S3 | Applies | Mark all read announces the result. |
-| S4 | Adapted | Native row accessibility actions carry the same stable notification identifier. |
+| S4 | Adapted | The row exposes custom accessibility actions with the same stable notification identifier. Visible secondary buttons are keyboard-focusable and hidden from screen readers. |
 | S5 | Applies | Unread notifications have a distinct accessible name. |
 | S6 | Adapted | Native theme tokens style the corresponding surface and states. |
 | S7 | Adapted | Android Back and Escape, iOS accessibility escape or the named close action dismiss. The overlay restores screen-reader focus to its mounted opener. |
