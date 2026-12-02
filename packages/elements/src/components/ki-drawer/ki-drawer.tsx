@@ -133,6 +133,7 @@ export class KiDrawer {
   /** Opens the sheet. A focused invoker receives focus again after modal dismissal. */
   @Method()
   show(): Promise<void> {
+    this.cancelFocusFrame();
     this.focusOnOpen = true;
     this.writeOpen(true);
     this.syncDialog();
@@ -183,29 +184,51 @@ export class KiDrawer {
         dialog.close();
       }
       if (this.modal) dialog.showModal();
-      else if (this.focusOnOpen) dialog.show();
       else dialog.open = true;
+      if (!this.canFocusEntry()) return;
       this.observeBody();
     }
-    if (this.focusOnOpen || (needsOpening && this.modal)) {
+    if (!this.modal && this.focusOnOpen) {
+      this.focusFrame ??= requestAnimationFrame(this.focusNonModalEntry);
+    } else if (this.focusOnOpen || (needsOpening && this.modal)) {
       this.focusOnOpen = false;
       this.focusEntry();
     }
+  }
+
+  private canFocusEntry(): boolean {
+    return this.open && this.dialog?.isConnected === true && this.dialog.open;
+  }
+
+  private readonly focusNonModalEntry = (): void => {
+    this.focusFrame = undefined;
+    const { dialog } = this;
+    if (!this.focusOnOpen || !this.open || !dialog?.isConnected || !dialog.open) return;
+    if (!dialog.getClientRects().length) {
+      this.focusFrame = requestAnimationFrame(this.focusNonModalEntry);
+      return;
+    }
+    this.focusOnOpen = false;
+    this.focusEntry();
+  };
+
+  private cancelFocusFrame(): void {
+    if (this.focusFrame === undefined) return;
+    cancelAnimationFrame(this.focusFrame);
+    this.focusFrame = undefined;
   }
 
   private releaseOpenEffects(): void {
     this.bodyObserver?.disconnect();
     this.backdropArmed = false;
     this.swipeStart = undefined;
-    if (this.focusFrame !== undefined) {
-      cancelAnimationFrame(this.focusFrame);
-      this.focusFrame = undefined;
-    }
+    this.cancelFocusFrame();
   }
 
   private readonly handleNativeClose = (): void => {
     // A close from inside the native dialog may arrive after a newer open.
     if (this.open && this.host.isConnected && !this.dialog?.open) {
+      this.focusOnOpen = false;
       this.writeOpen(false);
       this.releaseOpenEffects();
     }
@@ -299,6 +322,7 @@ export class KiDrawer {
   }
 
   private focusEntry(): void {
+    this.cancelFocusFrame();
     const { closeButton } = this;
     if (!closeButton) return;
     const choose = (): HTMLElement => {
@@ -325,18 +349,18 @@ export class KiDrawer {
     // later. Retry while the focus destination is still under our control.
     const active = () => activeElementThroughShadow(this.host.ownerDocument);
     if (target !== closeButton && active() === (shadowFocusTarget(target) ?? target)) return;
-    if (this.host.childElementCount === 0) return;
+    if (this.host.childElementCount === 0 || !this.canFocusEntry()) return;
     const startingFocus = active();
     let remaining = 10;
     const retry = (): void => {
       this.focusFrame = undefined;
-      if (active() !== startingFocus || !this.dialog?.open) return;
+      if (active() !== startingFocus || !this.canFocusEntry()) return;
       const ready = choose();
       if (ready !== closeButton) focusThroughShadow(ready);
-      if (active() === startingFocus && --remaining > 0)
-        this.focusFrame = requestAnimationFrame(retry);
+      if (this.canFocusEntry() && active() === startingFocus && --remaining > 0)
+        this.focusFrame ??= requestAnimationFrame(retry);
     };
-    this.focusFrame = requestAnimationFrame(retry);
+    this.focusFrame ??= requestAnimationFrame(retry);
   }
 
   private readonly syncBodyTabStop = (): boolean => {

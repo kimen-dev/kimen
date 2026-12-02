@@ -158,3 +158,9 @@ Feature: Drawer
     Given the loaded non-modal Filters drawer is closed and detached
     When the application reattaches it after requesting it open
     Then focus reaches the first available field in Filters
+
+  # S21
+  Scenario: Moving an opening drawer preserves entry focus
+    Given the non-modal Filters drawer is loaded and closed
+    When the application moves the drawer immediately after requesting it open
+    Then its first available field receives focus once
