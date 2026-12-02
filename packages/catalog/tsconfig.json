@@ -4,8 +4,7 @@
     "outDir": "dist",
     "rootDir": "src",
     "tsBuildInfoFile": "tsconfig.tsbuildinfo",
-    "inlineSources": true,
-    "paths": { "#scene-fit": ["./src/scene-fit-runtime.d.ts"] }
+    "inlineSources": true
   },
   "include": ["src"]
 }

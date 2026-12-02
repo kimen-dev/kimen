@@ -25,7 +25,6 @@
     "dist/contracts/scene-definition.d.ts",
     "dist/contracts/scene-definition.js",
     "dist/contracts/scene-definition.js.map",
-    "dist/contracts/scene-text-fit.d.ts",
     "dist/contracts/step-end.js",
     "dist/contracts/step-end.js.map",
     "dist/components",

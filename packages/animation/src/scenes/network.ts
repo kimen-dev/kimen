@@ -1,3 +1,4 @@
+import { captureTextLayout } from '../engine/text-layout.js';
 import type { SceneDefinition } from '../engine/stage.js';
 
 export interface NetworkData {
@@ -114,7 +115,7 @@ export const definition: SceneDefinition<NetworkData> = {
           width: 120,
           height: 44,
           label,
-          sourcePath: `data.nodes[${String(i)}]`,
+          ...(captureTextLayout ? { sourcePath: `data.nodes[${String(i)}]` } : {}),
           labelSize: 14,
           hidden: true,
         });

@@ -1,7 +1,7 @@
-// GENERATED from packages/animation/src/contracts/scene-text-fit.ts.
-import type { SceneDescriptor, SceneField } from './scene-definition.js';
+import type { SceneDescriptor, SceneField } from '../contracts/scene-definition.js';
 
 export interface SceneTextCapacity {
+  readonly estimated: true;
   /** Available width in the scene's authored SVG units. */
   readonly width: number;
   readonly lines: number;
@@ -11,6 +11,8 @@ export interface SceneTextCapacity {
 
 export interface SceneTextFitWarning {
   readonly code: 'text-fit';
+  readonly estimated: true;
+  readonly message: string;
   readonly path: string;
   readonly part: string;
   readonly capacity: SceneTextCapacity;
@@ -20,10 +22,9 @@ export interface SceneTextFitWarning {
 }
 
 export interface FittedSceneText {
-  readonly sourcePath?: string;
+  readonly sourcePath?: string | undefined;
   readonly part: string;
   readonly slot: NonNullable<SceneField['target']>['slot'];
-  readonly text: string;
   readonly rendered: string;
   readonly cut: string;
   readonly capacity: SceneTextCapacity;
@@ -72,7 +73,7 @@ function textFields(descriptor: SceneDescriptor, data: unknown): TextField[] {
 interface SceneTextFitReport {
   readonly capacities: Record<string, SceneTextCapacity>;
   readonly warnings: Map<string, SceneTextFitWarning>;
-  readonly report: (fit: FittedSceneText) => boolean;
+  readonly report: (fit: FittedSceneText) => void;
 }
 
 /** Associate Stage slots with validated input paths, keeping the tightest example capacity. */
@@ -84,7 +85,6 @@ export function sceneTextFit(descriptor: SceneDescriptor, data: unknown): SceneT
     capacities,
     warnings,
     report: (fit) => {
-      let changed = false;
       const matching = fit.sourcePath
         ? fields.filter(({ path }) => path === fit.sourcePath)
         : fields.filter(
@@ -98,9 +98,10 @@ export function sceneTextFit(descriptor: SceneDescriptor, data: unknown): SceneT
           capacities[fieldPath] = fit.capacity;
         const earlier = warnings.get(path);
         if (!fit.cut || (earlier && earlier.cut.length >= fit.cut.length)) continue;
-        changed = true;
         warnings.set(path, {
           code: 'text-fit',
+          estimated: true,
+          message: `${JSON.stringify(fit.cut)} may be cut in the default theme.`,
           path,
           part: fit.part,
           capacity: fit.capacity,
@@ -109,11 +110,6 @@ export function sceneTextFit(descriptor: SceneDescriptor, data: unknown): SceneT
           cut: fit.cut,
         });
       }
-      return changed;
     },
   };
-}
-
-export function sceneTextWarningMessage({ path, capacity, cut }: SceneTextFitWarning): string {
-  return `${path} fits approximately ${String(capacity.approximateGraphemes)} graphemes and cuts ${JSON.stringify(cut)}.`;
 }

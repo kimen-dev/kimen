@@ -1,4 +1,5 @@
 // @spec:274-animation-explainer
+// @spec:292-animation-text-fit
 import { expect, it } from 'vitest';
 
 import { connect } from './harness.js';
@@ -49,6 +50,30 @@ it('S11 returns an indexed explainer diagnostic over stdio', async () => {
     });
     const valid = await server.client.callTool({ ...tool, arguments: { spec: piece } });
     expect(valid.structuredContent).toEqual({ ok: true, errors: [], warnings: [] });
+  } finally {
+    await server.close();
+  }
+});
+
+it('S5 reports estimated fit warnings with indexed explainer paths', async () => {
+  const server = await connect();
+  try {
+    const spec = {
+      ...piece,
+      scenes: [
+        process,
+        { ...process, data: { items: [{ label: 'W'.repeat(60) }, { label: 'Done' }] } },
+      ],
+    };
+    const result = await server.client.callTool({
+      name: 'validate_explainer',
+      arguments: { spec },
+    });
+    expect(result.structuredContent).toMatchObject({
+      ok: true,
+      errors: [],
+      warnings: [{ path: 'scenes[1].data.items[0].label', estimated: true }],
+    });
   } finally {
     await server.close();
   }

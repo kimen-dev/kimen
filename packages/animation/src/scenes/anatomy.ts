@@ -1,3 +1,4 @@
+import { captureTextLayout } from '../engine/text-layout.js';
 import type { SceneField } from '../contracts/scene-definition.js';
 import type { SceneDefinition } from '../engine/stage.js';
 
@@ -76,7 +77,7 @@ export const definition: SceneDefinition<AnatomyData> = {
       width: 70,
       height: 34,
       label: data.chips[0],
-      sourcePath: 'data.chips[0]',
+      ...(captureTextLayout ? { sourcePath: 'data.chips[0]' } : {}),
       labelFamily: 'mono',
       labelSize: 14,
       fill: 'surface',
@@ -89,7 +90,7 @@ export const definition: SceneDefinition<AnatomyData> = {
       width: 134,
       height: 34,
       label: data.chips[1],
-      sourcePath: 'data.chips[1]',
+      ...(captureTextLayout ? { sourcePath: 'data.chips[1]' } : {}),
       labelFamily: 'mono',
       labelSize: 13,
       labelWeight: 450,
@@ -115,7 +116,9 @@ export const definition: SceneDefinition<AnatomyData> = {
           id,
           x,
           text,
-          sourcePath: `data.${middle ? 'block' : 'body'}[${String(index)}]`,
+          ...(captureTextLayout
+            ? { sourcePath: `data.${middle ? 'block' : 'body'}[${String(index)}]` }
+            : {}),
           y:
             (lines.length === cardRows.length ? cardRows[index] : undefined) ??
             top + 5 + rowHeight * (index + 0.8),
@@ -150,7 +153,7 @@ export const definition: SceneDefinition<AnatomyData> = {
         anchor,
         width,
         text: data.parts[index] ?? '',
-        sourcePath: `data.parts[${String(index)}]`,
+        ...(captureTextLayout ? { sourcePath: `data.parts[${String(index)}]` } : {}),
         height: 36,
         lines: 2,
         size: 15,

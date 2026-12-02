@@ -20,6 +20,7 @@ import * as z from 'zod';
 
 import { createDeclaredActions } from './actions.js';
 import { registerAnimationTools } from './animation-tools.js';
+import { fitLayout } from './animation/scene-fit.js';
 import {
   AUTHORING_GUIDE,
   CATALOG_JSON,
@@ -213,7 +214,7 @@ export function createKimenServer(): McpServer {
       annotations: QUERY_ANNOTATIONS,
       title: 'Validate an Animation explainer',
       description:
-        'Validate an Animation explainer, including its frame, transitions and nested scene specs. Fix errors and review fit warnings before rendering.',
+        'Validate an Animation explainer, including its frame, transitions and nested scene specs. Also estimate from glyph advances which text may be cut in the default theme.',
       inputSchema: z.object({
         spec: z.unknown().describe('An explainer spec as an object or JSON text.'),
       }),
@@ -223,12 +224,15 @@ export function createKimenServer(): McpServer {
         warnings: z.array(
           z.object({
             code: z.literal('text-fit'),
+            estimated: z.literal(true),
+            message: z.string(),
             path: z.string(),
             part: z.string(),
             text: z.string(),
             rendered: z.string(),
             cut: z.string(),
             capacity: z.object({
+              estimated: z.literal(true),
               width: z.number(),
               lines: z.number(),
               approximateGraphemes: z.number(),
@@ -238,8 +242,16 @@ export function createKimenServer(): McpServer {
       }),
     },
     ({ spec }) => {
-      const { ok, errors, warnings } = validateExplainerSpec(spec);
-      const verdict = { ok, errors: [...errors], warnings: [...warnings] };
+      const result = validateExplainerSpec(spec);
+      const warnings = result.ok
+        ? result.value.scenes.flatMap((scene, index) =>
+            fitLayout(scene, false, result.value.locale).warnings.map((warning) => ({
+              ...warning,
+              path: `scenes[${String(index)}].${warning.path}`,
+            })),
+          )
+        : [];
+      const verdict = { ok: result.ok, errors: [...result.errors], warnings };
       return {
         content: [{ type: 'text', text: JSON.stringify(verdict) }],
         structuredContent: verdict,

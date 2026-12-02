@@ -1,10 +1,5 @@
 import type { ExplainerScene } from '../contracts/explainer-validation.js';
 import { sceneSchedule, type Schedule } from '../contracts/scene-definition.js';
-import {
-  sceneTextFit,
-  type SceneTextFitWarning,
-  sceneTextWarningMessage,
-} from '../contracts/scene-text-fit.js';
 import { sceneIssueText, validateScene } from '../contracts/scene-validation.js';
 import { sceneFont } from '../engine/metrics.js';
 import { type SceneDefinition, Stage } from '../engine/stage.js';
@@ -82,7 +77,6 @@ interface SceneDetail {
 
 interface SceneView {
   layers: HTMLElement;
-  fitStatus: HTMLElement;
   position?: HTMLElement;
   caption: HTMLElement;
   controls: HTMLElement;
@@ -137,8 +131,6 @@ export class ScenePlayer<Data> {
     scene?(detail: SceneDetail): void;
   };
   #view: SceneView | undefined;
-  readonly #fitWarnings = new Map<PreparedScene<Data>, Map<string, SceneTextFitWarning>>();
-  #fitDirty = false;
   #stages = new Map<number, { svg: SVGSVGElement; stage: Stage<Data>; time: number }>();
   #storyStages: Stage<Data>[] = [];
   #makeStage: ((svg: SVGSVGElement, scene: PreparedScene<Data>) => Stage<Data>) | undefined;
@@ -395,10 +387,8 @@ export class ScenePlayer<Data> {
     if (!this.#view || storyboard !== this.#storyboard) this.#mountView(storyboard);
     if (this.#themeDirty || this.#fontDirty || this.#controlsDirty) {
       this.#build();
-      if (this.#storyboard) {
-        this.#showStoryboard();
-        this.#showFitWarnings();
-      } else {
+      if (this.#storyboard) this.#showStoryboard();
+      else {
         const first = this.#initialCue;
         this.#initialCue = false;
         this.#present(first ? [0] : []);
@@ -457,8 +447,6 @@ export class ScenePlayer<Data> {
   }
 
   #clearStages(): void {
-    this.#fitWarnings.clear();
-    this.#fitDirty = true;
     for (const { stage } of this.#stages.values()) stage.dispose();
     this.#stages.clear();
     this.#disposeStory();
@@ -530,8 +518,7 @@ export class ScenePlayer<Data> {
     const title = this.#piece?.title;
     const container =
       title === undefined ? this.#root : element(doc, 'section', { 'aria-label': title });
-    const fitStatus = element(doc, 'div', { class: 'fit-warnings', role: 'status' });
-    this.#view = { layers, caption, controls, fontProbes, fitStatus };
+    this.#view = { layers, caption, controls, fontProbes };
     if (container !== this.#root) {
       const header = element(doc, 'header', { class: 'piece-header' });
       const name = element(doc, 'strong', {});
@@ -556,7 +543,7 @@ export class ScenePlayer<Data> {
         if (this.#props.controls) this.#toggle();
       });
     }
-    container.append(fitStatus, fontClip);
+    container.append(fontClip);
     this.#watchFont(fontProbes);
   }
 
@@ -667,13 +654,8 @@ export class ScenePlayer<Data> {
       dim,
     ]);
     if (!this.#makeStage || buildKey !== this.#buildKey || this.#fontDirty) {
-      this.#fitWarnings.clear();
-      this.#fitDirty = true;
-      this.#makeStage = (svg, entry) => {
-        const { definition, scene } = entry;
-        const fit = sceneTextFit(definition.descriptor, scene.data);
-        this.#fitWarnings.set(entry, fit.warnings);
-        return new Stage(svg, definition, scene.data, {
+      this.#makeStage = (svg, { definition, scene }) =>
+        new Stage(svg, definition, scene.data, {
           locale: this.#locale,
           direction,
           fontScale,
@@ -688,13 +670,7 @@ export class ScenePlayer<Data> {
           noteWeight,
           ease: sceneEase(easing),
           measureText: textMeasurer(svg, direction),
-          textFit: {
-            report: (text) => {
-              if (fit.report(text)) this.#fitDirty = true;
-            },
-          },
         });
-      };
       for (const [index, paint] of this.#stages) {
         const entry = piece.scenes[index];
         if (!entry) continue;
@@ -838,22 +814,6 @@ export class ScenePlayer<Data> {
     });
   }
 
-  #showFitWarnings(): void {
-    const view = this.#view;
-    const piece = this.#piece;
-    if (!view || !piece || !this.#fitDirty) return;
-    this.#fitDirty = false;
-    const messages = piece.scenes.flatMap((entry, index) => {
-      const warnings = this.#fitWarnings.get(entry);
-      const prefix = piece.title === undefined ? '' : `scenes[${String(index)}].`;
-      return [...(warnings?.values() ?? [])].map(
-        (warning) => prefix + sceneTextWarningMessage(warning),
-      );
-    });
-    const text = messages.join('\n');
-    if (view.fitStatus.textContent !== text) view.fitStatus.textContent = text;
-  }
-
   #paintStage(index: number, time: number, outgoing: boolean, progress: number): void {
     const view = this.#view;
     const entry = this.#piece?.scenes[index];
@@ -955,6 +915,5 @@ export class ScenePlayer<Data> {
       if (!this.#isCurrent(clock, revision)) return;
     }
     if (steps.at(-1) !== index) announce(this.#paint(time, index));
-    this.#showFitWarnings();
   }
 }

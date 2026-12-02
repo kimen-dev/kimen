@@ -1,3 +1,4 @@
+import { captureTextLayout } from '../engine/text-layout.js';
 import type { SceneDefinition } from '../engine/stage.js';
 
 interface WalkthroughData {
@@ -93,7 +94,7 @@ export const definition: SceneDefinition<WalkthroughData> = {
     const screen = (label: string, index: number) => {
       stage.text({
         id: `h${String(index + 1)}`,
-        sourcePath: `data.screens[${String(index)}]`,
+        ...(captureTextLayout ? { sourcePath: `data.screens[${String(index)}]` } : {}),
         x: 224,
         y: 98,
         width: 344,

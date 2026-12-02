@@ -525,18 +525,6 @@
           ],
           "signature": "interface SceneSpec<Data> {\n    readonly type: string;\n    readonly data: Data;\n    readonly say: readonly string[];\n}"
         },
-        "SceneTextCapacity": {
-          "kinds": [
-            "type"
-          ],
-          "signature": "interface SceneTextCapacity {\n    readonly width: number;\n    readonly lines: number;\n    readonly approximateGraphemes: number;\n}"
-        },
-        "SceneTextFitWarning": {
-          "kinds": [
-            "type"
-          ],
-          "signature": "interface SceneTextFitWarning {\n    readonly code: 'text-fit';\n    readonly path: string;\n    readonly part: string;\n    readonly capacity: SceneTextCapacity;\n    readonly text: string;\n    readonly rendered: string;\n    readonly cut: string;\n}"
-        },
         "Schedule": {
           "kinds": [
             "type"
@@ -567,23 +555,17 @@
           ],
           "signature": "export declare const sceneCatalog: Readonly<Record<string, SceneCatalogEntry>>;"
         },
-        "sceneTextCapacities": {
-          "kinds": [
-            "value"
-          ],
-          "signature": "export declare function sceneTextCapacities(input: unknown): Readonly<Record<string, SceneTextCapacity>>;"
-        },
         "validateExplainerSpec": {
           "kinds": [
             "value"
           ],
-          "signature": "export declare function validateExplainerSpec(input: unknown): ExplainerValidation & {\n    readonly warnings: readonly SceneTextFitWarning[];\n};"
+          "signature": "export declare function validateExplainerSpec(input: unknown): ExplainerValidation;"
         },
         "validateSceneSpec": {
           "kinds": [
             "value"
           ],
-          "signature": "export declare function validateSceneSpec(input: unknown): {\n    readonly ok: boolean;\n    readonly errors: readonly string[];\n    readonly warnings: readonly SceneTextFitWarning[];\n};"
+          "signature": "export declare function validateSceneSpec(input: unknown): {\n    readonly ok: boolean;\n    readonly errors: readonly string[];\n};"
         }
       },
       "target": "./dist/animation.js"

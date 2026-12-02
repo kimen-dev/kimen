@@ -48,9 +48,11 @@ stylesheet when the host uses that theme.
 
 Agents can read all scene schemas and validation guidance from
 `@kimen/catalog/animation`. Hosts enable `animationCatalog` explicitly when
-creating a guarded render surface. `validateSceneSpec` reports default-theme
-clipping in its `warnings` array while retaining the validity verdict. The
-player reports fit warnings using the stage's active fonts.
+creating a guarded render surface. `validateSceneSpec` checks the scene's
+structure. The MCP tools `validate_scene` and `validate_explainer` estimate
+which text may be cut in the default theme. The `textFit` capacities in
+`describe_scene` are estimates based on glyph advances. Browser shaping and
+kerning can change the fit.
 
 Use `play()`, `pause()`, `seek(seconds)` and `goToStep(index)` on a registered
 element. The last two take authored seconds and a zero-based step index.

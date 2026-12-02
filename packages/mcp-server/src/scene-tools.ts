@@ -1,7 +1,10 @@
-import { sceneCatalog, sceneTextCapacities, validateSceneSpec } from '@kimen/catalog/animation';
+import { sceneCatalog, validateSceneSpec } from '@kimen/catalog/animation';
 import type { McpServer } from '@modelcontextprotocol/server';
 import * as z from 'zod';
 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only SVG storyboard input contract.
+import type { SceneSpec } from '../../animation/src/contracts/scene-definition.js';
+import { fitLayout } from './animation/scene-fit.js';
 import { sceneExamples } from './generated/scene-tools.js';
 
 export const SCENE_INSTRUCTIONS =
@@ -47,7 +50,7 @@ export function registerSceneTools(server: McpServer): void {
     'describe_scene',
     {
       description:
-        'Get a scene’s fields, approximate text capacities, rules, timing, parts and example spec.',
+        'Get a scene’s fields, rules, timing, parts, an example spec and default-theme text capacity estimates based on glyph advances.',
       annotations,
       inputSchema: z.strictObject({ type: z.string().min(1).max(128) }),
     },
@@ -58,12 +61,13 @@ export function registerSceneTools(server: McpServer): void {
         return answer({ ok: false, errors: [message] }, message, true);
       }
       const { id, ...descriptor } = entry.descriptor;
+      const example = sceneExamples[id] as SceneSpec<unknown>;
       return answer({
         type: id,
         ...descriptor,
         rules: descriptor.rules ?? [],
-        example: sceneExamples[id],
-        textFit: sceneTextCapacities(sceneExamples[id]),
+        example,
+        textFit: fitLayout(example, true).capacities,
       });
     },
   );
@@ -71,10 +75,17 @@ export function registerSceneTools(server: McpServer): void {
     'validate_scene',
     {
       description:
-        'Validate a scene spec and report field errors and non-blocking default-theme text fit warnings.',
+        'Validate a scene spec and report field errors and non-blocking, glyph-advance estimates of text that may be cut in the default theme.',
       annotations,
       inputSchema: z.strictObject({ spec: sceneArgument }),
     },
-    ({ spec }) => answer(validateSceneSpec(spec)),
+    ({ spec }) => {
+      const verdict = validateSceneSpec(spec);
+      const warnings = verdict.ok
+        ? fitLayout((typeof spec === 'string' ? JSON.parse(spec) : spec) as SceneSpec<unknown>)
+            .warnings
+        : [];
+      return answer({ ...verdict, warnings });
+    },
   );
 }

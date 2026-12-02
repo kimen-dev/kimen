@@ -1,3 +1,4 @@
+import { captureTextLayout } from '../engine/text-layout.js';
 import type { SceneDefinition } from '../engine/stage.js';
 
 interface QuestionAnswerData {
@@ -58,7 +59,9 @@ export const definition: SceneDefinition<QuestionAnswerData> = {
         const heading = answer && index === 0;
         stage.text({
           id: part,
-          sourcePath: `data.${answer ? 'answer' : 'question'}[${String(index)}]`,
+          ...(captureTextLayout
+            ? { sourcePath: `data.${answer ? 'answer' : 'question'}[${String(index)}]` }
+            : {}),
           x: 320,
           y: 152 + index * (answer ? 36 : 34),
           text,

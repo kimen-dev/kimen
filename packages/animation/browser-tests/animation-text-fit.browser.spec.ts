@@ -14,7 +14,7 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-it('S3 warns about a fitted label while keeping the stage and controls available', async () => {
+function withLabel(label: string) {
   const style = document.createElement('style');
   style.textContent =
     base +
@@ -23,14 +23,23 @@ it('S3 warns about a fitted label while keeping the stage and controls available
   const spec = structuredClone(example);
   const part = spec.data.parts[3];
   if (!part) throw new Error('Missing fourth share');
-  part.label = 'Images and downloaded asset processing';
+  part.label = label;
+  return spec;
+}
+
+it('S3 keeps author diagnostics out of ordinary playback', async () => {
+  const scene = await mountScene('part-whole', withLabel('Images and downloaded asset processing'));
+  await holdFrame(scene, 4.399);
+  expect(stageOf(scene).querySelector('[part="n3"] text')?.textContent).toMatch(/…$/u);
+  expect(scene.shadowRoot?.querySelector('[role="status"], [role="alert"]')).toBeNull();
+});
+
+it('S4 fits the kerned ToToTo label in the browser with the shipped font', async () => {
+  const spec = withLabel('ToToTo');
+  await document.fonts.load('600 14px "Instrument Sans"', 'ToToTo');
   const scene = await mountScene('part-whole', spec);
   await holdFrame(scene, 4.399);
-  const warning = scene.shadowRoot?.querySelector('[role="status"]');
-  const label = stageOf(scene).querySelector('[part="n3"] text')?.textContent;
-  expect(warning?.textContent).toContain('data.parts[3].label');
-  expect(warning?.textContent).toContain('downloaded asset processing');
-  expect(label).toMatch(/…$/u);
-  expect(scene.shadowRoot?.querySelector('[part="controls"]')).toBeTruthy();
-  expect(scene.shadowRoot?.querySelector('[role="alert"]')).toBeNull();
+  const label = stageOf(scene).querySelector<SVGTextElement>('[part="n3"] text');
+  expect(label?.textContent).toBe('ToToTo');
+  expect(label?.getComputedTextLength()).toBeLessThan(50);
 });

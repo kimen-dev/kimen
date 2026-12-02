@@ -1,3 +1,4 @@
+import { captureTextLayout } from '../engine/text-layout.js';
 import type { SceneDefinition } from '../engine/stage.js';
 
 interface CallStackData {
@@ -164,15 +165,15 @@ export const definition = {
         id: path,
         d: `M560 ${String(y(depth) + frameHeight / 2)}V${String(y(depth - 1) + frameHeight / 2)}`,
       });
-      const sourcePath = `data.returns[${String(index)}]`;
-      stage.token({ id, label, sourcePath });
+      const field = captureTextLayout ? { sourcePath: `data.returns[${String(index)}]` } : {};
+      stage.token({ id, label, ...field });
       stage.travel(t, id, path, { duration: index === 0 ? 0.7 : travel, fade: true });
       const exit = t + (index === 0 ? 0.7 : travel);
       const receipt = `r${String(index)}`;
       stage.text({
         id: receipt,
         text: label,
-        sourcePath,
+        ...field,
         x: 36,
         y: 262 + index * 19,
         width: 268,

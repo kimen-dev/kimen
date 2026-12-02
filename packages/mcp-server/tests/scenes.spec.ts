@@ -1,16 +1,15 @@
 // @spec:275-animation-agent-tools
 // @spec:292-animation-text-fit
-import {
-  type SceneField,
-  type SceneTextCapacity,
-  type SceneTextFitWarning,
-  validateSceneSpec,
-  sceneCatalog,
-} from '@kimen/catalog/animation';
+import { type SceneField, validateSceneSpec, sceneCatalog } from '@kimen/catalog/animation';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only fixture shared with the browser parity test.
 import processSpec from '../../animation/browser-tests/fixtures/references/process/four-items/spec.json';
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only Node fit report types.
+import type {
+  SceneTextCapacity,
+  SceneTextFitWarning,
+} from '../../animation/src/storyboard/text-fit-report.js';
 import { connect, CONTAINED_FLAGS, type Connection, textOf } from './harness.js';
 
 function textPaths(field: SceneField, path: string): string[] {
@@ -78,10 +77,14 @@ describe('animation tools on the shipped stdio server', () => {
     const spec = { type: 'process', data: { items: [{}, { label: 'Ship' }] }, say: [] };
     const expected = validateSceneSpec(spec);
     expect(expected.errors.join()).toContain('data.items[0].label');
-    expect((await call('validate_scene', { spec })).structuredContent).toEqual(expected);
-    expect((await call('validate_scene', { spec: '}' })).structuredContent).toEqual(
-      validateSceneSpec('}'),
-    );
+    expect((await call('validate_scene', { spec })).structuredContent).toEqual({
+      ...expected,
+      warnings: [],
+    });
+    expect((await call('validate_scene', { spec: '}' })).structuredContent).toEqual({
+      ...validateSceneSpec('}'),
+      warnings: [],
+    });
     expect((await call('validate_scene')).isError).toBe(true);
   });
 
@@ -269,7 +272,7 @@ it('S2 documents example capacities and returns non-blocking fit warnings from s
       name: 'validate_scene',
       arguments: { spec },
     });
-    expect(validation.structuredContent).toEqual(validateSceneSpec(spec));
+    expect(validation.structuredContent).toMatchObject(validateSceneSpec(spec));
     expect(validation.structuredContent?.ok).toBe(true);
     const warnings = validation.structuredContent?.warnings as SceneTextFitWarning[];
     expect(warnings.map(({ path }) => path)).toEqual(['data.parts[3].label']);
@@ -277,3 +280,53 @@ it('S2 documents example capacities and returns non-blocking fit warnings from s
     await connection.close();
   }
 });
+
+it.each([
+  ['Images', '8.8%', '41.2%', 'Imag…', 'es'],
+  ['ToToTo', '10%', '40%', 'ToTo…', 'To'],
+])(
+  'S1 S4 labels the Node fit for %s as an estimate',
+  async (label, share, firstShare, rendered, cut) => {
+    const connection = await connect({ nodeFlags: CONTAINED_FLAGS });
+    try {
+      const result = await connection.client.callTool({
+        name: 'validate_scene',
+        arguments: {
+          spec: {
+            type: 'part-whole',
+            data: {
+              parts: [
+                { label: 'Network', share: firstShare },
+                { label: 'Scripts', share: '35%' },
+                { label: 'Render', share: '15%' },
+                { label, share },
+              ],
+              total: 'Total load: 2.0 s',
+              check: 'The four parts add up to 100%',
+            },
+            say: ['Whole', 'Split', 'Scripts', 'Total'],
+          },
+        },
+      });
+      expect(result.structuredContent).toMatchObject({
+        ok: true,
+        warnings: [
+          {
+            estimated: true,
+            code: 'text-fit',
+            path: 'data.parts[3].label',
+            part: 'n3',
+            text: label,
+            rendered,
+            cut,
+            capacity: { estimated: true, lines: 1 },
+          },
+        ],
+      });
+      const warnings = result.structuredContent?.warnings as { message: string }[];
+      expect(warnings[0]?.message).toContain('may be cut');
+    } finally {
+      await connection.close();
+    }
+  },
+);

@@ -167,11 +167,15 @@ async function bundle() {
     platform: 'node',
     plugins: [
       {
-        name: 'shared-animation-fit',
+        name: 'node-text-fit',
         setup(plugin) {
-          plugin.onResolve({ filter: /^#scene-fit$/ }, () => ({
-            path: resolve(packageRoot, 'src/animation/scene-fit.ts'),
-          }));
+          const layout = resolve(packageRoot, '../animation/src/engine/text-layout.ts');
+          // This module has only one runtime export. Enable it for the Node SVG stage.
+          plugin.onLoad({ filter: /text-layout\.ts$/ }, (args) =>
+            args.path === layout
+              ? { contents: 'export const captureTextLayout = true;', loader: 'js' }
+              : undefined,
+          );
         },
       },
       {

@@ -1,3 +1,4 @@
+import { captureTextLayout } from '../engine/text-layout.js';
 import type { SceneDefinition } from '../engine/stage.js';
 
 interface TitleCardData {
@@ -70,7 +71,7 @@ export const definition: SceneDefinition<TitleCardData> = {
     data.title.forEach((line, index) => {
       stage.text({
         id: `t${String(index + 1)}`,
-        sourcePath: `data.title[${String(index)}]`,
+        ...(captureTextLayout ? { sourcePath: `data.title[${String(index)}]` } : {}),
         x: 268,
         y: 178 + 44 * index,
         width: 340,

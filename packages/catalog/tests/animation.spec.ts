@@ -1,6 +1,5 @@
 // @spec:264-kimen-animation-foundation
 // @spec:274-animation-explainer
-// @spec:292-animation-text-fit
 import { expect, it } from 'vitest';
 
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only authored scene examples.
@@ -33,7 +32,7 @@ it('S12 exposes a separate catalog and projects every independent issue', () => 
   expect(sceneCatalog['process']?.schema).toMatchObject({
     properties: { type: { const: 'process' } },
   });
-  expect(validateSceneSpec(valid)).toEqual({ ok: true, errors: [], warnings: [] });
+  expect(validateSceneSpec(valid)).toEqual({ ok: true, errors: [] });
   expect(validateSceneSpec(invalid)).toMatchObject({
     ok: false,
     errors: [
@@ -75,7 +74,7 @@ it.each(Object.keys(examples) as (keyof typeof examples)[])(
     expect(animationCatalog.components).toHaveProperty(tag);
     expect(sceneCatalog[id]?.schema).toMatchObject({ properties: { type: { const: id } } });
     for (const spec of [card, min, max])
-      expect(validateSceneSpec(spec)).toMatchObject({ ok: true, errors: [] });
+      expect(validateSceneSpec(spec)).toEqual({ ok: true, errors: [] });
     const standalone = validateSceneSpec(invalid);
     expect(standalone.ok).toBe(false);
     expect(standalone.errors).toHaveLength(3);
@@ -114,35 +113,4 @@ it('S7 aggregates explainer validation issues at their guarded spec paths', () =
     'root.props.spec.scenes[2].data',
     'root.props.spec.scenes[2].say[0]',
   ]);
-});
-
-it('S1 reports the cut suffix of an Images label and still validates', () => {
-  const card = examples['part-whole'].card;
-  expect(validateSceneSpec(card)).toEqual({ ok: true, errors: [], warnings: [] });
-  const shares = ['41.2%', '35%', '15%', '8.8%'];
-  const spec = {
-    ...card,
-    data: {
-      ...card.data,
-      parts: card.data.parts.map((part, index) => ({
-        ...part,
-        share: shares[index] ?? part.share,
-      })),
-    },
-  };
-  expect(validateSceneSpec(spec)).toMatchObject({
-    ok: true,
-    errors: [],
-    warnings: [
-      {
-        code: 'text-fit',
-        path: 'data.parts[3].label',
-        part: 'n3',
-        text: 'Images',
-        rendered: 'Imag…',
-        cut: 'es',
-        capacity: { lines: 1, approximateGraphemes: 5 },
-      },
-    ],
-  });
 });

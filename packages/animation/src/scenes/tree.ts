@@ -1,3 +1,4 @@
+import { captureTextLayout } from '../engine/text-layout.js';
 import type { Schedule, Step } from '../contracts/scene-definition.js';
 import type { SceneDefinition } from '../engine/stage.js';
 
@@ -90,7 +91,7 @@ export const definition: SceneDefinition<TreeData> = {
         width: 92,
         height: 34,
         label,
-        sourcePath: `data.nodes[${String(i)}]`,
+        ...(captureTextLayout ? { sourcePath: `data.nodes[${String(i)}]` } : {}),
         labelFamily: 'mono',
         labelSize: 14,
         hidden: true,

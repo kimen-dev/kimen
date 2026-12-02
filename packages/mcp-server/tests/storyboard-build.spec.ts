@@ -4,12 +4,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import {
-  type SceneDescriptor,
-  sceneCatalog,
-  sceneTextCapacities,
-  validateSceneSpec,
-} from '@kimen/catalog/animation';
+import { type SceneDescriptor, sceneCatalog, validateSceneSpec } from '@kimen/catalog/animation';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { expect, it, vi } from 'vitest';
 
@@ -89,7 +84,6 @@ it('S1 S2 builds and serves an example for a second opted-in scene with a JSON g
 
     vi.doMock('@kimen/catalog/animation', () => ({
       validateSceneSpec,
-      sceneTextCapacities,
       sceneCatalog: Object.fromEntries(
         fixtures
           .filter(({ optIn }) => optIn)
@@ -100,6 +94,9 @@ it('S1 S2 builds and serves an example for a second opted-in scene with a JSON g
       sceneExamples: examples,
       sceneDefinitions: {},
       storyboardThemes: {},
+    }));
+    vi.doMock('../src/animation/scene-fit.js', () => ({
+      fitLayout: () => ({ capacities: {}, warnings: [] }),
     }));
     const { registerSceneTools } = await import('../src/scene-tools.js');
     type Handler = (args?: { type: string }) => unknown;
@@ -127,6 +124,7 @@ it('S1 S2 builds and serves an example for a second opted-in scene with a JSON g
     });
   } finally {
     vi.doUnmock('@kimen/catalog/animation');
+    vi.doUnmock('../src/animation/scene-fit.js');
     vi.doUnmock('../src/generated/scene-tools.js');
     await rm(root, { force: true, recursive: true });
   }

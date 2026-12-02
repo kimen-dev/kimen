@@ -1,3 +1,4 @@
+import { captureTextLayout } from '../engine/text-layout.js';
 import type { Schedule } from '../contracts/scene-definition.js';
 import type { SceneDefinition } from '../engine/stage.js';
 
@@ -122,7 +123,7 @@ export const definition: SceneDefinition<MapData> = {
       stage.dot({ id, x, y, radius: 7, hidden: true });
       stage.text({
         id: labelId,
-        sourcePath: `data.places[${String(index)}]`,
+        ...(captureTextLayout ? { sourcePath: `data.places[${String(index)}]` } : {}),
         x: labelX,
         y: y + 5,
         text: label,

@@ -1,5 +1,6 @@
 import type { SceneSpec } from '../contracts/scene-definition.js';
-import { type SceneDefinition, Stage, type StageOptions } from '../engine/stage.js';
+import { type SceneDefinition, Stage } from '../engine/stage.js';
+import type { TextLayout, TextLayoutSvg } from '../engine/text-layout.js';
 import { stepEnd } from '../player/player-clock.js';
 import { sceneEase } from '../player/scene-theme.js';
 import { standaloneSvg } from './svg-document.js';
@@ -17,7 +18,7 @@ export function createStoryboardStage<Data>(
   spec: SceneSpec<Data>,
   theme: Readonly<Record<string, string>>,
   options: { locale?: string; width?: number; height?: number } = {},
-  textFit?: StageOptions['textFit'],
+  observeTextLayout?: (layout: TextLayout) => void,
   diagnostic?: (message: string) => void,
 ): (say: string) => { stage: Stage<Data>; serialize: () => string } {
   const metrics = {
@@ -35,6 +36,7 @@ export function createStoryboardStage<Data>(
   };
   return (say: string) => {
     const frame = standaloneSvg(say, theme, measureText, options);
+    if (observeTextLayout) (frame.element as TextLayoutSvg).observeTextLayout = observeTextLayout;
     const stage = new Stage(frame.element, definition, spec.data, {
       locale: options.locale ?? 'en',
       fontScale: units('font-scale'),
@@ -47,7 +49,6 @@ export function createStoryboardStage<Data>(
       dim: units('dim'),
       ease: sceneEase(theme['easing'] ?? ''),
       measureText,
-      ...(textFit ? { textFit } : {}),
     });
     return { stage, serialize: () => frame.serialize() };
   };

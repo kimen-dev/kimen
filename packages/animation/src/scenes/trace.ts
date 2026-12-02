@@ -1,3 +1,4 @@
+import { captureTextLayout } from '../engine/text-layout.js';
 import type { SceneDefinition } from '../engine/stage.js';
 
 interface Snapshot {
@@ -175,7 +176,7 @@ export const definition: SceneDefinition<TraceData> = {
         data.snapshots?.findIndex((snapshot) => snapshot.values[index]?.trim()) ?? -1;
       stage.text({
         id,
-        sourcePath: `data.vars[${String(index)}]`,
+        ...(captureTextLayout ? { sourcePath: `data.vars[${String(index)}]` } : {}),
         x: 404,
         y: variableY(index),
         width: 92,
@@ -205,7 +206,9 @@ export const definition: SceneDefinition<TraceData> = {
         const previous = data.snapshots?.[step - 1]?.values[index];
         stage.text({
           id,
-          sourcePath: `data.snapshots[${String(step)}].values[${String(index)}]`,
+          ...(captureTextLayout
+            ? { sourcePath: `data.snapshots[${String(step)}].values[${String(index)}]` }
+            : {}),
           x: 600,
           y: variableY(index),
           width: 94,

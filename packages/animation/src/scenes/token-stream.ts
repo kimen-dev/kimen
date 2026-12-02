@@ -1,3 +1,4 @@
+import { captureTextLayout } from '../engine/text-layout.js';
 import { codeTextFormats } from '../contracts/scene-definition.js';
 import type { SceneRule } from '../contracts/scene-definition.js';
 import type { SceneDefinition } from '../engine/stage.js';
@@ -142,7 +143,9 @@ export const definition: SceneDefinition<TokenStreamData> = {
         x,
         y: 90,
         text,
-        sourcePath: index === 0 ? 'data.prompt' : `data.picked[${String(index - 1)}]`,
+        ...(captureTextLayout
+          ? { sourcePath: index === 0 ? 'data.prompt' : `data.picked[${String(index - 1)}]` }
+          : {}),
       });
       x += (rtl ? -1 : 1) * stage.textWidth(text, fit);
       return position;
