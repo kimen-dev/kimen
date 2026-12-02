@@ -11,6 +11,7 @@
   "ki-suggestions-behavior": "packages/elements/src/components/ki-suggestions/ki-suggestions.behavior.ts",
   "ki-tool-call-behavior": "packages/elements/src/components/ki-tool-call/ki-tool-call.behavior.ts",
   "ki-tool-call-duration": "packages/elements/src/components/ki-tool-call/ki-tool-call.duration.ts",
+  "sources-hostname": "packages/elements/src/components/ki-sources/sources-hostname.ts",
   "sources-model": "packages/elements/src/components/ki-sources/sources-model.ts",
   "url-scheme": "packages/elements/src/utils/url-scheme.ts"
 }

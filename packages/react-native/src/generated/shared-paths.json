@@ -37,6 +37,9 @@
       "#kimen-shared/ki-tool-call-duration": [
         "../../../elements/src/components/ki-tool-call/ki-tool-call.duration.ts"
       ],
+      "#kimen-shared/sources-hostname": [
+        "../../../elements/src/components/ki-sources/sources-hostname.ts"
+      ],
       "#kimen-shared/sources-model": [
         "../../../elements/src/components/ki-sources/sources-model.ts"
       ],
