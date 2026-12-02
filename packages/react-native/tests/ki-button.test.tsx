@@ -161,7 +161,13 @@ it('S20 S21 S22 S23 S25 routes relative and fragment links through the host and 
   );
   await fireEvent.press(link());
   expect(open).toHaveBeenCalledTimes(1);
-  for (const href of ['//example.test', 'https:///example.test', 'javascript:noop()']) {
+  for (const href of [
+    '//example.test',
+    'https:///example.test',
+    'https://?q=1',
+    'https://example.test:99999',
+    'javascript:noop()',
+  ]) {
     await view.rerender(themed(<KiButton href={href}>{name}</KiButton>, options));
     await fireEvent.press(link());
   }
