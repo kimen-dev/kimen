@@ -19,6 +19,9 @@
       "#kimen-shared/ki-popover-placement": [
         "../../../elements/src/components/ki-popover/ki-popover.placement.ts"
       ],
+      "#kimen-shared/ki-progress-math": [
+        "../../../elements/src/components/ki-progress/ki-progress.math.ts"
+      ],
       "#kimen-shared/ki-tooltip-delay": [
         "../../../elements/src/components/ki-tooltip/ki-tooltip.delay.ts"
       ],
@@ -55,6 +58,9 @@
       "@kimen/react-native/theme/onmars/ki-popover": [
         "./tokens/onmars/ki-popover.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-progress": [
+        "./tokens/onmars/ki-progress.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-spinner": [
         "./tokens/onmars/ki-spinner.ts"
       ],
@@ -84,6 +90,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-popover": [
         "./tokens/material3/ki-popover.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-progress": [
+        "./tokens/material3/ki-progress.ts"
       ],
       "@kimen/react-native/theme/material3/ki-spinner": [
         "./tokens/material3/ki-spinner.ts"

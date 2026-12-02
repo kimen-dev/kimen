@@ -1,0 +1,78 @@
+// @native:ki-progress
+// @spec:015-ki-progress
+import { tokens as baseProgress } from '@kimen/react-native/theme/onmars/ki-progress';
+import { tokens as progressMaterial } from '@kimen/react-native/theme/material3/ki-progress';
+import { expect, it, jest } from '@jest/globals';
+import { screen } from '@testing-library/react-native';
+import { Animated, I18nManager } from 'react-native';
+
+import { KiProgress } from '@kimen/react-native/ki-progress';
+import { hosts, material, overlayTests, styles } from './overlay-support.js';
+
+const { overlayTheme, renderOverlay } = overlayTests([baseProgress, progressMaterial]);
+
+const label = 'Uploading report.pdf';
+const progress = () => screen.getByRole('progressbar', { name: label });
+const fill = () =>
+  styles(screen.getByTestId('kimen-progress-fill', { includeHiddenElements: true }));
+
+it('S1 S7 S8 S13 renders and updates the completed fraction without hardware focus', async () => {
+  const view = await renderOverlay(<KiProgress label={label} value={40} />);
+  expect(fill().width).toBe('40%');
+  expect(progress().props.accessibilityValue).toEqual({ min: 0, max: 100, now: 40 });
+  expect(progress().props.focusable).toBe(false);
+  await view.rerender(overlayTheme(<KiProgress label={label} value={80} />));
+  expect(fill().width).toBe('80%');
+  expect(progress().props.accessibilityValue).toMatchObject({ now: 80 });
+});
+
+it('S2 uses the same fraction in the SVG ring', async () => {
+  await renderOverlay(<KiProgress label={label} shape="circular" value={40} />);
+  const circles = hosts('RNSVGCircle');
+  const dash = circles[1]?.props.strokeDasharray as readonly [string, string];
+  expect(circles).toHaveLength(2);
+  expect(Number(dash[0]) / Number(dash[1])).toBeCloseTo(0.4);
+});
+
+it('S4 S5 S14 clamps numbers and falls back to the linear shape', async () => {
+  const view = await renderOverlay(
+    <KiProgress label={label} shape={'unknown' as 'linear'} value={250} />,
+  );
+  expect(fill().width).toBe('100%');
+  for (const [value, max, expected] of [
+    [-10, 100, 0],
+    [NaN, 100, 0],
+    [40, 0, 40],
+    [40, -5, 40],
+    [40, NaN, 40],
+  ] as const) {
+    await view.rerender(overlayTheme(<KiProgress label={label} value={value} max={max} />));
+    expect(fill().width).toBe(`${String(expected)}%`);
+    expect(progress().props.accessibilityValue).toEqual({ min: 0, max: 100, now: expected });
+  }
+});
+
+it('S3 S6 S9 S15 exposes indeterminate activity without a value and respects reduced motion', async () => {
+  const animation = jest.spyOn(Animated, 'loop');
+  const view = await renderOverlay(<KiProgress label={label} indeterminate value={40} />, {
+    motion: true,
+  });
+  expect(progress().props.accessibilityValue).toBeUndefined();
+  expect(animation).toHaveBeenCalledTimes(1);
+  animation.mockClear();
+  await view.rerender(overlayTheme(<KiProgress label={label} indeterminate value={40} />));
+  expect(animation).not.toHaveBeenCalled();
+  expect(fill().transform).toBeUndefined();
+});
+
+it('S10 S11 S12 follows the changed scheme, theme and logical direction', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  const view = await renderOverlay(<KiProgress label={label} value={40} />);
+  expect(styles(progress()).direction).toBe('rtl');
+  const color = fill().backgroundColor;
+  await view.rerender(
+    overlayTheme(<KiProgress label={label} value={40} />, { theme: material, scheme: 'dark' }),
+  );
+  expect(fill().backgroundColor).not.toBe(color);
+  expect(fill().width).toBe('40%');
+});

@@ -1208,6 +1208,53 @@
       "closeLabel": "A native modal backplane needs a named close control because iOS has no general hardware Escape event."
     }
   },
+  "ki-progress": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:indicator", "part:track"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-duration-medium-2",
+          "css:--ki-motion-easing-out",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-progress-circular-size",
+          "css:--ki-progress-circular-track-width",
+          "css:--ki-progress-indeterminate-duration",
+          "css:--ki-progress-indicator-color",
+          "css:--ki-progress-linear-radius",
+          "css:--ki-progress-linear-thickness",
+          "css:--ki-progress-track-color",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "282-react-native-overlay-primitives",
+        "heading": "ki-progress",
+        "spec": "015-ki-progress"
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "Display the completed fraction or activity for a task.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenToUse": {
+        "text": "Supply a label and either a value with its maximum or indeterminate.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenNotToUse": {
+        "text": "Use a button or an input when the person sets the value.",
+        "reason": "Describe native views, slots and platform interaction."
+      }
+    }
+  },
   "ki-spinner": {
     "status": "landed",
     "exclusions": [

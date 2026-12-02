@@ -43,6 +43,10 @@
       "types": "./dist/types/react-native/src/ki-popover.d.ts",
       "import": "./dist/ki-popover.js"
     },
+    "./ki-progress": {
+      "types": "./dist/types/react-native/src/ki-progress.d.ts",
+      "import": "./dist/ki-progress.js"
+    },
     "./ki-spinner": {
       "types": "./dist/types/react-native/src/ki-spinner.d.ts",
       "import": "./dist/ki-spinner.js"
@@ -91,6 +95,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-popover.d.ts",
       "import": "./dist/theme/onmars/ki-popover.js"
     },
+    "./theme/onmars/ki-progress": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-progress.d.ts",
+      "import": "./dist/theme/onmars/ki-progress.js"
+    },
     "./theme/onmars/ki-spinner": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-spinner.d.ts",
       "import": "./dist/theme/onmars/ki-spinner.js"
@@ -130,6 +138,10 @@
     "./theme/material3/ki-popover": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-popover.d.ts",
       "import": "./dist/theme/material3/ki-popover.js"
+    },
+    "./theme/material3/ki-progress": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-progress.d.ts",
+      "import": "./dist/theme/material3/ki-progress.js"
     },
     "./theme/material3/ki-spinner": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-spinner.d.ts",
