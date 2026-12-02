@@ -117982,7 +117982,7 @@
                 "--ki-chart-2": "#2b7cd0",
                 "--ki-chart-3": "#13936b",
                 "--ki-chart-4": "#b07a12",
-                "--ki-chart-5": "#b98717",
+                "--ki-chart-5": "#b78515",
                 "--ki-chart-6": "#1b7bb0",
                 "--ki-chart-7": "#2f8f4e",
                 "--ki-chart-8": "#7b4fa6",
@@ -125264,7 +125264,7 @@
                 "--ki-chart-2": "#2b7cd0",
                 "--ki-chart-3": "#13936b",
                 "--ki-chart-4": "#b07a12",
-                "--ki-chart-5": "#b98717",
+                "--ki-chart-5": "#b78515",
                 "--ki-chart-6": "#1b7bb0",
                 "--ki-chart-7": "#2f8f4e",
                 "--ki-chart-8": "#7b4fa6",
@@ -132546,7 +132546,7 @@
                 "--ki-chart-2": "#2b7cd0",
                 "--ki-chart-3": "#13936b",
                 "--ki-chart-4": "#b07a12",
-                "--ki-chart-5": "#b98717",
+                "--ki-chart-5": "#b78515",
                 "--ki-chart-6": "#1b7bb0",
                 "--ki-chart-7": "#2f8f4e",
                 "--ki-chart-8": "#7b4fa6",
@@ -139828,7 +139828,7 @@
                 "--ki-chart-2": "#2b7cd0",
                 "--ki-chart-3": "#13936b",
                 "--ki-chart-4": "#b07a12",
-                "--ki-chart-5": "#b98717",
+                "--ki-chart-5": "#b78515",
                 "--ki-chart-6": "#1b7bb0",
                 "--ki-chart-7": "#2f8f4e",
                 "--ki-chart-8": "#7b4fa6",
@@ -147110,7 +147110,7 @@
                 "--ki-chart-2": "#2b7cd0",
                 "--ki-chart-3": "#13936b",
                 "--ki-chart-4": "#b07a12",
-                "--ki-chart-5": "#b98717",
+                "--ki-chart-5": "#b78515",
                 "--ki-chart-6": "#1b7bb0",
                 "--ki-chart-7": "#2f8f4e",
                 "--ki-chart-8": "#7b4fa6",
@@ -180207,5 +180207,5 @@
       }
     }
   },
-  "surfaceSha256": "0ec48fa848bbc1a4e12f1c28b6f6f02cd3a6bd4e01ea2447c4aaf1299fbac1cb"
+  "surfaceSha256": "f19d3b165eb7640f549817f83981d9bf8f112514d42404506979bbb8a188ac65"
 }

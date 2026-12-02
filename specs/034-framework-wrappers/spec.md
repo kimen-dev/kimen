@@ -203,9 +203,9 @@ Feature: Framework wrappers
 
   # S7
   Scenario: React controlled usage round-trips a form component's value
-    Given a React component binding ki-input's value from state through the change callback
-    When the element emits its change event with a new value
-    Then the state carries the new value and the element reflects it
+    Given a React component that renders its state and binds ki-input through onInput
+    When the element emits a composed input event with a new value
+    Then React renders the new value and the element reflects it
 
   # Family: generation, drift and tree-shaking
   # S8
