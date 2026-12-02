@@ -9,7 +9,7 @@ import {
   startKeyboardPress,
 } from '../../utils/keyboard-press';
 import type { KiButtonSize, KiButtonVariant } from '../ki-button/ki-button';
-import { copySourceText, feedbackTimeout } from './ki-copy-button.behavior';
+import { copySucceeded, copySourceText, feedbackTimeout } from './ki-copy-button.behavior';
 
 export type KiCopyButtonVariant = Exclude<KiButtonVariant, 'tertiary'>;
 
@@ -123,33 +123,16 @@ export class KiCopyButton {
     );
   };
 
-  private getSourceText(): string | undefined {
-    if (!this.from) return this.value;
-    // A connected element's root is its document or the enclosing shadow root.
-    const root = this.host.getRootNode() as Document | ShadowRoot;
-    return copySourceText(root.getElementById(this.from));
-  }
-
-  private showFeedback(result: CopyResult, attempt: number): void {
-    window.clearTimeout(this.feedbackTimer);
-    this.feedbackTimer = undefined;
-    this.feedback = { result, attempt };
-    const duration = feedbackTimeout(this.feedbackDuration);
-    if (duration > 0) {
-      this.feedbackTimer = window.setTimeout(() => {
-        this.feedbackTimer = undefined;
-        this.feedback = undefined;
-      }, duration);
-    }
-  }
-
   private readonly copy = async (): Promise<void> => {
     if (this.pending || !this.host.isConnected) return;
     this.pending = true;
     const attempt = ++this.attempt;
     let copied: string | undefined;
     try {
-      const text = this.getSourceText();
+      const from = this.from;
+      const text = from
+        ? copySourceText((this.host.getRootNode() as Document | ShadowRoot).getElementById(from))
+        : this.value;
       const clipboard = this.host.ownerDocument.defaultView?.navigator.clipboard;
       if (text !== undefined && clipboard) {
         await clipboard.writeText(text);
@@ -161,20 +144,26 @@ export class KiCopyButton {
 
     if (attempt !== this.attempt) return;
     this.pending = false;
-    this.showFeedback(copied === undefined ? 'error' : 'success', attempt);
+    const detail = copySucceeded(copied) ? { value: copied } : null;
+    window.clearTimeout(this.feedbackTimer);
+    this.feedback = { result: detail ? 'success' : 'error', attempt };
+    const duration = feedbackTimeout(this.feedbackDuration);
+    this.feedbackTimer =
+      duration > 0
+        ? window.setTimeout(() => {
+            this.feedbackTimer = undefined;
+            this.feedback = undefined;
+          }, duration)
+        : undefined;
     const root = this.host.getRootNode();
     if (root instanceof ShadowRoot && root.host.localName === 'ki-code-block') {
       // A code block reports its own result. Keep its owned button's event
       // inside the shadow root, including for outside capture listeners.
-      this.host.dispatchEvent(
-        new CustomEvent(copied === undefined ? 'ki-copy-error' : 'ki-copy', {
-          detail: copied === undefined ? null : { value: copied },
-        }),
-      );
-    } else if (copied === undefined) {
-      this.kiCopyError.emit();
+      this.host.dispatchEvent(new CustomEvent(detail ? 'ki-copy' : 'ki-copy-error', { detail }));
+    } else if (detail) {
+      this.kiCopy.emit(detail);
     } else {
-      this.kiCopy.emit({ value: copied });
+      this.kiCopyError.emit();
     }
   };
 
