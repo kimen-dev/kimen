@@ -102,7 +102,7 @@ it('S3 S9 warns about conflicting interactions and names an independent direct c
   );
   expect(warning).toHaveBeenCalledTimes(1);
   expect(screen.getByRole('switch', { name: 'Email updates' })).toBeOnTheScreen();
-  expect(screen.queryByRole('link')).toBeNull();
+  expect(screen.getByRole('link', { name: 'Email updates' })).toBeOnTheScreen();
 });
 
 it('S13 S14 S16 S17 S18 paints selected and focused rows and provides spacing and touch targets', async () => {

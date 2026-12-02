@@ -5,6 +5,7 @@ import type { ReactElement } from 'react';
 import { AccessibilityInfo, Platform, Pressable, Text, View } from 'react-native';
 import type { GestureResponderEvent, TextStyle } from 'react-native';
 
+import { markInteractive } from './authored-interaction.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiLinkProps } from './generated/ki-link.js';
 import type { KiLinkProps } from './generated/ki-link.js';
@@ -178,3 +179,5 @@ export function KiLink(props: KiLinkProps): ReactElement {
     </Pressable>
   );
 }
+
+markInteractive(KiLink);

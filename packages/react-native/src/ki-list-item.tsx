@@ -9,7 +9,6 @@ import {
   normalizeListItemText,
 } from '#kimen-shared/list-item-text';
 import {
-  Children,
   cloneElement,
   isValidElement,
   use,
@@ -23,12 +22,14 @@ import type { ReactElement, ReactNode } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { countAuthoredControls, isAuthoredControl } from './authored-interaction.js';
 import { ContentFocus } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { feedbackText } from './feedback-announcement.js';
 import { resolveKiListItemProps } from './generated/ki-list-item.js';
 import type { KiListItemProps } from './generated/ki-list-item.js';
 import { KiLink } from './ki-link.js';
+import type { KiLinkProps } from './ki-link.js';
 import { ListRowContext } from './list-row.js';
 import { navigateNative } from './navigation.js';
 import { OverlayContent } from './overlay-content.js';
@@ -36,36 +37,6 @@ import { overlayTextRuns } from './overlay-text.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiListItemProps } from './generated/ki-list-item.js';
-
-interface ControlContent {
-  readonly children?: ReactNode;
-  readonly href?: string;
-  readonly accessibilityLabel?: string;
-  readonly accessibilityRole?: string;
-  readonly onPress?: unknown;
-  readonly onKiChange?: unknown;
-  readonly onAccessibilityTap?: unknown;
-}
-
-const actionRoles = new Set(['button', 'checkbox', 'link', 'radio', 'switch']);
-
-function isControl(node: ReactNode): node is ReactElement<ControlContent> {
-  if (!isValidElement<ControlContent>(node)) return false;
-  const props = node.props;
-  if (node.type === KiLink) return props.href !== undefined;
-  return (
-    node.type === Pressable ||
-    Boolean(props.onPress ?? props.onKiChange ?? props.onAccessibilityTap) ||
-    actionRoles.has(props.accessibilityRole ?? '')
-  );
-}
-
-function controlsIn(content: ReactNode): number {
-  return Children.toArray(content).reduce<number>((count, child) => {
-    if (isControl(child)) return count + 1;
-    return isValidElement<ControlContent>(child) ? count + controlsIn(child.props.children) : count;
-  }, 0);
-}
 
 function hasTextOrContent(content: ReactNode): boolean {
   return overlayTextRuns(content).some((entry) => typeof entry !== 'string' || entry.trim() !== '');
@@ -89,7 +60,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   const option = mode !== 'none';
   const checked = option && (group?.selected.has(id) ?? false);
   const authored =
-    isValidElement<ControlContent>(children) &&
+    isValidElement<KiLinkProps>(children) &&
     children.type === KiLink &&
     children.props.href !== undefined;
   const primary = normalizeListItemText(
@@ -98,15 +69,16 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   const detail = normalizeListItemText(feedbackText(secondary));
   const label = listItemLabel(primary, detail);
   const rowValue = listItemOptionValue(value, primary);
-  const endControls = controlsIn(end);
+  const endControls = countAuthoredControls(end);
   const controlCount =
-    (authored && !option ? 0 : controlsIn(children)) +
-    controlsIn(start) +
-    controlsIn(secondary) +
+    (authored && !option ? 0 : countAuthoredControls(children)) +
+    countAuthoredControls(start) +
+    countAuthoredControls(secondary) +
     endControls;
-  const destination = generatedListItemHref(option, authored, controlCount > 0, href);
+  const destination = generatedListItemHref(option, authored, false, href);
   const link = !option && (authored || Boolean(destination));
   const target = option || Boolean(destination);
+  const independent = Boolean(destination && controlCount > 0);
   const android = Platform.OS === 'android';
 
   useLayoutEffect(() => {
@@ -126,7 +98,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     const conflict = listItemHasConflict(option, authored, href, controlCount, endControls > 0);
     if (conflict && !warned.current) {
       console.warn(
-        '[Kimen] ki-list-item supports one interactive element: a link, an option, or one control in the end slot.',
+        '[Kimen] ki-list-item has multiple authored actions. Give each action a distinct name when possible.',
       );
     }
     warned.current = conflict;
@@ -141,7 +113,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   const trailing =
     !option &&
     endControls === 1 &&
-    isControl(end) &&
+    isAuthoredControl(end) &&
     end.type !== KiLink &&
     !end.props.accessibilityLabel &&
     !feedbackText(end.props.children)
@@ -205,12 +177,21 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     backgroundColor: background,
   };
 
+  function slot(content: ReactNode, style: typeof primaryStyle, controls: number) {
+    if (!independent) return <OverlayContent style={style}>{content}</OverlayContent>;
+    return (
+      <View pointerEvents={controls ? 'box-none' : 'none'}>
+        <OverlayContent style={style}>{content}</OverlayContent>
+      </View>
+    );
+  }
+
   const content = (
     <>
       <View
-        pointerEvents={target ? 'none' : undefined}
-        accessibilityElementsHidden={target}
-        importantForAccessibility={target ? 'no-hide-descendants' : 'auto'}
+        pointerEvents={independent ? 'box-none' : target ? 'none' : undefined}
+        accessibilityElementsHidden={target && !independent}
+        importantForAccessibility={target && !independent ? 'no-hide-descendants' : 'auto'}
         style={{
           flexDirection: 'row',
           alignItems: 'center',
@@ -219,16 +200,16 @@ export function KiListItem(props: KiListItemProps): ReactElement {
           gap: rowStyle.gap,
         }}
       >
-        {hasTextOrContent(start) && <OverlayContent style={primaryStyle}>{start}</OverlayContent>}
-        <View style={{ flex: 1 }}>
-          <OverlayContent style={primaryStyle}>
-            {option && authored ? primary : children}
-          </OverlayContent>
-          {multiLine && <OverlayContent style={secondaryStyle}>{secondary}</OverlayContent>}
+        {hasTextOrContent(start) && slot(start, primaryStyle, countAuthoredControls(start))}
+        <View pointerEvents={independent ? 'box-none' : undefined} style={{ flex: 1 }}>
+          {slot(
+            option && authored ? primary : children,
+            primaryStyle,
+            countAuthoredControls(children),
+          )}
+          {multiLine && slot(secondary, secondaryStyle, countAuthoredControls(secondary))}
         </View>
-        {hasTextOrContent(trailing) && (
-          <OverlayContent style={secondaryStyle}>{trailing}</OverlayContent>
-        )}
+        {hasTextOrContent(trailing) && slot(trailing, secondaryStyle, endControls)}
       </View>
       {link && (
         <DecorativeGlyph
@@ -295,7 +276,8 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     </>
   );
 
-  return target ? (
+  const zero = tokens['ki-layout-spacing-zero'];
+  const surface = target ? (
     <Pressable
       accessible={!disabled || !android}
       screenReaderFocusable={disabled && android}
@@ -320,13 +302,33 @@ export function KiListItem(props: KiListItemProps): ReactElement {
       }}
       onPress={activate}
       onAccessibilityTap={activate}
-      style={rowStyle}
+      style={
+        independent
+          ? {
+              position: 'absolute',
+              top: zero,
+              bottom: zero,
+              start: zero,
+              end: zero,
+              minWidth: touch,
+              minHeight: touch,
+            }
+          : rowStyle
+      }
     >
-      {content}
+      {independent ? undefined : content}
     </Pressable>
   ) : (
     <View accessible={false} focusable={false} role="listitem" style={rowStyle}>
       {content}
     </View>
+  );
+  return independent ? (
+    <View style={rowStyle}>
+      {surface}
+      {content}
+    </View>
+  ) : (
+    surface
   );
 }

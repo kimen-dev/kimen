@@ -5,6 +5,8 @@ import { resolveKiTextareaProps } from './generated/ki-textarea.js';
 import type { KiTextareaProps } from './generated/ki-textarea.js';
 import { TextField } from './text-field.js';
 
+import { markInteractive } from './authored-interaction.js';
+
 export type { KiTextareaProps } from './generated/ki-textarea.js';
 
 export function KiTextarea(props: KiTextareaProps): ReactElement {
@@ -20,3 +22,5 @@ export function KiTextarea(props: KiTextareaProps): ReactElement {
     />
   );
 }
+
+markInteractive(KiTextarea);

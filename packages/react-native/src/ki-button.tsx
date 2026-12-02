@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { Text, View } from 'react-native';
 
+import { markInteractive } from './authored-interaction.js';
 import { Control, controlSize, controlTone, controlVariant, useSelection } from './control.js';
 import { resolveKiButtonProps } from './generated/ki-button.js';
 import type { KiButtonProps } from './generated/ki-button.js';
@@ -92,3 +93,5 @@ export function KiButton(props: KiButtonProps): ReactElement {
     </Control>
   );
 }
+
+markInteractive(KiButton);
