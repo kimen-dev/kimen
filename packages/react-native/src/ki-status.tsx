@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Animated, Easing, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -46,15 +46,19 @@ export function KiStatus(props: KiStatusProps): ReactElement {
   );
   const previous = useRef(paint);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const prior = previous.current;
     previous.current = paint;
-    if (reducedMotion || prior === paint) {
+    if (reducedMotion) {
       setOutgoing(undefined);
-      return;
+    } else if (prior !== paint) {
+      alpha.setValue(1);
+      setOutgoing(prior);
     }
-    setOutgoing(prior);
-    alpha.setValue(1);
+  }, [alpha, paint, reducedMotion]);
+
+  useEffect(() => {
+    if (reducedMotion || !outgoing) return;
     const fade = Animated.timing(alpha, {
       toValue: 0,
       duration,
@@ -63,12 +67,12 @@ export function KiStatus(props: KiStatusProps): ReactElement {
       isInteraction: false,
     });
     fade.start(({ finished }) => {
-      if (finished) setOutgoing(undefined);
+      if (finished) setOutgoing((layer) => (layer === outgoing ? undefined : layer));
     });
     return () => {
       fade.stop();
     };
-  }, [alpha, duration, easing, paint, reducedMotion]);
+  }, [alpha, duration, easing, outgoing, reducedMotion]);
 
   return (
     <View

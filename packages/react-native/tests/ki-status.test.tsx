@@ -1,7 +1,7 @@
 // @native:ki-status
 // @spec:021-ki-status
-import { expect, it, jest } from '@jest/globals';
-import { isHiddenFromAccessibility, screen } from '@testing-library/react-native';
+import { beforeEach, expect, it, jest } from '@jest/globals';
+import { act, isHiddenFromAccessibility, screen } from '@testing-library/react-native';
 import { Animated } from 'react-native';
 import { KiStatus } from '@kimen/react-native/ki-status';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
@@ -12,6 +12,43 @@ import { first, hosts, renderThemed, styles, themed } from './support.js';
 
 const options = { groups: [tokens], scheme: 'light' as const };
 const dot = (name = 'Online') => screen.getByRole('image', { name });
+
+const start = jest.fn<ReturnType<typeof Animated.timing>['start']>();
+const stop = jest.fn();
+
+beforeEach(() => {
+  start.mockReset();
+  stop.mockClear();
+  // Keep the native driver at the platform boundary. The React view still mounts
+  // through Animated.View and the test controls when the native fade completes.
+  jest.spyOn(Animated, 'timing').mockReturnValue({ start, stop, reset: jest.fn() });
+});
+
+it('S10 starts the native fade after the painted layer mounts and removes it on completion', async () => {
+  const prior = tokens.select({})['ki-status-success-color'];
+  const layer = () =>
+    hosts('View').find(
+      (node) => styles(node).backgroundColor === prior && styles(node).position === 'absolute',
+    );
+  start.mockImplementation(() => {
+    expect(layer()).toBeDefined();
+  });
+  const view = await renderThemed(<KiStatus label="Online" tone="success" />, options);
+  expect(start).not.toHaveBeenCalled();
+  await view.rerender(themed(<KiStatus label="Online" tone="danger" ring />, options));
+  expect(start).toHaveBeenCalledTimes(1);
+  expect(layer()).toBeDefined();
+  await act(() => {
+    start.mock.calls[0]?.[0]?.({ finished: true });
+  });
+  expect(layer()).toBeUndefined();
+
+  start.mockImplementation(() => undefined);
+  await view.rerender(themed(<KiStatus label="Online" tone="neutral" />, options));
+  stop.mockClear();
+  await view.unmount();
+  expect(stop).toHaveBeenCalledTimes(1);
+});
 
 it('S1 S3 S4 S5 S6 S7 applies tone and ring while exposing only the supplied status name', async () => {
   const view = await renderThemed(<KiStatus label="Online" tone="success" ring />, options);
