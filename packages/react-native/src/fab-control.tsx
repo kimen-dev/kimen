@@ -1,5 +1,5 @@
 import type { ReactNode, Ref } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import type { PressableProps, ViewStyle } from 'react-native';
 
 import { CompositeAction } from './composite-action.js';
@@ -44,6 +44,7 @@ export function FabControl({
   const geometry = size === 'md' ? 'ki-fab' : (`ki-fab-${size}` as const);
   const type = size === 'md' ? 'ki-fab' : 'ki-fab-lg';
   const face = Math.max(tokens[`${geometry}-size`], tokens['ki-fab-coarse-min-size']);
+  const legacyAndroid = Platform.OS === 'android' && Platform.Version < 28;
   const style = {
     alignSelf: 'flex-start',
     minWidth: face,
@@ -54,7 +55,9 @@ export function FabControl({
     paddingEnd: extended ? tokens['ki-fab-padding-inline-end'] : tokens['ki-layout-spacing-zero'],
     paddingVertical: tokens['ki-fab-padding-block'],
     gap: tokens['ki-fab-gap'],
-    boxShadow: [...tokens['ki-fab-shadow']],
+    borderWidth: legacyAndroid ? tokens['ki-control-border-width'] : undefined,
+    borderColor: legacyAndroid ? tokens['ki-outline-control'] : undefined,
+    boxShadow: legacyAndroid ? undefined : [...tokens['ki-fab-shadow']],
   } satisfies ViewStyle;
 
   return (
