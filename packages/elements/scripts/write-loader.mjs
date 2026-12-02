@@ -109,17 +109,28 @@ async function writeDependencyRegistration({ packageRoot, workspaceRoot, compone
     docs.components.map(({ tag, dependencies }) => [tag, dependencies]),
   );
   const tags = new Set(components.map(({ tag }) => tag));
-  const registrations = components.map(({ tag }) => {
+  const groups = new Map();
+  for (const { tag } of components) {
     const dependencies = [...new Set([...compilerDependencies.get(tag), ...usage.get(tag).renders])]
       .filter((dependency) => tags.has(dependency) && dependency !== tag)
-      .sort();
-    return `  ${JSON.stringify(tag)}: { load: () => import("./register/${tag}.js"), dependencies: ${JSON.stringify(dependencies)} },`;
-  });
+      .sort()
+      .map((dependency) => dependency.slice(3))
+      .join(' ');
+    const group = groups.get(dependencies) ?? [];
+    group.push(tag.slice(3));
+    groups.set(dependencies, group);
+  }
+  // Store every tag name once. Each group shares one list of dependency indices.
+  const names = new Map([...groups.values()].flat().map((tag, index) => [tag, index]));
+  const registrations = [...groups].map(([dependencies, group]) => [
+    group.join(' '),
+    dependencies ? dependencies.split(' ').map((tag) => names.get(tag)) : [],
+  ]);
   const loader = join(packageRoot, 'loader');
   await Promise.all([
     writeFile(
       join(loader, 'with-dependencies.js'),
-      template.replaceAll('  /* REGISTRATIONS */', registrations.join('\n')),
+      template.replaceAll('/* GROUPS */', JSON.stringify(registrations)),
     ),
     writeFile(
       join(loader, 'with-dependencies.d.ts'),

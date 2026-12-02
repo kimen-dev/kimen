@@ -84,9 +84,7 @@ are a deprecated compatibility facade; see the
 
 ### Register a catalog subset
 
-Use the opt-in registration entry point when the host knows which tags it
-will render. Pass the selected Elements tags and await their definitions
-before mounting the surface.
+Await registration of the selected Elements tags before mounting the surface.
 
 ```ts
 import { defineWithDependencies } from '@kimen/elements/register';
@@ -97,18 +95,12 @@ import '@kimen/tokens/css/ki-number-input';
 await defineWithDependencies(['ki-number-input']);
 ```
 
-This defines `ki-number-input` and its internal `ki-icon` in the current
-browser registry. The number input supplies its own plus and minus glyphs.
-The helper follows the generated graph of component dependencies, preserves
-existing definitions and rejects unknown Elements tags. Pass any tags authored
-in slots or supplied by the host explicitly.
+This defines `ki-number-input` and the `ki-icon` that draws its built-in plus
+and minus glyphs. Pass host-authored tags, including slotted children, explicitly.
 
-The **catalog subset** decides what an agent may emit. Pass that same subset
-to validation and rendering. The **registration closure** supplies the
-definitions the selected components need to render. A defined helper remains
-outside the spec allowlist unless the host explicitly includes it in the
-catalog. For standalone icon nodes the host allows, import the desired glyphs
-separately.
+Pass the **catalog subset** to validation and rendering. The **registration
+closure** supplies custom element definitions. A helper such as `ki-icon`
+is eligible in a spec only if the catalog includes it.
 
 ## Minimal example
 

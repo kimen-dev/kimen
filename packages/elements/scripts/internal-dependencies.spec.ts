@@ -1,3 +1,4 @@
+import { statSync } from 'node:fs';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { defineWithDependencies } from '../loader/with-dependencies.js';
@@ -16,6 +17,11 @@ function stubRegistry() {
 }
 
 afterEach(() => vi.unstubAllGlobals());
+
+it('keeps the emitted registration entry within 5 KB unpacked', () => {
+  const entry = new URL('../loader/with-dependencies.js', import.meta.url);
+  expect(statSync(entry).size).toBeLessThanOrEqual(5_000);
+});
 
 it('follows rendered dependencies and handles overlapping registration calls', async () => {
   const registry = stubRegistry();
