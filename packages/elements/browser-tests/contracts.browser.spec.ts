@@ -297,6 +297,7 @@ it('measures scene glyph ink over transformed SVG fills and clip reveals', async
       <rect width="90" height="60" fill="black" clip-path="url(#revealed)"/>
       <text x="5" y="34" fill="white">I</text>
       <text x="40" y="34" fill="black">II</text>
+      <text x="45" y="34" fill="white" clip-path="url(#revealed)">Hidden</text>
     </g>
   </svg>`;
   document.body.append(scope);
@@ -306,6 +307,7 @@ it('measures scene glyph ink over transformed SVG fills and clip reveals', async
     if (!white || !black) throw new Error('Missing contrast fixture labels');
     expect(svgTextMeasurement(white)).toMatchObject({ ratio: 21, required: 4.5 });
     expect(svgTextMeasurement(black)).toMatchObject({ ratio: 21, required: 4.5 });
+    expect(textMeasurements(scope).map(({ text }) => text)).toEqual(['I', 'II']);
     white.style.fill = 'black';
     expect(svgTextMeasurement(white)).toMatchObject({ ratio: 1, required: 4.5 });
     white.style.stroke = 'white';

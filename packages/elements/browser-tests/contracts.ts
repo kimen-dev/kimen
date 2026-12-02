@@ -394,23 +394,38 @@ function sceneSvgRatio(element: SVGTextContentElement, canvas?: Rgba): number | 
   return minimum;
 }
 
+function measureSceneText(
+  element: SVGTextContentElement,
+  canvas?: Rgba,
+): TextMeasurement | undefined {
+  const spans = [...element.querySelectorAll('tspan')].filter(
+    (span) => span.textContent.trim() && isPainted(span),
+  );
+  const ratios = (spans.length ? spans : [element])
+    .map((run) => sceneSvgRatio(run, canvas))
+    .filter((ratio) => ratio !== undefined);
+  if (!ratios.length) return undefined;
+  return {
+    kind: 'text',
+    ratio: Math.min(...ratios),
+    required: 4.5,
+    text: element.textContent.trim().slice(0, 32),
+    where: describe(element),
+  };
+}
+
 /** SVG text gets its visible ink from fill, independently of CSS color. */
 export function svgTextMeasurement(element: SVGTextContentElement, canvas?: Rgba): TextMeasurement {
-  if (isSceneSvgText(element)) {
-    const spans = [...element.querySelectorAll('tspan')].filter(
-      (span) => span.textContent.trim() && isPainted(span),
+  if (isSceneSvgText(element))
+    return (
+      measureSceneText(element, canvas) ?? {
+        kind: 'text',
+        ratio: 1,
+        required: 4.5,
+        text: element.textContent.trim().slice(0, 32),
+        where: describe(element),
+      }
     );
-    const ratios = (spans.length ? spans : [element])
-      .map((run) => sceneSvgRatio(run, canvas))
-      .filter((ratio) => ratio !== undefined);
-    return {
-      kind: 'text',
-      ratio: ratios.length ? Math.min(...ratios) : 1,
-      required: 4.5,
-      text: element.textContent.trim().slice(0, 32),
-      where: describe(element),
-    };
-  }
   const style = getComputedStyle(element);
   let ground: string | undefined;
   const root = element.getRootNode();
@@ -444,8 +459,10 @@ export function textMeasurements(
         !excluded(element) &&
         !isInactive(element) &&
         isPainted(element)
-      )
-        measurements.push(svgTextMeasurement(element));
+      ) {
+        const measurement = measureSceneText(element);
+        if (measurement) measurements.push(measurement);
+      }
       continue;
     }
     for (const node of element.childNodes) {
