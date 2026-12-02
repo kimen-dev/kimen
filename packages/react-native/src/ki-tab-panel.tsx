@@ -1,10 +1,11 @@
 import { use } from 'react';
 import type { ReactElement } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { resolveKiTabPanelProps } from './generated/ki-tab-panel.js';
 import type { KiTabPanelProps } from './generated/ki-tab-panel.js';
 import { TabPanelContext } from './tab-context.js';
+import { textSegments } from './text-segments.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiTabPanelProps } from './generated/ki-tab-panel.js';
@@ -29,11 +30,12 @@ export function KiTabPanel(props: KiTabPanelProps): ReactElement {
       }}
     >
       <TabPanelContext.Provider value={null}>
-        {typeof children === 'string' || typeof children === 'number' ? (
-          <Text style={{ color: tokens['ki-tab-panel-fg'] }}>{children}</Text>
-        ) : (
-          children
-        )}
+        {textSegments(children, {
+          color: tokens['ki-tab-panel-fg'],
+          fontFamily: tokens['ki-typography-family-body'],
+          fontSize: tokens['ki-typography-size-body-1'],
+          lineHeight: tokens['ki-typography-line-height-body-1'],
+        })}
       </TabPanelContext.Provider>
     </View>
   );

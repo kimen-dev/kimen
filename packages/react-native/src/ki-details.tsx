@@ -5,13 +5,14 @@ import { closeOpenDisclosures, reconcileOpenDisclosure } from '#kimen-shared/dis
 import type { DisclosureState } from '#kimen-shared/disclosure-state';
 import { use, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { DisclosureGroup, namedDisclosures, registerNamedDisclosure } from './disclosure-group.js';
 import { resolveKiDetailsProps } from './generated/ki-details.js';
 import type { KiDetailsProps } from './generated/ki-details.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
 import { KiIcon } from './ki-icon.js';
+import { textSegments } from './text-segments.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiDetailsProps, KiDetailsToggleDetail } from './generated/ki-details.js';
@@ -126,23 +127,15 @@ export function KiDetails(props: KiDetailsProps): ReactElement {
         })}
       >
         <View style={{ flexShrink: 1 }}>
-          {typeof fallbackSummary === 'string' || typeof fallbackSummary === 'number' ? (
-            <Text
-              style={{
-                color: ink,
-                fontFamily: tokens['ki-typography-family-body'],
-                fontSize: tokens['ki-typography-size-body-1'],
-                lineHeight: tokens['ki-typography-line-height-body-1'],
-                fontWeight: boldText
-                  ? tokens['ki-typography-weight-body-bold']
-                  : tokens['ki-typography-weight-body-medium'],
-              }}
-            >
-              {fallbackSummary}
-            </Text>
-          ) : (
-            fallbackSummary
-          )}
+          {textSegments(fallbackSummary, {
+            color: ink,
+            fontFamily: tokens['ki-typography-family-body'],
+            fontSize: tokens['ki-typography-size-body-1'],
+            lineHeight: tokens['ki-typography-line-height-body-1'],
+            fontWeight: boldText
+              ? tokens['ki-typography-weight-body-bold']
+              : tokens['ki-typography-weight-body-medium'],
+          })}
         </View>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <GlyphPresentationContext.Provider
@@ -164,11 +157,12 @@ export function KiDetails(props: KiDetailsProps): ReactElement {
         }}
       >
         <DisclosureGroup.Provider value={null}>
-          {typeof children === 'string' || typeof children === 'number' ? (
-            <Text style={{ color: tokens['ki-details-body-fg'] }}>{children}</Text>
-          ) : (
-            children
-          )}
+          {textSegments(children, {
+            color: tokens['ki-details-body-fg'],
+            fontFamily: tokens['ki-typography-family-body'],
+            fontSize: tokens['ki-typography-size-body-1'],
+            lineHeight: tokens['ki-typography-line-height-para'],
+          })}
         </DisclosureGroup.Provider>
       </View>
     </View>

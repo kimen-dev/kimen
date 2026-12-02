@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 
 import { resolveKiPageHeaderProps } from './generated/ki-page-header.js';
 import type { KiPageHeaderProps } from './generated/ki-page-header.js';
+import { textSegments } from './text-segments.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiPageHeaderProps } from './generated/ki-page-header.js';
@@ -19,6 +20,12 @@ export function KiPageHeader(props: KiPageHeaderProps): ReactElement {
     alignItems: 'center',
     gap: tokens['ki-page-header-action-gap'],
   } as const;
+  const detailText = {
+    color: tokens['ki-page-header-detail-fg'],
+    fontFamily: tokens['ki-typography-family-body'],
+    fontSize: tokens['ki-typography-size-body-1'],
+    lineHeight: tokens['ki-typography-line-height-body-1'],
+  };
   const stacked = width < tokens['ki-layout-grid-fixed-breakpoint'] * (28 / 30);
 
   return (
@@ -28,7 +35,7 @@ export function KiPageHeader(props: KiPageHeaderProps): ReactElement {
         setWidth(nativeEvent.layout.width);
       }}
     >
-      {breadcrumb}
+      {textSegments(breadcrumb, detailText)}
       <View
         style={{
           flexDirection: stacked ? 'column' : 'row',
@@ -56,10 +63,7 @@ export function KiPageHeader(props: KiPageHeaderProps): ReactElement {
           {!!description && (
             <Text
               style={{
-                color: tokens['ki-page-header-detail-fg'],
-                fontFamily: tokens['ki-typography-family-body'],
-                fontSize: tokens['ki-typography-size-body-1'],
-                lineHeight: tokens['ki-typography-line-height-body-1'],
+                ...detailText,
                 marginBlockStart: tokens['ki-layout-spacing-xxs'],
               }}
             >
@@ -67,10 +71,10 @@ export function KiPageHeader(props: KiPageHeaderProps): ReactElement {
             </Text>
           )}
         </View>
-        {actions != null && <View style={actionLayout}>{actions}</View>}
+        {actions != null && <View style={actionLayout}>{textSegments(actions, detailText)}</View>}
       </View>
-      {meta != null && <View style={actionLayout}>{meta}</View>}
-      {tabs}
+      {meta != null && <View style={actionLayout}>{textSegments(meta, detailText)}</View>}
+      {textSegments(tabs, detailText)}
     </View>
   );
 }

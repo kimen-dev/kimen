@@ -6,6 +6,7 @@ import { resolveKiTabProps } from './generated/ki-tab.js';
 import type { KiTabProps } from './generated/ki-tab.js';
 import { TabPresentationContext } from './tab-context.js';
 import { textContent } from './text-content.js';
+import { textSegments } from './text-segments.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiTabProps } from './generated/ki-tab.js';
@@ -97,12 +98,22 @@ export function KiTab(props: KiTabProps): ReactElement | null {
           >
             {start != null && (
               <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                {start}
+                {textSegments(start, {
+                  color: ink,
+                  fontSize,
+                  lineHeight,
+                  fontFamily: tokens['ki-typography-family-body'],
+                })}
               </View>
             )}
             {icon != null && (
               <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                {icon}
+                {textSegments(icon, {
+                  color: ink,
+                  fontSize,
+                  lineHeight,
+                  fontFamily: tokens['ki-typography-family-body'],
+                })}
               </View>
             )}
             <Text
@@ -121,7 +132,12 @@ export function KiTab(props: KiTabProps): ReactElement | null {
             </Text>
             {end != null && (
               <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                {end}
+                {textSegments(end, {
+                  color: ink,
+                  fontSize,
+                  lineHeight,
+                  fontFamily: tokens['ki-typography-family-body'],
+                })}
               </View>
             )}
             {active && !secondary && (
