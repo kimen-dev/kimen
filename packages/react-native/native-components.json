@@ -1345,6 +1345,136 @@
       }
     ]
   },
+  "ki-source": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-source-card-border-width",
+          "css:--ki-source-card-radius",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "React Native reads generated token values in place of CSS custom properties."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Use inside KiSources with a title and an HTTP(S) or host-routed relative destination, or a local excerpt.",
+        "reason": "Native views have no HTML anchor slot or document URL."
+      },
+      "whenNotToUse": {
+        "text": "Do not use as an unrelated navigation control.",
+        "reason": "A source belongs to an answer’s evidence list."
+      }
+    },
+    "memberGuidance": {
+      "prop:href": {
+        "text": "HTTP(S) destination or a relative reference for the host router. Omit for a local excerpt.",
+        "reason": "Native routing follows the foundation URL policy."
+      },
+      "prop:sourceTitle": {
+        "text": "Visible and accessible source title. Plain text children can supply a title when omitted.",
+        "reason": "The native source owns its focusable link."
+      },
+      "slot:(default)": {
+        "text": "Plain text fallback for the source title. Supply the destination through href.",
+        "reason": "Native Pressable owns navigation and accessibility."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "110-ki-sources",
+        "matrix": "286-react-native-ai-leaves",
+        "heading": "ki-source"
+      }
+    ]
+  },
+  "ki-sources": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:disclosure",
+          "part:domain",
+          "part:list",
+          "part:number",
+          "part:snippet",
+          "part:source",
+          "part:summary",
+          "part:title"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-space-scale",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-source-card-backdrop-filter",
+          "css:--ki-source-card-bg",
+          "css:--ki-source-card-bg-image",
+          "css:--ki-source-card-border",
+          "css:--ki-source-card-border-width",
+          "css:--ki-source-card-fg",
+          "css:--ki-source-card-hover-bg",
+          "css:--ki-source-card-hover-fg",
+          "css:--ki-source-card-padding",
+          "css:--ki-source-card-radius",
+          "css:--ki-source-number-bg",
+          "css:--ki-source-number-fg",
+          "css:--ki-source-number-radius",
+          "css:--ki-source-number-size",
+          "css:--ki-sources-list-gap",
+          "css:--ki-sources-max-inline-size",
+          "css:--ki-sources-summary-bg",
+          "css:--ki-sources-summary-border",
+          "css:--ki-sources-summary-border-width",
+          "css:--ki-sources-summary-chevron-size",
+          "css:--ki-sources-summary-fg",
+          "css:--ki-sources-summary-font-size",
+          "css:--ki-sources-summary-font-weight",
+          "css:--ki-sources-summary-gap",
+          "css:--ki-sources-summary-height",
+          "css:--ki-sources-summary-hover-bg",
+          "css:--ki-sources-summary-hover-overlay",
+          "css:--ki-sources-summary-label-padding-inline",
+          "css:--ki-sources-summary-layout",
+          "css:--ki-sources-summary-marker",
+          "css:--ki-sources-summary-padding-inline",
+          "css:--ki-sources-summary-pressed-scale",
+          "css:--ki-sources-summary-radius",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-1",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-medium",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "React Native reads generated token values in place of CSS custom properties."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Show the evidence behind an answer. Pass direct KiSource children in the desired reading order.",
+        "reason": "Citation previews and handoff are in phase B."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "110-ki-sources",
+        "matrix": "286-react-native-ai-leaves",
+        "heading": "ki-sources"
+      }
+    ]
+  },
   "ki-spinner": {
     "status": "landed",
     "exclusions": [

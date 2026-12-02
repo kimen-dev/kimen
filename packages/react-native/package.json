@@ -58,6 +58,14 @@
       "types": "./dist/types/react-native/src/ki-reasoning.d.ts",
       "import": "./dist/ki-reasoning.js"
     },
+    "./ki-source": {
+      "types": "./dist/types/react-native/src/ki-source.d.ts",
+      "import": "./dist/ki-source.js"
+    },
+    "./ki-sources": {
+      "types": "./dist/types/react-native/src/ki-sources.d.ts",
+      "import": "./dist/ki-sources.js"
+    },
     "./ki-spinner": {
       "types": "./dist/types/react-native/src/ki-spinner.d.ts",
       "import": "./dist/ki-spinner.js"
@@ -114,6 +122,14 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-reasoning.d.ts",
       "import": "./dist/theme/onmars/ki-reasoning.js"
     },
+    "./theme/onmars/ki-source": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-source.d.ts",
+      "import": "./dist/theme/onmars/ki-source.js"
+    },
+    "./theme/onmars/ki-sources": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-sources.d.ts",
+      "import": "./dist/theme/onmars/ki-sources.js"
+    },
     "./theme/onmars/ki-spinner": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-spinner.d.ts",
       "import": "./dist/theme/onmars/ki-spinner.js"
@@ -161,6 +177,14 @@
     "./theme/material3/ki-reasoning": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-reasoning.d.ts",
       "import": "./dist/theme/material3/ki-reasoning.js"
+    },
+    "./theme/material3/ki-source": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-source.d.ts",
+      "import": "./dist/theme/material3/ki-source.js"
+    },
+    "./theme/material3/ki-sources": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-sources.d.ts",
+      "import": "./dist/theme/material3/ki-sources.js"
     },
     "./theme/material3/ki-spinner": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-spinner.d.ts",
