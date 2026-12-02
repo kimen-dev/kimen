@@ -5,6 +5,56 @@ import discovery from '../native-test-discovery.json' with { type: 'json' };
 
 import { nativeRoot, workspace } from './shared-logic.mjs';
 
+const skippedNames = new Set(['xdescribe', 'xit', 'xtest']);
+const focusedNames = new Set(['fdescribe', 'fit']);
+const jestNames = new Set(['describe', 'it', 'test', ...skippedNames, ...focusedNames]);
+
+function jestCalls(source) {
+  const aliases = new Map([...jestNames].map((name) => [name, name]));
+  const namespaces = new Set();
+  for (const statement of source.statements) {
+    if (
+      !ts.isImportDeclaration(statement) ||
+      !ts.isStringLiteral(statement.moduleSpecifier) ||
+      statement.moduleSpecifier.text !== '@jest/globals'
+    )
+      continue;
+    const bindings = statement.importClause?.namedBindings;
+    if (bindings && ts.isNamespaceImport(bindings)) namespaces.add(bindings.name.text);
+    if (bindings && ts.isNamedImports(bindings)) {
+      for (const binding of bindings.elements) {
+        const name = binding.propertyName?.text ?? binding.name.text;
+        if (jestNames.has(name)) aliases.set(binding.name.text, name);
+      }
+    }
+  }
+  return (expression) => {
+    const members = [];
+    let root = expression;
+    for (;;) {
+      if (ts.isCallExpression(root) || ts.isParenthesizedExpression(root)) {
+        root = root.expression;
+      } else if (ts.isTaggedTemplateExpression(root)) {
+        root = root.tag;
+      } else if (ts.isPropertyAccessExpression(root)) {
+        members.unshift(root.name.text);
+        root = root.expression;
+      } else if (
+        ts.isElementAccessExpression(root) &&
+        ts.isStringLiteralLike(root.argumentExpression)
+      ) {
+        members.unshift(root.argumentExpression.text);
+        root = root.expression;
+      } else {
+        break;
+      }
+    }
+    if (!ts.isIdentifier(root)) return null;
+    const name = namespaces.has(root.text) ? members.shift() : aliases.get(root.text);
+    return jestNames.has(name) ? { name, members } : null;
+  };
+}
+
 export function testEvidence(text, file = 'test.tsx') {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const spec = [];
@@ -16,20 +66,29 @@ export function testEvidence(text, file = 'test.tsx') {
     if (marker?.[1] === 'native' && marker[2].startsWith('ki-')) tags.push(marker[2]);
   }
   const ids = new Set();
+  const identify = jestCalls(source);
+  let focused = false;
   function visit(node) {
     if (ts.isCallExpression(node)) {
-      const callee = node.expression.getText(source);
-      if (/^(?:describe|it|test)\.(?:skip|todo)(?:\.|$)/u.test(callee)) return;
-      const [name, run] = node.arguments;
-      if (['it', 'test'].includes(callee) && run && name && ts.isStringLiteralLike(name)) {
-        const prefix = /^(?:S\d+(?:\s+|$))+/u.exec(name.text)?.[0] ?? '';
-        for (const id of prefix.matchAll(/\bS\d+\b/gu)) ids.add(id[0]);
+      const call = identify(node.expression);
+      if (call) {
+        const { name, members } = call;
+        if (skippedNames.has(name) || members.includes('skip') || members.includes('todo')) return;
+        if (focusedNames.has(name) || members.includes('only')) {
+          focused = true;
+          return;
+        }
+        const [title, run] = node.arguments;
+        if ((name === 'it' || name === 'test') && run && title && ts.isStringLiteralLike(title)) {
+          const prefix = /^(?:S\d+(?:\s+|$))+/u.exec(title.text)?.[0] ?? '';
+          for (const id of prefix.matchAll(/\bS\d+\b/gu)) ids.add(id[0]);
+        }
       }
     }
     ts.forEachChild(node, visit);
   }
   visit(source);
-  return { spec, tags, ids };
+  return { spec, tags, ids: focused ? new Set() : ids };
 }
 
 export function requireEvidence(tests, tag, spec, ids) {
