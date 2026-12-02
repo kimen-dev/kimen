@@ -126,9 +126,6 @@ const repositoryWide = [
   'sync surfaces',
   'sync catalog',
   'sync wrappers',
-  'sync native',
-  'native contract',
-  'native shared',
   'design-provenance',
   'pnpm run check:api',
   'pnpm run check:tokens',
@@ -142,6 +139,10 @@ test('with no scope the core gate is complete', async (t) => {
   assert.equal(result.status, 0, diagnostic(result));
   assert.deepEqual(result.commands, [
     ...repositoryWide,
+    'sync native',
+    'native contract',
+    'native shared',
+    'native traceability',
     'packaging --animation',
     'pnpm run lint',
     'pnpm run lint:styles',
@@ -234,4 +235,43 @@ test('the affected scope must name its lists, and only two scopes exist', async 
     assert.match(result.stderr, /KIMEN_AFFECTED_|KIMEN_GATE_SCOPE/u);
     assert.deepEqual(result.commands, []);
   }
+});
+
+test('affected native scope runs contract, shared-source and native-only traceability', async (t) => {
+  const core = await fixture(t);
+  const result = await core.run({
+    KIMEN_GATE_SCOPE: 'affected',
+    KIMEN_AFFECTED_PROJECTS: '@kimen/react-native',
+    KIMEN_AFFECTED_LINT_PATHS: 'packages/react-native',
+  });
+  assert.equal(result.status, 0, diagnostic(result));
+  assert.deepEqual(
+    result.commands.filter((line) => /^(?:sync native|native )/u.test(line)),
+    ['sync native', 'native contract', 'native shared', 'native traceability'],
+  );
+  assert.ok(
+    result.commands.includes('pnpm exec nx run-many -t test --projects=@kimen/react-native'),
+  );
+});
+
+test('native-affecting file changes keep Jest in the affected project set', async () => {
+  const { selectAffected } = await import('../gates/select-affected.mjs');
+  const native = '@kimen/react-native';
+  const roots = new Map([
+    [native, 'packages/react-native'],
+    ['@kimen/tokens', 'packages/tokens'],
+  ]);
+  for (const file of [
+    'packages/react-native/src/ki-button.tsx',
+    'packages/react-native/native-components.json',
+    'packages/react-native/shared-modules.json',
+    'packages/react-native/scripts/tokens/generate-theme.mjs',
+    'packages/tokens/tokens/semantic.tokens.json',
+  ]) {
+    assert.ok(selectAffected({ files: [file], roots, affected: [] }).projects.includes(native));
+  }
+  assert.deepEqual(
+    selectAffected({ files: ['packages/elements/README.md'], roots, affected: [] }).projects,
+    [],
+  );
 });

@@ -76,7 +76,14 @@ export function lintPaths({ files, roots, projects, exists = existsSync }) {
 
 export function selectAffected({ files, roots, affected, exists = existsSync }) {
   if (requiresFullSuite(files)) return { scope: 'full' };
-  const projects = [...new Set(affected)].sort((left, right) => left.localeCompare(right));
+  const native = '@kimen/react-native';
+  const nativeInputs =
+    /^(?:packages\/react-native\/|packages\/tokens\/(?:tokens\/|style-dictionary\.config\.mjs$))/u;
+  const selected =
+    roots.has(native) && files.some((path) => nativeInputs.test(path))
+      ? [...affected, native]
+      : affected;
+  const projects = [...new Set(selected)].sort((left, right) => left.localeCompare(right));
   for (const project of projects) {
     if (!roots.has(project)) throw new Error(`Nx reported an unknown project: ${project}`);
   }
