@@ -291,15 +291,11 @@ function generateComponent(tag, definition, stencil, entry) {
       'Called once when the app or assistive technology activates the control.',
     ],
     accessibilityHint: ['string', 'Additional accessibility information for the control.'],
-    ...(tag === 'ki-link'
-      ? {
-          inline: [
-            'boolean',
-            'Set this when the link is part of a React Native Text paragraph.',
-            'false',
-          ],
-        }
-      : {}),
+    inline: [
+      'boolean',
+      'Set this when the link is part of a React Native Text paragraph.',
+      'false',
+    ],
   };
   const hostMembersUsed = Object.keys(entry.hostMembers ?? {});
   for (const field of hostMembersUsed) {
