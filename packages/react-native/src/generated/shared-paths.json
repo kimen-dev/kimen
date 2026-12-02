@@ -13,6 +13,9 @@
       "#kimen-shared/icon-registry": [
         "../../../elements/src/utils/icon-registry.d.mts"
       ],
+      "#kimen-shared/keyboard-intent": [
+        "../../../elements/src/utils/keyboard-intent.ts"
+      ],
       "#kimen-shared/ki-alert-tone": [
         "../../../elements/src/components/ki-alert/ki-alert.tone.ts"
       ],
@@ -21,6 +24,9 @@
       ],
       "#kimen-shared/ki-avatar-presentation": [
         "../../../elements/src/components/ki-avatar/ki-avatar.presentation.ts"
+      ],
+      "#kimen-shared/ki-confirmation-decision": [
+        "../../../elements/src/components/ki-confirmation/ki-confirmation.decision.ts"
       ],
       "#kimen-shared/ki-counter-count": [
         "../../../elements/src/components/ki-counter/ki-counter.count.ts"
@@ -34,14 +40,29 @@
       "#kimen-shared/ki-drawer-gesture": [
         "../../../elements/src/components/ki-drawer/ki-drawer.gesture.ts"
       ],
+      "#kimen-shared/ki-fab-menu-actions": [
+        "../../../elements/src/components/ki-fab-menu/ki-fab-menu.actions.ts"
+      ],
+      "#kimen-shared/ki-fab-scroll": [
+        "../../../elements/src/components/ki-fab/ki-fab.scroll.ts"
+      ],
       "#kimen-shared/ki-indicator-position": [
         "../../../elements/src/components/ki-indicator/ki-indicator.position.ts"
+      ],
+      "#kimen-shared/ki-menu-selection": [
+        "../../../elements/src/components/ki-menu/ki-menu.selection.ts"
+      ],
+      "#kimen-shared/ki-notification-center-read": [
+        "../../../elements/src/components/ki-notification-center/ki-notification-center.read.ts"
       ],
       "#kimen-shared/ki-popover-placement": [
         "../../../elements/src/components/ki-popover/ki-popover.placement.ts"
       ],
       "#kimen-shared/ki-progress-math": [
         "../../../elements/src/components/ki-progress/ki-progress.math.ts"
+      ],
+      "#kimen-shared/ki-show-more-expansion": [
+        "../../../elements/src/components/ki-show-more/ki-show-more.expansion.ts"
       ],
       "#kimen-shared/ki-toast-glyphs": [
         "../../../elements/src/components/ki-toast/ki-toast.glyphs.ts"
@@ -72,6 +93,9 @@
       ],
       "#kimen-shared/textarea-rows": [
         "../../../elements/src/components/ki-textarea/ki-textarea.form.ts"
+      ],
+      "#kimen-shared/typeahead": [
+        "../../../elements/src/utils/typeahead.ts"
       ],
       "#kimen-shared/url-scheme": [
         "../../../elements/src/utils/url-scheme.ts"
@@ -172,6 +196,9 @@
       "@kimen/react-native/theme/onmars/ki-textarea": [
         "./tokens/onmars/ki-textarea.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-menu": [
+        "./tokens/onmars/ki-menu.ts"
+      ],
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
       ],
@@ -264,6 +291,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-textarea": [
         "./tokens/material3/ki-textarea.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-menu": [
+        "./tokens/material3/ki-menu.ts"
       ]
     }
   }

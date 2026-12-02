@@ -3099,5 +3099,79 @@
       "fallback": "(required)",
       "reason": "React Native has no portable required trait. Announce the same localized labelHint as the web contract. Use its English example if the host omits the hint."
     }
+  },
+  "ki-menu": {
+    "status": "planned",
+    "exclusions": [
+      {
+        "members": ["part:filter", "part:filter-row", "part:header", "part:menu", "part:popup"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-control-offset",
+          "css:--ki-density-target-min",
+          "css:--ki-menu-backdrop-filter",
+          "css:--ki-menu-bg",
+          "css:--ki-menu-bg-image",
+          "css:--ki-menu-border",
+          "css:--ki-menu-border-width",
+          "css:--ki-menu-fg",
+          "css:--ki-menu-filter-icon-size",
+          "css:--ki-menu-focus-color",
+          "css:--ki-menu-focus-width",
+          "css:--ki-menu-font-family",
+          "css:--ki-menu-font-size",
+          "css:--ki-menu-gap",
+          "css:--ki-menu-inline-padding",
+          "css:--ki-menu-item-height",
+          "css:--ki-menu-item-radius",
+          "css:--ki-menu-line-height",
+          "css:--ki-menu-max-block-size",
+          "css:--ki-menu-max-inline-size",
+          "css:--ki-menu-meta-bg",
+          "css:--ki-menu-meta-fg",
+          "css:--ki-menu-min-inline-size",
+          "css:--ki-menu-padding",
+          "css:--ki-menu-radius",
+          "css:--ki-menu-shadow",
+          "css:--ki-menu-touch-target"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "283-react-native-overlay-composites",
+        "heading": "ki-menu",
+        "spec": "081-ki-menu"
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "Present native menu actions at an invoker or in a bottom sheet.",
+        "reason": "Describe native presentation and platform interaction."
+      }
+    },
+    "nativeTypes": {
+      "prop:anchor": {
+        "source": "string",
+        "type": "ReactNode",
+        "reason": "React Native uses a native pressable invoker in place of a DOM id."
+      }
+    },
+    "hostMembers": {
+      "closeLabel": "Localize the action that closes the native menu.",
+      "accessibilityLabel": "Name the menu surface. An authored invoker can provide the name instead."
+    },
+    "memberGuidance": {
+      "prop:anchor": {
+        "text": "Pass a native Pressable as the menu invoker. An omitted or empty anchor presents the menu as a bottom sheet when open.",
+        "reason": "React Native uses a native pressable invoker in place of a DOM id."
+      }
+    },
+    "trackOmissions": {
+      "open": "Keep a local invoker session and distinguish an explicit reset from omission."
+    }
   }
 }

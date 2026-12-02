@@ -83,6 +83,10 @@
       "types": "./dist/types/react-native/src/ki-link.d.ts",
       "import": "./dist/ki-link.js"
     },
+    "./ki-menu": {
+      "types": "./dist/types/react-native/src/generated/ki-menu.d.ts",
+      "import": "./dist/contracts/ki-menu.js"
+    },
     "./ki-number-input": {
       "types": "./dist/types/react-native/src/ki-number-input.d.ts",
       "import": "./dist/ki-number-input.js"
@@ -267,6 +271,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-textarea.d.ts",
       "import": "./dist/theme/onmars/ki-textarea.js"
     },
+    "./theme/onmars/ki-menu": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-menu.d.ts",
+      "import": "./dist/theme/onmars/ki-menu.js"
+    },
     "./theme/material3": {
       "types": "./dist/types/react-native/src/generated/tokens/material3.d.ts",
       "import": "./dist/theme/material3.js"
@@ -390,6 +398,10 @@
     "./theme/material3/ki-textarea": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-textarea.d.ts",
       "import": "./dist/theme/material3/ki-textarea.js"
+    },
+    "./theme/material3/ki-menu": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-menu.d.ts",
+      "import": "./dist/theme/material3/ki-menu.js"
     }
   },
   "sideEffects": [
@@ -452,7 +464,8 @@
           "{workspaceRoot}/specs/277-react-native-foundation/**/*",
           "{workspaceRoot}/specs/282-react-native-overlay-primitives/**/*",
           "{workspaceRoot}/specs/278-react-native-display-primitives/**/*",
-          "{workspaceRoot}/specs/280-react-native-forms/**/*"
+          "{workspaceRoot}/specs/280-react-native-forms/**/*",
+          "{workspaceRoot}/specs/283-react-native-overlay-composites/**/*"
         ]
       },
       "test-native": {
