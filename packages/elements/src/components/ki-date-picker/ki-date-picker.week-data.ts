@@ -16,7 +16,7 @@ const deprecatedRegions = new Map([
 ]);
 const weekdays = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
-export function nativeFirstWeekday(locale: string): number {
+function weekStartFromTag(locale: string): number {
   const tag = locale.toLowerCase();
   const publicTag = tag.split('-x-')[0] ?? tag;
   const unicodeExtension = /-u-([a-z0-9]{2,8}(?:-[a-z0-9]{2,8})*)/u.exec(publicTag)?.[1] ?? '';
@@ -40,4 +40,19 @@ export function nativeFirstWeekday(locale: string): number {
   }
   const region = regionTag.exec(canonical)?.[1]?.toUpperCase() ?? '';
   return firstWeekdayForRegion(deprecatedRegions.get(region) ?? region);
+}
+
+export function nativeFirstWeekday(language: string, source: string, override?: number): number {
+  if (override !== undefined && Number.isInteger(override) && override >= 0 && override <= 6) {
+    return override;
+  }
+  if (typeof Intl.Locale === 'function') {
+    const locale: Intl.Locale & {
+      getWeekInfo?: () => { firstDay: number };
+      weekInfo?: { firstDay: number };
+    } = new Intl.Locale(language);
+    const first = (locale.getWeekInfo?.() ?? locale.weekInfo)?.firstDay;
+    if (first !== undefined) return first % 7;
+  }
+  return weekStartFromTag(source);
 }

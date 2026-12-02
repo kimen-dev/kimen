@@ -13,7 +13,6 @@ import {
 import {
   calendarFormats,
   calendarLocale,
-  firstWeekday,
   fromIso,
   supportedCalendarLocale,
   todayDate,
@@ -295,8 +294,10 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
   const supported = supportedCalendarLocale(locale);
   const language = supported ?? calendarLocale();
   // Canonicalization can erase M49 or Unicode keywords from a supported input.
-  const first = firstWeekday(language, firstDayOfWeek, () =>
-    nativeFirstWeekday(supported ? (locale ?? supported) : language),
+  const first = nativeFirstWeekday(
+    language,
+    supported ? (locale ?? supported) : language,
+    firstDayOfWeek,
   );
   const formats = calendarFormats(language);
   const time = new Intl.DateTimeFormat(language, { timeStyle: 'short' });

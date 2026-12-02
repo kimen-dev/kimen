@@ -96,3 +96,39 @@ it.each(['en_US', 'zz-AF-u-fw-sat'])(
     }
   },
 );
+
+it.each(['modern week info', 'legacy constructor', 'missing constructor'] as const)(
+  'S2 honors fw and an explicit weekday override with %s',
+  async (shape) => {
+    const descriptor = Object.getOwnPropertyDescriptor(Intl, 'Locale');
+    class LegacyLocale {
+      maximize() {
+        return { region: 'ES' };
+      }
+    }
+    class ModernLocale extends LegacyLocale {
+      getWeekInfo() {
+        return { firstDay: 5 };
+      }
+    }
+    if (shape === 'missing constructor') Reflect.deleteProperty(Intl, 'Locale');
+    else
+      Object.defineProperty(Intl, 'Locale', {
+        configurable: true,
+        value: shape === 'legacy constructor' ? LegacyLocale : ModernLocale,
+      });
+    try {
+      const props = { date: '2026-11-18', view: 'week', locale: 'es-ES-u-fw-sat' } as const;
+      const view = await renderData(<KiCalendar {...props} />, [calendar]);
+      const firstDay = () =>
+        first(hosts('Text').filter(({ props }) => props.role === 'columnheader')).props
+          .accessibilityLabel;
+      expect(firstDay()).toBe(shape === 'modern week info' ? 'viernes' : 'sábado');
+      await view.rerender(dataView(<KiCalendar {...props} firstDayOfWeek={1} />, [calendar]));
+      expect(firstDay()).toBe('lunes');
+    } finally {
+      if (descriptor) Object.defineProperty(Intl, 'Locale', descriptor);
+      else Reflect.deleteProperty(Intl, 'Locale');
+    }
+  },
+);
