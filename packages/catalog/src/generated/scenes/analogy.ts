@@ -105,7 +105,7 @@ export const entry: CatalogEntry = {
 };
 export const descriptor: SceneDescriptor = {
   "avoid": "For comparing two things of the same kind or defining a term.",
-  "family": "ideas",
+  "family": "ideas-and-language",
   "fields": {
     "left": {
       "kind": "text",

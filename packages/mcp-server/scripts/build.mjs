@@ -167,6 +167,18 @@ async function bundle() {
     platform: 'node',
     plugins: [
       {
+        name: 'node-text-fit',
+        setup(plugin) {
+          const layout = resolve(packageRoot, '../animation/src/engine/text-layout.ts');
+          // This module has only one runtime export. Enable it for the Node SVG stage.
+          plugin.onLoad({ filter: /text-layout\.ts$/ }, (args) =>
+            args.path === layout
+              ? { contents: 'export const captureTextLayout = true;', loader: 'js' }
+              : undefined,
+          );
+        },
+      },
+      {
         name: 'lazy-animation-job',
         setup(plugin) {
           plugin.onResolve({ filter: /^\.\/animation\/job\.js$/ }, ({ path }) => ({

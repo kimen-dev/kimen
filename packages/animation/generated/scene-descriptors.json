@@ -603,7 +603,7 @@
   {
     "descriptor": {
       "avoid": "For comparing two things of the same kind or defining a term.",
-      "family": "ideas",
+      "family": "ideas-and-language",
       "fields": {
         "left": {
           "kind": "text",
@@ -998,7 +998,7 @@
   {
     "descriptor": {
       "avoid": "For steps in time (Process) or dependent layers (Stack).",
-      "family": "things",
+      "family": "things-and-quantities",
       "fields": {
         "block": {
           "item": {
@@ -1763,6 +1763,15 @@
           "min": 1,
           "required": true
         },
+        "returnsLabel": {
+          "kind": "text",
+          "max": 60,
+          "nonblank": true,
+          "target": {
+            "pattern": "returns-heading",
+            "slot": "text"
+          }
+        },
         "stackTitle": {
           "kind": "text",
           "max": 60,
@@ -1785,6 +1794,9 @@
         },
         {
           "pattern": "res"
+        },
+        {
+          "pattern": "returns-heading"
         },
         {
           "list": "code",
@@ -1863,7 +1875,7 @@
           ]
         }
       },
-      "use": "To follow nested calls as frames are pushed and returned values come back to their callers."
+      "use": "To follow nested calls as frames are pushed and values collect beneath the Returns heading."
     },
     "optIn": true,
     "schema": {
@@ -1995,6 +2007,11 @@
               "maxItems": 5,
               "minItems": 1,
               "type": "array"
+            },
+            "returnsLabel": {
+              "maxLength": 60,
+              "pattern": "\\S",
+              "type": "string"
             },
             "stackTitle": {
               "maxLength": 60,
@@ -2370,7 +2387,7 @@
   {
     "descriptor": {
       "avoid": "For one takeaway or a sequence of actions to perform.",
-      "family": "ideas",
+      "family": "ideas-and-language",
       "fields": {
         "items": {
           "item": {
@@ -2950,7 +2967,7 @@
   {
     "descriptor": {
       "avoid": "For visible parts (Anatomy) or layers that carry a request (Stack).",
-      "family": "things",
+      "family": "things-and-quantities",
       "fields": {
         "face": {
           "kind": "text",
@@ -5354,7 +5371,7 @@
   {
     "descriptor": {
       "avoid": "For a recap of several ideas or a term that needs a definition.",
-      "family": "ideas",
+      "family": "ideas-and-language",
       "fields": {
         "keyword": {
           "kind": "integer",
@@ -5489,7 +5506,7 @@
   {
     "descriptor": {
       "avoid": "For a single definition or a measured distribution.",
-      "family": "ideas",
+      "family": "ideas-and-language",
       "fields": {
         "case": {
           "kind": "text",
@@ -5765,7 +5782,7 @@
   {
     "descriptor": {
       "avoid": "For a few distinct objects or a detail that needs a scene of its own (Anatomy).",
-      "family": "things",
+      "family": "things-and-quantities",
       "fields": {
         "finding": {
           "kind": "text",
@@ -6032,7 +6049,7 @@
   {
     "descriptor": {
       "avoid": "For positions that carry no meaning (Network), measured amounts or exact geography.",
-      "family": "things",
+      "family": "things-and-quantities",
       "fields": {
         "note": {
           "kind": "text",
@@ -6368,7 +6385,7 @@
   {
     "descriptor": {
       "avoid": "For an open question or two valid alternatives.",
-      "family": "ideas",
+      "family": "ideas-and-language",
       "fields": {
         "fact": {
           "kind": "text",
@@ -7920,7 +7937,7 @@
   {
     "descriptor": {
       "avoid": "For a term definition or a misconception that needs correcting.",
-      "family": "ideas",
+      "family": "ideas-and-language",
       "fields": {
         "answer": {
           "item": {
@@ -9755,7 +9772,7 @@
   {
     "descriptor": {
       "avoid": "For unordered peers (Network) or a sequence in time (Process).",
-      "family": "things",
+      "family": "things-and-quantities",
       "fields": {
         "layers": {
           "item": {
@@ -10735,7 +10752,7 @@
   {
     "descriptor": {
       "avoid": "For a comparison with an everyday idea or an ordered process.",
-      "family": "ideas",
+      "family": "ideas-and-language",
       "fields": {
         "definition": {
           "item": {

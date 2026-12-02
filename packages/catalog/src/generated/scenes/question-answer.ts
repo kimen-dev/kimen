@@ -105,7 +105,7 @@ export const entry: CatalogEntry = {
 };
 export const descriptor: SceneDescriptor = {
   "avoid": "For a term definition or a misconception that needs correcting.",
-  "family": "ideas",
+  "family": "ideas-and-language",
   "fields": {
     "answer": {
       "item": {

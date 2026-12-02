@@ -1,4 +1,33 @@
 function sceneFacadeVariables(id) {
+  if (id === 'call-stack') {
+    return {
+      definitionImport: "import { definition } from '../../scenes/call-stack.js';",
+      playerData: 'Parameters<typeof definition.build>[1]',
+      customProps: `
+
+  /** Override the scene's return heading. Falls back to the authored label or "Returns". */
+  @Prop() returnsLabel?: string;
+
+  @Watch('returnsLabel')
+  protected returnsLabelChanged(): void {
+    this.player?.layoutChanged();
+  }
+
+  private resolveCallStack() {
+    const build: typeof definition.build = (stage, data, timing) => {
+      const label = this.returnsLabel;
+      definition.build(
+        stage,
+        typeof label === 'string' ? { ...data, returnsLabel: label } : data,
+        timing,
+      );
+    };
+    return { ...definition, build };
+  }`,
+      stageName: 'stageLabel = definition.descriptor.name',
+      playerDefinition: 'this.resolveCallStack()',
+    };
+  }
   if (id !== 'custom') {
     return {
       definitionImport: `import { definition } from '../../scenes/${id}.js';`,
