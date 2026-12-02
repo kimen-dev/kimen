@@ -6,12 +6,17 @@ import {
   releaseKeyboardPress,
   startKeyboardPress,
 } from '../../utils/keyboard-press';
-import { offendingScheme } from '../../utils/url-scheme';
 import {
   type LightboxViewer,
   lightboxItemIndex,
   lightboxItemsChange,
 } from '../ki-lightbox/ki-lightbox.items';
+
+import {
+  imagePresentation,
+  isCurrentImageAttempt,
+  refusedImageSource,
+} from './ki-image.presentation';
 
 export type KiImageRatio = 'auto' | '1:1' | '4:3' | '3:2' | '16:9';
 export type KiImageFit = 'cover' | 'contain';
@@ -170,13 +175,13 @@ export class KiImage {
   }
 
   private checkScheme(): void {
-    if (this.src && offendingScheme(this.src) !== null) {
+    if (refusedImageSource(this.src)) {
       this.reportFailure(this.attempt);
     }
   }
 
   private reportFailure(attempt: number): void {
-    if (attempt === this.attempt && !this.failed) {
+    if (isCurrentImageAttempt(attempt === this.attempt, this.failed)) {
       this.failed = true;
       this.kiError.emit();
     }
@@ -205,10 +210,14 @@ export class KiImage {
   };
 
   render() {
-    const alt = this.alt?.trim() ?? '';
     const src = this.src;
-    const showImage = src && src.trim() !== '' && !this.failed && (this.decorative || alt);
-    const fallbackName = alt ? `${this.fallbackLabel}: ${alt}` : this.fallbackLabel;
+    const { alt, fallbackName, showImage } = imagePresentation(
+      src,
+      this.alt,
+      this.decorative,
+      this.failed,
+      this.fallbackLabel,
+    );
     const fallbackSemantics = this.decorative ? {} : { role: 'img', 'aria-label': fallbackName };
     const attempt = this.attempt;
 
