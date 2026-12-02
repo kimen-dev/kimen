@@ -28,6 +28,9 @@
       "#kimen-shared/ki-relative-time-timing": [
         "../../../elements/src/components/ki-relative-time/ki-relative-time.timing.ts"
       ],
+      "#kimen-shared/sparkline-data": [
+        "../../../elements/src/components/ki-sparkline/sparkline-data.ts"
+      ],
       "#kimen-shared/url-scheme": [
         "../../../elements/src/utils/url-scheme.ts"
       ],
@@ -61,6 +64,9 @@
       "@kimen/react-native/theme/onmars/ki-relative-time": [
         "./tokens/onmars/ki-relative-time.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-sparkline": [
+        "./tokens/onmars/ki-sparkline.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-spinner": [
         "./tokens/onmars/ki-spinner.ts"
       ],
@@ -93,6 +99,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-relative-time": [
         "./tokens/material3/ki-relative-time.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-sparkline": [
+        "./tokens/material3/ki-sparkline.ts"
       ],
       "@kimen/react-native/theme/material3/ki-spinner": [
         "./tokens/material3/ki-spinner.ts"

@@ -1025,6 +1025,32 @@
       }
     ]
   },
+  "ki-sparkline": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:image"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-sparkline-area-opacity",
+          "css:--ki-sparkline-line-width",
+          "css:--ki-sparkline-neutral-ink",
+          "css:--ki-sparkline-primary-ink",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-sparkline",
+        "spec": "181-ki-sparkline"
+      }
+    ]
+  },
   "ki-spinner": {
     "status": "landed",
     "exclusions": [

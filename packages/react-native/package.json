@@ -51,6 +51,10 @@
       "types": "./dist/types/react-native/src/ki-relative-time.d.ts",
       "import": "./dist/ki-relative-time.js"
     },
+    "./ki-sparkline": {
+      "types": "./dist/types/react-native/src/ki-sparkline.d.ts",
+      "import": "./dist/ki-sparkline.js"
+    },
     "./ki-spinner": {
       "types": "./dist/types/react-native/src/ki-spinner.d.ts",
       "import": "./dist/ki-spinner.js"
@@ -103,6 +107,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-relative-time.d.ts",
       "import": "./dist/theme/onmars/ki-relative-time.js"
     },
+    "./theme/onmars/ki-sparkline": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-sparkline.d.ts",
+      "import": "./dist/theme/onmars/ki-sparkline.js"
+    },
     "./theme/onmars/ki-spinner": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-spinner.d.ts",
       "import": "./dist/theme/onmars/ki-spinner.js"
@@ -146,6 +154,10 @@
     "./theme/material3/ki-relative-time": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-relative-time.d.ts",
       "import": "./dist/theme/material3/ki-relative-time.js"
+    },
+    "./theme/material3/ki-sparkline": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-sparkline.d.ts",
+      "import": "./dist/theme/material3/ki-sparkline.js"
     },
     "./theme/material3/ki-spinner": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-spinner.d.ts",
