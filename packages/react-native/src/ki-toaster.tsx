@@ -16,7 +16,7 @@ export function KiToaster(props: KiToasterProps) {
   const { children, label, max, placement } = resolveKiToasterProps(props);
   const { direction, tokens } = useComponentTheme('ki-toaster');
   const { width } = useWindowDimensions();
-  const [dismissed, setDismissed] = useState(new Map<string | number, boolean>());
+  const [dismissed, setDismissed] = useState(new Map<string | number, boolean | undefined>());
   const [focused, setFocused] = useState<string | number | null>(null);
   const [engaged, setEngaged] = useState<string | number | null>(null);
   const [previous, setPrevious] = useState(children);
@@ -31,7 +31,7 @@ export function KiToaster(props: KiToasterProps) {
     const next = new Map(
       items.flatMap(({ node, key }) => {
         const before = dismissed.get(key);
-        return before === undefined || Boolean(node.props.dismissed) !== before
+        return !dismissed.has(key) || node.props.dismissed !== before
           ? []
           : [[key, before] as const];
       }),
@@ -89,7 +89,7 @@ export function KiToaster(props: KiToasterProps) {
               {cloneElement(node, {
                 queued: queued[index] ?? false,
                 onKiDismiss: (detail) => {
-                  setDismissed((value) => new Map(value).set(key, Boolean(node.props.dismissed)));
+                  setDismissed((value) => new Map(value).set(key, node.props.dismissed));
                   node.props.onKiDismiss?.(detail);
                 },
               })}

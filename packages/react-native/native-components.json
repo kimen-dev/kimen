@@ -1401,7 +1401,21 @@
         "reason": "Describe native views, slots and platform interaction."
       }
     },
-    "glyphs": ["x"]
+    "glyphs": ["x"],
+    "memberGuidance": {
+      "prop:duration": {
+        "text": "Requested visible time in milliseconds. Use zero to wait for dismissal. Android may extend it using the system recommendation. iOS waits for its screen-reader announcement with a bounded fallback before starting the timer.",
+        "reason": "Native accessibility APIs determine when the visible countdown can run."
+      },
+      "prop:dismissed": {
+        "text": "Hide the toast by setting true. To show a dismissed instance again, change the prop to false. An omitted value can change directly to explicit false.",
+        "reason": "React preserves the distinction between an omitted value and an explicit reset."
+      },
+      "event:ki-dismiss": {
+        "text": "Reports the reason after the toast leaves. Changing the dismissed prop emits no callback.",
+        "reason": "The completion follows committed dismissal."
+      }
+    }
   },
   "ki-toaster": {
     "status": "landed",

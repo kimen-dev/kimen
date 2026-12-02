@@ -227,8 +227,8 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | --- | --- | --- |
 | S1 | Applies | The tone lives in the icon alone. |
 | S2 | Applies | The toast is a flat raised surface with a hairline edge. |
-| S3 | Applies | A toast leaves when its time runs out. |
-| S4 | Applies | A toast without a duration leaves after five seconds. |
+| S3 | Adapted | Use the supplied time. Android may extend it using the system recommendation. iOS waits for VoiceOver completion or a bounded fallback. |
+| S4 | Adapted | The existing default supplies the countdown. Native accessibility may hold or extend it. |
 | S5 | Applies | A toast that needs the person never leaves on its own. |
 | S6 | Adapted | Pause remaining time for native interaction or when the app leaves the foreground. |
 | S7 | Adapted | Pause remaining time for native interaction or when the app leaves the foreground. |
@@ -236,7 +236,7 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | S9 | Applies | The dismiss button removes the toast and says so. |
 | S10 | Applies | Activating the action runs it and the toast leaves. |
 | S11 | Applies | A toast that is not dismissible has no dismiss button. |
-| S12 | Applies | Clearing the dismissed state shows the toast again with its full time. |
+| S12 | Adapted | An explicit false reset reopens the same instance and starts a second full countdown. |
 | S13 | Applies | Unknown tone values fall back to the neutral appearance. |
 | S14 | Not applicable | The toaster owns this stack behavior. See its matrix. |
 | S15 | Not applicable | The toaster owns this stack behavior. See its matrix. |

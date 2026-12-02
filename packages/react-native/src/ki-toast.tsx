@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 import { Animated, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { feedbackText, useFeedbackAnnouncement } from './feedback-announcement.js';
+import { feedbackText } from './feedback-announcement.js';
 import { FeedbackGlyph } from './feedback-glyph.js';
 import type { KiToastDismissDetail, KiToastProps } from './generated/ki-toast.js';
 import { resolveKiToastProps } from './generated/ki-toast.js';
@@ -18,6 +18,7 @@ import type { OverlayPressProps } from './overlay-activation.js';
 import { OverlayContent } from './overlay-content.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { useComponentTheme } from './theme-context.js';
+import { useToastAccessibility } from './toast-accessibility.js';
 import { useAppForeground, useToastCountdown } from './toast-countdown.js';
 import { ToastStack } from './toast-stack.js';
 
@@ -53,11 +54,11 @@ export function KiToast(props: KiToastProps) {
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-toast');
   const stack = use(ToastStack);
   const [dismissed, setDismissed] = useState(requested);
-  const [previous, setPrevious] = useState(requested);
+  const [previous, setPrevious] = useState(props.dismissed);
   const [focused, setFocused] = useState(false);
   const [hovering, setHovering] = useState(false);
-  if (previous !== requested) {
-    setPrevious(requested);
+  if (previous !== props.dismissed) {
+    setPrevious(props.dismissed);
     setDismissed(requested);
   }
   const active = !dismissed && !queued;
@@ -76,13 +77,13 @@ export function KiToast(props: KiToastProps) {
   const message = [heading?.trim(), feedbackText(children)].filter(Boolean).join(' ');
 
   useLayoutEffect(() => {
-    if (active || leaving.current === null) return;
+    if ((present && !queued) || leaving.current === null) return;
     const reason = leaving.current;
     leaving.current = null;
     onKiDismiss?.({ reason });
-  }, [active, onKiDismiss]);
+  }, [present, queued, onKiDismiss]);
 
-  useFeedbackAnnouncement(message, role === 'alert', active);
+  const { timeout, pending } = useToastAccessibility(active, message, role === 'alert', timing);
 
   function leave(reason: KiToastDismissDetail['reason']) {
     if (!active || leaving.current) return;
@@ -95,9 +96,9 @@ export function KiToast(props: KiToastProps) {
   }
 
   useToastCountdown(
-    timing,
+    timeout,
     active,
-    !foreground || focused || hovering || (stack?.held ?? false),
+    pending || !foreground || focused || hovering || (stack?.held ?? false),
     tone,
     () => {
       leave('timeout');

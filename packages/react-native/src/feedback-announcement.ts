@@ -17,13 +17,16 @@ export function feedbackText(children: ReactNode): string {
     .trim();
 }
 
+export function announceFeedback(message: string, urgent: boolean): void {
+  if (Platform.OS === 'ios' && !urgent) {
+    AccessibilityInfo.announceForAccessibilityWithOptions(message, { queue: true });
+  } else {
+    AccessibilityInfo.announceForAccessibility(message);
+  }
+}
+
 export function useFeedbackAnnouncement(message: string, urgent: boolean, active: boolean): void {
   useEffect(() => {
-    if (!active || !message) return;
-    if (Platform.OS === 'ios' && !urgent) {
-      AccessibilityInfo.announceForAccessibilityWithOptions(message, { queue: true });
-    } else {
-      AccessibilityInfo.announceForAccessibility(message);
-    }
+    if (active && message) announceFeedback(message, urgent);
   }, [active, message, urgent]);
 }

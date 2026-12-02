@@ -24,15 +24,7 @@ export interface KiToastProps {
    */
   dismissLabel?: string;
   /**
-   * Reflected state: true once the toast has left. The timer, the dismiss
-   * button, Escape and the action set it; the page may set or clear it.
-   * While true the host stays in the document but renders nothing and leaves
-   * the accessibility tree. Clearing it shows the toast again with its full
-   * time.
-   *
-   * When to use: show a toast again, or close it from the page.
-   * When NOT to use: do not read programmatic changes as dismissals;
-   * `ki-dismiss` reports only the timer and the person.
+   * Hide the toast by setting true. To show a dismissed instance again, change the prop to false. An omitted value can change directly to explicit false.
    *
    * @defaultValue false
    */
@@ -49,16 +41,7 @@ export interface KiToastProps {
    */
   dismissible?: boolean;
   /**
-   * How long the toast stays, in milliseconds, before it leaves on its own;
-   * `0` keeps it until it is dismissed. Ignored (treated as `0`) when the toast
-   * holds an action or its tone is `danger`. Unset, or not a finite number of
-   * zero or more, it is 5000. The time stops while the pointer rests on the
-   * toaster, while focus is inside it, or while the page is hidden, and
-   * continues with what was left. Changing it restarts the time.
-   *
-   * When to use: give a longer message more time.
-   * When NOT to use: do not shorten it below what a person needs to read the
-   * message.
+   * Requested visible time in milliseconds. Use zero to wait for dismissal. Android may extend it using the system recommendation. iOS waits for its screen-reader announcement with a bounded fallback before starting the timer.
    */
   duration?: number | undefined;
   /**
@@ -93,13 +76,7 @@ export interface KiToastProps {
    */
   tone?: "danger" | "info" | "neutral" | "success" | "warning" | string & {};
   /**
-   * Fired once when the toast leaves because its time ran out
-   * (`reason: "timeout"`), the person used the dismiss button (`"button"`),
-   * pressed Escape inside it (`"escape"`) or activated its action
-   * (`"action"`), after it is hidden and focus has been handed on. Not
-   * cancelable. When to use: remove the element, or record that the message
-   * was seen. When NOT to use: do not expect it for programmatic `dismissed`
-   * changes.
+   * Reports the reason after the toast leaves. Changing the dismissed prop emits no callback.
    */
   onKiDismiss?: (detail: KiToastDismissDetail) => void;
   /**
