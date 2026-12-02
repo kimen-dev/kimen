@@ -1,6 +1,12 @@
 {
   "compilerOptions": {
     "paths": {
+      "#kimen-shared/format-date": [
+        "../../../elements/src/utils/format-date.ts"
+      ],
+      "#kimen-shared/format-locale": [
+        "../../../elements/src/utils/format-locale.language.ts"
+      ],
       "#kimen-shared/icon-registry": [
         "../../../elements/src/utils/icon-registry.d.mts"
       ],
@@ -12,6 +18,9 @@
       ],
       "@kimen/react-native/theme/onmars/ki-button": [
         "./tokens/onmars/ki-button.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-format-date": [
+        "./tokens/onmars/ki-format-date.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-icon": [
         "./tokens/onmars/ki-icon.ts"
@@ -27,6 +36,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-button": [
         "./tokens/material3/ki-button.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-format-date": [
+        "./tokens/material3/ki-format-date.ts"
       ],
       "@kimen/react-native/theme/material3/ki-icon": [
         "./tokens/material3/ki-icon.ts"

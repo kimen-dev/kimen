@@ -1,4 +1,6 @@
 {
+  "format-date": "packages/elements/src/utils/format-date.ts",
+  "format-locale": "packages/elements/src/utils/format-locale.language.ts",
   "icon-registry": "packages/elements/src/utils/icon-registry.mjs",
   "url-scheme": "packages/elements/src/utils/url-scheme.ts"
 }

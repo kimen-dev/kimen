@@ -401,6 +401,28 @@
       }
     }
   },
+  "ki-format-date": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["css:--ki-format-date-font-family"],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-format-date",
+        "spec": "093-ki-format"
+      }
+    ],
+    "memberGuidance": {
+      "prop:locale": {
+        "text": "Language tag for the formatted date. Omit to use the device locale.",
+        "reason": "Native has no HTML language inheritance."
+      }
+    }
+  },
   "ki-icon": {
     "status": "landed",
     "exclusions": [

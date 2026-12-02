@@ -1,0 +1,231 @@
+# Native data and time views
+
+## Derived from
+
+The component contracts reuse the existing web features listed in the applicability matrices.
+Formatting follows native text inheritance. Meter tracks derive from `ki-progress`.
+Sparkline strokes and endpoints use chart series and data graphic tokens.
+Timeline markers derive from `ki-icon`, with disclosure actions derived from `ki-button`.
+Pagination and calendar actions derive from `ki-button` and use their component tokens.
+The calendar frame derives from `ki-card` and the selected cell uses the selection surface.
+
+## Scenario Family Coverage
+
+| Family | Scenario IDs | Justification |
+| --- | --- | --- |
+| Core behavior | S1, S3 | |
+| Keyboard path | S3 | Platform traversal is verified on device. |
+| Assistive-tech outcome | S2 | |
+| Form participation | | Data displays and navigation actions have no submitted values. |
+| Theming | | The applicability matrices trace the reused web token scenarios. |
+
+## Gherkin
+
+```gherkin
+Feature: Native data and time views
+  Native data views preserve readable values and actionable events in the app.
+
+  # S1
+  Scenario: Synchronized relative time catches up when the app returns
+    Given a synchronized relative time at 59 seconds with a 60-second threshold
+    And the app has entered the background
+    When the app returns after crossing the threshold
+    Then the timestamp displays its absolute date
+
+  # S2
+  Scenario: An accessibility action activates a calendar event exactly once
+    Given a calendar showing an event named Release review
+    When the person activates Release review with assistive technology
+    Then the app receives one activation with the event ID
+
+  # S3
+  Scenario: Platform traversal does not select a calendar day
+    Given November 18 is the selected calendar day
+    When the person moves platform focus to November 19
+    Then November 18 remains selected
+    And November 19 is separately available for activation
+```
+
+## Native applicability
+
+### ki-format-date
+
+[Web contract](../093-ki-format/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Adapted | The locale comes from the explicit prop or the device locale. |
+| S2 | Applies | An explicit locale and time zone format the timestamp. |
+| S3 | Not applicable | This scenario covers another view in the web feature. |
+| S4 | Not applicable | This scenario covers another view in the web feature. |
+| S5 | Not applicable | This scenario covers another view in the web feature. |
+| S6 | Not applicable | This scenario covers another view in the web feature. |
+| S7 | Applies | An impossible day renders no text. |
+| S8 | Adapted | Native text stays out of hardware traversal. |
+| S9 | Adapted | The original value remains in the date prop. Native text has no machine-readable time element. |
+| S10 | Not applicable | This scenario covers another view in the web feature. |
+| S11 | Adapted | Nested native text inherits host typography and uses the theme direction. |
+
+### ki-format-number
+
+[Web contract](../093-ki-format/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Not applicable | This scenario covers another view in the web feature. |
+| S2 | Not applicable | This scenario covers another view in the web feature. |
+| S3 | Adapted | Uses the device locale for decimal, currency, percent, unit and compact output. |
+| S4 | Not applicable | This scenario covers another view in the web feature. |
+| S5 | Not applicable | This scenario covers another view in the web feature. |
+| S6 | Not applicable | This scenario covers another view in the web feature. |
+| S7 | Applies | A non-finite value renders no text. |
+| S8 | Adapted | Native text stays out of hardware traversal. |
+| S9 | Not applicable | This scenario covers another view in the web feature. |
+| S10 | Not applicable | This scenario covers another view in the web feature. |
+| S11 | Adapted | Nested native text inherits host typography and uses tabular figures. |
+
+### ki-relative-time
+
+[Web contract](../093-ki-format/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Not applicable | This scenario covers another view in the web feature. |
+| S2 | Not applicable | This scenario covers another view in the web feature. |
+| S3 | Not applicable | This scenario covers another view in the web feature. |
+| S4 | Applies | Automatic and numeric wording come from Intl. |
+| S5 | Applies | Foreground sync switches to absolute wording at the same threshold. |
+| S6 | Applies | With sync off, the displayed wording does not tick. |
+| S7 | Applies | An impossible timestamp renders no text. |
+| S8 | Adapted | Native text stays out of hardware traversal. |
+| S9 | Not applicable | This scenario covers another view in the web feature. |
+| S10 | Adapted | The spoken name exposes the absolute date with no live announcement. |
+| S11 | Adapted | Nested native text inherits host typography and uses the theme direction. |
+
+### ki-meter
+
+[Web contract](../244-ki-meter/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | A bar and value show the measured level. |
+| S2 | Applies | A bullet track shows three bands and a target. |
+| S3 | Applies | A gauge shows the level, target and reading. |
+| S4 | Adapted | Native exposes the named reading and status through its platform value semantics. |
+| S5 | Applies | The native track uses the same component token. |
+| S6 | Adapted | The reading is available to screen readers without a hardware navigation stop. |
+| S7 | Not applicable | The guarded catalog renderer is a later lot. |
+
+### ki-sparkline
+
+[Web contract](../181-ki-sparkline/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | The line and endpoint render as native SVG. |
+| S2 | Applies | A new series recomputes the path. |
+| S3 | Adapted | The labeled image exposes its summary in screen-reader order without a hardware navigation stop. |
+| S4 | Applies | Fewer than two finite values render no graphic. |
+| S5 | Applies | An omitted width follows the measured chart slot. |
+| S6 | Applies | The neutral ink follows the scheme. |
+
+### ki-timeline
+
+[Web contract](../114-ki-timeline/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | Dates sort newest first with stable ties and undated items last. |
+| S2 | Applies | The mounted feed reorders on host update. |
+| S3 | Not applicable | The event row owns timestamp presentation. |
+| S4 | Not applicable | This scenario covers another view in the web feature. |
+| S5 | Not applicable | This scenario covers another view in the web feature. |
+| S6 | Adapted | The named list keeps row text independently readable in native screen-reader order. |
+| S7 | Adapted | New rows are batched into one native accessibility announcement. |
+| S8 | Not applicable | This scenario covers another view in the web feature. |
+| S9 | Not applicable | This scenario covers another view in the web feature. |
+| S10 | Not applicable | This scenario covers another view in the web feature. |
+| S11 | Not applicable | This scenario covers another view in the web feature. |
+| S12 | Not applicable | This scenario covers another view in the web feature. |
+| S13 | Not applicable | This scenario covers another view in the web feature. |
+| S14 | Not applicable | This scenario covers another view in the web feature. |
+
+### ki-timeline-item
+
+[Web contract](../114-ki-timeline/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Not applicable | This scenario covers another view in the web feature. |
+| S2 | Not applicable | This scenario covers another view in the web feature. |
+| S3 | Adapted | Relative and absolute text are preserved. Native text has no machine-readable time element. |
+| S4 | Applies | The start slot replaces the decorative icon. |
+| S5 | Adapted | The platform activates the focused details action, with hardware traversal verified on device. |
+| S6 | Applies | The failure stays readable and the marker is decorative. |
+| S7 | Not applicable | This scenario covers another view in the web feature. |
+| S8 | Applies | Theme tokens style marker, connector and timestamp. |
+| S9 | Adapted | Native uses increased contrast and a physical border for the marker and connector. |
+| S10 | Applies | Details appear immediately. |
+| S11 | Applies | Markers are at logical start. |
+| S12 | Applies | The details action itself meets the 44 dp target. |
+| S13 | Applies | Toned events use a visible token-backed dot. |
+| S14 | Not applicable | Native disclosure has no browser mouse double-click or selection behavior. |
+
+### ki-pagination
+
+[Web contract](../100-ki-pagination/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | The ordered window comes from the shared model. |
+| S2 | Applies | The app receives a request and controls the current page. |
+| S3 | Applies | The measured view switches to the compact controls below the breakpoint. |
+| S4 | Applies | Boundary controls stay visible and disabled. |
+| S5 | Adapted | Allowed relative destinations go to the app router and absolute HTTP(S) links go to Linking. |
+| S6 | Adapted | The app owns result focus. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe follow platform order. |
+| S7 | Adapted | The platform exposes the navigation label and its current page. Gaps are decorative. |
+| S8 | Adapted | The updated count is announced and the completed action becomes unavailable. Focus retention follows the platform. |
+| S9 | Applies | The current-page action takes its background from the pagination token. |
+| S10 | Applies | Every page action target is at least 44 dp. |
+| S11 | Not applicable | Native guarded rendering is a later lot. S2 proves the public callback. |
+| S12 | Not applicable | Native guarded rendering is a later lot. Direct destinations use the shared URL policy. |
+| S13 | Applies | Directional glyphs mirror without reversing page semantics. |
+| S14 | Adapted | Arrows and page actions share resting and pressed treatment. |
+| S15 | Applies | The directional control centers the medium chevron in either layout. |
+| S16 | Applies | Authored React slots own navigation and replace generated controls. |
+| S17 | Adapted | Authored actions follow platform traversal in reading order. |
+| S18 | Applies | Authored controls own their names and selection state. |
+| S19 | Adapted | Author slots use native Kimen controls to receive theme treatment. |
+| S20 | Not applicable | Native rendering requires JavaScript. |
+
+### ki-calendar
+
+[Web contract](../234-ki-calendar/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | Period navigation reports the new exclusive interval after rendering. |
+| S2 | Adapted | Locale sets the first weekday. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual cells. Activation selects the date. |
+| S3 | Applies | The event button name includes localized timing. |
+| S4 | Adapted | Overflow opens inline and its events remain actionable. |
+| S5 | Applies | Today uses the token and is identified as the current date. |
+| S6 | Applies | Selecting Day narrows the visible interval. A newly supplied host view takes precedence over local navigation. |
+| S7 | Applies | The shared date model honors exclusive ends across a midnight offset change. |
+| S8 | Applies | Continuations include their timing and calendar name. |
+| S9 | Adapted | Event actions and inline overflow are traversed in reading order. An explicit disclosure action closes the overflow. |
+
+### ki-calendar-event
+
+[Web contract](../234-ki-calendar/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Not applicable | The calendar owns interval navigation. |
+| S2 | Not applicable | The calendar owns day traversal. |
+| S3 | Applies | Declared events produce named actions through the calendar. |
+| S4 | Adapted | Declared events are also available through inline overflow. |
+| S5 | Not applicable | The calendar owns today styling. |
+| S6 | Not applicable | The calendar owns the view selector. |
+| S7 | Applies | Declared events use the shared exclusive-end calculation. |
+| S8 | Applies | Declared events expose local continuation timing and calendar names. |
+| S9 | Adapted | Declared events follow platform traversal in the calendar's inline overflow. |
