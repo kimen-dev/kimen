@@ -87,7 +87,7 @@ Feature: Native navigation and structure primitives
 | Web S-ID | Applicability | Native evidence or reason |
 | --- | --- | --- |
 | S1 | Applies | Spacing and the explicit size apply to pilot buttons. |
-| S2 | Adapted | Join the pilot buttons edge-to-edge and inherit the first variant and size. Pilot buttons retain their own corners. |
+| S2 | Adapted | Inherit the first variant and size. Join the painted edges with square inner corners and retain individual touch targets and rounded outer corners. |
 | S3 | Applies | Spacing and the explicit size apply to pilot buttons. |
 | S4 | Not applicable | Menu triggers belong to the overlay lot. Apps may author independent inline actions. |
 | S5 | Adapted | Enabled actions stay individually operable in reading order in both modes. Tab, D-pad and Full Keyboard Access own traversal. |

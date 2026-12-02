@@ -10,7 +10,7 @@ import { KiButton } from './ki-button.js';
 import type { KiButtonProps } from './ki-button.js';
 import { KiIconButton } from './ki-icon-button.js';
 import type { KiIconButtonProps } from './ki-icon-button.js';
-import { NavigationName } from './navigation-accessibility.js';
+import { NavigationName, disabledAndroidFocus } from './navigation-accessibility.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiButtonGroupProps } from './generated/ki-button-group.js';
@@ -28,6 +28,7 @@ export function KiButtonGroup(props: KiButtonGroupProps): ReactElement {
       : [child],
   );
   const first = items.find(isGroupButton);
+  const square = tokens['ki-layout-spacing-zero'];
   const gap = attached
     ? tokens['ki-button-group-attached-gap']
     : toolbar
@@ -40,7 +41,7 @@ export function KiButtonGroup(props: KiButtonGroupProps): ReactElement {
         gap,
         flexDirection: 'row',
         flexWrap: attached ? 'nowrap' : 'wrap',
-        alignItems: 'center',
+        alignItems: attached ? 'stretch' : 'center',
         ...(toolbar && {
           backgroundColor: tokens['ki-button-group-bg'],
           borderColor: tokens['ki-button-group-border-color'],
@@ -60,17 +61,28 @@ export function KiButtonGroup(props: KiButtonGroupProps): ReactElement {
             firstVariant: first?.props.variant,
             size,
           });
+          const start = attached && isGroupButton(items[index - 1]);
+          const end = attached && isGroupButton(items[index + 1]);
           return (
             <View
               style={{
-                flexShrink: 1,
-                marginStart:
-                  attached && isGroupButton(items[index - 1])
-                    ? -tokens['ki-button-group-seam-overlap']
-                    : undefined,
+                flexShrink: attached ? 0 : 1,
+                marginStart: start && gap !== 0 ? -gap : undefined,
               }}
             >
-              <GroupedControl.Provider value={true}>
+              <GroupedControl.Provider
+                value={{
+                  focus: disabledAndroidFocus(child.props.disabled === true),
+                  joined: start || end,
+                  startBorder: start ? square : undefined,
+                  corners: {
+                    borderTopStartRadius: start ? square : undefined,
+                    borderBottomStartRadius: start ? square : undefined,
+                    borderTopEndRadius: end ? square : undefined,
+                    borderBottomEndRadius: end ? square : undefined,
+                  },
+                }}
+              >
                 {cloneElement(child, {
                   ...(overrides.size === undefined ? {} : { size: overrides.size }),
                   ...(overrides.variant === undefined ? {} : { variant: overrides.variant }),
