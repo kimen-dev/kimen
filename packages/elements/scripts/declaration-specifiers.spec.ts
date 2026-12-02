@@ -25,11 +25,14 @@ async function declarationFiles(directory: string): Promise<string[]> {
   return nested.flat().sort();
 }
 
+// Checking the published declarations takes longer as the component count grows.
+const buildScanOptions = { timeout: 20_000 };
+
 // What a TypeScript consumer on `moduleResolution: nodenext` reads is the
 // built output, so this asserts the build rather than a source file. A
 // relative import that does not name its file fails to resolve there, and the
 // types it carried reach the consumer as `any` with no diagnostic at all.
-describe('declarations shipped by @kimen/elements', () => {
+describe('declarations shipped by @kimen/elements', buildScanOptions, () => {
   it.each(['dist/types', 'dist/components', 'loader'])(
     'every relative import in %s names the file it points at',
     async (directory) => {
