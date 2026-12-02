@@ -60,25 +60,35 @@ it.each([
     await view.rerender(fields(field('disabled'), [group]));
     const initiallyDisabled = snapshot();
     await view.rerender(fields(field('readonly'), [group]));
+    const readOnlyText = screen.getByLabelText('Destination');
     const readOnly = {
       ...snapshot(),
-      value: screen.getByLabelText('Destination').props.accessibilityValue,
-      disabled: state(screen.getByLabelText('Destination')).disabled,
+      value: readOnlyText.props.accessibilityValue,
+      selectable: readOnlyText.props.selectable,
+      disabled: state(readOnlyText).disabled,
     };
     await view.rerender(fields(field('disabled'), [group]));
     const disabledAgain = snapshot();
 
     expect([initiallyDisabled, readOnly, disabledAgain]).toEqual([
       { hasEditor: true, enabled: false },
-      { hasEditor: false, enabled: false, value: { text: 'Oslo' }, disabled: false },
+      {
+        hasEditor: false,
+        enabled: false,
+        value: { text: 'Oslo' },
+        selectable: true,
+        disabled: false,
+      },
       { hasEditor: true, enabled: false },
     ]);
   },
 );
 
-it('keeps the Android read-only password out of the editor and spoken value', async () => {
+it('keeps the Android read-only password masked and excludes it from selection', async () => {
   await renderFields(<KiInput label="Password" value="secret" type="password" readonly />, [input]);
   expect(hosts('AndroidTextInput')).toHaveLength(0);
   expect(screen.queryByText('secret')).toBeNull();
-  expect(screen.getByLabelText('Password')).toHaveProp('accessibilityValue', { text: '••••••' });
+  const password = screen.getByLabelText('Password');
+  expect(password).toHaveProp('accessibilityValue', { text: '••••••' });
+  expect(password).toHaveProp('selectable', false);
 });

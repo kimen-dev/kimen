@@ -256,6 +256,7 @@ export function TextField(options: TextFieldProps): ReactElement {
             accessible
             accessibilityRole="text"
             accessibilityValue={readOnlyValue ? { text: readOnlyValue } : undefined}
+            selectable={!disabled && !options.secureTextEntry && draft.length > 0}
             numberOfLines={multiline ? undefined : 1}
             style={readOnlyValue ? editorStyle : [editorStyle, { color: paint.placeholder }]}
           >

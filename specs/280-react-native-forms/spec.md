@@ -233,7 +233,7 @@ Feature: Native form controls participate in mobile accessibility
 | S21 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
 | S7 | Adapted | Native hardware focus reaches the editor and enables its focus treatment. |
 | S8 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S22 | Adapted | A read-only editor stays in the focus path on platforms that support it. |
+| S22 | Adapted | Android presents the selectable value as native text eligible for Tab and D-pad focus. Kimen draws no focus ring. iOS disables the underlying noneditable UITextField, which has no editing focus stop or Kimen ring. Verify system focus reachability and highlights on device. |
 | S9 | Applies | The field is exposed as a labeled text entry. |
 | S10 | Adapted | The editor name includes the localized required instruction. |
 | S11 | Applies | The disabled state is exposed to assistive technology. |
@@ -275,7 +275,7 @@ Feature: Native form controls participate in mobile accessibility
 | S9 | Applies | The textarea is exposed as a named multiline text field. |
 | S10 | Adapted | The editor name includes the localized required instruction. |
 | S11 | Applies | The disabled state is exposed to assistive technology. |
-| S22 | Adapted | Android presents a labeled text value. iOS presents a noneditable text field. |
+| S22 | Adapted | Android presents the labeled value as selectable native text eligible for Tab and D-pad focus. Kimen draws no focus ring. iOS presents a noneditable UITextView. Full Keyboard Access determines reachability and the system highlight. Selection focus draws no Kimen ring. |
 | S25 | Adapted | Supported autocomplete strings bind to native autofill hints. |
 | S12 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
 | S13 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
