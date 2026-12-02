@@ -236,6 +236,17 @@ it('S2 rejects local default drift and missing built named exports', () => {
   expect(() =>
     assertNativeDefaults({ implementation, name: 'KiButton', tag: 'ki-button' }),
   ).toThrow('unresolved props');
+  writeFileSync(
+    implementation,
+    `import { resolveKiButtonProps } from './generated/ki-button.js';
+    export function KiButton(props) {
+      const resolved = resolveKiButtonProps(props);
+      return resolved.variant && Object.hasOwn(props, 'selected');
+    }`,
+  );
+  expect(() =>
+    assertNativeDefaults({ implementation, name: 'KiButton', tag: 'ki-button' }),
+  ).not.toThrow();
   const file = join(root, 'entry.js');
   writeFileSync(file, 'const KiButton = () => null; export { KiButton as default };');
   expect(() => assertBuiltNativeExport({ file, name: 'KiButton' })).toThrow('named export');
