@@ -25,6 +25,8 @@
     "dist/contracts/scene-definition.d.ts",
     "dist/contracts/scene-definition.js",
     "dist/contracts/scene-definition.js.map",
+    "dist/contracts/step-end.js",
+    "dist/contracts/step-end.js.map",
     "dist/components",
     "!dist/components/index.js",
     "!dist/components/index.js.map",
@@ -78,6 +80,7 @@
           "{projectRoot}/loader",
           "{projectRoot}/generated",
           "{projectRoot}/src/components.d.ts",
+          "{projectRoot}/src/scene-loaders.ts",
           "{projectRoot}/tsconfig.tsbuildinfo"
         ],
         "inputs": [
@@ -86,6 +89,7 @@
           "!{projectRoot}/generated/**",
           "!{projectRoot}/loader/**",
           "!{projectRoot}/src/components.d.ts",
+          "!{projectRoot}/src/scene-loaders.ts",
           "{workspaceRoot}/tools/kimen-plugin/src/generators/component/files-animation-component/**",
           "{workspaceRoot}/packages/elements/scripts/agent-surfaces.mjs",
           "{workspaceRoot}/packages/elements/scripts/write-loader.mjs",

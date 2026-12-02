@@ -65,7 +65,11 @@ test('S1: packaging invokes publint once per publishable package and checks ever
   const sceneSubpaths = (
     await readdir(`${workspaceRoot}/packages/animation/src/components`, { withFileTypes: true })
   )
-    .filter((entry) => entry.isDirectory() && entry.name.startsWith('ki-scene-'))
+    .filter(
+      (entry) =>
+        entry.isDirectory() &&
+        (entry.name === 'ki-explainer' || entry.name.startsWith('ki-scene-')),
+    )
     .map(({ name }) => `./${name}`)
     .sort();
   const animationArgs = animationAttw[0].args;
@@ -150,7 +154,7 @@ test('S4: a component with no size allowance leaves every shipped limit unchange
     mcpApps: { raw: 553_584, gzip: 111_503, brotli: 83_478 },
     mcpAppsData: { raw: 201_948, gzip: 58_496, brotli: 50_487 },
     mcpAppsForm: { raw: 335_623, gzip: 78_276, brotli: 64_699 },
-    mcpServer: { raw: 1_918_530, gzip: 397_892, brotli: 361_491 },
+    mcpServer: { raw: 1_935_817, gzip: 402_473, brotli: 364_687 },
     genuiHost: { raw: 193_752, gzip: 48_723, brotli: 42_028 },
     tokenStylesheets: { onmars: 12_264, material3: 5_354, base: 228 },
     tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },
@@ -186,7 +190,7 @@ test('S4: each metric receives only its explicitly declared marginal byte allowa
     mcpApps: { raw: 555_784, gzip: 111_683, brotli: 83_643 },
     mcpAppsData: { raw: 202_298, gzip: 58_496, brotli: 50_487 },
     mcpAppsForm: { raw: 336_323, gzip: 78_276, brotli: 64_699 },
-    mcpServer: { raw: 1_919_830, gzip: 398_082, brotli: 361_666 },
+    mcpServer: { raw: 1_937_117, gzip: 402_663, brotli: 364_862 },
     genuiHost: { raw: 193_833, gzip: 48_723, brotli: 42_028 },
     tokenStylesheets: { onmars: 12_434, material3: 5_404, base: 286 },
     tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },

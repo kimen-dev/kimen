@@ -156,11 +156,7 @@ for (const { descriptor, define, input } of cases) {
           expect(
             ratio(getComputedStyle(caption).color, getComputedStyle(parent).backgroundColor, 1),
           ).toBeGreaterThanOrEqual(4.5);
-          const svg = stage(scene);
-          await expectAccessible(parent, {
-            verifySvgTextContrast: (text) =>
-              svg.contains(text) && stageTextContrast(text, svg) >= 4.5,
-          });
+          await expectAccessible(parent);
         });
       }
     }

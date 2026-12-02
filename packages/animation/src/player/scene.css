@@ -334,3 +334,35 @@
     --_scene-accent-soft: Canvas;
   }
 }
+
+.scene-layers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  isolation: isolate;
+}
+
+.scene-layers > .stage {
+  grid-area: 1 / 1;
+}
+
+.scene-layers > .stage[data-outgoing] {
+  pointer-events: none;
+}
+
+.piece-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--ki-layout-spacing-sm);
+  margin-block-end: var(--ki-layout-spacing-md);
+}
+
+.piece-header > * {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.storyboard-frame {
+  margin-inline: 0;
+  margin-block: var(--ki-layout-spacing-md);
+}

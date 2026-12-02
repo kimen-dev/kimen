@@ -251,11 +251,10 @@ export function runThingsTests(suite: TestSuite): void {
   it(`${keyboard} advances on Space and retains visible keyboard focus`, async () => {
     styles(tokens);
     const scene = await mountThings(tag, input, document.body, 'reduced');
-    const timeline = scene.shadowRoot?.querySelector('input');
-    const next = [...(scene.shadowRoot?.querySelectorAll('button') ?? [])].find(
-      (button) => button.textContent === 'Next step',
-    );
-    if (!timeline || !next) throw new Error('Missing playback controls');
+    const timeline = page
+      .getByRole('slider', { name: 'Timeline', exact: true })
+      .element() as HTMLInputElement;
+    const next = page.getByRole('button', { name: 'Next step', exact: true }).element();
     timeline.focus();
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
     expect(scene.shadowRoot?.activeElement).toBe(next);

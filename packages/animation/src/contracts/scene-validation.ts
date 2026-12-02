@@ -38,7 +38,7 @@ const issue = (code: string, path: string, message: string): SceneIssue => ({
 });
 const oversized = issue('size', '', 'spec is larger than 65536 UTF-8 bytes');
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
   const prototype: unknown = Object.getPrototypeOf(value);
   return prototype === null || prototype === Object.prototype;
@@ -411,12 +411,12 @@ function checkQuantityList(
     issues.push(issue(rule.code, percentage ? path : entry(end), rule.message));
 }
 
-/** Validate plain scene data without touching the DOM or invoking scene builders. */
-export function validateScene<Data>(
-  descriptor: SceneDescriptor,
+/** Parse and bound plain JSON before examining its fields. */
+export function readSceneInput(
   input: unknown,
-  locale = 'en',
-): SceneValidation<Data> {
+):
+  | { readonly ok: true; readonly value: Record<string, unknown> }
+  | { readonly ok: false; readonly issues: readonly SceneIssue[] } {
   let value = input;
   if (typeof input === 'string') {
     if (input.length > bytes || encoder.encode(input).length > bytes)
@@ -432,19 +432,39 @@ export function validateScene<Data>(
   if (unsafe) return { ok: false, issues: [unsafe] };
   if (encoder.encode(JSON.stringify(value)).length > bytes)
     return { ok: false, issues: [oversized] };
+  return { ok: true, value };
+}
+
+/** Validate plain scene data without touching the DOM or invoking scene builders. */
+export function validateScene<Data>(
+  descriptor: SceneDescriptor | undefined,
+  input: unknown,
+  locale = 'en',
+): SceneValidation<Data> {
+  const parsed = readSceneInput(input);
+  if (!parsed.ok) return parsed;
+  const { value } = parsed;
   const issues: SceneIssue[] = [];
-  if (value['type'] !== descriptor.id) {
+  if (!descriptor) {
+    issues.push(issue('scene-type', 'type', 'must name a supported scene type'));
+  } else if (value['type'] !== descriptor.id) {
     issues.push(
       issue('scene-type', 'type', `must be "${descriptor.id}" for ki-scene-${descriptor.id}`),
     );
   }
   for (const key of Object.keys(value).sort()) {
     if (key !== 'type' && key !== 'data' && key !== 'say')
-      issues.push(issue('unknown-field', key, `is not a field of ${descriptor.id}`));
+      issues.push(
+        issue(
+          'unknown-field',
+          key,
+          descriptor ? `is not a field of ${descriptor.id}` : 'is not a scene field',
+        ),
+      );
   }
   const data = value['data'];
   if (!isRecord(data)) issues.push(issue('type', 'data', 'must be an object'));
-  else {
+  else if (descriptor) {
     checkObject(descriptor.fields, data, 'data', descriptor.id, issues);
     for (const rule of descriptor.rules ?? []) {
       const source = fieldValue(data, rule.source);
@@ -532,8 +552,8 @@ export function validateScene<Data>(
   if (!Array.isArray(captions)) {
     issues.push(issue('type', 'say', 'must be a list of strings, one per step'));
   } else {
-    const expected = sceneSchedule(descriptor, data).steps.length;
-    if (captions.length !== expected)
+    const expected = descriptor && sceneSchedule(descriptor, data).steps.length;
+    if (expected !== undefined && captions.length !== expected)
       issues.push(
         issue(
           'caption-count',

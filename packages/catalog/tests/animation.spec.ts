@@ -1,4 +1,5 @@
 // @spec:264-kimen-animation-foundation
+// @spec:274-animation-explainer
 import { expect, it } from 'vitest';
 
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only authored scene examples.
@@ -88,3 +89,28 @@ it.each(Object.keys(examples) as (keyof typeof examples)[])(
     expect(result.issues.every(({ path }) => path.startsWith('root.props.spec.'))).toBe(true);
   },
 );
+
+it('S7 aggregates explainer validation issues at their guarded spec paths', () => {
+  const frame = { aspect: '16:9', fps: 30 };
+  const piece = { title: 'Release', frame, scenes: [valid, { ...valid, transition: 'fade' }] };
+  const spec = (content: unknown) => ({
+    version: 1,
+    root: { component: 'ki-explainer', props: { spec: JSON.stringify(content) } },
+  });
+  expect(validateUiSpec(spec(piece)).ok).toBe(false);
+  expect(validateUiSpec(spec(piece), { catalog: animationCatalog }).ok).toBe(true);
+  const unknown = { type: 'unknown', data: 7, say: [null], color: 'blue' };
+  const bad = { ...piece, scenes: [valid, invalid, unknown] };
+  expect(
+    validateUiSpec(spec(bad), { catalog: animationCatalog }).issues.map(({ path }) => path),
+  ).toEqual([
+    'root.props.spec.scenes[1].data.color',
+    'root.props.spec.scenes[1].data.items',
+    'root.props.spec.scenes[1].data.items[0].label',
+    'root.props.spec.scenes[1].say',
+    'root.props.spec.scenes[2].type',
+    'root.props.spec.scenes[2].color',
+    'root.props.spec.scenes[2].data',
+    'root.props.spec.scenes[2].say[0]',
+  ]);
+});

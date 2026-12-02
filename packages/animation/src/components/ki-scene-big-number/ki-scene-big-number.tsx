@@ -33,8 +33,8 @@ export class KiSceneBigNumber {
   @Prop() loop = true;
   /** Show the controls and enable pointer play on the stage. */
   @Prop() controls = true;
-  /** Use continuous frames, step ends or the user’s motion preference. */
-  @Prop() motion: 'auto' | 'full' | 'reduced' = 'auto';
+  /** Use continuous frames, step ends, the user’s motion preference or a static storyboard. */
+  @Prop() motion: 'auto' | 'full' | 'reduced' | 'storyboard' = 'auto';
   /** Accessible name of the stage. */
   @Prop() stageLabel = definition.descriptor.name;
   /** Name of the playback controls group. */

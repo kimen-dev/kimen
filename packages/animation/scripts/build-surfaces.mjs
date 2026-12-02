@@ -18,7 +18,7 @@ import {
   buildScenePackageSurface,
   completeCemMethodSignatures,
 } from '../../../scripts/lib/public-api-snapshot.mjs';
-import { sceneInventory } from './inventory.mjs';
+import { animationInventory } from './inventory.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const generated = join(root, 'generated');
@@ -26,9 +26,10 @@ const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 const docs = normalizeDocs(JSON.parse(await readFile(join(generated, 'docs.json'), 'utf8')), {
   packageRoot: root,
 });
-const components = await sceneInventory();
+const components = await animationInventory();
 const { assertSceneDescriptor, sceneParts } = await import('../dist/contracts/scene-definition.js');
 const { sceneSchema } = await import('../dist/contracts/scene-schema.js');
+const { explainerSchema } = await import('../dist/contracts/explainer-schema.js');
 const definitions = [];
 const sceneTokens = JSON.parse(
   await readFile(join(root, '../tokens/tokens/component/scene.tokens.json'), 'utf8'),
@@ -40,28 +41,36 @@ const cssProperties = Object.keys(sceneTokens)
     docs: sceneTokens[suffix].$description,
   }));
 for (const scene of components) {
-  const {
-    definition: { descriptor },
-  } = await import(pathToFileURL(join(root, 'dist/scenes', `${scene.id}.js`)));
-  assertSceneDescriptor(descriptor);
-  if (descriptor.id !== scene.id) throw new Error(`Descriptor ID diverges from ${scene.tag}`);
   const component = docs.components.find(({ tag }) => tag === scene.tag);
   if (!component) throw new Error(`Missing Stencil metadata for ${scene.tag}`);
-  component.parts = ['stage', 'caption', 'controls', 'timeline', ...sceneParts(descriptor)].map(
-    (name) => ({ name, docs: `Scene part ${name}.` }),
-  );
+  const parts = ['stage', 'caption', 'controls', 'timeline', 'frame'];
   component.styles = cssProperties;
-  component.docsTags.push(
-    { name: 'whenToUse', text: descriptor.use },
-    { name: 'whenNotToUse', text: descriptor.avoid },
-  );
-  definitions.push({
-    tag: scene.tag,
-    optIn: scene.metadata.catalog,
-    descriptor,
-    schema: sceneSchema(descriptor),
-  });
+  if (scene.tag === 'ki-explainer') {
+    parts.push('scene-position');
+  } else {
+    const {
+      definition: { descriptor },
+    } = await import(pathToFileURL(join(root, 'dist/scenes', `${scene.id}.js`)));
+    assertSceneDescriptor(descriptor);
+    if (descriptor.id !== scene.id) throw new Error(`Descriptor ID diverges from ${scene.tag}`);
+    parts.push(...sceneParts(descriptor));
+    component.docsTags.push(
+      { name: 'whenToUse', text: descriptor.use },
+      { name: 'whenNotToUse', text: descriptor.avoid },
+    );
+    definitions.push({
+      tag: scene.tag,
+      optIn: scene.metadata.catalog,
+      descriptor,
+      schema: sceneSchema(descriptor),
+    });
+  }
+  component.parts = [...new Set(parts)].map((name) => ({ name, docs: `Scene part ${name}.` }));
 }
+const explainer = {
+  optIn: components.find(({ tag }) => tag === 'ki-explainer')?.metadata.catalog === true,
+  schema: explainerSchema(definitions.filter(({ optIn }) => optIn).map(({ schema }) => schema)),
+};
 docs.components.sort((left, right) => left.tag.localeCompare(right.tag, 'en'));
 const manifest = completeCemMethodSignatures({
   manifest: buildManifest(docs, { packageExports: pkg.exports }),
@@ -79,7 +88,7 @@ await writeFile(
   `export interface AnimationLoaderOptions {
   exclude?: readonly string[];
 }
-/** Register scenes encountered in this document and in later insertions. */
+/** Register Animation elements encountered in this document and in later insertions. */
 export declare function defineCustomElements(window?: Window, options?: AnimationLoaderOptions): Promise<void>;
 /** Set the nonce applied to injected styles. */
 export declare function setNonce(nonce: string): void;
@@ -96,6 +105,7 @@ await Promise.all([
   writeFile(join(generated, 'docs.json'), serializeJson(docs)),
   writeFile(join(generated, 'custom-elements.json'), serializeJson(manifest)),
   writeFile(join(generated, 'scene-descriptors.json'), canonicalJson(definitions)),
+  writeFile(join(generated, 'explainer.json'), canonicalJson(explainer)),
   ...['cdn.js', 'index.cjs.js', 'index.es2017.js', 'package.json'].map((name) =>
     rm(join(loaderDir, name), { force: true }),
   ),

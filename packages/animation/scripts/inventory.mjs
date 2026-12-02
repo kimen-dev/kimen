@@ -25,31 +25,40 @@ export async function sceneInventory() {
   return Promise.all(
     ids.map(async (id) => {
       const tag = `ki-scene-${id}`;
-      const className = tag
-        .split('-')
-        .map((word) => word[0].toUpperCase() + word.slice(1))
-        .join('');
-      const directory = join(packageRoot, 'src/components', tag);
-      const metadata = JSON.parse(await readFile(join(directory, 'component.json'), 'utf8'));
-      if (!metadata.spec || typeof metadata.catalog !== 'boolean')
-        throw new Error(`Invalid metadata for ${tag}`);
-      return {
-        id,
-        tag,
-        className,
-        metadata,
-        directory,
-        distModule: `./dist/components/${tag}.js`,
-        publicSubpath: `./${tag}`,
-        types: `./dist/components/${tag}.d.ts`,
-      };
+      return componentEntry(tag, id);
     }),
   );
 }
 
+async function componentEntry(tag, id) {
+  const className = tag
+    .split('-')
+    .map((word) => word[0].toUpperCase() + word.slice(1))
+    .join('');
+  const directory = join(packageRoot, 'src/components', tag);
+  const metadata = JSON.parse(await readFile(join(directory, 'component.json'), 'utf8'));
+  if (!metadata.spec || typeof metadata.catalog !== 'boolean')
+    throw new Error(`Invalid metadata for ${tag}`);
+  return {
+    id,
+    tag,
+    className,
+    metadata,
+    directory,
+    distModule: `./dist/components/${tag}.js`,
+    publicSubpath: `./${tag}`,
+    types: `./dist/components/${tag}.d.ts`,
+  };
+}
+
+export async function animationInventory() {
+  return [await componentEntry('ki-explainer', 'explainer'), ...(await sceneInventory())];
+}
+
 export async function writeSceneFacades() {
   const template = await readFile(templateFile, 'utf8');
-  for (const { id, tag, className, directory } of await sceneInventory()) {
+  const scenes = await sceneInventory();
+  for (const { id, tag, className, directory } of scenes) {
     const replacements = { id, name: tag, className };
     const source = template.replace(
       /<%= (id|name|className) %>/gu,
@@ -62,4 +71,16 @@ export async function writeSceneFacades() {
     });
     if (source !== current) await writeFile(facade, source);
   }
+
+  const registry = [
+    '// Generated from the Animation scene inventory.',
+    'export const sceneLoaders = {',
+    ...scenes.map(({ id }) => {
+      const key = id.includes('-') ? `'${id}'` : id;
+      return `  ${key}: () => import('./scenes/${id}.js'),`;
+    }),
+    '} as const;',
+    '',
+  ].join('\n');
+  await writeFile(join(packageRoot, 'src/scene-loaders.ts'), registry);
 }

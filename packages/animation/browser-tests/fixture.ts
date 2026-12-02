@@ -1,3 +1,5 @@
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
+import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
 import type { KiSceneProcess } from '../dist/components/ki-scene-process.js';
 
 export const input = {
@@ -53,4 +55,24 @@ export function marker(scene: HTMLElement): number {
 
 export function caption(scene: HTMLElement): string | null | undefined {
   return scene.shadowRoot?.querySelector('[part="caption"]')?.textContent;
+}
+
+export async function playbackPaint(
+  spec: unknown,
+  times: readonly number[],
+): Promise<ReturnType<typeof scenePaintRecords>[]> {
+  const scene = await mount(spec);
+  scene.motion = 'full';
+  try {
+    const records: ReturnType<typeof scenePaintRecords>[] = [];
+    for (const time of times) {
+      await scene.seek(time);
+      const svg = scene.shadowRoot?.querySelector('svg');
+      if (!svg) throw new Error('Missing playback stage');
+      records.push(scenePaintRecords(svg));
+    }
+    return records;
+  } finally {
+    scene.remove();
+  }
 }

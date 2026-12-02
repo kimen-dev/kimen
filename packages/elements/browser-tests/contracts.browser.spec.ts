@@ -286,3 +286,33 @@ it.runIf(navigator.userAgent.includes('Chrome/'))(
     await expect(expectAccessible(wrapper)).rejects.toThrow(/color-contrast/u);
   },
 );
+
+it('measures scene glyph ink over transformed SVG fills and clip reveals', async () => {
+  const scope = document.createElement('ki-scene-contrast-fixture');
+  const root = scope.attachShadow({ mode: 'open' });
+  root.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" part="stage"
+      viewBox="0 0 160 60" width="160" height="60" style="background: white">
+    <defs><clipPath id="revealed"><rect width="20" height="60"/></clipPath></defs>
+    <g transform="translate(30 0)">
+      <rect width="90" height="60" fill="black" clip-path="url(#revealed)"/>
+      <text x="5" y="34" fill="white">I</text>
+      <text x="40" y="34" fill="black">II</text>
+    </g>
+  </svg>`;
+  document.body.append(scope);
+  try {
+    await document.fonts.ready;
+    const [white, black] = root.querySelectorAll('text');
+    if (!white || !black) throw new Error('Missing contrast fixture labels');
+    expect(svgTextMeasurement(white)).toMatchObject({ ratio: 21, required: 4.5 });
+    expect(svgTextMeasurement(black)).toMatchObject({ ratio: 21, required: 4.5 });
+    white.style.fill = 'black';
+    expect(svgTextMeasurement(white)).toMatchObject({ ratio: 1, required: 4.5 });
+    white.style.stroke = 'white';
+    white.style.strokeWidth = '4px';
+    white.style.paintOrder = 'stroke';
+    expect(svgTextMeasurement(white)).toMatchObject({ ratio: 21, required: 4.5 });
+  } finally {
+    scope.remove();
+  }
+});

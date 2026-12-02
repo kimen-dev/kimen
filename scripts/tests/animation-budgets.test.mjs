@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-import { animationDeliveryBudget } from '../../packages/animation/scripts/scene-budgets.mjs';
+import {
+  animationDeliveryBudget,
+  explainerTransfers,
+} from '../../packages/animation/scripts/scene-budgets.mjs';
 
 const base = { raw: 100, gzip: 50, brotli: 40 };
 const catalogScene = {
@@ -84,4 +87,29 @@ test('the built player delivers one shared shadow stylesheet', async () => {
     /\/player\/scene\.css(?:\?|$)/u.test(source),
   );
   assert.equal(playerSheets.length, 1, 'scenes must share the same style module');
+});
+
+test('explainer playback transfers the chosen scene and shared chunks once', () => {
+  const chunk = (...imports) => ({ imports });
+  const staticImport = (path) => ({ path, kind: 'import-statement' });
+  const lazyImport = (path) => ({ path, kind: 'dynamic-import' });
+  const outputs = {
+    'explainer.js': chunk(
+      staticImport('player.js'),
+      lazyImport('process.js'),
+      lazyImport('graph.js'),
+    ),
+    'player.js': chunk(staticImport('stage.js')),
+    'stage.js': chunk(),
+    'process.js': chunk(staticImport('stage.js'), staticImport('layout.js')),
+    'layout.js': chunk(),
+    'graph.js': chunk(staticImport('stage.js')),
+  };
+  assert.deepEqual(explainerTransfers(outputs, 'explainer.js'), {
+    registration: ['explainer.js', 'player.js', 'stage.js'],
+    playback: [
+      ['explainer.js', 'player.js', 'stage.js', 'process.js', 'layout.js'],
+      ['explainer.js', 'player.js', 'stage.js', 'graph.js'],
+    ],
+  });
 });

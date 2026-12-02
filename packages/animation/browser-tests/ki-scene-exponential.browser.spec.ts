@@ -1,5 +1,6 @@
 // @spec:268-scenes-compose-time
 import { expect, it } from 'vitest';
+import { page } from 'vitest/browser';
 
 import { defineCustomElement } from '../dist/components/ki-scene-exponential.js';
 import { definition } from '../src/scenes/exponential.js';
@@ -40,7 +41,10 @@ it('refits a paused clock after a part typography change without advancing it', 
   expect(box.left).toBeGreaterThan(bounds.left);
   expect(box.right).toBeLessThan(bounds.right);
   expect(day().textContent).toBe(display);
-  expect(scene.shadowRoot?.querySelector('input')?.valueAsNumber).toBe(8.4);
+  expect(
+    (page.getByRole('slider', { name: 'Timeline', exact: true }).element() as HTMLInputElement)
+      .valueAsNumber,
+  ).toBe(8.4);
   style.remove();
   await changed(() => day().getAttribute('textLength') === null);
 });

@@ -150,6 +150,12 @@
                 ],
                 "signature": "export type Step = readonly [\n    seconds: number,\n    say: string\n];"
               },
+              "StoryboardFrame": {
+                "kinds": [
+                  "type"
+                ],
+                "signature": "interface StoryboardFrame {\n    readonly time: number;\n    readonly say: string;\n}"
+              },
               "Target": {
                 "kinds": [
                   "type"
@@ -203,6 +209,12 @@
                   "type"
                 ],
                 "signature": "interface WordBounds {\n    readonly x: number;\n    readonly y: number;\n    readonly width: number;\n    readonly height: number;\n}"
+              },
+              "storyboardFrames": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "export declare function storyboardFrames<Data>(definition: SceneDefinition<Data>, data: Data, say: readonly string[]): readonly StoryboardFrame[];"
               }
             },
             "target": "./dist/index.js"
@@ -254,5 +266,5 @@
       }
     }
   },
-  "surfaceSha256": "05c1c5d54fb9ae91b933a3a565664ad732a54363d42fccb132ebc64cbab604d4"
+  "surfaceSha256": "fbe6e33135ac495198666615f15510a166708b09d4c2b3d9ca9946f4b9ed14d5"
 }

@@ -1,5 +1,6 @@
 // Generated from the component inventory by scripts/write-loader.mjs.
 const modules = {
+  "ki-explainer": () => import("./register/ki-explainer.js"),
   "ki-scene-agents": () => import("./register/ki-scene-agents.js"),
   "ki-scene-aggregate": () => import("./register/ki-scene-aggregate.js"),
   "ki-scene-anatomy": () => import("./register/ki-scene-anatomy.js"),

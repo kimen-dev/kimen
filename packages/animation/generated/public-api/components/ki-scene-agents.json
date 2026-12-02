@@ -60,10 +60,10 @@
       "motion": {
         "default": "'auto'",
         "deprecatedSince": null,
-        "description": "Use continuous frames, step ends or the user’s motion preference.",
+        "description": "Use continuous frames, step ends, the user’s motion preference or a static storyboard.",
         "replacement": null,
         "required": false,
-        "type": "\"auto\" | \"full\" | \"reduced\""
+        "type": "\"auto\" | \"full\" | \"reduced\" | \"storyboard\""
       },
       "next-label": {
         "default": "'Next step'",
@@ -602,6 +602,14 @@
         "required": false,
         "type": null
       },
+      "frame": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scene part frame.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "lg0": {
         "default": null,
         "deprecatedSince": null,
@@ -751,10 +759,10 @@
       "motion": {
         "default": "'auto'",
         "deprecatedSince": null,
-        "description": "Use continuous frames, step ends or the user’s motion preference.",
+        "description": "Use continuous frames, step ends, the user’s motion preference or a static storyboard.",
         "replacement": null,
         "required": false,
-        "type": "\"auto\" | \"full\" | \"reduced\""
+        "type": "\"auto\" | \"full\" | \"reduced\" | \"storyboard\""
       },
       "nextLabel": {
         "default": "'Next step'",

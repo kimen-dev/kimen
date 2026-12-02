@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { page } from 'vitest/browser';
 
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture asset.
 import sansUrl from '../../tokens/fonts/InstrumentSansVariable.woff2?url';
@@ -55,7 +56,10 @@ it('refits a paused figure when its inherited display font changes without the s
     expect(figure(scene).fontFamily).toBe(expected.fontFamily);
     expect(figure(scene).width).toBeCloseTo(expected.width);
     expect(caption(scene)).toBe(input.say[1]);
-    expect(scene.shadowRoot?.querySelector('input')?.valueAsNumber).toBe(time);
+    expect(
+      (page.getByRole('slider', { name: 'Timeline', exact: true }).element() as HTMLInputElement)
+        .valueAsNumber,
+    ).toBe(time);
   } finally {
     host.remove();
     document.fonts.delete(serif);

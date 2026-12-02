@@ -196,10 +196,8 @@ export function compareSuite(config: SceneTest): void {
   it(`${ids.keyboard} advances by Space and retains visible focus`, async () => {
     stylesheet(base);
     const scene = await mountCompare(sample);
-    const next = [...(scene.shadowRoot?.querySelectorAll('button') ?? [])].find(
-      (button) => button.textContent === 'Next step',
-    );
-    if (!next) throw new Error('Missing Next step button');
+    const next = page.getByRole('button', { name: 'Next step', exact: true }).element();
+
     next.focus();
     await userEvent.keyboard(' ');
     await changed(() => caption(scene) === sample.say[1]);

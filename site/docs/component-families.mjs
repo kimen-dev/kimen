@@ -209,9 +209,8 @@ export function groupByFamily(ids) {
   );
   const groups = new Map(componentFamilies.map(({ label }) => [label, []]));
   for (const id of [...ids].sort()) {
-    const label = id.startsWith('components/scene-')
-      ? 'Animation'
-      : (familyOf.get(id) ?? OTHER_FAMILY);
+    const animation = id === 'components/explainer' || id.startsWith('components/scene-');
+    const label = animation ? 'Animation' : (familyOf.get(id) ?? OTHER_FAMILY);
     if (!groups.has(label)) groups.set(label, []);
     groups.get(label).push(id);
   }

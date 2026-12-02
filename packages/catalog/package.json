@@ -74,6 +74,7 @@
           "{workspaceRoot}/scripts/lib/package-contents.mjs",
           "{workspaceRoot}/packages/animation/generated/custom-elements.json",
           "{workspaceRoot}/packages/animation/generated/scene-descriptors.json",
+          "{workspaceRoot}/packages/animation/generated/explainer.json",
           "{workspaceRoot}/packages/animation/src/contracts/**/*.ts"
         ],
         "outputs": [

@@ -1,0 +1,9 @@
+import { Component, h } from '@stencil/core';
+
+/** Presents a sequence of narrated scenes. */
+@Component({ tag: '<%= name %>', styleUrl: '../../player/scene.css', shadow: true })
+export class <%= className %> {
+  render() {
+    return <div />;
+  }
+}

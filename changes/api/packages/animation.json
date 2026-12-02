@@ -124,6 +124,12 @@
           ],
           "signature": "export type Step = readonly [\n    seconds: number,\n    say: string\n];"
         },
+        "StoryboardFrame": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface StoryboardFrame {\n    readonly time: number;\n    readonly say: string;\n}"
+        },
         "Target": {
           "kinds": [
             "type"
@@ -177,6 +183,12 @@
             "type"
           ],
           "signature": "interface WordBounds {\n    readonly x: number;\n    readonly y: number;\n    readonly width: number;\n    readonly height: number;\n}"
+        },
+        "storyboardFrames": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function storyboardFrames<Data>(definition: SceneDefinition<Data>, data: Data, say: readonly string[]): readonly StoryboardFrame[];"
         }
       },
       "target": "./dist/index.js"
@@ -185,6 +197,25 @@
       "declaration": null,
       "symbols": {},
       "target": "./generated/custom-elements.json"
+    },
+    "./ki-explainer": {
+      "declaration": "./dist/components/ki-explainer.d.ts",
+      "symbols": {
+        "KiExplainer": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiExplainer extends Components.KiExplainer, HTMLElement {\n}\nexport const KiExplainer: {\n    prototype: KiExplainer;\n    new (): KiExplainer;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-explainer.js"
     },
     "./ki-scene-agents": {
       "declaration": "./dist/components/ki-scene-agents.d.ts",

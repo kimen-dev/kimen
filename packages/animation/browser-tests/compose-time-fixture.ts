@@ -328,15 +328,19 @@ export function runComposeTimeBrowserSuite({
   it(`${keyboard} ${a11y} respects keyboard focus and announces the named scene’s current step`, async () => {
     install(tokens);
     const scene = await mountScene(id, card, document.body, 'reduced');
-    const timeline = scene.shadowRoot?.querySelector('input');
-    const button = page.getByRole('button', { name: 'Next step' }).element();
-    timeline?.focus();
+    const timeline = page
+      .getByRole('slider', { name: 'Timeline', exact: true })
+      .element() as HTMLInputElement;
+    const button = page.getByRole('button', { name: 'Next step', exact: true }).element();
+    timeline.focus();
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
     expect(scene.shadowRoot?.activeElement).toBe(button);
     await userEvent.keyboard(' ');
     await expect.element(page.getByRole('img', { name: descriptor.name })).toBeVisible();
     expect(scene.shadowRoot?.querySelector('[aria-live="polite"]')?.textContent).toBe(card.say[1]);
-    expect(scene.shadowRoot?.querySelector('[aria-current="step"]')?.textContent).toBe('Step 2');
+    await expect
+      .element(page.getByRole('button', { name: 'Step 2', exact: true }))
+      .toHaveAttribute('aria-current', 'step');
     expect(scene.shadowRoot?.activeElement).toBe(button);
     expect(getComputedStyle(button).outlineStyle).toBe('solid');
     expect(button.getBoundingClientRect().width).toBeGreaterThanOrEqual(24);

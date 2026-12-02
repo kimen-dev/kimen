@@ -168,9 +168,11 @@ export async function checkReduced({ descriptor, input }: SceneCase): Promise<vo
 
 export async function checkKeyboard({ descriptor, input }: SceneCase): Promise<void> {
   const scene = await mountScene(descriptor.id, input);
-  const timeline = scene.shadowRoot?.querySelector('input');
-  if (!timeline) throw new Error('Missing timeline');
-  const next = page.getByRole('button', { name: 'Next step' });
+  const timeline = page
+    .getByRole('slider', { name: 'Timeline', exact: true })
+    .element() as HTMLInputElement;
+
+  const next = page.getByRole('button', { name: 'Next step', exact: true });
   timeline.focus();
   await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
   expect(scene.shadowRoot?.activeElement).toBe(next.element());

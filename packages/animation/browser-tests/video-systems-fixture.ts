@@ -138,8 +138,10 @@ export function runVideoSceneContract(config: ScenesCase): void {
   it(title.playback, async () => {
     const { scene, remove } = await mount('reduced');
     try {
-      const timeline = scene.shadowRoot?.querySelector('input');
-      expect(timeline?.valueAsNumber).toBe(0);
+      const timeline = page
+        .getByRole('slider', { name: 'Timeline', exact: true })
+        .element() as HTMLInputElement;
+      expect(timeline.valueAsNumber).toBe(0);
       scene.style.setProperty('--ki-scene-tempo', '0.25');
       scene.style.setProperty('--ki-scene-hold', '0');
       const svg = stageSvg(scene);
@@ -158,7 +160,7 @@ export function runVideoSceneContract(config: ScenesCase): void {
       await scene.play();
       await ended;
       expect(visited).toEqual(input.say.map((say, index) => ({ say, beat: config.beats[index] })));
-      expect(timeline?.valueAsNumber).toBe(ends.at(-1));
+      expect(timeline.valueAsNumber).toBe(ends.at(-1));
     } finally {
       remove();
     }
@@ -244,11 +246,11 @@ export function runVideoSceneContract(config: ScenesCase): void {
   it(`${title.keyboard} · ${title.accessible}`, async () => {
     const { scene, remove } = await mount();
     try {
-      const next = Array.from(scene.shadowRoot?.querySelectorAll('button') ?? []).find(
-        (button) => button.textContent === 'Next step',
-      );
-      const range = scene.shadowRoot?.querySelector('input');
-      if (!next || !range) throw new Error('Missing playback controls');
+      const next = page.getByRole('button', { name: 'Next step', exact: true }).element();
+      const range = page
+        .getByRole('slider', { name: 'Timeline', exact: true })
+        .element() as HTMLInputElement;
+
       range.focus();
       await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
       expect(scene.shadowRoot?.activeElement).toBe(next);
@@ -258,7 +260,9 @@ export function runVideoSceneContract(config: ScenesCase): void {
       expect(scene.shadowRoot?.querySelector('[aria-live="polite"]')?.textContent).toBe(
         input.say[1],
       );
-      expect(scene.shadowRoot?.querySelector('[aria-current="step"]')?.textContent).toBe('Step 2');
+      await expect
+        .element(page.getByRole('button', { name: 'Step 2', exact: true }))
+        .toHaveAttribute('aria-current', 'step');
       expect(scene.shadowRoot?.activeElement).toBe(next);
       expect(getComputedStyle(next).outlineStyle).toBe('solid');
     } finally {

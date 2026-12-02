@@ -9,7 +9,6 @@ import { expectAccessible } from '../../elements/browser-tests/axe.js';
 import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
 
 import { caption, changed } from './fixture.js';
-import { sceneTextContrast } from './quantities-paint.js';
 
 export interface QuantitiesInput {
   type: string;
@@ -81,6 +80,7 @@ export function runQuantitiesBehavior(fixture: BehaviorFixture): void {
   }
 
   it(`${play} plays each step with the corresponding caption`, async () => {
+    stylesheet(base);
     const visited: { index: number; say: string; caption: ReturnType<typeof caption> }[] = [];
     let completed = 0;
     const scene = await mountQuantities(tag, example, document.body, (element) => {
@@ -129,11 +129,11 @@ export function runQuantitiesBehavior(fixture: BehaviorFixture): void {
     auditRoot.style.backgroundColor = 'var(--ki-surface-base)';
     document.body.append(auditRoot);
     const scene = await mountQuantities(tag, example, auditRoot);
-    const next = [
-      ...(scene.shadowRoot?.querySelectorAll<HTMLButtonElement>('[part="controls"] button') ?? []),
-    ].find((button) => button.textContent === 'Next step');
-    const slider = scene.shadowRoot?.querySelector('input');
-    if (!next || !slider) throw new Error('Missing playback controls');
+    const next = page.getByRole('button', { name: 'Next step', exact: true }).element();
+    const slider = page
+      .getByRole('slider', { name: 'Timeline', exact: true })
+      .element() as HTMLInputElement;
+
     slider.focus();
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
     expect(scene.shadowRoot?.activeElement).toBe(next);
@@ -145,17 +145,14 @@ export function runQuantitiesBehavior(fixture: BehaviorFixture): void {
     expect(scene.shadowRoot?.querySelector('[aria-live="polite"]')?.textContent).toBe(
       example.say[1],
     );
-    expect(scene.shadowRoot?.querySelector('[aria-current="step"]')?.textContent).toBe('Step 2');
+    await expect
+      .element(page.getByRole('button', { name: 'Step 2', exact: true }))
+      .toHaveAttribute('aria-current', 'step');
     await scene.pause();
     // Stencil exposes @Element() as scene.host. Axe treats a node with a host
     // property as a ShadowRoot; resolving the same scene by selector audits its tree.
     expect(document.querySelector(tag)).toBe(scene);
-    const svg = stageSvg(scene);
-    const surface = getComputedStyle(svg).backgroundColor;
-    await expectAccessible(tag, {
-      verifySvgTextContrast: (text) =>
-        text.ownerSVGElement === svg && sceneTextContrast(text, surface) >= 4.5,
-    });
+    await expectAccessible(tag);
   });
 
   it(`${theming} restyles only the selected text part`, async () => {

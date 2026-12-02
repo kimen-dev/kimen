@@ -13,7 +13,7 @@
 import axe from 'axe-core';
 import { expect } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { svgTextMeasurement, textMeasurements } from './contracts';
+import { isSceneSvgText, svgTextMeasurement, textMeasurements } from './contracts';
 
 /**
  * Upper bound on waiting for entry micro-motion, not an assertion: on expiry
@@ -192,9 +192,7 @@ function hasVerifiedSvgTextContrast(element: Element | undefined): boolean {
   const diagramLabel =
     root.host.localName === 'ki-diagram' &&
     element.matches('svg[part="diagram"] :is(.node-label, .edge-label)');
-  const processLabel =
-    root.host.localName === 'ki-scene-process' && element.matches('svg[part="stage"] text');
-  if (!plotLabel && !diagramLabel && !processLabel) return false;
+  if (!plotLabel && !diagramLabel) return false;
   // Axe cannot infer the background of SVG text or judge single-character
   // ticks. Cell labels use the chart surface as a halo over the cell fill.
   const { ratio, required } = svgTextMeasurement(element);
@@ -233,13 +231,9 @@ function isNamedArtifactPreview(frame: HTMLElement | undefined): boolean {
 
 interface AxeFixtureOptions {
   keepPointer?: boolean;
-  verifySvgTextContrast?: (element: SVGTextElement) => boolean;
 }
 
-function detailsOf(
-  results: axe.AxeResults,
-  verifySvgTextContrast: AxeFixtureOptions['verifySvgTextContrast'],
-): IncompleteDetail[] {
+function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
   return results.incomplete.flatMap((finding) =>
     finding.nodes.flatMap((node) =>
       [...node.any, ...node.all, ...node.none].map((check) => {
@@ -251,14 +245,15 @@ function detailsOf(
         // Axe asks for manual review whenever an invoker has both popup and
         // controls semantics, even when the reference is valid. Verify the
         // actual menu reference and expanded state on the reported control.
-        const measuredSvgText =
-          (key === 'color-contrast/imgNode' ||
-            key === 'color-contrast/shortTextContent' ||
-            key === 'color-contrast/equalRatio') &&
-          node.element instanceof SVGTextElement &&
-          verifySvgTextContrast?.(node.element) === true;
+        const svgText =
+          node.element instanceof SVGTextContentElement &&
+          isSceneSvgText(node.element) &&
+          ['imgNode', 'shortTextContent', 'equalRatio', 'nonBmp'].includes(messageKey) &&
+          finding.id === 'color-contrast'
+            ? svgTextMeasurement(node.element)
+            : undefined;
         const verified =
-          measuredSvgText ||
+          (svgText !== undefined && svgText.ratio >= svgText.required) ||
           (key === 'aria-valid-attr-value/controlsWithinPopup' &&
             hasVerifiedMenuPopup(node.element)) ||
           ((key === 'color-contrast/imgNode' || key === 'color-contrast/shortTextContent') &&
@@ -401,9 +396,7 @@ export async function expectAccessible(
   const results = await axe.run(context, { elementRef: true });
   expect(results.violations).toEqual([]);
 
-  const untriaged = detailsOf(results, options.verifySvgTextContrast).filter(
-    (detail) => !detail.allowed,
-  );
+  const untriaged = detailsOf(results).filter((detail) => !detail.allowed);
   expect(
     untriaged,
     `Unverified axe findings: ${untriaged

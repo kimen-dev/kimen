@@ -163,7 +163,7 @@ function isInactive(element: Element): boolean {
   return false;
 }
 
-function isPainted(element: HTMLElement): boolean {
+function isPainted(element: Element): boolean {
   return element.checkVisibility({
     contentVisibilityAuto: true,
     opacityProperty: true,
@@ -223,8 +223,190 @@ function measure(
   };
 }
 
+/** Scene text is painted inside the shadow stage, including the Explainer's stages. */
+export function isSceneSvgText(element: Element): boolean {
+  if (!(element instanceof SVGTextContentElement) || !element.closest('svg[part="stage"]'))
+    return false;
+  const root = element.getRootNode();
+  return (
+    root instanceof ShadowRoot &&
+    (root.host.localName.startsWith('ki-scene-') || root.host.localName === 'ki-explainer')
+  );
+}
+
+interface SvgPaint {
+  element: SVGElement;
+  opacity: number;
+  children: SvgPaint[];
+  matrix?: DOMMatrix;
+  fill?: Rgba;
+  stroke?: Rgba;
+  clip?: (point: DOMPoint) => boolean;
+}
+
+const CLEAR: Rgba = { a: 0, r: 0, g: 0, b: 0 };
+
+function composite(ink: Rgba, ground: Rgba, opacity = 1): Rgba {
+  const cover = ink.a * opacity;
+  const remainder = ground.a * (1 - cover);
+  const a = cover + remainder;
+  if (a === 0) return CLEAR;
+  const blend = (front: number, back: number) => (front * cover + back * remainder) / a;
+  return { a, r: blend(ink.r, ground.r), g: blend(ink.g, ground.g), b: blend(ink.b, ground.b) };
+}
+
+function svgPaintTree(stage: SVGSVGElement, text: SVGTextContentElement): SvgPaint | undefined {
+  const row = text.closest('text');
+  if (!row) return undefined;
+  const placement = Node.DOCUMENT_POSITION_FOLLOWING;
+  const root = stage.getRootNode();
+  const walk = (element: SVGElement): SvgPaint | undefined => {
+    if (
+      element !== row &&
+      !element.contains(row) &&
+      !(element.compareDocumentPosition(row) & placement)
+    )
+      return undefined;
+    if (
+      element.matches('defs, marker, clipPath, mask, pattern, symbol, title, desc, foreignObject')
+    )
+      return undefined;
+    const style = getComputedStyle(element);
+    const opacity = Number(style.opacity);
+    if (style.display === 'none' || style.visibility !== 'visible' || opacity === 0)
+      return undefined;
+
+    const paint: SvgPaint = { element, opacity, children: [] };
+    const clips = /url\(["']?(?:[^#]*#)([^"')]+)["']?\)/u.exec(style.clipPath);
+    if (clips?.[1] && (root instanceof ShadowRoot || root instanceof Document)) {
+      const clip = root.getElementById(clips[1])?.querySelector('rect');
+      const matrix = element instanceof SVGGraphicsElement && element.getScreenCTM()?.inverse();
+      if (clip && matrix) {
+        const rect = clip.getBBox();
+        paint.clip = (point) => {
+          const { x, y } = point.matrixTransform(matrix);
+          return (
+            x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height
+          );
+        };
+      }
+    }
+    if (element === row) {
+      // The target contributes only its selected run. Its halo is composited below the glyph.
+      return paint;
+    }
+    if (element instanceof SVGGeometryElement) {
+      const matrix = element.getScreenCTM()?.inverse();
+      if (!matrix) return undefined;
+      paint.matrix = matrix;
+      const fill = parseColor(style.fill);
+      const stroke = parseColor(style.stroke);
+      paint.fill = { ...fill, a: fill.a * Number(style.fillOpacity) };
+      paint.stroke = { ...stroke, a: stroke.a * Number(style.strokeOpacity) };
+    }
+    for (const child of element.children) {
+      if (!(child instanceof SVGElement)) continue;
+      const layer = walk(child);
+      if (layer) paint.children.push(layer);
+    }
+    return paint;
+  };
+  return walk(stage);
+}
+
+function sampleSvgText(
+  layer: SvgPaint,
+  row: Element,
+  point: DOMPoint,
+  halo: Rgba,
+  ink: Rgba,
+): readonly [Rgba, Rgba] {
+  if (layer.clip && !layer.clip(point)) return [CLEAR, CLEAR];
+  if (layer.element === row) return [halo, composite(ink, halo)];
+  let ground = CLEAR;
+  if (layer.element instanceof SVGGeometryElement && layer.matrix) {
+    const local = point.matrixTransform(layer.matrix);
+    if (layer.fill?.a && layer.element.isPointInFill(local)) {
+      ground = layer.fill;
+    }
+    if (layer.stroke?.a && layer.element.isPointInStroke(local)) {
+      ground = composite(layer.stroke, ground);
+    }
+  }
+  let foreground = ground;
+  for (const child of layer.children) {
+    const [below, painted] = sampleSvgText(child, row, point, halo, ink);
+    ground = composite(below, ground, child.opacity);
+    foreground = composite(painted, foreground, child.opacity);
+  }
+  return [ground, foreground];
+}
+
+/** Measure solid glyph ink at visible character extents in the held SVG frame. */
+function sceneSvgRatio(element: SVGTextContentElement, canvas?: Rgba): number | undefined {
+  const svg = element.ownerSVGElement;
+  const row = element.closest('text');
+  const matrix = element.getScreenCTM();
+  if (!svg || !row || !matrix) return undefined;
+  const style = getComputedStyle(element);
+  const runOpacity = element === row ? 1 : Number(style.opacity);
+  const fill = parseColor(style.fill);
+  const ink = { ...fill, a: fill.a * Number(style.fillOpacity) * runOpacity };
+  const stroke = parseColor(style.stroke);
+  const halo =
+    style.paintOrder.startsWith('stroke') && Number.parseFloat(style.strokeWidth) > 0
+      ? { ...stroke, a: stroke.a * Number(style.strokeOpacity) * runOpacity }
+      : CLEAR;
+  const tree = svgPaintTree(svg, element);
+  if (!tree || runOpacity === 0) return undefined;
+  const paints = backdrops(svg, canvas);
+  const bounds = svg.getBoundingClientRect();
+  let minimum: number | undefined;
+  const chars = element.getNumberOfChars();
+  for (let index = 0; index < chars; index += 1) {
+    const box = element.getExtentOfChar(index);
+    if (box.width <= 0 || box.height <= 0) continue;
+    for (const x of [0.25, 0.5, 0.75]) {
+      const point = new DOMPoint(box.x + x * box.width, box.y + box.height * 0.55).matrixTransform(
+        matrix,
+      );
+      if (
+        point.x < bounds.left ||
+        point.x > bounds.right ||
+        point.y < bounds.top ||
+        point.y > bounds.bottom
+      )
+        continue;
+      const [below, painted] = sampleSvgText(tree, row, point, halo, ink);
+      for (const surface of paints) {
+        const ratio = contrast(
+          over(painted, surface, tree.opacity),
+          over(below, surface, tree.opacity),
+        );
+        minimum = Math.min(minimum ?? ratio, ratio);
+      }
+    }
+  }
+  return minimum;
+}
+
 /** SVG text gets its visible ink from fill, independently of CSS color. */
-export function svgTextMeasurement(element: SVGTextElement, canvas?: Rgba): TextMeasurement {
+export function svgTextMeasurement(element: SVGTextContentElement, canvas?: Rgba): TextMeasurement {
+  if (isSceneSvgText(element)) {
+    const spans = [...element.querySelectorAll('tspan')].filter(
+      (span) => span.textContent.trim() && isPainted(span),
+    );
+    const ratios = (spans.length ? spans : [element])
+      .map((run) => sceneSvgRatio(run, canvas))
+      .filter((ratio) => ratio !== undefined);
+    return {
+      kind: 'text',
+      ratio: ratios.length ? Math.min(...ratios) : 1,
+      required: 4.5,
+      text: element.textContent.trim().slice(0, 32),
+      where: describe(element),
+    };
+  }
   const style = getComputedStyle(element);
   let ground: string | undefined;
   const root = element.getRootNode();
@@ -234,21 +416,6 @@ export function svgTextMeasurement(element: SVGTextElement, canvas?: Rgba): Text
     if (element.matches('.edge-label') && Number.parseFloat(style.strokeWidth) > 0) {
       ground = style.stroke;
     }
-  }
-  if (root instanceof ShadowRoot && root.host.localName.startsWith('ki-scene-')) {
-    const part = element.parentElement?.getAttribute('part');
-    const target =
-      part === 'era-t' && element.style.fill.includes('--_scene-on-ink')
-        ? 'era'
-        : root.host.localName === 'ki-scene-part-whole' &&
-            part &&
-            /^p[0-4]$/u.test(part) &&
-            element.style.fill.includes('--_scene-on-ink')
-          ? `s${part.slice(1)}`
-          : undefined;
-    const box = part ? element.parentElement?.querySelector(':scope > rect') : null;
-    const rect = box ?? (target ? root.querySelector(`rect[part="${target}"]`) : null);
-    if (rect) ground = getComputedStyle(rect).fill;
   }
   return measure(element, style.fill, element.textContent, 'text', ground, canvas);
 }
@@ -266,6 +433,17 @@ export function textMeasurements(
   const seen = new Set<Element>();
   const excluded = (styled: Element): boolean => exclude.some((skip) => skip.contains(styled));
   for (const element of deepElements(root)) {
+    if (isSceneSvgText(element)) {
+      if (
+        element instanceof SVGTextElement &&
+        element.textContent.trim() &&
+        !excluded(element) &&
+        !isInactive(element) &&
+        isPainted(element)
+      )
+        measurements.push(svgTextMeasurement(element));
+      continue;
+    }
     for (const node of element.childNodes) {
       if (!(node instanceof Text) || node.data.trim() === '') {
         continue;

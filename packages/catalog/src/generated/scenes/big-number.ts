@@ -47,9 +47,10 @@ export const entry: CatalogEntry = {
       "values": [
         "auto",
         "full",
-        "reduced"
+        "reduced",
+        "storyboard"
       ],
-      "description": "Use continuous frames, step ends or the user’s motion preference.",
+      "description": "Use continuous frames, step ends, the user’s motion preference or a static storyboard.",
       "default": "auto"
     },
     "next-label": {
