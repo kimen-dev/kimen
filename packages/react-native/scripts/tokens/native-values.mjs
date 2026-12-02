@@ -6,6 +6,7 @@ const numberWithUnit = /^(-?(?:\d+(?:\.\d+)?|\.\d+))(px|r?em|ms|s)?$/u;
 const standaloneReference = /^\{([^{}]+)\}$/u;
 const dimensionUnit = /^(?:-?(?:\d+(?:\.\d+)?|\.\d+))(?:px|r?em)$/u;
 const CSS_BASE_DP = 16;
+const schemeColor = /^light-dark\(\s*(#[\da-f]+)\s*,\s*(#[\da-f]+)\s*\)$/iu;
 
 function numeric(value, em = CSS_BASE_DP) {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
@@ -151,7 +152,7 @@ function convert(name, type, value, resolveMix, fontSize) {
 }
 
 /** Resolve from the original values so a mode can reassign an alias before its consumers read it. */
-export function resolveNativeComposition(dictionary, mode, resolveMix, included) {
+export function resolveNativeComposition(dictionary, mode, resolveMix, included, scheme = 'light') {
   const paths = new Map(dictionary.allTokens.map((token) => [token.path.join('.'), token.name]));
   const source = new Map(dictionary.allTokens.map((token) => [token.name, token]));
   const resolved = new Map();
@@ -199,7 +200,9 @@ export function resolveNativeComposition(dictionary, mode, resolveMix, included)
   const failures = [];
   for (const name of entries) {
     try {
-      const { type, value } = tokenValue(name);
+      const { type, value: raw } = tokenValue(name);
+      const pair = typeof raw === 'string' ? schemeColor.exec(raw) : null;
+      const value = pair ? pair[scheme === 'dark' ? 2 : 1] : raw;
       const prefix = name.endsWith('-letter-spacing')
         ? name.slice(0, -'-letter-spacing'.length)
         : '';

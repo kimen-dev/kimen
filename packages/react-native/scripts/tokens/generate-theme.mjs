@@ -149,6 +149,7 @@ for (const [theme, schemes] of Object.entries(themes)) {
           mode,
           resolvedColorMix,
           included,
+          scheme,
         );
       }
     }
