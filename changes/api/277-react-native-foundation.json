@@ -1,0 +1,31 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/tokens": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1tokens/exports/.~1react-native": "44f28ff1d28cb825570909563bdb33adb18a0b05c5ce02e5534011cd2e40eb43",
+    "/packages/@kimen~1tokens/modules/.~1react-native": "c96b95af7b6d90ab7815eb21a0d271420aa7f324d8b311cf7cf51b2735a94dbc",
+    "/packages/@kimen~1tokens/modules/.~1react-native/declaration": "15c354b7358306955f272146cf8ee6f40b41ca810a038d7f0ca379a11319c580",
+    "/packages/@kimen~1tokens/modules/.~1react-native/symbols/NativeBezier": "9893eeea26da76d042ed4d0786bac6f8c0b7460afc2ebff46d433ada8b6c97e9",
+    "/packages/@kimen~1tokens/modules/.~1react-native/symbols/NativeBoxShadow": "a0bc9533097d58f0a26e9495564b94f3ebced4b5cd1459d7dadcc38cc3fb09e4",
+    "/packages/@kimen~1tokens/modules/.~1react-native/symbols/NativeDensity": "ab8585bc4dcbc3717cb73d0e930d404954f0c7bfb440de6182385c499562fc47",
+    "/packages/@kimen~1tokens/modules/.~1react-native/symbols/NativeScheme": "cf107c9ebc23bda4e87cfa2b28974cc63afa3b0b27a960a5a795af01ef5d45e7",
+    "/packages/@kimen~1tokens/modules/.~1react-native/symbols/NativeTheme": "875367d470b30ff1566f41f59d14e9abba3cba839ed4493de551ccedd4e20fc5",
+    "/packages/@kimen~1tokens/modules/.~1react-native/symbols/NativeThemeName": "c1cda7e03e59c199c0053228f13051e36691ae3e612588f558072474c4e1297d",
+    "/packages/@kimen~1tokens/modules/.~1react-native/symbols/NativeThemeOptions": "58b4e9218b17cea3a1b2aa52bc0a054c2fe5189c0ed7f995ad0f0b614813f64c",
+    "/packages/@kimen~1tokens/modules/.~1react-native/symbols/NativeTokens": "d651444fa247de072bc91d6895370ba3745f614f22760b9ede6cbc2b1438d7ce",
+    "/packages/@kimen~1tokens/modules/.~1react-native/symbols/NativeTypography": "8145ba9eaf23edc4029a6de008404136c0a2b57569431fc0006aad29612facf6",
+    "/packages/@kimen~1tokens/modules/.~1react-native/symbols/nativeDensities": "865bb15f3f81cea7132bb48eb03f3903cf111c42aba0672ceec11d6d06c88186",
+    "/packages/@kimen~1tokens/modules/.~1react-native/symbols/nativeSchemes": "50509ba549d1263dd4fdc993937c46f4a4f5de967d44e552a0cc6fe898dc0ce5",
+    "/packages/@kimen~1tokens/modules/.~1react-native/symbols/nativeThemes": "9cb601130768bd21bce997d3b88862184f1054ab5713ac1e45cd99a1ef363b5f",
+    "/packages/@kimen~1tokens/modules/.~1react-native/symbols/selectNativeTheme": "97aa2adc8f8db142bdb8adbddc2b3c5d6d66867d4d2b33495401f1e383da6bdc",
+    "/packages/@kimen~1tokens/modules/.~1react-native/target": "0dd4af706178bdd8efdfeab88e3341ab703e9ecfcf5bc702fe013636ec731293"
+  },
+  "packages": [
+    "@kimen/tokens"
+  ],
+  "reason": "Add the React Native token entry compiled from the existing design tokens.",
+  "release": "minor",
+  "schemaVersion": 2
+}

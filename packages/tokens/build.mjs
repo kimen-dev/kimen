@@ -37,6 +37,7 @@ import {
   tagSources,
   unresolvedReferences,
 } from './scripts/component-sheets.mjs';
+import { buildReactNative } from './scripts/build-react-native.mjs';
 import { assertNoDeprecationDue, collectDeprecations } from './scripts/deprecation.mjs';
 import { writeThemeCheckerData } from './scripts/generate-theme-checker-data.mjs';
 import {
@@ -402,3 +403,5 @@ await writeThemeCheckerData({
   onmars,
   sourceOf,
 });
+
+await buildReactNative(themes);

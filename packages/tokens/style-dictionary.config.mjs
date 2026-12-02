@@ -166,10 +166,15 @@ const LAYERS = [...FOUNDATION, ...SEMANTIC, ...componentBaseLayers];
 // all four dictionaries at once (./build.mjs).
 const cssPlatform = { transformGroup: KIMEN_CSS_GROUP, prefix: '' };
 
+const platforms = {
+  css: cssPlatform,
+  'react-native': { transforms: [transforms.nameKebab] },
+};
+
 export const sharedConfig = {
   source: LAYERS,
   hooks: kimenCssHooks,
-  platforms: { css: cssPlatform },
+  platforms,
 };
 
 export const lightConfig = {
@@ -182,14 +187,14 @@ export const darkConfig = {
   include: [...LAYERS, ...ONMARS_OVERRIDES],
   source: ['tokens/modes/dark.tokens.json'],
   hooks: kimenCssHooks,
-  platforms: { css: cssPlatform },
+  platforms,
 };
 
 export const material3LightConfig = {
   include: LAYERS,
   source: MATERIAL3_OVERRIDES,
   hooks: kimenCssHooks,
-  platforms: { css: cssPlatform },
+  platforms,
 };
 
 // material3's dark scheme deliberately does NOT include the onmars dark file:
@@ -199,7 +204,7 @@ export const material3DarkConfig = {
   include: [...LAYERS, ...MATERIAL3_OVERRIDES],
   source: ['tokens/modes/material3.dark.tokens.json'],
   hooks: kimenCssHooks,
-  platforms: { css: cssPlatform },
+  platforms,
 };
 
 // Modes (specs 043/044) need no composition of their own: the value a token
