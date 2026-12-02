@@ -7,18 +7,21 @@ import {
   Dimensions,
   I18nManager,
   Platform,
-  Pressable,
   Text,
+  TextInput,
   View,
   useColorScheme,
 } from 'react-native';
-import { getKeyboardIntent } from '#kimen-shared/keyboard-intent';
 
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiIcon } from '@kimen/react-native/ki-icon';
 import '@kimen/react-native/icons/x';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
-import { KimenThemeProvider, useKimenTheme } from '@kimen/react-native/theme';
+import {
+  KimenThemeProvider,
+  useKimenDirectionalNavigation,
+  useKimenTheme,
+} from '@kimen/react-native/theme';
 import { themed, state, styles } from './support.js';
 
 function Swatch() {
@@ -139,32 +142,38 @@ it('S5 Android follows high contrast and subscribes only to supported preference
 function DirectionalGroup() {
   const { direction } = useKimenTheme();
   const [selected, setSelected] = useState(0);
+  const items = [{ disabled: false }, { disabled: true }, { disabled: false }];
+  const handleKey = useKimenDirectionalNavigation(items, selected, setSelected);
   return (
     <View style={{ direction, flexDirection: 'row' }}>
-      {['Overview', 'Details'].map((label, index) => (
-        <Pressable
-          key={label}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: selected === index }}
-          accessibilityActions={[{ name: 'left', label: 'Move left' }]}
-          onAccessibilityAction={() => {
-            if (getKeyboardIntent('ArrowLeft', 'horizontal', direction) === 'next') setSelected(1);
-          }}
-        >
-          <Text>{label}</Text>
-        </Pressable>
-      ))}
+      <TextInput
+        accessibilityLabel="Group key input"
+        onKeyPress={({ nativeEvent }) => { handleKey(nativeEvent.key); }}
+      />
+      <KiButton toggle selected={selected === 0}>
+        Overview
+      </KiButton>
+      <KiButton toggle disabled>
+        Unavailable
+      </KiButton>
+      <KiButton toggle selected={selected === 2}>
+        Details
+      </KiButton>
     </View>
   );
 }
 
-it('S7 selects the next rendered group item when movement follows RTL reading order', async () => {
+it('S7 a host Left key requests the next enabled Kimen control in an RTL group', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   await render(themed(<DirectionalGroup />));
-  await fireEvent(screen.getByRole('tab', { name: 'Overview' }), 'accessibilityAction', {
-    nativeEvent: { actionName: 'left' },
+  const overview = screen.getByRole('togglebutton', { name: 'Overview' });
+  const details = screen.getByRole('togglebutton', { name: 'Details' });
+  expect(state(overview).checked).toBe(true);
+  await fireEvent(screen.getByLabelText('Group key input'), 'keyPress', {
+    nativeEvent: { key: 'ArrowLeft' },
   });
-  expect(state(screen.getByRole('tab', { name: 'Details' })).selected).toBe(true);
+  expect(state(details).checked).toBe(true);
+  expect(state(overview).checked).toBe(false);
 });
 
 it('S8 the public glyph entry registers a named image and preserves unknown-name behavior', async () => {

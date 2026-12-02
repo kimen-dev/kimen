@@ -10,6 +10,9 @@
       "#kimen-shared/url-scheme": [
         "../../../elements/src/utils/url-scheme.ts"
       ],
+      "#kimen-shared/roving-focus": [
+        "../../../elements/src/utils/roving-focus.ts"
+      ],
       "@kimen/react-native/theme/onmars": [
         "./tokens/onmars.ts"
       ],

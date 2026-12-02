@@ -41,9 +41,9 @@ Feature: Kimen React Native foundation
 
   # S7
   Scenario: A directional key follows reading order
-    Given a horizontal group in a right-to-left screen
-    When the user requests movement with the Left key
-    Then the next item in reading order is requested
+    Given a horizontal native control group in a right-to-left screen
+    When the host delivers the Left key to the group
+    Then the next enabled control in reading order is requested
 
   # S8
   Scenario: Applications select named glyphs

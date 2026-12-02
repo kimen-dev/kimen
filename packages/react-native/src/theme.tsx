@@ -1,3 +1,5 @@
+import { getKeyboardIntent, isNavigationIntent } from '#kimen-shared/keyboard-intent';
+import { rovingFocusIndex } from '#kimen-shared/roving-focus';
 import { use, useEffect, useMemo, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import {
@@ -186,4 +188,22 @@ export function KimenThemeProvider({
 /** Reads the closest application's native Kimen theme. */
 export function useKimenTheme(): KimenTheme {
   return useThemeContext().value;
+}
+
+/** Responds to a host-delivered key by requesting the next enabled control in reading order. */
+export function useKimenDirectionalNavigation(
+  items: readonly { readonly disabled?: boolean }[],
+  currentIndex: number,
+  onRequestFocus: (index: number) => void,
+  orientation: 'horizontal' | 'vertical' | 'both' = 'horizontal',
+): (key: string) => void {
+  const { direction } = useKimenTheme();
+  return (key) => {
+    const intent = getKeyboardIntent(key, orientation, direction);
+    if (!isNavigationIntent(intent)) return;
+    const target = rovingFocusIndex(items, currentIndex, intent, {
+      isFocusable: (item) => !item.disabled,
+    });
+    if (target !== null) onRequestFocus(target);
+  };
 }
