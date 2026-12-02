@@ -1,6 +1,6 @@
-import type { KiStepState } from '../ki-step/ki-step';
+type StepState = 'done' | 'current' | 'upcoming' | 'error';
 
-export function resolveStepState(value: string | null, hasCurrent: boolean): KiStepState {
+export function resolveStepState(value: string | null, hasCurrent: boolean): StepState {
   switch (value) {
     case 'current':
       return hasCurrent ? 'upcoming' : 'current';
@@ -22,4 +22,17 @@ export function formatStepSummary(
     /\{(current|total)\}/gu,
     (_, field: string) => String(field === 'current' ? current : total),
   );
+}
+
+export function completedStepHref(
+  state: StepState,
+  href: string | null | undefined,
+  authored: boolean,
+): string | undefined {
+  return !authored && state === 'done' ? href?.trim() : undefined;
+}
+
+export function stepTextOrDefault(text: string | undefined, fallback: string): string {
+  const trimmed = text?.trim() ?? '';
+  return trimmed.length === 0 ? fallback : trimmed;
 }
