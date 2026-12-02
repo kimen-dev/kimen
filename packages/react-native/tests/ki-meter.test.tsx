@@ -73,3 +73,18 @@ it('S5 S6 repaints the track and keeps the Android reading out of hardware trave
   );
   expect(reading.props).toMatchObject({ accessible: false, importantForAccessibility: 'yes' });
 });
+
+it('S4 exposes exact localized fractional bounds without an Android hardware focus stop', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await renderData(<KiMeter label="Flow" min={0.1} max={0.9} value={0.5} unit="L" />, [meter]);
+  const meterHost = first(hosts('View').filter(({ props }) => props.accessibilityLabel === 'Flow'));
+  const format = (value: number) => new Intl.NumberFormat().format(value);
+  expect(meterHost.props).toMatchObject({
+    accessible: false,
+    importantForAccessibility: 'yes',
+    accessibilityValue: { text: expect.stringContaining(format(0.1)) },
+  });
+  expect(meterHost.props.accessibilityValue).toEqual({
+    text: expect.stringContaining(format(0.9)),
+  });
+});

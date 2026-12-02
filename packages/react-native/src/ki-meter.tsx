@@ -64,7 +64,12 @@ export function KiMeter(props: KiMeterProps): ReactElement {
     [format(amount), unit].filter(Boolean).join(unit === '%' ? '' : ' ');
   const valueText = reading(level.value);
   const targetText = reference ? `${targetLabel}: ${reading(reference.value)}` : undefined;
-  const spoken = [valueText, message?.status, targetText].filter(Boolean).join(', ');
+  const range = { min: level.min, max: level.max, now: level.value };
+  // Android reads range fields as signed 32-bit integers.
+  const textRange =
+    Platform.OS === 'android' && Object.values(range).some((amount) => (amount | 0) !== amount);
+  const bounds = textRange ? `${reading(level.min)} – ${reading(level.max)}` : undefined;
+  const spoken = [valueText, bounds, message?.status, targetText].filter(Boolean).join(', ');
   const edges = bullet
     ? meterBands(bands, level.min, level.max).map(
         (edge) => meterLevel(level.min, level.max, edge).ratio,
@@ -96,7 +101,7 @@ export function KiMeter(props: KiMeterProps): ReactElement {
       importantForAccessibility="yes"
       role="meter"
       accessibilityLabel={label}
-      accessibilityValue={{ text: spoken, min: level.min, max: level.max, now: level.value }}
+      accessibilityValue={textRange ? { text: spoken } : { text: spoken, ...range }}
       style={{ direction }}
     >
       <View
