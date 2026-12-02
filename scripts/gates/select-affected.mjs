@@ -19,6 +19,9 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import nativeManifest from '../../packages/react-native/native-components.json' with {
+  type: 'json',
+};
 import { changedFiles, requiresFullSuite } from './classify-ci-scope.mjs';
 
 const SHA = /^[a-f0-9]{40}$/u;
@@ -74,12 +77,46 @@ export function lintPaths({ files, roots, projects, exists = existsSync }) {
   return [...paths].sort((left, right) => left.localeCompare(right));
 }
 
+const nativeTraceabilityInputs = new Set(
+  Object.values(nativeManifest).flatMap(({ traceability = [] }) =>
+    traceability.flatMap(({ matrix, spec }) => [
+      `specs/${matrix}/spec.md`,
+      `specs/${matrix}/feature.feature`,
+      `specs/${matrix}/plan.md`,
+      `specs/${spec}/spec.md`,
+      `specs/${spec}/feature.feature`,
+    ]),
+  ),
+);
+
+const native = '@kimen/react-native';
+const nativeInputs = [
+  /^packages\/react-native\//u,
+  /^packages\/tokens\/(?:tokens\/|style-dictionary\.config\.mjs$|scripts\/(?:component-sheets|theme-stylesheet)\.mjs$)/u,
+  /^packages\/elements\/(?:package\.json$|(?:stencil\.config|tsconfig)[^/]*\.(?:ts|json)$|scripts\/|icons\/|vendor\/|generated\/(?:custom-elements|docs)\.json$)/u,
+  /^packages\/(?:elements|catalog)\/src\/.*\.[cm]?[jt]sx?$/u,
+];
+
 export function selectAffected({ files, roots, affected, exists = existsSync }) {
   if (requiresFullSuite(files)) return { scope: 'full' };
-  const projects = [...new Set(affected)].sort((left, right) => left.localeCompare(right));
-  for (const project of projects) {
+  const selected = new Set(affected);
+  for (const project of selected) {
     if (!roots.has(project)) throw new Error(`Nx reported an unknown project: ${project}`);
   }
+  if (roots.has(native)) {
+    if (
+      files.some(
+        (path) =>
+          nativeTraceabilityInputs.has(path) || nativeInputs.some((pattern) => pattern.test(path)),
+      )
+    ) {
+      selected.add(native);
+    } else {
+      // Nx follows build edges even when an upstream edit cannot change native inputs.
+      selected.delete(native);
+    }
+  }
+  const projects = [...selected].sort((left, right) => left.localeCompare(right));
   const paths = lintPaths({ files, roots, projects, exists });
   if ([...projects, ...paths].some((value) => !LIST_ITEM.test(value))) {
     return { scope: 'full' };

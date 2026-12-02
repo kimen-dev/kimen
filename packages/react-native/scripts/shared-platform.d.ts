@@ -1,0 +1,9 @@
+// ECMAScript does not declare this platform API. Both native and web provide it.
+declare class URL {
+  constructor(input: string);
+  readonly origin: string;
+  readonly protocol: string;
+  readonly username: string;
+  readonly password: string;
+  readonly href: string;
+}

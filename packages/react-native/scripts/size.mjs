@@ -1,0 +1,82 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
+import { buildSync } from 'esbuild';
+import { nativeRoot } from './shared-logic.mjs';
+
+const read = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
+const pkg = read('../package.json');
+const entries = Object.keys(pkg.exports);
+const shared = {
+  absWorkingDir: nativeRoot,
+  bundle: true,
+  minify: true,
+  write: false,
+  format: 'esm',
+  logLevel: 'silent',
+  // Resolve consumer specifiers through exports, outside the workspace aliases.
+  tsconfigRaw: {},
+  platform: 'neutral',
+  logOverride: { 'ignored-bare-import': 'silent' },
+  external: Object.keys(pkg.peerDependencies),
+  define: { __DEV__: 'false', 'process.env.NODE_ENV': '"production"' },
+};
+const gzip = (contents) => gzipSync(contents, { level: 9 }).length;
+export function bundleNativeEntry(entry, { metafile = false } = {}) {
+  const subpath = pkg.name + entry.slice(1);
+  return buildSync({
+    ...shared,
+    metafile,
+    stdin: { contents: `export * from ${JSON.stringify(subpath)};`, resolveDir: nativeRoot },
+  });
+}
+
+function measureSizes() {
+  const sizes = Object.fromEntries(
+    entries
+      .filter((entry) => entry !== './icons/*')
+      .map((entry) => [entry, gzip(bundleNativeEntry(entry).outputFiles[0].contents)]),
+  );
+  const glyphDirectory = join(nativeRoot, 'dist/icons');
+  const glyphs = readdirSync(glyphDirectory).filter((file) => file.endsWith('.js'));
+  if (glyphs.length === 0) throw new Error('No built native glyph entries');
+  const glyphBundles = buildSync({
+    ...shared,
+    entryPoints: glyphs.map((file) => ({
+      in: `${pkg.name}/icons/${basename(file, '.js')}`,
+      out: basename(file, '.js'),
+    })),
+    outdir: 'glyph-measurements',
+  });
+  const [largestGlyph] = glyphBundles.outputFiles
+    .map(({ path, contents }) => ({ name: basename(path), size: gzip(contents) }))
+    .sort((left, right) => right.size - left.size);
+  sizes['./icons/*'] = largestGlyph.size;
+
+  return { sizes, glyphs, largestGlyph };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const { sizes, glyphs, largestGlyph } = measureSizes();
+  if (process.argv.includes('--measure')) {
+    console.log(JSON.stringify(sizes, null, 2));
+    console.log(
+      `Largest of ${glyphs.length} glyphs: ${largestGlyph.name} (${largestGlyph.size} B gzip)`,
+    );
+  } else {
+    const budgets = read('../size-budgets.json');
+    if (Object.keys(budgets).length !== entries.length)
+      throw new Error('Declare a gzip budget for every native entry.');
+    for (const [entry, size] of Object.entries(sizes)) {
+      const limit = budgets[entry];
+      if (!Number.isSafeInteger(limit) || size > limit) {
+        console.error(`${entry}: ${size} B gzip exceeds the budget of ${limit} B`);
+        process.exitCode = 1;
+      } else {
+        console.log(`${entry}: ${size} / ${limit} B gzip`);
+      }
+    }
+    console.log(`Measured ${glyphs.length} glyph entries. Largest: ${largestGlyph.name}`);
+  }
+}

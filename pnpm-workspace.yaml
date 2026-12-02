@@ -129,6 +129,12 @@ overrides:
   # @modelcontextprotocol/client. The override moves the transitive 7.x
   # resolutions to 7.1.2 instead of relying on a lockfile-only bump.
   cross-spawn@7: 7.1.2
+  # GHSA-3g3m-2fjr-6pw4, via the native package's Jest 30 coverage chain:
+  # babel-plugin-istanbul (^7.0.1) -> test-exclude 7 -> glob 10, and no glob
+  # 10.x carries the fix. test-exclude 8.0.0 is the upstream release on the
+  # fixed glob line (^13.0.6); babel-plugin-istanbul only calls
+  # shouldInstrument, which 8.0.0 keeps. Dev-only, never in a published package.
+  test-exclude@7: 8.0.0
 patchedDependencies:
   minimatch@3.1.5: patches/minimatch@3.1.5.patch
 # A dependency update may never silently downgrade security settings.

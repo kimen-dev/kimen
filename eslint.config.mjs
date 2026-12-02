@@ -6,6 +6,58 @@ import js from '@eslint/js';
 import nxPlugin from '@nx/eslint-plugin';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import tseslint from 'typescript-eslint';
+import nativeLint from './packages/react-native/scripts/native-lint.mjs';
+
+const moduleBoundaries = {
+  enforceBuildableLibDependency: true,
+  // The standalone server bundles the same DOM-free chart geometry.
+  allow: [
+    '^\\.\\./\\.\\./elements/src/components/ki-chart/chart-(data|donut|format|grid|model|plot|svg|types)\\.js$',
+    // The on-demand export bundles the same Scene contracts and player timing.
+    '^(?:\\.\\./){3,4}animation/dist/(?:index|contracts/scene-(?:definition|validation))\\.js$',
+    '^(?:\\.\\./){3,4}animation/src/player/(?:player-clock|scene-contrast|scene-theme)\\.js$',
+  ],
+  depConstraints: [
+    {
+      sourceTag: 'scope:tokens',
+      onlyDependOnLibsWithTags: [],
+    },
+    {
+      sourceTag: 'scope:elements',
+      onlyDependOnLibsWithTags: ['scope:tokens'],
+    },
+    {
+      sourceTag: 'scope:animation',
+      onlyDependOnLibsWithTags: ['scope:tokens'],
+    },
+    {
+      sourceTag: 'scope:catalog',
+      onlyDependOnLibsWithTags: ['scope:tokens'],
+    },
+    {
+      sourceTag: 'scope:emitter',
+      onlyDependOnLibsWithTags: ['scope:catalog'],
+    },
+    {
+      sourceTag: 'scope:adapter',
+      onlyDependOnLibsWithTags: ['scope:catalog', 'scope:elements'],
+    },
+    {
+      sourceTag: 'scope:native',
+      onlyDependOnLibsWithTags: ['scope:tokens'],
+    },
+    {
+      sourceTag: 'scope:wrapper',
+      onlyDependOnLibsWithTags: ['scope:elements'],
+    },
+    {
+      // The MCP server (spec 038) composes the GenUI layer: it may
+      // read the catalog, emitter, protocol adapters and token checker.
+      sourceTag: 'scope:server',
+      onlyDependOnLibsWithTags: ['scope:catalog', 'scope:emitter', 'scope:adapter', 'scope:tokens'],
+    },
+  ],
+};
 
 export default tseslint.config(
   {
@@ -80,60 +132,50 @@ export default tseslint.config(
     },
   },
   {
+    files: ['packages/react-native/src/**/*.{ts,tsx}'],
+    plugins: { native: nativeLint },
+    rules: {
+      ...Object.fromEntries(
+        Object.keys(jsxA11y.flatConfigs.recommended.rules).map((rule) => [rule, 'off']),
+      ),
+      'native/styles': 'error',
+      'native/visible-text': 'error',
+    },
+  },
+  {
     plugins: { '@nx': nxPlugin },
     rules: {
       // Art. IV/VIII mechanical enforcement: no cross-package leakage, adapters isolated
+      '@nx/enforce-module-boundaries': ['error', moduleBoundaries],
+    },
+  },
+  {
+    // Build-time access to the web token compiler. Native view sources keep the regular boundaries.
+    files: ['packages/react-native/scripts/tokens/*.mjs'],
+    rules: {
       '@nx/enforce-module-boundaries': [
         'error',
         {
-          enforceBuildableLibDependency: true,
-          // The standalone server bundles the same DOM-free chart geometry.
+          ...moduleBoundaries,
           allow: [
-            '^\\.\\./\\.\\./elements/src/components/ki-chart/chart-(data|donut|format|grid|model|plot|svg|types)\\.js$',
-            // The on-demand export bundles the same Scene contracts and player timing.
-            '^(?:\\.\\./){3,4}animation/dist/(?:index|contracts/scene-(?:definition|validation))\\.js$',
-            '^(?:\\.\\./){3,4}animation/src/player/(?:player-clock|scene-contrast|scene-theme)\\.js$',
+            ...moduleBoundaries.allow,
+            '^\\.\\./\\.\\./\\.\\./tokens/(?:style-dictionary\\.config|scripts/(?:component-sheets|theme-stylesheet))\\.mjs$',
           ],
-          depConstraints: [
-            {
-              sourceTag: 'scope:tokens',
-              onlyDependOnLibsWithTags: [],
-            },
-            {
-              sourceTag: 'scope:elements',
-              onlyDependOnLibsWithTags: ['scope:tokens'],
-            },
-            {
-              sourceTag: 'scope:animation',
-              onlyDependOnLibsWithTags: ['scope:tokens'],
-            },
-            {
-              sourceTag: 'scope:catalog',
-              onlyDependOnLibsWithTags: ['scope:tokens'],
-            },
-            {
-              sourceTag: 'scope:emitter',
-              onlyDependOnLibsWithTags: ['scope:catalog'],
-            },
-            {
-              sourceTag: 'scope:adapter',
-              onlyDependOnLibsWithTags: ['scope:catalog', 'scope:elements'],
-            },
-            {
-              sourceTag: 'scope:wrapper',
-              onlyDependOnLibsWithTags: ['scope:elements'],
-            },
-            {
-              // The MCP server (spec 038) composes the GenUI layer: it may
-              // read the catalog, emitter, protocol adapters and token checker.
-              sourceTag: 'scope:server',
-              onlyDependOnLibsWithTags: [
-                'scope:catalog',
-                'scope:emitter',
-                'scope:adapter',
-                'scope:tokens',
-              ],
-            },
+        },
+      ],
+    },
+  },
+  {
+    // Exercise public package specifiers as a native app resolves them.
+    files: ['packages/react-native/tests/**/*.{ts,tsx}'],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          allow: [
+            ...moduleBoundaries.allow,
+            '^@kimen/react-native/(?:ki-[a-z0-9-]+|theme(?:/[a-z0-9-]+){0,2}|icons/[a-z0-9-]+)$',
           ],
         },
       ],
@@ -144,6 +186,7 @@ export default tseslint.config(
     files: [
       '**/*.mjs',
       '**/*.config.ts',
+      'packages/react-native/*.config.cjs',
       '.github/scripts/**/*.cjs',
       'scripts/**',
       'tools/**',
@@ -192,7 +235,7 @@ export default tseslint.config(
   },
   {
     // Nx generators and trusted GitHub controllers are loaded through CommonJS.
-    files: ['tools/**/*.js', '.github/scripts/**/*.cjs'],
+    files: ['tools/**/*.js', '.github/scripts/**/*.cjs', 'packages/react-native/*.config.cjs'],
     languageOptions: {
       sourceType: 'commonjs',
       globals: {

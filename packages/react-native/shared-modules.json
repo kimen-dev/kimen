@@ -1,0 +1,4 @@
+{
+  "icon-registry": "packages/elements/src/utils/icon-registry.mjs",
+  "url-scheme": "packages/elements/src/utils/url-scheme.ts"
+}

@@ -49,6 +49,7 @@
       "!packages/elements/vendor/lucide-1.63.0.json",
       "!packages/catalog/src/generated/**",
       "!packages/adapter-a2ui/generated/**",
+      "!packages/react-native/src/generated/**",
       "!packages/react/src/components.ts",
       "!packages/react/src/ki-*.ts",
       "!packages/vue/src/index.ts",
