@@ -6,15 +6,16 @@ interface CallStackData {
   readonly frames: readonly string[];
   readonly stackTitle: string;
   readonly returns: readonly string[];
+  readonly returnsLabel?: string;
   readonly result: string;
 }
 
-export const defaultReturnsLabel = 'Returns';
+const defaultReturnsLabel = 'Returns';
 
 const text = { kind: 'text', required: true, nonblank: true, max: 60 } as const;
 const lines = { kind: 'list', min: 2, max: 6, required: true, item: text } as const;
 
-export const definition = {
+export const definition: SceneDefinition<CallStackData> = {
   descriptor: {
     id: 'call-stack',
     name: 'Call stack',
@@ -27,6 +28,12 @@ export const definition = {
       frames: { ...lines, item: { ...text, target: { pattern: 'f{i}', slot: 'label' } } },
       stackTitle: { ...text, target: { pattern: 'sh', slot: 'text' } },
       returns: { kind: 'list', min: 1, max: 5, required: true, item: text },
+      returnsLabel: {
+        kind: 'text',
+        nonblank: true,
+        max: 60,
+        target: { pattern: 'returns-heading', slot: 'text' },
+      },
       result: { ...text, target: { pattern: 'res', slot: 'text' } },
     },
     rules: [
@@ -64,7 +71,7 @@ export const definition = {
       },
     },
   },
-  build(stage, data, _timing, returnsLabel = defaultReturnsLabel) {
+  build(stage, data) {
     const top = data.frames.length - 1;
     const frameGap = Math.min(56, Math.floor(252 / data.frames.length));
     const frameHeight = frameGap - 10;
@@ -145,7 +152,7 @@ export const definition = {
     const pop = top <= 3 ? 0.4 : 0.24;
     stage.text({
       id: 'returns-heading',
-      text: returnsLabel,
+      text: data.returnsLabel ?? defaultReturnsLabel,
       x: 36,
       y: 242,
       width: 268,
@@ -194,4 +201,4 @@ export const definition = {
     stage.highlight(reveal, 'f0');
     stage.appear(reveal, 'res', { rise: 0 });
   },
-} satisfies SceneDefinition<CallStackData>;
+};

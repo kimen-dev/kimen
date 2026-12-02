@@ -25,13 +25,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface ElementOptions {\n    id: string;\n    hidden?: boolean;\n    sourcePath?: string;\n}"
-        },
-        "FittedSceneText": {
-          "kinds": [
-            "type"
-          ],
-          "signature": "interface FittedSceneText {\n    readonly sourcePath?: string;\n    readonly part: string;\n    readonly slot: NonNullable<SceneField['target']>['slot'];\n    readonly text: string;\n    readonly rendered: string;\n    readonly cut: string;\n    readonly capacity: SceneTextCapacity;\n}"
+          "signature": "interface ElementOptions {\n    id: string;\n    hidden?: boolean;\n}"
         },
         "FrameState": {
           "kinds": [
@@ -105,12 +99,6 @@
           ],
           "signature": "interface SceneSpec<Data> {\n    readonly type: string;\n    readonly data: Data;\n    readonly say: readonly string[];\n}"
         },
-        "SceneTextCapacity": {
-          "kinds": [
-            "type"
-          ],
-          "signature": "interface SceneTextCapacity {\n    readonly width: number;\n    readonly lines: number;\n    readonly approximateGraphemes: number;\n}"
-        },
         "Schedule": {
           "kinds": [
             "type"
@@ -140,7 +128,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface StageOptions {\n    readonly locale: string;\n    readonly direction?: 'ltr' | 'rtl';\n    readonly fontScale: number;\n    readonly radiusScale: number;\n    readonly markRadiusScale?: number;\n    readonly rise: number;\n    readonly dim?: number;\n    readonly minimumOpacity?: number;\n    readonly contrastLimits?: Readonly<Record<PaintRole, number>>;\n    readonly contrastLimit?: (part: SVGElement, role: PaintRole) => number;\n    readonly labelSize?: number;\n    readonly detailSize?: number;\n    readonly labelWeight?: number;\n    readonly noteWeight?: number;\n    readonly ease: (progress: number) => number;\n    readonly measureText: MeasureText;\n    readonly textFit?: {\n        readonly includeAll?: boolean;\n        report(fit: FittedSceneText): void;\n    };\n    readonly pointOnPath?: (path: SVGPathElement, fraction: number) => readonly [\n        number,\n        number\n    ];\n}"
+          "signature": "interface StageOptions {\n    readonly locale: string;\n    readonly direction?: 'ltr' | 'rtl';\n    readonly fontScale: number;\n    readonly radiusScale: number;\n    readonly markRadiusScale?: number;\n    readonly rise: number;\n    readonly dim?: number;\n    readonly minimumOpacity?: number;\n    readonly contrastLimits?: Readonly<Record<PaintRole, number>>;\n    readonly contrastLimit?: (part: SVGElement, role: PaintRole) => number;\n    readonly labelSize?: number;\n    readonly detailSize?: number;\n    readonly labelWeight?: number;\n    readonly noteWeight?: number;\n    readonly ease: (progress: number) => number;\n    readonly measureText: MeasureText;\n    readonly pointOnPath?: (path: SVGPathElement, fraction: number) => readonly [\n        number,\n        number\n    ];\n}"
         },
         "Step": {
           "kinds": [

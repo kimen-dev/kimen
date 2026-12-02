@@ -1010,6 +1010,11 @@ export const schema: Readonly<Record<string, unknown>> = {
                     "minItems": 1,
                     "type": "array"
                   },
+                  "returnsLabel": {
+                    "maxLength": 60,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
                   "stackTitle": {
                     "maxLength": 60,
                     "pattern": "\\S",

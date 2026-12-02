@@ -6066,10 +6066,9 @@
               "name": "returns-label",
               "fieldName": "returnsLabel",
               "type": {
-                "text": "string"
+                "text": "string | undefined"
               },
-              "default": "'Returns'",
-              "description": "Heading above the delivered return values."
+              "description": "Override the scene's return heading. Falls back to the authored label or \"Returns\"."
             },
             {
               "name": "spec",
@@ -6267,10 +6266,9 @@
               "name": "returnsLabel",
               "privacy": "public",
               "type": {
-                "text": "string"
+                "text": "string | undefined"
               },
-              "default": "'Returns'",
-              "description": "Heading above the delivered return values.",
+              "description": "Override the scene's return heading. Falls back to the authored label or \"Returns\".",
               "attribute": "returns-label",
               "reflects": false
             },

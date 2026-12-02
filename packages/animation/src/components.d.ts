@@ -929,10 +929,9 @@ export namespace Components {
          */
         "previousLabel": string;
         /**
-          * Heading above the delivered return values.
-          * @default 'Returns'
+          * Override the scene's return heading. Falls back to the authored label or "Returns".
          */
-        "returnsLabel": string;
+        "returnsLabel"?: string;
         /**
           * Display a time in authored seconds and keep the current play intent.
          */
@@ -7969,8 +7968,7 @@ declare namespace LocalJSX {
          */
         "previousLabel"?: string;
         /**
-          * Heading above the delivered return values.
-          * @default 'Returns'
+          * Override the scene's return heading. Falls back to the authored label or "Returns".
          */
         "returnsLabel"?: string;
         /**

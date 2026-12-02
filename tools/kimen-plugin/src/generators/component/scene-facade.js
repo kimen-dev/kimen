@@ -1,13 +1,12 @@
 function sceneFacadeVariables(id) {
   if (id === 'call-stack') {
     return {
-      definitionImport:
-        "import { defaultReturnsLabel, definition } from '../../scenes/call-stack.js';",
+      definitionImport: "import { definition } from '../../scenes/call-stack.js';",
       playerData: 'Parameters<typeof definition.build>[1]',
       customProps: `
 
-  /** Heading above the delivered return values. */
-  @Prop() returnsLabel = defaultReturnsLabel;
+  /** Override the scene's return heading. Falls back to the authored label or "Returns". */
+  @Prop() returnsLabel?: string;
 
   @Watch('returnsLabel')
   protected returnsLabelChanged(): void {
@@ -16,7 +15,12 @@ function sceneFacadeVariables(id) {
 
   private resolveCallStack() {
     const build: typeof definition.build = (stage, data, timing) => {
-      definition.build(stage, data, timing, this.returnsLabel);
+      const label = this.returnsLabel;
+      definition.build(
+        stage,
+        typeof label === 'string' ? { ...data, returnsLabel: label } : data,
+        timing,
+      );
     };
     return { ...definition, build };
   }`,

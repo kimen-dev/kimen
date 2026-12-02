@@ -75,8 +75,7 @@ export const entry: CatalogEntry = {
     },
     "returns-label": {
       "type": "string",
-      "description": "Heading above the delivered return values.",
-      "default": "Returns"
+      "description": "Override the scene's return heading. Falls back to the authored label or \"Returns\"."
     },
     "spec": {
       "type": "string",
@@ -165,6 +164,15 @@ export const descriptor: SceneDescriptor = {
       "max": 5,
       "min": 1,
       "required": true
+    },
+    "returnsLabel": {
+      "kind": "text",
+      "max": 60,
+      "nonblank": true,
+      "target": {
+        "pattern": "returns-heading",
+        "slot": "text"
+      }
     },
     "stackTitle": {
       "kind": "text",
@@ -400,6 +408,11 @@ export const schema: Readonly<Record<string, unknown>> = {
           "maxItems": 5,
           "minItems": 1,
           "type": "array"
+        },
+        "returnsLabel": {
+          "maxLength": 60,
+          "pattern": "\\S",
+          "type": "string"
         },
         "stackTitle": {
           "maxLength": 60,

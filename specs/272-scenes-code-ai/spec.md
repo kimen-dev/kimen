@@ -30,13 +30,13 @@ All six retain their card stage geometry and choreography where compatible with 
 
 At the authored reference count, panel corner ratios follow the card and the theme's radius scale. Bar corners use the shared mark token. The reference checks compare effective painted bounds, text, anchors and token roles. The legacy Token stream capture has a synthetic gap and held accents on the departed candidate bars and last pick. The comparison checks the new fragments against their measured neighbours and checks the neutral mark and text roles for those parts. Trace's reference profile adds the explicit snapshots needed to reproduce the values embedded in the card while the capture input keeps the card's field set. Trace's final frame has the cursor at the last code line and fades it as the output takes emphasis. Call stack checks its additional held return labels against the authored returns.
 
-Call stack displays the `returns-label` attribute or `returnsLabel` property above delivered return values. Its English default is "Returns". The heading uses the scene’s muted ink and label type role.
+Call stack uses the optional `data.returnsLabel` above delivered return values in individual scenes, explainers and exports. The standalone `returns-label` attribute or `returnsLabel` property overrides the scene label. The English fallback is "Returns". The heading uses the scene’s muted ink and label type role.
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S7, S8, S9, S13, S14, S15, S19, S20, S21, S25, S26, S27, S31, S32, S33, S37 | |
+| Core behavior | S1, S2, S3, S7, S8, S9, S13, S14, S15, S19, S20, S21, S25, S26, S27, S31, S32, S33, S37, S38 | |
 | Keyboard path | S5, S11, S17, S23, S29, S35 | |
 | Assistive-tech outcome | S4, S10, S16, S22, S28, S34 | |
 | Theming | S6, S12, S18, S24, S30, S36 | |
@@ -287,5 +287,11 @@ Feature: Code and AI scenes narrate authored examples
   Scenario: Delivered return values have a localizable heading
     Given a call stack explaining nested calls
     When the first returned value reaches the register
-    Then the register shows the heading "Returns" unless the author supplies another label
+    Then the register shows the standalone label, the authored scene label, or "Returns" in that order
+
+  # S38
+  Scenario: An explainer and storyboard use the authored return heading
+    Given a Call stack scene with the Spanish return heading "Retornos"
+    When an author previews or exports its explainer
+    Then the delivered return values appear under "Retornos"
 ```

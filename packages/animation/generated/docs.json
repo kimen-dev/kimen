@@ -7512,7 +7512,7 @@
         }
       ],
       "usage": {
-        "examples": "# Call stack\n\nFollow frames pushed by nested calls and the values carried back to their callers. Use Execution trace to show one function running and Tree for a static hierarchy.\n\nSupply two to six code lines and two to six frames, root first. Give one return per non-root frame, deepest first, and four narration lines. The return register is headed \"Returns\". Set `returns-label` (or `returnsLabel` in JavaScript) to localize it.\n\n```json\n{\n  \"type\": \"call-stack\",\n  \"data\": {\n    \"code\": [\n      \"function factorial(n) {\",\n      \"  if (n === 1) return 1\",\n      \"  return n * factorial(n - 1)\",\n      \"}\"\n    ],\n    \"frames\": [\n      \"main()\",\n      \"factorial(3)\",\n      \"factorial(2)\",\n      \"factorial(1)\"\n    ],\n    \"stackTitle\": \"Call stack\",\n    \"returns\": [\n      \"1\",\n      \"2\",\n      \"6\"\n    ],\n    \"result\": \"main gets 6\"\n  },\n  \"say\": [\n    \"main calls factorial(3): a frame is pushed.\",\n    \"factorial(3) needs factorial(2), which needs factorial(1).\",\n    \"factorial(1) is the base case: it returns 1.\",\n    \"Each return pops a frame and multiplies: 2, then 6.\"\n  ]\n}\n```\n"
+        "examples": "# Call stack\n\nFollow frames pushed by nested calls and the values carried back to their callers. Use Execution trace to show one function running and Tree for a static hierarchy.\n\nSupply two to six code lines and two to six frames, root first. Give one return per non-root frame, deepest first, and four narration lines. Set `data.returnsLabel` in the scene spec to localize the return heading in scenes, explainers and exports. The English fallback is \"Returns\". On a standalone element, `returns-label` (or `returnsLabel` in JavaScript) overrides the scene label.\n\n```json\n{\n  \"type\": \"call-stack\",\n  \"data\": {\n    \"code\": [\n      \"function factorial(n) {\",\n      \"  if (n === 1) return 1\",\n      \"  return n * factorial(n - 1)\",\n      \"}\"\n    ],\n    \"frames\": [\n      \"main()\",\n      \"factorial(3)\",\n      \"factorial(2)\",\n      \"factorial(1)\"\n    ],\n    \"stackTitle\": \"Call stack\",\n    \"returns\": [\n      \"1\",\n      \"2\",\n      \"6\"\n    ],\n    \"result\": \"main gets 6\"\n  },\n  \"say\": [\n    \"main calls factorial(3): a frame is pushed.\",\n    \"factorial(3) needs factorial(2), which needs factorial(1).\",\n    \"factorial(1) is the base case: it returns 1.\",\n    \"Each return pops a frame and multiplies: 2, then 6.\"\n  ]\n}\n```\n"
       },
       "props": [
         {
@@ -7875,29 +7875,26 @@
         },
         {
           "name": "returnsLabel",
-          "type": "string",
+          "type": "string | undefined",
           "complexType": {
             "original": "string",
-            "resolved": "string",
+            "resolved": "string | undefined",
             "references": {}
           },
           "mutable": false,
           "attr": "returns-label",
           "reflectToAttr": false,
-          "docs": "Heading above the delivered return values.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Returns'"
-            }
-          ],
-          "default": "'Returns'",
+          "docs": "Override the scene's return heading. Falls back to the authored label or \"Returns\".",
+          "docsTags": [],
           "values": [
             {
               "type": "string"
+            },
+            {
+              "type": "undefined"
             }
           ],
-          "optional": false,
+          "optional": true,
           "required": false,
           "getter": false,
           "setter": false

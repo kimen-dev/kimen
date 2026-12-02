@@ -83,11 +83,16 @@ it('S37 labels delivered returns by default and updates the heading in place', a
     expect(title()?.textContent).toBe('Returns');
     expect(getComputedStyle(title()?.parentElement ?? host).opacity).toBe('1');
     const before = host.shadowRoot?.querySelector<HTMLInputElement>('input[type="range"]')?.value;
+    host.spec = JSON.stringify({ ...example, data: { ...example.data, returnsLabel: 'Retornos' } });
+    await changed(() => title()?.textContent === 'Retornos');
+    await host.seek(5.7);
     host.setAttribute('returns-label', 'Valores devueltos');
     await changed(() => title()?.textContent === 'Valores devueltos');
     expect(host.shadowRoot?.querySelector<HTMLInputElement>('input[type="range"]')?.value).toBe(
       before,
     );
+    host.removeAttribute('returns-label');
+    await changed(() => title()?.textContent === 'Retornos');
   } finally {
     host.remove();
   }

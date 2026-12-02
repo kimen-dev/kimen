@@ -1,4 +1,5 @@
 // @spec:274-animation-explainer
+// @spec:272-scenes-code-ai
 import { afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
@@ -12,6 +13,7 @@ import { alphaOf, svgTextMeasurement } from '../../elements/browser-tests/contra
 import base from '../../tokens/dist/css/tokens.css?raw';
 import { defineCustomElement, type KiExplainer } from '../dist/components/ki-explainer.js';
 import { defineCustomElement as defineProcess } from '../dist/components/ki-scene-process.js';
+import { example as callStack } from '../src/components/ki-scene-call-stack/gallery.js';
 import { narrowTitle, narrowSceneLabel } from '../src/components/ki-explainer/gallery.js';
 import { caption, changed, marker, playbackPaint, settleFrame } from './fixture.js';
 import { playThrough, playbackTestTimeout } from './playback.js';
@@ -422,4 +424,19 @@ it('S13 shows the first scene’s held frame before starting playback', async ()
   await host.play();
   expect(opacity()).toBe('0');
   await host.pause();
+});
+
+it('S38 uses the scene return heading in a Spanish explainer', async () => {
+  const host = create({
+    ...piece,
+    title: 'Pila de llamadas',
+    locale: 'es',
+    scenes: [{ ...callStack, data: { ...callStack.data, returnsLabel: 'Retornos' } }],
+  });
+  host.motion = 'reduced';
+  await mount(host);
+  await host.seek(6.5);
+  expect(stages(host)[0]?.querySelector('[part="returns-heading"] text')?.textContent).toBe(
+    'Retornos',
+  );
 });

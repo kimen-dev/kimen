@@ -4,14 +4,14 @@
     "@kimen/animation": null
   },
   "deltas": {
-    "/packages/@kimen~1animation/components/ki-scene-call-stack/attributes/returns-label": "e82b54fd4da755efacb9f02033cb0a688f94c1e7ac98561fd7158bb7e344f815",
+    "/packages/@kimen~1animation/components/ki-scene-call-stack/attributes/returns-label": "d822dfd50cfc28f54d3e49bcde47e7813af9746994104b4411c7e67c21c32ddb",
     "/packages/@kimen~1animation/components/ki-scene-call-stack/parts/returns-heading": "20a348cc27275fa8c4d437dcf9952cd51a2fd29612007e6eb168363b93ca875e",
-    "/packages/@kimen~1animation/components/ki-scene-call-stack/properties/returnsLabel": "e82b54fd4da755efacb9f02033cb0a688f94c1e7ac98561fd7158bb7e344f815"
+    "/packages/@kimen~1animation/components/ki-scene-call-stack/properties/returnsLabel": "d822dfd50cfc28f54d3e49bcde47e7813af9746994104b4411c7e67c21c32ddb"
   },
   "packages": [
     "@kimen/animation"
   ],
-  "reason": "Expose a localizable heading for delivered call stack returns",
+  "reason": "Expose a localizable heading for delivered Call stack returns",
   "release": "minor",
   "schemaVersion": 2
 }

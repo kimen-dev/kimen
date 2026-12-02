@@ -12,7 +12,7 @@ import {
 } from '@stencil/core';
 
 import { ScenePlayer } from '../../player/scene-player.js';
-import { defaultReturnsLabel, definition } from '../../scenes/call-stack.js';
+import { definition } from '../../scenes/call-stack.js';
 
 /** Presents a token-themed, narrated scene. */
 @Component({ tag: 'ki-scene-call-stack', styleUrl: '../../player/scene.css', shadow: true })
@@ -21,8 +21,8 @@ export class KiSceneCallStack {
   private container: HTMLElement | undefined;
   private player?: ScenePlayer<Parameters<typeof definition.build>[1]>;
 
-  /** Heading above the delivered return values. */
-  @Prop() returnsLabel = defaultReturnsLabel;
+  /** Override the scene's return heading. Falls back to the authored label or "Returns". */
+  @Prop() returnsLabel?: string;
 
   @Watch('returnsLabel')
   protected returnsLabelChanged(): void {
@@ -31,7 +31,12 @@ export class KiSceneCallStack {
 
   private resolveCallStack() {
     const build: typeof definition.build = (stage, data, timing) => {
-      definition.build(stage, data, timing, this.returnsLabel);
+      const label = this.returnsLabel;
+      definition.build(
+        stage,
+        typeof label === 'string' ? { ...data, returnsLabel: label } : data,
+        timing,
+      );
     };
     return { ...definition, build };
   }

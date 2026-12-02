@@ -98,12 +98,12 @@
         "type": "string"
       },
       "returns-label": {
-        "default": "'Returns'",
+        "default": null,
         "deprecatedSince": null,
-        "description": "Heading above the delivered return values.",
+        "description": "Override the scene's return heading. Falls back to the authored label or \"Returns\".",
         "replacement": null,
         "required": false,
-        "type": "string"
+        "type": "string | undefined"
       },
       "spec": {
         "default": null,
@@ -957,12 +957,12 @@
         "type": "string"
       },
       "returnsLabel": {
-        "default": "'Returns'",
+        "default": null,
         "deprecatedSince": null,
-        "description": "Heading above the delivered return values.",
+        "description": "Override the scene's return heading. Falls back to the authored label or \"Returns\".",
         "replacement": null,
         "required": false,
-        "type": "string"
+        "type": "string | undefined"
       },
       "spec": {
         "default": null,

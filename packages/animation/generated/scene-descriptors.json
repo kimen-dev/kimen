@@ -1763,6 +1763,15 @@
           "min": 1,
           "required": true
         },
+        "returnsLabel": {
+          "kind": "text",
+          "max": 60,
+          "nonblank": true,
+          "target": {
+            "pattern": "returns-heading",
+            "slot": "text"
+          }
+        },
         "stackTitle": {
           "kind": "text",
           "max": 60,
@@ -1998,6 +2007,11 @@
               "maxItems": 5,
               "minItems": 1,
               "type": "array"
+            },
+            "returnsLabel": {
+              "maxLength": 60,
+              "pattern": "\\S",
+              "type": "string"
             },
             "stackTitle": {
               "maxLength": 60,
