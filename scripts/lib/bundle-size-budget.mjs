@@ -143,7 +143,8 @@ const BASE_BUDGETS = {
   // its mode values. Pending founder approval.
   // Dropping private foundations measured 18,868 B for onmars and 5,340 B
   // for material3. Their limits add 1% after component allowances.
-  tokenStylesheets: { onmars: 11_747, material3: 5_180, base: 250 },
+  // Orbit measures 1,781 B minified and brotlied. The limit adds 1% headroom.
+  tokenStylesheets: { onmars: 11_747, material3: 5_180, orbit: 1_800, base: 250 },
   // Spec 166's split sheets, approved by the founder on 2026-11-25: the core,
   // a page with ki-button (core and its sheet), the ten-component page of the
   // weight report (core and its fourteen sheets), and a ceiling for every tag
