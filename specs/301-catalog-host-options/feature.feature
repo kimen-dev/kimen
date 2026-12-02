@@ -31,6 +31,7 @@ Feature: Catalog options for an MCP host
     Then the returned schema enforces chart plot props and their limits
     And the common chart props are defined once
     And the schemas and renderer agree after one or two plot props are removed
+    And both prompts advertise only the eligible plots and their usable props
 
   # S5
   Scenario: Compact derivation requires a supporting target

@@ -75,14 +75,24 @@ list with `selectSpecIcons(icons)` after importing the host's glyphs. Add
 `verbosity: 'compact'` to the prompt for shorter guidance. Omission preserves
 the standard text. [See the cart surface recipe](https://kimen.dev/docs/guides/emitting-specs/#configure-the-cart-surface).
 
-When a host copies the catalog and removes props, import `catalogPrompt` from
-`@kimen/emitter/prompt` and pass `{ guidance: 'available-props' }`. In either
-verbosity, the prompt omits sentences bound to removed props and sentences
-that match their identifiers, word parts or reviewed synonyms. Catalog
-guidance binds prop references to the containing sentence. A registered
-consumer entry carries its original prop vocabulary through a copy.
-The prompt subpath also narrows the chart plot choices to those available
-in the selected catalog.
+When a host removes props or chart plots, use `catalogPrompt` from
+`@kimen/emitter/prompt` to retain reviewed guidance. A restricted entry keeps
+a sentence only when it has an explicit prop binding and every bound prop is
+available. An empty binding is an explicit declaration that the sentence
+needs no props. With `closedTree: true`, the sentence must also have
+`closedSafe: true`. The unfiltered, open prompt retains its original prose.
+
+Register consumer entries with `createCatalog` before narrowing them so the
+prompt can detect removed props. To opt in a consumer sentence, add a
+`propGuidance` entry such as
+`{ field: 'whenToUse', text: 'Put plain text in the default slot.', props: [], closedSafe: true }`.
+Use the complete sentence as it appears in the field. Omit the approval
+when the sentence depends on markup or props the host might forbid.
+The root Emitter uses structural guidance for restricted entries without
+loading the approval data. Both imports list a narrowed chart's eligible
+types and the fields allowed for each plot. Pass
+`{ guidance: 'available-props' }` to the prompt subpath to derive shared
+collection and action instructions from the selected props.
 
 An MCP host can use `uiSpecCompactJsonSchema(catalog, options)` as its
 tool's advertised input schema. It retains the component branches, named

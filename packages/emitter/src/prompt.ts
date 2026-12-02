@@ -9,6 +9,7 @@ import {
   chartPlotContracts,
   COLLECT_MAX_ENTRIES,
   getCatalogEntry,
+  isChartPlotField,
   NATIVE_PRIMITIVE_TAGS,
   validateUiSpec,
 } from '@kimen/catalog';
@@ -156,14 +157,31 @@ function componentBlock(
   if (NATIVE_PRIMITIVE_TAGS.includes(tag)) {
     lines.push('- Native HTML element: it never binds an action.');
   }
+  const plots = filtered && tag === 'ki-chart' ? chartPlotContracts(entry.props) : undefined;
+  const plotFields: string[] = [];
   const propEntries = Object.entries(entry.props);
+  if (plots !== undefined) {
+    lines.push('- Plots:');
+    for (const [type, { required, optional }] of plots) {
+      const fields = Object.keys({ ...required, ...optional }).filter((name) =>
+        Object.hasOwn(entry.props, name),
+      );
+      plotFields.push(...fields);
+      lines.push(`  - ${type}: ${fields.join(', ')}`);
+    }
+  }
   if (propEntries.length > 0) {
     lines.push('- Props:');
     for (const [name, constraint] of propEntries) {
+      if (plots && isChartPlotField(name) && !plotFields.includes(name)) continue;
+      const offered =
+        plots && name === 'type'
+          ? { ...constraint, values: plots.map(([type]) => type) }
+          : constraint;
       lines.push(
         propLine(
           name,
-          constraint,
+          offered,
           compact && !filtered && tag.startsWith('ki-'),
           quoteValues,
           prose?.props[name]?.description ?? '',

@@ -82,7 +82,7 @@
         {
           "name": "catalogPrompt",
           "signature": "catalogPrompt(catalog, options?) => Derivation<string>",
-          "summary": "Model-facing prompt: format rules, usage, prop and composition rules plus a validated example. Use { components, icons, verbosity: 'compact' } for shorter guidance and the host's exact glyph vocabulary. Register the glyphs and pass the same list to selectSpecIcons in the renderer realm. Import catalogPrompt from @kimen/emitter/prompt and pass guidance: 'available-props' to omit catalog guidance that names a removed prop or matches its words or reviewed synonyms. Collection guidance follows the selected fields. Use closedTree: true to match closed validation and rendering. The prompt subpath retains only guidance that passes the native-markup check."
+          "summary": "Model-facing prompt: format rules, usage, prop and composition rules plus a validated example. Use { components, icons, verbosity: 'compact' } for shorter guidance and the host's exact glyph vocabulary. Register the glyphs and pass the same list to selectSpecIcons in the renderer realm. Import catalogPrompt from @kimen/emitter/prompt for reviewed prose in narrowed or closed prompts. Each retained sentence explicitly binds only available props. Closed guidance also requires closedSafe: true. Consumer entries use propGuidance to approve the exact sentence and its dependencies. Use guidance: 'available-props' to derive shared collection and action instructions from available fields. Both entries announce eligible chart types and props per plot when a chart is narrowed."
         },
         {
           "name": "uiSpecJsonSchema",

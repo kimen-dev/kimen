@@ -8,23 +8,31 @@ const { build } = requireFromCatalog('esbuild');
 const emitter = fileURLToPath(new URL('packages/emitter/dist/index.js', workspace));
 const animation = fileURLToPath(new URL('packages/animation', workspace));
 
-// Spec 301. Rejecting charts without an eligible type raised bundled gzip
-// growth to 647 B at the chart checkpoint. Isolating closed-tree prose then
-// brought growth back within the original 600 B ceiling.
+// Spec 301. Restricted prompts must not suggest removed props or native
+// markup in closed mode. Keep the approved 24 B margin over the measured
+// 671 B bundled growth. The external entry still fits the original cap.
 const cases = {
-  bundled: { external: [], baseline: 72_011, growth: 600 },
+  bundled: { external: [], baseline: 72_011, growth: 695 },
   external: { external: ['@kimen/catalog'], baseline: 9_225, growth: 600 },
 };
 for (const [name, { external, baseline, growth }] of Object.entries(cases)) {
-  const { outputFiles } = await build({
+  const { outputFiles, metafile } = await build({
     stdin: { contents: `export * from ${JSON.stringify(emitter)}`, resolveDir: animation },
     bundle: true,
     minify: true,
+    metafile: true,
     format: 'esm',
     platform: 'browser',
     write: false,
     external,
   });
+  for (const [path, { bytesInOutput }] of Object.entries(
+    Object.values(metafile.outputs)[0].inputs,
+  )) {
+    if (bytesInOutput > 0 && /(?:prop-aware-prompt|prop-guidance|compact)\.js$/u.test(path)) {
+      throw new Error(`The default Emitter includes opt-in code from ${path}`);
+    }
+  }
   const raw = outputFiles[0].contents;
   const gzip = gzipSync(raw, { level: 9 }).length;
   const limit = baseline + growth;
