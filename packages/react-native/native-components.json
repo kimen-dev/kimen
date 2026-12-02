@@ -1204,6 +1204,60 @@
       }
     }
   },
+  "ki-reasoning": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:body", "part:summary"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-reasoning-backdrop-filter",
+          "css:--ki-reasoning-bg",
+          "css:--ki-reasoning-bg-image",
+          "css:--ki-reasoning-body-gap",
+          "css:--ki-reasoning-body-indent",
+          "css:--ki-reasoning-border",
+          "css:--ki-reasoning-border-width",
+          "css:--ki-reasoning-fg",
+          "css:--ki-reasoning-list-indent",
+          "css:--ki-reasoning-shimmer-duration",
+          "css:--ki-reasoning-shimmer-easing",
+          "css:--ki-reasoning-shimmer-fg",
+          "css:--ki-reasoning-summary-gap",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-para",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-visually-hidden-size"
+        ],
+        "reason": "React Native reads generated token values in place of CSS custom properties."
+      }
+    ],
+    "memberGuidance": {
+      "prop:open": {
+        "text": "Set the current open state. Reader activation can also toggle the disclosure.",
+        "reason": "React props replace HTML reflection."
+      },
+      "event:ki-toggle": {
+        "text": "Called after reader activation with the resulting open state. Application prop updates are silent.",
+        "reason": "Native React callbacks receive event detail directly."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "118-ki-reasoning",
+        "matrix": "286-react-native-ai-leaves",
+        "heading": "ki-reasoning"
+      }
+    ]
+  },
   "ki-spinner": {
     "status": "landed",
     "exclusions": [
