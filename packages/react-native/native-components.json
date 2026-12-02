@@ -1225,6 +1225,18 @@
       "prop:for": {
         "text": "Pass the native Pressable trigger. Its own activation remains available.",
         "reason": "The measured trigger is authored as React content."
+      },
+      "prop:appearance": {
+        "text": "Use rich for a modal panel with the rich tooltip surface and typography tokens. Supply the ki-tooltip theme group as well as ki-popover for this appearance.",
+        "reason": "Both generated groups keep rich styling on the same tokens as the web contract."
+      },
+      "prop:kind": {
+        "text": "A plain toggletip stays inline and leaves focus on its trigger. A dialog or rich toggletip uses the native modal backplane.",
+        "reason": "The inline form preserves access to the trigger while it is expanded."
+      },
+      "event:ki-close": {
+        "text": "Called after the inline panel leaves or the native modal closes and focus returns to its trigger.",
+        "reason": "Notify once when dismissal completes."
       }
     },
     "hostMembers": {

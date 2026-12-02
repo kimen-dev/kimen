@@ -10,8 +10,7 @@ import type { ReactNode } from "react";
  */
 export interface KiPopoverProps {
   /**
-   * Rich shares the tooltip's raised surface, body and heading styles. With
-   * `kind="toggletip"` it enables actions and moves focus inside on open.
+   * Use rich for a modal panel with the rich tooltip surface and typography tokens. Supply the ki-tooltip theme group as well as ki-popover for this appearance.
    *
    * @defaultValue 'default'
    */
@@ -27,7 +26,7 @@ export interface KiPopoverProps {
    */
   for?: ReactNode;
   /**
-   * Use dialog for controls or toggletip for supplemental information. Rich toggletips can contain actions.
+   * A plain toggletip stays inline and leaves focus on its trigger. A dialog or rich toggletip uses the native modal backplane.
    *
    * @defaultValue 'dialog'
    */
@@ -51,8 +50,7 @@ export interface KiPopoverProps {
    */
   placement?: "bottom" | "bottom-end" | "bottom-start" | "end" | "end-end" | "end-start" | "start" | "start-end" | "start-start" | "top" | "top-end" | "top-start";
   /**
-   * Emitted when the popover closes, also when `open` is cleared: it can fire
-   * without a gesture.
+   * Called after the inline panel leaves or the native modal closes and focus returns to its trigger.
    */
   onKiClose?: () => void;
   /**

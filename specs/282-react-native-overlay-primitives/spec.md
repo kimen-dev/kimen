@@ -193,13 +193,13 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | S4 | Adapted | Restore screen-reader focus to the owned trigger after Android Back or Escape, or iOS close and VoiceOver escape. Hardware return remains platform-owned and is checked on device. |
 | S5 | Not applicable | The native Modal backplane owns traversal while the popover is visible. |
 | S6 | Adapted | Expose the dialog name or announce text from a toggletip without requesting focus. |
-| S7 | Adapted | Expose the dialog name or announce text from a toggletip without requesting focus. |
+| S7 | Adapted | A plain toggletip stays inline and announces its text. The same trigger remains available and keeps focus. |
 | S8 | Adapted | Measure in window coordinates, resolve logical placement and clamp to the safe viewport. |
 | S9 | Applies | Follow a semantic surface override. |
 | S10 | Adapted | Measure in window coordinates, resolve logical placement and clamp to the safe viewport. |
 | S11 | Adapted | Use a native trigger identified by the reviewed React mapping and a light-dismiss backplane. |
 | S12 | Not applicable | Native does not serialize browser forms. |
-| S13 | Adapted | Use a native trigger identified by the reviewed React mapping and a light-dismiss backplane. |
+| S13 | Adapted | The same trigger toggles the inline panel closed. The modal backplane handles outside presses for interactive popovers. |
 
 ### ki-progress
 

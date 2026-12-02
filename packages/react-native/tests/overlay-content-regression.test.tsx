@@ -1,5 +1,5 @@
 import { expect, it } from '@jest/globals';
-import { screen } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { Pressable, Text } from 'react-native';
 
@@ -18,7 +18,14 @@ import { tokens as dialog } from '@kimen/react-native/theme/onmars/ki-dialog';
 import { tokens as drawer } from '@kimen/react-native/theme/onmars/ki-drawer';
 import { tokens as popover } from '@kimen/react-native/theme/onmars/ki-popover';
 import { tokens as toast } from '@kimen/react-native/theme/onmars/ki-toast';
-import { overlayTests } from './overlay-support.js';
+import {
+  first as firstHost,
+  hosts,
+  layout,
+  measureFrames,
+  overlayTests,
+  styles,
+} from './overlay-support.js';
 
 const { renderOverlay } = overlayTests(
   [alert, alertMaterial],
@@ -68,8 +75,13 @@ const components = [
 
 it.each(components)(
   'finding 1 wraps adjacent text in %s without wrapping the authored action',
-  async (_name, component) => {
+  async (name, component) => {
+    if (name === 'popover') measureFrames([40, 100, 40, 20], [0, 0, 320, 600]);
     await renderOverlay(component(slot('Report')));
+    if (name === 'popover') {
+      const panel = firstHost(hosts('View').filter((node) => styles(node).boxShadow !== undefined));
+      await fireEvent(panel, 'layout', layout(150, 100));
+    }
     const first = screen.getByText('Archive Report now?');
     const second = screen.getByText('Items remaining: 2');
     expect(first.type).toBe('Text');

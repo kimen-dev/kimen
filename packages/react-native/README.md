@@ -32,8 +32,10 @@ quaternary button, so also supply `ki-button`, `ki-icon-button` and
 `ki-spinner`.
 
 ```tsx
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import type { ComponentRef } from 'react';
 import { Pressable, Text } from 'react-native';
+import type { View } from 'react-native';
 import { KiDrawer } from '@kimen/react-native/ki-drawer';
 import { KimenThemeProvider } from '@kimen/react-native/theme';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
@@ -42,13 +44,15 @@ import { tokens as drawer } from '@kimen/react-native/theme/onmars/ki-drawer';
 function IncidentEditor() {
   const [open, setOpen] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const opener = useRef<ComponentRef<typeof View>>(null);
   return (
     <KimenThemeProvider theme={selectNativeTheme} groups={[drawer]}>
-      <Pressable onPress={() => setOpen(true)} accessibilityRole="button">
+      <Pressable ref={opener} onPress={() => setOpen(true)} accessibilityRole="button">
         <Text>Edit incident</Text>
       </Pressable>
       <KiDrawer
         open={open}
+        openerRef={opener}
         heading="Edit incident"
         placement="bottom"
         onKiClose={() => {
@@ -66,17 +70,23 @@ function IncidentEditor() {
 ```
 
 - **Dialog and drawer** accept React children and footer slots. Toggle `open`
-  to present or close. Use `initialFocus` for a specific first control and
-  `restoreFocus` for an authored opener. Android routes Back and hardware
+  to present or close. Pass `openerRef` for screen-reader focus restoration
+  and `initialFocus` to choose another first control. Hardware focus return
+  is platform-owned. A fullscreen dialog offers a synchronous
+  `onKiRequestClose` veto. Its `onKiClose` reports completion after the
+  modal is dismissed and focus restoration runs. Android routes Back and hardware
   Escape through the modal close callback. On iOS, use the named close action,
   an enabled scrim or VoiceOver's accessibility escape. A bottom drawer's
   handle can request dismissal by swiping down. The same synchronous veto
   applies to each drawer close request. Set `modal={false}` for an inline
-  drawer that leaves sibling controls available.
+  drawer that leaves sibling controls available. Drawer size accepts a number in
+  dp, or a length in dp, px, rem (16 dp), or percent of its window axis.
 - **Popover and tooltip** measure a React Native `Pressable` trigger.
   `<KiPopover for={<Pressable>…</Pressable>}>…</KiPopover>` uses `for` for
   the trigger and `children` for the panel. Localize its native close action
-  through `closeLabel`. A plain tooltip receives its trigger as children
+  through `closeLabel`. Use the `ki-tooltip` token group alongside `ki-popover`
+  for rich appearance. A plain toggletip stays inline and its trigger toggles
+  it closed. A plain tooltip receives its trigger as children
   and a supplementary `label`. Its long press reveals the preview and a
   normal tap runs the original action. For a rich tooltip, pass the trigger
   through `for` and supply `heading` and direct text children.

@@ -1,8 +1,9 @@
 import { Fragment, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { Pressable, Text } from 'react-native';
 import type { TextStyle } from 'react-native';
 
+import type { OverlayFocusTarget } from './overlay-focus.js';
 import { overlayTextRuns } from './overlay-text.js';
 import { useThemeContext } from './theme-context.js';
 
@@ -20,18 +21,27 @@ export function OverlayContent({ children, style }: { children: ReactNode; style
 
 interface OverlayActionProps {
   label: string;
+  controlRef?: Ref<OverlayFocusTarget> | undefined;
   onPress: () => void;
   color: string;
   size?: number | undefined;
   children?: ReactNode;
 }
 
-export function OverlayAction({ label, onPress, color, size, children }: OverlayActionProps) {
+export function OverlayAction({
+  label,
+  controlRef,
+  onPress,
+  color,
+  size,
+  children,
+}: OverlayActionProps) {
   const { tokens } = useThemeContext().value;
   const [focused, setFocused] = useState(false);
   const target = Math.max(tokens['ki-layout-touch-target'], size ?? 0);
   return (
     <Pressable
+      ref={controlRef}
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}

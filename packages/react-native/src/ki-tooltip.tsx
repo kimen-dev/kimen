@@ -40,7 +40,7 @@ export function KiTooltip(props: KiTooltipProps) {
     tokens['ki-motion-easing-standard'],
   );
   const anchor = useMeasuredFrame(present);
-  const { panel, onLayout } = usePanelLayout();
+  const { panel, onLayout } = usePanelLayout(present);
   const zero = tokens['ki-layout-spacing-zero'];
   const arrowSize = tokens['ki-tooltip-arrow-size'];
   const position =

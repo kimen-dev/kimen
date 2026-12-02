@@ -3,6 +3,8 @@ import { tokens as baseDialog } from '@kimen/react-native/theme/onmars/ki-dialog
 import { tokens as dialogMaterial } from '@kimen/react-native/theme/material3/ki-dialog';
 import { tokens as baseDrawer } from '@kimen/react-native/theme/onmars/ki-drawer';
 import { tokens as drawerMaterial } from '@kimen/react-native/theme/material3/ki-drawer';
+import { tokens as basePopover } from '@kimen/react-native/theme/onmars/ki-popover';
+import { tokens as popoverMaterial } from '@kimen/react-native/theme/material3/ki-popover';
 import { tokens as baseToast } from '@kimen/react-native/theme/onmars/ki-toast';
 import { tokens as toastMaterial } from '@kimen/react-native/theme/material3/ki-toast';
 import { tokens as baseToaster } from '@kimen/react-native/theme/onmars/ki-toaster';
@@ -11,18 +13,22 @@ import { tokens as baseTooltip } from '@kimen/react-native/theme/onmars/ki-toolt
 import { tokens as tooltipMaterial } from '@kimen/react-native/theme/material3/ki-tooltip';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { Animated, Dimensions, Platform, Pressable, Text } from 'react-native';
+import { Animated, Dimensions, I18nManager, Platform, Pressable, Text } from 'react-native';
 
 import { KiDialog } from '@kimen/react-native/ki-dialog';
 import { KiDrawer } from '@kimen/react-native/ki-drawer';
 import type { KiDrawerProps } from '@kimen/react-native/ki-drawer';
+import { KiPopover } from '@kimen/react-native/ki-popover';
 import { KiToast } from '@kimen/react-native/ki-toast';
 import { KiToaster } from '@kimen/react-native/ki-toaster';
 import { KiTooltip } from '@kimen/react-native/ki-tooltip';
 import { anchorPosition } from '../src/overlay-anchor.js';
 import {
   action,
+  first,
   hosts,
+  layout,
+  measureFrames,
   modal,
   modalContainer,
   queuedSpeech,
@@ -33,6 +39,7 @@ import {
 const { renderOverlay } = overlayTests(
   [baseDialog, dialogMaterial],
   [baseDrawer, drawerMaterial],
+  [basePopover, popoverMaterial],
   [baseToast, toastMaterial],
   [baseToaster, toasterMaterial],
   [baseTooltip, tooltipMaterial],
@@ -87,7 +94,7 @@ it('S3 calls the veto synchronously while a drawer is still presented', async ()
   expect(modal().props.visible).toBe(true);
 });
 
-it('S4 flips and clamps inside measured safe-area coordinates in both directions', () => {
+it('S4 flips and clamps a rendered popup inside the measured safe-area coordinates', async () => {
   const trigger = { x: 155, y: 198, width: 28, height: 20 };
   const panel = { width: 100, height: 60 };
   const usable = { x: 10, y: 20, width: 190, height: 202 };
@@ -95,10 +102,33 @@ it('S4 flips and clamps inside measured safe-area coordinates in both directions
   const ltr = anchorPosition(trigger, panel, usable, 'bottom-start', 'ltr', 5);
   expect(rtl).toMatchObject({ effectivePlacement: 'top-start', start: 17, y: 113 });
   expect(ltr).toMatchObject({ effectivePlacement: 'top-start', start: 90, y: 113 });
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  measureFrames([155, 198, 28, 20], [10, 20, 190, 202]);
+  await renderOverlay(
+    <KiPopover
+      open
+      arrow={false}
+      for={<Pressable accessibilityRole="button" accessibilityLabel="Filters" />}
+    >
+      Filter options
+    </KiPopover>,
+    { tokens: { 'ki-popover-gap': 5 } },
+  );
+  const rendered = first(hosts('View').filter((node) => styles(node).boxShadow !== undefined));
+  expect(styles(rendered).opacity).toBe(0);
+  await fireEvent(rendered, 'layout', layout(panel.width, panel.height));
+  expect(
+    styles(first(hosts('View').filter((node) => styles(node).boxShadow !== undefined))),
+  ).toMatchObject({
+    start: rtl.start,
+    top: rtl.y,
+    opacity: 1,
+  });
 });
 
 it('S5 long press reveals supplementary information without activating the trigger', async () => {
   const onPress = jest.fn();
+  measureFrames([50, 180, 44, 44]);
   await renderOverlay(
     <KiTooltip label="Edits haven’t been saved">
       <Pressable accessibilityRole="button" accessibilityLabel="Edit" onPress={onPress} />
@@ -106,6 +136,10 @@ it('S5 long press reveals supplementary information without activating the trigg
   );
   expect(action('Edit').props.accessibilityHint).toBe('Edits haven’t been saved');
   await fireEvent(action('Edit'), 'longPress', { defaultPrevented: false });
+  const preview = () =>
+    screen.getByTestId('kimen-tooltip-preview', { includeHiddenElements: true });
+  await fireEvent(preview(), 'layout', layout(110, 30));
+  expect(styles(preview()).opacity).toBe(1);
   expect(
     screen.getByText('Edits haven’t been saved', { includeHiddenElements: true }),
   ).toBeOnTheScreen();

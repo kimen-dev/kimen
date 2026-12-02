@@ -73,7 +73,13 @@ export function useMeasuredFrame(active: boolean): {
     if (!active) return;
     const request = ++sequence.current;
     ref.current?.measureInWindow((x, y, width, height) => {
-      if (request !== sequence.current || width <= 0 || height <= 0) return;
+      if (
+        request !== sequence.current ||
+        width <= 0 ||
+        height <= 0 ||
+        ![x, y, width, height].every(Number.isFinite)
+      )
+        return;
       setFrame((value) =>
         value?.x === x && value.y === y && value.width === width && value.height === height
           ? value
@@ -83,25 +89,34 @@ export function useMeasuredFrame(active: boolean): {
   }, [active]);
 
   useLayoutEffect(() => {
+    if (!active) setFrame(undefined);
     measure();
     return () => {
       sequence.current += 1;
     };
-  }, [measure, width, height, fontScale]);
+  }, [active, measure, width, height, fontScale]);
 
   return { ref, measure, frame: active ? frame : undefined };
 }
 
-export function usePanelLayout(): {
+export function usePanelLayout(active: boolean): {
   panel: Dimensions | undefined;
   onLayout: (event: LayoutChangeEvent) => void;
 } {
   const [panel, setPanel] = useState<Dimensions>();
-  const onLayout = useCallback(({ nativeEvent: { layout } }: LayoutChangeEvent) => {
-    const { width, height } = layout;
-    setPanel((value) =>
-      value?.width === width && value.height === height ? value : { width, height },
-    );
-  }, []);
-  return { panel, onLayout };
+  useLayoutEffect(() => {
+    if (!active) setPanel(undefined);
+  }, [active]);
+  const onLayout = useCallback(
+    ({ nativeEvent: { layout } }: LayoutChangeEvent) => {
+      if (!active) return;
+      const { width, height } = layout;
+      if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+      setPanel((value) =>
+        value?.width === width && value.height === height ? value : { width, height },
+      );
+    },
+    [active],
+  );
+  return { panel: active ? panel : undefined, onLayout };
 }

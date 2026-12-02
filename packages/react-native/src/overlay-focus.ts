@@ -17,6 +17,7 @@ export function focusOverlayTarget(target: OverlayFocusTarget | null | undefined
 interface OverlayFocusOptions {
   present: boolean;
   moveFocus: boolean;
+  ready?: boolean;
   openerRef?: OverlayOpenerRef | undefined;
   initialFocus?: (() => void) | undefined;
   restoreFocus?: (() => void) | undefined;
@@ -26,6 +27,7 @@ interface OverlayFocusOptions {
 export function useOverlayFocus({
   present,
   moveFocus,
+  ready = true,
   openerRef,
   initialFocus,
   restoreFocus,
@@ -37,6 +39,8 @@ export function useOverlayFocus({
 } {
   const target = useRef<OverlayFocusTarget>(null);
   const showing = useRef(false);
+  const nativeShown = useRef(false);
+  const entered = useRef(false);
   const session = useRef<{
     openerRef: OverlayOpenerRef | undefined;
     opener: OverlayFocusTarget | null | undefined;
@@ -74,12 +78,27 @@ export function useOverlayFocus({
     };
   }, [present, moveFocus, openerRef]);
 
+  function enter() {
+    if (!present || !nativeShown.current || !moveFocus || !ready || entered.current) return;
+    entered.current = true;
+    if (initialFocus) initialFocus();
+    else focusOverlayTarget(target.current);
+  }
+
+  useLayoutEffect(() => {
+    if (!present) {
+      nativeShown.current = false;
+      entered.current = false;
+      return;
+    }
+    enter();
+  }, [present, ready, moveFocus, initialFocus]);
+
   return {
     target,
     onShow: () => {
-      if (!moveFocus) return;
-      if (initialFocus) initialFocus();
-      else focusOverlayTarget(target.current);
+      nativeShown.current = true;
+      enter();
     },
     onDismiss: finish,
   };

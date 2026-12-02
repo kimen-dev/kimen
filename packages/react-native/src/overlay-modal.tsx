@@ -15,6 +15,7 @@ interface OverlayModalProps {
   onScrim?: (() => void) | undefined;
   scrim?: boolean;
   moveFocus?: boolean;
+  focusReady?: boolean;
   label?: string | undefined;
   openerRef?: OverlayOpenerRef | undefined;
   onClosed?: (() => void) | undefined;
@@ -30,6 +31,7 @@ export function OverlayModal({
   onScrim,
   scrim = true,
   moveFocus = true,
+  focusReady = true,
   label,
   openerRef,
   onClosed,
@@ -41,6 +43,7 @@ export function OverlayModal({
   const focus = useOverlayFocus({
     present,
     moveFocus,
+    ready: focusReady,
     openerRef,
     initialFocus,
     restoreFocus,
