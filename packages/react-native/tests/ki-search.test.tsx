@@ -140,4 +140,6 @@ it('S17 S19 S23 S24 S25 S26 S27 S29 S30 S31 S32 S33 applies generated field, foc
     ),
   );
   expect(styles(action('Back')).minHeight).toBeGreaterThanOrEqual(44);
+  await fireEvent(action('Back'), 'focus');
+  expect(styles(action('Back')).outlineWidth).toBeGreaterThan(0);
 });

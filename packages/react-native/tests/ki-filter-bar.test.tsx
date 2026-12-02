@@ -87,3 +87,16 @@ it('S3 S6 S7 S10 S11 announces and normalizes against the current input roster',
     value: { search: 'Porto', timeRange: '', city: ['rome'] },
   });
 });
+
+it('S2 opens a modal for longer time-range lists', async () => {
+  const change = jest.fn();
+  const ranges = Array.from({ length: 6 }, (_, index) => ({
+    value: String(index),
+    label: `Period ${String(index)}`,
+  }));
+  await renderThemed(<KiFilterBar timeRanges={ranges} onKiFilterChange={change} />, { groups });
+  await fireEvent.press(screen.getByRole('button', { name: 'Time range' }));
+  await fireEvent.press(screen.getByRole('option', { name: 'Period 5' }));
+  expect(change).toHaveBeenLastCalledWith({ value: { search: '', timeRange: '5' } });
+  expect(screen.queryByRole('option')).toBeNull();
+});

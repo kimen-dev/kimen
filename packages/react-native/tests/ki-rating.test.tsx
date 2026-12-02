@@ -44,7 +44,6 @@ it.each([
     const change = jest.fn();
     await renderThemed(<KiRating label="Quality" precision={0.5} onKiChange={change} />, {
       groups: [tokens],
-      direction,
     });
     const target = hosts('View').find((host) => styles(host).minHeight === 44);
     if (!target) throw new Error('Missing 44 dp rating target');
@@ -89,11 +88,14 @@ it.each([
 ] as const)(
   'S14 S15 S21 S22 S23 S24 uses the generated $scheme $tone palette',
   async ({ theme, group, scheme, tone }) => {
-    await renderThemed(<KiRating label="Quality" tone={tone} value={1} max={2} />, {
-      theme,
-      groups: [group],
-      scheme,
-    });
+    await renderThemed(
+      <KiRating label="Quality" {...(tone === undefined ? {} : { tone })} value={1} max={2} />,
+      {
+        theme,
+        groups: [group],
+        scheme,
+      },
+    );
     const paths = hosts('RNSVGGroup');
     expect(paths[0]?.props.fill).toBeDefined();
     expect(paint(paths[0]?.props.fill)).not.toEqual(paint(paths[1]?.props.fill));

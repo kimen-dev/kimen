@@ -133,8 +133,12 @@ export function KiSearch(props: KiSearchProps): ReactElement {
         accessibilityLabel={label}
         onPress={handler}
         onAccessibilityTap={handler}
-        onFocus={() => { setFocusedAction(id); }}
-        onBlur={() => { setFocusedAction(undefined); }}
+        onFocus={() => {
+          setFocusedAction(id);
+        }}
+        onBlur={() => {
+          setFocusedAction(undefined);
+        }}
         style={({ pressed }) => ({
           minWidth: Math.max(tokens['ki-control-size-touch'], tokens['ki-search-control-size']),
           minHeight: Math.max(tokens['ki-control-size-touch'], tokens['ki-search-control-size']),
