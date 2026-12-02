@@ -189,6 +189,8 @@ export interface RenderOptions {
    * this catalog in use; it is never half-applied (032 FR-011).
    */
   readonly catalog?: Catalog;
+  /** Reject blocks and native primitives before rendering (spec 301). */
+  readonly closedTree?: boolean;
   /**
    * The allowed origins of URL props (FR-004, S23) and Markdown destinations.
    * Absent, URLs are held to the scheme allowlist alone. Present — even empty —
@@ -1312,6 +1314,7 @@ export function prepareUiSpec(
     {
       allowedUrlOrigins: options.allowedUrlOrigins,
       catalog: options.catalog ?? builtInCatalog,
+      closedTree: options.closedTree,
       inlineTranscriptsOnly: options.inlineTranscriptsOnly,
       resolveSource: options.resolveSource,
     },
@@ -1343,6 +1346,7 @@ export function renderUiSpec(input: unknown, options: RenderOptions): RenderResu
   const prepared = prepare(input, budgets, options.catalogSchemaVersion, {
     allowedUrlOrigins: options.allowedUrlOrigins,
     catalog,
+    closedTree: options.closedTree,
     inlineTranscriptsOnly: options.inlineTranscriptsOnly,
     resolveSource: options.resolveSource,
   });
@@ -1405,6 +1409,7 @@ export function createStreamingRenderer(
   const context: ValidationContext = {
     allowedUrlOrigins: options.allowedUrlOrigins,
     catalog,
+    closedTree: options.closedTree,
     inlineTranscriptsOnly: options.inlineTranscriptsOnly,
     resolveSource: options.resolveSource,
   };

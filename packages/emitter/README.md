@@ -93,6 +93,32 @@ Both functions use draft 2020-12 and return the normal `Derivation` result.
 For strict structured outputs, keep using `uiSpecJsonSchema` or
 `uiSpecTool` with `target: 'openai-strict'`.
 
+Use `closedTree: true` for a host that accepts only literal custom-element
+nodes and slot text. Pass it to the prompt, schema or tool and to the
+host's catalog validation and rendering calls. When a host narrows its
+vocabulary, pass the same narrowed catalog to the runtime boundary.
+
+```ts
+import { renderUiSpec } from '@kimen/catalog';
+import {
+  catalogPrompt,
+  uiSpecCompactJsonSchema,
+  uiSpecComponentJsonSchema,
+} from '@kimen/emitter';
+
+// hostCatalog is the catalog the host has narrowed and registered in its UI.
+const options = { closedTree: true, guidance: 'available-props' } as const;
+const prompt = catalogPrompt(hostCatalog, options);
+const inputSchema = uiSpecCompactJsonSchema(hostCatalog, options);
+const describeComponent = (tag: string) => uiSpecComponentJsonSchema(hostCatalog, tag, options);
+const render = (spec: unknown) =>
+  renderUiSpec(spec, { catalog: hostCatalog, closedTree: true, surface });
+```
+
+Check the derivation's `ok` field before advertising its `artifact`.
+Use the full runtime validation report with `repairPrompt` if an emission
+fails validation.
+
 The prompt and schema close icon props over `icons` when provided. Other
 props get their closed set from the catalog's `enum` constraint. In the built-in catalog that includes
 `ki-alert` and `ki-toast` `tone` and `ki-toaster` `placement`, whose elements

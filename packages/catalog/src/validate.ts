@@ -221,6 +221,7 @@ export interface ValidationIssue {
   readonly code:
     | 'invalid-scene'
     | 'action-not-allowed'
+    | 'block-not-allowed'
     | 'collect-budget'
     | 'collect-key-conflict'
     | 'collect-no-value'
@@ -237,6 +238,7 @@ export interface ValidationIssue {
     | 'invalid-reference'
     | 'malformed-spec'
     | 'missing-required-prop'
+    | 'native-primitive-not-allowed'
     | 'prop-out-of-range'
     | 'size-budget'
     | 'undeclared-action'
@@ -570,6 +572,7 @@ function rangeViolation(value: number, constraint: CatalogPropConstraint): strin
 
 /** What every node check of one validation run shares. */
 interface CheckContext {
+  readonly closedTree: boolean | undefined;
   readonly declaredActions: ReadonlySet<string>;
   readonly entries: Readonly<Record<string, CatalogEntry>>;
   readonly issues: ValidationIssue[];
@@ -1364,6 +1367,15 @@ export function validateCatalogProp(
 
 function checkNode(node: UiSpecNode, path: string, context: CheckContext): void {
   const { entries, issues, scope } = context;
+  if (context.closedTree === true && isNativePrimitive(node.component)) {
+    issues.push({
+      code: 'native-primitive-not-allowed',
+      message: 'a closed tree only accepts literal catalog components',
+      path: `${path}.component`,
+      value: node.component,
+    });
+    return;
+  }
   checkId(node, path, scope.ids, issues);
   const entry = ownEntry(entries, node.component);
   if (node.id !== undefined && entry !== undefined && collectedValueProp(entry) !== undefined) {
@@ -1564,6 +1576,8 @@ export interface ValidationContext {
   readonly resolveSource?: ((name: string) => unknown) | undefined;
   /** The catalog in use (spec 032); absent, the built-in generated catalog. */
   readonly catalog?: Catalog | undefined;
+  /** Accept only literal catalog component nodes and slot text (spec 301). */
+  readonly closedTree?: boolean | undefined;
   /**
    * The allowed origins of URL props (FR-018). Absent, URL props are held to
    * the scheme allowlist alone. Present — even empty — every URL prop value
@@ -1605,7 +1619,14 @@ export function validatePlainData(
     readonly maxExpandedBytes?: number;
   } = {},
 ): ValidationReport & { spec?: UiSpec } {
-  const expanded = expandBlocks(data, blockPage, rootPath, requireBlockIds, context.resolveSource);
+  const expanded = expandBlocks(
+    data,
+    blockPage,
+    rootPath,
+    requireBlockIds,
+    context.resolveSource,
+    context.closedTree,
+  );
   if (expanded.issues.length > 0) return { issues: expanded.issues, ok: false };
   if (expanded.expanded) {
     // Expansion can repeat copy and synthesize nodes. Charge the ordinary
@@ -1640,6 +1661,7 @@ export function validatePlainData(
   const nodeScope = scope ?? createValidationScope();
   checkNode(root, rootPath, {
     allowedUrlOrigins: context.allowedUrlOrigins,
+    closedTree: context.closedTree,
     declaredActions: new Set(parsed.data.actions ?? []),
     entries: (context.catalog ?? builtInCatalog).components,
     issues,

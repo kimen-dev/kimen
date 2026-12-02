@@ -5,7 +5,8 @@
  * offenders (FR-009) — and reports failures in the 032 diagnostic idiom.
  */
 import type { Catalog, CatalogEntry } from '@kimen/catalog';
-import { CATALOG_SCHEMA_VERSION, NODE_ID_GRAMMAR } from '@kimen/catalog';
+import { CATALOG_SCHEMA_VERSION, NATIVE_PRIMITIVE_TAGS, NODE_ID_GRAMMAR } from '@kimen/catalog';
+import type { DerivationOptions } from './schema.js';
 
 /** Machine-readable derivation rejection classes (spec 033 FR-007/FR-009). */
 export type EmitterIssueCode =
@@ -143,8 +144,7 @@ function isEntryShaped(value: unknown): value is CatalogEntry {
 
 export function resolveEntries(
   catalog: Catalog,
-  components?: readonly string[],
-  icons?: readonly string[],
+  { closedTree, components, icons }: DerivationOptions,
 ): Derivation<readonly ResolvedEntry[]> {
   const issues: EmitterIssue[] = [];
   // JS callers can hand over anything despite the Catalog type; the guard
@@ -214,7 +214,18 @@ export function resolveEntries(
   if (issues.length > 0) return failure(issues);
   // A subset is a selection SET: repeats collapse instead of duplicating
   // guidance blocks, anyOf branches and limit tallies (review finding).
-  const sorted = [...new Set(tags)].sort();
+  const sorted = [...new Set(tags)]
+    .filter((tag) => closedTree !== true || !NATIVE_PRIMITIVE_TAGS.includes(tag))
+    .sort();
+  if (sorted.length === 0) {
+    return failure([
+      {
+        code: 'empty-subset',
+        message: 'a closed tree must offer at least one literal catalog component',
+        path: 'options.components',
+      },
+    ]);
+  }
   const entries: ResolvedEntry[] = [];
   for (const tag of sorted) {
     const entry = componentsRecord[tag];

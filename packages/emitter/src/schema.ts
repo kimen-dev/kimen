@@ -45,6 +45,8 @@ export type EmitterTarget = 'draft-2020-12' | 'openai-strict';
 
 /** Options shared by every artifact derivation (spec 033 Key Entities). */
 export interface DerivationOptions {
+  /** Offer only literal catalog component nodes and slot text (spec 301). */
+  readonly closedTree?: boolean;
   /** Restrict the artifact to these tags; default: the whole catalog. */
   readonly components?: readonly string[];
   /** Glyph names this host offers. Pass the same list to selectSpecIcons. */
@@ -600,7 +602,7 @@ export function uiSpecJsonSchema(
   catalog: Catalog,
   options: DerivationOptions = {},
 ): Derivation<Record<string, unknown>> {
-  const resolved = resolveEntries(catalog, options.components, options.icons);
+  const resolved = resolveEntries(catalog, options);
   if (!resolved.ok) return resolved;
   const target: string = options.target ?? 'draft-2020-12';
   const strict = target === 'openai-strict';
@@ -618,7 +620,9 @@ export function uiSpecJsonSchema(
   if (!collection.ok) return collection;
   const definitions = recursiveDefinitions(resolved.artifact, strict, collection.artifact);
   const nodes = definitions['node'] as { anyOf: { $ref: string }[] };
-  for (const block of emissionBlocks(resolved.artifact, options.icons)) {
+  for (const block of options.closedTree === true
+    ? []
+    : emissionBlocks(resolved.artifact, options.icons)) {
     const name = `block:${block.id}`;
     definitions[name] = strict ? strictBlockSchema(block.slotSchema) : block.slotSchema;
     nodes.anyOf.push({ $ref: `#/$defs/${name}` });
@@ -662,7 +666,7 @@ function compactSchema(
   if ((options.target ?? 'draft-2020-12') !== 'draft-2020-12') {
     return invalidOption('options.target', 'compact schemas require the draft-2020-12 target');
   }
-  const resolved = resolveEntries(catalog, options.components, options.icons);
+  const resolved = resolveEntries(catalog, options);
   if (!resolved.ok) return resolved;
   const entries = resolved.artifact;
   if (component !== undefined && !entries.some(([tag]) => tag === component)) {
@@ -714,7 +718,7 @@ function compactSchema(
         ? componentBranch(tag, entry, false, [], true)
         : componentShapeBranch(tag, entry);
   }
-  for (const block of emissionBlocks(entries, options.icons)) {
+  for (const block of options.closedTree === true ? [] : emissionBlocks(entries, options.icons)) {
     const name = `block:${block.id}`;
     definitions[name] = {
       properties: { block: { const: block.id }, id: { $ref: '#/$defs/node-id' } },

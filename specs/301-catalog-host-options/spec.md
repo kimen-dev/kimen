@@ -8,7 +8,7 @@ Desktop integration feedback on Kimen 0.9.0, points 2, 8 and 10. The host select
 
 | Family | Scenarios | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S5 | Covers prompt and catalog contracts at the host boundary. |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10 | Covers prompt and catalog contracts at the host boundary. |
 | Keyboard path | | N/A. These options add no keyboard interaction. |
 | Assistive-tech outcome | | N/A. These options add no accessible control or state. |
 | Form participation | | N/A. These options add no form control. |
@@ -51,4 +51,36 @@ Feature: Catalog options for an MCP host
     Given a host configured for strict structured output
     When it requests a compact schema or a component contract
     Then the emitter returns a target diagnostic
+
+  # S6
+  Scenario: A closed tree rejects page patterns before expansion
+    Given a host accepting only literal catalog nodes
+    When the host checks a document containing a page pattern
+    Then the diagnostic names the block rule and the authored block path
+
+  # S7
+  Scenario: A closed tree rejects native primitives atomically
+    Given a host showing a literal catalog card
+    When the host receives a replacement tree containing a native paragraph
+    Then the diagnostic names the primitive rule and the component path
+    And the previously rendered card remains visible
+
+  # S8
+  Scenario: A closed surface applies the same policy to incremental content
+    Given a streaming or live surface configured for literal catalog nodes
+    When it receives a subtree with a native paragraph
+    Then it rejects the subtree and keeps the accepted content
+
+  # S9
+  Scenario: Closed authoring artifacts offer only literal catalog nodes
+    Given a catalog containing both custom components and native primitives
+    When the host derives prompt and schema artifacts for a closed tree
+    Then the artifacts offer only literal catalog components and slot text
+    And the schema rejects blocks and native primitives at any depth
+
+  # S10
+  Scenario: The repair prompt explains a closed-tree violation
+    Given the host has rejected a native paragraph with a rule and path
+    When it derives a repair prompt
+    Then the prompt includes the same rule and the same path
 ```

@@ -18,12 +18,12 @@
         {
           "name": "validateUiSpec",
           "signature": "validateUiSpec(input, options?) => ValidationReport",
-          "summary": "Accepts or rejects an agent-emitted UI spec against the catalog in use — the built-in generated catalog, or a registered one passed as options.catalog — before anything renders. The report lists every issue with a code (unknown-component, unknown-prop, invalid-prop-type, missing-required-prop, prop-out-of-range, unknown-slot, undeclared-action, undeclared-event, invalid-child, action-not-allowed, collect-without-action, collect-unknown-node, collect-no-value, collect-key-conflict, collect-budget, url-scheme, url-origin, invalid-id, duplicate-id, invalid-reference, invalid-command, invalid-command-target, forbidden-key, size-budget, depth-budget, malformed-spec), a path into the spec document and the offending value."
+          "summary": "Accepts or rejects an agent-emitted UI spec against the catalog in use — the built-in generated catalog, or a registered one passed as options.catalog — before anything renders. The report lists every issue with a code (unknown-component, unknown-prop, invalid-prop-type, missing-required-prop, prop-out-of-range, unknown-slot, undeclared-action, undeclared-event, invalid-child, action-not-allowed, collect-without-action, collect-unknown-node, collect-no-value, collect-key-conflict, collect-budget, url-scheme, url-origin, invalid-id, duplicate-id, invalid-reference, invalid-command, invalid-command-target, forbidden-key, size-budget, depth-budget, malformed-spec, block-not-allowed, native-primitive-not-allowed), a path into the spec document and the offending value. Pass closedTree: true to reject page patterns and native primitives throughout the tree."
         },
         {
           "name": "renderUiSpec",
           "signature": "renderUiSpec(input, options) => RenderResult",
-          "summary": "Validates and renders a spec into options.surface through the guarded renderer: only components of the catalog in use render (options.catalog selects it; absent, the built-in catalog applies) plus the native primitives it carries, only actions declared in the spec dispatch, by name or one per declared event (delivered as data to options.onAction, with the live values of the fields a node collects once each of them is valid), unknown props are rejected and no code path executes from spec data. Failures come back as diagnostics naming rule, path and value; nothing attaches on failure."
+          "summary": "Validates and renders a spec into options.surface through the guarded renderer: only components of the catalog in use render (options.catalog selects it; absent, the built-in catalog applies) plus the native primitives it carries, only actions declared in the spec dispatch, by name or one per declared event (delivered as data to options.onAction, with the live values of the fields a node collects once each of them is valid), unknown props are rejected and no code path executes from spec data. Pass closedTree: true for literal catalog component nodes and slot text. Use the same option for preflight, streaming and live surfaces. Diagnostics name the rule and path and a failed render preserves the previous content."
         },
         {
           "name": "preflightUiSpec",
@@ -82,7 +82,7 @@
         {
           "name": "catalogPrompt",
           "signature": "catalogPrompt(catalog, options?) => Derivation<string>",
-          "summary": "Model-facing prompt: format rules, usage, prop and composition rules plus a validated example. Use { components, icons, verbosity: 'compact' } for shorter guidance and the host's exact glyph vocabulary. Register the glyphs and pass the same list to selectSpecIcons in the renderer realm. Use guidance: 'available-props' when a copied catalog has props removed, so dependent sentences are omitted. Works with any model."
+          "summary": "Model-facing prompt: format rules, usage, prop and composition rules plus a validated example. Use { components, icons, verbosity: 'compact' } for shorter guidance and the host's exact glyph vocabulary. Register the glyphs and pass the same list to selectSpecIcons in the renderer realm. Use guidance: 'available-props' when a copied catalog has props removed, so dependent sentences are omitted. Use closedTree: true to match closed validation and rendering."
         },
         {
           "name": "uiSpecJsonSchema",
@@ -92,7 +92,7 @@
         {
           "name": "uiSpecCompactJsonSchema",
           "signature": "uiSpecCompactJsonSchema(catalog, options?) => Derivation<JsonSchema>",
-          "summary": "The small draft 2020-12 input schema an MCP host can announce, with component branches and recursive node, slot and binding shape. Fetch prop detail by component as needed."
+          "summary": "The small draft 2020-12 input schema an MCP host can announce, with component branches and recursive node, slot and binding shape. Fetch prop detail by component as needed. Pass closedTree: true to match a closed catalog boundary."
         },
         {
           "name": "uiSpecComponentJsonSchema",

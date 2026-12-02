@@ -109,6 +109,20 @@ cycles are rejected (a spec is a JSON tree), and every later check runs on
 the plain-data snapshot, so mutating the original mid-validation changes
 nothing.
 
+### Closed trees
+
+Pass `closedTree: true` to `validateUiSpec`, `prepareUiSpec`,
+`preflightUiSpec` or `renderUiSpec` when the host only accepts literal
+custom-element nodes and slot text. The same option applies to
+`createStreamingRenderer` and `createLiveSurface`. Pass the narrowed
+`catalog` to each boundary when the host only offers a subset.
+
+Page patterns are rejected before expansion with `block-not-allowed`.
+A native primitive yields `native-primitive-not-allowed`. Both diagnostics
+identify the offending path and failed renders preserve the previous
+content. Pass the same option to the emitter so its artifacts describe the
+accepted vocabulary.
+
 ### Native primitives
 
 Next to catalog components a spec may carry a closed set of native HTML

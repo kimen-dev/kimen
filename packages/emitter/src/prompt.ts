@@ -125,22 +125,38 @@ function propGuidance(entry: CatalogEntry, field: string, text: string): string 
   return prose === text ? text : prose.trim();
 }
 
+// Catalog prose also serves people writing HTML. Omit those authoring
+// recipes when the model's tree can contain only literal catalog nodes.
+const NATIVE_AUTHORING =
+  /<\/?[a-z][a-z0-9]*(?=[\s/>])|\b(?:native (?:HTML )?(?:anchor|element|heading|details|a\[href\])|native primitives|(?:direct|authored) anchors?|script-free (?:HTML|navigation)|static pages)\b/u;
+
+function literalTreeGuidance(text: string): string {
+  if (!NATIVE_AUTHORING.test(text)) return text;
+  return (text.match(/\S[\s\S]*?(?:[.!?](?=\s|$)|$)/gu) ?? [])
+    .filter((sentence) => !NATIVE_AUTHORING.test(sentence))
+    .join(' ');
+}
+
 function componentBlock(
   tag: string,
   entry: CatalogEntry,
   compact: boolean,
   quoteValues: boolean,
   availableProps: boolean,
+  closedTree: boolean,
 ): readonly string[] {
-  const guidance = (field: string, text: string) =>
-    availableProps ? propGuidance(entry, field, text) : text;
+  const guidance = (field: string, text: string) => {
+    const prose = availableProps ? propGuidance(entry, field, text) : text;
+    return closedTree ? literalTreeGuidance(prose) : prose;
+  };
+  const filtered = availableProps || closedTree;
   const lines: string[] = [`### <${tag}>`];
   const description = guidance('description', entry.description);
   const whenToUse = guidance('whenToUse', entry.whenToUse);
   const whenNotToUse = guidance('whenNotToUse', entry.whenNotToUse);
-  if (!availableProps || description !== '') lines.push(description);
-  if (!availableProps || whenToUse !== '') lines.push(`- Use when: ${whenToUse}`);
-  if (!availableProps || whenNotToUse !== '') lines.push(`- Avoid when: ${whenNotToUse}`);
+  if (!filtered || description !== '') lines.push(description);
+  if (!filtered || whenToUse !== '') lines.push(`- Use when: ${whenToUse}`);
+  if (!filtered || whenNotToUse !== '') lines.push(`- Avoid when: ${whenNotToUse}`);
   if (NATIVE_PRIMITIVE_TAGS.includes(tag)) {
     lines.push('- Native HTML element: it never binds an action.');
   }
@@ -238,10 +254,11 @@ function exampleNode([tag, entry]: ResolvedEntry): UiSpecNode {
 function exampleSpec(
   catalog: Catalog,
   entries: readonly ResolvedEntry[],
+  closedTree: boolean,
 ): { readonly root: UiSpecNode; readonly version: 1 } | undefined {
   for (const resolved of entries) {
     const spec = { root: exampleNode(resolved), version: 1 } as const;
-    if (validateUiSpec(spec, { catalog }).ok) {
+    if (validateUiSpec(spec, { catalog, closedTree }).ok) {
       return spec;
     }
   }
@@ -258,6 +275,7 @@ export function catalogPrompt(
   options: DerivationOptions = {},
 ): Derivation<string> {
   const compact = options.verbosity === 'compact';
+  const closedTree = options.closedTree === true;
   const availableProps = options.guidance === 'available-props';
   if (options.guidance !== undefined && !availableProps) {
     return invalidOption('options.guidance', 'guidance must be available-props when provided');
@@ -265,7 +283,7 @@ export function catalogPrompt(
   if (options.verbosity !== undefined && !compact) {
     return invalidOption('options.verbosity', 'verbosity must be compact when provided');
   }
-  const resolved = resolveEntries(catalog, options.components, options.icons);
+  const resolved = resolveEntries(catalog, options);
   if (!resolved.ok) return resolved;
   const lines: string[] = [
     '# Kimen UI-spec emission guide',
@@ -302,7 +320,10 @@ export function catalogPrompt(
       }
     }
   }
-  const blocks = emissionBlocks(resolved.artifact, options.icons);
+  if (closedTree) {
+    lines.push('- Use only literal component nodes from the list below and plain text in slots.');
+  }
+  const blocks = closedTree ? [] : emissionBlocks(resolved.artifact, options.icons);
   if (blocks.length > 0) {
     lines.push(
       '',
@@ -323,11 +344,18 @@ export function catalogPrompt(
   lines.push('', '## Components');
   for (const [tag, entry] of resolved.artifact) {
     lines.push(
-      ...componentBlock(tag, entry, compact, options.icons !== undefined, availableProps),
+      ...componentBlock(
+        tag,
+        entry,
+        compact,
+        options.icons !== undefined,
+        availableProps,
+        closedTree,
+      ),
       '',
     );
   }
-  const example = exampleSpec(catalog, resolved.artifact);
+  const example = exampleSpec(catalog, resolved.artifact, closedTree);
   if (example !== undefined) {
     lines.push('## Example (valid)');
     lines.push('```json');
