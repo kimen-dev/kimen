@@ -351,7 +351,10 @@ it('S12 S13: synchronous removal during entry focus releases every target observ
     }
   }
   vi.stubGlobal('IntersectionObserver', TrackingObserver);
-  const remove = vi.fn(() => { tour.remove(); });
+  const remove = vi.fn((event: FocusEvent) => {
+    expect(event.composedPath()[0]).toBe(tour.shadowRoot?.querySelector('[part="panel"]'));
+    tour.remove();
+  });
   tour.addEventListener('focusin', remove, { once: true });
   try {
     tour.open = true;
