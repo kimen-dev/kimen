@@ -67,6 +67,7 @@ export function KiDialog(props: KiDialogProps) {
   return (
     <OverlayModal
       present={present}
+      active={open}
       label={heading}
       onEscape={() => {
         close('escape');

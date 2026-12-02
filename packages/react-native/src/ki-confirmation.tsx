@@ -45,7 +45,7 @@ export function KiConfirmation(props: KiConfirmationProps) {
   const [dismissed, setDismissed] = useState(false);
   const [preference, setPreference] = useState(false);
   const [decision, setDecision] = useState<'approve' | 'deny'>();
-  const claim = useRef({ revision: 0, decided: false });
+  const claim = useRef({ revision: 0, decided: false, closing: false });
   if (previous.action !== action || previous.state !== state) {
     setPrevious({ action, state, revision: previous.revision + 1 });
     setDecision(undefined);
@@ -53,7 +53,7 @@ export function KiConfirmation(props: KiConfirmationProps) {
     setPreference(false);
   }
   useLayoutEffect(() => {
-    claim.current = { revision: previous.revision, decided: false };
+    claim.current = { revision: previous.revision, decided: false, closing: false };
   }, [previous.revision]);
   const outcome =
     state === 'approved'
@@ -102,7 +102,11 @@ export function KiConfirmation(props: KiConfirmationProps) {
 
   function report(choice: 'approve' | 'deny') {
     const current = claim.current;
-    if (!canReportDecision(request, current.decided, current.revision, previous.revision)) return;
+    if (
+      current.closing ||
+      !canReportDecision(request, current.decided, current.revision, previous.revision)
+    )
+      return;
     current.decided = true;
     setDecision(choice);
     if (choice === 'approve') onKiApprove?.({ remember: remember && preference });
@@ -124,6 +128,7 @@ export function KiConfirmation(props: KiConfirmationProps) {
         closeLabel={closeLabel}
         onKiRequestClose={({ reason }) => {
           if (reason !== 'method') return false;
+          claim.current.closing = true;
           setDismissed(true);
         }}
       >

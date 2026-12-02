@@ -104,11 +104,11 @@ export function KiFabMenu(props: KiFabMenuProps) {
           borderRadius: tokens['ki-corner-anchored-panel'],
         }}
       >
-        {() => (
+        {(_entry, close) => (
           <View style={{ gap: tokens['ki-fab-menu-gap'] }}>
             <FabMenuSelection.Provider
               value={(detail) => {
-                setOpen(false);
+                close();
                 setSelection(detail);
               }}
             >

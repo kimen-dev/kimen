@@ -208,7 +208,7 @@ export function KiMenu(props: KiMenuProps) {
         padding: tokens['ki-menu-padding'],
       }}
     >
-      {(entry) => (
+      {(entry, closeSheet) => (
         <>
           <OverlayContent style={text}>{header}</OverlayContent>
           {!!filterLabel && (
@@ -249,7 +249,7 @@ export function KiMenu(props: KiMenuProps) {
               checked,
               remember,
               report: (detail, close) => {
-                if (close) updateOpen(false);
+                if (close) closeSheet();
                 setNotification(detail);
               },
             }}

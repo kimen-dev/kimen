@@ -1,7 +1,7 @@
 // @spec:283-react-native-overlay-composites
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { LayoutAnimation, Platform } from 'react-native';
+import { Animated, LayoutAnimation, Platform } from 'react-native';
 
 import { KiConfirmation } from '@kimen/react-native/ki-confirmation';
 import { KiFab } from '@kimen/react-native/ki-fab';
@@ -126,6 +126,8 @@ it('S4 expands disclosure without requesting platform animation in reduced motio
 });
 
 it('S5 shows the pilot loading affordance and rejects repeat decision activations', async () => {
+  const start = jest.fn<ReturnType<typeof Animated.timing>['start']>();
+  jest.spyOn(Animated, 'timing').mockReturnValue({ start, stop: jest.fn(), reset: jest.fn() });
   const approve = jest.fn();
   await renderOverlay(
     <KiConfirmation
@@ -135,6 +137,7 @@ it('S5 shows the pilot loading affordance and rejects repeat decision activation
       denyLabel="Keep draft"
       onKiApprove={approve}
     />,
+    { motion: true },
   );
   await fireEvent(action('Publish'), 'accessibilityTap');
   expect(screen.getByRole('button', { busy: true })).toBeDisabled();

@@ -5,6 +5,7 @@ import type { ViewStyle } from 'react-native';
 import type { OverlayPlacement } from '#kimen-shared/anchored-overlay-position';
 
 import { anchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
+import { useOverlayClosing } from './overlay-closing.js';
 import { CompositeAction } from './composite-action.js';
 import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
@@ -28,7 +29,7 @@ interface CompositeSheetProps {
   onClosed?: (() => void) | undefined;
   initialFocus?: (() => void) | undefined;
   childEntry?: boolean;
-  children: (entry: Ref<OverlayFocusTarget>) => ReactNode;
+  children: (entry: Ref<OverlayFocusTarget>, close: () => void) => ReactNode;
   surface: ViewStyle & { backgroundColor: string; maxWidth: number; maxHeight?: number };
 }
 
@@ -81,7 +82,10 @@ export function CompositeSheet({
       direction,
       tokens['ki-anchored-surface-gap'],
     );
+  const closing = useOverlayClosing(open);
   const close = () => {
+    if (closing.current) return;
+    closing.current = true;
     setOpen(false);
   };
   const name = label ?? (external ? trigger.props.accessibilityLabel : undefined);
@@ -95,7 +99,8 @@ export function CompositeSheet({
           onLayout={anchor.measure}
           expanded={open}
           onActivate={() => {
-            setOpen(!open);
+            if (open) close();
+            else setOpen(true);
           }}
         >
           {trigger}
@@ -103,6 +108,8 @@ export function CompositeSheet({
       )}
       <OverlayModal
         present={present}
+        active={open}
+        closingRef={closing}
         openerRef={openerRef ?? ownRef}
         label={name}
         initialFocus={initialFocus}
@@ -145,7 +152,7 @@ export function CompositeSheet({
                 }}
               >
                 <ScrollView keyboardShouldPersistTaps="handled" style={{ flexShrink: 1 }}>
-                  {children(entry)}
+                  {children(entry, close)}
                 </ScrollView>
                 <View style={{ alignSelf: 'flex-end' }}>
                   <CompositeAction

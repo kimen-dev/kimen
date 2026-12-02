@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { use, useState } from 'react';
 import type { ReactNode, Ref } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import type { PressableProps, ViewStyle } from 'react-native';
 
 import { overlayActivation } from './overlay-activation.js';
+import { OverlayClosing } from './overlay-closing.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { useThemeContext } from './theme-context.js';
 
@@ -51,10 +52,10 @@ export function CompositeAction({
 }: CompositeActionProps) {
   const { direction, tokens } = useThemeContext().value;
   const [focused, setFocused] = useState(false);
-  const activation = overlayActivation(
-    { disabled, onAccessibilityTap: () => undefined },
-    onActivate,
-  );
+  const closing = use(OverlayClosing);
+  const activation = overlayActivation({ disabled, onAccessibilityTap: () => undefined }, () => {
+    if (!closing?.current) onActivate();
+  });
   const zero = tokens['ki-layout-spacing-zero'];
   const corner = radius ?? tokens['ki-control-radius-item'];
   const ringWidth = tokens['ki-focus-ring-width'];
@@ -80,7 +81,12 @@ export function CompositeAction({
       accessibilityRole={accessibilityRole}
       accessibilityState={{ ...accessibilityState, disabled }}
       accessibilityActions={accessibilityActions}
-      onAccessibilityAction={onAccessibilityAction}
+      onAccessibilityAction={
+        onAccessibilityAction &&
+        ((event) => {
+          if (!disabled && !closing?.current) onAccessibilityAction(event);
+        })
+      }
       {...activation}
       onFocus={() => {
         setFocused(true);

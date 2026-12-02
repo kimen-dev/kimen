@@ -1,9 +1,11 @@
 import '#kimen-glyph/bot';
+import { use } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 
 import { CompositeAction } from './composite-action.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import type { KiNotificationItem } from './generated/ki-notification-center.js';
+import { OverlayClosing } from './overlay-closing.js';
 import { useComponentTheme } from './theme-context.js';
 
 interface NotificationRowProps {
@@ -21,6 +23,7 @@ export function NotificationRow({
   onActivate,
   onAction,
 }: NotificationRowProps) {
+  const closing = use(OverlayClosing);
   const { tokens } = useComponentTheme('ki-notification-center');
   const name = [item.actor, item.title, item.body, item.time].filter(Boolean).join(' ');
   const label = unread ? unreadLabel(name) : name;
@@ -101,7 +104,9 @@ export function NotificationRow({
               key={name}
               accessible={false}
               focusable={false}
-              onPress={() => onAction?.(name)}
+              onPress={() => {
+                if (!closing?.current) onAction?.(name);
+              }}
               style={({ pressed }) => ({
                 alignItems: 'center',
                 justifyContent: 'center',
