@@ -545,6 +545,13 @@ function compareRootSymbols(before, after, path, packageName, addChange, removal
   }
 }
 
+function namespaceRelease(symbol, before, after) {
+  if (isDeepStrictEqual(before, after)) return 'patch';
+  return before && after && hasCompatibleElementsNamespaceAddition(symbol, before, after)
+    ? 'minor'
+    : 'major';
+}
+
 function compareModules(
   before,
   after,
@@ -557,8 +564,20 @@ function compareModules(
 ) {
   const beforeModules = assertRecord(before ?? {}, `${path.join('.')} baseline`);
   const afterModules = assertRecord(after ?? {}, `${path.join('.')} candidate`);
-  for (const subpath of new Set([...Object.keys(beforeModules), ...Object.keys(afterModules)])) {
+  const published = historical && packageName === ELEMENTS_PACKAGE ? releasedNamespaces : undefined;
+  const subpaths = new Set([
+    ...Object.keys(beforeModules),
+    ...Object.keys(afterModules),
+    ...Object.keys(published ?? {}),
+  ]);
+  for (const subpath of subpaths) {
     const modulePath = [...path, subpath];
+    const publishedChanges = new Map(
+      Object.entries(published?.[subpath] ?? {}).map(([symbol, entry]) => [
+        symbol,
+        namespaceRelease(symbol, entry, afterModules[subpath]?.symbols?.[symbol]),
+      ]),
+    );
     if (!Object.hasOwn(afterModules, subpath)) {
       addChange('major', modulePath, 'removed', packageName);
       removals.push({ path: modulePath.join('.'), packageName, entry: beforeModules[subpath] });
@@ -566,6 +585,21 @@ function compareModules(
     }
     if (!Object.hasOwn(beforeModules, subpath)) {
       addChange('minor', modulePath, 'added', packageName);
+      for (const [symbol, release] of publishedChanges) {
+        if (release !== 'major') continue;
+        const symbolPath = [...modulePath, 'symbols', symbol];
+        if (Object.hasOwn(afterModules[subpath].symbols ?? {}, symbol)) {
+          // The historical module addition already bound this symbol's digest.
+          addChange('major', symbolPath, 'signature', packageName, { reuseBinding: true });
+        } else {
+          addChange('major', symbolPath, 'removed', packageName);
+          removals.push({
+            path: symbolPath.join('.'),
+            packageName,
+            entry: published?.[subpath]?.[symbol],
+          });
+        }
+      }
       continue;
     }
     const beforeModule = assertRecord(beforeModules[subpath], `${modulePath.join('.')} baseline`);
@@ -586,39 +620,39 @@ function compareModules(
       `${modulePath}.symbols baseline`,
     );
     const afterSymbols = assertRecord(afterModule.symbols ?? {}, `${modulePath}.symbols candidate`);
-    for (const symbol of new Set([...Object.keys(beforeSymbols), ...Object.keys(afterSymbols)])) {
+    for (const symbol of new Set([
+      ...Object.keys(beforeSymbols),
+      ...Object.keys(afterSymbols),
+      ...publishedChanges.keys(),
+    ])) {
       const symbolPath = [...modulePath, 'symbols', symbol];
-      if (!Object.hasOwn(afterSymbols, symbol)) {
+      const hadSymbol = Object.hasOwn(beforeSymbols, symbol);
+      const hasSymbol = Object.hasOwn(afterSymbols, symbol);
+      const released = publishedChanges.get(symbol);
+      if (!hasSymbol) {
         addChange('major', symbolPath, 'removed', packageName);
-        removals.push({ path: symbolPath.join('.'), packageName, entry: beforeSymbols[symbol] });
-      } else if (!Object.hasOwn(beforeSymbols, symbol)) {
-        addChange('minor', symbolPath, 'added', packageName);
-      } else {
+        if (hadSymbol)
+          removals.push({ path: symbolPath.join('.'), packageName, entry: beforeSymbols[symbol] });
+      } else if (!hadSymbol) {
+        addChange(released === 'major' ? 'major' : 'minor', symbolPath, 'added', packageName, {
+          bindingRelease: 'minor',
+        });
+      } else if (
+        (released && released !== 'patch') ||
+        !isDeepStrictEqual(beforeSymbols[symbol], afterSymbols[symbol])
+      ) {
         const generatedNamespace =
           packageName === ELEMENTS_PACKAGE &&
           (subpath === './loader' || subpath === './components') &&
           (symbol === 'Components' || symbol === 'JSX');
-        const comparison = historical
-          ? releasedNamespaces?.[subpath]?.[symbol]
-          : beforeSymbols[symbol];
-        const matchesBootstrap = isDeepStrictEqual(beforeSymbols[symbol], afterSymbols[symbol]);
-        if (
-          matchesBootstrap &&
-          (!generatedNamespace ||
-            !comparison ||
-            isDeepStrictEqual(comparison, afterSymbols[symbol]))
-        )
-          continue;
-        let release = 'major';
-        if (generatedNamespace && comparison) {
-          if (isDeepStrictEqual(comparison, afterSymbols[symbol])) release = 'patch';
-          else if (hasCompatibleElementsNamespaceAddition(symbol, comparison, afterSymbols[symbol]))
-            release = 'minor';
-        }
-        // Keep the original fingerprint independent of today's release
-        // comparison, so publishing the candidate cannot stale its ledger.
+        const release =
+          released ??
+          (generatedNamespace && !historical
+            ? namespaceRelease(symbol, beforeSymbols[symbol], afterSymbols[symbol])
+            : 'major');
+        // Keep the historical ledger's fingerprint after a candidate ships.
         const bindingRelease = generatedNamespace && historical ? 'major' : undefined;
-        addChange(release, symbolPath, 'signature', packageName, bindingRelease);
+        addChange(release, symbolPath, 'signature', packageName, { bindingRelease });
       }
     }
     changedUnknownKeys(
@@ -961,10 +995,15 @@ function classifySnapshots(baseline, candidate, { bind = false, releasedNamespac
   const deltas = new Map();
   const newRootSymbols = [];
   let release = 'patch';
-  const addChange = (changeRelease, path, kind, packageName = null, bindingRelease) => {
+  const addChange = (changeRelease, path, kind, packageName = null, options = {}) => {
     if (RELEASE_RANK[changeRelease] > RELEASE_RANK[release]) release = changeRelease;
     changes.push({ release: changeRelease, path: path.join('.'), kind, packageName });
     if (bind) {
+      const existing = options.reuseBinding ? deltas.get(jsonPointer(path)) : undefined;
+      if (existing) {
+        existing.release = changeRelease;
+        return;
+      }
       bindDelta(
         deltas,
         path,
@@ -975,7 +1014,7 @@ function classifySnapshots(baseline, candidate, { bind = false, releasedNamespac
           kind,
           packageName,
         },
-        bindingRelease,
+        options.bindingRelease,
       );
     }
   };
