@@ -55,7 +55,13 @@ it('S10 plays a registered scene with a named stage and keyboard-operable captio
   next?.focus();
   await userEvent.keyboard(' ');
   await changed(() => caption(scene) === 'Place the order.');
-  await expectAccessible();
+  const cart = scene.shadowRoot?.querySelector('svg[part="stage"] [part="cart"]');
+  const label = cart?.querySelector('text');
+  const box = cart?.querySelector('rect');
+  if (!label || !box) throw new Error('Missing the cart label or its painted box');
+  // The scene card requires 4.5:1 for stage text. Axe can stop at the named
+  // SVG image, so measure the label against the actual box fill as well.
+  await expectAccessible(document.body, { svgTextOnRect: { label, box } });
 });
 
 it('S12 rejects an async builder without leaking its rejection or reserving its ID', async () => {

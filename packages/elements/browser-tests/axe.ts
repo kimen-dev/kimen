@@ -229,7 +229,7 @@ function isNamedArtifactPreview(frame: HTMLElement | undefined): boolean {
   );
 }
 
-function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
+function detailsOf(results: axe.AxeResults, verifiedSvgLabel?: SVGTextElement): IncompleteDetail[] {
   return results.incomplete.flatMap((finding) =>
     finding.nodes.flatMap((node) =>
       [...node.any, ...node.all, ...node.none].map((check) => {
@@ -246,6 +246,8 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
             hasVerifiedMenuPopup(node.element)) ||
           ((key === 'color-contrast/imgNode' || key === 'color-contrast/shortTextContent') &&
             hasVerifiedSvgTextContrast(node.element)) ||
+          (key === 'color-contrast/imgNode' &&
+            verifiedSvgLabel?.isSameNode(node.element ?? null) === true) ||
           (key === 'color-contrast/nonBmp' && hasVerifiedKeycapContrast(node.element)) ||
           (key === 'frame-tested/unspecified' && isNamedArtifactPreview(node.element));
         return { key, target: String(node.target), allowed: verified || key in UNDECIDABLE };
@@ -375,16 +377,26 @@ export function userAgentControls(root: ParentNode): Element[] {
 
 export async function expectAccessible(
   context: Parameters<typeof axe.run>[0] = document.body,
-  options: { keepPointer?: boolean } = {},
+  options: {
+    keepPointer?: boolean;
+    svgTextOnRect?: { label: SVGTextElement; box: SVGRectElement };
+  } = {},
 ): Promise<void> {
   if (options.keepPointer !== true) {
     await parkPointer();
   }
   await settleEntryMotion();
+  const pair = options.svgTextOnRect;
+  if (pair) {
+    const ink = svgTextMeasurement(pair.label, pair.box);
+    expect(ink.ratio, `SVG box contrast for "${ink.text}" on ${ink.where}`).toBeGreaterThanOrEqual(
+      4.5,
+    );
+  }
   const results = await axe.run(context, { elementRef: true });
   expect(results.violations).toEqual([]);
 
-  const untriaged = detailsOf(results).filter((detail) => !detail.allowed);
+  const untriaged = detailsOf(results, pair?.label).filter((detail) => !detail.allowed);
   expect(
     untriaged,
     `Unverified axe findings: ${untriaged

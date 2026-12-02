@@ -222,9 +222,58 @@ function measure(
   };
 }
 
+function opaqueSvgRectGround(
+  element: SVGTextElement,
+  style: CSSStyleDeclaration,
+  rect: SVGRectElement,
+): string | undefined {
+  const backing = getComputedStyle(rect);
+  if (
+    rect.nextElementSibling !== element ||
+    element.childElementCount > 0 ||
+    opacityOf(element) !== 1 ||
+    opacityOf(rect) !== 1 ||
+    alphaOf(backing.fill) !== 1 ||
+    [style, backing].some(
+      (paint) =>
+        paint.display === 'none' ||
+        paint.visibility !== 'visible' ||
+        paint.fillOpacity !== '1' ||
+        paint.transform !== 'none' ||
+        paint.filter !== 'none' ||
+        paint.mixBlendMode !== 'normal',
+    )
+  ) {
+    return undefined;
+  }
+  // Siblings without their own transform share SVG coordinates. All four
+  // corners must lie on the fill, clear of the rounded corners and stroke.
+  const { x, y, width, height } = element.getBBox();
+  const corners = [
+    { x, y },
+    { x: x + width, y },
+    { x, y: y + height },
+    { x: x + width, y: y + height },
+  ];
+  return width > 0 &&
+    height > 0 &&
+    corners.every((point) => rect.isPointInFill(point) && !rect.isPointInStroke(point))
+    ? backing.fill
+    : undefined;
+}
+
 /** SVG text gets its visible ink from fill, independently of CSS color. */
-export function svgTextMeasurement(element: SVGTextElement): TextMeasurement {
+export function svgTextMeasurement(
+  element: SVGTextElement,
+  rect?: SVGRectElement,
+): TextMeasurement {
   const style = getComputedStyle(element);
+  if (rect) {
+    const ground = opaqueSvgRectGround(element, style, rect);
+    const measurement = measure(element, style.fill, element.textContent, 'text', ground);
+    // An unverified box cannot use the stage background as a substitute.
+    return ground === undefined ? { ...measurement, ratio: 0 } : measurement;
+  }
   let ground: string | undefined;
   const root = element.getRootNode();
   if (root instanceof ShadowRoot && root.host.localName === 'ki-diagram') {
