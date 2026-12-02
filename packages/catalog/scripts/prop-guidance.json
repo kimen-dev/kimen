@@ -133,6 +133,15 @@
         }
       ]
     },
+    "ki-scene-agent-loop": {
+      "props.missing-spec-label": [
+        {
+          "text": "Instruction displayed when no single spec is supplied.",
+          "binds": ["missing-spec-label", "spec"],
+          "closedSafe": true
+        }
+      ]
+    },
     "ki-source": {
       "whenToUse": [
         {

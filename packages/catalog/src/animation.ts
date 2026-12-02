@@ -50,21 +50,21 @@ export const sceneCatalog: Readonly<Record<string, SceneCatalogEntry>> = /* @__P
     ),
   ))();
 
-function sceneEntry(scene: {
-  descriptor: SceneDescriptor;
-  schema: Readonly<Record<string, unknown>>;
-  entry: CatalogEntry;
-}): CatalogEntry {
-  const { descriptor, schema, entry } = scene;
+function withSceneContract(
+  entry: CatalogEntry,
+  scene: NonNullable<CatalogEntry['props'][string]['scene']>,
+  fallback: string,
+): CatalogEntry {
   return {
     ...entry,
+    guidanceProps: Object.keys(entry.props),
     props: {
       ...entry.props,
       spec: {
         type: 'string',
         required: true,
-        description: entry.props['spec']?.description ?? 'Serialized scene spec.',
-        scene: { schema, issues: (value) => validateScene(descriptor, value).issues },
+        description: entry.props['spec']?.description ?? fallback,
+        scene,
       },
     },
   };
@@ -78,24 +78,23 @@ export const animationCatalog: Catalog = /* @__PURE__ */ (() =>
       ...catalogData.components,
       ...(explainer
         ? {
-            [explainer.tag]: {
-              ...explainer,
-              props: {
-                ...explainer.props,
-                spec: {
-                  type: 'string',
-                  required: true,
-                  description: explainer.props['spec']?.description ?? 'Serialized explainer spec.',
-                  scene: {
-                    schema: explainerSchema,
-                    issues: (value: string) => validateExplainerSpec(value).issues,
-                  },
-                },
-              },
-            },
+            [explainer.tag]: withSceneContract(
+              explainer,
+              { schema: explainerSchema, issues: (value) => validateExplainerSpec(value).issues },
+              'Serialized explainer spec.',
+            ),
           }
         : {}),
-      ...Object.fromEntries(scenes.map((scene) => [scene.entry.tag, sceneEntry(scene)])),
+      ...Object.fromEntries(
+        scenes.map(({ descriptor, schema, entry }) => [
+          entry.tag,
+          withSceneContract(
+            entry,
+            { schema, issues: (value) => validateScene(descriptor, value).issues },
+            'Serialized scene spec.',
+          ),
+        ]),
+      ),
     },
   }))();
 
