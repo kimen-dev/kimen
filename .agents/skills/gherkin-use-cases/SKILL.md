@@ -192,6 +192,17 @@ UI contains only components from the catalog", "Then only declared actions
 dispatch" — never "the AI generates exactly X". Scenarios touching the
 guardrail or security boundary require explicit founder confirmation.
 
+## Native components (Art. II, Art. XII)
+
+A native implementation of an existing component does not get a new feature
+file for behavior the web feature already states. Its spec carries a native
+applicability matrix: every S-ID of the web feature → **applies** (the native
+test reuses the S-ID), **adapted** (say how the observable outcome differs on
+the platform) or **not applicable** (say why: form association, hover, CSS
+parts…). Only genuinely native behavior (platform accessibility actions,
+keyboard avoidance, safe areas, font scaling) gets new scenarios, written with
+the same rules as any other.
+
 ## Contract checklist
 
 Before implementation:

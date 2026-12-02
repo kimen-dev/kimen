@@ -1,7 +1,7 @@
 # Implementation Plan: [FEATURE]
 
 <!-- KIMEN OVERRIDE of plan-template. Resolved with priority 1 by resolve_template().
-     Constitutional basis: .specify/memory/constitution.md Articles I-XI (Constitution
+     Constitutional basis: .specify/memory/constitution.md Articles I-XII (Constitution
      Check below enumerates all of them) and Art. III's fast quality path.
      Kept in sync with constitutional amendments (no-drift rule). -->
 
@@ -62,6 +62,7 @@ Declare, one line per article, what this plan does about it:
 - **Art. IX — Public API stability**: [SemVer impact of the API delta (props, events, parts, slots, tokens); deprecations with migration path; packaging correctness]
 - **Art. X — Deterministic 20/80 automation (NON-NEGOTIABLE)**: [which existing high-signal checks cover the surface; add a repository-wide gate only for repeated/high-impact defect classes with justified ongoing cost]
 - **Art. XI — Operational security of agents (NON-NEGOTIABLE)**: [how the implement loop is contained (sandboxed, least-privilege, no permission bypass outside a credential-free sandbox); no new credential surface]
+- **Art. XII — Native platform**: [native components touched or "none"; generated contract and exclusions; native theme tokens; native applicability matrix of the reused features; shared logic imported in place (allowlist, DOM-free) and any sibling-module extraction in `@kimen/elements` (behavior-preserving, unchanged output and budgets); peers only; ≥44x44 dp targets, 200% text, reduced motion; never a WebView]
 
 **Definition of done (Art. III)**: the consolidated fast quality suite exits 0
 (`bash scripts/gates/gates-suite.sh`) and the founder accepts the change.
