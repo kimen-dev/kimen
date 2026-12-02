@@ -7,6 +7,7 @@ import { use, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { disclosureActions } from './disclosure-actions.js';
 import { DisclosureGroup, namedDisclosures, registerNamedDisclosure } from './disclosure-group.js';
 import { resolveKiDetailsProps } from './generated/ki-details.js';
 import type { KiDetailsProps } from './generated/ki-details.js';
@@ -72,15 +73,20 @@ export function KiDetails(props: KiDetailsProps): ReactElement {
     if (open) closeOpenDisclosures(peers());
   });
 
-  function activate() {
-    if (disabled) return;
-    const next = !current.current;
+  function requestOpen(next: boolean): void {
+    if (disabled || next === current.current) return;
     current.current = next;
     setExpanded(next);
     if (next) closeOpenDisclosures(peers());
     onKiToggle?.({ open: next });
   }
 
+  function activate() {
+    requestOpen(!current.current);
+  }
+
+  const target = tokens['ki-layout-touch-target'];
+  const border = group === null ? tokens['ki-details-border-width'] : undefined;
   const scale = tokens['ki-density-space-scale'];
   const padding = tokens['ki-details-padding'] * scale;
   const ink = disabled ? tokens['ki-details-disabled-fg'] : tokens['ki-details-fg'];
@@ -92,7 +98,8 @@ export function KiDetails(props: KiDetailsProps): ReactElement {
         direction,
         backgroundColor: tokens['ki-details-bg'],
         borderColor: tokens['ki-details-border'],
-        borderWidth: group === null ? tokens['ki-details-border-width'] : undefined,
+        borderWidth: border,
+        minWidth: border === undefined ? target : target + border * 2,
         borderRadius: group === null ? tokens['ki-details-radius'] : undefined,
         overflow: 'hidden',
       }}
@@ -102,6 +109,7 @@ export function KiDetails(props: KiDetailsProps): ReactElement {
         accessibilityState={{ disabled, expanded }}
         disabled={disabled}
         focusable={!disabled}
+        {...disclosureActions(expanded, disabled, requestOpen)}
         onAccessibilityTap={activate}
         onPress={activate}
         onFocus={() => {
@@ -115,7 +123,8 @@ export function KiDetails(props: KiDetailsProps): ReactElement {
           flexDirection: 'row',
           justifyContent: 'space-between',
           alignItems: 'center',
-          minHeight: tokens['ki-layout-touch-target'],
+          minHeight: target,
+          minWidth: target,
           gap: padding,
           paddingInline: padding,
           paddingBlock: tokens['ki-details-summary-padding-block'] * scale,

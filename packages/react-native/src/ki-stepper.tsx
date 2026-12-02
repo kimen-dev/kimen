@@ -6,6 +6,7 @@ import { Children, isValidElement, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { disclosureActions } from './disclosure-actions.js';
 import { resolveKiStepProps } from './generated/ki-step.js';
 import { resolveKiStepperProps } from './generated/ki-stepper.js';
 import type { KiStepperProps } from './generated/ki-stepper.js';
@@ -70,6 +71,7 @@ export function KiStepper(props: KiStepperProps): ReactElement {
             accessibilityState={{ expanded }}
             accessibilityValue={progress}
             focusable
+            {...disclosureActions(expanded, false, setExpanded)}
             onAccessibilityTap={activate}
             onPress={activate}
             style={{
