@@ -1261,6 +1261,32 @@ export interface NativeComponentTokens {
   readonly "ki-textarea-xs-padding-block": number;
   readonly "ki-textarea-xs-padding-inline": number;
   readonly "ki-textarea-xs-radius": number;
+  readonly "ki-textarea-appearance-state-mix": number;
+  readonly "ki-textarea-filled-border-block-start-width": number;
+  readonly "ki-textarea-filled-border-inline-width": number;
+  readonly "ki-textarea-filled-border-block-end-width": number;
+  readonly "ki-textarea-filled-focus-indicator-strength": number;
+  readonly "ki-textarea-filled-end-radius-scale": number;
+  readonly "ki-textarea-appearance-border-width": number;
+  readonly "ki-textarea-outlined-bg": string;
+  readonly "ki-textarea-outlined-fg": string;
+  readonly "ki-textarea-outlined-placeholder-fg": string;
+  readonly "ki-textarea-outlined-border": string;
+  readonly "ki-textarea-outlined-radius": number;
+  readonly "ki-textarea-filled-bg": string;
+  readonly "ki-textarea-filled-fg": string;
+  readonly "ki-textarea-filled-placeholder-fg": string;
+  readonly "ki-textarea-filled-indicator": string;
+  readonly "ki-textarea-filled-radius": number;
+  readonly "ki-textarea-filled-focus-width": number;
+  readonly "ki-textarea-xs-outlined-radius": number;
+  readonly "ki-textarea-xs-filled-radius": number;
+  readonly "ki-textarea-sm-outlined-radius": number;
+  readonly "ki-textarea-sm-filled-radius": number;
+  readonly "ki-textarea-lg-outlined-radius": number;
+  readonly "ki-textarea-lg-filled-radius": number;
+  readonly "ki-textarea-xl-outlined-radius": number;
+  readonly "ki-textarea-xl-filled-radius": number;
 }
 export type NativeTokens = NativeSemanticTokens & NativeComponentTokens;
 export interface NativeTypography {

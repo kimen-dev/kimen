@@ -6,10 +6,10 @@ import type { TextInputProps } from 'react-native';
 
 import { useAnnouncement } from './activity.js';
 import { FieldAffix, fieldHint, FieldMessage, fieldName, useFieldError } from './field-ui.js';
+import { textFieldAppearance } from './text-field-appearance.js';
+import type { FieldSize, FieldTag } from './text-field-appearance.js';
 import { useComponentTheme } from './theme-context.js';
 
-type FieldTag = 'ki-input' | 'ki-textarea';
-type FieldSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 type Keyboard = NonNullable<TextInputProps['keyboardType']>;
 type Autocomplete = NonNullable<TextInputProps['autoComplete']>;
 
@@ -146,31 +146,7 @@ export function TextField(options: TextFieldProps): ReactElement {
   const minHeight = multiline
     ? minControl
     : Math.max(minControl, tokens[size ? (`ki-input-${size}-height` as const) : 'ki-input-height']);
-  const borderState = state === 'focus' ? 'rest' : state;
-  const border = tokens[`${tag}-${borderState}-border`];
-  const filled = options.appearance === 'filled' && theme.theme === 'material3';
-  const outlined = options.appearance === 'outlined' && theme.theme === 'material3';
-  const fill =
-    state === 'rest' && filled
-      ? tag === 'ki-input'
-        ? tokens['ki-input-filled-bg']
-        : tokens['ki-surface-s2']
-      : state === 'rest' && outlined
-        ? tokens['ki-surface-s0']
-        : tokens[`${tag}-${state}-bg`];
-  const inlineBorder =
-    filled && !error
-      ? tokens['ki-layout-spacing-zero']
-      : tokens[`${tag}-border-inline-start-width`];
-  const baseRadius = tokens[`${metric}-radius`];
-  const inputRadius =
-    options.appearance === 'filled'
-      ? tokens[size ? (`ki-input-${size}-filled-radius` as const) : 'ki-input-filled-radius']
-      : tokens[size ? (`ki-input-${size}-outlined-radius` as const) : 'ki-input-outlined-radius'];
-  const radius =
-    tag === 'ki-input' && options.appearance && options.appearance !== 'default'
-      ? inputRadius
-      : baseRadius;
+  const paint = textFieldAppearance(tokens, tag, metric, options.appearance, state, focused);
   const count = options.showCount && max !== undefined ? countText(draft.length, max) : undefined;
 
   function edit(next: string): void {
@@ -230,24 +206,7 @@ export function TextField(options: TextFieldProps): ReactElement {
           alignItems: 'center',
           gap: tag === 'ki-input' ? tokens['ki-input-gap'] : undefined,
           minHeight,
-          borderRadius: radius,
-          backgroundColor: fill,
-          borderColor: border,
-          borderStartWidth: inlineBorder,
-          borderEndWidth: inlineBorder,
-          borderTopWidth:
-            filled && !error
-              ? tokens['ki-layout-spacing-zero']
-              : tokens[`${tag}-border-block-start-width`],
-          borderBottomWidth:
-            filled && !error
-              ? tag === 'ki-input'
-                ? tokens['ki-input-filled-border-block-end-width']
-                : tokens['ki-control-border-width']
-              : tokens[`${tag}-border-block-end-width`],
-          outlineColor: focused && !disabled ? tokens[`${tag}-focus-ring-color`] : undefined,
-          outlineWidth: focused && !disabled ? tokens[`${tag}-focus-ring-width`] : undefined,
-          outlineOffset: focused && !disabled ? tokens[`${tag}-focus-ring-offset`] : undefined,
+          ...paint.shell,
         }}
       >
         <FieldAffix>{options.start}</FieldAffix>
@@ -265,7 +224,7 @@ export function TextField(options: TextFieldProps): ReactElement {
           keyboardType={options.keyboardType}
           secureTextEntry={options.secureTextEntry}
           placeholder={options.placeholder}
-          placeholderTextColor={tokens[`${tag}-${state}-placeholder-fg`]}
+          placeholderTextColor={paint.placeholder}
           maxLength={max}
           multiline={multiline}
           submitBehavior={multiline ? 'newline' : 'blurAndSubmit'}
@@ -287,7 +246,7 @@ export function TextField(options: TextFieldProps): ReactElement {
                 ? Math.max(tokens[`${metric}-font-size`], tokens[`${tag}-font-size-touch`])
                 : tokens[`${metric}-font-size`],
             lineHeight,
-            color: tokens[`${tag}-${state}-fg`],
+            color: paint.ink,
             minHeight:
               options.rows === undefined
                 ? minHeight
