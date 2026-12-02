@@ -1,6 +1,6 @@
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, Platform } from 'react-native';
+import { AccessibilityInfo, Animated, Platform } from 'react-native';
 
 import { KiToast } from '@kimen/react-native/ki-toast';
 import { KiToaster } from '@kimen/react-native/ki-toaster';
@@ -19,6 +19,10 @@ const name = 'Draft saved';
 
 it('finding 4 Android adopts the recommended timeout without shortening it on reduced motion changes', async () => {
   jest.useFakeTimers();
+  const timing = Animated.timing;
+  jest
+    .spyOn(Animated, 'timing')
+    .mockImplementation((value, options) => timing(value, { ...options, useNativeDriver: false }));
   jest.replaceProperty(Platform, 'OS', 'android');
   jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(true);
   const timeout = jest
