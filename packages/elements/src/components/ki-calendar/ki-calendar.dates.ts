@@ -6,9 +6,16 @@ import {
   todayDate,
 } from '../ki-date-picker/ki-date-picker.dates';
 
-import type { KiCalendarEventData, KiCalendarRange, KiCalendarView } from './ki-calendar';
+interface CalendarEventFields {
+  id: string;
+  title: string;
+  start: string;
+  end?: string | undefined;
+}
 
-interface ParsedCalendarEvent extends KiCalendarEventData {
+type CalendarView = (typeof calendarViews)[number];
+
+interface ParsedCalendarEventFields {
   first: string;
   last: string;
   time: Date | undefined;
@@ -25,20 +32,16 @@ function boundedDate(candidate: string, direction: number): string {
   return isoDate(candidate) ?? (direction < 0 ? '0001-01-01' : '9999-12-31');
 }
 
-export function changeCalendarPeriod(
-  date: string,
-  view: KiCalendarView,
-  direction: number,
-): string {
+export function changeCalendarPeriod(date: string, view: CalendarView, direction: number): string {
   if (view === 'month') return addMonths(date, direction);
   return boundedDate(shiftDays(date, direction * (view === 'week' ? 7 : 1)), direction);
 }
 
 export function calendarPeriod(
   date: string,
-  view: KiCalendarView,
+  view: CalendarView,
   first: number,
-): { rows: (string | undefined)[][]; range: KiCalendarRange } {
+): { rows: (string | undefined)[][]; range: { start: string; end: string } } {
   if (view === 'day') {
     return { rows: [[date]], range: { start: date, end: shiftDays(date, 1) } };
   }
@@ -74,7 +77,9 @@ function timestamp(value: string): Date | undefined {
   return Number.isNaN(parsed.getTime()) ? undefined : parsed;
 }
 
-export function parseCalendarEvent(event: KiCalendarEventData): ParsedCalendarEvent | undefined {
+export function parseCalendarEvent<T extends CalendarEventFields>(
+  event: T,
+): (T & ParsedCalendarEventFields) | undefined {
   if (!event.id.trim() || !event.title.trim() || !event.start) return undefined;
   const time = timestamp(event.start);
   const first = time ? todayDate(time) : isoDate(event.start);
@@ -88,10 +93,48 @@ export function parseCalendarEvent(event: KiCalendarEventData): ParsedCalendarEv
   return last < first ? undefined : { ...event, first, last, time, endTime };
 }
 
-export function eventsInDay(events: ParsedCalendarEvent[], day: string): ParsedCalendarEvent[] {
+export function eventsInDay<T extends ParsedCalendarEventFields>(events: T[], day: string): T[] {
   return events
     .filter(({ first, last }) => first <= day && last >= day)
     .sort(
       (left, right) => (left.time?.getTime() ?? -Infinity) - (right.time?.getTime() ?? -Infinity),
     );
+}
+
+export const monthEventLimit = 2;
+
+export const calendarViews = ['month', 'week', 'day'] as const;
+
+export function calendarView(view: string | undefined): CalendarView {
+  return calendarViews.find((candidate) => candidate === view) ?? 'month';
+}
+
+export function calendarAnchor(date: string | undefined, now?: Date): string {
+  return isoDate(date) ?? todayDate(now);
+}
+
+interface CalendarTimingLabels {
+  allDayLabel: string;
+  continuesLabel: string;
+  continuesUntilLabel: string;
+}
+
+export function calendarEventTiming(
+  event: ParsedCalendarEventFields,
+  day: string,
+  time: Intl.DateTimeFormat,
+  { allDayLabel, continuesLabel, continuesUntilLabel }: CalendarTimingLabels,
+): string {
+  if (!event.time) return allDayLabel;
+  if (event.first === day) return time.format(event.time);
+  if (event.endTime && todayDate(event.endTime) === day) {
+    return continuesUntilLabel.replaceAll('{time}', time.format(event.endTime));
+  }
+  return continuesLabel;
+}
+
+export function calendarEventSeries(calendar: string | undefined): number {
+  let series = 0;
+  for (const char of calendar ?? '') series = (series + (char.codePointAt(0) ?? 0)) % 4;
+  return series;
 }

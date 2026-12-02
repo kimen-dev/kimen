@@ -13,15 +13,20 @@ import {
   calendarLocale,
   firstWeekday,
   fromIso,
-  isoDate,
   moveDate,
   todayDate,
   weekdayDates,
 } from '../ki-date-picker/ki-date-picker.dates';
 import {
+  calendarAnchor,
+  calendarEventSeries,
+  calendarEventTiming,
   calendarPeriod,
+  calendarView,
+  calendarViews,
   changeCalendarPeriod,
   eventsInDay,
+  monthEventLimit,
   parseCalendarEvent,
 } from './ki-calendar.dates';
 
@@ -47,11 +52,7 @@ function languageOf(element: Element): string | undefined {
   return language ?? (root instanceof ShadowRoot ? languageOf(root.host) : undefined);
 }
 
-const viewModes = ['month', 'week', 'day'] as const;
-const monthEventLimit = 2;
-const seriesCount = 4;
-
-type ParsedEvents = Parameters<typeof eventsInDay>[0];
+type ParsedEvents = NonNullable<ReturnType<typeof parseCalendarEvent<KiCalendarEventData>>>[];
 
 /**
  * Shows scheduled events in a locale-aware month, week, or day view.
@@ -172,11 +173,11 @@ export class KiCalendar {
   };
 
   private get anchor(): string {
-    return isoDate(this.date) ?? todayDate();
+    return calendarAnchor(this.date);
   }
 
   get #mode(): KiCalendarView {
-    return viewModes.includes(this.view) ? this.view : 'month';
+    return calendarView(this.view);
   }
 
   private get language(): string {
@@ -248,15 +249,6 @@ export class KiCalendar {
     buttons[index + direction]?.focus();
   }
 
-  private eventTiming(event: ParsedEvents[number], day: string, time: Intl.DateTimeFormat): string {
-    if (!event.time) return this.allDayLabel;
-    if (event.first === day) return time.format(event.time);
-    if (event.endTime && todayDate(event.endTime) === day) {
-      return this.continuesUntilLabel.replaceAll('{time}', time.format(event.endTime));
-    }
-    return this.continuesLabel;
-  }
-
   private eventButton(
     event: ParsedEvents[number],
     day: string,
@@ -264,11 +256,10 @@ export class KiCalendar {
     anchor?: string,
   ) {
     const { id, title, calendar } = event;
-    const name = [title, this.eventTiming(event, day, time), calendar?.trim()]
+    const name = [title, calendarEventTiming(event, day, time, this), calendar?.trim()]
       .filter(Boolean)
       .join(', ');
-    let series = 0;
-    for (const char of calendar ?? '') series = (series + (char.codePointAt(0) ?? 0)) % seriesCount;
+    const series = calendarEventSeries(calendar);
     return (
       <button
         key={id}
@@ -417,7 +408,7 @@ export class KiCalendar {
             label={this.viewLabel}
             value={mode}
             onKi-change={(event) => {
-              const view = viewModes.find((candidate) => candidate === event.detail.value);
+              const view = calendarViews.find((candidate) => candidate === event.detail.value);
               if (view) this.view = view;
             }}
           >
