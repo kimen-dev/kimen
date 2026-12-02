@@ -20,7 +20,7 @@ import { commands, userEvent } from 'vitest/browser';
 
 import { userAgentControls } from './axe';
 import { componentTags, defineAllComponents } from './all-components';
-import { svgTextMeasurement } from './contracts';
+import { hasEmptySceneTextClip, isSceneSvgText, svgTextMeasurement } from './contracts';
 import type { VisualComponent } from './visual/galleries';
 import { isShadowRenderPending } from './rendered';
 import { fixtureFor } from './visual/galleries';
@@ -204,6 +204,12 @@ function textBearing(wrapper: HTMLElement): Element[] {
     if (ownText === '' || isInactive(element)) {
       return false;
     }
+    if (
+      element instanceof SVGTextContentElement &&
+      isSceneSvgText(element) &&
+      hasEmptySceneTextClip(element)
+    )
+      return false;
     // The bare `checkVisibility()` ignores `visibility` and `opacity`, so a
     // tooltip bubble parked at `visibility: hidden` — which is how the rest
     // state is captured — reads as painted and measures its own unset surface.
@@ -528,7 +534,10 @@ function illegibleStrings(wrapper: HTMLElement): string[] {
       .filter((element) => !native.some((control) => control.contains(element)))
       .map((element) => {
         let contrast: number;
-        if (element instanceof SVGTextElement) {
+        if (
+          element instanceof SVGTextElement ||
+          (element instanceof SVGTSpanElement && isSceneSvgText(element))
+        ) {
           contrast = svgTextMeasurement(element, canvasColor()).ratio;
         } else {
           const fg = parseRgb(getComputedStyle(element).color);
@@ -657,6 +666,63 @@ describe('bare-page coherence without the page contract [dark system preference]
         expect(illegibleStrings(wrapper)).toContain('text "Code" at 1.00:1');
 
         box.style.opacity = '0';
+        expect(illegibleStrings(wrapper)).toEqual([]);
+      },
+      'dark',
+    );
+  });
+
+  it.each([
+    ['ki-scene-agent-loop', '[part="anst"] tspan'],
+    ['ki-scene-key-phrase', '[part="ph"] tspan'],
+    ['ki-scene-myth-fact', '[part="r1"] text'],
+    ['ki-scene-network', '[part="pa-failure"] text'],
+    ['ki-scene-term', '[part="d1"] tspan'],
+    ['ki-scene-title-card', '[part="t1"] tspan'],
+  ] as const)(
+    'S13 %s presents measurable SVG text at the held gallery frame',
+    async (tag, selector) => {
+      await withBarePreferences(
+        tag,
+        (wrapper) => {
+          const host = [...wrapper.querySelectorAll(tag)].at(-1);
+          const label = host?.shadowRoot?.querySelector<SVGTextContentElement>(selector);
+          if (!label) throw new Error(`Missing the held SVG label for ${tag}`);
+          expect(label.getNumberOfChars(), tag).toBeGreaterThan(0);
+          expect(textBearing(wrapper), tag).toContain(label);
+          expect(illegibleStrings(wrapper)).toEqual([]);
+        },
+        'dark',
+      );
+    },
+  );
+
+  it('S13 measures a visible SVG word using fill and ignores an empty reveal', async () => {
+    await withBarePreferences(
+      'ki-scene-key-phrase',
+      (wrapper) => {
+        const hosts = wrapper.querySelectorAll('ki-scene-key-phrase');
+        const svg = hosts[hosts.length - 1]?.shadowRoot?.querySelector('svg[part="stage"]');
+        const span = svg?.querySelector('tspan');
+        if (!svg || !span) throw new Error('Missing the Key Phrase text run');
+        expect(illegibleStrings(wrapper)).toEqual([]);
+
+        const background = getComputedStyle(svg).backgroundColor;
+        span.style.fill = background;
+        const label = span.textContent.trim().slice(0, 30);
+        expect(illegibleStrings(wrapper)).toContain(`tspan "${label}" at 1.00:1`);
+      },
+      'dark',
+    );
+
+    await withBarePreferences(
+      'ki-scene-myth-fact',
+      (wrapper) => {
+        const svg = wrapper.querySelector('ki-scene-myth-fact')?.shadowRoot;
+        const fact = svg?.querySelector<SVGTextElement>('[part="r1"] text');
+        if (!fact) throw new Error('Missing the first Myth and Fact reveal');
+        expect(hasEmptySceneTextClip(fact)).toBe(true);
+        expect(textBearing(wrapper)).not.toContain(fact);
         expect(illegibleStrings(wrapper)).toEqual([]);
       },
       'dark',
