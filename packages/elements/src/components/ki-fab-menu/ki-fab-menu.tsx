@@ -91,7 +91,7 @@ export class KiFabMenu {
   private resize?: ResizeObserver;
   private loaded = false;
   private expanded = false;
-  private openingEdge: 'first' | 'last' = 'first';
+  private openingEdge: 'first' | 'last' | undefined;
 
   connectedCallback(): void {
     this.syncItems();
@@ -112,7 +112,6 @@ export class KiFabMenu {
 
   componentDidLoad(): void {
     this.loaded = true;
-    if (this.expanded) this.focusItem('first');
   }
 
   componentDidRender(): void {
@@ -121,8 +120,8 @@ export class KiFabMenu {
     this.expanded = expanded;
     if (expanded) {
       this.watchPosition();
-      if (this.loaded) this.focusItem(this.openingEdge);
-      this.openingEdge = 'first';
+      if (this.openingEdge) this.focusItem(this.openingEdge);
+      this.openingEdge = undefined;
       if (this.loaded) this.opened.emit();
     } else {
       this.unwatchPosition();
@@ -133,7 +132,10 @@ export class KiFabMenu {
   @Watch('open')
   protected onOpenChange(open: boolean): void {
     if (open && !this.hasActions) this.open = false;
-    if (!open && this.panel?.matches(':focus-within')) this.trigger?.focus({ preventScroll: true });
+    if (!open) {
+      this.openingEdge = undefined;
+      if (this.panel?.matches(':focus-within')) this.trigger?.focus({ preventScroll: true });
+    }
   }
 
   private readonly syncItems = (): void => {
@@ -214,7 +216,10 @@ export class KiFabMenu {
 
   private readonly onTriggerClick = (): void => {
     if (this.open) this.dismiss(true);
-    else if (this.hasActions) this.open = true;
+    else if (this.hasActions) {
+      this.openingEdge = 'first';
+      this.open = true;
+    }
   };
 
   private readonly onTriggerKeyDown = (event: KeyboardEvent): void => {

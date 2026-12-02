@@ -208,3 +208,10 @@ Feature: Floating action menu
     Given a floating menu with a direct link named "New event" in an item
     When the page loads without JavaScript
     Then the link is readable and available to follow
+
+  # S30
+  Scenario: An initially expanded action menu preserves page focus
+    Given the user is focused on the page search field
+    When the Create menu renders already expanded
+    Then the Create actions are visible
+    And focus stays on the page search field

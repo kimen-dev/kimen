@@ -223,6 +223,13 @@ Feature: Floating action menu
     Given a floating menu with a direct link named "New event" in an item
     When the page loads without JavaScript
     Then the link is readable and available to follow
+
+  # S30
+  Scenario: An initially expanded action menu preserves page focus
+    Given the user is focused on the page search field
+    When the Create menu renders already expanded
+    Then the Create actions are visible
+    And focus stays on the page search field
 ```
 
 ## Scenario family coverage
@@ -231,7 +238,7 @@ Feature: Floating action menu
 | --- | --- | --- |
 | Core behavior | S1–S5, S17–S19, S25, S29 | |
 | Keyboard path | S6–S10, S24, S26 | |
-| Assistive-tech outcome | S11, S27 | |
+| Assistive-tech outcome | S11, S27, S30 | |
 | Form participation | N/A | The actions are commands and native links. Buttons use `type="button"` and the component contributes no form value. |
 | Theming | S12–S16, S20–S23, S28 | |
 

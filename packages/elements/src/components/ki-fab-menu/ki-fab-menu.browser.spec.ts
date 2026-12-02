@@ -471,3 +471,17 @@ it.each(['reduce', 'no-preference'] as const)(
     expect(selects).toHaveBeenCalledTimes(1);
   },
 );
+
+it('S30: a menu expanded in markup preserves the current focus', async () => {
+  fixture.innerHTML = '<input aria-label="Page search">';
+  const search = fixture.querySelector('input');
+  search?.focus();
+  fixture.insertAdjacentHTML(
+    'beforeend',
+    `<ki-fab-menu label="Create" open scrim="false">${actions}</ki-fab-menu>`,
+  );
+
+  await expect.element(message).toBeVisible();
+  await new Promise<number>((resolve) => requestAnimationFrame(resolve));
+  expect(document.activeElement).toBe(search);
+});
