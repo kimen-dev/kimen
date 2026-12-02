@@ -15,6 +15,14 @@
     "NOTICE"
   ],
   "exports": {
+    "./ki-avatar": {
+      "types": "./dist/types/react-native/src/ki-avatar.d.ts",
+      "import": "./dist/ki-avatar.js"
+    },
+    "./ki-avatar-group": {
+      "types": "./dist/types/react-native/src/ki-avatar-group.d.ts",
+      "import": "./dist/ki-avatar-group.js"
+    },
     "./ki-badge": {
       "types": "./dist/types/react-native/src/ki-badge.d.ts",
       "import": "./dist/ki-badge.js"
@@ -55,6 +63,14 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars.d.ts",
       "import": "./dist/theme/onmars.js"
     },
+    "./theme/onmars/ki-avatar": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-avatar.d.ts",
+      "import": "./dist/theme/onmars/ki-avatar.js"
+    },
+    "./theme/onmars/ki-avatar-group": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-avatar-group.d.ts",
+      "import": "./dist/theme/onmars/ki-avatar-group.js"
+    },
     "./theme/onmars/ki-badge": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-badge.d.ts",
       "import": "./dist/theme/onmars/ki-badge.js"
@@ -86,6 +102,14 @@
     "./theme/material3": {
       "types": "./dist/types/react-native/src/generated/tokens/material3.d.ts",
       "import": "./dist/theme/material3.js"
+    },
+    "./theme/material3/ki-avatar": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-avatar.d.ts",
+      "import": "./dist/theme/material3/ki-avatar.js"
+    },
+    "./theme/material3/ki-avatar-group": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-avatar-group.d.ts",
+      "import": "./dist/theme/material3/ki-avatar-group.js"
     },
     "./theme/material3/ki-badge": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-badge.d.ts",

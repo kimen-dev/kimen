@@ -1,4 +1,143 @@
 {
+  "ki-avatar": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:avatar", "part:icon", "part:image", "part:initials"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-avatar-bg",
+          "css:--ki-avatar-border-color",
+          "css:--ki-avatar-border-width",
+          "css:--ki-avatar-fg",
+          "css:--ki-avatar-font-family",
+          "css:--ki-avatar-font-weight",
+          "css:--ki-avatar-lg-font-size",
+          "css:--ki-avatar-lg-icon-size",
+          "css:--ki-avatar-lg-size",
+          "css:--ki-avatar-md-font-size",
+          "css:--ki-avatar-md-icon-size",
+          "css:--ki-avatar-md-size",
+          "css:--ki-avatar-radius",
+          "css:--ki-avatar-sm-font-size",
+          "css:--ki-avatar-sm-icon-size",
+          "css:--ki-avatar-sm-size",
+          "css:--ki-avatar-xl-font-size",
+          "css:--ki-avatar-xl-icon-size",
+          "css:--ki-avatar-xl-size",
+          "css:--ki-avatar-xs-font-size",
+          "css:--ki-avatar-xs-icon-size",
+          "css:--ki-avatar-xs-size",
+          "css:--ki-avatar-xxs-font-size",
+          "css:--ki-avatar-xxs-icon-size",
+          "css:--ki-avatar-xxs-size",
+          "css:--ki-counter-dot-size",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-out",
+          "css:--ki-status-size"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "278-react-native-display-primitives",
+        "heading": "ki-avatar",
+        "spec": "019-ki-avatar"
+      }
+    ],
+    "memberGuidance": {
+      "slot:counter": {
+        "text": "Decorative KiCounter at block-start and inline-end. A dot follows the lower trailing edge. Include its meaning in label.",
+        "reason": "Describe placement for native slot content."
+      },
+      "slot:status": {
+        "text": "KiStatus at the lower trailing edge with an independent accessible name.",
+        "reason": "Describe native accessibility scope."
+      }
+    }
+  },
+  "ki-avatar-group": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:counter", "part:group"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-avatar-font-family",
+          "css:--ki-avatar-font-weight",
+          "css:--ki-avatar-group-counter-bg",
+          "css:--ki-avatar-group-counter-border-color",
+          "css:--ki-avatar-group-counter-border-width",
+          "css:--ki-avatar-group-counter-fg",
+          "css:--ki-avatar-group-counter-radius",
+          "css:--ki-avatar-group-counter-shadow",
+          "css:--ki-avatar-group-lg-counter-font-size",
+          "css:--ki-avatar-group-lg-counter-padding-inline",
+          "css:--ki-avatar-group-lg-overlap",
+          "css:--ki-avatar-group-md-counter-font-size",
+          "css:--ki-avatar-group-md-counter-padding-inline",
+          "css:--ki-avatar-group-md-overlap",
+          "css:--ki-avatar-group-ring-color",
+          "css:--ki-avatar-group-ring-width",
+          "css:--ki-avatar-group-sm-counter-font-size",
+          "css:--ki-avatar-group-sm-counter-padding-inline",
+          "css:--ki-avatar-group-sm-overlap",
+          "css:--ki-avatar-group-xl-counter-font-size",
+          "css:--ki-avatar-group-xl-counter-padding-inline",
+          "css:--ki-avatar-group-xl-overlap",
+          "css:--ki-avatar-group-xs-counter-font-size",
+          "css:--ki-avatar-group-xs-counter-padding-inline",
+          "css:--ki-avatar-group-xs-overlap",
+          "css:--ki-avatar-group-xxs-counter-font-size",
+          "css:--ki-avatar-group-xxs-counter-padding-inline",
+          "css:--ki-avatar-group-xxs-overlap",
+          "css:--ki-avatar-lg-font-size",
+          "css:--ki-avatar-lg-icon-size",
+          "css:--ki-avatar-lg-size",
+          "css:--ki-avatar-md-font-size",
+          "css:--ki-avatar-md-icon-size",
+          "css:--ki-avatar-md-size",
+          "css:--ki-avatar-radius",
+          "css:--ki-avatar-sm-font-size",
+          "css:--ki-avatar-sm-icon-size",
+          "css:--ki-avatar-sm-size",
+          "css:--ki-avatar-xl-font-size",
+          "css:--ki-avatar-xl-icon-size",
+          "css:--ki-avatar-xl-size",
+          "css:--ki-avatar-xs-font-size",
+          "css:--ki-avatar-xs-icon-size",
+          "css:--ki-avatar-xs-size",
+          "css:--ki-avatar-xxs-font-size",
+          "css:--ki-avatar-xxs-icon-size",
+          "css:--ki-avatar-xxs-size",
+          "css:--ki-effect-component-secondary-hover-shadow",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-duration-medium-1",
+          "css:--ki-motion-easing-out",
+          "css:--ki-motion-easing-standard"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "278-react-native-display-primitives",
+        "heading": "ki-avatar-group",
+        "spec": "019-ki-avatar"
+      }
+    ],
+    "memberGuidance": {
+      "slot:(default)": {
+        "text": "Direct KiAvatar children in source order. The group supplies size and excludes members past the cap.",
+        "reason": "Describe native child composition."
+      }
+    }
+  },
   "ki-badge": {
     "status": "landed",
     "exclusions": [

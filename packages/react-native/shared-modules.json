@@ -1,5 +1,7 @@
 {
   "icon-registry": "packages/elements/src/utils/icon-registry.mjs",
+  "ki-avatar-group-roster": "packages/elements/src/components/ki-avatar-group/ki-avatar-group.roster.ts",
+  "ki-avatar-presentation": "packages/elements/src/components/ki-avatar/ki-avatar.presentation.ts",
   "ki-counter-count": "packages/elements/src/components/ki-counter/ki-counter.count.ts",
   "url-scheme": "packages/elements/src/utils/url-scheme.ts"
 }

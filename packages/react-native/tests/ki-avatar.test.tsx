@@ -1,0 +1,90 @@
+// @native:ki-avatar
+// @spec:019-ki-avatar
+import { expect, it, jest } from '@jest/globals';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { I18nManager, View } from 'react-native';
+import { KiAvatar } from '@kimen/react-native/ki-avatar';
+import { tokens as avatar } from '@kimen/react-native/theme/onmars/ki-avatar';
+import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
+import { tokens as materialAvatar } from '@kimen/react-native/theme/material3/ki-avatar';
+import { first, hosts, renderThemed, styles, svgHost, themed } from './support.js';
+
+const label = 'Ana García';
+const uri = 'https://example.test/ana.png';
+const options = { groups: [avatar], scheme: 'light' as const };
+
+it('S1 S2 S8 loads a native portrait and falls back without exposing two names', async () => {
+  await renderThemed(<KiAvatar label={label} initials="AG" src={uri} />, options);
+  const image = first(hosts('Image'));
+  expect(image.props.source).toEqual({ uri });
+  expect(screen.getAllByRole('image', { name: label })).toHaveLength(1);
+  await fireEvent(image, 'error');
+  expect(hosts('Image')).toHaveLength(0);
+  expect(screen.getByText('AG', { includeHiddenElements: true })).toBeOnTheScreen();
+  expect(screen.queryByText('AG')).toBeNull();
+  expect(screen.getByRole('image', { name: label })).toBeOnTheScreen();
+});
+
+it('S3 S4 S7 S9 draws a decorative person glyph at the fallback medium size', async () => {
+  await renderThemed(<KiAvatar size={'unknown' as 'md'} />, options);
+  expect(screen.queryByRole('image')).toBeNull();
+  expect(svgHost().props.bbWidth).toBe(avatar.select({})['ki-avatar-md-icon-size']);
+  expect(
+    hosts('View').some((node) => styles(node).minWidth === avatar.select({})['ki-avatar-md-size']),
+  ).toBe(true);
+  expect(hosts('View').some((node) => node.props.focusable === true)).toBe(false);
+});
+
+it('S11 S12 uses the branded geometry and dark paint', async () => {
+  const view = await renderThemed(<KiAvatar label={label} />, options);
+  await view.rerender(
+    themed(<KiAvatar label={label} />, { theme: material, groups: [materialAvatar] }),
+  );
+  expect(styles(screen.getByRole('image', { name: label }))).toMatchObject({
+    borderRadius: materialAvatar.select({})['ki-avatar-radius'],
+    backgroundColor: materialAvatar.select({})['ki-avatar-bg'],
+  });
+  await view.rerender(themed(<KiAvatar label={label} />, { ...options, scheme: 'dark' }));
+  expect(styles(screen.getByRole('image', { name: label })).backgroundColor).toBe(
+    avatar.select({ scheme: 'dark' })['ki-avatar-bg'],
+  );
+});
+
+function Presence({ dot }: { dot: boolean }) {
+  return <View style={{ width: dot ? 8 : 16 }} />;
+}
+
+it('S16 S17 puts presence at the logical edge and exposes its name independently', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  const status = <View accessible accessibilityRole="image" accessibilityLabel="Online" />;
+  const optionsWithPresence = {
+    ...options,
+    tokens: { 'ki-counter-dot-size': 8, 'ki-status-size': 8 },
+  };
+  const view = await renderThemed(
+    <KiAvatar label={label} status={status} counter={<Presence dot />} />,
+    optionsWithPresence,
+  );
+  expect(screen.getByRole('image', { name: label })).toBeOnTheScreen();
+  expect(screen.getByRole('image', { name: 'Online' })).toBeOnTheScreen();
+  const overlays = () =>
+    hosts('View')
+      .filter((node) => styles(node).position === 'absolute')
+      .map(styles);
+  expect(overlays()).toHaveLength(2);
+  for (const style of overlays()) {
+    expect(style.bottom).toBeCloseTo(
+      (Number(avatar.select({})['ki-avatar-md-size']) / 2) * (1 - Math.SQRT1_2) - 4,
+    );
+    expect(style.end).toBe(style.bottom);
+  }
+  await view.rerender(
+    themed(<KiAvatar status={status} counter={<Presence dot />} />, {
+      ...optionsWithPresence,
+      tokens: { ...optionsWithPresence.tokens, 'ki-avatar-radius': 0 },
+    }),
+  );
+  expect(screen.queryByRole('image', { name: label })).toBeNull();
+  expect(screen.getByRole('image', { name: 'Online' })).toBeOnTheScreen();
+  for (const style of overlays()) expect(style).toMatchObject({ bottom: 0, end: 0 });
+});

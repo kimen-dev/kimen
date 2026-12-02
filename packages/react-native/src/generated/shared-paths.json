@@ -4,6 +4,12 @@
       "#kimen-shared/icon-registry": [
         "../../../elements/src/utils/icon-registry.d.mts"
       ],
+      "#kimen-shared/ki-avatar-group-roster": [
+        "../../../elements/src/components/ki-avatar-group/ki-avatar-group.roster.ts"
+      ],
+      "#kimen-shared/ki-avatar-presentation": [
+        "../../../elements/src/components/ki-avatar/ki-avatar.presentation.ts"
+      ],
       "#kimen-shared/ki-counter-count": [
         "../../../elements/src/components/ki-counter/ki-counter.count.ts"
       ],
@@ -15,6 +21,12 @@
       ],
       "@kimen/react-native/theme/onmars": [
         "./tokens/onmars.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-avatar": [
+        "./tokens/onmars/ki-avatar.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-avatar-group": [
+        "./tokens/onmars/ki-avatar-group.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-badge": [
         "./tokens/onmars/ki-badge.ts"
@@ -39,6 +51,12 @@
       ],
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-avatar": [
+        "./tokens/material3/ki-avatar.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-avatar-group": [
+        "./tokens/material3/ki-avatar-group.ts"
       ],
       "@kimen/react-native/theme/material3/ki-badge": [
         "./tokens/material3/ki-badge.ts"

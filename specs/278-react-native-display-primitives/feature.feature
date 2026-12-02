@@ -1,6 +1,13 @@
 Feature: Native display primitives
   Native screens present identities, status and navigation using the app's display settings.
 
+  # S1
+  Scenario: A replacement portrait retries after a native image fails
+    Given Ana García's avatar has fallen back to "AG" after an image fails
+    When the app supplies a replacement portrait URL
+    Then the avatar requests the replacement portrait
+    And it keeps the accessible name "Ana García"
+
   # S2
   Scenario: A badge leaves room for larger system text
     Given a badge says "Payment pending"

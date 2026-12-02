@@ -10,6 +10,13 @@ These native views follow the existing Kimen display contracts. The app supplies
 Feature: Native display primitives
   Native screens present identities, status and navigation using the app's display settings.
 
+  # S1
+  Scenario: A replacement portrait retries after a native image fails
+    Given Ana García's avatar has fallen back to "AG" after an image fails
+    When the app supplies a replacement portrait URL
+    Then the avatar requests the replacement portrait
+    And it keeps the accessible name "Ana García"
+
   # S2
   Scenario: A badge leaves room for larger system text
     Given a badge says "Payment pending"
@@ -22,7 +29,7 @@ Feature: Native display primitives
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | | The current entries reuse their web core behavior. |
+| Core behavior | S1 | |
 | Keyboard path | | Link focus and activation reuse web S3 through the matrix. |
 | Assistive-tech outcome | S2 | |
 | Form participation | | Display primitives have no form participation. |
@@ -103,16 +110,16 @@ Rows refer to the web feature linked in each component's native manifest entry. 
 | --- | --- | --- |
 | S1 | Applies | The shared formatter shows counts including the inclusive cap. |
 | S2 | Applies | Zero removes the count. |
-| S3 | Not applicable | Avatar slot evidence lands with the native avatar. |
+| S3 | Adapted | The native avatar places the counter dot at its presence edge. |
 | S4 | Not applicable | Browser IDs and scrollport tracking have no native equivalent. Compose the counter through the host's slot. |
 | S5 | Adapted | The native counter adds no hardware focus stop. |
 | S6 | Adapted | The icon button and avatar own the names and hide the counter. |
 | S7 | Adapted | A host may announce the count; the native counter exposes no announcement. |
 | S8 | Applies | Native theme overrides repaint the fill and digits. |
 | S9 | Adapted | The icon button uses its existing logical overlay slot. |
-| S10 | Not applicable | Avatar slot evidence lands with the native avatar. |
+| S10 | Adapted | The native avatar places counts at block-start and inline-end. |
 | S11 | Adapted | The theme supplies the native separator shadow and host overrides. |
-| S12 | Not applicable | Avatar slot evidence lands with the native avatar. |
+| S12 | Adapted | The native shadow surrounds the dot without shrinking it or shifting the host inset. |
 
 ### ki-divider
 
