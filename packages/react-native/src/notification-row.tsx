@@ -77,16 +77,23 @@ export function NotificationRow({
       </View>
     );
   }
-  const actions = item.actions?.map(({ id, label }) => ({ name: id, label }));
+  const actions = item.actions?.map((action, index) => ({
+    ...action,
+    name: `kimen.action.${String(index)}`,
+  }));
   return (
     <View>
       <CompositeAction
         label={label}
         onActivate={onActivate}
-        accessibilityActions={actions}
+        accessibilityActions={actions?.map(({ name, label }) => ({ name, label }))}
         onAccessibilityAction={({ nativeEvent: { actionName } }) => {
-          if (actions?.some(({ name }) => name === actionName)) onAction?.(actionName);
-          else if (actionName === 'activate') onActivate();
+          if (actionName === 'activate') {
+            onActivate();
+            return;
+          }
+          const action = actions?.find(({ name }) => name === actionName);
+          if (action) onAction?.(action.id);
         }}
         paint={{ fill: tokens['ki-notification-center-panel-bg'], ink: text.color }}
         style={{ justifyContent: 'flex-start' }}
@@ -99,13 +106,13 @@ export function NotificationRow({
           accessibilityElementsHidden
           style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens['ki-layout-spacing-xs'] }}
         >
-          {actions.map(({ name, label }) => (
+          {actions.map(({ id, label }) => (
             <Pressable
-              key={name}
+              key={id}
               accessible={false}
               focusable={false}
               onPress={() => {
-                if (!closing?.current) onAction?.(name);
+                if (!closing?.current) onAction?.(id);
               }}
               style={({ pressed }) => ({
                 alignItems: 'center',

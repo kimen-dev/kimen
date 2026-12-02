@@ -27,8 +27,12 @@ it('S4 S5 S6 S8 supplies a single accessible notification with the authored titl
   const name = 'Incident Service recovered 10:32, unread';
   const view = await renderOverlay(widget);
   const fill = styles(action(name)).backgroundColor;
-  expect(action(name).props.accessibilityActions).toEqual([{ name: 'open', label: 'Details' }]);
-  await fireEvent(action(name), 'accessibilityAction', { nativeEvent: { actionName: 'open' } });
+  expect(action(name).props.accessibilityActions).toEqual([
+    { name: 'kimen.action.0', label: 'Details' },
+  ]);
+  await fireEvent(action(name), 'accessibilityAction', {
+    nativeEvent: { actionName: 'kimen.action.0' },
+  });
   expect(select).toHaveBeenCalledTimes(1);
   expect(select).toHaveBeenCalledWith({ id: 'incident', value: 'open' });
   await view.rerender(overlayTheme(widget, { theme: material, scheme: 'dark' }));

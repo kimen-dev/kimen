@@ -60,7 +60,7 @@ it('S4 commits read state and keeps inline actions tied to the declared id', asy
   const select = jest.fn();
   const view = await renderOverlay(<KiNotificationCenter open items={feed} onKiSelect={select} />);
   await fireEvent(action('Release notes, unread'), 'accessibilityAction', {
-    nativeEvent: { actionName: 'archive' },
+    nativeEvent: { actionName: 'kimen.action.0' },
   });
   expect(select).toHaveBeenLastCalledWith({ value: 'archive', id: 'release' });
   await fireEvent(action('Release notes, unread'), 'accessibilityTap');

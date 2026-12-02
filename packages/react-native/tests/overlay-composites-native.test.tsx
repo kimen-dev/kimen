@@ -96,14 +96,17 @@ it('S3 keeps accessibility actions on their stable row after grouping', async ()
           title: 'Build',
           read: false,
           group: 'Today',
-          actions: [{ id: 'archive', label: 'Archive' }],
+          actions: [
+            { id: 'undo', label: 'Undo' },
+            { id: 'archive', label: 'Archive' },
+          ],
         },
       ]}
       onKiSelect={select}
     />,
   );
   await fireEvent(action('Build, unread'), 'accessibilityAction', {
-    nativeEvent: { actionName: 'archive' },
+    nativeEvent: { actionName: 'kimen.action.1' },
   });
   expect(select).toHaveBeenCalledTimes(1);
   expect(select).toHaveBeenCalledWith({ id: 'build', value: 'archive' });
