@@ -15,6 +15,18 @@
     "NOTICE"
   ],
   "exports": {
+    "./ki-avatar": {
+      "types": "./dist/types/react-native/src/ki-avatar.d.ts",
+      "import": "./dist/ki-avatar.js"
+    },
+    "./ki-avatar-group": {
+      "types": "./dist/types/react-native/src/ki-avatar-group.d.ts",
+      "import": "./dist/ki-avatar-group.js"
+    },
+    "./ki-badge": {
+      "types": "./dist/types/react-native/src/ki-badge.d.ts",
+      "import": "./dist/ki-badge.js"
+    },
     "./ki-button": {
       "types": "./dist/types/react-native/src/ki-button.d.ts",
       "import": "./dist/ki-button.js"
@@ -27,6 +39,18 @@
       "types": "./dist/types/react-native/src/ki-checkbox-group.d.ts",
       "import": "./dist/ki-checkbox-group.js"
     },
+    "./ki-counter": {
+      "types": "./dist/types/react-native/src/ki-counter.d.ts",
+      "import": "./dist/ki-counter.js"
+    },
+    "./ki-divider": {
+      "types": "./dist/types/react-native/src/ki-divider.d.ts",
+      "import": "./dist/ki-divider.js"
+    },
+    "./ki-feature-icon": {
+      "types": "./dist/types/react-native/src/ki-feature-icon.d.ts",
+      "import": "./dist/ki-feature-icon.js"
+    },
     "./ki-icon": {
       "types": "./dist/types/react-native/src/ki-icon.d.ts",
       "import": "./dist/ki-icon.js"
@@ -35,9 +59,17 @@
       "types": "./dist/types/react-native/src/ki-icon-button.d.ts",
       "import": "./dist/ki-icon-button.js"
     },
+    "./ki-indicator": {
+      "types": "./dist/types/react-native/src/ki-indicator.d.ts",
+      "import": "./dist/ki-indicator.js"
+    },
     "./ki-input": {
       "types": "./dist/types/react-native/src/ki-input.d.ts",
       "import": "./dist/ki-input.js"
+    },
+    "./ki-link": {
+      "types": "./dist/types/react-native/src/ki-link.d.ts",
+      "import": "./dist/ki-link.js"
     },
     "./ki-number-input": {
       "types": "./dist/types/react-native/src/ki-number-input.d.ts",
@@ -51,9 +83,17 @@
       "types": "./dist/types/react-native/src/ki-radio-group.d.ts",
       "import": "./dist/ki-radio-group.js"
     },
+    "./ki-skeleton": {
+      "types": "./dist/types/react-native/src/ki-skeleton.d.ts",
+      "import": "./dist/ki-skeleton.js"
+    },
     "./ki-spinner": {
       "types": "./dist/types/react-native/src/ki-spinner.d.ts",
       "import": "./dist/ki-spinner.js"
+    },
+    "./ki-status": {
+      "types": "./dist/types/react-native/src/ki-status.d.ts",
+      "import": "./dist/ki-status.js"
     },
     "./ki-switch": {
       "types": "./dist/types/react-native/src/ki-switch.d.ts",
@@ -75,6 +115,18 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars.d.ts",
       "import": "./dist/theme/onmars.js"
     },
+    "./theme/onmars/ki-avatar": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-avatar.d.ts",
+      "import": "./dist/theme/onmars/ki-avatar.js"
+    },
+    "./theme/onmars/ki-avatar-group": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-avatar-group.d.ts",
+      "import": "./dist/theme/onmars/ki-avatar-group.js"
+    },
+    "./theme/onmars/ki-badge": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-badge.d.ts",
+      "import": "./dist/theme/onmars/ki-badge.js"
+    },
     "./theme/onmars/ki-button": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-button.d.ts",
       "import": "./dist/theme/onmars/ki-button.js"
@@ -87,6 +139,18 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-checkbox-group.d.ts",
       "import": "./dist/theme/onmars/ki-checkbox-group.js"
     },
+    "./theme/onmars/ki-counter": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-counter.d.ts",
+      "import": "./dist/theme/onmars/ki-counter.js"
+    },
+    "./theme/onmars/ki-divider": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-divider.d.ts",
+      "import": "./dist/theme/onmars/ki-divider.js"
+    },
+    "./theme/onmars/ki-feature-icon": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-feature-icon.d.ts",
+      "import": "./dist/theme/onmars/ki-feature-icon.js"
+    },
     "./theme/onmars/ki-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-icon.d.ts",
       "import": "./dist/theme/onmars/ki-icon.js"
@@ -95,9 +159,17 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-icon-button.d.ts",
       "import": "./dist/theme/onmars/ki-icon-button.js"
     },
+    "./theme/onmars/ki-indicator": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-indicator.d.ts",
+      "import": "./dist/theme/onmars/ki-indicator.js"
+    },
     "./theme/onmars/ki-input": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-input.d.ts",
       "import": "./dist/theme/onmars/ki-input.js"
+    },
+    "./theme/onmars/ki-link": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-link.d.ts",
+      "import": "./dist/theme/onmars/ki-link.js"
     },
     "./theme/onmars/ki-number-input": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-number-input.d.ts",
@@ -111,9 +183,17 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-radio-group.d.ts",
       "import": "./dist/theme/onmars/ki-radio-group.js"
     },
+    "./theme/onmars/ki-skeleton": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-skeleton.d.ts",
+      "import": "./dist/theme/onmars/ki-skeleton.js"
+    },
     "./theme/onmars/ki-spinner": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-spinner.d.ts",
       "import": "./dist/theme/onmars/ki-spinner.js"
+    },
+    "./theme/onmars/ki-status": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-status.d.ts",
+      "import": "./dist/theme/onmars/ki-status.js"
     },
     "./theme/onmars/ki-switch": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-switch.d.ts",
@@ -127,6 +207,18 @@
       "types": "./dist/types/react-native/src/generated/tokens/material3.d.ts",
       "import": "./dist/theme/material3.js"
     },
+    "./theme/material3/ki-avatar": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-avatar.d.ts",
+      "import": "./dist/theme/material3/ki-avatar.js"
+    },
+    "./theme/material3/ki-avatar-group": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-avatar-group.d.ts",
+      "import": "./dist/theme/material3/ki-avatar-group.js"
+    },
+    "./theme/material3/ki-badge": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-badge.d.ts",
+      "import": "./dist/theme/material3/ki-badge.js"
+    },
     "./theme/material3/ki-button": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-button.d.ts",
       "import": "./dist/theme/material3/ki-button.js"
@@ -139,6 +231,18 @@
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-checkbox-group.d.ts",
       "import": "./dist/theme/material3/ki-checkbox-group.js"
     },
+    "./theme/material3/ki-counter": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-counter.d.ts",
+      "import": "./dist/theme/material3/ki-counter.js"
+    },
+    "./theme/material3/ki-divider": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-divider.d.ts",
+      "import": "./dist/theme/material3/ki-divider.js"
+    },
+    "./theme/material3/ki-feature-icon": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-feature-icon.d.ts",
+      "import": "./dist/theme/material3/ki-feature-icon.js"
+    },
     "./theme/material3/ki-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-icon.d.ts",
       "import": "./dist/theme/material3/ki-icon.js"
@@ -147,9 +251,17 @@
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-icon-button.d.ts",
       "import": "./dist/theme/material3/ki-icon-button.js"
     },
+    "./theme/material3/ki-indicator": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-indicator.d.ts",
+      "import": "./dist/theme/material3/ki-indicator.js"
+    },
     "./theme/material3/ki-input": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-input.d.ts",
       "import": "./dist/theme/material3/ki-input.js"
+    },
+    "./theme/material3/ki-link": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-link.d.ts",
+      "import": "./dist/theme/material3/ki-link.js"
     },
     "./theme/material3/ki-number-input": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-number-input.d.ts",
@@ -163,9 +275,17 @@
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-radio-group.d.ts",
       "import": "./dist/theme/material3/ki-radio-group.js"
     },
+    "./theme/material3/ki-skeleton": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-skeleton.d.ts",
+      "import": "./dist/theme/material3/ki-skeleton.js"
+    },
     "./theme/material3/ki-spinner": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-spinner.d.ts",
       "import": "./dist/theme/material3/ki-spinner.js"
+    },
+    "./theme/material3/ki-status": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-status.d.ts",
+      "import": "./dist/theme/material3/ki-status.js"
     },
     "./theme/material3/ki-switch": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-switch.d.ts",
@@ -234,6 +354,7 @@
           "default",
           "^default",
           "{workspaceRoot}/specs/277-react-native-foundation/**/*",
+          "{workspaceRoot}/specs/278-react-native-display-primitives/**/*",
           "{workspaceRoot}/specs/280-react-native-forms/**/*"
         ]
       },
