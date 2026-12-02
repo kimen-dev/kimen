@@ -23,11 +23,6 @@ import onmarsFontsCss from '@kimen/tokens/css/onmars-fonts.css?inline';
 import onmarsCss from '@kimen/tokens/css?raw';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { commands, page } from 'vitest/browser';
-// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only handshake with Animation's built player.
-import {
-  type ScenePaintHost,
-  scenePaintSettled,
-} from '../../../animation/src/player/scene-settled';
 import { defineAllComponents } from '../all-components';
 import { isShadowRenderPending } from '../rendered';
 import robotoWoff2Url from './fonts/RobotoVariable.woff2?url';
@@ -82,6 +77,15 @@ const CAPTURE_TIMEOUT_MS = 3000;
 const VISUAL_TEST_TIMEOUT_MS = 10_000;
 const SHADOW_RENDER_DEADLINE_MS = 1500;
 const DISARMED_NOTICE = 'visual gate DISARMED — bootstrap pending, see README';
+
+// Animation's built player registers this key. An Animation source import
+// here would add a reverse dependency to Elements in the build graph.
+const scenePaintSettled = Symbol.for('kimen.animation.scenePaintSettled');
+
+interface GalleryScene extends HTMLElement {
+  [scenePaintSettled]?: () => Promise<void>;
+  seek(time: number): Promise<void>;
+}
 
 let fixtureFontsLoaded = false;
 
@@ -150,12 +154,10 @@ async function waitForShadowRender(wrapper: HTMLElement): Promise<void> {
   await nextFrame();
 }
 
-function animationScenes(
-  wrapper: HTMLElement,
-): (ScenePaintHost & { seek(time: number): Promise<void> })[] {
-  return [
-    ...wrapper.querySelectorAll<ScenePaintHost & { seek(time: number): Promise<void> }>('*'),
-  ].filter(({ localName }) => localName === 'ki-explainer' || localName.startsWith('ki-scene-'));
+function animationScenes(wrapper: HTMLElement): GalleryScene[] {
+  return [...wrapper.querySelectorAll<GalleryScene>('*')].filter(
+    ({ localName }) => localName === 'ki-explainer' || localName.startsWith('ki-scene-'),
+  );
 }
 
 export async function mountGallery(gallery: Gallery, theme: Theme): Promise<HTMLElement> {
