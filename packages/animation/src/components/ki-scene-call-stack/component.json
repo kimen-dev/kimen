@@ -27,7 +27,7 @@
       },
       "adapterOptIn": {
         "raw": 5620,
-        "gzip": 628,
+        "gzip": 678,
         "brotli": 390
       },
       "tarballs": {
