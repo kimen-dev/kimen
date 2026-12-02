@@ -19,7 +19,7 @@ import { useComponentTheme, useThemeContext } from './theme-context.js';
 export type { KiDetailsProps, KiDetailsToggleDetail } from './generated/ki-details.js';
 
 export function KiDetails(props: KiDetailsProps): ReactElement {
-  const { children, disabled, name, onKiToggle, open, summary, summarySlot } =
+  const { children, disabled, name, onKiToggle, open, provided, summary, summarySlot } =
     resolveKiDetailsProps(props);
   const { direction, tokens, boldText } = useComponentTheme('ki-details', 'ki-icon');
   const { scope } = useThemeContext();
@@ -27,15 +27,17 @@ export function KiDetails(props: KiDetailsProps): ReactElement {
   const [expanded, setExpanded] = useState(open);
   const [focused, setFocused] = useState(false);
   const current = useRef(open);
-  const callback = useRef(onKiToggle);
-  const previousOpen = useRef(open);
+  const committed = useRef(open);
+  const notification = useRef<boolean | undefined>(undefined);
+  const authoredOpen = provided.open ? open : undefined;
+  const previousOpen = useRef(authoredOpen);
   const initialized = useRef(false);
   const [member] = useState<DisclosureState>(() => ({
     isOpen: () => current.current,
     close(initializing) {
       current.current = false;
+      notification.current = initializing ? undefined : false;
       setExpanded(false);
-      if (!initializing) callback.current?.({ open: false });
     },
   }));
 
@@ -50,10 +52,6 @@ export function KiDetails(props: KiDetailsProps): ReactElement {
   }
 
   useLayoutEffect(() => {
-    callback.current = onKiToggle;
-  }, [onKiToggle]);
-
-  useLayoutEffect(() => {
     const unregister = registerNamedDisclosure(scope, name, member);
     groupMembers?.add(member);
     reconcileOpenDisclosure(member, peers(), !initialized.current);
@@ -66,19 +64,30 @@ export function KiDetails(props: KiDetailsProps): ReactElement {
 
   useLayoutEffect(() => {
     initialized.current = true;
-    if (previousOpen.current === open) return;
-    previousOpen.current = open;
-    current.current = open;
-    setExpanded(open);
-    if (open) closeOpenDisclosures(peers());
+    if (previousOpen.current !== authoredOpen) {
+      previousOpen.current = authoredOpen;
+      if (authoredOpen !== undefined) {
+        notification.current = undefined;
+        current.current = authoredOpen;
+        setExpanded(authoredOpen);
+        if (authoredOpen) closeOpenDisclosures(peers());
+      }
+    }
+
+    const changed = committed.current !== expanded;
+    committed.current = expanded;
+    if (current.current !== expanded) return;
+    const reported = notification.current;
+    notification.current = undefined;
+    if (changed && reported === expanded) onKiToggle?.({ open: expanded });
   });
 
   function requestOpen(next: boolean): void {
     if (disabled || next === current.current) return;
     current.current = next;
+    notification.current = next;
     setExpanded(next);
     if (next) closeOpenDisclosures(peers());
-    onKiToggle?.({ open: next });
   }
 
   function activate() {

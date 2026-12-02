@@ -70,11 +70,12 @@ const KiTabsDefaults = {
   variant: "primary",
 } as const satisfies Partial<KiTabsProps>;
 
-export function resolveKiTabsProps(props: KiTabsProps): KiTabsProps & Required<Pick<KiTabsProps, keyof typeof KiTabsDefaults>> {
+export function resolveKiTabsProps(props: KiTabsProps): KiTabsProps & Required<Pick<KiTabsProps, keyof typeof KiTabsDefaults>> & { provided: { value: boolean } } {
   return {
     ...props,
     size: props.size === undefined ? KiTabsDefaults.size : props.size,
     value: props.value === undefined ? KiTabsDefaults.value : props.value,
     variant: props.variant === undefined ? KiTabsDefaults.variant : props.variant,
+    provided: { value: props.value !== undefined },
   };
 }

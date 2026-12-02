@@ -161,6 +161,7 @@ function generateComponent(tag, definition, stencil, entry) {
     }
   }
   const dependentDefaults = new Map();
+  const trackedDefaults = [];
   for (const [field, adaptation] of Object.entries(entry.dependentDefaults ?? {})) {
     const key = `prop:${field}`;
     const initial = byKey.get(key)?.default;
@@ -178,6 +179,7 @@ function generateComponent(tag, definition, stencil, entry) {
       field,
       literalDefault(JSON.stringify(adaptation.value), `${tag}.${field}`),
     );
+    if (adaptation.trackOmission === true) trackedDefaults.push(field);
   }
   const slots = entry.slotNames ?? {};
   for (const [slot, adaptation] of Object.entries(slots)) {
@@ -311,6 +313,20 @@ function generateComponent(tag, definition, stencil, entry) {
     ...[...defaults.keys()].map((key) => [key, `${name}Defaults.${key}`]),
     ...dependentDefaults,
   ]);
+  for (const [field, reason] of Object.entries(entry.trackOmission ?? {})) {
+    if (!defaults.has(field) || typeof reason !== 'string' || !reason.trim()) {
+      throw new Error(`${tag}: invalid default presence tracking ${field}`);
+    }
+    trackedDefaults.push(field);
+  }
+  if (trackedDefaults.length && fields.has('provided'))
+    throw new Error(`${tag}: collision with generated default metadata`);
+  const trackedType = trackedDefaults.length
+    ? ` & { provided: { ${trackedDefaults.map((field) => `${field}: boolean`).join('; ')} } }`
+    : '';
+  const trackedValue = trackedDefaults.length
+    ? `    provided: { ${trackedDefaults.map((field) => `${field}: props.${field} !== undefined`).join(', ')} },\n`
+    : '';
   const output =
     generated +
     imports +
@@ -325,7 +341,7 @@ function generateComponent(tag, definition, stencil, entry) {
     ]) +
     `\nexport interface ${name}Props {\n${result}\n}\n\n` +
     `const ${name}Defaults = {\n${[...defaults].map(([key, value]) => `  ${key}: ${value},\n`).join('')}} as const satisfies Partial<${name}Props>;\n\n` +
-    `export function resolve${name}Props(props: ${name}Props): ${name}Props & Required<Pick<${name}Props, ${defaultKeys}>> {\n  return {\n    ...props,\n${[...fallbackValues].map(([key, fallback]) => `    ${key}: props.${key} === undefined ? ${fallback} : props.${key},\n`).join('')}  };\n}\n`;
+    `export function resolve${name}Props(props: ${name}Props): ${name}Props & Required<Pick<${name}Props, ${defaultKeys}>>${trackedType} {\n  return {\n    ...props,\n${[...fallbackValues].map(([key, fallback]) => `    ${key}: props.${key} === undefined ? ${fallback} : props.${key},\n`).join('')}${trackedValue}  };\n}\n`;
   if (output.includes('@kimen/elements'))
     throw new Error(`${tag}: replace the web import in native documentation`);
   return output;
@@ -340,6 +356,7 @@ const keyedAdaptations = [
   'nativeTypes',
   'slotNames',
   'standardEvents',
+  'trackOmission',
 ];
 
 export function generateContract(cem, docs, manifest) {

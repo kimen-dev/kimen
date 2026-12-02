@@ -517,6 +517,9 @@
         "reason": "Describe the native view and host composition."
       }
     },
+    "trackOmission": {
+      "open": "An explicitly authored closed state is a host write when the disclosure already opened locally."
+    },
     "traceability": [
       {
         "spec": "085-ki-details",
@@ -1380,6 +1383,9 @@
         "text": "Place KiTab and KiTabPanel directly inside KiTabs with matching values. Native focus traverses the list and selection changes on activation.",
         "reason": "Describe the native view and host composition."
       }
+    },
+    "trackOmission": {
+      "value": "An explicitly authored empty selection resets to the fallback after a local selection."
     },
     "traceability": [
       {

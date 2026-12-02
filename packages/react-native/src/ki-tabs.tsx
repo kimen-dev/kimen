@@ -1,7 +1,7 @@
 import { resolveIconLayout } from '#kimen-shared/tabs-presentation';
 import { buildPairing, resolveTabSelectionState } from '#kimen-shared/tabs-selection';
 import { findFocusableIndex } from '#kimen-shared/roving-focus';
-import { Children, isValidElement, useState } from 'react';
+import { Children, isValidElement, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 
@@ -28,7 +28,7 @@ function isPanel(child: ReactNode): child is ReactElement<KiTabPanelProps> {
 }
 
 export function KiTabs(props: KiTabsProps): ReactElement {
-  const { children, iconLayout, label, onKiChange, size, value, variant } =
+  const { children, iconLayout, label, onKiChange, provided, size, value, variant } =
     resolveKiTabsProps(props);
   const { direction, tokens } = useComponentTheme('ki-tabs', 'ki-tab', 'ki-tab-panel');
   const [selection, setSelection] = useState({
@@ -37,6 +37,10 @@ export function KiTabs(props: KiTabsProps): ReactElement {
     pendingValue: '',
     key: null as string | null,
   });
+  const activation = useRef<string | undefined>(undefined);
+  const committed = useRef<string | undefined>(undefined);
+  const authoredValue = provided.value ? value : undefined;
+  const hostChanged = selection.propValue !== authoredValue;
   const items = Children.toArray(children);
   const seen = new Set<string>();
   const tabs = items.filter(isTab).map((node) => {
@@ -56,26 +60,40 @@ export function KiTabs(props: KiTabsProps): ReactElement {
     selection.key === null ? undefined : tabs.findIndex(({ node }) => node.key === selection.key);
   const resolved = resolveTabSelectionState(
     tabs,
-    { ...selection, previousIndex },
-    selection.propValue === value ? undefined : value,
+    {
+      ...selection,
+      pendingValue: hostChanged && authoredValue === undefined ? '' : selection.pendingValue,
+      previousIndex,
+    },
+    hostChanged && authoredValue !== undefined ? value : undefined,
   );
   const current = resolved.index === null ? undefined : tabs[resolved.index];
   const pairing = current && owned.find((pair) => pair.value === current.value);
   const currentValue = current?.value ?? '';
   const currentKey = current?.node.key?.includes('$') ? current.node.key : null;
   if (
-    selection.propValue !== value ||
+    hostChanged ||
     selection.value !== currentValue ||
     selection.pendingValue !== resolved.pendingValue ||
     selection.key !== currentKey
   ) {
     setSelection({
-      propValue: value,
+      propValue: authoredValue,
       value: currentValue,
       pendingValue: resolved.pendingValue,
       key: currentKey,
     });
   }
+  useLayoutEffect(() => {
+    const requested = activation.current;
+    activation.current = undefined;
+    const previous = committed.current;
+    committed.current = currentValue;
+    if (requested === currentValue && previous !== currentValue) {
+      onKiChange?.({ value: currentValue });
+    }
+  });
+
   const resolvedVariant = variant === 'secondary' ? 'secondary' : 'primary';
   const layout = resolveIconLayout(resolvedVariant, iconLayout);
   const tabGap = size === 'md' ? tokens['ki-tabs-gap'] : tokens[`ki-tabs-${size}-gap`];
@@ -111,14 +129,18 @@ export function KiTabs(props: KiTabsProps): ReactElement {
                   focusable,
                   selected: tab === current,
                   onActivate: () => {
-                    if (!focusable || tab === current) return;
+                    if (!focusable) return;
+                    const requested = activation.current;
+                    const latest = requested ?? currentValue;
+                    if (tab.value === latest && (requested !== undefined || !resolved.pendingValue))
+                      return;
+                    activation.current = tab.value;
                     setSelection({
-                      propValue: value,
+                      propValue: authoredValue,
                       value: tab.value,
                       pendingValue: '',
                       key: tab.node.key,
                     });
-                    if (tab.value !== currentValue) onKiChange?.({ value: tab.value });
                   },
                 }}
               >

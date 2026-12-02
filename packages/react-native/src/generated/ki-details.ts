@@ -55,10 +55,11 @@ const KiDetailsDefaults = {
   open: false,
 } as const satisfies Partial<KiDetailsProps>;
 
-export function resolveKiDetailsProps(props: KiDetailsProps): KiDetailsProps & Required<Pick<KiDetailsProps, keyof typeof KiDetailsDefaults>> {
+export function resolveKiDetailsProps(props: KiDetailsProps): KiDetailsProps & Required<Pick<KiDetailsProps, keyof typeof KiDetailsDefaults>> & { provided: { open: boolean } } {
   return {
     ...props,
     disabled: props.disabled === undefined ? KiDetailsDefaults.disabled : props.disabled,
     open: props.open === undefined ? KiDetailsDefaults.open : props.open,
+    provided: { open: props.open !== undefined },
   };
 }
