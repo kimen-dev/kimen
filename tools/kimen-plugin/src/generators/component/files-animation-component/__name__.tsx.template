@@ -12,14 +12,14 @@ import {
 } from '@stencil/core';
 
 import { ScenePlayer } from '../../player/scene-player.js';
-import { definition } from '../../scenes/<%= id %>.js';
+<%= definitionImport %>
 
 /** Presents a token-themed, narrated scene. */
 @Component({ tag: '<%= name %>', styleUrl: '../../player/scene.css', shadow: true })
 export class <%= className %> {
   @Element() private host!: HTMLElement;
   private container: HTMLElement | undefined;
-  private player?: ScenePlayer<Parameters<typeof definition.build>[1]>;
+  private player?: ScenePlayer<<%= playerData %>>;<%= customProps %>
 
   /** Serialized scene spec. Takes precedence over a direct application/json script.
    * @catalogRequired
@@ -33,10 +33,10 @@ export class <%= className %> {
   @Prop() loop = true;
   /** Show the controls and enable pointer play on the stage. */
   @Prop() controls = true;
-  /** Use continuous frames, step ends or the user’s motion preference. */
-  @Prop() motion: 'auto' | 'full' | 'reduced' = 'auto';
+  /** Use continuous frames, step ends, the user’s motion preference or a static storyboard. */
+  @Prop() motion: 'auto' | 'full' | 'reduced' | 'storyboard' = 'auto';
   /** Accessible name of the stage. */
-  @Prop() stageLabel = definition.descriptor.name;
+  @Prop() <%= stageName %>;
   /** Name of the playback controls group. */
   @Prop() controlsLabel = 'Playback controls';
   /** Label of the play control. */
@@ -112,7 +112,7 @@ export class <%= className %> {
 
   componentDidLoad(): void {
     if (!this.container) return;
-    this.player = new ScenePlayer(this.host, this.container, definition, this, {
+    this.player = new ScenePlayer(this.host, this.container, <%= playerDefinition %>, this, {
       step: (detail) => {
         this.stepChange.emit(detail);
       },

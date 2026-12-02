@@ -1,0 +1,246 @@
+{
+  "$comment": "stage-order: data.stages must not exceed the previous stage count",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "stages": {
+                  "maxItems": 2,
+                  "minItems": 2
+                }
+              }
+            },
+            "say": {
+              "maxItems": 3,
+              "minItems": 3
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "stages": {
+                  "maxItems": 3,
+                  "minItems": 3
+                }
+              }
+            },
+            "say": {
+              "maxItems": 4,
+              "minItems": 4
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "stages": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            "say": {
+              "maxItems": 5,
+              "minItems": 5
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "stages": {
+                  "maxItems": 5,
+                  "minItems": 5
+                }
+              }
+            },
+            "say": {
+              "maxItems": 6,
+              "minItems": 6
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "stages": {
+                  "maxItems": 6,
+                  "minItems": 6
+                }
+              }
+            },
+            "say": {
+              "maxItems": 6,
+              "minItems": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "drops": {
+                  "maxItems": 1,
+                  "minItems": 1
+                },
+                "stages": {
+                  "maxItems": 2,
+                  "minItems": 2
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "drops": {
+                  "maxItems": 2,
+                  "minItems": 2
+                },
+                "stages": {
+                  "maxItems": 3,
+                  "minItems": 3
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "drops": {
+                  "maxItems": 3,
+                  "minItems": 3
+                },
+                "stages": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "drops": {
+                  "maxItems": 4,
+                  "minItems": 4
+                },
+                "stages": {
+                  "maxItems": 5,
+                  "minItems": 5
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "drops": {
+                  "maxItems": 5,
+                  "minItems": 5
+                },
+                "stages": {
+                  "maxItems": 6,
+                  "minItems": 6
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "description": "Where is it lost along the way?",
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "drops": {
+          "items": {
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "type": "array"
+        },
+        "note": {
+          "maxLength": 60,
+          "type": "string"
+        },
+        "stages": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "value": {
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "label",
+              "value"
+            ],
+            "type": "object"
+          },
+          "maxItems": 6,
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "required": [
+        "stages",
+        "drops"
+      ],
+      "type": "object"
+    },
+    "say": {
+      "items": {
+        "maxLength": 280,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "type": {
+      "const": "funnel"
+    }
+  },
+  "required": [
+    "type",
+    "data",
+    "say"
+  ],
+  "title": "Funnel",
+  "type": "object"
+}

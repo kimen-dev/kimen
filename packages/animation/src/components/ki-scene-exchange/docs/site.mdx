@@ -1,0 +1,54 @@
+---
+title: ki-scene-exchange
+description: Show two or three actors sending two to six labeled messages along lifelines.
+---
+
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Show two or three actors sending two to six labeled messages along lifelines. Use Process for one actor taking successive steps, or Network for many actors and arbitrary routes.
+
+Use one narration line to introduce the actors, then one per message. At six messages, describe the last two together. Two actors alternate directions. With three actors, the three routes repeat in this order: middle to right, left to right, and right to middle.
+
+<Demo layout="block" code={`<ki-scene-exchange autoplay="false" motion="reduced">
+  <script type="application/json">
+    {
+      "type": "exchange",
+      "data": {
+        "actors": [
+          {
+            "label": "You"
+          },
+          {
+            "label": "App"
+          },
+          {
+            "label": "Server",
+            "note": "authorization"
+          }
+        ],
+        "messages": [
+          "Asks for access",
+          "You sign in",
+          "Token"
+        ]
+      },
+      "say": [
+        "Three actors: you, the app and the authorization server.",
+        "The app never asks for your password: it sends you to the server.",
+        "Only there do you sign in.",
+        "In the end, the app gets a token with limited permissions."
+      ]
+    }
+  </script>
+</ki-scene-exchange>`} />
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-scene-exchange';
+
+defineCustomElement();
+```
+
+Pass the JSON through the `spec` property or the direct script shown above.
+Use `motion="reduced"` for held step ends. Set `--ki-scene-node` on
+`::part(a0)` to change the fill of that part.

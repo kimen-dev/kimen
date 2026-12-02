@@ -1,5 +1,5 @@
 import { execFile, spawn } from 'node:child_process';
-import { copyFile, mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { access, copyFile, cp, mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -12,10 +12,12 @@ const execFileAsync = promisify(execFile);
 export const MCP_PACKAGE = '@kimen/mcp-server';
 export const MCP_BINARY = 'dist/kimen-mcp.mjs';
 const bin = 'kimen-mcp';
-const files = [MCP_BINARY, 'COMPAT.md', 'NOTICE'];
+const animation = 'dist/animation';
+const files = [MCP_BINARY, animation, 'COMPAT.md', 'NOTICE'];
 const protocolVersion = '2025-11-25';
 const toolNames = [
   'check_theme',
+  'describe_scene',
   'kimen_describe_component',
   'kimen_get_block',
   'kimen_list_blocks',
@@ -23,6 +25,12 @@ const toolNames = [
   'kimen_render_spec',
   'kimen_surface_action',
   'kimen_validate_spec',
+  'list_scenes',
+  'render_storyboard',
+  'render_video',
+  'validate_custom_scene',
+  'validate_explainer',
+  'validate_scene',
 ];
 
 export function validateMcpPackage(manifest, { packed = false } = {}) {
@@ -38,13 +46,20 @@ export function validateMcpPackage(manifest, { packed = false } = {}) {
   for (const field of [
     'dependencies',
     'optionalDependencies',
-    'peerDependencies',
     'bundleDependencies',
     'bundledDependencies',
   ]) {
     if (manifest[field] !== undefined && !isDeepStrictEqual(manifest[field], {})) {
       throw new Error(`${MCP_PACKAGE} cannot declare runtime ${field}`);
     }
+  }
+  if (
+    !isDeepStrictEqual(manifest.peerDependencies, { 'playwright-core': '1.65.1' }) ||
+    !isDeepStrictEqual(manifest.peerDependenciesMeta, { 'playwright-core': { optional: true } })
+  ) {
+    throw new Error(
+      `${MCP_PACKAGE} peerDependencies may only declare optional playwright-core@1.65.1`,
+    );
   }
   if (packed && JSON.stringify(manifest).includes('workspace:')) {
     throw new Error(`${MCP_PACKAGE} packed manifest cannot contain workspace: ranges`);
@@ -53,16 +68,19 @@ export function validateMcpPackage(manifest, { packed = false } = {}) {
 
 export async function stageMcpPackage(source, staging, manifest) {
   validateMcpPackage(manifest);
-  // npm pack preserves devDependency specifiers. The standalone binary needs
-  // none of the development tools or private workspace packages.
+  // npm pack preserves workspace metadata by default. Keep the staged manifest
+  // focused on what an installed stdio server needs.
   const published = { ...manifest };
   delete published.devDependencies;
+  delete published.nx;
   await mkdir(join(staging, 'dist'), { recursive: true });
   await Promise.all([
     writeFile(join(staging, 'package.json'), `${JSON.stringify(published, null, 2)}\n`),
-    ...[...files, 'LICENSE', 'README.md'].map((file) =>
-      copyFile(join(source, file), join(staging, file)),
-    ),
+    cp(join(source, animation), join(staging, animation), { recursive: true }),
+    ...files
+      .filter((file) => file !== animation)
+      .concat('LICENSE', 'README.md')
+      .map((file) => copyFile(join(source, file), join(staging, file))),
   ]);
   return staging;
 }
@@ -210,6 +228,11 @@ export async function verifyMcpTarball(bytes, version) {
       throw new Error(`${bin} must resolve to the locally installed tarball binary`);
     }
     await probeStdio(command, root, env, version);
+    await Promise.all(
+      ['job.js', 'render.js', 'custom.js', 'custom-worker.js'].map((file) =>
+        access(join(installed, animation, file)),
+      ),
+    );
     return { name: MCP_PACKAGE, source: 'tarball', workspaceLinked: false };
   } finally {
     await rm(root, { force: true, recursive: true });

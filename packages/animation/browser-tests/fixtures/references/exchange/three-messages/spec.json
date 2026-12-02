@@ -1,0 +1,17 @@
+{
+  "type": "exchange",
+  "data": {
+    "actors": [
+      { "label": "You" },
+      { "label": "App" },
+      { "label": "Server", "note": "authorization" }
+    ],
+    "messages": ["Asks for access", "You sign in", "Token"]
+  },
+  "say": [
+    "Three actors: you, the app and the authorization server.",
+    "The app never asks for your password: it sends you to the server.",
+    "Only there do you sign in.",
+    "In the end, the app gets a token with limited permissions."
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "$comment": "tick-order: data.ticks must be later than the previous tick year\nevent-order: data.events must be later than the previous event year",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "events": {
+                  "maxItems": 2,
+                  "minItems": 2
+                }
+              }
+            },
+            "say": {
+              "maxItems": 3,
+              "minItems": 3
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "events": {
+                  "maxItems": 3,
+                  "minItems": 3
+                }
+              }
+            },
+            "say": {
+              "maxItems": 3,
+              "minItems": 3
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "events": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            "say": {
+              "maxItems": 4,
+              "minItems": 4
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "events": {
+                  "maxItems": 5,
+                  "minItems": 5
+                }
+              }
+            },
+            "say": {
+              "maxItems": 4,
+              "minItems": 4
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "events": {
+                  "maxItems": 6,
+                  "minItems": 6
+                }
+              }
+            },
+            "say": {
+              "maxItems": 4,
+              "minItems": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "properties": {
+        "data": {
+          "properties": {
+            "ticks": {
+              "items": {
+                "pattern": "^-?[0-9]+$"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "data": {
+          "properties": {
+            "events": {
+              "items": {
+                "properties": {
+                  "year": {
+                    "pattern": "^-?[0-9]+$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "description": "When did it happen?",
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "era": {
+          "maxLength": 60,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "events": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "year": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              }
+            },
+            "required": [
+              "year",
+              "label"
+            ],
+            "type": "object"
+          },
+          "maxItems": 6,
+          "minItems": 2,
+          "type": "array"
+        },
+        "ticks": {
+          "items": {
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 6,
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "required": [
+        "ticks",
+        "era",
+        "events"
+      ],
+      "type": "object"
+    },
+    "say": {
+      "items": {
+        "maxLength": 280,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "type": {
+      "const": "timeline"
+    }
+  },
+  "required": [
+    "type",
+    "data",
+    "say"
+  ],
+  "title": "Timeline",
+  "type": "object"
+}

@@ -61,20 +61,43 @@ export const packageContentRules = Object.freeze({
     mapsEveryModule: false,
     unmappedModules: Object.freeze([]),
     assets: Object.freeze(['generated/custom-elements.json']),
-    // Shared engine, player and package overhead. Scene allowances are added at verification.
-    budget: Object.freeze({ packed: 185_000, unpacked: 700_000 }),
+    // Release candidate run 46758912266: the versioned foundation packs to 193,697 B
+    // and unpacks to 773,339 B. After the Process allowance (10,000 / 67,000 B),
+    // its original rebase left 3,303 / 3,661 B of packed / unpacked headroom.
+    // The combined scene candidate unpacks to 3,097,015 B.
+    // Scene allowances contribute 2,282,848 B unpacked, leaving 4,833 B of headroom.
+    // Whole-train versioned pack measures 549_087 B packed and 4_182_689 B unpacked.
+    budget: Object.freeze({ packed: 187_000, unpacked: 963_443 }),
   }),
   '@kimen/mcp-server': Object.freeze({
     mapsEveryModule: false,
     unmappedModules: Object.freeze([]),
-    assets: Object.freeze(['COMPAT.md']),
+    assets: Object.freeze([
+      'COMPAT.md',
+      // These resources are loaded from the packaged directory on tool calls.
+      'dist/animation/job.js',
+      'dist/animation/render.js',
+      'dist/animation/custom.js',
+      'dist/animation/custom-worker.js',
+      'dist/animation/styles/tokens.css',
+      'dist/animation/styles/material3.css',
+      'dist/animation/styles/onmars-fonts.css',
+      'dist/animation/styles/material3-fonts.css',
+      'dist/animation/fonts/InstrumentSansVariable.woff2',
+      'dist/animation/fonts/InstrumentSans-OFL.txt',
+      'dist/animation/fonts/NewsreaderOnmars.woff2',
+      'dist/animation/fonts/Newsreader-OFL.txt',
+    ]),
     // Shared shadow styles bring this to 620,785 / 3,173,747 B, with
     // 3% packed and 0.1% unpacked headroom.
     // The 0.6.0 batch measures +19,407 B packed and -12,491 B unpacked.
     // The v0.6.0 unpacked package was already above its limit. Use zero headroom.
     // Lot Z measures 659,051 B packed with bundled zlib and 3,182,310 B unpacked.
     // Spec 263 adds 732 B packed through the shared live renderer.
-    budget: Object.freeze({ packed: 951_472, unpacked: 4_344_161 }),
+    // Spec 274 versioned candidate with validate_explainer measures
+    // 970_572 B packed and 4_478_268 B unpacked.
+    // Whole-train versioned pack measures 1_358_865 B packed and 5_535_590 B unpacked.
+    budget: Object.freeze({ packed: 1_367_000, unpacked: 5_541_000 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
@@ -88,7 +111,10 @@ export const packageContentRules = Object.freeze({
     // Spec 263 adds 1,089 B packed for the shared guardrail entry points.
     // The full page-pattern train measures 527,279 B packed and 2,408,851 B unpacked.
     // The opt-in runtime is shared. Each opted-in scene adds its own allowance.
-    budget: Object.freeze({ packed: 548_000, unpacked: 2_500_000 }),
+    // The combined scene candidate unpacks to 3,648,023 B, including the shared
+    // validators. With 1,063,331 B of scene allowances, this leaves 5,308 B.
+    // Whole-train versioned pack measures 737_290 B packed and 4_868_988 B unpacked.
+    budget: Object.freeze({ packed: 548_000, unpacked: 2_843_554 }),
   }),
   '@kimen/emitter': Object.freeze({
     mapsEveryModule: true,
@@ -104,7 +130,8 @@ export const packageContentRules = Object.freeze({
     // Spec 263 adds 49,087 B packed and 349,541 B unpacked. The two
     // generated schemas are standalone exports, outside the JS bundle.
     // The two opt-in catalog files grow through scene-local allowances.
-    budget: Object.freeze({ packed: 186_000, unpacked: 1_305_000 }),
+    // Whole-train versioned pack measures 215_009 B packed and 1_732_663 B unpacked.
+    budget: Object.freeze({ packed: 186_000, unpacked: 1_355_676 }),
   }),
   '@kimen/adapter-mcp-apps': Object.freeze({
     mapsEveryModule: true,

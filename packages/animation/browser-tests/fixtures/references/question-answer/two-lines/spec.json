@@ -1,0 +1,9 @@
+{
+  "type": "question-answer",
+  "data": {
+    "question": ["Which weighs more: a kilo", "of lead or a kilo of feathers?"],
+    "answer": ["The same:", "a kilo is a kilo."],
+    "pause": "Think about it"
+  },
+  "say": ["A question...", "...a moment to think...", "...and the answer: they weigh the same."]
+}

@@ -1,0 +1,14 @@
+{
+  "type": "flow-volume",
+  "data": {
+    "sources": ["Search 500", "Social 300", "Direct 200"],
+    "outcomes": ["Purchase 120", "Leave 880"],
+    "note": "Sample data"
+  },
+  "say": [
+    "A thousand visits arrive by three paths.",
+    "Each band carries its amount: thickness is the number.",
+    "Most leave: 880 of 1,000.",
+    "Only 120 buy, mostly arriving from search."
+  ]
+}

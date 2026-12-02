@@ -1,0 +1,56 @@
+---
+title: ki-scene-venn
+description: Explain what belongs only to two different sets and what they share.
+---
+
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Explain what belongs only to two different sets and what they share. Use a table to compare several sets or Versus to compare by criteria.
+
+Name both sets and their intersection. Give the left, right and shared regions 2–6 labels each. Use four captions to introduce the sets, show them moving closer, reveal the shared labels and name the intersection.
+
+<Demo layout="block" code={`<ki-scene-venn autoplay="false" motion="reduced">
+  <script type="application/json">
+    {
+      "type": "venn",
+      "data": {
+        "a": {
+          "name": "Design",
+          "items": [
+            "Color",
+            "Type"
+          ]
+        },
+        "b": {
+          "name": "Code",
+          "items": [
+            "Logic",
+            "Tests"
+          ]
+        },
+        "shared": [
+          "Tokens",
+          "Components"
+        ],
+        "name": "Design system"
+      },
+      "say": [
+        "Two worlds: design and code.",
+        "They move closer...",
+        "...and what they share sits in the middle: tokens and components.",
+        "That intersection is a design system."
+      ]
+    }
+  </script>
+</ki-scene-venn>`} />
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-scene-venn';
+
+defineCustomElement();
+```
+
+Pass a serialized scene through `spec` or supply a direct JSON script as in
+the demo. Set `motion="reduced"` for held steps. To restyle an individual
+part, set `--ki-scene-ink` on `ki-scene-venn::part(ta)`.

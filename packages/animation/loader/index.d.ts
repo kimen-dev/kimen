@@ -1,7 +1,7 @@
 export interface AnimationLoaderOptions {
   exclude?: readonly string[];
 }
-/** Register scenes encountered in this document and in later insertions. */
+/** Register Animation elements encountered in this document and in later insertions. */
 export declare function defineCustomElements(window?: Window, options?: AnimationLoaderOptions): Promise<void>;
 /** Set the nonce applied to injected styles. */
 export declare function setNonce(nonce: string): void;

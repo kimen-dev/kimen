@@ -131,7 +131,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 26
+          node-version-file: packages/mcp-server/.node-version
           cache: ${{ (steps.scope.outputs.scope == 'full' || steps.scope.outputs.scope == 'affected' || steps.scope.outputs.scope == 'dependencies') && 'pnpm' || '' }}
 
       - name: Install
@@ -168,6 +168,11 @@ jobs:
       - name: Install Chromium
         if: steps.browser-impact.outputs.needed == 'true'
         run: pnpm --filter @kimen/elements exec playwright install --with-deps chromium
+
+      # The dependency gate runs the unsharded Chromium suite, including MCP.
+      - name: Allow sandboxed Chromium for MCP export
+        if: runner.os == 'Linux' && steps.browser-impact.outputs.needed == 'true'
+        run: bash scripts/gates/allow-chromium-userns.sh
 
       - name: Core quality
         if: >-
@@ -320,6 +325,10 @@ jobs:
       - name: Install Chromium
         if: steps.plan.outputs.suites != ''
         run: pnpm --filter @kimen/elements exec playwright install --with-deps chromium
+
+      - name: Allow sandboxed Chromium for MCP export
+        if: runner.os == 'Linux' && contains(steps.plan.outputs.suites, 'mcp-server')
+        run: bash scripts/gates/allow-chromium-userns.sh
 
       - name: Browser quality
         if: steps.plan.outputs.suites != ''

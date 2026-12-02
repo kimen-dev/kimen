@@ -1,0 +1,66 @@
+---
+title: ki-scene-question-answer
+description: What is the answer to this question?
+---
+
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+What is the answer to this question? A question, a beat to think, and the answer. Choose a different scene for a definition (term) or a myth to correct (myth-fact).
+
+Supply exactly two lines each for the question and answer, plus a short thinking prompt. Supply three narration lines for the question, pause and answer.
+
+Pass the required scene spec as a JSON string through the `spec` property or a `script type="application/json"` child. It contains `type: "question-answer"`, the `data` fields below, and a `say` array with one caption per beat. Every data field is required.
+
+| Field | Content |
+| --- | --- |
+| `question[]` | The question, in two lines |
+| `answer[]` | The answer, in two lines |
+| `pause` | The thinking beat |
+
+
+| Property | Default | Behavior |
+| --- | --- | --- |
+| `locale` | the closest `lang` | Selects the scene locale. |
+| `autoplay` | on | Plays when the scene is on screen. |
+| `loop` | on | Starts again after `--ki-scene-hold`. |
+| `controls` | on | Play, previous, steps, next and timeline. |
+| `motion` | `auto` | `auto` follows `prefers-reduced-motion`; `reduced` shows the end of each step. |
+
+| Event | When it fires |
+| --- | --- |
+| `ki-step` | A new step starts (cue the voice or the next shot). |
+| `ki-end` | The last step has held for `--ki-scene-hold`. |
+
+<Demo layout="block" code={`<ki-scene-question-answer autoplay="false" motion="reduced">
+  <script type="application/json">
+    {
+      "type": "question-answer",
+      "data": {
+        "question": [
+          "Which weighs more: a kilo",
+          "of lead or a kilo of feathers?"
+        ],
+        "answer": [
+          "The same:",
+          "a kilo is a kilo."
+        ],
+        "pause": "Think about it"
+      },
+      "say": [
+        "A question...",
+        "...a moment to think...",
+        "...and the answer: they weigh the same."
+      ]
+    }
+  </script>
+</ki-scene-question-answer>`} />
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-scene-question-answer';
+
+defineCustomElement();
+```
+
+Set `motion="reduced"` to show beat ends. Override a scene token on
+`::part(f)` to style that element.

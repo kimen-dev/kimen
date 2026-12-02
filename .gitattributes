@@ -19,6 +19,7 @@
 /packages/animation/generated/** merge=kimen-generated
 /packages/animation/loader/** merge=kimen-generated
 /packages/animation/src/components.d.ts merge=kimen-generated
+/packages/animation/src/scene-loaders.ts merge=kimen-generated
 /packages/animation/src/components/ki-scene-*/ki-scene-*.tsx merge=kimen-generated
 /changes/api/packages/animation.json merge=kimen-generated
 /changes/api/packages/adapter-a2ui.json merge=kimen-generated

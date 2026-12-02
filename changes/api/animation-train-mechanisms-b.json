@@ -1,0 +1,19 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/animation": null
+  },
+  "deltas": {
+    "/packages/@kimen~1animation/modules/./symbols/BoxOptions": "b68642466ea4891c481402293552c66ade3178c18b5e7015a53c8546e909db3b",
+    "/packages/@kimen~1animation/modules/./symbols/LineOptions": "e91a8e985a494bf69528597861ffd9ec42754d1e3e2aaa5e33144a4d923c3e10",
+    "/packages/@kimen~1animation/modules/./symbols/SceneRule": "e73b3259755ed700dc1895bc6341b030bb2d6e5d40123a858310aff0a5c956d3",
+    "/packages/@kimen~1animation/modules/./symbols/Stage": "a37ccb4669111856cee5bf33ec1f73754e836d50fb137f1817fe88a9c059a1e4",
+    "/packages/@kimen~1animation/modules/./symbols/TextFamily": "9bf1e9b24cd98380a7b4f645a3d694ffecec9b43236214d7a1228a9a17822fda"
+  },
+  "packages": [
+    "@kimen/animation"
+  ],
+  "reason": "Unify number fitting, font roles, marked paths and Mechanisms measurement rules",
+  "release": "minor",
+  "schemaVersion": 2
+}

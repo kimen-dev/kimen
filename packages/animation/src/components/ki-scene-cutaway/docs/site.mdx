@@ -1,0 +1,23 @@
+---
+title: ki-scene-cutaway
+description: Use Cutaway to open an object and reveal its hidden structure.
+---
+
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+import example from '../../../../browser-tests/fixtures/references/cutaway/four-entries/spec.json';
+
+Use Cutaway to open an object and reveal its hidden structure. Pick Anatomy for visible parts or Stack for layers that carry a request.
+
+Supply the outside name, face label, two to six inner entries ordered outermost first with the value last, and one side block. Supply four captions.
+
+<Demo layout="block" code={`<ki-scene-cutaway autoplay="false" motion="reduced"><script type="application/json">${JSON.stringify(example).replace(/</gu, '\\u003c')}</script></ki-scene-cutaway>`} />
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-scene-cutaway';
+
+defineCustomElement();
+```
+
+Set `motion="reduced"` for held steps. To style one mark, set
+`--ki-scene-ink-muted` on `ki-scene-cutaway::part(tag)`.

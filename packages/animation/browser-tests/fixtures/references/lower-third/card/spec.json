@@ -1,0 +1,14 @@
+{
+  "type": "lower-third",
+  "data": {
+    "name": "Ana Ruiz",
+    "role": "Platform engineer",
+    "note": "Sample name"
+  },
+  "say": [
+    "Someone speaks to camera.",
+    "The lower third comes in: who she is...",
+    "...and what she does.",
+    "It is read, and it goes."
+  ]
+}

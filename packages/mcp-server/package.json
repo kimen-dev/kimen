@@ -4,7 +4,7 @@
   "version": "0.8.0",
   "private": false,
   "license": "Apache-2.0",
-  "description": "Kimen MCP server (spec 038): an agent queries the Kimen catalog, validates UI specs with correctable issues, and renders accepted specs as an MCP Apps surface painted only by the guarded renderer. One bundled stdio binary with no runtime dependencies, no network and no file access beyond itself. Supported protocol versions live in COMPAT.md.",
+  "description": "Kimen MCP server for catalog queries, guarded MCP Apps and Kimen Animation export. Browser-backed tools use the optional playwright-core peer and a locally installed browser.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kimen-dev/kimen.git",
@@ -16,6 +16,7 @@
   },
   "files": [
     "dist/kimen-mcp.mjs",
+    "dist/animation",
     "COMPAT.md",
     "NOTICE"
   ],
@@ -24,7 +25,17 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs && tsc -p tsconfig.json --noEmit --pretty false",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test-browser": "vitest run --config vitest.browser.config.ts",
+    "size": "node scripts/size.mjs"
+  },
+  "peerDependencies": {
+    "playwright-core": "1.65.1"
+  },
+  "peerDependenciesMeta": {
+    "playwright-core": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@kimen/adapter-mcp-apps": "workspace:*",
@@ -35,6 +46,7 @@
     "@modelcontextprotocol/server": "2.4.0",
     "@types/node": "26.6.6",
     "esbuild": "0.28.2",
+    "playwright-core": "1.65.1",
     "vitest": "5.1.1",
     "zod": "4.6.7"
   },
@@ -43,9 +55,28 @@
       "scope:server"
     ],
     "implicitDependencies": [
-      "@kimen/elements"
+      "@kimen/elements",
+      "@kimen/animation"
     ],
     "targets": {
+      "size": {
+        "dependsOn": [
+          "build"
+        ],
+        "inputs": [
+          "default",
+          "^default",
+          "componentBudget",
+          {
+            "runtime": "node -p \"[process.version, process.versions.zlib, process.versions.brotli].join('/')\""
+          }
+        ]
+      },
+      "test-browser": {
+        "dependsOn": [
+          "build"
+        ]
+      },
       "test": {
         "inputs": [
           "default",
@@ -66,7 +97,8 @@
           "{workspaceRoot}/packages/elements/src/utils/format-date.ts",
           "{workspaceRoot}/packages/tokens/dist/css/ki-chart.css",
           "{workspaceRoot}/scripts/lib/bundled-package-inventory.mjs",
-          "{workspaceRoot}/scripts/lib/stock-surface-icons.mjs"
+          "{workspaceRoot}/scripts/lib/stock-surface-icons.mjs",
+          "{workspaceRoot}/scripts/lib/css-token-surface.mjs"
         ],
         "outputs": [
           "{projectRoot}/dist",

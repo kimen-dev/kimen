@@ -1,4 +1,4 @@
-import type { MeasureText } from '../engine/metrics.js';
+import { type MeasureText, sceneFont } from '../engine/metrics.js';
 
 const watched = [
   'data-ki-theme',
@@ -31,6 +31,16 @@ function* ancestors(host: Element): Generator<Element> {
   }
 }
 
+export function sceneMoreContrast(host: HTMLElement): boolean {
+  const view = host.ownerDocument.defaultView;
+  return (
+    view?.matchMedia('(prefers-contrast: more)').matches === true ||
+    [...ancestors(host)].some((element) =>
+      element.matches(':is(:root, [data-ki-theme])[data-ki-contrast="more"]'),
+    )
+  );
+}
+
 export function watchSceneTheme(host: HTMLElement, refresh: () => void): () => void {
   const observer = new MutationObserver(refresh);
   const elements = [...ancestors(host)];
@@ -47,9 +57,14 @@ export function watchSceneTheme(host: HTMLElement, refresh: () => void): () => v
   };
 }
 
-export function sceneLocale(host: HTMLElement, requested: string | undefined): string {
+export function sceneLocale(
+  host: HTMLElement,
+  requested: string | undefined,
+  pieceLocale?: string,
+): string {
   const candidates = [
     requested,
+    pieceLocale,
     ...Array.from(ancestors(host), (element) => element.getAttribute('lang')),
     'en',
   ];
@@ -65,17 +80,23 @@ export function sceneLocale(host: HTMLElement, requested: string | undefined): s
 }
 
 export function textMeasurer(svg: SVGSVGElement, direction: 'ltr' | 'rtl'): MeasureText {
-  return (value, size, weight) => {
+  return (value, size, weight, family, parent = svg, preserveSpace) => {
     const node = svg.ownerDocument.createElementNS(svg.namespaceURI, 'text') as SVGTextElement;
     node.setAttribute('font-size', String(size));
     node.setAttribute('font-weight', String(weight));
     node.setAttribute('direction', direction);
     node.setAttribute('visibility', 'hidden');
+    if (family && family !== 'body') node.style.fontFamily = sceneFont(family);
+    if (preserveSpace) node.style.whiteSpace = 'pre';
     node.textContent = value;
-    svg.append(node);
+    parent.append(node);
     try {
-      const width = node.getComputedTextLength();
-      return { width: width || Array.from(value).length * size * 0.55, lineHeight: size * 1.1 };
+      const advance = node.getComputedTextLength();
+      const bounds = parent === svg ? undefined : node.getBBox();
+      return {
+        width: Math.max(advance, bounds?.width ?? 0) || Array.from(value).length * size * 0.55,
+        lineHeight: Math.max(size * 1.1, bounds?.height ?? 0),
+      };
     } finally {
       node.remove();
     }

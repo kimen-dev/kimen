@@ -1,0 +1,48 @@
+---
+title: ki-scene-big-number
+description: Explain one figure by counting to it and showing the factors that produce it.
+---
+
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Pick Key figure when one amount carries the explanation. Use Versus or Ranking to compare several amounts, and Trend for a change over time.
+
+Supply two to six factors and one fewer operator. The scene uses four captions for the question, figure, derivation and closing emphasis.
+
+<Demo layout="block" code={`<ki-scene-big-number autoplay="false" motion="reduced">
+  <script type="application/json">
+    {
+      "type": "big-number",
+      "data": {
+        "question": "How many seconds are in a day?",
+        "value": 86400,
+        "unit": "seconds",
+        "factors": [
+          "24 h",
+          "60 min",
+          "60 s"
+        ],
+        "operators": [
+          "×",
+          "×"
+        ]
+      },
+      "say": [
+        "How many seconds are in a day?",
+        "Eighty-six thousand four hundred.",
+        "It is 24 hours times 60 minutes times 60 seconds.",
+        "A big number reads better next to its reference."
+      ]
+    }
+  </script>
+</ki-scene-big-number>`} />
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-scene-big-number';
+
+defineCustomElement();
+```
+
+Supply the explanation as JSON through the `spec` property or the direct JSON script shown above.
+Use `motion="reduced"` for held steps. Override `--ki-scene-ink-muted` on `::part(q)` to recolor that label.

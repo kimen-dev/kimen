@@ -181,6 +181,10 @@ test('@spec:018-project-integrity-hardening S6 prerelease runs the full browser 
   assert.ok(browserJob.indexOf(browserGate) < browserJob.indexOf(candidateConsumer));
 });
 
+test('@spec:018-project-integrity-hardening S6 browser shards budget for Animation and candidate verification', () => {
+  assert.match(readJob(releaseWorkflow, 'browser'), /^ {4}timeout-minutes: 60$/mu);
+});
+
 // The shards of one engine together are its complete gate: every shard runs
 // its own share of the elements files (Vitest --shard=<index>/<n> runs each
 // file in exactly one), and each Chromium-only suite runs in exactly one
@@ -203,6 +207,16 @@ test('@spec:018-project-integrity-hardening S6 the shards of every engine togeth
   };
   const chromiumOnly = plan('chromium', count).filter((suite) => suite !== 'elements');
   assert.ok(chromiumOnly.length > 0, 'the last Chromium shard carries the Chromium-only suites');
+  assert.ok(chromiumOnly.includes('mcp-server'), 'Chromium release validation must run MCP export');
+  const browser = readJob(releaseWorkflow, 'browser');
+  const sandboxSetup = browser.match(
+    /Install exact browser engine\n[\s\S]*?name: Allow sandboxed Chromium for MCP export\n\s+if: runner\.os == 'Linux' && matrix\.engine == 'chromium' && matrix\.shard == (\d+)\n\s+run: bash scripts\/gates\/allow-chromium-userns\.sh[\s\S]*?name: Run this shard of the browser gate/u,
+  );
+  assert.equal(
+    Number(sandboxSetup?.[1]),
+    count,
+    'only the Chromium shard with MCP export needs the profile',
+  );
 
   for (const engine of engines) {
     const plans = shards.map((shard) => plan(engine, shard));

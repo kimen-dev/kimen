@@ -1,10 +1,19 @@
+import { definition as trace } from '../src/scenes/trace.js';
+import { example as traceExample } from '../src/components/ki-scene-trace/gallery.js';
 // @spec:264-kimen-animation-foundation
 import { createRequire } from 'node:module';
-import { expect, it } from 'vitest';
+import { expect, expectTypeOf, it } from 'vitest';
 
-import { sceneParts, type SceneDescriptor } from '../src/contracts/scene-definition.js';
+import {
+  measurementLast,
+  sceneParts,
+  type SceneDescriptor,
+  type SceneRule,
+} from '../src/contracts/scene-definition.js';
 import { sceneSchema } from '../src/contracts/scene-schema.js';
 import { validateScene } from '../src/contracts/scene-validation.js';
+import { definition as unitChart } from '../src/scenes/unit-chart.js';
+import unitChartExample from './fixtures/quantities/unit-chart.json';
 import { causalChain, keyPhrase } from './fixtures/descriptors.js';
 
 const require = createRequire(import.meta.url);
@@ -133,4 +142,239 @@ it('S20 agrees with JSON Schema for optional lists inside an optional object', (
       rules: [],
     }),
   ).toThrow('required list');
+});
+
+it('reports each increasing value in a monotonically descending list', () => {
+  const descriptor = {
+    ...keyPhrase,
+    fields: {
+      stages: {
+        kind: 'list',
+        min: 2,
+        max: 6,
+        required: true,
+        item: { kind: 'object', fields: { value: { kind: 'number', required: true } } },
+      },
+    },
+    rules: [
+      {
+        kind: 'nonincreasing',
+        path: 'stages',
+        source: 'value',
+        code: 'stage-order',
+        message: 'must not exceed the previous stage count',
+      },
+    ],
+  } satisfies SceneDescriptor;
+  const parse = (values: number[]) =>
+    validateScene(descriptor, {
+      type: descriptor.id,
+      data: { stages: values.map((value) => ({ value })) },
+      say: ['First', 'Second'],
+    });
+  expect(parse([5, 5, 0]).ok).toBe(true);
+  expect(parse([2, 4, 3, 5]).issues).toEqual(
+    [1, 3].map((index) => ({
+      code: 'stage-order',
+      path: `data.stages[${String(index)}].value`,
+      message: 'must not exceed the previous stage count',
+    })),
+  );
+  expect(sceneSchema(descriptor)['$comment']).toContain('stage-order');
+});
+
+it('reports malformed quantities, arithmetic and year-order rules together', () => {
+  const descriptor = {
+    id: 'quantities',
+    name: 'Quantities',
+    family: causalChain.family,
+    question: causalChain.question,
+    use: causalChain.use,
+    avoid: causalChain.avoid,
+    quantityRules: [
+      {
+        kind: 'percentage-total',
+        path: 'shares',
+        field: 'share',
+        code: 'share-total',
+        message: 'must sum to 100%',
+      },
+      {
+        kind: 'waterfall-total',
+        path: 'bars',
+        field: 'value',
+        code: 'end-total',
+        message: 'must balance',
+      },
+      {
+        kind: 'increasing-years',
+        path: 'years',
+        code: 'year-order',
+        message: 'must be strictly increasing',
+      },
+    ],
+    fields: {
+      shares: {
+        kind: 'list',
+        min: 2,
+        max: 5,
+        item: { kind: 'object', fields: { share: { kind: 'text', required: true } } },
+      },
+      bars: {
+        kind: 'list',
+        min: 3,
+        max: 6,
+        item: { kind: 'object', fields: { value: { kind: 'text', required: true } } },
+      },
+      years: { kind: 'list', min: 2, max: 6, item: { kind: 'text' } },
+    },
+    parts: [],
+    schedule: { profile: causalChain.schedule.profiles[2] },
+  } satisfies SceneDescriptor;
+  const input = {
+    type: descriptor.id,
+    data: {
+      shares: [{ share: '0%' }, { share: '99.9%' }],
+      bars: [{ value: '0.1' }, { value: '0.2' }, { value: '0.31' }],
+      years: ['1999', '1998', 'later'],
+    },
+    say: [],
+  };
+  expect(validateScene(descriptor, input).issues.map(({ code, path }) => [code, path])).toEqual([
+    ['percentage', 'data.shares[0].share'],
+    ['share-total', 'data.shares'],
+    ['signed-value', 'data.bars[1].value'],
+    ['end-total', 'data.bars[2].value'],
+    ['year-order', 'data.years[1]'],
+    ['year', 'data.years[2]'],
+    ['caption-count', 'say'],
+  ]);
+  expect(
+    validateScene(descriptor, {
+      ...input,
+      data: {
+        shares: [{ share: '0.1%' }, { share: '99.9%' }],
+        bars: [{ value: '0.1' }, { value: '+0.2' }, { value: '0.3' }],
+        years: ['-1', '0'],
+      },
+      say: ['First', 'Second'],
+    }).ok,
+  ).toBe(true);
+  expect(sceneSchema(descriptor)['$comment']).toContain('share-total: data.shares');
+});
+
+it('lets a foundation consumer read the source on every SceneRule', () => {
+  const sourceOf = (rule: SceneRule): string => rule.source;
+  expect(sourceOf(causalChain.rules[0])).toBe('causes');
+});
+
+it('projects trusted text formats into the validator and JSON Schema', () => {
+  const descriptor = {
+    ...keyPhrase,
+    fields: {
+      phrase: {
+        kind: 'text',
+        required: true,
+        pattern: {
+          source: measurementLast.source,
+          code: 'quantity-format',
+          message: 'must be a duration in seconds',
+        },
+      },
+    },
+    parts: [],
+    rules: [],
+  } satisfies SceneDescriptor;
+  const schema = sceneSchema(descriptor);
+  delete schema['$schema'];
+  const check = new Ajv().compile(schema);
+  const input = { type: descriptor.id, data: { phrase: 'slow' }, say: ['First', 'Second'] };
+  expect(validateScene(descriptor, input).issues).toEqual([
+    { code: 'quantity-format', path: 'data.phrase', message: 'must be a duration in seconds' },
+  ]);
+  expect(check(input)).toBe(false);
+  const valid = { ...input, data: { phrase: 'Build  20 s' } };
+  expect(validateScene(descriptor, valid).ok).toBe(true);
+  expect(check(valid)).toBe(true);
+});
+
+it('rejects undeclared text formats without compiling their expressions', () => {
+  const descriptor = {
+    ...keyPhrase,
+    fields: {
+      phrase: {
+        kind: 'text',
+        required: true,
+        pattern: { source: '^.*$', code: 'quantity-format', message: 'must contain a measurement' },
+      },
+    },
+    parts: [],
+    rules: [],
+  } satisfies SceneDescriptor;
+  const input = {
+    type: descriptor.id,
+    data: { phrase: 'unrestricted text' },
+    say: ['First', 'Second'],
+  };
+  expect(validateScene(descriptor, input).issues).toEqual([
+    { code: 'quantity-format', path: 'data.phrase', message: 'must contain a measurement' },
+  ]);
+  expect(() => sceneSchema(descriptor)).toThrow('Unsupported scene text pattern');
+});
+
+it('preserves extracted relative-rule discriminants', () => {
+  expectTypeOf<Extract<SceneRule, { kind: 'list-length-offset' }>>().not.toBeNever();
+  expectTypeOf<Extract<SceneRule, { kind: 'number-max-offset' }>>().not.toBeNever();
+});
+
+it('agrees with runtime validation for every bounded integer split', () => {
+  const schema = sceneSchema(unitChart.descriptor);
+  delete schema['$schema'];
+  const check = new Ajv().compile(schema);
+  for (let total = 2; total <= 40; total += 1) {
+    for (let markedCount = 1; markedCount < 40; markedCount += 1) {
+      const input = {
+        ...unitChartExample,
+        data: { ...unitChartExample.data, total, markedCount },
+      };
+      expect(check(input), `${String(markedCount)}/${String(total)}`).toBe(
+        validateScene(unitChart.descriptor, input).ok,
+      );
+    }
+  }
+});
+
+it('S9 publishes the same line and row-width bounds that Trace validates at runtime', () => {
+  const schema = sceneSchema(trace.descriptor);
+  delete schema['$schema'];
+  const check = new Ajv().compile(schema);
+  const { snapshots, ...withoutSnapshots } = traceExample.data;
+  expect(snapshots).toHaveLength(4);
+  expect(check({ ...traceExample, data: withoutSnapshots })).toBe(true);
+  for (const lineCount of [2, 5, 6]) {
+    for (const variableCount of [2, 3, 6]) {
+      const data = {
+        ...withoutSnapshots,
+        code: Array.from({ length: lineCount }, () => 'code'),
+        vars: Array.from({ length: variableCount }, () => 'v'),
+      };
+      for (const [line, width, valid] of [
+        [lineCount - 1, variableCount, true],
+        [lineCount, variableCount, false],
+        [lineCount - 1, variableCount - 1, false],
+        [99, variableCount, false],
+      ] as const) {
+        const rows = Array.from({ length: 4 }, () => ({
+          line,
+          values: Array.from({ length: width }, () => 'value'),
+        }));
+        const input = { ...traceExample, data: { ...data, snapshots: rows } };
+        expect(validateScene(trace.descriptor, input).ok).toBe(valid);
+        expect(
+          check(input),
+          `${String(lineCount)} lines, ${String(variableCount)} vars, line ${String(line)}, width ${String(width)}`,
+        ).toBe(valid);
+      }
+    }
+  }
 });

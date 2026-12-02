@@ -1,0 +1,139 @@
+{
+  "$comment": "",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "items": {
+                  "maxItems": 2,
+                  "minItems": 2
+                }
+              }
+            },
+            "say": {
+              "maxItems": 3,
+              "minItems": 3
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "items": {
+                  "maxItems": 3,
+                  "minItems": 3
+                }
+              }
+            },
+            "say": {
+              "maxItems": 4,
+              "minItems": 4
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "items": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            "say": {
+              "maxItems": 5,
+              "minItems": 5
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "items": {
+                  "maxItems": 5,
+                  "minItems": 5
+                }
+              }
+            },
+            "say": {
+              "maxItems": 6,
+              "minItems": 6
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "items": {
+                  "maxItems": 6,
+                  "minItems": 6
+                }
+              }
+            },
+            "say": {
+              "maxItems": 6,
+              "minItems": 6
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "description": "What have we covered?",
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "items": {
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 6,
+          "minItems": 2,
+          "type": "array"
+        },
+        "title": {
+          "maxLength": 60,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "items"
+      ],
+      "type": "object"
+    },
+    "say": {
+      "items": {
+        "maxLength": 280,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "type": {
+      "const": "checklist"
+    }
+  },
+  "required": [
+    "type",
+    "data",
+    "say"
+  ],
+  "title": "Checklist and summary",
+  "type": "object"
+}

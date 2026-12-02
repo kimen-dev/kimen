@@ -1,0 +1,71 @@
+{
+  "$comment": "stock-balance: data.outflowAfter must exceed the inflow, with the initial outflow below the inflow",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Why does it pile up or drain?",
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "inflow": {
+          "maxLength": 60,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "level": {
+          "allOf": [
+            {
+              "pattern": "\\S"
+            },
+            {
+              "pattern": "\\{n\\}"
+            }
+          ],
+          "maxLength": 60,
+          "minLength": 1,
+          "type": "string"
+        },
+        "outflow": {
+          "maxLength": 60,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "outflowAfter": {
+          "maxLength": 60,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        }
+      },
+      "required": [
+        "inflow",
+        "outflow",
+        "outflowAfter",
+        "level"
+      ],
+      "type": "object"
+    },
+    "say": {
+      "items": {
+        "maxLength": 280,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "type": "array"
+    },
+    "type": {
+      "const": "stock-flow"
+    }
+  },
+  "required": [
+    "type",
+    "data",
+    "say"
+  ],
+  "title": "Stock and flow",
+  "type": "object"
+}

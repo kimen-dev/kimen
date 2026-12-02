@@ -6,6 +6,7 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
+import { build } from 'esbuild';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
@@ -67,9 +68,9 @@ describe('Kimen MCP server: containment (038 S16)', () => {
     }
   });
 
-  it('S16: with read access to its own bundle only and no network, every tool and resource answers', async () => {
+  it('S16: the standalone catalog tools and resources answer with read access to the binary only', async () => {
     const { client } = server;
-    expect((await client.listTools()).tools.length).toBe(8);
+    expect((await client.listTools()).tools.length).toBe(15);
     expect(
       (await client.callTool({ arguments: {}, name: 'kimen_list_components' })).isError,
     ).not.toBe(true);
@@ -120,7 +121,7 @@ describe('Kimen MCP server: the stdio boundary (038 S17)', () => {
     raw.write(oversized);
     raw.write(line({ id: 3, method: 'tools/list' }));
     const next = await raw.response(3);
-    expect((next['result'] as { tools: unknown[] }).tools).toHaveLength(8);
+    expect((next['result'] as { tools: unknown[] }).tools).toHaveLength(15);
     expect(raw.stderr()).toContain('discarded an inbound message');
     expect(raw.stdout()).not.toContain('"id":2');
     expect(await raw.end()).toBe(0);
@@ -176,20 +177,33 @@ describe('Kimen MCP server: the stdio boundary (038 S17)', () => {
     expect(raw.stdout()).toBe('');
   });
 
-  it('S16: the binary is one file that imports nothing but Node built-ins', () => {
+  it('S16: the stdio entry imports Node built-ins and loads Animation on demand', async () => {
     const source = readFileSync(BUNDLE, 'utf8');
-    // Module-level import statements (esbuild hoists every external import).
-    const statements = [...source.matchAll(/^import\s[^;]*?from\s*"([^"]+)";$/gmu)].map(
-      (match) => match[1] ?? '',
-    );
+    const { metafile } = await build({
+      stdin: { contents: source },
+      format: 'esm',
+      platform: 'node',
+      bundle: true,
+      write: false,
+      metafile: true,
+      plugins: [
+        {
+          name: 'inspect-imports',
+          setup(plugin) {
+            plugin.onResolve({ filter: /.*/ }, ({ path }) => ({ path, external: true }));
+          },
+        },
+      ],
+    });
+    const imports = Object.values(metafile.outputs).flatMap((output) => output.imports);
+    const statements = imports.filter(({ kind }) => kind === 'import-statement');
     expect(statements.length).toBeGreaterThan(0);
-    for (const specifier of statements) {
-      expect(specifier).toMatch(/^node:/u);
+    for (const { path } of statements) {
+      expect(path).toMatch(/^node:/u);
     }
-    // No CommonJS bridge and no dynamic import of a named module. (The
-    // `require("ajv/…")` strings ajv carries are code-generation templates
-    // for its standalone mode, never executed by the server.)
+    expect(imports.filter(({ kind }) => kind !== 'import-statement')).toEqual([
+      { kind: 'dynamic-import', path: './animation/job.js', external: true },
+    ]);
     expect(source).not.toMatch(/\b__require\b|\bcreateRequire\b/u);
-    expect(source).not.toMatch(/\bimport\(\s*["'`]/u);
   });
 });

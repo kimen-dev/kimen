@@ -95,3 +95,20 @@ it('announces the first step again when a one-step scene loops', () => {
   expect(clock.finish(true)).toEqual([0]);
   expect(clock.frame()).toEqual({ time: 0, index: 0, playing: true });
 });
+
+it('stops at a supplied step end before the following hold or cue', () => {
+  const clock = new PlayerClock(
+    {
+      duration: 2,
+      steps: [
+        [0, 'First'],
+        [1.5, 'Second'],
+      ],
+      stepEnds: [1, 1.8],
+    },
+    { tempo: 1, hold: 0 },
+  );
+  clock.goToStep(0);
+  for (let stamp = 0; stamp <= 1500; stamp += 50) clock.sample(stamp);
+  expect(clock.frame()).toEqual({ index: 0, time: 1, playing: false });
+});

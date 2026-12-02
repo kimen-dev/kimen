@@ -6,14 +6,16 @@ const isDocsHome = Astro.url.pathname.replace(/\/$/u, '') === docsBase.slice(0, 
 const component = entry.id.startsWith('components/')
   ? `ki-${entry.id.slice('components/'.length)}`
   : null;
+const packageName =
+  component === 'ki-explainer' || component?.startsWith('ki-scene-') ? 'animation' : 'elements';
 ---
 
 {!isDocsHome && <h1 id="_top">{entry.data.title}</h1>}
 {
   component && (
     <ul class="kimen-page-facts" aria-label={`${component} at a glance`}>
-      <li><code>{`@kimen/${component.startsWith('ki-scene-') ? 'animation' : 'elements'}/${component}`}</code></li>
-      <li><a href={`https://github.com/kimen-dev/kimen/tree/main/packages/${component.startsWith('ki-scene-') ? 'animation' : 'elements'}/src/components/${component}`}>Source</a></li>
+      <li><code>{`@kimen/${packageName}/${component}`}</code></li>
+      <li><a href={`https://github.com/kimen-dev/kimen/tree/main/packages/${packageName}/src/components/${component}`}>Source</a></li>
       <li><a href={`${siteBase}llms/${component}.md`}>Agent reference</a></li>
     </ul>
   )

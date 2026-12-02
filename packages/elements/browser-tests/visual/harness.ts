@@ -78,6 +78,15 @@ const VISUAL_TEST_TIMEOUT_MS = 10_000;
 const SHADOW_RENDER_DEADLINE_MS = 1500;
 const DISARMED_NOTICE = 'visual gate DISARMED — bootstrap pending, see README';
 
+// Animation's built player registers this key. An Animation source import
+// here would add a reverse dependency to Elements in the build graph.
+const scenePaintSettled = Symbol.for('kimen.animation.scenePaintSettled');
+
+interface GalleryScene extends HTMLElement {
+  [scenePaintSettled]?: () => Promise<void>;
+  seek(time: number): Promise<void>;
+}
+
 let fixtureFontsLoaded = false;
 
 async function ensureFixtureFonts(): Promise<void> {
@@ -145,6 +154,12 @@ async function waitForShadowRender(wrapper: HTMLElement): Promise<void> {
   await nextFrame();
 }
 
+function animationScenes(wrapper: HTMLElement): GalleryScene[] {
+  return [...wrapper.querySelectorAll<GalleryScene>('*')].filter(
+    ({ localName }) => localName === 'ki-explainer' || localName.startsWith('ki-scene-'),
+  );
+}
+
 export async function mountGallery(gallery: Gallery, theme: Theme): Promise<HTMLElement> {
   await ensureFixtureFonts();
   document.body.replaceChildren();
@@ -181,9 +196,35 @@ export async function mountGallery(gallery: Gallery, theme: Theme): Promise<HTML
     'caret-color:transparent',
   ].join(';');
   wrapper.innerHTML = gallery.html;
+  const scenes = animationScenes(wrapper);
+  for (const scene of scenes) {
+    scene.setAttribute('autoplay', 'false');
+    if (scene.getAttribute('motion') !== 'storyboard') scene.setAttribute('motion', 'reduced');
+  }
   document.body.append(wrapper);
   await waitForShadowRender(wrapper);
+  await Promise.all(scenes.map((scene) => scene.seek(0)));
   await gallery.prepare?.(wrapper);
+  if (gallery.focusFirst === true) {
+    // Explicit focus avoids the tester iframe's previous keyboard position or focus heuristics.
+    const first = [...wrapper.querySelectorAll<HTMLElement>('*')].find((el) =>
+      el.tagName.startsWith('KI-'),
+    );
+    first?.focus({ focusVisible: true });
+    await nextFrame();
+    await nextFrame();
+  }
+  if (theme === 'onmars') await gallery.hoverOnmars?.();
+
+  await Promise.all(
+    animationScenes(wrapper).map((scene) => {
+      if (scene.getAttribute('autoplay') !== 'false')
+        throw new Error(`Autoplay must be off during gallery capture for ${scene.localName}`);
+      const settle = scene[scenePaintSettled];
+      if (!settle) throw new Error(`Missing paint settlement signal on ${scene.localName}`);
+      return settle();
+    }),
+  );
   return wrapper;
 }
 
@@ -239,22 +280,6 @@ export function runVisualSuite(options: VisualSuiteOptions): void {
         }
         await browserCommands.resetPointer();
         const wrapper = await mountGallery(gallery, theme);
-        if (gallery.focusFirst === true) {
-          // Deterministic focus: keyboard Tab lands wherever the iframe's
-          // previous focus state sends it, which varied between CI runs and
-          // flipped the focus ring in and out of the baseline (116px drift
-          // caught by the armed gate on its first verification run). The
-          // explicit focusVisible option (Chromium supports it, and this
-          // suite is chromium-only) paints the :focus-visible ring on the
-          // exact first host regardless of prior focus or heuristics.
-          const first = [...wrapper.querySelectorAll<HTMLElement>('*')].find((el) =>
-            el.tagName.startsWith('KI-'),
-          );
-          first?.focus({ focusVisible: true });
-          await nextFrame();
-          await nextFrame();
-        }
-        if (theme === 'onmars') await gallery.hoverOnmars?.();
 
         await expect(wrapper).toMatchScreenshot(screenshotName, {
           timeout: CAPTURE_TIMEOUT_MS,

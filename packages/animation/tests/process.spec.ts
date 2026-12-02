@@ -4,6 +4,7 @@ import { expect, it } from 'vitest';
 import { sceneSchedule } from '../src/contracts/scene-definition.js';
 import { validateScene } from '../src/contracts/scene-validation.js';
 import { definition, processLayout } from '../src/scenes/process.js';
+import { sample } from './fixtures/stage-sample.js';
 
 it('S14 fits six nodes inside the stage and places the four-node layout at its authored coordinates', () => {
   expect(processLayout(4)).toMatchObject({ width: 124, starts: [28, 182, 336, 490] });
@@ -28,4 +29,16 @@ it('S12 reports all four independent issues for an invalid Process', () => {
     ['type', 'data.items[0].label'],
     ['caption-count', 'say'],
   ]);
+});
+
+it('S14 lands every held transfer at the authored center despite path-query approximation', () => {
+  const data = { items: Array.from({ length: 6 }, () => ({ label: 'Stage' })) };
+  const scene = sample(definition, data, { pointOnPath: () => [270.8, 244] });
+  const { centers } = processLayout(data.items.length);
+  for (const [index, center] of centers.entries()) {
+    const time = (scene.starts[index + 1] ?? scene.duration) - 0.001;
+    expect(scene.render(time).find('tk')?.attributes.get('transform')).toBe(
+      `translate(${String(center)} 244)`,
+    );
+  }
 });

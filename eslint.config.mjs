@@ -90,6 +90,9 @@ export default tseslint.config(
           // The standalone server bundles the same DOM-free chart geometry.
           allow: [
             '^\\.\\./\\.\\./elements/src/components/ki-chart/chart-(data|donut|format|grid|model|plot|svg|types)\\.js$',
+            // The on-demand export bundles the same Scene contracts and player timing.
+            '^(?:\\.\\./){3,4}animation/dist/(?:index|contracts/scene-(?:definition|validation))\\.js$',
+            '^(?:\\.\\./){3,4}animation/src/player/(?:player-clock|scene-contrast|scene-theme)\\.js$',
           ],
           depConstraints: [
             {

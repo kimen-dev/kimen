@@ -1,0 +1,13 @@
+{
+  "type": "map",
+  "data": {
+    "places": ["North", "Center", "South"],
+    "note": "Sample data"
+  },
+  "say": [
+    "Three sites on a map.",
+    "Each dot is sized by its order volume.",
+    "The camera moves in on the route that matters...",
+    "...and the shipment travels from Center to South."
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/animation": null
+  },
+  "deltas": {
+    "/packages/@kimen~1animation/modules/./symbols/SceneRule": "75ded0504e3216f98c57f19874d6d6d3b485ac5879a9dfddaa8da753d8526be0",
+    "/packages/@kimen~1animation/modules/./symbols/Stage": "6e3fa32a253c18b275a0abbe8a9a3c4b4864a8769414a6362810d5e61ea3e821",
+    "/packages/@kimen~1animation/modules/./symbols/TextOptions": "de417aadd427a4b7f4ed5a20189713620e1c979b105f49c1d7622a572196c730"
+  },
+  "packages": [
+    "@kimen/animation"
+  ],
+  "reason": "Add measurement anchors, preserved text and the shared contrast floor",
+  "release": "minor",
+  "schemaVersion": 2
+}

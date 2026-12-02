@@ -1,0 +1,13 @@
+{
+  "type": "before-after",
+  "data": {
+    "before": "Before",
+    "after": "After",
+    "subject": "Buy"
+  },
+  "say": [
+    "Before: the main button sits at the bottom, small.",
+    "After: it moves up, grows and is the first thing you see.",
+    "Everything else stays still, so the change shows on its own."
+  ]
+}

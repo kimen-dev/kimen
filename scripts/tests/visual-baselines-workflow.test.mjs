@@ -32,7 +32,13 @@ test('the baselines workflow regenerates every engine the release matrix checks'
   assert.match(baselines, /name: visual-baselines-linux-\$\{\{ matrix\.engine \}\}/u);
 });
 
-test('the baselines workflow binds the vitest update mode explicitly', async () => {
+test('the regeneration job budgets time for the complete Firefox run', async () => {
+  const workflow = await readWorkflow('visual-baselines.yml');
+
+  assert.match(workflow, /^ {2}regenerate:\n(?: {4}[^\n]*\n)* {4}timeout-minutes: 70$/mu);
+});
+
+test('the baselines workflow regenerates and then rechecks both visual suites', async () => {
   const workflow = await readWorkflow('visual-baselines.yml');
   const executableLines = workflow
     .split('\n')
@@ -41,6 +47,19 @@ test('the baselines workflow binds the vitest update mode explicitly', async () 
 
   // vitest declares `--update [type]`: a space-separated value would consume
   // the `.visual.` file filter as the update type and update nothing.
-  assert.match(executableLines, /--update=all/);
   assert.doesNotMatch(executableLines, /--update(?!=)[ \t]/);
+  const passes = [
+    ...executableLines.matchAll(
+      /^ {10}pnpm --filter @kimen\/(elements|animation) exec vitest run\n {10}--config vitest\.browser\.config\.ts (.+)$/gmu,
+    ),
+  ];
+  assert.deepEqual(
+    passes.map(([, project, args]) => [project, args]),
+    [
+      ['elements', '--update=all .visual.'],
+      ['animation', '--update=all .visual.'],
+      ['elements', '.visual.'],
+      ['animation', '.visual.'],
+    ],
+  );
 });

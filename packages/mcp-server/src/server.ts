@@ -1,8 +1,7 @@
 /**
  * The Kimen MCP server (spec 038): one instance per stdio connection, built
- * by the factory `serveStdio` calls. It registers the D2 surface — five
- * model-facing tools, the app-only action tool and four resources — and
- * renders interactive surfaces through the guarded MCP Apps document. Plain
+ * by the factory `serveStdio` calls. It serves the catalog, scene tools and
+ * interactive surfaces through the guarded MCP Apps document. Plain
  * clients also receive inline charts as static SVG images.
  */
 import {
@@ -14,11 +13,13 @@ import {
   surfaceToolResult,
 } from '@kimen/adapter-mcp-apps';
 import { getBlock, listBlocks, NODE_ID_GRAMMAR, VALIDATION_MAX_BYTES } from '@kimen/catalog';
+import { validateExplainerSpec } from '@kimen/catalog/animation';
 import { checkTheme } from '@kimen/tokens/check-theme';
 import { McpServer } from '@modelcontextprotocol/server';
 import * as z from 'zod';
 
 import { createDeclaredActions } from './actions.js';
+import { registerAnimationTools } from './animation-tools.js';
 import {
   AUTHORING_GUIDE,
   CATALOG_JSON,
@@ -34,6 +35,7 @@ import { SERVER_VERSION } from './generated/manifest.js';
 import { MAX_TAG_CHARS } from './limits.js';
 import { fenced, outlineSpec } from './outline.js';
 import { SERVER_NAME } from './protocol.js';
+import { registerSceneTools, SCENE_INSTRUCTIONS } from './scene-tools.js';
 import { cut, judgeSpec, type SpecReport } from './verdict.js';
 
 const SURFACE_NAME = 'surface';
@@ -95,8 +97,13 @@ function reportText(report: SpecReport): string {
 
 /** Builds the server instance that serves one connection. */
 export function createKimenServer(): McpServer {
-  const server = new McpServer({ name: SERVER_NAME, version: SERVER_VERSION });
+  const server = new McpServer(
+    { name: SERVER_NAME, version: SERVER_VERSION },
+    { instructions: SCENE_INSTRUCTIONS },
+  );
+  registerSceneTools(server);
   const declaredActions = createDeclaredActions();
+  registerAnimationTools(server);
 
   server.registerTool(
     'kimen_list_components',
@@ -196,6 +203,28 @@ export function createKimenServer(): McpServer {
       return {
         content: [{ text: reportText(report), type: 'text' }],
         structuredContent: { ...report, issues: [...report.issues] },
+      };
+    },
+  );
+
+  server.registerTool(
+    'validate_explainer',
+    {
+      annotations: QUERY_ANNOTATIONS,
+      title: 'Validate an Animation explainer',
+      description:
+        'Validate an Animation explainer, including its frame, transitions and nested scene specs. Fix each diagnostic before rendering.',
+      inputSchema: z.object({
+        spec: z.unknown().describe('An explainer spec as an object or JSON text.'),
+      }),
+      outputSchema: z.object({ ok: z.boolean(), errors: z.array(z.string()) }),
+    },
+    ({ spec }) => {
+      const { ok, errors } = validateExplainerSpec(spec);
+      const verdict = { ok, errors: [...errors] };
+      return {
+        content: [{ type: 'text', text: JSON.stringify(verdict) }],
+        structuredContent: verdict,
       };
     },
   );

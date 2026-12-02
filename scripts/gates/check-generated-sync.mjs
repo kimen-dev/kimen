@@ -21,7 +21,8 @@ const animationScenes = JSON.parse(
     'utf8',
   ),
 );
-const animationTags = animationScenes.map(({ tag }) => tag).sort();
+const sceneTags = animationScenes.map(({ tag }) => tag).sort();
+const animationTags = ['ki-explainer', ...sceneTags];
 const optedInSceneIds = animationScenes
   .filter(({ optIn }) => optIn)
   .map(({ descriptor }) => descriptor.id)
@@ -49,10 +50,14 @@ const catalog = Object.freeze([
   'packages/catalog/src/generated/scenes/index.ts',
   'packages/catalog/src/generated/scenes/scene-definition.ts',
   'packages/catalog/src/generated/scenes/scene-validation.ts',
-  ...optedInSceneIds.flatMap((id) => [
-    `packages/catalog/src/generated/scenes/${id}.schema.json`,
-    `packages/catalog/src/generated/scenes/${id}.ts`,
-  ]),
+  ...[
+    'explainer-validation.ts',
+    'explainer.schema.json',
+    'explainer.ts',
+    ...optedInSceneIds.flatMap((id) => [`${id}.schema.json`, `${id}.ts`]),
+  ]
+    .sort()
+    .map((file) => `packages/catalog/src/generated/scenes/${file}`),
   'packages/adapter-a2ui/generated/animation-v1.json',
   'packages/adapter-a2ui/generated/animation-v1-v0.9.1.json',
   'packages/adapter-a2ui/generated/v1-v0.9.1.json',
@@ -105,14 +110,16 @@ const surfaces = Object.freeze([
   'packages/animation/generated/docs.json',
   'packages/animation/generated/docs.d.ts',
   'packages/animation/generated/scene-descriptors.json',
+  'packages/animation/generated/explainer.json',
   'packages/animation/generated/public-api/index.json',
   ...animationTags.map((tag) => `packages/animation/generated/public-api/components/${tag}.json`),
   ...animationTags.map((tag) => `packages/animation/loader/register/${tag}.js`),
-  ...animationTags.map((tag) => `packages/animation/src/components/${tag}/${tag}.tsx`),
+  ...sceneTags.map((tag) => `packages/animation/src/components/${tag}/${tag}.tsx`),
   ...animationPackageSnapshots,
   'packages/animation/loader/index.js',
   'packages/animation/loader/index.d.ts',
   'packages/animation/src/components.d.ts',
+  'packages/animation/src/scene-loaders.ts',
   'AGENTS.md',
   ...genUiGuides,
   siteFullSummary,
@@ -174,7 +181,8 @@ export const generatedGroups = Object.freeze({
       'packages/animation/generated',
       'packages/animation/loader',
       'packages/animation/src/components.d.ts',
-      ...animationTags.map((tag) => `packages/animation/src/components/${tag}/${tag}.tsx`),
+      'packages/animation/src/scene-loaders.ts',
+      ...sceneTags.map((tag) => `packages/animation/src/components/${tag}/${tag}.tsx`),
       ...animationPackageSnapshots,
       'packages/elements/llms',
       'packages/elements/llms.txt',

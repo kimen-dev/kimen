@@ -7,7 +7,19 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface BoxOptions extends PositionOptions {\n    width: number;\n    height: number;\n    label?: string;\n    note?: string;\n    radius?: number;\n}"
+          "signature": "interface BoxOptions extends PositionOptions {\n    width: number;\n    height: number;\n    label?: string;\n    labelSize?: number;\n    labelWeight?: number;\n    labelFamily?: TextFamily;\n    fill?: 'node' | 'node-muted' | 'surface' | 'mark';\n    note?: string;\n    radius?: number;\n    labelScale?: number;\n    outline?: 'connector';\n}"
+        },
+        "CustomSceneDefinition": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface CustomSceneDefinition<Data extends object = Record<string, unknown>> {\n    readonly id: string;\n    readonly name?: string;\n    readonly duration: number;\n    readonly steps: readonly Step[];\n    readonly fields?: SceneFields;\n    readonly example?: Data;\n    build(stage: Stage<Data>, data: Data, timing: Schedule): void;\n}"
+        },
+        "CustomSceneResult": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface CustomSceneResult {\n    readonly ok: boolean;\n    readonly errors: readonly string[];\n}"
         },
         "ElementOptions": {
           "kinds": [
@@ -25,13 +37,19 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface LineOptions extends ElementOptions {\n    d: string;\n    arrow?: boolean;\n    weight?: number;\n}"
+          "signature": "interface LineOptions extends ElementOptions {\n    d: string;\n    arrow?: boolean;\n    weight?: number;\n    ink?: 'connector' | 'accent' | 'mark' | SeriesInk;\n    cap?: 'butt' | 'round';\n    dashed?: boolean;\n    fixedStroke?: boolean;\n    backing?: boolean;\n}"
+        },
+        "MarkFill": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type MarkFill = 'accent' | 'accent-soft' | 'border' | 'connector' | 'ink' | 'mark' | 'negative' | 'node' | 'node-muted' | 'surface' | 'positive' | SeriesInk;"
         },
         "MeasureText": {
           "kinds": [
             "type"
           ],
-          "signature": "export type MeasureText = (text: string, size: number, weight: number) => TextMetrics;"
+          "signature": "export type MeasureText = (text: string, size: number, weight: number, family?: TextFamily, parent?: SVGElement, preserveSpace?: boolean) => TextMetrics;"
         },
         "PaintRole": {
           "kinds": [
@@ -55,13 +73,13 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface SceneDescriptor {\n    readonly id: string;\n    readonly name: string;\n    readonly family: string;\n    readonly question: string;\n    readonly use: string;\n    readonly avoid: string;\n    readonly fields: SceneFields;\n    readonly parts: readonly {\n        readonly pattern: string;\n        readonly list?: string;\n        readonly offset?: number;\n    }[];\n    readonly schedule: {\n        readonly profile: Schedule;\n    } | {\n        readonly list: string;\n        readonly profiles: Readonly<Record<number, Schedule>>;\n    };\n    readonly rules?: readonly SceneRule[];\n}"
+          "signature": "interface SceneDescriptor {\n    readonly id: string;\n    readonly name: string;\n    readonly family: string;\n    readonly question: string;\n    readonly use: string;\n    readonly avoid: string;\n    readonly fields: SceneFields;\n    readonly parts: readonly {\n        readonly pattern: string;\n        readonly list?: string;\n        readonly offset?: number;\n    }[];\n    readonly schedule: {\n        readonly profile: Schedule;\n    } | {\n        readonly list: string;\n        readonly profiles: Readonly<Record<number, Schedule>>;\n    };\n    readonly rules?: readonly SceneRule[];\n    readonly quantityRules?: readonly ({\n        readonly path: string;\n        readonly code: string;\n        readonly message: string;\n    } & ({\n        readonly kind: 'percentage-total' | 'waterfall-total';\n        readonly field: string;\n    } | {\n        readonly kind: 'increasing-years';\n        readonly field?: string;\n    }))[];\n}"
         },
         "SceneField": {
           "kinds": [
             "type"
           ],
-          "signature": "export type SceneField = {\n    readonly required?: boolean;\n    readonly target?: {\n        readonly pattern: string;\n        readonly slot: 'label' | 'note' | 'text' | 'number';\n    };\n} & ({\n    readonly kind: 'text';\n    readonly min?: number;\n    readonly max?: number;\n    readonly nonblank?: boolean;\n    readonly enum?: readonly string[];\n    readonly template?: '{n}';\n} | {\n    readonly kind: 'number' | 'integer';\n    readonly min?: number;\n    readonly max?: number;\n    readonly enum?: readonly number[];\n} | {\n    readonly kind: 'list';\n    readonly min: number;\n    readonly max: number;\n    readonly item: SceneField;\n} | {\n    readonly kind: 'object';\n    readonly fields: SceneFields;\n});"
+          "signature": "export type SceneField = {\n    readonly required?: boolean;\n    readonly target?: {\n        readonly pattern: string;\n        readonly slot: 'label' | 'note' | 'text' | 'number';\n    };\n} & ({\n    readonly kind: 'text';\n    readonly min?: number;\n    readonly max?: number;\n    readonly nonblank?: boolean;\n    readonly enum?: readonly string[];\n    readonly template?: '{n}';\n    readonly pattern?: {\n        readonly source: string;\n        readonly code: string;\n        readonly message: string;\n    };\n} | {\n    readonly kind: 'number' | 'integer';\n    readonly min?: number;\n    readonly max?: number;\n    readonly enum?: readonly number[];\n} | {\n    readonly kind: 'list';\n    readonly min: number;\n    readonly max: number;\n    readonly item: SceneField;\n} | {\n    readonly kind: 'object';\n    readonly fields: SceneFields;\n});"
         },
         "SceneFields": {
           "kinds": [
@@ -73,7 +91,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "export type SceneRule = {\n    readonly path: string;\n    readonly source: string;\n    readonly code: string;\n    readonly message: string;\n} & ({\n    readonly kind: 'list-length-offset';\n    readonly offset: number;\n} | {\n    readonly kind: 'word-index';\n});"
+          "signature": "export type SceneRule = {\n    readonly path: string;\n    readonly source: string;\n    readonly code: string;\n    readonly message: string;\n} & ({\n    readonly kind: 'list-length-offset';\n    readonly offset: number;\n} | {\n    readonly kind: 'number-max-offset';\n    readonly offset: number;\n} | {\n    readonly kind: 'word-index';\n} | {\n    readonly kind: 'row-index' | 'row-length' | 'row-unique' | 'percentage-total';\n    readonly field: string;\n} | {\n    readonly kind: 'candidate-pick';\n    readonly field: string;\n    readonly index: number;\n} | {\n    readonly kind: 'nonincreasing';\n} | {\n    readonly kind: 'percent-crossing';\n} | {\n    readonly kind: 'conserved-flow';\n    readonly destination: string;\n    readonly example?: {\n        readonly sources: readonly number[];\n        readonly destinations: readonly number[];\n    };\n} | {\n    readonly kind: 'stock-balance';\n    readonly before: string;\n} | {\n    readonly kind: 'measurement-unit';\n    readonly left: string;\n    readonly right: string;\n});"
         },
         "SceneSpec": {
           "kinds": [
@@ -87,12 +105,18 @@
           ],
           "signature": "interface Schedule {\n    readonly duration: number;\n    readonly steps: readonly Step[];\n}"
         },
+        "SeriesInk": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type SeriesInk = 'series-1' | 'series-2' | 'series-3' | 'series-4';"
+        },
         "Stage": {
           "kinds": [
             "type",
             "value"
           ],
-          "signature": "export declare class Stage<Data = unknown> {\n    readonly duration: number;\n    readonly steps: readonly Step[];\n    constructor(svg: SVGSVGElement, definition: SceneDefinition<Data> | StageDefinition<Data>, data: Data, options: StageOptions);\n    render(seconds: number): void;\n    numberLabel(value: number): string;\n    box(options: BoxOptions): void;\n    text(options: TextOptions): void;\n    wordBounds(target: string, word: number): WordBounds | undefined;\n    highlightWord(t: number, target: string, word: number, options?: Timed): this;\n    underlineWord(t: number, target: string, word: number, id: string, options?: Timed): this;\n    circumscribeWord(t: number, target: string, word: number, id: string, options?: Timed): this;\n    line(options: LineOptions): void;\n    path(options: LineOptions): void;\n    token(options: ElementOptions): void;\n    dot(options: PositionOptions & {\n        radius?: number;\n    }): void;\n    shape(options: PositionOptions & {\n        d: string;\n    }): void;\n    rect(options: PositionOptions & {\n        width: number;\n        height: number;\n        radius?: number;\n    }): void;\n    diamond(options: PositionOptions & {\n        halfWidth: number;\n        halfHeight: number;\n        label?: string;\n    }): void;\n    person(options: PositionOptions): void;\n    num(options: PositionOptions & {\n        value: number;\n        size: number;\n        percent?: boolean;\n        template?: string;\n    }): void;\n    callout(options: TextOptions & {\n        d: string;\n    }): void;\n    cursor(options: ElementOptions): void;\n    custom(id: string, node: SVGGraphicsElement, base: Partial<FrameState>, paint: (write: (attribute: string, value: string) => void, frame: Readonly<FrameState>) => void): void;\n    onHud(build: () => void): void;\n    appear(t: number, targets: Target, options?: Timed & {\n        rise?: number;\n    }): this;\n    exit(t: number, targets: Target, options?: Timed): this;\n    fade(t: number, targets: Target, opacity: number, options?: Timed): this;\n    draw(t: number, targets: Target, options?: Timed): this;\n    undraw(t: number, targets: Target, options?: Timed): this;\n    highlight(t: number, targets: Target, options?: Timed): this;\n    unhl(t: number, targets: Target, options?: Timed): this;\n    move(t: number, targets: Target, options: Timed & {\n        x: number;\n        y: number;\n    }): this;\n    moveEach(t: number, positions: readonly (readonly [\n        string,\n        number,\n        number\n    ])[], options?: Timed): this;\n    resize(t: number, targets: Target, scale: number, options?: Timed & {\n        axis?: 'x' | 'y';\n    }): this;\n    place(t: number, target: string, x: number, y: number): this;\n    travel(t: number, target: string, pathId: string, options?: TravelOptions): this;\n    grow(t: number, targets: Target, options?: Timed): this;\n    write(t: number, targets: Target, options?: Timed): this;\n    reveal(t: number, targets: Target, options?: Timed): this;\n    unreveal(t: number, targets: Target, options?: Timed): this;\n    focus(t: number, targets: Target, options?: Timed): this;\n    unfocus(t: number, options?: Timed): this;\n    wiggle(t: number, targets: Target, options?: Timed): this;\n    flash(t: number, targets: Target, options?: Timed): this;\n    good(t: number, targets: Target, options?: Timed): this;\n    ungood(t: number, targets: Target, options?: Timed): this;\n    bad(t: number, targets: Target, options?: Timed): this;\n    unbad(t: number, targets: Target, options?: Timed): this;\n    morph(t: number, targets: Target, attrs: Readonly<Record<string, number>>, options?: Timed): this;\n    count(t: number, targets: Target, value: number, options?: Timed): this;\n    glide(t: number, cursor: string, x: number, y: number, options?: Timed): this;\n    click(t: number, x: number, y: number): this;\n    point(t: number, id: string): this;\n    unpoint(t: number, id: string): this;\n    flip(t: number, front: string, back: string, options?: Timed): this;\n    circumscribe(t: number, target: string, options?: Timed): this;\n    strike(t: number, target: string, options?: Timed): this;\n    stream(t: number, path: string, options?: Timed & {\n        count?: number;\n        period?: number;\n    }): this;\n    camera(t: number, options: Timed & {\n        x: number;\n        y: number;\n        zoom: number;\n    }): this;\n    follow(t: number, target: string, options?: Timed): this;\n    loop(t: number, count: number, period: number, build: (time: number, index: number) => void): this;\n}"
+          "signature": "export declare class Stage<Data = unknown> {\n    readonly duration: number;\n    readonly steps: readonly Step[];\n    constructor(svg: SVGSVGElement, definition: SceneDefinition<Data> | StageDefinition<Data>, data: Data, options: StageOptions);\n    render(seconds: number): void;\n    describe(start: number, text: string): void;\n    dispose(): void;\n    numberLabel(value: number): string;\n    box(options: BoxOptions): void;\n    text(options: TextOptions): void;\n    wordBounds(target: string, word: number): WordBounds | undefined;\n    highlightWord(t: number, target: string, word: number, options?: Timed): this;\n    underlineWord(t: number, target: string, word: number, id: string, options?: Timed): this;\n    circumscribeWord(t: number, target: string, word: number, id: string, options?: Timed): this;\n    line(options: LineOptions): void;\n    path(options: LineOptions): void;\n    get direction(): 'ltr' | 'rtl';\n    textWidth(text: string, options: Pick<TextOptions, 'width' | 'size' | 'weight' | 'family' | 'preserveSpace'>): number;\n    token(options: ElementOptions & {\n        radius?: number;\n        ink?: 'mark' | 'accent';\n        label?: string;\n    }): void;\n    dot(options: PositionOptions & {\n        radius?: number;\n        ink?: MarkFill;\n    }): void;\n    shape(options: PositionOptions & {\n        d: string;\n        ink?: MarkFill;\n        outline?: boolean;\n        fixedStroke?: boolean;\n        accent?: boolean;\n    }): void;\n    rect(options: PositionOptions & {\n        width: number;\n        height: number;\n        radius?: number;\n        origin?: 'left' | 'top' | 'bottom';\n        ink?: MarkFill;\n        emphasis?: 'strong' | 'soft';\n    }): void;\n    diamond(options: PositionOptions & {\n        halfWidth: number;\n        halfHeight: number;\n        label?: string;\n        labelScale?: number;\n    }): void;\n    person(options: PositionOptions & {\n        silhouette?: boolean;\n    }): void;\n    num(options: PositionOptions & Pick<TextOptions, 'anchor' | 'family' | 'height' | 'ink' | 'size' | 'weight'> & {\n        value: number;\n        width?: number;\n        percent?: boolean;\n        digits?: number;\n        significantDigits?: number;\n        trimLabel?: boolean;\n        watchPartTypography?: boolean;\n        repeatNumber?: boolean;\n        template?: string | readonly [\n            before: string,\n            after?: string\n        ];\n    }): void;\n    callout(options: TextOptions & {\n        d: string;\n        arrow?: boolean;\n    }): void;\n    cursor(options: ElementOptions): void;\n    custom(id: string, graphic: SVGGraphicsElement | ((document: Document) => SVGGraphicsElement), base: Partial<FrameState>, paint: (write: (attribute: string, value: string) => void, frame: Readonly<FrameState>, seconds: number) => void): void;\n    onHud(build: () => void): void;\n    spaceScaledLabels(upper: string, lower: string, gap: number): void;\n    appear(t: number, targets: Target, options?: Timed & {\n        rise?: number;\n    }): this;\n    exit(t: number, targets: Target, options?: Timed): this;\n    fade(t: number, targets: Target, opacity: number, options?: Timed): this;\n    draw(t: number, targets: Target, options?: Timed): this;\n    undraw(t: number, targets: Target, options?: Timed): this;\n    highlight(t: number, targets: Target, options?: Timed): this;\n    unhl(t: number, targets: Target, options?: Timed): this;\n    move(t: number, targets: Target, options: Timed & {\n        x: number;\n        y: number;\n    }): this;\n    moveEach(t: number, positions: readonly (readonly [\n        string,\n        number,\n        number\n    ])[], options?: Timed): this;\n    resize(t: number, targets: Target, scale: number, options?: Timed & {\n        axis?: 'x' | 'y';\n    }): this;\n    place(t: number, target: string, x: number, y: number): this;\n    travel(t: number, target: string, pathId: string, options?: TravelOptions): this;\n    grow(t: number, targets: Target, options?: Timed & {\n        axis?: 'x' | 'y';\n    }): this;\n    write(t: number, targets: Target, options?: Timed): this;\n    reveal(t: number, targets: Target, options?: Timed): this;\n    unreveal(t: number, targets: Target, options?: Timed): this;\n    focus(t: number, targets: Target, options?: Timed): this;\n    unfocus(t: number, options?: Timed): this;\n    wiggle(t: number, targets: Target, options?: Timed): this;\n    flash(t: number, targets: Target, options?: Timed): this;\n    good(t: number, targets: Target, options?: Timed): this;\n    ungood(t: number, targets: Target, options?: Timed): this;\n    bad(t: number, targets: Target, options?: Timed): this;\n    unbad(t: number, targets: Target, options?: Timed): this;\n    morph(t: number, targets: Target, attrs: Readonly<Record<string, number>>, options?: Timed): this;\n    count(t: number, targets: Target, value: number, options?: Timed): this;\n    glide(t: number, cursor: string, x: number, y: number, options?: Timed): this;\n    click(t: number, x: number, y: number): this;\n    point(t: number, id: string): this;\n    unpoint(t: number, id: string): this;\n    flip(t: number, front: string, back: string, options?: Timed): this;\n    circumscribe(t: number, target: string, options?: Timed): this;\n    strike(t: number, target: string, options?: Timed): this;\n    stream(t: number, path: string, options?: Timed & {\n        count?: number;\n        period?: number;\n        radius?: number;\n        continuous?: boolean;\n    }): this;\n    camera(t: number, options: Timed & {\n        x: number;\n        y: number;\n        zoom: number;\n    }): this;\n    follow(t: number, target: string, options?: Timed): this;\n    loop(t: number, count: number, period: number, build: (time: number, index: number) => void): this;\n}"
         },
         "StageDefinition": {
           "kinds": [
@@ -104,7 +128,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface StageOptions {\n    readonly locale: string;\n    readonly direction?: 'ltr' | 'rtl';\n    readonly fontScale: number;\n    readonly radiusScale: number;\n    readonly rise: number;\n    readonly dim?: number;\n    readonly minimumOpacity?: number;\n    readonly contrastLimits?: Readonly<Record<PaintRole, number>>;\n    readonly contrastLimit?: (part: SVGElement, role: PaintRole) => number;\n    readonly labelSize?: number;\n    readonly detailSize?: number;\n    readonly labelWeight?: number;\n    readonly noteWeight?: number;\n    readonly ease: (progress: number) => number;\n    readonly measureText: MeasureText;\n    readonly pointOnPath?: (path: SVGPathElement, fraction: number) => readonly [\n        number,\n        number\n    ];\n}"
+          "signature": "interface StageOptions {\n    readonly locale: string;\n    readonly direction?: 'ltr' | 'rtl';\n    readonly fontScale: number;\n    readonly radiusScale: number;\n    readonly markRadiusScale?: number;\n    readonly rise: number;\n    readonly dim?: number;\n    readonly minimumOpacity?: number;\n    readonly contrastLimits?: Readonly<Record<PaintRole, number>>;\n    readonly contrastLimit?: (part: SVGElement, role: PaintRole) => number;\n    readonly labelSize?: number;\n    readonly detailSize?: number;\n    readonly labelWeight?: number;\n    readonly noteWeight?: number;\n    readonly ease: (progress: number) => number;\n    readonly measureText: MeasureText;\n    readonly pointOnPath?: (path: SVGPathElement, fraction: number) => readonly [\n        number,\n        number\n    ];\n}"
         },
         "Step": {
           "kinds": [
@@ -112,11 +136,35 @@
           ],
           "signature": "export type Step = readonly [\n    seconds: number,\n    say: string\n];"
         },
+        "StoryboardFrame": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface StoryboardFrame {\n    readonly time: number;\n    readonly say: string;\n}"
+        },
         "Target": {
           "kinds": [
             "type"
           ],
           "signature": "export type Target = string | readonly string[];"
+        },
+        "TextAnchor": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type TextAnchor = 'start' | 'middle' | 'end';"
+        },
+        "TextFamily": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type TextFamily = 'body' | 'display' | 'mono';"
+        },
+        "TextInk": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type TextInk = 'ink' | 'ink-muted' | 'ink-subtle' | 'on-ink' | 'accent-text';"
         },
         "TextMetrics": {
           "kinds": [
@@ -128,7 +176,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface TextOptions extends PositionOptions {\n    text: string;\n    width: number;\n    height?: number;\n    size: number;\n    weight?: number;\n    lines?: number;\n    words?: boolean;\n    ink?: 'ink' | 'ink-muted' | 'ink-subtle' | 'on-ink';\n}"
+          "signature": "interface TextOptions extends PositionOptions {\n    text: string;\n    width: number;\n    height?: number;\n    size: number;\n    weight?: number;\n    lines?: number;\n    words?: boolean;\n    preserveSpace?: boolean;\n    fit?: 'shrink';\n    ink?: TextInk;\n    anchor?: TextAnchor;\n    family?: TextFamily;\n    fitWithin?: {\n        readonly contains: (bounds: WordBounds) => boolean;\n        readonly scale?: number;\n    };\n    preserve?: {\n        readonly value: string;\n        readonly side: 'start' | 'end';\n    };\n    onAccent?: boolean;\n    halo?: boolean;\n}"
         },
         "Timed": {
           "kinds": [
@@ -140,13 +188,31 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface TravelOptions extends Timed {\n    reverse?: boolean;\n    fade?: boolean;\n}"
+          "signature": "interface TravelOptions extends Timed {\n    reverse?: boolean;\n    fade?: boolean;\n    highlight?: readonly {\n        target: string;\n        from: number;\n        to?: number;\n    }[];\n}"
         },
         "WordBounds": {
           "kinds": [
             "type"
           ],
           "signature": "interface WordBounds {\n    readonly x: number;\n    readonly y: number;\n    readonly width: number;\n    readonly height: number;\n}"
+        },
+        "checkCustomScene": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function checkCustomScene(definition: unknown): CustomSceneResult;"
+        },
+        "defineScene": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function defineScene<Data extends object>(definition: CustomSceneDefinition<Data>): CustomSceneResult;"
+        },
+        "storyboardFrames": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function storyboardFrames<Data>(definition: SceneDefinition<Data>, data: Data, say: readonly string[]): readonly StoryboardFrame[];"
         }
       },
       "target": "./dist/index.js"
@@ -155,6 +221,557 @@
       "declaration": null,
       "symbols": {},
       "target": "./generated/custom-elements.json"
+    },
+    "./ki-explainer": {
+      "declaration": "./dist/components/ki-explainer.d.ts",
+      "symbols": {
+        "KiExplainer": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiExplainer extends Components.KiExplainer, HTMLElement {\n}\nexport const KiExplainer: {\n    prototype: KiExplainer;\n    new (): KiExplainer;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-explainer.js"
+    },
+    "./ki-scene-agent-loop": {
+      "declaration": "./dist/components/ki-scene-agent-loop.d.ts",
+      "symbols": {
+        "KiSceneAgentLoop": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneAgentLoop extends Components.KiSceneAgentLoop, HTMLElement {\n}\nexport const KiSceneAgentLoop: {\n    prototype: KiSceneAgentLoop;\n    new (): KiSceneAgentLoop;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-agent-loop.js"
+    },
+    "./ki-scene-agents": {
+      "declaration": "./dist/components/ki-scene-agents.d.ts",
+      "symbols": {
+        "KiSceneAgents": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneAgents extends Components.KiSceneAgents, HTMLElement {\n}\nexport const KiSceneAgents: {\n    prototype: KiSceneAgents;\n    new (): KiSceneAgents;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-agents.js"
+    },
+    "./ki-scene-aggregate": {
+      "declaration": "./dist/components/ki-scene-aggregate.d.ts",
+      "symbols": {
+        "KiSceneAggregate": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneAggregate extends Components.KiSceneAggregate, HTMLElement {\n}\nexport const KiSceneAggregate: {\n    prototype: KiSceneAggregate;\n    new (): KiSceneAggregate;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-aggregate.js"
+    },
+    "./ki-scene-analogy": {
+      "declaration": "./dist/components/ki-scene-analogy.d.ts",
+      "symbols": {
+        "KiSceneAnalogy": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneAnalogy extends Components.KiSceneAnalogy, HTMLElement {\n}\nexport const KiSceneAnalogy: {\n    prototype: KiSceneAnalogy;\n    new (): KiSceneAnalogy;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-analogy.js"
+    },
+    "./ki-scene-anatomy": {
+      "declaration": "./dist/components/ki-scene-anatomy.d.ts",
+      "symbols": {
+        "KiSceneAnatomy": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneAnatomy extends Components.KiSceneAnatomy, HTMLElement {\n}\nexport const KiSceneAnatomy: {\n    prototype: KiSceneAnatomy;\n    new (): KiSceneAnatomy;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-anatomy.js"
+    },
+    "./ki-scene-before-after": {
+      "declaration": "./dist/components/ki-scene-before-after.d.ts",
+      "symbols": {
+        "KiSceneBeforeAfter": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneBeforeAfter extends Components.KiSceneBeforeAfter, HTMLElement {\n}\nexport const KiSceneBeforeAfter: {\n    prototype: KiSceneBeforeAfter;\n    new (): KiSceneBeforeAfter;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-before-after.js"
+    },
+    "./ki-scene-big-number": {
+      "declaration": "./dist/components/ki-scene-big-number.d.ts",
+      "symbols": {
+        "KiSceneBigNumber": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneBigNumber extends Components.KiSceneBigNumber, HTMLElement {\n}\nexport const KiSceneBigNumber: {\n    prototype: KiSceneBigNumber;\n    new (): KiSceneBigNumber;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-big-number.js"
+    },
+    "./ki-scene-call-stack": {
+      "declaration": "./dist/components/ki-scene-call-stack.d.ts",
+      "symbols": {
+        "KiSceneCallStack": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneCallStack extends Components.KiSceneCallStack, HTMLElement {\n}\nexport const KiSceneCallStack: {\n    prototype: KiSceneCallStack;\n    new (): KiSceneCallStack;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-call-stack.js"
+    },
+    "./ki-scene-causal-chain": {
+      "declaration": "./dist/components/ki-scene-causal-chain.d.ts",
+      "symbols": {
+        "KiSceneCausalChain": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneCausalChain extends Components.KiSceneCausalChain, HTMLElement {\n}\nexport const KiSceneCausalChain: {\n    prototype: KiSceneCausalChain;\n    new (): KiSceneCausalChain;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-causal-chain.js"
+    },
+    "./ki-scene-checklist": {
+      "declaration": "./dist/components/ki-scene-checklist.d.ts",
+      "symbols": {
+        "KiSceneChecklist": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneChecklist extends Components.KiSceneChecklist, HTMLElement {\n}\nexport const KiSceneChecklist: {\n    prototype: KiSceneChecklist;\n    new (): KiSceneChecklist;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-checklist.js"
+    },
+    "./ki-scene-code-morph": {
+      "declaration": "./dist/components/ki-scene-code-morph.d.ts",
+      "symbols": {
+        "KiSceneCodeMorph": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneCodeMorph extends Components.KiSceneCodeMorph, HTMLElement {\n}\nexport const KiSceneCodeMorph: {\n    prototype: KiSceneCodeMorph;\n    new (): KiSceneCodeMorph;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-code-morph.js"
+    },
+    "./ki-scene-custom": {
+      "declaration": "./dist/components/ki-scene-custom.d.ts",
+      "symbols": {
+        "KiSceneCustom": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneCustom extends Components.KiSceneCustom, HTMLElement {\n}\nexport const KiSceneCustom: {\n    prototype: KiSceneCustom;\n    new (): KiSceneCustom;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-custom.js"
+    },
+    "./ki-scene-cutaway": {
+      "declaration": "./dist/components/ki-scene-cutaway.d.ts",
+      "symbols": {
+        "KiSceneCutaway": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneCutaway extends Components.KiSceneCutaway, HTMLElement {\n}\nexport const KiSceneCutaway: {\n    prototype: KiSceneCutaway;\n    new (): KiSceneCutaway;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-cutaway.js"
+    },
+    "./ki-scene-cycle": {
+      "declaration": "./dist/components/ki-scene-cycle.d.ts",
+      "symbols": {
+        "KiSceneCycle": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneCycle extends Components.KiSceneCycle, HTMLElement {\n}\nexport const KiSceneCycle: {\n    prototype: KiSceneCycle;\n    new (): KiSceneCycle;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-cycle.js"
+    },
+    "./ki-scene-distribution": {
+      "declaration": "./dist/components/ki-scene-distribution.d.ts",
+      "symbols": {
+        "KiSceneDistribution": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneDistribution extends Components.KiSceneDistribution, HTMLElement {\n}\nexport const KiSceneDistribution: {\n    prototype: KiSceneDistribution;\n    new (): KiSceneDistribution;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-distribution.js"
+    },
+    "./ki-scene-exchange": {
+      "declaration": "./dist/components/ki-scene-exchange.d.ts",
+      "symbols": {
+        "KiSceneExchange": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneExchange extends Components.KiSceneExchange, HTMLElement {\n}\nexport const KiSceneExchange: {\n    prototype: KiSceneExchange;\n    new (): KiSceneExchange;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-exchange.js"
+    },
+    "./ki-scene-exponential": {
+      "declaration": "./dist/components/ki-scene-exponential.d.ts",
+      "symbols": {
+        "KiSceneExponential": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneExponential extends Components.KiSceneExponential, HTMLElement {\n}\nexport const KiSceneExponential: {\n    prototype: KiSceneExponential;\n    new (): KiSceneExponential;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-exponential.js"
+    },
+    "./ki-scene-flow": {
+      "declaration": "./dist/components/ki-scene-flow.d.ts",
+      "symbols": {
+        "KiSceneFlow": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneFlow extends Components.KiSceneFlow, HTMLElement {\n}\nexport const KiSceneFlow: {\n    prototype: KiSceneFlow;\n    new (): KiSceneFlow;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-flow.js"
+    },
+    "./ki-scene-flow-volume": {
+      "declaration": "./dist/components/ki-scene-flow-volume.d.ts",
+      "symbols": {
+        "KiSceneFlowVolume": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneFlowVolume extends Components.KiSceneFlowVolume, HTMLElement {\n}\nexport const KiSceneFlowVolume: {\n    prototype: KiSceneFlowVolume;\n    new (): KiSceneFlowVolume;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-flow-volume.js"
+    },
+    "./ki-scene-funnel": {
+      "declaration": "./dist/components/ki-scene-funnel.d.ts",
+      "symbols": {
+        "KiSceneFunnel": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneFunnel extends Components.KiSceneFunnel, HTMLElement {\n}\nexport const KiSceneFunnel: {\n    prototype: KiSceneFunnel;\n    new (): KiSceneFunnel;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-funnel.js"
+    },
+    "./ki-scene-key-phrase": {
+      "declaration": "./dist/components/ki-scene-key-phrase.d.ts",
+      "symbols": {
+        "KiSceneKeyPhrase": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneKeyPhrase extends Components.KiSceneKeyPhrase, HTMLElement {\n}\nexport const KiSceneKeyPhrase: {\n    prototype: KiSceneKeyPhrase;\n    new (): KiSceneKeyPhrase;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-key-phrase.js"
+    },
+    "./ki-scene-ladder": {
+      "declaration": "./dist/components/ki-scene-ladder.d.ts",
+      "symbols": {
+        "KiSceneLadder": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneLadder extends Components.KiSceneLadder, HTMLElement {\n}\nexport const KiSceneLadder: {\n    prototype: KiSceneLadder;\n    new (): KiSceneLadder;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-ladder.js"
+    },
+    "./ki-scene-lens": {
+      "declaration": "./dist/components/ki-scene-lens.d.ts",
+      "symbols": {
+        "KiSceneLens": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneLens extends Components.KiSceneLens, HTMLElement {\n}\nexport const KiSceneLens: {\n    prototype: KiSceneLens;\n    new (): KiSceneLens;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-lens.js"
+    },
+    "./ki-scene-lower-third": {
+      "declaration": "./dist/components/ki-scene-lower-third.d.ts",
+      "symbols": {
+        "KiSceneLowerThird": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneLowerThird extends Components.KiSceneLowerThird, HTMLElement {\n}\nexport const KiSceneLowerThird: {\n    prototype: KiSceneLowerThird;\n    new (): KiSceneLowerThird;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-lower-third.js"
+    },
+    "./ki-scene-map": {
+      "declaration": "./dist/components/ki-scene-map.d.ts",
+      "symbols": {
+        "KiSceneMap": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneMap extends Components.KiSceneMap, HTMLElement {\n}\nexport const KiSceneMap: {\n    prototype: KiSceneMap;\n    new (): KiSceneMap;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-map.js"
+    },
+    "./ki-scene-myth-fact": {
+      "declaration": "./dist/components/ki-scene-myth-fact.d.ts",
+      "symbols": {
+        "KiSceneMythFact": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneMythFact extends Components.KiSceneMythFact, HTMLElement {\n}\nexport const KiSceneMythFact: {\n    prototype: KiSceneMythFact;\n    new (): KiSceneMythFact;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-myth-fact.js"
+    },
+    "./ki-scene-network": {
+      "declaration": "./dist/components/ki-scene-network.d.ts",
+      "symbols": {
+        "KiSceneNetwork": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneNetwork extends Components.KiSceneNetwork, HTMLElement {\n}\nexport const KiSceneNetwork: {\n    prototype: KiSceneNetwork;\n    new (): KiSceneNetwork;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-network.js"
+    },
+    "./ki-scene-part-whole": {
+      "declaration": "./dist/components/ki-scene-part-whole.d.ts",
+      "symbols": {
+        "KiScenePartWhole": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiScenePartWhole extends Components.KiScenePartWhole, HTMLElement {\n}\nexport const KiScenePartWhole: {\n    prototype: KiScenePartWhole;\n    new (): KiScenePartWhole;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-part-whole.js"
     },
     "./ki-scene-process": {
       "declaration": "./dist/components/ki-scene-process.d.ts",
@@ -174,6 +791,462 @@
         }
       },
       "target": "./dist/components/ki-scene-process.js"
+    },
+    "./ki-scene-quadrant": {
+      "declaration": "./dist/components/ki-scene-quadrant.d.ts",
+      "symbols": {
+        "KiSceneQuadrant": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneQuadrant extends Components.KiSceneQuadrant, HTMLElement {\n}\nexport const KiSceneQuadrant: {\n    prototype: KiSceneQuadrant;\n    new (): KiSceneQuadrant;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-quadrant.js"
+    },
+    "./ki-scene-question-answer": {
+      "declaration": "./dist/components/ki-scene-question-answer.d.ts",
+      "symbols": {
+        "KiSceneQuestionAnswer": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneQuestionAnswer extends Components.KiSceneQuestionAnswer, HTMLElement {\n}\nexport const KiSceneQuestionAnswer: {\n    prototype: KiSceneQuestionAnswer;\n    new (): KiSceneQuestionAnswer;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-question-answer.js"
+    },
+    "./ki-scene-ranking": {
+      "declaration": "./dist/components/ki-scene-ranking.d.ts",
+      "symbols": {
+        "KiSceneRanking": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneRanking extends Components.KiSceneRanking, HTMLElement {\n}\nexport const KiSceneRanking: {\n    prototype: KiSceneRanking;\n    new (): KiSceneRanking;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-ranking.js"
+    },
+    "./ki-scene-relationship": {
+      "declaration": "./dist/components/ki-scene-relationship.d.ts",
+      "symbols": {
+        "KiSceneRelationship": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneRelationship extends Components.KiSceneRelationship, HTMLElement {\n}\nexport const KiSceneRelationship: {\n    prototype: KiSceneRelationship;\n    new (): KiSceneRelationship;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-relationship.js"
+    },
+    "./ki-scene-sampling": {
+      "declaration": "./dist/components/ki-scene-sampling.d.ts",
+      "symbols": {
+        "KiSceneSampling": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneSampling extends Components.KiSceneSampling, HTMLElement {\n}\nexport const KiSceneSampling: {\n    prototype: KiSceneSampling;\n    new (): KiSceneSampling;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-sampling.js"
+    },
+    "./ki-scene-scale-ladder": {
+      "declaration": "./dist/components/ki-scene-scale-ladder.d.ts",
+      "symbols": {
+        "KiSceneScaleLadder": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneScaleLadder extends Components.KiSceneScaleLadder, HTMLElement {\n}\nexport const KiSceneScaleLadder: {\n    prototype: KiSceneScaleLadder;\n    new (): KiSceneScaleLadder;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-scale-ladder.js"
+    },
+    "./ki-scene-slope": {
+      "declaration": "./dist/components/ki-scene-slope.d.ts",
+      "symbols": {
+        "KiSceneSlope": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneSlope extends Components.KiSceneSlope, HTMLElement {\n}\nexport const KiSceneSlope: {\n    prototype: KiSceneSlope;\n    new (): KiSceneSlope;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-slope.js"
+    },
+    "./ki-scene-sorting": {
+      "declaration": "./dist/components/ki-scene-sorting.d.ts",
+      "symbols": {
+        "KiSceneSorting": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneSorting extends Components.KiSceneSorting, HTMLElement {\n}\nexport const KiSceneSorting: {\n    prototype: KiSceneSorting;\n    new (): KiSceneSorting;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-sorting.js"
+    },
+    "./ki-scene-stack": {
+      "declaration": "./dist/components/ki-scene-stack.d.ts",
+      "symbols": {
+        "KiSceneStack": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneStack extends Components.KiSceneStack, HTMLElement {\n}\nexport const KiSceneStack: {\n    prototype: KiSceneStack;\n    new (): KiSceneStack;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-stack.js"
+    },
+    "./ki-scene-states": {
+      "declaration": "./dist/components/ki-scene-states.d.ts",
+      "symbols": {
+        "KiSceneStates": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneStates extends Components.KiSceneStates, HTMLElement {\n}\nexport const KiSceneStates: {\n    prototype: KiSceneStates;\n    new (): KiSceneStates;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-states.js"
+    },
+    "./ki-scene-stock-flow": {
+      "declaration": "./dist/components/ki-scene-stock-flow.d.ts",
+      "symbols": {
+        "KiSceneStockFlow": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneStockFlow extends Components.KiSceneStockFlow, HTMLElement {\n}\nexport const KiSceneStockFlow: {\n    prototype: KiSceneStockFlow;\n    new (): KiSceneStockFlow;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-stock-flow.js"
+    },
+    "./ki-scene-term": {
+      "declaration": "./dist/components/ki-scene-term.d.ts",
+      "symbols": {
+        "KiSceneTerm": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneTerm extends Components.KiSceneTerm, HTMLElement {\n}\nexport const KiSceneTerm: {\n    prototype: KiSceneTerm;\n    new (): KiSceneTerm;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-term.js"
+    },
+    "./ki-scene-timeline": {
+      "declaration": "./dist/components/ki-scene-timeline.d.ts",
+      "symbols": {
+        "KiSceneTimeline": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneTimeline extends Components.KiSceneTimeline, HTMLElement {\n}\nexport const KiSceneTimeline: {\n    prototype: KiSceneTimeline;\n    new (): KiSceneTimeline;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-timeline.js"
+    },
+    "./ki-scene-title-card": {
+      "declaration": "./dist/components/ki-scene-title-card.d.ts",
+      "symbols": {
+        "KiSceneTitleCard": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneTitleCard extends Components.KiSceneTitleCard, HTMLElement {\n}\nexport const KiSceneTitleCard: {\n    prototype: KiSceneTitleCard;\n    new (): KiSceneTitleCard;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-title-card.js"
+    },
+    "./ki-scene-token-stream": {
+      "declaration": "./dist/components/ki-scene-token-stream.d.ts",
+      "symbols": {
+        "KiSceneTokenStream": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneTokenStream extends Components.KiSceneTokenStream, HTMLElement {\n}\nexport const KiSceneTokenStream: {\n    prototype: KiSceneTokenStream;\n    new (): KiSceneTokenStream;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-token-stream.js"
+    },
+    "./ki-scene-trace": {
+      "declaration": "./dist/components/ki-scene-trace.d.ts",
+      "symbols": {
+        "KiSceneTrace": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneTrace extends Components.KiSceneTrace, HTMLElement {\n}\nexport const KiSceneTrace: {\n    prototype: KiSceneTrace;\n    new (): KiSceneTrace;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-trace.js"
+    },
+    "./ki-scene-tree": {
+      "declaration": "./dist/components/ki-scene-tree.d.ts",
+      "symbols": {
+        "KiSceneTree": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneTree extends Components.KiSceneTree, HTMLElement {\n}\nexport const KiSceneTree: {\n    prototype: KiSceneTree;\n    new (): KiSceneTree;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-tree.js"
+    },
+    "./ki-scene-trend": {
+      "declaration": "./dist/components/ki-scene-trend.d.ts",
+      "symbols": {
+        "KiSceneTrend": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneTrend extends Components.KiSceneTrend, HTMLElement {\n}\nexport const KiSceneTrend: {\n    prototype: KiSceneTrend;\n    new (): KiSceneTrend;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-trend.js"
+    },
+    "./ki-scene-ui-walkthrough": {
+      "declaration": "./dist/components/ki-scene-ui-walkthrough.d.ts",
+      "symbols": {
+        "KiSceneUiWalkthrough": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneUiWalkthrough extends Components.KiSceneUiWalkthrough, HTMLElement {\n}\nexport const KiSceneUiWalkthrough: {\n    prototype: KiSceneUiWalkthrough;\n    new (): KiSceneUiWalkthrough;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-ui-walkthrough.js"
+    },
+    "./ki-scene-unit-chart": {
+      "declaration": "./dist/components/ki-scene-unit-chart.d.ts",
+      "symbols": {
+        "KiSceneUnitChart": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneUnitChart extends Components.KiSceneUnitChart, HTMLElement {\n}\nexport const KiSceneUnitChart: {\n    prototype: KiSceneUnitChart;\n    new (): KiSceneUnitChart;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-unit-chart.js"
+    },
+    "./ki-scene-venn": {
+      "declaration": "./dist/components/ki-scene-venn.d.ts",
+      "symbols": {
+        "KiSceneVenn": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneVenn extends Components.KiSceneVenn, HTMLElement {\n}\nexport const KiSceneVenn: {\n    prototype: KiSceneVenn;\n    new (): KiSceneVenn;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-venn.js"
+    },
+    "./ki-scene-versus": {
+      "declaration": "./dist/components/ki-scene-versus.d.ts",
+      "symbols": {
+        "KiSceneVersus": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneVersus extends Components.KiSceneVersus, HTMLElement {\n}\nexport const KiSceneVersus: {\n    prototype: KiSceneVersus;\n    new (): KiSceneVersus;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-versus.js"
+    },
+    "./ki-scene-waterfall": {
+      "declaration": "./dist/components/ki-scene-waterfall.d.ts",
+      "symbols": {
+        "KiSceneWaterfall": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneWaterfall extends Components.KiSceneWaterfall, HTMLElement {\n}\nexport const KiSceneWaterfall: {\n    prototype: KiSceneWaterfall;\n    new (): KiSceneWaterfall;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-waterfall.js"
+    },
+    "./ki-scene-what-if": {
+      "declaration": "./dist/components/ki-scene-what-if.d.ts",
+      "symbols": {
+        "KiSceneWhatIf": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneWhatIf extends Components.KiSceneWhatIf, HTMLElement {\n}\nexport const KiSceneWhatIf: {\n    prototype: KiSceneWhatIf;\n    new (): KiSceneWhatIf;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-what-if.js"
     },
     "./loader": {
       "declaration": "./loader/index.d.ts",

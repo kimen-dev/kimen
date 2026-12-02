@@ -1,0 +1,20 @@
+{
+  "locale": "en",
+  "times": [2.199, 4.399, 6.399, 9],
+  "requiredParts": [
+    "tag",
+    "shell",
+    "face",
+    "facet",
+    "sr",
+    "srt",
+    "bt",
+    "btt",
+    "sl",
+    "slt",
+    "slv",
+    "st"
+  ],
+  "bodyFont": "Instrument Sans",
+  "bodyFontFile": "InstrumentSansVariable.woff2"
+}

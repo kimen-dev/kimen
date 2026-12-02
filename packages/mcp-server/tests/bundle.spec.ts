@@ -2,21 +2,16 @@
 // The binary is reproducible and budgeted (spec 038 D8, Constitutional
 // Surface): a fresh build is byte-identical to the shipped file and stays
 // within the whole-binary limits for raw, gzip and brotli bytes.
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { brotliCompressSync, gzipSync } from 'node:zlib';
 
 import { describe, expect, it } from 'vitest';
 
 import { BUNDLE, PACKAGE } from './harness.js';
 
-const budgetScript = fileURLToPath(
-  new URL('../../../scripts/lib/bundle-size-budget.mjs', import.meta.url),
-);
-const { mcpServer: BUDGET } = JSON.parse(
-  execFileSync(process.execPath, [budgetScript], { encoding: 'utf8' }),
-) as { mcpServer: Record<'raw' | 'gzip' | 'brotli', number> };
+const sizeScript = fileURLToPath(new URL('../scripts/size.mjs', import.meta.url));
+const pinned = readFileSync(new URL('../.node-version', import.meta.url), 'utf8').trim();
 
 describe('Kimen MCP server: the shipped binary (038 S16)', () => {
   it('S16: a fresh build is byte-identical to the shipped binary', () => {
@@ -32,10 +27,21 @@ describe('Kimen MCP server: the shipped binary (038 S16)', () => {
     expect(PACKAGE.files).toContain('dist/kimen-mcp.mjs');
   });
 
-  it('stays within its size budget', () => {
-    const binary = readFileSync(BUNDLE);
-    expect(binary.length).toBeLessThanOrEqual(BUDGET.raw);
-    expect(gzipSync(binary, { level: 9 }).length).toBeLessThanOrEqual(BUDGET.gzip);
-    expect(brotliCompressSync(binary).length).toBeLessThanOrEqual(BUDGET.brotli);
-  });
+  // Maximum-quality Brotli compression can take over 30 seconds under load.
+  it('reports the binary size with the pinned compressor or explains the version requirement', () => {
+    const result = spawnSync(process.execPath, [sizeScript, '--pinned'], {
+      encoding: 'utf8',
+      timeout: 110_000,
+    });
+    if (process.versions.node !== pinned) {
+      expect(result.stderr).toContain(`MCP size gate requires Node ${pinned}`);
+      expect(result.stdout).toBe('');
+      expect(result.status).toBe(1);
+      return;
+    }
+    expect(result.stderr).toBe('');
+    for (const metric of ['raw', 'gzip', 'brotli'])
+      expect(result.stdout).toContain(`kimen-mcp startup ${metric}`);
+    expect(result.status, result.stdout).toBe(0);
+  }, 120_000);
 });

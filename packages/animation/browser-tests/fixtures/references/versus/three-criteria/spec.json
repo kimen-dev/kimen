@@ -1,0 +1,31 @@
+{
+  "type": "versus",
+  "data": {
+    "left": "REST",
+    "right": "GraphQL",
+    "rows": [
+      {
+        "criterion": "Requests per view",
+        "left": "Several",
+        "right": "One"
+      },
+      {
+        "criterion": "Response shape",
+        "left": "Set by the server",
+        "right": "Asked by the client"
+      },
+      {
+        "criterion": "HTTP caching",
+        "left": "Direct",
+        "right": "Takes work"
+      }
+    ]
+  },
+  "say": [
+    "Two ways to ask a server for data.",
+    "To draw a view, REST often needs several requests; GraphQL, one.",
+    "In REST the server sets the response shape; in GraphQL, the client.",
+    "HTTP caching is direct in REST and takes more work in GraphQL.",
+    "Neither wins at everything: it depends on what you care about."
+  ]
+}

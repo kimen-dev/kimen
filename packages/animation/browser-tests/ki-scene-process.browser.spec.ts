@@ -6,6 +6,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
 import { defineCustomElement } from '../dist/components/ki-scene-process.js';
 import { caption, changed, input, marker, mount } from './fixture.js';
+import { playThrough, playbackTestTimeout, remainingPlaybackDeadline } from './playback.js';
 
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import base from '../../tokens/dist/css/tokens.css?raw';
@@ -174,39 +175,35 @@ it('S9 S11 samples an explicit transfer time and restores it after a backward se
   expect(page.getByRole('button', { name: 'Play', exact: true }).query()).not.toBeNull();
 });
 
-it('S5 holds every reduced-motion step end and its corresponding caption', async () => {
-  const scene = await mount();
-  scene.style.setProperty('--ki-scene-tempo', '0.25');
-  scene.style.setProperty('--ki-scene-hold', '0');
-  await commands.emulateReducedMotion('reduce');
-  try {
-    await changed(() => marker(scene) === 90);
-    const visited = [{ marker: marker(scene), caption: caption(scene) }];
-    scene.addEventListener('ki-step', () =>
-      visited.push({ marker: marker(scene), caption: caption(scene) }),
-    );
-    const done = new Promise<void>((resolve) => {
-      scene.addEventListener(
-        'ki-end',
-        () => {
-          resolve();
-        },
-        { once: true },
+it(
+  'S5 holds every reduced-motion step end and its corresponding caption',
+  async () => {
+    const scene = await mount();
+    scene.style.setProperty('--ki-scene-tempo', '0.25');
+    scene.style.setProperty('--ki-scene-hold', '0');
+    await commands.emulateReducedMotion('reduce');
+    try {
+      await changed(() => marker(scene) === 90);
+      const visited = [{ marker: marker(scene), caption: caption(scene) }];
+      scene.addEventListener('ki-step', () =>
+        visited.push({ marker: marker(scene), caption: caption(scene) }),
       );
-    });
-    await scene.play();
-    await changed(() => caption(scene) === input.say[1]);
-    expect(marker(scene)).toBe(244);
-    await frame();
-    expect(marker(scene)).toBe(244);
-    await done;
-    expect(visited).toEqual(
-      [90, 244, 398, 552, 552].map((x, index) => ({ marker: x, caption: input.say[index] })),
-    );
-  } finally {
-    await commands.emulateReducedMotion(null);
-  }
-});
+      await playThrough(scene, async () => {
+        await scene.play();
+        await changed(() => caption(scene) === input.say[1]);
+        expect(marker(scene)).toBe(244);
+        await frame();
+        expect(marker(scene)).toBe(244);
+      });
+      expect(visited).toEqual(
+        [90, 244, 398, 552, 552].map((x, index) => ({ marker: x, caption: input.say[index] })),
+      );
+    } finally {
+      await commands.emulateReducedMotion(null);
+    }
+  },
+  playbackTestTimeout,
+);
 
 function frame(): Promise<void> {
   return new Promise((resolve) =>
@@ -248,59 +245,66 @@ it('S6 S7 live theme and part overrides preserve a paused frame', async () => {
   expect(getComputedStyle(box(2) ?? scene).fill).toBe(unaffected);
 });
 
-it('S1 S8 S10 shows the selected caption and final marker as each step completes', async () => {
-  const scene = await mount();
-  scene.style.setProperty('--ki-scene-tempo', '0.25');
-  scene.style.setProperty('--ki-scene-hold', '0');
-  await scene.goToStep(2);
-  await changed(
-    () =>
-      marker(scene) === 398 &&
-      page.getByRole('button', { name: 'Play', exact: true }).query() !== null,
-  );
-  expect(caption(scene)).toBe('The build gets tested');
-  await scene.seek(0);
-  scene.style.setProperty('--ki-scene-hold', '1');
-  const received: {
-    index: number;
-    say: string;
-    caption: string | null | undefined;
-    marker: number;
-  }[] = [];
-  scene.addEventListener('ki-step', (event) => {
-    const detail = (event as CustomEvent<{ index: number; say: string }>).detail;
-    received.push({ ...detail, caption: caption(scene), marker: marker(scene) });
-  });
-  let ends = 0;
-  let endStamp = 0;
-  scene.addEventListener('ki-end', () => {
-    ends += 1;
-    endStamp = performance.now();
+it(
+  'S1 S8 S10 shows the selected caption and final marker as each step completes',
+  async () => {
+    const scene = await mount();
+    scene.style.setProperty('--ki-scene-tempo', '0.25');
+    scene.style.setProperty('--ki-scene-hold', '0');
+    await scene.goToStep(2);
+    await changed(
+      () =>
+        marker(scene) === 398 &&
+        page.getByRole('button', { name: 'Play', exact: true }).query() !== null,
+    );
+    expect(caption(scene)).toBe('The build gets tested');
+    await scene.seek(0);
+    scene.style.setProperty('--ki-scene-hold', '1');
+    const received: {
+      index: number;
+      say: string;
+      caption: string | null | undefined;
+      marker: number;
+    }[] = [];
+    scene.addEventListener('ki-step', (event) => {
+      const detail = (event as CustomEvent<{ index: number; say: string }>).detail;
+      received.push({ ...detail, caption: caption(scene), marker: marker(scene) });
+    });
+    let ends = 0;
+    let endStamp = 0;
+    scene.addEventListener('ki-end', () => {
+      ends += 1;
+      endStamp = performance.now();
+      expect(caption(scene)).toBe(input.say[4]);
+      expect(scene.shadowRoot?.querySelector('input')?.valueAsNumber).toBe(9.2);
+    });
+    scene.spec = JSON.stringify(input) + '\n';
+    await changed(() => received.length === 1);
+    expect(received[0]).toMatchObject({ index: 0, say: input.say[0], caption: input.say[0] });
+    await scene.play();
+    await changed(
+      () => scene.shadowRoot?.querySelector('input')?.valueAsNumber === 9.2,
+      remainingPlaybackDeadline(scene),
+    );
+    const finish = performance.now();
+    expect(ends).toBe(0);
+    await changed(() => ends > 0, remainingPlaybackDeadline(scene));
+    await frame();
+    expect(endStamp - finish).toBeGreaterThan(150);
+    expect(ends).toBe(1);
+    expect(received.slice(1)).toEqual(
+      input.say.slice(1).map((say, index) => ({
+        index: index + 1,
+        say,
+        caption: say,
+        marker: [90, 244, 398, 552][index],
+      })),
+    );
     expect(caption(scene)).toBe(input.say[4]);
-    expect(scene.shadowRoot?.querySelector('input')?.valueAsNumber).toBe(9.2);
-  });
-  scene.spec = JSON.stringify(input) + '\n';
-  await changed(() => received.length === 1);
-  expect(received[0]).toMatchObject({ index: 0, say: input.say[0], caption: input.say[0] });
-  await scene.play();
-  await changed(() => scene.shadowRoot?.querySelector('input')?.valueAsNumber === 9.2, 5000);
-  const finish = performance.now();
-  expect(ends).toBe(0);
-  await changed(() => ends > 0);
-  await frame();
-  expect(endStamp - finish).toBeGreaterThan(150);
-  expect(ends).toBe(1);
-  expect(received.slice(1)).toEqual(
-    input.say.slice(1).map((say, index) => ({
-      index: index + 1,
-      say,
-      caption: say,
-      marker: [90, 244, 398, 552][index],
-    })),
-  );
-  expect(caption(scene)).toBe(input.say[4]);
-  expect(marker(scene)).toBeCloseTo(552);
-});
+    expect(marker(scene)).toBeCloseTo(552);
+  },
+  playbackTestTimeout,
+);
 
 it('keeps the final frame when a synchronous end listener disables looping', async () => {
   const scene = await mount();
@@ -328,58 +332,55 @@ it('keeps the final frame when a synchronous end listener disables looping', asy
   expect(page.getByRole('button', { name: 'Play', exact: true }).query()).not.toBeNull();
 });
 
-it('S14 fits six long RTL nodes with the caption and stable target width', async () => {
-  stylesheet(base);
-  const parent = document.createElement('div');
-  parent.dir = 'rtl';
-  parent.lang = 'ar';
-  parent.style.inlineSize = '320px';
-  document.body.append(parent);
-  const scene = await mount(
-    {
-      ...input,
-      data: {
-        items: Array.from({ length: 6 }, () => ({
-          label: 'شرح مفصل لخطوات هذه العملية الطويلة',
-          note: 'ملاحظة أدناه',
-        })),
+it(
+  'S14 fits six long RTL nodes with the caption and stable target width',
+  async () => {
+    stylesheet(base);
+    const parent = document.createElement('div');
+    parent.dir = 'rtl';
+    parent.lang = 'ar';
+    parent.style.inlineSize = '320px';
+    document.body.append(parent);
+    const scene = await mount(
+      {
+        ...input,
+        data: {
+          items: Array.from({ length: 6 }, () => ({
+            label: 'شرح مفصل لخطوات هذه العملية الطويلة',
+            note: 'ملاحظة أدناه',
+          })),
+        },
+        say: ['واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'تم'],
       },
-      say: ['واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'تم'],
-    },
-    parent,
-  );
-  scene.style.setProperty('--ki-scene-tempo', '0.25');
-  scene.style.setProperty('--ki-scene-hold', '0');
-  const captions = [caption(scene)];
-  const visited: number[] = [];
-  scene.addEventListener('ki-step', () => {
-    captions.push(caption(scene));
-    visited.push(marker(scene));
-  });
-  const done = new Promise<void>((resolve) => {
-    const complete = () => {
-      resolve();
-    };
-    scene.addEventListener('ki-end', complete, { once: true });
-  });
-  await scene.play();
-  await done;
-  expect(captions).toEqual(['واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'تم']);
-  const boxes = Array.from(scene.shadowRoot?.querySelectorAll('[part^="b"] rect') ?? []);
-  expect(boxes).toHaveLength(6);
-  const bounds = scene.shadowRoot?.querySelector('svg')?.getBoundingClientRect();
-  if (!bounds) throw new Error('Missing stage bounds');
-  boxes.forEach((box, index) => {
-    const painted = box.getBoundingClientRect();
-    expect(painted.left).toBeGreaterThanOrEqual(bounds.left);
-    expect(painted.right).toBeLessThanOrEqual(bounds.right);
-    expect(painted.top).toBeGreaterThanOrEqual(bounds.top);
-    expect(painted.bottom).toBeLessThanOrEqual(bounds.bottom);
-    const geometry = (box as SVGRectElement).getBBox();
-    expect(visited[index]).toBeCloseTo(geometry.x + geometry.width / 2, 3);
-  });
-  expect(caption(scene)).toBe('تم');
-});
+      parent,
+    );
+    scene.style.setProperty('--ki-scene-tempo', '0.25');
+    scene.style.setProperty('--ki-scene-hold', '0');
+    const captions = [caption(scene)];
+    const visited: number[] = [];
+    scene.addEventListener('ki-step', () => {
+      captions.push(caption(scene));
+      visited.push(marker(scene));
+    });
+    await playThrough(scene, () => scene.play());
+    expect(captions).toEqual(['واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'تم']);
+    const boxes = Array.from(scene.shadowRoot?.querySelectorAll('[part^="b"] rect') ?? []);
+    expect(boxes).toHaveLength(6);
+    const bounds = scene.shadowRoot?.querySelector('svg')?.getBoundingClientRect();
+    if (!bounds) throw new Error('Missing stage bounds');
+    boxes.forEach((box, index) => {
+      const painted = box.getBoundingClientRect();
+      expect(painted.left).toBeGreaterThanOrEqual(bounds.left);
+      expect(painted.right).toBeLessThanOrEqual(bounds.right);
+      expect(painted.top).toBeGreaterThanOrEqual(bounds.top);
+      expect(painted.bottom).toBeLessThanOrEqual(bounds.bottom);
+      const geometry = (box as SVGRectElement).getBBox();
+      expect(visited[index]).toBeCloseTo(geometry.x + geometry.width / 2, 3);
+    });
+    expect(caption(scene)).toBe('تم');
+  },
+  playbackTestTimeout,
+);
 
 it('fits and repaints label and note after typography overrides and late font loading', async () => {
   stylesheet(base);

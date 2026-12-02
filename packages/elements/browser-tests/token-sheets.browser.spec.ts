@@ -94,15 +94,20 @@ function lightDomTags(root: Element): string[] {
   ].filter((tag) => tag.startsWith('ki-'));
 }
 
-function markerReference(element: Element, value: string, elements: Element[]): string {
+function svgReference(
+  element: Element,
+  value: string,
+  elements: Element[],
+  kind: 'marker' | 'clipPath',
+): string {
   const id = /^url\(["']?#([^"')]+)["']?\)$/u.exec(value)?.[1];
   if (!id) return value;
   const tree = element.getRootNode();
   if (!(tree instanceof ShadowRoot || tree instanceof Document)) return value;
-  const marker = tree.getElementById(id);
-  const index = marker?.localName === 'marker' ? elements.indexOf(marker) : -1;
-  // Match the actual marker in each mount's paint order. Scene IDs vary by instance.
-  return index < 0 ? value : `marker at ${String(index)}`;
+  const target = tree.getElementById(id);
+  const index = target?.localName === kind ? elements.indexOf(target) : -1;
+  // Match the resolved definition in paint order. Scene IDs vary by instance.
+  return index < 0 ? value : `${kind} at ${String(index)}`;
 }
 
 async function waitForShadowRender(root: ParentNode): Promise<void> {
@@ -153,8 +158,13 @@ async function paint(root: Element): Promise<string[]> {
         const name = style.item(property);
         if (name.startsWith('--')) continue;
         const value = style.getPropertyValue(name);
-        const painted = name.startsWith('marker-')
-          ? markerReference(element, value, elements)
+        const referenceKind = name.startsWith('marker-')
+          ? 'marker'
+          : name === 'clip-path'
+            ? 'clipPath'
+            : undefined;
+        const painted = referenceKind
+          ? svgReference(element, value, elements, referenceKind)
           : value;
         lines.push(`${label} ${name}: ${painted}`);
       }

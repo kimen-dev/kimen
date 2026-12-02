@@ -1,6 +1,7 @@
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { readAnimationScenes } from '../../packages/animation/scripts/scene-budgets.mjs';
 import { readComponentMetadataByTag } from '../../packages/elements/scripts/component-metadata.mjs';
 
 // The pre-discovery ceilings include the headroom already granted to shared
@@ -362,7 +363,20 @@ const ANIMATION_FULL_SHEET_DELTAS = {
   fullSheetPages: { button: 223 },
 };
 
-export function deriveBundleSizeBudgets(components) {
+// Spec 274 brings the Explainer validator and the scene roster into the stdio bundle.
+// The versioned train measures 4_419_539 / 957_405 / 722_957 B.
+const ANIMATION_EXPLAINER_DELTAS = {
+  mcpServer: { raw: 133_287, gzip: 8_581, brotli: 10_196 },
+};
+
+// Spec 275. The contained SVG renderer and discovery data extend the stdio build.
+// Versioned startup measures 4_409_537 raw, 1_038_581 gzip and 751_444 Brotli bytes.
+// The existing raw limit covers startup. Compressed limits leave room for compressor variance.
+const ANIMATION_STORYBOARD_SHARED_DELTAS = {
+  mcpServer: { raw: 0, gzip: 91_294, brotli: 32_155 },
+};
+
+export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
     mcpAppsData: { ...BASE_BUDGETS.mcpAppsData },
@@ -393,6 +407,8 @@ export function deriveBundleSizeBudgets(components) {
     RELEASE_080_T6B_SHARED_DELTAS,
     RELEASE_080_T7_SHARED_DELTAS,
     ANIMATION_FULL_SHEET_DELTAS,
+    ANIMATION_EXPLAINER_DELTAS,
+    ANIMATION_STORYBOARD_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
@@ -413,6 +429,18 @@ export function deriveBundleSizeBudgets(components) {
       }
     }
   }
+  for (const { tag, metadata } of scenes) {
+    const allowance = metadata.sizeBudget?.inventory?.mcpServer;
+    if (!metadata.catalog || allowance === undefined) continue;
+    for (const metric of Object.keys(limits.mcpServer)) {
+      const bytes = allowance[metric];
+      if (!Number.isSafeInteger(bytes) || bytes < 0)
+        throw new Error(`${tag} needs a nonnegative MCP server allowance for ${metric}`);
+      limits.mcpServer[metric] += bytes;
+      if (!Number.isSafeInteger(limits.mcpServer[metric]))
+        throw new Error(`Bundle size limit overflow for mcpServer.${metric} after ${tag}`);
+    }
+  }
   return limits;
 }
 
@@ -422,7 +450,10 @@ export function readBundleSizeBudgets() {
     new URL('../../packages/elements/src/components/', import.meta.url),
   );
   const components = readComponentMetadataByTag(componentsRoot);
-  return deriveBundleSizeBudgets(Array.from(components, ([tag, metadata]) => ({ tag, metadata })));
+  return deriveBundleSizeBudgets(
+    Array.from(components, ([tag, metadata]) => ({ tag, metadata })),
+    readAnimationScenes(),
+  );
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

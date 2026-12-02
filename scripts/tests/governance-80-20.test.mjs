@@ -97,6 +97,10 @@ test('dependency-only PRs keep one required result and run affected quality', as
   assert.match(dependencyGate, /dependency-browser-impact\.mjs/u);
   assert.match(dependencyGate, /gates-browser\.sh chromium/u);
   assert.match(workflow, /steps\.browser-impact\.outputs\.needed == 'true'/u);
+  assert.match(
+    workflow,
+    /Install Chromium\n[\s\S]*?name: Allow sandboxed Chromium for MCP export\n\s+if: runner\.os == 'Linux' && steps\.browser-impact\.outputs\.needed == 'true'\n\s+run: bash scripts\/gates\/allow-chromium-userns\.sh[\s\S]*?name: Affected dependency quality/u,
+  );
   assert.equal(nx.pluginsConfig?.['@nx/js']?.projectsAffectedByDependencyUpdates, 'auto');
 });
 
@@ -197,6 +201,10 @@ test('browser shards prepare a browser only for planned suites', async () => {
   assert.match(
     browser,
     /bash scripts\/gates\/gates-browser\.sh chromium --plan >"\$RUNNER_TEMP\/plan\.out"/u,
+  );
+  assert.match(
+    browser,
+    /Install Chromium\n[\s\S]*?name: Allow sandboxed Chromium for MCP export\n\s+if: runner\.os == 'Linux' && contains\(steps\.plan\.outputs\.suites, 'mcp-server'\)\n\s+run: bash scripts\/gates\/allow-chromium-userns\.sh[\s\S]*?name: Browser quality/u,
   );
   for (const step of [
     'Resolve the pinned Playwright version',

@@ -167,3 +167,15 @@ test('S12 rejects a duplicate component name before mutating existing output', a
   assert.equal(tree.read(`${componentRoot}/${tag}.tsx`, 'utf8'), sourceBeforeDuplicate);
   assert.equal(tree.read('packages/elements/src/index.ts', 'utf8'), rootBeforeDuplicate);
 });
+
+test('scaffolds the explainer in Animation without creating a scene definition or tokens', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  const spec = '274-animation-explainer';
+  tree.write(`specs/${spec}/feature.feature`, 'Feature: Explainer');
+  await componentGenerator(tree, { name: 'ki-explainer', project: 'animation', spec });
+  const dir = 'packages/animation/src/components/ki-explainer';
+  assert.match(tree.read(`${dir}/ki-explainer.tsx`, 'utf8'), /class KiExplainer/u);
+  assert.equal(JSON.parse(tree.read(`${dir}/component.json`, 'utf8')).spec, spec);
+  assert.equal(tree.exists('packages/animation/src/scenes/explainer.ts'), false);
+  assert.equal(tree.children('packages/tokens').length, 0);
+});

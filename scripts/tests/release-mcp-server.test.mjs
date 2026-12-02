@@ -8,6 +8,8 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
+import { packageContentRules } from '../lib/package-contents.mjs';
+
 const run = promisify(execFile);
 const packageDirectory = fileURLToPath(new URL('../../packages/mcp-server/', import.meta.url));
 
@@ -22,7 +24,15 @@ test('S7 installs the locally packed MCP server and completes its stdio handshak
     cwd: staging,
     env: { HOME: root, PATH: process.env.PATH, npm_config_cache: join(root, 'cache') },
   });
-  const [{ filename }] = JSON.parse(stdout);
+  const [{ filename, size, unpackedSize }] = JSON.parse(stdout);
+  const { budget } = packageContentRules['@kimen/mcp-server'];
+  assert.ok(size <= budget.packed, `Packed MCP tarball: ${size} B > ${budget.packed} B`);
+  assert.ok(
+    unpackedSize <= budget.unpacked,
+    `Unpacked MCP tarball: ${unpackedSize} B > ${budget.unpacked} B`,
+  );
+  const published = JSON.parse(await readFile(join(staging, 'package.json'), 'utf8'));
+  assert.equal(published.nx, undefined);
   const tarball = await readFile(join(staging, filename));
   assert.deepEqual(await verifyMcpTarball(tarball, manifest.version), {
     name: '@kimen/mcp-server',

@@ -1,0 +1,13 @@
+{
+  "type": "unit-chart",
+  "data": {
+    "marked": "10 of 40",
+    "rest": "30"
+  },
+  "say": [
+    "Picture 40 people.",
+    "One in four picks option A.",
+    "Grouped, they count at a glance: 10.",
+    "Repeating equal units, instead of growing one, lets you count them."
+  ]
+}

@@ -6,6 +6,8 @@
 const path = require('node:path');
 const { generateFiles, logger, names } = require('@nx/devkit');
 
+const { sceneFacadeVariables } = require('./scene-facade.js');
+
 const TAG_RE = /^ki-[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 
 module.exports = async function componentGenerator(tree, options) {
@@ -14,8 +16,9 @@ module.exports = async function componentGenerator(tree, options) {
     throw new Error(`Component tag must match ki-<lowercase> (got "${name}")`);
   }
   if (options.project === 'animation') {
-    if (!/^ki-scene-[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u.test(name)) {
-      throw new Error('Animation tag must match ki-scene-<id>');
+    const explainer = name === 'ki-explainer';
+    if (!explainer && !/^ki-scene-[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u.test(name)) {
+      throw new Error('Animation tag must be ki-explainer or match ki-scene-<id>');
     }
     const spec = options.spec;
     if (!/^[0-9]+-[a-z0-9-]+$/u.test(spec ?? '') || !tree.exists(`specs/${spec}/feature.feature`)) {
@@ -23,11 +26,12 @@ module.exports = async function componentGenerator(tree, options) {
     }
     const root = 'packages/animation';
     const dir = `${root}/src/components/${name}`;
-    const id = name.slice('ki-scene-'.length);
-    if (tree.children(dir).length || tree.exists(`${root}/src/scenes/${id}.ts`)) {
-      throw new Error(`${name} already exists: scenes are never overwritten`);
+    const id = explainer ? 'explainer' : name.slice('ki-scene-'.length);
+    if (tree.children(dir).length || (!explainer && tree.exists(`${root}/src/scenes/${id}.ts`))) {
+      throw new Error(`${name} already exists: components are never overwritten`);
     }
     const substitutions = {
+      ...sceneFacadeVariables(id),
       name,
       id,
       spec,
@@ -40,6 +44,11 @@ module.exports = async function componentGenerator(tree, options) {
       tmpl: '',
     };
     generateFiles(tree, path.join(__dirname, 'files-animation-component'), dir, substitutions);
+    if (explainer) {
+      generateFiles(tree, path.join(__dirname, 'files-animation-explainer'), dir, substitutions);
+      return () =>
+        logger.info(`Explainer scaffolded from ${spec}. Complete the player and run pnpm regen.`);
+    }
     generateFiles(
       tree,
       path.join(__dirname, 'files-animation/scenes'),

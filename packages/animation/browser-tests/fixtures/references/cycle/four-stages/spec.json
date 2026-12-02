@@ -1,0 +1,16 @@
+{
+  "type": "cycle",
+  "data": {
+    "stages": ["Data", "Train", "Evaluate", "Adjust"],
+    "metric": "Accuracy",
+    "value": 87,
+    "lap": "Lap {n}",
+    "note": "Sample data"
+  },
+  "say": [
+    "Four stages in a ring.",
+    "The model goes round once...",
+    "...and again; each lap improves the result.",
+    "The cycle repeats until the result is good enough."
+  ]
+}

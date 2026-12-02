@@ -1,0 +1,49 @@
+{
+  "spec": "268-scenes-compose-time",
+  "catalog": true,
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  },
+  "sizeBudget": {
+    "marginal": {
+      "brotli": 2332
+    },
+    "worstCase": {
+      "brotli": 29025
+    },
+    "inventory": {
+      "loader": {
+        "raw": 80,
+        "gzip": 15,
+        "brotli": 15
+      },
+      "catalogOptIn": {
+        "raw": 5100,
+        "gzip": 600,
+        "brotli": 500
+      },
+      "adapterOptIn": {
+        "raw": 5100,
+        "gzip": 600,
+        "brotli": 500
+      },
+      "tarballs": {
+        "@kimen/animation": {
+          "packed": 10000,
+          "unpacked": 75000
+        },
+        "@kimen/catalog": {
+          "packed": 6000,
+          "unpacked": 32000
+        },
+        "@kimen/adapter-a2ui": {
+          "packed": 450,
+          "unpacked": 6000
+        }
+      }
+    }
+  }
+}

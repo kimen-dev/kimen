@@ -9,7 +9,7 @@ import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { componentFamilies } from '../../site/docs/component-families.mjs';
-import { componentSidebarItems } from '../../site/docs/component-docs.mjs';
+import { componentSidebarGroups, componentSidebarItems } from '../../site/docs/component-docs.mjs';
 
 const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
 const siteRoot = join(repositoryRoot, 'site');
@@ -156,6 +156,13 @@ test('the public pages retain the approved desktop design structure and density'
     10,
     'the no-JavaScript playground inspector keeps its ten sample rows (playground.js lists the full semantic set)',
   );
+});
+
+test('groups the explainer and the scene pages under Animation', () => {
+  const sidebar = componentSidebarGroups();
+  const animation = sidebar.find(({ label }) => label === 'Animation');
+  assert.ok(animation?.items.includes('components/explainer'));
+  assert.ok(animation.items.includes('components/scene-process'));
 });
 
 // The live review of kimen.dev (#520), items 17, 18 and 21.
@@ -433,4 +440,69 @@ test('no file under site/ references a stale /kimen/ route prefix', async () => 
     [],
     `every route under site/ is served from the domain root now; found stale /kimen/ prefixes at:\n${violations.join('\n')}`,
   );
+});
+
+test('exposes every opted-in scene in the Animation docs and agent skill', async () => {
+  const inventory = JSON.parse(
+    await readFile(
+      join(repositoryRoot, 'packages/animation/generated/scene-descriptors.json'),
+      'utf8',
+    ),
+  ).filter(({ optIn }) => optIn);
+  assert.equal(inventory.length, 52);
+
+  const handbook = 'plugins/kimen/skills/kimen-animation';
+  const skill = await readFile(join(repositoryRoot, handbook, 'SKILL.md'), 'utf8');
+  assert.match(skill, /^name: kimen-animation$/mu);
+  const reference = await readFile(
+    join(repositoryRoot, handbook, 'references/scene-choice.md'),
+    'utf8',
+  );
+  const families = 'docs/src/content/docs/animation';
+  const [sidebar, overview] = await Promise.all([
+    readSiteFile('docs/astro.config.mjs'),
+    readSiteFile(`${families}/index.md`),
+  ]);
+  assert.match(sidebar, /label: 'Animation'/u);
+  const routes = new Set(componentSidebarItems());
+  const paths = new Map();
+  for (const { descriptor } of inventory) {
+    const family =
+      { ideas: 'ideas-and-language', things: 'things-and-quantities' }[descriptor.family] ??
+      descriptor.family;
+    paths.set(descriptor.id, family);
+    assert.ok(
+      reference.includes(`| \`${descriptor.id}\` | ${descriptor.question} | ${descriptor.avoid} |`),
+    );
+    assert.ok(routes.has(`components/scene-${descriptor.id}`));
+  }
+  assert.equal((reference.match(/^\| `[^\n]+` \|/gmu) ?? []).length, 52);
+  const distinctFamilies = new Set(paths.values());
+  assert.equal(distinctFamilies.size, 8);
+  for (const family of distinctFamilies) {
+    assert.ok(sidebar.includes(`'animation/${family}'`));
+    assert.ok(overview.includes(`/docs/animation/${family}/`));
+    const page = await readSiteFile(`${families}/${family}.md`);
+    for (const [id, group] of paths) {
+      if (group === family) assert.ok(page.includes(`/docs/components/scene-${id}/`));
+    }
+  }
+
+  for (const path of [
+    '.claude-plugin/marketplace.json',
+    'plugins/kimen/.claude-plugin/plugin.json',
+    'plugins/kimen/.antigravity-plugin/plugin.json',
+    'plugins/kimen/gemini-extension.json',
+  ]) {
+    assert.match(await readFile(join(repositoryRoot, path), 'utf8'), /kimen-animation/u, path);
+  }
+  const install = await readSiteFile('docs/src/content/docs/guides/connect-agents.mdx');
+  assert.match(install, /--skill kimen-animation/u);
+});
+
+test('the docs build depends on the compiled Animation registrations', async () => {
+  const config = await readSiteFile('docs/astro.config.mjs');
+  assert.match(config, /componentRegistrationPlugin\(\{[^}]*includeAnimation: true/u);
+  const { nx } = JSON.parse(await readSiteFile('docs/package.json'));
+  assert.ok(nx.implicitDependencies?.includes('@kimen/animation'));
 });

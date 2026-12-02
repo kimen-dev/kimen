@@ -1,0 +1,17 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/animation": null
+  },
+  "deltas": {
+    "/packages/@kimen~1animation/modules/./symbols/BoxOptions": "d5ebbcb961ac750570845420f0cd1bc1296dcc021b706bed55366a89269259f7",
+    "/packages/@kimen~1animation/modules/./symbols/LineOptions": "fd138d4a5e6a55a2cc09ae640710e8272c0177a7b0de3773198899da9da756e7",
+    "/packages/@kimen~1animation/modules/./symbols/Stage": "d14bc96c690e74ee4b8f2986eb3e7ff687e94028e0e296beda8bc12bcbd81b1b"
+  },
+  "packages": [
+    "@kimen/animation"
+  ],
+  "reason": "Add part-aware number fitting, axis growth and ordered scene quantities",
+  "release": "minor",
+  "schemaVersion": 2
+}

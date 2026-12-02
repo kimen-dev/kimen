@@ -1,0 +1,50 @@
+---
+title: ki-explainer
+description: Play a sequence of narrated scenes or show its storyboard.
+---
+
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Use an explainer when a topic needs several scenes on one timeline. Each scene
+supplies its own data and one caption per step.
+
+<Demo layout="block" code={`<ki-explainer autoplay="false">
+  <script type="application/json">
+    {
+      "title": "From code to release",
+      "frame": { "aspect": "16:9", "fps": 30 },
+      "scenes": [
+        {
+          "type": "process",
+          "data": { "items": [{ "label": "Code" }, { "label": "Build" }] },
+          "say": ["Write the change.", "Compile the output.", "The build is ready."]
+        },
+        {
+          "type": "process",
+          "transition": "fade",
+          "data": { "items": [{ "label": "Review" }, { "label": "Release" }] },
+          "say": ["Review the change.", "Publish the build.", "The release is live."]
+        }
+      ]
+    }
+  </script>
+</ki-explainer>`} />
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-explainer';
+
+defineCustomElement();
+```
+
+The player loads the definitions for the scene types named in the piece.
+A scene enters with a cut unless it requests a fade. Override
+`--ki-scene-hold` for the hold after each scene, and `--ki-scene-transition`
+for the length of a fade. The host can set `locale` and translate the position
+announcement with `scene-label="Scene {scene} of {total}"`.
+
+Set `motion="storyboard"` to show stills with visible captions. It works on
+standalone scenes too. Set `step-label="Step {step}"` to localize frame names.
+
+For an agent-authored piece, call `validate_explainer` before rendering. The
+Animation catalog exposes the piece schema and the same validator.

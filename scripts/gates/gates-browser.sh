@@ -78,6 +78,7 @@ if [ "$ENGINE" = 'chromium' ] && [ "$SHARD_INDEX" = "$SHARD_COUNT" ]; then
     affected @kimen/catalog && SUITES+=(catalog)
   fi
   affected @kimen/adapter-mcp-apps && SUITES+=(adapter-mcp-apps)
+  affected @kimen/mcp-server && SUITES+=(mcp-server)
 fi
 selected() {
   [[ " ${SUITES[*]} " == *" $1 "* ]]
@@ -220,5 +221,12 @@ fi
 # is verified on this engine only (packages/adapter-mcp-apps/COMPAT.md).
 if selected adapter-mcp-apps; then
   run_browser_gate "test-browser-adapter-mcp-apps:$ENGINE" pnpm exec nx run @kimen/adapter-mcp-apps:test-browser --skipNxCache
+fi
+if selected mcp-server; then
+  # The dedicated Chromium config is outside Core's Node test collection.
+  # Require the prepared executable here so a skipped browser cannot go green.
+  run_browser_gate "test-browser-mcp-server:$ENGINE" env \
+    KIMEN_REQUIRE_ANIMATION_BROWSER=1 KIMEN_SKIP_ANIMATION_BROWSER=0 KIMEN_CHROMIUM_PATH="$BROWSER_EXECUTABLE" \
+    pnpm exec nx run @kimen/mcp-server:test-browser --skipNxCache --parallel=1
 fi
 echo "BROWSER GATE GREEN — engine=$ENGINE shard=${SHARD:-all} executable=$BROWSER_EXECUTABLE"

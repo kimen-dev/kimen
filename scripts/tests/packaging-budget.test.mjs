@@ -62,7 +62,22 @@ test('S1: packaging invokes publint once per publishable package and checks ever
     ({ args }) => args[1] === 'attw' && args[3] === 'packages/animation',
   );
   assert.equal(animationAttw.length, 1);
-  assert.deepEqual(animationAttw[0].args.slice(-3), ['.', './loader', './ki-scene-process']);
+  const sceneSubpaths = (
+    await readdir(`${workspaceRoot}/packages/animation/src/components`, { withFileTypes: true })
+  )
+    .filter(
+      (entry) =>
+        entry.isDirectory() &&
+        (entry.name === 'ki-explainer' || entry.name.startsWith('ki-scene-')),
+    )
+    .map(({ name }) => `./${name}`)
+    .sort();
+  const animationArgs = animationAttw[0].args;
+  assert.deepEqual(animationArgs.slice(animationArgs.indexOf('--entrypoints') + 1), [
+    '.',
+    './loader',
+    ...sceneSubpaths,
+  ]);
   assert.ok(
     calls.some(
       ({ command, args }) =>
@@ -139,7 +154,7 @@ test('S4: a component with no size allowance leaves every shipped limit unchange
     mcpApps: { raw: 553_584, gzip: 111_503, brotli: 83_478 },
     mcpAppsData: { raw: 201_948, gzip: 58_496, brotli: 50_487 },
     mcpAppsForm: { raw: 335_623, gzip: 78_276, brotli: 64_699 },
-    mcpServer: { raw: 1_918_530, gzip: 397_892, brotli: 361_491 },
+    mcpServer: { raw: 2_051_817, gzip: 497_767, brotli: 403_842 },
     genuiHost: { raw: 193_752, gzip: 48_723, brotli: 42_028 },
     tokenStylesheets: { onmars: 12_264, material3: 5_354, base: 228 },
     tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },
@@ -175,12 +190,34 @@ test('S4: each metric receives only its explicitly declared marginal byte allowa
     mcpApps: { raw: 555_784, gzip: 111_683, brotli: 83_643 },
     mcpAppsData: { raw: 202_298, gzip: 58_496, brotli: 50_487 },
     mcpAppsForm: { raw: 336_323, gzip: 78_276, brotli: 64_699 },
-    mcpServer: { raw: 1_919_830, gzip: 398_082, brotli: 361_666 },
+    mcpServer: { raw: 2_053_117, gzip: 497_957, brotli: 404_017 },
     genuiHost: { raw: 193_833, gzip: 48_723, brotli: 42_028 },
     tokenStylesheets: { onmars: 12_434, material3: 5_404, base: 286 },
     tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },
     pages: { button: 19_361, tenComponents: 48_151 },
     fullSheetPages: { button: 31_188, tenComponents: 56_375 },
+  });
+});
+
+test('MCP budgets include the reviewed marginal bytes of opted-in Animation scenes', () => {
+  const allowance = { raw: 1600, gzip: 240, brotli: 200 };
+  const optedIn = {
+    tag: 'ki-scene-aggregate',
+    metadata: { catalog: true, sizeBudget: { inventory: { mcpServer: allowance } } },
+  };
+  const privateScene = {
+    ...optedIn,
+    tag: 'ki-scene-custom',
+    metadata: { ...optedIn.metadata, catalog: false },
+  };
+  const base = deriveBundleSizeBudgets([]);
+  assert.deepEqual(deriveBundleSizeBudgets([], [optedIn, privateScene]), {
+    ...base,
+    mcpServer: {
+      raw: base.mcpServer.raw + allowance.raw,
+      gzip: base.mcpServer.gzip + allowance.gzip,
+      brotli: base.mcpServer.brotli + allowance.brotli,
+    },
   });
 });
 
@@ -322,11 +359,11 @@ test('each release package has its pinned tarball and unpacked size budget', () 
       // Release-train measurements with packed and unpacked headroom.
       '@kimen/elements': { packed: 2_958_682, unpacked: 12_901_850 },
       '@kimen/tokens': { packed: 339_504, unpacked: 2_624_000 },
-      '@kimen/animation': { packed: 185_000, unpacked: 700_000 },
-      '@kimen/mcp-server': { packed: 951_472, unpacked: 4_344_161 },
-      '@kimen/catalog': { packed: 548_000, unpacked: 2_500_000 },
+      '@kimen/animation': { packed: 187_000, unpacked: 963_443 },
+      '@kimen/mcp-server': { packed: 1_367_000, unpacked: 5_541_000 },
+      '@kimen/catalog': { packed: 548_000, unpacked: 2_843_554 },
       '@kimen/emitter': { packed: 58_220, unpacked: 198_773 },
-      '@kimen/adapter-a2ui': { packed: 186_000, unpacked: 1_305_000 },
+      '@kimen/adapter-a2ui': { packed: 186_000, unpacked: 1_355_676 },
       '@kimen/adapter-mcp-apps': { packed: 697_500, unpacked: 2_884_010 },
       '@kimen/react': { packed: 65_571, unpacked: 494_916 },
       '@kimen/vue': { packed: 55_595, unpacked: 356_754 },

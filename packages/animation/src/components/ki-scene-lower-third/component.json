@@ -1,0 +1,49 @@
+{
+  "spec": "273-scenes-video-systems",
+  "catalog": true,
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  },
+  "sizeBudget": {
+    "marginal": {
+      "brotli": 1782
+    },
+    "worstCase": {
+      "brotli": 28525
+    },
+    "inventory": {
+      "loader": {
+        "raw": 78,
+        "gzip": 14,
+        "brotli": 12
+      },
+      "catalogOptIn": {
+        "raw": 3569,
+        "gzip": 319,
+        "brotli": 289
+      },
+      "adapterOptIn": {
+        "raw": 3571,
+        "gzip": 334,
+        "brotli": 276
+      },
+      "tarballs": {
+        "@kimen/animation": {
+          "packed": 9299,
+          "unpacked": 52375
+        },
+        "@kimen/catalog": {
+          "packed": 4257,
+          "unpacked": 17654
+        },
+        "@kimen/adapter-a2ui": {
+          "packed": 1206,
+          "unpacked": 4584
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,57 @@
+---
+title: ki-scene-versus
+description: Compare two options against the same criteria.
+---
+
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Compare two options against the same criteria. Use Ranking for more than two options or Before and after for two states of one subject.
+
+Supply the option names and 2–6 criterion rows, each with a response for both options. Use 4, 5, 6, 6 or 6 captions for 2, 3, 4, 5 or 6 rows, respectively. A shared cue can introduce two rows.
+
+<Demo layout="block" code={`<ki-scene-versus autoplay="false" motion="reduced">
+  <script type="application/json">
+    {
+      "type": "versus",
+      "data": {
+        "left": "REST",
+        "right": "GraphQL",
+        "rows": [
+          {
+            "criterion": "Requests per view",
+            "left": "Several",
+            "right": "One"
+          },
+          {
+            "criterion": "Response shape",
+            "left": "Set by the server",
+            "right": "Asked by the client"
+          },
+          {
+            "criterion": "HTTP caching",
+            "left": "Direct",
+            "right": "Takes work"
+          }
+        ]
+      },
+      "say": [
+        "Two ways to ask a server for data.",
+        "To draw a view, REST often needs several requests; GraphQL, one.",
+        "In REST the server sets the response shape; in GraphQL, the client.",
+        "HTTP caching is direct in REST and takes more work in GraphQL.",
+        "Neither wins at everything: it depends on what you care about."
+      ]
+    }
+  </script>
+</ki-scene-versus>`} />
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-scene-versus';
+
+defineCustomElement();
+```
+
+Pass a serialized scene through `spec` or supply a direct JSON script as in
+the demo. Set `motion="reduced"` for held steps. To restyle an individual
+part, set `--ki-scene-node-muted` on `ki-scene-versus::part(hr)`.

@@ -1,0 +1,61 @@
+---
+title: ki-scene-quadrant
+description: Place items into four groups defined by two axes.
+---
+
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Place items into four groups defined by two axes. Use Ranking for a single criterion or Relationship for exact numeric positions.
+
+Supply four quadrant names in reading order, 2–6 item labels and four captions. Provide one `placements` index per item to choose the quadrant. The indexes 0, 1, 2 and 3 mean top left, top right, bottom left and bottom right.
+
+<Demo layout="block" code={`<ki-scene-quadrant autoplay="false" motion="reduced">
+  <script type="application/json">
+    {
+      "type": "quadrant",
+      "data": {
+        "x": "Effort",
+        "y": "Impact",
+        "quadrants": [
+          "Quick wins",
+          "Big bets",
+          "Fill-ins",
+          "Avoid"
+        ],
+        "items": [
+          "Cache",
+          "Shortcuts",
+          "Redesign",
+          "Migration",
+          "Icons",
+          "Rewrite it all"
+        ],
+        "placements": [
+          0,
+          0,
+          1,
+          1,
+          2,
+          3
+        ]
+      },
+      "say": [
+        "Two axes: effort and impact.",
+        "Four quadrants, four decisions.",
+        "Each task lands in its place.",
+        "Start top left: high impact, low effort."
+      ]
+    }
+  </script>
+</ki-scene-quadrant>`} />
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-scene-quadrant';
+
+defineCustomElement();
+```
+
+Pass a serialized scene through `spec` or supply a direct JSON script as in
+the demo. Set `motion="reduced"` for held steps. To restyle an individual
+part, set `--ki-scene-accent-text` on `ki-scene-quadrant::part(q0)`.

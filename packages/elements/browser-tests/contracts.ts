@@ -163,7 +163,7 @@ function isInactive(element: Element): boolean {
   return false;
 }
 
-function isPainted(element: HTMLElement): boolean {
+function isPainted(element: Element): boolean {
   return element.checkVisibility({
     contentVisibilityAuto: true,
     opacityProperty: true,
@@ -223,8 +223,290 @@ function measure(
   };
 }
 
+/** Scene text is painted inside the shadow stage, including the Explainer's stages. */
+export function isSceneSvgText(element: Element): boolean {
+  if (!(element instanceof SVGTextContentElement) || !element.closest('svg[part="stage"]'))
+    return false;
+  return isSceneShadow(element.getRootNode());
+}
+
+function isSceneShadow(root: Node): root is ShadowRoot {
+  return (
+    root instanceof ShadowRoot &&
+    (root.host.localName.startsWith('ki-scene-') || root.host.localName === 'ki-explainer')
+  );
+}
+
+/** Verify a flat caption even when axe sees different stacks for its wrapped lines. */
+export function sceneCaptionMeasurement(caption: HTMLElement): TextMeasurement | undefined {
+  const root = caption.getRootNode();
+  const view = caption.ownerDocument.defaultView;
+  if (
+    !isSceneShadow(root) ||
+    !view ||
+    !caption.matches('.scene-layers + [part="caption"][aria-live="polite"]') ||
+    caption.childNodes.length !== 1 ||
+    !(caption.firstChild instanceof Text)
+  )
+    return undefined;
+  const range = caption.ownerDocument.createRange();
+  range.selectNodeContents(caption);
+  const lines = [...range.getClientRects()];
+  const bounds = caption.getBoundingClientRect();
+  if (
+    !lines.length ||
+    lines.some((line) => {
+      if (
+        line.left < bounds.left ||
+        line.right > bounds.right ||
+        line.top < bounds.top ||
+        line.bottom > bounds.bottom
+      )
+        return true;
+      const top = Math.max(0, line.top);
+      const bottom = Math.min(view.innerHeight, line.bottom);
+      const left = Math.max(0, line.left);
+      const right = Math.min(view.innerWidth, line.right);
+      // Scrolling can bring other lines into view. Check overlap where the
+      // caption currently intersects the viewport.
+      if (top >= bottom || left >= right) return false;
+      const y = (top + bottom) / 2;
+      return [0.25, 0.5, 0.75].some((fraction) => {
+        const x = left + fraction * (right - left);
+        return (
+          caption.ownerDocument.elementFromPoint(x, y) !== root.host ||
+          root.elementFromPoint(x, y) !== caption
+        );
+      });
+    })
+  )
+    return undefined;
+  return textMeasurements(caption)[0];
+}
+
+interface SvgPaint {
+  element: SVGElement;
+  order: number;
+  opacity: number;
+  children: SvgPaint[];
+  matrix?: DOMMatrix;
+  fill?: Rgba;
+  stroke?: Rgba;
+  clip?: (point: DOMPoint) => boolean;
+}
+
+const CLEAR: Rgba = { a: 0, r: 0, g: 0, b: 0 };
+
+function composite(ink: Rgba, ground: Rgba, opacity = 1): Rgba {
+  const cover = ink.a * opacity;
+  const remainder = ground.a * (1 - cover);
+  const a = cover + remainder;
+  if (a === 0) return CLEAR;
+  const blend = (front: number, back: number) => (front * cover + back * remainder) / a;
+  return { a, r: blend(ink.r, ground.r), g: blend(ink.g, ground.g), b: blend(ink.b, ground.b) };
+}
+
+function rectangularClip(element: Element, value = getComputedStyle(element).clipPath) {
+  const id = /url\(["']?(?:[^#]*#)([^"')]+)["']?\)/u.exec(value)?.[1];
+  const root = element.getRootNode();
+  if (!id || !(root instanceof Document || root instanceof ShadowRoot)) return undefined;
+  const path = root.getElementById(id);
+  const rect = path?.firstElementChild;
+  return path?.localName === 'clipPath' &&
+    path.children.length === 1 &&
+    rect instanceof SVGRectElement
+    ? rect
+    : undefined;
+}
+
+/** A zero-sized reveal covers no pixels, even if axe reports its text. */
+export function hasEmptySceneTextClip(element: SVGTextContentElement): boolean {
+  const stage = element.ownerSVGElement;
+  for (let node: Element | null = element; node && node !== stage; node = node.parentElement) {
+    const rect = rectangularClip(node);
+    if (rect && (rect.width.baseVal.value === 0 || rect.height.baseVal.value === 0)) return true;
+  }
+  return false;
+}
+
+function svgPaintFrame(stage: SVGSVGElement, canvas?: Rgba) {
+  const rows = new Map<SVGTextElement, number>();
+  let order = 0;
+  const walk = (element: SVGElement): SvgPaint | undefined => {
+    if (
+      element.matches('defs, marker, clipPath, mask, pattern, symbol, title, desc, foreignObject')
+    )
+      return undefined;
+    const style = getComputedStyle(element);
+    const opacity = Number(style.opacity);
+    if (style.display === 'none' || style.visibility !== 'visible' || opacity === 0)
+      return undefined;
+
+    const paint: SvgPaint = { element, order: order++, opacity, children: [] };
+    const clip = rectangularClip(element, style.clipPath);
+    const matrix =
+      clip && element instanceof SVGGraphicsElement && element.getScreenCTM()?.inverse();
+    if (clip && matrix) {
+      const left = clip.x.baseVal.value;
+      const top = clip.y.baseVal.value;
+      const right = left + clip.width.baseVal.value;
+      const bottom = top + clip.height.baseVal.value;
+      paint.clip = (point) => {
+        const { x, y } = point.matrixTransform(matrix);
+        return right > left && bottom > top && x >= left && x <= right && y >= top && y <= bottom;
+      };
+    }
+    if (element instanceof SVGTextElement) {
+      // The target contributes only its selected run. Its halo is composited below the glyph.
+      rows.set(element, paint.order);
+      return paint;
+    }
+    if (element instanceof SVGGeometryElement) {
+      const matrix = element.getScreenCTM()?.inverse();
+      if (!matrix) return undefined;
+      paint.matrix = matrix;
+      const fill = parseColor(style.fill);
+      const stroke = parseColor(style.stroke);
+      paint.fill = { ...fill, a: fill.a * Number(style.fillOpacity) };
+      paint.stroke = { ...stroke, a: stroke.a * Number(style.strokeOpacity) };
+    }
+    for (const child of element.children) {
+      if (!(child instanceof SVGElement)) continue;
+      const layer = walk(child);
+      if (layer) paint.children.push(layer);
+    }
+    return paint;
+  };
+  return {
+    tree: walk(stage),
+    rows,
+    paints: backdrops(stage, canvas),
+    bounds: stage.getBoundingClientRect(),
+  };
+}
+
+function sampleSvgText(
+  layer: SvgPaint,
+  order: number,
+  point: DOMPoint,
+  halo: Rgba,
+  ink: Rgba,
+): readonly [Rgba, Rgba, boolean] {
+  if (layer.order > order || (layer.element instanceof SVGTextElement && layer.order !== order))
+    return [CLEAR, CLEAR, false];
+  if (layer.clip && !layer.clip(point)) return [CLEAR, CLEAR, false];
+  if (layer.order === order) return [halo, composite(ink, halo), true];
+  let ground = CLEAR;
+  if (layer.element instanceof SVGGeometryElement && layer.matrix) {
+    const local = point.matrixTransform(layer.matrix);
+    if (layer.fill?.a && layer.element.isPointInFill(local)) {
+      ground = layer.fill;
+    }
+    if (layer.stroke?.a && layer.element.isPointInStroke(local)) {
+      ground = composite(layer.stroke, ground);
+    }
+  }
+  let foreground = ground;
+  let paintedText = false;
+  for (const child of layer.children) {
+    if (child.order > order) break;
+    const [below, painted, hasText] = sampleSvgText(child, order, point, halo, ink);
+    paintedText ||= hasText;
+    ground = composite(below, ground, child.opacity);
+    foreground = composite(painted, foreground, child.opacity);
+  }
+  return [ground, foreground, paintedText];
+}
+
+/** Measure solid glyph ink at visible character extents in the held SVG frame. */
+function sceneSvgRatio(
+  element: SVGTextContentElement,
+  { tree, rows, paints, bounds }: ReturnType<typeof svgPaintFrame>,
+): number | undefined {
+  const row = element.closest('text');
+  const matrix = element.getScreenCTM();
+  const order = row ? rows.get(row) : undefined;
+  if (!tree || order === undefined || !matrix) return undefined;
+  const style = getComputedStyle(element);
+  const runOpacity = element === row ? 1 : Number(style.opacity);
+  const fill = parseColor(style.fill);
+  const ink = { ...fill, a: fill.a * Number(style.fillOpacity) * runOpacity };
+  const stroke = parseColor(style.stroke);
+  const halo =
+    style.paintOrder.startsWith('stroke') && Number.parseFloat(style.strokeWidth) > 0
+      ? { ...stroke, a: stroke.a * Number(style.strokeOpacity) * runOpacity }
+      : CLEAR;
+  if (runOpacity === 0) return undefined;
+  let minimum: number | undefined;
+  const chars = element.getNumberOfChars();
+  for (let index = 0; index < chars; index += 1) {
+    const box = element.getExtentOfChar(index);
+    if (box.width <= 0 || box.height <= 0) continue;
+    for (const x of [0.25, 0.5, 0.75]) {
+      const point = new DOMPoint(box.x + x * box.width, box.y + box.height * 0.55).matrixTransform(
+        matrix,
+      );
+      if (
+        point.x < bounds.left ||
+        point.x > bounds.right ||
+        point.y < bounds.top ||
+        point.y > bounds.bottom
+      )
+        continue;
+      const [below, painted, hasText] = sampleSvgText(tree, order, point, halo, ink);
+      if (!hasText) continue;
+      for (const surface of paints) {
+        const ratio = contrast(
+          over(painted, surface, tree.opacity),
+          over(below, surface, tree.opacity),
+        );
+        minimum = Math.min(minimum ?? ratio, ratio);
+      }
+    }
+  }
+  return minimum;
+}
+
+function measureSceneText(
+  element: SVGTextContentElement,
+  frame: ReturnType<typeof svgPaintFrame>,
+): TextMeasurement | undefined {
+  const spans = [...element.querySelectorAll('tspan')].filter(
+    (span) => span.textContent.trim() && isPainted(span),
+  );
+  const ratios = (spans.length ? spans : [element])
+    .map((run) => sceneSvgRatio(run, frame))
+    .filter((ratio) => ratio !== undefined);
+  if (!ratios.length) return undefined;
+  return {
+    kind: 'text',
+    ratio: Math.min(...ratios),
+    required: 4.5,
+    text: element.textContent.trim().slice(0, 32),
+    where: describe(element),
+  };
+}
+
+/**
+ * Measure multiple labels in a single held frame. Call again after changing
+ * the playhead, styles, or geometry.
+ */
+export function sceneSvgTextMeasurements(stage: SVGSVGElement, canvas?: Rgba) {
+  const frame = svgPaintFrame(stage, canvas);
+  return (element: SVGTextContentElement): TextMeasurement =>
+    measureSceneText(element, frame) ?? {
+      kind: 'text',
+      text: element.textContent.trim().slice(0, 32),
+      where: describe(element),
+      ratio: 1,
+      required: 4.5,
+    };
+}
+
 /** SVG text gets its visible ink from fill, independently of CSS color. */
-export function svgTextMeasurement(element: SVGTextElement, canvas?: Rgba): TextMeasurement {
+export function svgTextMeasurement(element: SVGTextContentElement, canvas?: Rgba): TextMeasurement {
+  if (isSceneSvgText(element) && element.ownerSVGElement)
+    return sceneSvgTextMeasurements(element.ownerSVGElement, canvas)(element);
   const style = getComputedStyle(element);
   let ground: string | undefined;
   const root = element.getRootNode();
@@ -234,11 +516,6 @@ export function svgTextMeasurement(element: SVGTextElement, canvas?: Rgba): Text
     if (element.matches('.edge-label') && Number.parseFloat(style.strokeWidth) > 0) {
       ground = style.stroke;
     }
-  }
-  if (root instanceof ShadowRoot && root.host.localName.startsWith('ki-scene-')) {
-    // The Stage box primitive paints its face before its label and note.
-    const face = element.parentElement?.querySelector(':scope > rect:first-child');
-    if (face) ground = getComputedStyle(face).fill;
   }
   return measure(element, style.fill, element.textContent, 'text', ground, canvas);
 }
@@ -254,8 +531,26 @@ export function textMeasurements(
 ): TextMeasurement[] {
   const measurements: TextMeasurement[] = [];
   const seen = new Set<Element>();
+  const frames = new Map<SVGSVGElement, ReturnType<typeof svgPaintFrame>>();
   const excluded = (styled: Element): boolean => exclude.some((skip) => skip.contains(styled));
   for (const element of deepElements(root)) {
+    if (isSceneSvgText(element)) {
+      if (
+        element instanceof SVGTextElement &&
+        element.ownerSVGElement &&
+        element.textContent.trim() &&
+        !excluded(element) &&
+        !isInactive(element) &&
+        isPainted(element)
+      ) {
+        const svg = element.ownerSVGElement;
+        const frame = frames.get(svg) ?? svgPaintFrame(svg);
+        frames.set(svg, frame);
+        const measurement = measureSceneText(element, frame);
+        if (measurement) measurements.push(measurement);
+      }
+      continue;
+    }
     for (const node of element.childNodes) {
       if (!(node instanceof Text) || node.data.trim() === '') {
         continue;

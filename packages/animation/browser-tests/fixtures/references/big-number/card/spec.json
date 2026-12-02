@@ -1,0 +1,16 @@
+{
+  "type": "big-number",
+  "data": {
+    "question": "How many seconds are in a day?",
+    "value": 86400,
+    "unit": "seconds",
+    "factors": ["24 h", "60 min", "60 s"],
+    "operators": ["×", "×"]
+  },
+  "say": [
+    "How many seconds are in a day?",
+    "Eighty-six thousand four hundred.",
+    "It is 24 hours times 60 minutes times 60 seconds.",
+    "A big number reads better next to its reference."
+  ]
+}

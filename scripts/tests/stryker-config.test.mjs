@@ -147,7 +147,10 @@ test('@spec:018 S3 every tracked directory symlink stays out of both Stryker san
   const listing = spawnSync('git', ['ls-files', '-s', '-z'], {
     cwd: repositoryRoot,
     encoding: 'utf8',
+    // The full index now exceeds spawnSync's default output buffer.
+    maxBuffer: 8 * 1024 * 1024,
   });
+  if (listing.error) throw listing.error;
   assert.equal(listing.status, 0, listing.stderr);
   const directoryLinks = listing.stdout
     .split('\0')

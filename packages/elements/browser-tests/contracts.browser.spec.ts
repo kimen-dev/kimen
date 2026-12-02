@@ -23,6 +23,9 @@ import {
   clippedText,
   fingerprint,
   fingerprintDifferences,
+  hasEmptySceneTextClip,
+  sceneCaptionMeasurement,
+  sceneSvgTextMeasurements,
   svgTextMeasurement,
   textMeasurements,
 } from './contracts';
@@ -150,6 +153,8 @@ describe.each(combinations)('contracts in %s / %s', (...combination) => {
         component,
         applicationPage === undefined ? {} : { applicationPage },
       );
+      if (component.startsWith('ki-scene-') || component === 'ki-explainer')
+        await document.fonts.ready;
 
       // The gallery's own native buttons are the user agent's paint, not the
       // component's (userAgentControls): the audit covers what Kimen paints.
@@ -286,3 +291,71 @@ it.runIf(navigator.userAgent.includes('Chrome/'))(
     await expect(expectAccessible(wrapper)).rejects.toThrow(/color-contrast/u);
   },
 );
+
+it('measures scene glyph ink over transformed SVG fills and clip reveals', async () => {
+  const scope = document.createElement('ki-scene-contrast-fixture');
+  const root = scope.attachShadow({ mode: 'open' });
+  root.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" part="stage"
+      viewBox="0 0 160 60" width="160" height="60" style="background: white">
+    <defs><clipPath id="revealed"><rect width="20" height="60"/></clipPath></defs>
+    <g transform="translate(30 0)">
+      <rect width="90" height="60" fill="black" clip-path="url(#revealed)"/>
+      <text x="5" y="34" fill="white">I</text>
+      <text x="40" y="34" fill="black">II</text>
+      <text x="45" y="34" fill="white" clip-path="url(#revealed)">Hidden</text>
+    </g>
+  </svg>`;
+  document.body.append(scope);
+  try {
+    await document.fonts.ready;
+    const [white, black] = root.querySelectorAll('text');
+    if (!white?.ownerSVGElement || !black) throw new Error('Missing contrast fixture labels');
+    expect(svgTextMeasurement(white)).toMatchObject({ ratio: 21, required: 4.5 });
+    expect(svgTextMeasurement(black)).toMatchObject({ ratio: 21, required: 4.5 });
+    const measureFrame = sceneSvgTextMeasurements(white.ownerSVGElement);
+    expect(measureFrame(white)).toMatchObject({ ratio: 21, required: 4.5 });
+    expect(measureFrame(black)).toMatchObject({ ratio: 21, required: 4.5 });
+    expect(textMeasurements(scope).map(({ text }) => text)).toEqual(['I', 'II']);
+    const hidden = root.querySelector<SVGTextElement>('text[clip-path]');
+    const clip = root.querySelector('clipPath > rect');
+    if (!hidden || !clip) throw new Error('Missing clipped text witness');
+    expect(hasEmptySceneTextClip(hidden)).toBe(false);
+    clip.setAttribute('width', '0');
+    expect(hasEmptySceneTextClip(hidden)).toBe(true);
+    clip.setAttribute('width', '20');
+    white.style.fill = 'black';
+    expect(svgTextMeasurement(white)).toMatchObject({ ratio: 1, required: 4.5 });
+    white.style.stroke = 'white';
+    white.style.strokeWidth = '4px';
+    white.style.paintOrder = 'stroke';
+    expect(svgTextMeasurement(white)).toMatchObject({ ratio: 21, required: 4.5 });
+  } finally {
+    scope.remove();
+  }
+});
+
+it('verifies a wrapped scene caption only when its paint is unobscured and meets AA', () => {
+  const scene = document.createElement('ki-scene-contrast-fixture');
+  const shadow = scene.attachShadow({ mode: 'open' });
+  shadow.innerHTML = `
+    <div style="background:white;color:black;inline-size:180px">
+      <div class="scene-layers"></div>
+      <div part="caption" aria-live="polite">A held caption wraps across several lines.</div>
+      <div part="controls"></div>
+    </div>`;
+  document.body.replaceChildren(scene);
+  const caption = shadow.querySelector<HTMLElement>('[part="caption"]');
+  if (!caption) throw new Error('Missing caption');
+  try {
+    expect(sceneCaptionMeasurement(caption)).toMatchObject({ ratio: 21, required: 4.5 });
+    caption.style.color = 'white';
+    expect(sceneCaptionMeasurement(caption)).toMatchObject({ ratio: 1, required: 4.5 });
+    caption.style.color = 'black';
+    const controls = shadow.querySelector<HTMLElement>('[part="controls"]');
+    if (!controls) throw new Error('Missing controls');
+    controls.style.cssText = 'position:absolute;inset:0;background:white;z-index:1';
+    expect(sceneCaptionMeasurement(caption)).toBeUndefined();
+  } finally {
+    scene.remove();
+  }
+});

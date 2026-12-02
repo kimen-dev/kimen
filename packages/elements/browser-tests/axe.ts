@@ -13,7 +13,14 @@
 import axe from 'axe-core';
 import { expect } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { svgTextMeasurement, textMeasurements } from './contracts';
+import {
+  hasEmptySceneTextClip,
+  isSceneSvgText,
+  sceneCaptionMeasurement,
+  sceneSvgTextMeasurements,
+  svgTextMeasurement,
+  textMeasurements,
+} from './contracts';
 
 /**
  * Upper bound on waiting for entry micro-motion, not an assertion: on expiry
@@ -192,9 +199,7 @@ function hasVerifiedSvgTextContrast(element: Element | undefined): boolean {
   const diagramLabel =
     root.host.localName === 'ki-diagram' &&
     element.matches('svg[part="diagram"] :is(.node-label, .edge-label)');
-  const processLabel =
-    root.host.localName === 'ki-scene-process' && element.matches('svg[part="stage"] text');
-  if (!plotLabel && !diagramLabel && !processLabel) return false;
+  if (!plotLabel && !diagramLabel) return false;
   // Axe cannot infer the background of SVG text or judge single-character
   // ticks. Cell labels use the chart surface as a halo over the cell fill.
   const { ratio, required } = svgTextMeasurement(element);
@@ -231,7 +236,12 @@ function isNamedArtifactPreview(frame: HTMLElement | undefined): boolean {
   );
 }
 
+interface AxeFixtureOptions {
+  keepPointer?: boolean;
+}
+
 function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
+  const frames = new Map<SVGSVGElement, ReturnType<typeof sceneSvgTextMeasurements>>();
   return results.incomplete.flatMap((finding) =>
     finding.nodes.flatMap((node) =>
       [...node.any, ...node.all, ...node.none].map((check) => {
@@ -243,6 +253,24 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
         // Axe asks for manual review whenever an invoker has both popup and
         // controls semantics, even when the reference is valid. Verify the
         // actual menu reference and expanded state on the reported control.
+        if (
+          finding.id === 'color-contrast' &&
+          node.element instanceof SVGTextContentElement &&
+          node.element.ownerSVGElement &&
+          isSceneSvgText(node.element)
+        ) {
+          if (hasEmptySceneTextClip(node.element))
+            return { key, target: String(node.target), allowed: true };
+          const svg = node.element.ownerSVGElement;
+          const measure = frames.get(svg) ?? sceneSvgTextMeasurements(svg);
+          frames.set(svg, measure);
+          const { ratio, required } = measure(node.element);
+          return { key, target: String(node.target), allowed: ratio >= required };
+        }
+        if (key === 'color-contrast/elmPartiallyObscuring' && node.element instanceof HTMLElement) {
+          const ink = sceneCaptionMeasurement(node.element);
+          if (ink) return { key, target: String(node.target), allowed: ink.ratio >= ink.required };
+        }
         const verified =
           (key === 'aria-valid-attr-value/controlsWithinPopup' &&
             hasVerifiedMenuPopup(node.element)) ||
@@ -377,7 +405,7 @@ export function userAgentControls(root: ParentNode): Element[] {
 
 export async function expectAccessible(
   context: Parameters<typeof axe.run>[0] = document.body,
-  options: { keepPointer?: boolean } = {},
+  options: AxeFixtureOptions = {},
 ): Promise<void> {
   if (options.keepPointer !== true) {
     await parkPointer();

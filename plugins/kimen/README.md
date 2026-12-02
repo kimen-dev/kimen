@@ -9,6 +9,8 @@ coding agents that build with Kimen:
   from the `kimen-mcp` server to MCP Apps, A2UI and the guarded renderer.
 - `kimen-mcp` (npm `@kimen/mcp-server`): lists and describes the catalog,
   validates UI specs and renders them.
+- [`kimen-animation`](./skills/kimen-animation/SKILL.md) chooses and validates
+  narrated scenes and exports explainers, storyboards, or video.
 
 The skills point agents at Kimen's generated contracts (`llms.txt`, the
 catalog, the MCP tools) instead of restating them, so they stay correct as
@@ -22,7 +24,7 @@ the library changes.
 | Codex | `codex plugin marketplace add kimen-dev/kimen` then `codex plugin add kimen@kimen` | yes |
 | Antigravity | `agy plugin install ./plugins/kimen` from a clone of the repository | yes |
 | Gemini CLI | `gemini extensions install ./plugins/kimen` from a clone of the repository | yes |
-| OpenCode, GitHub Copilot, Cursor and other agents | `npx skills add kimen-dev/kimen --skill kimen-components --skill kimen-genui` | no |
+| OpenCode, GitHub Copilot, Cursor and other agents | `npx skills add kimen-dev/kimen --skill kimen-components --skill kimen-genui --skill kimen-animation` | no |
 
 The plugin and the extension start the server with
 `npx -y -p @kimen/mcp-server@0.8.0 kimen-mcp`, so they need Node 22 or later.
@@ -30,7 +32,7 @@ Gemini CLI installs extensions only from the root of a repository, hence the
 clone. The last row uses the open [`skills` CLI](https://skills.sh/) (Node
 22.20 or later). It asks which agents to install for and puts the skills in
 each one's skills folder, `.agents/skills/` for most; add `-g` to install
-them for every project. Name both skills: the repository also holds the
+them for every project. Name all three skills: the repository also holds the
 skills Kimen's maintainers use, and the CLI lists those too. Copying the two
 folders into `.agents/skills/` by hand works as well.
 

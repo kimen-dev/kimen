@@ -67,6 +67,10 @@ async function browserFixture(t, { preparedEngine } = {}) {
     [
       '#!/usr/bin/env bash',
       'printf "%s|%s\\n" "${KIMEN_BROWSER_ENGINE:-unset}" "$*" >>"$KIMEN_TEST_COMMAND_LOG"',
+      'if [[ "$*" == *"@kimen/mcp-server:test-browser"* ]]; then',
+      '  [[ "$KIMEN_REQUIRE_ANIMATION_BROWSER" == 1 && "$KIMEN_SKIP_ANIMATION_BROWSER" == 0 ]] || exit 17',
+      '  [[ -x "$KIMEN_CHROMIUM_PATH" && "$KIMEN_CHROMIUM_PATH" == "$PLAYWRIGHT_BROWSERS_PATH/"* ]] || exit 18',
+      'fi',
       'exit 0',
       '',
     ].join('\n'),
@@ -395,6 +399,7 @@ test('S6 the last browser shard also runs the Chromium-only suites, once', async
     'chromium|exec nx run @kimen/animation:test-browser --skipNxCache',
     'chromium|exec nx run @kimen/catalog:test-browser --skipNxCache',
     'chromium|exec nx run @kimen/adapter-mcp-apps:test-browser --skipNxCache',
+    'chromium|exec nx run @kimen/mcp-server:test-browser --skipNxCache --parallel=1',
   ]);
 });
 
@@ -435,14 +440,14 @@ test('S6 every suite is planned for every shard of the complete gate', async (t)
 
   assert.equal(
     planBrowserGate(fixture),
-    'suites=elements,animation,wrappers,catalog,adapter-mcp-apps\n',
+    'suites=elements,animation,wrappers,catalog,adapter-mcp-apps,mcp-server\n',
   );
   for (const shard of ['1/4', '2/4', '3/4']) {
     assert.equal(planBrowserGate(fixture, { KIMEN_BROWSER_SHARD: shard }), 'suites=elements\n');
   }
   assert.equal(
     planBrowserGate(fixture, { KIMEN_BROWSER_SHARD: '4/4' }),
-    'suites=elements,animation,wrappers,catalog,adapter-mcp-apps\n',
+    'suites=elements,animation,wrappers,catalog,adapter-mcp-apps,mcp-server\n',
   );
   await assert.rejects(readFile(fixture.commandLog, 'utf8'), /ENOENT/u);
 });
@@ -459,7 +464,10 @@ test('S6 the affected scope plans only the suites of affected projects', async (
   // Documentation, a plugin, the static site, one server manifest.
   for (const shard of ['1/4', '4/4']) {
     assert.equal(plan('', shard), 'suites=\n');
-    assert.equal(plan('@kimen/mcp-server,@kimen/docs', shard), 'suites=\n');
+    assert.equal(
+      plan('@kimen/mcp-server,@kimen/docs', shard),
+      shard === '4/4' ? 'suites=mcp-server\n' : 'suites=\n',
+    );
   }
   // Catalog and A2UI changes use one harness. Run it once in the last shard.
   for (const projects of [
@@ -482,7 +490,7 @@ test('S6 an affected shard with no suite passes without touching a browser', asy
   const fixture = await browserFixture(t);
   const result = runBrowserGate(fixture, 'chromium', {
     KIMEN_GATE_SCOPE: 'affected',
-    KIMEN_AFFECTED_PROJECTS: '@kimen/mcp-server',
+    KIMEN_AFFECTED_PROJECTS: '@kimen/docs',
     KIMEN_BROWSER_SHARD: '4/4',
   });
   const evidence = await readBrowserEvidence(fixture);
@@ -561,11 +569,17 @@ test('S6 every workspace browser target belongs to a suite the gate runs', async
     '@kimen/animation',
     '@kimen/catalog',
     '@kimen/elements',
+    '@kimen/mcp-server',
     '@kimen/react',
     '@kimen/vue',
   ]);
   assert.match(gate, /^WRAPPER_PROJECTS=\(@kimen\/react @kimen\/vue\)$/mu);
-  for (const owner of ['@kimen/elements', '@kimen/catalog', '@kimen/adapter-mcp-apps']) {
+  for (const owner of [
+    '@kimen/elements',
+    '@kimen/catalog',
+    '@kimen/adapter-mcp-apps',
+    '@kimen/mcp-server',
+  ]) {
     assert.match(gate, new RegExp(`^ *affected ${owner} && SUITES\\+=`, 'mu'), owner);
   }
 });
@@ -590,4 +604,47 @@ test('Animation is selected once for a token-only change on each engine', () => 
       assert.equal(result.stdout, `suites=${suites}\n`);
     }
   }
+});
+
+test('the MCP browser suite runs in required mode with the exact prepared Chromium', async (t) => {
+  const fixture = await browserFixture(t, { preparedEngine: 'chromium' });
+  const result = runBrowserGate(fixture, 'chromium', {
+    KIMEN_GATE_SCOPE: 'affected',
+    KIMEN_AFFECTED_PROJECTS: '@kimen/mcp-server',
+    KIMEN_SKIP_ANIMATION_BROWSER: '1',
+  });
+  assert.equal(result.status, 0, diagnostic(result));
+  assert.match(
+    await readBrowserEvidence(fixture),
+    /^browser\ttest-browser-mcp-server:chromium\tgreen$/m,
+  );
+  const commands = (await readFile(fixture.commandLog, 'utf8')).trim().split('\n');
+  assert.equal(
+    commands.at(-1),
+    'chromium|exec nx run @kimen/mcp-server:test-browser --skipNxCache --parallel=1',
+  );
+  assert.equal(commands.length, 2);
+});
+
+test('S6 MCP export belongs to the Chromium target even when Core inherits an opt-in', async () => {
+  const packageRoot = join(repositoryRoot, 'packages/mcp-server');
+  const spec = 'tests/animation-browser.spec.ts';
+  const environment = {
+    KIMEN_REQUIRE_ANIMATION_BROWSER: '1',
+    KIMEN_SKIP_ANIMATION_BROWSER: '0',
+  };
+  const unit = inspectVitestConfig(join(packageRoot, 'vitest.config.ts'), environment);
+  const discovers = ({ include, exclude }, file) =>
+    include.some((pattern) => matchesGlob(file, pattern)) &&
+    !exclude?.some((pattern) => matchesGlob(file, pattern));
+
+  assert.ok(discovers(unit, 'tests/animation-tools.spec.ts'), 'Core keeps browser-free tool tests');
+  assert.equal(discovers(unit, spec), false, 'Core must never collect the real Chromium suite');
+
+  const manifest = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));
+  assert.equal(manifest.scripts.test, 'vitest run');
+  assert.equal(manifest.scripts['test-browser'], 'vitest run --config vitest.browser.config.ts');
+  const browser = inspectVitestConfig(join(packageRoot, 'vitest.browser.config.ts'), environment);
+  assert.deepEqual(browser.include, [spec]);
+  assert.ok(discovers(browser, spec));
 });

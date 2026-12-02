@@ -1,0 +1,13 @@
+{
+  "type": "key-phrase",
+  "data": {
+    "phrase": "The app never sees your password",
+    "keyword": 2,
+    "source": "OAuth, in one line"
+  },
+  "say": [
+    "The phrase comes in with the voice.",
+    "The key word gets marked and stays.",
+    "That is the idea to remember."
+  ]
+}

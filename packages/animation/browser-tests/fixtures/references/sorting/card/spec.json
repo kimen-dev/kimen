@@ -1,0 +1,13 @@
+{
+  "type": "sorting",
+  "data": {
+    "values": ["5", "2", "7", "3", "6", "1", "4"]
+  },
+  "say": [
+    "Seven values, out of order.",
+    "It finds the smallest and puts it first.",
+    "It repeats with the rest: find, compare, swap.",
+    "What is already in place changes state.",
+    "Sorted."
+  ]
+}

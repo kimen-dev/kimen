@@ -10,6 +10,8 @@
     "../vitest.config.ts",
     "../vitest.node.config.ts",
     "../vitest.browser.config.ts",
+    "../../mcp-server/vitest.config.ts",
+    "../../mcp-server/vitest.browser.config.ts",
     "../../../vitest.mutation.config.ts",
     "../../../vitest.mutation.elements.config.ts",
     "../../../vitest.mutation.node.config.ts"

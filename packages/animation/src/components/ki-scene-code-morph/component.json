@@ -1,0 +1,49 @@
+{
+  "spec": "272-scenes-code-ai",
+  "catalog": true,
+  "barePage": {
+    "keyboardPressed": false
+  },
+  "pointer": {
+    "hoverWitness": false
+  },
+  "sizeBudget": {
+    "marginal": {
+      "brotli": 1991
+    },
+    "worstCase": {
+      "brotli": 28750
+    },
+    "inventory": {
+      "loader": {
+        "raw": 76,
+        "gzip": 13,
+        "brotli": 17
+      },
+      "catalogOptIn": {
+        "raw": 4052,
+        "gzip": 399,
+        "brotli": 375
+      },
+      "adapterOptIn": {
+        "raw": 4054,
+        "gzip": 472,
+        "brotli": 324
+      },
+      "tarballs": {
+        "@kimen/animation": {
+          "packed": 9094,
+          "unpacked": 42818
+        },
+        "@kimen/catalog": {
+          "packed": 3804,
+          "unpacked": 20861
+        },
+        "@kimen/adapter-a2ui": {
+          "packed": 796,
+          "unpacked": 4448
+        }
+      }
+    }
+  }
+}

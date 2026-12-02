@@ -207,3 +207,67 @@ it('S18 S19 samples reverse travel, fade and one measured word', () => {
     svg.remove();
   }
 });
+
+it('fits anchored values and draws a dashed lifeline from a hidden start', () => {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  document.body.append(svg);
+  try {
+    const stage = new Stage(
+      svg,
+      {
+        schedule: () => ({ duration: 2, steps: [[0, 'Hold']] }),
+        build(writer) {
+          writer.text({
+            id: 'label',
+            x: 30,
+            y: 30,
+            size: 16,
+            width: 100,
+            text: 'Start',
+            anchor: 'start',
+          });
+          writer.num({
+            id: 'value',
+            x: 220,
+            y: 30,
+            size: 16,
+            width: 40,
+            value: 10000,
+            template: 'Count {n}',
+            anchor: 'end',
+          });
+          writer.line({ id: 'lifeline', d: 'M100 40V140', dashed: true, hidden: true });
+          writer.draw(0.5, 'lifeline', { duration: 1 });
+          writer.count(0.5, 'value', 1234567, { duration: 1 });
+        },
+      },
+      null,
+      {
+        locale: 'en',
+        fontScale: 1,
+        radiusScale: 1,
+        rise: 0,
+        ease: (progress) => progress,
+        measureText: (text) => ({ width: text.length * 8, lineHeight: 18 }),
+      },
+    );
+    const label = svg.querySelector('[part="label"] text');
+    const value = svg.querySelector<SVGTextElement>('[part="value"]');
+    const line = svg.querySelector<SVGPathElement>('[part="lifeline"]');
+    stage.render(0);
+    expect(line?.style.strokeOpacity).toBe('0');
+    stage.render(2);
+    expect(label?.getAttribute('text-anchor')).toBe('start');
+    expect(value?.getAttribute('text-anchor')).toBe('end');
+    expect(value?.textContent).toBe('Count 1,234,567');
+    expect(value?.getBBox().width).toBeLessThanOrEqual(40.01);
+    // The Exchange card uses five stage units on and five off. CSSOM can add px.
+    expect(getComputedStyle(line ?? svg).strokeDasharray).toMatch(/^5(?:px)?,?\s+5(?:px)?$/u);
+    expect(line?.hasAttribute('pathLength')).toBe(false);
+    expect(line?.style.strokeOpacity).toBe('1');
+    stage.render(0);
+    expect(line?.style.strokeOpacity).toBe('0');
+  } finally {
+    svg.remove();
+  }
+});

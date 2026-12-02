@@ -1,0 +1,26 @@
+{
+  "type": "what-if",
+  "data": {
+    "input": "Traffic",
+    "ticks": ["×1", "×2", "×3"],
+    "outputs": [
+      {
+        "label": "CPU use with 2 servers",
+        "limit": "limit 80%",
+        "value": 90
+      },
+      {
+        "label": "With 3 servers",
+        "limit": "limit 80%",
+        "value": 60
+      }
+    ],
+    "note": "Sample data"
+  },
+  "say": [
+    "A simple model: traffic sets CPU use.",
+    "If traffic doubles...",
+    "...use goes over the limit.",
+    "With one more server, it is back to 60%."
+  ]
+}
