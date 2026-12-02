@@ -24,7 +24,7 @@ export const definition: SceneDefinition<ChecklistData> = {
   descriptor: {
     id: 'checklist',
     name: 'Checklist and summary',
-    family: 'ideas',
+    family: 'ideas-and-language',
     question: 'What have we covered?',
     use: 'To recap several ideas and check each item as it is said.',
     avoid: 'For one takeaway or a sequence of actions to perform.',
