@@ -1,4 +1,5 @@
 const MAX_WINDOW = 10;
+export const paginationGap = '…';
 
 export function nonnegativeInteger(value: number | undefined): number | undefined {
   if (value === undefined || !Number.isFinite(value)) return undefined;
@@ -42,19 +43,8 @@ export function pageItems(
   return items;
 }
 
-/** Validate against the document base and preserve relative references. */
-export function pageHref(
-  template: string | undefined,
-  page: number,
-  base: string,
-): string | undefined {
-  if (!template) return undefined;
-  const href = template.replaceAll('{page}', String(page));
-  if (href === template) return undefined;
-  const destination = URL.parse(href, base);
-  return destination &&
-    /^https?:$/u.test(destination.protocol) &&
-    destination.origin === URL.parse(template, base)?.origin
-    ? href
-    : undefined;
+/** Substitute the page number without depending on a document URL. */
+export function pageDestination(template: string | undefined, page: number): string | undefined {
+  const href = template?.replaceAll('{page}', String(page));
+  return href === template ? undefined : href;
 }
