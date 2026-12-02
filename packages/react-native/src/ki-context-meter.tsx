@@ -26,7 +26,7 @@ const series = [
 export function KiContextMeter(props: KiContextMeterProps): ReactElement {
   const resolved = resolveKiContextMeterProps(props);
   const { direction, tokens, typography } = useComponentTheme('ki-context-meter');
-  const [open, toggle] = useDisclosure(undefined);
+  const [open, toggle, setOpen] = useDisclosure(undefined);
   const { capacity, value, share } = normalizeContext(resolved.used, resolved.max);
   const percent = percentage.format(share);
   const summary = resolved.usageLabel
@@ -80,6 +80,7 @@ export function KiContextMeter(props: KiContextMeterProps): ReactElement {
         label={`${resolved.label}: ${percent}${warning ? ` ${resolved.warningLabel}` : ''}`}
         hint={summary}
         expanded={open}
+        onExpandedChange={setOpen}
         onActivate={toggle}
         style={{ alignSelf: 'flex-start', flexDirection: 'row', flexWrap: 'wrap', gap }}
       >

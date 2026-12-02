@@ -243,6 +243,21 @@ it('S2 rejects local default drift and missing built named exports', () => {
   expect(() => assertBuiltNativeExport({ file, name: 'KiButton' })).not.toThrow();
 });
 
+it('can pass the authored open value directly to the disclosure hook', () => {
+  const implementation = join(fixture(), 'ki-reasoning.tsx');
+  writeFileSync(
+    implementation,
+    `import { resolveKiReasoningProps } from './generated/ki-reasoning.js';
+    export function KiReasoning(props) {
+      const resolved = resolveKiReasoningProps(props);
+      return useDisclosure(props.open, resolved.open);
+    }`,
+  );
+  expect(() =>
+    assertNativeDefaults({ implementation, name: 'KiReasoning', tag: 'ki-reasoning' }),
+  ).not.toThrow();
+});
+
 it('requires the native component marker and an executable test title for each reused row', async () => {
   const { testEvidence, requireEvidence } = await import('./native-traceability.mjs');
   const spec = '002-ki-button';

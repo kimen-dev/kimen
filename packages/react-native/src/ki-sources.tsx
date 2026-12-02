@@ -27,7 +27,7 @@ export function KiSources(props: KiSourcesProps): ReactElement | null {
     'ki-sources',
     'ki-icon',
   );
-  const [open, toggle] = useDisclosure(resolved.open);
+  const [open, toggle, setOpen] = useDisclosure(props.open, resolved.open);
   const declared = contentItems(resolved.children).flatMap((element, index) => {
     if (
       !isValidElement<KiSourceProps>(element) ||
@@ -60,6 +60,7 @@ export function KiSources(props: KiSourcesProps): ReactElement | null {
       <DisclosureAction
         label={label}
         expanded={open}
+        onExpandedChange={setOpen}
         onActivate={toggle}
         style={{
           alignSelf: 'flex-start',

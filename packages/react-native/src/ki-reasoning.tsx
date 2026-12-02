@@ -21,9 +21,9 @@ export type { KiReasoningProps, KiReasoningToggleDetail } from './generated/ki-r
 export function KiReasoning(props: KiReasoningProps): ReactElement {
   const resolved = resolveKiReasoningProps(props);
   const { tokens, typography, direction } = useComponentTheme('ki-reasoning', 'ki-icon');
-  const [open, toggle] = useDisclosure(resolved.open, false, (next) =>
-    resolved.onKiToggle?.({ open: next }),
-  );
+  const [open, toggle, setOpen] = useDisclosure(props.open, resolved.open, (next) => {
+    resolved.onKiToggle?.({ open: next });
+  });
   const done = resolved.status === 'done';
   const label = done
     ? formatElapsedTime(resolved.duration, {
@@ -44,6 +44,7 @@ export function KiReasoning(props: KiReasoningProps): ReactElement {
       <DisclosureAction
         label={label}
         expanded={open}
+        onExpandedChange={setOpen}
         onActivate={toggle}
         style={{
           flexDirection: 'row',

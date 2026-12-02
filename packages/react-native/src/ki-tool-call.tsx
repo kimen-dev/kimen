@@ -33,7 +33,7 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
     'ki-spinner',
   );
   const status = visibleStatus(resolved.status);
-  const [open, toggle] = useDisclosure(resolved.open, toolCallExpanded(undefined, status));
+  const [open, toggle, setOpen] = useDisclosure(props.open, toolCallExpanded(undefined, status));
   const label = {
     pending: resolved.pendingLabel,
     running: resolved.runningLabel,
@@ -110,6 +110,7 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
       <DisclosureAction
         label={[resolved.toolTitle, resolved.name, statusText].filter(Boolean).join(' ')}
         expanded={open}
+        onExpandedChange={setOpen}
         onActivate={toggle}
         style={{
           flexDirection: 'row',

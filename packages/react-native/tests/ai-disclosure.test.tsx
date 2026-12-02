@@ -30,10 +30,11 @@ it('toggles from the most recent activation and synchronizes a new application v
     activate();
     activate();
   });
-  expect(changed.mock.calls).toEqual([[true], [false]]);
+  expect(changed).not.toHaveBeenCalled();
   expect(button.props.accessibilityState).toMatchObject({ expanded: false });
   await view.rerender(themed(<Example open />));
   expect(button.props.accessibilityState).toMatchObject({ expanded: true });
   await fireEvent.press(button);
   expect(button.props.accessibilityState).toMatchObject({ expanded: false });
+  expect(changed.mock.calls).toEqual([[false]]);
 });

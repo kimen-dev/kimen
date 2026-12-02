@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import type { AccessibilityRole, ViewProps, StyleProp, ViewStyle } from 'react-native';
 
 import { useThemeContext } from './theme-context.js';
@@ -9,23 +9,36 @@ export function useDisclosure(
   value: boolean | undefined,
   fallback = false,
   onChange?: (open: boolean) => void,
-): readonly [boolean, () => void] {
-  const [disclosure, setDisclosure] = useState({ value, current: value });
-  if (value !== disclosure.value) setDisclosure({ value, current: value });
+): readonly [boolean, () => void, (open: boolean) => void] {
+  const [disclosure, setDisclosure] = useState({
+    value,
+    current: value,
+    user: false,
+  });
+  if (value !== disclosure.value) setDisclosure({ value, current: value, user: false });
   const open = (value === disclosure.value ? disclosure.current : value) ?? fallback;
-  const latest = useRef(open);
+  const requested = useRef(open);
+  const committed = useRef(open);
   useLayoutEffect(() => {
-    latest.current = open;
-  }, [open]);
+    const previous = committed.current;
+    committed.current = open;
+    requested.current = open;
+    if (previous !== open && disclosure.user) onChange?.(open);
+  }, [open, disclosure.user, onChange]);
 
-  function toggle() {
-    const next = !latest.current;
-    latest.current = next;
-    setDisclosure({ value, current: next });
-    onChange?.(next);
+  function setOpen(next: boolean): void {
+    if (next === requested.current) return;
+    requested.current = next;
+    setDisclosure({ value, current: next, user: true });
   }
 
-  return [open, toggle];
+  return [
+    open,
+    () => {
+      setOpen(!requested.current);
+    },
+    setOpen,
+  ];
 }
 
 export function DisclosureBody({
@@ -50,6 +63,7 @@ interface DisclosureActionProps {
   style?: StyleProp<ViewStyle>;
   role?: AccessibilityRole;
   onActivate: () => void;
+  onExpandedChange?: (open: boolean) => void;
   paint?: (pressed: boolean) => StyleProp<ViewStyle>;
   children: ReactNode | ((pressed: boolean) => ReactNode);
 }
@@ -63,6 +77,7 @@ export function DisclosureAction({
   paint,
   role = 'button',
   onActivate,
+  onExpandedChange,
   children,
 }: DisclosureActionProps): ReactElement {
   const {
@@ -70,6 +85,7 @@ export function DisclosureAction({
   } = useThemeContext();
   const [focused, setFocused] = useState(false);
   const [pressed, setPressed] = useState(false);
+  const androidDisclosure = Platform.OS === 'android' && expanded !== undefined && onExpandedChange;
 
   return (
     <Pressable
@@ -78,7 +94,19 @@ export function DisclosureAction({
       accessibilityHint={hint}
       accessibilityState={expanded === undefined ? undefined : { expanded }}
       focusable
-      onAccessibilityTap={onActivate}
+      accessibilityActions={
+        androidDisclosure ? [{ name: expanded ? 'collapse' : 'expand' }] : undefined
+      }
+      onAccessibilityAction={
+        androidDisclosure
+          ? ({ nativeEvent: { actionName } }) => {
+              if (actionName === 'expand' || actionName === 'collapse') {
+                androidDisclosure(actionName === 'expand');
+              }
+            }
+          : undefined
+      }
+      onAccessibilityTap={Platform.OS === 'ios' ? onActivate : undefined}
       onPress={onActivate}
       onFocus={() => {
         setFocused(true);

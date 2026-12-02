@@ -16,7 +16,7 @@ export type { KiPlanStepProps } from './generated/ki-plan-step.js';
 export function KiPlanStep(props: KiPlanStepProps): ReactElement {
   const resolved = resolveKiPlanStepProps(props);
   const { direction, tokens, typography } = useComponentTheme('ki-plan-step');
-  const [open, toggle] = useDisclosure(undefined);
+  const [open, toggle, setOpen] = useDisclosure(undefined);
   const title = resolved.text ?? plainText(resolved.children);
   const labels: Partial<Record<string, string>> = {
     pending: resolved.pendingLabel,
@@ -51,6 +51,7 @@ export function KiPlanStep(props: KiPlanStepProps): ReactElement {
         <DisclosureAction
           label={[title, status].filter(Boolean).join(' ')}
           expanded={open}
+          onExpandedChange={setOpen}
           onActivate={toggle}
           style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-start', gap }}
         >

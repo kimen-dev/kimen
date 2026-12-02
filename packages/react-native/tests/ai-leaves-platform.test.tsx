@@ -1,6 +1,7 @@
 // @spec:286-react-native-ai-leaves
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
+import { Platform } from 'react-native';
 import { KiCheckpoint } from '@kimen/react-native/ki-checkpoint';
 import { KiCodeBlock } from '@kimen/react-native/ki-code-block';
 import { KiContextMeter } from '@kimen/react-native/ki-context-meter';
@@ -43,6 +44,7 @@ it('S2 reports one copy failure when the application supplies no writer', async 
 });
 
 it('S3 opens the named usage breakdown inline', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
   await renderThemed(
     <KiContextMeter used={10} max={100} segments={[{ label: 'Files', value: 10 }]} />,
     {
@@ -50,7 +52,8 @@ it('S3 opens the named usage breakdown inline', async () => {
     },
   );
   const button = screen.getByRole('button', { name: 'Context used: 10%' });
-  await fireEvent.press(button);
+  expect(button.props.accessibilityActions).toEqual([{ name: 'expand' }]);
+  await fireEvent(button, 'accessibilityAction', { nativeEvent: { actionName: 'expand' } });
   expect(button.props.accessibilityState).toMatchObject({ expanded: true });
   expect(screen.getByRole('header', { name: 'Context window' })).toBeOnTheScreen();
   expect(screen.getByText('Files')).toBeOnTheScreen();
@@ -84,12 +87,14 @@ it('S5 routes a native source through the application router', async () => {
 });
 
 it('S6 exposes a plan step’s detail only after native disclosure', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
   await renderThemed(<KiPlanStep text="Read" detail="Check the inputs" />, {
     groups: [...base, step],
   });
   const button = screen.getByRole('button', { name: 'Read To do' });
   expect(screen.queryByText('Check the inputs')).toBeNull();
-  await fireEvent.press(button);
+  expect(button.props.accessibilityActions).toEqual([{ name: 'expand' }]);
+  await fireEvent(button, 'accessibilityAction', { nativeEvent: { actionName: 'expand' } });
   expect(button.props.accessibilityState).toMatchObject({ expanded: true });
   expect(screen.getByText('Check the inputs')).toBeOnTheScreen();
 });
