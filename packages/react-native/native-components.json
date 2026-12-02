@@ -1178,5 +1178,152 @@
         "reason": "Refer to progress and feedback available to a native app."
       }
     }
+  },
+  "ki-switch": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:error", "part:help", "part:label", "part:thumb", "part:track"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-target-min",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-out",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-switch-border-width",
+          "css:--ki-switch-checked-active-border",
+          "css:--ki-switch-checked-active-thumb",
+          "css:--ki-switch-checked-active-track",
+          "css:--ki-switch-checked-disabled-border",
+          "css:--ki-switch-checked-disabled-thumb",
+          "css:--ki-switch-checked-disabled-track",
+          "css:--ki-switch-checked-hover-border",
+          "css:--ki-switch-checked-hover-thumb",
+          "css:--ki-switch-checked-hover-track",
+          "css:--ki-switch-checked-rest-border",
+          "css:--ki-switch-checked-rest-thumb",
+          "css:--ki-switch-checked-rest-track",
+          "css:--ki-switch-control-height",
+          "css:--ki-switch-control-width",
+          "css:--ki-switch-focus-ring-color",
+          "css:--ki-switch-focus-ring-offset",
+          "css:--ki-switch-focus-ring-shadow",
+          "css:--ki-switch-focus-ring-width",
+          "css:--ki-switch-gap",
+          "css:--ki-switch-glyph-checked",
+          "css:--ki-switch-glyph-dash-height",
+          "css:--ki-switch-glyph-disabled",
+          "css:--ki-switch-glyph-height",
+          "css:--ki-switch-glyph-unchecked",
+          "css:--ki-switch-glyph-width",
+          "css:--ki-switch-label-font-size",
+          "css:--ki-switch-label-line-height",
+          "css:--ki-switch-lg-control-height",
+          "css:--ki-switch-lg-control-width",
+          "css:--ki-switch-lg-label-font-size",
+          "css:--ki-switch-lg-label-line-height",
+          "css:--ki-switch-lg-min-target",
+          "css:--ki-switch-lg-thumb-inset",
+          "css:--ki-switch-lg-thumb-radius",
+          "css:--ki-switch-lg-thumb-size",
+          "css:--ki-switch-lg-thumb-width",
+          "css:--ki-switch-lg-track-height",
+          "css:--ki-switch-lg-track-radius",
+          "css:--ki-switch-lg-track-width",
+          "css:--ki-switch-lg-well-radius",
+          "css:--ki-switch-min-target",
+          "css:--ki-switch-sm-control-height",
+          "css:--ki-switch-sm-control-width",
+          "css:--ki-switch-sm-gap",
+          "css:--ki-switch-sm-label-font-size",
+          "css:--ki-switch-sm-label-line-height",
+          "css:--ki-switch-sm-min-target",
+          "css:--ki-switch-sm-thumb-inset",
+          "css:--ki-switch-sm-thumb-radius",
+          "css:--ki-switch-sm-thumb-size",
+          "css:--ki-switch-sm-thumb-width",
+          "css:--ki-switch-sm-track-height",
+          "css:--ki-switch-sm-track-radius",
+          "css:--ki-switch-sm-track-width",
+          "css:--ki-switch-sm-well-radius",
+          "css:--ki-switch-thumb-inset",
+          "css:--ki-switch-thumb-radius",
+          "css:--ki-switch-thumb-shadow",
+          "css:--ki-switch-thumb-size",
+          "css:--ki-switch-thumb-width",
+          "css:--ki-switch-track-height",
+          "css:--ki-switch-track-radius",
+          "css:--ki-switch-track-width",
+          "css:--ki-switch-unchecked-active-border",
+          "css:--ki-switch-unchecked-active-thumb",
+          "css:--ki-switch-unchecked-active-track",
+          "css:--ki-switch-unchecked-disabled-border",
+          "css:--ki-switch-unchecked-disabled-thumb",
+          "css:--ki-switch-unchecked-disabled-track",
+          "css:--ki-switch-unchecked-hover-border",
+          "css:--ki-switch-unchecked-hover-thumb",
+          "css:--ki-switch-unchecked-hover-track",
+          "css:--ki-switch-unchecked-rest-border",
+          "css:--ki-switch-unchecked-rest-thumb",
+          "css:--ki-switch-unchecked-rest-track",
+          "css:--ki-switch-well-bg-end",
+          "css:--ki-switch-well-bg-start",
+          "css:--ki-switch-well-radius",
+          "css:--ki-switch-xl-control-height",
+          "css:--ki-switch-xl-control-width",
+          "css:--ki-switch-xl-label-font-size",
+          "css:--ki-switch-xl-label-line-height",
+          "css:--ki-switch-xl-min-target",
+          "css:--ki-switch-xl-thumb-inset",
+          "css:--ki-switch-xl-thumb-radius",
+          "css:--ki-switch-xl-thumb-size",
+          "css:--ki-switch-xl-thumb-width",
+          "css:--ki-switch-xl-track-height",
+          "css:--ki-switch-xl-track-radius",
+          "css:--ki-switch-xl-track-width",
+          "css:--ki-switch-xl-well-radius",
+          "css:--ki-text-danger-high-em",
+          "css:--ki-text-high-em",
+          "css:--ki-text-supporting",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-normal"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      },
+      {
+        "members": ["prop:name", "prop:value"],
+        "reason": "Browser form serialization is outside this native field."
+      }
+    ],
+    "hostMembers": {
+      "accessibilityLabel": "Supports a label for icon-only or custom React children, in place of the browser host aria-label."
+    },
+    "guidance": {
+      "whenToUse": {
+        "text": "Turn a setting on or off.",
+        "reason": "Describe when to render the native field."
+      },
+      "whenNotToUse": {
+        "text": "Use an application-owned form to collect and submit values.",
+        "reason": "Native field controls do not submit an HTML form."
+      }
+    },
+    "traceability": [
+      {
+        "matrix": "280-react-native-forms",
+        "heading": "ki-switch",
+        "spec": "008-ki-switch"
+      }
+    ],
+    "memberGuidance": {
+      "prop:checked": {
+        "text": "Current state. Store the value reported by onChange and pass it back.",
+        "reason": "Committed choices are owned by the app."
+      }
+    }
   }
 }

@@ -47,6 +47,10 @@
       "types": "./dist/types/react-native/src/ki-spinner.d.ts",
       "import": "./dist/ki-spinner.js"
     },
+    "./ki-switch": {
+      "types": "./dist/types/react-native/src/ki-switch.d.ts",
+      "import": "./dist/ki-switch.js"
+    },
     "./theme": {
       "types": "./dist/types/react-native/src/theme.d.ts",
       "import": "./dist/theme.js"
@@ -91,6 +95,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-spinner.d.ts",
       "import": "./dist/theme/onmars/ki-spinner.js"
     },
+    "./theme/onmars/ki-switch": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-switch.d.ts",
+      "import": "./dist/theme/onmars/ki-switch.js"
+    },
     "./theme/material3": {
       "types": "./dist/types/react-native/src/generated/tokens/material3.d.ts",
       "import": "./dist/theme/material3.js"
@@ -126,6 +134,10 @@
     "./theme/material3/ki-spinner": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-spinner.d.ts",
       "import": "./dist/theme/material3/ki-spinner.js"
+    },
+    "./theme/material3/ki-switch": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-switch.d.ts",
+      "import": "./dist/theme/material3/ki-switch.js"
     }
   },
   "sideEffects": [
