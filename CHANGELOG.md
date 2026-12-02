@@ -13,6 +13,10 @@ are generated through [the release pull request](./docs/releasing.md).
 
 - **tokens:** add the Orbit desktop theme at `@kimen/tokens/css/orbit`, with violet accents, compact controls, and light and dark palettes.
 
+### Fixed
+
+- **tokens:** improve the contrast of the Orbit light theme's gold chart series against the plot background.
+
 ## [0.9.0] - 2026-12-02
 
 ### Added

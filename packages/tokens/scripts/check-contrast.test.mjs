@@ -735,6 +735,30 @@ ${built('tokens.orbit.css')}`;
   }
 });
 
+test('S4 Orbit light chart gold leaves contrast headroom in every preference mode', () => {
+  const base = built('tokens.css');
+  const css = `${base}\n${built('tokens.orbit.css')}`;
+
+  for (const context of CONTEXTS) {
+    const { light, dark } = collectSchemeDeclarations(css, context.activation);
+    const gold = resolveColour('--ki-chart-5', light);
+    const surface = resolveColour('--ki-chart-bg', light);
+    const ratio = contrastRatio(gold, surface);
+    assert.ok(ratio >= 3.05, `${context.name} chart gold: ${ratio}:1`);
+
+    for (const neighbour of ['--ki-chart-4', '--ki-chart-6']) {
+      assert.ok(contrastRatio(gold, resolveColour(neighbour, light)) > 1, neighbour);
+    }
+
+    const defaultDark = collectSchemeDeclarations(base, context.activation).dark;
+    assert.deepEqual(
+      resolveColour('--ki-chart-5', dark),
+      resolveColour('--ki-chart-5', defaultDark),
+      context.name,
+    );
+  }
+});
+
 test('the pressed text sweep includes the wash painted above the active fill', () => {
   const failures = evaluateCss(
     'onmars',

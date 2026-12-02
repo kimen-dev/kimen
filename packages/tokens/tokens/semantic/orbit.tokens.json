@@ -157,6 +157,9 @@
       },
       "4": {
         "$value": "{ki.foundation.orbit.light.chart-4}"
+      },
+      "5": {
+        "$value": "{ki.foundation.orbit.shared.chart-5}"
       }
     },
     "skeleton": {
