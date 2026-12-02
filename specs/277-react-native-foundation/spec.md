@@ -92,7 +92,7 @@ None. Article XII and the companion clauses in the founder-authorized v2.1.0 dig
 
 ## Derived from
 
-The pilot uses [002 ki-button](../002-ki-button/feature.feature), [022 ki-icon-button](../022-ki-icon-button/feature.feature), [069 ki-icon](../069-ki-icon/feature.feature) and [071 ki-spinner](../071-ki-spinner/feature.feature). Theme behavior follows [001 tokens](../001-tokens-theming/feature.feature) and [043 contrast](../043-contrast-more/feature.feature), [044 transparency](../044-reduced-transparency/feature.feature) and [045 density](../045-density/feature.feature). The wave plan names the contract for each remaining tag.
+The pilot uses [002 ki-button](../002-ki-button/feature.feature), [022 ki-icon-button](../022-ki-icon-button/feature.feature), [069 ki-icon](../069-ki-icon/feature.feature) and [071 ki-spinner](../071-ki-spinner/feature.feature), plus [046 button loading](../046-button-loading/feature.feature) for both buttons. Theme behavior follows [001 tokens](../001-tokens-theming/feature.feature) and [043 contrast](../043-contrast-more/feature.feature), [044 transparency](../044-reduced-transparency/feature.feature) and [045 density](../045-density/feature.feature). The wave plan names the contract for each remaining tag.
 
 ## Native applicability
 
@@ -102,21 +102,21 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Applies | Draw the registered geometry. |
+| S1 | Applies | Draw registered geometry and update it when the application changes the name. |
 | S2 | Adapted | Keep static SVG out of hardware focus traversal. |
 | S3 | Applies | Expose a name only for meaningful icons. |
 | S4 | Not applicable | No browser form serialization. |
-| S5 | Adapted | Use inherited native size and ink from the theme. |
+| S5 | Adapted | Use themed stroke width and inherited ink and size from a native parent. |
 | S6 | Not applicable | Guarded native renderer belongs to the GenUI lot. |
-| S7 | Applies | Draw no geometry for unknown names. |
+| S7 | Applies | Expose no accessible image or asset request for an unknown name. |
 | S8 | Not applicable | The A2UI DOM adapter is outside the native pilot. |
-| S9 | Adapted | Keep geometry stable across reported native preferences. |
-| S10 | Adapted | Trace only selected glyph modules in the native production bundle. |
+| S9 | Adapted | Preserve geometry under dark appearance, contrast, transparency and reduced-motion preferences. |
+| S10 | Adapted | A production bundle selecting one glyph contains that registration and no other glyphs. |
 | S11 | Not applicable | Guarded native renderer belongs to the GenUI lot. |
 | S12 | Not applicable | The web gallery is outside the pilot. Native gallery evidence belongs to the gallery lot. |
 | S13 | Not applicable | The MCP web surface and server are outside the pilot. |
 | S14 | Not applicable | Native catalog inventory belongs to the GenUI lot. |
-| S15 | Adapted | Honor themed dimensions from the parent glyph context. |
+| S15 | Adapted | Render the glyph at its native parent slot’s constrained size. |
 
 ### ki-spinner
 
@@ -130,9 +130,9 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S6 | Adapted | Revealing the text preserves the original announcement count. |
 | S7 | Adapted | Override track and indicator in the native theme. |
 | S8 | Applies | Reduced motion slows the ring and stops the dots. |
-| S9 | Adapted | Native logical order places the label after the dots. |
-| S10 | Adapted | Touch input leaves inline activity geometry unchanged. |
-| S11 | Adapted | Increased contrast keeps the ring and dots distinguishable through native theme values. |
+| S9 | Adapted | In RTL the graphic sits to the right of the label in logical reading order. |
+| S10 | Adapted | Touch density retains a 16 dp small ring. |
+| S11 | Adapted | In increased contrast both ring segments and all three dots remain visible and distinguishable. |
 
 ### ki-button
 
@@ -157,9 +157,9 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S17 | Applies | Development warns for the deprecated enum. |
 | S18 | Not applicable | Native catalog is a later lot. |
 | S19 | Applies | Toggle retains selection and reports the change. |
-| S20 | Adapted | Expose link role and use host linking via React Native Linking for supported destinations. |
+| S20 | Adapted | Give the action link semantics. Absolute HTTP(S) uses Linking and /start or #start reaches the provider’s host router callback. |
 | S21 | Applies | Disabled links cannot open a destination. |
-| S22 | Adapted | Hardware activation uses the same link action. |
+| S22 | Adapted | Hardware or accessibility activation follows the same routing path for /start and #start as touch. |
 | S23 | Applies | Expose the link name and role. |
 | S24 | Not applicable | Native links have no browser form owner. |
 | S25 | Adapted | Native tokens style the link presentation. |
@@ -199,7 +199,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S16 | Applies | Development warns for the deprecated enum. |
 | S17 | Not applicable | Native catalog is a later lot. |
 | S19 | Applies | Toggle keeps selection and emits the change once. |
-| S20 | Adapted | Removing optional state resets the ordinary action accessibility state. |
+| S20 | Adapted | Expose explicit false for both optional pressed and expanded states, and remove both accessibility states when their props are removed. |
 | S21 | Not applicable | Pointer hover is outside the touch baseline. |
 | S22 | Not applicable | Pointer hover is outside the touch baseline. |
 | S23 | Not applicable | Hover wash is outside the touch baseline. |
@@ -210,6 +210,58 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S28 | Not applicable | Pointer hover is outside the touch baseline. |
 | S29 | Applies | Disabled paint follows tone. |
 | S30 | Applies | Holding uses the shared pressed palette. |
+
+### ki-button loading
+
+[046 button loading](../046-button-loading/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Adapted | Retain the content geometry and center a replacement ring. |
+| S2 | Adapted | Use the per-size spinner diameter in dp. |
+| S3 | Adapted | Retain geometry in RTL and compact density. |
+| S4 | Adapted | Restore content and activation when loading ends. |
+| S5 | Adapted | Disabled appearance and focus exclusion take precedence. Show no ring and announce no loading. |
+| S6 | Adapted | Block touch and programmatic native activation while loading. |
+| S7 | Adapted | Block hardware or accessibility activation while focus remains. |
+| S8 | Adapted | Remain in native hardware focus order and show focus where supported. |
+| S9 | Not applicable | Native does not serialize HTML form submissions. |
+| S10 | Not applicable | Native does not perform HTML form resets. |
+| S11 | Adapted | Keep the name and expose busy and unavailable state while remaining focusable. |
+| S12 | Adapted | Announce the default label once at the loading transition without moving focus. |
+| S13 | Adapted | Announce the supplied localized loading label. |
+| S14 | Adapted | Start continuous ring animation when motion is enabled. |
+| S15 | Adapted | Draw a stationary ring under reduced motion. |
+| S16 | Adapted | Keep size and render the indicator legibly across the four native palettes, with accessible busy state. |
+| S17 | Adapted | Paint the indicator in the button foreground. |
+| S18 | Adapted | Use the overridden component spinner-size token. |
+| S19 | Not applicable | System forced colors is specific to the web contract. |
+
+### ki-icon-button loading
+
+[046 button loading](../046-button-loading/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Adapted | Retain the content geometry and center a replacement ring. |
+| S2 | Adapted | Use the per-size spinner diameter in dp. |
+| S3 | Not applicable | The web scenario names the text button. Shared coverage is in the applicable rows. |
+| S4 | Not applicable | The web scenario names the text button. Shared coverage is in the applicable rows. |
+| S5 | Not applicable | The web scenario names the text button. Shared coverage is in the applicable rows. |
+| S6 | Adapted | Block touch and programmatic native activation while loading. |
+| S7 | Adapted | Block hardware or accessibility activation while focus remains. |
+| S8 | Adapted | Remain in native hardware focus order and show focus where supported. |
+| S9 | Not applicable | Native does not serialize HTML form submissions. |
+| S10 | Not applicable | Native does not perform HTML form resets. |
+| S11 | Adapted | Keep the name and expose busy and unavailable state while remaining focusable. |
+| S12 | Adapted | Announce the default label once at the loading transition without moving focus. |
+| S13 | Adapted | Announce the supplied localized loading label. |
+| S14 | Not applicable | The web scenario names the text button. Shared coverage is in the applicable rows. |
+| S15 | Adapted | Draw a stationary ring under reduced motion. |
+| S16 | Adapted | Keep size and render the indicator legibly across the four native palettes, with accessible busy state. |
+| S17 | Not applicable | The web scenario names the text button. Shared coverage is in the applicable rows. |
+| S18 | Adapted | Use the overridden component spinner-size token. |
+| S19 | Not applicable | System forced colors is specific to the web contract. |
 
 ## Excluded web and desktop surfaces
 
@@ -260,6 +312,10 @@ The initial exclusions retain the founder’s list. Animation scenes stay in the
 
 The four pilots are foundation scope. The next six lots can work in separate worktrees after the pilot patterns land. Direct helper names refer to a sibling source file or the elements utilities directory. A portable portion needs a sibling extraction if its no-DOM check fails. Estimates count only reusable logic embedded in the current TSX and exclude native layout, focus, event and rendering work. A dash in the extraction column means no extraction is planned. Host callbacks cover the listed external capabilities. Each agent verifies the estimate and checks its import graph before implementation.
 
+### Handoffs
+
+Display, forms primitives, overlay primitives, navigation primitives, AI leaf views and data leaf views can start after 277. Land display primitives and the overlay menu before the Display lot’s user menu. Forms lands field controls before the Navigation lot’s wizard and before AI’s prompt input. Land native menu and inputs before AI’s conversation list. Data and time lands calendar/date helpers before date-picker and time-input composites. Overlays lands Modal, focus restoration and anchoring before forms select/combobox and the navigation and AI disclosure consumers. A dependent composite waits for those published entries through the merge queue. Native GenUI waits for its mapped component lots, and gallery/docs follows the public entries it demonstrates.
+
 ### Display
 
 | Component | Reused web spec | Existing pure modules | TSX logic to extract | Native mapping and host capability |
@@ -284,6 +340,8 @@ The four pilots are foundation scope. The next six lots can work in separate wor
 | `ki-skeleton` | [084-ki-skeleton](../084-ki-skeleton/feature.feature) | normalize-lines | — | Animated placeholder with reduced-motion treatment |
 | `ki-stat` | [088-ki-stat](../088-ki-stat/feature.feature) | ki-stat.presentation | — | Text metric and trend |
 | `ki-status` | [021-ki-status](../021-ki-status/feature.feature) | — | — | Accessible status text and tone mark |
+| `ki-user-menu` | [197-ki-user-menu](../197-ki-user-menu/feature.feature) | typeahead, keyboard-intent | Trigger/item transition (~20) | Profile trigger and native menu |
+
 
 ### Forms
 
@@ -333,7 +391,6 @@ The four pilots are foundation scope. The next six lots can work in separate wor
 | `ki-toast` | [049-ki-toast](../049-ki-toast/feature.feature) | ki-toast.timing | Timer lifecycle and pause policy (~25) | Announced animated toast |
 | `ki-toaster` | [049-ki-toast](../049-ki-toast/feature.feature) | ki-toaster.queue | — | Host outlet with queued announcements |
 | `ki-tooltip` | [013-ki-tooltip](../013-ki-tooltip/feature.feature) | ki-tooltip.delay, ki-tooltip.rich-text (portable portion) | Trigger eligibility (~20) | Long press and accessible hint |
-| `ki-user-menu` | [197-ki-user-menu](../197-ki-user-menu/feature.feature) | typeahead, keyboard-intent | Trigger/item transition (~20) | Profile trigger and native menu |
 
 ### Navigation and structure
 
