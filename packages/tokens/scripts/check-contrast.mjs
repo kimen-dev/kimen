@@ -120,7 +120,7 @@ export function parseColor(value) {
   const mix = COLOR_MIX.exec(color);
   if (mix) {
     const step = parseColor(mix[1]);
-    return { ...step, a: Number(((step.a * Number(mix[2])) / 100).toFixed(4)) };
+    return { ...step, a: (step.a * Number(mix[2])) / 100 };
   }
   const hex = color.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/u);
 
@@ -150,23 +150,18 @@ export function parseColor(value) {
 }
 
 export function compositeOver(foreground, background) {
-  const alpha = foreground.a + background.a * (1 - foreground.a);
+  const backgroundAlpha = background.a * (1 - foreground.a);
+  const alpha = foreground.a + backgroundAlpha;
 
   if (alpha === 0) {
     return { r: 0, g: 0, b: 0, a: 0 };
   }
 
   return {
-    r: Math.round(
-      (foreground.r * foreground.a + background.r * background.a * (1 - foreground.a)) / alpha,
-    ),
-    g: Math.round(
-      (foreground.g * foreground.a + background.g * background.a * (1 - foreground.a)) / alpha,
-    ),
-    b: Math.round(
-      (foreground.b * foreground.a + background.b * background.a * (1 - foreground.a)) / alpha,
-    ),
-    a: Number(alpha.toFixed(4)),
+    r: (foreground.r * foreground.a + background.r * backgroundAlpha) / alpha,
+    g: (foreground.g * foreground.a + background.g * backgroundAlpha) / alpha,
+    b: (foreground.b * foreground.a + background.b * backgroundAlpha) / alpha,
+    a: alpha,
   };
 }
 
@@ -184,8 +179,11 @@ export function contrastRatio(foreground, background) {
   const lighter = Math.max(relativeLuminance(opaqueForeground), relativeLuminance(background));
   const darker = Math.min(relativeLuminance(opaqueForeground), relativeLuminance(background));
 
-  return Number(((lighter + 0.05) / (darker + 0.05)).toFixed(2));
+  return (lighter + 0.05) / (darker + 0.05);
 }
+
+// Keep near-threshold failures legible and leave comparisons at full precision.
+const formatRatio = (ratio) => Number(ratio.toFixed(4));
 
 export function resolveContrastPairs() {
   return CONTRAST_PAIRS;
@@ -526,7 +524,7 @@ function sweepPlaceholders(theme, scheme, declarations, minRatio = MIN_RATIO) {
 
       if (ratio < minRatio) {
         failures.push(
-          `${theme}/${scheme} ${cell.placeholder} on ${fillName}: ${ratio} (min ${minRatio})`,
+          `${theme}/${scheme} ${cell.placeholder} on ${fillName}: ${formatRatio(ratio)} (min ${minRatio})`,
         );
       }
     }
@@ -684,7 +682,7 @@ function sweepRatioReadouts(theme, scheme, declarations) {
 
     if (ratio < NON_TEXT_MIN_RATIO) {
       failures.push(
-        `${theme}/${scheme} ${pair.indicator} on ${pair.track}: ${ratio} (min ${NON_TEXT_MIN_RATIO})`,
+        `${theme}/${scheme} ${pair.indicator} on ${pair.track}: ${formatRatio(ratio)} (min ${NON_TEXT_MIN_RATIO})`,
       );
     }
   }
@@ -773,7 +771,7 @@ function sweepPageGraphics(theme, scheme, declarations) {
 
     if (ratio < NON_TEXT_MIN_RATIO) {
       failures.push(
-        `${theme}/${scheme} ${mark} on --ki-surface-s0: ${ratio} (min ${NON_TEXT_MIN_RATIO})`,
+        `${theme}/${scheme} ${mark} on --ki-surface-s0: ${formatRatio(ratio)} (min ${NON_TEXT_MIN_RATIO})`,
       );
     }
   }
@@ -786,7 +784,7 @@ function sweepPageGraphics(theme, scheme, declarations) {
 
     if (ratio < NON_TEXT_MIN_RATIO) {
       failures.push(
-        `${theme}/${scheme} ${pair.current} against ${pair.resting}: ${ratio} (min ${NON_TEXT_MIN_RATIO}; colour is all that marks the current one)`,
+        `${theme}/${scheme} ${pair.current} against ${pair.resting}: ${formatRatio(ratio)} (min ${NON_TEXT_MIN_RATIO}; colour is all that marks the current one)`,
       );
     }
   }
@@ -826,7 +824,9 @@ function sweepToneInks(theme, scheme, declarations) {
     const ratio = contrastRatio(parseColor(resolveCustomProperty(ink, declarations)), page);
 
     if (ratio < MIN_RATIO) {
-      failures.push(`${theme}/${scheme} ${ink} on --ki-surface-s0: ${ratio} (min ${MIN_RATIO})`);
+      failures.push(
+        `${theme}/${scheme} ${ink} on --ki-surface-s0: ${formatRatio(ratio)} (min ${MIN_RATIO})`,
+      );
     }
   }
 
@@ -1069,7 +1069,7 @@ function sweepControlBoundaries(theme, scheme, declarations, minRatio = NON_TEXT
 
       if (best < minRatio) {
         failures.push(
-          `${theme}/${scheme} ${cell.stem} on ${surfaceName}: ${best} (min ${minRatio}, strongest edge ${via})`,
+          `${theme}/${scheme} ${cell.stem} on ${surfaceName}: ${formatRatio(best)} (min ${minRatio}, strongest edge ${via})`,
         );
       }
     }
@@ -1107,7 +1107,7 @@ function sweepToggleButtonFills(theme, scheme, declarations) {
       );
       if (ratio < NON_TEXT_MIN_RATIO) {
         failures.push(
-          `${theme}/${scheme} ${selected} against ${unselected} over ${surface}: ${ratio} (min ${NON_TEXT_MIN_RATIO})`,
+          `${theme}/${scheme} ${selected} against ${unselected} over ${surface}: ${formatRatio(ratio)} (min ${NON_TEXT_MIN_RATIO})`,
         );
       }
     }
@@ -1139,7 +1139,7 @@ function sweepSwitchGlyphs(theme, scheme, declarations) {
       );
       if (ratio < NON_TEXT_MIN_RATIO) {
         failures.push(
-          `${theme}/${scheme} ${glyphName} on ${thumbName}: ${ratio} (min ${NON_TEXT_MIN_RATIO})`,
+          `${theme}/${scheme} ${glyphName} on ${thumbName}: ${formatRatio(ratio)} (min ${NON_TEXT_MIN_RATIO})`,
         );
       }
     }
@@ -1277,7 +1277,7 @@ function sweepEnhancedContrast(theme, scheme, declarations) {
     const ratio = contrastRatio(text, surface);
     if (ratio < ENHANCED_TEXT_RATIO) {
       failures.push(
-        `${theme}/${scheme} ${pair.text} on ${pair.surface}: ${ratio} (min ${ENHANCED_TEXT_RATIO} for neutral text)`,
+        `${theme}/${scheme} ${pair.text} on ${pair.surface}: ${formatRatio(ratio)} (min ${ENHANCED_TEXT_RATIO} for neutral text)`,
       );
     }
   }
@@ -1300,7 +1300,7 @@ function sweepEnhancedContrast(theme, scheme, declarations) {
       if (best.color === null || !isNeutral(best.color)) continue;
       if (best.ratio < ENHANCED_BOUNDARY_RATIO) {
         failures.push(
-          `${theme}/${scheme} ${cell.stem} on ${surfaceName}: ${best.ratio} (min ${ENHANCED_BOUNDARY_RATIO} for a neutral boundary, strongest edge ${best.member})`,
+          `${theme}/${scheme} ${cell.stem} on ${surfaceName}: ${formatRatio(best.ratio)} (min ${ENHANCED_BOUNDARY_RATIO} for a neutral boundary, strongest edge ${best.member})`,
         );
       }
     }
@@ -1339,7 +1339,7 @@ function sweepEnhancedContrast(theme, scheme, declarations) {
       const ratio = contrastRatio(colour.a < 1 ? compositeOver(colour, surface) : colour, surface);
       if (ratio < SEPARATOR_RATIO) {
         failures.push(
-          `${theme}/${scheme} ${separator} on ${surfaceName}: ${ratio} (min ${SEPARATOR_RATIO} for a separator)`,
+          `${theme}/${scheme} ${separator} on ${surfaceName}: ${formatRatio(ratio)} (min ${SEPARATOR_RATIO} for a separator)`,
         );
       }
     }
@@ -1356,7 +1356,7 @@ function sweepEnhancedContrast(theme, scheme, declarations) {
     const ratio = contrastRatio(painted('--ki-focus-ring-color', surface), surface);
     if (ratio < ENHANCED_BOUNDARY_RATIO) {
       failures.push(
-        `${theme}/${scheme} --ki-focus-ring-color on ${surfaceName}: ${ratio} (min ${ENHANCED_BOUNDARY_RATIO})`,
+        `${theme}/${scheme} --ki-focus-ring-color on ${surfaceName}: ${formatRatio(ratio)} (min ${ENHANCED_BOUNDARY_RATIO})`,
       );
     }
   }
@@ -1387,7 +1387,7 @@ function sweepChartMarks(theme, scheme, declarations) {
     const ratio = contrastRatio(mark(name), surface);
     if (ratio < NON_TEXT_MIN_RATIO)
       failures.push(
-        `${theme}/${scheme} --ki-chart-${name} on --ki-chart-bg: ${ratio} (min ${NON_TEXT_MIN_RATIO})`,
+        `${theme}/${scheme} --ki-chart-${name} on --ki-chart-bg: ${formatRatio(ratio)} (min ${NON_TEXT_MIN_RATIO})`,
       );
   }
   if (theme.endsWith('+contrast-more')) {
@@ -1395,7 +1395,7 @@ function sweepChartMarks(theme, scheme, declarations) {
       const ratio = contrastRatio(compositeOver(mark(name), surface), surface);
       if (ratio < SEPARATOR_RATIO)
         failures.push(
-          `${theme}/${scheme} --ki-chart-${name} contrast: ${ratio} (min ${SEPARATOR_RATIO})`,
+          `${theme}/${scheme} --ki-chart-${name} contrast: ${formatRatio(ratio)} (min ${SEPARATOR_RATIO})`,
         );
     }
   }
@@ -1475,7 +1475,7 @@ function evaluateContext(theme, scheme, declarations) {
       if (ratio < min) {
         const suffix = backdrops.length > 1 ? ` over ${backdrop}` : '';
         failures.push(
-          `${theme}/${scheme} ${pair.text} on ${pair.surface}${suffix}: ${ratio} (min ${min})`,
+          `${theme}/${scheme} ${pair.text} on ${pair.surface}${suffix}: ${formatRatio(ratio)} (min ${min})`,
         );
       }
     }
@@ -1559,7 +1559,7 @@ function sweepScenePaint(theme, scheme, declarations, mode) {
     const contrast = contrastRatio(front, back);
     if (contrast < minimum)
       failures.push(
-        `${theme}/${scheme} scene ${ink} on ${fill}: ${contrast.toFixed(2)}:1 (min ${minimum}:1)`,
+        `${theme}/${scheme} scene ${ink} on ${fill}: ${formatRatio(contrast)}:1 (min ${minimum}:1)`,
       );
   }
   return failures;

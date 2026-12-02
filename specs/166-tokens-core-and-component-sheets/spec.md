@@ -449,6 +449,12 @@ Feature: A page loads only the token CSS its components need
       Given the generated agent and site documentation of ki-pagination
       When a reader looks up how to load the component's tokens
       Then it names @kimen/tokens/css/core, once per page, and @kimen/tokens/css/ki-pagination
+
+    # S12
+    Scenario: Every tag has a non-empty exported stylesheet
+      Given the built token package
+      When an application imports a tag stylesheet
+      Then the stylesheet contains token declarations or a comment explaining where its tokens come from
 ```
 
 Scenario vocabulary:
@@ -476,7 +482,7 @@ the components the split sheets paint.
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S8, S9, S10, S11 | |
+| Core behavior | S1, S2, S3, S8, S9, S10, S11, S12 | |
 | Keyboard path | | N/A — token sheets add no interaction; every component keeps its own keyboard contract |
 | Assistive-tech outcome | | N/A — token sheets expose nothing to the accessibility tree; the more-contrast preference is S7 |
 | Form participation | | N/A — no form-associated behaviour changes |
