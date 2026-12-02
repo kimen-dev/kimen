@@ -11,67 +11,17 @@ import {
 } from '../src/animation/timeline.js';
 import { muxWebm } from '../src/animation/webm.js';
 
-interface Element {
-  id: number;
-  start: number;
-  end: number;
-}
-
-function ebmlVint(bytes: Uint8Array, offset: number, keepMarker: boolean) {
-  const byte = bytes[offset] ?? 0;
-  if (!byte) throw new Error('Invalid EBML marker');
-  const length = Math.clz32(byte) - 23;
-  let value = keepMarker ? byte : byte ^ (0x80 >> (length - 1));
-  for (let i = 1; i < length; i += 1) value = value * 256 + (bytes[offset + i] ?? 0);
-  return { length, value };
-}
-
-function elements(bytes: Uint8Array, start = 0, end = bytes.length): Element[] {
-  const found: Element[] = [];
-  for (let cursor = start; cursor < end; ) {
-    const id = ebmlVint(bytes, cursor, true);
-    const size = ebmlVint(bytes, cursor + id.length, false);
-    const body = cursor + id.length + size.length;
-    cursor = body + size.value;
-    if (cursor > end) throw new Error('EBML element exceeds its parent');
-    found.push({ id: id.value, start: body, end: cursor });
-  }
-  return found;
-}
-
-function payload(bytes: Uint8Array, tree: Element[], id: number): Uint8Array {
-  const node = tree.find((element) => element.id === id);
-  if (!node) throw new Error(`Missing EBML element ${id.toString(16)}`);
-  return bytes.subarray(node.start, node.end);
-}
-
-function uint(bytes: Uint8Array): number {
-  return bytes.reduce((value, byte) => value * 256 + byte, 0);
-}
-
-interface Box {
-  kind: string;
-  body: number;
-  end: number;
-}
-
-function boxes(view: DataView, start = 0, end = view.byteLength): Box[] {
-  const found: Box[] = [];
-  for (let cursor = start; cursor < end; ) {
-    const size = view.getUint32(cursor);
-    const kind = String.fromCharCode(...new Uint8Array(view.buffer, cursor + 4, 4));
-    if (size < 8 || cursor + size > end) throw new Error(`Invalid MP4 box ${kind}`);
-    found.push({ kind, body: cursor + 8, end: cursor + size });
-    cursor += size;
-  }
-  return found;
-}
-
-function pick(tree: Box[], kind: string): Box {
-  const box = tree.find((candidate) => candidate.kind === kind);
-  if (!box) throw new Error(`Missing MP4 box ${kind}`);
-  return box;
-}
+import {
+  type Box,
+  boxes,
+  ebmlVint,
+  elements,
+  payload,
+  pick,
+  readMp4,
+  readWebm,
+  uint,
+} from './animation-containers.js';
 
 const configuration = Uint8Array.of(1, 66, 0, 42, 255, 225, 0, 2, 103, 1, 1, 0, 2, 104, 0);
 const samples = Array.from({ length: 121 }, (_, index) => ({
@@ -103,26 +53,12 @@ describe.each([24, 30, 60] as const)('Animation export at %i fps', (fps) => {
     expect(
       new DataView(duration.buffer, duration.byteOffset, duration.byteLength).getFloat64(0),
     ).toBe(Math.round((samples.length * 1_000_000) / fps));
-    const tracks = payload(segment, children, 0x1654ae6b);
-    const track = payload(tracks, elements(tracks), 0xae);
-    expect(new TextDecoder().decode(payload(track, elements(track), 0x86))).toBe('V_VP9');
-    const decoded = children
-      .filter(({ id }) => id === 0x1f43b675)
-      .flatMap(({ start, end }) => {
-        const blocks = elements(segment, start, end);
-        const time = uint(payload(segment, blocks, 0xe7));
-        return blocks
-          .filter(({ id }) => id === 0xa3)
-          .map((block) => {
-            const sample = segment.subarray(block.start, block.end);
-            const relative = new DataView(sample.buffer, sample.byteOffset).getInt16(1);
-            return { time: time + relative, key: sample[3] === 0x80, bytes: sample.subarray(4) };
-          });
-      });
-    expect(decoded).toEqual(
+    const decoded = readWebm(bytes);
+    expect(decoded.codec).toBe('vp09.00.41.08');
+    expect(decoded.samples).toEqual(
       samples.map((sample, i) => ({
         ...sample,
-        time: Math.round((i * 1_000_000) / fps),
+        timestamp: Math.round((i * 1_000_000) / fps),
       })),
     );
     const seek = payload(segment, children, 0x114d9b74);
@@ -169,6 +105,12 @@ describe.each([24, 30, 60] as const)('Animation export at %i fps', (fps) => {
     expect(view.getUint32(keys.body + 12)).toBe(25);
     expect(bytes.slice(pick(tree, 'mdat').body)).toEqual(
       Uint8Array.from(samples.flatMap(({ bytes: packet }) => [...packet])),
+    );
+    expect(readMp4(bytes).samples).toEqual(
+      samples.map((sample, i) => ({
+        ...sample,
+        timestamp: Math.round((i * 1_000_000) / fps),
+      })),
     );
   });
 });

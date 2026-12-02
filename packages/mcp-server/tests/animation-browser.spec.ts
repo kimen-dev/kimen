@@ -8,6 +8,8 @@ import type { Browser, Page } from 'playwright-core';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { capture, isolatedPage, launchLocalBrowser } from '../src/animation/browser.js';
+import { readMp4, readWebm } from './animation-containers.js';
+import { matchesFrameState, pixelDistance } from './frame-pixels.js';
 import { connect, type Connection, textOf } from './harness.js';
 
 const spec = {
@@ -191,21 +193,42 @@ describe.skipIf(!enabled)('Animation export through local Chromium', () => {
     expect(Boolean(video.files.mp4)).toBe(availableH264);
     const mp4 = video.files.mp4 ? await readFile(video.files.mp4) : undefined;
     if (mp4) expect(mp4.subarray(4, 8).toString()).toBe('ftyp');
-    // The Process card moves the marker during the handoff and holds the last highlight
-    // for the closing beat (spec 264). For S1, sample three distinct authored frames.
-    const times = [1, 2.875, 3.75];
+    // Check the three storyboard step ends, the mid-handoff frame and the 3.75 s
+    // sample that failed in CI. The transfer holds its end picture from 3.75 s
+    // through the closing beat, whose distinct narration is asserted in SRT.
+    const times = [2.199, 2.875, 3.75, 4.199, 6];
     const stills = await webStills(160, 90, 'onmars', 'light', times);
-    expect(new Set(stills).size).toBe(times.length);
-    for (const [mime, bytes] of [
-      ['video/webm', webm],
-      ['video/mp4', mp4],
+    expect(new Set(stills.slice(0, 3)).size).toBe(3);
+    expect(stills.slice(3)).toEqual([stills[2], stills[2]]);
+    const timeline = Array.from({ length: 144 }, (_, index) =>
+      Math.round((index * 1_000_000) / 24),
+    );
+    const targets = times.map((time) => {
+      const index = Math.min(Math.floor(time * 24), timeline.length - 1);
+      return timeline[index] ?? -1;
+    });
+    for (const [mime, bytes, read] of [
+      ['video/webm', webm, readWebm],
+      ['video/mp4', mp4, readMp4],
     ] as const) {
       if (!bytes) continue;
+      const track = read(bytes);
+      expect(
+        track.samples.map(({ timestamp }) => timestamp),
+        `${mime} sample times in µs`,
+      ).toEqual(timeline);
+      const samples = track.samples.map(({ bytes: packet, key, timestamp }) => ({
+        data: Buffer.from(packet).toString('base64'),
+        timestamp,
+        key,
+      }));
       const playback = await probe.evaluate(
-        async ([type, data, authoredTimes, references]) => {
+        async ({ type, data, codec, description, samples, targets, references }) => {
+          function binary(base64: string) {
+            return Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
+          }
           const video = document.createElement('video');
-          const binary = Uint8Array.from(atob(data), (character) => character.charCodeAt(0));
-          const source = URL.createObjectURL(new Blob([binary], { type }));
+          const source = URL.createObjectURL(new Blob([binary(data)], { type }));
           const metadata = new Promise<void>((resolve, reject) => {
             video.addEventListener(
               'loadedmetadata',
@@ -217,79 +240,109 @@ describe.skipIf(!enabled)('Animation export through local Chromium', () => {
             video.addEventListener(
               'error',
               () => {
-                reject(new Error('The browser could not decode the export.'));
+                reject(new Error('The browser could not open the export.'));
               },
               { once: true },
             );
           });
+          video.preload = 'metadata';
           document.body.append(video);
           video.src = source;
           try {
             await metadata;
             const canvas = new OffscreenCanvas(video.videoWidth, video.videoHeight);
             const drawing = canvas.getContext('2d');
-            if (!drawing) throw new Error('The decoder canvas is unavailable.');
             function pixels(image: CanvasImageSource) {
               if (!drawing) throw new Error('The decoder canvas is unavailable.');
               drawing.drawImage(image, 0, 0);
-              return drawing.getImageData(0, 0, canvas.width, canvas.height).data;
+              return Array.from(drawing.getImageData(0, 0, canvas.width, canvas.height).data);
             }
             const expected = await Promise.all(
               references.map(async (png) => {
-                const encoded = Uint8Array.from(atob(png), (character) => character.charCodeAt(0));
-                return createImageBitmap(new Blob([encoded], { type: 'image/png' }));
+                const image = await createImageBitmap(
+                  new Blob([binary(png)], { type: 'image/png' }),
+                );
+                try {
+                  return pixels(image);
+                } finally {
+                  image.close();
+                }
               }),
             );
-            const stillpixels = expected.map((image) => {
-              const out = pixels(image);
-              image.close();
-              return out;
+            // Decode from the first sync sample. The decoded timestamp identifies
+            // the frame even when decode completion and compositor timing differ.
+            const actual = new Map<number, number[]>();
+            let decodeError: DOMException | undefined;
+            const decoder = new VideoDecoder({
+              output(frame) {
+                try {
+                  if (targets.includes(frame.timestamp)) actual.set(frame.timestamp, pixels(frame));
+                } finally {
+                  frame.close();
+                }
+              },
+              error(error) {
+                decodeError = error;
+              },
             });
-            const distances = [];
-            for (const time of authoredTimes) {
-              const ready = new Promise<void>((resolve) => {
-                video.addEventListener(
-                  'seeked',
-                  () => {
-                    resolve();
-                  },
-                  { once: true },
-                );
+            try {
+              decoder.configure({
+                codec,
+                ...(description ? { description: binary(description) } : {}),
               });
-              video.currentTime = time + 0.0001;
-              await ready;
-              const actual = pixels(video);
-              distances.push(
-                stillpixels.map((reference) => {
-                  let distance = 0;
-                  for (let offset = 0; offset < actual.length; offset += 1)
-                    distance += Math.abs((reference[offset] ?? 0) - (actual[offset] ?? 0));
-                  return distance / actual.length;
-                }),
-              );
+              for (const { timestamp, data, key } of samples) {
+                decoder.decode(
+                  new EncodedVideoChunk({
+                    type: key ? 'key' : 'delta',
+                    timestamp,
+                    data: binary(data),
+                  }),
+                );
+              }
+              await decoder.flush();
+              if (decodeError) throw decodeError;
+            } finally {
+              if (decoder.state !== 'closed') decoder.close();
             }
             return {
               duration: video.duration,
               width: video.videoWidth,
               height: video.videoHeight,
-              distances,
+              expected,
+              actual: targets.map((timestamp) => actual.get(timestamp) ?? null),
             };
           } finally {
+            video.removeAttribute('src');
+            video.load();
             video.remove();
             URL.revokeObjectURL(source);
           }
         },
-        [mime, bytes.toString('base64'), times, stills] as const,
+        {
+          type: mime,
+          data: bytes.toString('base64'),
+          codec: track.codec,
+          description: track.description?.toString('base64'),
+          samples,
+          targets,
+          references: stills,
+        },
       );
       expect(playback).toMatchObject({ width: 160, height: 90 });
-      for (const [index, distances] of playback.distances.entries()) {
-        const matching = distances[index] ?? Infinity;
-        expect(matching, `${mime} at ${String(times[index])} seconds`).toBeLessThan(12);
-        expect(matching, `${mime} at ${String(times[index])} seconds`).toBeLessThan(
-          Math.min(...distances.filter((_, i) => i !== index)),
-        );
-      }
       expect(playback.duration).toBeCloseTo(6, 3);
+      for (const [index, actual] of playback.actual.entries()) {
+        const expected = playback.expected[index];
+        const label = `${mime} sample ${String(targets[index])} µs for still ${String(times[index])} s`;
+        if (!actual || !expected) throw new Error(`${label} did not decode`);
+        expect(pixelDistance(actual, expected), label).toBeLessThan(12);
+        for (const [otherIndex, other] of playback.expected.slice(0, 3).entries()) {
+          if (otherIndex === Math.min(index, 2)) continue;
+          expect(
+            matchesFrameState(actual, expected, other),
+            `${label} vs ${String(times[otherIndex])} s (full-frame reference gap ${String(pixelDistance(expected, other))})`,
+          ).toBe(true);
+        }
+      }
     }
   }, 120_000);
 
