@@ -1,7 +1,8 @@
 // @native:ki-counter
 // @spec:072-ki-counter
-import { expect, it } from '@jest/globals';
+import { expect, it, jest } from '@jest/globals';
 import { screen } from '@testing-library/react-native';
+import { Platform } from 'react-native';
 import { KiAvatar } from '@kimen/react-native/ki-avatar';
 import { KiCounter } from '@kimen/react-native/ki-counter';
 import { KiStatus } from '@kimen/react-native/ki-status';
@@ -45,4 +46,43 @@ it('S3 S10 S12 anchors digits and full-diameter dots at distinct avatar edges', 
     styles(first(hosts('View').filter((node) => styles(node).minWidth === diameter))),
   ).toMatchObject({ minWidth: diameter, minHeight: diameter });
   expect(screen.queryByText('12', hidden)).toBeNull();
+});
+
+it('S11 S12 paints separate outer token rings on Android 27 without shifting the dots', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  jest.spyOn(Platform, 'Version', 'get').mockReturnValue(27);
+  await renderThemed(
+    <KiAvatar counter={<KiCounter dot />} status={<KiStatus label="Online" ring />} />,
+    options,
+  );
+  const layers = hosts('View');
+  for (const [diameter, ringWidth, color] of [
+    [
+      counter.select({})['ki-counter-dot-size'],
+      counter.select({})['ki-counter-ring-width'],
+      counter.select({})['ki-counter-ring'],
+    ],
+    [
+      status.select({})['ki-status-size'],
+      status.select({})['ki-status-ring-width'],
+      status.select({})['ki-status-ring-color'],
+    ],
+  ] as const) {
+    const ring = layers.find(
+      (node) => styles(node).borderColor === color && styles(node).position === 'absolute',
+    );
+    expect(ring).toBeDefined();
+    if (!ring) throw new Error('Expected the outer separator layer');
+    expect(styles(ring)).toMatchObject({
+      top: -Number(ringWidth),
+      bottom: -Number(ringWidth),
+      start: -Number(ringWidth),
+      end: -Number(ringWidth),
+      borderWidth: ringWidth,
+    });
+    const sized = first(layers.filter((node) => node.children.includes(ring)));
+    expect(styles(sized).width ?? styles(sized).minWidth).toBe(diameter);
+    expect(styles(sized).height ?? styles(sized).minHeight).toBe(diameter);
+    expect(styles(sized).boxShadow).toBeUndefined();
+  }
 });

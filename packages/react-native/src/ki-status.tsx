@@ -6,11 +6,15 @@ import type { ViewStyle } from 'react-native';
 import { accessibleGraphic } from './accessible-graphic.js';
 import { resolveKiStatusProps } from './generated/ki-status.js';
 import type { KiStatusProps } from './generated/ki-status.js';
+import { separatorPaint } from './separator-paint.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiStatusProps } from './generated/ki-status.js';
 
-type Paint = Pick<ViewStyle, 'backgroundColor' | 'boxShadow'>;
+interface Paint {
+  readonly surface: Pick<ViewStyle, 'backgroundColor' | 'boxShadow'>;
+  readonly border: ViewStyle | undefined;
+}
 
 /** Paints an optional named presence dot with a theme-controlled separator. */
 export function KiStatus(props: KiStatusProps): ReactElement {
@@ -28,23 +32,13 @@ export function KiStatus(props: KiStatusProps): ReactElement {
   const easing = tokens['ki-motion-easing-standard'];
   const alpha = useRef(new Animated.Value(1)).current;
   const [outgoing, setOutgoing] = useState<Paint>();
-  const paint = useMemo<Paint>(
-    () => ({
-      backgroundColor: fill,
-      boxShadow: ring
-        ? [
-            {
-              offsetX: zero,
-              offsetY: zero,
-              blurRadius: zero,
-              spreadDistance: ringWidth,
-              color: ringColor,
-            },
-          ]
-        : shadow,
-    }),
-    [fill, ring, ringColor, ringWidth, shadow, zero],
-  );
+  const paint = useMemo<Paint>(() => {
+    const separator = ring ? separatorPaint(zero, radius, ringWidth, ringColor) : undefined;
+    return {
+      surface: { backgroundColor: fill, boxShadow: ring ? separator?.boxShadow : shadow },
+      border: separator?.border,
+    };
+  }, [fill, radius, ring, ringColor, ringWidth, shadow, zero]);
   const previous = useRef(paint);
 
   useLayoutEffect(() => {
@@ -83,22 +77,25 @@ export function KiStatus(props: KiStatusProps): ReactElement {
         width: extent,
         height: extent,
         borderRadius: radius,
-        ...paint,
+        ...paint.surface,
       }}
     >
+      {paint.border && <View pointerEvents="none" style={paint.border} />}
       {!reducedMotion && outgoing && (
         <Animated.View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           style={{
-            ...outgoing,
+            ...outgoing.surface,
             position: 'absolute',
             width: extent,
             height: extent,
             borderRadius: radius,
             opacity: alpha,
           }}
-        />
+        >
+          {outgoing.border && <View pointerEvents="none" style={outgoing.border} />}
+        </Animated.View>
       )}
     </View>
   );
