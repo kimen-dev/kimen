@@ -4,6 +4,7 @@ import type { ReactElement } from 'react';
 import { Text, View } from 'react-native';
 
 import { DisclosureAction, DisclosureBody, useDisclosure } from './ai-disclosure.js';
+import { passiveAccessibility } from './ai-passive-focus.js';
 import { resolveKiContextMeterProps } from './generated/ki-context-meter.js';
 import type { KiContextMeterProps } from './generated/ki-context-meter.js';
 import { KiButton } from './ki-button.js';
@@ -49,7 +50,7 @@ export function KiContextMeter(props: KiContextMeterProps): ReactElement {
   return (
     <View style={{ direction, gap }}>
       <View
-        accessible
+        {...passiveAccessibility()}
         accessibilityRole="progressbar"
         accessibilityLabel={resolved.label}
         accessibilityValue={{ min: 0, max: capacity || 1, now: value, text: summary }}

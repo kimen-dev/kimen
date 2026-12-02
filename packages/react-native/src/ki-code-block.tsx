@@ -4,6 +4,7 @@ import type { ReactElement } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
 import { plainText } from './ai-content.js';
+import { passiveAccessibility } from './ai-passive-focus.js';
 import { resolveKiCodeBlockProps } from './generated/ki-code-block.js';
 import type { KiCodeBlockProps } from './generated/ki-code-block.js';
 import { KiCopyButton } from './ki-copy-button.js';
@@ -100,7 +101,7 @@ export function KiCodeBlock(props: KiCodeBlockProps): ReactElement {
         }}
       >
         <View
-          accessible
+          {...passiveAccessibility()}
           accessibilityRole="text"
           accessibilityLabel={caption}
           accessibilityHint={
