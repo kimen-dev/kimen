@@ -4,9 +4,9 @@ import { expect, it, jest } from '@jest/globals';
 import { KiMeter } from '@kimen/react-native/ki-meter';
 import { tokens as meter } from '@kimen/react-native/theme/onmars/ki-meter';
 import { screen } from '@testing-library/react-native';
-import { Platform } from 'react-native';
+import { I18nManager, Platform } from 'react-native';
 import { renderData } from './data-support.js';
-import { first, hosts, paint } from './support.js';
+import { first, hosts, paint, styles } from './support.js';
 
 it('S1 presents a 72 percent storage bar and readable unit', async () => {
   await renderData(<KiMeter label="Storage" value={72} unit="GB" />, [meter]);
@@ -103,4 +103,43 @@ it('S4 preserves exact localized bounds when Android float32 rounds adjacent int
   expect(reading.props.accessibilityValue).toEqual({
     text: `${format(16777217)} B, ${format(16777216)} B – ${format(16777217)} B`,
   });
+});
+
+it.each([false, true])('S4 fills every track at the exact upper bound (RTL %s)', async (rtl) => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  jest.replaceProperty(I18nManager, 'isRTL', rtl);
+  const min = 16_777_216;
+  const max = 16_777_217;
+  const format = (value: number) => new Intl.NumberFormat().format(value);
+  await renderData(
+    <>
+      <KiMeter label="Bar" min={min} max={max} value={max} unit="B" />
+      <KiMeter label="Bullet" min={min} max={max} value={max} unit="B" variant="bullet" />
+      <KiMeter label="Gauge" min={min} max={max} value={max} unit="B" variant="gauge" />
+    </>,
+    [meter],
+  );
+  const tokens = meter.select({});
+  for (const label of ['Bar', 'Bullet', 'Gauge']) {
+    const surface = first(hosts('View').filter(({ props }) => props.accessibilityLabel === label));
+    expect(surface.props.accessibilityValue).toEqual({
+      text: `${format(max)} B, ${format(min)} B – ${format(max)} B`,
+    });
+    expect(styles(surface).direction).toBe(rtl ? 'rtl' : 'ltr');
+    const fill = surface.queryAll((node) => node.type.startsWith('RNSVGPath')).at(-1);
+    if (label === 'Gauge') {
+      expect(fill?.props.d).toBe('M14 68 A54 54 0 0 1 122 68');
+      expect(fill?.props.strokeDasharray).toEqual([54 * Math.PI, 54 * Math.PI]);
+      const group = surface.queryAll((node) => node.type.startsWith('RNSVGGroup')).at(-1);
+      expect(group).toBeDefined();
+      if (rtl) expect(group?.props.matrix).toEqual([-1, 0, 0, 1, 136, 0]);
+      else expect(group?.props.matrix).toBeUndefined();
+    } else {
+      const bullet = label === 'Bullet';
+      const top = bullet ? tokens['ki-meter-marker-inset'] : 0;
+      const height = tokens[bullet ? 'ki-meter-bullet-size' : 'ki-meter-track-size'];
+      if (top === undefined || height === undefined) throw new Error('Expected meter track tokens');
+      expect(fill?.props.d).toBe(`M0 ${String(top)}h100V${String(height - top)}H0Z`);
+    }
+  }
 });
