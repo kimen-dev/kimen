@@ -32,7 +32,7 @@
       "stencil": false
     },
     "packages/react-native": {
-      "entry": ["src/ki-*.tsx", "scripts/**/*.mjs", "tests/**/*.test.tsx", "*.config.cjs"],
+      "entry": ["src/ki-*.tsx", "scripts/**/*.mjs", "tests/**/*.test.{ts,tsx}", "*.config.cjs"],
       "project": ["**/*.{ts,tsx,mjs,cjs}", "!**/*.d.ts"]
     },
     "packages/adapter-mcp-apps": {

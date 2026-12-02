@@ -167,7 +167,7 @@ export default tseslint.config(
   },
   {
     // Exercise public package specifiers as a native app resolves them.
-    files: ['packages/react-native/tests/**/*.tsx'],
+    files: ['packages/react-native/tests/**/*.{ts,tsx}'],
     rules: {
       '@nx/enforce-module-boundaries': [
         'error',
