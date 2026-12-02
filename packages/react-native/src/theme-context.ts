@@ -3,6 +3,7 @@ import type {
   NativeComponentTag,
   NativeComponentTokens,
   NativeTheme,
+  NativeTokenGroup,
   NativeTokens,
 } from './generated/theme-types.js';
 
@@ -13,7 +14,7 @@ export interface KimenTheme extends NativeTheme {
 
 interface Context {
   readonly value: KimenTheme;
-  readonly groups: ReadonlySet<NativeComponentTag>;
+  readonly groups: ReadonlyMap<NativeComponentTag, NativeTokenGroup>;
   readonly route?: ((href: string) => void) | undefined;
 }
 

@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { getKeyboardIntent } from '#kimen-shared/keyboard-intent';
 
+import { KiButton } from '@kimen/react-native/ki-button';
 import { KiIcon } from '@kimen/react-native/ki-icon';
 import '@kimen/react-native/icons/x';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
@@ -53,6 +54,28 @@ it('S3 S4 applies the device appearance and a scheme override without remounting
   expect(screen.getByTestId('swatch')).toHaveTextContent(/^light/u);
   expect(styles(screen.getByTestId('swatch')).color).not.toEqual(dark);
   jest.mocked(useColorScheme).mockReturnValue('light');
+});
+
+it('S4 a nested scheme and density override recomposes inherited component groups', async () => {
+  const name = 'Nested action';
+  const inner = (scheme: 'light' | 'dark', density: 'compact' | 'touch') =>
+    themed(
+      <KimenThemeProvider theme={selectNativeTheme} scheme={scheme} density={density}>
+        <KiButton>{name}</KiButton>
+      </KimenThemeProvider>,
+    );
+  const view = await render(inner('light', 'compact'));
+  const painted = () =>
+    screen
+      .getByRole('button', { name })
+      .queryAll((node) => typeof styles(node).backgroundColor === 'string')
+      .map(styles)
+      .find((style) => 'minHeight' in style);
+  const light = painted();
+  expect(light?.backgroundColor).toEqual(expect.any(String));
+  await view.rerender(inner('dark', 'touch'));
+  expect(painted()?.backgroundColor).not.toEqual(light?.backgroundColor);
+  expect(painted()?.minHeight).toBeGreaterThan(Number(light?.minHeight));
 });
 
 it('S5 S6 reads preferences, follows events and removes subscriptions', async () => {

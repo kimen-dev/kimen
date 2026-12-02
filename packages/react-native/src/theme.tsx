@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 
 import type {
+  NativeComponentTag,
   NativeDensity,
   NativeScheme,
   NativeThemeSource,
@@ -78,7 +79,6 @@ const preferences = {
   iosContrast: () => AccessibilityInfo.isDarkerSystemColorsEnabled(),
   androidContrast: () => AccessibilityInfo.isHighTextContrastEnabled(),
 };
-const EMPTY_GROUPS: readonly NativeTokenGroup[] = [];
 
 /** Supplies the application's theme and platform preferences to native Kimen views. */
 export function KimenThemeProvider({
@@ -128,11 +128,16 @@ export function KimenThemeProvider({
       boldText: parent?.boldText ?? boldText,
       fontScale,
     });
-    const selectedGroups = groups ?? EMPTY_GROUPS;
-    const groupTokens = {};
-    for (const group of selectedGroups) {
+    const selectedGroups = new Map<NativeComponentTag, NativeTokenGroup>(
+      parent?.theme === resolved.theme ? context?.groups : undefined,
+    );
+    for (const group of groups ?? []) {
       if (group.theme !== resolved.theme)
         throw new Error(`Token group ${group.component} belongs to ${group.theme}`);
+      selectedGroups.set(group.component, group);
+    }
+    const groupTokens = {};
+    for (const group of selectedGroups.values()) {
       Object.assign(
         groupTokens,
         group.select({
@@ -153,7 +158,7 @@ export function KimenThemeProvider({
     };
     return {
       value,
-      groups: new Set(selectedGroups.map((group) => group.component)),
+      groups: selectedGroups,
       route: onNavigate ?? context?.route,
     };
   }, [
