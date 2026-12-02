@@ -91,11 +91,11 @@ export class KiDrawer {
   }
 
   componentDidLoad(): void {
-    this.syncDialog();
+    this.syncDialog(false);
   }
 
   connectedCallback(): void {
-    this.syncDialog();
+    this.syncDialog(false);
   }
 
   disconnectedCallback(): void {
@@ -156,7 +156,7 @@ export class KiDrawer {
     this.syncDialog();
   }
 
-  private syncDialog(): void {
+  private syncDialog(moveFocus = true): void {
     const dialog = this.dialog;
     if (!dialog || !this.host.isConnected) return;
 
@@ -172,9 +172,10 @@ export class KiDrawer {
       dialog.close();
     }
     if (this.modal) dialog.showModal();
-    else dialog.show();
+    else if (moveFocus) dialog.show();
+    else dialog.open = true;
     this.observeBody();
-    this.focusEntry();
+    if (this.modal || moveFocus) this.focusEntry();
   }
 
   private releaseOpenEffects(): void {

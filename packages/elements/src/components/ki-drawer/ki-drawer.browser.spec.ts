@@ -475,3 +475,22 @@ it.for(['onmars', 'material3'])(
     await expect.element(closeButton()).toBeVisible();
   },
 );
+
+it('S19: an initially open non-modal drawer preserves the focused page control', async () => {
+  fixture.innerHTML = '<input aria-label="Page search">';
+  const search = fixture.querySelector('input');
+  search?.focus();
+  fixture.insertAdjacentHTML(
+    'beforeend',
+    '<ki-drawer heading="Filters" open modal="false"><input aria-label="Name"></ki-drawer>',
+  );
+  const drawer = fixture.querySelector('ki-drawer');
+  const dialog = page.getByRole('dialog', { name: 'Filters' });
+  await expect.element(dialog).toBeVisible();
+  expect(document.activeElement).toBe(search);
+
+  await drawer?.close();
+  await expect.element(dialog).not.toBeInTheDocument();
+  await drawer?.show();
+  await expect.element(dialog.getByRole('textbox', { name: 'Name' })).toHaveFocus();
+});

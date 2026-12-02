@@ -145,3 +145,10 @@ Feature: Drawer
     When the user clicks the page action
     Then the page action runs
     And the drawer stays open and reports no close request
+
+  # S19
+  Scenario: An initially open non-modal drawer preserves page focus
+    Given the user is focused on the page search field
+    When the non-modal Filters drawer renders already open
+    Then the Filters drawer is visible
+    And focus stays on the page search field
