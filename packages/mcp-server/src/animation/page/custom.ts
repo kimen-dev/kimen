@@ -1,6 +1,8 @@
 import { stageCss } from 'kimen:animation-css';
 
 import { Stage, type Step } from '../../../../animation/dist/index.js';
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only input to the isolated renderer.
+import { stepEnd } from '../../../../animation/src/contracts/step-end.js';
 import { sceneContrastLimit } from '../../../../animation/src/player/scene-contrast.js';
 import { sceneEase, textMeasurer } from '../../../../animation/src/player/scene-theme.js';
 
@@ -254,10 +256,7 @@ async function validate(
   try {
     const { commands, duration, steps } = await authorBuild(url);
     const { stage, svg } = stageFrame(commands, duration, steps);
-    const ends = steps.map(([start], index) => {
-      const next = steps[index + 1]?.[0];
-      return next === undefined ? duration : Math.max(start, next - 0.001);
-    });
+    const ends = steps.map((_, index) => stepEnd({ duration, steps }, index));
     drawHeld = (step) => {
       svg.removeAttribute('data-validation-paint');
       stage.render(ends[step] ?? duration);

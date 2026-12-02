@@ -94,3 +94,41 @@ test('removes the viewport transform from both the split bar and the playhead', 
     ],
   );
 });
+
+function matrix(scale, x, y) {
+  return {
+    a: scale,
+    b: 0,
+    c: 0,
+    d: scale,
+    e: x,
+    f: y,
+    inverse() {
+      return matrix(1 / scale, -x / scale, -y / scale);
+    },
+    multiply(other) {
+      return matrix(scale * other.a, scale * other.e + x, scale * other.f + y);
+    },
+  };
+}
+
+test('screen matrices remove the responsive viewport while keeping authored motion', () => {
+  const viewport = matrix(0.647, 10, 20);
+  const authored = matrix(1, 90, 244);
+  const marker = Object.assign(node('circle', { part: 'tk' }), {
+    getCTM: () => matrix(0.647, 58.219, 157.842),
+    getScreenCTM: () => viewport.multiply(authored),
+  });
+  const svg = Object.assign(node('svg', {}, [marker]), {
+    // Firefox reports the shadow-root SVG and its descendants in different
+    // viewport spaces. Their screen matrices share an origin and scale.
+    getCTM: () => matrix(1, 0, 0),
+    getScreenCTM: () => viewport,
+  });
+
+  assert.deepEqual(scenePaintRecords(svg, 'part', 'screen')[0].transform, [1, 0, 0, 1, 90, 244]);
+  assert.deepEqual(
+    scenePaintRecords(svg, 'part', 'viewport')[0].transform,
+    [0.647, 0, 0, 0.647, 58.219, 157.842],
+  );
+});

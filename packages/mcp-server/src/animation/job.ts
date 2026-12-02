@@ -14,7 +14,6 @@ import { muxMp4 } from './mp4.js';
 import type { customValidator } from './page/custom.js';
 import type { renderer } from './page/render.js';
 import type { EncodedBatch } from './page/video-encoder.js';
-import { renderSvgStoryboard } from './svg-storyboard.js';
 import {
   composeTimeline,
   frameCount,
@@ -33,7 +32,7 @@ declare global {
 
 export type AnimationRequest =
   | { readonly kind: 'video'; readonly options: ExportOptions }
-  | { readonly kind: 'storyboard'; readonly format: 'png' | 'svg'; readonly options: ExportOptions }
+  | { readonly kind: 'storyboard'; readonly options: ExportOptions }
   | { readonly kind: 'custom'; readonly source: string };
 
 const browserSlot = new BrowserJobSlot();
@@ -311,9 +310,6 @@ export async function runAnimationJob(
       return await browserSlot.run(open, job, (browser, signal, cleanup) =>
         renderVideo(browser, options, { signal, cleanup, outputDir }),
       );
-    // The agent-tools SVG renderer plugs into this branch of the shared format switch.
-    if (request.format === 'svg')
-      return { format: 'svg', frames: await renderSvgStoryboard(options) };
     return await browserSlot.run(open, job, (browser, signal, cleanup) =>
       pngStoryboard(browser, options, { signal, cleanup, outputDir }),
     );

@@ -414,7 +414,15 @@ export class Stage<Data = unknown> {
       y + inset,
       notes.length ? lower - noteLine - gap : lower,
     );
-    this.#fitRows(notes, labelBottom + gap, lower);
+    // Keep the authored separation for roomy single lines, using native
+    // bounds to contain the note within the box.
+    const authoredLabelBottom = labelY + labelLine * 0.2;
+    const roomForSingleLines =
+      labels.length === 1 &&
+      notes.length === 1 &&
+      rowsHeight <= usable - inset &&
+      authoredLabelBottom < noteY - noteLine * 0.8;
+    this.#fitRows(notes, roomForSingleLines ? y + inset : labelBottom + gap, lower);
     this.#register(
       group,
       options,

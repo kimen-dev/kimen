@@ -199,6 +199,28 @@ test('S4: each metric receives only its explicitly declared marginal byte allowa
   });
 });
 
+test('MCP budgets include the reviewed marginal bytes of opted-in Animation scenes', () => {
+  const allowance = { raw: 1600, gzip: 240, brotli: 200 };
+  const optedIn = {
+    tag: 'ki-scene-aggregate',
+    metadata: { catalog: true, sizeBudget: { inventory: { mcpServer: allowance } } },
+  };
+  const privateScene = {
+    ...optedIn,
+    tag: 'ki-scene-custom',
+    metadata: { ...optedIn.metadata, catalog: false },
+  };
+  const base = deriveBundleSizeBudgets([]);
+  assert.deepEqual(deriveBundleSizeBudgets([], [optedIn, privateScene]), {
+    ...base,
+    mcpServer: {
+      raw: base.mcpServer.raw + allowance.raw,
+      gzip: base.mcpServer.gzip + allowance.gzip,
+      brotli: base.mcpServer.brotli + allowance.brotli,
+    },
+  });
+});
+
 test('standalone packaging re-enters through the isolated cache environment', async () => {
   const manifest = JSON.parse(await readFile(`${workspaceRoot}/package.json`, 'utf8'));
 

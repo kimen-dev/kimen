@@ -95,3 +95,56 @@ the same step-end times and lines.
 `validateExplainerSpec` and the opt-in `animationCatalog`. The
 `validate_explainer` tool in `kimen-mcp` returns the verdict and indexed
 error messages.
+
+## Custom scenes
+
+Register a trusted application module with `defineScene()` before mounting
+`ki-scene-custom`. Supply a namespaced ID, duration in seconds and an ordered
+list of cues starting at zero. Use Stage primitives to draw the scene.
+
+```js
+import '@kimen/tokens/css';
+import { defineScene } from '@kimen/animation';
+import { defineCustomElement } from '@kimen/animation/ki-scene-custom';
+
+const type = 'acme/checkout';
+const result = defineScene({
+  id: type,
+  name: 'Checkout flow',
+  duration: 3,
+  steps: [[0, 'Review your cart.'], [1.5, 'Place the order.']],
+  fields: { label: { kind: 'text', required: true, min: 1, max: 40 } },
+  example: { label: 'Cart' },
+  build(stage, data) {
+    stage.box({ id: 'cart', x: 225, y: 145, width: 190, height: 70, label: data.label });
+    stage.highlight(1.5, 'cart');
+  },
+});
+
+if (result.ok) {
+  defineCustomElement();
+  const scene = document.createElement('ki-scene-custom');
+  scene.type = type;
+  scene.spec = JSON.stringify({
+    type,
+    data: { label: 'Cart' },
+    say: ['Review your cart.', 'Place the order.'],
+  });
+  document.body.append(scene);
+}
+```
+
+The Stage builder runs synchronously. Registration plays each held step with the example data and reports
+`{ ok, errors }`. The player validates its own scene spec against the declared
+fields and cue count. The ID is unique to the document. Use
+`checkCustomScene(definition)` for names and timing checks without running the
+builder. Custom types are local to the application. Core catalog and MCP tools
+use the shipped scene definitions.
+
+## Authoring with kimen-mcp
+
+Describe the viewer’s question in a line. Use `list_scenes` to match it to
+a scene, then `describe_scene` for field and timing guidance. Fill the fields
+with real content and write one `say` line per cue. Call `validate_scene`,
+correct any errors, and validate again. Use the scene element for playback or
+`render_storyboard` with `format: "svg"` for a still of each step.

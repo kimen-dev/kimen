@@ -137,11 +137,11 @@ export function checkCommand(name: string, args: unknown[]): void {
 
 export function readSchedule(value: unknown): { duration: number; steps: Step[] } {
   if (!value || typeof value !== 'object') throw new Error('defineScene needs a scene object.');
-  const { id, dur, steps } = value as Record<string, unknown>;
+  const { id, duration, dur = duration, steps } = value as Record<string, unknown>;
   if (typeof id !== 'string' || id.length > 128 || !/^[a-z][a-z\d-]*\/[a-z][a-z\d-]*$/u.test(id))
     throw new Error('Use a namespaced scene id such as "acme/checkout".');
   if (typeof dur !== 'number' || !Number.isFinite(dur) || dur <= 0 || dur > 60)
-    throw new Error('The scene dur must be positive and at most 60 seconds.');
+    throw new Error('The scene duration must be positive and at most 60 seconds.');
   if (!Array.isArray(steps) || steps.length === 0 || steps.length > 30)
     throw new Error('Supply 1 to 30 ordered [start, say] steps.');
   let previous = -1;

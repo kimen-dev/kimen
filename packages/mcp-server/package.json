@@ -66,7 +66,10 @@
         "inputs": [
           "default",
           "^default",
-          "componentBudget"
+          "componentBudget",
+          {
+            "runtime": "node -p \"[process.version, process.versions.zlib, process.versions.brotli].join('/')\""
+          }
         ]
       },
       "test-browser": {
@@ -103,7 +106,8 @@
           "{workspaceRoot}/packages/elements/src/utils/format-date.ts",
           "{workspaceRoot}/packages/tokens/dist/css/ki-chart.css",
           "{workspaceRoot}/scripts/lib/bundled-package-inventory.mjs",
-          "{workspaceRoot}/scripts/lib/stock-surface-icons.mjs"
+          "{workspaceRoot}/scripts/lib/stock-surface-icons.mjs",
+          "{workspaceRoot}/scripts/lib/css-token-surface.mjs"
         ],
         "outputs": [
           "{projectRoot}/dist",

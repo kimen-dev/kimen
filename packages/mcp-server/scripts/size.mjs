@@ -7,6 +7,16 @@ const { readBundleSizeBudgets } = await import(
   new URL('../../../scripts/lib/bundle-size-budget.mjs', import.meta.url).href
 );
 
+if (process.argv.includes('--pinned')) {
+  const pinned = (await readFile(new URL('../.node-version', import.meta.url), 'utf8')).trim();
+  if (process.versions.node !== pinned) {
+    process.stderr.write(
+      `MCP size gate requires Node ${pinned} for compression. Found ${process.version}.\n`,
+    );
+    process.exit(1);
+  }
+}
+
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const animationRoot = join(dist, 'animation');
 const { mcpServer } = readBundleSizeBudgets();

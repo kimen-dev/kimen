@@ -35,6 +35,18 @@
                 ],
                 "signature": "interface BoxOptions extends PositionOptions {\n    width: number;\n    height: number;\n    label?: string;\n    labelSize?: number;\n    labelWeight?: number;\n    labelFamily?: TextFamily;\n    fill?: 'node' | 'node-muted' | 'surface' | 'mark';\n    note?: string;\n    radius?: number;\n    labelScale?: number;\n    outline?: 'connector';\n}"
               },
+              "CustomSceneDefinition": {
+                "kinds": [
+                  "type"
+                ],
+                "signature": "interface CustomSceneDefinition<Data extends object = Record<string, unknown>> {\n    readonly id: string;\n    readonly name?: string;\n    readonly duration: number;\n    readonly steps: readonly Step[];\n    readonly fields?: SceneFields;\n    readonly example?: Data;\n    build(stage: Stage<Data>, data: Data, timing: Schedule): void;\n}"
+              },
+              "CustomSceneResult": {
+                "kinds": [
+                  "type"
+                ],
+                "signature": "interface CustomSceneResult {\n    readonly ok: boolean;\n    readonly errors: readonly string[];\n}"
+              },
               "ElementOptions": {
                 "kinds": [
                   "type"
@@ -210,6 +222,18 @@
                 ],
                 "signature": "interface WordBounds {\n    readonly x: number;\n    readonly y: number;\n    readonly width: number;\n    readonly height: number;\n}"
               },
+              "checkCustomScene": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "export declare function checkCustomScene(definition: unknown): CustomSceneResult;"
+              },
+              "defineScene": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "export declare function defineScene<Data extends object>(definition: CustomSceneDefinition<Data>): CustomSceneResult;"
+              },
               "storyboardFrames": {
                 "kinds": [
                   "value"
@@ -266,5 +290,5 @@
       }
     }
   },
-  "surfaceSha256": "4db8354f057d2ce8fdfae7a9c2835ebfc3871d6a7334daa5df8afd358532e0c6"
+  "surfaceSha256": "b4811cf1b5dd033a568c11c38242b078451a8d3e0fade07952111e89527ae646"
 }

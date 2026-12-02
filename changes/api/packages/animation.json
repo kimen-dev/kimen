@@ -9,6 +9,18 @@
           ],
           "signature": "interface BoxOptions extends PositionOptions {\n    width: number;\n    height: number;\n    label?: string;\n    labelSize?: number;\n    labelWeight?: number;\n    labelFamily?: TextFamily;\n    fill?: 'node' | 'node-muted' | 'surface' | 'mark';\n    note?: string;\n    radius?: number;\n    labelScale?: number;\n    outline?: 'connector';\n}"
         },
+        "CustomSceneDefinition": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface CustomSceneDefinition<Data extends object = Record<string, unknown>> {\n    readonly id: string;\n    readonly name?: string;\n    readonly duration: number;\n    readonly steps: readonly Step[];\n    readonly fields?: SceneFields;\n    readonly example?: Data;\n    build(stage: Stage<Data>, data: Data, timing: Schedule): void;\n}"
+        },
+        "CustomSceneResult": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface CustomSceneResult {\n    readonly ok: boolean;\n    readonly errors: readonly string[];\n}"
+        },
         "ElementOptions": {
           "kinds": [
             "type"
@@ -183,6 +195,18 @@
             "type"
           ],
           "signature": "interface WordBounds {\n    readonly x: number;\n    readonly y: number;\n    readonly width: number;\n    readonly height: number;\n}"
+        },
+        "checkCustomScene": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function checkCustomScene(definition: unknown): CustomSceneResult;"
+        },
+        "defineScene": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function defineScene<Data extends object>(definition: CustomSceneDefinition<Data>): CustomSceneResult;"
         },
         "storyboardFrames": {
           "kinds": [
@@ -425,6 +449,25 @@
         }
       },
       "target": "./dist/components/ki-scene-code-morph.js"
+    },
+    "./ki-scene-custom": {
+      "declaration": "./dist/components/ki-scene-custom.d.ts",
+      "symbols": {
+        "KiSceneCustom": {
+          "kinds": [
+            "type",
+            "value"
+          ],
+          "signature": "interface KiSceneCustom extends Components.KiSceneCustom, HTMLElement {\n}\nexport const KiSceneCustom: {\n    prototype: KiSceneCustom;\n    new (): KiSceneCustom;\n};"
+        },
+        "defineCustomElement": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export const defineCustomElement: () => void;"
+        }
+      },
+      "target": "./dist/components/ki-scene-custom.js"
     },
     "./ki-scene-cutaway": {
       "declaration": "./dist/components/ki-scene-cutaway.d.ts",

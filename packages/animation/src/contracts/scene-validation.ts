@@ -490,8 +490,15 @@ export function validateScene<Data>(
   locale = 'en',
 ): SceneValidation<Data> {
   const parsed = readSceneInput(input);
-  if (!parsed.ok) return parsed;
-  const { value } = parsed;
+  return parsed.ok ? validateSceneData(descriptor, parsed.value, locale) : parsed;
+}
+
+/** Validate the fields of a spec that has passed readSceneInput. */
+export function validateSceneData<Data>(
+  descriptor: SceneDescriptor | undefined,
+  value: Record<string, unknown>,
+  locale = 'en',
+): SceneValidation<Data> {
   const issues: SceneIssue[] = [];
   if (!descriptor) {
     issues.push(issue('scene-type', 'type', 'must name a supported scene type'));

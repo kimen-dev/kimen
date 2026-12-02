@@ -17,18 +17,6 @@ export async function buildAnimationAssets(packageRoot, tsExtensionPlugin) {
   });
   const sceneCss = await readFile(resolve(animation, 'src/player/scene.css'), 'utf8');
   const sources = {
-    'kimen:animation-inventory': [
-      ...tags.map(
-        ({ id }, index) =>
-          `import { definition as d${index} } from ${JSON.stringify(resolve(animation, `dist/scenes/${id}.js`))};`,
-      ),
-      `export const definitions = new Map([${tags
-        .map(
-          ({ id, tag }, index) =>
-            `[${JSON.stringify(id)}, { tag: ${JSON.stringify(tag)}, definition: d${index} }]`,
-        )
-        .join(',')}]);`,
-    ].join('\n'),
     'kimen:animation-elements': [
       ...tags.map(
         ({ tag }, index) =>

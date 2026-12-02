@@ -1,7 +1,50 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
+import { type ExportOptions, prepareExport } from './animation/input.js';
 import type { AnimationRequest } from './animation/job.js';
+import { renderSvgStoryboard } from './animation/svg-storyboard.js';
+import { validateSceneSpec } from '@kimen/catalog/animation';
+
+function toolResult(body: Record<string, unknown>, isError = false, text = JSON.stringify(body)) {
+  return {
+    structuredContent: body,
+    content: [{ type: 'text' as const, text }],
+    ...(isError ? { isError } : {}),
+  };
+}
+
+// Standalone storyboard specs share the discovery validator's error paths and byte limit.
+function validateStoryboardSpec(spec: unknown) {
+  let payload: unknown = spec;
+  if (typeof spec === 'string' && spec.length <= 262_144) {
+    try {
+      payload = JSON.parse(spec) as unknown;
+    } catch {
+      return validateSceneSpec(spec);
+    }
+  }
+  if (
+    typeof payload === 'object' &&
+    payload !== null &&
+    (Object.hasOwn(payload, 'scenes') || Object.hasOwn(payload, 'locale'))
+  )
+    return undefined;
+  return validateSceneSpec(spec);
+}
+
+function svgStoryboard(options: ExportOptions) {
+  try {
+    const prepared = prepareExport({
+      ...options,
+      size: options.size ?? { width: 640, height: 360 },
+    });
+    return toolResult(renderSvgStoryboard(prepared));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return toolResult({ ok: false, errors: [message] }, true, message);
+  }
+}
 
 const frameSchema = z.strictObject({
   aspect: z.literal('16:9').optional(),
@@ -61,8 +104,12 @@ export function registerAnimationTools(server: McpServer): void {
       }),
       annotations: exportHints,
     },
-    ({ format, ...options }, { mcpReq }) =>
-      run({ kind: 'storyboard', format, options }, mcpReq.signal),
+    ({ format, ...options }, { mcpReq }) => {
+      const validation = validateStoryboardSpec(options.spec);
+      if (validation && !validation.ok) return toolResult(validation, true);
+      if (format === 'svg') return svgStoryboard(options);
+      return run({ kind: 'storyboard', options }, mcpReq.signal);
+    },
   );
   server.registerTool(
     'validate_custom_scene',

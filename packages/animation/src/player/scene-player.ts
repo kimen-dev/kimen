@@ -29,7 +29,8 @@ export interface SceneProps {
   loop: boolean;
   controls: boolean;
   motion: string;
-  stageLabel: string;
+  stageLabel?: string | undefined;
+  unknownSceneLabel?: string;
   controlsLabel: string;
   playLabel: string;
   pauseLabel: string;
@@ -121,7 +122,7 @@ function controlGlyph(button: HTMLButtonElement, path: string): SVGPathElement {
 export class ScenePlayer<Data> {
   readonly host: HTMLElement;
   readonly #root: HTMLElement;
-  readonly #source: SceneDefinition<Data> | PieceSource<Data>;
+  #source: SceneDefinition<Data> | PieceSource<Data> | undefined;
   readonly #props: SceneProps;
   readonly #events: {
     step(detail: StepDetail): void;
@@ -166,7 +167,7 @@ export class ScenePlayer<Data> {
   constructor(
     host: HTMLElement,
     root: HTMLElement,
-    source: SceneDefinition<Data> | PieceSource<Data>,
+    source: SceneDefinition<Data> | PieceSource<Data> | undefined,
     props: SceneProps,
     events: { step(detail: StepDetail): void; end(): void; scene?(detail: SceneDetail): void },
   ) {
@@ -231,6 +232,12 @@ export class ScenePlayer<Data> {
     this.#script?.disconnect();
     this.#unwatch?.();
     this.#fontListener?.();
+  }
+
+  setDefinition(definition: SceneDefinition<Data> | undefined): void {
+    this.#source = definition;
+    this.#inputReady = false;
+    this.inputsChanged();
   }
 
   inputsChanged(): void {
@@ -365,6 +372,8 @@ export class ScenePlayer<Data> {
     if (raw === undefined) {
       this.#pending = undefined;
       this.#accept([this.#props.missingSpecLabel], replace);
+    } else if (!source) {
+      this.#accept([this.#props.unknownSceneLabel ?? this.#props.missingSpecLabel], replace);
     } else if (typeof source !== 'function') {
       const result = validateScene<Data>(source.descriptor, raw, requestedLocale);
       this.#accept(
@@ -792,11 +801,9 @@ export class ScenePlayer<Data> {
     svg.toggleAttribute('data-outgoing', outgoing);
     if (outgoing) svg.setAttribute('aria-hidden', 'true');
     else svg.removeAttribute('aria-hidden');
-    const label =
-      this.#piece?.title === undefined
-        ? this.#props.stageLabel
-        : this.#props.stageLabel || entry.definition.descriptor.name;
-    svg.setAttribute('aria-label', label);
+    const label = this.#props.stageLabel;
+    const fallback = label === undefined || (label === '' && this.#piece?.title !== undefined);
+    svg.setAttribute('aria-label', fallback ? entry.definition.descriptor.name : label);
     if (!outgoing && svg !== view.layers.lastElementChild) view.layers.append(svg);
     svg.toggleAttribute('data-playable', this.#props.controls);
     // Keep an opaque outgoing layer underneath the incoming layer. Compositing

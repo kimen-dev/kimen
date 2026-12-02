@@ -2,7 +2,7 @@
  * Return SVG paint in drawing order, indexed by authored part. The page's
  * computed style is the authority for presentation attributes and CSS.
  */
-export function scenePaintRecords(svg, partAttribute = 'part') {
+export function scenePaintRecords(svg, partAttribute = 'part', coordinateSpace = 'screen') {
   const shapeNames = new Set([
     'circle',
     'ellipse',
@@ -73,9 +73,10 @@ export function scenePaintRecords(svg, partAttribute = 'part') {
       .trim()
       .replace(/-?(?:\d*\.\d+|\d+)(?:e[+-]?\d+)?/giu, (number) => String(rounded(Number(number))))
       .replace(/\s*,\s*|\s+/gu, ' ');
-  // Root and descendant getCTM can use different viewport bases. Screen
-  // matrices share a basis, so their quotient removes page and viewBox scaling.
-  const rootMatrix = svg.getScreenCTM?.()?.inverse();
+  // Screen matrices keep the same coordinate basis for stage and marks across engines.
+  const matrixOf = (element) =>
+    coordinateSpace === 'screen' ? element.getScreenCTM?.() : element.getCTM?.();
+  const rootMatrix = matrixOf(svg)?.inverse();
   const defs = new Map(
     Array.from(svg.querySelectorAll('defs [id], marker[id]'), (entry) => [entry.id, entry]),
   );
@@ -162,7 +163,7 @@ export function scenePaintRecords(svg, partAttribute = 'part') {
         ? [...effects, { layer: layer++, opacity: Number(opacity), clip }]
         : effects;
     if (shapeNames.has(kind) && part) {
-      const matrix = element.getScreenCTM?.();
+      const matrix = matrixOf(element);
       const m = rootMatrix && matrix ? rootMatrix.multiply(matrix) : undefined;
       const text = kind === 'text';
       const computed = paint(style, text);

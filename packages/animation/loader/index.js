@@ -12,6 +12,7 @@ const modules = {
   "ki-scene-causal-chain": () => import("./register/ki-scene-causal-chain.js"),
   "ki-scene-checklist": () => import("./register/ki-scene-checklist.js"),
   "ki-scene-code-morph": () => import("./register/ki-scene-code-morph.js"),
+  "ki-scene-custom": () => import("./register/ki-scene-custom.js"),
   "ki-scene-cutaway": () => import("./register/ki-scene-cutaway.js"),
   "ki-scene-cycle": () => import("./register/ki-scene-cycle.js"),
   "ki-scene-distribution": () => import("./register/ki-scene-distribution.js"),

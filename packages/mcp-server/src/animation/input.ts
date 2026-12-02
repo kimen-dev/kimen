@@ -1,11 +1,17 @@
-import { definitions } from 'kimen:animation-inventory';
+/* eslint-disable @nx/enforce-module-boundaries -- Workspace-only inputs for the bundled Animation renderer. */
+import { sceneDefinitions } from '../generated/scene-tools.js';
 
-import { sceneSchedule } from '../../../animation/dist/contracts/scene-definition.js';
+import {
+  sceneSchedule,
+  type SceneSpec,
+  type Schedule,
+  type Step,
+} from '../../../animation/src/contracts/scene-definition.js';
 import {
   sceneIssueText,
   validateScene,
-} from '../../../animation/dist/contracts/scene-validation.js';
-import type { SceneDefinition, SceneSpec, Schedule, Step } from '../../../animation/dist/index.js';
+} from '../../../animation/src/contracts/scene-validation.js';
+import type { SceneDefinition } from '../../../animation/src/engine/stage.js';
 import type { VideoSize } from './bytes.js';
 import type { Fps, Transition } from './timeline.js';
 
@@ -124,17 +130,22 @@ export function prepareExport(options: ExportOptions): PreparedExport {
       if (!explainer && Object.hasOwn(input, 'transition'))
         throw new Error('transition applies to scenes in an explainer');
       const sceneLocale = locale(providedLocale, pieceLocale);
-      const entry = typeof spec['type'] === 'string' ? definitions.get(spec['type']) : undefined;
-      if (!entry) throw new Error(`unknown scene type ${JSON.stringify(spec['type'] ?? null)}`);
-      const result = validateScene(entry.definition.descriptor, spec, sceneLocale);
+      const type = spec['type'];
+      const definition =
+        typeof type === 'string' && Object.hasOwn(sceneDefinitions, type)
+          ? sceneDefinitions[type]
+          : undefined;
+      if (!definition) throw new Error(`unknown scene type ${JSON.stringify(type ?? null)}`);
+      const result = validateScene(definition.descriptor, spec, sceneLocale);
       if (!result.ok) {
         issues.push(...result.issues.map((issue) => `${label}: ${sceneIssueText(issue)}`));
         return [];
       }
-      const schedule = sceneSchedule(entry.definition.descriptor, result.value.data);
+      const schedule = sceneSchedule(definition.descriptor, result.value.data);
       return [
         {
-          ...entry,
+          definition,
+          tag: `ki-scene-${definition.descriptor.id}`,
           locale: sceneLocale,
           spec: result.value,
           schedule,

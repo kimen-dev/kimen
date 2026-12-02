@@ -9,5 +9,13 @@
     "jsx": "react",
     "jsxFactory": "h"
   },
-  "include": ["src/index.ts", "src/engine", "src/contracts", "src/scenes"]
+  "include": [
+    "src/index.ts",
+    "src/engine",
+    "src/contracts",
+    "src/scenes",
+    "src/custom",
+    "src/player/player-clock.ts",
+    "src/player/scene-theme.ts"
+  ]
 }

@@ -17,6 +17,7 @@ const files = [MCP_BINARY, animation, 'COMPAT.md', 'NOTICE'];
 const protocolVersion = '2025-11-25';
 const toolNames = [
   'check_theme',
+  'describe_scene',
   'kimen_describe_component',
   'kimen_get_block',
   'kimen_list_blocks',
@@ -24,10 +25,12 @@ const toolNames = [
   'kimen_render_spec',
   'kimen_surface_action',
   'kimen_validate_spec',
+  'list_scenes',
   'render_storyboard',
   'render_video',
   'validate_custom_scene',
   'validate_explainer',
+  'validate_scene',
 ];
 
 export function validateMcpPackage(manifest, { packed = false } = {}) {
@@ -65,10 +68,11 @@ export function validateMcpPackage(manifest, { packed = false } = {}) {
 
 export async function stageMcpPackage(source, staging, manifest) {
   validateMcpPackage(manifest);
-  // npm pack preserves devDependency specifiers. The standalone binary needs
-  // none of the development tools or private workspace packages.
+  // npm pack preserves workspace metadata by default. Keep the staged manifest
+  // focused on what an installed stdio server needs.
   const published = { ...manifest };
   delete published.devDependencies;
+  delete published.nx;
   await mkdir(join(staging, 'dist'), { recursive: true });
   await Promise.all([
     writeFile(join(staging, 'package.json'), `${JSON.stringify(published, null, 2)}\n`),

@@ -43,6 +43,7 @@ for await (const line of createInterface({ input: process.stdin })) {
     result = {
       tools: [
         'check_theme',
+        'describe_scene',
         'kimen_describe_component',
         'kimen_get_block',
         'kimen_list_blocks',
@@ -50,10 +51,12 @@ for await (const line of createInterface({ input: process.stdin })) {
         'kimen_render_spec',
         'kimen_surface_action',
         'kimen_validate_spec',
+        'list_scenes',
         'render_storyboard',
         'render_video',
         'validate_custom_scene',
         'validate_explainer',
+        'validate_scene',
       ].map((name) => ({ name })),
     };
   }

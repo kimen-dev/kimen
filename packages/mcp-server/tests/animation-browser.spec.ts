@@ -17,7 +17,7 @@ const spec = {
 };
 
 const custom = `defineScene({
-  id: 'acme/checkout', dur: 2,
+  id: 'acme/checkout', duration: 2,
   steps: [[0, 'Choose an item.'], [1, 'Confirm the order.']],
   build(stage) {
     stage.box({ id: 'box', x: 80, y: 120, width: 160, height: 72, label: 'Choose' });
