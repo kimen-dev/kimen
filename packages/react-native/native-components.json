@@ -1166,6 +1166,102 @@
       }
     ]
   },
+  "ki-link": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:link"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-link-bg",
+          "css:--ki-link-bg-image",
+          "css:--ki-link-fg",
+          "css:--ki-link-font-family",
+          "css:--ki-link-font-weight",
+          "css:--ki-link-hover-fg",
+          "css:--ki-link-icon-gap",
+          "css:--ki-link-icon-size",
+          "css:--ki-link-neutral-bg",
+          "css:--ki-link-neutral-fg",
+          "css:--ki-link-neutral-hover-fg",
+          "css:--ki-link-radius",
+          "css:--ki-link-underline-offset",
+          "css:--ki-link-underline-thickness",
+          "css:--ki-link-underline-thickness-hover",
+          "css:--ki-typography-visually-hidden-size"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      },
+      {
+        "members": ["prop:download"],
+        "reason": "Downloads require app ownership on native."
+      },
+      {
+        "members": ["prop:target", "prop:rel"],
+        "reason": "Native Linking has no browsing context or browser relationships."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "278-react-native-display-primitives",
+        "heading": "ki-link",
+        "spec": "070-ki-link"
+      }
+    ],
+    "standardEvents": {
+      "click": {
+        "type": "void",
+        "firesWhen": "Called once on native press or accessibility activation of a link with a destination.",
+        "reason": "Use the React host callback without a browser event, as in KiButton."
+      }
+    },
+    "guidance": {
+      "description": {
+        "text": "A native navigation link with Kimen ink and underline.",
+        "reason": "Describe the native link without HTML authoring instructions."
+      },
+      "whenToUse": {
+        "text": "Navigate to a page, section or resource. Keep the default underline in running text and use the app router for relative destinations.",
+        "reason": "Describe system Linking and host routing."
+      },
+      "whenNotToUse": {
+        "text": "Perform an action on the current screen. Use KiButton for an action.",
+        "reason": "Describe the native action control."
+      }
+    },
+    "memberGuidance": {
+      "prop:href": {
+        "text": "Destination. The shared URL scheme policy gates system Linking. Relative destinations go to the theme provider’s onNavigate.",
+        "reason": "Document native navigation ownership."
+      },
+      "prop:external": {
+        "text": "Show a decorative external destination marker. Platform and app routing still follow href.",
+        "reason": "Native navigation has no new browser tab."
+      },
+      "prop:externalLabel": {
+        "text": "Optional app-supplied accessible hint for an external destination. The legacy new-tab default is not spoken on native.",
+        "reason": "Describe the platform handoff without announcing a new browser tab."
+      },
+      "prop:underline": {
+        "text": "Use always for inline text and hover for a standalone link with a native touch target. Both presentations preserve a visible underline on touch.",
+        "reason": "Expose the inline and standalone native treatments."
+      },
+      "slot:(default)": {
+        "text": "Descriptive text or native Text content. Supply the destination with href.",
+        "reason": "Native views have no authored HTML anchor mode."
+      },
+      "slot:end": {
+        "text": "Optional decorative KiIcon after the label and before the external marker.",
+        "reason": "Describe native glyph order."
+      }
+    }
+  },
   "ki-skeleton": {
     "status": "landed",
     "exclusions": [

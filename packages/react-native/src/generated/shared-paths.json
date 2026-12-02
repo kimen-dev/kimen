@@ -58,6 +58,9 @@
       "@kimen/react-native/theme/onmars/ki-indicator": [
         "./tokens/onmars/ki-indicator.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-link": [
+        "./tokens/onmars/ki-link.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-skeleton": [
         "./tokens/onmars/ki-skeleton.ts"
       ],
@@ -99,6 +102,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-indicator": [
         "./tokens/material3/ki-indicator.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-link": [
+        "./tokens/material3/ki-link.ts"
       ],
       "@kimen/react-native/theme/material3/ki-skeleton": [
         "./tokens/material3/ki-skeleton.ts"

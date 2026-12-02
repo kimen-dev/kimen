@@ -1,0 +1,153 @@
+import externalLinkGlyph from '#kimen-glyph/external-link';
+
+import { useState } from 'react';
+import type { ReactElement } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import type { TextStyle } from 'react-native';
+
+import { DecorativeGlyph } from './decorative-glyph.js';
+import { resolveKiLinkProps } from './generated/ki-link.js';
+import type { KiLinkProps } from './generated/ki-link.js';
+import { GlyphPresentationContext } from './glyph-presentation.js';
+import { navigateNative } from './navigation.js';
+import { useComponentTheme, useThemeContext } from './theme-context.js';
+
+export type { KiLinkProps } from './generated/ki-link.js';
+
+const defaultExternalLabel = resolveKiLinkProps({}).externalLabel;
+
+/** Navigates an inline or standalone link through native Linking or the app router. */
+export function KiLink(props: KiLinkProps): ReactElement {
+  const { children, end, external, externalLabel, href, onClick, underline, variant } =
+    resolveKiLinkProps(props);
+  const { route } = useThemeContext();
+  const { boldText, direction, tokens, fontScale } = useComponentTheme('ki-link');
+  const [hovered, setHovered] = useState(false);
+  const [hasHover, setHasHover] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const standalone = underline === 'hover';
+  const active = href !== undefined;
+  const neutral = variant === 'neutral';
+  const rest = tokens[neutral ? 'ki-link-neutral-fg' : 'ki-link-fg'];
+  const hover = tokens[neutral ? 'ki-link-neutral-hover-fg' : 'ki-link-hover-fg'];
+  const ink = hovered && hover !== 'inherit' ? hover : rest;
+  const background = tokens[neutral ? 'ki-link-neutral-bg' : 'ki-link-bg'];
+  const hint = external && externalLabel !== defaultExternalLabel ? externalLabel : undefined;
+  const nominalWeight = tokens['ki-link-font-weight'];
+  const size = tokens['ki-typography-size-body'] * fontScale;
+  const iconSize = tokens['ki-link-icon-size'].em * size;
+  const iconGap = tokens['ki-link-icon-gap'].em * size;
+  const target = Math.max(tokens['ki-density-target-min'], tokens['ki-control-size-touch']);
+
+  function activate(): void {
+    if (href === undefined) return;
+    navigateNative(href, route);
+    onClick?.();
+  }
+
+  const textStyle: TextStyle = {
+    color: ink,
+    backgroundColor: background,
+    fontWeight: boldText
+      ? tokens['ki-typography-weight-body-bold']
+      : typeof nominalWeight === 'number'
+        ? nominalWeight
+        : undefined,
+    textDecorationLine: !standalone || !hasHover || hovered || focused ? 'underline' : 'none',
+  };
+  const trailing = (end != null || external) && (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      pointerEvents="none"
+      style={{
+        direction,
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginStart: iconGap,
+        gap: iconGap,
+      }}
+    >
+      <GlyphPresentationContext.Provider value={{ size: iconSize, color: ink }}>
+        {end}
+      </GlyphPresentationContext.Provider>
+      {external && (
+        <DecorativeGlyph
+          name={externalLinkGlyph}
+          size={iconSize}
+          ink={ink}
+          strokeWidth={tokens['ki-glyph-stroke-width']}
+        />
+      )}
+    </View>
+  );
+
+  if (!standalone || !active) {
+    return (
+      <Text
+        accessible={active || undefined}
+        accessibilityRole={active ? 'link' : undefined}
+        accessibilityHint={hint}
+        onPress={active ? activate : undefined}
+        allowFontScaling
+        style={textStyle}
+      >
+        {children}
+        {trailing}
+      </Text>
+    );
+  }
+
+  return (
+    <Pressable
+      accessible
+      accessibilityRole="link"
+      accessibilityHint={hint}
+      focusable
+      onPress={activate}
+      onAccessibilityTap={activate}
+      onHoverIn={() => {
+        setHasHover(true);
+        setHovered(true);
+      }}
+      onHoverOut={() => {
+        setHovered(false);
+      }}
+      onFocus={() => {
+        setFocused(true);
+      }}
+      onBlur={() => {
+        setFocused(false);
+      }}
+      onPointerDown={(event) => {
+        if (event.nativeEvent.pointerType === 'touch') {
+          setHasHover(false);
+          setHovered(false);
+        }
+      }}
+      style={{
+        direction,
+        alignSelf: 'flex-start',
+        alignItems: 'center',
+        flexDirection: 'row',
+        flexShrink: 1,
+        minWidth: target,
+        minHeight: target,
+        backgroundColor: background,
+        borderRadius: tokens['ki-link-radius'],
+        outlineColor: focused ? tokens['ki-focus-ring-color'] : undefined,
+        outlineWidth: focused ? tokens['ki-focus-ring-width'] : undefined,
+        outlineOffset: focused ? tokens['ki-focus-ring-offset'] : undefined,
+        outlineStyle: focused ? 'solid' : undefined,
+      }}
+    >
+      <Text
+        allowFontScaling
+        style={[textStyle, { flexShrink: 1, fontFamily: tokens['ki-link-font-family'] }]}
+      >
+        {children}
+      </Text>
+      {trailing}
+    </Pressable>
+  );
+}

@@ -15,6 +15,13 @@ Feature: Native display primitives
     Then the badge keeps its complete label
     And the pill can grow with the text
 
+  # S3
+  Scenario: The native accessibility tap follows a relative destination
+    Given a standalone native link named "Activity" points to "/activity"
+    When the reader uses the native accessibility tap on the link
+    Then the app receives "/activity" once
+    And the link reports one activation
+
   # S4
   Scenario: The next system motion preference stops an active placeholder
     Given a native placeholder is animating while its region loads

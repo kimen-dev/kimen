@@ -22,4 +22,6 @@ export function SaveAction({ label, onSave }: { label: string; onSave: () => voi
 
 For Material 3, import the selector and groups from `theme/material3`. Install the matching `ki-icon` group when rendering a `KiIcon`. Register each glyph with a side-effect import such as `@kimen/react-native/icons/x`. The app owns native font registration and handles relative links through the provider's `onNavigate` callback.
 
-The package is private during pilot device review. [Foundation spec](../../specs/277-react-native-foundation/spec.md) · [Component recipe](../../specs/277-react-native-foundation/plan.md#recipe-for-native-components)
+The [display primitives guide](docs/display-primitives.md) covers avatar stacks, counter slots, loading placeholders and links.
+
+The package is private during device review. [Foundation spec](../../specs/277-react-native-foundation/spec.md) · [Component recipe](../../specs/277-react-native-foundation/plan.md#recipe-for-native-components)
