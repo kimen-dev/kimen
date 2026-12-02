@@ -1,4 +1,5 @@
 import { Component, Host, Prop, State, Watch, h } from '@stencil/core';
+import { avatarPresentation } from './ki-avatar.presentation';
 
 export type KiAvatarSize = 'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
@@ -84,15 +85,20 @@ export class KiAvatar {
 
   render() {
     // Scope image semantics to the avatar visual so the status can name itself.
-    const semantics = this.label
-      ? { role: 'img', 'aria-label': this.label }
-      : { 'aria-hidden': 'true' };
-    const portraitSrc = this.src && !this.portraitFailed ? this.src : null;
-    const showInitials = portraitSrc === null && Boolean(this.initials);
+    const label = this.label;
+    const [portraitSrc, initials] = avatarPresentation(
+      this.src,
+      this.initials,
+      this.portraitFailed,
+    );
     return (
       <Host>
-        <span part="avatar" class={{ 'has-portrait': portraitSrc !== null }} {...semantics}>
-          {portraitSrc !== null && (
+        <span
+          part="avatar"
+          class={portraitSrc ? 'has-portrait' : ''}
+          {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' })}
+        >
+          {portraitSrc ? (
             // A portrait is decoration beside a name: it loads only when it
             // can be seen (a member behind an avatar group's cap never
             // downloads) and decodes off the main thread. `loading` precedes
@@ -106,9 +112,9 @@ export class KiAvatar {
               alt=""
               onError={this.handlePortraitError}
             />
-          )}
-          {showInitials && <span part="initials">{this.initials}</span>}
-          {portraitSrc === null && !showInitials && (
+          ) : initials ? (
+            <span part="initials">{initials}</span>
+          ) : (
             // The final fallback is built in and needs no network request.
             <svg part="icon" viewBox="0 0 20 20" aria-hidden="true">
               <g transform="translate(2.0833 1.6667)" fill="currentColor">
