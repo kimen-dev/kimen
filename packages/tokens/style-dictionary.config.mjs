@@ -163,7 +163,7 @@ const LAYERS = [...FOUNDATION, ...SEMANTIC, ...componentBaseLayers];
 // A composition carries no `files`: no composition is a stylesheet on its own.
 // The scheme pair of each theme is merged into one declaration per token and
 // a theme is emitted as its difference from the default theme, which takes
-// all four dictionaries at once (./build.mjs).
+// the base and opt-in dictionaries together (./build.mjs).
 const cssPlatform = { transformGroup: KIMEN_CSS_GROUP, prefix: '' };
 
 export const sharedConfig = {
@@ -200,6 +200,21 @@ export const material3DarkConfig = {
   source: ['tokens/modes/material3.dark.tokens.json'],
   hooks: kimenCssHooks,
   platforms: { css: cssPlatform },
+};
+
+const ORBIT_FOUNDATION = 'tokens/primitive/orbit.tokens.json';
+const ORBIT_OVERRIDES = ['tokens/themes/orbit.tokens.json', 'tokens/semantic/orbit.tokens.json'];
+
+export const orbitLightConfig = {
+  ...lightConfig,
+  include: [ORBIT_FOUNDATION, ...LAYERS, ...ONMARS_OVERRIDES],
+  source: ORBIT_OVERRIDES,
+};
+
+export const orbitDarkConfig = {
+  ...darkConfig,
+  include: [...orbitLightConfig.include, ...darkConfig.source, ...ORBIT_OVERRIDES],
+  source: ['tokens/modes/orbit.dark.tokens.json'],
 };
 
 // Modes (specs 043/044) need no composition of their own: the value a token
