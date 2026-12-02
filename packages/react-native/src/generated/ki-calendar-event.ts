@@ -25,13 +25,13 @@ export interface KiCalendarEventProps {
    *
    * @defaultValue ''
    */
-  heading: string;
+  heading?: string;
   /**
    * A Gregorian ISO date or timestamp.
    *
    * @defaultValue ''
    */
-  start: string;
+  start?: string;
 }
 
 const KiCalendarEventDefaults = {

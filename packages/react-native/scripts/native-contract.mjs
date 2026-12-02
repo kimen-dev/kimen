@@ -219,16 +219,17 @@ function generateComponent(tag, definition, stencil, entry) {
     const description = memberGuidance[key]?.text ?? member.description;
     if (omittedKinds.has(kind)) throw new Error(`${tag}: review native exclusion for ${key}`);
     if (kind === 'prop') {
-      const sourceType = props.get(field)?.complexType;
+      const prop = props.get(field);
+      const sourceType = prop?.complexType;
       const defaultValue = dependentDefaults.get(field) ?? initial;
+      const catalogOptional =
+        prop?.docsTags?.some(({ name }) => name === 'catalogRequired') &&
+        (prop.optional === true || (prop.required === false && defaultValue !== undefined));
       add(
         field,
         nativeTypes[key]?.type ??
           restoreLibraryReferences(member.type?.text ?? sourceType?.resolved, sourceType?.original),
-        props.get(field)?.docsTags?.some(({ name }) => name === 'catalogRequired') &&
-          props.get(field)?.optional === true
-          ? false
-          : member.required === true,
+        member.required === true && !catalogOptional,
         [
           ...doc(description),
           ...(defaultValue === undefined ? [] : ['', `@defaultValue ${defaultValue}`]),

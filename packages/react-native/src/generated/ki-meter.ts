@@ -65,7 +65,7 @@ export interface KiMeterProps {
    *
    * @defaultValue 0
    */
-  value: number;
+  value?: number;
   /**
    * Presentation of the measurement. Defaults to bar.
    *

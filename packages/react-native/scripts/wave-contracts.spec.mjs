@@ -167,3 +167,24 @@ it('accepts a labeled sparkline without catalog-only copy', () => {
     checkTypes(new Map([[join(nativeRoot, 'src/generated', '__wave-ki-sparkline.ts'), source]])),
   ).toEqual([]);
 });
+
+it('accepts defaults on web-compatible meter and calendar-event calls', () => {
+  const entries = Object.fromEntries(
+    ['ki-meter', 'ki-calendar-event'].map((tag) => [tag, auditEntry(tag)]),
+  );
+  const contracts = generateContract(cem, docs, entries);
+  const calls = {
+    'ki-meter': "resolveKiMeterProps({ label: 'Usage' });",
+    'ki-calendar-event': "resolveKiCalendarEventProps({ eventId: 'release' });",
+  };
+  expect(
+    checkTypes(
+      new Map(
+        Object.entries(contracts).map(([tag, source]) => [
+          join(nativeRoot, 'src/generated', `__wave-${tag}.ts`),
+          source + calls[tag],
+        ]),
+      ),
+    ),
+  ).toEqual([]);
+});

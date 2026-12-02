@@ -66,7 +66,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiCalendarEventProps {\n    calendar?: string | undefined;\n    end?: string | undefined;\n    eventId?: string | undefined;\n    heading: string;\n    start: string;\n}"
+          "signature": "interface KiCalendarEventProps {\n    calendar?: string | undefined;\n    end?: string | undefined;\n    eventId?: string | undefined;\n    heading?: string;\n    start?: string;\n}"
         }
       },
       "target": "./dist/ki-calendar-event.js"
@@ -156,7 +156,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiMeterProps {\n    bands?: string;\n    label: string;\n    max?: number;\n    min?: number;\n    status?: string | undefined;\n    target?: number | undefined;\n    targetLabel?: string;\n    thresholds?: readonly {\n        at: number;\n        tone: 'success' | 'warning' | 'danger';\n        status: string;\n    }[] | undefined;\n    tone?: \"danger\" | \"primary\" | \"success\" | \"warning\";\n    unit?: string;\n    value: number;\n    variant?: \"bar\" | \"bullet\" | \"gauge\";\n}"
+          "signature": "interface KiMeterProps {\n    bands?: string;\n    label: string;\n    max?: number;\n    min?: number;\n    status?: string | undefined;\n    target?: number | undefined;\n    targetLabel?: string;\n    thresholds?: readonly {\n        at: number;\n        tone: 'success' | 'warning' | 'danger';\n        status: string;\n    }[] | undefined;\n    tone?: \"danger\" | \"primary\" | \"success\" | \"warning\";\n    unit?: string;\n    value?: number;\n    variant?: \"bar\" | \"bullet\" | \"gauge\";\n}"
         }
       },
       "target": "./dist/ki-meter.js"
