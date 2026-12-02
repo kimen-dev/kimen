@@ -1,6 +1,9 @@
 import { expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture.
+import { expectAccessible } from '../../elements/browser-tests/axe.js';
+
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import base from '../../tokens/dist/css/tokens.css?raw';
 import type { SceneSpec } from '../src/contracts/scene-definition.js';
@@ -124,7 +127,8 @@ export function runVideoSceneContract(config: ScenesCase): void {
 
   async function mount(motion: VideoScene['motion'] = 'full') {
     define();
-    const host = document.createElement('section');
+    const host = document.createElement('main');
+    host.style.backgroundColor = 'var(--ki-surface-base)';
     document.body.append(host);
     const styles = paintStyles(base);
     const scene = await mountVideoScene(input, host, motion);
@@ -132,7 +136,7 @@ export function runVideoSceneContract(config: ScenesCase): void {
       host.remove();
       styles.remove();
     };
-    return { scene, remove, styles };
+    return { scene, host, remove, styles };
   }
 
   it(title.playback, async () => {
@@ -244,7 +248,7 @@ export function runVideoSceneContract(config: ScenesCase): void {
   });
 
   it(`${title.keyboard} · ${title.accessible}`, async () => {
-    const { scene, remove } = await mount();
+    const { scene, host, remove } = await mount();
     try {
       const next = page.getByRole('button', { name: 'Next step', exact: true }).element();
       const range = page
@@ -265,6 +269,8 @@ export function runVideoSceneContract(config: ScenesCase): void {
         .toHaveAttribute('aria-current', 'step');
       expect(scene.shadowRoot?.activeElement).toBe(next);
       expect(getComputedStyle(next).outlineStyle).toBe('solid');
+      await scene.seek(ends[1] ?? 0);
+      await expectAccessible(host);
     } finally {
       remove();
     }

@@ -1,6 +1,9 @@
 import { afterEach, beforeAll, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture.
+import { expectAccessible } from '../../elements/browser-tests/axe.js';
+
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import base from '../../tokens/dist/css/tokens.css?raw';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser paint comparator.
@@ -195,7 +198,10 @@ export function compareSuite(config: SceneTest): void {
 
   it(`${ids.keyboard} advances by Space and retains visible focus`, async () => {
     stylesheet(base);
-    const scene = await mountCompare(sample);
+    const scope = document.createElement('main');
+    scope.style.backgroundColor = 'var(--ki-surface-base)';
+    document.body.append(scope);
+    const scene = await mountCompare(sample, scope);
     const next = page.getByRole('button', { name: 'Next step', exact: true }).element();
 
     next.focus();
@@ -203,6 +209,9 @@ export function compareSuite(config: SceneTest): void {
     await changed(() => caption(scene) === sample.say[1]);
     expect(scene.shadowRoot?.activeElement).toBe(next);
     expect(getComputedStyle(next).outlineStyle).toBe('solid');
+    await expect.element(page.getByRole('img', { name, exact: true })).toBeVisible();
+    await scene.seek(times[1] ?? 0);
+    await expectAccessible(scope);
   });
 
   it(`${ids.part} repaints one part without changing its neighbor`, async () => {

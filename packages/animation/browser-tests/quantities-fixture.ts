@@ -149,6 +149,7 @@ export function runQuantitiesBehavior(fixture: BehaviorFixture): void {
       .element(page.getByRole('button', { name: 'Step 2', exact: true }))
       .toHaveAttribute('aria-current', 'step');
     await scene.pause();
+    await scene.seek(times[1] ?? 0);
     // Stencil exposes @Element() as scene.host. Axe treats a node with a host
     // property as a ShadowRoot; resolving the same scene by selector audits its tree.
     expect(document.querySelector(tag)).toBe(scene);

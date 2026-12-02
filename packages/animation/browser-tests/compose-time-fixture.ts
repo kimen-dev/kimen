@@ -1,6 +1,9 @@
 import { afterEach, beforeAll, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture.
+import { expectAccessible } from '../../elements/browser-tests/axe.js';
+
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser paint comparator.
 import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
@@ -327,7 +330,10 @@ export function runComposeTimeBrowserSuite({
 
   it(`${keyboard} ${a11y} respects keyboard focus and announces the named scene’s current step`, async () => {
     install(tokens);
-    const scene = await mountScene(id, card, document.body, 'reduced');
+    const scope = document.createElement('main');
+    scope.style.backgroundColor = 'var(--ki-surface-base)';
+    document.body.append(scope);
+    const scene = await mountScene(id, card, scope, 'reduced');
     const timeline = page
       .getByRole('slider', { name: 'Timeline', exact: true })
       .element() as HTMLInputElement;
@@ -345,5 +351,6 @@ export function runComposeTimeBrowserSuite({
     expect(getComputedStyle(button).outlineStyle).toBe('solid');
     expect(button.getBoundingClientRect().width).toBeGreaterThanOrEqual(24);
     expect(button.getBoundingClientRect().height).toBeGreaterThanOrEqual(24);
+    await expectAccessible(scope);
   });
 }

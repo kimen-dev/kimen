@@ -245,15 +245,15 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
         // Axe asks for manual review whenever an invoker has both popup and
         // controls semantics, even when the reference is valid. Verify the
         // actual menu reference and expanded state on the reported control.
-        const svgText =
+        if (
+          finding.id === 'color-contrast' &&
           node.element instanceof SVGTextContentElement &&
-          isSceneSvgText(node.element) &&
-          ['imgNode', 'shortTextContent', 'equalRatio', 'nonBmp'].includes(messageKey) &&
-          finding.id === 'color-contrast'
-            ? svgTextMeasurement(node.element)
-            : undefined;
+          isSceneSvgText(node.element)
+        ) {
+          const { ratio, required } = svgTextMeasurement(node.element);
+          return { key, target: String(node.target), allowed: ratio >= required };
+        }
         const verified =
-          (svgText !== undefined && svgText.ratio >= svgText.required) ||
           (key === 'aria-valid-attr-value/controlsWithinPopup' &&
             hasVerifiedMenuPopup(node.element)) ||
           ((key === 'color-contrast/imgNode' || key === 'color-contrast/shortTextContent') &&
