@@ -5,6 +5,7 @@ import { KiTimeline } from '@kimen/react-native/ki-timeline';
 import { KiTimelineItem } from '@kimen/react-native/ki-timeline-item';
 import { tokens as timeline } from '@kimen/react-native/theme/onmars/ki-timeline';
 import { fireEvent, screen } from '@testing-library/react-native';
+import { Children } from 'react';
 import { dataView, renderData } from './data-support.js';
 import { announce, first, hosts } from './support.js';
 
@@ -98,4 +99,53 @@ it('S7 skips positional announcement identity and keeps disclosure with an autho
       ([message]) => typeof message === 'string' && message.includes('stable keys'),
     ),
   ).toHaveLength(1);
+});
+
+it('S7 excludes synthetic keys even when callers already normalized a nested feed', async () => {
+  const spoken = announce();
+  jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  const feed = (labels: string[]) => (
+    <KiTimeline>
+      {Children.toArray([
+        labels.map((label) => (
+          <KiTimelineItem details={`${label} details`} detailsLabel={label}>
+            {label}
+          </KiTimelineItem>
+        )),
+        <KiTimelineItem key="authored" details="Keyed details" detailsLabel="Stable">
+          Keyed
+        </KiTimelineItem>,
+      ])}
+    </KiTimeline>
+  );
+  const view = await renderData(feed(['A', 'B']), [timeline]);
+  await fireEvent.press(screen.getByRole('button', { name: 'A' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Stable' }));
+  await view.rerender(dataView(feed(['New', 'A', 'B']), [timeline]));
+  expect(spoken).not.toHaveBeenCalled();
+  expect(screen.queryByText('New details')).toBeNull();
+  expect(screen.getByText('Keyed details')).toBeOnTheScreen();
+});
+
+it('S7 scopes identical authored keys to their own child arrays', async () => {
+  const spoken = announce();
+  const firstGroup = [
+    <KiTimelineItem key="row" details="First details" detailsLabel="First">
+      First event
+    </KiTimelineItem>,
+  ];
+  const laterGroup = [
+    <KiTimelineItem key="row" details="Second details" detailsLabel="Second">
+      Second event
+    </KiTimelineItem>,
+  ];
+  const feed = (includeSecond: boolean) => (
+    <KiTimeline>{[firstGroup, includeSecond ? laterGroup : []]}</KiTimeline>
+  );
+  const view = await renderData(feed(false), [timeline]);
+  await fireEvent.press(screen.getByRole('button', { name: 'First' }));
+  await view.rerender(dataView(feed(true), [timeline]));
+  expect(spoken).toHaveBeenCalledWith('Second event', { queue: true });
+  expect(screen.getByText('First details')).toBeOnTheScreen();
+  expect(screen.queryByText('Second details')).toBeNull();
 });

@@ -21,35 +21,50 @@ function summaryOf(children: ReactNode): string {
     .join('');
 }
 
+// A caller may have already passed rows through Children.toArray. React wraps
+// those keys in another authored segment and escapes their separators.
+const reactKey = /^\.(?:[0-9a-z]+:)*(?:\$.*|[0-9a-z]+)$/su;
+
+function hasAuthoredKey(key: string): boolean {
+  const leaf = key.slice(key.lastIndexOf(':') + 1);
+  const segment = leaf.startsWith('.') ? leaf.slice(1) : leaf;
+  if (!segment.startsWith('$')) return false;
+  const authored = segment.slice(1).replaceAll('=2', ':').replaceAll('=0', '=');
+  return !reactKey.test(authored) || hasAuthoredKey(authored);
+}
+
 /** Orders dated entries and announces new activity in batches. */
 export function KiTimeline(props: KiTimelineProps): ReactElement {
   const { children, label, order } = resolveKiTimelineProps(props);
   const { direction } = useComponentTheme('ki-timeline');
   const rows = useMemo(() => {
-    const source: { node: ReactElement<KiTimelineItemProps>; timestamp: number | undefined }[] = [];
-    // forEach preserves the author's key, including null for an unkeyed row.
-    Children.forEach(children, (node) => {
+    const source = Children.toArray(children).flatMap((node) => {
       if (
-        isValidElement<KiTimelineItemProps>(node) &&
-        typeof node.type !== 'string' &&
-        timelineRowComponents.has(node.type)
+        !isValidElement<KiTimelineItemProps>(node) ||
+        typeof node.type === 'string' ||
+        !timelineRowComponents.has(node.type)
       )
-        source.push({ node, timestamp: parseTimelineDate(node.props.datetime) });
+        return [];
+      const identity =
+        typeof node.key === 'string' && hasAuthoredKey(node.key) ? node.key : undefined;
+      return [{ node, identity, timestamp: parseTimelineDate(node.props.datetime) }];
     });
     return orderTimelineItems(source, order);
   }, [children, order]);
-  const hasUnkeyedRows = rows.some(({ node }) => node.key === null);
+  const hasUnkeyedRows = rows.some(({ identity }) => identity === undefined);
   const [roster, setRoster] = useState({ rows, revision: 0 });
   if (hasUnkeyedRows && roster.rows !== rows) {
     // An updated roster cannot inherit disclosure state by position.
     setRoster({ rows, revision: roster.revision + 1 });
   }
-  const previous = useRef<{ rows: typeof rows; keys: Set<React.Key> } | undefined>(undefined);
+  const previous = useRef<{ rows: typeof rows; keys: Set<string> } | undefined>(undefined);
   const warned = useRef(false);
   useEffect(() => {
     const known = previous.current;
     if (known?.rows === rows) return;
-    const keys = new Set(rows.flatMap(({ node }) => (node.key === null ? [] : [node.key])));
+    const keys = new Set(
+      rows.flatMap(({ identity }) => (identity === undefined ? [] : [identity])),
+    );
     previous.current = { rows, keys };
     if (known === undefined) return;
     if (__DEV__ && hasUnkeyedRows && !warned.current) {
@@ -59,7 +74,7 @@ export function KiTimeline(props: KiTimelineProps): ReactElement {
       );
     }
     const message = rows
-      .filter(({ node }) => node.key !== null && !known.keys.has(node.key))
+      .filter(({ identity }) => identity !== undefined && !known.keys.has(identity))
       .map(({ node }) => summaryOf(node.props.children).replace(/\s+/gu, ' ').trim())
       .filter(Boolean)
       .join('\n');
@@ -71,13 +86,9 @@ export function KiTimeline(props: KiTimelineProps): ReactElement {
 
   return (
     <View accessibilityRole="list" accessibilityLabel={label?.trim()} style={{ direction }}>
-      {rows.map(({ node }, index) => (
+      {rows.map(({ node, identity }, index) => (
         <TimelineConnector.Provider
-          key={
-            node.key === null
-              ? `unkeyed:${String(roster.revision)}:${String(index)}`
-              : `authored:${node.key}`
-          }
+          key={identity ?? `unkeyed:${String(roster.revision)}:${String(index)}`}
           value={index < rows.length - 1}
         >
           {node}
