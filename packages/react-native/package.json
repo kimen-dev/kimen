@@ -19,6 +19,14 @@
       "types": "./dist/types/react-native/src/ki-button.d.ts",
       "import": "./dist/ki-button.js"
     },
+    "./ki-calendar": {
+      "types": "./dist/types/react-native/src/ki-calendar.d.ts",
+      "import": "./dist/ki-calendar.js"
+    },
+    "./ki-calendar-event": {
+      "types": "./dist/types/react-native/src/ki-calendar-event.d.ts",
+      "import": "./dist/ki-calendar-event.js"
+    },
     "./ki-format-date": {
       "types": "./dist/types/react-native/src/ki-format-date.d.ts",
       "import": "./dist/ki-format-date.js"
@@ -59,6 +67,14 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-button.d.ts",
       "import": "./dist/theme/onmars/ki-button.js"
     },
+    "./theme/onmars/ki-calendar": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-calendar.d.ts",
+      "import": "./dist/theme/onmars/ki-calendar.js"
+    },
+    "./theme/onmars/ki-calendar-event": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-calendar-event.d.ts",
+      "import": "./dist/theme/onmars/ki-calendar-event.js"
+    },
     "./theme/onmars/ki-format-date": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-format-date.d.ts",
       "import": "./dist/theme/onmars/ki-format-date.js"
@@ -90,6 +106,14 @@
     "./theme/material3/ki-button": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-button.d.ts",
       "import": "./dist/theme/material3/ki-button.js"
+    },
+    "./theme/material3/ki-calendar": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-calendar.d.ts",
+      "import": "./dist/theme/material3/ki-calendar.js"
+    },
+    "./theme/material3/ki-calendar-event": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-calendar-event.d.ts",
+      "import": "./dist/theme/material3/ki-calendar-event.js"
     },
     "./theme/material3/ki-format-date": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-format-date.d.ts",

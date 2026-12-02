@@ -1,0 +1,415 @@
+import {
+  calendarAnchor,
+  calendarEventSeries,
+  calendarEventTiming,
+  calendarPeriod,
+  calendarView,
+  calendarViews,
+  changeCalendarPeriod,
+  eventsInDay,
+  monthEventLimit,
+  parseCalendarEvent,
+} from '#kimen-shared/ki-calendar-dates';
+import {
+  calendarFormats,
+  calendarLocale,
+  firstWeekday,
+  fromIso,
+  todayDate,
+  weekdayDates,
+} from '#kimen-shared/ki-date-picker-dates';
+import { Children, isValidElement, useEffect, useRef, useState } from 'react';
+import type { ReactElement } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+
+import { Control } from './control.js';
+import { resolveKiCalendarEventProps } from './generated/ki-calendar-event.js';
+import type { KiCalendarEventProps } from './generated/ki-calendar-event.js';
+import { resolveKiCalendarProps } from './generated/ki-calendar.js';
+import type {
+  KiCalendarEventData,
+  KiCalendarProps,
+  KiCalendarRange,
+} from './generated/ki-calendar.js';
+import { KiButton } from './ki-button.js';
+import { KiCalendarEvent } from './ki-calendar-event.js';
+import { useComponentTheme } from './theme-context.js';
+
+export type {
+  KiCalendarProps,
+  KiCalendarEventData,
+  KiCalendarRange,
+} from './generated/ki-calendar.js';
+
+type CalendarProps = ReturnType<typeof resolveKiCalendarProps>;
+type FormattedDates = ReturnType<typeof calendarFormats>;
+type ParsedEvent = NonNullable<ReturnType<typeof parseCalendarEvent<KiCalendarEventData>>>;
+
+function declaredEvents(children: KiCalendarProps['children']) {
+  return Children.toArray(children).flatMap((child) => {
+    if (!isValidElement<KiCalendarEventProps>(child) || child.type !== KiCalendarEvent) return [];
+    const { eventId, heading, start, end, calendar } = resolveKiCalendarEventProps(child.props);
+    return eventId ? [{ id: eventId, title: heading, start, end, calendar }] : [];
+  });
+}
+
+interface DayProps {
+  day: string;
+  today: boolean;
+  selected: boolean;
+  month: boolean;
+  events: ParsedEvent[];
+  formats: FormattedDates;
+  time: Intl.DateTimeFormat;
+  number: Intl.NumberFormat;
+  calendar: CalendarProps;
+  select: (day: string) => void;
+}
+
+function CalendarDay({
+  day,
+  today,
+  selected,
+  month,
+  events,
+  formats,
+  time,
+  number,
+  calendar,
+  select,
+}: DayProps) {
+  const { tokens, typography, direction, boldText } = useComponentTheme('ki-calendar');
+  const [expanded, setExpanded] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const date = fromIso(day);
+  const name = formats.full.format(date);
+  const fill = today
+    ? tokens['ki-calendar-today-bg']
+    : selected
+      ? tokens['ki-surface-primary-low-em']
+      : tokens['ki-calendar-bg'];
+  const ink = today
+    ? tokens['ki-calendar-today-fg']
+    : selected
+      ? tokens['ki-text-primary-on-primary-light']
+      : tokens['ki-calendar-fg'];
+  const text = {
+    ...typography['body-1'],
+    color: ink,
+    fontWeight:
+      tokens[boldText ? 'ki-typography-weight-body-bold' : 'ki-typography-weight-body-normal'],
+  };
+  const hairline = tokens['ki-control-border-width'];
+  const moreCount = month ? Math.max(0, events.length - monthEventLimit) : 0;
+  const visible = moreCount ? events.slice(0, monthEventLimit) : events;
+  const overflow = expanded && moreCount ? events.slice(monthEventLimit) : [];
+  const activate = () => {
+    select(day);
+  };
+  const more = calendar.moreLabel.replaceAll('{count}', number.format(moreCount));
+  const renderEvent = (event: ParsedEvent) => {
+    const label = [
+      event.title,
+      calendarEventTiming(event, day, time, calendar),
+      event.calendar?.trim(),
+    ]
+      .filter(Boolean)
+      .join(', ');
+    const series =
+      (
+        [
+          'ki-calendar-series-1',
+          'ki-calendar-series-2',
+          'ki-calendar-series-3',
+          'ki-calendar-series-4',
+        ] as const
+      )[calendarEventSeries(event.calendar)] ?? 'ki-calendar-series-1';
+    return (
+      <Control
+        key={event.id}
+        label={label}
+        role="button"
+        variant="quaternary"
+        tone="neutral"
+        size="sm"
+        disabled={false}
+        loading={false}
+        loadingLabel=""
+        toggle={false}
+        selected={false}
+        state={{}}
+        onActivate={() => {
+          if (expanded) setExpanded(false);
+          calendar.onKiEventActivate?.({ id: event.id });
+        }}
+      >
+        {() => (
+          <>
+            <View
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={{
+                backgroundColor: tokens[series],
+                width: tokens['ki-calendar-event-mark-size'],
+                height: tokens['ki-calendar-event-mark-size'],
+                borderRadius: tokens['ki-calendar-event-mark-size'] / 2,
+              }}
+            />
+            <Text style={{ ...text, flexShrink: 1 }}>{label}</Text>
+          </>
+        )}
+      </Control>
+    );
+  };
+  return (
+    <View
+      role="cell"
+      style={{
+        flexGrow: 1,
+        flexBasis: tokens['ki-calendar-cell-min-block'],
+        minWidth: tokens['ki-calendar-cell-min-block'],
+        minHeight: tokens['ki-calendar-cell-min-block'],
+        borderWidth: hairline,
+        borderColor: tokens['ki-calendar-line-color'],
+        gap: tokens['ki-layout-spacing-xs'],
+      }}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={today ? [name, calendar.todayLabel].join(', ') : name}
+        accessibilityState={{ selected, disabled: false }}
+        onAccessibilityTap={activate}
+        onPress={activate}
+        onFocus={() => {
+          setFocused(true);
+        }}
+        onBlur={() => {
+          setFocused(false);
+        }}
+        style={({ pressed }) => ({
+          direction,
+          backgroundColor: pressed ? tokens['ki-button-quaternary-neutral-active-bg'] : fill,
+          minHeight: tokens['ki-control-size-touch'],
+          justifyContent: 'center',
+          alignItems: 'center',
+          ...(focused && {
+            borderWidth: tokens['ki-focus-ring-width'],
+            borderColor: tokens['ki-focus-ring-color'],
+          }),
+        })}
+      >
+        <Text style={text}>{formats.day.format(date)}</Text>
+      </Pressable>
+      {visible.map(renderEvent)}
+      {moreCount > 0 && (
+        <Control
+          label={more}
+          role="button"
+          variant="quaternary"
+          tone="neutral"
+          size="sm"
+          disabled={false}
+          loading={false}
+          loadingLabel=""
+          toggle={false}
+          selected={false}
+          state={{ expanded }}
+          onActivate={() => {
+            setExpanded(!expanded);
+          }}
+        >
+          {() => <Text style={{ ...text, flexShrink: 1 }}>{more}</Text>}
+        </Control>
+      )}
+      {overflow.map(renderEvent)}
+    </View>
+  );
+}
+
+/** Browses a local month, week or day and activates scheduled events. */
+export function KiCalendar(props: KiCalendarProps): ReactElement {
+  const calendar = resolveKiCalendarProps(props);
+  const { date, view, locale, firstDayOfWeek, events, children, onKiRangeChange } = calendar;
+  const { tokens, typography, direction } = useComponentTheme(
+    'ki-calendar',
+    'ki-button',
+    'ki-spinner',
+  );
+  const input = {
+    fromDate: date,
+    fromView: view,
+    dateDeclared: Object.hasOwn(props, 'date'),
+    viewDeclared: Object.hasOwn(props, 'view'),
+  };
+  const [period, setPeriod] = useState(() => ({ ...input, date, view }));
+  const sameDate = date === period.fromDate && input.dateDeclared === period.dateDeclared;
+  const sameView = view === period.fromView && input.viewDeclared === period.viewDeclared;
+  const shownDate = sameDate ? period.date : date;
+  const shownView = sameView ? period.view : view;
+  if (!sameDate || !sameView) {
+    setPeriod({ ...input, date: shownDate, view: shownView });
+  }
+
+  const anchor = calendarAnchor(shownDate);
+  const today = todayDate();
+  const mode = calendarView(shownView);
+  const language = calendarLocale(locale);
+  const first = firstWeekday(language, firstDayOfWeek);
+  const formats = calendarFormats(language);
+  const time = new Intl.DateTimeFormat(language, { timeStyle: 'short' });
+  const number = new Intl.NumberFormat(language);
+  const {
+    rows,
+    range: { start, end },
+  } = calendarPeriod(anchor, mode, first);
+  const previousRange = useRef<KiCalendarRange | undefined>(undefined);
+  useEffect(() => {
+    if (previousRange.current?.start === start && previousRange.current.end === end) return;
+    const range = { start, end };
+    previousRange.current = range;
+    onKiRangeChange?.(range);
+  }, [start, end, onKiRangeChange]);
+
+  const title = (mode === 'month' ? formats.month : formats.full).format(fromIso(anchor));
+  const parsed = (events ?? declaredEvents(children)).flatMap(
+    (event) => parseCalendarEvent(event) ?? [],
+  );
+  const viewLabels = {
+    month: calendar.monthLabel,
+    week: calendar.weekLabel,
+    day: calendar.dayLabel,
+  };
+  const select = (day: string) => {
+    setPeriod({ ...input, date: day, view: mode });
+  };
+  const text = { ...typography['body-1'], color: tokens['ki-calendar-fg'] };
+  const gap = tokens['ki-layout-spacing-xs'];
+  const dayWidth = tokens['ki-calendar-cell-min-block'];
+  const borderColor = tokens['ki-calendar-line-color'];
+  const borderWidth = tokens['ki-control-border-width'];
+  const gridWidth = (mode === 'day' ? 1 : 7) * dayWidth;
+
+  return (
+    <View
+      style={{
+        direction,
+        gap: tokens['ki-layout-spacing-md'],
+        padding: tokens['ki-calendar-padding'],
+        backgroundColor: tokens['ki-calendar-bg'],
+        borderRadius: tokens['ki-calendar-radius'],
+        borderColor,
+        borderWidth,
+      }}
+    >
+      <Text accessibilityRole="header" style={{ ...typography['title-1'], color: text.color }}>
+        {title}
+      </Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
+        <KiButton
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            select(today);
+          }}
+        >
+          {calendar.todayLabel}
+        </KiButton>
+        <KiButton
+          size="sm"
+          variant="quaternary"
+          onClick={() => {
+            select(changeCalendarPeriod(anchor, mode, -1));
+          }}
+        >
+          {calendar.previousLabel}
+        </KiButton>
+        <KiButton
+          size="sm"
+          variant="quaternary"
+          onClick={() => {
+            select(changeCalendarPeriod(anchor, mode, 1));
+          }}
+        >
+          {calendar.nextLabel}
+        </KiButton>
+      </View>
+      <View
+        role="group"
+        accessibilityLabel={calendar.viewLabel}
+        style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}
+      >
+        {calendarViews.map((option) => (
+          <Control
+            key={option}
+            role="button"
+            label={viewLabels[option]}
+            variant="quaternary"
+            tone="neutral"
+            size="sm"
+            state={{ selected: option === mode }}
+            disabled={false}
+            loading={false}
+            loadingLabel=""
+            toggle={false}
+            selected={option === mode}
+            onActivate={() => {
+              setPeriod({ ...input, date: anchor, view: option });
+            }}
+          >
+            {(ink) => (
+              <Text style={{ ...text, color: ink, flexShrink: 1 }}>{viewLabels[option]}</Text>
+            )}
+          </Control>
+        ))}
+      </View>
+      <ScrollView horizontal contentContainerStyle={{ flexGrow: 1 }}>
+        <View
+          accessibilityRole="grid"
+          accessibilityLabel={title}
+          style={{ direction, minWidth: gridWidth, flexGrow: 1 }}
+        >
+          {mode !== 'day' && (
+            <View role="row" style={{ flexDirection: 'row' }}>
+              {weekdayDates(first).map((weekday) => (
+                <Text
+                  key={weekday.getUTCDay()}
+                  role="columnheader"
+                  accessibilityLabel={formats.weekday.format(weekday)}
+                  style={{ ...text, flexBasis: dayWidth, flexGrow: 1, textAlign: 'center' }}
+                >
+                  {formats.weekdayShort.format(weekday)}
+                </Text>
+              ))}
+            </View>
+          )}
+          {rows.map((row) => (
+            <View key={row.find(Boolean) ?? anchor} role="row" style={{ flexDirection: 'row' }}>
+              {row.map((day, column) =>
+                day === undefined ? (
+                  <View
+                    key={weekdayDates(first)[column]?.getUTCDay()}
+                    style={{ flexBasis: dayWidth, flexGrow: 1, borderWidth, borderColor }}
+                  />
+                ) : (
+                  <CalendarDay
+                    key={day}
+                    day={day}
+                    today={day === today}
+                    selected={day === anchor}
+                    month={mode === 'month'}
+                    events={eventsInDay(parsed, day)}
+                    formats={formats}
+                    time={time}
+                    number={number}
+                    calendar={calendar}
+                    select={select}
+                  />
+                ),
+              )}
+            </View>
+          ))}
+        </View>
+      </ScrollView>
+    </View>
+  );
+}

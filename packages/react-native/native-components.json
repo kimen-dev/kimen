@@ -401,6 +401,105 @@
       }
     }
   },
+  "ki-calendar": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:day", "part:event", "part:grid"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-button-font-weight",
+          "css:--ki-button-quaternary-neutral-active-bg",
+          "css:--ki-button-quaternary-neutral-hover-bg",
+          "css:--ki-button-sm-font-size",
+          "css:--ki-button-sm-height",
+          "css:--ki-button-sm-radius",
+          "css:--ki-button-xs-height",
+          "css:--ki-button-xs-radius",
+          "css:--ki-calendar-bg",
+          "css:--ki-calendar-cell-min-block",
+          "css:--ki-calendar-event-mark-size",
+          "css:--ki-calendar-fg",
+          "css:--ki-calendar-line-color",
+          "css:--ki-calendar-padding",
+          "css:--ki-calendar-radius",
+          "css:--ki-calendar-series-1",
+          "css:--ki-calendar-series-2",
+          "css:--ki-calendar-series-3",
+          "css:--ki-calendar-series-4",
+          "css:--ki-calendar-today-bg",
+          "css:--ki-calendar-today-fg",
+          "css:--ki-control-border-width",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-width",
+          "css:--ki-layout-spacing-md",
+          "css:--ki-layout-spacing-xl",
+          "css:--ki-layout-spacing-xs",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-motion-scale-pressed",
+          "css:--ki-status-radius",
+          "css:--ki-surface-s1",
+          "css:--ki-text-supporting",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-family-display",
+          "css:--ki-typography-size-caption-1",
+          "css:--ki-typography-size-title-2",
+          "css:--ki-typography-visually-hidden-size",
+          "css:--ki-typography-weight-body-semibold",
+          "css:--ki-typography-weight-display-normal"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-calendar",
+        "spec": "234-ki-calendar"
+      }
+    ],
+    "memberGuidance": {
+      "prop:moreLabel": {
+        "text": "Localized template for a day’s inline overflow toggle. Supply {count}.",
+        "reason": "The native grid expands overflow in place."
+      },
+      "slot:(default)": {
+        "text": "Direct KiCalendarEvent children when events is omitted.",
+        "reason": "Native declarations are read from React children."
+      }
+    }
+  },
+  "ki-calendar-event": {
+    "status": "landed",
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-calendar-event",
+        "spec": "234-ki-calendar"
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "Declares a scheduled event for the native calendar.",
+        "reason": "Native events are exposed by the containing calendar."
+      },
+      "whenToUse": {
+        "text": "Compose with KiCalendar when passing event declarations as children.",
+        "reason": "Refer to the native calendar entry."
+      }
+    },
+    "memberGuidance": {
+      "prop:eventId": {
+        "text": "Stable app ID. Supply it when declaring this event inside KiCalendar.",
+        "reason": "React declarations do not have a DOM host ID."
+      }
+    }
+  },
   "ki-format-date": {
     "status": "landed",
     "exclusions": [
