@@ -20,6 +20,7 @@ const paths = Object.fromEntries(
     [relative(fileURLToPath(generated), file.replaceAll(/\.mjs$/gu, '.d.mts'))],
   ]),
 );
+paths['#kimen-glyph/*'] = ['../glyph-registration.d.ts'];
 const packagePath = new URL('../package.json', import.meta.url);
 const pkg = await read('../package.json');
 pkg.exports = Object.fromEntries(

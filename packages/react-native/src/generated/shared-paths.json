@@ -7,8 +7,14 @@
       "#kimen-shared/url-scheme": [
         "../../../elements/src/utils/url-scheme.ts"
       ],
+      "#kimen-glyph/*": [
+        "../glyph-registration.d.ts"
+      ],
       "@kimen/react-native/theme/onmars": [
         "./tokens/onmars.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-badge": [
+        "./tokens/onmars/ki-badge.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-button": [
         "./tokens/onmars/ki-button.ts"
@@ -24,6 +30,9 @@
       ],
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-badge": [
+        "./tokens/material3/ki-badge.ts"
       ],
       "@kimen/react-native/theme/material3/ki-button": [
         "./tokens/material3/ki-button.ts"

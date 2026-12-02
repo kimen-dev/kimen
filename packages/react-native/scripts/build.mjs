@@ -1,6 +1,6 @@
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 import { build } from 'esbuild';
 import { nativeRoot, sharedAliases, checkSharedLogic, workspace } from './shared-logic.mjs';
@@ -51,6 +51,16 @@ await build({
       name: 'reviewed-source-boundary',
       setup(builder) {
         // esbuild uses Go regex syntax, with no JavaScript unicode flag.
+        builder.onResolve({ filter: /^#kimen-glyph\// }, ({ path }) => {
+          const glyph = join(webIcons, path.slice('#kimen-glyph/'.length) + '.js');
+          return glyphSources.has(glyph)
+            ? { path: glyph, namespace: 'native-glyph' }
+            : { errors: [{ text: `Unknown native glyph registration ${path}` }] };
+        });
+        builder.onLoad({ filter: /./, namespace: 'native-glyph' }, ({ path }) => ({
+          contents: `import ${JSON.stringify(path)}; export default ${JSON.stringify(basename(path, '.js'))};`,
+          resolveDir: webIcons,
+        }));
         builder.onResolve({ filter: /^\.\/_registry\.mjs$/ }, ({ importer }) =>
           glyphSources.has(importer)
             ? { path: sharedAliases['#kimen-shared/icon-registry'] }

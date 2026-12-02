@@ -54,7 +54,7 @@ function fontWeight(value) {
 }
 
 // Split CSS lists without splitting the commas inside a color function.
-function gradient(value, resolveMix) {
+function gradient(value, resolveMix, useCurrentColor) {
   const match = /^linear-gradient\((.*)\)$/u.exec(value);
   if (!match) return null;
   let depth = 0;
@@ -76,8 +76,9 @@ function gradient(value, resolveMix) {
   if (angle !== undefined) parts.shift();
   if (parts.length < 2) return null;
   const stops = parts.map((stop, index) => {
-    const item = /^(#[\da-f]+|rgba?\([^()]+\)|transparent)(?:\s+(\d+(?:\.\d+)?)%)?$/iu.exec(stop);
-    if (!item) return null;
+    const item =
+      /^(#[\da-f]+|rgba?\([^()]+\)|transparent|currentColor)(?:\s+(\d+(?:\.\d+)?)%)?$/iu.exec(stop);
+    if (!item || (item[1] === 'currentColor' && !useCurrentColor)) return null;
     return {
       color: color(item[1], resolveMix),
       offset: item[2] === undefined ? index / (parts.length - 1) : Number(item[2]) / 100,
@@ -90,7 +91,11 @@ const visualKeyword =
   /^(?:auto|center|start|end|flex-start|flex-end|stretch|space-between|space-around|space-evenly|normal|solid|dashed|dotted|hidden|visible|contain|cover|repeat|nowrap|wrap|row|column|row-reverse|column-reverse|transparent|uppercase|lowercase|capitalize|\d+(?:\.\d+)?%)$/u;
 
 function convert(name, type, value, resolveMix, fontSize) {
-  if (/-backdrop-|(?:^|-)hover(?:-|$)/u.test(name)) return null;
+  const nativeLinkHover = name === 'ki-link-hover-fg' || name === 'ki-link-neutral-hover-fg';
+  if (/-backdrop-/u.test(name) || (/(?:^|-)hover(?:-|$)/u.test(name) && !nativeLinkHover))
+    return null;
+  if (nativeLinkHover && value === 'inherit') return value;
+  if (name === 'ki-link-font-weight') return value === 'inherit' ? value : fontWeight(value);
   if (/(?:^|-)transform(?:-|$)/u.test(name) && typeof value === 'string') {
     if (value === 'none') return [];
     const scale = /^scale\(([\d.]+)\)$/u.exec(value);
@@ -99,7 +104,7 @@ function convert(name, type, value, resolveMix, fontSize) {
     return rotate ? [{ rotate: rotate[1] + rotate[2] }] : null;
   }
   if (typeof value === 'string' && (type === 'gradient' || value.startsWith('linear-gradient('))) {
-    return gradient(value, resolveMix);
+    return gradient(value, resolveMix, name === 'ki-skeleton-shimmer-image');
   }
   if (value === 'fit-content' || value === 'max-content' || value === 'min-content') return 'auto';
   if (type === 'fontWeight') return fontWeight(value);

@@ -1,4 +1,64 @@
 {
+  "ki-badge": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:badge"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-badge-backdrop-filter",
+          "css:--ki-badge-border-width",
+          "css:--ki-badge-danger-bg",
+          "css:--ki-badge-danger-border",
+          "css:--ki-badge-danger-fg",
+          "css:--ki-badge-font-family",
+          "css:--ki-badge-font-weight",
+          "css:--ki-badge-info-bg",
+          "css:--ki-badge-info-border",
+          "css:--ki-badge-info-fg",
+          "css:--ki-badge-md-font-size",
+          "css:--ki-badge-md-height",
+          "css:--ki-badge-md-line-height",
+          "css:--ki-badge-md-padding-inline",
+          "css:--ki-badge-md-radius",
+          "css:--ki-badge-neutral-bg",
+          "css:--ki-badge-neutral-border",
+          "css:--ki-badge-neutral-border-width",
+          "css:--ki-badge-neutral-fg",
+          "css:--ki-badge-sm-font-size",
+          "css:--ki-badge-sm-height",
+          "css:--ki-badge-sm-line-height",
+          "css:--ki-badge-sm-padding-inline",
+          "css:--ki-badge-sm-radius",
+          "css:--ki-badge-success-bg",
+          "css:--ki-badge-success-border",
+          "css:--ki-badge-success-fg",
+          "css:--ki-badge-warning-bg",
+          "css:--ki-badge-warning-border",
+          "css:--ki-badge-warning-fg",
+          "css:--ki-badge-xs-font-size",
+          "css:--ki-badge-xs-height",
+          "css:--ki-badge-xs-line-height",
+          "css:--ki-badge-xs-padding-inline",
+          "css:--ki-badge-xs-radius",
+          "css:--ki-effect-component-secondary-default-shadow",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-out",
+          "css:--ki-outline-secondary-button-bottom"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "278-react-native-display-primitives",
+        "heading": "ki-badge",
+        "spec": "010-ki-badge"
+      }
+    ]
+  },
   "ki-button": {
     "status": "landed",
     "exclusions": [

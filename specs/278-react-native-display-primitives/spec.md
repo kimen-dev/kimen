@@ -1,0 +1,214 @@
+# React Native display primitives
+
+**Feature** `278-react-native-display-primitives`
+
+These native views follow the existing Kimen display contracts. The app supplies the theme, glyph registrations, loading state and relative navigation. The foundation owns native accessibility preferences.
+
+## Gherkin
+
+```gherkin
+Feature: Native display primitives
+  Native screens present identities, status and navigation using the app's display settings.
+
+  # S2
+  Scenario: A badge leaves room for larger system text
+    Given a badge says "Payment pending"
+    When the system text size is set to 200 percent
+    Then the badge keeps its complete label
+    And the pill can grow with the text
+```
+
+## Scenario Family Coverage
+
+| Family | Scenario IDs | Justification |
+| --- | --- | --- |
+| Core behavior | | The current entries reuse their web core behavior. |
+| Keyboard path | | Link focus and activation reuse web S3 through the matrix. |
+| Assistive-tech outcome | S2 | |
+| Form participation | | Display primitives have no form participation. |
+| Theming | | The current entries reuse their web theming behavior. |
+
+## Constitution impact
+
+None. Article XII covers the generated contracts, native views and token groups.
+
+## Derived from
+
+The component contracts reuse [019-ki-avatar](../019-ki-avatar/feature.feature), [010-ki-badge](../010-ki-badge/feature.feature), [072-ki-counter](../072-ki-counter/feature.feature), [020-ki-divider](../020-ki-divider/feature.feature), [024-ki-indicator](../024-ki-indicator/feature.feature), [084-ki-skeleton](../084-ki-skeleton/feature.feature), [021-ki-status](../021-ki-status/feature.feature), [090-ki-feature-icon](../090-ki-feature-icon/feature.feature), [070-ki-link](../070-ki-link/feature.feature).
+
+## Native applicability
+
+Rows refer to the web feature linked in each component's native manifest entry. Native tests verify adapted outcomes. Device checks cover real screen-reader output, focus traversal and scaled layout.
+
+### ki-avatar
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Adapted | Native Image displays the portrait. |
+| S2 | Adapted | A native image error reveals the supplied initials. |
+| S3 | Adapted | A registered person glyph is the fallback. |
+| S4 | Applies | Unknown size uses medium tokens. |
+| S5 | Not applicable | The group owns the roster. |
+| S6 | Not applicable | The group owns the size override. |
+| S7 | Adapted | The visual and its decorations declare no keyboard stop. |
+| S8 | Adapted | One accessible image carries the identity name. |
+| S9 | Adapted | An unnamed visual hides its descendants from assistive technology. |
+| S10 | Not applicable | The group owns visible roster and overflow semantics. |
+| S11 | Applies | Material 3 selects the avatar geometry and palette. |
+| S12 | Applies | Dark scheme selects the dark palette. |
+| S13 | Not applicable | The group owns stack order. |
+| S14 | Not applicable | The group owns the cap. |
+| S15 | Not applicable | The group owns the cap. |
+| S16 | Adapted | Native slots use the logical corner and the themed circular inset. |
+| S17 | Adapted | The status has its own accessible image outside the identity visual. |
+
+### ki-avatar-group
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Not applicable | The avatar owns image loading. |
+| S2 | Not applicable | The avatar owns the portrait fallback. |
+| S3 | Not applicable | The avatar owns the generic figure. |
+| S4 | Adapted | Unknown group size uses medium metrics for members and overflow. |
+| S5 | Adapted | Direct native avatars overlap in source order before a textual overflow. |
+| S6 | Adapted | The group supplies its size to each native avatar. |
+| S7 | Adapted | The stack is a passive native row. |
+| S8 | Not applicable | The avatar owns its name. |
+| S9 | Not applicable | The avatar owns its decorative semantics. |
+| S10 | Adapted | Visible native images and the overflow text are read independently. |
+| S11 | Adapted | The theme changes the stack and members through their groups. |
+| S12 | Adapted | The dark scheme repaints the group overflow. |
+| S13 | Adapted | A native RTL row reverses the reading direction and trailing edge. |
+| S14 | Applies | A malformed cap keeps every member visible. |
+| S15 | Applies | An omitted cap keeps every member visible. |
+| S16 | Adapted | The group's size also governs the member's presence inset. |
+| S17 | Adapted | A visible member's status keeps its accessible name. |
+
+### ki-badge
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | The text appears in a neutral pill. |
+| S2 | Applies | The danger palette supplies the pill and ink. |
+| S3 | Applies | Unknown tones use the neutral palette. |
+| S4 | Adapted | The pill and its text add no hardware focus stop. |
+| S5 | Adapted | Text exposes the label without an interactive role. |
+| S6 | Applies | Material 3 supplies palette and metrics. |
+| S7 | Applies | Onmars dark supplies the dark palette. |
+| S8 | Adapted | Empty content contributes no accessible text. |
+
+### ki-counter
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | The shared formatter shows counts including the inclusive cap. |
+| S2 | Applies | Zero removes the count. |
+| S3 | Not applicable | Avatar slot evidence lands with the native avatar. |
+| S4 | Not applicable | Browser IDs and scrollport tracking have no native equivalent. Compose the counter through the host's slot. |
+| S5 | Adapted | The native counter adds no hardware focus stop. |
+| S6 | Adapted | The icon button and avatar own the names and hide the counter. |
+| S7 | Adapted | A host may announce the count; the native counter exposes no announcement. |
+| S8 | Applies | Native theme overrides repaint the fill and digits. |
+| S9 | Adapted | The icon button uses its existing logical overlay slot. |
+| S10 | Not applicable | Avatar slot evidence lands with the native avatar. |
+| S11 | Adapted | The theme supplies the native separator shadow and host overrides. |
+| S12 | Not applicable | Avatar slot evidence lands with the native avatar. |
+
+### ki-divider
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Adapted | The rule stretches in a native column. |
+| S2 | Adapted | The rule stretches in a native row. |
+| S3 | Applies | An unknown orientation uses the horizontal rule. |
+| S4 | Adapted | The decorative native view is not focusable. |
+| S5 | Adapted | The rule hides itself from assistive technology. |
+| S6 | Applies | Material 3 supplies thickness, ink and spacing. |
+| S7 | Applies | Onmars dark supplies the dark ink. |
+
+### ki-indicator
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | One dot per position and one current outline appear. |
+| S2 | Adapted | The row updates its native accessible position and current dot. |
+| S3 | Applies | The shared normalization clamps to the last position. |
+| S4 | Applies | Non-finite current values resolve to the first position. |
+| S5 | Not applicable | The web's unknown HTML attribute has no corresponding native prop. |
+| S6 | Adapted | Native reduced motion skips indicator transitions. |
+| S7 | Adapted | The graphic and dots do not enter hardware focus traversal. |
+| S8 | Adapted | One native image exposes the label and position; dots are decorative. |
+| S9 | Applies | Material 3 supplies position geometry and paint. |
+| S10 | Applies | Onmars dark supplies dark paint. |
+| S11 | Adapted | A native RTL row starts at the right. |
+
+### ki-skeleton
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | The line helper normalizes the count and the last line is shorter. |
+| S2 | Adapted | Native dp and percentage dimensions size circles and rectangles. |
+| S3 | Not applicable | The host owns load timing and reserves the region's layout. |
+| S4 | Not applicable | The host owns busy state and fast-load replacement. |
+| S5 | Adapted | The decorative views declare no keyboard focus stop. |
+| S6 | Adapted | The app exposes its busy region while the placeholder is hidden. |
+| S7 | Applies | The native theme supplies the fill and radius. |
+| S8 | Adapted | The provider reads reduced motion through the native accessibility API. |
+| S9 | Adapted | Increased contrast supplies a visible static border. |
+| S10 | Adapted | Logical alignment keeps the short line on the RTL reading edge. |
+| S11 | Adapted | Touch density preserves explicit dimensions. |
+
+### ki-status
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | Tone selects the dot paint. |
+| S3 | Applies | An unknown tone uses neutral paint. |
+| S4 | Adapted | A native shadow paints the separating ring outside the dot. |
+| S5 | Adapted | The dot declares no keyboard stop. |
+| S6 | Adapted | A single image exposes the status label. |
+| S7 | Adapted | The unnamed dot is hidden from assistive technology. |
+| S8 | Applies | Material 3 supplies dot and ring tokens. |
+| S9 | Applies | Onmars dark supplies dark paint. |
+| S10 | Adapted | Native opacity transitions blend paint without changing geometry; reduced motion swaps it immediately. |
+
+### ki-feature-icon
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | The medium tile centers its registered glyph. |
+| S2 | Applies | Each size controls tile and glyph dimensions. |
+| S3 | Applies | Circle keeps the selected dimensions. |
+| S4 | Applies | Unknown appearance values resolve to defaults. |
+| S5 | Adapted | The native decorative subtree is not focusable. |
+| S6 | Adapted | The heading supplies the name and the tile hides its glyph. |
+| S7 | Applies | The tile and glyph consume paired surface and ink tokens. |
+| S8 | Adapted | Native overrides supply geometry and paint, including projected linear gradients where present. |
+| S9 | Adapted | Increased contrast keeps the foreground and border visible. |
+| S10 | Adapted | Reduced motion swaps the tone without animation. |
+| S11 | Adapted | Logical row placement and centered glyph work in RTL. |
+| S12 | Adapted | Native touch density keeps the explicit tile size. |
+| S13 | Not applicable | The guarded renderer belongs to the native GenUI lot. |
+
+### ki-link
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Adapted | The native activation delegates relative routes to the provider and allowed absolute URLs to Linking. |
+| S2 | Not applicable | Download, browsing-context and relationship settings belong to a browser. |
+| S3 | Adapted | Native focus shows the theme outline and activates through the press path; hardware traversal is device-only. |
+| S4 | Adapted | The native link role exposes the content's name. |
+| S5 | Adapted | External links render the registered marker and use the app's optional announcement for the system handoff. |
+| S6 | Adapted | The default inline underline and text inheritance use native Text. |
+| S7 | Adapted | A hover-capable pointer underlines the standalone Pressable. |
+| S8 | Applies | Primary and neutral inks follow the theme. |
+| S9 | Adapted | Standalone links stay underlined and preserve a 44 dp touch target. |
+| S10 | Adapted | The shared URL scheme policy gates platform navigation; the guarded renderer stays with the GenUI lot. |
+| S11 | Adapted | The native glyph slot follows the text before the external marker. |
+| S12 | Adapted | The standalone hover state uses themed ink and weight. |
+| S13 | Not applicable | Running without JavaScript is an HTML anchor capability. |
+| S14 | Not applicable | A direct HTML anchor cannot own a native link's navigation props. |
+| S15 | Not applicable | The native accessibility and keyboard stop is covered by S3 and S4; the HTML-child mode is browser-only. |
+| S16 | Not applicable | The HTML-child mode is browser-only. |
+| S17 | Not applicable | The HTML-child mode is browser-only. |
+| S18 | Not applicable | The HTML-child mode is browser-only. |
