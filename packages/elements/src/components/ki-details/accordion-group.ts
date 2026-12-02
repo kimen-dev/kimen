@@ -1,7 +1,12 @@
-interface DisclosureMember {
+import {
+  closeOpenDisclosures,
+  keepFirstOpenDisclosure,
+  reconcileOpenDisclosure,
+} from './disclosure-state';
+import type { DisclosureState } from './disclosure-state';
+
+interface DisclosureMember extends DisclosureState {
   name: () => string | undefined;
-  isOpen: () => boolean;
-  close: (initializing: boolean) => void;
 }
 
 const accordions = new WeakMap<Element, boolean>();
@@ -28,13 +33,7 @@ function* peers(host: HTMLElement): Iterable<DisclosureMember> {
 
 export function reconcileDisclosure(host: HTMLElement, initializing = false): void {
   const member = members.get(host);
-  if (!member?.isOpen()) return;
-  for (const peer of peers(host)) {
-    if (peer.isOpen()) {
-      member.close(initializing);
-      return;
-    }
-  }
+  if (member) reconcileOpenDisclosure(member, peers(host), initializing);
 }
 
 export function connectDisclosure(
@@ -49,21 +48,20 @@ export function connectDisclosure(
 }
 
 export function closeDisclosurePeers(host: HTMLElement): void {
-  for (const peer of peers(host)) {
-    if (peer.isOpen()) peer.close(false);
-  }
+  closeOpenDisclosures(peers(host));
 }
 
 export function syncAccordion(host: HTMLElement, exclusive: boolean, initializing = false): void {
   accordions.set(host, exclusive);
-  let keptOpen = false;
+  keepFirstOpenDisclosure(accordionMembers(host), exclusive, initializing);
+}
+
+function* accordionMembers(host: HTMLElement): Iterable<DisclosureMember> {
   for (const child of host.children) {
     const member = members.get(child);
     if (!member) continue;
 
     child.setAttribute('data-ki-accordion-member', '');
-    if (!exclusive || !member.isOpen()) continue;
-    if (keptOpen) member.close(initializing);
-    keptOpen = true;
+    yield member;
   }
 }

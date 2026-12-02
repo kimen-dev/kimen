@@ -3,13 +3,13 @@ import { getKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-inte
 import { rovingFocusIndex, rovingTabIndex } from '../../utils/roving-focus';
 import type { KiButtonSize } from '../ki-button/ki-button';
 import { overrideButtonAttribute, readAuthoredButtonAttribute } from './ki-button-group.override';
+import { groupButtonOverrides } from './ki-button-group.presentation';
 
 const buttonTag = ['ki', 'button'].join('-');
 const iconButtonTag = ['ki', 'icon-button'].join('-');
 const tooltipTag = ['ki', 'tooltip'].join('-');
 const joinAttribute = 'data-ki-button-group-join';
 const memberAttribute = 'data-ki-button-group-member';
-const sizes: readonly KiButtonSize[] = ['xs', 'sm', 'md', 'lg', 'xl'];
 
 interface Member {
   item: HTMLElement;
@@ -160,15 +160,12 @@ export class KiButtonGroup {
     this.members = current;
 
     const firstButton = current[0]?.button;
-    const defaultSize =
+    const firstSize =
+      firstButton && this.attached ? readAuthoredButtonAttribute(firstButton, 'size') : undefined;
+    const firstVariant =
       firstButton && this.attached
-        ? (readAuthoredButtonAttribute(firstButton, 'size') ?? 'md')
+        ? readAuthoredButtonAttribute(firstButton, 'variant')
         : undefined;
-    const variant =
-      firstButton && this.attached
-        ? (readAuthoredButtonAttribute(firstButton, 'variant') ?? 'secondary')
-        : undefined;
-    const size = this.size && sizes.includes(this.size) ? this.size : undefined;
     const layout = this.attached ? items.filter(isShown) : [];
     const buttonItems = new Set(current.map(({ item }) => item));
 
@@ -184,18 +181,15 @@ export class KiButtonGroup {
       overrideButtonAttribute(item, joinAttribute, this, seams || undefined);
       if (item !== button) overrideButtonAttribute(button, joinAttribute, this, seams || undefined);
       overrideButtonAttribute(button, memberAttribute, this, '');
-      overrideButtonAttribute(
-        button,
-        'variant',
-        this,
-        button === firstButton ? undefined : variant,
-      );
-      overrideButtonAttribute(
-        button,
-        'size',
-        this,
-        size ?? (button === firstButton ? undefined : defaultSize),
-      );
+      const { size, variant } = groupButtonOverrides({
+        attached: this.attached,
+        first: button === firstButton,
+        firstSize,
+        firstVariant,
+        size: this.size,
+      });
+      overrideButtonAttribute(button, 'variant', this, variant);
+      overrideButtonAttribute(button, 'size', this, size);
     }
     this.syncTabStops();
   }

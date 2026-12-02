@@ -14,7 +14,7 @@ import {
 } from './ki-tabs.presentation';
 import {
   buildPairing,
-  resolveSelection,
+  resolveTabSelectionState,
   type PairingRecord,
   type TabRecord,
 } from './ki-tabs.selection';
@@ -329,38 +329,17 @@ export class KiTabs {
   }
 
   private resolveSelectedTab(tabRecords: TabRecord[], requestedValue?: string): HTMLElement | null {
-    const owned = (value: string): boolean =>
-      tabRecords.some((tab) => tab.value === value && !tab.duplicate);
-
-    if (requestedValue !== undefined) {
-      // A new request replaces the one that was waiting.
-      this.pendingValue = requestedValue;
-    }
-    const pendingOwned = this.pendingValue !== '' && owned(this.pendingValue);
-    const wanted = requestedValue ?? (pendingOwned ? this.pendingValue : this.value);
-    if (pendingOwned) {
-      // Settled, whatever comes of it: a tab that owns the value and is
-      // disabled yields to the fallback and does not claim the selection
-      // later.
-      this.pendingValue = '';
-    }
-
-    // The children changed and no tab carries the selected value any more,
-    // yet the selected tab is still there: its own value was changed. It
-    // keeps the selection, and `value` follows it.
-    const previousTab = this.selectedTab;
-    if (
-      requestedValue === undefined &&
-      !owned(wanted) &&
-      previousTab &&
-      this.tabRoster.includes(previousTab) &&
-      this.isSelectableTab(previousTab)
-    ) {
-      return previousTab;
-    }
-
-    const selectedIndex = resolveSelection(tabRecords, wanted);
-    return selectedIndex === null ? null : (this.tabRoster[selectedIndex] ?? null);
+    const { index, pendingValue } = resolveTabSelectionState(
+      tabRecords,
+      {
+        value: this.value,
+        pendingValue: this.pendingValue,
+        previousIndex: this.selectedTab ? this.tabRoster.indexOf(this.selectedTab) : undefined,
+      },
+      requestedValue,
+    );
+    this.pendingValue = pendingValue;
+    return index === null ? null : (this.tabRoster[index] ?? null);
   }
 
   /**
