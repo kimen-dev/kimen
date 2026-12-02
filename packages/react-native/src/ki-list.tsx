@@ -19,7 +19,7 @@ import { View } from 'react-native';
 
 import { announceFeedback } from './feedback-announcement.js';
 import { resolveKiListProps } from './generated/ki-list.js';
-import type { KiListChangeDetail, KiListProps } from './generated/ki-list.js';
+import type { KiListChangeDetail, KiListProps, KiListValue } from './generated/ki-list.js';
 import { KiListItem } from './ki-list-item.js';
 import { ListRowContext } from './list-row.js';
 import type { ListRow } from './list-row.js';
@@ -29,46 +29,87 @@ export type { KiListChangeDetail, KiListProps, KiListValue } from './generated/k
 
 type Mode = ReturnType<typeof normalizeListSelection>;
 interface ListInput {
-  readonly mode: Mode;
   readonly provided: boolean;
-  readonly value: KiListChangeDetail['value'];
+  readonly value: KiListValue;
 }
-interface ListSelection extends ListInput {
-  readonly overrides: ReadonlyMap<string, boolean>;
+interface Choice extends ListRow {
+  readonly selected: boolean;
+}
+interface PendingWrite {
+  readonly values: ReadonlySet<string>;
+  readonly replace: boolean;
 }
 interface ListState {
-  readonly rows: ReadonlyMap<string, ListRow>;
-  readonly local?: ListSelection | undefined;
+  readonly rows: ReadonlyMap<string, Choice>;
+  readonly input?: ListInput | undefined;
+  readonly pending?: PendingWrite | undefined;
+  readonly preferred?: string | undefined;
   readonly notices: readonly KiListChangeDetail[];
 }
 
-function agrees(local: ListSelection, input: ListInput): boolean {
-  return (
-    local.mode === input.mode && local.provided === input.provided && local.value === input.value
-  );
+function inReadingOrder(rows: ReadonlyMap<string, Choice>): Choice[] {
+  return [...rows.values()].sort((left, right) => left.index - right.index);
 }
 
-function readChoices(state: ListState, input: ListInput) {
-  const local = state.local && agrees(state.local, input) ? state.local.overrides : undefined;
-  const requested = input.provided ? new Set(selectionValues(input.value)) : undefined;
-  // Registration happens during commit. The input index owns order, even after reordering.
-  const rows = [...state.rows.values()]
-    .sort((left, right) => left.index - right.index)
-    .map((row) => ({
-      ...row,
-      selected:
-        input.mode !== 'none' &&
-        (local?.get(row.id) ?? (requested ? requested.has(row.value) : row.authoredSelected)),
-    }));
-  if (input.mode === 'single') {
-    const first = rovingFocusIndex(rows, -1, 'first', {
-      isFocusable: (row) => row.selected && !row.disabled,
-    });
-    const preferred = first === null ? undefined : rows[first];
-    const chosen = preferredSingleRow(rows, preferred, (row) => !row.disabled);
-    for (const row of rows) row.selected = row === chosen;
-  }
-  return rows;
+function normalizeChoices(state: ListState, mode: Mode): ListState {
+  if (mode === 'none') return state;
+  const { pending } = state;
+  const unmatched = new Set(pending?.values);
+  const rows = inReadingOrder(state.rows).map((row) => {
+    if (!pending) return row;
+    const matches = pending.values.has(row.value);
+    unmatched.delete(row.value);
+    const selected = matches || (!pending.replace && row.selected);
+    return selected === row.selected ? row : { ...row, selected };
+  });
+  const first =
+    mode === 'single'
+      ? rovingFocusIndex(rows, -1, 'first', {
+          isFocusable: (row) => row.selected && !row.disabled,
+        })
+      : null;
+  const preferred = rows.find((row) => row.id === state.preferred);
+  const chosen =
+    mode === 'single'
+      ? preferredSingleRow(
+          rows,
+          preferred?.selected ? preferred : first === null ? undefined : rows[first],
+          (row) => !row.disabled,
+        )
+      : undefined;
+  const next = new Map(
+    rows.map((row) => [
+      row.id,
+      mode === 'single' && row.selected !== (row === chosen)
+        ? { ...row, selected: row === chosen }
+        : row,
+    ]),
+  );
+  if (
+    !state.preferred &&
+    !pending?.replace &&
+    (!pending || pending.values.size === unmatched.size) &&
+    rows.every((row) => state.rows.get(row.id) === next.get(row.id))
+  )
+    return state;
+  return {
+    ...state,
+    rows: next,
+    preferred: undefined,
+    pending: unmatched.size ? { values: unmatched, replace: false } : undefined,
+  };
+}
+
+function applyHostWrite(state: ListState, input: ListInput): ListState {
+  if (state.input?.provided === input.provided && state.input.value === input.value) return state;
+  return {
+    ...state,
+    input,
+    preferred: undefined,
+    pending: input.provided
+      ? { values: new Set(selectionValues(input.value)), replace: true }
+      : undefined,
+  };
 }
 
 /** Composes native rows and applies selection only when an option activates. */
@@ -76,7 +117,6 @@ export function KiList(props: KiListProps): ReactElement {
   const { children, label, onKiChange, provided, selection, value } = resolveKiListProps(props);
   const { tokens, direction } = useComponentTheme('ki-list');
   const mode = normalizeListSelection(selection);
-  const input = { mode, provided: provided.value, value };
   const [state, setState] = useState<ListState>(() => ({ rows: new Map(), notices: [] }));
   const previous = useRef<ReadonlySet<string> | undefined>(undefined);
   const density = tokens['ki-density-space-scale'];
@@ -90,10 +130,11 @@ export function KiList(props: KiListProps): ReactElement {
   const elements = Children.toArray(children).filter(
     (child): child is ReactElement => isValidElement(child) && child.type === KiListItem,
   );
-  const rows = readChoices(state, input);
-  const selected = new Set(rows.filter((row) => row.selected).map((row) => row.id));
-
-  if (state.local && !agrees(state.local, input)) setState({ ...state, local: undefined });
+  const selected = new Set(
+    mode === 'none'
+      ? []
+      : [...state.rows.values()].filter((row) => row.selected).map((row) => row.id),
+  );
 
   const register = useCallback((row: ListRow) => {
     setState((current) => {
@@ -106,14 +147,13 @@ export function KiList(props: KiListProps): ReactElement {
         old.authoredSelected === row.authoredSelected
       )
         return current;
-      const rows = new Map(current.rows).set(row.id, row);
-      const local = current.local;
-      if (!old || old.authoredSelected === row.authoredSelected || !local?.overrides.has(row.id)) {
-        return { ...current, rows };
-      }
-      const overrides = new Map(local.overrides);
-      overrides.delete(row.id);
-      return { ...current, rows, local: { ...local, overrides } };
+      const edited = old !== undefined && old.authoredSelected !== row.authoredSelected;
+      const selected = !old || edited ? row.authoredSelected : old.selected;
+      return {
+        ...current,
+        rows: new Map(current.rows).set(row.id, { ...row, selected }),
+        preferred: edited && selected ? row.id : current.preferred,
+      };
     });
   }, []);
 
@@ -122,22 +162,28 @@ export function KiList(props: KiListProps): ReactElement {
       if (!current.rows.has(id)) return current;
       const rows = new Map(current.rows);
       rows.delete(id);
-      if (!current.local?.overrides.has(id)) return { ...current, rows };
-      const overrides = new Map(current.local.overrides);
-      overrides.delete(id);
-      return { ...current, rows, local: { ...current.local, overrides } };
+      return { ...current, rows };
     });
   }, []);
+
+  useLayoutEffect(() => {
+    // Child layout effects register the committed row instances before this
+    // update consumes the host write, including a same-size replacement.
+    setState((current) => {
+      const written = applyHostWrite(current, { provided: provided.value, value });
+      return written.rows.size === elements.length ? normalizeChoices(written, mode) : written;
+    });
+  }, [elements.length, mode, provided.value, state.rows, value]);
 
   useEffect(() => {
     if (state.rows.size !== elements.length) return;
     const before = previous.current;
     previous.current = new Set(state.rows.keys());
     if (!before) return;
-    for (const row of readChoices(state, input)) {
+    for (const row of inReadingOrder(state.rows)) {
       if (!before.has(row.id) && row.label) announceFeedback(row.label, false);
     }
-  }, [state, elements.length, mode, provided.value, value]);
+  }, [state.rows, elements.length]);
 
   useLayoutEffect(() => {
     if (!state.notices.length) return;
@@ -148,18 +194,19 @@ export function KiList(props: KiListProps): ReactElement {
   function activate(id: string): void {
     if (mode === 'none') return;
     setState((current) => {
-      const choices = readChoices(current, input);
-      const target = choices.find((row) => row.id === id);
+      const target = current.rows.get(id);
       if (!target || target.disabled) return current;
-      const next = !target.selected;
-      const overrides = new Map(current.local?.overrides);
-      for (const row of choices) {
-        if (row.id === id) overrides.set(id, next);
-        else if (mode === 'single' && next) overrides.set(row.id, false);
-      }
-      const local = { ...input, overrides };
-      const updated = { ...current, local };
-      const values = readChoices(updated, input)
+      const selected = !target.selected;
+      const updated = normalizeChoices(
+        {
+          ...current,
+          rows: new Map(current.rows).set(id, { ...target, selected }),
+          preferred: selected ? id : undefined,
+          pending: undefined,
+        },
+        mode,
+      );
+      const values = inReadingOrder(updated.rows)
         .filter((row) => row.selected && !row.disabled)
         .map((row) => row.value);
       return {
