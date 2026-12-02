@@ -81,3 +81,25 @@ it('S3 keeps day selection untouched by focus and changes it on activation', asy
   expect(state(find(18)).selected).toBe(false);
   expect(state(find(19)).selected).toBe(true);
 });
+
+it('S1 keeps the absolute timestamp visible across the threshold on Hermes', async () => {
+  jest.useFakeTimers({ now: new Date('2026-11-19T12:00:59Z') });
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, 'RelativeTimeFormat');
+  Reflect.deleteProperty(Intl, 'RelativeTimeFormat');
+  try {
+    const date = '2026-11-19T12:00:00Z';
+    const absolute = new Intl.DateTimeFormat(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    }).format(new Date(date));
+    await renderData(<KiRelativeTime date={date} threshold={60} sync />);
+    expect(screen.getByText(absolute)).toBeOnTheScreen();
+    await act(() => {
+      jest.advanceTimersByTime(2_000);
+    });
+    expect(screen.getByText(absolute)).toBeOnTheScreen();
+  } finally {
+    if (descriptor) Object.defineProperty(Intl, 'RelativeTimeFormat', descriptor);
+    jest.useRealTimers();
+  }
+});

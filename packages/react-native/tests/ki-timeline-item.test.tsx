@@ -110,3 +110,20 @@ it('S8 S9 S11 S13 uses token-backed marks, connector and timestamp with contrast
   );
   expect(styles(screen.getByText(/\d/u)).color).toBe('#778899');
 });
+
+it('S3 shows the absolute time for a recent event on Hermes', async () => {
+  jest.useFakeTimers({ now: new Date('2026-11-19T12:05:00Z') });
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, 'RelativeTimeFormat');
+  Reflect.deleteProperty(Intl, 'RelativeTimeFormat');
+  try {
+    const datetime = '2026-11-19T12:00:00Z';
+    const absolute = new Intl.DateTimeFormat(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    }).format(new Date(datetime));
+    await renderData(<KiTimelineItem datetime={datetime}>Recent event</KiTimelineItem>, [timeline]);
+    expect(screen.getByText(absolute)).toBeOnTheScreen();
+  } finally {
+    if (descriptor) Object.defineProperty(Intl, 'RelativeTimeFormat', descriptor);
+  }
+});

@@ -74,3 +74,28 @@ it('S8 S10 S11 exposes a quiet absolute name, normal scaling and RTL direction',
   expect(time.props.accessibilityLiveRegion).toBeUndefined();
   expect(spoken).not.toHaveBeenCalled();
 });
+
+it('S4 S5 S6 displays the absolute date for either numeric mode without subscribing to refresh on Hermes', async () => {
+  const subscribe = jest.spyOn(AppState, 'addEventListener');
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, 'RelativeTimeFormat');
+  Reflect.deleteProperty(Intl, 'RelativeTimeFormat');
+  try {
+    const date = old(59_000);
+    const view = await renderData(<KiRelativeTime date={date} numeric="auto" threshold={60} />);
+    const initialSubscriptions = subscribe.mock.calls.length;
+    await view.rerender(
+      dataView(<KiRelativeTime date={date} numeric="auto" sync threshold={60} />),
+    );
+    expect(screen.getByText(absolute(date))).toBeOnTheScreen();
+    await view.rerender(
+      dataView(<KiRelativeTime date={date} numeric="always" sync threshold={60} />),
+    );
+    await act(() => {
+      jest.advanceTimersByTime(60_000);
+    });
+    expect(screen.getByText(absolute(date))).toBeOnTheScreen();
+    expect(subscribe).toHaveBeenCalledTimes(initialSubscriptions);
+  } finally {
+    if (descriptor) Object.defineProperty(Intl, 'RelativeTimeFormat', descriptor);
+  }
+});

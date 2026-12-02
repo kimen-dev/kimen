@@ -20,17 +20,6 @@ import { TimelineConnector } from './timeline-context.js';
 
 export type { KiTimelineItemProps } from './generated/ki-timeline-item.js';
 
-function readableTime(datetime: string, timestamp: number, now: number): string {
-  try {
-    return formatTimelineDate(datetime, timestamp, now);
-  } catch {
-    return new Date(timestamp).toLocaleString(undefined, {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    });
-  }
-}
-
 /** Presents a dated timeline entry with an optional details disclosure. */
 export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
   const { datetime, tone, iconName, start, children, details, detailsLabel } =
@@ -42,15 +31,15 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
   const timestamp = parseTimelineDate(datetime);
   const nextDelay = useCallback(
     (now: number) =>
-      datetime && timestamp !== undefined
-        ? nextTimelineRefresh(datetime, timestamp, now)
-        : undefined,
+      timestamp === undefined ? undefined : nextTimelineRefresh(datetime ?? '', timestamp, now),
     [datetime, timestamp],
   );
-  const now = useForegroundClock(timestamp !== undefined, nextDelay);
-  const toned = tone === 'primary' || tone === 'success' || tone === 'warning' || tone === 'danger';
-  const fill = toned ? tokens[`ki-timeline-dot-${tone}-bg` as const] : tokens['ki-timeline-dot-bg'];
-  const ink = toned ? tokens[`ki-timeline-dot-${tone}-fg` as const] : tokens['ki-timeline-dot-fg'];
+  const relative = typeof Intl.RelativeTimeFormat === 'function';
+  const now = useForegroundClock(relative && timestamp !== undefined, nextDelay);
+  const toneFill = tone === 'neutral' ? undefined : tokens[`ki-timeline-dot-${tone}-bg`];
+  const fill = toneFill ?? tokens['ki-timeline-dot-bg'];
+  const toneInk = tone === 'neutral' ? undefined : tokens[`ki-timeline-dot-${tone}-fg`];
+  const ink = toneInk ?? tokens['ki-timeline-dot-fg'];
   const marker = tokens['ki-timeline-dot-size'];
   const radius = tokens['ki-timeline-dot-radius'];
   const line = tokens['ki-timeline-line-width'];
@@ -65,10 +54,8 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
   };
   const hasDetails = Children.toArray(details).length > 0;
   const hasStart = Children.toArray(start).length > 0;
-  const authoredLabel = detailsLabel?.trim();
-  const detailName =
-    (authoredLabel === '' ? undefined : authoredLabel) ??
-    resolveKiTimelineItemProps({}).detailsLabel;
+  // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- Blank labels use the contract default.
+  const detailName = detailsLabel?.trim() || resolveKiTimelineItemProps({}).detailsLabel;
   return (
     <View role="listitem" style={{ direction, flexDirection: 'row', gap }}>
       <View
@@ -110,7 +97,7 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
               <KiIcon name={iconName} />
             </GlyphPresentationContext.Provider>
           ) : (
-            toned && (
+            toneFill !== undefined && (
               <View
                 style={{ width: dot, height: dot, borderRadius: dot / 2, backgroundColor: ink }}
               />
@@ -134,7 +121,7 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
               backgroundColor: tokens['ki-timeline-time-bg'],
             }}
           >
-            {readableTime(datetime, timestamp, now)}
+            {formatTimelineDate(datetime, timestamp, relative ? now : undefined)}
           </Text>
         )}
         {hasDetails && (

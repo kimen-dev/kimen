@@ -25,7 +25,8 @@ export function KiRelativeTime(props: KiRelativeTimeProps): ReactElement | null 
         : describeRelativeTime(timestamp - now, threshold).nextDelay,
     [timestamp, threshold],
   );
-  const now = useForegroundClock(sync && timestamp !== undefined, nextDelay);
+  const canFormatRelative = typeof Intl.RelativeTimeFormat === 'function';
+  const now = useForegroundClock(sync && canFormatRelative && timestamp !== undefined, nextDelay);
   if (!parsed || timestamp === undefined) return null;
 
   let absolute: string;
@@ -40,7 +41,7 @@ export function KiRelativeTime(props: KiRelativeTimeProps): ReactElement | null 
   }
   const { value, unit } = describeRelativeTime(timestamp - (sync ? now : snapshot.now), threshold);
   let text = absolute;
-  if (value !== undefined && unit !== undefined) {
+  if (canFormatRelative && value !== undefined && unit !== undefined) {
     try {
       text = new Intl.RelativeTimeFormat(undefined, {
         numeric: numeric === 'always' ? 'always' : 'auto',

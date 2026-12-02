@@ -47,3 +47,37 @@ it('S8 S11 keeps tabular RTL text out of hardware traversal', async () => {
   expect(value.props.focusable).toBeUndefined();
   expect(value.props.allowFontScaling).not.toBe(false);
 });
+
+it('S3 keeps the grouped number when the platform ignores compact notation', async () => {
+  const NumberFormat = Intl.NumberFormat;
+  const formatter = jest.spyOn(Intl, 'NumberFormat').mockImplementation((locale, options) => {
+    if (options?.notation === 'compact') return new NumberFormat('en-US');
+    return new NumberFormat(locale, options);
+  });
+  await renderData(<KiFormatNumber value={59320} notation="compact" />);
+  expect(formatter).toHaveBeenCalledWith(
+    undefined,
+    expect.objectContaining({ notation: 'compact' }),
+  );
+  expect(screen.getByText('59,320')).toBeOnTheScreen();
+});
+
+it('S3 S7 clears the reading when Hermes rejects precision or the legacy Android percent unit', async () => {
+  const NumberFormat = Intl.NumberFormat;
+  const formatter = jest.spyOn(Intl, 'NumberFormat').mockImplementation((locale, options) => {
+    if ((options?.minimumFractionDigits ?? 0) > 20 || options?.unit === 'percent')
+      throw new RangeError();
+    return new NumberFormat(locale, options);
+  });
+  const view = await renderData(<KiFormatNumber value={25} />);
+  expect(screen.getByText('25')).toBeOnTheScreen();
+  await view.rerender(dataView(<KiFormatNumber value={25} minimumFractionDigits={21} />));
+  expect(screen.queryByText('25')).toBeNull();
+  await view.rerender(dataView(<KiFormatNumber value={25} formatStyle="unit" unit="percent" />));
+  expect(formatter).toHaveBeenCalledWith(
+    undefined,
+    expect.objectContaining({ minimumFractionDigits: 21 }),
+  );
+  expect(formatter).toHaveBeenCalledWith(undefined, expect.objectContaining({ unit: 'percent' }));
+  expect(screen.queryByText(/25/u)).toBeNull();
+});

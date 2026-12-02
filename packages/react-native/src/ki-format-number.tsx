@@ -16,6 +16,7 @@ export function KiFormatNumber(props: KiFormatNumberProps): ReactElement | null 
   if (value === undefined || !Number.isFinite(value)) return null;
 
   try {
+    // The device formatter may accept compact notation and produce a grouped number.
     const text = new Intl.NumberFormat(undefined, numberFormatOptions(resolved)).format(value);
     return (
       <Text style={{ direction, writingDirection: direction, fontVariant: ['tabular-nums'] }}>

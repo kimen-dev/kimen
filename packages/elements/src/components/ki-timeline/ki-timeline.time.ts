@@ -27,10 +27,11 @@ export function parseTimelineDate(value: string | undefined): number | undefined
 export function formatTimelineDate(
   value: string,
   timestamp: number,
-  now: number,
+  now: number | undefined,
   locale?: string,
 ): string {
-  const age = now - timestamp;
+  // An absent comparison time always places the reading outside the relative window.
+  const age = (now ?? -Infinity) - timestamp;
   const dateOnly = value.length === 10;
   if (!dateOnly && age >= 0 && age < DAY) {
     const formatter = new Intl.RelativeTimeFormat(locale);

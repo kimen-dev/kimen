@@ -13,7 +13,7 @@ The calendar frame derives from `ki-card` and the selected cell uses the selecti
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S3 | |
+| Core behavior | S1, S3 | S1 uses relative formatting where available. On Hermes the absolute date is visible throughout and needs no foreground refresh. |
 | Keyboard path | S3 | Platform traversal is verified on device. |
 | Assistive-tech outcome | S2 | |
 | Form participation | | Data displays and navigation actions have no submitted values. |
@@ -46,6 +46,12 @@ Feature: Native data and time views
     And November 19 is separately available for activation
 ```
 
+## Hermes formatting limits
+
+React Native 0.88.1 pins Hermes `260318099.0.5`. On iOS, the number formatter accepts compact notation but displays the full grouped value, for example `59,320` in English (US). Both platform backends reject minimum or maximum fraction digits above 20. Android API 24–27 can ignore precision options in compact mode. Android API 24–28 can reject the percent measurement unit in unit style. The native number view keeps the OS-formatted value when the option is ignored and renders empty when the formatter rejects an option. [Apple number implementation](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/Platform/Intl/PlatformIntlApple.mm#L2477-L2539) · [Android number implementation](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/Platform/Intl/java/com/facebook/hermes/intl/NumberFormat.java#L316-L335) · [SDK limitations](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/doc/IntlAPIs.md)
+
+Hermes has no `Intl.RelativeTimeFormat`. Both numeric modes display and speak the formatted absolute date. There is no relative threshold transition and sync does not start a timer in this fallback. Timeline timestamps also display the absolute date when the relative formatter is unavailable. [Registered Hermes Intl constructors](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/VM/JSLib/Intl.cpp#L1613-L1643)
+
 ## Native applicability
 
 ### ki-format-date
@@ -74,7 +80,7 @@ Feature: Native data and time views
 | --- | --- | --- |
 | S1 | Not applicable | This scenario covers another view in the web feature. |
 | S2 | Not applicable | This scenario covers another view in the web feature. |
-| S3 | Adapted | Uses the device locale for decimal, currency, percent, unit and compact output. |
+| S3 | Adapted | The device locale formats the number. Hermes iOS can show a full grouped value for compact notation. Android API 24–27 can ignore compact precision. Fraction digits above 20 render empty when rejected, as does a percent unit rejected on Android API 24–28. See Hermes formatting limits. |
 | S4 | Not applicable | This scenario covers another view in the web feature. |
 | S5 | Not applicable | This scenario covers another view in the web feature. |
 | S6 | Not applicable | This scenario covers another view in the web feature. |
@@ -93,9 +99,9 @@ Feature: Native data and time views
 | S1 | Not applicable | This scenario covers another view in the web feature. |
 | S2 | Not applicable | This scenario covers another view in the web feature. |
 | S3 | Not applicable | This scenario covers another view in the web feature. |
-| S4 | Applies | Automatic and numeric wording come from Intl. |
-| S5 | Applies | Foreground sync switches to absolute wording at the same threshold. |
-| S6 | Applies | With sync off, the displayed wording does not tick. |
+| S4 | Adapted | Engines with relative formatting supply the requested wording. Hermes shows the absolute date for both numeric modes. |
+| S5 | Adapted | Foreground sync switches at the threshold when relative formatting is available. The Hermes fallback remains absolute. |
+| S6 | Adapted | With sync off, the displayed wording stays fixed. On Hermes this wording is the absolute date. |
 | S7 | Applies | An impossible timestamp renders no text. |
 | S8 | Adapted | Native text stays out of hardware traversal. |
 | S9 | Not applicable | This scenario covers another view in the web feature. |
@@ -158,7 +164,7 @@ Feature: Native data and time views
 | --- | --- | --- |
 | S1 | Not applicable | This scenario covers another view in the web feature. |
 | S2 | Not applicable | This scenario covers another view in the web feature. |
-| S3 | Adapted | Relative and absolute text are preserved. Native text has no machine-readable time element. |
+| S3 | Adapted | The device formats timestamps through Intl. On Hermes, recent times are absolute too. Native text has no machine-readable time element. |
 | S4 | Applies | The start slot replaces the decorative icon. |
 | S5 | Adapted | The platform activates the focused details action. Android also registers explicit Expand and Collapse actions. Hardware traversal is verified on device. |
 | S6 | Applies | The failure stays readable and the marker is decorative. |
