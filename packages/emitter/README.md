@@ -77,8 +77,10 @@ the standard text. [See the cart surface recipe](https://kimen.dev/docs/guides/e
 
 When a host copies the catalog and removes props, pass
 `{ guidance: 'available-props' }` to `catalogPrompt` from `@kimen/emitter/prompt`. The prompt omits
-guidance whose required props are absent and keeps guidance that still applies.
-This works with either prompt verbosity.
+catalog guidance sentences if any prop they reference is absent. Shared collection instructions
+use the fields available in the selected catalog. Both verbosities recognize backticked prop names.
+For new catalog guidance, write prop names in backticks and bind the sentence in the guidance source
+when required by the generator. See the catalog README for custom entries.
 
 An MCP host can use `uiSpecCompactJsonSchema(catalog, options)` as its
 tool's advertised input schema. It retains the component branches, named

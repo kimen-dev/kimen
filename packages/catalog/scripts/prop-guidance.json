@@ -31,7 +31,33 @@
         "Every non-neutral alert draws its tone's glyph in the icon frame (`info`,\n`circle-check`, `triangle-alert`, `octagon-alert`) unless an icon is slotted.",
         ["tone"]
       ]
+    ],
+    "props.dismissible": [
+      [
+        "When NOT to use: do not use dismissible for auto-expiring messages; those\nbelong to `ki-toast`.",
+        ["dismissible"]
+      ]
+    ],
+    "props.heading": [
+      [
+        "When NOT to use: do not use heading for page structure; use a real heading\noutside the alert when the document needs one.",
+        ["heading"]
+      ]
+    ],
+    "props.tone": [
+      [
+        "When NOT to use: do not use tone for layout, density, or filled-vs-outlined\nstyling; those are token/theme decisions.",
+        ["tone"]
+      ]
     ]
+  },
+  "ki-artifact": {
+    "events.ki-version-change": [
+      ["Supply its updated content and set version to commit it.", ["version"]]
+    ]
+  },
+  "ki-audio": {
+    "slots.transcript": [["Use transcript-href in guarded specs.", ["transcript-href"]]]
   },
   "ki-avatar": {
     "description": [
@@ -49,7 +75,11 @@
   },
   "ki-breadcrumb-item": {
     "description": [
-      ["Place one native a[href] in the default slot to link before registration.", ["href"]]
+      ["Place one native a[href] in the default slot to link before registration.", ["href"]],
+      [
+        "The host\nhref and current apply to the text-label mode after registration.",
+        ["href", "current"]
+      ]
     ]
   },
   "ki-button": {
@@ -69,7 +99,25 @@
         ["href"]
       ],
       ["The `href` prop creates a link after registration.", ["href"]]
+    ],
+    "props.disabled": [
+      [
+        "When NOT to use: do not use disabled for pending/loading semantics; use\n`loading`.",
+        ["disabled"]
+      ]
+    ],
+    "props.tone": [
+      ["When NOT to use: do not use tone for visual hierarchy; use `variant`.", ["tone"]]
+    ],
+    "props.variant": [
+      [
+        "When NOT to use: do not use variant to signal success or danger; use\n`tone` for intent.",
+        ["variant"]
+      ]
     ]
+  },
+  "ki-calendar-event": {
+    "whenToUse": [["Supply calendar events in HTML or in a guarded UI spec.", ["calendar"]]]
   },
   "ki-card": {
     "whenToUse": [
@@ -97,7 +145,7 @@
         ["href", "interactive"]
       ]
     ],
-    "props.href": [["A nonblank href takes precedence over interactive.", ["interactive"]]]
+    "props.href": [["A nonblank href takes precedence over interactive.", ["href", "interactive"]]]
   },
   "ki-carousel": {
     "whenToUse": [
@@ -109,6 +157,18 @@
       [
         "selecting one or more independent options that a form submits\nlater, including a \"select all\" parent that presents partial selection with\n`indeterminate`.",
         ["indeterminate"]
+      ]
+    ],
+    "props.disabled": [
+      [
+        "When NOT to use: do not use disabled for validation errors or pending\nstate.",
+        ["disabled"]
+      ]
+    ],
+    "props.required": [
+      [
+        "When NOT to use: do not use required to express group-level rules; compose\nthose at the form/application layer.",
+        ["required"]
       ]
     ]
   },
@@ -132,10 +192,17 @@
       ]
     ]
   },
+  "ki-details": {
+    "props.disabled": [["The page can still set open.", ["open"]]],
+    "props.summary": [["Supply the summary slot for a rich label.", ["summary"]]]
+  },
   "ki-diagram": {
     "whenToUse": [
       ["Supply source, heading\nand description.", ["description", "heading", "source"]],
       ["Keep the source plain text.", ["source"]]
+    ],
+    "props.source": [
+      ["If unset, direct text nodes supply the source in authored HTML.", ["source"]]
     ]
   },
   "ki-dialog": {
@@ -151,7 +218,11 @@
     ]
   },
   "ki-drawer": {
-    "whenToUse": [["Supply a heading and wire slotted actions in the application.", ["heading"]]]
+    "whenToUse": [["Supply a heading and wire slotted actions in the application.", ["heading"]]],
+    "props.close-on-backdrop": [
+      ["Set close-on-backdrop=\"false\" to disable.", ["close-on-backdrop"]]
+    ],
+    "props.modal": [["Set modal=\"false\" for continued page interaction.", ["modal"]]]
   },
   "ki-empty-state": {
     "whenToUse": [
@@ -192,6 +263,21 @@
       ],
       ["Enable `toggle` for persistent actions such as\nBookmark.", ["toggle"]],
       ["While the action it started is in progress, set `loading`.", ["loading"]]
+    ],
+    "props.disabled": [
+      [
+        "When NOT to use: do not use disabled for pending/loading semantics; use\n`loading`.",
+        ["disabled"]
+      ]
+    ],
+    "props.tone": [
+      ["When NOT to use: do not use tone for visual hierarchy; use `variant`.", ["tone"]]
+    ],
+    "props.variant": [
+      [
+        "When NOT to use: do not use variant to signal success or danger; use\n`tone` for intent.",
+        ["variant"]
+      ]
     ]
   },
   "ki-image": {
@@ -218,7 +304,14 @@
         "collect one line of free text from a person, always with a\nvisible `label`; choose the `type` and `autocomplete` that match the entry\npurpose.",
         ["autocomplete", "label", "type"]
       ]
-    ]
+    ],
+    "props.disabled": [
+      ["When NOT to use: do not use disabled for readonly reference values.", ["disabled"]]
+    ],
+    "props.placeholder": [
+      ["When NOT to use: do not use placeholder as the accessible name.", ["placeholder"]]
+    ],
+    "props.required": [["When NOT to use: do not use required on optional fields.", ["required"]]]
   },
   "ki-link": {
     "description": [
@@ -246,6 +339,9 @@
       ["The host href and current only apply to the generated link.", ["current", "href"]]
     ]
   },
+  "ki-note": {
+    "props.icon": [["Set icon=\"false\" in HTML to hide it.", ["icon"]]]
+  },
   "ki-option": {
     "whenToUse": [
       [
@@ -269,6 +365,9 @@
         ["indeterminate", "max", "value"]
       ],
       ["Always set `label` to what is progressing.", ["label"]]
+    ],
+    "props.shape": [
+      ["When NOT to use: do not use shape to encode semantic status or task intent.", ["shape"]]
     ]
   },
   "ki-qr": {
@@ -285,6 +384,9 @@
         "`ki-radio` standalone, multiple selection,\nor authored selection state; set the parent group's `value` instead.",
         ["value"]
       ]
+    ],
+    "props.disabled": [
+      ["When NOT to use: do not use disabled as a temporary loading state.", ["disabled"]]
     ]
   },
   "ki-radio-group": {
@@ -293,6 +395,12 @@
         "many options or tight space (use `ki-select`), independent\non/off settings (use `ki-checkbox` or `ki-switch`), multiple selection, or\nauthored selection on options; set this group's `value` instead.",
         ["value"]
       ]
+    ],
+    "props.disabled": [
+      ["When NOT to use: do not use disabled for pending/loading semantics.", ["disabled"]]
+    ],
+    "props.required": [
+      ["When NOT to use: do not use required when no answer is acceptable.", ["required"]]
     ]
   },
   "ki-rating": {
@@ -301,6 +409,9 @@
         "Show an average review score in readonly mode or ask people to rate\nan answer, experience, or product on a small scale.",
         ["readonly"]
       ]
+    ],
+    "props.icon-name": [
+      ["When you change it, also set option-label\nand option-singular-label.", ["option-label"]]
     ]
   },
   "ki-scroller": {
@@ -310,6 +421,9 @@
         ["label"]
       ]
     ]
+  },
+  "ki-segment": {
+    "slots.start": [["Supply aria-label for an icon-only option.", ["aria-label"]]]
   },
   "ki-sidebar-item": {
     "description": [
@@ -329,6 +443,18 @@
       [
         "For static pages, search engines and agents, give the source an id and a\ndirect `<a href=\"https://example.org/study\">Study</a>`.",
         ["href"]
+      ],
+      [
+        "Its name and\ndestination take precedence over the title and href on ki-source.",
+        ["href", "title"]
+      ]
+    ]
+  },
+  "ki-stat": {
+    "whenToUse": [
+      [
+        "Set\ndirection to lower-is-better for metrics such as latency and neutral for\nchanges that carry no favorable or unfavorable meaning.",
+        ["direction"]
       ]
     ]
   },
@@ -345,6 +471,11 @@
   },
   "ki-stepper": {
     "whenToUse": [["Provide a label and direct ki-step children in task order.", ["label"]]]
+  },
+  "ki-switch": {
+    "props.disabled": [
+      ["When NOT to use: do not use disabled for pending or loading states.", ["disabled"]]
+    ]
   },
   "ki-tab": {
     "whenNotToUse": [
@@ -371,7 +502,26 @@
         "Agent note: initial text is declared through the `value` attribute; element\ntext content is ignored.",
         ["value"]
       ]
-    ]
+    ],
+    "props.disabled": [
+      [
+        "When NOT to use: do not\nuse disabled for readonly review text that should submit.",
+        ["disabled"]
+      ]
+    ],
+    "props.placeholder": [
+      [
+        "When NOT to use: do\nnot use placeholder as the accessible name or required instruction.",
+        ["placeholder"]
+      ]
+    ],
+    "props.readonly": [
+      [
+        "When NOT to use: do not use readonly to remove a field from\nsubmission; use disabled.",
+        ["readonly", "disabled"]
+      ]
+    ],
+    "props.rows": [["When\nNOT to use: do not use rows as a responsive size axis.", ["rows"]]]
   },
   "ki-time-input": {
     "whenToUse": [
@@ -384,6 +534,12 @@
         "Raise it into a `ki-toaster`, in markup or with its\n`show()` method; express urgency with `tone`.",
         ["tone"]
       ]
+    ],
+    "props.tone": [
+      [
+        "When NOT to use: do not use tone for emphasis; a lasting failure belongs\nin `ki-alert`.",
+        ["tone"]
+      ]
     ]
   },
   "ki-toaster": {
@@ -394,6 +550,9 @@
         ["label"]
       ]
     ]
+  },
+  "ki-tool-call": {
+    "props.open": [["Set open=\"false\" for an explicit collapse.", ["open"]]]
   },
   "ki-tree-item": {
     "description": [

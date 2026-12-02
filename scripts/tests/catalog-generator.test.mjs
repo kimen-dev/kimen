@@ -44,6 +44,18 @@ test('S2 catalog guidance naming a prop must bind the reference', () => {
   assert.throws(() => deriveCatalog(manifest, catalogOptions), /ki-probe.*whenToUse.*href/u);
 });
 
+// @spec:301-catalog-host-options
+test('S2 rejects bare instructions to set, use, pass, supply, provide, add, bind, give or fill a prop', () => {
+  const manifest = manifestWith([{ name: 'href', type: { text: 'string' } }]);
+  for (const verb of ['Set', 'Use', 'Pass', 'Supply', 'Provide', 'Add', 'Bind', 'Give', 'Fill']) {
+    manifest.modules[0].declarations[0].whenToUse = `${verb} href to open the destination.`;
+    assert.throws(
+      () => deriveCatalog(manifest, catalogOptions),
+      /ki-probe.*whenToUse.*href.*backticks/u,
+    );
+  }
+});
+
 test('S2 a deprecated enum value is separate from the values offered to agents', () => {
   const props = propsOf([
     {

@@ -23,6 +23,9 @@ function mentionedProps(text, props) {
   return [...names];
 }
 
+const BARE_INSTRUCTION =
+  /\b(?:set|use|pass|supply|provide|add|bind|give|fill)\s+(?:the\s+)?([a-z][a-z0-9]*(?:-[a-z0-9]+)*)/giu;
+
 function sentences(text) {
   return text.match(/\S[\s\S]*?(?:[.!?](?=\s|$)|$)/gu) ?? [];
 }
@@ -59,8 +62,15 @@ export function bindPropGuidance(entry, annotations, violations) {
       }
     }
     for (const [index, sentence] of phrases.entries()) {
-      const explicit = mentionedProps(sentence, names).filter((name) => field !== `props.${name}`);
+      const explicit = mentionedProps(sentence, names);
       const bound = authored.find(([phrase]) => phrase === sentence)?.[1];
+      for (const [, name] of sentence.matchAll(BARE_INSTRUCTION)) {
+        if (names.has(name) && !bound?.includes(name)) {
+          violations.push(
+            `${entry.tag}.${field}: write "${name}" in backticks in ${JSON.stringify(sentence)}`,
+          );
+        }
+      }
       if (componentFields.includes(field)) {
         for (const name of explicit) {
           if (!bound?.includes(name)) {
@@ -68,7 +78,7 @@ export function bindPropGuidance(entry, annotations, violations) {
           }
         }
       }
-      const props = bound ?? explicit;
+      const props = [...new Set([...(bound ?? []), ...explicit])];
       if (props.length > 0) bindings.push([field, index, ...props]);
     }
   }

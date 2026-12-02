@@ -55,6 +55,31 @@ describe('host guidance', () => {
     expect(original.ok && original.artifact).toContain('by `name`');
   });
 
+  it('S1 binds comparative link guidance to each referenced prop', () => {
+    const options = {
+      components: ['ki-breadcrumb-item', 'ki-card', 'ki-source'],
+      guidance: 'available-props',
+    } as const;
+    const complete = propAwarePrompt(catalogData, options);
+    expect(complete.ok && complete.artifact).toContain(
+      'A nonblank `href` takes precedence over `interactive`.',
+    );
+    expect(complete.ok && complete.artifact).toContain(
+      'destination take precedence over the `title` and `href` on ki-source.',
+    );
+    const components = Object.fromEntries(
+      options.components.map((tag) => {
+        const entry = catalogData.components[tag];
+        const props = Object.fromEntries(
+          Object.entries(entry.props).filter(([name]) => name !== 'href'),
+        );
+        return [tag, { ...entry, props }];
+      }),
+    );
+    const reduced = propAwarePrompt({ ...catalogData, components }, options);
+    expect(reduced.ok && reduced.artifact).not.toMatch(/\bhref\b/u);
+  });
+
   it('S1 derives collection guidance from the offered field props', () => {
     const options = { components: ['ki-checkbox'], guidance: 'available-props' } as const;
     const result = propAwarePrompt(catalogData, options);
@@ -84,4 +109,37 @@ describe('host guidance', () => {
       expect(result.ok && createHash('sha256').update(result.artifact).digest('hex')).toBe(hash);
     }
   });
+});
+
+it('S2 removes references to each filtered prop in both prompt verbosities', () => {
+  const leaks: string[] = [];
+  let checked = 0;
+  for (const [tag, entry] of Object.entries(catalogData.components)) {
+    for (const name of Object.keys(entry.props)) {
+      const props = Object.fromEntries(
+        Object.entries(entry.props).filter(([prop]) => prop !== name),
+      );
+      const catalog: Catalog = { ...catalogData, components: { [tag]: { ...entry, props } } };
+      const instruction = new RegExp(
+        `\\b(?:set|use|pass|supply|provide|add|bind|give|fill)\\s+(?:the\\s+)?${name}(?![a-z0-9-])`,
+        'iu',
+      );
+      for (const verbosity of [undefined, 'compact'] as const) {
+        checked += 1;
+        const result = propAwarePrompt(catalog, { guidance: 'available-props', verbosity });
+        if (!result.ok) {
+          expect(tag).toBe('ki-chart');
+          expect(result.issues).toMatchObject([{ code: 'empty-subset' }]);
+          continue;
+        }
+        const prose = result.artifact.replaceAll(/^ {2}- `[^`]*` (?=—)/gmu, '  - ');
+        const leak = prose
+          .split('\n')
+          .find((line) => line.includes(`\`${name}\``) || instruction.test(line));
+        if (leak !== undefined) leaks.push(`${tag}.${name} [${verbosity ?? 'full'}]: ${leak}`);
+      }
+    }
+  }
+  expect(checked).toBe(2966);
+  expect(leaks).toEqual([]);
 });
