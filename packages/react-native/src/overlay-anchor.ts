@@ -1,0 +1,107 @@
+import { resolveOverlayPosition } from '#kimen-shared/anchored-overlay-position';
+import type { OverlayPlacement, OverlayRect } from '#kimen-shared/anchored-overlay-position';
+import type { RefObject } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useWindowDimensions } from 'react-native';
+import type { LayoutChangeEvent } from 'react-native';
+
+import type { OverlayFocusTarget } from './overlay-focus.js';
+
+interface Dimensions {
+  width: number;
+  height: number;
+}
+export interface Frame extends Dimensions {
+  x: number;
+  y: number;
+}
+
+function relativeRect(frame: Frame, origin: Frame): OverlayRect {
+  const left = frame.x - origin.x;
+  const top = frame.y - origin.y;
+  return {
+    left,
+    top,
+    width: frame.width,
+    height: frame.height,
+    right: left + frame.width,
+    bottom: top + frame.height,
+  };
+}
+
+/** Position against the usable window and return coordinates for a logical native style. */
+export function anchorPosition(
+  trigger: Frame,
+  panel: Dimensions,
+  viewport: Frame,
+  placement: OverlayPlacement,
+  direction: 'ltr' | 'rtl',
+  offset: number,
+): {
+  effectivePlacement: OverlayPlacement;
+  start: number;
+  y: number;
+  x: number;
+  crossAxisShift: number;
+} {
+  const popupRect = relativeRect({ ...panel, x: viewport.x, y: viewport.y }, viewport);
+  const position = resolveOverlayPosition({
+    placement,
+    dir: direction,
+    triggerRect: relativeRect(trigger, viewport),
+    popupRect,
+    viewport,
+    offset,
+  });
+  return {
+    ...position,
+    start: direction === 'rtl' ? viewport.width - position.x - panel.width : position.x,
+  };
+}
+
+export function useMeasuredFrame(active: boolean): {
+  ref: RefObject<OverlayFocusTarget | null>;
+  measure: () => void;
+  frame: Frame | undefined;
+} {
+  const ref = useRef<OverlayFocusTarget>(null);
+  const [frame, setFrame] = useState<Frame>();
+  const sequence = useRef(0);
+  const { width, height, fontScale } = useWindowDimensions();
+
+  const measure = useCallback(() => {
+    if (!active) return;
+    const request = ++sequence.current;
+    ref.current?.measureInWindow((x, y, width, height) => {
+      if (request !== sequence.current || width <= 0 || height <= 0) return;
+      setFrame((value) =>
+        value?.x === x && value.y === y && value.width === width && value.height === height
+          ? value
+          : { x, y, width, height },
+      );
+    });
+  }, [active]);
+
+  useLayoutEffect(() => {
+    measure();
+    return () => {
+      sequence.current += 1;
+    };
+  }, [measure, width, height, fontScale]);
+
+  return { ref, measure, frame: active ? frame : undefined };
+}
+
+export function usePanelLayout(): {
+  panel: Dimensions | undefined;
+  onLayout: (event: LayoutChangeEvent) => void;
+} {
+  const [panel, setPanel] = useState<Dimensions>();
+  const onLayout = useCallback(({ nativeEvent: { layout } }: LayoutChangeEvent) => {
+    const { width, height } = layout;
+    setPanel((value) =>
+      value?.width === width && value.height === height ? value : { width, height },
+    );
+  }, []);
+  return { panel, onLayout };
+}

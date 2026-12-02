@@ -1,6 +1,8 @@
 {
+  "anchored-overlay-position": "packages/elements/src/utils/anchored-overlay-position.ts",
   "icon-registry": "packages/elements/src/utils/icon-registry.mjs",
   "ki-dialog-backdrop": "packages/elements/src/components/ki-dialog/ki-dialog.backdrop.ts",
   "ki-drawer-gesture": "packages/elements/src/components/ki-drawer/ki-drawer.gesture.ts",
+  "ki-popover-placement": "packages/elements/src/components/ki-popover/ki-popover.placement.ts",
   "url-scheme": "packages/elements/src/utils/url-scheme.ts"
 }

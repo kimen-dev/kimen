@@ -1005,6 +1005,93 @@
       }
     }
   },
+  "ki-popover": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:arrow", "part:surface"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-space-scale",
+          "css:--ki-popover-arrow-size",
+          "css:--ki-popover-backdrop-filter",
+          "css:--ki-popover-bg",
+          "css:--ki-popover-bg-image",
+          "css:--ki-popover-border",
+          "css:--ki-popover-border-width",
+          "css:--ki-popover-fg",
+          "css:--ki-popover-gap",
+          "css:--ki-popover-max-width",
+          "css:--ki-popover-padding",
+          "css:--ki-popover-radius",
+          "css:--ki-popover-shadow",
+          "css:--ki-tooltip-rich-backdrop-filter",
+          "css:--ki-tooltip-rich-bg",
+          "css:--ki-tooltip-rich-bg-image",
+          "css:--ki-tooltip-rich-border-color",
+          "css:--ki-tooltip-rich-border-width",
+          "css:--ki-tooltip-rich-fg",
+          "css:--ki-tooltip-rich-font-size",
+          "css:--ki-tooltip-rich-font-weight",
+          "css:--ki-tooltip-rich-heading-family",
+          "css:--ki-tooltip-rich-heading-fg",
+          "css:--ki-tooltip-rich-heading-gap",
+          "css:--ki-tooltip-rich-heading-size",
+          "css:--ki-tooltip-rich-heading-weight",
+          "css:--ki-tooltip-rich-line-height",
+          "css:--ki-tooltip-rich-max-width",
+          "css:--ki-tooltip-rich-padding-block",
+          "css:--ki-tooltip-rich-padding-inline",
+          "css:--ki-tooltip-rich-radius",
+          "css:--ki-tooltip-rich-shadow",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-para",
+          "css:--ki-typography-size-body-1"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "282-react-native-overlay-primitives",
+        "heading": "ki-popover",
+        "spec": "080-ki-popover"
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "Display a native panel beside a React Native trigger.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenToUse": {
+        "text": "Pass a Pressable as the for prop and supply the panel content as children.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenNotToUse": {
+        "text": "Use a tooltip for information that needs no interaction.",
+        "reason": "Describe native views, slots and platform interaction."
+      }
+    },
+    "nativeTypes": {
+      "prop:for": {
+        "source": "string | undefined",
+        "type": "ReactNode",
+        "reason": "A React trigger replaces document ID lookup."
+      }
+    },
+    "memberGuidance": {
+      "prop:for": {
+        "text": "Pass the native Pressable trigger. Its own activation remains available.",
+        "reason": "The measured trigger is authored as React content."
+      }
+    },
+    "hostMembers": {
+      "initialFocus": "The host can focus the first appropriate control when native presentation completes.",
+      "closeLabel": "A native modal backplane needs a named close control because iOS has no general hardware Escape event."
+    }
+  },
   "ki-spinner": {
     "status": "landed",
     "exclusions": [

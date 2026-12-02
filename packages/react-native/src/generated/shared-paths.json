@@ -1,6 +1,9 @@
 {
   "compilerOptions": {
     "paths": {
+      "#kimen-shared/anchored-overlay-position": [
+        "../../../elements/src/utils/anchored-overlay-position.ts"
+      ],
       "#kimen-shared/icon-registry": [
         "../../../elements/src/utils/icon-registry.d.mts"
       ],
@@ -9,6 +12,9 @@
       ],
       "#kimen-shared/ki-drawer-gesture": [
         "../../../elements/src/components/ki-drawer/ki-drawer.gesture.ts"
+      ],
+      "#kimen-shared/ki-popover-placement": [
+        "../../../elements/src/components/ki-popover/ki-popover.placement.ts"
       ],
       "#kimen-shared/url-scheme": [
         "../../../elements/src/utils/url-scheme.ts"
@@ -31,6 +37,9 @@
       "@kimen/react-native/theme/onmars/ki-icon-button": [
         "./tokens/onmars/ki-icon-button.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-popover": [
+        "./tokens/onmars/ki-popover.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-spinner": [
         "./tokens/onmars/ki-spinner.ts"
       ],
@@ -51,6 +60,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-icon-button": [
         "./tokens/material3/ki-icon-button.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-popover": [
+        "./tokens/material3/ki-popover.ts"
       ],
       "@kimen/react-native/theme/material3/ki-spinner": [
         "./tokens/material3/ki-spinner.ts"
