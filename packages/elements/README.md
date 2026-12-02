@@ -58,9 +58,10 @@ Import the module once from your app's client entry point:
 import './kimen';
 ```
 
-Each `@kimen/elements/ki-*` subpath is a single-export module: importing it
-has no side effects and nothing registers until you call
-`defineCustomElement()`.
+Importing `@kimen/elements/ki-*` leaves custom element definitions to the
+caller. The exported `defineCustomElement()` defines the tag and the
+dependencies Stencil found at compile time. A component can also import the
+built-in glyphs it uses.
 
 The lazy loader downloads and defines each `ki-*` tag when it first appears.
 Use it when the page renders tags it cannot list in advance:
@@ -80,6 +81,34 @@ from the loader. It also accepts an element and keeps watching the supplied root
 Imports from the package root (`import { KiButton } from '@kimen/elements'`)
 are a deprecated compatibility facade; see the
 [root-imports migration guide](https://github.com/kimen-dev/kimen/blob/main/docs/migrations/root-imports.md).
+
+### Register a catalog subset
+
+Use the opt-in registration entry point when the host knows which tags it
+will render. Pass the selected Elements tags and await their definitions
+before mounting the surface.
+
+```ts
+import { defineWithDependencies } from '@kimen/elements/register';
+import '@kimen/tokens/css/core';
+import '@kimen/tokens/css/base';
+import '@kimen/tokens/css/ki-number-input';
+
+await defineWithDependencies(['ki-number-input']);
+```
+
+This defines `ki-number-input` and its internal `ki-icon` in the current
+browser registry. The number input supplies its own plus and minus glyphs.
+The helper follows the generated graph of component dependencies, preserves
+existing definitions and rejects unknown Elements tags. Pass any tags authored
+in slots or supplied by the host explicitly.
+
+The **catalog subset** decides what an agent may emit. Pass that same subset
+to validation and rendering. The **registration closure** supplies the
+definitions the selected components need to render. A defined helper remains
+outside the spec allowlist unless the host explicitly includes it in the
+catalog. For standalone icon nodes the host allows, import the desired glyphs
+separately.
 
 ## Minimal example
 
