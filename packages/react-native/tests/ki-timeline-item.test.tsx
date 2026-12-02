@@ -140,3 +140,41 @@ it('S3 shows the absolute time for a recent event on Hermes', async () => {
     if (descriptor) Object.defineProperty(Intl, 'RelativeTimeFormat', descriptor);
   }
 });
+
+it.each(['construction', 'formatting'])(
+  'S3 falls back to the absolute timestamp when relative %s rejects',
+  async (failure) => {
+    jest.useFakeTimers({ now: new Date('2026-11-19T12:05:00Z') });
+    const reject = () => {
+      throw new RangeError('Relative formatting rejected');
+    };
+    jest.spyOn(Intl, 'RelativeTimeFormat').mockImplementation(function () {
+      if (failure === 'construction') reject();
+      return { format: reject } as Intl.RelativeTimeFormat;
+    });
+    const datetime = '2026-11-19T12:00:00Z';
+    const absolute = new Intl.DateTimeFormat(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    }).format(new Date(datetime));
+    await renderData(<KiTimelineItem datetime={datetime}>Recent event</KiTimelineItem>, [timeline]);
+    expect(screen.getByText(absolute)).toBeOnTheScreen();
+  },
+);
+
+it('S3 keeps the event readable when the absolute timestamp also rejects', async () => {
+  jest.useFakeTimers({ now: new Date('2026-11-19T12:05:00Z') });
+  const reject = () => {
+    throw new RangeError('Formatting rejected');
+  };
+  jest.spyOn(Intl, 'RelativeTimeFormat').mockImplementation(reject);
+  const DateFormatter = Intl.DateTimeFormat;
+  jest.spyOn(Intl, 'DateTimeFormat').mockImplementation(function (locale, options) {
+    if (options?.dateStyle === 'medium') reject();
+    return new DateFormatter(locale, options);
+  });
+  await renderData(<KiTimelineItem datetime="2026-11-19T12:00:00Z">Recent event</KiTimelineItem>, [
+    timeline,
+  ]);
+  expect(screen.getAllByText(/./u)).toEqual([screen.getByText('Recent event')]);
+});

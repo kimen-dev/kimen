@@ -164,7 +164,7 @@ Hermes has no `Intl.RelativeTimeFormat`. Both numeric modes display and speak th
 | --- | --- | --- |
 | S1 | Not applicable | This scenario covers another view in the web feature. |
 | S2 | Not applicable | This scenario covers another view in the web feature. |
-| S3 | Adapted | The device formats timestamps through Intl. On Hermes, recent times are absolute too. Native text has no machine-readable time element. |
+| S3 | Adapted | The device formats timestamps through Intl. Missing or rejected relative formatting uses an absolute timestamp. If absolute formatting also rejects, the row shows no timestamp. Native text has no machine-readable time element. |
 | S4 | Applies | The start slot replaces the decorative icon. |
 | S5 | Adapted | The platform activates the focused details action. Android also registers explicit Expand and Collapse actions. Hardware traversal is verified on device. |
 | S6 | Applies | The failure stays readable and the marker is decorative. |

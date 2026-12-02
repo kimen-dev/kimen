@@ -20,6 +20,19 @@ import { TimelineConnector, timelineRowComponents } from './timeline-context.js'
 
 export type { KiTimelineItemProps } from './generated/ki-timeline-item.js';
 
+function readableTime(
+  datetime: string,
+  timestamp: number,
+  now: number | undefined,
+): string | undefined {
+  try {
+    return formatTimelineDate(datetime, timestamp, now);
+  } catch {
+    // Retry once without relative formatting. A rejected absolute label is empty.
+    return now === undefined ? undefined : readableTime(datetime, timestamp, undefined);
+  }
+}
+
 /** Presents a dated timeline entry with an optional details disclosure. */
 export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
   const { datetime, tone, iconName, start, children, details, detailsLabel } =
@@ -36,6 +49,10 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
   );
   const relative = typeof Intl.RelativeTimeFormat === 'function';
   const now = useForegroundClock(relative && timestamp !== undefined, nextDelay);
+  const timeLabel =
+    datetime && timestamp !== undefined
+      ? readableTime(datetime, timestamp, relative ? now : undefined)
+      : undefined;
   const toneFill = tone === 'neutral' ? undefined : tokens[`ki-timeline-dot-${tone}-bg`];
   const fill = toneFill ?? tokens['ki-timeline-dot-bg'];
   const toneInk = tone === 'neutral' ? undefined : tokens[`ki-timeline-dot-${tone}-fg`];
@@ -113,7 +130,7 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
         }}
       >
         {nativeContent(children, contentStyle)}
-        {datetime && timestamp !== undefined && (
+        {timeLabel && (
           <Text
             style={{
               ...typography['caption-2'],
@@ -121,7 +138,7 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
               backgroundColor: tokens['ki-timeline-time-bg'],
             }}
           >
-            {formatTimelineDate(datetime, timestamp, relative ? now : undefined)}
+            {timeLabel}
           </Text>
         )}
         {hasDetails && (
