@@ -40,7 +40,7 @@ export function KiStepper(props: KiStepperProps): ReactElement {
       return { child, state: resolved };
     });
   const total = steps.length;
-  const threshold = tokens['ki-layout-grid-fixed-breakpoint'] * (22 / 30) * Math.max(fontScale, 1);
+  const threshold = tokens['ki-stepper-compact-breakpoint'] * Math.max(fontScale, 1);
   const horizontal = orientation !== 'vertical' && width >= threshold;
   const compact = orientation !== 'vertical' && !horizontal;
   const visible = !compact || expanded;
@@ -128,6 +128,7 @@ export function KiStepper(props: KiStepperProps): ReactElement {
               label: labels[state],
               index: index + 1,
               horizontal,
+              availableWidth: width,
               ends: index === total - 1,
             }}
           >

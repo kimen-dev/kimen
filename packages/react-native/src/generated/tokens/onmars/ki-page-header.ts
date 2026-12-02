@@ -10,6 +10,7 @@ const data = { base: [{
   "ki-page-header-heading-size": 28,
   "ki-page-header-heading-weight": 500,
   "ki-page-header-section-gap": 12,
+  "ki-page-header-stack-breakpoint": 448,
 }, {}], dark: [{"ki-page-header-detail-fg":"#bfbcb6","ki-page-header-heading-fg":"#edebe7"},{}], profiles: {
   "light/default/contrast-more": [{"ki-page-header-detail-fg":"#000000b8"},{}],
   "dark/default/contrast-more": [{"ki-page-header-detail-fg":"#ffffffb8"},{}],

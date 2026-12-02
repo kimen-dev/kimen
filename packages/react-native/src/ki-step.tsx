@@ -40,7 +40,11 @@ export function KiStep(props: KiStepProps): ReactElement {
   const { children, description, href, state } = resolveKiStepProps(props);
   const row = use(StepContext);
   const { route } = useThemeContext();
-  const { tokens, direction, boldText } = useComponentTheme('ki-step', 'ki-stepper', 'ki-icon');
+  const { tokens, direction, boldText, fontScale } = useComponentTheme(
+    'ki-step',
+    'ki-stepper',
+    'ki-icon',
+  );
   const status = row?.state ?? state;
   const isCurrent = status === 'current';
   const label = row?.label ?? defaultStepLabels[status];
@@ -52,6 +56,14 @@ export function KiStep(props: KiStepProps): ReactElement {
   const ink = tokens[`ki-stepper-${status}-fg`];
   const target = Math.max(tokens['ki-layout-touch-target'], tokens['ki-density-target-min']);
   const horizontal = row?.horizontal === true;
+  const gap = tokens['ki-layout-spacing-sm'];
+  const connectorWidth = row?.ends ? 0 : tokens['ki-layout-spacing-xs'] + gap;
+  const labelMinimum = tokens['ki-layout-spacing-17xl'] * Math.max(fontScale, 1);
+  // Reserve room for the label as well as the marker and connector before wrapping.
+  const rowMinimum =
+    row && horizontal
+      ? Math.min(row.availableWidth, extent + gap + labelMinimum + connectorWidth)
+      : undefined;
   const passive = !authored && !destination;
   const title =
     typeof children === 'string' || typeof children === 'number' ? (
@@ -85,9 +97,10 @@ export function KiStep(props: KiStepProps): ReactElement {
     <View
       style={{
         direction,
-        flex: horizontal ? 1 : undefined,
+        flexGrow: horizontal ? 1 : undefined,
+        minWidth: rowMinimum,
         flexDirection: 'row',
-        gap: tokens['ki-layout-spacing-sm'],
+        gap,
       }}
     >
       {passive && (

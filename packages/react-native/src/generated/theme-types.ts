@@ -867,6 +867,7 @@ export interface NativeComponentTokens {
   readonly "ki-page-header-heading-size": number;
   readonly "ki-page-header-heading-weight": NativeFontWeight;
   readonly "ki-page-header-section-gap": number;
+  readonly "ki-page-header-stack-breakpoint": number;
   readonly "ki-reduced-transparency-button-quaternary-neutral-active-bg": string;
   readonly "ki-spinner-dot-delay": number;
   readonly "ki-spinner-dot-duration": number;
@@ -893,6 +894,7 @@ export interface NativeComponentTokens {
   readonly "ki-spinner-track": string;
   readonly "ki-step-description-bg": string;
   readonly "ki-step-description-fg": string;
+  readonly "ki-stepper-compact-breakpoint": number;
   readonly "ki-stepper-connector": string;
   readonly "ki-stepper-connector-done": string;
   readonly "ki-stepper-current-bg": string;

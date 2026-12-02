@@ -4,6 +4,7 @@ import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
   "ki-step-description-bg": "#00000000",
   "ki-step-description-fg": "#5e5953",
+  "ki-stepper-compact-breakpoint": 352,
   "ki-stepper-connector": "rgba(24, 22, 19, 0.1)",
   "ki-stepper-connector-done": "#1d1a16",
   "ki-stepper-current-bg": "#00000000",
