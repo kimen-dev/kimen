@@ -18,6 +18,7 @@ import {
   todayDate,
   weekdayDates,
 } from '#kimen-shared/ki-date-picker-dates';
+import { nativeFirstWeekday } from '#kimen-shared/ki-date-picker-week-data';
 import { Children, isValidElement, useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
@@ -249,7 +250,7 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
   const today = todayDate();
   const mode = calendarView(shownView);
   const language = calendarLocale(locale);
-  const first = firstWeekday(language, firstDayOfWeek);
+  const first = firstWeekday(language, firstDayOfWeek, nativeFirstWeekday);
   const formats = calendarFormats(language);
   const time = new Intl.DateTimeFormat(language, { timeStyle: 'short' });
   const number = new Intl.NumberFormat(language);

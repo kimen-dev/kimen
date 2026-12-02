@@ -5,6 +5,7 @@
   "icon-registry": "packages/elements/src/utils/icon-registry.mjs",
   "ki-calendar-dates": "packages/elements/src/components/ki-calendar/ki-calendar.dates.ts",
   "ki-date-picker-dates": "packages/elements/src/components/ki-date-picker/ki-date-picker.dates.ts",
+  "ki-date-picker-week-data": "packages/elements/src/components/ki-date-picker/ki-date-picker.week-data.ts",
   "ki-format-number-options": "packages/elements/src/components/ki-format-number/ki-format-number.options.ts",
   "ki-meter-math": "packages/elements/src/components/ki-meter/ki-meter.math.ts",
   "ki-pagination-model": "packages/elements/src/components/ki-pagination/ki-pagination.model.ts",
