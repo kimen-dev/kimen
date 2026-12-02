@@ -73,7 +73,7 @@ it('S3 S4 S9 names events with local times and opens overflow inline in traversa
 });
 
 it('S5 S6 paints today with tokens and narrows a mounted week to one day at scaled text', async () => {
-  jest.useFakeTimers({ now: new Date(2026, 10, 18, 12) });
+  jest.useFakeTimers({ now: new Date(2026, 10, 19, 12) });
   const size = Dimensions.get('window');
   jest.spyOn(Dimensions, 'get').mockReturnValue({ ...size, fontScale: 2 });
   const range = jest.fn();
@@ -85,10 +85,10 @@ it('S5 S6 paints today with tokens and narrows a mounted week to one day at scal
       tokens: { 'ki-calendar-today-bg': '#224466' },
     },
   );
-  const today = screen.getByRole('button', { name: 'November 18, 2026, Today' });
+  const today = screen.getByRole('button', { name: 'November 19, 2026, Today' });
   expect(styles(today)).toMatchObject({ backgroundColor: '#224466', minHeight: 44 });
   await fireEvent.press(screen.getByRole('button', { name: 'Day' }));
-  expect(screen.queryByRole('button', { name: 'November 19, 2026' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'November 19, 2026, Today' })).toBeNull();
   expect(range).toHaveBeenLastCalledWith({ start: date, end: '2026-11-19' });
 });
 

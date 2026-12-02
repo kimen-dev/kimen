@@ -90,15 +90,15 @@ function CalendarDay({
   const [focused, setFocused] = useState(false);
   const date = fromIso(day);
   const name = formats.full.format(date);
-  const fill = today
-    ? tokens['ki-calendar-today-bg']
-    : selected
-      ? tokens['ki-surface-primary-low-em']
+  const fill = selected
+    ? tokens['ki-surface-primary-med-em']
+    : today
+      ? tokens['ki-calendar-today-bg']
       : tokens['ki-calendar-bg'];
-  const ink = today
-    ? tokens['ki-calendar-today-fg']
-    : selected
-      ? tokens['ki-text-primary-on-primary-light']
+  const ink = selected
+    ? tokens['ki-text-primary-on-primary']
+    : today
+      ? tokens['ki-calendar-today-fg']
       : tokens['ki-calendar-fg'];
   const text = {
     ...typography['body-1'],
@@ -190,6 +190,10 @@ function CalendarDay({
           minHeight: tokens['ki-control-size-touch'],
           justifyContent: 'center',
           alignItems: 'center',
+          ...(today && {
+            borderWidth: hairline,
+            borderColor: selected ? ink : tokens['ki-outline-primary-high-em'],
+          }),
           ...(focused && {
             borderWidth: tokens['ki-focus-ring-width'],
             borderColor: tokens['ki-focus-ring-color'],
