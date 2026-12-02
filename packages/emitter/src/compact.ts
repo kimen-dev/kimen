@@ -151,11 +151,7 @@ function compactSchema(
   }
   for (const block of options.closedTree === true ? [] : emissionBlocks(entries, options.icons)) {
     const name = `block:${block.id}`;
-    definitions[name] = {
-      properties: { block: { const: block.id }, id: { $ref: '#/$defs/node-id' } },
-      required: ['block'],
-      type: 'object',
-    };
+    definitions[name] = block.slotSchema;
     nodeSchemas.push({ $ref: `#/$defs/${name}` });
   }
   const artifact = schemaDocument(

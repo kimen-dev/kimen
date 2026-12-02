@@ -18,7 +18,8 @@ Feature: Catalog options for an MCP host
     Given a host offering cards, badges and charts
     When it derives a compact UI spec schema
     Then the schema accepts nested nodes of the offered types and rejects other types
-    And it omits the detailed prop contracts
+    And it omits detailed component props
+    And it checks advertised page patterns at the root and in slots
 
   # S4
   Scenario: A host fetches a full contract for one offered component

@@ -88,7 +88,14 @@ via `uiSpecComponentJsonSchema(catalog, tag, options)`. Import both from
 catalog and options to both so the lookup covers the announced vocabulary.
 The lookup returns a standalone UI-spec schema rooted at the requested
 component, with compact branches for the other components in its children.
-Block details, when applicable, are available from `getBlock`.
+The announcement includes full constraints for its advertised page patterns,
+even in slots. Validate the complete document against the announcement, then
+walk every literal component node in the original tree. Validate each node as
+`{ version: 1, root: node, actions }` against its on-demand contract, using
+the original document's actions. Recurse through its slot children and apply
+each child's contract. Page patterns use the announcement's recursive
+branches and need no lookup. Run the guarded Catalog boundary on the
+completed document before rendering.
 
 Both functions use draft 2020-12 and return the normal `Derivation` result.
 For strict structured outputs, keep using `uiSpecJsonSchema` or
