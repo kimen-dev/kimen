@@ -25,8 +25,17 @@ const limits = [2, 6].map((n) => ({
     expect(new Set(centers.map(([x, y]) => `${String(x)} ${String(y)}`)).size).toBe(n);
     const end = route.getPointAtLength(route.getTotalLength());
     const start = route.getPointAtLength(0);
-    expect([start.x, start.y]).toEqual(centers.at(-2));
-    expect([end.x, end.y]).toEqual(centers.at(-1));
+    const coordinates = route.getAttribute('d')?.match(/-?(?:\d*\.\d+|\d+)(?:e[+-]?\d+)?/giu);
+    expect(coordinates?.slice(0, 2).map(Number)).toEqual(centers.at(-2));
+    expect(coordinates?.slice(-2).map(Number)).toEqual(centers.at(-1));
+    // Firefox approximates cubic path lengths and can report a point a fraction
+    // of a stage unit before the authored endpoint.
+    const expectedEnd = centers.at(-1);
+    if (!expectedEnd) throw new Error('Missing Map destination');
+    expect(start.x).toBeCloseTo(centers.at(-2)?.[0] ?? NaN, 3);
+    expect(start.y).toBeCloseTo(centers.at(-2)?.[1] ?? NaN, 3);
+    expect(end.x).toBeCloseTo(expectedEnd[0], 3);
+    expect(end.y).toBeCloseTo(expectedEnd[1], 3);
     const middle = route.getPointAtLength(route.getTotalLength() / 2);
     expect(
       Math.abs(

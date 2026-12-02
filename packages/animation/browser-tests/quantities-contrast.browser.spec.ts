@@ -1,5 +1,8 @@
 import { afterEach, expect, it } from 'vitest';
 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture.
+import { svgTextMeasurement } from '../../elements/browser-tests/contracts.js';
+
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture asset.
 import base from '../../tokens/dist/css/tokens.css?raw';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture asset.
@@ -11,13 +14,13 @@ import sceneCss from '../../tokens/dist/css/ki-scene.css?raw';
 import { examples } from './quantities-examples.js';
 import { mountQuantities, stageSvg } from './quantities-fixture.js';
 
-import { paintedOver, ratio, sceneTextContrast } from './quantities-paint.js';
+import { paintedOver, ratio } from './quantities-paint.js';
 
 function graphicBackdrops(svg: SVGSVGElement, part: string, surface: string): string[] {
   const underlay = part.startsWith('river-')
-    ? part.replace('river-', 'city-')
+    ? part.replaceAll('river-', 'city-')
     : part.startsWith('pitch-lines-')
-      ? part.replace('pitch-lines-', 'pitch-')
+      ? part.replaceAll('pitch-lines-', 'pitch-')
       : /^(city|block|house|pitch)-/u.test(part)
         ? part
         : undefined;
@@ -31,9 +34,11 @@ function graphicBackdrops(svg: SVGSVGElement, part: string, surface: string): st
 
 function controlContrast(scene: HTMLElement, backdrop: string, more: boolean): void {
   const caption = scene.shadowRoot?.querySelector('[part="caption"]');
-  const timeline = scene.shadowRoot?.querySelector('[part="timeline"]');
-  const buttons = scene.shadowRoot?.querySelectorAll<HTMLButtonElement>('[part="controls"] button');
-  if (!caption || !timeline || !buttons?.length) throw new Error('Missing playback controls');
+  const controls = scene.shadowRoot?.querySelector('[part="controls"]');
+  const timeline = controls?.querySelector('[part="timeline"]');
+  const buttons = controls?.querySelectorAll('button');
+  if (!caption || !controls || !timeline || !buttons?.length)
+    throw new Error('Missing playback controls');
   const boundary = more ? 4.5 : 3;
   expect(ratio(getComputedStyle(caption).color, backdrop, 1), 'caption').toBeGreaterThanOrEqual(
     more ? 7 : 4.5,
@@ -42,16 +47,55 @@ function controlContrast(scene: HTMLElement, backdrop: string, more: boolean): v
     if (button.disabled) continue;
     const paint = getComputedStyle(button);
     const fill = paintedOver(paint.backgroundColor, backdrop, 1);
-    const active = button.getAttribute('aria-current') === 'step';
-    const name = button.textContent;
-    expect(ratio(paint.color, fill, 1), name).toBeGreaterThanOrEqual(more && !active ? 7 : 4.5);
-    expect(ratio(paint.borderBlockStartColor, fill, 1), name).toBeGreaterThanOrEqual(boundary);
-    expect(ratio(paint.borderBlockStartColor, backdrop, 1), name).toBeGreaterThanOrEqual(boundary);
+    const name = button.getAttribute('aria-label') ?? '';
+    if (button.parentElement === controls) {
+      expect(button.querySelector('svg path')).not.toBeNull();
+      const icon = button.querySelector('svg');
+      if (!icon) throw new Error(`Missing playback icon for ${name}`);
+      expect(ratio(getComputedStyle(icon).stroke, fill, 1), name).toBeGreaterThanOrEqual(
+        more ? 7 : 4.5,
+      );
+      expect(ratio(paint.borderBlockStartColor, fill, 1), name).toBeGreaterThanOrEqual(boundary);
+      expect(ratio(paint.borderBlockStartColor, backdrop, 1), name).toBeGreaterThanOrEqual(
+        boundary,
+      );
+    } else {
+      const dot = getComputedStyle(button, '::before');
+      expect(dot.content).toBe('""');
+      expect(Number.parseFloat(dot.inlineSize), name).toBeGreaterThan(0);
+      const selected = button.getAttribute('aria-current') === 'step';
+      expect(ratio(dot.backgroundColor, fill, 1), name).toBeGreaterThanOrEqual(
+        selected ? 4.5 : boundary,
+      );
+    }
   }
-  expect(
-    ratio(getComputedStyle(timeline).accentColor, backdrop, 1),
-    'Timeline',
-  ).toBeGreaterThanOrEqual(boundary);
+  // Range pseudo-elements have different CSSOM support across the engines.
+  // Read the resolved colors used in both vendors' actual track rules.
+  const track = getComputedStyle(timeline);
+  const probe = document.createElement('span');
+  probe.hidden = true;
+  controls.append(probe);
+  try {
+    const paint = (name: string) => {
+      const value = track.getPropertyValue(name).trim();
+      expect(value, name).not.toBe('');
+      // Resolve e.g. light-dark() against the slider's active color scheme.
+      probe.style.color = '';
+      probe.style.color = value;
+      expect(probe.style.color, name).not.toBe('');
+      return getComputedStyle(probe).color;
+    };
+    expect(
+      ratio(paint('--_track-border'), backdrop, 1),
+      'Timeline boundary',
+    ).toBeGreaterThanOrEqual(boundary);
+    expect(
+      ratio(paint('--_track-fill'), paint('--_track-bg'), 1),
+      'Timeline progress',
+    ).toBeGreaterThanOrEqual(boundary);
+  } finally {
+    probe.remove();
+  }
 }
 
 afterEach(() => {
@@ -106,9 +150,9 @@ for (const { id, define, input, profile } of examples) {
                   continue;
                 const part = owner.getAttribute('part') ?? '';
                 const label = `${mode} ${String(time)} ${part} ${node.localName}`;
-                if (node.localName === 'text') {
+                if (node instanceof SVGTextElement) {
                   const accented = part === 'co' || part === 't1' || (part === 'n' && step === 3);
-                  expect(sceneTextContrast(node, backdrop), label).toBeGreaterThanOrEqual(
+                  expect(svgTextMeasurement(node).ratio, label).toBeGreaterThanOrEqual(
                     more && !accented ? 7 : 4.5,
                   );
                 } else if (node.localName === 'path' && ink.stroke !== 'none') {

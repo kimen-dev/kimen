@@ -52,3 +52,12 @@ it('matches a hidden stroke whether the renderer holds it undrawn or transparent
     comparePaintOpacity({ ...undrawn, paint: { ...undrawn.paint, 'stroke-dashoffset': '0px' } }, 0);
   }).toThrow();
 });
+
+it('includes the stroke alpha when a dashed divider fades in', () => {
+  const divider: Paint = {
+    ...record,
+    paint: { fill: 'none', 'stroke-opacity': '0' },
+  };
+  comparePaintOpacity(divider, 0);
+  comparePaintOpacity({ ...divider, paint: { fill: 'none', 'stroke-opacity': '0.5' } }, 0.3);
+});

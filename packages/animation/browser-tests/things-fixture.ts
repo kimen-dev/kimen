@@ -82,8 +82,8 @@ function center(mark: PaintRecord): readonly [number, number] {
 }
 
 export function bounds(svg: SVGSVGElement, mark: SVGGraphicsElement): DOMRectReadOnly {
-  const inverse = svg.getCTM()?.inverse();
-  const matrix = mark.getCTM();
+  const inverse = svg.getScreenCTM()?.inverse();
+  const matrix = mark.getScreenCTM();
   if (!inverse || !matrix) throw new Error('Missing stage or mark transform');
   const { x, y, width, height } = mark.getBBox();
   const transform = inverse.multiply(matrix);

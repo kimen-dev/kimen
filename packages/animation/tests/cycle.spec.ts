@@ -5,6 +5,7 @@ import { validateScene } from '../src/contracts/scene-validation.js';
 import { definition } from '../src/scenes/cycle.js';
 import input from '../browser-tests/fixtures/references/cycle/four-stages/spec.json';
 import { sample } from './fixtures/stage-sample.js';
+import { sampleStage } from './fixtures/stage-svg.js';
 
 it.each([2, 4, 6])('S8 paints deterministic step ends with %i items', (count) => {
   const data = {
@@ -81,4 +82,14 @@ it('S8 preserves a fractional metric at the held final step', () => {
   const data = { ...input.data, value: 99.6 };
   expect(validateScene(definition.descriptor, { ...input, data }).ok).toBe(true);
   expect(sample(definition, data).render(10).find('mv')?.textContent).toBe('99.6%');
+});
+
+it('S8 retains the 48-unit metric with the player’s line-height allowance', () => {
+  const { stage, svg } = sampleStage(definition, input.data, {
+    measureText(text, size) {
+      return { width: text.length * size * 0.5, lineHeight: size * 1.1 };
+    },
+  });
+  stage.render(2.199);
+  expect(svg.part('mv').getAttribute('font-size')).toBe('48');
 });

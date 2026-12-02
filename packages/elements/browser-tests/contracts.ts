@@ -282,12 +282,13 @@ function svgPaintTree(stage: SVGSVGElement, text: SVGTextContentElement): SvgPai
       const clip = root.getElementById(clips[1])?.querySelector('rect');
       const matrix = element instanceof SVGGraphicsElement && element.getScreenCTM()?.inverse();
       if (clip && matrix) {
-        const rect = clip.getBBox();
+        const left = clip.x.baseVal.value;
+        const top = clip.y.baseVal.value;
+        const right = left + clip.width.baseVal.value;
+        const bottom = top + clip.height.baseVal.value;
         paint.clip = (point) => {
           const { x, y } = point.matrixTransform(matrix);
-          return (
-            x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height
-          );
+          return right > left && bottom > top && x >= left && x <= right && y >= top && y <= bottom;
         };
       }
     }
@@ -320,9 +321,9 @@ function sampleSvgText(
   point: DOMPoint,
   halo: Rgba,
   ink: Rgba,
-): readonly [Rgba, Rgba] {
-  if (layer.clip && !layer.clip(point)) return [CLEAR, CLEAR];
-  if (layer.element === row) return [halo, composite(ink, halo)];
+): readonly [Rgba, Rgba, boolean] {
+  if (layer.clip && !layer.clip(point)) return [CLEAR, CLEAR, false];
+  if (layer.element === row) return [halo, composite(ink, halo), true];
   let ground = CLEAR;
   if (layer.element instanceof SVGGeometryElement && layer.matrix) {
     const local = point.matrixTransform(layer.matrix);
@@ -334,12 +335,14 @@ function sampleSvgText(
     }
   }
   let foreground = ground;
+  let paintedText = false;
   for (const child of layer.children) {
-    const [below, painted] = sampleSvgText(child, row, point, halo, ink);
+    const [below, painted, hasText] = sampleSvgText(child, row, point, halo, ink);
+    paintedText ||= hasText;
     ground = composite(below, ground, child.opacity);
     foreground = composite(painted, foreground, child.opacity);
   }
-  return [ground, foreground];
+  return [ground, foreground, paintedText];
 }
 
 /** Measure solid glyph ink at visible character extents in the held SVG frame. */
@@ -377,7 +380,8 @@ function sceneSvgRatio(element: SVGTextContentElement, canvas?: Rgba): number | 
         point.y > bounds.bottom
       )
         continue;
-      const [below, painted] = sampleSvgText(tree, row, point, halo, ink);
+      const [below, painted, hasText] = sampleSvgText(tree, row, point, halo, ink);
+      if (!hasText) continue;
       for (const surface of paints) {
         const ratio = contrast(
           over(painted, surface, tree.opacity),

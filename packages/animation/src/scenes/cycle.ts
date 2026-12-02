@@ -106,7 +106,7 @@ export const definition: SceneDefinition<CycleData> = {
       size: 48,
       weight: 500,
       width: 156,
-      height: 52,
+      height: 53,
       hidden: true,
     });
     stage.num({

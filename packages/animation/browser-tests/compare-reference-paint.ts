@@ -35,7 +35,11 @@ export function paintOpacity(item: Paint): number {
     item.geometry['pathLength'] === '1' &&
     Number.parseFloat(item.paint['stroke-dashoffset'] ?? '0') >= 0.999;
   if (undrawn) return 0;
-  return item.effects.reduce((opacity, effect) => opacity * effect.opacity, 1);
+  const strokeOpacity =
+    item.kind === 'path' && item.paint['fill'] === 'none'
+      ? Number(item.paint['stroke-opacity'] ?? '1')
+      : 1;
+  return item.effects.reduce((opacity, effect) => opacity * effect.opacity, strokeOpacity);
 }
 
 export function comparePaintOpacity(item: Paint, expected: number): void {

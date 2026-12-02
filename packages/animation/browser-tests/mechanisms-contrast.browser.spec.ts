@@ -1,5 +1,8 @@
 import { afterEach, expect, it } from 'vitest';
 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture.
+import { svgTextMeasurement } from '../../elements/browser-tests/contracts.js';
+
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import onmars from '../../tokens/dist/css/tokens.css?raw';
 
@@ -12,42 +15,18 @@ import core from '../../tokens/dist/css/core.css?raw';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import sceneCss from '../../tokens/dist/css/ki-scene.css?raw';
 import { defineCustomElements } from '../loader/index.js';
+import { ratio } from './quantities-paint.js';
 import { mountMechanism, paintStyles, type SceneInput, stageOf } from './mechanism-fixture.js';
 
 const cases = Object.values(
-  import.meta.glob<SceneInput>('./fixtures/references/*/card/spec.json', {
-    import: 'default',
-    eager: true,
-  }),
+  import.meta.glob<SceneInput>(
+    './fixtures/references/{flow-volume,network,stock-flow,tree,what-if}/card/spec.json',
+    {
+      import: 'default',
+      eager: true,
+    },
+  ),
 );
-const canvas = document.createElement('canvas');
-canvas.width = canvas.height = 1;
-const context = canvas.getContext('2d', { willReadFrequently: true });
-if (!context) throw new Error('Unable to sample SVG paint');
-
-function luminance(paint: string, backdrop: string, opacity: number): number {
-  if (!context) throw new Error('Unable to sample SVG paint');
-  context.clearRect(0, 0, 1, 1);
-  context.globalAlpha = 1;
-  context.fillStyle = backdrop;
-  context.fillRect(0, 0, 1, 1);
-  context.globalAlpha = opacity;
-  context.fillStyle = paint;
-  context.fillRect(0, 0, 1, 1);
-  const pixel = context.getImageData(0, 0, 1, 1).data;
-  const linear = (index: number) => {
-    const channel = (pixel[index] ?? 0) / 255;
-    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * linear(0) + 0.7152 * linear(1) + 0.0722 * linear(2);
-}
-
-function ratio(paint: string, backdrop: string, opacity: number): number {
-  const foreground = luminance(paint, backdrop, opacity) + 0.05;
-  const background = luminance(backdrop, backdrop, 1) + 0.05;
-  return Math.max(foreground, background) / Math.min(foreground, background);
-}
-
 function limitContrast(svg: SVGSVGElement) {
   for (const index of [1, 2]) {
     const marker = svg.querySelector(`[part="lim${String(index)}"]`);
@@ -86,12 +65,7 @@ function heldPaint(svg: SVGSVGElement) {
       Number(getComputedStyle(text.closest('[part]') ?? text).opacity) < 0.99
     )
       continue;
-    const plate = text.closest('g[part]')?.querySelector('rect');
-    const color = getComputedStyle(text).fill;
-    expect(
-      ratio(color, plate ? getComputedStyle(plate).fill : backing, 1),
-      text.textContent,
-    ).toBeGreaterThanOrEqual(4.5);
+    expect(svgTextMeasurement(text).ratio, text.textContent).toBeGreaterThanOrEqual(4.5);
   }
   for (const graphic of svg.querySelectorAll(
     'path[part], rect[part], [part^="stream-"] circle, circle[part]',

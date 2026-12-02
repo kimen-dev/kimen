@@ -3,14 +3,23 @@ canvas.width = 1;
 canvas.height = 1;
 const context = canvas.getContext('2d', { willReadFrequently: true });
 
+function setPaint(context: CanvasRenderingContext2D, color: string): void {
+  context.fillStyle = '#000000';
+  context.fillStyle = color;
+  const first = context.fillStyle;
+  context.fillStyle = '#ffffff';
+  context.fillStyle = color;
+  if (first !== context.fillStyle) throw new Error(`Invalid CSS paint "${color}"`);
+}
+
 function luminance(paint: string, backdrop: string, opacity: number): number {
   if (!context) throw new Error('Unable to sample SVG paint');
   context.clearRect(0, 0, 1, 1);
   context.globalAlpha = 1;
-  context.fillStyle = backdrop;
+  setPaint(context, backdrop);
   context.fillRect(0, 0, 1, 1);
   context.globalAlpha = opacity;
-  context.fillStyle = paint;
+  setPaint(context, paint);
   context.fillRect(0, 0, 1, 1);
   const bytes = context.getImageData(0, 0, 1, 1).data;
   const linear = (index: number) => {
@@ -31,15 +40,4 @@ export function paintedOver(paint: string, backdrop: string, opacity: number): s
   if (!context) throw new Error('Unable to sample SVG paint');
   const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
   return `rgb(${String(red)}, ${String(green)}, ${String(blue)})`;
-}
-
-/** Evaluate the actual ink of one text node against its card or halo backing. */
-export function sceneTextContrast(node: SVGGraphicsElement, surface: string): number {
-  const owner = node.closest('[part]') ?? node;
-  const opacity = Number(getComputedStyle(owner).opacity);
-  const ink = getComputedStyle(node);
-  const card = owner.querySelector('rect');
-  const fill = card ? paintedOver(getComputedStyle(card).fill, surface, opacity) : surface;
-  const backing = ink.stroke === 'none' ? fill : paintedOver(ink.stroke, fill, opacity);
-  return ratio(ink.fill, backing, opacity);
 }

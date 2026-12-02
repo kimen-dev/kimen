@@ -7,7 +7,7 @@ export function sharedSceneStylesheet(source: string): string | undefined {
   const options = new URLSearchParams(query);
   const tag = options.get('tag');
   if (
-    !tag?.startsWith('ki-scene-') ||
+    !(tag === 'ki-explainer' || tag?.startsWith('ki-scene-')) ||
     tag === 'ki-scene-process' ||
     options.get('encapsulation') !== 'shadow'
   )

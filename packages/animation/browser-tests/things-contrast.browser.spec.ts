@@ -92,8 +92,8 @@ function lensContrast(stage: SVGSVGElement): void {
     expect(Number.parseFloat(under.strokeWidth)).toBeGreaterThan(
       Number.parseFloat(ink.strokeWidth),
     );
-    const relative = stage.getCTM()?.inverse();
-    const matrix = foreground.getCTM();
+    const relative = stage.getScreenCTM()?.inverse();
+    const matrix = foreground.getScreenCTM();
     if (!relative || !matrix) throw new Error('Missing Lens transform');
     const transform = relative.multiply(matrix);
     const length = foreground.getTotalLength();

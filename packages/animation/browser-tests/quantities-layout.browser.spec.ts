@@ -166,7 +166,7 @@ function expectLayout(id: string, svg: SVGSVGElement, step: number, count: numbe
       const frames = visible(svg, 'path[part^="q"]');
       expect(frames).toHaveLength(count);
       const active = frames[step];
-      const cameraZoom = (active?.getCTM()?.a ?? 0) / (svg.getCTM()?.a ?? 1);
+      const cameraZoom = (active?.getScreenCTM()?.a ?? 0) / (svg.getScreenCTM()?.a ?? 1);
       expect((active?.getBBox().width ?? 0) * cameraZoom).toBeCloseTo(140, 2);
       break;
     }

@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, expect, it } from 'vitest';
-import { commands } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
 
 import { defineCustomElement as define0 } from '../dist/components/ki-scene-part-whole.js';
 import { defineCustomElement as define1 } from '../dist/components/ki-scene-waterfall.js';
@@ -343,8 +343,12 @@ it('uses a current-step boundary with 4.5:1 contrast on the selected button surf
   parent.dataset['kiContrast'] = 'more';
   document.body.append(styles, parent);
   const scene = await mount(undefined, parent);
-  const current = scene.shadowRoot?.querySelector<HTMLButtonElement>('[aria-current="step"]');
-  if (!current) throw new Error('Missing selected step control');
-  const paint = getComputedStyle(current);
-  expect(ratio(paint.borderBlockStartColor, paint.backgroundColor)).toBeGreaterThanOrEqual(4.5);
+  parent.style.backgroundColor = 'var(--ki-surface-base)';
+  const current = page.elementLocator(scene).getByRole('button', { name: 'Step 1', exact: true });
+  await expect.element(current).toHaveAttribute('aria-current', 'step');
+  const dot = getComputedStyle(current.element(), '::before');
+  expect(Number.parseFloat(dot.inlineSize)).toBeGreaterThan(0);
+  expect(
+    ratio(dot.backgroundColor, getComputedStyle(parent).backgroundColor),
+  ).toBeGreaterThanOrEqual(4.5);
 });

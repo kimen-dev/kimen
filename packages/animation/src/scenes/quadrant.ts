@@ -157,6 +157,9 @@ export const definition: SceneDefinition<QuadrantData> = {
         size: 13,
         weight: 500,
         width,
+        fitWithin: {
+          contains: ({ x: left, width: extent }) => left > x + 7 && left + extent <= x + 13 + width,
+        },
         anchor: 'start',
         hidden: true,
       });

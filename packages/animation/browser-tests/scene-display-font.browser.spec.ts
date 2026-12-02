@@ -57,8 +57,12 @@ it('refits a paused figure when its inherited display font changes without the s
     expect(figure(scene).width).toBeCloseTo(expected.width);
     expect(caption(scene)).toBe(input.say[1]);
     expect(
-      (page.getByRole('slider', { name: 'Timeline', exact: true }).element() as HTMLInputElement)
-        .valueAsNumber,
+      (
+        page
+          .elementLocator(scene)
+          .getByRole('slider', { name: 'Timeline', exact: true })
+          .element() as HTMLInputElement
+      ).valueAsNumber,
     ).toBe(time);
   } finally {
     host.remove();
