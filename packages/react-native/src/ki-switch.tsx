@@ -1,0 +1,140 @@
+import '#kimen-glyph/check';
+import '#kimen-glyph/minus';
+import { getIcon } from '#kimen-shared/icon-registry';
+import type { ReactElement } from 'react';
+import { View } from 'react-native';
+import { SvgXml } from 'react-native-svg';
+
+import { FieldChoice } from './field-choice.js';
+import { fieldHint, FieldAffix, FieldMessage, useFieldError } from './field-ui.js';
+import { resolveKiSwitchProps } from './generated/ki-switch.js';
+import type { KiSwitchProps } from './generated/ki-switch.js';
+import { useComponentTheme } from './theme-context.js';
+
+export type { KiSwitchProps } from './generated/ki-switch.js';
+
+export function KiSwitch(props: KiSwitchProps): ReactElement {
+  const options = resolveKiSwitchProps(props);
+  const { tokens, direction, boldText, reducedMotion, typography } = useComponentTheme('ki-switch');
+  const custom = useFieldError(options.customError);
+  const size =
+    options.size === 'sm' || options.size === 'lg' || options.size === 'xl'
+      ? options.size
+      : undefined;
+  const scale = size ? (`ki-switch-${size}` as const) : 'ki-switch';
+  const checked = options.checked;
+  const disabled = options.disabled;
+  const error = disabled ? undefined : custom.error;
+  const row = options.end !== undefined && options.end !== null && options.end !== false;
+  const glyphColor =
+    tokens[
+      disabled
+        ? 'ki-switch-glyph-disabled'
+        : checked
+          ? 'ki-switch-glyph-checked'
+          : 'ki-switch-glyph-unchecked'
+    ];
+  const glyph = glyphColor === 'transparent' ? undefined : getIcon(checked ? 'check' : 'minus');
+
+  return (
+    <View style={{ direction, alignSelf: row ? 'stretch' : 'flex-start', flexShrink: 1 }}>
+      <View
+        style={{
+          direction,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: row ? tokens['ki-switch-gap'] : undefined,
+        }}
+      >
+        <View style={{ flexShrink: 1 }}>
+          <FieldChoice
+            role="switch"
+            label={options.accessibilityLabel}
+            hint={fieldHint(error ?? options.helpText)}
+            checked={checked}
+            disabled={disabled}
+            minTarget={tokens[`${scale}-min-target`]}
+            gap={tokens[size === 'sm' ? 'ki-switch-sm-gap' : 'ki-switch-gap']}
+            labelStyle={{
+              ...typography['body-1'],
+              fontSize: tokens[`${scale}-label-font-size`],
+              lineHeight: tokens[`${scale}-label-line-height`],
+              fontWeight: boldText
+                ? tokens['ki-typography-weight-body-bold']
+                : typography['body-1'].fontWeight,
+              color: disabled ? tokens['ki-text-base-em'] : tokens['ki-text-high-em'],
+              flexShrink: 1,
+            }}
+            onActivate={() => {
+              custom.withdraw();
+              options.onChange?.({ checked: !checked });
+            }}
+            indicator={(pressed, focused) => {
+              const state = checked ? 'checked' : 'unchecked';
+              const paint = disabled ? 'disabled' : pressed ? 'active' : 'rest';
+              const prefix = `ki-switch-${state}-${paint}` as const;
+              return (
+                <View
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                  style={{
+                    direction,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: checked ? 'flex-end' : 'flex-start',
+                    width: tokens[`${scale}-track-width`],
+                    height: tokens[`${scale}-track-height`],
+                    paddingStart: tokens[`${scale}-thumb-inset`],
+                    paddingEnd: tokens[`${scale}-thumb-inset`],
+                    borderRadius: tokens[`${scale}-track-radius`],
+                    borderWidth: tokens['ki-switch-border-width'],
+                    borderColor: tokens[`${prefix}-border`],
+                    backgroundColor: tokens[`${prefix}-track`],
+                    outlineColor: focused ? tokens['ki-switch-focus-ring-color'] : undefined,
+                    outlineWidth: focused ? tokens['ki-switch-focus-ring-width'] : undefined,
+                    outlineOffset: focused ? tokens['ki-switch-focus-ring-offset'] : undefined,
+                    transform:
+                      pressed && !reducedMotion
+                        ? [{ scale: tokens['ki-motion-scale-pressed'] }]
+                        : undefined,
+                  }}
+                >
+                  <View
+                    style={{
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: tokens[`${scale}-thumb-width`],
+                      height: tokens[`${scale}-thumb-size`],
+                      borderRadius: tokens[`${scale}-thumb-radius`],
+                      backgroundColor: tokens[`${prefix}-thumb`],
+                      boxShadow: tokens['ki-switch-thumb-shadow'],
+                    }}
+                  >
+                    {glyph && (
+                      <SvgXml
+                        xml={`<svg viewBox="0 0 24 24">${glyph}</svg>`}
+                        width={tokens['ki-switch-glyph-width']}
+                        height={tokens['ki-switch-glyph-height']}
+                        color={glyphColor}
+                        stroke={glyphColor}
+                        fill="none"
+                        strokeWidth={tokens['ki-control-border-width']}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    )}
+                  </View>
+                </View>
+              );
+            }}
+          >
+            {options.children}
+          </FieldChoice>
+        </View>
+        <FieldAffix>{options.end}</FieldAffix>
+      </View>
+      <FieldMessage help={options.helpText} error={error} />
+    </View>
+  );
+}
