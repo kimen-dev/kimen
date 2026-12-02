@@ -430,7 +430,7 @@ it('S22: the inline tool identifier uses a tighter gap than the five sections', 
     const host = mount({ consequence: 'The recipients will see the report.', remember: true });
     await expect.element(group()).toBeVisible();
     const surface = group().element();
-    const header = surface.querySelector('header');
+    const header = surface.querySelector('.confirmation-heading');
     const action = header?.querySelector('code');
     if (!header || !action) throw new Error('Expected an inline tool identifier in the header');
     expect(header.querySelector('h3')?.textContent).toBe(heading);

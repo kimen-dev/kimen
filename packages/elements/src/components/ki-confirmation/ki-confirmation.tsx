@@ -239,10 +239,10 @@ export class KiConfirmation {
 
   #renderPrompt() {
     return [
-      <header key="header">
+      <div class="confirmation-heading" key="header">
         <h3 part="heading">{this.heading}</h3>
         {this.action && this.#renderAction()}
-      </header>,
+      </div>,
       <slot key="details" />,
       this.consequence && (
         <ki-note key="consequence" tone="warning">

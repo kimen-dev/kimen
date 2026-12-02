@@ -171,7 +171,7 @@ export class KiFileTree {
     return (
       <div part="frame">
         <section part="files" aria-label={this.label}>
-          <header>{this.label}</header>
+          <div class="tree-heading">{this.label}</div>
           {this.nodes.length ? (
             <ki-tree
               label={this.label}

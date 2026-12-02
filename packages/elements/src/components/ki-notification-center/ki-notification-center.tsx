@@ -458,7 +458,7 @@ export class KiNotificationCenter {
             this.panel = element;
           }}
         >
-          <header part="header">
+          <div part="header">
             <h2 id="heading">{this.heading}</h2>
             <button
               type="button"
@@ -487,7 +487,7 @@ export class KiNotificationCenter {
                 <ki-icon name="settings" />
               </ki-icon-button>
             )}
-          </header>
+          </div>
           <ki-segmented-control
             part="filters"
             size="xs"
@@ -517,7 +517,7 @@ export class KiNotificationCenter {
             ))}
           </div>
           {this.viewAllLabel && (
-            <footer>
+            <div>
               <button
                 type="button"
                 class="feed-action"
@@ -531,7 +531,7 @@ export class KiNotificationCenter {
               >
                 {this.viewAllLabel}
               </button>
-            </footer>
+            </div>
           )}
           <div role="status" class="announcement">
             {this.announcement.text && (

@@ -350,7 +350,7 @@ export class KiWizard {
           )}
         </div>
         {roster.length > 0 && (
-          <footer part="footer">
+          <div part="footer">
             <span class="wizard-status" role="status">
               {count}
               {this.statusLabel && ` · ${this.statusLabel}`}
@@ -372,7 +372,7 @@ export class KiWizard {
             >
               {active === roster.length - 1 ? this.finishLabel : this.nextLabel}
             </ki-button>
-          </footer>
+          </div>
         )}
       </div>
     );

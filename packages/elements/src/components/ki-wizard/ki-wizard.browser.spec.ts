@@ -83,7 +83,7 @@ it('S5: the footer border follows the boundary token', async () => {
   wizard.style.setProperty('--ki-wizard-footer-border', 'rgb(27, 44, 71)');
   await expect
     .poll(() => {
-      const footer = wizard.shadowRoot?.querySelector('footer');
+      const footer = wizard.shadowRoot?.querySelector('[part="footer"]');
       return footer && getComputedStyle(footer).borderBlockStartColor;
     })
     .toBe('rgb(27, 44, 71)');
