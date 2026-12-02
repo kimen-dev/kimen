@@ -26,7 +26,7 @@ import { focusOverlayTarget } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
 import { SearchSuggestionOwner } from './search-suggestion-context.js';
 import { useComponentTheme } from './theme-context.js';
-import { plainSlotText } from './overlay-text.js';
+import { overlayTextRuns, plainSlotText } from './overlay-text.js';
 
 export type { KiSearchProps, KiSearchValueDetail } from './generated/ki-search.js';
 
@@ -126,6 +126,12 @@ export function KiSearch(props: KiSearchProps): ReactElement {
     else dismiss();
   }
 
+  function slot(content: ReactNode) {
+    return overlayTextRuns(content).map((run, index) =>
+      typeof run === 'string' ? <FieldAffix key={index}>{run}</FieldAffix> : run.node,
+    );
+  }
+
   function action(id: 'clear' | 'back', label: string, handler: () => void, glyph?: string) {
     return (
       <Pressable
@@ -189,7 +195,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
         {modal ? (
           action('back', options.backLabel, dismiss)
         ) : options.leading != null ? (
-          <FieldAffix>{options.leading}</FieldAffix>
+          slot(options.leading)
         ) : (
           <DecorativeGlyph
             name="search"
@@ -243,7 +249,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
           }}
         />
         {value !== '' && action('clear', options.clearLabel, clear, 'x')}
-        {!modal && <FieldAffix>{options.trailing}</FieldAffix>}
+        {!modal && slot(options.trailing)}
       </View>
     );
   }
@@ -288,7 +294,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
             {recent}
           </View>
         )}
-        <FieldAffix>{options.results}</FieldAffix>
+        {slot(options.results)}
       </SearchSuggestionOwner.Provider>
     );
   }

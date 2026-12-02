@@ -50,13 +50,26 @@ it('S1 S8 S12 S13 opens a named docked editor and requests only the final query'
 it('S2 S3 S6 S7 activates a focused suggestion and keeps results available alongside loading', async () => {
   const search = jest.fn();
   await renderThemed(
-    <KiSearch mode="docked" open loading onKiSearch={search} results={<Text>Matching cities</Text>}>
+    <KiSearch
+      mode="docked"
+      open
+      loading
+      onKiSearch={search}
+      results={
+        <>
+          {'Matching cities'}
+          {2}
+          <Text>From the host</Text>
+        </>
+      }
+    >
       {suggestions}
     </KiSearch>,
     { groups },
   );
   expect(screen.getByText('Loading suggestions')).toBeTruthy();
-  expect(screen.getByText('Matching cities')).toBeTruthy();
+  expect(screen.getByText('Matching cities2')).toBeTruthy();
+  expect(screen.getByText('From the host')).toBeTruthy();
   const paris = screen.getByRole('option', { name: 'Paris' });
   expect(paris.props.focusable).toBe(true);
   await fireEvent(paris, 'focus');
