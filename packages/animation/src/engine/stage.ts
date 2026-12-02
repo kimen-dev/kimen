@@ -1734,9 +1734,11 @@ export class Stage<Data = unknown> {
 
   #fitTextWidth(
     rows: readonly SVGTextElement[],
-    { x, width, anchor, fitWithin }: TextOptions,
+    { x, width, anchor, fitWithin, preserveSpace }: TextOptions,
   ): void {
-    if (fitWithin) return;
+    // Spaced fragments share advance-based positions. Glyph overhang may
+    // cross a fragment boundary without changing that layout.
+    if (fitWithin || preserveSpace) return;
     const left = x - (anchor === 'start' ? 0 : anchor === 'end' ? width : width / 2);
     const right = left + width;
     for (const row of rows) {

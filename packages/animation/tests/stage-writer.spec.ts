@@ -447,3 +447,65 @@ it('hides a closed reveal from assistive technology and restores it as soon as i
     expect(label.getAttribute('aria-hidden')).toBe(hidden);
   }
 });
+
+it.each(['ltr', 'rtl'] as const)(
+  'keeps spaced fragments on the measured %s advance when the glyphs have side bearings',
+  (direction) => {
+    const measureText = (text: string, size: number) => ({
+      width: text.length * size * 0.5,
+      lineHeight: size,
+    });
+    vi.spyOn(StageSvgNode.prototype, 'getComputedTextLength').mockImplementation(function (
+      this: StageSvgNode,
+    ) {
+      return measureText(this.textContent, Number(this.getAttribute('font-size'))).width;
+    });
+    vi.spyOn(StageSvgNode.prototype, 'getBBox').mockImplementation(function (this: StageSvgNode) {
+      const advance = this.getComputedTextLength();
+      const x = Number(this.getAttribute('x')) + Number(this.getAttribute('dx'));
+      return {
+        x: x - (direction === 'rtl' ? advance : 0) - 2,
+        y: Number(this.getAttribute('y')) - 10,
+        width: advance + 4,
+        height: 12,
+      };
+    });
+    const text = ' two  ';
+    const style = {
+      preserveSpace: true,
+      width: 60.01,
+      size: 20,
+      anchor: direction === 'rtl' ? 'end' : 'start',
+    } as const;
+    const { svg } = sampleStage(
+      {
+        schedule,
+        build(writer) {
+          const x = direction === 'rtl' ? 580 : 60;
+          const advance = writer.textWidth(text, style);
+          writer.text({ ...style, id: 'first', text, x, y: 80 });
+          writer.text({
+            ...style,
+            id: 'second',
+            text: 'next',
+            x: x + (direction === 'rtl' ? -advance : advance),
+            y: 80,
+          });
+        },
+      },
+      null,
+      { direction, measureText },
+      new StageSvgNode('svg', true),
+    );
+    const first = svg.part('first').children.find(({ localName }) => localName === 'text');
+    const second = svg.part('second').children.find(({ localName }) => localName === 'text');
+    if (!first || !second) throw new Error('Missing spaced fragments');
+    expect(first.textContent).toBe(text);
+    expect(first.getAttribute('dx')).toBeNull();
+    expect(second.getAttribute('dx')).toBeNull();
+    expect(first.getComputedTextLength()).toBe(60);
+    expect(Number(second.getAttribute('x')) - Number(first.getAttribute('x'))).toBe(
+      direction === 'rtl' ? -first.getComputedTextLength() : first.getComputedTextLength(),
+    );
+  },
+);
