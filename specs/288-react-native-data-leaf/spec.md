@@ -205,7 +205,7 @@ Feature: Native data and time views
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Applies | Period navigation reports the new exclusive interval after rendering. |
-| S2 | Adapted | Locale sets the first weekday. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual cells. Activation selects the date. |
+| S2 | Adapted | Locale and any explicit override set the first weekday. Without `Intl.Locale`, CLDR 48 uses the tag’s region or the world default Monday when there is no region. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual cells. Activation selects the date. |
 | S3 | Applies | The event button name includes localized timing. |
 | S4 | Adapted | Overflow opens inline and its events remain actionable. |
 | S5 | Applies | Today uses the token and is identified as the current date. |

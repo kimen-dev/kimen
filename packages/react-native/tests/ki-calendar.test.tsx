@@ -21,7 +21,11 @@ afterEach(() => {
 });
 
 it('S1 emits a distinct exclusive interval after the commit and follows silent host changes', async () => {
-  const range = jest.fn();
+  const range = jest.fn(({ start }: { start: string; end: string }) => {
+    if (start === '2026-12-01') {
+      expect(screen.getByRole('header', { name: 'December 2026' })).toBeOnTheScreen();
+    }
+  });
   const view = await renderData(
     <KiCalendar date={date} locale="en-US" onKiRangeChange={range} />,
     groups,
@@ -122,4 +126,29 @@ it('S6 applies an explicit default view after local navigation from an omitted v
   expect(state(screen.getByRole('button', { name: 'Week' })).selected).toBe(true);
   await view.rerender(dataView(<KiCalendar date={date} view="month" locale="en-US" />, groups));
   expect(state(screen.getByRole('button', { name: 'Month' })).selected).toBe(true);
+});
+
+it('S7 keeps an event off the next day when that local day begins at 01:00', async () => {
+  // São Paulo skipped midnight at this instant in 2018. Model the local clock boundary.
+  const transition = Date.parse('2018-11-04T03:00:00Z');
+  jest.spyOn(Date.prototype, 'getTimezoneOffset').mockImplementation(function (this: Date) {
+    return this.getTime() < transition ? 180 : 120;
+  });
+  const events = [
+    {
+      id: 'release',
+      title: 'Release',
+      start: '2018-11-03T23:00:00-03:00',
+      end: '2018-11-04T01:00:00-02:00',
+    },
+  ];
+  const view = await renderData(
+    <KiCalendar date="2018-11-03" view="day" events={events} />,
+    groups,
+  );
+  expect(screen.getByRole('button', { name: /Release/u })).toBeOnTheScreen();
+  await view.rerender(
+    dataView(<KiCalendar date="2018-11-04" view="day" events={events} />, groups),
+  );
+  expect(screen.queryByRole('button', { name: /Release/u })).toBeNull();
 });
