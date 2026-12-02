@@ -23,7 +23,7 @@
 
 | Family | Scenarios | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S16 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S16, S17 | |
 | Keyboard path | S10 | Uses the shared player controls. |
 | Assistive-tech outcome | S10 | Named SVG stage and live narration. |
 | Form participation | N/A | A scene player does not submit form data. |
@@ -132,4 +132,10 @@ Feature: Author and preview Kimen Animation scenes
     Given the eight published animation family pages
     When an agent lists scenes
     Then each scene identifies the family that documents it
+
+  # S17
+  Scenario: Legacy family filters find the canonical scenes
+    Given the published animation family list
+    When an agent lists scenes using "things" or "ideas"
+    Then the result matches the corresponding canonical family filter
 ```

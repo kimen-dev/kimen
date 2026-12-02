@@ -44,6 +44,19 @@ describe('animation tools on the shipped stdio server', () => {
     expect((await call('list_scenes', { extra: true })).isError).toBe(true);
   });
 
+  it.each([
+    ['things', 'things-and-quantities', 8],
+    ['ideas', 'ideas-and-language', 8],
+  ])('S17 filters %s using the canonical %s family', async (alias, canonical, count) => {
+    const filtered = await call('list_scenes', { family: canonical });
+    const scenes = filtered.structuredContent?.scenes as { family: string }[];
+    expect(scenes).toHaveLength(count);
+    expect(new Set(scenes.map(({ family }) => family))).toEqual(new Set([canonical]));
+    expect((await call('list_scenes', { family: alias })).structuredContent).toEqual(
+      filtered.structuredContent,
+    );
+  });
+
   it('S2 describes every opted-in scene with a valid matching example', async () => {
     expect(Object.keys(sceneCatalog)).toContain('process');
     expect(Object.keys(sceneCatalog)).toHaveLength(52);

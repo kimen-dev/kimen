@@ -98,3 +98,9 @@ Feature: Author and preview Kimen Animation scenes
     Given the eight published animation family pages
     When an agent lists scenes
     Then each scene identifies the family that documents it
+
+  # S17
+  Scenario: Legacy family filters find the canonical scenes
+    Given the published animation family list
+    When an agent lists scenes using "things" or "ideas"
+    Then the result matches the corresponding canonical family filter

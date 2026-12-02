@@ -7,6 +7,24 @@ import type { SceneSpec } from '../../animation/src/contracts/scene-definition.j
 import { fitLayout } from './animation/scene-fit.js';
 import { sceneExamples } from './generated/scene-tools.js';
 
+const familyFilter = z
+  .enum([
+    'things-and-quantities',
+    'compare-and-compose',
+    'time-and-change',
+    'mechanisms',
+    'ideas-and-language',
+    'systems-and-chance',
+    'code-and-ai',
+    'video-pieces',
+    'things',
+    'ideas',
+  ])
+  .optional()
+  .describe(
+    'Filter by family. Deprecated aliases: things → things-and-quantities, ideas → ideas-and-language.',
+  );
+
 export const SCENE_INSTRUCTIONS =
   'For an animated explanation, write the viewer’s question in one line and pick a type with list_scenes. Read describe_scene for its fields, counts and steps. Fill data with real content and write one say line per step, using the approximate text capacities as a guide. Call validate_scene, fix every error and validate again. Review fit warnings before publication. Use the scene element for playback on a page or render_storyboard for stills.';
 
@@ -35,16 +53,25 @@ export function registerSceneTools(server: McpServer): void {
     {
       description: 'List scene types by family and the viewer question each answers.',
       annotations,
-      inputSchema: z.strictObject({}),
+      inputSchema: z.strictObject({ family: familyFilter }),
     },
-    () =>
-      answer({
-        scenes: Object.values(sceneCatalog).map(({ descriptor }) => ({
-          type: descriptor.id,
-          family: descriptor.family,
-          question: descriptor.question,
-        })),
-      }),
+    ({ family }) => {
+      const canonical =
+        family === 'things'
+          ? 'things-and-quantities'
+          : family === 'ideas'
+            ? 'ideas-and-language'
+            : family;
+      return answer({
+        scenes: Object.values(sceneCatalog)
+          .filter(({ descriptor }) => canonical === undefined || descriptor.family === canonical)
+          .map(({ descriptor }) => ({
+            type: descriptor.id,
+            family: descriptor.family,
+            question: descriptor.question,
+          })),
+      });
+    },
   );
   server.registerTool(
     'describe_scene',

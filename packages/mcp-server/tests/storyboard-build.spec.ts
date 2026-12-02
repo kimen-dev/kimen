@@ -99,14 +99,14 @@ it('S1 S2 builds and serves an example for a second opted-in scene with a JSON g
       fitLayout: () => ({ capacities: {}, warnings: [] }),
     }));
     const { registerSceneTools } = await import('../src/scene-tools.js');
-    type Handler = (args?: { type: string }) => unknown;
+    type Handler = (args: { type?: string }) => unknown;
     const tools = new Map<string, Handler>();
     registerSceneTools({
       registerTool(name: string, _schema: unknown, handler: Handler) {
         tools.set(name, handler);
       },
     } as unknown as McpServer);
-    expect(tools.get('list_scenes')?.()).toMatchObject({
+    expect(tools.get('list_scenes')?.({})).toMatchObject({
       structuredContent: {
         scenes: [
           {
