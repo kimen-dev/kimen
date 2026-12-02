@@ -179,6 +179,23 @@ function generateComponent(tag, definition, stencil, entry) {
       literalDefault(JSON.stringify(adaptation.value), `${tag}.${field}`),
     );
   }
+  const preserveOmitted = entry.preserveOmitted ?? {};
+  for (const [field, { source, reason }] of Object.entries(preserveOmitted)) {
+    const key = `prop:${field}`;
+    const member = byKey.get(key);
+    if (
+      !member ||
+      member.required === true ||
+      member.default !== source ||
+      member.default === undefined ||
+      dependentDefaults.has(field) ||
+      excluded.has(key) ||
+      typeof reason !== 'string' ||
+      !reason.trim()
+    ) {
+      throw new Error(`${tag}: invalid omitted prop adaptation ${field}`);
+    }
+  }
   const slots = entry.slotNames ?? {};
   for (const [slot, adaptation] of Object.entries(slots)) {
     if (
@@ -232,7 +249,11 @@ function generateComponent(tag, definition, stencil, entry) {
           ...(defaultValue === undefined ? [] : ['', `@defaultValue ${defaultValue}`]),
         ],
       );
-      if (initial !== undefined && !dependentDefaults.has(field)) {
+      if (
+        initial !== undefined &&
+        !dependentDefaults.has(field) &&
+        !Object.hasOwn(preserveOmitted, field)
+      ) {
         defaults.set(field, literalDefault(initial, `${tag}.${field}`));
       }
     } else if (kind === 'event') {
@@ -360,6 +381,7 @@ const keyedAdaptations = [
   'hostMembers',
   'memberGuidance',
   'nativeTypes',
+  'preserveOmitted',
   'slotNames',
   'standardEvents',
 ];

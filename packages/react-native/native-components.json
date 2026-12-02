@@ -1414,6 +1414,12 @@
       }
     },
     "glyphs": ["x"],
+    "preserveOmitted": {
+      "dismissed": {
+        "source": "false",
+        "reason": "The toast treats omission as initially visible and distinguishes it from an explicit reset to false."
+      }
+    },
     "memberGuidance": {
       "prop:duration": {
         "text": "Requested visible time in milliseconds. Use zero to wait for dismissal. Android may extend it using the system recommendation. iOS waits for its screen-reader announcement with a bounded fallback before starting the timer.",

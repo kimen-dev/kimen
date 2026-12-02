@@ -94,7 +94,6 @@ export interface KiToastProps {
 
 const KiToastDefaults = {
   dismissLabel: "Dismiss",
-  dismissed: false,
   dismissible: true,
   queued: false,
   tone: "neutral",
@@ -104,7 +103,6 @@ export function resolveKiToastProps(props: KiToastProps): KiToastProps & Require
   return {
     ...props,
     dismissLabel: props.dismissLabel === undefined ? KiToastDefaults.dismissLabel : props.dismissLabel,
-    dismissed: props.dismissed === undefined ? KiToastDefaults.dismissed : props.dismissed,
     dismissible: props.dismissible === undefined ? KiToastDefaults.dismissible : props.dismissible,
     queued: props.queued === undefined ? KiToastDefaults.queued : props.queued,
     tone: props.tone === undefined ? KiToastDefaults.tone : props.tone,

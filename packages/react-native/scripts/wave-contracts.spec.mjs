@@ -100,6 +100,20 @@ it('resolves fresh omitted checkbox selections and keeps caller-owned selections
   expect(resolveKiCheckboxGroupProps({ ...props, value: selected }).value).toBe(selected);
 });
 
+it('preserves the toast reset signal in the generated resolver', async () => {
+  const tag = 'ki-toast';
+  const contracts = generateContract(cem, docs, { [tag]: auditEntry(tag) });
+  const emitted = ts.transpileModule(contracts[tag], {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+  });
+  const source = `data:text/javascript;base64,${Buffer.from(emitted.outputText).toString('base64')}`;
+  const { resolveKiToastProps } = await import(source);
+  expect(resolveKiToastProps({}).dismissed).toBeUndefined();
+  expect(resolveKiToastProps({ dismissed: false }).dismissed).toBe(false);
+  expect(resolveKiToastProps({}).dismissible).toBe(true);
+  expect(contracts[tag]).toMatch(/@defaultValue false\s+\*\/\s+dismissed\?: boolean/u);
+});
+
 it('rejects native adaptations if the reviewed web default or payload changes', () => {
   const cases = [
     [
@@ -123,6 +137,11 @@ it('rejects native adaptations if the reviewed web default or payload changes', 
         },
       },
       'invalid native type adaptation event:ki-submit',
+    ],
+    [
+      'ki-toast',
+      { preserveOmitted: { dismissed: { source: 'true', reason: 'Reviewed fixture.' } } },
+      'invalid omitted prop adaptation dismissed',
     ],
   ];
   for (const [tag, adaptation, error] of cases) {

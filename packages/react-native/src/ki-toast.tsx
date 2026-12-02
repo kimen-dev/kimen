@@ -53,13 +53,13 @@ export function KiToast(props: KiToastProps) {
   } = resolveKiToastProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-toast');
   const stack = use(ToastStack);
-  const [dismissed, setDismissed] = useState(requested);
-  const [previous, setPrevious] = useState(props.dismissed);
+  const [dismissed, setDismissed] = useState(requested === true);
+  const [previous, setPrevious] = useState(requested);
   const [focused, setFocused] = useState(false);
   const [hovering, setHovering] = useState(false);
-  if (previous !== props.dismissed) {
-    setPrevious(props.dismissed);
-    setDismissed(requested);
+  if (previous !== requested) {
+    setPrevious(requested);
+    setDismissed(requested === true);
   }
   const active = !dismissed && !queued;
   const leaving = useRef<KiToastDismissDetail['reason'] | null>(null);
