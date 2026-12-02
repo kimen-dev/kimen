@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import type { TextStyle } from 'react-native';
 
 import { useAnnouncement } from './activity.js';
@@ -60,25 +60,34 @@ export function FieldGroupLabel({
   role,
   label,
   hidden,
+  disabled,
   hint,
   style,
 }: {
   readonly role: 'group' | 'radiogroup';
   readonly label: string;
   readonly hidden: boolean;
+  readonly disabled: boolean;
   readonly hint?: string | undefined;
   readonly style?: TextStyle;
 }): ReactElement {
-  // A separate accessible header keeps each option independently reachable.
+  // On Android, accessible also makes a View hardware-focusable. Keep the
+  // heading in TalkBack with an explicit importance instead.
   return (
     <View
-      accessible
+      accessible={Platform.OS !== 'android'}
+      importantForAccessibility="yes"
       role={role}
+      accessibilityState={{ disabled }}
       accessibilityLabel={label}
       accessibilityHint={hint}
       focusable={false}
     >
-      {!hidden && <Text style={style}>{label}</Text>}
+      {!hidden && (
+        <Text accessible={false} importantForAccessibility="no" style={style}>
+          {label}
+        </Text>
+      )}
     </View>
   );
 }

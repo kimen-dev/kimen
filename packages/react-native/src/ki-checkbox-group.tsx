@@ -46,6 +46,7 @@ export function KiCheckboxGroup(props: KiCheckboxGroupProps): ReactElement {
         role="group"
         label={options.label}
         hidden={options.labelHidden}
+        disabled={options.disabled}
         hint={fieldHint(error ?? options.helpText)}
         style={{
           ...typography['body-1'],

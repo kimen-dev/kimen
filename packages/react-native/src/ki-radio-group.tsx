@@ -37,6 +37,7 @@ export function KiRadioGroup(props: KiRadioGroupProps): ReactElement {
         role="radiogroup"
         label={options.label}
         hidden={options.labelHidden}
+        disabled={options.disabled}
         hint={fieldHint(options.labelHint, error ?? options.helpText)}
         style={{
           fontFamily: tokens['ki-typography-family-base'],
