@@ -3202,6 +3202,102 @@
       "closeLabel": "Names the close control. Closing the presentation reports no decision. Replace the request or remount it to present it again."
     }
   },
+  "ki-fab": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:control", "part:icon", "part:label"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-target-min",
+          "css:--ki-fab-active-bg",
+          "css:--ki-fab-active-overlay",
+          "css:--ki-fab-backdrop-filter",
+          "css:--ki-fab-bg",
+          "css:--ki-fab-bg-image",
+          "css:--ki-fab-coarse-min-size",
+          "css:--ki-fab-collapse-duration",
+          "css:--ki-fab-collapse-easing",
+          "css:--ki-fab-fg",
+          "css:--ki-fab-font-family",
+          "css:--ki-fab-font-size",
+          "css:--ki-fab-font-weight",
+          "css:--ki-fab-forced-colors-border-width",
+          "css:--ki-fab-gap",
+          "css:--ki-fab-hover-bg",
+          "css:--ki-fab-hover-overlay",
+          "css:--ki-fab-hover-shadow",
+          "css:--ki-fab-icon-size",
+          "css:--ki-fab-lg-font-size",
+          "css:--ki-fab-lg-font-weight",
+          "css:--ki-fab-lg-gap",
+          "css:--ki-fab-lg-icon-size",
+          "css:--ki-fab-lg-line-height",
+          "css:--ki-fab-lg-padding-block",
+          "css:--ki-fab-lg-padding-inline-end",
+          "css:--ki-fab-lg-padding-inline-start",
+          "css:--ki-fab-lg-radius",
+          "css:--ki-fab-lg-size",
+          "css:--ki-fab-line-height",
+          "css:--ki-fab-mobile-nav-block-size",
+          "css:--ki-fab-offset",
+          "css:--ki-fab-padding-block",
+          "css:--ki-fab-padding-inline-end",
+          "css:--ki-fab-padding-inline-start",
+          "css:--ki-fab-primary-active-bg",
+          "css:--ki-fab-primary-active-overlay",
+          "css:--ki-fab-primary-bg",
+          "css:--ki-fab-primary-fg",
+          "css:--ki-fab-primary-hover-bg",
+          "css:--ki-fab-primary-hover-overlay",
+          "css:--ki-fab-radius",
+          "css:--ki-fab-shadow",
+          "css:--ki-fab-size",
+          "css:--ki-fab-state-easing",
+          "css:--ki-fab-surface-active-bg",
+          "css:--ki-fab-surface-active-overlay",
+          "css:--ki-fab-surface-bg",
+          "css:--ki-fab-surface-fg",
+          "css:--ki-fab-surface-hover-bg",
+          "css:--ki-fab-surface-hover-overlay",
+          "css:--ki-fab-xl-icon-size",
+          "css:--ki-fab-xl-radius",
+          "css:--ki-fab-xl-size",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-out"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "283-react-native-overlay-composites",
+        "heading": "ki-fab",
+        "spec": "104-ki-fab"
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "Float an action above the bottom inset or display it in normal layout.",
+        "reason": "Describe native presentation and platform interaction."
+      }
+    },
+    "hostMembers": {
+      "scrollOffset": "Provide the vertical offset from the host scroll callback. The host can clamp the value to its content extent.",
+      "bottomInset": "Provide the bottom safe-area inset in dp when the parent does not already consume it."
+    },
+    "memberGuidance": {
+      "prop:href": {
+        "text": "A nonempty destination uses Linking for permitted absolute URLs and the provider router for safe relative URLs.",
+        "reason": "Native hosts route through the shared URL policy."
+      }
+    }
+  },
   "ki-menu": {
     "status": "landed",
     "exclusions": [

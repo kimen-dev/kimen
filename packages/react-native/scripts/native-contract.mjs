@@ -359,6 +359,8 @@ function generateComponent(tag, definition, stencil, entry) {
     ],
     accessibilityLabel: ['string', 'Accessible name for the control.'],
     lang: ['string', 'Explicit locale for formatting and editing.'],
+    scrollOffset: ['number', 'Vertical scroll position in dp.'],
+    bottomInset: ['number', 'Bottom safe-area inset in dp.'],
   };
   const hostMembersUsed = Object.keys(entry.hostMembers ?? {});
   for (const field of hostMembersUsed) {
