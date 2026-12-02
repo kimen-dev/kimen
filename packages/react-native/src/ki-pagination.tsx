@@ -142,19 +142,6 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
       : position === 'previous'
         ? previousLabel
         : nextLabel;
-    if (isPage && !current && !href) {
-      return (
-        <KiButton
-          key={number}
-          variant="quaternary"
-          onClick={() => onKiPageChange?.({ page: number })}
-        >
-          <Text accessibilityLabel={name} style={{ fontVariant: ['tabular-nums'] }}>
-            {number}
-          </Text>
-        </KiButton>
-      );
-    }
     const pointsLeft = (position === 'previous') === (direction === 'ltr');
     const glyph = pointsLeft ? 'chevron-left' : 'chevron-right';
     return (
