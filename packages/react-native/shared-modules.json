@@ -21,6 +21,8 @@
   "ki-rating-glyph": "packages/elements/src/components/ki-rating/ki-rating.glyph.ts",
   "ki-rating-scale": "packages/elements/src/components/ki-rating/ki-rating.scale.ts",
   "ki-rating-selection": "packages/elements/src/components/ki-rating/ki-rating.selection.ts",
+  "ki-search-request": "packages/elements/src/components/ki-search/ki-search.request.ts",
+  "ki-search-text": "packages/elements/src/components/ki-search/ki-search.text.ts",
   "ki-segmented-control-selection": "packages/elements/src/components/ki-segmented-control/ki-segmented-control.selection.ts",
   "ki-select-keyboard": "packages/elements/src/components/ki-select/ki-select.keyboard.ts",
   "ki-select-selection": "packages/elements/src/components/ki-select/ki-select.selection.ts",

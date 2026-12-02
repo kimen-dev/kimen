@@ -67,6 +67,12 @@
       "#kimen-shared/ki-rating-selection": [
         "../../../elements/src/components/ki-rating/ki-rating.selection.ts"
       ],
+      "#kimen-shared/ki-search-request": [
+        "../../../elements/src/components/ki-search/ki-search.request.ts"
+      ],
+      "#kimen-shared/ki-search-text": [
+        "../../../elements/src/components/ki-search/ki-search.text.ts"
+      ],
       "#kimen-shared/ki-segmented-control-selection": [
         "../../../elements/src/components/ki-segmented-control/ki-segmented-control.selection.ts"
       ],
@@ -241,6 +247,12 @@
       "@kimen/react-native/theme/onmars/ki-combobox": [
         "./tokens/onmars/ki-combobox.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-search": [
+        "./tokens/onmars/ki-search.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-search-suggestion": [
+        "./tokens/onmars/ki-search-suggestion.ts"
+      ],
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
       ],
@@ -360,6 +372,12 @@
       ],
       "@kimen/react-native/theme/material3/ki-combobox": [
         "./tokens/material3/ki-combobox.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-search": [
+        "./tokens/material3/ki-search.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-search-suggestion": [
+        "./tokens/material3/ki-search-suggestion.ts"
       ]
     }
   }

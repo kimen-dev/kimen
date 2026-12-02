@@ -3702,5 +3702,128 @@
     "trackOmissions": {
       "value": "Omission allows local committed choice state."
     }
+  },
+  "ki-search": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:bar",
+          "part:dialog-bar",
+          "part:input",
+          "part:option",
+          "part:recent",
+          "part:results",
+          "part:view"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-control-offset",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-width",
+          "css:--ki-glyph-size-md",
+          "css:--ki-layout-spacing-3xl",
+          "css:--ki-layout-spacing-md",
+          "css:--ki-layout-spacing-sm",
+          "css:--ki-layout-spacing-xl",
+          "css:--ki-layout-spacing-xs",
+          "css:--ki-search-bar-backdrop-filter",
+          "css:--ki-search-bar-bg",
+          "css:--ki-search-bar-bg-image",
+          "css:--ki-search-bar-border",
+          "css:--ki-search-bar-border-width",
+          "css:--ki-search-bar-fg",
+          "css:--ki-search-bar-focus-bg",
+          "css:--ki-search-bar-focus-ring-inset",
+          "css:--ki-search-bar-focus-ring-offset",
+          "css:--ki-search-bar-focus-shadow",
+          "css:--ki-search-bar-height",
+          "css:--ki-search-bar-hover-bg",
+          "css:--ki-search-bar-hover-border",
+          "css:--ki-search-bar-padding-inline-end",
+          "css:--ki-search-bar-padding-inline-start",
+          "css:--ki-search-bar-placeholder",
+          "css:--ki-search-bar-placeholder-fg",
+          "css:--ki-search-bar-radius",
+          "css:--ki-search-control-radius",
+          "css:--ki-search-control-size",
+          "css:--ki-search-density-scale",
+          "css:--ki-search-group-heading-family",
+          "css:--ki-search-input-line-height",
+          "css:--ki-search-input-padding-inline",
+          "css:--ki-search-input-size",
+          "css:--ki-search-input-touch-size",
+          "css:--ki-search-input-weight",
+          "css:--ki-search-modal-bar-height",
+          "css:--ki-search-modal-bg",
+          "css:--ki-search-modal-option-active-bg",
+          "css:--ki-search-modal-row-height",
+          "css:--ki-search-option-active-bg",
+          "css:--ki-search-option-active-fg",
+          "css:--ki-search-option-active-supporting-fg",
+          "css:--ki-search-option-gap",
+          "css:--ki-search-option-height",
+          "css:--ki-search-option-line-height",
+          "css:--ki-search-option-padding-block",
+          "css:--ki-search-option-padding-inline",
+          "css:--ki-search-option-radius",
+          "css:--ki-search-option-size",
+          "css:--ki-search-option-touch-height",
+          "css:--ki-search-view-backdrop-filter",
+          "css:--ki-search-view-bg",
+          "css:--ki-search-view-bg-image",
+          "css:--ki-search-view-border",
+          "css:--ki-search-view-border-width",
+          "css:--ki-search-view-control-icon-size",
+          "css:--ki-search-view-control-radius",
+          "css:--ki-search-view-control-size",
+          "css:--ki-search-view-divider",
+          "css:--ki-search-view-fg",
+          "css:--ki-search-view-gap",
+          "css:--ki-search-view-padding-inline",
+          "css:--ki-search-view-radius",
+          "css:--ki-search-view-shadow",
+          "css:--ki-search-view-supporting-fg",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-body-2",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-visually-hidden-size",
+          "css:--ki-typography-weight-body-bold",
+          "css:--ki-typography-weight-body-medium"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-search",
+        "spec": "099-ki-search"
+      }
+    ],
+    "trackOmissions": {
+      "value": "Omission allows a locally edited query.",
+      "open": "Omission allows the native view to manage its own presentation."
+    }
+  },
+  "ki-search-suggestion": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["css:--ki-search-suggestion-font-family"],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-search-suggestion",
+        "spec": "099-ki-search"
+      }
+    ]
   }
 }

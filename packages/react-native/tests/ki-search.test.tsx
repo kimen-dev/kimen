@@ -1,0 +1,143 @@
+// @native:ki-search
+// @spec:099-ki-search
+
+import { expect, it, jest } from '@jest/globals';
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { AccessibilityInfo, I18nManager, Text } from 'react-native';
+import { KiSearch } from '@kimen/react-native/ki-search';
+import { KiSearchSuggestion } from '@kimen/react-native/ki-search-suggestion';
+import { tokens } from '@kimen/react-native/theme/onmars/ki-search';
+import { action, modal, modalContainer } from './overlay-support.js';
+import { announce, hosts, renderThemed, styles, themed } from './support.js';
+
+const groups = [tokens];
+const suggestions = [
+  <KiSearchSuggestion key="p" value="paris">
+    Paris
+  </KiSearchSuggestion>,
+  <KiSearchSuggestion key="r" value="rome">
+    Rome
+  </KiSearchSuggestion>,
+];
+
+it('S1 S8 S12 S13 opens a named docked editor and requests only the final query', async () => {
+  jest.useFakeTimers();
+  try {
+    const input = jest.fn();
+    const search = jest.fn();
+    const speak = announce();
+    await renderThemed(
+      <KiSearch mode="docked" label="City search" onKiInput={input} onKiSearch={search}>
+        {suggestions}
+      </KiSearch>,
+      { groups },
+    );
+    const field = screen.getByRole('searchbox', { name: 'City search' });
+    await fireEvent.changeText(field, 'pa');
+    await act(() => jest.advanceTimersByTimeAsync(150));
+    await fireEvent.changeText(field, 'pari');
+    await act(() => jest.advanceTimersByTimeAsync(200));
+    expect(input).toHaveBeenCalledTimes(1);
+    expect(input).toHaveBeenCalledWith({ value: 'pari' });
+    expect(speak).toHaveBeenCalledWith('2 suggestions', { queue: true });
+    await fireEvent(field, 'submitEditing');
+    expect(search).toHaveBeenCalledWith({ value: 'pari' });
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+it('S2 S3 S6 S7 activates a focused suggestion and keeps results available alongside loading', async () => {
+  const search = jest.fn();
+  await renderThemed(
+    <KiSearch mode="docked" open loading onKiSearch={search} results={<Text>Matching cities</Text>}>
+      {suggestions}
+    </KiSearch>,
+    { groups },
+  );
+  expect(screen.getByText('Loading suggestions')).toBeTruthy();
+  expect(screen.getByText('Matching cities')).toBeTruthy();
+  const paris = screen.getByRole('option', { name: 'Paris' });
+  expect(paris.props.focusable).toBe(true);
+  await fireEvent(paris, 'focus');
+  expect(search).not.toHaveBeenCalled();
+  await fireEvent(paris, 'accessibilityTap');
+  expect(search).toHaveBeenCalledTimes(1);
+  expect(search).toHaveBeenCalledWith({ value: 'paris' });
+});
+
+it('S4 S9 S10 S14 S18 S20 supports compact auto presentation and platform dismissals', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+  const clear = jest.fn();
+  const ui = (mode: 'auto' | 'fullscreen') => (
+    <KiSearch mode={mode} onKiClear={clear}>
+      {suggestions}
+    </KiSearch>
+  );
+  const view = await renderThemed(ui('fullscreen'), { groups });
+  await fireEvent.changeText(screen.getByRole('searchbox'), 'par');
+  expect(modal().props.animationType).toBe('none');
+  expect(hosts('View').some((view) => styles(view).direction === 'rtl')).toBe(true);
+  await fireEvent(modalContainer(), 'accessibilityEscape');
+  expect(clear).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole('option', { name: 'Paris' })).toBeTruthy();
+  await fireEvent(modal(), 'requestClose');
+  expect(screen.queryByRole('option')).toBeNull();
+
+  await view.rerender(
+    themed(ui('auto'), { groups, tokens: { 'ki-layout-grid-fixed-breakpoint': 10000 } }),
+  );
+  await fireEvent.changeText(screen.getByRole('searchbox'), '');
+  expect(modal().props.visible).toBe(true);
+  await fireEvent.press(action('Back'));
+  expect(screen.queryByRole('option')).toBeNull();
+});
+
+it('S17 S19 S23 S24 S25 S26 S27 S29 S30 S31 S32 S33 applies generated field, focus, density and panel values', async () => {
+  const settings = {
+    groups,
+    density: 'touch' as const,
+    tokens: {
+      'ki-search-bar-bg': '#123456',
+      'ki-search-bar-focus-bg': '#234567',
+      'ki-search-view-bg': '#345678',
+      'ki-search-control-radius': 9,
+      'ki-search-input-touch-size': 19,
+    },
+  };
+  const view = await renderThemed(
+    <KiSearch mode="docked" value="Par" open>
+      {suggestions}
+    </KiSearch>,
+    settings,
+  );
+  const field = screen.getByRole('searchbox');
+  expect(styles(field).fontSize).toBe(19);
+  expect(styles(field).minHeight).toBeGreaterThanOrEqual(44);
+  expect(styles(action('Clear search')).borderRadius).toBe(9);
+  expect(styles(screen.getByRole('option', { name: 'Paris' })).minHeight).toBeGreaterThanOrEqual(
+    44,
+  );
+  expect(hosts('View').map(styles)).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ backgroundColor: '#123456' }),
+      expect.objectContaining({ backgroundColor: '#345678' }),
+    ]),
+  );
+  await fireEvent(field, 'focus');
+  expect(hosts('View').map(styles)).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ backgroundColor: '#234567', outlineWidth: expect.any(Number) }),
+    ]),
+  );
+  await view.rerender(
+    themed(
+      <KiSearch mode="fullscreen" open>
+        {suggestions}
+      </KiSearch>,
+      settings,
+    ),
+  );
+  expect(styles(action('Back')).minHeight).toBeGreaterThanOrEqual(44);
+});

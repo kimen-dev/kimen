@@ -1,0 +1,333 @@
+import '#kimen-glyph/search';
+import '#kimen-glyph/x';
+import { createSearchRequests, dismissSearch } from '#kimen-shared/ki-search-request';
+import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { ComponentRef, ReactElement, ReactNode } from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+
+import { useAnnouncement } from './activity.js';
+import { DecorativeGlyph } from './decorative-glyph.js';
+import { FieldAffix, FieldGroupLabel } from './field-ui.js';
+import { resolveKiSearchSuggestionProps } from './generated/ki-search-suggestion.js';
+import type { KiSearchSuggestionProps } from './generated/ki-search-suggestion.js';
+import { resolveKiSearchProps } from './generated/ki-search.js';
+import type { KiSearchProps } from './generated/ki-search.js';
+import { KiSearchSuggestion } from './ki-search-suggestion.js';
+import { focusOverlayTarget } from './overlay-focus.js';
+import { OverlayModal } from './overlay-modal.js';
+import { SearchSuggestionOwner } from './search-suggestion-context.js';
+import { useComponentTheme } from './theme-context.js';
+import { plainSlotText } from './overlay-text.js';
+
+export type { KiSearchProps, KiSearchValueDetail } from './generated/ki-search.js';
+
+export function KiSearch(props: KiSearchProps): ReactElement {
+  const options = resolveKiSearchProps(props);
+  const { tokens, typography, direction, boldText } = useComponentTheme('ki-search');
+  const { width } = useWindowDimensions();
+  const fullscreen =
+    options.mode === 'fullscreen' ||
+    (options.mode === 'auto' && width < tokens['ki-layout-grid-fixed-breakpoint']);
+  const [query, setQuery] = useState({
+    source: options.provided.value ? options.value : undefined,
+    value: options.value,
+  });
+  const [expanded, setExpanded] = useState({
+    source: options.provided.open ? options.open : undefined,
+    open: options.open,
+  });
+  const [focused, setFocused] = useState(false);
+  const opener = useRef<ComponentRef<typeof TextInput>>(null);
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const lastEdit = useRef(options.value);
+  const handler = useRef(options.onKiInput);
+  const didClose = useRef(false);
+  const [requests] = useState(() =>
+    createSearchRequests(
+      (callback, delay) => {
+        const timer = setTimeout(callback, delay);
+        return () => {
+          clearTimeout(timer);
+        };
+      },
+      () => handler.current?.({ value: lastEdit.current }),
+    ),
+  );
+  useEffect(() => requests.cancel, [requests]);
+  useLayoutEffect(() => {
+    handler.current = options.onKiInput;
+  }, [options.onKiInput]);
+  useLayoutEffect(() => {
+    if (options.provided.value) requests.cancel();
+  }, [options.provided.value, options.value, requests]);
+
+  const valueSource = options.provided.value ? options.value : undefined;
+  const openSource = options.provided.open ? options.open : undefined;
+  const open = expanded.source === openSource ? expanded.open : options.open;
+  const value = query.source === valueSource ? query.value : options.value;
+  const setValue = (value: string) => {
+    setQuery({ source: valueSource, value });
+  };
+  const setOpen = (open: boolean) => {
+    setExpanded({ source: openSource, open });
+  };
+  const suggestions: ReactNode[] = [];
+  const recent: ReactNode[] = [];
+  for (const child of Children.toArray(options.children)) {
+    if (!isValidElement<KiSearchSuggestionProps>(child) || child.type !== KiSearchSuggestion)
+      continue;
+    const item = resolveKiSearchSuggestionProps(child.props);
+    if (!plainSlotText(item.children).trim() && !item.value) continue;
+    (item.recent ? recent : suggestions).push(child);
+  }
+  const count =
+    suggestions.length === 1
+      ? options.suggestionCountSingular
+      : options.suggestionCountPlural.replaceAll('{count}', String(suggestions.length));
+  useAnnouncement(open ? (options.loading ? options.loadingLabel : count) : undefined);
+
+  function edit(next: string) {
+    lastEdit.current = next;
+    setValue(next);
+    setOpen(true);
+    requests.queue();
+  }
+
+  function run(next: string) {
+    requests.cancel();
+    setValue(next);
+    setOpen(true);
+    options.onKiSearch?.({ value: next });
+  }
+
+  function dismiss() {
+    didClose.current = true;
+    setOpen(false);
+  }
+
+  function clear() {
+    requests.cancel();
+    setValue('');
+    options.onKiClear?.();
+  }
+
+  function escape() {
+    if (dismissSearch(value) === 'clear') clear();
+    else dismiss();
+  }
+
+  function action(label: string, handler: () => void, glyph?: string) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        onPress={handler}
+        onAccessibilityTap={handler}
+        style={({ pressed }) => ({
+          minWidth: Math.max(tokens['ki-control-size-touch'], tokens['ki-search-control-size']),
+          minHeight: Math.max(tokens['ki-control-size-touch'], tokens['ki-search-control-size']),
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderRadius: tokens['ki-search-control-radius'] ?? tokens['ki-control-radius-item'],
+          backgroundColor: pressed ? tokens['ki-search-option-active-bg'] : undefined,
+        })}
+      >
+        {glyph ? (
+          <DecorativeGlyph
+            name={glyph}
+            size={tokens['ki-search-view-control-icon-size']}
+            ink={tokens['ki-search-bar-fg']}
+            strokeWidth={tokens['ki-control-border-width']}
+          />
+        ) : (
+          <Text style={{ ...typography['body-1'], color: tokens['ki-search-bar-fg'] }}>
+            {label}
+          </Text>
+        )}
+      </Pressable>
+    );
+  }
+
+  function bar(modal: boolean) {
+    return (
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          borderRadius: tokens['ki-search-bar-radius'],
+          borderWidth: tokens['ki-search-bar-border-width'],
+          borderColor: tokens['ki-search-bar-border'],
+          backgroundColor: focused
+            ? (tokens['ki-search-bar-focus-bg'] ?? tokens['ki-search-bar-bg'])
+            : tokens['ki-search-bar-bg'],
+          paddingStart: tokens['ki-search-bar-padding-inline-start'],
+          paddingEnd: tokens['ki-search-bar-padding-inline-end'],
+          outlineColor: focused ? tokens['ki-focus-ring-color'] : undefined,
+          outlineWidth: focused ? tokens['ki-focus-ring-width'] : undefined,
+          outlineOffset: focused ? tokens['ki-search-bar-focus-ring-offset'] : undefined,
+        }}
+      >
+        {modal ? (
+          action(options.backLabel, dismiss)
+        ) : options.leading != null ? (
+          <FieldAffix>{options.leading}</FieldAffix>
+        ) : (
+          <DecorativeGlyph
+            name="search"
+            size={tokens['ki-search-view-control-icon-size']}
+            ink={tokens['ki-search-bar-fg']}
+            strokeWidth={tokens['ki-control-border-width']}
+          />
+        )}
+        <TextInput
+          ref={modal ? inputRef : opener}
+          role="searchbox"
+          accessibilityLabel={options.label}
+          accessibilityState={{ expanded: open, busy: options.loading }}
+          accessibilityHint={open ? count : undefined}
+          autoFocus={modal}
+          onFocus={() => {
+            setFocused(true);
+            if (!didClose.current) setOpen(true);
+            didClose.current = false;
+          }}
+          onBlur={() => {
+            setFocused(false);
+          }}
+          onChangeText={edit}
+          onSubmitEditing={() => {
+            run(value);
+          }}
+          returnKeyType="search"
+          placeholder={options.placeholder}
+          placeholderTextColor={tokens['ki-search-bar-placeholder-fg']}
+          value={value}
+          style={{
+            ...typography['body-1'],
+            flexGrow: 1,
+            flexShrink: 1,
+            minHeight: Math.max(
+              tokens['ki-control-size-touch'],
+              tokens[modal ? 'ki-search-modal-bar-height' : 'ki-search-bar-height'],
+            ),
+            paddingStart: tokens['ki-search-input-padding-inline'],
+            paddingEnd: tokens['ki-search-input-padding-inline'],
+            fontSize: Math.max(
+              tokens['ki-search-input-size'],
+              tokens['ki-search-input-touch-size'],
+            ),
+            lineHeight: tokens['ki-search-input-line-height'] ?? typography['body-1'].lineHeight,
+            fontWeight: boldText
+              ? tokens['ki-typography-weight-body-bold']
+              : (tokens['ki-search-input-weight'] ?? typography['body-1'].fontWeight),
+            color: tokens['ki-search-bar-fg'],
+          }}
+        />
+        {value !== '' && action(options.clearLabel, clear, 'x')}
+        {!modal && <FieldAffix>{options.trailing}</FieldAffix>}
+      </View>
+    );
+  }
+
+  function content() {
+    return (
+      <SearchSuggestionOwner.Provider
+        value={{
+          query: value,
+          highlight: options.highlight,
+          removeLabel: options.removeRecentLabel,
+          run,
+          remove: (removed) => {
+            focusOverlayTarget(fullscreen ? inputRef.current : opener.current);
+            options.onKiRemoveRecent?.({ value: removed });
+          },
+        }}
+      >
+        {options.loading && (
+          <Text style={{ ...typography['body-1'], color: tokens['ki-search-view-fg'] }}>
+            {options.loadingLabel}
+          </Text>
+        )}
+        {suggestions.length > 0 && (
+          <View role="list" accessibilityLabel={options.suggestionsLabel}>
+            {suggestions}
+          </View>
+        )}
+        {recent.length > 0 && (
+          <View>
+            <FieldGroupLabel
+              role="group"
+              label={options.recentLabel}
+              hidden={false}
+              disabled={false}
+              style={{
+                ...typography['body-1'],
+                fontFamily: tokens['ki-search-group-heading-family'],
+                color: tokens['ki-search-view-fg'],
+              }}
+            />
+            {recent}
+          </View>
+        )}
+        <FieldAffix>{options.results}</FieldAffix>
+      </SearchSuggestionOwner.Provider>
+    );
+  }
+
+  return (
+    <View
+      role="region"
+      accessibilityLabel={options.label}
+      style={{ direction, gap: tokens['ki-search-view-gap'] }}
+    >
+      {bar(false)}
+      {!fullscreen && open && (
+        <View
+          style={{
+            paddingStart: tokens['ki-search-view-padding-inline'],
+            paddingEnd: tokens['ki-search-view-padding-inline'],
+            backgroundColor: tokens['ki-search-view-bg'],
+            borderRadius: tokens['ki-search-view-radius'],
+            borderColor: tokens['ki-search-view-border'],
+            borderWidth: tokens['ki-search-view-border-width'],
+          }}
+        >
+          {content()}
+          {action(options.backLabel, dismiss)}
+        </View>
+      )}
+      {fullscreen && (
+        <OverlayModal
+          present={open}
+          onEscape={escape}
+          openerRef={opener}
+          label={options.label}
+          initialFocus={() => {
+            focusOverlayTarget(inputRef.current);
+          }}
+        >
+          {(_entry, panel) => (
+            <KeyboardAvoidingView
+              style={{ flex: 1 }}
+              behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            >
+              <View ref={panel} style={{ flex: 1, backgroundColor: tokens['ki-search-modal-bg'] }}>
+                {bar(true)}
+                <ScrollView keyboardShouldPersistTaps="handled">{content()}</ScrollView>
+              </View>
+            </KeyboardAvoidingView>
+          )}
+        </OverlayModal>
+      )}
+    </View>
+  );
+}
