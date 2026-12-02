@@ -3,9 +3,11 @@ import type { ReactNode, Ref } from 'react';
 import { View } from 'react-native';
 import type { GestureResponderEvent, PressableProps, ViewProps } from 'react-native';
 
+import { isOverlayPressDisabled, overlayActivation } from './overlay-activation.js';
+import type { OverlayPressProps } from './overlay-activation.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 
-interface TriggerProps extends PressableProps {
+interface TriggerProps extends PressableProps, OverlayPressProps {
   ref?: Ref<OverlayFocusTarget>;
   onAccessibilityTap?: () => void;
 }
@@ -54,7 +56,7 @@ export function OverlayTrigger({
   );
   if (!element) return null;
   const original = element.props;
-  const disabled = original.disabled === true || original.accessibilityState?.disabled === true;
+  const disabled = isOverlayPressDisabled(original);
   const enhanced = cloneElement(element, {
     ...(triggerRef ? { ref: bindTrigger } : {}),
     ...(expanded === undefined
@@ -63,18 +65,7 @@ export function OverlayTrigger({
     ...(hint && !disabled
       ? { accessibilityHint: [original.accessibilityHint, hint].filter(Boolean).join(' ') }
       : {}),
-    ...(onActivate && !disabled
-      ? {
-          onPress: (event: GestureResponderEvent) => {
-            original.onPress?.(event);
-            if (event.defaultPrevented !== true) onActivate();
-          },
-          onAccessibilityTap: () => {
-            original.onAccessibilityTap?.();
-            onActivate();
-          },
-        }
-      : {}),
+    ...(onActivate ? overlayActivation(original, onActivate) : {}),
     ...(onHold && !disabled
       ? {
           delayLongPress: original.delayLongPress ?? delayLongPress,

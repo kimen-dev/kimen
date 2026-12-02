@@ -5,7 +5,6 @@ import { effectiveDuration, liveRoleForTone } from '#kimen-shared/ki-toast-timin
 import { cloneElement, isValidElement, use, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Animated, Text, View } from 'react-native';
-import type { PressableProps } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { feedbackText, useFeedbackAnnouncement } from './feedback-announcement.js';
@@ -14,6 +13,8 @@ import type { KiToastDismissDetail, KiToastProps } from './generated/ki-toast.js
 import { resolveKiToastProps } from './generated/ki-toast.js';
 import { KiButton } from './ki-button.js';
 import { KiIconButton } from './ki-icon-button.js';
+import { isOverlayPressDisabled, overlayActivation } from './overlay-activation.js';
+import type { OverlayPressProps } from './overlay-activation.js';
 import { OverlayContent } from './overlay-content.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { useComponentTheme } from './theme-context.js';
@@ -23,33 +24,17 @@ import { ToastStack } from './toast-stack.js';
 export type { KiToastDismissDetail, KiToastProps } from './generated/ki-toast.js';
 
 function ToastAction({ action, dismiss }: { action: ReactNode; dismiss: () => void }) {
-  if (
-    !isValidElement<
-      Pick<PressableProps, 'onPress'> & {
-        onClick?: () => void;
-        onAccessibilityTap?: () => void;
-      }
-    >(action)
-  )
-    return action;
+  if (!isValidElement<OverlayPressProps & { onClick?: () => void }>(action)) return action;
   if (action.type === KiButton || action.props.onClick) {
     return cloneElement(action, {
       onClick: () => {
+        if (isOverlayPressDisabled(action.props)) return;
         action.props.onClick?.();
         dismiss();
       },
     });
   }
-  return cloneElement(action, {
-    onPress: (event) => {
-      action.props.onPress?.(event);
-      dismiss();
-    },
-    onAccessibilityTap: () => {
-      action.props.onAccessibilityTap?.();
-      dismiss();
-    },
-  });
+  return cloneElement(action, overlayActivation(action.props, dismiss));
 }
 
 export function KiToast(props: KiToastProps) {
