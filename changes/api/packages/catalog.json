@@ -109,7 +109,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface CatalogPropGuidance {\n    readonly field: string;\n    readonly text: string;\n    readonly props: readonly string[];\n}"
+          "signature": "interface CatalogPropGuidance {\n    readonly field: string;\n    readonly text: string;\n    readonly props: readonly string[];\n    readonly closedSafe?: boolean | undefined;\n}"
         },
         "CatalogSceneConstraint": {
           "kinds": [

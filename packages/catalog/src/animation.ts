@@ -12,8 +12,7 @@ import {
   validateSceneData,
 } from './generated/scenes/scene-validation.js';
 import { catalogData } from './generated/catalog.js';
-import { deepFreeze } from './register.js';
-import type { Catalog, CatalogEntry } from './validate.js';
+import { type Catalog, type CatalogEntry, deepFreeze } from './validate.js';
 
 export type {
   ExplainerScene,

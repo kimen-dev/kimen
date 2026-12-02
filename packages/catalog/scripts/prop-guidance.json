@@ -1,4 +1,213 @@
 {
+  "$allow": {
+    "ki-accordion": {
+      "whenToUse": [
+        {
+          "text": "group related FAQ answers, settings or expandable sections.",
+          "binds": [],
+          "closedSafe": true
+        },
+        {
+          "text": "Enable exclusive when readers benefit from one open section at a time.",
+          "binds": ["exclusive"],
+          "closedSafe": true
+        }
+      ]
+    },
+    "ki-audio": {
+      "whenToUse": [
+        {
+          "text": "play a voice note, interview, or other prerecorded audio that a person deliberately starts.",
+          "binds": ["src"],
+          "closedSafe": true
+        },
+        {
+          "text": "Provide a title and the equivalent text transcript URL when available.",
+          "binds": ["title", "transcript-href"],
+          "closedSafe": true
+        }
+      ],
+      "slots.transcript": [
+        {
+          "text": "Use transcript-href in guarded specs.",
+          "binds": ["transcript-href"],
+          "closedSafe": true
+        }
+      ]
+    },
+    "ki-board-card": {
+      "whenToUse": [
+        {
+          "text": "Place a work item inside a ki-board-column.",
+          "binds": [],
+          "closedSafe": true
+        }
+      ]
+    },
+    "ki-board-column": {
+      "whenToUse": [
+        {
+          "text": "Group direct ki-board-card children under a workflow stage.",
+          "binds": [],
+          "closedSafe": true
+        }
+      ]
+    },
+    "ki-breadcrumb-item": {
+      "description": [
+        {
+          "text": "Place one native a[href] in the default slot to link before registration.",
+          "binds": ["href"]
+        }
+      ],
+      "whenToUse": [
+        {
+          "text": "declare a direct child of ki-breadcrumb in hierarchy order.",
+          "binds": [],
+          "closedSafe": true
+        }
+      ]
+    },
+    "ki-button-group": {
+      "props.attached": [
+        {
+          "text": "Buttons share the first\nbutton's variant and use its size when the group has no explicit size.",
+          "binds": ["attached", "size"],
+          "closedSafe": true
+        }
+      ]
+    },
+    "ki-card": {
+      "whenToUse": [
+        {
+          "text": "group related media, a title, supporting text and actions into\none scannable surface.",
+          "binds": []
+        },
+        {
+          "text": "Set `href` for navigation or `interactive` for a\ndeclared action.",
+          "binds": ["href", "interactive"],
+          "closedSafe": true
+        }
+      ],
+      "props.href": [
+        {
+          "text": "A nonblank href takes precedence over interactive.",
+          "binds": ["href", "interactive"],
+          "closedSafe": true
+        }
+      ]
+    },
+    "ki-checkpoint": {
+      "whenToUse": [
+        {
+          "text": "Offer a restore point between turns when an assistant changes files or application state.",
+          "binds": [],
+          "closedSafe": true
+        }
+      ]
+    },
+    "ki-icon": {
+      "description": [
+        {
+          "text": "A static Lucide glyph selected by name from the application's per-icon imports.",
+          "binds": ["name"],
+          "closedSafe": true
+        }
+      ]
+    },
+    "ki-mobile-nav-item": {
+      "whenToUse": [
+        {
+          "text": "Place directly in ki-mobile-nav.",
+          "binds": [],
+          "closedSafe": true
+        }
+      ]
+    },
+    "ki-note": {
+      "whenToUse": [
+        {
+          "text": "Add a short constraint, tip or consequence next to the content\nit explains.",
+          "binds": [],
+          "closedSafe": true
+        }
+      ]
+    },
+    "ki-source": {
+      "whenToUse": [
+        {
+          "text": "As a direct child of `ki-sources`.",
+          "binds": [],
+          "closedSafe": true
+        },
+        {
+          "text": "In guarded specs\nuse `source-id` as the identifier on both the source and its citations.",
+          "binds": ["source-id"],
+          "closedSafe": true
+        }
+      ],
+      "whenNotToUse": [
+        {
+          "text": "Its name and\ndestination take precedence over the title and href on ki-source.",
+          "binds": ["title", "href"]
+        }
+      ]
+    },
+    "ki-sources": {
+      "whenToUse": [
+        {
+          "text": "To show the evidence behind an answer.",
+          "binds": [],
+          "closedSafe": true
+        }
+      ]
+    },
+    "ki-stat": {
+      "whenToUse": [
+        {
+          "text": "Summarize one numeric metric in a dashboard or report.",
+          "binds": ["value"],
+          "closedSafe": true
+        }
+      ]
+    },
+    "ki-step": {
+      "whenToUse": [
+        {
+          "text": "Place directly inside ki-stepper in task order.",
+          "binds": [],
+          "closedSafe": true
+        }
+      ]
+    },
+    "ki-switch": {
+      "whenToUse": [
+        {
+          "text": "binary settings whose change takes effect immediately.",
+          "binds": ["checked"],
+          "closedSafe": true
+        }
+      ]
+    },
+    "ki-wizard-step": {
+      "whenToUse": [
+        {
+          "text": "Place directly inside ki-wizard.",
+          "binds": [],
+          "closedSafe": true
+        }
+      ]
+    },
+    "ki-workflow-node": {
+      "whenToUse": [
+        {
+          "text": "Declare a step directly inside ki-workflow.",
+          "binds": [],
+          "closedSafe": true
+        }
+      ]
+    }
+  },
   "$props": {
     "article": {
       "whenNotToUse": {

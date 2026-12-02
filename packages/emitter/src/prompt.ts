@@ -5,7 +5,13 @@
  * (research D3). Deterministic text (S11), version-stamped (S10).
  */
 import type { Catalog, CatalogEntry, CatalogPropConstraint, UiSpecNode } from '@kimen/catalog';
-import { COLLECT_MAX_ENTRIES, NATIVE_PRIMITIVE_TAGS, validateUiSpec } from '@kimen/catalog';
+import {
+  chartPlotContracts,
+  COLLECT_MAX_ENTRIES,
+  getCatalogEntry,
+  NATIVE_PRIMITIVE_TAGS,
+  validateUiSpec,
+} from '@kimen/catalog';
 import { emissionBlocks, promptBlockExample } from './blocks.js';
 import type { Derivation, ResolvedEntry } from './issues.js';
 import { invalidOption, resolveEntries, success, versionStamp } from './issues.js';
@@ -44,6 +50,7 @@ function propLine(
   compact: boolean,
   quoteValues: boolean,
   description: string,
+  restricted: boolean,
 ): string {
   const kind =
     constraint.structured ??
@@ -56,7 +63,9 @@ function propLine(
   const required = constraint.required === true ? `, required${emptiable}` : '';
   const prose = compact ? compactPropDescription(description) : description;
   const fallback =
-    constraint.default === undefined ? '' : ` (default: ${JSON.stringify(constraint.default)})`;
+    restricted || constraint.default === undefined
+      ? ''
+      : ` (default: ${JSON.stringify(constraint.default)})`;
   return `  - \`${name}\` (${kind}${url}${required})${prose === '' ? '' : ` — ${prose}`}${fallback}`;
 }
 
@@ -113,35 +122,37 @@ function exampleValue(constraint: CatalogPropConstraint): boolean | number | str
 }
 
 interface PropGuidance {
-  readonly narrowEntry?: (entry: CatalogEntry) => CatalogEntry;
-  readonly prose?: (
-    entry: CatalogEntry,
-    field: string,
-    text: string,
-    closedTree: boolean,
-  ) => string;
+  readonly prose?: (entry: CatalogEntry, closedTree: boolean) => CatalogEntry;
   readonly collectionFields?: (entries: readonly ResolvedEntry[]) => string;
   readonly boundActions?: (entries: readonly ResolvedEntry[]) => readonly string[];
 }
 
+// Where an action name alone fires (spec 154): three components pick the
+// event from their own state, others declare it or have just one.
+const modeEvents: Readonly<Record<string, string>> = {
+  'ki-chip':
+    'an action name fires on ki-change for filter, ki-remove for removable input, and ki-activate for assist, based on the chip or parent group type',
+  'ki-dialog':
+    'an action name fires on ki-confirm when "confirm-label" is set and on ki-close otherwise',
+  'ki-prompt-input':
+    'an action name fires on ki-submit while idle and on ki-stop while streaming, and its data includes status and draft value; local files stay on the DOM event',
+};
+
 function componentBlock(
-  tag: string,
-  entry: CatalogEntry,
+  [tag, entry]: ResolvedEntry,
   compact: boolean,
   quoteValues: boolean,
   filter: PropGuidance | undefined,
   closedTree: boolean,
+  filtered: boolean,
 ): readonly string[] {
-  const guidance = (field: string, text: string) =>
-    filter?.prose?.(entry, field, text, closedTree) ?? (closedTree ? '' : text);
-  const filtered = filter?.prose !== undefined || closedTree;
+  // The root has no approval data. Only the opt-in formatter can supply prose here.
+  const prose = filtered ? filter?.prose?.(entry, closedTree) : entry;
   const lines: string[] = [`### <${tag}>`];
-  const description = guidance('description', entry.description);
-  const whenToUse = guidance('whenToUse', entry.whenToUse);
-  const whenNotToUse = guidance('whenNotToUse', entry.whenNotToUse);
-  if (!filtered || description !== '') lines.push(description);
-  if (!filtered || whenToUse !== '') lines.push(`- Use when: ${whenToUse}`);
-  if (!filtered || whenNotToUse !== '') lines.push(`- Avoid when: ${whenNotToUse}`);
+  const { description = '', whenToUse = '', whenNotToUse = '' } = prose ?? {};
+  if (!filtered || description) lines.push(description);
+  if (!filtered || whenToUse) lines.push(`- Use when: ${whenToUse}`);
+  if (!filtered || whenNotToUse) lines.push(`- Avoid when: ${whenNotToUse}`);
   if (NATIVE_PRIMITIVE_TAGS.includes(tag)) {
     lines.push('- Native HTML element: it never binds an action.');
   }
@@ -153,9 +164,10 @@ function componentBlock(
         propLine(
           name,
           constraint,
-          compact && tag.startsWith('ki-'),
+          compact && !filtered && tag.startsWith('ki-'),
           quoteValues,
-          guidance(`props.${name}`, constraint.description),
+          prose?.props[name]?.description ?? '',
+          filtered,
         ),
       );
     }
@@ -164,37 +176,15 @@ function componentBlock(
   if (slotNames.length > 0) {
     lines.push('- Slots:');
     for (const name of slotNames) {
-      lines.push(
-        `  - \`${name === '' ? '"" (default)' : name}\` — ${guidance(`slots.${name}`, entry.slots[name] ?? '')}`,
-      );
+      lines.push(`  - \`${name === '' ? '"" (default)' : name}\` — ${prose?.slots[name] ?? ''}`);
     }
   }
   const eventNames = Object.keys(entry.events);
-  // Where an action name alone fires (spec 154): three components pick the
-  // event from their own state, others declare it or have just one.
-  const modeEvents: Readonly<Record<string, string>> = {
-    'ki-chip':
-      'an action name fires on ki-change for filter, ki-remove for removable input, and ki-activate for assist, based on the chip or parent group type',
-    'ki-dialog':
-      'an action name fires on ki-confirm when "confirm-label" is set and on ki-close otherwise',
-    'ki-prompt-input':
-      'an action name fires on ki-submit while idle and on ki-stop while streaming, and its data includes status and draft value; local files stay on the DOM event',
-  };
   if (eventNames.length > 0) {
     const activation =
       entry.activationEvent ?? (eventNames.length === 1 ? eventNames[0] : undefined);
-    const mode = modeEvents[tag];
-    const suggestedMode =
-      mode === undefined
-        ? undefined
-        : (filter?.prose?.(entry, 'action', mode, closedTree) ?? mode) ||
-          'map each event that should act';
     const named =
-      (filter?.collectionFields !== undefined &&
-      tag === 'ki-dialog' &&
-      !Object.hasOwn(entry.props, 'confirm-label')
-        ? 'an action name fires on ki-close'
-        : suggestedMode) ??
+      (filtered ? undefined : modeEvents[tag]) ??
       (activation === undefined
         ? 'an action name alone is rejected, so map each event that should act'
         : `an action name fires on \`${activation}\``);
@@ -202,7 +192,7 @@ function componentBlock(
       `- Events (${named}; {"<event>": "<action>"} fires each listed event's own action):`,
     );
     for (const name of eventNames) {
-      lines.push(`  - \`${name}\` — ${guidance(`events.${name}`, entry.events[name] ?? '')}`);
+      lines.push(`  - \`${name}\` — ${prose?.events[name] ?? ''}`);
     }
   }
   return lines;
@@ -282,8 +272,22 @@ export function formatCatalogPrompt(
   }
   const resolved = resolveEntries(catalog, options);
   if (!resolved.ok) return resolved;
+  const filtered = resolved.artifact.map(([tag, entry]) => {
+    if (closedTree) return true;
+    const original = getCatalogEntry(tag)?.props;
+    const names: readonly string[] = Array.isArray(entry.guidanceProps)
+      ? entry.guidanceProps
+      : Object.keys(original ?? {});
+    return (
+      names.some((name) => !Object.hasOwn(entry.props, name)) ||
+      (tag === 'ki-chart' &&
+        chartPlotContracts(entry.props).length !== original?.['type']?.values?.length)
+    );
+  });
+  const restricted = filtered.includes(true);
   const fields =
-    filter?.collectionFields?.(resolved.artifact) ?? '"checked", "selected" or "value"';
+    filter?.collectionFields?.(resolved.artifact) ??
+    (restricted ? '' : '"checked", "selected" or "value"');
   const lines: string[] = [
     '# Kimen UI-spec emission guide',
     `Catalog: ${versionStamp(catalog)}.`,
@@ -309,9 +313,12 @@ export function formatCatalogPrompt(
   if (compact) {
     // Dialog pairing is already in the retained command/commandfor guidance.
     lines.push(
-      ...(filter?.boundActions?.(resolved.artifact) ?? [
-        '- For bound actions, use type "button" on ki-button, omit "href-template" on ki-pagination, and set "removable" to true on input chips.',
-      ]),
+      ...(filter?.boundActions?.(resolved.artifact) ??
+        (restricted
+          ? []
+          : [
+              '- For bound actions, use type "button" on ki-button, omit "href-template" on ki-pagination, and set "removable" to true on input chips.',
+            ])),
     );
   }
   if (closedTree) {
@@ -336,15 +343,15 @@ export function formatCatalogPrompt(
     }
   }
   lines.push('', '## Components');
-  for (const [tag, entry] of resolved.artifact) {
+  for (const [index, entry] of resolved.artifact.entries()) {
     lines.push(
       ...componentBlock(
-        tag,
-        filter?.narrowEntry?.(entry) ?? entry,
+        entry,
         compact,
         options.icons !== undefined,
         filter,
         closedTree,
+        filtered[index] === true,
       ),
       '',
     );

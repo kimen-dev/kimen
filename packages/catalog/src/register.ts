@@ -22,7 +22,7 @@ import {
 } from './action-detail.js';
 import { chartPropKinds, chartProperty, type ChartPropKind } from './chart-props.js';
 import type { Catalog, CatalogEntry, CatalogPropConstraint, ValidationIssue } from './validate.js';
-import { toPlainData, VALIDATION_MAX_BYTES } from './validate.js';
+import { deepFreeze, toPlainData, VALIDATION_MAX_BYTES } from './validate.js';
 import { useClassicZodDefaults } from './zod-defaults.js';
 
 /** Machine-readable registration rejection classes (spec 032 FR-002/FR-004). */
@@ -116,7 +116,14 @@ const scalarDetailFieldSchema = z.strictObject({
 const entrySchema = z.strictObject({
   guidanceProps: z.optional(z.array(z.string())),
   propGuidance: z.optional(
-    z.array(z.strictObject({ field: z.string(), props: z.array(z.string()), text: z.string() })),
+    z.array(
+      z.strictObject({
+        closedSafe: z.optional(z.boolean()),
+        field: z.string(),
+        props: z.array(z.string()),
+        text: z.string(),
+      }),
+    ),
   ),
   actionDetails: z.optional(
     z.record(
@@ -557,17 +564,6 @@ function normalizeEntry(input: ParsedEntry): CatalogEntry {
     whenToUse: input.whenToUse,
     ...(input.propGuidance === undefined ? {} : { propGuidance: input.propGuidance }),
   };
-}
-
-/** Freezes a catalog entry or definition before exposing it to callers. */
-export function deepFreeze<T>(value: T): T {
-  if (value !== null && typeof value === 'object' && !Object.isFrozen(value)) {
-    for (const child of Object.values(value)) {
-      deepFreeze(child);
-    }
-    Object.freeze(value);
-  }
-  return value;
 }
 
 /**

@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import {
   catalogData,
+  createCatalog,
   getBlock,
   renderUiSpec,
   type UiSpecNode,
@@ -203,6 +204,53 @@ it('S9 closed guidance for each component omits native authoring directions and 
       expect(surface.querySelector(tag)?.localName, tag).toBe(tag);
     }
     expect(leaks).toEqual([]);
+
+    const tag = 'demo-composition';
+    const approved = 'Put plain text in the default slot.';
+    const registration = createCatalog(
+      {
+        components: {
+          [tag]: {
+            tag,
+            description:
+              'Use img-based logos when composing branding. Use strong-wrapped copy for emphasis. Put each item in a paragraph.',
+            whenToUse: approved,
+            whenNotToUse: 'Use a different component for long workflows.',
+            props: {},
+            slots: { '': 'Content.' },
+            events: {},
+            propGuidance: [{ field: 'whenToUse', text: approved, props: [], closedSafe: true }],
+          },
+        },
+      },
+      { extend: catalogData },
+    );
+    if (!registration.ok) throw new Error(JSON.stringify(registration.issues));
+    const { catalog } = registration;
+    const prompt = hostPrompt(catalog, { components: [tag], closedTree: true });
+    expect(prompt.ok && prompt.artifact).toContain(approved);
+    expect(prompt.ok && prompt.artifact).not.toMatch(/img-based|strong-wrapped|paragraph/u);
+    const compose = (child: string | UiSpecNode) => ({
+      version: 1,
+      root: { component: tag, slots: { '': [child] } },
+    });
+    const output = window.document.createElement('div');
+    expect(
+      renderUiSpec(compose('Plain text'), { catalog, surface: output, closedTree: true }).ok,
+    ).toBe(true);
+    for (const child of [
+      { component: 'img', props: { src: '/mark.webp', alt: 'Logo' } },
+      { component: 'strong', slots: { '': ['Emphasis'] } },
+      { component: 'p', slots: { '': ['Item'] } },
+    ]) {
+      expect(renderUiSpec(compose(child), { catalog, surface: output }).ok).toBe(true);
+      expect(
+        renderUiSpec(compose(child), { catalog, surface: output, closedTree: true }),
+      ).toMatchObject({
+        ok: false,
+        diagnostics: [{ rule: 'native-primitive-not-allowed' }],
+      });
+    }
 
     // Exercise the compositions mentioned in the open advice and the
     // literal alternatives advertised by the closed prompt.

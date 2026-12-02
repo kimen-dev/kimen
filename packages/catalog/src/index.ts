@@ -11,9 +11,8 @@
  * renders untrusted specs into the DOM through this same catalog.
  */
 import { catalogStructure } from './generated/catalog-structure.js';
-import { deepFreeze } from './register.js';
 import type { CatalogEntry, ValidationIssue } from './validate.js';
-import { toPlainData } from './validate.js';
+import { deepFreeze, toPlainData } from './validate.js';
 
 /** Looks up a built-in component's structural contract without loading authoring guidance. */
 export function getCatalogEntry(tag: string): CatalogEntry | undefined {

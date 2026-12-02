@@ -1,5 +1,5 @@
-import { type Catalog, type CatalogEntry, catalogData, chartPlotContracts } from '@kimen/catalog';
-import { guidanceSynonyms, nativeMarkup, propBindings } from './generated/prop-guidance.js';
+import type { Catalog, CatalogEntry } from '@kimen/catalog';
+import { propBindings } from './generated/prop-guidance.js';
 import { type Derivation, invalidOption, isRecord, type ResolvedEntry } from './issues.js';
 import { formatCatalogPrompt } from './prompt.js';
 import type { DerivationOptions } from './schema.js';
@@ -9,146 +9,69 @@ export interface PromptOptions extends DerivationOptions {
   readonly guidance?: 'available-props';
 }
 
-const builtIn: Catalog = catalogData;
-
-function builtInProse(entry: CatalogEntry, field: string): string | undefined {
-  const original = Object.hasOwn(builtIn.components, entry.tag)
-    ? builtIn.components[entry.tag]
-    : undefined;
-  if (original === undefined) return undefined;
-  if (field === 'description' || field === 'whenToUse' || field === 'whenNotToUse') {
-    return original[field];
-  }
-  const dot = field.indexOf('.');
-  const name = field.slice(dot + 1);
-  switch (field.slice(0, dot)) {
-    case 'props':
-      return original.props[name]?.description;
-    case 'slots':
-      return original.slots[name];
-    case 'events':
-      return original.events[name];
-  }
-  return undefined;
-}
-
 const SENTENCE = /\S[\s\S]*?(?:[.!?](?=\s|$)|$)/gu;
-function guidanceWords(text: string): string[] {
-  return (
-    text
-      .replaceAll(/([A-Z]+)([A-Z][a-z])/gu, '$1 $2')
-      .replaceAll(/([a-z0-9])([A-Z])/gu, '$1 $2')
-      .toLowerCase()
-      .match(/[a-z][a-z0-9]*|[0-9]+/gu) ?? []
-  ).map((word) =>
-    word === 'axes'
-      ? 'axis'
-      : word.length > 3 && word.endsWith('ies')
-        ? `${word.slice(0, -3)}y`
-        : word
-            .replace(/(?:sses|shes|ches|xes|uses)$/u, (ending) => ending.slice(0, -2))
-            .replace(/(?<![siu])s$/u, ''),
-  );
-}
 
-function removedTerms(entry: CatalogEntry): ReadonlySet<string> {
-  const original = Object.hasOwn(builtIn.components, entry.tag)
-    ? builtIn.components[entry.tag]
-    : undefined;
-  const vocabulary: readonly unknown[] = Array.isArray(entry.guidanceProps)
-    ? entry.guidanceProps
-    : Object.keys(original?.props ?? {});
-  return new Set(
-    vocabulary
-      .filter(
-        (name): name is string => typeof name === 'string' && !Object.hasOwn(entry.props, name),
-      )
-      .flatMap((name) => guidanceWords(name))
-      .flatMap((word) => [word, ...guidanceWords((guidanceSynonyms[word] ?? []).join(' '))]),
-  );
-}
-
-function quoteProps(sentence: string, names: readonly string[]): string {
-  return sentence.replaceAll(
-    /`[^`]*`|"[a-z][a-z0-9-]*"|'[a-z][a-z0-9-]*'|[a-z][a-z0-9-]*/gu,
-    (token) => {
-      const name = /^["']/u.test(token) ? token.slice(1, -1) : token;
-      return names.includes(name) ? `\`${name}\`` : token;
-    },
-  );
-}
-
-function boundSentences(entry: CatalogEntry, field: string): Map<string, readonly string[]> {
-  const builtInSentences = builtInProse(entry, field)?.match(SENTENCE) ?? [];
-  const bound = new Map<string, readonly string[]>();
-  for (const [source, index, ...names] of propBindings[entry.tag] ?? []) {
-    const sentence = builtInSentences[index];
-    if (source === field && sentence !== undefined) bound.set(sentence, names);
-  }
-  return bound;
-}
-
-function literalGuidance(entry: CatalogEntry, field: string, text: string): string {
-  const bound = boundSentences(entry, field);
-  return text
-    .replaceAll(SENTENCE, (sentence) =>
-      nativeMarkup.test(sentence) || bound.get(sentence)?.includes('$html') ? '' : sentence,
-    )
-    .trim();
-}
-
-function availableGuidance(
+function allowedProse(
   entry: CatalogEntry,
   field: string,
   text: string,
   closedTree: boolean,
 ): string {
-  const bound = boundSentences(entry, field);
-  const blocked = removedTerms(entry);
-  let prose = text.replaceAll(SENTENCE, (sentence) => {
-    const binding = bound.get(sentence);
-    if (closedTree && (nativeMarkup.test(sentence) || binding?.includes('$html'))) return '';
-    const names = binding?.filter((name) => name !== '$html') ?? [];
+  const stock =
+    entry.guidanceProps === undefined && Object.hasOwn(propBindings, entry.tag)
+      ? propBindings[entry.tag]
+      : undefined;
+  const reviewed = new Set<string>();
+  for (const [sourceField, sentence, closedSafe, ...props] of stock ?? []) {
     if (
-      names.some((name) => !Object.hasOwn(entry.props, name)) ||
-      (blocked.size > 0 && guidanceWords(sentence).some((word) => blocked.has(word)))
-    )
-      return '';
-    return quoteProps(sentence, names);
-  });
+      sourceField === field &&
+      (!closedTree || closedSafe) &&
+      props.every((name) => Object.hasOwn(entry.props, name))
+    ) {
+      reviewed.add(sentence);
+    }
+  }
   const authored: readonly unknown[] = Array.isArray(entry.propGuidance) ? entry.propGuidance : [];
   for (const binding of authored) {
     if (
       isRecord(binding) &&
       binding['field'] === field &&
       typeof binding['text'] === 'string' &&
-      binding['text'] !== '' &&
+      (!closedTree || binding['closedSafe'] === true) &&
       Array.isArray(binding['props']) &&
-      binding['props'].some(
-        (name: unknown) => typeof name === 'string' && !Object.hasOwn(entry.props, name),
+      binding['props'].every(
+        (name: unknown) => typeof name === 'string' && Object.hasOwn(entry.props, name),
       )
     ) {
-      prose = prose.replaceAll(binding['text'], '');
+      reviewed.add(binding['text']);
     }
   }
-  return prose === text ? text : prose.trim();
+  return (text.match(SENTENCE) ?? []).filter((sentence) => reviewed.has(sentence)).join(' ');
 }
 
-function narrowEntry(entry: CatalogEntry): CatalogEntry {
-  if (entry.tag !== 'ki-chart') return entry;
-  const type = entry.props['type'];
-  if (type?.values === undefined) return entry;
-  const values = chartPlotContracts(entry.props).map(([name]) => name);
-  if (values.length === type.values.length) return entry;
-  return { ...entry, props: { ...entry.props, type: { ...type, values } } };
+function filterProse(entry: CatalogEntry, closedTree: boolean): CatalogEntry {
+  const keep = (field: string, text: string) => allowedProse(entry, field, text, closedTree);
+  const fields = (group: string, sources: Readonly<Record<string, string>>) =>
+    Object.fromEntries(
+      Object.entries(sources).map(([name, text]) => [name, keep(`${group}.${name}`, text)]),
+    );
+  return {
+    ...entry,
+    description: keep('description', entry.description),
+    whenToUse: keep('whenToUse', entry.whenToUse),
+    whenNotToUse: keep('whenNotToUse', entry.whenNotToUse),
+    props: Object.fromEntries(
+      Object.entries(entry.props).map(([name, prop]) => [
+        name,
+        { ...prop, description: keep(`props.${name}`, prop.description) },
+      ]),
+    ),
+    events: fields('events', entry.events),
+    slots: fields('slots', entry.slots),
+  };
 }
-
-const CHART_GUIDANCE = { narrowEntry };
-const CLOSED_GUIDANCE = { narrowEntry, prose: literalGuidance };
 
 const PROP_GUIDANCE = {
-  prose: availableGuidance,
-  narrowEntry,
   collectionFields(entries: readonly ResolvedEntry[]): string {
     const candidates = ['checked', 'selected', 'value'];
     const names = entries.map(([, entry]) =>
@@ -179,14 +102,10 @@ const PROP_GUIDANCE = {
 export function catalogPrompt(catalog: Catalog, options: PromptOptions = {}): Derivation<string> {
   const mode: string | undefined = options.guidance;
   if (mode === undefined) {
-    return formatCatalogPrompt(
-      catalog,
-      options,
-      options.closedTree === true ? CLOSED_GUIDANCE : CHART_GUIDANCE,
-    );
+    return formatCatalogPrompt(catalog, options, { prose: filterProse });
   }
   if (mode !== 'available-props') {
     return invalidOption('options.guidance', 'guidance must be available-props when provided');
   }
-  return formatCatalogPrompt(catalog, options, PROP_GUIDANCE);
+  return formatCatalogPrompt(catalog, options, { ...PROP_GUIDANCE, prose: filterProse });
 }

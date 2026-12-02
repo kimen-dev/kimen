@@ -400,3 +400,25 @@ test('the elements version reaches catalog.ts alone, so a release regenerates on
     /elements version is required/u,
   );
 });
+
+// @spec:301-catalog-host-options
+test('S2 only explicit approvals enter the sentence allowlist', () => {
+  const manifest = manifestWith([{ name: 'href', type: { text: 'string' } }]);
+  const approved = 'Send visitors to that destination.';
+  manifest.modules[0].declarations[0].whenToUse = `${approved} Choose the dimensions that fit the page.`;
+  const bindings = new Map();
+  const options = {
+    ...catalogOptions,
+    bindings,
+    propGuidance: {
+      $allow: {
+        'ki-probe': { whenToUse: [{ text: approved, binds: ['href'], closedSafe: true }] },
+      },
+    },
+  };
+  deriveCatalog(manifest, options);
+  assert.deepEqual(bindings.get('ki-probe'), [['whenToUse', approved, true, 'href']]);
+  const review = options.propGuidance.$allow['ki-probe'].whenToUse[0];
+  review.binds = ['missing'];
+  assert.throws(() => deriveCatalog(manifest, options), /stale reviewed guidance/u);
+});

@@ -124,12 +124,15 @@ export interface CatalogPropConstraint {
   readonly description: string;
 }
 
-/** An exact span of authoring guidance that depends on catalog props. */
+/** An exact sentence reviewed for use in a restricted prompt. */
 export interface CatalogPropGuidance {
   /** A top-level guidance field, or `props.<name>`, `slots.<name>` or `events.<name>`. */
   readonly field: string;
   readonly text: string;
+  /** Every prop the sentence needs. An empty array affirms independence from props. */
   readonly props: readonly string[];
+  /** Affirms that the sentence works in a tree of literal components and slot text. */
+  readonly closedSafe?: boolean | undefined;
 }
 
 /** One published custom element's schema (tag, props, slots, guidance). */
@@ -139,7 +142,7 @@ export interface CatalogEntry {
   readonly whenToUse: string;
   readonly whenNotToUse: string;
   readonly propGuidance?: readonly CatalogPropGuidance[];
-  /** Original vocabulary for consumer guidance after the host narrows props. */
+  /** Original vocabulary for registered and Animation entries after the host narrows props. */
   readonly guidanceProps?: readonly string[];
   readonly props: Readonly<Record<string, CatalogPropConstraint>>;
   readonly slots: Readonly<Record<string, string>>;
@@ -1540,6 +1543,17 @@ function checkNode(node: UiSpecNode, path: string, context: CheckContext): void 
       checkNode(child, childPath, childContext);
     });
   }
+}
+
+/** Freezes a catalog entry or definition before exposing it to callers. */
+export function deepFreeze<T>(value: T): T {
+  if (value !== null && typeof value === 'object' && !Object.isFrozen(value)) {
+    for (const child of Object.values(value)) {
+      deepFreeze(child);
+    }
+    Object.freeze(value);
+  }
+  return value;
 }
 
 /**

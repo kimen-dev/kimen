@@ -23,7 +23,6 @@ export const nativeMarkupSource = [
   String.raw`\b(?:a|i)(?=\s+(?:element|tag)\b|\[)`,
 ].join('|');
 export const nativeMarkup = new RegExp(nativeMarkupSource, 'iu');
-const NATIVE_MARK = '$html';
 
 // Terms used in catalog prose to describe an attribute without naming it.
 export const guidanceSynonyms = {
@@ -124,10 +123,22 @@ export function guidanceSources(entry) {
  * annotations also cover plain-English references, where a word such as
  * "label" could name a prop, a slot, or simply the visible copy.
  */
-export function bindPropGuidance(entry, annotations, markup, propReferences, violations) {
+export function bindPropGuidance(
+  entry,
+  annotations,
+  markup,
+  propReferences,
+  violations,
+  approved = {},
+) {
   const sources = guidanceSources(entry);
   const names = new Set(Object.keys(entry.props));
   const bindings = [];
+  for (const field of Object.keys(approved)) {
+    if (!Object.hasOwn(sources, field)) {
+      violations.push(`${entry.tag}.${field}: unknown reviewed guidance field`);
+    }
+  }
   for (const [field, text] of Object.entries(sources)) {
     if (typeof text !== 'string') continue;
     const authored = annotations[field] ?? [];
@@ -158,32 +169,52 @@ export function bindPropGuidance(entry, annotations, markup, propReferences, vio
         );
       }
     }
+    const reviews = approved[field] ?? [];
+    const seen = new Set();
+    for (const { text: sentence, binds, closedSafe } of reviews) {
+      const index = phrases.indexOf(sentence);
+      if (
+        index < 0 ||
+        seen.has(sentence) ||
+        !Array.isArray(binds) ||
+        binds.some((name) => !names.has(name))
+      ) {
+        violations.push(
+          `${entry.tag}.${field}: stale reviewed guidance at ${JSON.stringify(sentence)}`,
+        );
+      } else {
+        seen.add(sentence);
+        bindings.push([field, sentence, closedSafe === true, ...binds]);
+      }
+    }
     for (const [index, sentence] of phrases.entries()) {
       const legacy = authored.find(([phrase]) => phrase === sentence)?.[1] ?? [];
       const indexed = indexedProps[index] ?? [];
-      const bound = new Set([...legacy, ...indexed]);
+      const approval = reviews.find(({ text }) => text === sentence);
+      const bound = new Set([...legacy, ...indexed, ...(approval?.binds ?? [])]);
       const usesMarkup = nativeMarkup.test(sentence);
       if (entry.tag.includes('-') && usesMarkup && !marked.has(index)) {
         violations.push(`${entry.tag}.${field}: mark native markup in ${JSON.stringify(sentence)}`);
       }
-      for (const name of mentionedProps(sentence, names)) {
+      const words = new Set(guidanceWords(sentence));
+      const detected = new Set(mentionedProps(sentence, names));
+      const hints = [];
+      for (const name of approval?.binds === undefined ? [] : names) {
+        if (!bound.has(name) && guidanceTerms(name).some((term) => words.has(term)))
+          hints.push(name);
+      }
+      if (hints.length > 0) {
+        console.warn(
+          `${entry.tag}.${field}: review possible prop references (${hints.join(', ')}) in ${JSON.stringify(sentence)}`,
+        );
+      }
+      for (const name of detected) {
         if (!bound.has(name)) {
           violations.push(
             `${entry.tag}.${field}: bind "${name}" and write the identifier in backticks in ${JSON.stringify(sentence)}`,
           );
         }
       }
-      // The prompt already checks these words and markup. Ship explicit
-      // dependencies that those checks cannot recover from the sentence.
-      const words = new Set(guidanceWords(sentence));
-      const props = [
-        ...new Set([
-          ...legacy,
-          ...indexed.filter((name) => !guidanceTerms(name).some((term) => words.has(term))),
-        ]),
-      ];
-      if (marked.has(index) && !usesMarkup) props.push(NATIVE_MARK);
-      if (props.length > 0) bindings.push([field, index, ...props]);
     }
   }
   return bindings;
