@@ -107,9 +107,22 @@ test('S2 every registered tag has its own token sheet, and the core exists', () 
   assert.ok(existsSync(new URL('packages/tokens/dist/css/core.css', root)));
 });
 
+const hasSheetContent = (css) =>
+  declaresFamily(customProperties(css), '--ki-') ||
+  [...css.matchAll(/\/\*([\s\S]*?)\*\//gu)].some(([, comment]) =>
+    /\b(?:tokens?|core)\b/iu.test(comment),
+  );
+
 test('S12 every tag stylesheet has token declarations or a comment', () => {
-  const empty = ['ki-scene', ...tags].filter((tag) => sheet(`${tag}.css`).trim() === '');
-  assert.deepEqual(empty, []);
+  const missingContent = ['ki-scene', ...tags].filter(
+    (tag) => !hasSheetContent(sheet(`${tag}.css`)),
+  );
+  assert.deepEqual(missingContent, []);
+});
+
+test('S12 an empty CSS rule or a blank comment cannot satisfy the tag sheet guard', () => {
+  assert.equal(hasSheetContent(':where(:root), :where([data-ki-theme]) {}'), false);
+  assert.equal(hasSheetContent('/* */'), false);
 });
 
 test('S1 the ki-button sheet declares the button tokens and no other component token', () => {
