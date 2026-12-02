@@ -37,7 +37,7 @@ it('S1 S6 S7 S9 S10 presents an isolated named modal and uses native focus entry
     accessibilityViewIsModal: true,
     importantForAccessibility: 'yes',
   });
-  expect(screen.getByRole('header', { name: heading }).props.focusable).toBe(true);
+  expect(screen.getByRole('header', { name: heading }).props.focusable).toBe(false);
   expect(action('Close')).toBeEnabled();
   await fireEvent(modal(), 'show');
   expect(initialFocus).toHaveBeenCalledTimes(1);

@@ -1,6 +1,6 @@
 import { COMPACT_VIEWPORT, usesFullscreen } from '#kimen-shared/ki-dialog-fullscreen';
 import { useState } from 'react';
-import { Animated, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 
 import type { KiDialogCloseReason, KiDialogProps } from './generated/ki-dialog.js';
 import { resolveKiDialogProps } from './generated/ki-dialog.js';
@@ -124,8 +124,9 @@ export function KiDialog(props: KiDialogProps) {
             >
               <View
                 ref={entry}
-                accessible
-                focusable
+                accessible={Platform.OS !== 'android'}
+                focusable={false}
+                importantForAccessibility="yes"
                 accessibilityRole="header"
                 accessibilityLabel={heading}
                 style={{ flex: 1 }}
