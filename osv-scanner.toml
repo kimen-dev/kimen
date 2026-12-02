@@ -17,9 +17,9 @@ effectiveUntil = 2027-01-05T00:00:00Z
 reason = "minimatch 10.2.x (DoS via globparts amplification, dev/build tooling only). Fixed only in 11.0.1, a major that eslint, typescript-eslint, @nx/devkit, Stryker and glob do not accept yet."
 
 [[IgnoredVulns]]
-id = "GHSA-3g3m-2fjr-6pw4"
+id = "GHSA-c859-jr93-m5j4"
 effectiveUntil = 2027-01-05T00:00:00Z
-reason = "glob 13.0.6 (AbortSignal cancellation bypass), bundled by @bundled-es-modules/glob inside style-dictionary (token build only). Fixed in 14.0.2; style-dictionary 5.8.0, the latest, still bundles 13.x."
+reason = "minimatch advisory, fixed in 11.0.8. The affected 10.2.5 and 10.2.6 copies are used only by Nx workspace tooling, Stryker mutation tests and Style Dictionary token builds. Published @kimen/* runtime dependency trees and tarballs contain no minimatch. Nx and @nx/devkit pin 10.2.5, @stryker-mutator/core requires ~10.2.4, and glob requires ^10.2.2."
 
 [[IgnoredVulns]]
 id = "GHSA-qxr8-q827-836c"
