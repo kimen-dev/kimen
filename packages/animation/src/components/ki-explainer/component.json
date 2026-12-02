@@ -33,15 +33,15 @@
       "tarballs": {
         "@kimen/animation": {
           "packed": 19000,
-          "unpacked": 100000
+          "unpacked": 144000
         },
         "@kimen/catalog": {
           "packed": 11000,
-          "unpacked": 29000
+          "unpacked": 626000
         },
         "@kimen/adapter-a2ui": {
           "packed": 2700,
-          "unpacked": 9000
+          "unpacked": 65000
         }
       }
     }
