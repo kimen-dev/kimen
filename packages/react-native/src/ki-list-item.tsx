@@ -277,17 +277,46 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   );
 
   const zero = tokens['ki-layout-spacing-zero'];
-  const surface = target ? (
+  const role = option ? (mode === 'single' ? 'radio' : 'checkbox') : 'link';
+  const semantics = {
+    accessibilityLabel: label ? label : undefined,
+    accessibilityState: { disabled, checked: option ? checked : undefined },
+    accessibilityHint: primary && detail ? detail : undefined,
+    importantForAccessibility: 'yes' as const,
+  };
+  const targetStyle: ViewStyle = independent
+    ? {
+        position: 'absolute',
+        top: zero,
+        bottom: zero,
+        start: zero,
+        end: zero,
+        minWidth: touch,
+        minHeight: touch,
+      }
+    : rowStyle;
+  const surface = !target ? (
+    <View accessible={false} focusable={false} role="listitem" style={rowStyle}>
+      {content}
+    </View>
+  ) : disabled ? (
+    <View
+      {...semantics}
+      accessible={!android}
+      screenReaderFocusable={android}
+      focusable={false}
+      role={android ? role : undefined}
+      pointerEvents="none"
+      style={targetStyle}
+    >
+      {independent ? undefined : content}
+    </View>
+  ) : (
     <Pressable
-      accessible={!disabled || !android}
-      screenReaderFocusable={disabled && android}
-      focusable={!disabled}
-      importantForAccessibility="yes"
-      disabled={disabled}
-      role={option ? 'option' : 'link'}
-      accessibilityLabel={label ? label : undefined}
-      accessibilityState={{ disabled, selected: option ? checked : undefined }}
-      accessibilityHint={primary && detail ? detail : undefined}
+      {...semantics}
+      accessible
+      focusable
+      role={role}
       onFocus={() => {
         setFocused(true);
       }}
@@ -295,33 +324,17 @@ export function KiListItem(props: KiListItemProps): ReactElement {
         setFocused(false);
       }}
       onPressIn={() => {
-        setPressed(!disabled);
+        setPressed(true);
       }}
       onPressOut={() => {
         setPressed(false);
       }}
       onPress={activate}
       onAccessibilityTap={activate}
-      style={
-        independent
-          ? {
-              position: 'absolute',
-              top: zero,
-              bottom: zero,
-              start: zero,
-              end: zero,
-              minWidth: touch,
-              minHeight: touch,
-            }
-          : rowStyle
-      }
+      style={targetStyle}
     >
       {independent ? undefined : content}
     </Pressable>
-  ) : (
-    <View accessible={false} focusable={false} role="listitem" style={rowStyle}>
-      {content}
-    </View>
   );
   return independent ? (
     <View style={rowStyle}>

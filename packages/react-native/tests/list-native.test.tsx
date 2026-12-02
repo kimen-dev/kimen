@@ -10,7 +10,7 @@ import { tokens as item } from '@kimen/react-native/theme/onmars/ki-list-item';
 import { renderThemed, state, themed } from './support.js';
 
 const theme = { groups: [tokens, item] };
-const option = (name: string) => screen.getByRole('option', { name });
+const option = (name: string) => screen.getByLabelText(name);
 
 it('S5 S6 projects host changes silently on the mounted list and never selects on focus', async () => {
   const onKiChange = jest.fn();
@@ -43,13 +43,19 @@ it('S5 S6 projects host changes silently on the mounted list and never selects o
     </KiList>,
     theme,
   );
-  expect(state(option('North')).selected).toBe(true);
+  expect(
+    screen
+      .getAllByRole('radio')
+      .filter((row) => row.props.focusable)
+      .map((row) => row.props.accessibilityLabel),
+  ).toEqual(['North', 'South']);
+  expect(state(option('North')).checked).toBe(true);
   await fireEvent(option('South'), 'focus');
-  expect(state(option('North')).selected).toBe(true);
+  expect(state(option('North')).checked).toBe(true);
   await view.rerender(render(null));
-  expect(state(option('North')).selected).toBe(false);
+  expect(state(option('North')).checked).toBe(false);
   await view.rerender(render('south'));
-  expect(state(option('South')).selected).toBe(true);
+  expect(state(option('South')).checked).toBe(true);
   expect(onKiChange).not.toHaveBeenCalled();
 });
 
@@ -77,12 +83,12 @@ it('keeps duplicate values distinct through reordering and announces newly mount
   const view = await renderThemed(render([alpha, beta]), theme);
   expect(speak).not.toHaveBeenCalled();
   await userEvent.setup().press(option('Beta'));
-  expect(state(option('Alpha')).selected).toBe(false);
+  expect(state(option('Alpha')).checked).toBe(false);
   await view.rerender(
     themed(render([beta, alpha, <KiListItem key="gamma">Gamma</KiListItem>]), theme),
   );
-  expect(state(option('Beta')).selected).toBe(true);
-  expect(state(option('Alpha')).selected).toBe(false);
+  expect(state(option('Beta')).checked).toBe(true);
+  expect(state(option('Alpha')).checked).toBe(false);
   expect(speak.mock.calls).toEqual([['Gamma', { queue: true }]]);
   expect(onKiChange.mock.calls).toEqual([[{ value: 'duplicate' }]]);
 });
@@ -96,7 +102,7 @@ it('S5 clears authored multiple choices with an explicit empty array on the same
     </KiList>,
     theme,
   );
-  expect(state(option('North')).selected).toBe(true);
+  expect(state(option('North')).checked).toBe(true);
   await view.rerender(
     themed(
       <KiList selection="multiple" label="Regions" value={[]} onKiChange={change}>
@@ -105,6 +111,6 @@ it('S5 clears authored multiple choices with an explicit empty array on the same
       theme,
     ),
   );
-  expect(state(option('North')).selected).toBe(false);
+  expect(state(option('North')).checked).toBe(false);
   expect(change).not.toHaveBeenCalled();
 });

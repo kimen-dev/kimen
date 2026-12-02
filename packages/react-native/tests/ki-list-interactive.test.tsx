@@ -17,12 +17,12 @@ import { tokens as materialItem } from '@kimen/react-native/theme/material3/ki-l
 import { renderThemed, state, styles, themed } from './support.js';
 
 const theme = { groups: [tokens, itemTokens, link] };
-const option = (name: string) => screen.getByRole('option', { name });
+const option = (name: string) => screen.getByLabelText(name);
 
 it('S2 S4 S5 S8 changes selection after activation and keeps disabled rows out of hardware focus', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   const change = jest.fn(() => {
-    expect(state(option('South')).selected).toBe(true);
+    expect(state(option('South')).checked).toBe(true);
   });
   await renderThemed(
     <KiList selection="single" label="Regions" onKiChange={change}>
@@ -33,7 +33,7 @@ it('S2 S4 S5 S8 changes selection after activation and keeps disabled rows out o
     theme,
   );
   expect(screen.getByLabelText('Regions').props.focusable).toBe(false);
-  expect(screen.getAllByRole('option').map(({ props }) => props.accessibilityLabel)).toEqual([
+  expect(screen.getAllByRole('radio').map(({ props }) => props.accessibilityLabel)).toEqual([
     'North',
     'South',
   ]);
@@ -42,14 +42,14 @@ it('S2 S4 S5 S8 changes selection after activation and keeps disabled rows out o
     accessible: false,
     focusable: false,
     screenReaderFocusable: true,
-    role: 'option',
+    role: 'radio',
   });
   await fireEvent(disabled, 'accessibilityTap');
   await fireEvent(option('South'), 'focus');
-  expect(state(option('North')).selected).toBe(true);
+  expect(state(option('North')).checked).toBe(true);
   expect(change).not.toHaveBeenCalled();
   await fireEvent(option('South'), 'accessibilityTap');
-  expect(state(option('North')).selected).toBe(false);
+  expect(state(option('North')).checked).toBe(false);
   expect(change.mock.calls).toEqual([[{ value: 'south' }]]);
 });
 
@@ -127,5 +127,5 @@ it('S13 S14 S16 S17 S18 paints selected and focused rows and provides spacing an
   expect(styles(screen.getByLabelText('Regions')).paddingInline).toBeGreaterThan(0);
   expect(styles(screen.getByLabelText('Regions')).gap).toBeGreaterThan(0);
   await fireEvent(option('North'), 'focus');
-  expect(state(option('North')).selected).toBe(true);
+  expect(state(option('North')).checked).toBe(true);
 });
