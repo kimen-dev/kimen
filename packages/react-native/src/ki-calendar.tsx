@@ -15,6 +15,7 @@ import {
   calendarLocale,
   firstWeekday,
   fromIso,
+  supportedCalendarLocale,
   todayDate,
   weekdayDates,
 } from '#kimen-shared/ki-date-picker-dates';
@@ -288,9 +289,11 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
   const anchor = calendarAnchor(shownDate);
   const today = todayDate();
   const mode = calendarView(shownView);
-  const language = calendarLocale(locale);
+  const supported = supportedCalendarLocale(locale);
+  const language = supported ?? calendarLocale();
+  // Canonicalization can erase M49 or Unicode keywords from a supported input.
   const first = firstWeekday(language, firstDayOfWeek, () =>
-    nativeFirstWeekday(locale ?? language),
+    nativeFirstWeekday(supported ? (locale ?? supported) : language),
   );
   const formats = calendarFormats(language);
   const time = new Intl.DateTimeFormat(language, { timeStyle: 'short' });

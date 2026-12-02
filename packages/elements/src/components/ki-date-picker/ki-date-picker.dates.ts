@@ -51,17 +51,21 @@ export function normalizeValue(
   return mode === 'range' ? rangeValue(start, end) : start;
 }
 
-export function calendarLocale(locale?: string, pageLanguage?: string): string {
-  for (const candidate of [locale, pageLanguage]) {
-    if (!candidate) continue;
-    try {
-      const [supported] = Intl.DateTimeFormat.supportedLocalesOf(candidate);
-      if (supported) return supported;
-    } catch {
-      // An invalid language tag falls back to the page or runtime language.
-    }
+export function supportedCalendarLocale(locale?: string): string | undefined {
+  if (!locale) return undefined;
+  try {
+    return Intl.DateTimeFormat.supportedLocalesOf(locale)[0];
+  } catch {
+    return undefined;
   }
-  return new Intl.DateTimeFormat().resolvedOptions().locale;
+}
+
+export function calendarLocale(locale?: string, pageLanguage?: string): string {
+  return (
+    supportedCalendarLocale(locale) ??
+    supportedCalendarLocale(pageLanguage) ??
+    new Intl.DateTimeFormat().resolvedOptions().locale
+  );
 }
 
 const dateOptions = { calendar: 'gregory', timeZone: 'UTC' } as const;

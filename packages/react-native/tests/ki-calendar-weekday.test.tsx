@@ -70,3 +70,29 @@ it.each([
     if (descriptor) Object.defineProperty(Intl, 'Locale', descriptor);
   }
 });
+
+it.each(['en_US', 'zz-AF-u-fw-sat'])(
+  'S2 uses the device locale throughout when %s is rejected',
+  async (locale) => {
+    const descriptor = Object.getOwnPropertyDescriptor(Intl, 'Locale');
+    const device = new Intl.DateTimeFormat('en-US').resolvedOptions();
+    jest.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue(device);
+    Reflect.deleteProperty(Intl, 'Locale');
+    try {
+      const date = '2026-11-18';
+      const view = await renderData(<KiCalendar date={date} view="week" />, [calendar]);
+      const headings = () =>
+        hosts('Text')
+          .filter(({ props }) => props.role === 'columnheader')
+          .map(({ props }) => props.accessibilityLabel);
+      expect(first(headings())).toBe('Sunday');
+      const deviceHeadings = headings();
+      await view.rerender(
+        dataView(<KiCalendar date={date} view="week" locale={locale} />, [calendar]),
+      );
+      expect(headings()).toEqual(deviceHeadings);
+    } finally {
+      if (descriptor) Object.defineProperty(Intl, 'Locale', descriptor);
+    }
+  },
+);
