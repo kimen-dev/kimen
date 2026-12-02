@@ -11,9 +11,7 @@ export default {
     </div>`,
   width: 864,
   async prepare(wrapper: HTMLElement): Promise<void> {
-    const closing = wrapper.querySelector<HTMLElement & { goToStep(index: number): Promise<void> }>(
-      '[data-state="closing"]',
-    );
-    await closing?.goToStep(example.say.length - 1);
+    const closing = wrapper.querySelectorAll('ki-scene-tree')[1];
+    await closing?.seek(Number.MAX_SAFE_INTEGER);
   },
 };

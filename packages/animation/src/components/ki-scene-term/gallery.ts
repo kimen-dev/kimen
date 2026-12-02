@@ -7,6 +7,6 @@ export default {
   width: 900,
   async prepare(wrapper: HTMLElement): Promise<void> {
     const scene = wrapper.querySelectorAll('ki-scene-term')[1];
-    await scene?.goToStep(spec.say.length - 1);
+    await scene?.seek(Number.MAX_SAFE_INTEGER);
   },
 };

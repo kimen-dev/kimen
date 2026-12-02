@@ -8,6 +8,7 @@ import { explainerTimeline } from './explainer-timeline.js';
 import { PlayerClock, playbackTiming, stepEnd } from './player-clock.js';
 import { sceneContrastLimit } from './scene-contrast.js';
 import { sceneLoop } from './scene-loop.js';
+import { type ScenePaintHost, scenePaintSettled, waitForScenePaint } from './scene-settled.js';
 import {
   sceneEase,
   sceneLocale,
@@ -142,6 +143,7 @@ export class ScenePlayer<Data> {
   #storyDirty = true;
   #lastScene = -1;
   #revision = 0;
+  #paintGeneration = 0;
   #requestedLocale = '';
   #localeInput: string | undefined;
   #pending: { ready?: Promise<void> } | undefined;
@@ -182,6 +184,25 @@ export class ScenePlayer<Data> {
     if (this.#connected) return;
     this.#connected = true;
     const doc = this.host.ownerDocument;
+    const view = doc.defaultView;
+    const host = this.host as ScenePaintHost;
+    const settle: () => Promise<void> = () =>
+      waitForScenePaint(
+        () =>
+          host[scenePaintSettled] === settle
+            ? {
+                generation: this.#paintGeneration + this.#revision,
+                ready:
+                  !this.#pending &&
+                  !this.#specDirty &&
+                  (!this.#piece || (!this.#fontDirty && !this.#themeDirty && !this.#controlsDirty)),
+                playing: this.#clock?.frame().playing ?? false,
+              }
+            : undefined,
+        doc.fonts,
+        () => new Promise<number>((resolve) => view?.requestAnimationFrame(resolve)),
+      );
+    host[scenePaintSettled] = settle;
     const markFonts = () => {
       this.#fontDirty = true;
       this.#request();
@@ -202,6 +223,7 @@ export class ScenePlayer<Data> {
     this.#fontListener = () => {
       doc.fonts.removeEventListener('loadingdone', markFonts);
       doc.fonts.removeEventListener('loadingerror', markFonts);
+      if (host[scenePaintSettled] === settle) Reflect.deleteProperty(host, scenePaintSettled);
     };
     void doc.fonts.ready.then(() => {
       if (this.#connected && this.host.ownerDocument === doc) markFonts();
@@ -311,6 +333,7 @@ export class ScenePlayer<Data> {
   }
 
   #request(): void {
+    this.#paintGeneration += 1;
     this.#loop?.request();
   }
 

@@ -38,6 +38,6 @@ export default {
     const scene = wrapper.querySelector('ki-scene-custom');
     if (!scene) throw new Error('Missing custom scene gallery');
     scene.setAttribute('type', checkout.id);
-    await scene.goToStep(0);
+    await scene.seek(0);
   },
 };

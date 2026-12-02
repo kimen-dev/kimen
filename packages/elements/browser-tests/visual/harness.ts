@@ -23,6 +23,11 @@ import onmarsFontsCss from '@kimen/tokens/css/onmars-fonts.css?inline';
 import onmarsCss from '@kimen/tokens/css?raw';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { commands, page } from 'vitest/browser';
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only handshake with Animation's built player.
+import {
+  type ScenePaintHost,
+  scenePaintSettled,
+} from '../../../animation/src/player/scene-settled';
 import { defineAllComponents } from '../all-components';
 import { isShadowRenderPending } from '../rendered';
 import robotoWoff2Url from './fonts/RobotoVariable.woff2?url';
@@ -145,6 +150,14 @@ async function waitForShadowRender(wrapper: HTMLElement): Promise<void> {
   await nextFrame();
 }
 
+function animationScenes(
+  wrapper: HTMLElement,
+): (ScenePaintHost & { seek(time: number): Promise<void> })[] {
+  return [
+    ...wrapper.querySelectorAll<ScenePaintHost & { seek(time: number): Promise<void> }>('*'),
+  ].filter(({ localName }) => localName === 'ki-explainer' || localName.startsWith('ki-scene-'));
+}
+
 export async function mountGallery(gallery: Gallery, theme: Theme): Promise<HTMLElement> {
   await ensureFixtureFonts();
   document.body.replaceChildren();
@@ -181,9 +194,35 @@ export async function mountGallery(gallery: Gallery, theme: Theme): Promise<HTML
     'caret-color:transparent',
   ].join(';');
   wrapper.innerHTML = gallery.html;
+  const scenes = animationScenes(wrapper);
+  for (const scene of scenes) {
+    scene.setAttribute('autoplay', 'false');
+    if (scene.getAttribute('motion') !== 'storyboard') scene.setAttribute('motion', 'reduced');
+  }
   document.body.append(wrapper);
   await waitForShadowRender(wrapper);
+  await Promise.all(scenes.map((scene) => scene.seek(0)));
   await gallery.prepare?.(wrapper);
+  if (gallery.focusFirst === true) {
+    // Explicit focus avoids the tester iframe's previous keyboard position or focus heuristics.
+    const first = [...wrapper.querySelectorAll<HTMLElement>('*')].find((el) =>
+      el.tagName.startsWith('KI-'),
+    );
+    first?.focus({ focusVisible: true });
+    await nextFrame();
+    await nextFrame();
+  }
+  if (theme === 'onmars') await gallery.hoverOnmars?.();
+
+  await Promise.all(
+    animationScenes(wrapper).map((scene) => {
+      if (scene.getAttribute('autoplay') !== 'false')
+        throw new Error(`Autoplay must be off during gallery capture for ${scene.localName}`);
+      const settle = scene[scenePaintSettled];
+      if (!settle) throw new Error(`Missing paint settlement signal on ${scene.localName}`);
+      return settle();
+    }),
+  );
   return wrapper;
 }
 
@@ -239,22 +278,6 @@ export function runVisualSuite(options: VisualSuiteOptions): void {
         }
         await browserCommands.resetPointer();
         const wrapper = await mountGallery(gallery, theme);
-        if (gallery.focusFirst === true) {
-          // Deterministic focus: keyboard Tab lands wherever the iframe's
-          // previous focus state sends it, which varied between CI runs and
-          // flipped the focus ring in and out of the baseline (116px drift
-          // caught by the armed gate on its first verification run). The
-          // explicit focusVisible option (Chromium supports it, and this
-          // suite is chromium-only) paints the :focus-visible ring on the
-          // exact first host regardless of prior focus or heuristics.
-          const first = [...wrapper.querySelectorAll<HTMLElement>('*')].find((el) =>
-            el.tagName.startsWith('KI-'),
-          );
-          first?.focus({ focusVisible: true });
-          await nextFrame();
-          await nextFrame();
-        }
-        if (theme === 'onmars') await gallery.hoverOnmars?.();
 
         await expect(wrapper).toMatchScreenshot(screenshotName, {
           timeout: CAPTURE_TIMEOUT_MS,

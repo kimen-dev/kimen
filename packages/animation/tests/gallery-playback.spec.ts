@@ -5,6 +5,13 @@ import mythFact from '../src/components/ki-scene-myth-fact/gallery.js';
 import network from '../src/components/ki-scene-network/gallery.js';
 import stockFlow from '../src/components/ki-scene-stock-flow/gallery.js';
 import whatIf from '../src/components/ki-scene-what-if/gallery.js';
+import checklist from '../src/components/ki-scene-checklist/gallery.js';
+import flowVolume from '../src/components/ki-scene-flow-volume/gallery.js';
+import keyPhrase from '../src/components/ki-scene-key-phrase/gallery.js';
+import ladder from '../src/components/ki-scene-ladder/gallery.js';
+import questionAnswer from '../src/components/ki-scene-question-answer/gallery.js';
+import term from '../src/components/ki-scene-term/gallery.js';
+import tree from '../src/components/ki-scene-tree/gallery.js';
 import { sceneSchedule } from '../src/contracts/scene-definition.js';
 import { PlayerClock } from '../src/player/player-clock.js';
 import { definition as analogyScene } from '../src/scenes/analogy.js';
@@ -13,12 +20,33 @@ import { definition as networkScene } from '../src/scenes/network.js';
 import { definition as stockFlowScene } from '../src/scenes/stock-flow.js';
 import { definition as whatIfScene } from '../src/scenes/what-if.js';
 
+import { definition as checklistScene } from '../src/scenes/checklist.js';
+
+import { definition as flowVolumeScene } from '../src/scenes/flow-volume.js';
+
+import { definition as keyPhraseScene } from '../src/scenes/key-phrase.js';
+
+import { definition as ladderScene } from '../src/scenes/ladder.js';
+
+import { definition as questionAnswerScene } from '../src/scenes/question-answer.js';
+
+import { definition as termScene } from '../src/scenes/term.js';
+
+import { definition as treeScene } from '../src/scenes/tree.js';
+
 it.each([
   ['analogy', analogy, analogyScene],
   ['myth-fact', mythFact, mythFactScene],
   ['network', network, networkScene],
   ['stock-flow', stockFlow, stockFlowScene],
   ['what-if', whatIf, whatIfScene],
+  ['checklist', checklist, checklistScene],
+  ['flow-volume', flowVolume, flowVolumeScene],
+  ['key-phrase', keyPhrase, keyPhraseScene],
+  ['ladder', ladder, ladderScene],
+  ['question-answer', questionAnswer, questionAnswerScene],
+  ['term', term, termScene],
+  ['tree', tree, treeScene],
 ] as const)('%s prepares both gallery panels as fixed frames', async (id, gallery, scene) => {
   const json = /<script type="application\/json">([^<]+)<\/script>/u.exec(gallery.html)?.[1];
   if (!json) throw new Error(`Missing ${id} gallery spec`);
