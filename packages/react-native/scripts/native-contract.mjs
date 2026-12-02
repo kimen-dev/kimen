@@ -95,6 +95,29 @@ function nativeGuidance(tag, definition, guidance = {}) {
   return Object.fromEntries(keys.map((key) => [key, guidance[key]?.text ?? definition[key]]));
 }
 
+function isRecord(value) {
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null)
+  );
+}
+
+function validateOmittedProps(tag, map) {
+  if (map === undefined) return;
+  if (!isRecord(map)) throw new Error(`${tag}: invalid omitted prop adaptation map`);
+  for (const [field, adaptation] of Object.entries(map)) {
+    if (
+      !isRecord(adaptation) ||
+      typeof adaptation.source !== 'string' ||
+      typeof adaptation.reason !== 'string' ||
+      !adaptation.reason.trim()
+    ) {
+      throw new Error(`${tag}: invalid omitted prop adaptation ${field}`);
+    }
+  }
+}
+
 function generateComponent(tag, definition, stencil, entry) {
   const name = componentName(tag);
   const props = new Map((stencil?.props ?? []).map((prop) => [prop.name, prop]));
@@ -161,6 +184,7 @@ function generateComponent(tag, definition, stencil, entry) {
     }
   }
   const dependentDefaults = new Map();
+  const trackedDefaults = [];
   for (const [field, adaptation] of Object.entries(entry.dependentDefaults ?? {})) {
     const key = `prop:${field}`;
     const initial = byKey.get(key)?.default;
@@ -178,6 +202,22 @@ function generateComponent(tag, definition, stencil, entry) {
       field,
       literalDefault(JSON.stringify(adaptation.value), `${tag}.${field}`),
     );
+    if (adaptation.trackOmission === true) trackedDefaults.push(field);
+  }
+  const preserveOmitted = entry.preserveOmitted ?? {};
+  for (const [field, { source }] of Object.entries(preserveOmitted)) {
+    const key = `prop:${field}`;
+    const member = byKey.get(key);
+    if (
+      !member ||
+      member.required === true ||
+      member.default !== source ||
+      member.default === undefined ||
+      dependentDefaults.has(field) ||
+      excluded.has(key)
+    ) {
+      throw new Error(`${tag}: invalid omitted prop adaptation ${field}`);
+    }
   }
   const slots = entry.slotNames ?? {};
   for (const [slot, adaptation] of Object.entries(slots)) {
@@ -193,13 +233,16 @@ function generateComponent(tag, definition, stencil, entry) {
   const fields = new Map();
   const standardEvents = entry.standardEvents ?? {};
   const cancellableEvents = entry.cancellableEvents ?? {};
-  for (const [field, { reason, firesWhen }] of Object.entries(cancellableEvents)) {
+  for (const [field, { reason, firesWhen, requestCallback }] of Object.entries(cancellableEvents)) {
     const key = `event:${field}`;
     if (
       Object.hasOwn(hostEventNames, field) ||
       !byKey.has(key) ||
       excluded.has(key) ||
       events.get(field)?.cancelable !== true ||
+      (requestCallback !== undefined &&
+        (typeof requestCallback !== 'string' ||
+          !/^onKi[A-Z][A-Za-z0-9]*$/u.test(requestCallback))) ||
       !reason?.trim() ||
       !firesWhen?.trim()
     ) {
@@ -225,13 +268,20 @@ function generateComponent(tag, definition, stencil, entry) {
         field,
         nativeTypes[key]?.type ??
           restoreLibraryReferences(member.type?.text ?? sourceType?.resolved, sourceType?.original),
-        member.required === true,
+        props.get(field)?.docsTags?.some(({ name }) => name === 'catalogRequired') &&
+          props.get(field)?.optional === true
+          ? false
+          : member.required === true,
         [
           ...doc(description),
           ...(defaultValue === undefined ? [] : ['', `@defaultValue ${defaultValue}`]),
         ],
       );
-      if (initial !== undefined && !dependentDefaults.has(field)) {
+      if (
+        initial !== undefined &&
+        !dependentDefaults.has(field) &&
+        !Object.hasOwn(preserveOmitted, field)
+      ) {
         defaults.set(field, literalDefault(initial, `${tag}.${field}`));
       }
     } else if (kind === 'event') {
@@ -245,13 +295,20 @@ function generateComponent(tag, definition, stencil, entry) {
         nativeTypes[key]?.type ??
         restoreLibraryReferences(detailType(member, event), event?.complexType?.original);
       const adaptation = cancellableEvents[field];
-      const result = adaptation ? 'false | void' : 'void';
+      const callbackType = (result) =>
+        detail === 'void' ? `() => ${result}` : `(detail: ${detail}) => ${result}`;
+      const splitRequest = adaptation?.requestCallback;
       add(
         `on${pascal(field)}`,
-        detail === 'void' ? `() => ${result}` : `(detail: ${detail}) => ${result}`,
+        callbackType(adaptation && !splitRequest ? 'false | void' : 'void'),
         false,
-        doc(memberGuidance[key]?.text ?? adaptation?.firesWhen ?? description),
+        doc(
+          memberGuidance[key]?.text ??
+            (splitRequest ? description : (adaptation?.firesWhen ?? description)),
+        ),
       );
+      if (splitRequest)
+        add(splitRequest, callbackType('false | void'), false, doc(adaptation.firesWhen));
     } else {
       add(
         slots[field]?.name ??
@@ -288,20 +345,54 @@ function generateComponent(tag, definition, stencil, entry) {
       'Called once when the app or assistive technology activates the control.',
     ],
     accessibilityHint: ['string', 'Additional accessibility information for the control.'],
+    openerRef: [
+      'RefObject<ComponentRef<typeof View> | null>',
+      'Ref to the native control that opened the modal.',
+    ],
+    initialFocus: ['() => void', 'Called when the native modal is ready to receive focus.'],
+    closeLabel: ['string', 'Accessible name of the native close action.', '"Close"'],
+    restoreFocus: ['() => void', 'Called after the native modal is dismissed.'],
+    inline: [
+      'boolean',
+      'Set this when the link is part of a React Native Text paragraph.',
+      'false',
+    ],
+    accessibilityLabel: ['string', 'Accessible name for the control.'],
+    lang: ['string', 'Explicit locale for formatting and editing.'],
   };
   const hostMembersUsed = Object.keys(entry.hostMembers ?? {});
   for (const field of hostMembersUsed) {
     if (!Object.hasOwn(hostMembers, field) || !entry.hostMembers[field].trim()) {
       throw new Error(`${tag}: unreviewed host prop ${field}`);
     }
-    const [type, description] = hostMembers[field];
-    add(field, type, false, [description, '', entry.hostMembers[field]]);
+    const [type, description, initial] = hostMembers[field];
+    add(field, type, false, [
+      description,
+      '',
+      entry.hostMembers[field],
+      ...(initial === undefined ? [] : ['', `@defaultValue ${initial}`]),
+    ]);
+    if (initial !== undefined) defaults.set(field, initial);
   }
   const result = [...fields.values()].join('\n');
-  const imports = result.includes(': ReactNode;')
-    ? 'import type { ReactNode } from "react";\n'
-    : '';
-  const portable = portableTypes(tag, `interface Props {\n${result}\n}`, entry.portableDeclaration);
+  const opener = hostMembersUsed.includes('openerRef');
+  const reactTypes = [
+    ...(result.includes(': ReactNode;') ? ['ReactNode'] : []),
+    ...(opener ? ['ComponentRef', 'RefObject'] : []),
+  ];
+  const nativeImports = opener ? ['View'] : [];
+  const imports = [
+    reactTypes.length ? `import type { ${reactTypes.join(', ')} } from "react";\n` : '',
+    nativeImports.length
+      ? `import type { ${nativeImports.join(', ')} } from "react-native";\n`
+      : '',
+  ].join('');
+  const portable = portableTypes(
+    tag,
+    `interface Props {\n${result}\n}`,
+    entry.portableDeclaration,
+    new Set([...reactTypes, ...nativeImports]),
+  );
   const guidance = nativeGuidance(tag, definition, entry.guidance);
   const defaultKeys = [
     `keyof typeof ${name}Defaults`,
@@ -311,6 +402,39 @@ function generateComponent(tag, definition, stencil, entry) {
     ...[...defaults.keys()].map((key) => [key, `${name}Defaults.${key}`]),
     ...dependentDefaults,
   ]);
+  for (const [field, reason] of Object.entries(entry.trackOmissions ?? {})) {
+    if (!defaults.has(field) || typeof reason !== 'string' || !reason.trim()) {
+      throw new Error(
+        `${tag}: omission tracking needs a literal default and a reason for ${field}`,
+      );
+    }
+    trackedDefaults.push(field);
+  }
+  if (trackedDefaults.length && fields.has('provided'))
+    throw new Error(`${tag}: collision with generated default metadata`);
+  const trackedType = trackedDefaults.length
+    ? ` & { provided: { ${trackedDefaults.map((field) => `${field}: boolean`).join('; ')} } }`
+    : '';
+  const trackedValue = trackedDefaults.length
+    ? `    provided: { ${trackedDefaults.map((field) => `${field}: props.${field} !== undefined`).join(', ')} },\n`
+    : '';
+  const required = entry.requiredInstruction;
+  if (
+    required !== undefined &&
+    (!required.fallback?.trim() ||
+      !required.reason?.trim() ||
+      !fields.has('required') ||
+      !fields.has('labelHint') ||
+      fields.has('requiredInstruction'))
+  ) {
+    throw new Error(
+      `${tag}: required instruction needs required, labelHint and a reviewed fallback`,
+    );
+  }
+  const requiredType = required ? ' & { requiredInstruction: string | undefined }' : '';
+  const requiredValue = required
+    ? `    requiredInstruction: props.required ? props.labelHint?.trim() || ${JSON.stringify(required.fallback)} : undefined,\n`
+    : '';
   const output =
     generated +
     imports +
@@ -325,7 +449,7 @@ function generateComponent(tag, definition, stencil, entry) {
     ]) +
     `\nexport interface ${name}Props {\n${result}\n}\n\n` +
     `const ${name}Defaults = {\n${[...defaults].map(([key, value]) => `  ${key}: ${value},\n`).join('')}} as const satisfies Partial<${name}Props>;\n\n` +
-    `export function resolve${name}Props(props: ${name}Props): ${name}Props & Required<Pick<${name}Props, ${defaultKeys}>> {\n  return {\n    ...props,\n${[...fallbackValues].map(([key, fallback]) => `    ${key}: props.${key} === undefined ? ${fallback} : props.${key},\n`).join('')}  };\n}\n`;
+    `export function resolve${name}Props(props: ${name}Props): ${name}Props & Required<Pick<${name}Props, ${defaultKeys}>>${trackedType}${requiredType} {\n  return {\n    ...props,\n${[...fallbackValues].map(([key, fallback]) => `    ${key}: props.${key} === undefined ? ${fallback} : props.${key},\n`).join('')}${trackedValue}${requiredValue}  };\n}\n`;
   if (output.includes('@kimen/elements'))
     throw new Error(`${tag}: replace the web import in native documentation`);
   return output;
@@ -338,8 +462,10 @@ const keyedAdaptations = [
   'hostMembers',
   'memberGuidance',
   'nativeTypes',
+  'preserveOmitted',
   'slotNames',
   'standardEvents',
+  'trackOmissions',
 ];
 
 export function generateContract(cem, docs, manifest) {
@@ -360,6 +486,8 @@ export function generateContract(cem, docs, manifest) {
         if (!['planned', 'landed'].includes(entry.status))
           throw new Error(`${tag}: expected planned or landed status`);
         const baseline = waveAdaptations[tag];
+        validateOmittedProps(tag, baseline?.preserveOmitted);
+        validateOmittedProps(tag, entry.preserveOmitted);
         const review = {
           portableDeclaration: `components/${tag}/${tag}.d.ts`,
           ...baseline,

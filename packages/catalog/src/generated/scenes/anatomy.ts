@@ -105,7 +105,7 @@ export const entry: CatalogEntry = {
 };
 export const descriptor: SceneDescriptor = {
   "avoid": "For steps in time (Process) or dependent layers (Stack).",
-  "family": "things",
+  "family": "things-and-quantities",
   "fields": {
     "block": {
       "item": {

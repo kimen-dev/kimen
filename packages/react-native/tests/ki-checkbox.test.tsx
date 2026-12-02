@@ -1,0 +1,84 @@
+// @native:ki-checkbox
+// @spec:006-ki-checkbox
+
+import { expect, it, jest } from '@jest/globals';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { useState } from 'react';
+import { I18nManager, Text } from 'react-native';
+
+import { KiCheckbox } from '@kimen/react-native/ki-checkbox';
+import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
+import { tokens } from '@kimen/react-native/theme/onmars/ki-checkbox';
+import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
+import { tokens as materialTokens } from '@kimen/react-native/theme/material3/ki-checkbox';
+import { fields, renderFields } from './fields-support.js';
+import { first, hosts, state, styles } from './support.js';
+
+it.each([false, true])(
+  'S1 S3 S19 S20 S7 S8 resolves a mixed choice from checked=%s',
+  async (initial) => {
+    const change = jest.fn();
+    function Example() {
+      const [checked, setChecked] = useState(initial);
+      const [mixed, setMixed] = useState(true);
+      return (
+        <KiCheckbox
+          checked={checked}
+          indeterminate={mixed}
+          onChange={(detail) => {
+            setChecked(detail.checked);
+            setMixed(false);
+            change(detail);
+          }}
+        >
+          <Text>Europe</Text>
+        </KiCheckbox>
+      );
+    }
+    await renderFields(<Example />, [tokens]);
+    expect(state(screen.getByRole('checkbox', { name: 'Europe' })).checked).toBe('mixed');
+    await fireEvent.press(screen.getByText('Europe'));
+    expect(state(screen.getByRole('checkbox')).checked).toBe(!initial);
+    expect(change).toHaveBeenCalledTimes(1);
+    expect(change).toHaveBeenCalledWith({ checked: !initial });
+  },
+);
+
+it('S2 S5 S6 S9 guards disabled activation and enables the platform focus path', async () => {
+  const change = jest.fn();
+  const view = await renderFields(
+    <KiCheckbox disabled onChange={change}>
+      Europe
+    </KiCheckbox>,
+    [tokens],
+  );
+  const option = () => screen.getByRole('checkbox', { name: 'Europe' });
+  expect(state(option()).disabled).toBe(true);
+  expect(option().props.focusable).toBe(false);
+  await fireEvent(option(), 'accessibilityTap');
+  expect(change).not.toHaveBeenCalled();
+  await view.rerender(fields(<KiCheckbox onChange={change}>Europe</KiCheckbox>, [tokens]));
+  expect(option().props.focusable).toBe(true);
+  await fireEvent(option(), 'accessibilityTap');
+  expect(change).toHaveBeenCalledWith({ checked: true });
+});
+
+it('S16 S17 S18 S21 S27 S28 keeps an unlabeled visual target compact and follows native themes', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  const control = <KiCheckbox accessibilityLabel="Europe" checked />;
+  const view = await renderFields(control, [tokens], { scheme: 'light' });
+  const box = () => first(hosts('View').filter((node) => styles(node).borderRadius !== undefined));
+  expect(styles(screen.getByRole('checkbox'))).toMatchObject({ direction: 'rtl', minHeight: 44 });
+  const daylight = styles(box()).backgroundColor;
+  await view.rerender(
+    fields(control, [tokens], {
+      scheme: 'dark',
+      theme: (options) => selectNativeTheme({ ...options, reducedMotion: true }),
+    }),
+  );
+  expect(styles(box()).backgroundColor).not.toBe(daylight);
+  expect(styles(box()).transform).toBeUndefined();
+  await view.rerender(fields(control, [materialTokens], { theme: material, scheme: 'light' }));
+  expect(styles(box()).backgroundColor).not.toBe(daylight);
+  expect(screen.queryByText('Europe')).toBeNull();
+});

@@ -1,3 +1,4 @@
+import { captureTextLayout } from '../engine/text-layout.js';
 import type { SceneDefinition } from '../engine/stage.js';
 
 interface CallStackData {
@@ -5,8 +6,11 @@ interface CallStackData {
   readonly frames: readonly string[];
   readonly stackTitle: string;
   readonly returns: readonly string[];
+  readonly returnsLabel?: string;
   readonly result: string;
 }
+
+const defaultReturnsLabel = 'Returns';
 
 const text = { kind: 'text', required: true, nonblank: true, max: 60 } as const;
 const lines = { kind: 'list', min: 2, max: 6, required: true, item: text } as const;
@@ -17,13 +21,19 @@ export const definition: SceneDefinition<CallStackData> = {
     name: 'Call stack',
     family: 'code-and-ai',
     question: 'Who calls whom, and how does it unwind?',
-    use: 'To follow nested calls as frames are pushed and returned values come back to their callers.',
+    use: 'To follow nested calls as frames are pushed and values collect beneath the Returns heading.',
     avoid: 'For one function executing (trace) or a static hierarchy (tree).',
     fields: {
       code: { ...lines, item: { ...text, target: { pattern: 'c{i}', slot: 'text' } } },
       frames: { ...lines, item: { ...text, target: { pattern: 'f{i}', slot: 'label' } } },
       stackTitle: { ...text, target: { pattern: 'sh', slot: 'text' } },
       returns: { kind: 'list', min: 1, max: 5, required: true, item: text },
+      returnsLabel: {
+        kind: 'text',
+        nonblank: true,
+        max: 60,
+        target: { pattern: 'returns-heading', slot: 'text' },
+      },
       result: { ...text, target: { pattern: 'res', slot: 'text' } },
     },
     rules: [
@@ -40,6 +50,7 @@ export const definition: SceneDefinition<CallStackData> = {
       { pattern: 'code' },
       { pattern: 'sh' },
       { pattern: 'res' },
+      { pattern: 'returns-heading' },
       { pattern: 'c{i}', list: 'code' },
       { pattern: 'f{i}', list: 'frames' },
       { pattern: 'r{i}', list: 'returns' },
@@ -139,6 +150,19 @@ export const definition: SceneDefinition<CallStackData> = {
     const cadence = top <= 3 ? 1.2 : 2.35 / (top - 1);
     const travel = top <= 3 ? 0.7 : 0.42;
     const pop = top <= 3 ? 0.4 : 0.24;
+    stage.text({
+      id: 'returns-heading',
+      text: data.returnsLabel ?? defaultReturnsLabel,
+      x: 36,
+      y: 242,
+      width: 268,
+      size: 13,
+      weight: 500,
+      ink: 'ink-muted',
+      anchor: 'start',
+      fit: 'shrink',
+      hidden: true,
+    });
     data.returns.forEach((label, index) => {
       const depth = top - index;
       const t = index === 0 ? 4.8 : 6.1 + (index - 1) * cadence;
@@ -148,22 +172,27 @@ export const definition: SceneDefinition<CallStackData> = {
         id: path,
         d: `M560 ${String(y(depth) + frameHeight / 2)}V${String(y(depth - 1) + frameHeight / 2)}`,
       });
-      stage.token({ id, label });
+      const field = captureTextLayout ? { sourcePath: `data.returns[${String(index)}]` } : {};
+      stage.token({ id, label, ...field });
       stage.travel(t, id, path, { duration: index === 0 ? 0.7 : travel, fade: true });
       const exit = t + (index === 0 ? 0.7 : travel);
       const receipt = `r${String(index)}`;
       stage.text({
         id: receipt,
         text: label,
+        ...field,
         x: 36,
-        y: 242 + index * 20,
+        y: 262 + index * 19,
         width: 268,
         family: 'mono',
         size: 13,
         anchor: 'start',
         hidden: true,
       });
-      stage.appear(exit, receipt, { rise: 0, duration: 0 });
+      stage.appear(exit, index === 0 ? ['returns-heading', receipt] : receipt, {
+        rise: 0,
+        duration: 0,
+      });
       stage.move(exit, frameId(depth), { x: 0, y: -16, duration: index === 0 ? 0.4 : pop });
       stage.exit(exit, frameId(depth), { duration: index === 0 ? 0.4 : pop });
     });

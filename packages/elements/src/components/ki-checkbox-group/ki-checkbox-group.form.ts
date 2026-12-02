@@ -1,16 +1,4 @@
-export function checkboxGroupConstraint(
-  count: number,
-  min?: number,
-  max?: number,
-): 'valueMissing' | 'rangeOverflow' | undefined {
-  if (isCount(min) && count < min) return 'valueMissing';
-  if (isCount(max) && count > max) return 'rangeOverflow';
-  return undefined;
-}
-
-function isCount(bound: number | undefined): bound is number {
-  return bound !== undefined && Number.isInteger(bound) && bound >= 0;
-}
+export { checkboxGroupConstraint } from './ki-checkbox-group.constraints';
 
 export function checkboxGroupFormValue(
   name: string | undefined,

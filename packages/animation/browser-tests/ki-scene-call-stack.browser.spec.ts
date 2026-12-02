@@ -1,8 +1,12 @@
 // @spec:272-scenes-code-ai
-import { expect } from 'vitest';
-import { defineCustomElement } from '../dist/components/ki-scene-call-stack.js';
+import { expect, it } from 'vitest';
+import {
+  defineCustomElement,
+  type KiSceneCallStack,
+} from '../dist/components/ki-scene-call-stack.js';
 import { example } from '../src/components/ki-scene-call-stack/gallery.js';
 import { definition } from '../src/scenes/call-stack.js';
+import { changed, settleFrame } from './fixture.js';
 import { inside, runCodeAiSceneTests, separates } from './code-ai-scene-fixture.js';
 
 const repeated = (count: number) =>
@@ -61,4 +65,35 @@ runCodeAiSceneTests({
     'S17 advances with Space and keeps visible focus',
     'S18 changes only the overridden part',
   ],
+});
+
+it('S37 labels delivered returns by default and updates the heading in place', async () => {
+  const host = document.createElement('ki-scene-call-stack') as InstanceType<
+    typeof KiSceneCallStack
+  >;
+  host.autoplay = false;
+  host.motion = 'full';
+  host.spec = JSON.stringify(example);
+  const title = () => host.shadowRoot?.querySelector('[part="returns-heading"] text');
+  document.body.append(host);
+  try {
+    await changed(() => !!host.shadowRoot?.querySelector('[part="r0"]'));
+    await host.seek(5.7);
+    await settleFrame(host);
+    expect(title()?.textContent).toBe('Returns');
+    expect(getComputedStyle(title()?.parentElement ?? host).opacity).toBe('1');
+    const before = host.shadowRoot?.querySelector<HTMLInputElement>('input[type="range"]')?.value;
+    host.spec = JSON.stringify({ ...example, data: { ...example.data, returnsLabel: 'Retornos' } });
+    await changed(() => title()?.textContent === 'Retornos');
+    await host.seek(5.7);
+    host.setAttribute('returns-label', 'Valores devueltos');
+    await changed(() => title()?.textContent === 'Valores devueltos');
+    expect(host.shadowRoot?.querySelector<HTMLInputElement>('input[type="range"]')?.value).toBe(
+      before,
+    );
+    host.removeAttribute('returns-label');
+    await changed(() => title()?.textContent === 'Retornos');
+  } finally {
+    host.remove();
+  }
 });

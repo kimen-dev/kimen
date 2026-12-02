@@ -84,3 +84,12 @@ it('S13 sends each distinct return to the next frame before popping its caller',
     expect(part(receiver).style['opacity']).toBe('1');
   }
 });
+
+it('S37 identifies the register when the first value arrives', () => {
+  const { stage, part } = paintScene(definition, example.data);
+  stage.render(5.499);
+  expect(part('returns-heading').style['opacity']).toBe('0');
+  stage.render(5.5);
+  expect(part('returns-heading').style['opacity']).toBe('1');
+  expect(part('returns-heading').children[0]?.textContent).toBe('Returns');
+});

@@ -1,4 +1,5 @@
 // @spec:264-kimen-animation-foundation
+// @spec:272-scenes-code-ai
 import { animationCatalog } from '@kimen/catalog/animation';
 import { expect, it } from 'vitest';
 
@@ -100,4 +101,34 @@ it('S21 aggregates nested scene issues across a rejected update and inline creat
     JSON.stringify(spec),
     JSON.stringify(spec),
   ]);
+});
+
+it('S38 accepts the localized Call stack data through the Animation catalog', () => {
+  const surface = document.createElement('main');
+  const adapter = createA2uiAdapter({ surface, catalog: animationCatalog });
+  const sceneSpec = JSON.stringify({
+    type: 'call-stack',
+    data: {
+      code: ['inicio()', 'return 1'],
+      frames: ['inicio()', 'valor()'],
+      stackTitle: 'Pila',
+      returns: ['1'],
+      returnsLabel: 'Retornos',
+      result: 'Resultado 1',
+    },
+    say: ['Inicio', 'Llamada', 'Retorno', 'Fin'],
+  });
+  expect(
+    adapter.apply({
+      ...create,
+      createSurface: {
+        ...create.createSurface,
+        components: [
+          { id: 'root', component: 'KiCard', slots: { default: ['scene'] } },
+          { ...scene(sceneSpec), component: 'KiSceneCallStack' },
+        ],
+      },
+    }).ok,
+  ).toBe(true);
+  expect(surface.querySelector('ki-scene-call-stack')?.getAttribute('spec')).toBe(sceneSpec);
 });

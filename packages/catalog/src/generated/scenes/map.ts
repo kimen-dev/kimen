@@ -105,7 +105,7 @@ export const entry: CatalogEntry = {
 };
 export const descriptor: SceneDescriptor = {
   "avoid": "For positions that carry no meaning (Network), measured amounts or exact geography.",
-  "family": "things",
+  "family": "things-and-quantities",
   "fields": {
     "note": {
       "kind": "text",
