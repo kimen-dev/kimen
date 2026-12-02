@@ -871,6 +871,7 @@ export class KiDataTable {
                     class="ki-table-selection"
                     {...this.cellProps(0, 0, 'selection', current)}
                   >
+                    <span class="sr">{this.selectAllLabel}</span>
                     {/* Write the attribute on each control host to exclude its shadow tree from Tab. */}
                     <ki-checkbox
                       size="sm"
