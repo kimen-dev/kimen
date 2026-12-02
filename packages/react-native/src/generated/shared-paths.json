@@ -16,6 +16,9 @@
       "#kimen-shared/ki-copy-button-behavior": [
         "../../../elements/src/components/ki-copy-button/ki-copy-button.behavior.ts"
       ],
+      "#kimen-shared/ki-plan-behavior": [
+        "../../../elements/src/components/ki-plan/ki-plan.behavior.ts"
+      ],
       "#kimen-shared/ki-reasoning-duration": [
         "../../../elements/src/components/ki-reasoning/ki-reasoning.duration.ts"
       ],
@@ -49,6 +52,12 @@
       "@kimen/react-native/theme/onmars/ki-icon-button": [
         "./tokens/onmars/ki-icon-button.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-plan": [
+        "./tokens/onmars/ki-plan.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-plan-step": [
+        "./tokens/onmars/ki-plan-step.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-reasoning": [
         "./tokens/onmars/ki-reasoning.ts"
       ],
@@ -78,6 +87,12 @@
       ],
       "@kimen/react-native/theme/material3/ki-icon-button": [
         "./tokens/material3/ki-icon-button.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-plan": [
+        "./tokens/material3/ki-plan.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-plan-step": [
+        "./tokens/material3/ki-plan-step.ts"
       ],
       "@kimen/react-native/theme/material3/ki-reasoning": [
         "./tokens/material3/ki-reasoning.ts"

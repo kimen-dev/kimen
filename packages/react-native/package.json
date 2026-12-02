@@ -46,6 +46,14 @@
       "types": "./dist/types/react-native/src/ki-icon-button.d.ts",
       "import": "./dist/ki-icon-button.js"
     },
+    "./ki-plan": {
+      "types": "./dist/types/react-native/src/ki-plan.d.ts",
+      "import": "./dist/ki-plan.js"
+    },
+    "./ki-plan-step": {
+      "types": "./dist/types/react-native/src/ki-plan-step.d.ts",
+      "import": "./dist/ki-plan-step.js"
+    },
     "./ki-reasoning": {
       "types": "./dist/types/react-native/src/ki-reasoning.d.ts",
       "import": "./dist/ki-reasoning.js"
@@ -94,6 +102,14 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-icon-button.d.ts",
       "import": "./dist/theme/onmars/ki-icon-button.js"
     },
+    "./theme/onmars/ki-plan": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-plan.d.ts",
+      "import": "./dist/theme/onmars/ki-plan.js"
+    },
+    "./theme/onmars/ki-plan-step": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-plan-step.d.ts",
+      "import": "./dist/theme/onmars/ki-plan-step.js"
+    },
     "./theme/onmars/ki-reasoning": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-reasoning.d.ts",
       "import": "./dist/theme/onmars/ki-reasoning.js"
@@ -133,6 +149,14 @@
     "./theme/material3/ki-icon-button": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-icon-button.d.ts",
       "import": "./dist/theme/material3/ki-icon-button.js"
+    },
+    "./theme/material3/ki-plan": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-plan.d.ts",
+      "import": "./dist/theme/material3/ki-plan.js"
+    },
+    "./theme/material3/ki-plan-step": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-plan-step.d.ts",
+      "import": "./dist/theme/material3/ki-plan-step.js"
     },
     "./theme/material3/ki-reasoning": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-reasoning.d.ts",

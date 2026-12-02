@@ -1204,6 +1204,93 @@
       }
     }
   },
+  "ki-plan": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:actions", "part:card", "part:status", "part:steps"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-card-body-padding",
+          "css:--ki-outline-hairline-width",
+          "css:--ki-plan-bg",
+          "css:--ki-plan-border",
+          "css:--ki-plan-fg",
+          "css:--ki-plan-radius",
+          "css:--ki-spacing-action-gap",
+          "css:--ki-spacing-action-inset",
+          "css:--ki-spacing-standard-inset",
+          "css:--ki-text-med-em",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-visually-hidden-size"
+        ],
+        "reason": "React Native reads generated token values in place of CSS custom properties."
+      },
+      {
+        "members": ["prop:updatesLabel"],
+        "reason": "Platform announcements carry the formatted running text without a separately named live region."
+      }
+    ],
+    "memberGuidance": {
+      "slot:(default)": {
+        "text": "Direct KiPlanStep children in reading order. Explicit step data takes precedence.",
+        "reason": "Native React children replace HTML slots."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "212-ki-plan",
+        "matrix": "286-react-native-ai-leaves",
+        "heading": "ki-plan"
+      }
+    ]
+  },
+  "ki-plan-step": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:detail", "part:status", "part:step"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-button-md-icon-size",
+          "css:--ki-button-xs-icon-size",
+          "css:--ki-outline-hairline-width",
+          "css:--ki-plan-step-danger-fg",
+          "css:--ki-plan-step-detail-fg",
+          "css:--ki-plan-step-pending-border",
+          "css:--ki-plan-step-success-fg",
+          "css:--ki-progress-linear-radius",
+          "css:--ki-spacing-action-gap",
+          "css:--ki-spacing-action-inset",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-1",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-caption-1",
+          "css:--ki-typography-visually-hidden-size",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "React Native reads generated token values in place of CSS custom properties."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Compose the steps of KiPlan and disclose supporting detail on activation.",
+        "reason": "Native steps use React composition."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "212-ki-plan",
+        "matrix": "286-react-native-ai-leaves",
+        "heading": "ki-plan-step"
+      }
+    ]
+  },
   "ki-reasoning": {
     "status": "landed",
     "exclusions": [
