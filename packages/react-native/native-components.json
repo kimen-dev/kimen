@@ -433,6 +433,49 @@
       }
     }
   },
+  "ki-button-group": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:group"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-button-group-attached-gap",
+          "css:--ki-button-group-attached-radius",
+          "css:--ki-button-group-backdrop-filter",
+          "css:--ki-button-group-bg",
+          "css:--ki-button-group-bg-image",
+          "css:--ki-button-group-border-color",
+          "css:--ki-button-group-border-width",
+          "css:--ki-button-group-divider",
+          "css:--ki-button-group-divider-size",
+          "css:--ki-button-group-fg",
+          "css:--ki-button-group-gap",
+          "css:--ki-button-group-padding",
+          "css:--ki-button-group-radius",
+          "css:--ki-button-group-seam-overlap",
+          "css:--ki-button-group-toolbar-gap",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native views resolve tokens through the theme provider."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Place KiButton or KiIconButton directly in reading order. The platform traverses enabled actions. Supply independent buttons for alternate inline actions.",
+        "reason": "Describe the native view and host composition."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "083-ki-button-group",
+        "matrix": "284-react-native-navigation",
+        "heading": "ki-button-group"
+      }
+    ]
+  },
   "ki-details": {
     "status": "landed",
     "exclusions": [

@@ -1,4 +1,5 @@
 {
+  "button-group-presentation": "packages/elements/src/components/ki-button-group/ki-button-group.presentation.ts",
   "disclosure-state": "packages/elements/src/components/ki-details/disclosure-state.ts",
   "icon-registry": "packages/elements/src/utils/icon-registry.mjs",
   "keyboard-intent": "packages/elements/src/utils/keyboard-intent.ts",

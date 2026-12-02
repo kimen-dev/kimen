@@ -1,6 +1,9 @@
 {
   "compilerOptions": {
     "paths": {
+      "#kimen-shared/button-group-presentation": [
+        "../../../elements/src/components/ki-button-group/ki-button-group.presentation.ts"
+      ],
       "#kimen-shared/disclosure-state": [
         "../../../elements/src/components/ki-details/disclosure-state.ts"
       ],
@@ -33,6 +36,9 @@
       ],
       "@kimen/react-native/theme/onmars/ki-button": [
         "./tokens/onmars/ki-button.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-button-group": [
+        "./tokens/onmars/ki-button-group.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-details": [
         "./tokens/onmars/ki-details.ts"
@@ -69,6 +75,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-button": [
         "./tokens/material3/ki-button.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-button-group": [
+        "./tokens/material3/ki-button-group.ts"
       ],
       "@kimen/react-native/theme/material3/ki-details": [
         "./tokens/material3/ki-details.ts"
