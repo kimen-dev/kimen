@@ -96,7 +96,7 @@ The pilot uses [002 ki-button](../002-ki-button/feature.feature), [022 ki-icon-b
 
 ## Native applicability
 
-Each row preserves the source S-ID. Adapted rows test the native observable outcome. Device-only parts such as hardware focus traversal are also verified on iOS and Android.
+Each row preserves the source S-ID. Adapted rows test the native observable outcome. Device-only parts such as hardware focus traversal require verification on iOS and Android before publication.
 
 ### ki-icon
 
@@ -404,7 +404,7 @@ Display, forms primitives, overlay primitives, navigation primitives, AI leaf vi
 | `ki-carousel-item` | [123-ki-carousel](../123-ki-carousel/feature.feature) | — | — | Native page with accessible name |
 | `ki-details` | [085-ki-details](../085-ki-details/feature.feature) | — | Toggle and group request (~15) | Accessible native disclosure |
 | `ki-grid` | [074-ki-stack-grid](../074-ki-stack-grid/feature.feature) | layout-gap, ki-grid.columns | — | Flex wrapping with measured columns |
-| `ki-mobile-nav` | [119-ki-mobile-nav](../119-ki-mobile-nav/feature.feature) | ki-mobile-nav.keyboard (portable portion), keyboard-intent | Active destination policy (~15) | Bottom tab bar | host owns routing and safe-area insets |
+| `ki-mobile-nav` | [119-ki-mobile-nav](../119-ki-mobile-nav/feature.feature) | ki-mobile-nav.keyboard (portable portion), keyboard-intent | Active destination policy (~15) | Bottom tab bar with host-owned routing and safe-area insets |
 | `ki-mobile-nav-item` | [119-ki-mobile-nav](../119-ki-mobile-nav/feature.feature) | ki-counter.count | — | Native tab item with badge |
 | `ki-page-header` | [191-ki-page-header](../191-ki-page-header/feature.feature) | — | — | Native heading, subtitle and action slots |
 | `ki-stack` | [074-ki-stack-grid](../074-ki-stack-grid/feature.feature) | layout-gap | — | Logical flex stack |
