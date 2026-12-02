@@ -1,3 +1,4 @@
+import { captureTextLayout } from '../engine/text-layout.js';
 import type { SceneField } from '../contracts/scene-definition.js';
 import type { SceneDefinition } from '../engine/stage.js';
 
@@ -115,6 +116,7 @@ export const definition: SceneDefinition<CodeMorphData> = {
       stage.text({
         id,
         text: data.tokens[index] ?? '',
+        ...(captureTextLayout ? { sourcePath: `data.tokens[${String(index)}]` } : {}),
         ...from,
         width: Math.min(from.width, to.width),
         ...textStyle,
@@ -130,6 +132,7 @@ export const definition: SceneDefinition<CodeMorphData> = {
       stage.text({
         id,
         text: data.added[index] ?? '',
+        ...(captureTextLayout ? { sourcePath: `data.added[${String(index)}]` } : {}),
         ...position,
         ...textStyle,
       });

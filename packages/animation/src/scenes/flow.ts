@@ -1,3 +1,4 @@
+import { captureTextLayout } from '../engine/text-layout.js';
 import type { SceneDefinition } from '../engine/stage.js';
 
 interface FlowData {
@@ -105,6 +106,7 @@ export const definition: SceneDefinition<FlowData> = {
         width: node.width,
         height: 50,
         label: data.yes[index] ?? '',
+        ...(captureTextLayout ? { sourcePath: `data.yes[${String(index)}]` } : {}),
         labelScale: 15 / 16,
         hidden: true,
       });

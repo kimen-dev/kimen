@@ -1,3 +1,4 @@
+import { captureTextLayout } from '../engine/text-layout.js';
 import type { SceneDefinition } from '../engine/stage.js';
 
 interface AgentLoopData {
@@ -142,6 +143,7 @@ export const definition: SceneDefinition<AgentLoopData> = {
       width: 142,
       size: 12,
       text: data.verbs[0],
+      ...(captureTextLayout ? { sourcePath: 'data.verbs[0]' } : {}),
       anchor: 'end',
       ink: 'ink-muted',
     });
@@ -152,6 +154,7 @@ export const definition: SceneDefinition<AgentLoopData> = {
       width: 66,
       size: 12,
       text: data.verbs[1],
+      ...(captureTextLayout ? { sourcePath: 'data.verbs[1]' } : {}),
       anchor: 'start',
       ink: 'ink-muted',
     });

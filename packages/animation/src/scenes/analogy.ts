@@ -31,7 +31,7 @@ export const definition: SceneDefinition<AnalogyData> = {
   descriptor: {
     id: 'analogy',
     name: 'Analogy',
-    family: 'ideas',
+    family: 'ideas-and-language',
     question: 'What is it like?',
     use: 'To map a new concept part by part onto something familiar.',
     avoid: 'For comparing two things of the same kind or defining a term.',

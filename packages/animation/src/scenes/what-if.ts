@@ -1,3 +1,4 @@
+import { captureTextLayout } from '../engine/text-layout.js';
 import { type SceneField, statedPercent } from '../contracts/scene-definition.js';
 import type { SceneDefinition } from '../engine/stage.js';
 
@@ -142,6 +143,7 @@ export const definition: SceneDefinition<WhatIfData> = {
         weight: 400,
         ink: 'ink-muted',
         text: output.label,
+        ...(captureTextLayout ? { sourcePath: `data.outputs[${String(i)}].label` } : {}),
         hidden: true,
       });
       stage.rect({
@@ -187,6 +189,7 @@ export const definition: SceneDefinition<WhatIfData> = {
         weight: 400,
         ink: 'ink-muted',
         text: output.limit,
+        ...(captureTextLayout ? { sourcePath: `data.outputs[${String(i)}].limit` } : {}),
         hidden: true,
       });
     });

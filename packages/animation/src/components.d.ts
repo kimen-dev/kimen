@@ -929,6 +929,10 @@ export namespace Components {
          */
         "previousLabel": string;
         /**
+          * Override the scene's return heading. Falls back to the authored label or "Returns".
+         */
+        "returnsLabel"?: string;
+        /**
           * Display a time in authored seconds and keep the current play intent.
          */
         "seek": (seconds: number) => Promise<void>;
@@ -7964,6 +7968,10 @@ declare namespace LocalJSX {
          */
         "previousLabel"?: string;
         /**
+          * Override the scene's return heading. Falls back to the authored label or "Returns".
+         */
+        "returnsLabel"?: string;
+        /**
           * Serialized scene spec. Takes precedence over a direct application/json script.
           * @catalogRequired
          */
@@ -12518,6 +12526,7 @@ declare namespace LocalJSX {
         "missingSpecLabel": string;
     }
     interface KiSceneCallStackAttributes {
+        "returnsLabel": string;
         "spec": string;
         "locale": string;
         "autoplay": boolean;

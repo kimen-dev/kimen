@@ -1,6 +1,9 @@
 {
   "compilerOptions": {
     "paths": {
+      "#kimen-shared/anchored-overlay-position": [
+        "../../../elements/src/utils/anchored-overlay-position.ts"
+      ],
       "#kimen-shared/button-group-presentation": [
         "../../../elements/src/components/ki-button-group/ki-button-group.presentation.ts"
       ],
@@ -22,6 +25,9 @@
       "#kimen-shared/keyboard-intent": [
         "../../../elements/src/utils/keyboard-intent.ts"
       ],
+      "#kimen-shared/ki-alert-tone": [
+        "../../../elements/src/components/ki-alert/ki-alert.tone.ts"
+      ],
       "#kimen-shared/ki-avatar-group-roster": [
         "../../../elements/src/components/ki-avatar-group/ki-avatar-group.roster.ts"
       ],
@@ -31,8 +37,41 @@
       "#kimen-shared/ki-counter-count": [
         "../../../elements/src/components/ki-counter/ki-counter.count.ts"
       ],
+      "#kimen-shared/ki-dialog-backdrop": [
+        "../../../elements/src/components/ki-dialog/ki-dialog.backdrop.ts"
+      ],
+      "#kimen-shared/ki-dialog-fullscreen": [
+        "../../../elements/src/components/ki-dialog/ki-dialog.fullscreen.ts"
+      ],
+      "#kimen-shared/ki-drawer-gesture": [
+        "../../../elements/src/components/ki-drawer/ki-drawer.gesture.ts"
+      ],
       "#kimen-shared/ki-indicator-position": [
         "../../../elements/src/components/ki-indicator/ki-indicator.position.ts"
+      ],
+      "#kimen-shared/ki-popover-placement": [
+        "../../../elements/src/components/ki-popover/ki-popover.placement.ts"
+      ],
+      "#kimen-shared/ki-progress-math": [
+        "../../../elements/src/components/ki-progress/ki-progress.math.ts"
+      ],
+      "#kimen-shared/ki-toast-glyphs": [
+        "../../../elements/src/components/ki-toast/ki-toast.glyphs.ts"
+      ],
+      "#kimen-shared/ki-toast-timing": [
+        "../../../elements/src/components/ki-toast/ki-toast.timing.ts"
+      ],
+      "#kimen-shared/ki-toaster-queue": [
+        "../../../elements/src/components/ki-toaster/ki-toaster.queue.ts"
+      ],
+      "#kimen-shared/ki-tooltip-delay": [
+        "../../../elements/src/components/ki-tooltip/ki-tooltip.delay.ts"
+      ],
+      "#kimen-shared/ki-tooltip-position": [
+        "../../../elements/src/components/ki-tooltip/ki-tooltip.position.ts"
+      ],
+      "#kimen-shared/ki-tooltip-rich-text": [
+        "../../../elements/src/components/ki-tooltip/ki-tooltip.rich-text.ts"
       ],
       "#kimen-shared/layout-gap": [
         "../../../elements/src/utils/layout-gap.ts"
@@ -166,6 +205,30 @@
       "@kimen/react-native/theme/onmars/ki-textarea": [
         "./tokens/onmars/ki-textarea.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-alert": [
+        "./tokens/onmars/ki-alert.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-dialog": [
+        "./tokens/onmars/ki-dialog.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-drawer": [
+        "./tokens/onmars/ki-drawer.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-popover": [
+        "./tokens/onmars/ki-popover.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-progress": [
+        "./tokens/onmars/ki-progress.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-toast": [
+        "./tokens/onmars/ki-toast.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-toaster": [
+        "./tokens/onmars/ki-toaster.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-tooltip": [
+        "./tokens/onmars/ki-tooltip.ts"
+      ],
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
       ],
@@ -267,6 +330,30 @@
       ],
       "@kimen/react-native/theme/material3/ki-textarea": [
         "./tokens/material3/ki-textarea.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-alert": [
+        "./tokens/material3/ki-alert.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-dialog": [
+        "./tokens/material3/ki-dialog.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-drawer": [
+        "./tokens/material3/ki-drawer.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-popover": [
+        "./tokens/material3/ki-popover.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-progress": [
+        "./tokens/material3/ki-progress.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-toast": [
+        "./tokens/material3/ki-toast.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-toaster": [
+        "./tokens/material3/ki-toaster.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-tooltip": [
+        "./tokens/material3/ki-tooltip.ts"
       ]
     }
   }

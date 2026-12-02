@@ -50,6 +50,7 @@
       "entry": [
         "src/main.ts",
         "src/animation/page/custom-worker.ts",
+        "src/animation/scene-fit.ts",
         "scripts/build.mjs",
         "*.config.{ts,mjs}"
       ],
@@ -85,6 +86,7 @@
       "entry": [
         "src/index.ts",
         "src/scenes/*.ts",
+        "src/storyboard/scene-fit.ts",
         "src/components/ki-*/*.tsx",
         "src/components/ki-*/gallery.ts",
         "scripts/*.mjs",
