@@ -21,7 +21,7 @@ import {
 import { nativeFirstWeekday } from '#kimen-shared/ki-date-picker-week-data';
 import { Children, isValidElement, useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Control } from './control.js';
 import { disclosureActions } from './disclosure-actions.js';
@@ -103,7 +103,6 @@ function CalendarDay({
       : tokens['ki-calendar-fg'];
   const text = {
     ...typography['body-1'],
-    color: ink,
     fontWeight:
       tokens[boldText ? 'ki-typography-weight-body-bold' : 'ki-typography-weight-body-normal'],
   };
@@ -142,7 +141,7 @@ function CalendarDay({
           calendar.onKiEventActivate?.({ id: event.id });
         }}
       >
-        {() => (
+        {(color) => (
           <>
             <View
               accessibilityElementsHidden
@@ -154,7 +153,7 @@ function CalendarDay({
                 borderRadius: tokens['ki-calendar-event-mark-size'] / 2,
               }}
             />
-            <Text style={{ ...text, flexShrink: 1 }}>{label}</Text>
+            <Text style={{ ...text, color, flexShrink: 1 }}>{label}</Text>
           </>
         )}
       </Control>
@@ -187,7 +186,8 @@ function CalendarDay({
         }}
         style={({ pressed }) => ({
           direction,
-          backgroundColor: pressed ? tokens['ki-button-quaternary-neutral-active-bg'] : fill,
+          backgroundColor:
+            pressed && !selected ? tokens['ki-button-quaternary-neutral-active-bg'] : fill,
           minHeight: tokens['ki-control-size-touch'],
           justifyContent: 'center',
           alignItems: 'center',
@@ -201,7 +201,20 @@ function CalendarDay({
           }),
         })}
       >
-        <Text style={text}>{formats.day.format(date)}</Text>
+        {({ pressed }) => (
+          <>
+            {pressed && selected && (
+              <View
+                pointerEvents="none"
+                style={[
+                  StyleSheet.absoluteFill,
+                  { backgroundColor: tokens['ki-state-layer-pressed'] },
+                ]}
+              />
+            )}
+            <Text style={{ ...text, color: ink }}>{formats.day.format(date)}</Text>
+          </>
+        )}
       </Pressable>
       {visible.map(renderEvent)}
       {moreCount > 0 && (
@@ -214,7 +227,7 @@ function CalendarDay({
             setExpanded((open) => !open);
           }}
         >
-          {() => <Text style={{ ...text, flexShrink: 1 }}>{more}</Text>}
+          {(color) => <Text style={{ ...text, color, flexShrink: 1 }}>{more}</Text>}
         </Control>
       )}
       {overflow.map(renderEvent)}

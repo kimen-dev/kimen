@@ -214,7 +214,7 @@ Hermes has no `Intl.RelativeTimeFormat`. Both numeric modes display and speak th
 | S2 | Adapted | Locale and any explicit override set the first weekday. Without `Intl.Locale`, CLDR 48 uses the tag’s region or the world default Monday when there is no region. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual cells. Activation selects the date. |
 | S3 | Applies | The event button name includes localized timing. |
 | S4 | Adapted | Overflow opens inline and its events remain actionable. Android registers explicit Expand and Collapse actions. |
-| S5 | Applies | Today uses the calendar tint and is identified as the current date. The date picker’s existing outlined today and filled selection tokens distinguish both states, including when today is selected. |
+| S5 | Applies | Today uses the calendar tint and is identified as the current date. The date picker’s existing outlined today and filled selection tokens distinguish both states, including when today is selected. The selected ink and fill stay paired under the pressed state layer. Event and overflow controls use their own ink. |
 | S6 | Applies | Selecting Day narrows the visible interval. A newly supplied host view takes precedence over local navigation. |
 | S7 | Applies | The shared date model honors exclusive ends across a midnight offset change. |
 | S8 | Applies | Continuations include their timing and calendar name. |
