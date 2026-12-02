@@ -1,6 +1,6 @@
 # AGENTS.md
 
-<!-- Constitution stamp: v2.0.1. -->
+<!-- Constitution stamp: v2.1.0. -->
 
 ## What this is
 
@@ -15,7 +15,7 @@ and a single founder merges.
 
 1. **The constitution digest governs everything.** Read
    `.specify/memory/constitution.md` before working: it is the operative
-   governance text of this repository (11 articles, workflow, human gates).
+   governance text of this repository (12 articles, workflow, human gates).
    On conflict, escalate to the founder.
 2. **Use specs proportionately** (Art. II). A concise Gherkin contract is
    required for public component behavior/API, new interaction patterns and
@@ -36,6 +36,10 @@ and a single founder merges.
 6. **Containment** (Art. XI): unattended loops run sandboxed (`sandbox/`),
    least-privilege, no publishing credentials, no permission-bypass outside
    credential-free sandboxes.
+7. **Native means native** (Art. XII): React Native components are real
+   native views on the same generated contract, tokens, Gherkin and DOM-free
+   logic as the web components. Never a WebView or embedded web components;
+   shared logic is imported in place, never copied.
 
 ## Repo map
 

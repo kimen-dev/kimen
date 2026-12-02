@@ -1,6 +1,6 @@
 <!--
 Sync Impact Report
-- Version change: 2.0.0 → 2.0.1 (mirrors constitution master v2.0.1)
+- Version change: 2.0.1 → 2.1.0 (mirrors constitution master v2.1.0)
 - Nature: DERIVED ARTIFACT. This file is the operational digest that Spec Kit
   commands load, and the operative governance text of this repository. The
   normative source is the constitution master, maintained by the founder
@@ -9,21 +9,26 @@ Sync Impact Report
   Art. I applied to governance). A version-stamp mismatch against the master
   means this digest is stale and MUST be regenerated before running any
   /speckit.* command.
-- Modified principles: Art. VIII protocol list clarified (PATCH). The adapters
-  are A2UI and MCP Apps; AG-UI streams reach the A2UI adapter, and no
-  json-render adapter is planned. The principle is unchanged.
-- Added sections: none
+- Modified principles (MINOR): native counterparts in the preamble and Art. I,
+  II, III, IV, VI and X, and in Technology Standards (React Native,
+  react-native-svg, Jest for native component tests only). Every web rule is
+  unchanged.
+- Added sections: Art. XII (Native Platform: One Contract, Native Views).
 - Removed sections: none
-- Templates requiring updates: none. The plan, spec and tasks overrides under
-  .specify/templates/overrides/ do not name protocols.
-- Follow-up TODOs: none
+- Templates requiring updates: plan-template.md (constitution check gains
+  Art. XII) and agents-template.md (article count, native rule); AGENTS.md
+  regenerated from it.
+- Follow-up TODOs: spec 277 (React Native foundation) implements the gates
+  Art. XII names: contract parity, token parity, DOM-free shared logic,
+  native lint and native size budgets.
 -->
 
 # Kimen Constitution
 
 Kimen is an open-source, AI-First generative UI component library: StencilJS
-web components, a neutral schema-constrained catalog, and disposable protocol
-adapters (A2UI and MCP Apps; AG-UI streams reach the A2UI adapter). It is
+web components, native React Native components on the same contract, a
+neutral schema-constrained catalog, and disposable protocol adapters (A2UI and
+MCP Apps; AG-UI streams reach the A2UI adapter). It is
 built and run as a
 one-person, AI-First operation: agents do most implementation; a single
 founder is the only human reviewer. Automated gates substitute for a team and
@@ -31,7 +36,7 @@ form a small, risk-focused quality core. Controls stay only while their signal
 justifies their runtime and maintenance; the founder's attention is spent only
 where leverage is highest.
 
-**Normative source**: the constitution master (v2.0.1), maintained by the
+**Normative source**: the constitution master (v2.1.0), maintained by the
 founder outside this repository. This digest is the operative in-repo text:
 Spec Kit commands load it, gates check it, and contributions are reviewed
 against it. Full rationales and the amendment log live in the master, which
@@ -42,7 +47,8 @@ prevails on any conflict.
 ### I. AI-First: One Source of Truth
 The component contract (TypeScript types + JSDoc) is the single source of
 truth. Manifests (docs-json → Custom Elements Manifest), the Zod catalog,
-docs, llms.txt and AGENTS.md are GENERATED from it, never hand-maintained.
+docs, llms.txt, AGENTS.md and the native prop types (Art. XII) are GENERATED
+from it, never hand-maintained.
 An undocumented public API member is a build failure. Agent legibility is a
 deliverable: every component ships machine-readable when-to-use/when-NOT-to-use
 metadata; an API a capable agent cannot wire correctly from its description
@@ -52,7 +58,10 @@ alone is a defect. Generated artifacts are committed and diffable.
 New public component behavior, a public API change, a new interaction pattern,
 or a guardrail/security-boundary change requires a concise Gherkin `.feature`
 before implementation. UI components retain the five scenario families and
-existing contracts retain traceability. Bug fixes need a failing regression
+existing contracts retain traceability. A native implementation of an
+existing component reuses its feature through a native applicability matrix
+(each scenario applies, is adapted, or does not apply, with the reason); only
+genuinely native behavior needs new scenarios. Bug fixes need a failing regression
 test, not a new spec; refactors, dependency/tooling work, docs and low-risk
 maintenance need no Spec Kit artifacts. The founder approves intent in the
 working conversation or PR; repository hash markers never substitute for that
@@ -62,7 +71,8 @@ judgment. Plans, checklists and task documents are optional complexity tools.
 Bug fixes start with a failing test. Pure logic is built TDD (red → green →
 refactor). An ordinary PR is ready when one fast quality workflow exits 0:
 format, lint, strict typecheck, build, focused unit/component tests, Chromium
-browser tests, accessibility and relevant API/token/budget checks. Release
+browser tests, native component tests when native code is affected (Art. XII),
+accessibility and relevant API/token/budget checks. Release
 verification adds packaging and the three-browser matrix. Coverage is
 diagnostic. Mutation runs once daily over core logic changed in the preceding
 24 hours, never in the ordinary PR or local completion path; a score below 70%
@@ -71,7 +81,8 @@ assert behavior through public APIs. LLM live evals stay scheduled and
 non-blocking.
 
 ### IV. Web Standards and Lightness
-Standard web components (Stencil) with generated framework wrappers. Semantic
+Standard web components (Stencil) with generated framework wrappers; native
+React Native components follow Art. XII. Semantic
 HTML first; no ARIA is better than wrong ARIA; ARIA only per complete APG
 pattern. Baseline: current + previous stable Chromium, Firefox, Safari,
 verified (PR gate on Chromium; all three engines at pre-release; dropping an
@@ -93,8 +104,10 @@ documented in the PR.
 
 ### VI. Closed Tokens, Layered Customization
 Zero hardcoded visual values, enforced against the token allowlist: every
-visual value resolves from a design token (primitive → semantic → component).
-Customization surface, in order: tokens, then `::part()`, then slots; if a
+visual value resolves from a design token (primitive → semantic → component);
+on React Native the same DTCG sources compile to a generated native theme
+under the same rule. Customization surface, in order: tokens, then `::part()`,
+then slots (native: tokens, then slot props); if a
 consumer would need `!important`, fix the API. Mars is the default theme
 (the founder's brand), never a requirement: reassigning the semantic token
 layer alone restyles every component, proven in CI by a reference second
@@ -137,7 +150,10 @@ broad SAST/secret/CVE scans on the protected branch and weekly. Security stays
 layered without duplicating tools for appearances. Required gates are
 deterministic, reproducible and fast enough to run once; flaky, redundant or
 chronically low-signal gates are simplified or removed. Releases use trusted
-publishing with signed provenance and hardened, least-privilege CI.
+publishing with signed provenance and hardened, least-privilege CI. On React
+Native, physical direction style keys and literal visual values fail native
+lint, drift from the generated contract or theme fails the parity checks, and
+shared logic that reaches for DOM types fails to compile (Art. XII).
 
 ### XI. Operational Security of Agents (NON-NEGOTIABLE)
 Article X governs what agents produce; this article governs how agents are
@@ -148,20 +164,58 @@ forbidden outside a credential-free sandbox. Publishing credentials exist
 only as short-lived OIDC inside CI. Agent-environment egress is restricted to
 declared registries and endpoints.
 
+### XII. Native Platform: One Contract, Native Views
+`@kimen/react-native` ships native components: real platform views built from
+React Native primitives and `react-native-svg`. A WebView, embedded web
+components, a DOM shim or `react-native-web` is never a rendering path, not
+even a fallback. Native components reuse Kimen's durable assets instead of
+re-implementing them: the generated contract (the React wrappers' names, enum
+values, defaults and callbacks), the DTCG tokens compiled to a native theme,
+each component's Gherkin through its native applicability matrix, DOM-free
+logic, and the catalog's validation (native GenUI rendering keeps every Art.
+VIII guardrail). DOM-free logic is shared in place, never copied: a module both
+platforms use stays in its source package, is listed in a cross-platform
+allowlist, compiles without DOM types and is bundled into the native build;
+logic embedded in a web component is extracted into a sibling module,
+behavior-preserving, only when a native component needs it. `@kimen/elements`
+keeps zero runtime dependencies and unchanged output and budgets; a separate
+shared package is reconsidered at the third consumer (Art. VII). Eligibility
+is explicit: web- and desktop-only components and web-only contract members
+(form association, parts, slotted styling) are excluded with a documented
+reason. Baseline: pure JavaScript (Expo, Expo Go included, and bare React
+Native), New Architecture only, current and previous stable React Native
+minor (raising it is MAJOR); runtime dependencies are peers only (React, React
+Native, `react-native-svg`), anything needing another native module is a host
+callback. Accessibility: platform accessibility APIs expose role, name, state,
+value and actions; touch targets ≥44x44 dp; text scales to 200% without loss;
+system reduced motion honored; live content announced; contrast from the same
+tokens; start/end style keys only; no hardcoded user-visible strings.
+Verification: the native suite (Testing Library over React Native's official
+test preset) in the quality workflow when native code is affected; contract
+parity, token parity, DOM-free shared logic and native lint as mechanical
+gates; a size budget per native entry; rendered iOS and Android evidence for
+UI-affecting native changes.
+
 ## Technology Standards & Declared Bets
 
 TypeScript strict on TS 6 (tsc authoritative; tsgo only as optional
-accelerator) · StencilJS · Zod at the guardrail/GenUI boundary only ·
-Style Dictionary v5 with DTCG 2025.10 (no reliance on features Style
-Dictionary does not implement) · Vitest 4 browser mode via `@stencil/vitest`
-(Playwright provider) · Playwright E2E · Stryker + fast-check · axe-core ·
-size-limit · pnpm + Nx (zero dependency on Nx Cloud). Packages:
-`@kimen/tokens`, `@kimen/elements`, `@kimen/catalog`, `@kimen/adapter-*`,
-generated wrappers (`@kimen/react`, ...). Components are scaffolded from Nx
+accelerator) · StencilJS · React Native (New Architecture) with
+`react-native-svg` for native components · Zod at the guardrail/GenUI boundary
+only · Style Dictionary v5 with DTCG 2025.10, compiled to CSS variables and a
+React Native theme (no reliance on features Style Dictionary does not
+implement) · Vitest 4 browser mode via `@stencil/vitest` (Playwright provider)
+· Jest 30 with React Native's official preset and
+`@testing-library/react-native` for native components only · Playwright E2E ·
+Stryker + fast-check · axe-core · size-limit · pnpm + Nx (zero dependency on
+Nx Cloud). Packages: `@kimen/tokens`, `@kimen/elements`, `@kimen/catalog`,
+`@kimen/adapter-*`, generated wrappers (`@kimen/react`, ...),
+`@kimen/react-native`. Components are scaffolded from Nx
 generators, never by hand. Replacing a pillar (compiler, token system, test
 runner, monorepo tooling) is a constitutional amendment with a written bet;
 declared bets and their tripwires (Stencil → Lit exit path; Nx Cloud trigger;
-client-side v1 with SSR/DSD deferred) live in the root document. License:
+client-side v1 with SSR/DSD deferred; React Native for native components,
+with Jest for native tests until React Native supports Vitest officially) live
+in the root document. License:
 Apache-2.0. External contributions pass the same gates, with DCO sign-off.
 
 ## Development Workflow, Human Gates & Emergency Procedure
@@ -198,4 +252,4 @@ PATCH = clarification. Two version lines must never be confused: this
 constitution's version and the library's public API SemVer. The founder's merge
 decision verifies compliance. Complexity must always justify itself.
 
-**Version**: 2.0.1 | **Ratified**: 2026-06-12 | **Last Amended**: 2026-11-20
+**Version**: 2.1.0 | **Ratified**: 2026-06-12 | **Last Amended**: 2026-12-02

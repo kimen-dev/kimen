@@ -239,6 +239,35 @@ import { debounce } from 'lodash';       // +KB for 5 replaceable lines
 import { formatDate } from '../../internal/format-date';
 ```
 
+## 7. Native components (React Native, Art. XII)
+
+`@kimen/react-native` renders the same components with native views. The rules
+above keep their intent; their native form is:
+
+- **Native means native.** React Native primitives and `react-native-svg`
+  only. Never a WebView, `'use dom'`, `react-native-web` or an embedded web
+  component, not even as a fallback.
+- **Same contract, generated.** Component names, props, enum values, defaults
+  and `onKi*` callbacks match `@kimen/react` and are generated from
+  `custom-elements.json`. Never hand-write a prop type. Web-only members are
+  excluded per member with a reason; named slots become `ReactNode` props.
+- **Tokens only.** Every visual value comes from the generated native theme
+  (`@kimen/tokens/react-native`). Start/end style keys only (`marginStart`,
+  `paddingEnd`, `borderStartWidth`), never left/right. Native lint enforces both.
+- **Shared logic in place.** Import DOM-free modules through the
+  cross-platform allowlist; never copy them. If the logic lives inside a web
+  component, extract it into a sibling module first (behavior-preserving,
+  `@kimen/elements` output and budgets unchanged).
+- **Accessibility.** Role, name, state, value and actions through the
+  accessibility props; touch targets ≥44x44 dp (hit slop allowed); text at
+  200% scale without clipping; system reduced motion honored; live content
+  announced; labels are overridable props, never hard-coded strings.
+- **Peers only.** React, React Native and `react-native-svg`. A capability
+  that needs another native module (clipboard, pickers, media) is a host
+  callback.
+
+The step-by-step recipe lives in `specs/277-react-native-foundation/plan.md`.
+
 ## Anti-patterns to reject on sight
 
 | Cargo cult | Do instead |
@@ -252,6 +281,7 @@ import { formatDate } from '../../internal/format-date';
 | Barrel `index.ts` re-exporting all | Direct imports |
 | Reference Target as the labeling plan | Slots / internal label / scoped |
 | Abstraction on the 2nd occurrence | Extract on the 3rd |
+| WebView or copied logic for React Native | Native views; import the shared module in place |
 
 ## Review checklist
 
