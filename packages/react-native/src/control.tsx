@@ -102,29 +102,32 @@ export function Control({
   useAnnouncement(pending ? loadingLabel : undefined);
 
   const palette = `ki-button-${variant === 'outline' ? 'secondary' : variant}-${tone}` as const;
+  const interacting = pressed && !blocked;
+  // Outline and toggle controls retain their own selection palette.
+  const active = interacting && !toggle && variant !== 'outline';
+  const paint = disabled ? 'disabled' : active ? 'active' : 'rest';
   const outlineRest = variant === 'outline' && !disabled;
   const prefix = iconOnly ? 'ki-icon-button' : 'ki-button';
-  const baseInk = outlineRest
-    ? tokens['ki-button-outline-rest-fg']
-    : tokens[`${palette}-${disabled ? 'disabled' : 'rest'}-fg`];
-  const baseSurface = outlineRest
-    ? tokens['ki-button-outline-rest-bg']
-    : tokens[`${palette}-${disabled ? 'disabled' : 'rest'}-bg`];
-  const shape = tokens[`ki-button-${size}-radius`];
   const selectedVariant = variant === 'tertiary' ? 'secondary' : variant;
-  const activeSelection = selected && !disabled;
-  const ink = activeSelection ? tokens[`${prefix}-${selectedVariant}-selected-fg`] : baseInk;
-  const backgroundColor = activeSelection
+  const selectedPaint = selected && !disabled;
+  const ink = selectedPaint
+    ? tokens[`${prefix}-${selectedVariant}-selected-fg`]
+    : outlineRest
+      ? tokens['ki-button-outline-rest-fg']
+      : tokens[`${palette}-${paint}-fg`];
+  const backgroundColor = selectedPaint
     ? tokens[`${prefix}-${selectedVariant}-selected-bg`]
-    : baseSurface;
-  const borderColor =
-    activeSelection && variant === 'outline'
+    : outlineRest
+      ? tokens['ki-button-outline-rest-bg']
+      : tokens[`${palette}-${paint}-bg`];
+  const borderColor = outlineRest
+    ? selectedPaint
       ? tokens[`${prefix}-outline-selected-border`]
-      : outlineRest
-        ? tokens['ki-button-outline-rest-border']
-        : tokens[`${palette}-${disabled ? 'disabled' : 'rest'}-border`];
+      : tokens['ki-button-outline-rest-border']
+    : tokens[`${palette}-${paint}-border`];
+  const shape = tokens[`ki-button-${size}-radius`];
   const radius = toggle
-    ? tokens[`${prefix}-toggle-${activeSelection ? 'selected-radius' : 'radius'}`]
+    ? tokens[`${prefix}-toggle-${selectedPaint ? 'selected-radius' : 'radius'}`]
     : shape;
   const iconSize = tokens[`${prefix}-${size}-icon-size`];
   const spinnerSize = tokens[`${prefix}-${size}-spinner-size`];
@@ -141,17 +144,14 @@ export function Control({
   const inlineSize = tokens['ki-button-inline-size'];
   const stretches = typeof inlineSize === 'string' && inlineSize.endsWith('%');
   const width = stretches ? (inlineSize as `${number}%`) : undefined;
-  const activeInk =
-    variant === 'primary'
+  const overlay = !active
+    ? undefined
+    : variant === 'primary'
       ? tokens['ki-button-primary-active-overlay']
-      : variant === 'secondary' || variant === 'tertiary'
+      : tone === 'neutral' && (variant === 'secondary' || variant === 'tertiary')
         ? tokens['ki-button-secondary-active-overlay']
-        : tokens['ki-surface-pressed-overlay-inverse'];
-  const overlay = pressed && !blocked ? activeInk : undefined;
-  const shadow =
-    variant === 'outline'
-      ? undefined
-      : tokens[`ki-button-${variant}-${disabled ? 'disabled' : 'rest'}-shadow`];
+        : undefined;
+  const shadow = variant === 'outline' ? undefined : tokens[`ki-button-${variant}-${paint}-shadow`];
 
   function activate(): void {
     if (!blocked) onActivate();
@@ -163,10 +163,7 @@ export function Control({
       accessibilityLabel={label}
       accessibilityHint={hint}
       accessibilityState={{ ...state, disabled: blocked, busy: pending }}
-      accessibilityActions={[{ name: 'activate' }]}
-      onAccessibilityAction={(event) => {
-        if (event.nativeEvent.actionName === 'activate') activate();
-      }}
+      onAccessibilityTap={activate}
       focusable={!disabled}
       disabled={disabled ? true : undefined}
       onFocus={() => {
@@ -212,7 +209,7 @@ export function Control({
           overflow: 'visible',
           justifyContent: 'center',
           transform:
-            pressed && !blocked && !reducedMotion
+            interacting && !reducedMotion
               ? [{ scale: tokens['ki-motion-scale-pressed'] }]
               : undefined,
         }}

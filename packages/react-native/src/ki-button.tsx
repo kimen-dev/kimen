@@ -1,10 +1,10 @@
-import { absoluteHttpOrigin, offendingScheme } from '#kimen-shared/url-scheme';
 import type { ReactElement } from 'react';
-import { Linking, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { Control, controlSize, controlTone, controlVariant, useSelection } from './control.js';
 import { resolveKiButtonProps } from './generated/ki-button.js';
 import type { KiButtonProps } from './generated/ki-button.js';
+import { navigateNative } from './navigation.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiButtonProps } from './generated/ki-button.js';
@@ -56,18 +56,8 @@ export function KiButton(props: KiButtonProps): ReactElement {
       selected={selection.selected}
       toggle={interactiveToggle}
       onActivate={() => {
-        if (destination) {
-          if (absoluteHttpOrigin(destination))
-            void Linking.openURL(destination).catch(() => undefined);
-          else if (
-            !destination.startsWith('//') &&
-            offendingScheme(destination) === null &&
-            !/^[a-z][a-z0-9+.-]*:/iu.test(destination)
-          )
-            route?.(destination);
-        } else {
-          selection.activate();
-        }
+        if (destination) navigateNative(destination, route);
+        else selection.activate();
         onClick?.();
       }}
     >

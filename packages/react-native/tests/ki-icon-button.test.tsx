@@ -7,7 +7,7 @@ import { KiIconButton } from '@kimen/react-native/ki-icon-button';
 import '@kimen/react-native/icons/x';
 import '@kimen/react-native/icons/circle';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
-import { renderThemed, styles, themed, svgHost, first, state } from './support.js';
+import { renderThemed, styles, themed, svgHost, first, state, hosts, paint } from './support.js';
 
 const label = 'Refresh';
 const button = () => screen.getByRole('button', { name: label });
@@ -23,8 +23,7 @@ const painted = (role: 'button' | 'link' | 'togglebutton' = 'button') =>
         ),
     ),
   );
-const activate = (control = button()) =>
-  fireEvent(control, 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
+const activate = (control = button()) => fireEvent(control, 'accessibilityTap');
 
 it('S1 S2 S4 S5 S6 S7 S8 S12 S13 S14 defaults to an enabled named action and keeps hint and focus behavior current', async () => {
   const action = jest.fn();
@@ -125,17 +124,35 @@ it('S20 removes both optional states after exposing explicit false', async () =>
   expect(state(button()).expanded).toBeUndefined();
 });
 
-it('S29 S30 shares pressed surface behavior and disabled tone paint', async () => {
+it('S29 S30 uses active paint and shadow and disabled tone paint', async () => {
   const tokens = {
     'ki-button-primary-danger-rest-bg': '#441122',
     'ki-button-primary-active-overlay': '#112233',
+    'ki-button-primary-danger-active-bg': '#123456',
+    'ki-button-primary-danger-active-fg': '#fedcba',
+    'ki-button-primary-danger-active-border': '#556677',
+    'ki-button-primary-active-shadow': [
+      { offsetX: 2, offsetY: 3, blurRadius: 4, spreadDistance: 0, color: '#000000', inset: false },
+    ],
     'ki-button-primary-danger-disabled-bg': '#334455',
   };
-  const view = await renderThemed(<KiIconButton label={label} variant="primary" tone="danger" />, {
-    tokens,
-  });
+  const view = await renderThemed(
+    <KiIconButton label={label} variant="primary" tone="danger">
+      <KiIcon name="x" />
+    </KiIconButton>,
+    {
+      tokens,
+    },
+  );
   await fireEvent(button(), 'pressIn');
-  expect(painted().backgroundColor).toBe('#441122');
+  expect(painted()).toMatchObject({
+    backgroundColor: '#123456',
+    borderColor: '#556677',
+    boxShadow: [expect.objectContaining({ offsetX: 2, offsetY: 3 })],
+  });
+  expect(hosts('RNSVGGroup').some((node) => paint(node.props.stroke) === paint('#fedcba'))).toBe(
+    true,
+  );
   expect(
     button().queryAll((node) => styles(node).backgroundColor === '#112233').length,
   ).toBeGreaterThan(0);

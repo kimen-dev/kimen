@@ -5,6 +5,8 @@ import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { Animated, I18nManager } from 'react-native';
 import { KiButton } from '@kimen/react-native/ki-button';
+import { KiIcon } from '@kimen/react-native/ki-icon';
+import '@kimen/react-native/icons/x';
 import { KiIconButton } from '@kimen/react-native/ki-icon-button';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
@@ -46,34 +48,81 @@ it('S1 S2 S6 S7 S8 S11 S12 S13 S14 S18 both buttons retain geometry, block activ
           onClick={action}
           label={label}
           {...(loadingLabel ? { loadingLabel } : {})}
-        />
+        >
+          <KiIcon name="x" />
+        </KiIconButton>
       );
     await view.rerender(themed(make()));
     const geometry = compareGeometry(button());
-    await fireEvent(button(), 'focus');
+    const focusedControl = button();
+    await fireEvent(focusedControl, 'focus');
     const getOutline = () => button().queryAll((node) => Number(styles(node).outlineWidth) > 0);
     expect(getOutline().length).toBeGreaterThan(0);
     const announcements = spoken.mock.calls.length;
     await view.rerender(themed(make(true)));
     expect(compareGeometry(button())).toEqual(geometry);
+    expect(button()).toBe(focusedControl);
     expect(button()).toBeDisabled();
-    expect(button().props.focusable).toBe(true);
     expect(state(button()).busy).toBe(true);
+    expect(button().queryAll((node) => styles(node).opacity === 0)).toHaveLength(1);
+    expect(
+      button().queryAll((node) => {
+        const style = styles(node);
+        return (
+          style.position === 'absolute' &&
+          style.alignItems === 'center' &&
+          style.justifyContent === 'center' &&
+          node.queryAll((child) => child.type === 'RNSVGCircle').length === 2
+        );
+      }),
+    ).toHaveLength(1);
+    expect(button().props.focusable).toBe(true);
     expect(getOutline().length).toBeGreaterThan(0);
-    expect(svg().props.bbWidth).toBe(kind === 'text' ? 18 : 20);
+    expect(first(hosts('RNSVGCircle')).props.r).toBeGreaterThan(0);
     await fireEvent.press(button());
-    await fireEvent(button(), 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
+    await fireEvent(button(), 'accessibilityTap');
+    await fireEvent(button(), 'click', { nativeEvent: {} });
     expect(action).not.toHaveBeenCalled();
     expect(spoken).toHaveBeenCalledTimes(announcements + 1);
     expect(spoken).toHaveBeenLastCalledWith('Loading', { queue: true });
     expect(timing).toHaveBeenCalled();
     const tokens = { 'ki-button-md-spinner-size': 32, 'ki-icon-button-md-spinner-size': 32 };
     await view.rerender(themed(make(true), { tokens }));
-    expect(svg().props.bbWidth).toBe(32);
+    expect(hosts('RNSVGSvgView').some((node) => Number(node.props.bbWidth) === 32)).toBe(true);
     expect(spoken).toHaveBeenCalledTimes(announcements + 1);
     await view.rerender(themed(make(false)));
     await view.rerender(themed(make(true, 'Guardando')));
     expect(spoken).toHaveBeenLastCalledWith('Guardando', { queue: true });
+  }
+});
+
+it('S2 renders the loading-ring diameter for every button size', async () => {
+  const cases = [
+    ['xs', 14, 16],
+    ['sm', 16, 18],
+    ['md', 18, 20],
+    ['lg', 20, 24],
+    ['xl', 24, 28],
+  ] as const;
+  const screenForSize = (size: (typeof cases)[number][0]) => (
+    <>
+      <KiButton size={size} loading>
+        {label}
+      </KiButton>
+      <KiIconButton size={size} label="Refresh" loading />
+    </>
+  );
+  const view = await renderThemed(screenForSize('xs'));
+  for (const [size, text, icon] of cases) {
+    await view.rerender(themed(screenForSize(size)));
+    const diameters = hosts('RNSVGSvgView').map((node) => [
+      node.props.bbWidth,
+      node.props.bbHeight,
+    ]);
+    expect(diameters).toEqual([
+      [text, text],
+      [icon, icon],
+    ]);
   }
 });
 
@@ -84,6 +133,7 @@ it('S3 S4 S5 retains RTL compact layout, restores the action and honors disabled
   const context = { density: 'compact' as const };
   const view = await renderThemed(<KiButton onClick={action}>{label}</KiButton>, context);
   const geometry = compareGeometry(button());
+  expect(geometry.direction).toBe('rtl');
   await view.rerender(
     themed(
       <KiButton loading onClick={action}>

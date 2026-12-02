@@ -2,7 +2,7 @@
 // @spec:002-ki-button
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { Dimensions, I18nManager, Linking } from 'react-native';
+import { Dimensions, I18nManager, Linking, Platform } from 'react-native';
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiIcon } from '@kimen/react-native/ki-icon';
 import '@kimen/react-native/icons/x';
@@ -23,8 +23,7 @@ const painted = (role: 'button' | 'link' | 'togglebutton' = 'button') =>
         ),
     ),
   );
-const activate = (control = button()) =>
-  fireEvent(control, 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
+const activate = (control = button()) => fireEvent(control, 'accessibilityTap');
 
 it('S1 S2 S3 S4 S5 S6 S14 uses generated omitted defaults and exposes focus, hint and activation', async () => {
   const action = jest.fn();
@@ -53,6 +52,31 @@ it('S1 S2 S3 S4 S5 S6 S14 uses generated omitted defaults and exposes focus, hin
   await fireEvent.press(button());
   await activate();
   expect(action).toHaveBeenCalledTimes(2);
+});
+
+it('S4 Android routes a standard non-pointer click through the guarded press handler', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const action = jest.fn();
+  const view = await renderThemed(<KiButton onClick={action}>{name}</KiButton>);
+  await fireEvent(button(), 'click', { nativeEvent: {} });
+  expect(action).toHaveBeenCalledTimes(1);
+  await view.rerender(
+    themed(
+      <KiButton loading onClick={action}>
+        {name}
+      </KiButton>,
+    ),
+  );
+  await fireEvent(button(), 'click', { nativeEvent: {} });
+  await view.rerender(
+    themed(
+      <KiButton disabled onClick={action}>
+        {name}
+      </KiButton>,
+    ),
+  );
+  await fireEvent(button(), 'click', { nativeEvent: {} });
+  expect(action).toHaveBeenCalledTimes(1);
 });
 
 it('S9 S10 S11 S16 S17 applies the chosen palette, has compatible enum fallbacks and warns on tertiary', async () => {
@@ -96,6 +120,8 @@ it('S19 S31 selected toggle reports one detail and honors selected outline ink',
 });
 
 it('S20 S21 S22 S23 S25 routes relative and fragment links through the host and HTTP(S) through Linking', async () => {
+  const nativeUrl = jest.requireActual<{ URL: typeof URL }>('react-native/Libraries/Blob/URL');
+  jest.spyOn(globalThis, 'URL', 'get').mockReturnValue(nativeUrl.URL);
   const route = jest.fn();
   const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   const options = { onNavigate: route, tokens: { 'ki-button-primary-neutral-rest-bg': '#223344' } };
@@ -110,11 +136,20 @@ it('S20 S21 S22 S23 S25 routes relative and fragment links through the host and 
   await fireEvent.press(link());
   expect(route).toHaveBeenLastCalledWith('/start');
   await view.rerender(themed(<KiButton href="#start">{name}</KiButton>, options));
+  await fireEvent.press(link());
+  expect(route).toHaveBeenLastCalledWith('#start');
   await activate(link());
   expect(route).toHaveBeenLastCalledWith('#start');
-  await view.rerender(themed(<KiButton href="https://example.test">{name}</KiButton>, options));
+  expect(route).toHaveBeenCalledTimes(3);
+  await view.rerender(themed(<KiButton href="/start">{name}</KiButton>, options));
+  await activate(link());
+  expect(route).toHaveBeenCalledTimes(4);
+  expect(route).toHaveBeenLastCalledWith('/start');
+  await view.rerender(
+    themed(<KiButton href="HTTPS://example.test/Start">{name}</KiButton>, options),
+  );
   await fireEvent.press(link());
-  expect(open).toHaveBeenCalledWith('https://example.test');
+  expect(open).toHaveBeenCalledWith('https://example.test/Start');
   await view.rerender(
     themed(
       <KiButton href="https://example.test" disabled>
@@ -161,10 +196,16 @@ it('S13 S15 S26 S33 S34 S35 S38 lays out token-sized glyphs, logical alignment a
   expect(styles(screen.getByRole('link')).width).toBe('100%');
 });
 
-it('S36 S37 keeps pressed rest paint and overlays it, and applies the disabled tone palette', async () => {
+it('S36 S37 uses active paint and shadow, and applies the disabled tone palette', async () => {
   const palette = {
     'ki-button-primary-danger-rest-bg': '#441122',
     'ki-button-primary-active-overlay': '#112233',
+    'ki-button-primary-danger-active-bg': '#123456',
+    'ki-button-primary-danger-active-fg': '#fedcba',
+    'ki-button-primary-danger-active-border': '#556677',
+    'ki-button-primary-active-shadow': [
+      { offsetX: 2, offsetY: 3, blurRadius: 4, spreadDistance: 0, color: '#000000', inset: false },
+    ],
     'ki-button-primary-danger-disabled-bg': '#334455',
   };
   const view = await renderThemed(
@@ -174,7 +215,12 @@ it('S36 S37 keeps pressed rest paint and overlays it, and applies the disabled t
     { tokens: palette },
   );
   await fireEvent(button(), 'pressIn');
-  expect(painted().backgroundColor).toBe('#441122');
+  expect(painted()).toMatchObject({
+    backgroundColor: '#123456',
+    borderColor: '#556677',
+    boxShadow: [expect.objectContaining({ offsetX: 2, offsetY: 3 })],
+  });
+  expect(styles(screen.getByText(name)).color).toBe('#fedcba');
   expect(
     button().queryAll((node) => styles(node).backgroundColor === '#112233').length,
   ).toBeGreaterThan(0);
