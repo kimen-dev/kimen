@@ -1,13 +1,27 @@
 import { orderTimelineItems, parseTimelineDate } from '#kimen-shared/ki-timeline-time';
-import { Children, Fragment, isValidElement, useEffect, useMemo, useRef } from 'react';
-import type { ReactElement, ReactNode, RefObject } from 'react';
+import {
+  Children,
+  Fragment,
+  cloneElement,
+  createContext,
+  isValidElement,
+  use,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { AccessibilityInfo, Platform, View } from 'react-native';
 
 import { resolveKiTimelineProps } from './generated/ki-timeline.js';
 import type { KiTimelineProps } from './generated/ki-timeline.js';
-import type { KiTimelineItemProps } from './ki-timeline-item.js';
 import { useComponentTheme } from './theme-context.js';
-import { TimelineConnector, timelineRowComponents } from './timeline-context.js';
+import { TimelinePresentation, timelineRowComponents } from './timeline-context.js';
+import type { TimelinePresentationProps, TimelineSourceItem } from './timeline-context.js';
 
 export type { KiTimelineProps } from './generated/ki-timeline.js';
 
@@ -21,67 +35,98 @@ function summaryOf(children: ReactNode): string {
     .join('');
 }
 
-interface TimelineEntry {
-  key: string;
-  node: ReactElement<KiTimelineItemProps>;
-  timestamp: number | undefined;
+function timelineChildren(children: ReactNode, source: { position: number }): ReactNode {
+  // Retain every group, slot and key in the authored tree for React reconciliation.
+  if (children && typeof children === 'object' && Symbol.iterator in children) {
+    return Array.from(children, (child) => timelineChildren(child, source));
+  }
+  if (!isValidElement<TimelineSourceItem>(children)) return null;
+  if (children.type === Fragment) {
+    return cloneElement(children, undefined, timelineChildren(children.props.children, source));
+  }
+  if (typeof children.type === 'string' || !timelineRowComponents.has(children.type)) return null;
+  return cloneElement(children, { timelinePosition: source.position++ });
 }
 
-function entries(children: ReactNode, scope: readonly (string | null)[] = []): TimelineEntry[] {
-  return Children.toArray(children).flatMap((node) => {
-    if (!isValidElement<KiTimelineItemProps>(node)) return [];
-    const path = [...scope, node.key];
-    if (node.type === Fragment) return entries(node.props.children, path);
-    if (typeof node.type === 'string' || !timelineRowComponents.has(node.type)) return [];
-    return [{ key: JSON.stringify(path), node, timestamp: parseTimelineDate(node.props.datetime) }];
-  });
+interface TimelineRow extends TimelinePresentationProps {
+  initial: boolean;
 }
 
-function TimelineRow({
-  node,
-  connect,
-  arrivals,
-}: {
-  node: TimelineEntry['node'];
-  connect: boolean;
-  arrivals: RefObject<string[]>;
-}) {
-  const mounted = useRef(false);
-  useEffect(() => {
-    // This boundary reconciles with the row, including when effects replay.
-    if (mounted.current) return;
-    mounted.current = true;
-    const message = summaryOf(node.props.children).replace(/\s+/gu, ' ').trim();
-    if (message) arrivals.current.push(message);
-  }, [arrivals, node]);
-  return <TimelineConnector.Provider value={connect}>{node}</TimelineConnector.Provider>;
+const TimelineRegistry = createContext<
+  (id: string, row?: TimelinePresentationProps, initial?: boolean) => boolean
+>(() => false);
+
+function RegisteredRow(row: TimelinePresentationProps) {
+  const update = use(TimelineRegistry);
+  const id = useId();
+  const initial = useRef<boolean | undefined>(undefined);
+  useLayoutEffect(() => {
+    // Registration updates the projection. Disclosure stays with the authored row.
+    initial.current = update(id, row, initial.current);
+  }, [id, row, update]);
+  useLayoutEffect(
+    () => () => {
+      update(id);
+    },
+    [id, update],
+  );
+  return null;
 }
 
 /** Orders dated entries and announces new activity in batches. */
 export function KiTimeline(props: KiTimelineProps): ReactElement {
   const { children, label, order } = resolveKiTimelineProps(props);
   const { direction } = useComponentTheme('ki-timeline');
-  const rows = useMemo(() => orderTimelineItems(entries(children), order), [children, order]);
-  const arrivals = useRef<string[]>([]);
-  const committed = useRef(false);
+  const tree = useMemo(() => timelineChildren(children, { position: 0 }), [children]);
+  const [rows, setRows] = useState<ReadonlyMap<string, TimelineRow>>(() => new Map());
+  const firstCommit = useRef(true);
+  const update = useCallback(
+    (id: string, row?: TimelinePresentationProps, initial = firstCommit.current) => {
+      setRows((previous) => {
+        const next = new Map(previous);
+        if (row) next.set(id, { ...row, initial });
+        else next.delete(id);
+        return next;
+      });
+      return initial;
+    },
+    [],
+  );
+  useLayoutEffect(() => {
+    firstCommit.current = false;
+  }, []);
+
+  const ordered = useMemo(() => {
+    const source = Array.from(rows, ([id, row]) => ({
+      id,
+      ...row,
+      timestamp: parseTimelineDate(row.item.datetime),
+    })).sort((a, b) => (a.item.timelinePosition ?? 0) - (b.item.timelinePosition ?? 0));
+    return orderTimelineItems(source, order);
+  }, [rows, order]);
+  const known = useRef(rows);
   useEffect(() => {
-    const message = arrivals.current.join('\n');
-    arrivals.current = [];
-    // Child mount effects run before this effect, so the first batch is the initial roster.
-    if (!committed.current) {
-      committed.current = true;
-      return;
-    }
+    const previous = known.current;
+    if (previous === rows) return;
+    known.current = rows;
+    const message = ordered
+      .filter(({ id, initial }) => !initial && !previous.has(id))
+      .map(({ item }) => summaryOf(item.children).replace(/\s+/gu, ' ').trim())
+      .filter(Boolean)
+      .join('\n');
     if (!message) return;
     if (Platform.OS === 'ios')
       AccessibilityInfo.announceForAccessibilityWithOptions(message, { queue: true });
     else AccessibilityInfo.announceForAccessibility(message);
-  }, [rows]);
+  }, [ordered, rows]);
 
   return (
     <View accessibilityRole="list" accessibilityLabel={label?.trim()} style={{ direction }}>
-      {rows.map(({ node, key }, index) => (
-        <TimelineRow key={key} node={node} connect={index < rows.length - 1} arrivals={arrivals} />
+      <TimelineRegistry.Provider value={update}>
+        <TimelinePresentation.Provider value={RegisteredRow}>{tree}</TimelinePresentation.Provider>
+      </TimelineRegistry.Provider>
+      {ordered.map(({ id, render }, index) => (
+        <Fragment key={id}>{render(index < ordered.length - 1)}</Fragment>
       ))}
     </View>
   );

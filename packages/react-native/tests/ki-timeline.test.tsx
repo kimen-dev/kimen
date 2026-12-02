@@ -1,14 +1,15 @@
 // @native:ki-timeline
 // @spec:114-ki-timeline
-import { expect, it } from '@jest/globals';
+import { expect, it, jest } from '@jest/globals';
 import { KiTimeline } from '@kimen/react-native/ki-timeline';
 import { KiTimelineItem } from '@kimen/react-native/ki-timeline-item';
 import { tokens as timeline } from '@kimen/react-native/theme/onmars/ki-timeline';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { Children, Fragment, StrictMode } from 'react';
+import { Children, Fragment, StrictMode, useEffect, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
+import { Pressable, Text, View } from 'react-native';
 import { dataView, renderData } from './data-support.js';
-import { announce, first, hosts } from './support.js';
+import { announce, first, hosts, state } from './support.js';
 
 function feed(order?: 'oldest-first') {
   return (
@@ -204,4 +205,81 @@ it('S7 scopes identical authored keys to their own child arrays', async () => {
   expect(spoken).toHaveBeenCalledWith('Second event', { queue: true });
   expect(screen.getByText('First details')).toBeOnTheScreen();
   expect(screen.queryByText('Second details')).toBeNull();
+});
+
+function ReferenceRow({ mounted }: { mounted: () => void }) {
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => {
+    mounted();
+  }, [mounted]);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Reference"
+      accessibilityState={{ expanded }}
+      onPress={() => {
+        setExpanded(!expanded);
+      }}
+    >
+      <Text>{expanded ? 'Reference details' : 'Reference summary'}</Text>
+    </Pressable>
+  );
+}
+
+type Shape = (row: ReactElement) => ReactNode;
+
+const shapes: [string, Shape, Shape][] = [
+  ['row and unkeyed fragment', (row) => row, (row) => <>{row}</>],
+  [
+    'one and two unkeyed fragments',
+    (row) => <>{row}</>,
+    (row) => (
+      <>
+        <>{row}</>
+      </>
+    ),
+  ],
+  [
+    'keyed and unkeyed fragments',
+    (row) => <Fragment key="group">{row}</Fragment>,
+    (row) => <>{row}</>,
+  ],
+  ['fragment and array', (row) => <>{row}</>, (row) => [row]],
+  ['array and Children.map', (row) => [row], (row) => Children.map([row], (element) => [element])],
+  ['array and Children.toArray', (row) => [row], (row) => Children.toArray([row])],
+];
+
+it.each(shapes)('S7 follows plain React across %s in both directions', async (_name, from, to) => {
+  const spoken = announce();
+  const mounted = jest.fn();
+  for (const key of ['row', undefined]) {
+    const feed = (shape: Shape) => (
+      <>
+        <KiTimeline>{shape(item('A', key))}</KiTimeline>
+        <View>{shape(<ReferenceRow key={key} mounted={mounted} />)}</View>
+      </>
+    );
+    const view = await renderData(feed(from), [timeline]);
+    const timelineRow = () => screen.getByRole('button', { name: 'A' });
+    const referenceRow = () => screen.getByRole('button', { name: 'Reference' });
+    expect(mounted).toHaveBeenCalledTimes(1);
+    expect(spoken).not.toHaveBeenCalled();
+    for (const shape of [to, from]) {
+      if (!state(referenceRow()).expanded) {
+        await fireEvent.press(timelineRow());
+        await fireEvent.press(referenceRow());
+      }
+      expect(state(timelineRow()).expanded).toBe(true);
+      expect(state(referenceRow()).expanded).toBe(true);
+      mounted.mockClear();
+      spoken.mockClear();
+      await view.rerender(dataView(feed(shape), [timeline]));
+      expect(state(timelineRow()).expanded).toBe(state(referenceRow()).expanded);
+      expect(spoken).toHaveBeenCalledTimes(mounted.mock.calls.length);
+      if (mounted.mock.calls.length) expect(spoken).toHaveBeenCalledWith('A', { queue: true });
+    }
+    await view.unmount();
+    mounted.mockClear();
+    spoken.mockClear();
+  }
 });
