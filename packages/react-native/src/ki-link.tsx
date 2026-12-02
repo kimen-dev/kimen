@@ -1,9 +1,9 @@
 import externalLinkGlyph from '#kimen-glyph/external-link';
 
-import { Children, Fragment, cloneElement, isValidElement, useState } from 'react';
-import type { ReactElement, ReactNode } from 'react';
+import { useState } from 'react';
+import type { ReactElement } from 'react';
 import { AccessibilityInfo, Platform, Pressable, Text, View } from 'react-native';
-import type { TextProps, TextStyle } from 'react-native';
+import type { GestureResponderEvent, TextStyle } from 'react-native';
 
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiLinkProps } from './generated/ki-link.js';
@@ -15,21 +15,6 @@ import { useComponentTheme, useThemeContext } from './theme-context.js';
 export type { KiLinkProps } from './generated/ki-link.js';
 
 const defaultExternalLabel = resolveKiLinkProps({}).externalLabel;
-
-// Android Fabric dispatches a span click to the Text that owns its fragment.
-function bindInlineFragments(children: ReactNode, activate: () => void): ReactNode {
-  return Children.map(children, (child) => {
-    if (!isValidElement<TextProps>(child)) return child;
-    if (child.type === Fragment) {
-      return cloneElement(child, { children: bindInlineFragments(child.props.children, activate) });
-    }
-    if (child.type !== Text) return child;
-    return cloneElement(child, {
-      children: bindInlineFragments(child.props.children, activate),
-      onPress: activate,
-    });
-  });
-}
 
 /** Navigates an inline or standalone link through native Linking or the app router. */
 export function KiLink(props: KiLinkProps): ReactElement {
@@ -60,6 +45,14 @@ export function KiLink(props: KiLinkProps): ReactElement {
     }
     navigateNative(href, route);
     onClick?.();
+  }
+
+  // Android Fabric targets a span's owning Text. Catch descendant accessibility
+  // clicks in the capture phase before Pressability discards the bubbled event.
+  function activateFragment(event: GestureResponderEvent): void {
+    if (event.currentTarget === event.target || 'pointerType' in event.nativeEvent) return;
+    event.stopPropagation();
+    activate();
   }
 
   function enterHover(): void {
@@ -115,8 +108,11 @@ export function KiLink(props: KiLinkProps): ReactElement {
   );
 
   if (inline || !active) {
+    const fragmentEvents =
+      inline && active && Platform.OS === 'android' ? { onClickCapture: activateFragment } : {};
     return (
       <Text
+        {...fragmentEvents}
         accessible={active || undefined}
         accessibilityRole={active ? 'link' : undefined}
         onPress={active ? activate : undefined}
@@ -128,9 +124,7 @@ export function KiLink(props: KiLinkProps): ReactElement {
         allowFontScaling
         style={textStyle}
       >
-        {active && inline && Platform.OS === 'android'
-          ? bindInlineFragments(children, activate)
-          : children}
+        {children}
         {trailing}
       </Text>
     );

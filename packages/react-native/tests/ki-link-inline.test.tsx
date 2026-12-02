@@ -2,6 +2,7 @@
 // @spec:070-ki-link
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
+import type { ReactNode } from 'react';
 import { AccessibilityInfo, Linking, Platform, Text } from 'react-native';
 import { KiLink } from '@kimen/react-native/ki-link';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-link';
@@ -49,45 +50,55 @@ it('S6 S7 S9 keeps placement independent of both underline settings', async () =
   }
 });
 
-it('S1 S4 activates the targeted Android span once for plain and styled content', async () => {
-  jest.replaceProperty(Platform, 'OS', 'android');
-  const onNavigate = jest.fn();
-  const onClick = jest.fn();
-  const paragraph = (styled: boolean) => (
-    <Text>
-      Read{' '}
-      <KiLink href="/catalog" inline onClick={onClick}>
-        {styled ? <Text style={{ fontWeight: '700' }}>Catalog</Text> : 'Catalog'}
-      </KiLink>
-      .
-    </Text>
-  );
-  const props = { ...options, onNavigate };
-  const view = await renderThemed(paragraph(false), props);
-  for (const styled of [false, true]) {
-    await view.rerender(themed(paragraph(styled), props));
-    const span = styled
-      ? first(screen.container.queryAll((node) => styles(node).fontWeight === '700'))
-      : screen.getByText('Catalog');
-    const event = { nativeEvent: {}, currentTarget: 17, target: 17, stopPropagation: jest.fn() };
-    expect(span.props.onClick).toEqual(expect.any(Function));
+function Strong({ children }: { children: ReactNode }) {
+  return <Text style={{ fontWeight: '700' }}>{children}</Text>;
+}
+
+const inlineContent = {
+  plain: 'Catalog',
+  styled: <Text style={{ fontWeight: '700' }}>Catalog</Text>,
+  wrapped: <Strong>Catalog</Strong>,
+};
+
+async function clickInlineText(kind: keyof typeof inlineContent) {
+  const link = first(screen.container.queryAll((node) => node.props.accessibilityRole === 'link'));
+  const span =
+    kind === 'plain'
+      ? link
+      : first(screen.container.queryAll((node) => styles(node).fontWeight === '700'));
+  const event = { nativeEvent: {}, currentTarget: 17, target: 17, stopPropagation: jest.fn() };
+  const atLink = { ...event, currentTarget: span === link ? 17 : 11 };
+  await fireEvent(link, 'clickCapture', atLink);
+  if (!event.stopPropagation.mock.calls.length && span.props.onClick) {
     await fireEvent(span, 'click', event);
-    if (styled) {
-      const ancestor = first(
-        screen.container.queryAll(
-          (node) => node.props.accessibilityRole === 'link' && node !== span,
-        ),
-      );
-      await fireEvent(ancestor, 'click', { ...event, currentTarget: 11 });
-      expect(event.stopPropagation).toHaveBeenCalledTimes(1);
-    }
+  }
+  if (!event.stopPropagation.mock.calls.length && span !== link) {
+    await fireEvent(link, 'click', atLink);
+  }
+}
+
+it.each(['plain', 'styled', 'wrapped'] as const)(
+  'S1 S4 activates an Android %s span once',
+  async (kind) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const onNavigate = jest.fn();
+    const onClick = jest.fn();
+    await renderThemed(
+      <Text>
+        Read{' '}
+        <KiLink href="/catalog" inline onClick={onClick}>
+          {inlineContent[kind]}
+        </KiLink>
+        .
+      </Text>,
+      { ...options, onNavigate },
+    );
+    await clickInlineText(kind);
     expect(onNavigate).toHaveBeenCalledTimes(1);
     expect(onNavigate).toHaveBeenCalledWith('/catalog');
     expect(onClick).toHaveBeenCalledTimes(1);
-    onNavigate.mockClear();
-    onClick.mockClear();
-  }
-});
+  },
+);
 
 it('S5 announces an inline iOS handoff through AccessibilityInfo before starting navigation', async () => {
   const announce = jest
