@@ -4,20 +4,29 @@ import { expect, it, jest } from '@jest/globals';
 import { KiTimeline } from '@kimen/react-native/ki-timeline';
 import { KiTimelineItem } from '@kimen/react-native/ki-timeline-item';
 import { tokens as timeline } from '@kimen/react-native/theme/onmars/ki-timeline';
-import { fireEvent, screen } from '@testing-library/react-native';
-import { Children, Fragment, StrictMode, useEffect, useState } from 'react';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
+import { Children, Fragment, StrictMode, Suspense, useEffect, useRef, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { dataView, renderData } from './data-support.js';
-import { announce, first, hosts, state } from './support.js';
+import { announce, first, hosts, state, styles } from './support.js';
 
-function feed(order?: 'oldest-first') {
+function feed(order?: 'oldest-first', reverse = false) {
+  const events = [
+    <KiTimelineItem key="review" datetime="2026-11-18">
+      Review
+    </KiTimelineItem>,
+    <KiTimelineItem key="undated">Undated</KiTimelineItem>,
+    <KiTimelineItem key="deploy" datetime="2026-11-19">
+      Deploy
+    </KiTimelineItem>,
+    <KiTimelineItem key="ship" datetime="2026-11-19">
+      Ship
+    </KiTimelineItem>,
+  ];
   return (
     <KiTimeline label="Activity" {...(order ? { order } : {})}>
-      <KiTimelineItem datetime="2026-11-18">Review</KiTimelineItem>
-      <KiTimelineItem>Undated</KiTimelineItem>
-      <KiTimelineItem datetime="2026-11-19">Deploy</KiTimelineItem>
-      <KiTimelineItem datetime="2026-11-19">Ship</KiTimelineItem>
+      {reverse ? events.reverse() : events}
     </KiTimeline>
   );
 }
@@ -26,12 +35,14 @@ function rows() {
   return screen.getAllByText(/^(Review|Undated|Deploy|Ship)$/u).map((text) => text.children[0]);
 }
 
-it('S1 S2 sorts dated rows stably and silently reorders the mounted feed', async () => {
+it('S1 S2 keeps the order of the authored rows and lets the host reorder them', async () => {
   const spoken = announce();
   const view = await renderData(feed(), [timeline]);
-  expect(rows()).toEqual(['Deploy', 'Ship', 'Review', 'Undated']);
+  expect(rows()).toEqual(['Review', 'Undated', 'Deploy', 'Ship']);
   await view.rerender(dataView(feed('oldest-first'), [timeline]));
-  expect(rows()).toEqual(['Review', 'Deploy', 'Ship', 'Undated']);
+  expect(rows()).toEqual(['Review', 'Undated', 'Deploy', 'Ship']);
+  await view.rerender(dataView(feed('oldest-first', true), [timeline]));
+  expect(rows()).toEqual(['Ship', 'Deploy', 'Undated', 'Review']);
   expect(spoken).not.toHaveBeenCalled();
 });
 
@@ -61,6 +72,43 @@ it('S6 S7 keeps a named list and announces incoming rows together', async () => 
   );
   expect(spoken).toHaveBeenCalledTimes(1);
   expect(spoken).toHaveBeenCalledWith('Retry requested\nPreview deployed', { queue: true });
+});
+
+it('S9 connects the rows in measured order when a higher row mounts later', async () => {
+  const spoken = announce();
+  let resolve!: (row: ReactElement) => void;
+  const delayed = new Promise<ReactElement>((complete) => {
+    resolve = complete;
+  });
+  await renderData(
+    <KiTimeline>
+      <Suspense fallback={<Text>Waiting</Text>}>{delayed}</Suspense>
+      <KiTimelineItem>Second</KiTimelineItem>
+    </KiTimeline>,
+    [timeline],
+  );
+  expect(spoken).not.toHaveBeenCalled();
+  await act(async () => {
+    resolve(<KiTimelineItem>First</KiTimelineItem>);
+    await delayed;
+  });
+  expect(spoken).toHaveBeenCalledTimes(1);
+  expect(spoken).toHaveBeenCalledWith('First', { queue: true });
+  const row = (title: string) =>
+    first(
+      hosts('View').filter(
+        (node) => node.props.role === 'listitem' && within(node).queryByText(title),
+      ),
+    );
+  const hasConnector = (title: string) =>
+    row(title).queryAll((node) => styles(node).borderStartWidth !== undefined).length > 0;
+  expect(hasConnector('First')).toBe(false);
+  expect(hasConnector('Second')).toBe(true);
+  await fireEvent(row('Second'), 'layout', { nativeEvent: { layout: { y: 64 } } });
+  await fireEvent(row('First'), 'layout', { nativeEvent: { layout: { y: 0 } } });
+  expect(hasConnector('First')).toBe(true);
+  expect(hasConnector('Second')).toBe(false);
+  expect(spoken).toHaveBeenCalledTimes(1);
 });
 
 function item(label: string, key?: string) {
@@ -207,23 +255,90 @@ it('S7 scopes identical authored keys to their own child arrays', async () => {
   expect(screen.queryByText('Second details')).toBeNull();
 });
 
-function ReferenceRow({ mounted }: { mounted: () => void }) {
-  const [expanded, setExpanded] = useState(false);
+function MountProbe({ children, mounted }: { children: string; mounted: (name: string) => void }) {
+  const seen = useRef(false);
   useEffect(() => {
-    mounted();
-  }, [mounted]);
+    if (seen.current) return;
+    seen.current = true;
+    mounted(children);
+  }, [children, mounted]);
+  return <Text>{children}</Text>;
+}
+
+function DetailsCounter({ name }: { name: string }) {
+  const [count, setCount] = useState(0);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Reference"
-      accessibilityState={{ expanded }}
+      accessibilityLabel={`${name} counter`}
       onPress={() => {
-        setExpanded(!expanded);
+        setCount((value) => value + 1);
       }}
     >
-      <Text>{expanded ? 'Reference details' : 'Reference summary'}</Text>
+      <Text>{`Count ${String(count)}`}</Text>
     </Pressable>
   );
+}
+
+function ReferenceRow({
+  mounted,
+  name = 'Reference',
+}: {
+  mounted: (name: string) => void;
+  name?: string;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <View>
+      <MountProbe mounted={mounted}>{name}</MountProbe>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={name}
+        accessibilityState={{ expanded }}
+        onPress={() => {
+          setExpanded(!expanded);
+        }}
+      >
+        <Text>Reference details</Text>
+      </Pressable>
+      {expanded && <DetailsCounter name={name} />}
+    </View>
+  );
+}
+
+function pair(name: string, key?: string) {
+  const nativeMounts = jest.fn<(name: string) => void>();
+  const referenceMounts = jest.fn<(name: string) => void>();
+  const referenceName = `Reference ${name}`;
+  return {
+    nativeMounts,
+    referenceMounts,
+    native: (
+      <KiTimelineItem key={key} detailsLabel={name} details={<DetailsCounter name={name} />}>
+        <MountProbe mounted={nativeMounts}>{name}</MountProbe>
+      </KiTimelineItem>
+    ),
+    reference: <ReferenceRow key={key} mounted={referenceMounts} name={referenceName} />,
+    async openAndIncrement() {
+      for (const label of [name, referenceName]) {
+        const disclosure = screen.getByRole('button', { name: label });
+        if (!state(disclosure).expanded) await fireEvent.press(disclosure);
+        await fireEvent.press(screen.getByRole('button', { name: `${label} counter` }));
+      }
+    },
+    expectSameState() {
+      const timelineState = state(screen.getByRole('button', { name }));
+      const referenceState = state(screen.getByRole('button', { name: referenceName }));
+      expect(timelineState.expanded).toBe(referenceState.expanded);
+      const readCounter = (label: string) => {
+        const counter = screen.queryByRole('button', { name: `${label} counter` });
+        return counter ? within(counter).getByText(/^Count \d+$/u).children : undefined;
+      };
+      expect(readCounter(name)).toEqual(readCounter(referenceName));
+      expect(nativeMounts).toHaveBeenCalledTimes(referenceMounts.mock.calls.length);
+      expect(nativeMounts.mock.calls).toEqual(referenceMounts.mock.calls.map(() => [name]));
+    },
+  };
 }
 
 type Shape = (row: ReactElement) => ReactNode;
@@ -283,3 +398,49 @@ it.each(shapes)('S7 follows plain React across %s in both directions', async (_n
     spoken.mockClear();
   }
 });
+
+it.each(['row', undefined])(
+  'S7 follows a stable Promise under Suspense in both directions (key %s)',
+  async (key) => {
+    const spoken = announce();
+    const row = pair('Deferred row', key);
+    let resolveNative!: (element: ReactElement) => void;
+    let resolveReference!: (element: ReactElement) => void;
+    const nativePromise = new Promise<ReactElement>((resolve) => {
+      resolveNative = resolve;
+    });
+    const referencePromise = new Promise<ReactElement>((resolve) => {
+      resolveReference = resolve;
+    });
+    const feed = (defer: boolean) => (
+      <>
+        <KiTimeline>
+          <Suspense fallback={<Text>Timeline waiting</Text>}>
+            {defer ? nativePromise : row.native}
+          </Suspense>
+        </KiTimeline>
+        <View>
+          <Suspense fallback={<Text>Reference waiting</Text>}>
+            {defer ? referencePromise : row.reference}
+          </Suspense>
+        </View>
+      </>
+    );
+    const view = await renderData(feed(false), [timeline]);
+    await row.openAndIncrement();
+    expect(row.nativeMounts).toHaveBeenCalledTimes(1);
+    expect(spoken).not.toHaveBeenCalled();
+    await view.rerender(dataView(feed(true), [timeline]));
+    await act(async () => {
+      resolveNative(row.native);
+      resolveReference(row.reference);
+      await referencePromise;
+    });
+    row.expectSameState();
+    expect(row.nativeMounts).toHaveBeenCalledTimes(1);
+    await row.openAndIncrement();
+    await view.rerender(dataView(feed(false), [timeline]));
+    row.expectSameState();
+    expect(row.nativeMounts).toHaveBeenCalledTimes(1);
+  },
+);

@@ -1,18 +1,12 @@
 import { createContext } from 'react';
-import type { ComponentType, ReactElement } from 'react';
-import type { KiTimelineItemProps } from './generated/ki-timeline-item.js';
+import type { RefObject } from 'react';
 
-export type TimelineSourceItem = KiTimelineItemProps & { timelinePosition?: number };
+export type TimelineItemInstance = RefObject<{ y: number | undefined }>;
 
-export interface TimelinePresentationProps {
-  item: TimelineSourceItem;
-  render: (connect?: boolean) => ReactElement;
+interface TimelineRegistry {
+  last: TimelineItemInstance | undefined;
+  register: (row: TimelineItemInstance, summary?: string) => () => void;
+  place: (row: TimelineItemInstance, y: number) => void;
 }
 
-/** Outside a timeline the row paints itself and has no connector. */
-export const TimelinePresentation = createContext<ComponentType<TimelinePresentationProps>>(
-  ({ render }) => render(),
-);
-
-// The timeline entry can recognize items without bundling the item renderer.
-export const timelineRowComponents = new WeakSet();
+export const TimelineContext = createContext<TimelineRegistry | null>(null);

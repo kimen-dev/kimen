@@ -147,8 +147,8 @@ The existing Elements CLDR country lists are byte-identical to `c91c5521`. They 
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Applies | Dates sort newest first with stable ties and undated items last. |
-| S2 | Applies | The mounted feed reorders on host update. |
+| S1 | Adapted | The native list displays rows in the host’s order. The host sorts its data to show the newest dated entries first with stable ties and undated entries last. This keeps React responsible for the original children, including asynchronous rows. |
+| S2 | Adapted | The generated `order` prop remains accepted. The host supplies the reordered rows to change displayed chronology. |
 | S3 | Not applicable | The event row owns timestamp presentation. |
 | S4 | Not applicable | This scenario covers another view in the web feature. |
 | S5 | Not applicable | This scenario covers another view in the web feature. |
@@ -176,7 +176,7 @@ The existing Elements CLDR country lists are byte-identical to `c91c5521`. They 
 | S6 | Applies | The failure stays readable and the marker is decorative. |
 | S7 | Not applicable | This scenario covers another view in the web feature. |
 | S8 | Applies | Theme tokens style marker, connector and timestamp. |
-| S9 | Adapted | Native uses increased contrast and a physical border for the marker and connector. |
+| S9 | Adapted | Native uses increased contrast and a physical border for the marker and connector. Registration gives the initial order. Measured row positions in the shared vertical stack determine the visual last row once layout is available. |
 | S10 | Applies | Details appear immediately. |
 | S11 | Applies | Markers are at logical start. |
 | S12 | Applies | The details action itself meets the 44 dp target. |

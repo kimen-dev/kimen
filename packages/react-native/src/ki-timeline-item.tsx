@@ -3,8 +3,17 @@ import {
   nextTimelineRefresh,
   parseTimelineDate,
 } from '#kimen-shared/ki-timeline-time';
-import { Children, use, useCallback, useState } from 'react';
-import type { ReactElement } from 'react';
+import {
+  Children,
+  isValidElement,
+  use,
+  useCallback,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
 import { Control } from './control.js';
@@ -16,7 +25,8 @@ import { GlyphPresentationContext } from './glyph-presentation.js';
 import { KiIcon } from './ki-icon.js';
 import { nativeContent } from './native-content.js';
 import { useComponentTheme } from './theme-context.js';
-import { TimelinePresentation, timelineRowComponents } from './timeline-context.js';
+import { TimelineContext } from './timeline-context.js';
+import type { TimelineItemInstance } from './timeline-context.js';
 
 export type { KiTimelineItemProps } from './generated/ki-timeline-item.js';
 
@@ -33,13 +43,29 @@ function readableTime(
   }
 }
 
+function summaryOf(content: ReactNode): string {
+  return Children.toArray(content)
+    .map((child) => {
+      if (typeof child === 'string' || typeof child === 'number') return String(child);
+      return isValidElement<{ children?: ReactNode }>(child) ? summaryOf(child.props.children) : '';
+    })
+    .join('');
+}
+
 /** Presents a dated timeline entry with an optional details disclosure. */
 export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
-  const item = resolveKiTimelineItemProps(props);
-  const { datetime, tone, iconName, start, children, details, detailsLabel } = item;
+  const { datetime, tone, iconName, start, children, details, detailsLabel } =
+    resolveKiTimelineItemProps(props);
   const { tokens, direction, typography, increasedContrast, boldText } =
     useComponentTheme('ki-timeline');
-  const Present = use(TimelinePresentation);
+  const timeline = use(TimelineContext);
+  const register = timeline?.register;
+  const row: TimelineItemInstance = useRef({ y: undefined });
+  const registerRow = useEffectEvent(() =>
+    register?.(row, summaryOf(children).replace(/\s+/gu, ' ').trim()),
+  );
+  useLayoutEffect(() => registerRow(), [register]);
+  const connect = timeline && timeline.last !== row;
   const [expanded, setExpanded] = useState(false);
   const timestamp = parseTimelineDate(datetime);
   const nextDelay = useCallback(
@@ -74,100 +100,97 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
   // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- Blank labels use the contract default.
   const detailName = detailsLabel?.trim() || resolveKiTimelineItemProps({}).detailsLabel;
   return (
-    <Present
-      item={item}
-      render={(connect) => (
-        <View role="listitem" style={{ direction, flexDirection: 'row', gap }}>
-          <View
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={{ width: marker }}
-          >
-            {connect && (
-              <View
-                style={{
-                  position: 'absolute',
-                  top: marker / 2,
-                  bottom: zero,
-                  start: (marker - line) / 2,
-                  borderStartWidth: line,
-                  borderStartColor: tokens['ki-timeline-line'],
-                }}
-              />
-            )}
-            <View
-              style={{
-                width: marker,
-                height: marker,
-                borderRadius: radius,
-                backgroundColor: fill,
-                borderWidth: increasedContrast ? line : zero,
-                borderColor: ink,
-                overflow: 'hidden',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              {hasStart ? (
-                nativeContent(start, contentStyle)
-              ) : iconName ? (
-                <GlyphPresentationContext.Provider
-                  value={{ size: tokens['ki-timeline-dot-icon-size'], color: ink }}
-                >
-                  <KiIcon name={iconName} />
-                </GlyphPresentationContext.Provider>
-              ) : (
-                toneFill !== undefined && (
-                  <View
-                    style={{ width: dot, height: dot, borderRadius: dot / 2, backgroundColor: ink }}
-                  />
-                )
-              )}
-            </View>
-          </View>
+    <View
+      role="listitem"
+      onLayout={
+        timeline ? ({ nativeEvent }) => { timeline.place(row, nativeEvent.layout.y); } : undefined
+      }
+      style={{ direction, flexDirection: 'row', gap }}
+    >
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={{ width: marker }}
+      >
+        {connect && (
           <View
             style={{
-              flex: 1,
-              gap: tokens['ki-layout-spacing-xs'],
-              paddingBottom: connect ? gap : undefined,
+              position: 'absolute',
+              top: marker / 2,
+              bottom: zero,
+              start: (marker - line) / 2,
+              borderStartWidth: line,
+              borderStartColor: tokens['ki-timeline-line'],
+            }}
+          />
+        )}
+        <View
+          style={{
+            width: marker,
+            height: marker,
+            borderRadius: radius,
+            backgroundColor: fill,
+            borderWidth: increasedContrast ? line : zero,
+            borderColor: ink,
+            overflow: 'hidden',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {hasStart ? (
+            nativeContent(start, contentStyle)
+          ) : iconName ? (
+            <GlyphPresentationContext.Provider
+              value={{ size: tokens['ki-timeline-dot-icon-size'], color: ink }}
+            >
+              <KiIcon name={iconName} />
+            </GlyphPresentationContext.Provider>
+          ) : (
+            toneFill !== undefined && (
+              <View
+                style={{ width: dot, height: dot, borderRadius: dot / 2, backgroundColor: ink }}
+              />
+            )
+          )}
+        </View>
+      </View>
+      <View
+        style={{
+          flex: 1,
+          gap: tokens['ki-layout-spacing-xs'],
+          paddingBottom: connect ? gap : undefined,
+        }}
+      >
+        {nativeContent(children, contentStyle)}
+        {timeLabel && (
+          <Text
+            style={{
+              ...typography['caption-2'],
+              color: tokens['ki-timeline-time-fg'],
+              backgroundColor: tokens['ki-timeline-time-bg'],
             }}
           >
-            {nativeContent(children, contentStyle)}
-            {timeLabel && (
-              <Text
-                style={{
-                  ...typography['caption-2'],
-                  color: tokens['ki-timeline-time-fg'],
-                  backgroundColor: tokens['ki-timeline-time-bg'],
-                }}
-              >
-                {timeLabel}
-              </Text>
-            )}
-            {hasDetails && (
-              <Control
-                label={detailName}
-                role="button"
-                variant="quaternary"
-                tone="neutral"
-                size="sm"
-                state={{ expanded }}
-                disclosure={disclosureActions(expanded, false, setExpanded)}
-                onActivate={() => {
-                  setExpanded((open) => !open);
-                }}
-              >
-                {(color) => (
-                  <Text style={{ ...contentStyle, color, flexShrink: 1 }}>{detailName}</Text>
-                )}
-              </Control>
-            )}
-            {hasDetails && expanded && nativeContent(details, contentStyle)}
-          </View>
-        </View>
-      )}
-    />
+            {timeLabel}
+          </Text>
+        )}
+        {hasDetails && (
+          <Control
+            label={detailName}
+            role="button"
+            variant="quaternary"
+            tone="neutral"
+            size="sm"
+            state={{ expanded }}
+            disclosure={disclosureActions(expanded, false, setExpanded)}
+            onActivate={() => {
+              setExpanded((open) => !open);
+            }}
+          >
+            {(color) => <Text style={{ ...contentStyle, color, flexShrink: 1 }}>{detailName}</Text>}
+          </Control>
+        )}
+        {hasDetails && expanded && nativeContent(details, contentStyle)}
+      </View>
+    </View>
   );
 }
-
-timelineRowComponents.add(KiTimelineItem);
