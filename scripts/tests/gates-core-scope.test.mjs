@@ -63,6 +63,12 @@ async function fixture(t) {
     join(gates, 'check-packaging.mjs'),
     "import { appendFileSync } from 'node:fs';\nappendFileSync(process.env.KIMEN_TEST_COMMAND_LOG, `packaging ${process.argv[2]}\\n`);\n",
   );
+  const nativeScripts = join(root, 'packages/react-native/scripts');
+  await mkdir(nativeScripts, { recursive: true });
+  await writeFile(
+    join(nativeScripts, 'check-foundation.mjs'),
+    "import { appendFileSync } from 'node:fs';\nappendFileSync(process.env.KIMEN_TEST_COMMAND_LOG, `native ${process.argv[2] ?? 'contract'}\\n`);\n",
+  );
   const pnpm = join(bin, 'pnpm');
   await writeFile(
     pnpm,
@@ -120,6 +126,9 @@ const repositoryWide = [
   'sync surfaces',
   'sync catalog',
   'sync wrappers',
+  'sync native',
+  'native contract',
+  'native shared',
   'design-provenance',
   'pnpm run check:api',
   'pnpm run check:tokens',
