@@ -104,11 +104,15 @@ it('R6 Android gives unsupported roles a named native alternative with reachable
   expect(screen.getByRole('button', { name: 'Save' })).toBeOnTheScreen();
 });
 
-it('R6 a current authored link merges its states and gives precedence to the step', async () => {
+it('verification 4 a current authored link keeps other state while overriding aria-selected', async () => {
   await renderNavigation(
     <KiStepper orientation="vertical" label="Setup">
       <KiStep state="current">
-        <Pressable accessibilityRole="link" accessibilityState={{ selected: false, busy: true }}>
+        <Pressable
+          accessibilityRole="link"
+          aria-selected={false}
+          accessibilityState={{ selected: false, busy: true }}
+        >
           <Text>Account</Text>
         </Pressable>
       </KiStep>

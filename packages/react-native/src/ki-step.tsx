@@ -23,6 +23,7 @@ interface LinkProps {
   role?: string;
   accessibilityRole?: string;
   accessibilityState?: AccessibilityState;
+  'aria-selected'?: boolean;
   href?: string;
 }
 
@@ -191,6 +192,7 @@ export function KiStep(props: KiStepProps): ReactElement {
         ) : authored && isCurrent ? (
           cloneElement(authored, {
             accessibilityState: { ...authored.props.accessibilityState, selected: true },
+            'aria-selected': true,
           })
         ) : (
           title
