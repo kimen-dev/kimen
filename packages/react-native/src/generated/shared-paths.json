@@ -1,17 +1,29 @@
 {
   "compilerOptions": {
     "paths": {
+      "#kimen-shared/checkbox-group-constraints": [
+        "../../../elements/src/components/ki-checkbox-group/ki-checkbox-group.constraints.ts"
+      ],
       "#kimen-shared/icon-registry": [
         "../../../elements/src/utils/icon-registry.d.mts"
       ],
       "#kimen-shared/url-scheme": [
         "../../../elements/src/utils/url-scheme.ts"
       ],
+      "#kimen-glyph/*": [
+        "../../../elements/icons/*.js"
+      ],
       "@kimen/react-native/theme/onmars": [
         "./tokens/onmars.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-button": [
         "./tokens/onmars/ki-button.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-checkbox": [
+        "./tokens/onmars/ki-checkbox.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-checkbox-group": [
+        "./tokens/onmars/ki-checkbox-group.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-icon": [
         "./tokens/onmars/ki-icon.ts"
@@ -27,6 +39,12 @@
       ],
       "@kimen/react-native/theme/material3/ki-button": [
         "./tokens/material3/ki-button.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-checkbox": [
+        "./tokens/material3/ki-checkbox.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-checkbox-group": [
+        "./tokens/material3/ki-checkbox-group.ts"
       ],
       "@kimen/react-native/theme/material3/ki-icon": [
         "./tokens/material3/ki-icon.ts"

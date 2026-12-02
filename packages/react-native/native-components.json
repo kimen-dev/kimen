@@ -401,6 +401,186 @@
       }
     }
   },
+  "ki-checkbox": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:control", "part:error", "part:help", "part:label", "part:label-hint"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-checkbox-border-width",
+          "css:--ki-checkbox-checked-active-bg",
+          "css:--ki-checkbox-checked-active-border",
+          "css:--ki-checkbox-checked-active-fg",
+          "css:--ki-checkbox-checked-disabled-bg",
+          "css:--ki-checkbox-checked-disabled-border",
+          "css:--ki-checkbox-checked-disabled-fg",
+          "css:--ki-checkbox-checked-hover-bg",
+          "css:--ki-checkbox-checked-hover-border",
+          "css:--ki-checkbox-checked-hover-fg",
+          "css:--ki-checkbox-checked-rest-bg",
+          "css:--ki-checkbox-checked-rest-border",
+          "css:--ki-checkbox-checked-rest-fg",
+          "css:--ki-checkbox-control-size",
+          "css:--ki-checkbox-focus-ring-color",
+          "css:--ki-checkbox-focus-ring-offset",
+          "css:--ki-checkbox-focus-ring-shadow",
+          "css:--ki-checkbox-focus-ring-width",
+          "css:--ki-checkbox-gap",
+          "css:--ki-checkbox-indeterminate-active-bg",
+          "css:--ki-checkbox-indeterminate-active-border",
+          "css:--ki-checkbox-indeterminate-active-fg",
+          "css:--ki-checkbox-indeterminate-disabled-bg",
+          "css:--ki-checkbox-indeterminate-disabled-border",
+          "css:--ki-checkbox-indeterminate-disabled-fg",
+          "css:--ki-checkbox-indeterminate-hover-bg",
+          "css:--ki-checkbox-indeterminate-hover-border",
+          "css:--ki-checkbox-indeterminate-hover-fg",
+          "css:--ki-checkbox-indeterminate-rest-bg",
+          "css:--ki-checkbox-indeterminate-rest-border",
+          "css:--ki-checkbox-indeterminate-rest-fg",
+          "css:--ki-checkbox-invalid-bg",
+          "css:--ki-checkbox-invalid-border",
+          "css:--ki-checkbox-invalid-fg",
+          "css:--ki-checkbox-label-font-size",
+          "css:--ki-checkbox-label-font-weight",
+          "css:--ki-checkbox-label-hint-fg",
+          "css:--ki-checkbox-label-hint-gap",
+          "css:--ki-checkbox-label-line-height",
+          "css:--ki-checkbox-lg-control-size",
+          "css:--ki-checkbox-lg-min-target",
+          "css:--ki-checkbox-min-target",
+          "css:--ki-checkbox-radius",
+          "css:--ki-checkbox-sm-control-size",
+          "css:--ki-checkbox-sm-gap",
+          "css:--ki-checkbox-sm-label-font-size",
+          "css:--ki-checkbox-sm-label-line-height",
+          "css:--ki-checkbox-sm-min-target",
+          "css:--ki-checkbox-unchecked-active-bg",
+          "css:--ki-checkbox-unchecked-active-border",
+          "css:--ki-checkbox-unchecked-active-fg",
+          "css:--ki-checkbox-unchecked-disabled-bg",
+          "css:--ki-checkbox-unchecked-disabled-border",
+          "css:--ki-checkbox-unchecked-disabled-fg",
+          "css:--ki-checkbox-unchecked-hover-bg",
+          "css:--ki-checkbox-unchecked-hover-border",
+          "css:--ki-checkbox-unchecked-hover-fg",
+          "css:--ki-checkbox-unchecked-rest-bg",
+          "css:--ki-checkbox-unchecked-rest-border",
+          "css:--ki-checkbox-unchecked-rest-fg",
+          "css:--ki-density-target-min",
+          "css:--ki-effect-component-primary-default-shadow",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-emphasized-out",
+          "css:--ki-motion-easing-out",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-surface-special-dark-s0-light-s2",
+          "css:--ki-surface-special-light-s0-dark-s4",
+          "css:--ki-text-danger-high-em",
+          "css:--ki-text-high-em",
+          "css:--ki-text-supporting",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-normal"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      },
+      {
+        "members": ["prop:name"],
+        "reason": "Browser form serialization is outside this native field."
+      }
+    ],
+    "hostMembers": {
+      "accessibilityLabel": "Supports a label for icon-only or custom React children, in place of the browser host aria-label."
+    },
+    "guidance": {
+      "whenToUse": {
+        "text": "Choose an independent option, including a mixed selection.",
+        "reason": "Describe when to render the native field."
+      },
+      "whenNotToUse": {
+        "text": "Use an application-owned form to collect and submit values.",
+        "reason": "Native field controls do not submit an HTML form."
+      }
+    },
+    "traceability": [
+      {
+        "matrix": "280-react-native-forms",
+        "heading": "ki-checkbox",
+        "spec": "006-ki-checkbox"
+      }
+    ],
+    "memberGuidance": {
+      "prop:checked": {
+        "text": "Current state. Store the value reported by onChange and pass it back.",
+        "reason": "Committed choices are owned by the app."
+      }
+    }
+  },
+  "ki-checkbox-group": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:error", "part:help", "part:label"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-checkbox-group-gap",
+          "css:--ki-radio-group-label-font-size",
+          "css:--ki-radio-group-label-font-weight",
+          "css:--ki-radio-group-label-line-height",
+          "css:--ki-text-danger-high-em",
+          "css:--ki-text-high-em",
+          "css:--ki-text-med-em",
+          "css:--ki-text-supporting",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-normal"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      },
+      {
+        "members": ["prop:name"],
+        "reason": "Browser form serialization is outside this native field."
+      }
+    ],
+    "dependentDefaults": {
+      "value": {
+        "source": "this.defaultValue",
+        "value": [],
+        "trackOmission": true,
+        "reason": "Native rendering distinguishes omitted value (checked children) from an explicitly empty selection. The generated default remains a per-resolution empty array."
+      }
+    },
+    "guidance": {
+      "whenToUse": {
+        "text": "Collect independent choices under a shared label and validation message.",
+        "reason": "Describe when to render the native field."
+      },
+      "whenNotToUse": {
+        "text": "Use an application-owned form to collect and submit values.",
+        "reason": "Native field controls do not submit an HTML form."
+      }
+    },
+    "traceability": [
+      {
+        "matrix": "280-react-native-forms",
+        "heading": "ki-checkbox-group",
+        "spec": "077-ki-checkbox-group"
+      }
+    ],
+    "memberGuidance": {
+      "prop:value": {
+        "text": "Selected option values. Omit to use the children’s initial checked states. Pass an empty array to clear the selection.",
+        "reason": "Distinguish omitted and explicitly empty values on native."
+      }
+    }
+  },
   "ki-icon": {
     "status": "landed",
     "exclusions": [

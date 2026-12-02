@@ -19,6 +19,14 @@
       "types": "./dist/types/react-native/src/ki-button.d.ts",
       "import": "./dist/ki-button.js"
     },
+    "./ki-checkbox": {
+      "types": "./dist/types/react-native/src/ki-checkbox.d.ts",
+      "import": "./dist/ki-checkbox.js"
+    },
+    "./ki-checkbox-group": {
+      "types": "./dist/types/react-native/src/ki-checkbox-group.d.ts",
+      "import": "./dist/ki-checkbox-group.js"
+    },
     "./ki-icon": {
       "types": "./dist/types/react-native/src/ki-icon.d.ts",
       "import": "./dist/ki-icon.js"
@@ -47,6 +55,14 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-button.d.ts",
       "import": "./dist/theme/onmars/ki-button.js"
     },
+    "./theme/onmars/ki-checkbox": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-checkbox.d.ts",
+      "import": "./dist/theme/onmars/ki-checkbox.js"
+    },
+    "./theme/onmars/ki-checkbox-group": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-checkbox-group.d.ts",
+      "import": "./dist/theme/onmars/ki-checkbox-group.js"
+    },
     "./theme/onmars/ki-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-icon.d.ts",
       "import": "./dist/theme/onmars/ki-icon.js"
@@ -66,6 +82,14 @@
     "./theme/material3/ki-button": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-button.d.ts",
       "import": "./dist/theme/material3/ki-button.js"
+    },
+    "./theme/material3/ki-checkbox": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-checkbox.d.ts",
+      "import": "./dist/theme/material3/ki-checkbox.js"
+    },
+    "./theme/material3/ki-checkbox-group": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-checkbox-group.d.ts",
+      "import": "./dist/theme/material3/ki-checkbox-group.js"
     },
     "./theme/material3/ki-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-icon.d.ts",
@@ -136,7 +160,8 @@
         "inputs": [
           "default",
           "^default",
-          "{workspaceRoot}/specs/277-react-native-foundation/**/*"
+          "{workspaceRoot}/specs/277-react-native-foundation/**/*",
+          "{workspaceRoot}/specs/280-react-native-forms/**/*"
         ]
       },
       "test-native": {

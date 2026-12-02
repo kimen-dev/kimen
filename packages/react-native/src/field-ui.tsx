@@ -1,0 +1,98 @@
+import { useState } from 'react';
+import type { ReactElement, ReactNode } from 'react';
+import { Text, View } from 'react-native';
+import type { TextStyle } from 'react-native';
+
+import { useAnnouncement } from './activity.js';
+import { useComponentTheme } from './theme-context.js';
+
+export function useFieldError(customError: string | undefined) {
+  const [withdrawn, setWithdrawn] = useState<string>();
+  const [previous, setPrevious] = useState(customError);
+  if (previous !== customError) {
+    setPrevious(customError);
+    setWithdrawn(undefined);
+  }
+  return {
+    error: customError !== withdrawn ? fieldHint(customError) : undefined,
+    withdraw: () => {
+      setWithdrawn(customError);
+    },
+  };
+}
+
+export function fieldHint(...parts: (string | undefined)[]): string | undefined {
+  return (
+    parts
+      .map((part) => part?.trim())
+      .filter(Boolean)
+      .join(' · ') || undefined
+  );
+}
+
+export function FieldMessage({
+  help,
+  error,
+}: {
+  readonly help?: string | undefined;
+  readonly error?: string | undefined;
+}): ReactElement | null {
+  const { tokens, boldText, typography } = useComponentTheme();
+  const text = fieldHint(error) ?? fieldHint(help);
+  useAnnouncement(error?.trim());
+  return text ? (
+    <Text
+      style={{
+        ...typography['body-1'],
+        color: error ? tokens['ki-text-danger-high-em'] : tokens['ki-text-med-em'],
+        fontWeight: boldText
+          ? tokens['ki-typography-weight-body-bold']
+          : typography['body-1'].fontWeight,
+        flexShrink: 1,
+      }}
+    >
+      {text}
+    </Text>
+  ) : null;
+}
+
+export function FieldGroupLabel({
+  role,
+  label,
+  hidden,
+  hint,
+  style,
+}: {
+  readonly role: 'group' | 'radiogroup';
+  readonly label: string;
+  readonly hidden: boolean;
+  readonly hint?: string | undefined;
+  readonly style?: TextStyle;
+}): ReactElement {
+  // A separate accessible header keeps each option independently reachable.
+  return (
+    <View
+      accessible
+      role={role}
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      focusable={false}
+    >
+      {!hidden && <Text style={style}>{label}</Text>}
+    </View>
+  );
+}
+
+export function FieldAffix({ children }: { readonly children: ReactNode }): ReactElement | null {
+  const { tokens, typography } = useComponentTheme();
+  if (children === null || children === undefined || children === false) return null;
+  return (
+    <View style={{ flexShrink: 1 }}>
+      {typeof children === 'string' || typeof children === 'number' ? (
+        <Text style={{ ...typography['body-1'], color: tokens['ki-text-med-em'] }}>{children}</Text>
+      ) : (
+        children
+      )}
+    </View>
+  );
+}

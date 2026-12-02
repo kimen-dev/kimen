@@ -1,4 +1,5 @@
 {
+  "checkbox-group-constraints": "packages/elements/src/components/ki-checkbox-group/ki-checkbox-group.constraints.ts",
   "icon-registry": "packages/elements/src/utils/icon-registry.mjs",
   "url-scheme": "packages/elements/src/utils/url-scheme.ts"
 }

@@ -1,0 +1,140 @@
+import '#kimen-glyph/check';
+import '#kimen-glyph/minus';
+import { getIcon } from '#kimen-shared/icon-registry';
+import { use, useState } from 'react';
+import type { ReactElement } from 'react';
+import { View } from 'react-native';
+import { SvgXml } from 'react-native-svg';
+
+import { CheckboxOption } from './checkbox-option.js';
+import { FieldChoice } from './field-choice.js';
+import { fieldHint, FieldMessage, useFieldError } from './field-ui.js';
+import { resolveKiCheckboxProps } from './generated/ki-checkbox.js';
+import type { KiCheckboxProps } from './generated/ki-checkbox.js';
+import { useComponentTheme } from './theme-context.js';
+
+export type { KiCheckboxProps } from './generated/ki-checkbox.js';
+
+export function KiCheckbox(props: KiCheckboxProps): ReactElement {
+  const options = resolveKiCheckboxProps(props);
+  const { tokens, direction, boldText, reducedMotion } = useComponentTheme('ki-checkbox');
+  const group = use(CheckboxOption);
+  const [mixedOverride, setMixedOverride] = useState(false);
+  const [observed, setObserved] = useState(options.indeterminate);
+  const [touched, setTouched] = useState(false);
+  const custom = useFieldError(options.customError);
+  if (observed !== options.indeterminate) {
+    setObserved(options.indeterminate);
+    setMixedOverride(false);
+  }
+
+  const checked = group?.checked ?? options.checked;
+  const mixed = options.indeterminate && !mixedOverride;
+  const disabled = options.disabled || Boolean(group?.disabled);
+  const invalidMessage =
+    touched && options.required && !group && !checked ? options.errorText : undefined;
+  const error = disabled ? undefined : (custom.error ?? invalidMessage);
+  const size = options.size;
+  const dimension =
+    size === 'sm'
+      ? tokens['ki-checkbox-sm-control-size']
+      : size === 'lg'
+        ? tokens['ki-checkbox-lg-control-size']
+        : tokens['ki-checkbox-control-size'];
+  const minTarget =
+    size === 'sm'
+      ? tokens['ki-checkbox-sm-min-target']
+      : size === 'lg'
+        ? tokens['ki-checkbox-lg-min-target']
+        : tokens['ki-checkbox-min-target'];
+  const state = mixed ? 'indeterminate' : checked ? 'checked' : 'unchecked';
+
+  return (
+    <View style={{ direction, alignSelf: 'flex-start', flexShrink: 1 }}>
+      <FieldChoice
+        role="checkbox"
+        label={options.accessibilityLabel}
+        hint={fieldHint(options.labelHint, error ?? options.helpText)}
+        disabled={disabled}
+        checked={mixed ? 'mixed' : checked}
+        minTarget={minTarget}
+        gap={size === 'sm' ? tokens['ki-checkbox-sm-gap'] : tokens['ki-checkbox-gap']}
+        labelStyle={{
+          fontFamily: tokens['ki-typography-family-base'],
+          color: disabled ? tokens['ki-text-base-em'] : tokens['ki-text-high-em'],
+          fontSize:
+            size === 'sm'
+              ? tokens['ki-checkbox-sm-label-font-size']
+              : tokens['ki-checkbox-label-font-size'],
+          lineHeight:
+            size === 'sm'
+              ? tokens['ki-checkbox-sm-label-line-height']
+              : tokens['ki-checkbox-label-line-height'],
+          fontWeight: boldText
+            ? tokens['ki-typography-weight-body-bold']
+            : tokens['ki-checkbox-label-font-weight'],
+          flexShrink: 1,
+        }}
+        onActivate={() => {
+          const next = !checked;
+          custom.withdraw();
+          setMixedOverride(true);
+          setTouched(true);
+          options.onChange?.({ checked: next });
+          group?.onChange(next);
+        }}
+        indicator={(pressed, focused) => {
+          const paint = disabled ? 'disabled' : pressed ? 'active' : 'rest';
+          const glyph = mixed ? getIcon('minus') : checked ? getIcon('check') : undefined;
+          const ink = error
+            ? tokens['ki-checkbox-invalid-fg']
+            : tokens[`ki-checkbox-${state}-${paint}-fg`];
+          return (
+            <View
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={{
+                width: dimension,
+                height: dimension,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderWidth: tokens['ki-checkbox-border-width'],
+                borderRadius: tokens['ki-checkbox-radius'],
+                borderColor: error
+                  ? tokens['ki-checkbox-invalid-border']
+                  : tokens[`ki-checkbox-${state}-${paint}-border`],
+                backgroundColor: error
+                  ? tokens['ki-checkbox-invalid-bg']
+                  : tokens[`ki-checkbox-${state}-${paint}-bg`],
+                outlineColor: focused ? tokens['ki-checkbox-focus-ring-color'] : undefined,
+                outlineWidth: focused ? tokens['ki-checkbox-focus-ring-width'] : undefined,
+                outlineOffset: focused ? tokens['ki-checkbox-focus-ring-offset'] : undefined,
+                transform:
+                  pressed && !reducedMotion
+                    ? [{ scale: tokens['ki-motion-scale-pressed'] }]
+                    : undefined,
+              }}
+            >
+              {glyph && (
+                <SvgXml
+                  xml={`<svg viewBox="0 0 24 24">${glyph}</svg>`}
+                  width={dimension}
+                  height={dimension}
+                  color={ink}
+                  stroke={ink}
+                  fill="none"
+                  strokeWidth={tokens['ki-control-border-width']}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              )}
+            </View>
+          );
+        }}
+      >
+        {options.children}
+      </FieldChoice>
+      <FieldMessage help={options.helpText} error={error} />
+    </View>
+  );
+}
