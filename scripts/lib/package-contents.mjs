@@ -89,8 +89,9 @@ export const packageContentRules = Object.freeze({
     // The v0.6.0 unpacked package was already above its limit. Use zero headroom.
     // Lot Z measures 659,051 B packed with bundled zlib and 3,182,310 B unpacked.
     // Spec 263 adds 732 B packed through the shared live renderer.
-    // Spec 276 measures 1,126,929 B packed and 4,536,344 B unpacked with
+    // Spec 276 measures 1,127,268 B packed and 4,537,235 B unpacked with
     // the on-demand renderer, isolated worker, theme and font assets.
+    // The lazy assets measure 573,380 B raw, 193,608 B gzip and 179,042 B Brotli.
     budget: Object.freeze({ packed: 1_158_000, unpacked: 4_545_000 }),
   }),
   '@kimen/catalog': Object.freeze({
