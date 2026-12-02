@@ -235,3 +235,15 @@ Feature: Code and AI scenes narrate authored examples
     Given a paused scene with one customised part
     When the step is shown
     Then the part takes the supplied token and the surrounding scene retains its paint
+
+  # S37
+  Scenario: Delivered return values have a localizable heading
+    Given a call stack explaining nested calls
+    When the first returned value reaches the register
+    Then the register shows the standalone label, the authored scene label, or "Returns" in that order
+
+  # S38
+  Scenario: An explainer and storyboard use the authored return heading
+    Given a Call stack scene with the Spanish return heading "Retornos"
+    When an author previews or exports its explainer
+    Then the delivered return values appear under "Retornos"

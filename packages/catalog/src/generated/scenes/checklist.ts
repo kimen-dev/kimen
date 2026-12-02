@@ -105,7 +105,7 @@ export const entry: CatalogEntry = {
 };
 export const descriptor: SceneDescriptor = {
   "avoid": "For one takeaway or a sequence of actions to perform.",
-  "family": "ideas",
+  "family": "ideas-and-language",
   "fields": {
     "items": {
       "item": {

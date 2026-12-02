@@ -105,7 +105,7 @@ export const entry: CatalogEntry = {
 };
 export const descriptor: SceneDescriptor = {
   "avoid": "For a comparison with an everyday idea or an ordered process.",
-  "family": "ideas",
+  "family": "ideas-and-language",
   "fields": {
     "definition": {
       "item": {

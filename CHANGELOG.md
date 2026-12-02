@@ -15,6 +15,7 @@ are generated through [the release pull request](./docs/releasing.md).
 
 ### Fixed
 
+- **animation:** `list_scenes` reports the canonical families `things-and-quantities` and `ideas-and-language`. The previous filter values `things` and `ideas` remain accepted as deprecated aliases, respectively.
 - **tokens:** improve the contrast of the Orbit light theme's gold chart series against the plot background.
 
 ## [0.9.0] - 2026-12-02

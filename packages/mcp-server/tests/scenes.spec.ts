@@ -1,10 +1,25 @@
 // @spec:275-animation-agent-tools
-import { validateSceneSpec, sceneCatalog } from '@kimen/catalog/animation';
+// @spec:292-animation-text-fit
+import { type SceneField, validateSceneSpec, sceneCatalog } from '@kimen/catalog/animation';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only fixture shared with the browser parity test.
 import processSpec from '../../animation/browser-tests/fixtures/references/process/four-items/spec.json';
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only Node fit report types.
+import type {
+  SceneTextCapacity,
+  SceneTextFitWarning,
+} from '../../animation/src/storyboard/text-fit-report.js';
 import { connect, CONTAINED_FLAGS, type Connection, textOf } from './harness.js';
+
+function textPaths(field: SceneField, path: string): string[] {
+  if (field.kind === 'list') return textPaths(field.item, `${path}[]`);
+  if (field.kind === 'object')
+    return Object.entries(field.fields).flatMap(([key, child]) =>
+      textPaths(child, `${path}.${key}`),
+    );
+  return field.kind === 'text' && !field.enum ? [path] : [];
+}
 
 describe('animation tools on the shipped stdio server', () => {
   let connection: Connection;
@@ -29,6 +44,19 @@ describe('animation tools on the shipped stdio server', () => {
     expect((await call('list_scenes', { extra: true })).isError).toBe(true);
   });
 
+  it.each([
+    ['things', 'things-and-quantities', 8],
+    ['ideas', 'ideas-and-language', 8],
+  ])('S17 filters %s using the canonical %s family', async (alias, canonical, count) => {
+    const filtered = await call('list_scenes', { family: canonical });
+    const scenes = filtered.structuredContent?.scenes as { family: string }[];
+    expect(scenes).toHaveLength(count);
+    expect(new Set(scenes.map(({ family }) => family))).toEqual(new Set([canonical]));
+    expect((await call('list_scenes', { family: alias })).structuredContent).toEqual(
+      filtered.structuredContent,
+    );
+  });
+
   it('S2 describes every opted-in scene with a valid matching example', async () => {
     expect(Object.keys(sceneCatalog)).toContain('process');
     expect(Object.keys(sceneCatalog)).toHaveLength(52);
@@ -41,10 +69,14 @@ describe('animation tools on the shipped stdio server', () => {
         rules: descriptor.rules ?? [],
         example: { type: id },
       });
-      expect(validateSceneSpec(result.structuredContent?.example)).toEqual({
+      expect(validateSceneSpec(result.structuredContent?.example)).toMatchObject({
         ok: true,
         errors: [],
       });
+      const paths = textPaths({ kind: 'object', fields: descriptor.fields }, 'data');
+      const fit: unknown = result.structuredContent?.textFit;
+      const described = typeof fit === 'object' && fit !== null ? Object.keys(fit) : [];
+      expect(described, id).toEqual(expect.arrayContaining(paths));
     }
   });
 
@@ -58,10 +90,14 @@ describe('animation tools on the shipped stdio server', () => {
     const spec = { type: 'process', data: { items: [{}, { label: 'Ship' }] }, say: [] };
     const expected = validateSceneSpec(spec);
     expect(expected.errors.join()).toContain('data.items[0].label');
-    expect((await call('validate_scene', { spec })).structuredContent).toEqual(expected);
-    expect((await call('validate_scene', { spec: '}' })).structuredContent).toEqual(
-      validateSceneSpec('}'),
-    );
+    expect((await call('validate_scene', { spec })).structuredContent).toEqual({
+      ...expected,
+      warnings: [],
+    });
+    expect((await call('validate_scene', { spec: '}' })).structuredContent).toEqual({
+      ...validateSceneSpec('}'),
+      warnings: [],
+    });
     expect((await call('validate_scene')).isError).toBe(true);
   });
 
@@ -219,3 +255,91 @@ describe('animation tools on the shipped stdio server', () => {
     expect(textOf(result)).toContain('unknown type');
   });
 });
+
+it('S2 documents example capacities and returns non-blocking fit warnings from stdio', async () => {
+  const connection = await connect({ nodeFlags: CONTAINED_FLAGS });
+  try {
+    const description = await connection.client.callTool({
+      name: 'describe_scene',
+      arguments: { type: 'part-whole' },
+    });
+    const capacities = description.structuredContent?.textFit as
+      | Record<string, SceneTextCapacity>
+      | undefined;
+    for (const path of [
+      'data.parts[].label',
+      'data.parts[].share',
+      'data.total',
+      'data.check',
+      'data.note',
+    ])
+      expect(capacities?.[path]?.approximateGraphemes, path).toBeGreaterThan(0);
+    expect(capacities?.['data.parts[].label']?.lines).toBe(1);
+    const spec = description.structuredContent?.example as {
+      data: { parts: { label: string }[] };
+    };
+    const part = spec.data.parts[3];
+    if (!part) throw new Error('Part and whole authoring example is missing its fourth share');
+    part.label = 'Images and downloaded asset processing';
+    const validation = await connection.client.callTool({
+      name: 'validate_scene',
+      arguments: { spec },
+    });
+    expect(validation.structuredContent).toMatchObject(validateSceneSpec(spec));
+    expect(validation.structuredContent?.ok).toBe(true);
+    const warnings = validation.structuredContent?.warnings as SceneTextFitWarning[];
+    expect(warnings.map(({ path }) => path)).toEqual(['data.parts[3].label']);
+  } finally {
+    await connection.close();
+  }
+});
+
+it.each([
+  ['Images', '8.8%', '41.2%', 'Imag…', 'es'],
+  ['ToToTo', '10%', '40%', 'ToTo…', 'To'],
+])(
+  'S1 S4 labels the Node fit for %s as an estimate',
+  async (label, share, firstShare, rendered, cut) => {
+    const connection = await connect({ nodeFlags: CONTAINED_FLAGS });
+    try {
+      const result = await connection.client.callTool({
+        name: 'validate_scene',
+        arguments: {
+          spec: {
+            type: 'part-whole',
+            data: {
+              parts: [
+                { label: 'Network', share: firstShare },
+                { label: 'Scripts', share: '35%' },
+                { label: 'Render', share: '15%' },
+                { label, share },
+              ],
+              total: 'Total load: 2.0 s',
+              check: 'The four parts add up to 100%',
+            },
+            say: ['Whole', 'Split', 'Scripts', 'Total'],
+          },
+        },
+      });
+      expect(result.structuredContent).toMatchObject({
+        ok: true,
+        warnings: [
+          {
+            estimated: true,
+            code: 'text-fit',
+            path: 'data.parts[3].label',
+            part: 'n3',
+            text: label,
+            rendered,
+            cut,
+            capacity: { estimated: true, lines: 1 },
+          },
+        ],
+      });
+      const warnings = result.structuredContent?.warnings as { message: string }[];
+      expect(warnings[0]?.message).toContain('may be cut');
+    } finally {
+      await connection.close();
+    }
+  },
+);
