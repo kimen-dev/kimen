@@ -25,10 +25,13 @@ const STENCIL_IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*)["']@stencil\/core(?:\/[^
 const code = (text: string): string =>
   text.replaceAll(/\/\*[\s\S]*?\*\//gu, '').replaceAll(/^\s*\/\/.*$/gmu, '');
 
+// Scanning the published modules and declarations takes longer as the component count grows.
+const buildScanOptions = { timeout: 20_000 };
+
 // What a consumer installs is the built package, so this asserts the build:
 // the per-component modules carry Stencil's runtime, and nothing published
 // needs the Stencil compiler installed beside it.
-describe('the Stencil runtime of @kimen/elements', () => {
+describe('the Stencil runtime of @kimen/elements', buildScanOptions, () => {
   it('is one chunk of the per-component build, which every component imports', async () => {
     const holders = [];
     for (const map of await files(components, '.js.map')) {

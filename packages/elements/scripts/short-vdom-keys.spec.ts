@@ -246,14 +246,32 @@ describe('the Rollup plugin', () => {
   });
 });
 
+// Scanning and parsing the built modules takes longer as the component count grows.
+const buildScanOptions = { timeout: 20_000 };
+
 // What a consumer installs: both builds that ship Stencil's keys.
-describe('the built modules', () => {
+describe('the built modules', buildScanOptions, () => {
   const lazy = join(packageRoot, 'dist/esm');
   const perComponent = join(packageRoot, 'dist/components');
-  const modules = async (directory: string, pattern: RegExp) =>
-    (await readdir(directory))
-      .filter((name) => pattern.test(name))
-      .map((name) => join(directory, name));
+
+  async function readModules(directory: string) {
+    const names = (await readdir(directory)).filter((name) => /\.js$/u.test(name));
+    return Promise.all(
+      names.map(async (name) => {
+        const path = join(directory, name);
+        return { path, code: await readFile(path, 'utf8') };
+      }),
+    );
+  }
+
+  const moduleReads = new Map<string, ReturnType<typeof readModules>>();
+  function builtModules(directory: string) {
+    const cached = moduleReads.get(directory);
+    if (cached) return cached;
+    const pending = readModules(directory);
+    moduleReads.set(directory, pending);
+    return pending;
+  }
 
   function componentClasses(code: string): Map<string, ts.ClassLikeDeclaration> {
     const source = ts.createSourceFile('components.tsx', code, ts.ScriptTarget.Latest, true);
@@ -298,8 +316,8 @@ describe('the built modules', () => {
     const outputs = ['dist/components', 'dist/esm', 'dist/cjs', 'dist/kimen'];
     let checked = 0;
     for (const output of outputs) {
-      for (const module of await modules(join(packageRoot, output), /\.js$/u)) {
-        expect(await readFile(module, 'utf8'), module).not.toMatch(COMPILER_KEY);
+      for (const { path, code } of await builtModules(join(packageRoot, output))) {
+        expect(code, path).not.toMatch(COMPILER_KEY);
         checked += 1;
       }
     }
@@ -307,25 +325,29 @@ describe('the built modules', () => {
   });
 
   it("keep each component's own keys and give each element of its render a distinct short key", async () => {
-    const compiled = new Map<string, ts.ClassLikeDeclaration>();
-    for (const module of await modules(lazy, /\.js$/u)) {
-      for (const [name, component] of componentClasses(await readFile(module, 'utf8'))) {
-        if (name.startsWith('Ki')) compiled.set(name, component);
+    const compiledKeys = new Map<string, string[]>();
+    for (const { code } of await builtModules(lazy)) {
+      for (const [name, component] of componentClasses(code)) {
+        if (name.startsWith('Ki')) compiledKeys.set(name, stringKeys(component.getText()));
       }
     }
     const root = join(packageRoot, 'src/components');
     const tags = (await readdir(root)).filter((name) => name.startsWith('ki-'));
     expect(tags.length).toBeGreaterThan(100);
+    const sources = await Promise.all(
+      tags.map(async (tag) => ({
+        tag,
+        code: await readFile(join(root, tag, `${tag}.tsx`), 'utf8'),
+      })),
+    );
     let shortened = 0;
-    for (const tag of tags) {
-      const componentPath = join(root, tag, `${tag}.tsx`);
+    for (const { tag, code } of sources) {
       const name = tag.replace(/(^|-)([a-z])/gu, (_, _separator, letter: string) =>
         letter.toUpperCase(),
       );
-      const authored = componentClasses(await readFile(componentPath, 'utf8')).get(name);
-      const built = compiled.get(name);
-      if (!authored || !built) throw new Error(`Missing component class for ${tag}`);
-      const keys = stringKeys(built.getText());
+      const authored = componentClasses(code).get(name);
+      const keys = compiledKeys.get(name);
+      if (!authored || !keys) throw new Error(`Missing component class for ${tag}`);
       const short = keys.filter((key) => SHORT_KEY.test(key));
       const remaining = keys.filter((key) => !SHORT_KEY.test(key));
       expect(remaining, `${tag} retains its authored keys`).toEqual(authoredKeys(authored));
@@ -336,12 +358,8 @@ describe('the built modules', () => {
   });
 
   it('ship the same keys through the per-component modules as through the lazy build', async () => {
-    const keysOf = async (paths: string[]) =>
-      (await Promise.all(paths.map(async (path) => stringKeys(await readFile(path, 'utf8')))))
-        .flat()
-        .sort();
-    expect(await keysOf(await modules(perComponent, /\.js$/u))).toEqual(
-      await keysOf(await modules(lazy, /\.js$/u)),
-    );
+    const keysOf = async (directory: string) =>
+      (await builtModules(directory)).flatMap(({ code }) => stringKeys(code)).sort();
+    expect(await keysOf(perComponent)).toEqual(await keysOf(lazy));
   });
 });
