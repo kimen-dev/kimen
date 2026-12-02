@@ -141,7 +141,7 @@ export interface KiButtonProps {
   accessibilityHint?: string;
 }
 
-export const KiButtonDefaults = {
+const KiButtonDefaults = {
   current: false,
   disabled: false,
   loading: false,
@@ -152,3 +152,18 @@ export const KiButtonDefaults = {
   tone: "neutral",
   variant: "secondary",
 } as const satisfies Partial<KiButtonProps>;
+
+export function resolveKiButtonProps(props: KiButtonProps): KiButtonProps & Required<Pick<KiButtonProps, keyof typeof KiButtonDefaults>> {
+  return {
+    ...props,
+    current: props.current === undefined ? KiButtonDefaults.current : props.current,
+    disabled: props.disabled === undefined ? KiButtonDefaults.disabled : props.disabled,
+    loading: props.loading === undefined ? KiButtonDefaults.loading : props.loading,
+    loadingLabel: props.loadingLabel === undefined ? KiButtonDefaults.loadingLabel : props.loadingLabel,
+    selected: props.selected === undefined ? KiButtonDefaults.selected : props.selected,
+    size: props.size === undefined ? KiButtonDefaults.size : props.size,
+    toggle: props.toggle === undefined ? KiButtonDefaults.toggle : props.toggle,
+    tone: props.tone === undefined ? KiButtonDefaults.tone : props.tone,
+    variant: props.variant === undefined ? KiButtonDefaults.variant : props.variant,
+  };
+}

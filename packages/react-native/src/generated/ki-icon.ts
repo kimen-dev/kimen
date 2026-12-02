@@ -3,9 +3,7 @@
 /**
  * A static Lucide glyph selected by name from the application's per-icon imports.
  *
- * When to use: show a named glyph next to text, or give a standalone meaningful
- * glyph an accessible label. Import `@kimen/elements/icons/<name>` before
- * mounting the component or rendering a guarded surface.
+ * When to use: Show a named glyph next to text, or give a standalone meaningful glyph an accessible label. Import `@kimen/react-native/icons/<name>` before mounting.
  *
  * When NOT to use: make an icon interactive, accept arbitrary SVG or URLs, or
  * replace the accessible name of a control. Use the control's own label.
@@ -29,6 +27,13 @@ export interface KiIconProps {
   size?: "inherit" | "lg" | "md" | "sm";
 }
 
-export const KiIconDefaults = {
+const KiIconDefaults = {
   size: "inherit",
 } as const satisfies Partial<KiIconProps>;
+
+export function resolveKiIconProps(props: KiIconProps): KiIconProps & Required<Pick<KiIconProps, keyof typeof KiIconDefaults>> {
+  return {
+    ...props,
+    size: props.size === undefined ? KiIconDefaults.size : props.size,
+  };
+}

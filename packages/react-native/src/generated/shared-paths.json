@@ -2,7 +2,7 @@
   "compilerOptions": {
     "paths": {
       "#kimen-shared/icon-registry": [
-        "../../../elements/src/utils/icon-registry.mjs"
+        "../../../elements/src/utils/icon-registry.d.mts"
       ],
       "#kimen-shared/keyboard-intent": [
         "../../../elements/src/utils/keyboard-intent.ts"
@@ -10,8 +10,35 @@
       "#kimen-shared/url-scheme": [
         "../../../elements/src/utils/url-scheme.ts"
       ],
-      "@kimen/tokens/react-native": [
-        "../../../tokens/dist/react-native/index.d.ts"
+      "@kimen/react-native/theme/onmars": [
+        "./tokens/onmars.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-button": [
+        "./tokens/onmars/ki-button.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-icon": [
+        "./tokens/onmars/ki-icon.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-icon-button": [
+        "./tokens/onmars/ki-icon-button.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-spinner": [
+        "./tokens/onmars/ki-spinner.ts"
+      ],
+      "@kimen/react-native/theme/material3": [
+        "./tokens/material3.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-button": [
+        "./tokens/material3/ki-button.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-icon": [
+        "./tokens/material3/ki-icon.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-icon-button": [
+        "./tokens/material3/ki-icon-button.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-spinner": [
+        "./tokens/material3/ki-spinner.ts"
       ]
     }
   }

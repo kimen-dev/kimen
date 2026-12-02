@@ -2,7 +2,14 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
 
-import { assertNativeProps, generateContract, nativeExports } from './native-contract.mjs';
+import {
+  assertBuiltNativeExport,
+  assertNativeDefaults,
+  assertNativeProps,
+  generateContract,
+  nativeExports,
+} from './native-contract.mjs';
+import { checkNativeTraceability } from './native-traceability.mjs';
 import { checkSharedLogic, nativeRoot } from './shared-logic.mjs';
 
 const read = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
@@ -46,6 +53,8 @@ function checkContract() {
       .map((part) => part[0].toUpperCase() + part.slice(1))
       .join('');
     assertNativeProps({ contract, implementation, name, compilerOptions: config.options });
+    assertNativeDefaults({ implementation, name, tag });
+    assertBuiltNativeExport({ file: join(nativeRoot, pkg.exports[`./${tag}`].import), name });
     for (const artifact of Object.values(pkg.exports[`./${tag}`])) {
       if (!existsSync(join(nativeRoot, artifact)))
         throw new Error(`Missing native entry artifact ${artifact}`);
@@ -56,6 +65,9 @@ function checkContract() {
 if (process.argv[2] === 'shared') {
   checkSharedLogic();
   console.log('GATE native shared logic: PASS');
+} else if (process.argv[2] === 'traceability') {
+  checkNativeTraceability(manifest);
+  console.log('GATE native traceability: PASS');
 } else {
   checkContract();
   console.log('GATE native contract parity: PASS');

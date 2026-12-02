@@ -40,8 +40,17 @@ export interface KiSpinnerProps {
   variant?: "dots" | "ring";
 }
 
-export const KiSpinnerDefaults = {
+const KiSpinnerDefaults = {
   showLabel: false,
   size: "md",
   variant: "ring",
 } as const satisfies Partial<KiSpinnerProps>;
+
+export function resolveKiSpinnerProps(props: KiSpinnerProps): KiSpinnerProps & Required<Pick<KiSpinnerProps, keyof typeof KiSpinnerDefaults>> {
+  return {
+    ...props,
+    showLabel: props.showLabel === undefined ? KiSpinnerDefaults.showLabel : props.showLabel,
+    size: props.size === undefined ? KiSpinnerDefaults.size : props.size,
+    variant: props.variant === undefined ? KiSpinnerDefaults.variant : props.variant,
+  };
+}

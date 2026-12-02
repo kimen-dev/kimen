@@ -156,7 +156,7 @@ export interface KiIconButtonProps {
   accessibilityHint?: string;
 }
 
-export const KiIconButtonDefaults = {
+const KiIconButtonDefaults = {
   disabled: false,
   loading: false,
   loadingLabel: "Loading",
@@ -166,3 +166,17 @@ export const KiIconButtonDefaults = {
   tone: "neutral",
   variant: "secondary",
 } as const satisfies Partial<KiIconButtonProps>;
+
+export function resolveKiIconButtonProps(props: KiIconButtonProps): KiIconButtonProps & Required<Pick<KiIconButtonProps, keyof typeof KiIconButtonDefaults>> {
+  return {
+    ...props,
+    disabled: props.disabled === undefined ? KiIconButtonDefaults.disabled : props.disabled,
+    loading: props.loading === undefined ? KiIconButtonDefaults.loading : props.loading,
+    loadingLabel: props.loadingLabel === undefined ? KiIconButtonDefaults.loadingLabel : props.loadingLabel,
+    selected: props.selected === undefined ? KiIconButtonDefaults.selected : props.selected,
+    size: props.size === undefined ? KiIconButtonDefaults.size : props.size,
+    toggle: props.toggle === undefined ? KiIconButtonDefaults.toggle : props.toggle,
+    tone: props.tone === undefined ? KiIconButtonDefaults.tone : props.tone,
+    variant: props.variant === undefined ? KiIconButtonDefaults.variant : props.variant,
+  };
+}

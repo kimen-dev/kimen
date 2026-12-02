@@ -32,8 +32,6 @@ const animationPackageSnapshots = ['adapter-a2ui', 'animation', 'catalog'].map(
 );
 const tokens = Object.freeze([
   'packages/elements/docs/tokens-reference.mdx',
-  'packages/tokens/dist/react-native/index.js',
-  'packages/tokens/dist/react-native/index.d.ts',
   'packages/tokens/dist/css/base.css',
   'packages/tokens/dist/css/core.css',
   'packages/tokens/dist/css/ki-scene.css',
@@ -178,7 +176,6 @@ export const generatedGroups = Object.freeze({
     handWritten: Object.freeze([]),
     scopes: Object.freeze([
       'packages/tokens/dist/css',
-      'packages/tokens/dist/react-native',
       'packages/tokens/generated',
       'packages/elements/docs/tokens-reference.mdx',
     ]),
@@ -212,6 +209,20 @@ export const generatedGroups = Object.freeze({
     required: Object.freeze([
       ...nativeContracts,
       'packages/react-native/src/generated/shared-paths.json',
+      'packages/react-native/src/generated/theme-types.ts',
+      ...['onmars', 'material3'].flatMap((theme) => [
+        `packages/react-native/src/generated/tokens/${theme}.ts`,
+        ...Object.keys(
+          JSON.parse(
+            readFileSync(
+              new URL('../../packages/react-native/native-components.json', import.meta.url),
+              'utf8',
+            ),
+          ),
+        )
+          .sort()
+          .map((tag) => `packages/react-native/src/generated/tokens/${theme}/${tag}.ts`),
+      ]),
       'changes/api/packages/react-native.json',
     ]),
     handWritten: Object.freeze([]),

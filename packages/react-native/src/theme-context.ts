@@ -1,0 +1,37 @@
+import { createContext, use } from 'react';
+import type {
+  NativeComponentTag,
+  NativeComponentTokens,
+  NativeTheme,
+  NativeTokens,
+} from './generated/theme-types.js';
+
+export interface KimenTheme extends NativeTheme {
+  readonly direction: 'ltr' | 'rtl';
+  readonly tokens: NativeTheme['tokens'] & Partial<NativeComponentTokens>;
+}
+
+interface Context {
+  readonly value: KimenTheme;
+  readonly groups: ReadonlySet<NativeComponentTag>;
+  readonly route?: ((href: string) => void) | undefined;
+}
+
+export const Theme = createContext<Context | null>(null);
+
+export function useThemeContext(): Context {
+  const context = use(Theme);
+  if (!context) throw new Error('Kimen native components require KimenThemeProvider.');
+  return context;
+}
+
+export function useComponentTheme(
+  ...required: NativeComponentTag[]
+): KimenTheme & { tokens: NativeTokens } {
+  const context = useThemeContext();
+  for (const component of required) {
+    if (!context.groups.has(component))
+      throw new Error(`Missing ${context.value.theme} theme tokens for ${component}`);
+  }
+  return context.value as KimenTheme & { tokens: NativeTokens };
+}

@@ -1,25 +1,19 @@
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
+import { build } from 'esbuild';
 import { nativeRoot, sharedAliases, checkSharedLogic, workspace } from './shared-logic.mjs';
 
-const require = createRequire(import.meta.url);
-// The scaffold runs before its dev dependencies are linked. The monorepo's
-// existing build-tool installation uses the same pinned version.
-const { build } = require(
-  require.resolve('esbuild', {
-    paths: [nativeRoot, join(workspace, 'packages/mcp-server')],
-  }),
-);
 const read = async (name) => JSON.parse(await readFile(join(nativeRoot, name), 'utf8'));
+const dist = join(nativeRoot, 'dist');
 const manifest = await read('native-components.json');
 const pkg = await read('package.json');
 const portableSources = checkSharedLogic();
-const nativeTokens = join(workspace, 'packages/tokens/dist/react-native/index.js');
 const nativeSource = realpathSync(join(nativeRoot, 'src'));
-
+const webIcons = realpathSync(join(workspace, 'packages/elements/icons'));
+const glyphNames = (await readdir(webIcons)).filter((file) => /^[a-z][a-z0-9-]*\.js$/u.test(file));
+const glyphSources = new Set(glyphNames.map((file) => join(webIcons, file)));
 const entries = Object.fromEntries(
   Object.entries(manifest).map(([tag, { status }]) =>
     status === 'landed'
@@ -27,30 +21,47 @@ const entries = Object.fromEntries(
       : [`contracts/${tag}`, join(nativeRoot, 'src/generated', `${tag}.ts`)],
   ),
 );
+entries.theme = join(nativeRoot, 'src/theme.tsx');
+for (const subpath of Object.keys(pkg.exports).filter((entry) => entry.startsWith('./theme/'))) {
+  const name = subpath.slice('./theme/'.length);
+  entries[`theme/${name}`] = join(nativeRoot, 'src/generated/tokens', `${name}.ts`);
+}
+for (const file of glyphNames) entries[`icons/${file.slice(0, -3)}`] = join(webIcons, file);
 for (const [alias, file] of Object.entries(sharedAliases)) {
   entries[alias.replaceAll('#kimen-shared/', 'shared/')] = file;
+}
+// Keep tsc declarations and remove stale entries and chunks from earlier builds.
+await mkdir(dist, { recursive: true });
+for (const name of await readdir(dist)) {
+  if (name !== 'types') await rm(join(dist, name), { recursive: true, force: true });
 }
 await build({
   absWorkingDir: nativeRoot,
   entryPoints: entries,
-  outdir: join(nativeRoot, 'dist'),
+  outdir: dist,
   bundle: true,
   format: 'esm',
   platform: 'neutral',
   target: 'es2022',
   splitting: true,
+  jsx: 'automatic',
   external: Object.keys(pkg.peerDependencies),
   plugins: [
     {
       name: 'reviewed-source-boundary',
       setup(builder) {
-        // esbuild uses Go regex syntax, which has no JavaScript unicode flag.
+        // esbuild uses Go regex syntax, with no JavaScript unicode flag.
+        builder.onResolve({ filter: /^\.\/_registry\.mjs$/ }, ({ importer }) =>
+          glyphSources.has(importer)
+            ? { path: sharedAliases['#kimen-shared/icon-registry'] }
+            : undefined,
+        );
         builder.onLoad({ filter: /./, namespace: 'file' }, ({ path }) => {
           const source = realpathSync(path);
           if (
-            source === nativeTokens ||
             source.startsWith(nativeSource + '/') ||
-            portableSources.has(source)
+            portableSources.has(source) ||
+            glyphSources.has(source)
           ) {
             return undefined;
           }
@@ -59,8 +70,7 @@ await build({
       },
     },
   ],
-  alias: {
-    ...sharedAliases,
-    '@kimen/tokens/react-native': nativeTokens,
-  },
+  alias: sharedAliases,
 });
+await mkdir(join(nativeRoot, 'dist/icons'), { recursive: true });
+await writeFile(join(nativeRoot, 'dist/icons/_glyph.d.ts'), 'export {};\n');

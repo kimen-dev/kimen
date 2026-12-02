@@ -16,27 +16,79 @@
   ],
   "exports": {
     "./ki-button": {
-      "types": "./dist/types/react-native/src/generated/ki-button.d.ts",
-      "import": "./dist/contracts/ki-button.js"
+      "types": "./dist/types/react-native/src/ki-button.d.ts",
+      "import": "./dist/ki-button.js"
     },
     "./ki-icon": {
-      "types": "./dist/types/react-native/src/generated/ki-icon.d.ts",
-      "import": "./dist/contracts/ki-icon.js"
+      "types": "./dist/types/react-native/src/ki-icon.d.ts",
+      "import": "./dist/ki-icon.js"
     },
     "./ki-icon-button": {
-      "types": "./dist/types/react-native/src/generated/ki-icon-button.d.ts",
-      "import": "./dist/contracts/ki-icon-button.js"
+      "types": "./dist/types/react-native/src/ki-icon-button.d.ts",
+      "import": "./dist/ki-icon-button.js"
     },
     "./ki-spinner": {
-      "types": "./dist/types/react-native/src/generated/ki-spinner.d.ts",
-      "import": "./dist/contracts/ki-spinner.js"
+      "types": "./dist/types/react-native/src/ki-spinner.d.ts",
+      "import": "./dist/ki-spinner.js"
+    },
+    "./theme": {
+      "types": "./dist/types/react-native/src/theme.d.ts",
+      "import": "./dist/theme.js"
+    },
+    "./icons/*": {
+      "types": "./dist/icons/_glyph.d.ts",
+      "import": "./dist/icons/*.js"
+    },
+    "./theme/onmars": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars.d.ts",
+      "import": "./dist/theme/onmars.js"
+    },
+    "./theme/onmars/ki-button": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-button.d.ts",
+      "import": "./dist/theme/onmars/ki-button.js"
+    },
+    "./theme/onmars/ki-icon": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-icon.d.ts",
+      "import": "./dist/theme/onmars/ki-icon.js"
+    },
+    "./theme/onmars/ki-icon-button": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-icon-button.d.ts",
+      "import": "./dist/theme/onmars/ki-icon-button.js"
+    },
+    "./theme/onmars/ki-spinner": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-spinner.d.ts",
+      "import": "./dist/theme/onmars/ki-spinner.js"
+    },
+    "./theme/material3": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3.d.ts",
+      "import": "./dist/theme/material3.js"
+    },
+    "./theme/material3/ki-button": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-button.d.ts",
+      "import": "./dist/theme/material3/ki-button.js"
+    },
+    "./theme/material3/ki-icon": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-icon.d.ts",
+      "import": "./dist/theme/material3/ki-icon.js"
+    },
+    "./theme/material3/ki-icon-button": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-icon-button.d.ts",
+      "import": "./dist/theme/material3/ki-icon-button.js"
+    },
+    "./theme/material3/ki-spinner": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-spinner.d.ts",
+      "import": "./dist/theme/material3/ki-spinner.js"
     }
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/icons/*.js"
+  ],
   "scripts": {
-    "build": "tsc -p tsconfig.json && node scripts/build.mjs",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run scripts"
+    "build": "node scripts/tokens/generate-theme.mjs && node scripts/generate.mjs && tsc -p tsconfig.json && node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tests/tsconfig.json",
+    "test": "vitest run scripts && pnpm run test-native",
+    "test-native": "jest --runInBand",
+    "size": "node scripts/size.mjs"
   },
   "peerDependencies": {
     "react": "^19.2.3",
@@ -69,12 +121,21 @@
         "inputs": [
           "default",
           "^default",
-          "{workspaceRoot}/packages/catalog/src/**/*"
+          "{workspaceRoot}/packages/catalog/src/**/*",
+          "{workspaceRoot}/packages/tokens/tokens/**/*",
+          "{workspaceRoot}/packages/tokens/style-dictionary.config.mjs",
+          "{workspaceRoot}/packages/elements/vendor/lucide-1.63.0.json"
         ],
         "outputs": [
           "{projectRoot}/dist",
           "{projectRoot}/tsconfig.tsbuildinfo"
         ]
+      },
+      "test-native": {
+        "dependsOn": [
+          "build"
+        ],
+        "cache": true
       }
     }
   }

@@ -1,0 +1,217 @@
+// @native:ki-button
+// @native:ki-icon-button
+// @spec:046-button-loading
+import { expect, it, jest } from '@jest/globals';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { Animated, I18nManager } from 'react-native';
+import { KiButton } from '@kimen/react-native/ki-button';
+import { KiIconButton } from '@kimen/react-native/ki-icon-button';
+import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
+import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
+import {
+  announce,
+  renderThemed,
+  styles,
+  themed,
+  hosts,
+  paint,
+  svgHost,
+  materialGroups,
+  first,
+  state,
+} from './support.js';
+
+const label = 'Save changes';
+const button = () => screen.getByRole('button', { name: label });
+const svg = () => svgHost();
+const compareGeometry = (node: ReturnType<typeof button>) => {
+  const { minWidth, minHeight, width, direction } = styles(node);
+  return { minWidth, minHeight, width, direction };
+};
+
+it('S1 S2 S6 S7 S8 S11 S12 S13 S14 S18 both buttons retain geometry, block activation, announce once and retain focus affordances', async () => {
+  const spoken = announce();
+  const action = jest.fn();
+  const timing = jest.spyOn(Animated, 'timing');
+  const view = await renderThemed(<KiButton onClick={action}>{label}</KiButton>);
+  for (const kind of ['text', 'icon'] as const) {
+    const make = (loading = false, loadingLabel?: string) =>
+      kind === 'text' ? (
+        <KiButton loading={loading} onClick={action} {...(loadingLabel ? { loadingLabel } : {})}>
+          {label}
+        </KiButton>
+      ) : (
+        <KiIconButton
+          loading={loading}
+          onClick={action}
+          label={label}
+          {...(loadingLabel ? { loadingLabel } : {})}
+        />
+      );
+    await view.rerender(themed(make()));
+    const geometry = compareGeometry(button());
+    await fireEvent(button(), 'focus');
+    const getOutline = () => button().queryAll((node) => Number(styles(node).outlineWidth) > 0);
+    expect(getOutline().length).toBeGreaterThan(0);
+    const announcements = spoken.mock.calls.length;
+    await view.rerender(themed(make(true)));
+    expect(compareGeometry(button())).toEqual(geometry);
+    expect(button()).toBeDisabled();
+    expect(button().props.focusable).toBe(true);
+    expect(state(button()).busy).toBe(true);
+    expect(getOutline().length).toBeGreaterThan(0);
+    expect(svg().props.bbWidth).toBe(kind === 'text' ? 18 : 20);
+    await fireEvent.press(button());
+    await fireEvent(button(), 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
+    expect(action).not.toHaveBeenCalled();
+    expect(spoken).toHaveBeenCalledTimes(announcements + 1);
+    expect(spoken).toHaveBeenLastCalledWith('Loading', { queue: true });
+    expect(timing).toHaveBeenCalled();
+    const tokens = { 'ki-button-md-spinner-size': 32, 'ki-icon-button-md-spinner-size': 32 };
+    await view.rerender(themed(make(true), { tokens }));
+    expect(svg().props.bbWidth).toBe(32);
+    expect(spoken).toHaveBeenCalledTimes(announcements + 1);
+    await view.rerender(themed(make(false)));
+    await view.rerender(themed(make(true, 'Guardando')));
+    expect(spoken).toHaveBeenLastCalledWith('Guardando', { queue: true });
+  }
+});
+
+it('S3 S4 S5 retains RTL compact layout, restores the action and honors disabled precedence', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  const spoken = announce();
+  const action = jest.fn();
+  const context = { density: 'compact' as const };
+  const view = await renderThemed(<KiButton onClick={action}>{label}</KiButton>, context);
+  const geometry = compareGeometry(button());
+  await view.rerender(
+    themed(
+      <KiButton loading onClick={action}>
+        {label}
+      </KiButton>,
+      context,
+    ),
+  );
+  expect(compareGeometry(button())).toEqual(geometry);
+  expect(svg()).toBeTruthy();
+  await view.rerender(themed(<KiButton onClick={action}>{label}</KiButton>, context));
+  expect(hosts('RNSVGSvgView')).toHaveLength(0);
+  await fireEvent.press(button());
+  expect(action).toHaveBeenCalledTimes(1);
+  const announcements = spoken.mock.calls.length;
+  await view.rerender(
+    themed(
+      <KiButton disabled loading onClick={action}>
+        {label}
+      </KiButton>,
+      context,
+    ),
+  );
+  expect(button().props.focusable).toBe(false);
+  expect(state(button()).busy).toBe(false);
+  expect(hosts('RNSVGSvgView')).toHaveLength(0);
+  expect(spoken).toHaveBeenCalledTimes(announcements);
+});
+
+it('S15 S17 draws a stationary ring in the foreground ink with reduced motion', async () => {
+  const timing = jest.spyOn(Animated, 'timing');
+  const theme = (options?: Parameters<typeof selectNativeTheme>[0]) =>
+    selectNativeTheme({ ...options, reducedMotion: true });
+  const view = await renderThemed(
+    <KiButton variant="primary" loading>
+      {label}
+    </KiButton>,
+    {
+      theme,
+      tokens: { 'ki-button-primary-neutral-rest-fg': '#7a1fa2' },
+    },
+  );
+  const circles = hosts('RNSVGCircle');
+  expect(paint(circles[1]?.props.stroke)).toBe(paint('#7a1fa2'));
+  await view.rerender(themed(<KiIconButton label={label} loading />, { theme }));
+  expect(svg()).toBeTruthy();
+  expect(timing).not.toHaveBeenCalled();
+});
+
+function rgba(brush: unknown): readonly [number, number, number, number] {
+  const packed = Number(paint(brush)) >>> 0;
+  return [(packed >>> 16) & 255, (packed >>> 8) & 255, packed & 255, (packed >>> 24) / 255];
+}
+
+function luminance(color: ReturnType<typeof rgba>, backdrop: ReturnType<typeof rgba>): number {
+  const weights = [0.2126, 0.7152, 0.0722];
+  return weights.reduce((sum, weight, channel) => {
+    const value =
+      ((color[channel] ?? 0) * color[3] + (backdrop[channel] ?? 0) * (1 - color[3])) / 255;
+    const linear = value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    return sum + weight * linear;
+  }, 0);
+}
+
+it('S16 every variant tone and size keeps its target and a 3:1 indicator in both themes and schemes', async () => {
+  jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  const variants = ['primary', 'secondary', 'tertiary', 'quaternary', 'ghost', 'outline'] as const;
+  const tones = ['neutral', 'success', 'danger'] as const;
+  const sizes = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
+  const controls = (loading: boolean) => (
+    <>
+      {variants.flatMap((variant) =>
+        tones.flatMap((tone) =>
+          sizes.flatMap((size) => {
+            const key = `${variant} ${tone} ${size}`;
+            return [
+              <KiButton key={key} variant={variant} tone={tone} size={size} loading={loading}>
+                {key}
+              </KiButton>,
+              <KiIconButton
+                key={`${key} icon`}
+                label={`${key} icon`}
+                variant={variant}
+                tone={tone}
+                size={size}
+                loading={loading}
+              />,
+            ];
+          }),
+        ),
+      )}
+    </>
+  );
+  for (const theme of [selectNativeTheme, material]) {
+    const quiet = (options?: Parameters<typeof selectNativeTheme>[0]) =>
+      theme({ ...options, reducedMotion: true });
+    for (const scheme of ['light', 'dark'] as const) {
+      // Preserve the selector identity used to choose the fixture's brand groups.
+      const options = { theme, scheme };
+      const view = await renderThemed(controls(false), options);
+      const rest = screen.getAllByRole('button').map(compareGeometry);
+      await view.rerender(
+        themed(controls(true), {
+          ...options,
+          theme: quiet,
+          ...(theme === material ? { groups: materialGroups } : {}),
+        }),
+      );
+      const actions = screen.getAllByRole('button');
+      expect(actions.map(compareGeometry)).toEqual(rest);
+      const page = rgba(theme({ scheme }).tokens['ki-surface-base']);
+      for (const subject of actions) {
+        expect(state(subject).busy).toBe(true);
+        const [surface] = subject.queryAll(
+          (node) => typeof styles(node).backgroundColor === 'string',
+        );
+        const base = rgba(
+          styles(first([surface].filter((node) => node !== undefined))).backgroundColor,
+        );
+        const [, indicator] = subject.queryAll((node) => node.type === 'RNSVGCircle');
+        const on = rgba(indicator?.props.stroke);
+        const background = luminance(base, page);
+        const foreground = luminance(on, base[3] === 0 ? page : base);
+        expect(
+          (Math.max(background, foreground) + 0.05) / (Math.min(background, foreground) + 0.05),
+        ).toBeGreaterThanOrEqual(3);
+      }
+      await view.unmount();
+    }
+  }
+});

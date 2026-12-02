@@ -1,6 +1,6 @@
 {
   "ki-button": {
-    "status": "planned",
+    "status": "landed",
     "exclusions": [
       {
         "members": ["part:button", "part:label", "part:spinner"],
@@ -347,10 +347,22 @@
     "hostMembers": {
       "onClick": "Preserve React activation without a DOM click event.",
       "accessibilityHint": "Adapt the React host accessibility description to native accessibility."
-    }
+    },
+    "traceability": [
+      {
+        "matrix": "277-react-native-foundation",
+        "heading": "ki-button",
+        "spec": "002-ki-button"
+      },
+      {
+        "matrix": "277-react-native-foundation",
+        "heading": "ki-button loading",
+        "spec": "046-button-loading"
+      }
+    ]
   },
   "ki-icon": {
-    "status": "planned",
+    "status": "landed",
     "exclusions": [
       {
         "members": [
@@ -362,10 +374,23 @@
         ],
         "reason": "Native views consume the generated theme instead of CSS custom properties."
       }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Show a named glyph next to text, or give a standalone meaningful glyph an accessible label. Import `@kimen/react-native/icons/<name>` before mounting.",
+        "reason": "Native glyph registration uses the native package subpath."
+      }
+    },
+    "traceability": [
+      {
+        "matrix": "277-react-native-foundation",
+        "heading": "ki-icon",
+        "spec": "069-ki-icon"
+      }
     ]
   },
   "ki-icon-button": {
-    "status": "planned",
+    "status": "landed",
     "exclusions": [
       {
         "members": ["part:button", "part:icon", "part:spinner"],
@@ -663,10 +688,22 @@
         "name": "selectedSlot",
         "reason": "The selected prop remains the boolean selection state."
       }
-    }
+    },
+    "traceability": [
+      {
+        "matrix": "277-react-native-foundation",
+        "heading": "ki-icon-button",
+        "spec": "022-ki-icon-button"
+      },
+      {
+        "matrix": "277-react-native-foundation",
+        "heading": "ki-icon-button loading",
+        "spec": "046-button-loading"
+      }
+    ]
   },
   "ki-spinner": {
-    "status": "planned",
+    "status": "landed",
     "exclusions": [
       {
         "members": ["part:dots", "part:label", "part:ring"],
@@ -700,6 +737,13 @@
           "css:--ki-typography-family-body"
         ],
         "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "277-react-native-foundation",
+        "heading": "ki-spinner",
+        "spec": "071-ki-spinner"
       }
     ]
   }

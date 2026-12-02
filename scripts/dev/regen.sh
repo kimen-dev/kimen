@@ -7,7 +7,6 @@ cd "$(git rev-parse --show-toplevel)"
 # Catalog generation consumes the freshly generated Custom Elements Manifest.
 pnpm --filter @kimen/tokens build
 pnpm --filter @kimen/elements build
-node packages/react-native/scripts/generate.mjs
 pnpm --filter @kimen/react-native build
 pnpm --filter @kimen/animation build
 pnpm --filter @kimen/catalog build

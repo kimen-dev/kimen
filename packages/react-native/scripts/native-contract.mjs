@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import ts from 'typescript';
 
@@ -74,6 +74,77 @@ const surfaces = [
   ['css', 'cssProperties'],
 ];
 
+const hostEventNames = {
+  change: 'onChange',
+  input: 'onInput',
+  click: 'onClick',
+  focus: 'onFocus',
+  blur: 'onBlur',
+  keydown: 'onKeyDown',
+  keyup: 'onKeyUp',
+};
+const intrinsicTypes = new Set([
+  'ReactNode',
+  'Array',
+  'ReadonlyArray',
+  'Readonly',
+  'Record',
+  'Partial',
+  'Required',
+  'Pick',
+  'Omit',
+  'Exclude',
+  'Extract',
+  'NonNullable',
+]);
+
+function portableTypes(tag, syntax, declaration) {
+  function names(source) {
+    const referenced = new Set();
+    function visit(node) {
+      if (ts.isTypeReferenceNode(node)) referenced.add(node.typeName.getText());
+      ts.forEachChild(node, visit);
+    }
+    visit(source);
+    return [...referenced].filter((name) => !intrinsicTypes.has(name));
+  }
+  const parse = (text) => ts.createSourceFile('portable.d.ts', text, ts.ScriptTarget.Latest, true);
+  const pending = names(parse(syntax));
+  if (!pending.length) return '';
+  if (!declaration || !/^[a-z0-9-]+(?:\/[a-z0-9-]+)*\.d\.ts$/u.test(declaration)) {
+    throw new Error(`${tag}: use a reviewed portable declaration for ${pending.join(', ')}`);
+  }
+  const source = parse(
+    readFileSync(new URL(`../../elements/dist/types/${declaration}`, import.meta.url), 'utf8'),
+  );
+  const declarations = new Map(
+    source.statements
+      .filter((node) => ts.isTypeAliasDeclaration(node) || ts.isInterfaceDeclaration(node))
+      .map((node) => [node.name.text, node]),
+  );
+  const chosen = new Map();
+  while (pending.length) {
+    const name = pending.shift();
+    if (chosen.has(name)) continue;
+    const node = declarations.get(name);
+    if (!node) throw new Error(`${tag}: portable declaration lacks ${name}`);
+    const text = node.getText(source);
+    chosen.set(name, text.startsWith('export ') ? text : `export ${text}`);
+    pending.push(...names(node));
+  }
+  return [...chosen.values()].join('\n\n') + '\n\n';
+}
+
+function nativeGuidance(tag, definition, guidance = {}) {
+  const keys = ['description', 'whenToUse', 'whenNotToUse'];
+  for (const [key, adaptation] of Object.entries(guidance)) {
+    if (!keys.includes(key) || !adaptation.text?.trim() || !adaptation.reason?.trim()) {
+      throw new Error(`${tag}: invalid native documentation adaptation ${key}`);
+    }
+  }
+  return Object.fromEntries(keys.map((key) => [key, guidance[key]?.text ?? definition[key]]));
+}
+
 function generateComponent(tag, definition, stencil, entry) {
   const name = componentName(tag);
   const props = new Map((stencil?.props ?? []).map((prop) => [prop.name, prop]));
@@ -114,6 +185,7 @@ function generateComponent(tag, definition, stencil, entry) {
     }
   }
   const fields = new Map();
+  const standardEvents = entry.standardEvents ?? {};
   const defaults = new Map();
   function add(field, type, required, docs) {
     if (!identifier.test(field) || fields.has(field) || !type)
@@ -134,6 +206,11 @@ function generateComponent(tag, definition, stencil, entry) {
       );
       if (initial !== undefined) defaults.set(field, literalDefault(initial, `${tag}.${field}`));
     } else if (kind === 'event') {
+      if (Object.hasOwn(hostEventNames, field)) {
+        if (!Object.hasOwn(standardEvents, field))
+          throw new Error(`${tag}: review native payload for standard event ${field}`);
+        continue;
+      }
       const detail = detailType(member, events.get(field));
       add(
         `on${pascal(field)}`,
@@ -153,6 +230,24 @@ function generateComponent(tag, definition, stencil, entry) {
       );
     }
   }
+  for (const [field, { type, firesWhen, reason }] of Object.entries(standardEvents)) {
+    const key = `event:${field}`;
+    if (
+      !Object.hasOwn(hostEventNames, field) ||
+      excluded.has(key) ||
+      !type?.trim() ||
+      !firesWhen?.trim() ||
+      !reason?.trim()
+    ) {
+      throw new Error(`${tag}: invalid standard event adaptation ${field}`);
+    }
+    add(
+      hostEventNames[field],
+      type === 'void' ? '() => void' : `(detail: ${type}) => void`,
+      false,
+      doc(firesWhen),
+    );
+  }
   const hostMembers = {
     onClick: [
       '() => void',
@@ -168,34 +263,30 @@ function generateComponent(tag, definition, stencil, entry) {
     const [type, description] = hostMembers[field];
     add(field, type, false, [description, '', entry.hostMembers[field]]);
   }
-  const typeImports = Object.entries(entry.typeImports ?? {}).map(([module, types]) => {
-    if (
-      !module.startsWith('.') ||
-      !module.endsWith('.js') ||
-      !types.every((type) => identifier.test(type))
-    ) {
-      throw new Error(`${tag}: invalid portable type import ${module}`);
-    }
-    return `import type { ${types.join(', ')} } from ${JSON.stringify(module)};\n`;
-  });
   const result = [...fields.values()].join('\n');
-  const imports =
-    (result.includes(': ReactNode;') ? 'import type { ReactNode } from "react";\n' : '') +
-    typeImports.join('');
-  return (
+  const imports = result.includes(': ReactNode;')
+    ? 'import type { ReactNode } from "react";\n'
+    : '';
+  const portable = portableTypes(tag, `interface Props {\n${result}\n}`, entry.portableDeclaration);
+  const guidance = nativeGuidance(tag, definition, entry.guidance);
+  const output =
     generated +
     imports +
     '\n' +
+    portable +
     comment([
-      ...doc(definition.description),
+      ...doc(guidance.description),
       '',
-      ...doc(`When to use: ${definition.whenToUse}`),
+      ...doc(`When to use: ${guidance.whenToUse}`),
       '',
-      ...doc(`When NOT to use: ${definition.whenNotToUse}`),
+      ...doc(`When NOT to use: ${guidance.whenNotToUse}`),
     ]) +
     `\nexport interface ${name}Props {\n${result}\n}\n\n` +
-    `export const ${name}Defaults = {\n${[...defaults].map(([key, value]) => `  ${key}: ${value},\n`).join('')}} as const satisfies Partial<${name}Props>;\n`
-  );
+    `const ${name}Defaults = {\n${[...defaults].map(([key, value]) => `  ${key}: ${value},\n`).join('')}} as const satisfies Partial<${name}Props>;\n\n` +
+    `export function resolve${name}Props(props: ${name}Props): ${name}Props & Required<Pick<${name}Props, keyof typeof ${name}Defaults>> {\n  return {\n    ...props,\n${[...defaults.keys()].map((key) => `    ${key}: props.${key} === undefined ? ${name}Defaults.${key} : props.${key},\n`).join('')}  };\n}\n`;
+  if (output.includes('@kimen/elements'))
+    throw new Error(`${tag}: replace the web import in native documentation`);
+  return output;
 }
 
 export function generateContract(cem, docs, manifest) {
@@ -234,6 +325,73 @@ export function nativeExports(manifest) {
             },
       ]),
   );
+}
+
+export function assertNativeDefaults({ implementation, name, tag }) {
+  const source = ts.createSourceFile(
+    implementation,
+    readFileSync(implementation, 'utf8'),
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  );
+  const resolver = `resolve${name}Props`;
+  const imported = source.statements.some(
+    (node) =>
+      ts.isImportDeclaration(node) &&
+      ts.isStringLiteral(node.moduleSpecifier) &&
+      node.moduleSpecifier.text === `./generated/${tag}.js` &&
+      node.importClause?.namedBindings &&
+      ts.isNamedImports(node.importClause.namedBindings) &&
+      node.importClause.namedBindings.elements.some(
+        (name) => name.name.text === resolver && name.propertyName === undefined,
+      ),
+  );
+  const view = source.statements.find(
+    (node) => ts.isFunctionDeclaration(node) && node.name?.text === name,
+  );
+  const parameter = view?.parameters[0];
+  const statement = view?.body?.statements[0];
+  const initializer =
+    statement &&
+    ts.isVariableStatement(statement) &&
+    statement.declarationList.declarations[0]?.initializer;
+  if (
+    !imported ||
+    !parameter ||
+    parameter.initializer ||
+    !ts.isIdentifier(parameter.name) ||
+    !initializer ||
+    !ts.isCallExpression(initializer) ||
+    initializer.expression.getText(source) !== resolver ||
+    initializer.arguments.length !== 1 ||
+    initializer.arguments[0].getText(source) !== parameter.name.text
+  ) {
+    throw new Error(
+      `${name} must resolve its props with the generated ${resolver} before rendering`,
+    );
+  }
+}
+
+export function assertBuiltNativeExport({ file, name }) {
+  const source = ts.createSourceFile(
+    file,
+    readFileSync(file, 'utf8'),
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  const exported = source.statements.some(
+    (node) =>
+      (ts.isExportDeclaration(node) &&
+        node.exportClause &&
+        ts.isNamedExports(node.exportClause) &&
+        node.exportClause.elements.some((binding) => binding.name.text === name)) ||
+      (ts.isFunctionDeclaration(node) &&
+        node.name?.text === name &&
+        node.modifiers?.some(({ kind }) => kind === ts.SyntaxKind.ExportKeyword) &&
+        !node.modifiers?.some(({ kind }) => kind === ts.SyntaxKind.DefaultKeyword)),
+  );
+  if (!exported) throw new Error(`${file} has no built named export ${name}`);
 }
 
 export function assertNativeProps({ contract, implementation, name, compilerOptions = {} }) {

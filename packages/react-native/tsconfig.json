@@ -4,7 +4,7 @@
     "composite": false,
     "lib": ["es2022"],
     "types": [],
-    "typeRoots": ["./node_modules/@types", "../react/node_modules/@types"],
+    "typeRoots": ["./node_modules/@types"],
     "jsx": "react-jsx",
     "rootDir": "..",
     "outDir": "dist/types",

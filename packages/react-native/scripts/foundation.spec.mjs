@@ -3,7 +3,12 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
-import { assertNativeProps, generateContract } from './native-contract.mjs';
+import {
+  assertBuiltNativeExport,
+  assertNativeDefaults,
+  assertNativeProps,
+  generateContract,
+} from './native-contract.mjs';
 import { checkSharedLogic } from './shared-logic.mjs';
 
 const read = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
@@ -93,6 +98,10 @@ it('S9 rejects DOM globals and forbidden transitive dependencies', () => {
       /document|Stencil/u,
     );
   }
+  for (const directive of ['// @ts-nocheck', '/* eslint-disable no-undef */']) {
+    writeFileSync(helper, `${directive}\nexport const value = document.body;`);
+    expect(() => checkSharedLogic({ roots: [entry], sourceRoots: [root] })).toThrow('suppression');
+  }
   writeFileSync(helper, 'export const value = 2;');
   expect(() => checkSharedLogic({ roots: [entry], sourceRoots: [root] })).not.toThrow();
 });
@@ -104,4 +113,98 @@ it('S7 reuses logical reading-order keyboard intent and S8 reads the existing gl
   expect(getKeyboardIntent('ArrowLeft', 'horizontal', 'rtl')).toBe('next');
   expect(getIcon('x')).toContain('<path');
   expect(getIcon('unknown-kimen-glyph')).toBeUndefined();
+});
+
+it('retains reviewed React host event names and payload timing for form controls', () => {
+  const select = cem.modules
+    .flatMap((module) => module.declarations ?? [])
+    .find((item) => item.tagName === 'ki-select');
+  const exclusions = [
+    ...(select.cssParts ?? []).map(({ name }) => `part:${name}`),
+    ...(select.cssProperties ?? []).map(({ name }) => `css:${name}`),
+    ...(select.members ?? [])
+      .filter(({ kind }) => kind === 'method')
+      .map(({ name }) => `method:${name}`),
+  ];
+  const payload = {
+    type: '{ value: string }',
+    firesWhen: 'After a user commits a different option.',
+    reason: 'React host event mapped to native selection.',
+  };
+  const entry = {
+    status: 'planned',
+    exclusions: [{ members: exclusions, reason: 'Browser surface.' }],
+    standardEvents: {
+      change: payload,
+      input: { ...payload, firesWhen: 'Before onChange when selection commits.' },
+    },
+  };
+  const generated = generateContract(cem, docs, { 'ki-select': entry })['ki-select'];
+  expect(generated).toContain('onChange?: (detail: { value: string }) => void');
+  expect(generated).toContain('onInput?: (detail: { value: string }) => void');
+  expect(generated).toContain('Before onChange when selection commits.');
+  expect(() =>
+    generateContract(cem, docs, { 'ki-select': { ...entry, standardEvents: {} } }),
+  ).toThrow('change');
+});
+
+it('resolves drawer event types through the portable built declaration closure', () => {
+  const drawer = cem.modules
+    .flatMap((module) => module.declarations ?? [])
+    .find((item) => item.tagName === 'ki-drawer');
+  const exclusions = [
+    ...(drawer.cssParts ?? []).map(({ name }) => `part:${name}`),
+    ...(drawer.cssProperties ?? []).map(({ name }) => `css:${name}`),
+    ...(drawer.members ?? [])
+      .filter(({ kind }) => kind === 'method')
+      .map(({ name }) => `method:${name}`),
+  ];
+  const generated = generateContract(cem, docs, {
+    'ki-drawer': {
+      status: 'planned',
+      exclusions: [{ members: exclusions, reason: 'Browser surface.' }],
+      portableDeclaration: 'components/ki-drawer/ki-drawer.d.ts',
+    },
+  })['ki-drawer'];
+  expect(generated).toContain('onKiClose?: (detail: KiDrawerCloseDetail) => void');
+  expect(generated).toContain('export interface KiDrawerCloseDetail');
+  expect(generated).toContain('export type KiDrawerCloseReason');
+  expect(generated).not.toContain('HTMLElement');
+});
+
+it('uses reviewed native guidance for per-glyph imports', () => {
+  const icon = generateContract(cem, docs, manifest)['ki-icon'];
+  expect(icon).toContain('@kimen/react-native/icons/<name>');
+  expect(icon).not.toContain('@kimen/elements');
+});
+
+it('S2 rejects local default drift and missing built named exports', () => {
+  const root = fixture();
+  const implementation = join(root, 'ki-button.tsx');
+  writeFileSync(
+    implementation,
+    'export function KiButton({ disabled = true }) { return disabled; }',
+  );
+  expect(() =>
+    assertNativeDefaults({ implementation, name: 'KiButton', tag: 'ki-button' }),
+  ).toThrow('generated');
+  const file = join(root, 'entry.js');
+  writeFileSync(file, 'const KiButton = () => null; export { KiButton as default };');
+  expect(() => assertBuiltNativeExport({ file, name: 'KiButton' })).toThrow('named export');
+  writeFileSync(file, 'const view = () => null; export { view as KiButton };');
+  expect(() => assertBuiltNativeExport({ file, name: 'KiButton' })).not.toThrow();
+});
+
+it('requires the native component marker and an executable test title for each reused row', async () => {
+  const { testEvidence, requireEvidence } = await import('./native-traceability.mjs');
+  const spec = '002-ki-button';
+  const webOnly = testEvidence('// @spec:002-ki-button\nit("S1 runs", () => null);');
+  const skip = testEvidence(
+    '// @spec:002-ki-button\n// @native:ki-button\nit.skip("S1 skipped", () => null);',
+  );
+  expect(() => requireEvidence([webOnly, skip], 'ki-button', spec, ['S1'])).toThrow('S1');
+  const native = testEvidence(
+    '// @spec:002-ki-button\n// @native:ki-button\nit("S1 runs", () => null);',
+  );
+  expect(() => requireEvidence([native], 'ki-button', spec, ['S1'])).not.toThrow();
 });

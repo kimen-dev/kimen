@@ -1,0 +1,184 @@
+import { use, useEffect, useMemo, useState } from 'react';
+import type { ReactElement, ReactNode } from 'react';
+import {
+  AccessibilityInfo,
+  I18nManager,
+  Platform,
+  useColorScheme,
+  useWindowDimensions,
+} from 'react-native';
+
+import type {
+  NativeDensity,
+  NativeScheme,
+  NativeThemeSource,
+  NativeTokenGroup,
+  NativeTokens,
+  NativeTypography,
+} from './generated/theme-types.js';
+
+import { Theme, useThemeContext } from './theme-context.js';
+import type { KimenTheme } from './theme-context.js';
+
+export type * from './generated/theme-types.js';
+export type { KimenTheme } from './theme-context.js';
+
+export interface KimenThemeProviderProps {
+  /** Selector from the app's chosen native token entry. */
+  readonly theme: NativeThemeSource;
+  readonly scheme?: NativeScheme;
+  readonly density?: NativeDensity;
+  readonly tokens?: Partial<NativeTokens>;
+  readonly groups?: readonly NativeTokenGroup[];
+  readonly onNavigate?: (href: string) => void;
+  readonly typography?: Partial<NativeTypography>;
+  readonly children?: ReactNode;
+}
+
+type PreferenceEvent = Parameters<typeof AccessibilityInfo.addEventListener>[0];
+
+function usePreference(
+  read: () => Promise<boolean>,
+  event: PreferenceEvent,
+  enabled: boolean,
+): boolean {
+  const [value, setValue] = useState(false);
+  useEffect(() => {
+    if (!enabled) return;
+    let active = true;
+    let receivedEvent = false;
+    const subscription = AccessibilityInfo.addEventListener(event, (value) => {
+      if (typeof value === 'boolean') {
+        receivedEvent = true;
+        setValue(value);
+      }
+    });
+    Promise.resolve()
+      .then(read)
+      .then(
+        (value) => {
+          if (active && !receivedEvent) setValue(value);
+        },
+        () => {
+          if (active && !receivedEvent) setValue(false);
+        },
+      );
+    return () => {
+      active = false;
+      subscription.remove();
+    };
+  }, [enabled, event, read]);
+  return value;
+}
+
+const preferences = {
+  motion: () => AccessibilityInfo.isReduceMotionEnabled(),
+  transparency: () => AccessibilityInfo.isReduceTransparencyEnabled(),
+  bold: () => AccessibilityInfo.isBoldTextEnabled(),
+  iosContrast: () => AccessibilityInfo.isDarkerSystemColorsEnabled(),
+  androidContrast: () => AccessibilityInfo.isHighTextContrastEnabled(),
+};
+const EMPTY_GROUPS: readonly NativeTokenGroup[] = [];
+
+/** Supplies the application's theme and platform preferences to native Kimen views. */
+export function KimenThemeProvider({
+  theme,
+  scheme,
+  density,
+  tokens,
+  typography,
+  children,
+  groups,
+  onNavigate,
+}: KimenThemeProviderProps): ReactElement {
+  const context = use(Theme);
+  const parent = context?.value ?? null;
+  const deviceScheme = useColorScheme();
+  const { fontScale } = useWindowDimensions();
+  const ios = Platform.OS === 'ios';
+  const android = Platform.OS === 'android';
+  const reducedMotion = usePreference(preferences.motion, 'reduceMotionChanged', parent === null);
+  const reduceTransparency = usePreference(
+    preferences.transparency,
+    'reduceTransparencyChanged',
+    ios && parent === null,
+  );
+  const boldText = usePreference(preferences.bold, 'boldTextChanged', ios && parent === null);
+  const iosContrast = usePreference(
+    preferences.iosContrast,
+    'darkerSystemColorsChanged',
+    ios && parent === null,
+  );
+  const androidContrast = usePreference(
+    preferences.androidContrast,
+    'highTextContrastChanged',
+    android && parent === null,
+  );
+  const direction = I18nManager.isRTL ? 'rtl' : 'ltr';
+  const value = useMemo(() => {
+    const selectedScheme = scheme ?? parent?.scheme;
+    const selectedDensity = density ?? parent?.density;
+    const resolved = theme({
+      deviceScheme,
+      ...(selectedScheme === undefined ? {} : { scheme: selectedScheme }),
+      ...(selectedDensity === undefined ? {} : { density: selectedDensity }),
+      reducedMotion: parent?.reducedMotion ?? reducedMotion,
+      reducedTransparency: parent?.reducedTransparency ?? reduceTransparency,
+      increasedContrast: parent?.increasedContrast ?? (iosContrast || androidContrast),
+      boldText: parent?.boldText ?? boldText,
+      fontScale,
+    });
+    const selectedGroups = groups ?? EMPTY_GROUPS;
+    const groupTokens = {};
+    for (const group of selectedGroups) {
+      if (group.theme !== resolved.theme)
+        throw new Error(`Token group ${group.component} belongs to ${group.theme}`);
+      Object.assign(
+        groupTokens,
+        group.select({
+          scheme: resolved.scheme,
+          density: resolved.density,
+          increasedContrast: resolved.increasedContrast,
+          reducedTransparency: resolved.reducedTransparency,
+        }),
+      );
+    }
+    const value: KimenTheme = {
+      ...resolved,
+      direction,
+      tokens: Object.freeze({ ...resolved.tokens, ...groupTokens, ...tokens }),
+      typography: typography
+        ? Object.freeze({ ...resolved.typography, ...typography })
+        : resolved.typography,
+    };
+    return {
+      value,
+      groups: new Set(selectedGroups.map((group) => group.component)),
+      route: onNavigate ?? context?.route,
+    };
+  }, [
+    theme,
+    scheme,
+    density,
+    tokens,
+    typography,
+    groups,
+    onNavigate,
+    context,
+    parent,
+    deviceScheme,
+    fontScale,
+    direction,
+    reducedMotion,
+    reduceTransparency,
+    iosContrast,
+    androidContrast,
+    boldText,
+  ]);
+  return <Theme.Provider value={value}>{children}</Theme.Provider>;
+}
+
+/** Reads the closest application's native Kimen theme. */
+export function useKimenTheme(): KimenTheme {
+  return useThemeContext().value;
+}
