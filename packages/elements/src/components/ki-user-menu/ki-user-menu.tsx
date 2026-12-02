@@ -111,7 +111,6 @@ export class KiUserMenu {
   private panel: HTMLElement | undefined;
   private menu: HTMLElement | undefined;
   private actions: HTMLSlotElement | undefined;
-  private focusEdge: 'first' | 'last' = 'first';
   private typed = '';
   private lastTypedAt = 0;
   private overlay = new AnchoredOverlay();
@@ -146,12 +145,9 @@ export class KiUserMenu {
     if (!panel || !trigger || !this.host.isConnected) return;
     if (this.open) {
       if (panel.matches(':popover-open')) return;
-      if (this.overlay.show(panel, trigger, this.overlayOptions)) {
-        this.focusItem(this.focusEdge);
-      }
+      this.overlay.show(panel, trigger, this.overlayOptions);
     } else {
       this.overlay.hide();
-      this.focusEdge = 'first';
       this.typed = '';
     }
   }
@@ -200,9 +196,8 @@ export class KiUserMenu {
     const intent = getVerticalKeyboardIntent(event.key);
     if (event.isComposing || (intent !== 'next' && intent !== 'previous')) return;
     event.preventDefault();
-    this.focusEdge = intent === 'previous' ? 'last' : 'first';
-    if (this.open) this.focusItem(this.focusEdge);
-    else this.open = true;
+    this.open = true;
+    this.focusItem(intent === 'previous' ? 'last' : 'first');
   };
 
   private onMenuKeyDown = (event: KeyboardEvent): void => {
@@ -297,6 +292,7 @@ export class KiUserMenu {
             }}
             onClick={() => {
               this.open = !this.open;
+              if (this.open) this.focusItem('first');
             }}
             onKeyDown={this.onTriggerKeyDown}
             onKeyUp={releaseKeyboardPress}

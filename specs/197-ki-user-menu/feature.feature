@@ -41,3 +41,10 @@ Feature: ki-user-menu opens account actions and scheme choices
     Given the account menu contains Settings and an authored checkable action
     When the user opens the account menu
     Then Settings appears and the checkable action is omitted
+
+  # S8
+  Scenario: An initially open account menu preserves page focus
+    Given the user is focused on the page search field
+    When the account menu renders already open
+    Then the Account menu is visible
+    And focus stays on the page search field

@@ -164,3 +164,17 @@ it.each(['light', 'dark'])('keeps an outline on the checked theme in %s', async 
     await media.emulateReducedMotion(null);
   }
 });
+
+it('S8: the account menu opens from markup without moving page focus', async () => {
+  fixture.innerHTML = '<input aria-label="Page search">';
+  const search = fixture.querySelector('input');
+  search?.focus();
+  fixture.insertAdjacentHTML('beforeend', '<ki-user-menu name="Mars" open></ki-user-menu>');
+
+  await expect.element(menu().getByRole('menuitem', { name: 'Sign out' })).toBeVisible();
+  expect(document.activeElement).toBe(search);
+
+  await trigger().click();
+  await trigger().click();
+  await expectFocused(menu().getByRole('menuitem', { name: 'Sign out' }));
+});
