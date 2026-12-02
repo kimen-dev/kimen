@@ -12,7 +12,7 @@
       "brotli": 2200
     },
     "worstCase": {
-      "brotli": 30175
+      "brotli": 29150
     },
     "inventory": {
       "loader": {
@@ -21,12 +21,12 @@
         "brotli": 14
       },
       "catalogOptIn": {
-        "raw": 5093,
+        "raw": 5618,
         "gzip": 560,
         "brotli": 531
       },
       "adapterOptIn": {
-        "raw": 5370,
+        "raw": 5620,
         "gzip": 628,
         "brotli": 390
       },

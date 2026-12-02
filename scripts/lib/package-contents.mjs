@@ -67,9 +67,7 @@ export const packageContentRules = Object.freeze({
     // The combined scene candidate unpacks to 3,097,015 B.
     // Scene allowances contribute 2,282,848 B unpacked, leaving 4,833 B of headroom.
     // Whole-train versioned pack measures 549_087 B packed and 4_182_689 B unpacked.
-    // Spec 292 shares diagnostics across all scene bundles. The local pack
-    // unpacks to 4,231,853 B including the scene allowances.
-    budget: Object.freeze({ packed: 187_000, unpacked: 1_007_943 }),
+    budget: Object.freeze({ packed: 187_000, unpacked: 963_443 }),
   }),
   '@kimen/mcp-server': Object.freeze({
     mapsEveryModule: false,
@@ -99,9 +97,7 @@ export const packageContentRules = Object.freeze({
     // Spec 274 versioned candidate with validate_explainer measures
     // 970_572 B packed and 4_478_268 B unpacked.
     // Whole-train versioned pack measures 1_358_865 B packed and 5_535_590 B unpacked.
-    // Spec 292 reuses the SVG builders in the binary. The local pack with
-    // the shared player and validation changes unpacks to 5,553,597 B.
-    budget: Object.freeze({ packed: 1_367_000, unpacked: 5_554_000 }),
+    budget: Object.freeze({ packed: 1_367_000, unpacked: 5_549_000 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
@@ -109,7 +105,6 @@ export const packageContentRules = Object.freeze({
       'dist/generated/catalog-guidance.js',
       'dist/generated/catalog-structure.js',
       'dist/generated/catalog.js',
-      'dist/scene-fit-runtime.js',
     ]),
     assets: Object.freeze([]),
     // The 0.6.0 batch measures +91 B packed and +612 B unpacked.
@@ -119,9 +114,7 @@ export const packageContentRules = Object.freeze({
     // The combined scene candidate unpacks to 3,648,023 B, including the shared
     // validators. With 1,063,331 B of scene allowances, this leaves 5,308 B.
     // Whole-train versioned pack measures 737_290 B packed and 4_868_988 B unpacked.
-    // Spec 292 ships a generated SVG fit runtime behind the Animation entry.
-    // The local pack measures 813,639 B packed and 5,091,001 B unpacked.
-    budget: Object.freeze({ packed: 554_500, unpacked: 3_061_054 }),
+    budget: Object.freeze({ packed: 548_000, unpacked: 2_843_554 }),
   }),
   '@kimen/emitter': Object.freeze({
     mapsEveryModule: true,
@@ -466,7 +459,6 @@ function manifestTargets(manifest) {
   }
   collect(manifest.bin);
   collect(manifest.exports);
-  collect(manifest.imports);
   return targets.map((target) => posix.normalize(target.replace(/^\.\//u, '')));
 }
 
