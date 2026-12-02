@@ -58,8 +58,7 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
   const stateInk = tone === 'neutral' ? fg : tokens[`ki-text-${tone}-high-em`];
 
   function payload(name: string, value: ReactNode, coded: boolean): ReactElement | null {
-    const children = contentItems(value);
-    if (!children.length) return null;
+    if (!contentItems(value).length) return null;
     return (
       <View style={{ gap }}>
         <Text
@@ -83,7 +82,7 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
           }
         >
           {renderTextContent(
-            children,
+            value,
             coded
               ? {
                   ...typography['body-1'],

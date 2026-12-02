@@ -137,7 +137,7 @@ the disclosure.
 | S-ID | Applicability | Native outcome |
 | --- | --- | --- |
 | S1 | Applies | Its summary reads "Thinking…" and the step is hidden. |
-| S2 | Applies | Both steps are visible in order and the summary reads "Thinking…". |
+| S2 | Applies | Both steps are visible in order and the summary reads "Thinking…". Keyed fragment children keep their own state when reordered. |
 | S3 | Applies | The summary reads "Thought for 12 seconds" and the steps remain visible. |
 | S4 | Applies | Its steps become visible. |
 | S5 | Adapted | Platform activation toggles the stable summary and emits the open state. |

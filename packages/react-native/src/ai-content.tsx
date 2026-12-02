@@ -1,4 +1,4 @@
-import { Children, Fragment, isValidElement } from 'react';
+import { Children, Fragment, cloneElement, isValidElement } from 'react';
 import type { ReactNode } from 'react';
 import { Text } from 'react-native';
 import type { StyleProp, TextStyle } from 'react-native';
@@ -17,12 +17,14 @@ export function plainText(children: ReactNode): string {
     .join('');
 }
 
-export function renderTextContent(children: ReactNode[], style: StyleProp<TextStyle>): ReactNode {
-  return Children.map(children, (child) =>
-    typeof child === 'string' || typeof child === 'number' ? (
-      <Text style={style}>{child}</Text>
-    ) : (
-      child
-    ),
-  );
+export function renderTextContent(children: ReactNode, style: StyleProp<TextStyle>): ReactNode {
+  return Children.map(children, (child) => {
+    if (typeof child === 'string' || typeof child === 'number') {
+      return <Text style={style}>{child}</Text>;
+    }
+    if (isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment) {
+      return cloneElement(child, undefined, renderTextContent(child.props.children, style));
+    }
+    return child;
+  });
 }

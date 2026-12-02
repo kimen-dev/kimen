@@ -8,7 +8,7 @@ import '#kimen-glyph/chevron-up';
 import '#kimen-glyph/sparkles';
 
 import { announceNative } from './activity.js';
-import { contentItems, renderTextContent } from './ai-content.js';
+import { renderTextContent } from './ai-content.js';
 import { DisclosureAction, DisclosureBody, useDisclosure } from './ai-disclosure.js';
 import { resolveKiReasoningProps } from './generated/ki-reasoning.js';
 import type { KiReasoningProps } from './generated/ki-reasoning.js';
@@ -70,7 +70,7 @@ export function KiReasoning(props: KiReasoningProps): ReactElement {
           paddingStart: tokens['ki-reasoning-body-indent'],
         }}
       >
-        {renderTextContent(contentItems(resolved.children), {
+        {renderTextContent(resolved.children, {
           ...typography['body-1'],
           color: ink,
         })}

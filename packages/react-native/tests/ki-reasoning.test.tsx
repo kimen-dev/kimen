@@ -2,7 +2,8 @@
 // @spec:118-ki-reasoning
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { Dimensions, I18nManager, Text } from 'react-native';
+import { Fragment, useState } from 'react';
+import { Dimensions, I18nManager, Pressable, Text } from 'react-native';
 import { announce, hosts, renderThemed, styles, themed } from './support.js';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { KiReasoning } from '@kimen/react-native/ki-reasoning';
@@ -15,6 +16,52 @@ import { tokens as KiReasoningTokens } from '@kimen/react-native/theme/onmars/ki
 const options = {
   groups: [KiButtonTokens, KiIconTokens, KiIconButtonTokens, KiSpinnerTokens, KiReasoningTokens],
 };
+
+it('S2 preserves state and reading order when keyed step fragments move', async () => {
+  const warnings = jest.spyOn(console, 'error');
+  function Counter({ label }: { label: string }) {
+    const [count, setCount] = useState(0);
+    return (
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => {
+          setCount(count + 1);
+        }}
+      >
+        <Text>
+          {label} {count}
+        </Text>
+      </Pressable>
+    );
+  }
+
+  function steps(labels: readonly string[]) {
+    return (
+      <KiReasoning open>
+        {labels.map((label) => (
+          <Fragment key={label}>
+            {label}
+            {2}
+            <Counter key="score" label={label} />
+          </Fragment>
+        ))}
+      </KiReasoning>
+    );
+  }
+
+  const view = await renderThemed(steps(['First', 'Second']), options);
+  await fireEvent.press(screen.getByRole('button', { name: 'First 0' }));
+  expect(screen.getByRole('button', { name: 'First 1' })).toBeOnTheScreen();
+  await view.rerender(themed(steps(['Second', 'First']), options));
+  expect({
+    counters: screen.getAllByText(/^(First|Second) [01]$/u).map(({ props }) => {
+      const children: unknown = props.children;
+      return Array.isArray(children) ? children.join('') : String(children);
+    }),
+    duplicateKeys: warnings.mock.calls.some(([message]) => String(message).includes('same key')),
+  }).toEqual({ counters: ['Second 0', 'First 1'], duplicateKeys: false });
+  expect(screen.getAllByText('2')).toHaveLength(2);
+});
 
 it('S1 S2 S3 S4 S7 keeps steps collapsed by default and updates open steps and duration', async () => {
   const view = await renderThemed(

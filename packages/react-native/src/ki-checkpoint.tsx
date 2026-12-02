@@ -6,7 +6,7 @@ import { Text, View } from 'react-native';
 import '#kimen-glyph/history';
 
 import { useAnnouncement } from './activity.js';
-import { contentItems, renderTextContent } from './ai-content.js';
+import { renderTextContent } from './ai-content.js';
 import { resolveKiCheckpointProps } from './generated/ki-checkpoint.js';
 import type { KiCheckpointProps } from './generated/ki-checkpoint.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
@@ -92,7 +92,7 @@ export function KiCheckpoint(props: KiCheckpointProps): ReactElement {
           {resolved.consequence && (
             <Text style={{ ...typography['body-1'], color }}>{resolved.consequence}</Text>
           )}
-          {renderTextContent(contentItems(resolved.details), { ...typography['body-1'], color })}
+          {renderTextContent(resolved.details, { ...typography['body-1'], color })}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
             <KiButton size="sm" variant="secondary" onClick={close}>
               {resolved.cancelLabel}
