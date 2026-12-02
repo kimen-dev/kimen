@@ -21,16 +21,20 @@ function summaryOf(children: ReactNode): string {
     .join('');
 }
 
-// A caller may have already passed rows through Children.toArray. React wraps
-// those keys in another authored segment and escapes their separators.
-const reactKey = /^\.(?:[0-9a-z]+:)*(?:\$.*|[0-9a-z]+)$/su;
+// React escapes a pre-normalized key when Children.toArray wraps it again.
+const reactKey = /^\.(?:[0-9a-z]+(?::|\/\.))*(?:\$.*|[0-9a-z]+)$/su;
 
 function hasAuthoredKey(key: string): boolean {
   const leaf = key.slice(key.lastIndexOf(':') + 1);
   const segment = leaf.startsWith('.') ? leaf.slice(1) : leaf;
-  if (!segment.startsWith('$')) return false;
-  const authored = segment.slice(1).replaceAll('=2', ':').replaceAll('=0', '=');
-  return !reactKey.test(authored) || hasAuthoredKey(authored);
+  const authoredLeaf = segment.startsWith('$');
+  if (authoredLeaf) {
+    const inner = segment.slice(1).replaceAll('=2', ':').replaceAll('=0', '=');
+    if (reactKey.test(inner)) return hasAuthoredKey(inner);
+  }
+  // Children.map adds a slash-delimited path before the mapped array's key.
+  const mapped = key.lastIndexOf('/.');
+  return mapped < 0 ? authoredLeaf : hasAuthoredKey(key.slice(mapped + 1));
 }
 
 /** Orders dated entries and announces new activity in batches. */

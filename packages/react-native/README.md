@@ -92,7 +92,7 @@ Use `KiMeter` with `variant="bullet"` and a `target` to show a measurement again
 </KiCalendar>
 ```
 
-Give each `KiTimelineItem` in a live feed a stable React key. The feed announces newly inserted keyed rows and keeps disclosures with their events using React’s normalized key scope. Equal keys in different child arrays identify separate rows. A normalized key counts only when the leaf is authored (`.$…` in a flat feed). Positional keys such as `.0` and `.1:0` stay silent even if you pass the result of `Children.toArray`. Those rows reset their disclosures when the roster changes.
+Give each `KiTimelineItem` in a live feed a stable React key. The feed announces newly inserted keyed rows and keeps disclosures with their events using React’s normalized key scope. Equal keys in different child arrays identify separate rows. A normalized key counts only when the leaf is authored (`.$…` in a flat feed). Positional leaves such as `.0`, `.1:0` and `.0/.0` stay silent, including after `Children.toArray` or `Children.map` normalizes them. Those rows reset their disclosures when the roster changes.
 
 Pagination leaves page state with the app. A synchronous `false` from `onKiPageChange` cancels routing for that activation.
 

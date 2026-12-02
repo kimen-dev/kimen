@@ -127,6 +127,38 @@ it('S7 excludes synthetic keys even when callers already normalized a nested fee
   expect(screen.getByText('Keyed details')).toBeOnTheScreen();
 });
 
+it('S7 discards mapped positional keys while retaining authored disclosures', async () => {
+  const spoken = announce();
+  jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  const feed = (labels: string[]) => {
+    const rows = labels.map((label) => (
+      <KiTimelineItem details={`${label} details`} detailsLabel={label}>
+        {label}
+      </KiTimelineItem>
+    ));
+    return (
+      <KiTimeline>
+        {Children.map(rows, (row) => [row])}
+        {Children.map(
+          [
+            <KiTimelineItem key="stable" details="Stable details" detailsLabel="Stable">
+              Keyed row
+            </KiTimelineItem>,
+          ],
+          (row) => [[row]],
+        )}
+      </KiTimeline>
+    );
+  };
+  const view = await renderData(feed(['A', 'B']), [timeline]);
+  for (const name of ['A', 'Stable']) await fireEvent.press(screen.getByRole('button', { name }));
+  await view.rerender(dataView(feed(['New', 'A', 'B']), [timeline]));
+  expect(spoken).not.toHaveBeenCalled();
+  expect(screen.queryByText('New details')).toBeNull();
+  expect(screen.queryByText('A details')).toBeNull();
+  expect(screen.getByText('Stable details')).toBeOnTheScreen();
+});
+
 it('S7 scopes identical authored keys to their own child arrays', async () => {
   const spoken = announce();
   const firstGroup = [
