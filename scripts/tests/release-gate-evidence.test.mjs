@@ -45,6 +45,7 @@ function shardEvidence(engine, index, count = SHARDS) {
     rows.push(
       ['browser', 'test-browser-catalog:chromium', 'green'],
       ['browser', 'test-browser-adapter-mcp-apps:chromium', 'green'],
+      ['browser', 'test-browser-mcp-server:chromium', 'green'],
     );
   }
   return tsv(rows);
@@ -139,6 +140,25 @@ test('@spec:018-project-integrity-hardening S6 no browser gate is green unless e
         ),
       ),
       /test-browser-catalog:chromium as red/u,
+    ],
+    [
+      'no MCP browser evidence in the final Chromium shard',
+      replacing(
+        'chromium',
+        4,
+        shardEvidence('chromium', 4).replace(/^.*test-browser-mcp-server.*\n/mu, ''),
+      ),
+      /must record one MCP server suite for Chromium/u,
+    ],
+    [
+      'MCP browser evidence in the wrong shard',
+      replacing(
+        'firefox',
+        4,
+        shardEvidence('firefox', 4) +
+          tsv([['browser', 'test-browser-mcp-server:chromium', 'green']]),
+      ),
+      /records the MCP server suite outside the final Chromium shard/u,
     ],
     [
       'a skipped suite',

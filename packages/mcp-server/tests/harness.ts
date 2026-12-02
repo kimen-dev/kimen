@@ -40,7 +40,12 @@ export interface Connection {
 export const CONTAINED_FLAGS: readonly string[] = ['--permission', `--allow-fs-read=${BUNDLE}`];
 
 export async function connect(
-  options: { readonly era?: Era; readonly nodeFlags?: readonly string[] } = {},
+  options: {
+    readonly era?: Era;
+    readonly nodeFlags?: readonly string[];
+    readonly binary?: string;
+    readonly env?: Record<string, string>;
+  } = {},
 ): Promise<Connection> {
   const era = options.era ?? 'legacy';
   const client = new Client(
@@ -48,9 +53,10 @@ export async function connect(
     era === 'modern' ? { versionNegotiation: { mode: { pin: ERA_REVISION.modern } } } : {},
   );
   const transport = new StdioClientTransport({
-    args: [...(options.nodeFlags ?? []), BUNDLE],
+    args: [...(options.nodeFlags ?? []), options.binary ?? BUNDLE],
     command: process.execPath,
     stderr: 'pipe',
+    ...(options.env ? { env: options.env } : {}),
   });
   let stderr = '';
   transport.stderr?.on('data', (chunk: Buffer) => {

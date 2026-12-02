@@ -8,11 +8,9 @@
 //    (`packages/elements/generated/custom-elements.json`, Art. I). The
 //    catalog itself is NOT copied: the server imports `catalogData` from
 //    `@kimen/catalog`, so membership is decided by the generated catalog.
-// 2. `dist/kimen-mcp.mjs`: one ESM file bundling the server, the MCP SDK, the
-//    catalog, the emitter derivations and the MCP Apps surface document. At
-//    run time the binary reads nothing but itself and opens no connection;
-//    the end-to-end suite proves it under the Node permission model (S16).
-//    `.mjs`, so Node never looks for a package.json to learn the module type.
+// 2. `dist/kimen-mcp.mjs`: the standalone ESM stdio server and MCP Apps surface.
+//    Catalog and Apps calls need read access to that binary alone (S16).
+// 3. `dist/animation/`: the on-demand export code, browser bundles and assets.
 //
 // Deterministic: no date, randomness or machine path reaches either output.
 // `--check` rebuilds both in memory and fails unless they equal the files on
@@ -22,6 +20,8 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { build } from 'esbuild';
+
+import { buildAnimationAssets } from './animation-assets.mjs';
 
 const { bundledNpmPackages, MCP_BUNDLE_INVENTORY_PREFIX, mergeBundledPackages } = await import(
   new URL('../../../scripts/lib/bundled-package-inventory.mjs', import.meta.url).href
@@ -133,7 +133,9 @@ const tsExtensionPlugin = {
       if (!args.importer.startsWith(resolve(packageRoot, 'src'))) {
         return undefined;
       }
-      return { path: resolve(args.resolveDir, args.path.replace(/\.js$/u, '.ts')) };
+      const source = resolve(args.resolveDir, args.path);
+      if (!source.startsWith(`${resolve(packageRoot, 'src')}/`)) return undefined;
+      return { path: source.replace(/\.js$/u, '.ts') };
     });
   },
 };
@@ -157,10 +159,22 @@ async function bundle() {
     legalComments: 'eof',
     logLevel: 'warning',
     metafile: true,
-    minifySyntax: true,
+    minify: true,
     outfile: outFile,
     platform: 'node',
-    plugins: [tsExtensionPlugin, stockSurfaceIconSelectionPlugin(packageRoot)],
+    plugins: [
+      {
+        name: 'lazy-animation-job',
+        setup(plugin) {
+          plugin.onResolve({ filter: /^\.\/animation\/job\.js$/ }, ({ path }) => ({
+            path,
+            external: true,
+          }));
+        },
+      },
+      tsExtensionPlugin,
+      stockSurfaceIconSelectionPlugin(packageRoot),
+    ],
     target: 'node22',
     write: false,
   });
@@ -232,4 +246,17 @@ if (CHECK) {
   const binary = await bundle();
   await mkdir(dirname(outFile), { recursive: true });
   await writeFile(outFile, binary, { mode: 0o755 });
+}
+
+const animationAssets = await buildAnimationAssets(packageRoot, tsExtensionPlugin);
+for (const [file, contents] of animationAssets) {
+  const path = resolve(packageRoot, 'dist/animation', file);
+  if (CHECK) {
+    if (!(await same(path, contents))) {
+      throw new Error(`mcp-server: dist/animation/${file} differs from a fresh build`);
+    }
+  } else {
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, contents);
+  }
 }
