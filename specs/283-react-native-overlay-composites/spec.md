@@ -135,17 +135,17 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Applies | Selecting an action dismisses the menu. |
+| S1 | Not applicable | The containing composite owns this behavior. |
 | S2 | Applies | A checkbox action stays open. |
 | S3 | Applies | A radio action replaces the group's selection. |
 | S4 | Not applicable | The containing composite owns this behavior. |
 | S5 | Not applicable | The containing composite owns this behavior. |
-| S6 | Applies | Navigation moves through the menu actions. |
+| S6 | Not applicable | The containing composite owns this behavior. |
 | S7 | Adapted | Platform press and accessibility activation run the same guarded action. |
 | S8 | Not applicable | The containing composite owns this behavior. |
 | S9 | Not applicable | The containing composite owns this behavior. |
 | S10 | Not applicable | The containing composite owns this behavior. |
-| S11 | Applies | Filtering announces the number of matches. |
+| S11 | Not applicable | The containing composite owns this behavior. |
 | S12 | Not applicable | The containing composite owns this behavior. |
 | S13 | Adapted | Disabled state is exposed and the guarded action rejects activation. |
 | S14 | Not applicable | The containing composite owns this behavior. |
