@@ -1609,7 +1609,11 @@ export class Stage<Data = unknown> {
           : requested;
       element.style.opacity = String(frame.opacity * dim);
       const clip = this.#clips.get(options.id);
-      if (clip) clip.rect.setAttribute('width', String(clip.width * frame.reveal));
+      if (clip) {
+        clip.rect.setAttribute('width', String(clip.width * frame.reveal));
+        if (frame.reveal === 0) element.setAttribute('aria-hidden', 'true');
+        else element.removeAttribute('aria-hidden');
+      }
     });
   }
 
@@ -1685,7 +1689,7 @@ export class Stage<Data = unknown> {
         box = row.getBBox();
       }
       const shift = Math.max(left - box.x, Math.min(0, right - box.x - box.width));
-      if (shift) row.setAttribute('x', String(Number(row.getAttribute('x')) + shift));
+      if (shift) row.setAttribute('dx', String(Number(row.getAttribute('dx')) + shift));
     }
   }
 

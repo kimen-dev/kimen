@@ -343,6 +343,9 @@ it.each([1, 2])(
 );
 
 it('S12 paints the selected zero-hold closing step identically when seeking to its stop time', async () => {
+  const style = document.createElement('style');
+  style.textContent = base;
+  document.body.append(style);
   const host = create({ ...piece, scenes: [process, release] });
   host.motion = 'full';
   host.style.setProperty('--ki-scene-hold', '0');

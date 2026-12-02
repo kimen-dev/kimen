@@ -381,7 +381,7 @@ it.each([
   });
   vi.spyOn(StageSvgNode.prototype, 'getBBox').mockImplementation(function (this: StageSvgNode) {
     const baseline = Number(this.getAttribute('y'));
-    const origin = Number(this.getAttribute('x'));
+    const origin = Number(this.getAttribute('x')) + Number(this.getAttribute('dx'));
     const advance = this.getComputedTextLength();
     const end = this.getAttribute('text-anchor') === 'end';
     return {
@@ -412,6 +412,7 @@ it.each([
     expect(box.x).toBeGreaterThanOrEqual(x - width);
     expect(box.x + box.width).toBeCloseTo(x, 3);
   }
+  expect(row.getAttribute('x')).toBe(String(x));
   expect(row.getAttribute('y')).toBe('80');
   const fittedSize = Number(row.getAttribute('font-size'));
   if ('shrink' in example) {
@@ -421,4 +422,28 @@ it.each([
     expect(fittedSize).toBe(size);
   }
   expect(row.textContent).toBe(label);
+});
+
+it('hides a closed reveal from assistive technology and restores it as soon as it paints', () => {
+  const { stage, svg } = sampleStage(
+    {
+      schedule,
+      build(writer) {
+        writer.text({ id: 'label', text: 'Role', x: 40, y: 30, width: 70, size: 15 });
+        writer.reveal(0.5, 'label', { duration: 0.5 });
+        writer.unreveal(1.5, 'label', { duration: 0.5 });
+      },
+    },
+    null,
+  );
+  const label = svg.part('label');
+  for (const [time, hidden] of [
+    [0, 'true'],
+    [0.75, null],
+    [1, null],
+    [2, 'true'],
+  ] as const) {
+    stage.render(time);
+    expect(label.getAttribute('aria-hidden')).toBe(hidden);
+  }
 });

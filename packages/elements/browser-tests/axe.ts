@@ -13,7 +13,12 @@
 import axe from 'axe-core';
 import { expect } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { isSceneSvgText, svgTextMeasurement, textMeasurements } from './contracts';
+import {
+  hasEmptySceneTextClip,
+  isSceneSvgText,
+  svgTextMeasurement,
+  textMeasurements,
+} from './contracts';
 
 /**
  * Upper bound on waiting for entry micro-motion, not an assertion: on expiry
@@ -250,6 +255,8 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
           node.element instanceof SVGTextContentElement &&
           isSceneSvgText(node.element)
         ) {
+          if (hasEmptySceneTextClip(node.element))
+            return { key, target: String(node.target), allowed: true };
           const { ratio, required } = svgTextMeasurement(node.element);
           return { key, target: String(node.target), allowed: ratio >= required };
         }

@@ -255,11 +255,33 @@ function composite(ink: Rgba, ground: Rgba, opacity = 1): Rgba {
   return { a, r: blend(ink.r, ground.r), g: blend(ink.g, ground.g), b: blend(ink.b, ground.b) };
 }
 
+function rectangularClip(element: Element, value = getComputedStyle(element).clipPath) {
+  const id = /url\(["']?(?:[^#]*#)([^"')]+)["']?\)/u.exec(value)?.[1];
+  const root = element.getRootNode();
+  if (!id || !(root instanceof Document || root instanceof ShadowRoot)) return undefined;
+  const path = root.getElementById(id);
+  const rect = path?.firstElementChild;
+  return path?.localName === 'clipPath' &&
+    path.children.length === 1 &&
+    rect instanceof SVGRectElement
+    ? rect
+    : undefined;
+}
+
+/** A zero-sized reveal covers no pixels, even if axe reports its text. */
+export function hasEmptySceneTextClip(element: SVGTextContentElement): boolean {
+  const stage = element.ownerSVGElement;
+  for (let node: Element | null = element; node && node !== stage; node = node.parentElement) {
+    const rect = rectangularClip(node);
+    if (rect && (rect.width.baseVal.value === 0 || rect.height.baseVal.value === 0)) return true;
+  }
+  return false;
+}
+
 function svgPaintTree(stage: SVGSVGElement, text: SVGTextContentElement): SvgPaint | undefined {
   const row = text.closest('text');
   if (!row) return undefined;
   const placement = Node.DOCUMENT_POSITION_FOLLOWING;
-  const root = stage.getRootNode();
   const walk = (element: SVGElement): SvgPaint | undefined => {
     if (
       element !== row &&
@@ -277,20 +299,18 @@ function svgPaintTree(stage: SVGSVGElement, text: SVGTextContentElement): SvgPai
       return undefined;
 
     const paint: SvgPaint = { element, opacity, children: [] };
-    const clips = /url\(["']?(?:[^#]*#)([^"')]+)["']?\)/u.exec(style.clipPath);
-    if (clips?.[1] && (root instanceof ShadowRoot || root instanceof Document)) {
-      const clip = root.getElementById(clips[1])?.querySelector('rect');
-      const matrix = element instanceof SVGGraphicsElement && element.getScreenCTM()?.inverse();
-      if (clip && matrix) {
-        const left = clip.x.baseVal.value;
-        const top = clip.y.baseVal.value;
-        const right = left + clip.width.baseVal.value;
-        const bottom = top + clip.height.baseVal.value;
-        paint.clip = (point) => {
-          const { x, y } = point.matrixTransform(matrix);
-          return right > left && bottom > top && x >= left && x <= right && y >= top && y <= bottom;
-        };
-      }
+    const clip = rectangularClip(element, style.clipPath);
+    const matrix =
+      clip && element instanceof SVGGraphicsElement && element.getScreenCTM()?.inverse();
+    if (clip && matrix) {
+      const left = clip.x.baseVal.value;
+      const top = clip.y.baseVal.value;
+      const right = left + clip.width.baseVal.value;
+      const bottom = top + clip.height.baseVal.value;
+      paint.clip = (point) => {
+        const { x, y } = point.matrixTransform(matrix);
+        return right > left && bottom > top && x >= left && x <= right && y >= top && y <= bottom;
+      };
     }
     if (element === row) {
       // The target contributes only its selected run. Its halo is composited below the glyph.

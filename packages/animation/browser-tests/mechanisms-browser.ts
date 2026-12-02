@@ -154,8 +154,15 @@ export async function checkInvalid({ descriptor, input }: SceneCase, data: unkno
 }
 
 export async function checkReduced({ descriptor, input }: SceneCase): Promise<void> {
-  const full = await mountScene(descriptor.id, input);
-  const reduced = await mountScene(descriptor.id, input, document.body, 'reduced');
+  // Keep the two stages in the same viewport position, including text that has
+  // not painted yet. Firefox can return a viewport-relative matrix for that text.
+  const comparison = document.createElement('div');
+  comparison.style.display = 'grid';
+  document.body.append(comparison);
+  const full = await mountScene(descriptor.id, input, comparison);
+  full.style.gridArea = '1 / 1';
+  const reduced = await mountScene(descriptor.id, input, comparison, 'reduced');
+  reduced.style.gridArea = '1 / 1';
   const schedule = sceneSchedule(descriptor, input.data);
   for (const [index] of schedule.steps.entries()) {
     await full.seek(stepEnd(schedule, index));

@@ -19,9 +19,12 @@ const limits = [2, 6].map((n) => ({
     const places = [
       ...svg.querySelectorAll<SVGCircleElement>('[part="n"], [part="s"], circle[part^="site"]'),
     ];
-    const centers = places.map(
-      (place) => [place.cx.baseVal.value, place.cy.baseVal.value] as const,
-    );
+    const centers = places.map((place) => {
+      const x = place.getAttribute('cx');
+      const y = place.getAttribute('cy');
+      if (x === null || y === null) throw new Error('Missing authored Map center');
+      return [Number(x), Number(y)] as const;
+    });
     expect(new Set(centers.map(([x, y]) => `${String(x)} ${String(y)}`)).size).toBe(n);
     const end = route.getPointAtLength(route.getTotalLength());
     const start = route.getPointAtLength(0);

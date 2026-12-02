@@ -2,6 +2,9 @@
 import { afterEach, beforeAll, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only host token assets.
+import tokens from '../../tokens/dist/css/tokens.css?raw';
+
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
 import { defineCustomElement } from '../dist/components/ki-scene-process.js';
@@ -14,6 +17,9 @@ afterEach(() => {
 });
 
 it('S5 renders every authored step-end frame and narration without controls', async () => {
+  const style = document.createElement('style');
+  style.textContent = tokens;
+  document.body.append(style);
   const host = await mount();
   host.motion = 'storyboard';
   await expect.element(page.getByRole('img', { name: 'Step 1' })).toBeVisible();
