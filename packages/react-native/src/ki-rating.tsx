@@ -84,6 +84,7 @@ export function KiRating(props: KiRatingProps): ReactElement {
     const shape = ratingArtwork(position, artwork);
     return (
       <View
+        pointerEvents="none"
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         style={{
