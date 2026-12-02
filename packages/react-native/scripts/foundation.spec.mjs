@@ -188,6 +188,17 @@ it('S2 rejects local default drift and missing built named exports', () => {
   expect(() =>
     assertNativeDefaults({ implementation, name: 'KiButton', tag: 'ki-button' }),
   ).toThrow('generated');
+  writeFileSync(
+    implementation,
+    `import { resolveKiButtonProps } from './generated/ki-button.js';
+    export function KiButton(props) {
+      const resolved = resolveKiButtonProps(props);
+      return resolved.variant && (props.disabled ?? true);
+    }`,
+  );
+  expect(() =>
+    assertNativeDefaults({ implementation, name: 'KiButton', tag: 'ki-button' }),
+  ).toThrow('unresolved props');
   const file = join(root, 'entry.js');
   writeFileSync(file, 'const KiButton = () => null; export { KiButton as default };');
   expect(() => assertBuiltNativeExport({ file, name: 'KiButton' })).toThrow('named export');
@@ -202,7 +213,15 @@ it('requires the native component marker and an executable test title for each r
   const skip = testEvidence(
     '// @spec:002-ki-button\n// @native:ki-button\nit.skip("S1 skipped", () => null);',
   );
-  expect(() => requireEvidence([webOnly, skip], 'ki-button', spec, ['S1'])).toThrow('S1');
+  const skippedSuite = testEvidence(
+    '// @spec:002-ki-button\n// @native:ki-button\ndescribe.skip("suite", () => it("S1 skipped", () => null));',
+  );
+  const prose = testEvidence(
+    '// @spec:002-ki-button\n// @native:ki-button\nit("prose mentions S1", () => null);',
+  );
+  expect(() =>
+    requireEvidence([webOnly, skip, skippedSuite, prose], 'ki-button', spec, ['S1']),
+  ).toThrow('S1');
   const native = testEvidence(
     '// @spec:002-ki-button\n// @native:ki-button\nit("S1 runs", () => null);',
   );

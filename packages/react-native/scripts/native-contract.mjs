@@ -371,6 +371,23 @@ export function assertNativeDefaults({ implementation, name, tag }) {
       `${name} must resolve its props with the generated ${resolver} before rendering`,
     );
   }
+  const propName = parameter.name.text;
+  function checkResolvedProps(node) {
+    if (node === initializer) return;
+    if (ts.isIdentifier(node) && node.text === propName) {
+      const parent = node.parent;
+      if (
+        !(
+          (ts.isPropertyAccessExpression(parent) || ts.isPropertyAssignment(parent)) &&
+          parent.name === node
+        )
+      ) {
+        throw new Error(`${name} reads unresolved props after calling ${resolver}`);
+      }
+    }
+    ts.forEachChild(node, checkResolvedProps);
+  }
+  checkResolvedProps(view.body);
 }
 
 export function assertBuiltNativeExport({ file, name }) {

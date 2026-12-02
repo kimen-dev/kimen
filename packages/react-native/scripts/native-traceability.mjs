@@ -5,8 +5,6 @@ import ts from 'typescript';
 import { nativeRoot, workspace } from './shared-logic.mjs';
 
 export function testEvidence(text) {
-  const spec = [...text.matchAll(/^\s*\/\/ @spec:([\w-]+)\s*$/gmu)].map((match) => match[1]);
-  const tags = [...text.matchAll(/^\s*\/\/ @native:(ki-[\w-]+)\s*$/gmu)].map((match) => match[1]);
   const source = ts.createSourceFile(
     'test.tsx',
     text,
@@ -14,16 +12,24 @@ export function testEvidence(text) {
     true,
     ts.ScriptKind.TSX,
   );
+  const spec = [];
+  const tags = [];
+  for (const comment of ts.getLeadingCommentRanges(text, 0) ?? []) {
+    if (comment.kind !== ts.SyntaxKind.SingleLineCommentTrivia) continue;
+    const marker = /^\/\/ @(spec|native):([\w-]+)\s*$/u.exec(text.slice(comment.pos, comment.end));
+    if (marker?.[1] === 'spec') spec.push(marker[2]);
+    if (marker?.[1] === 'native' && marker[2].startsWith('ki-')) tags.push(marker[2]);
+  }
   const ids = new Set();
   function visit(node) {
-    if (
-      ts.isCallExpression(node) &&
-      ts.isIdentifier(node.expression) &&
-      ['it', 'test'].includes(node.expression.text) &&
-      node.arguments[0] &&
-      ts.isStringLiteralLike(node.arguments[0])
-    ) {
-      for (const id of node.arguments[0].text.matchAll(/\bS\d+\b/gu)) ids.add(id[0]);
+    if (ts.isCallExpression(node)) {
+      const callee = node.expression.getText(source);
+      if (/^(?:describe|it|test)\.(?:skip|todo)(?:\.|$)/u.test(callee)) return;
+      const [name, run] = node.arguments;
+      if (['it', 'test'].includes(callee) && run && name && ts.isStringLiteralLike(name)) {
+        const prefix = /^(?:S\d+(?:\s+|$))+/u.exec(name.text)?.[0] ?? '';
+        for (const id of prefix.matchAll(/\bS\d+\b/gu)) ids.add(id[0]);
+      }
     }
     ts.forEachChild(node, visit);
   }
