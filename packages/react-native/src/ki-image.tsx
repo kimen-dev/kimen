@@ -15,6 +15,8 @@ import { ContentFocus, ImagePressOutline } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiImageProps } from './generated/ki-image.js';
 import type { KiImageProps } from './generated/ki-image.js';
+import { focusOverlayTarget } from './overlay-focus.js';
+import type { OverlayFocusTarget } from './overlay-focus.js';
 import { OverlayContent } from './overlay-content.js';
 import { overlayTextRuns } from './overlay-text.js';
 import { useComponentTheme } from './theme-context.js';
@@ -49,6 +51,8 @@ function ImageAttempt({
   const refused =
     refusedImageSource(requested) || requested.startsWith('//') || requested.includes('\\');
   const active = useRef(false);
+  const invoker = useRef<OverlayFocusTarget>(null);
+  const latestHandoff = useRef(0);
   const reported = useRef(false);
   const notified = useRef(false);
   const [failed, setFailed] = useState(false);
@@ -111,8 +115,22 @@ function ImageAttempt({
   }
 
   function enlarge(): void {
-    if (canEnlarge && isCurrentImageAttempt(active.current, reported.current))
-      onEnlarge?.(requested);
+    if (!canEnlarge || !isCurrentImageAttempt(active.current, reported.current)) return;
+    const target = invoker.current;
+    const handoff = ++latestHandoff.current;
+    let restored = false;
+    onEnlarge?.(requested, () => {
+      if (
+        restored ||
+        !active.current ||
+        !target ||
+        invoker.current !== target ||
+        latestHandoff.current !== handoff
+      )
+        return;
+      restored = true;
+      focusOverlayTarget(target);
+    });
   }
 
   return (
@@ -154,6 +172,7 @@ function ImageAttempt({
         </View>
         {canEnlarge && (
           <Pressable
+            ref={invoker}
             accessible
             focusable
             accessibilityRole="button"

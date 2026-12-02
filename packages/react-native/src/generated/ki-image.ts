@@ -70,11 +70,11 @@ export interface KiImageProps {
    */
   caption?: ReactNode;
   /**
-   * Called once to enlarge the loaded image.
+   * Called once to enlarge the loaded image. Call restoreFocus after the viewer closes to return screen-reader focus to its invoker.
    *
-   * The host opens and dismisses its viewer and restores accessibility focus. The callback receives the loaded safe source.
+   * The host opens the loaded safe source and calls restoreFocus after its viewer closes. The callback ignores unavailable or superseded invokers.
    */
-  onEnlarge?: (source: string) => void;
+  onEnlarge?: (source: string, restoreFocus: () => void) => void;
 }
 
 const KiImageDefaults = {

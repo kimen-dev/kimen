@@ -3375,7 +3375,7 @@
       }
     ],
     "hostMembers": {
-      "onEnlarge": "The host opens and dismisses its viewer and restores accessibility focus. The callback receives the loaded safe source."
+      "onEnlarge": "The host opens the loaded safe source and calls restoreFocus after its viewer closes. The callback ignores unavailable or superseded invokers."
     },
     "memberGuidance": {
       "prop:src": {

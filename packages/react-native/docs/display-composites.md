@@ -30,7 +30,7 @@ import { tokens as fields } from '@kimen/react-native/theme/onmars/ki-descriptio
 ## Empty results and images
 
 - **KiEmptyState** uses `heading`, `children` and optional `actions`. Set `announce` when the result changes in response to an interaction. The heading and description are announced together. Supply `media` to replace the glyph. Register a supplied `iconName` with a side-effect import such as `import '@kimen/react-native/icons/inbox';`. Add the `ki-card` token group for `surface="card"`.
-- **KiImage** needs a meaningful `alt` or `decorative`. Explicit ratios keep the frame stable before load. `ratio="auto"` starts at 16:9 and uses the loaded dimensions. Resolve app-relative asset paths as needed before passing `src`. The app controls when the image mounts. The name remains available on failure and `onKiError` fires once per attempt. Supply `onEnlarge={(source) => openViewer(source)}` for loaded informative images. The app supplies the viewer and restores accessibility focus when it closes.
+- **KiImage** needs a meaningful `alt` or `decorative`. Explicit ratios keep the frame stable before load. `ratio="auto"` starts at 16:9 and uses the loaded dimensions. Resolve app-relative asset paths as needed before passing `src`. The app controls when the image mounts. The name remains available on failure and `onKiError` fires once per attempt. Supply `onEnlarge={(source, restoreFocus) => openViewer(source, restoreFocus)}` for loaded informative images. Call `restoreFocus()` after the viewer closes to return screen-reader focus to the current invoker.
 
 ## Lists and choices
 

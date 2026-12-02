@@ -372,7 +372,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiImageProps {\n    alt?: string | undefined;\n    decorative?: boolean;\n    fallbackLabel?: string;\n    fit?: \"contain\" | \"cover\";\n    openImageLabel?: string;\n    radius?: \"lg\" | \"md\" | \"none\";\n    ratio?: \"16:9\" | \"1:1\" | \"3:2\" | \"4:3\" | \"auto\";\n    src: string;\n    onKiError?: () => void;\n    caption?: ReactNode;\n    onEnlarge?: (source: string) => void;\n}"
+          "signature": "interface KiImageProps {\n    alt?: string | undefined;\n    decorative?: boolean;\n    fallbackLabel?: string;\n    fit?: \"contain\" | \"cover\";\n    openImageLabel?: string;\n    radius?: \"lg\" | \"md\" | \"none\";\n    ratio?: \"16:9\" | \"1:1\" | \"3:2\" | \"4:3\" | \"auto\";\n    src: string;\n    onKiError?: () => void;\n    caption?: ReactNode;\n    onEnlarge?: (source: string, restoreFocus: () => void) => void;\n}"
         }
       },
       "target": "./dist/ki-image.js"
