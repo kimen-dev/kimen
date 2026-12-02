@@ -4,10 +4,14 @@ export type OverlayPlacement = Side | `${Side}-${Alignment}`;
 type PhysicalSide = 'top' | 'right' | 'bottom' | 'left';
 type Direction = 'ltr' | 'rtl';
 
-export type OverlayRect = Pick<
-  DOMRectReadOnly,
-  'left' | 'top' | 'right' | 'bottom' | 'width' | 'height'
->;
+export interface OverlayRect {
+  readonly left: number;
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly width: number;
+  readonly height: number;
+}
 
 interface Viewport {
   width: number;
