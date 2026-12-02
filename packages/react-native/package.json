@@ -30,6 +30,10 @@
       "types": "./dist/types/react-native/src/ki-code-block.d.ts",
       "import": "./dist/ki-code-block.js"
     },
+    "./ki-context-meter": {
+      "types": "./dist/types/react-native/src/ki-context-meter.d.ts",
+      "import": "./dist/ki-context-meter.js"
+    },
     "./ki-copy-button": {
       "types": "./dist/types/react-native/src/ki-copy-button.d.ts",
       "import": "./dist/ki-copy-button.js"
@@ -66,6 +70,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-code-block.d.ts",
       "import": "./dist/theme/onmars/ki-code-block.js"
     },
+    "./theme/onmars/ki-context-meter": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-context-meter.d.ts",
+      "import": "./dist/theme/onmars/ki-context-meter.js"
+    },
     "./theme/onmars/ki-copy-button": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-copy-button.d.ts",
       "import": "./dist/theme/onmars/ki-copy-button.js"
@@ -93,6 +101,10 @@
     "./theme/material3/ki-code-block": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-code-block.d.ts",
       "import": "./dist/theme/material3/ki-code-block.js"
+    },
+    "./theme/material3/ki-context-meter": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-context-meter.d.ts",
+      "import": "./dist/theme/material3/ki-context-meter.js"
     },
     "./theme/material3/ki-copy-button": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-copy-button.d.ts",

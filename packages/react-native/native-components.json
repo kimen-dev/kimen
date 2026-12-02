@@ -472,6 +472,64 @@
       }
     ]
   },
+  "ki-context-meter": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:bar", "part:breakdown", "part:trigger", "part:warning"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-button-md-icon-size",
+          "css:--ki-button-quaternary-neutral-active-bg",
+          "css:--ki-button-quaternary-neutral-hover-bg",
+          "css:--ki-button-sm-font-size",
+          "css:--ki-button-sm-height",
+          "css:--ki-button-sm-radius",
+          "css:--ki-context-meter-mark-color",
+          "css:--ki-context-meter-series-1",
+          "css:--ki-context-meter-series-2",
+          "css:--ki-context-meter-series-3",
+          "css:--ki-context-meter-track-color",
+          "css:--ki-context-meter-trigger-fg",
+          "css:--ki-context-meter-warning-fg",
+          "css:--ki-context-meter-warning-mark",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-motion-scale-pressed",
+          "css:--ki-progress-linear-radius",
+          "css:--ki-spacing-action-compact-gap",
+          "css:--ki-spacing-action-gap",
+          "css:--ki-spacing-action-inset",
+          "css:--ki-spacing-standard-inset",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-visually-hidden-size",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "React Native reads generated token values in place of CSS custom properties."
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "Context usage, a threshold warning and an expandable inline token breakdown.",
+        "reason": "The native leaf has no overlay dependency."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "211-ki-context-meter",
+        "matrix": "286-react-native-ai-leaves",
+        "heading": "ki-context-meter"
+      }
+    ]
+  },
   "ki-copy-button": {
     "status": "landed",
     "exclusions": [

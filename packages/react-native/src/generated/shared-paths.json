@@ -1,11 +1,17 @@
 {
   "compilerOptions": {
     "paths": {
+      "#kimen-shared/array-data": [
+        "../../../elements/src/utils/array-data.ts"
+      ],
       "#kimen-shared/icon-registry": [
         "../../../elements/src/utils/icon-registry.d.mts"
       ],
       "#kimen-shared/ki-code-block-behavior": [
         "../../../elements/src/components/ki-code-block/ki-code-block.behavior.ts"
+      ],
+      "#kimen-shared/ki-context-meter-data": [
+        "../../../elements/src/components/ki-context-meter/ki-context-meter.data.ts"
       ],
       "#kimen-shared/ki-copy-button-behavior": [
         "../../../elements/src/components/ki-copy-button/ki-copy-button.behavior.ts"
@@ -21,6 +27,9 @@
       ],
       "@kimen/react-native/theme/onmars/ki-code-block": [
         "./tokens/onmars/ki-code-block.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-context-meter": [
+        "./tokens/onmars/ki-context-meter.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-copy-button": [
         "./tokens/onmars/ki-copy-button.ts"
@@ -42,6 +51,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-code-block": [
         "./tokens/material3/ki-code-block.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-context-meter": [
+        "./tokens/material3/ki-context-meter.ts"
       ],
       "@kimen/react-native/theme/material3/ki-copy-button": [
         "./tokens/material3/ki-copy-button.ts"
