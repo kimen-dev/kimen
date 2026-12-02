@@ -158,6 +158,25 @@ it.each(profiles)(
     expect(indicator.margin).toBe(
       offset + theme({ scheme, increasedContrast }).tokens['ki-focus-ring-width'],
     );
+    await fireEvent(day(), 'responderGrant', {
+      nativeEvent: { pageX: 0, pageY: 0 },
+      persist: jest.fn(),
+    });
+    const layer = first(
+      day().queryAll(
+        (node) =>
+          styles(node).backgroundColor ===
+          theme({ scheme, increasedContrast }).tokens['ki-state-layer-pressed'],
+      ),
+    );
+    const focused = styles(day());
+    const pressed = painted(styles(layer).backgroundColor, fill);
+    // The inner border meets the fill in a two-stroke treatment.
+    const fillStroke =
+      focused.borderWidth === focused.outlineWidth ? focused.borderColor : focused.outlineColor;
+    expect(contrast(focused.outlineColor, surface)).toBeGreaterThanOrEqual(3);
+    expect(contrast(fillStroke, fill)).toBeGreaterThanOrEqual(3);
+    expect(contrast(fillStroke, pressed)).toBeGreaterThanOrEqual(3);
   },
 );
 

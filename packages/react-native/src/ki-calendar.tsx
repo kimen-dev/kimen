@@ -88,7 +88,7 @@ function CalendarDay({
   select,
 }: DayProps) {
   const themeContext = useThemeContext();
-  const { tokens, typography, direction, boldText, theme, scheme } =
+  const { tokens, typography, direction, boldText, theme, scheme, increasedContrast } =
     useComponentTheme('ki-calendar');
   const [expanded, setExpanded] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -112,12 +112,15 @@ function CalendarDay({
   const hairline = tokens['ki-control-border-width'];
   const ringWidth = tokens['ki-focus-ring-width'];
   const ringOffset = tokens['ki-focus-ring-offset'];
-  // An offset ring needs distinct ink against both the surface and selection.
+  // The outer stroke meets the gap and the inner stroke meets the fill where
+  // the primary palette cannot separate both surfaces with one color.
+  const innerFocus =
+    focused && selected && scheme === 'light' && (theme === 'material3' || increasedContrast);
   const ringColor = !selected
     ? tokens['ki-focus-ring-color']
     : theme === 'material3'
       ? tokens[scheme === 'dark' ? 'ki-surface-warning-low-em' : 'ki-outline-black']
-      : tokens['ki-surface-tint'];
+      : tokens[scheme === 'light' && !increasedContrast ? 'ki-outline-control' : 'ki-surface-tint'];
   const eventTheme =
     theme === 'material3' && scheme === 'dark'
       ? {
@@ -217,8 +220,8 @@ function CalendarDay({
           margin: ringWidth + ringOffset,
           justifyContent: 'center',
           alignItems: 'center',
-          ...(today && {
-            borderWidth: hairline,
+          ...((today || innerFocus) && {
+            borderWidth: innerFocus ? ringWidth : hairline,
             borderColor: selected ? ink : tokens['ki-outline-primary-high-em'],
           }),
           ...(focused && {
