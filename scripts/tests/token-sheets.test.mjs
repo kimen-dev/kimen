@@ -107,6 +107,11 @@ test('S2 every registered tag has its own token sheet, and the core exists', () 
   assert.ok(existsSync(new URL('packages/tokens/dist/css/core.css', root)));
 });
 
+test('S12 every tag stylesheet has token declarations or a comment', () => {
+  const empty = ['ki-scene', ...tags].filter((tag) => sheet(`${tag}.css`).trim() === '');
+  assert.deepEqual(empty, []);
+});
+
 test('S1 the ki-button sheet declares the button tokens and no other component token', () => {
   const names = customProperties(sheet('ki-button.css'));
   const button = [...fullNames].filter(

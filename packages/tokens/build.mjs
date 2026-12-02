@@ -300,7 +300,10 @@ for (const [tag, sources] of sourcesByTag) {
     );
   }
   for (const name of names) splitNames.add(name);
-  await writeFile(new URL(`${tag}.css`, dist), css);
+  const content =
+    css ||
+    `/* ${tag} has no component tokens. Load the core and its owning component's sheet. */\n`;
+  await writeFile(new URL(`${tag}.css`, dist), content);
 }
 const material3Gaps = unresolvedReferences(
   material3Css,
