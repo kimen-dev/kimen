@@ -34,7 +34,7 @@ export async function writeLoader({
   components,
   values,
   runtimeChunk = RUNTIME_CHUNK,
-  sharedModules = false,
+  registrationHelper = false,
 }) {
   const loader = join(packageRoot, 'loader');
   const registry = join(loader, 'register');
@@ -69,11 +69,14 @@ export async function writeLoader({
   );
 
   const modules = components
-    .map(
-      ({ tag }) =>
-        `${sharedModules ? '' : '  '}${JSON.stringify(tag)}: () => import("./register/${tag}.js"),`,
-    )
+    .map(({ tag }) => `  ${JSON.stringify(tag)}: () => import("./register/${tag}.js"),`)
     .join('\n');
+  const header = registrationHelper
+    ? ''
+    : '// Generated from the component inventory by scripts/write-loader.mjs.\n';
+  const loadTag = registrationHelper
+    ? '\n/** @internal */\nexport const loadTag = (tag) => modules[tag]();\n'
+    : '';
   const facade = values
     ?.map(
       ({ name, replacement }) =>
@@ -82,26 +85,14 @@ export async function writeLoader({
     .join('\n');
 
   await Promise.all([
-    ...(sharedModules
-      ? [
-          writeFile(
-            join(loader, 'modules.js'),
-            `${generated}export const modules = {\n${modules}\n};\n`,
-          ),
-        ]
-      : []),
     writeFile(
       join(loader, 'index.js'),
       template
-        .replaceAll(
-          '/* MODULES */',
-          sharedModules
-            ? "import { modules } from './modules.js';"
-            : `// Generated from the component inventory by scripts/write-loader.mjs.\nconst modules = {\n${modules}\n};`,
-        )
+        .replaceAll('/* MODULES */', `${header}const modules = {\n${modules}\n};`)
         .replaceAll('/* NONCE */', nonce)
         .replace('./../dist/components/stencil-client.js', `./../dist/components/${runtimeChunk}`)
-        .replace('../dist/components/stencil-client.js', `../dist/components/${runtimeChunk}`),
+        .replace('../dist/components/stencil-client.js', `../dist/components/${runtimeChunk}`) +
+        loadTag,
     ),
     ...(facade === undefined ? [] : [writeFile(join(dist, 'index.js'), `${generated}${facade}\n`)]),
     writeFile(
@@ -160,7 +151,7 @@ async function main() {
     packageRoot,
     components,
     values: FROZEN_LEGACY_ROOT.values,
-    sharedModules: true,
+    registrationHelper: true,
   });
   await writeDependencyRegistration({ packageRoot, components });
 }

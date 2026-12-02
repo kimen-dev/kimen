@@ -12,7 +12,7 @@ const components = [
 const values = [{ name: 'KiButton', replacement: '@kimen/elements/ki-button' }];
 const stencilTypes = 'export declare function setNonce(nonce: string): void;\n';
 
-async function fixture(sharedModules = false) {
+async function fixture(registrationHelper = false) {
   const root = await mkdtemp(join(tmpdir(), 'kimen-write-loader-'));
   onTestFinished(() => rm(root, { force: true, recursive: true }));
   await mkdir(join(root, 'dist/components'), { recursive: true });
@@ -26,7 +26,7 @@ async function fixture(sharedModules = false) {
     write('loader/index.d.ts', stencilTypes),
   ]);
   return {
-    build: () => writeLoader({ packageRoot: root, components, values, sharedModules }),
+    build: () => writeLoader({ packageRoot: root, components, values, registrationHelper }),
     read: (target) => readFile(join(root, target), 'utf8'),
     remove: (target) => rm(join(root, target)),
   };
@@ -54,10 +54,11 @@ describe('write-loader', () => {
     await build();
 
     const loader = await read('loader/index.js');
-    expect(loader).toContain("import { modules } from './modules.js';");
-    const modules = await read('loader/modules.js');
-    expect(modules).toContain('"ki-button": () => import("./register/ki-button.js")');
-    expect(modules).toContain('"ki-card": () => import("./register/ki-card.js")');
+    expect(loader).toContain('"ki-button": () => import("./register/ki-button.js")');
+    expect(loader).toContain('"ki-card": () => import("./register/ki-card.js")');
+    expect(loader).toContain('export const loadTag = (tag) => modules[tag]();');
+    expect(await read('loader/index.d.ts')).not.toContain('loadTag');
+    await expect(read('loader/modules.js')).rejects.toMatchObject({ code: 'ENOENT' });
     expect(loader).toContain("import('../dist/components/stencil-client.js')");
     expect(loader).toContain('module.q(nonce)');
     expect(await read('loader/register/ki-button.js')).toContain(
@@ -69,13 +70,12 @@ describe('write-loader', () => {
     expect(await read('dist/index.js')).not.toContain('KiCard');
   });
 
-  it('keeps the dispatch table in the loader unless a second entry shares it', async () => {
+  it('keeps the dispatch table private when there is no registration helper', async () => {
     const { build, read } = await fixture();
     await build();
-    expect(await read('loader/index.js')).toContain(
-      '"ki-button": () => import("./register/ki-button.js")',
-    );
-    await expect(read('loader/modules.js')).rejects.toMatchObject({ code: 'ENOENT' });
+    const loader = await read('loader/index.js');
+    expect(loader).toContain('"ki-button": () => import("./register/ki-button.js")');
+    expect(loader).not.toContain('loadTag');
   });
 
   it('retains the Stencil declarations and declares observeRoot once on rebuild', async () => {

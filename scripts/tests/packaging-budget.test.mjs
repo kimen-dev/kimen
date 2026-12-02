@@ -5,11 +5,14 @@ import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { brotliCompressSync, gzipSync } from 'node:zlib';
 import ts from 'typescript';
 import {
   createSizeLimitConfig,
   renderCompositeEntry,
 } from '../../packages/elements/scripts/run-size-limit.mjs';
+import { runtimeExportName } from '../../packages/elements/scripts/write-loader.mjs';
+import { LOADER_APPLICATION, workspaceBundlers } from '../consumer-loader-bundles.mjs';
 import { checkPackaging, createAttwPlan } from '../gates/check-packaging.mjs';
 import { deriveBundleSizeBudgets } from '../lib/bundle-size-budget.mjs';
 import { packageContentRules } from '../lib/package-contents.mjs';
@@ -370,6 +373,61 @@ test('each release package has its pinned tarball and unpacked size budget', () 
       '@kimen/angular': { packed: 89_558, unpacked: 999_291 },
     },
   );
+});
+
+test('the legacy Elements loader application has zero bundle size growth', async () => {
+  const elementsRoot = join(workspaceRoot, 'packages/elements');
+  const [template, barrel, shims] = await Promise.all([
+    readFile(new URL('fixtures/elements-legacy-loader.js.txt', import.meta.url), 'utf8'),
+    readFile(join(elementsRoot, 'dist/components/index.js'), 'utf8'),
+    readdir(join(elementsRoot, 'loader/register')),
+  ]);
+  // Use the pre-spec-304 entry with the very same shims and runtime as the build under test.
+  const dispatch = shims
+    .map((shim) => shim.slice(0, -3))
+    .sort((left, right) => left.localeCompare(right))
+    .map((tag) => `  ${JSON.stringify(tag)}: () => import("./register/${tag}.js"),`)
+    .join('\n');
+  const baseline = template
+    .replaceAll('  /* MODULES */', dispatch)
+    .replaceAll('/* NONCE */', runtimeExportName(barrel));
+  const esbuild = await workspaceBundlers().esbuild();
+  const options = {
+    absWorkingDir: elementsRoot,
+    stdin: { contents: LOADER_APPLICATION, resolveDir: elementsRoot, sourcefile: 'main.js' },
+    bundle: true,
+    splitting: true,
+    format: 'esm',
+    platform: 'browser',
+    minify: true,
+    target: 'es2022',
+    write: false,
+    outdir: 'dist',
+  };
+  const measure = ({ outputFiles }) => {
+    const entry = outputFiles.find(({ path }) => path.endsWith('/stdin.js'));
+    assert.ok(entry, 'the loader application has an entry chunk');
+    return {
+      minified: entry.contents.length,
+      gzip: gzipSync(entry.contents).length,
+      brotli: brotliCompressSync(entry.contents).length,
+    };
+  };
+  const reference = await esbuild.build({
+    ...options,
+    plugins: [
+      {
+        name: 'pre-registration-loader',
+        setup(build) {
+          build.onLoad({ filter: /[/\\]loader[/\\]index\.js$/ }, () => ({
+            contents: baseline,
+            resolveDir: join(elementsRoot, 'loader'),
+          }));
+        },
+      },
+    ],
+  });
+  assert.deepEqual(measure(await esbuild.build(options)), measure(reference));
 });
 
 test('size budgets derive defaults and one entry per declared composite group', () => {
