@@ -36,3 +36,9 @@ Feature: Onmars v2 theme values
       Given the onmars and Material 3 themes in both schemes
       When their standard, reduced-transparency and more-contrast values are checked
       Then enabled text and controls meet the contrast thresholds for the active mode
+
+    # S6
+    Scenario: Text just below the contrast threshold fails the gate
+      Given opaque or translucent text whose contrast against its background is just below 4.5 to 1
+      When the standard text contrast is checked
+      Then the pair fails the 4.5 to 1 threshold

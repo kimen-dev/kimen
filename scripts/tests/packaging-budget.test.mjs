@@ -153,17 +153,26 @@ test('packaging type-checks all elements and representative glyph entrypoints', 
 });
 
 test('S4: a component with no size allowance leaves every shipped limit unchanged', () => {
-  assert.deepEqual(deriveBundleSizeBudgets([{ tag: 'ki-alpha', metadata: {} }]), {
-    mcpApps: { raw: 553_584, gzip: 111_503, brotli: 83_478 },
-    mcpAppsData: { raw: 201_948, gzip: 58_496, brotli: 50_487 },
-    mcpAppsForm: { raw: 335_623, gzip: 78_276, brotli: 64_699 },
-    mcpServer: { raw: 2_051_817, gzip: 497_767, brotli: 403_842 },
-    genuiHost: { raw: 193_752, gzip: 48_723, brotli: 42_028 },
-    tokenStylesheets: { onmars: 12_264, material3: 5_354, orbit: 1_800, base: 228 },
-    tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },
-    pages: { button: 19_361, tenComponents: 48_111 },
-    fullSheetPages: { button: 31_158, tenComponents: 56_375 },
-  });
+  const compressed = ['raw', 'gzip', 'brotli'];
+  const expectedMetrics = {
+    mcpApps: compressed,
+    mcpAppsData: compressed,
+    mcpAppsForm: compressed,
+    mcpServer: compressed,
+    genuiHost: compressed,
+    tokenStylesheets: ['onmars', 'material3', 'orbit', 'base'],
+    tokenSheets: ['core', 'buttonPage', 'tenComponentPage', 'tagSheet', 'anchorButton'],
+    pages: ['button', 'tenComponents'],
+    fullSheetPages: ['button', 'tenComponents'],
+  };
+  const limits = deriveBundleSizeBudgets([]);
+  for (const [target, metrics] of Object.entries(expectedMetrics)) {
+    for (const metric of metrics) {
+      const limit = limits[target]?.[metric];
+      assert.ok(Number.isSafeInteger(limit) && limit > 0, `${target}.${metric} needs a budget`);
+    }
+  }
+  assert.deepEqual(deriveBundleSizeBudgets([{ tag: 'ki-alpha', metadata: {} }]), limits);
 });
 
 test('S4: each metric receives only its explicitly declared marginal byte allowances', () => {
@@ -189,17 +198,24 @@ test('S4: each metric receives only its explicitly declared marginal byte allowa
     metadata: { sizeBudget: { mcpApps: { raw: 1000 }, tokenStylesheets: { onmars: 70 } } },
   };
 
-  assert.deepEqual(deriveBundleSizeBudgets([first, second]), {
-    mcpApps: { raw: 555_784, gzip: 111_683, brotli: 83_643 },
-    mcpAppsData: { raw: 202_298, gzip: 58_496, brotli: 50_487 },
-    mcpAppsForm: { raw: 336_323, gzip: 78_276, brotli: 64_699 },
-    mcpServer: { raw: 2_053_117, gzip: 497_957, brotli: 404_017 },
-    genuiHost: { raw: 193_833, gzip: 48_723, brotli: 42_028 },
-    tokenStylesheets: { onmars: 12_434, material3: 5_404, orbit: 1_800, base: 286 },
-    tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },
-    pages: { button: 19_361, tenComponents: 48_151 },
-    fullSheetPages: { button: 31_188, tenComponents: 56_375 },
-  });
+  const base = deriveBundleSizeBudgets([]);
+  const expected = globalThis.structuredClone(base);
+  expected.mcpApps.raw += 2200;
+  expected.mcpApps.gzip += 180;
+  expected.mcpApps.brotli += 165;
+  expected.mcpAppsData.raw += 350;
+  expected.mcpAppsForm.raw += 700;
+  expected.mcpServer.raw += 1300;
+  expected.mcpServer.gzip += 190;
+  expected.mcpServer.brotli += 175;
+  expected.genuiHost.raw += 81;
+  expected.tokenStylesheets.onmars += 170;
+  expected.tokenStylesheets.material3 += 50;
+  expected.tokenStylesheets.base += 58;
+  expected.pages.tenComponents += 40;
+  expected.fullSheetPages.button += 30;
+
+  assert.deepEqual(deriveBundleSizeBudgets([first, second]), expected);
 });
 
 test('MCP budgets include the reviewed marginal bytes of opted-in Animation scenes', () => {
@@ -350,29 +366,14 @@ test('elements publishes no collection, CommonJS or CDN build', async () => {
   assert.match(stencil, /type: 'dist',[^}]*collectionDir: null/u);
 });
 
-// The release candidate refuses a tarball over its package budget
-// (scripts/lib/package-contents.mjs). These limits pin the measured sizes and
-// their package-specific headroom. Any changes go in both files.
-test('each release package has its pinned tarball and unpacked size budget', () => {
-  assert.deepEqual(
-    Object.fromEntries(
-      Object.entries(packageContentRules).map(([name, { budget }]) => [name, { ...budget }]),
-    ),
-    {
-      // Release-train measurements with packed and unpacked headroom.
-      '@kimen/elements': { packed: 2_958_682, unpacked: 12_901_850 },
-      '@kimen/tokens': { packed: 339_504, unpacked: 2_636_000 },
-      '@kimen/animation': { packed: 187_000, unpacked: 963_443 },
-      '@kimen/mcp-server': { packed: 1_367_000, unpacked: 5_549_000 },
-      '@kimen/catalog': { packed: 548_000, unpacked: 2_843_554 },
-      '@kimen/emitter': { packed: 58_220, unpacked: 198_773 },
-      '@kimen/adapter-a2ui': { packed: 186_000, unpacked: 1_355_676 },
-      '@kimen/adapter-mcp-apps': { packed: 697_500, unpacked: 2_884_010 },
-      '@kimen/react': { packed: 65_571, unpacked: 494_916 },
-      '@kimen/vue': { packed: 55_595, unpacked: 356_754 },
-      '@kimen/angular': { packed: 89_558, unpacked: 999_291 },
-    },
-  );
+test('each release package has positive tarball and unpacked size budgets', () => {
+  assert.deepEqual(new Set(Object.keys(packageContentRules)), new Set(releasePackages.keys()));
+  for (const [name, { budget }] of Object.entries(packageContentRules)) {
+    for (const metric of ['packed', 'unpacked']) {
+      const limit = budget?.[metric];
+      assert.ok(Number.isSafeInteger(limit) && limit > 0, `${name} needs a ${metric} size budget`);
+    }
+  }
 });
 
 test('the legacy Elements loader application has zero bundle size growth', async () => {

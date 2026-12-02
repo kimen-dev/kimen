@@ -55,7 +55,7 @@ its own: the core and the tag sheets (or the full sheet) must be loaded too.
   your own, though: a `ki-button` slotted into a `ki-card` needs
   `css/ki-button` too, and a `ki-tabs` needs `css/ki-tab` and
   `css/ki-tab-panel` for the tabs and panels you slot into it. A tag
-  rendered without its sheet paints with undefined tokens.
+  that needs component tokens resolves them only once its sheet is loaded.
 - **Same values.** Every declaration in the core and the tag sheets is the
   full sheet's own. Loading the full sheet as well changes nothing.
 - **Overrides keep working.** The core declares its tokens exactly as the
@@ -72,6 +72,19 @@ its own: the core and the tag sheets (or the full sheet) must be loaded too.
   and tooltip appearance until 1.0.0.
 - Script that reads a component token on the root with `getPropertyValue()`
   gets an empty string while that tag's sheet is not loaded.
+
+These child tags have no component tokens of their own. Their stylesheet
+exports contain only a comment. Load the core and the owning component's
+sheet for the rendered UI.
+
+| Child tag | Owning component |
+| --- | --- |
+| `ki-calendar-event` | `ki-calendar` |
+| `ki-command` | `ki-command-palette` |
+| `ki-lightbox-item` | `ki-lightbox` |
+| `ki-notification` | `ki-notification-center` |
+| `ki-option` | `ki-select` or `ki-combobox` |
+| `ki-tour-step` | `ki-tour` |
 
 ### The simple alternative: the full sheet
 
