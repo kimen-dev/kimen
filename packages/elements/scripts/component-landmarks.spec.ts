@@ -10,6 +10,7 @@ const bannedRoles = new Set(['banner', 'contentinfo', 'main', 'complementary']);
 const shellPath = 'packages/elements/src/components/ki-app-shell/ki-app-shell.tsx';
 const pageHeaderPath = 'packages/elements/src/components/ki-page-header/ki-page-header.tsx';
 
+// This guard catches accidental landmarks. Deliberate obfuscation is outside its scope.
 function documentLandmarks(path: string, source: string): string[] {
   const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true);
   const options = { noResolve: true, noLib: true, types: [] };
@@ -76,19 +77,20 @@ function documentLandmarks(path: string, source: string): string[] {
     violations.push(`${path}:${String(line + 1)} ${finding}`);
   };
 
-  const isStencilFactory = (expression: ts.Expression): boolean => {
-    if (!ts.isIdentifier(expression)) return false;
-    const declaration = checker.getSymbolAtLocation(expression)?.declarations?.[0];
-    if (!declaration) return expression.text === 'h';
-    if (!ts.isImportSpecifier(declaration)) return false;
-    const statement = declaration.parent.parent.parent;
-    return (
-      (declaration.propertyName ?? declaration.name).text === 'h' &&
-      ts.isImportDeclaration(statement) &&
-      ts.isStringLiteral(statement.moduleSpecifier) &&
-      statement.moduleSpecifier.text === '@stencil/core'
-    );
-  };
+  const isStencilFactory = (expression: ts.Expression): boolean =>
+    variants(expression).some((candidate) => {
+      if (!ts.isIdentifier(candidate)) return false;
+      const declaration = checker.getSymbolAtLocation(candidate)?.declarations?.[0];
+      if (!declaration) return candidate.text === 'h';
+      if (!ts.isImportSpecifier(declaration)) return false;
+      const statement = declaration.parent.parent.parent;
+      return (
+        (declaration.propertyName ?? declaration.name).text === 'h' &&
+        ts.isImportDeclaration(statement) &&
+        ts.isStringLiteral(statement.moduleSpecifier) &&
+        statement.moduleSpecifier.text === '@stencil/core'
+      );
+    });
 
   const inspect = (node: ts.Node): void => {
     if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
@@ -162,6 +164,10 @@ it('S1: rejects aliased tags and explicit document landmark roles', () => {
     <div {...{ role }} />;
     import { h as create } from '@stencil/core';
     create('header', {});
+    {
+      const h = create;
+      h('footer', {});
+    }
   `;
   expect(documentLandmarks('fixture.tsx', source)).toEqual([
     'fixture.tsx:5 <header>',
@@ -173,5 +179,6 @@ it('S1: rejects aliased tags and explicit document landmark roles', () => {
     'fixture.tsx:10 role="contentinfo"',
     'fixture.tsx:13 role="banner"',
     'fixture.tsx:15 <header>',
+    'fixture.tsx:18 <footer>',
   ]);
 });
