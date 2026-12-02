@@ -7,7 +7,7 @@ Register `ki-button`, `ki-menu`, `ki-menu-item`, `ki-menu-group`, and
 
 ```html
 <ki-button id="row-actions" type="button">Actions</ki-button>
-<ki-menu id="row-menu" anchor="row-actions" filter-label="Filter actions">
+<ki-menu id="row-menu" anchor="row-actions" label="Row actions" filter-label="Filter actions">
   <ki-menu-group label="Edit">
     <ki-menu-item value="rename" shortcut="F2">Rename</ki-menu-item>
     <ki-menu-item value="duplicate">Duplicate</ki-menu-item>
@@ -35,7 +35,7 @@ radio sets in distinct groups.
 
 ```html
 <button id="account" type="button" aria-label="Account for Ana García">AG</button>
-<ki-menu anchor="account" placement="bottom-end">
+<ki-menu anchor="account" label="Account actions" placement="bottom-end">
   <p slot="header">Ana García<br />ana@example.com</p>
   <ki-divider></ki-divider>
   <ki-menu-item value="profile">Profile</ki-menu-item>

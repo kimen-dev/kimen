@@ -1677,7 +1677,7 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "Show a formatted reply, readme excerpt or progressively received text from a person or model."
   },
   "ki-menu": {
-    "description": "A popup of actions opened by a button in the same document or shadow root.",
+    "description": "A popup of actions opened by a button in the same document or shadow root.\nSet label to name the action list independently of the trigger.",
     "events": {
       "ki-select": "Reports the selected action and, for a checkbox or radio, its new checked state."
     },
@@ -1686,6 +1686,7 @@ export const catalogGuidance: CatalogGuidance = {
       "clear-label": "Accessible name of the button that clears a nonempty filter.",
       "filter-label": "Accessible name and placeholder of the filter. Omit to hide the field.",
       "filter-results-label": "Polite results message. The menu substitutes the number of matches for `{count}`.",
+      "label": "Accessible name of the action list. Omit to use the trigger's name.",
       "open": "Whether the popup is open. Reflected when the user opens or dismisses it.",
       "placement": "Preferred side and logical alignment. Flips when the opposite side has more room."
     },

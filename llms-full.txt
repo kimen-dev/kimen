@@ -9058,7 +9058,7 @@ CSS custom properties:
 
 ### ki-menu
 
-A popup of actions opened by a button in the same document or shadow root.
+A popup of actions opened by a button in the same document or shadow root. Set label to name the action list independently of the trigger.
 
 When to use: row actions, account commands, split buttons, and overflow actions.
 When NOT to use: form values, navigation destinations, or long action lists.
@@ -9074,7 +9074,7 @@ Register `ki-button`, `ki-menu`, `ki-menu-item`, `ki-menu-group`, and
 
 ```html
 <ki-button id="row-actions" type="button">Actions</ki-button>
-<ki-menu id="row-menu" anchor="row-actions" filter-label="Filter actions">
+<ki-menu id="row-menu" anchor="row-actions" label="Row actions" filter-label="Filter actions">
   <ki-menu-group label="Edit">
     <ki-menu-item value="rename" shortcut="F2">Rename</ki-menu-item>
     <ki-menu-item value="duplicate">Duplicate</ki-menu-item>
@@ -9102,7 +9102,7 @@ radio sets in distinct groups.
 
 ```html
 <button id="account" type="button" aria-label="Account for Ana García">AG</button>
-<ki-menu anchor="account" placement="bottom-end">
+<ki-menu anchor="account" label="Account actions" placement="bottom-end">
   <p slot="header">Ana García<br />ana@example.com</p>
   <ki-divider></ki-divider>
   <ki-menu-item value="profile">Profile</ki-menu-item>
@@ -9134,6 +9134,7 @@ Attributes:
 - `clear-label` (string, default 'Clear filter'): Accessible name of the button that clears a nonempty filter.
 - `filter-label` (string, default ''): Accessible name and placeholder of the filter. Omit to hide the field.
 - `filter-results-label` (string, default 'Matching actions: {count}'): Polite results message. The menu substitutes the number of matches for `{count}`.
+- `label` (string | undefined): Accessible name of the action list. Omit to use the trigger's name.
 - `open` (boolean, default false): Whether the popup is open. Reflected when the user opens or dismisses it.
 - `placement` ("bottom-end" | "bottom-start" | "top-end" | "top-start", default 'bottom-start'): Preferred side and logical alignment. Flips when the opposite side has more room.
 

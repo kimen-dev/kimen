@@ -5090,7 +5090,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "Show a formatted reply, readme excerpt or progressively received text from a person or model.";
     };
     readonly "ki-menu": {
-      readonly description: "A popup of actions opened by a button in the same document or shadow root.";
+      readonly description: "A popup of actions opened by a button in the same document or shadow root.\nSet label to name the action list independently of the trigger.";
       readonly events: {
         readonly "ki-select": "Reports the selected action and, for a checkbox or radio, its new checked state.";
       };
@@ -5115,6 +5115,10 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Polite results message. The menu substitutes the number of matches for `{count}`.";
           readonly default: "Matching actions: {count}";
+        };
+        readonly label: {
+          readonly type: "string";
+          readonly description: "Accessible name of the action list. Omit to use the trigger's name.";
         };
         readonly open: {
           readonly type: "boolean";

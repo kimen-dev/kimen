@@ -39277,7 +39277,7 @@
           "name": "KiMenu",
           "customElement": true,
           "tagName": "ki-menu",
-          "description": "A popup of actions opened by a button in the same document or shadow root.",
+          "description": "A popup of actions opened by a button in the same document or shadow root.\nSet label to name the action list independently of the trigger.",
           "whenToUse": "row actions, account commands, split buttons, and overflow actions.",
           "whenNotToUse": "form values, navigation destinations, or long action lists.",
           "attributes": [
@@ -39317,6 +39317,14 @@
               },
               "default": "'Matching actions: {count}'",
               "description": "Polite results message. The menu substitutes the number of matches for `{count}`."
+            },
+            {
+              "name": "label",
+              "fieldName": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Accessible name of the action list. Omit to use the trigger's name."
             },
             {
               "name": "open",
@@ -39385,6 +39393,17 @@
               "default": "'Matching actions: {count}'",
               "description": "Polite results message. The menu substitutes the number of matches for `{count}`.",
               "attribute": "filter-results-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Accessible name of the action list. Omit to use the trigger's name.",
+              "attribute": "label",
               "reflects": false
             },
             {
