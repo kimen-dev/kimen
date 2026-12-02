@@ -183,6 +183,15 @@ export class KiTour {
     this.consumeFocus(panel);
   }
 
+  private readonly preserveDetachedStepFocus = (): void => {
+    if (
+      this.open &&
+      this.active?.anchor.isConnected === false &&
+      this.panel?.matches(':focus-within')
+    )
+      this.focusOnStep = true;
+  };
+
   private consumeFocus(panel: HTMLElement): void {
     if (this.focusOnStep && panel.matches(':popover-open')) {
       this.focusOnStep = false;
@@ -319,7 +328,10 @@ export class KiTour {
     if (missing) this.resolved = resolved;
     const next = resolved.find((step) => step.index >= this.current) ?? resolved.at(-1);
     if (!next) this.end('unavailable');
-    else if (this.current !== next.index) this.current = next.index;
+    else if (this.current !== next.index) {
+      this.focusOnStep ||= this.panel?.matches(':focus-within') === true;
+      this.current = next.index;
+    }
   };
 
   private hideSurfaces(): void {
@@ -386,6 +398,7 @@ export class KiTour {
           tabIndex={-1}
           ref={(element) => {
             this.panel = element;
+            element?.addEventListener('beforetoggle', this.preserveDetachedStepFocus);
           }}
         >
           <span part="arrow" aria-hidden="true" />

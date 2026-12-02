@@ -78,3 +78,9 @@ Feature: ki-tour walks through features in place
     Given the application removes the tour when its first step receives focus
     When the application opens the tour
     Then the tour dialog and spotlight are cleared
+
+  # S14
+  Scenario: Focus follows the tour when its current target is removed
+    Given a focused tour on Create followed by Import
+    When the application removes Create
+    Then Import is spotlighted before its tour dialog receives focus

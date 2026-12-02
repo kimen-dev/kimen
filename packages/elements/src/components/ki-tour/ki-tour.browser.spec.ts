@@ -199,7 +199,7 @@ it('S10: dismisses the tour before its modal when Escape is pressed on the spotl
   await expectFocused(target);
 });
 
-it('follows a transformed ancestor and advances after the live target is removed', async () => {
+it('S14: follows a transformed ancestor and advances after the live target is removed', async () => {
   const tour = mount();
   const target = page.getByRole('button', { name: 'Create', exact: true }).element();
   const wrapper = document.createElement('div');
@@ -221,9 +221,18 @@ it('follows a transformed ancestor and advances after the live target is removed
     })
     .toBeLessThan(0.1);
   expectSpotlight(tour, target);
+  const next = page.getByRole('button', { name: 'Next' });
+  (next.element() as HTMLElement).focus();
+  await expectFocused(next);
+  const replacement = page.getByRole('button', { name: 'Import', exact: true }).element();
+  const focused = vi.fn(() => {
+    expectSpotlight(tour, replacement);
+  });
+  tour.addEventListener('focusin', focused);
   target.remove();
   await expectFocused(importDialog());
-  expectSpotlight(tour, page.getByRole('button', { name: 'Import', exact: true }).element());
+  expect(focused).toHaveBeenCalledOnce();
+  expectSpotlight(tour, replacement);
 });
 
 it.each(['hidden', 'clipped'])('ends when the active target becomes %s', async (mode) => {
@@ -325,9 +334,15 @@ it('S1 S7: positions the spotlight on each target before entry focus', async () 
   });
   tour.open = true;
   await expectFocused(page.getByRole('dialog', { name: 'Create a run' }));
-  await page.getByRole('button', { name: 'Next' }).click();
+  const advance = page.getByRole('button', { name: 'Next' });
+  (advance.element() as HTMLElement).focus();
+  await expectFocused(advance);
+  await userEvent.keyboard('{Enter}');
   await expectFocused(importDialog());
-  await page.getByRole('button', { name: 'Back' }).click();
+  const back = page.getByRole('button', { name: 'Back' });
+  (back.element() as HTMLElement).focus();
+  await expectFocused(back);
+  await userEvent.keyboard('{Enter}');
   await expectFocused(page.getByRole('dialog', { name: 'Create a run' }));
 
   expect(visits).toHaveLength(3);
