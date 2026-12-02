@@ -1,8 +1,8 @@
 import { countText, fieldCountAnnouncement, normalizeLengthLimit } from '#kimen-shared/field-count';
 import { useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Text, TextInput, View } from 'react-native';
-import type { TextInputProps } from 'react-native';
+import { Platform, Text, TextInput, View } from 'react-native';
+import type { TextInputProps, TextStyle } from 'react-native';
 
 import { useAnnouncement } from './activity.js';
 import { FieldAffix, fieldHint, FieldMessage, fieldName, useFieldError } from './field-ui.js';
@@ -96,6 +96,7 @@ export function TextField(options: TextFieldProps): ReactElement {
   const [local, setLocal] = useState(value);
   const [editSession, setEditSession] = useState<{ start: string; text: string }>();
   const [focused, setFocused] = useState(false);
+  const androidReadonly = Platform.OS === 'android' && options.readonly;
   const [touched, setTouched] = useState(false);
   const [announcement, setAnnouncement] = useState<string>();
   const custom = useFieldError(options.customError);
@@ -106,6 +107,7 @@ export function TextField(options: TextFieldProps): ReactElement {
     // or an unrelated host write replaces the draft without committing it.
     if (previous === undefined || controlled !== editSession?.text) setEditSession(undefined);
   }
+  if (androidReadonly && focused) setFocused(false);
   const settled = controlled ?? local;
   const draft = editSession?.text ?? settled;
   useAnnouncement(announcement);
@@ -148,6 +150,42 @@ export function TextField(options: TextFieldProps): ReactElement {
     : Math.max(minControl, tokens[size ? (`ki-input-${size}-height` as const) : 'ki-input-height']);
   const paint = textFieldAppearance(tokens, tag, metric, options.appearance, state, focused);
   const count = options.showCount && max !== undefined ? countText(draft.length, max) : undefined;
+
+  const accessibility = {
+    accessibilityLabel: fieldName(options.label, options.requiredInstruction),
+    accessibilityHint: fieldHint(
+      options.requiredInstruction ? undefined : options.labelHint,
+      error ?? options.helpText,
+    ),
+    accessibilityState: { disabled },
+  };
+  const editorStyle: TextStyle = {
+    ...theme.typography['body-1'],
+    direction,
+    writingDirection: direction,
+    fontWeight: boldText ? tokens['ki-typography-weight-body-bold'] : tokens[`${tag}-font-weight`],
+    fontSize:
+      theme.density === 'touch'
+        ? Math.max(tokens[`${metric}-font-size`], tokens[`${tag}-font-size-touch`])
+        : tokens[`${metric}-font-size`],
+    lineHeight,
+    color: paint.ink,
+    minHeight:
+      options.rows === undefined
+        ? minHeight
+        : Math.max(
+            minHeight,
+            options.rows * lineHeight * theme.fontScale + paddingBlock + paddingBlock,
+          ),
+    textAlignVertical: multiline ? 'top' : 'center',
+    paddingVertical: paddingBlock,
+    paddingStart: tokens[`${metric}-padding-inline`],
+    paddingEnd: tokens[`${metric}-padding-inline`],
+    minWidth: tokens['ki-control-size-touch'],
+    flex: 1,
+  };
+  const readOnlyValue =
+    androidReadonly && options.secureTextEntry ? '•'.repeat(draft.length) : draft;
 
   function edit(next: string): void {
     if (!editable || next === draft) return;
@@ -210,58 +248,42 @@ export function TextField(options: TextFieldProps): ReactElement {
         }}
       >
         <FieldAffix>{options.start}</FieldAffix>
-        <TextInput
-          accessibilityLabel={fieldName(options.label, options.requiredInstruction)}
-          accessibilityHint={fieldHint(
-            options.requiredInstruction ? undefined : options.labelHint,
-            error ?? options.helpText,
-          )}
-          accessibilityRole={options.search ? 'search' : undefined}
-          accessibilityState={{ disabled }}
-          autoComplete={autocomplete(options.autocomplete)}
-          editable={editable}
-          focusable={!disabled}
-          keyboardType={options.keyboardType}
-          secureTextEntry={options.secureTextEntry}
-          placeholder={options.placeholder}
-          placeholderTextColor={paint.placeholder}
-          maxLength={max}
-          multiline={multiline}
-          submitBehavior={multiline ? 'newline' : 'blurAndSubmit'}
-          onChangeText={edit}
-          onFocus={() => {
-            setFocused(true);
-          }}
-          onBlur={commit}
-          value={draft}
-          style={{
-            ...theme.typography['body-1'],
-            direction,
-            writingDirection: direction,
-            fontWeight: boldText
-              ? tokens['ki-typography-weight-body-bold']
-              : tokens[`${tag}-font-weight`],
-            fontSize:
-              theme.density === 'touch'
-                ? Math.max(tokens[`${metric}-font-size`], tokens[`${tag}-font-size-touch`])
-                : tokens[`${metric}-font-size`],
-            lineHeight,
-            color: paint.ink,
-            minHeight:
-              options.rows === undefined
-                ? minHeight
-                : Math.max(
-                    minHeight,
-                    options.rows * lineHeight * theme.fontScale + paddingBlock + paddingBlock,
-                  ),
-            textAlignVertical: multiline ? 'top' : 'center',
-            paddingVertical: paddingBlock,
-            paddingStart: tokens[`${metric}-padding-inline`],
-            paddingEnd: tokens[`${metric}-padding-inline`],
-            minWidth: tokens['ki-control-size-touch'],
-            flex: 1,
-          }}
-        />
+        {androidReadonly ? (
+          // A changed accessibility disabled state can enable Android's editor
+          // when Fabric has no changed editable prop to send.
+          <Text
+            {...accessibility}
+            accessible
+            accessibilityRole="text"
+            accessibilityValue={readOnlyValue ? { text: readOnlyValue } : undefined}
+            numberOfLines={multiline ? undefined : 1}
+            style={readOnlyValue ? editorStyle : [editorStyle, { color: paint.placeholder }]}
+          >
+            {readOnlyValue || options.placeholder}
+          </Text>
+        ) : (
+          <TextInput
+            {...accessibility}
+            accessibilityRole={options.search ? 'search' : undefined}
+            autoComplete={autocomplete(options.autocomplete)}
+            editable={editable}
+            focusable={!disabled}
+            keyboardType={options.keyboardType}
+            secureTextEntry={options.secureTextEntry}
+            placeholder={options.placeholder}
+            placeholderTextColor={paint.placeholder}
+            maxLength={max}
+            multiline={multiline}
+            submitBehavior={multiline ? 'newline' : 'blurAndSubmit'}
+            onChangeText={edit}
+            onFocus={() => {
+              setFocused(true);
+            }}
+            onBlur={commit}
+            value={draft}
+            style={editorStyle}
+          />
+        )}
         <FieldAffix>{options.end}</FieldAffix>
         <FieldAffix>{options.action}</FieldAffix>
       </View>

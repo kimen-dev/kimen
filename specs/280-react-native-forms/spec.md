@@ -238,7 +238,7 @@ Feature: Native form controls participate in mobile accessibility
 | S10 | Adapted | The editor name includes the localized required instruction. |
 | S11 | Applies | The disabled state is exposed to assistive technology. |
 | S23 | Applies | The placeholder never becomes the accessible name. |
-| S24 | Adapted | Expose read-only state through the noneditable native text field. |
+| S24 | Adapted | Android presents a labeled text value. iOS presents a noneditable text field. |
 | S25 | Adapted | Supported autocomplete strings bind to native autofill hints. |
 | S12 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
 | S13 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
@@ -275,7 +275,7 @@ Feature: Native form controls participate in mobile accessibility
 | S9 | Applies | The textarea is exposed as a named multiline text field. |
 | S10 | Adapted | The editor name includes the localized required instruction. |
 | S11 | Applies | The disabled state is exposed to assistive technology. |
-| S22 | Adapted | Expose read-only state through the noneditable native text field. |
+| S22 | Adapted | Android presents a labeled text value. iOS presents a noneditable text field. |
 | S25 | Adapted | Supported autocomplete strings bind to native autofill hints. |
 | S12 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
 | S13 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
