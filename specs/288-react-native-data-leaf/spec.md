@@ -200,7 +200,7 @@ The pinned Hermes release documents `Intl.getCanonicalLocales` for iOS and Andro
 | S13 | Applies | Directional glyphs mirror without reversing page semantics. |
 | S14 | Adapted | Arrows and page actions share resting and pressed treatment. |
 | S15 | Applies | The directional control centers the medium chevron in either layout. |
-| S16 | Applies | Renderable authored React slots own navigation and replace generated controls. Empty slots keep the generated controls. |
+| S16 | Applies | Authored React elements replace generated controls even when a slot component returns `null`. Omit the element at the slot boundary with `{show && <Authored />}` to keep generated controls when the slot is empty. |
 | S17 | Adapted | Authored actions follow platform traversal in reading order. |
 | S18 | Applies | Authored controls own their names and selection state. |
 | S19 | Adapted | Authored native Kimen controls inherit the pagination theme treatment. |

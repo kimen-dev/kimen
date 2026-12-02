@@ -51,6 +51,10 @@ Use `KiMeter` with `variant="bullet"` and a `target` to show a measurement again
 
 Give each `KiTimelineItem` in a live feed a stable React key. The feed announces newly inserted keyed rows and keeps disclosures with their events using React’s normalized key scope. Equal keys in different child arrays identify separate rows. A normalized key counts only when the leaf is authored (`.$…` in a flat feed). Positional keys such as `.0` and `.1:0` stay silent even if you pass the result of `Children.toArray`. Those rows reset their disclosures when the roster changes.
 
-Pagination leaves page state with the app. A synchronous `false` from `onKiPageChange` cancels routing for that activation. Calendar emits the visible interval with an exclusive end. In month view, additional events expand in the day cell. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual actions. Selecting a day or page requires activation.
+Pagination leaves page state with the app. A synchronous `false` from `onKiPageChange` cancels routing for that activation.
+
+An authored pagination slot counts as present when it contains a React element, even if that element’s component returns `null`. Put the condition at the slot boundary (`{show && <Authored />}`) so generated actions can appear while the authored action is absent.
+
+Calendar emits the visible interval with an exclusive end. In month view, additional events expand in the day cell. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual actions. Selecting a day or page requires activation.
 
 [Native data and time contract](../../specs/288-react-native-data-leaf/spec.md)

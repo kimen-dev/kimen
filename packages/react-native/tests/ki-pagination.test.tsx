@@ -265,3 +265,32 @@ it('S19 matches resting and pressed paint for authored and generated actions in 
     await view.unmount();
   }
 });
+
+it('S16 treats a mounted slot component as present and restores generated actions when omitted', async () => {
+  function Authored({ show }: { show: boolean }) {
+    return show ? <KiButton href="?page=6">Authored next</KiButton> : null;
+  }
+  const view = await renderData(
+    <KiPagination {...page}>
+      <Authored show />
+    </KiPagination>,
+    groups,
+  );
+  expect(screen.getByRole('link', { name: 'Authored next' })).toBeOnTheScreen();
+  await view.rerender(
+    dataView(
+      <KiPagination {...page}>
+        <Authored show={false} />
+      </KiPagination>,
+      groups,
+    ),
+  );
+  expect(screen.queryByRole('link')).toBeNull();
+  expect(screen.queryByRole('button')).toBeNull();
+  const conditionalSlot = (show: boolean) => (
+    <KiPagination {...page}>{show && <Authored show />}</KiPagination>
+  );
+  await view.rerender(dataView(conditionalSlot(false), groups));
+  await layout(480);
+  expect(findPage(6)).toBeOnTheScreen();
+});
