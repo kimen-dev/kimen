@@ -15,3 +15,10 @@ Feature: Hosts register components with their rendering dependencies
     When the host renders a spec requesting ki-icon
     Then the renderer rejects the component as outside the catalog subset
     And the surface stays empty
+
+  # S3
+  Scenario: Internal glyphs stay outside the declared glyph list
+    Given a host allows ki-icon and declares only the minus glyph for specs
+    And the number input has registered its internal plus and minus glyphs
+    When the host checks a spec asking for the plus glyph
+    Then the renderer rejects the undeclared glyph

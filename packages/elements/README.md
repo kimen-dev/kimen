@@ -87,11 +87,14 @@ are a deprecated compatibility facade; see the
 Await registration of the selected Elements tags before mounting the surface.
 
 ```ts
+import { selectSpecIcons } from '@kimen/catalog';
 import { defineWithDependencies } from '@kimen/elements/register';
+import '@kimen/elements/icons/minus';
 import '@kimen/tokens/css/core';
 import '@kimen/tokens/css/base';
 import '@kimen/tokens/css/ki-number-input';
 
+selectSpecIcons(["minus"]);
 await defineWithDependencies(['ki-number-input']);
 ```
 
@@ -100,7 +103,8 @@ and minus glyphs. Pass host-authored tags, including slotted children, explicitl
 
 Pass the **catalog subset** to validation and rendering. The **registration
 closure** supplies custom element definitions. A helper such as `ki-icon`
-is eligible in a spec only if the catalog includes it.
+is eligible in a spec only if the catalog includes it. Declare the spec's
+glyph list with `selectSpecIcons()` so internal glyph imports stay private.
 
 ## Minimal example
 

@@ -1,5 +1,6 @@
 # Register a catalog subset
 
-Await `defineWithDependencies(tags)` from `@kimen/elements/register` before
-mounting. Pass the catalog subset to validation and rendering. Its entries
-decide which components a spec may use.
+Await `defineWithDependencies(tags)` from `@kimen/elements/register`.
+Use the catalog subset for validation and rendering. For spec glyphs, import
+`@kimen/elements/icons/minus` and call `selectSpecIcons(["minus"])` from
+`@kimen/catalog`.
