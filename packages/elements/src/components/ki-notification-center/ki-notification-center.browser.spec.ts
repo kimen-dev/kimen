@@ -85,6 +85,41 @@ it('S2: filters unread items with the keyboard', async () => {
     .not.toBeInTheDocument();
 });
 
+it('S2 S13: queued entry focus preserves keyboard use of a filter', async () => {
+  const center = mount();
+  const bell = page.getByRole('button', { name: /^Notifications/ });
+  await expect.element(bell).toHaveAttribute('aria-expanded', 'false');
+  const segmented = center.shadowRoot?.querySelector('ki-segmented-control');
+  await expect
+    .poll(() => segmented?.querySelector('ki-segment')?.shadowRoot?.querySelector('button') ?? null)
+    .not.toBeNull();
+  const frames = new Map<number, FrameRequestCallback>();
+  let next = 0;
+  const request = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+    frames.set(++next, callback);
+    return next;
+  });
+  const cancel = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => {
+    frames.delete(id);
+  });
+  const all = dialog().getByRole('radio', { name: 'All' });
+  try {
+    center.open = true;
+    (all.element() as HTMLElement).focus();
+    for (const [id, callback] of [...frames]) {
+      if (frames.delete(id)) callback(performance.now());
+    }
+    expect(all.element().matches(':focus')).toBe(true);
+  } finally {
+    request.mockRestore();
+    cancel.mockRestore();
+  }
+  await userEvent.keyboard('{ArrowLeft}');
+  const unread = dialog().getByRole('radio', { name: /^Unread/ });
+  await expect.element(unread).toHaveAttribute('aria-checked', 'true');
+  await expectFocused(unread);
+});
+
 it('S3: announces the new read state', async () => {
   const center = mount();
   center.addEventListener('ki-select', (event: CustomEvent<KiNotificationSelectDetail>) => {

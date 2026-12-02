@@ -310,6 +310,11 @@ export class KiNotificationCenter {
     this.focusFrame = undefined;
   }
 
+  private readonly onPanelFocus = (): void => {
+    this.focusOnOpen = false;
+    this.cancelEntryFocus();
+  };
+
   private scheduleEntryFocus(): void {
     if (this.focusOnOpen && this.host.isConnected && this.focusFrame === undefined) {
       this.focusFrame = requestAnimationFrame(this.applyEntryFocus);
@@ -495,6 +500,7 @@ export class KiNotificationCenter {
           role="dialog"
           aria-labelledby="heading"
           tabIndex={-1}
+          onFocusin={this.onPanelFocus}
           ref={(element) => {
             this.panel = element;
           }}

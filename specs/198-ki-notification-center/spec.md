@@ -80,6 +80,12 @@ Feature: ki-notification-center groups and filters recent events
     When the application moves the center to the other container immediately after requesting it open
     Then focus reaches the Notifications dialog once
     And only the bell in the new container reflects the expanded state
+
+  # S13
+  Scenario: Opening focus respects early use of a notification filter
+    Given the user reaches the All filter as the feed opens
+    When the user selects Unread by keyboard
+    Then Unread stays selected and holds focus
 ```
 
 ## Scenario Family Coverage
@@ -88,7 +94,7 @@ Feature: ki-notification-center groups and filters recent events
 |---|---|---|
 | Core behavior | S1, S3, S4, S8, S9 |  |
 | Keyboard path | S2, S7 |  |
-| Assistive-tech outcome | S1, S3, S5, S10, S11, S12 |  |
+| Assistive-tech outcome | S1, S3, S5, S10, S11, S12, S13 |  |
 | Form participation |  | No submitted form value. |
 | Theming | S6 |  |
 
