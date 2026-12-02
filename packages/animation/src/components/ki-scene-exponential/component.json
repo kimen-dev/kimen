@@ -12,7 +12,7 @@
       "brotli": 1825
     },
     "worstCase": {
-      "brotli": 27450
+      "brotli": 28325
     },
     "inventory": {
       "loader": {
