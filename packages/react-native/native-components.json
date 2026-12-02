@@ -2555,6 +2555,64 @@
       }
     }
   },
+  "ki-stat": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:card",
+          "part:comparison",
+          "part:delta",
+          "part:label",
+          "part:reference",
+          "part:trend",
+          "part:value"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-space-scale",
+          "css:--ki-stat-backdrop-filter",
+          "css:--ki-stat-bg",
+          "css:--ki-stat-bg-image",
+          "css:--ki-stat-border",
+          "css:--ki-stat-border-width",
+          "css:--ki-stat-delta-danger-fg",
+          "css:--ki-stat-delta-line-height",
+          "css:--ki-stat-delta-neutral-fg",
+          "css:--ki-stat-delta-size",
+          "css:--ki-stat-delta-success-fg",
+          "css:--ki-stat-emphasis-weight",
+          "css:--ki-stat-gap",
+          "css:--ki-stat-label-fg",
+          "css:--ki-stat-label-line-height",
+          "css:--ki-stat-label-size",
+          "css:--ki-stat-padding",
+          "css:--ki-stat-radius",
+          "css:--ki-stat-trend-gap",
+          "css:--ki-stat-trend-size",
+          "css:--ki-stat-value-fg",
+          "css:--ki-stat-value-font-family",
+          "css:--ki-stat-value-letter-spacing",
+          "css:--ki-stat-value-line-height",
+          "css:--ki-stat-value-size",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native views consume generated theme values through the provider."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "279-react-native-display-content",
+        "heading": "ki-stat",
+        "spec": "088-ki-stat"
+      }
+    ],
+    "hostMembers": {
+      "lang": "Native views do not inherit an HTML language. Omit to use the system locale."
+    }
+  },
   "ki-status": {
     "status": "landed",
     "exclusions": [

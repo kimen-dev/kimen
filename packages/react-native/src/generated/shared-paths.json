@@ -46,6 +46,9 @@
       "#kimen-shared/ki-progress-math": [
         "../../../elements/src/components/ki-progress/ki-progress.math.ts"
       ],
+      "#kimen-shared/ki-stat-presentation": [
+        "../../../elements/src/components/ki-stat/ki-stat.presentation.ts"
+      ],
       "#kimen-shared/ki-toast-glyphs": [
         "../../../elements/src/components/ki-toast/ki-toast.glyphs.ts"
       ],
@@ -160,6 +163,9 @@
       "@kimen/react-native/theme/onmars/ki-spinner": [
         "./tokens/onmars/ki-spinner.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-stat": [
+        "./tokens/onmars/ki-stat.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-status": [
         "./tokens/onmars/ki-status.ts"
       ],
@@ -255,6 +261,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-spinner": [
         "./tokens/material3/ki-spinner.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-stat": [
+        "./tokens/material3/ki-stat.ts"
       ],
       "@kimen/react-native/theme/material3/ki-status": [
         "./tokens/material3/ki-status.ts"
