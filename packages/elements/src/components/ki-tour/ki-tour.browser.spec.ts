@@ -321,12 +321,14 @@ it('S11: a tour set to open before its first connection preserves page focus', a
 
 it('S1 S7: positions the spotlight on each target before entry focus', async () => {
   const tour = mount();
+  const root = tour.shadowRoot;
+  if (!root) throw new Error('Missing tour shadow root');
   const visits: { actual: DOMRect | undefined; target: DOMRect | undefined }[] = [];
-  tour.addEventListener('focusin', (event) => {
-    const root = tour.shadowRoot;
-    if (event.composedPath()[0] !== root?.querySelector('[part="panel"]')) return;
+  root.addEventListener('focusin', (event) => {
+    const focused = event.composedPath()[0];
+    if (!(focused instanceof Element) || !focused.matches('[part~="panel"]')) return;
     visits.push({
-      actual: root?.querySelector('[part="spotlight"]')?.getBoundingClientRect(),
+      actual: root.querySelector('[part="spotlight"]')?.getBoundingClientRect(),
       target: fixture
         .querySelector(tour.current === 0 ? '#create' : '#import')
         ?.getBoundingClientRect(),
