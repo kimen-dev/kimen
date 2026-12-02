@@ -9,6 +9,8 @@ import {
   startKeyboardPress,
 } from '../../utils/keyboard-press';
 
+import { disclosureCodeLineCount, disclosureLineLimit } from './ki-show-more.expansion';
+
 const DEFAULT_ALL_LINES_LABEL = 'Show all {count} lines';
 const DEFAULT_CODE_PREVIEW_LABEL = 'Code preview';
 
@@ -84,12 +86,7 @@ export class KiShowMore {
   }
 
   private get visibleLines(): number {
-    const lines = this.lines;
-    return lines !== undefined && Number.isFinite(lines) && lines >= 1
-      ? Math.floor(lines)
-      : this.variant === 'code'
-        ? 6
-        : 3;
+    return disclosureLineLimit(this.lines, this.variant);
   }
 
   private observeBody(): void {
@@ -118,11 +115,9 @@ export class KiShowMore {
     if (this.variant === 'code') {
       this.scrollsInline = Boolean(this.clip && this.clip.scrollWidth > this.clip.clientWidth);
       const nodes = body.querySelector('slot')?.assignedNodes() ?? [];
-      const source = nodes
-        .map((node) => node.textContent ?? '')
-        .join('')
-        .replace(/\r?\n$/u, '');
-      this.lineCount = source ? source.split(/\r?\n/u).length : 0;
+      this.lineCount = disclosureCodeLineCount(
+        nodes.map((node) => node.textContent ?? '').join(''),
+      );
       this.setOverflow(this.lineCount > this.visibleLines);
       return;
     }
