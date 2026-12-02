@@ -23,6 +23,10 @@
       "types": "./dist/types/react-native/src/ki-format-date.d.ts",
       "import": "./dist/ki-format-date.js"
     },
+    "./ki-format-number": {
+      "types": "./dist/types/react-native/src/ki-format-number.d.ts",
+      "import": "./dist/ki-format-number.js"
+    },
     "./ki-icon": {
       "types": "./dist/types/react-native/src/ki-icon.d.ts",
       "import": "./dist/ki-icon.js"
@@ -55,6 +59,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-format-date.d.ts",
       "import": "./dist/theme/onmars/ki-format-date.js"
     },
+    "./theme/onmars/ki-format-number": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-format-number.d.ts",
+      "import": "./dist/theme/onmars/ki-format-number.js"
+    },
     "./theme/onmars/ki-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-icon.d.ts",
       "import": "./dist/theme/onmars/ki-icon.js"
@@ -78,6 +86,10 @@
     "./theme/material3/ki-format-date": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-format-date.d.ts",
       "import": "./dist/theme/material3/ki-format-date.js"
+    },
+    "./theme/material3/ki-format-number": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-format-number.d.ts",
+      "import": "./dist/theme/material3/ki-format-number.js"
     },
     "./theme/material3/ki-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-icon.d.ts",

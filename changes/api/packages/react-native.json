@@ -41,6 +41,24 @@
       },
       "target": "./dist/ki-format-date.js"
     },
+    "./ki-format-number": {
+      "declaration": "./dist/types/react-native/src/ki-format-number.d.ts",
+      "symbols": {
+        "KiFormatNumber": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function KiFormatNumber(props: KiFormatNumberProps): ReactElement | null;"
+        },
+        "KiFormatNumberProps": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface KiFormatNumberProps {\n    currency?: string | undefined;\n    formatStyle?: \"decimal\" | \"percent\" | \"unit\" | undefined;\n    maximumFractionDigits?: number | undefined;\n    minimumFractionDigits?: number | undefined;\n    notation?: \"compact\" | undefined;\n    unit?: string | undefined;\n    value?: number | undefined;\n}"
+        }
+      },
+      "target": "./dist/ki-format-number.js"
+    },
     "./ki-icon": {
       "declaration": "./dist/types/react-native/src/ki-icon.d.ts",
       "symbols": {
@@ -132,7 +150,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "export type NativeComponentTag = \"ki-button\" | \"ki-format-date\" | \"ki-icon\" | \"ki-icon-button\" | \"ki-spinner\";"
+          "signature": "export type NativeComponentTag = \"ki-button\" | \"ki-format-date\" | \"ki-format-number\" | \"ki-icon\" | \"ki-icon-button\" | \"ki-spinner\";"
         },
         "NativeComponentTokens": {
           "kinds": [
@@ -263,6 +281,18 @@
       },
       "target": "./dist/theme/material3/ki-format-date.js"
     },
+    "./theme/material3/ki-format-number": {
+      "declaration": "./dist/types/react-native/src/generated/tokens/material3/ki-format-number.d.ts",
+      "symbols": {
+        "tokens": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const tokens: NativeTokenGroup;"
+        }
+      },
+      "target": "./dist/theme/material3/ki-format-number.js"
+    },
     "./theme/material3/ki-icon": {
       "declaration": "./dist/types/react-native/src/generated/tokens/material3/ki-icon.d.ts",
       "symbols": {
@@ -334,6 +364,18 @@
         }
       },
       "target": "./dist/theme/onmars/ki-format-date.js"
+    },
+    "./theme/onmars/ki-format-number": {
+      "declaration": "./dist/types/react-native/src/generated/tokens/onmars/ki-format-number.d.ts",
+      "symbols": {
+        "tokens": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const tokens: NativeTokenGroup;"
+        }
+      },
+      "target": "./dist/theme/onmars/ki-format-number.js"
     },
     "./theme/onmars/ki-icon": {
       "declaration": "./dist/types/react-native/src/generated/tokens/onmars/ki-icon.d.ts",

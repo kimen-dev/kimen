@@ -2,5 +2,6 @@
   "format-date": "packages/elements/src/utils/format-date.ts",
   "format-locale": "packages/elements/src/utils/format-locale.language.ts",
   "icon-registry": "packages/elements/src/utils/icon-registry.mjs",
+  "ki-format-number-options": "packages/elements/src/components/ki-format-number/ki-format-number.options.ts",
   "url-scheme": "packages/elements/src/utils/url-scheme.ts"
 }
