@@ -64,7 +64,7 @@ it('S3 S4 S7 S11 S22 S24 guards disabled and read-only input', async () => {
     fields(<KiInput label="Email" value="saved" readonly onInput={input} />, [tokens]),
   );
   expect(state(editor()).disabled).toBe(false);
-  expect(editor()).toHaveProp('readOnly', true);
+  expect(editor()).toHaveProp('editable', false);
   expect(editor()).toHaveProp('value', 'saved');
   await fireEvent.changeText(editor(), 'override');
   expect(input).not.toHaveBeenCalled();

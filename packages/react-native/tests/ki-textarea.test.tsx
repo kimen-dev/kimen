@@ -62,7 +62,7 @@ it('S4 S5 S7 S10 S11 S21 S22 S25 exposes editable, focusable and autofill state'
   );
   expect(editor()).toHaveProp('accessibilityHint', 'Required for delivery');
   expect(editor()).toHaveProp('autoComplete', 'street-address');
-  expect(editor()).toHaveProp('readOnly', true);
+  expect(editor()).toHaveProp('editable', false);
   expect(editor()).toHaveProp('focusable', true);
   await fireEvent.changeText(editor(), 'replaced');
   expect(editor()).toHaveProp('value', 'saved');

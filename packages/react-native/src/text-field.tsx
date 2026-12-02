@@ -246,8 +246,6 @@ export function TextField(options: TextFieldProps): ReactElement {
                 ? tokens['ki-input-filled-border-block-end-width']
                 : tokens['ki-control-border-width']
               : tokens[`${tag}-border-block-end-width`],
-          paddingStart: tokens[`${metric}-padding-inline`],
-          paddingEnd: tokens[`${metric}-padding-inline`],
           outlineColor: focused && !disabled ? tokens[`${tag}-focus-ring-color`] : undefined,
           outlineWidth: focused && !disabled ? tokens[`${tag}-focus-ring-width`] : undefined,
           outlineOffset: focused && !disabled ? tokens[`${tag}-focus-ring-offset`] : undefined,
@@ -262,7 +260,6 @@ export function TextField(options: TextFieldProps): ReactElement {
           autoComplete={autocomplete(options.autocomplete)}
           editable={editable}
           focusable={!disabled}
-          readOnly={options.readonly}
           keyboardType={options.keyboardType}
           secureTextEntry={options.secureTextEntry}
           placeholder={options.placeholder}
@@ -291,12 +288,16 @@ export function TextField(options: TextFieldProps): ReactElement {
             color: tokens[`${tag}-${state}-fg`],
             minHeight:
               options.rows === undefined
-                ? undefined
-                : options.rows * lineHeight * theme.fontScale + paddingBlock + paddingBlock,
+                ? minHeight
+                : Math.max(
+                    minHeight,
+                    options.rows * lineHeight * theme.fontScale + paddingBlock + paddingBlock,
+                  ),
             textAlignVertical: multiline ? 'top' : 'center',
             paddingVertical: paddingBlock,
-            paddingHorizontal: tokens['ki-layout-spacing-zero'],
-            minWidth: tokens['ki-layout-spacing-zero'],
+            paddingStart: tokens[`${metric}-padding-inline`],
+            paddingEnd: tokens[`${metric}-padding-inline`],
+            minWidth: tokens['ki-control-size-touch'],
             flex: 1,
           }}
         />
