@@ -4,6 +4,7 @@ import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager } from 'react-native';
 import { renderThemed, styles, themed } from './support.js';
+import { malformedSourceURLs } from './source-url-fixtures.js';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { KiSources } from '@kimen/react-native/ki-sources';
@@ -46,6 +47,22 @@ const themes = [
   ],
 ] as const;
 const options = { groups: themes[0][1] };
+
+it('S4 omits malformed A-labels from the links and source count', async () => {
+  await renderThemed(
+    <KiSources open>
+      {malformedSourceURLs.map(([href]) => (
+        <KiSource key={href} href={href} sourceTitle="Malformed" />
+      ))}
+      <KiSource href="https://xn--bcher-kva.round4.test/" sourceTitle="Valid source" />
+    </KiSources>,
+    options,
+  );
+  expect(screen.getAllByRole('link').map(({ props }) => props.accessibilityLabel)).toEqual([
+    'Valid source',
+  ]);
+  expect(screen.getByRole('button', { name: '1 source' })).toBeOnTheScreen();
+});
 
 it('S2 S4 S9 S11 S14 S16 S22 S23 S24 S27 exposes an ordered disclosure with one control per valid link', async () => {
   const route = jest.fn();

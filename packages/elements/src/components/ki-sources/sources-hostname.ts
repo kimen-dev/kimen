@@ -271,11 +271,18 @@ function domainHostname(host: string): string | undefined {
   for (const raw of decoded.split(/[.。．｡]/u)) {
     let label = normalizeLabel(raw);
     if (label === undefined || forbiddenHost.test(label)) return undefined;
+    const international = /\P{ASCII}/u.test(label);
     if (label.startsWith('xn--')) {
+      if (international) return undefined;
       const unicode = decodeLabel(label.slice(4));
-      if (!unicode || !validInternationalLabel(unicode) || unicode !== normalizeLabel(unicode))
+      if (
+        !unicode ||
+        !validInternationalLabel(unicode) ||
+        unicode !== normalizeLabel(unicode) ||
+        encodeLabel(unicode) !== label
+      )
         return undefined;
-    } else if (/\P{ASCII}/u.test(label)) {
+    } else if (international) {
       if (!validInternationalLabel(label)) return undefined;
       label = encodeLabel(label);
     }

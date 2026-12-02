@@ -199,7 +199,7 @@ host-owned trigger controls the overlay.
 | S1 | Not applicable | Citation markers and citation-driven ordering belong to phase B. |
 | S2 | Adapted | Both links show the parsed hostname and any supplied snippets. The list passes each parsed result to its card for display and dispatch. International hosts follow the ki-source matrix. |
 | S3 | Not applicable | Citation hover belongs to phase B. |
-| S4 | Adapted | Disallowed destinations and international labels outside the validated subset are omitted from the native list. Citation rendering belongs to phase B. |
+| S4 | Adapted | Disallowed destinations and international labels outside the validated subset are omitted from the native list and count. This includes malformed A-labels. Citation rendering belongs to phase B. |
 | S5 | Not applicable | Streamed citation numbering belongs to phase B. |
 | S6 | Not applicable | Citation numbering belongs to phase B. |
 | S15 | Not applicable | Guarded native citation resolution is future catalog work. |
@@ -231,7 +231,7 @@ host-owned trigger controls the overlay.
 | S1 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
 | S2 | Adapted | One parse supplies the displayed hostname and the serialized absolute URL sent to Linking. Native approximates UTS #46 with NFKC, lowercase and RFC 3492 punycode. User information and ports stay out of the displayed hostname. |
 | S3 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
-| S4 | Adapted | Disallowed destinations produce no source card or link. Native validates IPv4, IPv6 and ports. Labels fail closed for contextual joiners, unclassified default-ignorable characters, unsupported non-ASCII punctuation, and RTL blocks outside the supported Hebrew and Arabic ranges. Missing case-fold mappings include Cherokee, Greek Extended U+1F80–U+1FFC, mathematical Greek U+1D6D3–U+1D7BB, U+0345 and U+03F2. Only WHATWG dot separators divide labels. RTL labels must meet native first and last character and numeral checks. |
+| S4 | Adapted | Disallowed destinations produce no source card or link. Native validates IPv4, IPv6 and ports. A-labels must be ASCII after normalization and reproduce that spelling when decoded and re-encoded. Labels fail closed for contextual joiners, unclassified default-ignorable characters, unsupported non-ASCII punctuation, and RTL blocks outside the supported Hebrew and Arabic ranges. Missing case-fold mappings include Cherokee, Greek Extended U+1F80–U+1FFC, mathematical Greek U+1D6D3–U+1D7BB, U+0345 and U+03F2. Only WHATWG dot separators divide labels. RTL labels must meet native first and last character and numeral checks. |
 | S5 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
 | S6 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
 | S15 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |

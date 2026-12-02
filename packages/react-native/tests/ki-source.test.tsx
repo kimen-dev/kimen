@@ -5,7 +5,11 @@ import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Linking } from 'react-native';
 import { renderThemed, styles, themed } from './support.js';
-import { specialAuthorityURLs, standardSourceURLs } from './source-url-fixtures.js';
+import {
+  malformedSourceURLs,
+  specialAuthorityURLs,
+  standardSourceURLs,
+} from './source-url-fixtures.js';
 import { KiSource } from '@kimen/react-native/ki-source';
 import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as KiIconTokens } from '@kimen/react-native/theme/onmars/ki-icon';
@@ -93,3 +97,4 @@ async function checkSourceURL(...[input, web, native]: (typeof standardSourceURL
 
 it.each(standardSourceURLs)('S2 S4 shows the hostname it dispatches for %s', checkSourceURL);
 it.each(specialAuthorityURLs)('S2 S4 serializes special authority forms for %s', checkSourceURL);
+it.each(malformedSourceURLs)('S2 S4 S22 excludes the malformed A-label in %s', checkSourceURL);

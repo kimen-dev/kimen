@@ -8,6 +8,45 @@ type Fixture = readonly [
   native?: Destination | null | 'relative',
 ];
 
+export const malformedSourceURLs: readonly Fixture[] = [
+  ['https://xn--%C3%A9-eha.round4.test/', null],
+  ['https://xn--é-eha.round4.test/', null],
+  ['https://xn--ฯ-lsa38n.round4.test/', null],
+  ['https://xn--%E0%B8%AF-lsa38n.round4.test/', null],
+  ['https://xn--あ-1-o0n.round4.test/', null],
+  ['https://xn--%E3%81%82-1-o0n.round4.test/', null],
+  ['https://xn--é-9fa.round4.test/', null],
+  ['https://xn--é-dma.round4.test/', null],
+  ['https://xn--é-pma.round4.test/', null],
+  ['https://xn--é-pqa.round4.test/', null],
+  ['https://xn--é-2ja.round4.test/', null],
+  ['https://xn--é-eaa.round4.test/', null],
+  ['https://xn--é-bga.round4.test/', null],
+  ['https://xn--é-9ka.round4.test/', null],
+  ['https://xn--é-4db4jmsmf.round4.test/', null],
+  ['https://xn--é-_.round4.test/', null],
+  ['https://xn--é-xa.round4.test/', null],
+  ['https://xn--é-9ca.round4.test/', null],
+  ['https://xn--abc-.round4.test/', null],
+  ['https://xn--ฯ-4db4jmsmf.audit.example/', null],
+  ['https://xn--ฯ-lsa38n.audit.example/', null],
+  ['https://xn--ό-kkg58353b.audit.example/', null],
+  ['https://xn--あ-7hb35i.audit.example/', null],
+  ['https://xn--あ-1-o0n.audit.example/', null],
+  ['https://xn--İ-djb181k.audit.example/', null],
+  ['https://xn--İ-xka31w.audit.example/', null],
+  [
+    'https://xn---9ca.round4.test/',
+    ['https://xn---9ca.round4.test/', 'xn---9ca.round4.test'],
+    null,
+  ],
+  [
+    'https://xn--%2D9ca.round4.test/',
+    ['https://xn---9ca.round4.test/', 'xn---9ca.round4.test'],
+    null,
+  ],
+];
+
 export const standardSourceURLs: readonly Fixture[] = [
   ['https://a@b/', ['https://a@b/', 'b']],
   ['https://a@b@example.test/', ['https://a%40b@example.test/', 'example.test']],
@@ -86,6 +125,10 @@ export const standardSourceURLs: readonly Fixture[] = [
   ['https://xn---.test/', null],
   ['https://xn--a.test/', null],
   ['https://xn--bcher-kva.test/', ['https://xn--bcher-kva.test/', 'xn--bcher-kva.test']],
+  [
+    'https://x%6e--bcher-kva.round4.test/',
+    ['https://xn--bcher-kva.round4.test/', 'xn--bcher-kva.round4.test'],
+  ],
   ['https://xn--bcher-2pa.test/', null],
   ['https://xn--n3h.test/', ['https://xn--n3h.test/', 'xn--n3h.test']],
   ['https://xn--abc-.test/', null],
