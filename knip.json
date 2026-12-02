@@ -32,15 +32,8 @@
       "stencil": false
     },
     "packages/react-native": {
-      "entry": [
-        "src/ki-*.tsx",
-        "src/theme.tsx",
-        "scripts/**/*.mjs",
-        "tests/**/*.test.tsx",
-        "*.config.cjs"
-      ],
-      "project": ["**/*.{ts,tsx,mjs,cjs}", "!**/*.d.ts"],
-      "ignoreDependencies": ["test-renderer"]
+      "entry": ["src/ki-*.tsx", "scripts/**/*.mjs", "tests/**/*.test.tsx", "*.config.cjs"],
+      "project": ["**/*.{ts,tsx,mjs,cjs}", "!**/*.d.ts"]
     },
     "packages/adapter-mcp-apps": {
       "entry": [
