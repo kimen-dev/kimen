@@ -1,4 +1,6 @@
 import example from '../../../browser-tests/fixtures/references/network/card/spec.json';
+import { sceneSchedule } from '../../contracts/scene-definition.js';
+import { definition } from '../../scenes/network.js';
 
 const spec = JSON.stringify(example);
 const scene = (state: string) =>
@@ -11,9 +13,7 @@ export default {
     </div>`,
   width: 864,
   async prepare(wrapper: HTMLElement): Promise<void> {
-    const closing = wrapper.querySelector<HTMLElement & { goToStep(index: number): Promise<void> }>(
-      '[data-state="closing"]',
-    );
-    await closing?.goToStep(example.say.length - 1);
+    const closing = wrapper.querySelectorAll('ki-scene-network')[1];
+    await closing?.seek(sceneSchedule(definition.descriptor, example.data).duration);
   },
 };
