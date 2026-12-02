@@ -49,7 +49,7 @@ Feature: Onmars v2 theme values
 
     # S6
     Scenario: Text just below the contrast threshold fails the gate
-      Given text whose contrast against its background is approximately 4.496 to 1
+      Given opaque or translucent text whose contrast against its background is just below 4.5 to 1
       When the standard text contrast is checked
       Then the pair fails the 4.5 to 1 threshold
 ```

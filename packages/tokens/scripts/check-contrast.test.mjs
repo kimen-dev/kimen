@@ -39,11 +39,17 @@ test('contrast ratio matches WCAG anchors', () => {
 
 test('alpha colors composite over an opaque surface before contrast', () => {
   assert.deepEqual(compositeOver(parseColor('rgba(0, 0, 0, 0.5)'), parseColor('#ffffff')), {
-    r: 128,
-    g: 128,
-    b: 128,
+    r: 127.5,
+    g: 127.5,
+    b: 127.5,
     a: 1,
   });
+});
+
+test('compositing translucent layers preserves fractional alpha', () => {
+  const front = parseColor('rgba(0, 0, 0, 0.1)');
+  const back = parseColor('rgba(0, 0, 0, 0.123456)');
+  assert.ok(Math.abs(compositeOver(front, back).a - 0.2111104) < 1e-12);
 });
 
 // Spec 001 S15: translucent ramp variants are sRGB mixes of their step with
@@ -62,6 +68,8 @@ test('a colour mix of a step with transparent measures as the step at that alpha
     b: 38,
     a: 0.25,
   });
+  const fractional = parseColor('color-mix(in srgb, rgba(188, 76, 38, 0.5) 25.1234%, transparent)');
+  assert.ok(Math.abs(fractional.a - 0.125617) < 1e-12);
   assert.throws(() => parseColor('color-mix(in oklch,#bc4c26 12%,transparent)'), /Unsupported/u);
   assert.throws(() => parseColor('color-mix(in srgb,#bc4c26 12%,#ffffff)'), /Unsupported/u);
 });
@@ -681,21 +689,26 @@ test('S5 the built stylesheets pass every sweep in every context', () => {
   );
 });
 
-test('S6 text at about 4.496:1 fails the 4.5:1 threshold', () => {
-  const failures = evaluateCss(
-    'onmars',
-    `${built('tokens.css')}\n:root { --ki-text-med-em: #777773; --ki-surface-s0: #ffffff; }`,
-  );
-  assert.ok(
-    failures.some((failure) =>
-      failure.startsWith('onmars/light --ki-text-med-em on --ki-surface-s0:'),
-    ),
-    'the threshold must reject #777773 on #ffffff',
-  );
+for (const [ink, expected] of [
+  ['#777773', 4.496],
+  ['rgba(119, 117, 130, 0.998)', 4.497],
+]) {
+  test(`S6 text at about ${expected}:1 fails the 4.5:1 threshold`, () => {
+    const failures = evaluateCss(
+      'onmars',
+      `${built('tokens.css')}\n:root { --ki-text-med-em: ${ink}; --ki-surface-s0: #ffffff; }`,
+    );
+    assert.ok(
+      failures.some((failure) =>
+        failure.startsWith('onmars/light --ki-text-med-em on --ki-surface-s0:'),
+      ),
+      `the threshold must reject ${ink} on #ffffff`,
+    );
 
-  const ratio = contrastRatio(parseColor('#777773'), parseColor('#ffffff'));
-  assert.ok(Math.abs(ratio - 4.496) < 0.0005, `expected about 4.496:1, got ${ratio}:1`);
-});
+    const ratio = contrastRatio(parseColor(ink), parseColor('#ffffff'));
+    assert.ok(Math.abs(ratio - expected) < 0.0005, `expected about ${expected}:1, got ${ratio}:1`);
+  });
+}
 
 test('the pressed text sweep includes the wash painted above the active fill', () => {
   const failures = evaluateCss(

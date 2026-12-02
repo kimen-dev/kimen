@@ -116,7 +116,7 @@ export function parseColor(value) {
   const mix = COLOR_MIX.exec(color);
   if (mix) {
     const step = parseColor(mix[1]);
-    return { ...step, a: Number(((step.a * Number(mix[2])) / 100).toFixed(4)) };
+    return { ...step, a: (step.a * Number(mix[2])) / 100 };
   }
   const hex = color.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/u);
 
@@ -146,23 +146,18 @@ export function parseColor(value) {
 }
 
 export function compositeOver(foreground, background) {
-  const alpha = foreground.a + background.a * (1 - foreground.a);
+  const backgroundAlpha = background.a * (1 - foreground.a);
+  const alpha = foreground.a + backgroundAlpha;
 
   if (alpha === 0) {
     return { r: 0, g: 0, b: 0, a: 0 };
   }
 
   return {
-    r: Math.round(
-      (foreground.r * foreground.a + background.r * background.a * (1 - foreground.a)) / alpha,
-    ),
-    g: Math.round(
-      (foreground.g * foreground.a + background.g * background.a * (1 - foreground.a)) / alpha,
-    ),
-    b: Math.round(
-      (foreground.b * foreground.a + background.b * background.a * (1 - foreground.a)) / alpha,
-    ),
-    a: Number(alpha.toFixed(4)),
+    r: (foreground.r * foreground.a + background.r * backgroundAlpha) / alpha,
+    g: (foreground.g * foreground.a + background.g * backgroundAlpha) / alpha,
+    b: (foreground.b * foreground.a + background.b * backgroundAlpha) / alpha,
+    a: alpha,
   };
 }
 
