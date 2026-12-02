@@ -133,6 +133,7 @@ export const definition: SceneDefinition<NetworkData> = {
         width: 20,
         size: 18,
         text: '×',
+        halo: true,
         hidden: true,
       });
     }

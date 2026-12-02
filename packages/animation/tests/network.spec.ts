@@ -79,3 +79,17 @@ it.each([2, 3, 4, 5, 6])(
     ).toBe(true);
   },
 );
+
+it('S9 backs every visible failure glyph where it can cross a connector', () => {
+  const { stage, svg } = scene(input.data);
+  stage.render(stage.duration);
+  for (const id of ['g-failure', 'p-failure', 'pa-failure']) {
+    const marker = svg.querySelector<SVGElement>(`[part="${id}"]`);
+    const label = marker?.querySelector('text');
+    expect(marker?.style.opacity).toBe('1');
+    expect(label?.textContent).toBe('×');
+    expect(label?.style.fill).toBe('var(--_scene-negative-text)');
+    expect(label?.style.paintOrder).toBe('stroke');
+    expect(label?.style.stroke).toBe('var(--_scene-surface)');
+  }
+});
