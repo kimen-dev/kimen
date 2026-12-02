@@ -72,15 +72,15 @@ Feature: A page loads only the token CSS its components need
 
     # S10
     Scenario Outline: The token CSS of a page stays within its budget
-      Given the published sheets of <page>, minified and brotli-compressed as a bundler ships them
-      When the token budgets are measured
-      Then they weigh at most <budget> bytes, against the full sheet's budget of 19,057
+      Given the published token sheets for <page>
+      When the page bundle is measured with minification and Brotli compression
+      Then its token CSS weighs at most the configured ceiling for <page>
 
       Examples:
-        | page                                | budget |
-        | the core alone                      | 7,000  |
-        | the core and ki-button              | 8,300  |
-        | the core and the ten-component page | 11,400 |
+        | page                                |
+        | the core alone                      |
+        | the core and ki-button              |
+        | the core and the ten-component page |
 
   Rule: Agents and people can wire the split from the tag name alone
 
