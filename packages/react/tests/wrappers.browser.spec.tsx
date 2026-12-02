@@ -220,31 +220,36 @@ describe('react wrapper', () => {
     function Controlled() {
       const [value, setValue] = useState('start');
       return (
-        <KiInput
-          label="Name"
-          value={value}
-          onInput={(event) => {
-            const next = (event.target as HTMLElement & { value: string }).value;
-            seen.push(next);
-            setValue(next);
-          }}
-        />
+        <>
+          <KiInput
+            label="Name"
+            value={value}
+            onInput={(event) => {
+              const next = (event.target as HTMLElement & { value: string }).value;
+              seen.push(next);
+              setValue(next);
+            }}
+          />
+          <output>{value}</output>
+        </>
       );
     }
     const surface = mount(<Controlled />);
     await flush();
     const input = surface.querySelector('ki-input') as HTMLElement & { value: string };
     expect(input.value).toBe('start');
+    expect(surface.querySelector('output')?.textContent).toBe('start');
 
     const inner = input.shadowRoot?.querySelector('input');
     assert.exists(inner);
     inner.value = 'edited';
-    inner.dispatchEvent(new Event('input', { bubbles: true }));
+    inner.dispatchEvent(new InputEvent('input', { bubbles: true }));
     expect(seen).toEqual([]);
     inner.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));
     await flush();
     expect(seen).toEqual(['edited']);
     expect(input.value).toBe('edited');
+    expect(surface.querySelector('output')?.textContent).toBe('edited');
   });
 
   // React assigns every prop as a property, on the children too, and inserts
