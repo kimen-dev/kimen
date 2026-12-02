@@ -20,10 +20,6 @@ module.exports = {
     ...aliases,
     '^(\\.{1,2}/.*)\\.js$': '$1',
   },
-  transform: {
-    ...preset.transform,
-    '^.+\\.[cm]?[jt]sx?$': ['babel-jest', { configFile: `${__dirname}/babel.config.cjs` }],
-  },
   transformIgnorePatterns: [
     `node_modules/\\.pnpm/(?!(?:react-native(?:[-+@])|@react-native\\+|@testing-library\\+react-native@|test-renderer@))`,
     `node_modules/(?!\\.pnpm/|${native}(?:/|$)|@react-native/)`,

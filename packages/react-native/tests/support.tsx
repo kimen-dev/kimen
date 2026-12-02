@@ -17,7 +17,7 @@ import { tokens as materialIcon } from '@kimen/react-native/theme/material3/ki-i
 import { tokens as materialIconButton } from '@kimen/react-native/theme/material3/ki-icon-button';
 import { tokens as materialSpinner } from '@kimen/react-native/theme/material3/ki-spinner';
 
-export const onmarsGroups = [button, icon, iconButton, spinner];
+const onmarsGroups = [button, icon, iconButton, spinner];
 export const materialGroups = [materialButton, materialIcon, materialIconButton, materialSpinner];
 
 export function themed(view: ReactElement, options: Partial<KimenThemeProviderProps> = {}) {
