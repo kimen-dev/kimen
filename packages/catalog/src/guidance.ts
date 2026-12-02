@@ -12,12 +12,11 @@
  *
  * Internal module — not part of the package's public surface.
  */
-import type { Catalog, CatalogPropGuidance } from './validate.js';
+import type { Catalog } from './validate.js';
 
 /** The guidance prose of one custom element: what its structure leaves blank. */
 interface EntryGuidance {
   readonly description: string;
-  readonly propGuidance?: readonly CatalogPropGuidance[];
   readonly events: Readonly<Record<string, string>>;
   readonly props: Readonly<Record<string, string>>;
   readonly slots: Readonly<Record<string, string>>;
@@ -31,7 +30,6 @@ export type CatalogGuidance = Readonly<Record<string, EntryGuidance>>;
 /** A copied entry, filled in place: every key it gets already exists. */
 interface BlankEntry {
   description: string;
-  propGuidance?: readonly CatalogPropGuidance[];
   events: Record<string, string>;
   props: Record<string, { description: string }>;
   slots: Record<string, string>;
@@ -73,7 +71,6 @@ export function withGuidance(
     entry.description = text.description;
     entry.whenNotToUse = text.whenNotToUse;
     entry.whenToUse = text.whenToUse;
-    if (text.propGuidance !== undefined) entry.propGuidance = text.propGuidance;
     fill(entry.events, text.events);
     fill(entry.slots, text.slots);
     for (const [name, constraint] of Object.entries(entry.props)) {

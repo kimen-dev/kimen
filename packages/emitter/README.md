@@ -76,14 +76,15 @@ list with `selectSpecIcons(icons)` after importing the host's glyphs. Add
 the standard text. [See the cart surface recipe](https://kimen.dev/docs/guides/emitting-specs/#configure-the-cart-surface).
 
 When a host copies the catalog and removes props, pass
-`{ guidance: 'available-props' }` to `catalogPrompt`. The prompt omits
+`{ guidance: 'available-props' }` to `catalogPrompt` from `@kimen/emitter/prompt`. The prompt omits
 guidance whose required props are absent and keeps guidance that still applies.
 This works with either prompt verbosity.
 
 An MCP host can use `uiSpecCompactJsonSchema(catalog, options)` as its
 tool's advertised input schema. It retains the component branches, named
 slots and action shape. Prop values and detailed constraints are available
-via `uiSpecComponentJsonSchema(catalog, tag, options)`. Pass the same
+via `uiSpecComponentJsonSchema(catalog, tag, options)`. Import both from
+`@kimen/emitter/compact`. Pass the same
 catalog and options to both so the lookup covers the announced vocabulary.
 The lookup returns a standalone UI-spec schema rooted at the requested
 component, with compact branches for the other components in its children.
@@ -100,11 +101,8 @@ vocabulary, pass the same narrowed catalog to the runtime boundary.
 
 ```ts
 import { renderUiSpec } from '@kimen/catalog';
-import {
-  catalogPrompt,
-  uiSpecCompactJsonSchema,
-  uiSpecComponentJsonSchema,
-} from '@kimen/emitter';
+import { uiSpecCompactJsonSchema, uiSpecComponentJsonSchema } from '@kimen/emitter/compact';
+import { catalogPrompt } from '@kimen/emitter/prompt';
 
 // hostCatalog is the catalog the host has narrowed and registered in its UI.
 const options = { closedTree: true, guidance: 'available-props' } as const;

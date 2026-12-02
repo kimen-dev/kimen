@@ -1,7 +1,7 @@
 const componentFields = ['description', 'whenToUse', 'whenNotToUse'];
 
 /** Attribute references are code spans, quoted names, assignments, selectors or hyphenated names. */
-export function mentionedProps(text, props) {
+function mentionedProps(text, props) {
   const tokens = text.matchAll(/([a-z][a-z0-9]*(?:-[a-z0-9]+)*)/gu);
   const names = new Set();
   for (const { 0: name, index } of tokens) {
@@ -23,7 +23,7 @@ export function mentionedProps(text, props) {
   return [...names];
 }
 
-export function sentences(text) {
+function sentences(text) {
   return text.match(/\S[\s\S]*?(?:[.!?](?=\s|$)|$)/gu) ?? [];
 }
 
@@ -58,7 +58,7 @@ export function bindPropGuidance(entry, annotations, violations) {
         );
       }
     }
-    for (const sentence of phrases) {
+    for (const [index, sentence] of phrases.entries()) {
       const explicit = mentionedProps(sentence, names).filter((name) => field !== `props.${name}`);
       const bound = authored.find(([phrase]) => phrase === sentence)?.[1];
       if (componentFields.includes(field)) {
@@ -69,8 +69,8 @@ export function bindPropGuidance(entry, annotations, violations) {
         }
       }
       const props = bound ?? explicit;
-      if (props.length > 0) bindings.push({ field, props, text: sentence });
+      if (props.length > 0) bindings.push([field, index, ...props]);
     }
   }
-  return bindings.length === 0 ? entry : { ...entry, propGuidance: bindings };
+  return bindings;
 }

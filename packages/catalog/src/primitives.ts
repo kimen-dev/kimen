@@ -185,7 +185,7 @@ export function rootViolation(tag: string): string | null {
 }
 
 /** Plain-data equality, key order ignored (both sides are catalog data). */
-function samePlainData(left: unknown, right: unknown, omitGuidance = false): boolean {
+function samePlainData(left: unknown, right: unknown): boolean {
   if (left === right) {
     return true;
   }
@@ -198,10 +198,8 @@ function samePlainData(left: unknown, right: unknown, omitGuidance = false): boo
   ) {
     return false;
   }
-  const keys = (value: object) =>
-    Object.keys(value).filter((key) => !omitGuidance || key !== 'propGuidance');
-  const leftKeys = keys(left);
-  if (leftKeys.length !== keys(right).length) {
+  const leftKeys = Object.keys(left);
+  if (leftKeys.length !== Object.keys(right).length) {
     return false;
   }
   return leftKeys.every(
@@ -229,9 +227,7 @@ export function nativeEntryViolation(tag: string, entry: unknown): string | null
   if (!isNativePrimitive(tag)) {
     return 'is not a native primitive';
   }
-  // Authoring metadata neither affects the primitive contract nor has to
-  // exist on an entry copied by an older host.
-  return samePlainData(entry, canonicalEntries[tag], true)
+  return samePlainData(entry, canonicalEntries[tag])
     ? null
     : "is a native primitive whose catalog entry is not Kimen's definition";
 }

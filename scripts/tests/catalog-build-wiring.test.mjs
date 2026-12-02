@@ -31,6 +31,10 @@ test('catalog build target pins manifest inputs, generated outputs and the eleme
     'the generated artifact must be a declared cache output',
   );
   assert.ok(
+    build.outputs.includes('{workspaceRoot}/packages/emitter/src/generated/prop-guidance.ts'),
+    'the optional prompt bindings must be a declared cache output',
+  );
+  assert.ok(
     build.dependsOn.some(
       (dependency) =>
         typeof dependency === 'object' &&

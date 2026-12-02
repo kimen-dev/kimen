@@ -3,12 +3,8 @@ import { createHash } from 'node:crypto';
 import { catalogData } from '@kimen/catalog';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { describe, expect, it } from 'vitest';
-import {
-  type Derivation,
-  uiSpecCompactJsonSchema,
-  uiSpecComponentJsonSchema,
-  uiSpecJsonSchema,
-} from '../src/index.js';
+import { type Derivation, uiSpecJsonSchema } from '../src/index.js';
+import { uiSpecCompactJsonSchema, uiSpecComponentJsonSchema } from '../src/compact.js';
 
 const options = { components: ['ki-badge', 'ki-card', 'ki-chart'] };
 

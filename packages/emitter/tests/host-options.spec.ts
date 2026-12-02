@@ -4,6 +4,7 @@ import type { Catalog } from '@kimen/catalog';
 import { catalogData } from '@kimen/catalog';
 import { describe, expect, it } from 'vitest';
 import { catalogPrompt } from '../src/index.js';
+import { catalogPrompt as propAwarePrompt } from '../src/prop-aware-prompt.js';
 
 function filteredCard(): Catalog {
   const catalog = structuredClone(catalogData);
@@ -15,11 +16,11 @@ function filteredCard(): Catalog {
 describe('host guidance', () => {
   it('S1 drops card navigation prose when href is removed', () => {
     const options = { components: ['ki-card'], guidance: 'available-props' } as const;
-    const prompt = catalogPrompt(filteredCard(), options);
+    const prompt = propAwarePrompt(filteredCard(), options);
     expect(prompt.ok && prompt.artifact).not.toMatch(/\bhref\b|native anchor/u);
     expect(prompt.ok && prompt.artifact).toContain('group related media');
     expect(prompt.ok && prompt.artifact).toContain('`interactive`');
-    expect(catalogPrompt(catalogData, options)).toEqual(
+    expect(propAwarePrompt(catalogData, options)).toEqual(
       catalogPrompt(catalogData, { components: ['ki-card'] }),
     );
   });

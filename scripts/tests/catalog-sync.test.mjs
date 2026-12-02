@@ -39,6 +39,7 @@ test('S9 a hand-edited committed catalog artifact fails the catalog sync gate', 
   const subject = await import(subjectUrl.href);
   const group = subject.generatedGroups.catalog;
   assert.deepEqual(group.required, [
+    'packages/emitter/src/generated/prop-guidance.ts',
     'packages/catalog/src/generated/catalog-guidance.ts',
     'packages/catalog/src/generated/catalog-structure.ts',
     'packages/catalog/src/generated/catalog.ts',
@@ -69,8 +70,11 @@ test('S9 a hand-edited committed catalog artifact fails the catalog sync gate', 
 
   assert.doesNotThrow(() => subject.validateGeneratedSync({ root, group: 'catalog' }));
 
-  for (const file of ['catalog-guidance.ts', 'chart-contract.ts']) {
-    const path = `packages/catalog/src/generated/${file}`;
+  for (const path of [
+    'packages/catalog/src/generated/catalog-guidance.ts',
+    'packages/catalog/src/generated/chart-contract.ts',
+    'packages/emitter/src/generated/prop-guidance.ts',
+  ]) {
     await put(root, path, 'hand edited\n');
     assert.throws(
       () => subject.validateGeneratedSync({ root, group: 'catalog' }),
@@ -126,18 +130,20 @@ test('S10 catalog regeneration from checkouts at different paths is byte-identic
     for (const path of obsolete)
       await assert.rejects(readFile(join(checkout, path)), { code: 'ENOENT' });
     outputs.push(
-      await Promise.all(
-        GENERATED.map((file) =>
+      await Promise.all([
+        ...GENERATED.map((file) =>
           readFile(join(checkout, 'packages/catalog/src/generated', file), 'utf8'),
         ),
-      ),
+        readFile(join(checkout, 'packages/emitter/src/generated/prop-guidance.ts'), 'utf8'),
+      ]),
     );
   }
   assert.deepEqual(outputs[0], outputs[1]);
-  const committed = await Promise.all(
-    GENERATED.map((file) =>
+  const committed = await Promise.all([
+    ...GENERATED.map((file) =>
       readFile(join(repoRoot, 'packages/catalog/src/generated', file), 'utf8'),
     ),
-  );
+    readFile(join(repoRoot, 'packages/emitter/src/generated/prop-guidance.ts'), 'utf8'),
+  ]);
   assert.deepEqual(outputs[0], committed);
 });

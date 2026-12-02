@@ -41,6 +41,7 @@ const tokens = Object.freeze([
   'packages/tokens/generated/theme-checker-data.json',
 ]);
 const catalog = Object.freeze([
+  'packages/emitter/src/generated/prop-guidance.ts',
   'packages/catalog/src/generated/catalog-guidance.ts',
   'packages/catalog/src/generated/catalog-structure.ts',
   'packages/catalog/src/generated/catalog.ts',
@@ -203,7 +204,11 @@ export const generatedGroups = Object.freeze({
   catalog: Object.freeze({
     required: catalog,
     handWritten: Object.freeze([]),
-    scopes: Object.freeze(['packages/catalog/src/generated', 'packages/adapter-a2ui/generated']),
+    scopes: Object.freeze([
+      'packages/catalog/src/generated',
+      'packages/adapter-a2ui/generated',
+      'packages/emitter/src/generated',
+    ]),
   }),
   native: Object.freeze({
     required: Object.freeze([

@@ -2,13 +2,8 @@
 import { catalogData, getBlock, validateUiSpec } from '@kimen/catalog';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { describe, expect, it } from 'vitest';
-import {
-  catalogPrompt,
-  repairPrompt,
-  uiSpecCompactJsonSchema,
-  uiSpecComponentJsonSchema,
-  uiSpecJsonSchema,
-} from '../src/index.js';
+import { catalogPrompt, repairPrompt, uiSpecJsonSchema } from '../src/index.js';
+import { uiSpecCompactJsonSchema, uiSpecComponentJsonSchema } from '../src/compact.js';
 
 describe('closed tree artifacts', () => {
   it('S9 advertises only literal catalog nodes across prompt and schemas', () => {

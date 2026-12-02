@@ -16,8 +16,6 @@ export { catalogPrompt } from './prompt.js';
 export {
   type DerivationOptions,
   type EmitterTarget,
-  uiSpecCompactJsonSchema,
-  uiSpecComponentJsonSchema,
   uiSpecJsonSchema,
 } from './schema.js';
 export { type UiSpecTool, uiSpecTool } from './tool.js';

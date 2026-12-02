@@ -112,17 +112,9 @@ function exampleValue(constraint: CatalogPropConstraint): boolean | number | str
   }
 }
 
-function propGuidance(entry: CatalogEntry, field: string, text: string): string {
-  let prose = text;
-  for (const binding of entry.propGuidance ?? []) {
-    if (
-      binding.field === field &&
-      binding.props.some((name) => !Object.hasOwn(entry.props, name))
-    ) {
-      prose = prose.replaceAll(binding.text, '');
-    }
-  }
-  return prose === text ? text : prose.trim();
+interface PropGuidance {
+  readonly prose: (entry: CatalogEntry, field: string, text: string) => string;
+  readonly boundActions: (entries: readonly ResolvedEntry[]) => readonly string[];
 }
 
 // Catalog prose also serves people writing HTML. Omit those authoring
@@ -142,11 +134,12 @@ function componentBlock(
   entry: CatalogEntry,
   compact: boolean,
   quoteValues: boolean,
-  availableProps: boolean,
+  filter: PropGuidance | undefined,
   closedTree: boolean,
 ): readonly string[] {
+  const availableProps = filter !== undefined;
   const guidance = (field: string, text: string) => {
-    const prose = availableProps ? propGuidance(entry, field, text) : text;
+    const prose = filter?.prose(entry, field, text) ?? text;
     return closedTree ? literalTreeGuidance(prose) : prose;
   };
   const filtered = availableProps || closedTree;
@@ -274,12 +267,16 @@ export function catalogPrompt(
   catalog: Catalog,
   options: DerivationOptions = {},
 ): Derivation<string> {
+  return formatCatalogPrompt(catalog, options);
+}
+
+export function formatCatalogPrompt(
+  catalog: Catalog,
+  options: DerivationOptions,
+  filter?: PropGuidance,
+): Derivation<string> {
   const compact = options.verbosity === 'compact';
   const closedTree = options.closedTree === true;
-  const availableProps = options.guidance === 'available-props';
-  if (options.guidance !== undefined && !availableProps) {
-    return invalidOption('options.guidance', 'guidance must be available-props when provided');
-  }
   if (options.verbosity !== undefined && !compact) {
     return invalidOption('options.verbosity', 'verbosity must be compact when provided');
   }
@@ -303,25 +300,16 @@ export function catalogPrompt(
     '- Slot children are nodes or plain text strings — never HTML, never code, never URLs with schemes other than http(s).',
     '- Styling is not expressible in a spec; appearance belongs to the host theme.',
   ];
-  if (compact && !availableProps) {
+  if (compact) {
     // Dialog pairing is already in the retained command/commandfor guidance.
     lines.push(
-      '- For bound actions, use type "button" on ki-button, omit "href-template" on ki-pagination, and set "removable" to true on input chips.',
+      ...(filter?.boundActions(resolved.artifact) ?? [
+        '- For bound actions, use type "button" on ki-button, omit "href-template" on ki-pagination, and set "removable" to true on input chips.',
+      ]),
     );
-  } else if (compact) {
-    const entries = new Map(resolved.artifact);
-    for (const [tag, prop, instruction] of [
-      ['ki-button', 'type', 'use type "button" on ki-button'],
-      ['ki-pagination', 'href-template', 'omit "href-template" on ki-pagination'],
-      ['ki-chip', 'removable', 'set "removable" to true on input chips'],
-    ] as const) {
-      if (Object.hasOwn(entries.get(tag)?.props ?? {}, prop)) {
-        lines.push(`- For bound actions, ${instruction}.`);
-      }
-    }
   }
   if (closedTree) {
-    lines.push('- Use only literal component nodes from the list below and plain text in slots.');
+    lines.push('- Use literal component nodes and slot text.');
   }
   const blocks = closedTree ? [] : emissionBlocks(resolved.artifact, options.icons);
   if (blocks.length > 0) {
@@ -344,14 +332,7 @@ export function catalogPrompt(
   lines.push('', '## Components');
   for (const [tag, entry] of resolved.artifact) {
     lines.push(
-      ...componentBlock(
-        tag,
-        entry,
-        compact,
-        options.icons !== undefined,
-        availableProps,
-        closedTree,
-      ),
+      ...componentBlock(tag, entry, compact, options.icons !== undefined, filter, closedTree),
       '',
     );
   }
