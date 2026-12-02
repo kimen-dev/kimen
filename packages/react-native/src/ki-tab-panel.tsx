@@ -6,6 +6,7 @@ import { resolveKiTabPanelProps } from './generated/ki-tab-panel.js';
 import type { KiTabPanelProps } from './generated/ki-tab-panel.js';
 import { TabPanelContext } from './tab-context.js';
 import { textSegments } from './text-segments.js';
+import { NavigationName } from './navigation-accessibility.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiTabPanelProps } from './generated/ki-tab-panel.js';
@@ -17,8 +18,6 @@ export function KiTabPanel(props: KiTabPanelProps): ReactElement {
   const visible = panel?.visible ?? true;
   return (
     <View
-      role="tabpanel"
-      accessibilityLabel={panel?.label}
       accessibilityElementsHidden={!visible}
       importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}
       style={{
@@ -29,6 +28,7 @@ export function KiTabPanel(props: KiTabPanelProps): ReactElement {
         paddingInline: tokens['ki-tab-panel-padding-inline'],
       }}
     >
+      {visible && panel?.label && <NavigationName role="tabpanel" label={panel.label} />}
       <TabPanelContext.Provider value={null}>
         {textSegments(children, {
           color: tokens['ki-tab-panel-fg'],

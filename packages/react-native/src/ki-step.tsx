@@ -11,6 +11,7 @@ import { resolveKiStepProps } from './generated/ki-step.js';
 import type { KiStepProps } from './generated/ki-step.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
 import { KiIcon } from './ki-icon.js';
+import { NavigationName } from './navigation-accessibility.js';
 import { navigateNative } from './navigation.js';
 import { StepContext, defaultStepLabels } from './step-context.js';
 import { textContent } from './text-content.js';
@@ -51,10 +52,12 @@ export function KiStep(props: KiStepProps): ReactElement {
   const ink = tokens[`ki-stepper-${status}-fg`];
   const target = Math.max(tokens['ki-layout-touch-target'], tokens['ki-density-target-min']);
   const horizontal = row?.horizontal === true;
-  const canGroup = !authored && !destination;
+  const passive = !authored && !destination;
   const title =
     typeof children === 'string' || typeof children === 'number' ? (
       <Text
+        accessible={passive ? false : undefined}
+        importantForAccessibility={passive ? 'no' : undefined}
         style={{
           color: destination ? tokens['ki-text-primary-high-em'] : tokens['ki-stepper-label-fg'],
           backgroundColor: tokens['ki-stepper-label-bg'],
@@ -80,11 +83,6 @@ export function KiStep(props: KiStepProps): ReactElement {
 
   return (
     <View
-      role="listitem"
-      accessible={canGroup}
-      accessibilityLabel={accessibleName}
-      accessibilityHint={description}
-      accessibilityState={{ selected: isCurrent }}
       style={{
         direction,
         flex: horizontal ? 1 : undefined,
@@ -92,6 +90,14 @@ export function KiStep(props: KiStepProps): ReactElement {
         gap: tokens['ki-layout-spacing-sm'],
       }}
     >
+      {passive && (
+        <NavigationName
+          role="listitem"
+          label={accessibleName}
+          hint={description}
+          state={{ selected: isCurrent }}
+        />
+      )}
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
@@ -156,6 +162,7 @@ export function KiStep(props: KiStepProps): ReactElement {
           <Pressable
             accessibilityRole="link"
             accessibilityLabel={accessibleName}
+            accessibilityHint={description}
             focusable
             onAccessibilityTap={activate}
             onPress={activate}
@@ -170,13 +177,15 @@ export function KiStep(props: KiStepProps): ReactElement {
           </Pressable>
         ) : authored && isCurrent ? (
           cloneElement(authored, {
-            accessibilityState: { selected: true, ...authored.props.accessibilityState },
+            accessibilityState: { ...authored.props.accessibilityState, selected: true },
           })
         ) : (
           title
         )}
         {!!description && (
           <Text
+            accessible={passive ? false : undefined}
+            importantForAccessibility={passive ? 'no' : undefined}
             style={{
               color: tokens['ki-step-description-fg'],
               backgroundColor: tokens['ki-step-description-bg'],

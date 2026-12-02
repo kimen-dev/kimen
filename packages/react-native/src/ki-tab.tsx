@@ -7,6 +7,7 @@ import type { KiTabProps } from './generated/ki-tab.js';
 import { TabPresentationContext } from './tab-context.js';
 import { textContent } from './text-content.js';
 import { textSegments } from './text-segments.js';
+import { disabledAndroidFocus } from './navigation-accessibility.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiTabProps } from './generated/ki-tab.js';
@@ -55,6 +56,7 @@ export function KiTab(props: KiTabProps): ReactElement | null {
       accessibilityState={{ disabled: !available, selected: active }}
       disabled={!available}
       focusable={available}
+      {...disabledAndroidFocus(!available)}
       onAccessibilityTap={activate}
       onPress={activate}
       onFocus={() => {

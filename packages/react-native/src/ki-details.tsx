@@ -14,6 +14,7 @@ import type { KiDetailsProps } from './generated/ki-details.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
 import { KiIcon } from './ki-icon.js';
 import { textSegments } from './text-segments.js';
+import { disabledAndroidFocus } from './navigation-accessibility.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiDetailsProps, KiDetailsToggleDetail } from './generated/ki-details.js';
@@ -118,6 +119,7 @@ export function KiDetails(props: KiDetailsProps): ReactElement {
         accessibilityState={{ disabled, expanded }}
         disabled={disabled}
         focusable={!disabled}
+        {...disabledAndroidFocus(disabled)}
         {...disclosureActions(expanded, disabled, requestOpen)}
         onAccessibilityTap={activate}
         onPress={activate}

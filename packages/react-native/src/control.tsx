@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { use, useEffect, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import type { AccessibilityRole, AccessibilityState, ViewStyle } from 'react-native';
 
 import { ActivityRing, useAnnouncement } from './activity.js';
 import type { KiButtonProps } from './generated/ki-button.js';
+import { GroupedControl } from './grouped-control.js';
+import { disabledAndroidFocus } from './navigation-accessibility.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -95,6 +97,7 @@ export function Control({
   children,
 }: ControlProps): ReactElement {
   const { tokens, direction, reducedMotion } = useComponentTheme('ki-button', 'ki-spinner');
+  const grouped = use(GroupedControl);
   const [pressed, setPressed] = useState(false);
   const [focused, setFocused] = useState(false);
   const pending = loading && !disabled;
@@ -165,6 +168,7 @@ export function Control({
       accessibilityState={{ ...state, disabled: blocked, busy: pending }}
       onAccessibilityTap={activate}
       focusable={!disabled}
+      {...disabledAndroidFocus(grouped && disabled)}
       disabled={disabled ? true : undefined}
       onFocus={() => {
         setFocused(true);

@@ -68,7 +68,9 @@ it('S5 S6 S7 S8 S9 S10 S11 leaves platform focus to individually named actions',
     { tokens: { 'ki-button-group-bg': '#fafafa', 'ki-button-group-divider': '#202020' } },
   );
   const root = first(hosts('View'));
-  expect(root.props).toMatchObject({ role: 'toolbar', accessibilityLabel: 'Formatting' });
+  expect(first(hosts('View').filter(({ props }) => props.role === 'toolbar')).props).toMatchObject({
+    accessibilityLabel: 'Formatting',
+  });
   expect(styles(root)).toMatchObject({ backgroundColor: '#fafafa' });
   expect(hosts('View').some((node) => styles(node).backgroundColor === '#202020')).toBe(true);
   expect(state(screen.getByRole('togglebutton', { name: 'Bold' })).checked).toBe(true);
@@ -80,7 +82,9 @@ it('S5 S6 S7 S8 S9 S10 S11 leaves platform focus to individually named actions',
   await view.rerender(
     navigationThemed(<KiButtonGroup label="Formatting">{content}</KiButtonGroup>, groups),
   );
-  expect(first(hosts('View')).props.role).toBe('group');
+  expect(
+    first(hosts('View').filter(({ props }) => props.role === 'group')).props.accessibilityLabel,
+  ).toBe('Formatting');
   expect(screen.getAllByRole('button').map((button) => button.props.focusable)).toEqual([
     false,
     true,

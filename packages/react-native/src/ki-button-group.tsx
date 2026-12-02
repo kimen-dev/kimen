@@ -3,12 +3,14 @@ import { Children, Fragment, cloneElement, isValidElement } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { View } from 'react-native';
 
+import { GroupedControl } from './grouped-control.js';
 import { resolveKiButtonGroupProps } from './generated/ki-button-group.js';
 import type { KiButtonGroupProps } from './generated/ki-button-group.js';
 import { KiButton } from './ki-button.js';
 import type { KiButtonProps } from './ki-button.js';
 import { KiIconButton } from './ki-icon-button.js';
 import type { KiIconButtonProps } from './ki-icon-button.js';
+import { NavigationName } from './navigation-accessibility.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiButtonGroupProps } from './generated/ki-button-group.js';
@@ -33,8 +35,6 @@ export function KiButtonGroup(props: KiButtonGroupProps): ReactElement {
       : tokens['ki-button-group-gap'];
   return (
     <View
-      role={toolbar ? 'toolbar' : 'group'}
-      accessibilityLabel={label}
       style={{
         direction,
         gap,
@@ -50,6 +50,7 @@ export function KiButtonGroup(props: KiButtonGroupProps): ReactElement {
         }),
       }}
     >
+      {label && <NavigationName label={label} role={toolbar ? 'toolbar' : 'group'} />}
       {Children.map(items, (child, index) => {
         if (isGroupButton(child)) {
           const overrides = groupButtonOverrides({
@@ -69,10 +70,12 @@ export function KiButtonGroup(props: KiButtonGroupProps): ReactElement {
                     : undefined,
               }}
             >
-              {cloneElement(child, {
-                ...(overrides.size === undefined ? {} : { size: overrides.size }),
-                ...(overrides.variant === undefined ? {} : { variant: overrides.variant }),
-              })}
+              <GroupedControl.Provider value={true}>
+                {cloneElement(child, {
+                  ...(overrides.size === undefined ? {} : { size: overrides.size }),
+                  ...(overrides.variant === undefined ? {} : { variant: overrides.variant }),
+                })}
+              </GroupedControl.Provider>
             </View>
           );
         }

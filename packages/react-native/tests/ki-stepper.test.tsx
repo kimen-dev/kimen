@@ -43,12 +43,12 @@ it('S1 S6 S7 reads authored steps, distinct state labels and native progress in 
   expect(screen.getByText('Verify details')).toBeOnTheScreen();
   const items = hosts('View').filter((node) => node.props.role === 'listitem');
   expect(items.map((item) => item.props.accessibilityLabel)).toEqual([
-    'Account, Completed',
     'Invite, Current',
     'Review, Not started',
     'Publish, Error',
   ]);
-  expect(items.map((item) => state(item).selected)).toEqual([false, true, false, false]);
+  expect(items.map((item) => state(item).selected)).toEqual([true, false, false]);
+  expect(screen.getByRole('link', { name: 'Account, Completed' })).toBeOnTheScreen();
   expect(hosts('View').some((node) => styles(node).backgroundColor === '#660055')).toBe(true);
   expect(
     screen.getByRole('progressbar', { name: 'Setup progress' }).props.accessibilityValue,
@@ -116,7 +116,4 @@ it('S13 S14 S15 S16 leaves an authored native link with its own destination, nam
   expect(route).not.toHaveBeenCalled();
   expect(styles(link).backgroundColor).toBe('#225511');
   expect(state(link).selected).toBe(true);
-  expect(
-    state(first(hosts('View').filter((node) => node.props.role === 'listitem'))).selected,
-  ).toBe(true);
 });

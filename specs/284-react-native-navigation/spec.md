@@ -94,7 +94,7 @@ Feature: Native navigation and structure primitives
 | S6 | Adapted | Enabled actions stay individually operable in reading order in both modes. Tab, D-pad and Full Keyboard Access own traversal. |
 | S7 | Adapted | Enabled actions stay individually operable in reading order in both modes. Tab, D-pad and Full Keyboard Access own traversal. |
 | S8 | Adapted | Enabled actions stay individually operable in reading order in both modes. Tab, D-pad and Full Keyboard Access own traversal. |
-| S9 | Adapted | Use a named native group or toolbar container that leaves the children individually accessible. |
+| S9 | Adapted | Name the group or toolbar on a separate screen-reader element. Android omits its unsupported group role. Children keep their own focus stops. |
 | S10 | Adapted | The toggle retains its name and checked state. Tooltip behavior belongs to the overlay lot. |
 | S11 | Adapted | Use native frame and separator tokens; authored children keep their own semantics. |
 
@@ -215,10 +215,10 @@ Feature: Native navigation and structure primitives
 | S5 | Not applicable | These are tab list and tab contracts. |
 | S14 | Not applicable | These are tab list and tab contracts. |
 | S6 | Not applicable | These are tab list and tab contracts. |
-| S15 | Adapted | The visible panel has the selected tab’s name and panel semantics. The platform owns hardware focus. |
+| S15 | Adapted | A separate screen-reader element names the visible panel and leaves its children reachable. Android uses a named element for its unsupported panel role. The platform owns input focus. |
 | S16 | Not applicable | These are tab list and tab contracts. |
 | S7 | Not applicable | These are tab list and tab contracts. |
-| S8 | Adapted | The visible panel has the selected tab’s name and panel semantics. The platform owns hardware focus. |
+| S8 | Adapted | A separate screen-reader element names the visible panel and leaves its children reachable. Android uses a named element for its unsupported panel role. The platform owns input focus. |
 | S9 | Not applicable | These are tab list and tab contracts. |
 | S10 | Not applicable | These are tab list and tab contracts. |
 | S11 | Not applicable | These are tab list and tab contracts. |
@@ -258,7 +258,7 @@ Feature: Native navigation and structure primitives
 | S3 | Applies | Ordered progress, narrow disclosure, position updates and localisation carry over. |
 | S4 | Adapted | Platform traversal and activation reach enabled links and the compact disclosure. |
 | S5 | Adapted | Platform traversal and activation reach enabled links and the compact disclosure. |
-| S6 | Adapted | Native list items expose their state and progress uses accessibilityValue. |
+| S6 | Adapted | Passive steps expose their state to the screen reader without an input focus stop. Android uses a named element for its unsupported list-item role. Progress uses accessibilityValue. |
 | S7 | Adapted | Native component tokens set the marker fill. |
 | S8 | Adapted | Native horizontal direction follows reading order. |
 | S9 | Not applicable | These are step link contracts covered at the step entry. |
@@ -280,7 +280,7 @@ Feature: Native navigation and structure primitives
 | S3 | Not applicable | These are responsive layout and progress contracts at the stepper entry. |
 | S4 | Adapted | Only a completed step with href creates a native link with a 44 dp minimum target. |
 | S5 | Not applicable | These are responsive layout and progress contracts at the stepper entry. |
-| S6 | Adapted | Text and native selected state expose the step state. An authored native link owns its own accessible name. |
+| S6 | Adapted | Passive steps expose their state through a separate screen-reader element. Android uses its name and state for the unsupported list-item role. An authored link keeps its name and inherits the current step state. |
 | S7 | Not applicable | These are responsive layout and progress contracts at the stepper entry. |
 | S8 | Not applicable | These are responsive layout and progress contracts at the stepper entry. |
 | S9 | Adapted | Only a completed step with href creates a native link with a 44 dp minimum target. |
@@ -289,6 +289,6 @@ Feature: Native navigation and structure primitives
 | S12 | Not applicable | These are responsive layout and progress contracts at the stepper entry. |
 | S13 | Adapted | An authored native link owns navigation and stays a single platform focus stop. |
 | S14 | Adapted | An authored native link owns navigation and stays a single platform focus stop. |
-| S15 | Adapted | Text and native selected state expose the step state. An authored native link owns its own accessible name. |
+| S15 | Adapted | Passive steps expose their state through a separate screen-reader element. Android uses its name and state for the unsupported list-item role. An authored link keeps its name and inherits the current step state. |
 | S16 | Adapted | Generated links use themed ink; a native authored link owns its styling. |
 | S17 | Not applicable | HTML before component registration is browser-specific. |
