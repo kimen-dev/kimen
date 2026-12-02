@@ -34,7 +34,7 @@ export const definition: SceneDefinition<MapData> = {
   descriptor: {
     id: 'map',
     name: 'Map',
-    family: 'things',
+    family: 'things-and-quantities',
     question: 'Where are the places, and which route connects them?',
     use: 'To situate named places on a schematic and follow the route between the final two.',
     avoid: 'For positions that carry no meaning (Network), measured amounts or exact geography.',

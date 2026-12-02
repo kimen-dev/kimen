@@ -23,7 +23,7 @@ export const definition: SceneDefinition<AnatomyData> = {
   descriptor: {
     id: 'anatomy',
     name: 'Anatomy',
-    family: 'things',
+    family: 'things-and-quantities',
     question: 'What is it made of, part by part?',
     use: 'To name the visible regions of an object such as a request, card or document.',
     avoid: 'For steps in time (Process) or dependent layers (Stack).',

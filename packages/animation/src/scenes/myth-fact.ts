@@ -11,7 +11,7 @@ export const definition: SceneDefinition<MythFactData> = {
   descriptor: {
     id: 'myth-fact',
     name: 'Myth and fact',
-    family: 'ideas',
+    family: 'ideas-and-language',
     question: 'Is it true?',
     use: 'To strike through a widely held belief and reveal the correction.',
     avoid: 'For an open question or two valid alternatives.',

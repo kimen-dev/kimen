@@ -16,7 +16,7 @@ export const definition: SceneDefinition<CutawayData> = {
   descriptor: {
     id: 'cutaway',
     name: 'Cutaway',
-    family: 'things',
+    family: 'things-and-quantities',
     question: 'What is inside, under the surface?',
     use: 'To open an object and reveal its hidden wrappers and innermost value.',
     avoid: 'For visible parts (Anatomy) or layers that carry a request (Stack).',

@@ -16,7 +16,7 @@ export const definition: SceneDefinition<LadderData> = {
   descriptor: {
     id: 'ladder',
     name: 'Ladder of abstraction',
-    family: 'ideas',
+    family: 'ideas-and-language',
     question: 'How does the case relate to the rule?',
     use: 'To move from one case through a group of cases to a rule and return to an exception.',
     avoid: 'For a single definition or a measured distribution.',

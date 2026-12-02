@@ -1,9 +1,9 @@
 # Kimen Animation
 
 `@kimen/animation` renders narrated SVG scenes with theme tokens and
-keyboard playback controls. The 52 scenes answer questions about quantities,
-comparisons, time, mechanisms, ideas, systems, code and AI, and video
-assembly. Each scene accepts a closed `{ type, data, say }` spec with one
+keyboard playback controls. The 52 scenes span things and quantities, compare and compose,
+time and change, mechanisms, ideas and language, systems and chance,
+code and AI, and video pieces. Each scene accepts a closed `{ type, data, say }` spec with one
 narration line per step. Browse the [scene families and examples](https://kimen.dev/docs/animation/)
 to pick a scene and read its count, timing, and styling contract.
 

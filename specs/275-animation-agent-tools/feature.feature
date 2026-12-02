@@ -92,3 +92,9 @@ Feature: Author and preview Kimen Animation scenes
     Given a registered custom scene in a reduced-motion player
     When the page reassigns the scene surface token
     Then the stage uses that token and shows the held end of the current step
+
+  # S16
+  Scenario: Every published scene belongs to its documented family
+    Given the eight published animation family pages
+    When an agent lists scenes
+    Then each scene identifies the family that documents it

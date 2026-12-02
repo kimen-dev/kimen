@@ -105,7 +105,7 @@ export const entry: CatalogEntry = {
 };
 export const descriptor: SceneDescriptor = {
   "avoid": "For visible parts (Anatomy) or layers that carry a request (Stack).",
-  "family": "things",
+  "family": "things-and-quantities",
   "fields": {
     "face": {
       "kind": "text",

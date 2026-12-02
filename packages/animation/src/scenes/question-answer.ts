@@ -10,7 +10,7 @@ export const definition: SceneDefinition<QuestionAnswerData> = {
   descriptor: {
     id: 'question-answer',
     name: 'Question and answer',
-    family: 'ideas',
+    family: 'ideas-and-language',
     question: 'What is the answer to this question?',
     use: 'To ask a question and give the viewer time to think before the answer.',
     avoid: 'For a term definition or a misconception that needs correcting.',

@@ -32,7 +32,7 @@ export const definition: SceneDefinition<TermData> = {
   descriptor: {
     id: 'term',
     name: 'Term',
-    family: 'ideas',
+    family: 'ideas-and-language',
     question: 'What does this word mean?',
     use: 'To define a term and show examples and how they relate.',
     avoid: 'For a comparison with an everyday idea or an ordered process.',
