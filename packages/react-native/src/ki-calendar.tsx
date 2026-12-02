@@ -219,10 +219,7 @@ function CalendarDay({
           margin: ringWidth + ringOffset,
           justifyContent: 'center',
           alignItems: 'center',
-          ...((today || innerFocus) && {
-            borderWidth: innerFocus ? ringWidth : hairline,
-            borderColor: selected ? ink : tokens['ki-outline-primary-high-em'],
-          }),
+          ...(innerFocus && { borderWidth: ringWidth, borderColor: ink }),
           ...(focused && {
             outlineWidth: ringWidth,
             outlineOffset: ringOffset,
@@ -241,7 +238,11 @@ function CalendarDay({
                 ]}
               />
             )}
-            <Text style={{ ...text, color: ink }}>{formats.day.format(date)}</Text>
+            <Text
+              style={{ ...text, color: ink, textDecorationLine: today ? 'underline' : undefined }}
+            >
+              {formats.day.format(date)}
+            </Text>
           </>
         )}
       </Pressable>
