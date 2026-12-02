@@ -26,12 +26,15 @@ it('refits a paused clock after a part typography change without advancing it', 
     return text;
   };
   const display = day().textContent;
+  expect(display).toBe(examples.exponential.max.data.day.replace('{n}', '6'));
+  expect(day().getAttribute('textLength')).toBeNull();
   const before = day().getBoundingClientRect().width;
   expect(before).toBeLessThan(600);
   const style = document.createElement('style');
   style.textContent = 'ki-scene-exponential::part(day) { letter-spacing: 12px; }';
   document.body.append(style);
-  await changed(() => day().getAttribute('textLength') === '600');
+  expect(getComputedStyle(day()).letterSpacing).toBe('12px');
+  await expect.poll(() => day().getAttribute('textLength'), { timeout: 2500 }).toBe('600');
   const box = day().getBoundingClientRect();
   const bounds = stageOf(scene).getBoundingClientRect();
   expect(box.left).toBeGreaterThan(bounds.left);

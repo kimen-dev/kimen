@@ -1005,25 +1005,43 @@ export class Stage<Data = unknown> {
     measure: (label: string) => number,
   ) {
     if (width === undefined) return undefined;
-    const Observer = this.#svg.ownerDocument.defaultView?.ResizeObserver;
-    // The fitted element can stay the same width when its natural width changes.
-    const probe = Observer ? (text.cloneNode() as SVGTextElement) : undefined;
+    const view = this.#svg.ownerDocument.defaultView;
+    const Observer = view?.ResizeObserver;
+    let probe: HTMLSpanElement | undefined;
     let displayed = '';
     const fit = () => {
-      const naturalWidth = probe?.isConnected ? probe.getComputedTextLength() : measure(displayed);
+      text.removeAttribute('textLength');
+      const naturalWidth = text.isConnected
+        ? Math.max(
+            text.getComputedTextLength(),
+            probe && view ? Number.parseFloat(view.getComputedStyle(probe).width) || 0 : 0,
+          )
+        : measure(displayed);
       if (naturalWidth > width) {
         text.setAttribute('textLength', String(width));
         text.setAttribute('lengthAdjust', 'spacingAndGlyphs');
       } else {
-        text.removeAttribute('textLength');
         text.removeAttribute('lengthAdjust');
       }
     };
-    if (probe && Observer) {
+    if (Observer) {
+      // Observe a natural-width HTML layout box with the same part typography.
+      const slot = this.#node(this.#layer, 'foreignObject', {
+        width: 1,
+        height: 1,
+        'aria-hidden': 'true',
+        'font-size': text.getAttribute('font-size') ?? '',
+        'font-weight': text.getAttribute('font-weight') ?? '',
+      });
+      slot.style.fontFamily = text.style.fontFamily;
+      probe = this.#svg.ownerDocument.createElement('span');
       probe.setAttribute('part', id);
       probe.setAttribute('aria-hidden', 'true');
       probe.style.setProperty('visibility', 'hidden', 'important');
-      this.#layer.append(probe);
+      probe.style.display = 'inline-block';
+      probe.style.inlineSize = 'max-content';
+      probe.style.whiteSpace = 'nowrap';
+      slot.append(probe);
       this.#counterFits.set(probe, fit);
       this.#counterObserver ??= new Observer((entries) => {
         for (const { target } of entries) this.#counterFits.get(target)?.();

@@ -73,7 +73,9 @@ export function scenePaintRecords(svg, partAttribute = 'part') {
       .trim()
       .replace(/-?(?:\d*\.\d+|\d+)(?:e[+-]?\d+)?/giu, (number) => String(rounded(Number(number))))
       .replace(/\s*,\s*|\s+/gu, ' ');
-  const rootMatrix = svg.getCTM?.()?.inverse();
+  // Root and descendant getCTM can use different viewport bases. Screen
+  // matrices share a basis, so their quotient removes page and viewBox scaling.
+  const rootMatrix = svg.getScreenCTM?.()?.inverse();
   const defs = new Map(
     Array.from(svg.querySelectorAll('defs [id], marker[id]'), (entry) => [entry.id, entry]),
   );
@@ -160,7 +162,7 @@ export function scenePaintRecords(svg, partAttribute = 'part') {
         ? [...effects, { layer: layer++, opacity: Number(opacity), clip }]
         : effects;
     if (shapeNames.has(kind) && part) {
-      const matrix = element.getCTM?.();
+      const matrix = element.getScreenCTM?.();
       const m = rootMatrix && matrix ? rootMatrix.multiply(matrix) : undefined;
       const text = kind === 'text';
       const computed = paint(style, text);
