@@ -114,6 +114,7 @@ const scalarDetailFieldSchema = z.strictObject({
 });
 
 const entrySchema = z.strictObject({
+  guidanceProps: z.optional(z.array(z.string())),
   propGuidance: z.optional(
     z.array(z.strictObject({ field: z.string(), props: z.array(z.string()), text: z.string() })),
   ),
@@ -544,6 +545,7 @@ function normalizeEntry(input: ParsedEntry): CatalogEntry {
     ...(input.activationEvent === undefined ? {} : { activationEvent: input.activationEvent }),
     description: input.description,
     events: sortedRecord(Object.entries(input.events)),
+    ...(input.guidanceProps === undefined ? {} : { guidanceProps: input.guidanceProps }),
     props: sortedRecord(
       Object.entries(input.props).map(
         ([name, constraint]) => [name, normalizeConstraint(constraint)] as const,
@@ -682,7 +684,10 @@ export function createCatalog(
 
   const components: Record<string, CatalogEntry> = baseComponents ?? {};
   for (const [key, entry] of Object.entries(parsed.data.components)) {
-    components[key] = normalizeEntry(entry);
+    components[key] = normalizeEntry({
+      ...entry,
+      guidanceProps: [...new Set([...(entry.guidanceProps ?? []), ...Object.keys(entry.props)])],
+    });
   }
 
   const catalog: Catalog =

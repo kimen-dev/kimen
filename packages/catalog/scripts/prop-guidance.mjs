@@ -25,6 +25,38 @@ export const nativeMarkupSource = [
 export const nativeMarkup = new RegExp(nativeMarkupSource, 'iu');
 const NATIVE_MARK = '$html';
 
+// Terms used in catalog prose to describe an attribute without naming it.
+export const guidanceSynonyms = {
+  href: ['link', 'URL', 'destination', 'navigate', 'navigation', 'navigating'],
+  src: ['source', 'URL'],
+};
+
+export function guidanceWords(text) {
+  return (
+    text
+      .replaceAll(/([A-Z]+)([A-Z][a-z])/gu, '$1 $2')
+      .replaceAll(/([a-z0-9])([A-Z])/gu, '$1 $2')
+      .toLowerCase()
+      .match(/[a-z][a-z0-9]*|[0-9]+/gu) ?? []
+  ).map((word) =>
+    word === 'axes'
+      ? 'axis'
+      : word.length > 3 && word.endsWith('ies')
+        ? `${word.slice(0, -3)}y`
+        : word
+            .replace(/(?:sses|shes|ches|xes|uses)$/u, (ending) => ending.slice(0, -2))
+            .replace(/(?<![siu])s$/u, ''),
+  );
+}
+
+export function guidanceTerms(name) {
+  const words = guidanceWords(name);
+  return words.flatMap((word) => [
+    word,
+    ...guidanceWords((guidanceSynonyms[word] ?? []).join(' ')),
+  ]);
+}
+
 /** Attribute references are code spans, quoted names, assignments, selectors or hyphenated names. */
 function mentionedProps(text, props) {
   const tokens = text.matchAll(/([a-z][a-z0-9]*(?:-[a-z0-9]+)*)/gu);
@@ -75,7 +107,7 @@ export function guidanceSources(entry) {
  * annotations also cover plain-English references, where a word such as
  * "label" could name a prop, a slot, or simply the visible copy.
  */
-export function bindPropGuidance(entry, annotations, markup, violations) {
+export function bindPropGuidance(entry, annotations, markup, propReferences, violations) {
   const sources = guidanceSources(entry);
   const names = new Set(Object.keys(entry.props));
   const bindings = [];
@@ -89,6 +121,19 @@ export function bindPropGuidance(entry, annotations, markup, violations) {
         violations.push(`${entry.tag}.${field}: unknown native markup sentence ${index}`);
       }
     }
+    const indexedProps = Object.fromEntries(
+      Object.entries(propReferences[field] ?? {}).map(([index, props]) => [
+        index,
+        props.split(' '),
+      ]),
+    );
+    for (const [index, props] of Object.entries(indexedProps)) {
+      if (phrases[Number(index)] === undefined || props.some((prop) => !names.has(prop))) {
+        violations.push(
+          `${entry.tag}.${field}: stale prop guidance reference at sentence ${index}`,
+        );
+      }
+    }
     for (const [sentence, props] of authored) {
       if (!phrases.includes(sentence) || props.some((prop) => !names.has(prop))) {
         violations.push(
@@ -98,7 +143,10 @@ export function bindPropGuidance(entry, annotations, markup, violations) {
     }
     for (const [index, sentence] of phrases.entries()) {
       const explicit = mentionedProps(sentence, names);
-      const bound = authored.find(([phrase]) => phrase === sentence)?.[1];
+      const bound = [
+        ...(authored.find(([phrase]) => phrase === sentence)?.[1] ?? []),
+        ...(indexedProps[index] ?? []),
+      ];
       if (entry.tag.includes('-') && nativeMarkup.test(sentence) && !marked.has(index)) {
         violations.push(`${entry.tag}.${field}: mark native markup in ${JSON.stringify(sentence)}`);
       }

@@ -489,13 +489,11 @@ A host can narrow a copy of `catalogData.components` and pass that catalog to
 validation, the renderer and the emitter. `createCatalog` adds entries and
 extends a base by composition. To remove an existing prop, copy the entry and
 its `props` record first. Import `catalogPrompt` from `@kimen/emitter/prompt`
-and pass `guidance: 'available-props'` to omit sentences that reference removed props. In catalog
-guidance, write prop identifiers in backticks, such as `href`. The catalog generator checks
-the sentence's bindings and rejects bare instructions such as “Set href”. Existing catalog bytes
-are preserved through exact legacy sentence bindings that supply the backticked form in this
-prompt mode.
-For consumer definitions, `propGuidance` accepts records with the guidance
-`field`, its exact `text`, and the `props` it depends on.
+and pass `guidance: 'available-props'` to omit sentences that reference removed props. Catalog guidance binds prop references to the containing sentence.
+The generator checks those bindings, and the optional prompt also drops
+sentences that match parts or reviewed synonyms of removed prop names.
+Preserve the registered entry when copying it so its original prop
+vocabulary remains available to the prompt.
 
 `createCatalog` opens the same guardrail to your components (spec 032): you
 describe them behind a data-only JSON facade — the exact entry shape the

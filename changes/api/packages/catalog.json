@@ -97,7 +97,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface CatalogEntry {\n    readonly tag: string;\n    readonly description: string;\n    readonly whenToUse: string;\n    readonly whenNotToUse: string;\n    readonly propGuidance?: readonly CatalogPropGuidance[];\n    readonly props: Readonly<Record<string, CatalogPropConstraint>>;\n    readonly slots: Readonly<Record<string, string>>;\n    readonly events: Readonly<Record<string, string>>;\n    readonly activationEvent?: string;\n    readonly actionDetails?: ActionDetails;\n}"
+          "signature": "interface CatalogEntry {\n    readonly tag: string;\n    readonly description: string;\n    readonly whenToUse: string;\n    readonly whenNotToUse: string;\n    readonly propGuidance?: readonly CatalogPropGuidance[];\n    readonly guidanceProps?: readonly string[];\n    readonly props: Readonly<Record<string, CatalogPropConstraint>>;\n    readonly slots: Readonly<Record<string, string>>;\n    readonly events: Readonly<Record<string, string>>;\n    readonly activationEvent?: string;\n    readonly actionDetails?: ActionDetails;\n}"
         },
         "CatalogPropConstraint": {
           "kinds": [

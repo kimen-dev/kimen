@@ -75,12 +75,14 @@ list with `selectSpecIcons(icons)` after importing the host's glyphs. Add
 `verbosity: 'compact'` to the prompt for shorter guidance. Omission preserves
 the standard text. [See the cart surface recipe](https://kimen.dev/docs/guides/emitting-specs/#configure-the-cart-surface).
 
-When a host copies the catalog and removes props, pass
-`{ guidance: 'available-props' }` to `catalogPrompt` from `@kimen/emitter/prompt`. The prompt omits
-catalog guidance sentences if any prop they reference is absent. Shared collection instructions
-use the fields available in the selected catalog. Both verbosities recognize backticked prop names.
-For new catalog guidance, write prop names in backticks and bind the sentence in the guidance source
-when required by the generator. See the catalog README for custom entries.
+When a host copies the catalog and removes props, import `catalogPrompt` from
+`@kimen/emitter/prompt` and pass `{ guidance: 'available-props' }`. In either
+verbosity, the prompt omits sentences bound to removed props and sentences
+that match their identifiers, word parts or reviewed synonyms. Catalog
+guidance binds prop references to the containing sentence. A registered
+consumer entry carries its original prop vocabulary through a copy.
+The prompt subpath also narrows the chart plot choices to those available
+in the selected catalog.
 
 An MCP host can use `uiSpecCompactJsonSchema(catalog, options)` as its
 tool's advertised input schema. It retains the component branches, named

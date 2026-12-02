@@ -3,9 +3,9 @@ Feature: Catalog options for an MCP host
 
   # S1
   Scenario: Filtered prompt guidance follows available props
-    Given a catalog with card navigation removed and card interactions retained
+    Given a stock or registered catalog with a prop removed
     When the host asks for guidance for available props
-    Then the prompt drops navigation instructions and keeps the remaining card guidance
+    Then the prompt omits guidance that references the removed prop
 
   # S2
   Scenario: Catalog generation requires prop bindings in component guidance

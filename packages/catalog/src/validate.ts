@@ -139,6 +139,8 @@ export interface CatalogEntry {
   readonly whenToUse: string;
   readonly whenNotToUse: string;
   readonly propGuidance?: readonly CatalogPropGuidance[];
+  /** Original vocabulary for consumer guidance after the host narrows props. */
+  readonly guidanceProps?: readonly string[];
   readonly props: Readonly<Record<string, CatalogPropConstraint>>;
   readonly slots: Readonly<Record<string, string>>;
   readonly events: Readonly<Record<string, string>>;

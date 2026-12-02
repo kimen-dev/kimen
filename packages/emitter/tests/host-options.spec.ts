@@ -1,7 +1,7 @@
 // @spec:301-catalog-host-options
 import { createHash } from 'node:crypto';
 import type { Catalog } from '@kimen/catalog';
-import { catalogData } from '@kimen/catalog';
+import { catalogData, createCatalog } from '@kimen/catalog';
 import { describe, expect, it } from 'vitest';
 import { catalogPrompt } from '../src/index.js';
 import { catalogPrompt as propAwarePrompt } from '../src/prop-aware-prompt.js';
@@ -80,6 +80,63 @@ describe('host guidance', () => {
     expect(reduced.ok && reduced.artifact).not.toMatch(/\bhref\b/u);
   });
 
+  it.each([
+    ['ki-audio', 'title', /Provide a title/iu],
+    ['ki-audio', 'transcript-href', /equivalent text transcript URL/iu],
+    ['ki-button-group', 'size', /group.{0,30}size/isu],
+  ] as const)('S1 removes natural-language guidance when %s loses %s', (tag, name, reference) => {
+    const entry = catalogData.components[tag];
+    const props = Object.fromEntries(
+      Object.entries(entry.props).filter(([candidate]) => candidate !== name),
+    );
+    const catalog: Catalog = { ...catalogData, components: { [tag]: { ...entry, props } } };
+    for (const verbosity of [undefined, 'compact'] as const) {
+      const result = propAwarePrompt(catalog, { guidance: 'available-props', verbosity });
+      expect(result.ok && result.artifact).not.toMatch(reference);
+    }
+  });
+
+  it('S1 filters a registered consumer entry using its original prop vocabulary', () => {
+    const registration = createCatalog(
+      {
+        components: {
+          'demo-link': {
+            tag: 'demo-link',
+            description: 'Shows destination details. Add supporting copy.',
+            whenToUse: 'Set `href` to navigate. Keep the summary short.',
+            whenNotToUse: 'Use another component for a multi-step workflow.',
+            props: { href: { type: 'string', description: 'Destination URL.', format: 'url' } },
+            slots: {},
+            events: {},
+          },
+        },
+      },
+      { extend: catalogData },
+    );
+    if (!registration.ok) throw new Error(JSON.stringify(registration.issues));
+    const entry = registration.catalog.components['demo-link'];
+    const catalog = {
+      ...registration.catalog,
+      components: { 'demo-link': { ...entry, props: {} } },
+    };
+    for (const verbosity of [undefined, 'compact'] as const) {
+      const result = propAwarePrompt(catalog, { guidance: 'available-props', verbosity });
+      expect(result.ok && result.artifact).not.toMatch(/`href`|Shows destination details/iu);
+      expect(result.ok && result.artifact).toContain('Keep the summary short.');
+    }
+  });
+
+  it('S1 skips action guidance that depends on a removed prop', () => {
+    const entry = catalogData.components['ki-chip'];
+    const props = Object.fromEntries(
+      Object.entries(entry.props).filter(([name]) => name !== 'removable'),
+    );
+    const catalog: Catalog = { ...catalogData, components: { 'ki-chip': { ...entry, props } } };
+    const result = propAwarePrompt(catalog, { guidance: 'available-props', verbosity: 'compact' });
+    expect(result.ok && result.artifact).not.toMatch(/\bremovable\b/u);
+    expect(result.ok && result.artifact).toContain('map each event that should act');
+  });
+
   it('S1 derives collection guidance from the offered field props', () => {
     const options = { components: ['ki-checkbox'], guidance: 'available-props' } as const;
     const result = propAwarePrompt(catalogData, options);
@@ -111,7 +168,40 @@ describe('host guidance', () => {
   });
 });
 
-it('S2 removes references to each filtered prop in both prompt verbosities', () => {
+const reviewedSynonyms: Readonly<Record<string, readonly string[]>> = {
+  href: ['link', 'URL', 'destination', 'navigate', 'navigation', 'navigating'],
+  src: ['source', 'URL'],
+};
+
+function proseLeak(text: string, name: string): string | undefined {
+  const component = text.split('## Components')[1]?.split('## Example (valid)')[0] ?? '';
+  const prose = component
+    .split('\n')
+    .map((line) => {
+      if (/^(?:###|-(?: Props:| Slots:| Events \())/u.test(line)) return '';
+      const property = /^ {2}- `[^`]+`(?: .+)?/u.test(line);
+      if (property) return line.split(' — ').slice(1).join(' — ').split(' (default:')[0] ?? '';
+      return line.replace(/^- (?:Use when|Avoid when): /u, '');
+    })
+    .join('\n')
+    .replaceAll(/ \(default: .*\)$/gmu, '')
+    .replaceAll(/([A-Z]+)([A-Z][a-z])/gu, '$1 $2')
+    .replaceAll(/([a-z0-9])([A-Z])/gu, '$1 $2');
+  const parts = name.split('-');
+  const words = [...parts, ...parts.flatMap((part) => reviewedSynonyms[part] ?? [])];
+  const forms = words.flatMap((word) => [
+    word,
+    `${word}s`,
+    `${word}es`,
+    ...(word.endsWith('y') ? [`${word.slice(0, -1)}ies`] : []),
+    ...(word.endsWith('s') ? [word.slice(0, -1)] : []),
+    ...(word.endsWith('ses') ? [word.slice(0, -2)] : []),
+  ]);
+  const forbidden = new Set(forms.map((form) => form.toLowerCase()));
+  return (prose.match(/[a-z0-9]+/giu) ?? []).find((word) => forbidden.has(word.toLowerCase()));
+}
+
+it('S1 independently sweeps every removed stock prop for names, word parts and synonyms', () => {
   const leaks: string[] = [];
   let checked = 0;
   for (const [tag, entry] of Object.entries(catalogData.components)) {
@@ -120,10 +210,6 @@ it('S2 removes references to each filtered prop in both prompt verbosities', () 
         Object.entries(entry.props).filter(([prop]) => prop !== name),
       );
       const catalog: Catalog = { ...catalogData, components: { [tag]: { ...entry, props } } };
-      const instruction = new RegExp(
-        `\\b(?:set|use|pass|supply|provide|add|bind|give|fill)\\s+(?:the\\s+)?${name}(?![a-z0-9-])`,
-        'iu',
-      );
       for (const verbosity of [undefined, 'compact'] as const) {
         checked += 1;
         const result = propAwarePrompt(catalog, { guidance: 'available-props', verbosity });
@@ -132,14 +218,52 @@ it('S2 removes references to each filtered prop in both prompt verbosities', () 
           expect(result.issues).toMatchObject([{ code: 'empty-subset' }]);
           continue;
         }
-        const prose = result.artifact.replaceAll(/^ {2}- `[^`]*` (?=—)/gmu, '  - ');
-        const leak = prose
-          .split('\n')
-          .find((line) => line.includes(`\`${name}\``) || instruction.test(line));
+        const leak = proseLeak(result.artifact, name);
         if (leak !== undefined) leaks.push(`${tag}.${name} [${verbosity ?? 'full'}]: ${leak}`);
       }
     }
   }
   expect(checked).toBe(2966);
   expect(leaks).toEqual([]);
+});
+
+it('S1 independently sweeps registered consumer props in both verbosities', () => {
+  const props = Object.fromEntries(
+    ['href', 'transcript-href', 'title', 'size', 'src', 'aria-label'].map((name) => [
+      name,
+      { type: 'string', description: `Control the ${name}.` },
+    ]),
+  );
+  const tag = 'demo-guidance';
+  const registration = createCatalog({
+    components: {
+      [tag]: {
+        tag,
+        props,
+        slots: {},
+        events: {},
+        description: 'Shows links and source requirements.',
+        whenToUse:
+          'Set HREFS and the transcriptHref. Give the group a size. Provide the title and AriaLabels.',
+        whenNotToUse: 'Keep long workflows on separate screens.',
+      },
+    },
+  });
+  if (!registration.ok) throw new Error(JSON.stringify(registration.issues));
+  const { catalog } = registration;
+  const entry = catalog.components[tag];
+  let checked = 0;
+  for (const name of Object.keys(entry.props)) {
+    const narrowed = Object.fromEntries(
+      Object.entries(entry.props).filter(([key]) => key !== name),
+    );
+    const host = { ...catalog, components: { [tag]: { ...entry, props: narrowed } } };
+    for (const verbosity of [undefined, 'compact'] as const) {
+      const result = propAwarePrompt(host, { guidance: 'available-props', verbosity });
+      if (!result.ok) throw new Error(JSON.stringify(result.issues));
+      expect(proseLeak(result.artifact, name), name).toBeUndefined();
+      checked += 1;
+    }
+  }
+  expect(checked).toBe(12);
 });

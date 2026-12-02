@@ -183,12 +183,18 @@ function componentBlock(
   if (eventNames.length > 0) {
     const activation =
       entry.activationEvent ?? (eventNames.length === 1 ? eventNames[0] : undefined);
+    const mode = modeEvents[tag];
+    const suggestedMode =
+      mode === undefined
+        ? undefined
+        : (filter?.prose?.(entry, 'action', mode, closedTree) ?? mode) ||
+          'map each event that should act';
     const named =
       (filter?.collectionFields !== undefined &&
       tag === 'ki-dialog' &&
       !Object.hasOwn(entry.props, 'confirm-label')
         ? 'an action name fires on ki-close'
-        : modeEvents[tag]) ??
+        : suggestedMode) ??
       (activation === undefined
         ? 'an action name alone is rejected, so map each event that should act'
         : `an action name fires on \`${activation}\``);

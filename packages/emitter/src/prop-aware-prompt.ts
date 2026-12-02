@@ -1,5 +1,5 @@
 import { type Catalog, type CatalogEntry, catalogData, chartPlotContracts } from '@kimen/catalog';
-import { nativeMarkup, propBindings } from './generated/prop-guidance.js';
+import { guidanceSynonyms, nativeMarkup, propBindings } from './generated/prop-guidance.js';
 import { type Derivation, invalidOption, isRecord, type ResolvedEntry } from './issues.js';
 import { formatCatalogPrompt } from './prompt.js';
 import type { DerivationOptions } from './schema.js';
@@ -33,7 +33,40 @@ function builtInProse(entry: CatalogEntry, field: string): string | undefined {
 }
 
 const SENTENCE = /\S[\s\S]*?(?:[.!?](?=\s|$)|$)/gu;
-const PROP_REFERENCE = /`([a-z][a-z0-9]*(?:-[a-z0-9]+)*)`/gu;
+function guidanceWords(text: string): string[] {
+  return (
+    text
+      .replaceAll(/([A-Z]+)([A-Z][a-z])/gu, '$1 $2')
+      .replaceAll(/([a-z0-9])([A-Z])/gu, '$1 $2')
+      .toLowerCase()
+      .match(/[a-z][a-z0-9]*|[0-9]+/gu) ?? []
+  ).map((word) =>
+    word === 'axes'
+      ? 'axis'
+      : word.length > 3 && word.endsWith('ies')
+        ? `${word.slice(0, -3)}y`
+        : word
+            .replace(/(?:sses|shes|ches|xes|uses)$/u, (ending) => ending.slice(0, -2))
+            .replace(/(?<![siu])s$/u, ''),
+  );
+}
+
+function removedTerms(entry: CatalogEntry): ReadonlySet<string> {
+  const original = Object.hasOwn(builtIn.components, entry.tag)
+    ? builtIn.components[entry.tag]
+    : undefined;
+  const vocabulary: readonly unknown[] = Array.isArray(entry.guidanceProps)
+    ? entry.guidanceProps
+    : Object.keys(original?.props ?? {});
+  return new Set(
+    vocabulary
+      .filter(
+        (name): name is string => typeof name === 'string' && !Object.hasOwn(entry.props, name),
+      )
+      .flatMap((name) => guidanceWords(name))
+      .flatMap((word) => [word, ...guidanceWords((guidanceSynonyms[word] ?? []).join(' '))]),
+  );
+}
 
 function quoteProps(sentence: string, names: readonly string[]): string {
   return sentence.replaceAll(
@@ -71,20 +104,16 @@ function availableGuidance(
   closedTree: boolean,
 ): string {
   const bound = boundSentences(entry, field);
-  const original = Object.hasOwn(builtIn.components, entry.tag)
-    ? builtIn.components[entry.tag]
-    : undefined;
+  const blocked = removedTerms(entry);
   let prose = text.replaceAll(SENTENCE, (sentence) => {
     const binding = bound.get(sentence);
     if (closedTree && (nativeMarkup.test(sentence) || binding?.includes('$html'))) return '';
     const names = binding?.filter((name) => name !== '$html') ?? [];
-    const quoted = [...sentence.matchAll(PROP_REFERENCE)]
-      .map(([, name]) => name)
-      .filter(
-        (name): name is string =>
-          name !== undefined && original !== undefined && Object.hasOwn(original.props, name),
-      );
-    if ([...names, ...quoted].some((name) => !Object.hasOwn(entry.props, name))) return '';
+    if (
+      names.some((name) => !Object.hasOwn(entry.props, name)) ||
+      (blocked.size > 0 && guidanceWords(sentence).some((word) => blocked.has(word)))
+    )
+      return '';
     return quoteProps(sentence, names);
   });
   const authored: readonly unknown[] = Array.isArray(entry.propGuidance) ? entry.propGuidance : [];
