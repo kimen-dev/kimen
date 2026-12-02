@@ -377,7 +377,7 @@ Feature: Native form composites expose mobile actions
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Applies | A picker edit reports all filters. |
+| S1 | Adapted | A native picker edit reports all filters. Android Back and Escape, iOS accessibility escape, and the close action dismiss the picker. |
 | S2 | Adapted | Platform traversal and activation edit the time range. |
 | S3 | Adapted | The native accessibility API announces results. |
 | S4 | Adapted | Screen-reader focus returns to the search field so a user can immediately refine the remaining filters. |
@@ -398,4 +398,4 @@ Feature: Native form composites expose mobile actions
 | S3 | Adapted | The form announces a native error list and focuses the first invalid field for screen readers. |
 | S4 | Adapted | Reset invokes each authored field reset callback and restores schema defaults. |
 | S5 | Adapted | The generated native form theme supplies the grid gap. |
-| S6 | Adapted | A schema produces the same typed response. Dates use host-entered ISO date text in the field. |
+| S6 | Adapted | A schema produces the same typed response. Date fields use ISO date text. Choice fields use the native select dismissal paths and platform traversal. |
