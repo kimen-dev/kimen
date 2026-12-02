@@ -13,6 +13,7 @@
 // event a listener actually receives.
 import tokensCss from '@kimen/tokens/css?raw';
 import animationDocs from 'virtual:kimen-animation-docs';
+import { componentFixtures } from 'virtual:kimen-component-fixtures';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
@@ -21,7 +22,7 @@ import { chartExamples } from '../src/components/ki-chart/chart-example';
 import { defineAllComponents } from './all-components';
 import { parkPointer } from './axe';
 import { whenRendered } from './rendered';
-import { fixtureFor } from './visual/galleries';
+import { type VisualComponent, fixtureFor } from './visual/galleries';
 
 interface Flags {
   readonly bubbles: boolean;
@@ -40,6 +41,8 @@ interface EventCase {
   readonly tag: string;
   readonly type: string;
   readonly flags: Flags;
+  /** Prepare a mounted emitter before subscribing to its interaction events. */
+  readonly prepare?: () => Promise<void>;
   /** Mount the component in the fixture and perform the interaction that emits the event. */
   readonly trigger: () => Promise<void>;
 }
@@ -242,6 +245,62 @@ async function conversationOption(name: string): Promise<void> {
   await page.getByRole('menuitem', { name, exact: true }).click();
 }
 
+type AnimationEvent = 'ki-step' | 'ki-end' | 'ki-scene-change';
+type AnimationPlayer = HTMLElement & {
+  seek(seconds: number): Promise<void>;
+  goToStep(index: number): Promise<void>;
+  play(): Promise<void>;
+  pause(): Promise<void>;
+};
+
+function animationCase(tag: VisualComponent, type: AnimationEvent): EventCase {
+  return {
+    tag,
+    type,
+    flags: notice,
+    async prepare() {
+      const { gallery } = fixtureFor(tag);
+      const template = document.createElement('template');
+      template.innerHTML = gallery.html;
+      const player = template.content.querySelector(tag);
+      if (!player) throw new Error(`Missing ${tag} gallery example`);
+      player.setAttribute('autoplay', 'false');
+      player.setAttribute('loop', 'false');
+      player.setAttribute('motion', 'reduced');
+      player.setAttribute('controls', 'true');
+      await mount(player.outerHTML);
+      const mounted = element(tag) as AnimationPlayer;
+      mounted.style.setProperty('--ki-scene-hold', '0');
+      if (tag === 'ki-scene-custom') {
+        await gallery.prepare?.(fixture);
+        await mounted.pause();
+      }
+      await mounted.seek(0);
+    },
+    async trigger() {
+      const player = element(tag) as AnimationPlayer;
+      if (type === 'ki-step') {
+        await player.goToStep(1);
+        return;
+      }
+      const timeline = inShadow(player, '[part="timeline"]', HTMLInputElement);
+      await player.seek(Number(timeline.max));
+      if (type === 'ki-end') await player.play();
+    },
+  };
+}
+
+const animationEmitters = Object.keys(componentFixtures)
+  .filter(
+    (tag): tag is VisualComponent =>
+      (tag.startsWith('ki-scene-') && tag !== 'ki-scene-process') || tag === 'ki-explainer',
+  )
+  .flatMap((tag) => [
+    animationCase(tag, 'ki-step'),
+    animationCase(tag, 'ki-end'),
+    ...(tag === 'ki-explainer' ? [animationCase(tag, 'ki-scene-change')] : []),
+  ]);
+
 const emitters: readonly EventCase[] = [
   {
     tag: 'ki-scene-process',
@@ -267,6 +326,7 @@ const emitters: readonly EventCase[] = [
       await button('Play').click();
     },
   },
+  ...animationEmitters,
   {
     tag: 'ki-checkpoint',
     type: 'ki-restore',
@@ -1625,8 +1685,9 @@ it('pins every event emitter docs-json records, with the flags it records', () =
   );
 });
 
-for (const { tag, type, flags, trigger } of emitters) {
+for (const { tag, type, flags, prepare, trigger } of emitters) {
   it(`${tag} dispatches ${type} as a CustomEvent with its documented flags`, async () => {
+    await prepare?.();
     const { event, reachedAncestor } = await firstDispatch(tag, type, trigger);
 
     expect(event).toBeInstanceOf(CustomEvent);
