@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { readFileSync, readdirSync } from 'node:fs';
 import { expect, it } from 'vitest';
 
+import manifest from '../../native-components.json' with { type: 'json' };
 import { resolveNativeComposition } from './native-values.mjs';
 
 const manifest = JSON.parse(

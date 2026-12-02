@@ -1,5 +1,5 @@
-import '../../elements/icons/chevron-down.js';
-import '../../elements/icons/chevron-up.js';
+import '#kimen-glyph/chevron-down';
+import '#kimen-glyph/chevron-up';
 
 import { formatStepSummary, resolveStepState } from '#kimen-shared/stepper-state';
 import { Children, isValidElement, useState } from 'react';

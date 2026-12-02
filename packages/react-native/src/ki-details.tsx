@@ -1,5 +1,5 @@
-import '../../elements/icons/chevron-down.js';
-import '../../elements/icons/chevron-up.js';
+import '#kimen-glyph/chevron-down';
+import '#kimen-glyph/chevron-up';
 
 import { closeOpenDisclosures, reconcileOpenDisclosure } from '#kimen-shared/disclosure-state';
 import type { DisclosureState } from '#kimen-shared/disclosure-state';

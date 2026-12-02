@@ -1,13 +1,22 @@
 {
   "button-group-presentation": "packages/elements/src/components/ki-button-group/ki-button-group.presentation.ts",
+  "checkbox-group-constraints": "packages/elements/src/components/ki-checkbox-group/ki-checkbox-group.constraints.ts",
   "disclosure-state": "packages/elements/src/components/ki-details/disclosure-state.ts",
+  "field-count": "packages/elements/src/utils/field-count.ts",
   "grid-columns": "packages/elements/src/components/ki-grid/ki-grid.columns.ts",
   "icon-registry": "packages/elements/src/utils/icon-registry.mjs",
   "keyboard-intent": "packages/elements/src/utils/keyboard-intent.ts",
+  "ki-avatar-group-roster": "packages/elements/src/components/ki-avatar-group/ki-avatar-group.roster.ts",
+  "ki-avatar-presentation": "packages/elements/src/components/ki-avatar/ki-avatar.presentation.ts",
+  "ki-counter-count": "packages/elements/src/components/ki-counter/ki-counter.count.ts",
+  "ki-indicator-position": "packages/elements/src/components/ki-indicator/ki-indicator.position.ts",
   "layout-gap": "packages/elements/src/utils/layout-gap.ts",
+  "normalize-lines": "packages/elements/src/components/ki-skeleton/normalize-lines.ts",
+  "number-input-numeric": "packages/elements/src/components/ki-number-input/ki-number-input.numeric.ts",
   "roving-focus": "packages/elements/src/utils/roving-focus.ts",
   "stepper-state": "packages/elements/src/components/ki-stepper/ki-stepper.state.ts",
   "tabs-presentation": "packages/elements/src/components/ki-tabs/ki-tabs.presentation.ts",
   "tabs-selection": "packages/elements/src/components/ki-tabs/ki-tabs.selection.ts",
+  "textarea-rows": "packages/elements/src/components/ki-textarea/ki-textarea.form.ts",
   "url-scheme": "packages/elements/src/utils/url-scheme.ts"
 }

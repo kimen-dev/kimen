@@ -1,5 +1,5 @@
-import '../../elements/icons/check.js';
-import '../../elements/icons/circle-alert.js';
+import '#kimen-glyph/check';
+import '#kimen-glyph/circle-alert';
 
 import { completedStepHref } from '#kimen-shared/stepper-state';
 import { Children, cloneElement, isValidElement, use } from 'react';

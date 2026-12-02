@@ -48,7 +48,7 @@ export interface KiTabProps {
    */
   start?: ReactNode;
   /**
-   * The accessible name for the native control.
+   * Accessible name for the control.
    *
    * Supply this when a native element renders the visible tab label. The paired panel shares this name.
    */
