@@ -131,3 +131,22 @@ it('rejects native adaptations if the reviewed web default or payload changes', 
     ).toThrow(error);
   }
 });
+
+it('overrides one native payload without dropping its sibling mappings', () => {
+  const tag = 'ki-tree-item';
+  const contracts = generateContract(cem, docs, {
+    [tag]: {
+      ...auditEntry(tag),
+      nativeTypes: {
+        'event:ki-expand': {
+          source: 'CustomEvent<{ item: HTMLKiTreeItemElement }>',
+          type: '{ expandedItem: string }',
+          reason: 'Single-member override fixture.',
+        },
+      },
+    },
+  });
+  expect(contracts[tag]).toContain('onKiExpand?: (detail: { expandedItem: string }) => void');
+  expect(contracts[tag]).toContain('onKiCollapse?: (detail: { item: { key: string } }) => void');
+  expect(contracts[tag]).toContain('onKiLoad?: (detail: { item: { key: string } }) => void');
+});

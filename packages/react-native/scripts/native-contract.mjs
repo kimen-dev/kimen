@@ -331,6 +331,17 @@ function generateComponent(tag, definition, stencil, entry) {
   return output;
 }
 
+const keyedAdaptations = [
+  'cancellableEvents',
+  'dependentDefaults',
+  'guidance',
+  'hostMembers',
+  'memberGuidance',
+  'nativeTypes',
+  'slotNames',
+  'standardEvents',
+];
+
 export function generateContract(cem, docs, manifest) {
   const components = new Map(
     cem.modules.flatMap(({ declarations }) =>
@@ -348,11 +359,17 @@ export function generateContract(cem, docs, manifest) {
           throw new Error(`Unknown native component ${tag}`);
         if (!['planned', 'landed'].includes(entry.status))
           throw new Error(`${tag}: expected planned or landed status`);
+        const baseline = waveAdaptations[tag];
         const review = {
           portableDeclaration: `components/${tag}/${tag}.d.ts`,
-          ...waveAdaptations[tag],
+          ...baseline,
           ...entry,
         };
+        for (const field of keyedAdaptations) {
+          if (baseline?.[field] && entry[field]) {
+            review[field] = { ...baseline[field], ...entry[field] };
+          }
+        }
         return [tag, generateComponent(tag, components.get(tag), stencilDocs.get(tag), review)];
       }),
   );

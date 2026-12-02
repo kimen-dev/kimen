@@ -146,9 +146,11 @@ it('retains reviewed React host event names and payload timing for form controls
   expect(generated).toContain('onChange?: (detail: { value: string }) => void');
   expect(generated).toContain('onInput?: (detail: { value: string }) => void');
   expect(generated).toContain('Before onChange when selection commits.');
-  expect(() =>
-    generateContract(cem, docs, { 'ki-select': { ...entry, standardEvents: {} } }),
-  ).toThrow('change');
+  const inherited = generateContract(cem, docs, {
+    'ki-select': { ...entry, standardEvents: { input: entry.standardEvents.input } },
+  })['ki-select'];
+  expect(inherited).toContain('onChange?: (detail: { value: string }) => void');
+  expect(inherited).toContain('Before onChange when selection commits.');
 });
 
 function waveFixture(tag) {
