@@ -16,6 +16,7 @@ import { AccessibilityInfo, Text, TextInput, View, findNodeHandle } from 'react-
 
 import { CompositeAction } from './composite-action.js';
 import { CompositeSheet } from './composite-sheet.js';
+import { fieldFocusStyle } from './field-ui.js';
 import { feedbackText } from './feedback-announcement.js';
 import type { KiMenuProps, KiMenuSelectDetail } from './generated/ki-menu.js';
 import { resolveKiMenuProps } from './generated/ki-menu.js';
@@ -150,6 +151,7 @@ export function KiMenu(props: KiMenuProps) {
   const { tokens } = useComponentTheme('ki-menu');
   const [open, setOpen] = useOverlayValue(requested, provided.open);
   const [query, setQuery] = useState('');
+  const [filterFocused, setFilterFocused] = useState(false);
   const [rows, setRows] = useState<ReadonlyMap<number, MenuRowState>>(() => new Map());
   const register = useCallback<RegisterMenuRow>((position, row) => {
     setRows((previous) => new Map(previous).set(position, row));
@@ -178,7 +180,10 @@ export function KiMenu(props: KiMenuProps) {
   }
 
   useLayoutEffect(() => {
-    if (!open) setQuery('');
+    if (!open) {
+      setQuery('');
+      setFilterFocused(false);
+    }
   }, [open]);
 
   useLayoutEffect(() => {
@@ -238,21 +243,35 @@ export function KiMenu(props: KiMenuProps) {
               <View
                 style={{ flexDirection: 'row', alignItems: 'center', gap: tokens['ki-menu-gap'] }}
               >
-                <TextInput
-                  ref={inputRef}
-                  accessibilityLabel={filterLabel}
-                  value={query}
-                  onChangeText={updateQuery}
+                <View
                   style={{
-                    ...text,
                     flex: 1,
-                    minHeight: tokens['ki-layout-touch-target'],
-                    paddingHorizontal: tokens['ki-menu-inline-padding'],
-                    borderColor: tokens['ki-outline-control'],
-                    borderWidth: tokens['ki-menu-border-width'],
                     borderRadius: tokens['ki-menu-item-radius'],
+                    ...fieldFocusStyle(
+                      filterFocused,
+                      tokens['ki-menu-focus-color'],
+                      tokens['ki-menu-focus-width'],
+                      tokens['ki-focus-ring-offset'],
+                    ),
                   }}
-                />
+                >
+                  <TextInput
+                    ref={inputRef}
+                    accessibilityLabel={filterLabel}
+                    value={query}
+                    onChangeText={updateQuery}
+                    onFocus={() => { setFilterFocused(true); }}
+                    onBlur={() => { setFilterFocused(false); }}
+                    style={{
+                      ...text,
+                      minHeight: tokens['ki-layout-touch-target'],
+                      paddingHorizontal: tokens['ki-menu-inline-padding'],
+                      borderColor: tokens['ki-outline-control'],
+                      borderWidth: tokens['ki-menu-border-width'],
+                      borderRadius: tokens['ki-menu-item-radius'],
+                    }}
+                  />
+                </View>
                 {!!query && (
                   <CompositeAction
                     label={clearLabel}

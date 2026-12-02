@@ -21,6 +21,14 @@ export function useFieldError(customError: string | undefined) {
   };
 }
 
+export function fieldFocusStyle(focused: boolean, color: string, width: number, offset: number) {
+  return {
+    outlineColor: focused ? color : undefined,
+    outlineWidth: focused ? width : undefined,
+    outlineOffset: focused ? offset : undefined,
+  };
+}
+
 export function fieldHint(...parts: (string | undefined)[]): string | undefined {
   return (
     parts

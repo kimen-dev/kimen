@@ -1,6 +1,7 @@
 import { processColor } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { fieldFocusStyle } from './field-ui.js';
 import type { NativeTokens } from './generated/theme-types.js';
 
 export type FieldTag = 'ki-input' | 'ki-textarea';
@@ -90,9 +91,12 @@ export function textFieldAppearance(
           : activeFocus
             ? tokens[`${tag}-focus-ring-shadow`]
             : undefined,
-      outlineColor: activeFocus ? ringColor : undefined,
-      outlineWidth: activeFocus ? tokens[`${tag}-focus-ring-width`] : undefined,
-      outlineOffset: activeFocus ? tokens[`${tag}-focus-ring-offset`] : undefined,
+      ...fieldFocusStyle(
+        activeFocus,
+        ringColor,
+        tokens[`${tag}-focus-ring-width`],
+        tokens[`${tag}-focus-ring-offset`],
+      ),
     },
     ink: explicit ? mixColor(tokens[`${tag}-${explicit}-fg`], ink, stateMix) : ink,
     placeholder: explicit

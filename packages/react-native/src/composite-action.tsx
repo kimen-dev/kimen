@@ -63,6 +63,7 @@ export function CompositeAction({
   const zero = tokens['ki-layout-spacing-zero'];
   const corner = radius ?? tokens['ki-control-radius-item'];
   const ringWidth = tokens['ki-focus-ring-width'];
+  const pressInset = 2 * ringWidth;
   const darkInk = tokens['ki-surface-black'];
   const lightInk = tokens['ki-surface-white'];
   const overlayStyle = {
@@ -117,16 +118,31 @@ export function CompositeAction({
       {({ pressed }) => (
         <>
           {pressed && (
-            <View
-              pointerEvents="none"
-              style={{
-                ...overlayStyle,
-                backgroundColor: paint.pressedOverlay ?? tokens['ki-state-layer-pressed'],
-              }}
-            />
+            <>
+              <View
+                pointerEvents="none"
+                style={{
+                  ...overlayStyle,
+                  backgroundColor: paint.pressedOverlay ?? tokens['ki-state-layer-pressed'],
+                }}
+              />
+              <View
+                pointerEvents="none"
+                style={{
+                  ...overlayStyle,
+                  top: pressInset,
+                  bottom: pressInset,
+                  start: pressInset,
+                  end: pressInset,
+                  borderRadius: Math.max(zero, corner - pressInset),
+                  borderWidth: tokens['ki-control-border-width'],
+                  borderColor: paint.ink,
+                }}
+              />
+            </>
           )}
           {children(paint.ink)}
-          {(pressed || (focused && !disabled)) && (
+          {focused && !disabled && (
             <>
               <View
                 pointerEvents="none"
