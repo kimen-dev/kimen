@@ -984,6 +984,150 @@
       }
     }
   },
+  "ki-radio": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:control", "part:label"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-target-min",
+          "css:--ki-effect-component-primary-default-shadow",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-emphasized-out",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-radio-border-width",
+          "css:--ki-radio-control-radius",
+          "css:--ki-radio-control-size",
+          "css:--ki-radio-dot-shadow",
+          "css:--ki-radio-dot-size",
+          "css:--ki-radio-focus-ring-color",
+          "css:--ki-radio-focus-ring-offset",
+          "css:--ki-radio-focus-ring-shadow",
+          "css:--ki-radio-focus-ring-width",
+          "css:--ki-radio-gap",
+          "css:--ki-radio-label-font-size",
+          "css:--ki-radio-label-font-weight",
+          "css:--ki-radio-label-line-height",
+          "css:--ki-radio-min-target",
+          "css:--ki-radio-selected-active-bg",
+          "css:--ki-radio-selected-active-border",
+          "css:--ki-radio-selected-active-fg",
+          "css:--ki-radio-selected-active-overlay",
+          "css:--ki-radio-selected-disabled-bg",
+          "css:--ki-radio-selected-disabled-border",
+          "css:--ki-radio-selected-disabled-fg",
+          "css:--ki-radio-selected-hover-bg",
+          "css:--ki-radio-selected-hover-border",
+          "css:--ki-radio-selected-hover-fg",
+          "css:--ki-radio-selected-rest-bg",
+          "css:--ki-radio-selected-rest-border",
+          "css:--ki-radio-selected-rest-fg",
+          "css:--ki-radio-unselected-active-bg",
+          "css:--ki-radio-unselected-active-border",
+          "css:--ki-radio-unselected-active-fg",
+          "css:--ki-radio-unselected-disabled-bg",
+          "css:--ki-radio-unselected-disabled-border",
+          "css:--ki-radio-unselected-disabled-fg",
+          "css:--ki-radio-unselected-hover-bg",
+          "css:--ki-radio-unselected-hover-border",
+          "css:--ki-radio-unselected-hover-fg",
+          "css:--ki-radio-unselected-rest-bg",
+          "css:--ki-radio-unselected-rest-border",
+          "css:--ki-radio-unselected-rest-fg",
+          "css:--ki-surface-special-dark-s0-light-s2",
+          "css:--ki-surface-special-light-s0-dark-s4",
+          "css:--ki-text-high-em",
+          "css:--ki-text-med-em",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "hostMembers": {
+      "accessibilityLabel": "Supports a label for icon-only or custom React children, in place of the browser host aria-label."
+    },
+    "guidance": {
+      "whenToUse": {
+        "text": "Provide one option as a direct child of KiRadioGroup.",
+        "reason": "Describe when to render the native field."
+      },
+      "whenNotToUse": {
+        "text": "Use an application-owned form to collect and submit values.",
+        "reason": "Native field controls do not submit an HTML form."
+      }
+    },
+    "traceability": [
+      {
+        "matrix": "280-react-native-forms",
+        "heading": "ki-radio",
+        "spec": "007-ki-radio-group"
+      }
+    ]
+  },
+  "ki-radio-group": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:error", "part:help", "part:label", "part:label-hint"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-radio-group-gap",
+          "css:--ki-radio-group-label-font-size",
+          "css:--ki-radio-group-label-font-weight",
+          "css:--ki-radio-group-label-hint-fg",
+          "css:--ki-radio-group-label-hint-gap",
+          "css:--ki-radio-group-label-line-height",
+          "css:--ki-radio-sm-control-size",
+          "css:--ki-radio-sm-dot-size",
+          "css:--ki-radio-sm-gap",
+          "css:--ki-radio-sm-label-font-size",
+          "css:--ki-radio-sm-label-line-height",
+          "css:--ki-radio-sm-min-target",
+          "css:--ki-text-danger-high-em",
+          "css:--ki-text-high-em",
+          "css:--ki-text-med-em",
+          "css:--ki-text-supporting",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-normal"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      },
+      {
+        "members": ["prop:name"],
+        "reason": "Browser form serialization is outside this native field."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Choose a single value from individually focusable KiRadio options.",
+        "reason": "Describe when to render the native field."
+      },
+      "whenNotToUse": {
+        "text": "Use an application-owned form to collect and submit values.",
+        "reason": "Native field controls do not submit an HTML form."
+      }
+    },
+    "traceability": [
+      {
+        "matrix": "280-react-native-forms",
+        "heading": "ki-radio-group",
+        "spec": "007-ki-radio-group"
+      }
+    ],
+    "memberGuidance": {
+      "slot:(default)": {
+        "text": "Direct KiRadio options in reading order. The platform traverses enabled options. Activating an option requests selection.",
+        "reason": "Describe native traversal and host-owned selection."
+      }
+    }
+  },
   "ki-spinner": {
     "status": "landed",
     "exclusions": [

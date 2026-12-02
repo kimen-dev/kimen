@@ -7,6 +7,9 @@
       "#kimen-shared/icon-registry": [
         "../../../elements/src/utils/icon-registry.d.mts"
       ],
+      "#kimen-shared/roving-focus": [
+        "../../../elements/src/utils/roving-focus.ts"
+      ],
       "#kimen-shared/url-scheme": [
         "../../../elements/src/utils/url-scheme.ts"
       ],
@@ -31,6 +34,12 @@
       "@kimen/react-native/theme/onmars/ki-icon-button": [
         "./tokens/onmars/ki-icon-button.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-radio": [
+        "./tokens/onmars/ki-radio.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-radio-group": [
+        "./tokens/onmars/ki-radio-group.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-spinner": [
         "./tokens/onmars/ki-spinner.ts"
       ],
@@ -51,6 +60,12 @@
       ],
       "@kimen/react-native/theme/material3/ki-icon-button": [
         "./tokens/material3/ki-icon-button.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-radio": [
+        "./tokens/material3/ki-radio.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-radio-group": [
+        "./tokens/material3/ki-radio-group.ts"
       ],
       "@kimen/react-native/theme/material3/ki-spinner": [
         "./tokens/material3/ki-spinner.ts"

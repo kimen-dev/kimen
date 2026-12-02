@@ -1,0 +1,106 @@
+// @native:ki-radio
+// @native:ki-radio-group
+// @spec:007-ki-radio-group
+
+import { expect, it, jest } from '@jest/globals';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { useState } from 'react';
+import { I18nManager } from 'react-native';
+
+import { KiRadio } from '@kimen/react-native/ki-radio';
+import { KiRadioGroup } from '@kimen/react-native/ki-radio-group';
+import { tokens as radio } from '@kimen/react-native/theme/onmars/ki-radio';
+import { tokens as group } from '@kimen/react-native/theme/onmars/ki-radio-group';
+import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
+import { tokens as materialRadio } from '@kimen/react-native/theme/material3/ki-radio';
+import { tokens as materialGroup } from '@kimen/react-native/theme/material3/ki-radio-group';
+import { fields, renderFields } from './fields-support.js';
+import { first, hosts, state, styles } from './support.js';
+
+const groups = [radio, group];
+const option = (name: string) => screen.getByRole('radio', { name });
+
+it('S1 S2 S3 S6 S7 S8 S10 S11 selects only when activated and ignores disabled options', async () => {
+  const change = jest.fn();
+  function Example() {
+    const [value, setValue] = useState('');
+    return (
+      <KiRadioGroup
+        label="Regions"
+        value={value}
+        onChange={(detail) => {
+          setValue(detail.value);
+          change(detail);
+        }}
+      >
+        <KiRadio value="eu">Europe</KiRadio>
+        <KiRadio value="ap" disabled>
+          Asia-Pacific
+        </KiRadio>
+        <KiRadio value="am">Americas</KiRadio>
+      </KiRadioGroup>
+    );
+  }
+  await renderFields(<Example />, groups);
+  const europe = option('Europe');
+  const americas = option('Americas');
+  const asia = option('Asia-Pacific');
+  expect(state(asia).disabled).toBe(true);
+  await fireEvent(asia, 'accessibilityTap');
+  expect(change).not.toHaveBeenCalled();
+  await fireEvent.press(europe);
+  expect(state(europe).checked).toBe(true);
+  await fireEvent(americas, 'focus');
+  expect(state(europe).checked).toBe(true);
+  expect(state(americas).checked).toBe(false);
+  await fireEvent(americas, 'accessibilityTap');
+  expect(state(europe).checked).toBe(false);
+  expect(state(americas).checked).toBe(true);
+  expect(change.mock.calls).toEqual([[{ value: 'eu' }], [{ value: 'am' }]]);
+});
+
+it('S4 S5 S9 S19 S20 S21 S25 S28 exposes logical focus order and controlled selection', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  const change = jest.fn();
+  const viewFor = (value: string, disabled = false) => (
+    <KiRadioGroup label="Regions" value={value} disabled={disabled} labelHidden onChange={change}>
+      <KiRadio value="eu">Europe</KiRadio>
+      <KiRadio value="am">Americas</KiRadio>
+    </KiRadioGroup>
+  );
+  const view = await renderFields(viewFor('missing'), groups);
+  expect(screen.getByRole('radiogroup', { name: 'Regions' })).toBeOnTheScreen();
+  expect(screen.queryByText('Regions')).toBeNull();
+  expect(screen.getAllByRole('radio')).toEqual([option('Europe'), option('Americas')]);
+  for (const radioOption of screen.getAllByRole('radio')) {
+    expect(radioOption).toHaveProp('focusable', true);
+    expect(state(radioOption).checked).toBe(false);
+    expect(styles(radioOption).direction).toBe('rtl');
+  }
+  await view.rerender(fields(viewFor('am', true), groups));
+  expect(option('Americas')).toHaveProp('focusable', false);
+  expect(state(option('Americas')).checked).toBe(true);
+  await fireEvent(option('Europe'), 'accessibilityTap');
+  expect(change).not.toHaveBeenCalled();
+});
+
+it('S16 S17 S18 S22 S34 S35 reapplies generated themes and retains names with large text', async () => {
+  const control = (
+    <KiRadioGroup label="Regions" required helpText="Choose one region" value="eu">
+      <KiRadio value="eu" accessibilityLabel="Europe" />
+    </KiRadioGroup>
+  );
+  const view = await renderFields(control, groups, { scheme: 'light' });
+  expect(screen.getByRole('radiogroup')).toHaveProp('accessibilityHint', 'Choose one region');
+  expect(option('Europe')).toHaveProp('accessibilityLabel', 'Europe');
+  const dot = () => first(hosts('View').filter((node) => styles(node).borderRadius !== undefined));
+  const daylight = styles(dot()).backgroundColor;
+  await view.rerender(fields(control, groups, { scheme: 'dark' }));
+  expect(styles(dot()).backgroundColor).not.toBe(daylight);
+  await view.rerender(
+    fields(control, [materialRadio, materialGroup], { theme: material, scheme: 'light' }),
+  );
+  expect(styles(dot()).backgroundColor).not.toBe(daylight);
+  expect(styles(option('Europe')).minHeight).toBeGreaterThanOrEqual(44);
+  expect(screen.queryByText('Europe')).toBeNull();
+});

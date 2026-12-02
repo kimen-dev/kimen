@@ -35,6 +35,14 @@
       "types": "./dist/types/react-native/src/ki-icon-button.d.ts",
       "import": "./dist/ki-icon-button.js"
     },
+    "./ki-radio": {
+      "types": "./dist/types/react-native/src/ki-radio.d.ts",
+      "import": "./dist/ki-radio.js"
+    },
+    "./ki-radio-group": {
+      "types": "./dist/types/react-native/src/ki-radio-group.d.ts",
+      "import": "./dist/ki-radio-group.js"
+    },
     "./ki-spinner": {
       "types": "./dist/types/react-native/src/ki-spinner.d.ts",
       "import": "./dist/ki-spinner.js"
@@ -71,6 +79,14 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-icon-button.d.ts",
       "import": "./dist/theme/onmars/ki-icon-button.js"
     },
+    "./theme/onmars/ki-radio": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-radio.d.ts",
+      "import": "./dist/theme/onmars/ki-radio.js"
+    },
+    "./theme/onmars/ki-radio-group": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-radio-group.d.ts",
+      "import": "./dist/theme/onmars/ki-radio-group.js"
+    },
     "./theme/onmars/ki-spinner": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-spinner.d.ts",
       "import": "./dist/theme/onmars/ki-spinner.js"
@@ -98,6 +114,14 @@
     "./theme/material3/ki-icon-button": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-icon-button.d.ts",
       "import": "./dist/theme/material3/ki-icon-button.js"
+    },
+    "./theme/material3/ki-radio": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-radio.d.ts",
+      "import": "./dist/theme/material3/ki-radio.js"
+    },
+    "./theme/material3/ki-radio-group": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-radio-group.d.ts",
+      "import": "./dist/theme/material3/ki-radio-group.js"
     },
     "./theme/material3/ki-spinner": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-spinner.d.ts",
