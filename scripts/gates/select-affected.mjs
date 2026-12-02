@@ -19,6 +19,9 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import nativeManifest from '../../packages/react-native/native-components.json' with {
+  type: 'json',
+};
 import { changedFiles, requiresFullSuite } from './classify-ci-scope.mjs';
 
 const SHA = /^[a-f0-9]{40}$/u;
@@ -74,13 +77,25 @@ export function lintPaths({ files, roots, projects, exists = existsSync }) {
   return [...paths].sort((left, right) => left.localeCompare(right));
 }
 
+const nativeTraceabilityInputs = new Set(
+  Object.values(nativeManifest).flatMap(({ traceability = [] }) =>
+    traceability.flatMap(({ matrix, spec }) => [
+      `specs/${matrix}/spec.md`,
+      `specs/${matrix}/feature.feature`,
+      `specs/${spec}/spec.md`,
+      `specs/${spec}/feature.feature`,
+    ]),
+  ),
+);
+
 export function selectAffected({ files, roots, affected, exists = existsSync }) {
   if (requiresFullSuite(files)) return { scope: 'full' };
   const native = '@kimen/react-native';
   const nativeInputs =
     /^(?:packages\/react-native\/|packages\/tokens\/(?:tokens\/|style-dictionary\.config\.mjs$))/u;
   const selected =
-    roots.has(native) && files.some((path) => nativeInputs.test(path))
+    roots.has(native) &&
+    files.some((path) => nativeInputs.test(path) || nativeTraceabilityInputs.has(path))
       ? [...affected, native]
       : affected;
   const projects = [...new Set(selected)].sort((left, right) => left.localeCompare(right));

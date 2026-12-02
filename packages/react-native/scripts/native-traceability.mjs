@@ -1,17 +1,12 @@
-import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { globSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import ts from 'typescript';
+import discovery from '../native-test-discovery.json' with { type: 'json' };
 
 import { nativeRoot, workspace } from './shared-logic.mjs';
 
-export function testEvidence(text) {
-  const source = ts.createSourceFile(
-    'test.tsx',
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    ts.ScriptKind.TSX,
-  );
+export function testEvidence(text, file = 'test.tsx') {
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const spec = [];
   const tags = [];
   for (const comment of ts.getLeadingCommentRanges(text, 0) ?? []) {
@@ -61,11 +56,16 @@ function verifyMatrix({ matrix, heading, spec }) {
   return rows.filter((match) => match[2] !== 'Not applicable').map((match) => match[1]);
 }
 
+export function nativeTestPaths(root = nativeRoot) {
+  return globSync(discovery.pattern, { cwd: root, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(root, join(entry.parentPath, entry.name)));
+}
+
 export function checkNativeTraceability(manifest) {
-  const root = join(nativeRoot, 'tests');
-  const tests = readdirSync(root, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile() && /\.test\.tsx?$/u.test(entry.name))
-    .map((entry) => testEvidence(readFileSync(join(entry.parentPath, entry.name), 'utf8')));
+  const tests = nativeTestPaths().map((file) =>
+    testEvidence(readFileSync(join(nativeRoot, file), 'utf8'), file),
+  );
   for (const [tag, { status, traceability }] of Object.entries(manifest)) {
     if (status !== 'landed') continue;
     if (!traceability?.length) throw new Error(`${tag} lacks native applicability metadata`);

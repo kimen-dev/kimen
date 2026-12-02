@@ -266,6 +266,10 @@ test('native-affecting file changes keep Jest in the affected project set', asyn
     'packages/react-native/native-components.json',
     'packages/react-native/shared-modules.json',
     'packages/react-native/scripts/tokens/generate-theme.mjs',
+    'specs/277-react-native-foundation/spec.md',
+    'specs/277-react-native-foundation/feature.feature',
+    'specs/002-ki-button/feature.feature',
+    'specs/046-button-loading/spec.md',
     'packages/tokens/tokens/semantic.tokens.json',
   ]) {
     assert.ok(selectAffected({ files: [file], roots, affected: [] }).projects.includes(native));

@@ -1,4 +1,5 @@
 const preset = require('@react-native/jest-preset');
+const { pattern } = require('./native-test-discovery.json');
 const { paths } = require('./src/generated/shared-paths.json').compilerOptions;
 
 const aliases = Object.fromEntries(
@@ -13,7 +14,7 @@ const native =
 module.exports = {
   preset: '@react-native/jest-preset',
   rootDir: __dirname,
-  testMatch: ['<rootDir>/tests/**/*.test.tsx'],
+  testMatch: [`<rootDir>/${pattern}`],
   moduleNameMapper: {
     ...preset.moduleNameMapper,
     '^@kimen/react-native/(.*)$': '<rootDir>/dist/$1.js',
