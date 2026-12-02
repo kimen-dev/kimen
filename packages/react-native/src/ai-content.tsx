@@ -17,14 +17,29 @@ export function plainText(children: ReactNode): string {
     .join('');
 }
 
-export function renderTextContent(children: ReactNode, style: StyleProp<TextStyle>): ReactNode {
+function mapContent(
+  children: ReactNode,
+  render: (child: ReactNode) => ReactNode,
+): ReactNode[] | null | undefined {
   return Children.map(children, (child) => {
-    if (typeof child === 'string' || typeof child === 'number') {
-      return <Text style={style}>{child}</Text>;
-    }
     if (isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment) {
-      return cloneElement(child, undefined, renderTextContent(child.props.children, style));
+      const nested = mapContent(child.props.children, render);
+      return nested?.length ? cloneElement(child, undefined, nested) : null;
     }
-    return child;
+    return render(child);
   });
+}
+
+export function normalizeContent(children: ReactNode): ReactNode[] | null | undefined {
+  return mapContent(children, (child) => child);
+}
+
+export function renderTextContent(children: ReactNode, style: StyleProp<TextStyle>): ReactNode {
+  return mapContent(children, (child) =>
+    typeof child === 'string' || typeof child === 'number' ? (
+      <Text style={style}>{child}</Text>
+    ) : (
+      child
+    ),
+  );
 }

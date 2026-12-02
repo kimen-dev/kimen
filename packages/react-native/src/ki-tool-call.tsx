@@ -5,7 +5,7 @@ import {
   visibleStatus,
 } from '#kimen-shared/ki-tool-call-behavior';
 import { formatToolCallDuration } from '#kimen-shared/ki-tool-call-duration';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
@@ -14,7 +14,7 @@ import '#kimen-glyph/chevron-up';
 import '#kimen-glyph/wrench';
 
 import { ActivityRing } from './activity.js';
-import { contentItems, renderTextContent } from './ai-content.js';
+import { normalizeContent, renderTextContent } from './ai-content.js';
 import { DisclosureAction, DisclosureBody, useDisclosure } from './ai-disclosure.js';
 import { resolveKiToolCallProps } from './generated/ki-tool-call.js';
 import type { KiToolCallProps } from './generated/ki-tool-call.js';
@@ -34,6 +34,10 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
   );
   const status = visibleStatus(resolved.status);
   const [open, toggle, setOpen] = useDisclosure(props.open, toolCallExpanded(undefined, status));
+  const { input, output, error } = resolved;
+  const inputContent = useMemo(() => normalizeContent(input), [input]);
+  const outputContent = useMemo(() => normalizeContent(output), [output]);
+  const errorContent = useMemo(() => normalizeContent(error), [error]);
   const label = {
     pending: resolved.pendingLabel,
     running: resolved.runningLabel,
@@ -57,8 +61,12 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
   const tone = toolStatusTones[status];
   const stateInk = tone === 'neutral' ? fg : tokens[`ki-text-${tone}-high-em`];
 
-  function payload(name: string, value: ReactNode, coded: boolean): ReactElement | null {
-    if (!contentItems(value).length) return null;
+  function payload(
+    name: string,
+    value: ReactNode[] | null | undefined,
+    coded: boolean,
+  ): ReactElement | null {
+    if (!value?.length) return null;
     return (
       <View style={{ gap }}>
         <Text
@@ -158,9 +166,9 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
         </GlyphPresentationContext.Provider>
       </DisclosureAction>
       <DisclosureBody open={open} style={{ padding, gap }}>
-        {payload(resolved.inputLabel, resolved.input, true)}
-        {payload(resolved.outputLabel, resolved.output, true)}
-        {status === 'failed' && payload(resolved.errorLabel, resolved.error, false)}
+        {payload(resolved.inputLabel, inputContent, true)}
+        {payload(resolved.outputLabel, outputContent, true)}
+        {status === 'failed' && payload(resolved.errorLabel, errorContent, false)}
         {canRetryToolCall(status, resolved.retryable) && (
           <KiButton
             size="xs"

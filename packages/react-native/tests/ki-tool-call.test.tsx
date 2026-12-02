@@ -125,12 +125,22 @@ it('S3 S4 uses a host-owned trigger for a tool overlay', async () => {
     return (
       <>
         <KiToolCall name="deploy" status="failed" open={false} error="Unavailable" />
-        <Pressable accessibilityRole="button" onPress={() => { setOpen(true); }}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            setOpen(true);
+          }}
+        >
           <Text>Show error details</Text>
         </Pressable>
         <Modal visible={open}>
           <Text>Overlay error details</Text>
-          <Pressable accessibilityRole="button" onPress={() => { setOpen(false); }}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setOpen(false);
+            }}
+          >
             <Text>Close error details</Text>
           </Pressable>
         </Modal>
@@ -150,4 +160,20 @@ it('S3 S4 uses a host-owned trigger for a tool overlay', async () => {
   const readme = readFileSync(join(__dirname, '../README.md'), 'utf8');
   expect(readme).toContain('host-driven transitions');
   expect(readme).toContain('host-owned trigger');
+});
+
+it('S4 preserves the output of a one-shot iterator across disclosure activation', async () => {
+  function* output() {
+    yield <Text key="label">First</Text>;
+    yield 'one pass';
+  }
+
+  await renderThemed(<KiToolCall name="deploy" open output={output()} />, options);
+  const summary = screen.getByRole('button', { name: /deploy/ });
+  expect(screen.getByText('Output')).toBeOnTheScreen();
+  expect(screen.getByText('one pass')).toBeOnTheScreen();
+  await fireEvent.press(summary);
+  expect(screen.queryByText('one pass')).toBeNull();
+  await fireEvent.press(summary);
+  expect(screen.getByText('one pass')).toBeOnTheScreen();
 });
