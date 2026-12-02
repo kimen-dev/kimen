@@ -1,0 +1,112 @@
+// @native:ki-timeline-item
+// @spec:114-ki-timeline
+import { afterEach, expect, it, jest } from '@jest/globals';
+import '@kimen/react-native/icons/circle-x';
+import { KiTimeline } from '@kimen/react-native/ki-timeline';
+import { KiTimelineItem } from '@kimen/react-native/ki-timeline-item';
+import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
+import { tokens as timeline } from '@kimen/react-native/theme/onmars/ki-timeline';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { Dimensions, I18nManager, Text } from 'react-native';
+import { dataView, renderData } from './data-support.js';
+import { hosts, state, styles } from './support.js';
+
+afterEach(() => {
+  jest.useRealTimers();
+});
+
+it('S3 shows relative and absolute labels, omitting impossible dates', async () => {
+  jest.useFakeTimers({ now: new Date('2026-11-19T12:05:00Z') });
+  await renderData(
+    <KiTimeline>
+      <KiTimelineItem datetime="2026-11-19T12:00:00Z">Recent</KiTimelineItem>
+      <KiTimelineItem datetime="2026-11-01">Older</KiTimelineItem>
+      <KiTimelineItem datetime="2026-11-31">Invalid</KiTimelineItem>
+    </KiTimeline>,
+    [timeline],
+  );
+  expect(screen.getByText(new Intl.RelativeTimeFormat().format(-5, 'minute'))).toBeOnTheScreen();
+  expect(
+    screen.getByText(
+      new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(2026, 10, 1)),
+    ),
+  ).toBeOnTheScreen();
+  expect(screen.getAllByText(/./u)).toHaveLength(5);
+});
+
+it('S4 S6 uses the supplied marker in place of a decorative glyph', async () => {
+  const row = (
+    <KiTimelineItem iconName="circle-x" tone="danger">
+      Deploy to preview failed
+    </KiTimelineItem>
+  );
+  const view = await renderData(row, [timeline]);
+  expect(hosts('RNSVGSvgView')).toHaveLength(1);
+  expect(screen.queryByRole('image')).toBeNull();
+  expect(screen.getByText('Deploy to preview failed')).toBeOnTheScreen();
+  await view.rerender(
+    dataView(
+      <KiTimelineItem iconName="circle-x" start={<Text>AL</Text>}>
+        Deploy to preview failed
+      </KiTimelineItem>,
+      [timeline],
+    ),
+  );
+  expect(hosts('RNSVGSvgView')).toHaveLength(0);
+  expect(screen.getByText('AL', { includeHiddenElements: true })).toBeOnTheScreen();
+});
+
+it('S5 S10 S12 reveals details immediately through the accessible action with a scaled 44 dp target', async () => {
+  const theme = (options?: Parameters<typeof selectNativeTheme>[0]) =>
+    selectNativeTheme({ ...options, reducedMotion: true });
+  const windowSize = Dimensions.get('window');
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...windowSize, fontScale: 2 });
+  await renderData(
+    <KiTimelineItem details={<>Attempt {2}</>}>Deployment</KiTimelineItem>,
+    [timeline],
+    { theme, density: 'touch' },
+  );
+  const details = screen.getByRole('button', { name: 'Details' });
+  expect(styles(details)).toMatchObject({ minWidth: 44, minHeight: 44 });
+  expect(state(details).expanded).toBe(false);
+  await fireEvent(details, 'accessibilityTap');
+  expect(screen.getByText('Attempt ')).toBeOnTheScreen();
+  expect(screen.getByText('2')).toBeOnTheScreen();
+  expect(state(screen.getByRole('button', { name: 'Details' })).expanded).toBe(true);
+});
+
+it('S8 S9 S11 S13 uses token-backed marks, connector and timestamp with contrast, colours and RTL', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  const theme = (options?: Parameters<typeof selectNativeTheme>[0]) =>
+    selectNativeTheme({ ...options, increasedContrast: true });
+  await renderData(
+    <KiTimeline>
+      <KiTimelineItem tone="danger" datetime="2026-11-19">
+        Error
+      </KiTimelineItem>
+      <KiTimelineItem>Follow up</KiTimelineItem>
+    </KiTimeline>,
+    [timeline],
+    {
+      theme,
+      tokens: {
+        'ki-timeline-dot-danger-bg': '#112233',
+        'ki-timeline-dot-danger-fg': '#ffffff',
+        'ki-timeline-line': '#445566',
+        'ki-timeline-time-fg': '#778899',
+      },
+    },
+  );
+  const viewStyles = hosts('View').map(styles);
+  expect(viewStyles).toContainEqual(
+    expect.objectContaining({ direction: 'rtl', flexDirection: 'row' }),
+  );
+  expect(viewStyles).toContainEqual(
+    expect.objectContaining({ backgroundColor: '#112233', borderWidth: 1 }),
+  );
+  expect(viewStyles).toContainEqual(expect.objectContaining({ backgroundColor: '#ffffff' }));
+  expect(viewStyles).toContainEqual(
+    expect.objectContaining({ borderStartColor: '#445566', borderStartWidth: 1 }),
+  );
+  expect(styles(screen.getByText(/\d/u)).color).toBe('#778899');
+});

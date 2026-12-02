@@ -59,6 +59,14 @@
       "types": "./dist/types/react-native/src/ki-spinner.d.ts",
       "import": "./dist/ki-spinner.js"
     },
+    "./ki-timeline": {
+      "types": "./dist/types/react-native/src/ki-timeline.d.ts",
+      "import": "./dist/ki-timeline.js"
+    },
+    "./ki-timeline-item": {
+      "types": "./dist/types/react-native/src/ki-timeline-item.d.ts",
+      "import": "./dist/ki-timeline-item.js"
+    },
     "./theme": {
       "types": "./dist/types/react-native/src/theme.d.ts",
       "import": "./dist/theme.js"
@@ -115,6 +123,14 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-spinner.d.ts",
       "import": "./dist/theme/onmars/ki-spinner.js"
     },
+    "./theme/onmars/ki-timeline": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-timeline.d.ts",
+      "import": "./dist/theme/onmars/ki-timeline.js"
+    },
+    "./theme/onmars/ki-timeline-item": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-timeline-item.d.ts",
+      "import": "./dist/theme/onmars/ki-timeline-item.js"
+    },
     "./theme/material3": {
       "types": "./dist/types/react-native/src/generated/tokens/material3.d.ts",
       "import": "./dist/theme/material3.js"
@@ -162,6 +178,14 @@
     "./theme/material3/ki-spinner": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-spinner.d.ts",
       "import": "./dist/theme/material3/ki-spinner.js"
+    },
+    "./theme/material3/ki-timeline": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-timeline.d.ts",
+      "import": "./dist/theme/material3/ki-timeline.js"
+    },
+    "./theme/material3/ki-timeline-item": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-timeline-item.d.ts",
+      "import": "./dist/theme/material3/ki-timeline-item.js"
     }
   },
   "sideEffects": [

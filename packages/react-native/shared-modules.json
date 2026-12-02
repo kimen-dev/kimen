@@ -8,6 +8,7 @@
   "ki-format-number-options": "packages/elements/src/components/ki-format-number/ki-format-number.options.ts",
   "ki-meter-math": "packages/elements/src/components/ki-meter/ki-meter.math.ts",
   "ki-relative-time-timing": "packages/elements/src/components/ki-relative-time/ki-relative-time.timing.ts",
+  "ki-timeline-time": "packages/elements/src/components/ki-timeline/ki-timeline.time.ts",
   "sparkline-data": "packages/elements/src/components/ki-sparkline/sparkline-data.ts",
   "url-scheme": "packages/elements/src/utils/url-scheme.ts"
 }

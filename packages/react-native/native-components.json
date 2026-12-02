@@ -1101,5 +1101,86 @@
         "reason": "Refer to progress and feedback available to a native app."
       }
     }
+  },
+  "ki-timeline": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:announcements", "part:item", "part:list"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-timeline-dot-size",
+          "css:--ki-timeline-gap",
+          "css:--ki-timeline-item-fg",
+          "css:--ki-timeline-line",
+          "css:--ki-timeline-line-width",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-visually-hidden-size"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-timeline",
+        "spec": "114-ki-timeline"
+      }
+    ]
+  },
+  "ki-timeline-item": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:content", "part:details", "part:dot", "part:summary", "part:time"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-layout-spacing-md",
+          "css:--ki-layout-spacing-xs",
+          "css:--ki-layout-spacing-xxs",
+          "css:--ki-timeline-dot-backdrop-filter",
+          "css:--ki-timeline-dot-bg",
+          "css:--ki-timeline-dot-bg-image",
+          "css:--ki-timeline-dot-danger-bg",
+          "css:--ki-timeline-dot-danger-fg",
+          "css:--ki-timeline-dot-fg",
+          "css:--ki-timeline-dot-icon-size",
+          "css:--ki-timeline-dot-primary-bg",
+          "css:--ki-timeline-dot-primary-fg",
+          "css:--ki-timeline-dot-radius",
+          "css:--ki-timeline-dot-size",
+          "css:--ki-timeline-dot-success-bg",
+          "css:--ki-timeline-dot-success-fg",
+          "css:--ki-timeline-dot-warning-bg",
+          "css:--ki-timeline-dot-warning-fg",
+          "css:--ki-timeline-gap",
+          "css:--ki-timeline-item-fg",
+          "css:--ki-timeline-line-width",
+          "css:--ki-timeline-time-bg",
+          "css:--ki-timeline-time-fg",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-line-height-para",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-caption-2"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-timeline-item",
+        "spec": "114-ki-timeline"
+      }
+    ]
   }
 }
