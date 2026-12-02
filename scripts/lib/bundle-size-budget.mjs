@@ -362,10 +362,10 @@ const ANIMATION_FULL_SHEET_DELTAS = {
   fullSheetPages: { button: 223 },
 };
 
-// Spec 274 adds the explainer verdict and scene contracts to the stdio bundle.
-// Measured against the foundation with the same generated surface.
+// Spec 274 brings the Explainer validator and the scene roster into the stdio bundle.
+// The versioned train measures 4_419_539 / 957_405 / 722_957 B.
 const ANIMATION_EXPLAINER_DELTAS = {
-  mcpServer: { raw: 17_287, gzip: 4_581, brotli: 3_196 },
+  mcpServer: { raw: 133_287, gzip: 8_581, brotli: 10_196 },
 };
 
 export function deriveBundleSizeBudgets(components) {
