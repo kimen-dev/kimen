@@ -96,7 +96,10 @@ export function Control({
   disclosure,
   children,
 }: ControlProps): ReactElement {
-  const { tokens, direction, reducedMotion } = useComponentTheme('ki-button', 'ki-spinner');
+  const { tokens, direction, reducedMotion, paginationPaint } = useComponentTheme(
+    'ki-button',
+    'ki-spinner',
+  );
   const [pressed, setPressed] = useState(false);
   const [focused, setFocused] = useState(false);
   const pending = !!loading && !disabled;
@@ -117,16 +120,16 @@ export function Control({
   const prefix = iconOnly ? 'ki-icon-button' : 'ki-button';
   const selectedVariant = variant === 'tertiary' ? 'secondary' : variant;
   const selectedPaint = selected && !disabled;
-  const ink = selectedPaint
-    ? tokens[`${prefix}-${selectedVariant}-selected-fg`]
-    : outlineRest
-      ? tokens['ki-button-outline-rest-fg']
-      : tokens[`${palette}-${paint}-fg`];
-  const backgroundColor = selectedPaint
-    ? tokens[`${prefix}-${selectedVariant}-selected-bg`]
-    : outlineRest
-      ? tokens['ki-button-outline-rest-bg']
-      : tokens[`${palette}-${paint}-bg`];
+  const currentPage = paginationPaint && role === 'link' && state?.selected && !disabled;
+  const colorPair = currentPage
+    ? 'ki-pagination-current'
+    : selectedPaint
+      ? (`${prefix}-${selectedVariant}-selected` as const)
+      : outlineRest
+        ? 'ki-button-outline-rest'
+        : (`${palette}-${paint}` as const);
+  const ink = tokens[`${colorPair}-fg`];
+  const backgroundColor = tokens[`${colorPair}-bg`];
   const borderColor = outlineRest
     ? selectedPaint
       ? tokens[`${prefix}-outline-selected-border`]

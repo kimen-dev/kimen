@@ -13,7 +13,7 @@ export interface KimenTheme extends NativeTheme {
 }
 
 interface Context {
-  readonly value: KimenTheme;
+  readonly value: KimenTheme & { readonly paginationPaint?: boolean };
   readonly groups: ReadonlyMap<NativeComponentTag, NativeTokenGroup>;
   readonly route?: ((href: string) => void) | undefined;
 }
@@ -28,11 +28,11 @@ export function useThemeContext(): Context {
 
 export function useComponentTheme(
   ...required: NativeComponentTag[]
-): KimenTheme & { tokens: NativeTokens } {
+): Context['value'] & { tokens: NativeTokens } {
   const context = useThemeContext();
   for (const component of required) {
     if (!context.groups.has(component))
       throw new Error(`Missing ${context.value.theme} theme tokens for ${component}`);
   }
-  return context.value as KimenTheme & { tokens: NativeTokens };
+  return context.value as Context['value'] & { tokens: NativeTokens };
 }

@@ -294,3 +294,42 @@ it('S16 treats a mounted slot component as present and restores generated action
   await layout(480);
   expect(findPage(6)).toBeOnTheScreen();
 });
+
+it('S19 paints authored current links like the generated current link', async () => {
+  const colors = { backgroundColor: '#aa4422', color: '#ffffff' };
+  const options = {
+    tokens: {
+      'ki-pagination-item-bg': '#223344',
+      'ki-pagination-item-fg': '#778899',
+      'ki-pagination-current-bg': colors.backgroundColor,
+      'ki-pagination-current-fg': colors.color,
+    },
+  };
+  const view = await renderData(
+    <KiPagination {...page} hrefTemplate="?page={page}" />,
+    groups,
+    options,
+  );
+  await layout(480);
+  const check = (name: string, text: string) => {
+    const button = screen.getByRole('link', { name });
+    expect(state(button).selected).toBe(true);
+    expect(
+      styles(first(button.queryAll((node) => node.type.startsWith('View')))).backgroundColor,
+    ).toBe(colors.backgroundColor);
+    expect(styles(screen.getByText(text)).color).toBe(colors.color);
+  };
+  check('Page 5', '5');
+  await view.rerender(
+    dataView(
+      <KiPagination {...page}>
+        <KiButton href="?page=5" current variant="quaternary">
+          Authored current
+        </KiButton>
+      </KiPagination>,
+      groups,
+      options,
+    ),
+  );
+  check('Authored current', 'Authored current');
+});

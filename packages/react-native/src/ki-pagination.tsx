@@ -119,6 +119,7 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
     ...context,
     value: {
       ...theme,
+      paginationPaint: true,
       tokens: {
         ...tokens,
         'ki-button-md-radius': tokens['ki-pagination-item-radius'],

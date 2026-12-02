@@ -203,7 +203,7 @@ The pinned Hermes release documents `Intl.getCanonicalLocales` for iOS and Andro
 | S16 | Applies | Authored React elements replace generated controls even when a slot component returns `null`. Omit the element at the slot boundary with `{show && <Authored />}` to keep generated controls when the slot is empty. |
 | S17 | Adapted | Authored actions follow platform traversal in reading order. |
 | S18 | Applies | Authored controls own their names and selection state. |
-| S19 | Adapted | Authored native Kimen controls inherit the pagination theme treatment. |
+| S19 | Adapted | Authored native Kimen controls inherit the pagination theme treatment. A current link uses the current-page fill and ink. |
 | S20 | Not applicable | Native rendering requires JavaScript. |
 
 ### ki-calendar
