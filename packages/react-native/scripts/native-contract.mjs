@@ -225,7 +225,10 @@ function generateComponent(tag, definition, stencil, entry) {
         field,
         nativeTypes[key]?.type ??
           restoreLibraryReferences(member.type?.text ?? sourceType?.resolved, sourceType?.original),
-        member.required === true,
+        props.get(field)?.docsTags?.some(({ name }) => name === 'catalogRequired') &&
+          props.get(field)?.optional === true
+          ? false
+          : member.required === true,
         [
           ...doc(description),
           ...(defaultValue === undefined ? [] : ['', `@defaultValue ${defaultValue}`]),
