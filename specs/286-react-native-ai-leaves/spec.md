@@ -74,6 +74,11 @@ this lot render inline. Their summaries stay mounted while content opens or
 closes. Screen-reader output, hardware focus and 200% layout need device
 verification.
 
+Collapsed disclosure bodies stay mounted and hidden to preserve child state.
+A host-authored `Modal` inside a disclosure opens a separate native window.
+The host gates its `visible` prop with the committed `open` from `onKiToggle`
+where available, or with the same host-controlled `open` prop it passes to
+the disclosure.
 
 ### ki-copy-button
 
@@ -152,8 +157,8 @@ verification.
 | --- | --- | --- |
 | S1 | Applies | The title, tool id, Done status and 1.2-second duration identify the call. |
 | S2 | Applies | The call is expanded and its error message is visible. |
-| S3 | Applies | The call stays collapsed and the Failed status is visible. |
-| S4 | Adapted | Platform activation toggles the same focusable summary. |
+| S3 | Adapted | The call stays collapsed and the Failed status is visible. If an error payload supplies a separate native window, the host gates it with its controlled open state. |
+| S4 | Adapted | Platform activation toggles the same focusable summary. The body stays mounted while collapsed. |
 | S5 | Applies | Assistive technology can read "run_tests", "Running" and the expanded state. |
 | S6 | Adapted | The host callback carries one status transition for the application log. |
 | S7 | Adapted | The host supplies the retry action directly. The caller still owns status. |

@@ -60,5 +60,12 @@ export function CopyInvite({
 All disclosure actions expose expanded state and keep their summary independently
 focusable. Suggestions and sources follow platform reading order. Clipboard
 controls report `onKiCopyError` when the writer is absent, throws, or rejects.
+
+Collapsed disclosure bodies stay mounted to preserve child state. A React Native
+`Modal` inside a body opens a separate window whose visibility the app owns.
+Gate it with `<Modal visible={open}>` using the disclosure's `open` from
+`onKiToggle` where available, or drive both from the same host-controlled
+`open` prop.
+
 See [spec 286](../../specs/286-react-native-ai-leaves/spec.md) for native behavior
 and the inherited web scenarios.

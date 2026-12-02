@@ -1,8 +1,10 @@
 // @native:ki-tool-call
 // @spec:129-ki-tool-call
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { Animated, I18nManager } from 'react-native';
+import { Animated, I18nManager, Modal, Text } from 'react-native';
 import { hosts, renderThemed, styles, themed } from './support.js';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { KiToolCall } from '@kimen/react-native/ki-tool-call';
@@ -90,4 +92,31 @@ it('S5 S9 S10 S15 keeps running text and a static hidden spinner under reduced m
   await fireEvent.press(summary);
   await fireEvent.press(summary);
   expect(summary.props.accessibilityState).toMatchObject({ expanded: false });
+});
+
+it('S3 S4 closes a host-owned overlay gated by the same open prop as the disclosure', async () => {
+  function call(open: boolean) {
+    return (
+      <KiToolCall
+        name="deploy"
+        status="failed"
+        open={open}
+        error={
+          <Modal visible={open} testID="error-overlay">
+            <Text>Error details</Text>
+          </Modal>
+        }
+      />
+    );
+  }
+
+  const view = await renderThemed(call(true), options);
+  const overlay = () => screen.queryByTestId('error-overlay', { includeHiddenElements: true });
+  expect(overlay()).toBeOnTheScreen();
+  await view.rerender(themed(call(false), options));
+  expect(screen.getByRole('button', { name: 'deploy Failed', expanded: false })).toBeOnTheScreen();
+  expect(overlay()).toBeNull();
+
+  const readme = readFileSync(join(__dirname, '../README.md'), 'utf8');
+  expect(readme).toContain('`<Modal visible={open}>`');
 });
