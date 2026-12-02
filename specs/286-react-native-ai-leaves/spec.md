@@ -89,7 +89,7 @@ verification.
 | S8 | Not applicable | Native copy controls have no HTML form association. |
 | S9 | Adapted | Native theme success ink colors the check glyph. |
 | S10 | Not applicable | Native guarded catalog dispatch is future work. |
-| S11 | Adapted | Quaternary rest and press paint carry over. Pointer hover is a web interaction. |
+| S11 | Adapted | Quaternary rest and press paint carry over. Pointer hover is a web interaction. Material 3 outset shadows supplied by the action tokens are unavailable on Android API 24–27. Verify the control and focus indicator on a device running one of those versions. |
 
 ### ki-code-block
 
@@ -115,7 +115,7 @@ verification.
 | S18 | Adapted | Hiding the header leaves plain monospace source. |
 | S19 | Adapted | The native scroll surface keeps the name and the copy action remains independently accessible. |
 | S20 | Not applicable | Native renders plain monospaced text without syntax-specific weight. |
-| S21 | Adapted | Quaternary rest and press paint carry over. Pointer hover is a web interaction. |
+| S21 | Adapted | Quaternary rest and press paint carry over. Pointer hover is a web interaction. Material 3 outset shadows supplied by the action tokens are unavailable on Android API 24–27. Verify the control and focus indicator on a device running one of those versions. |
 
 ### ki-context-meter
 
@@ -171,7 +171,7 @@ verification.
 | S-ID | Applicability | Native outcome |
 | --- | --- | --- |
 | S1 | Applies | The steps appear in order and progress reports one of two. |
-| S2 | Adapted | The native action uses platform focus and activation. |
+| S2 | Adapted | The native action uses platform focus and activation. Material 3 approval has no decorative outset shadow on Android API 24–27. Verify the control and focus indicator on a device running one of those versions. |
 | S3 | Adapted | The foundation announcement API reports each new running summary. |
 | S4 | Applies | Both outcomes are available as text. |
 | S5 | Applies | The enclosure uses the assigned background. |
@@ -297,7 +297,7 @@ verification.
 | S-ID | Applicability | Native outcome |
 | --- | --- | --- |
 | S1 | Applies | The name and time are visible between the messages. |
-| S2 | Adapted | An inline confirmation replaces the dialog. Platform activation confirms once with the checkpoint ID. |
+| S2 | Adapted | An inline confirmation replaces the dialog. Platform activation confirms once with the checkpoint ID. Material 3 confirmation has no decorative outset shadow on Android API 24–27. Verify the control and focus indicator on a device running one of those versions. |
 | S3 | Adapted | Cancel closes the inline decision without requesting restoration. The Restore trigger stays mounted in reading order. |
 | S4 | Adapted | React Native exposes a named text element for the timeline separator and keeps Restore separately accessible. |
 | S5 | Applies | The label uses the assigned foreground. |
