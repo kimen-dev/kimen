@@ -1,6 +1,6 @@
 import { orderTimelineItems, parseTimelineDate } from '#kimen-shared/ki-timeline-time';
-import { Children, isValidElement, useEffect, useMemo, useRef, useState } from 'react';
-import type { ReactElement, ReactNode } from 'react';
+import { Children, Fragment, isValidElement, useEffect, useMemo, useRef } from 'react';
+import type { ReactElement, ReactNode, RefObject } from 'react';
 import { AccessibilityInfo, Platform, View } from 'react-native';
 
 import { resolveKiTimelineProps } from './generated/ki-timeline.js';
@@ -21,82 +21,67 @@ function summaryOf(children: ReactNode): string {
     .join('');
 }
 
-// React escapes a pre-normalized key when Children.toArray wraps it again.
-const reactKey = /^\.(?:[0-9a-z]+(?::|\/\.))*(?:\$.*|[0-9a-z]+)$/su;
+interface TimelineEntry {
+  key: string;
+  node: ReactElement<KiTimelineItemProps>;
+  timestamp: number | undefined;
+}
 
-function hasAuthoredKey(key: string): boolean {
-  const leaf = key.slice(key.lastIndexOf(':') + 1);
-  const segment = leaf.startsWith('.') ? leaf.slice(1) : leaf;
-  const authoredLeaf = segment.startsWith('$');
-  if (authoredLeaf) {
-    const inner = segment.slice(1).replaceAll('=2', ':').replaceAll('=0', '=');
-    if (reactKey.test(inner)) return hasAuthoredKey(inner);
-  }
-  // Children.map adds a slash-delimited path before the mapped array's key.
-  const mapped = key.lastIndexOf('/.');
-  return mapped < 0 ? authoredLeaf : hasAuthoredKey(key.slice(mapped + 1));
+function entries(children: ReactNode, scope: readonly (string | null)[] = []): TimelineEntry[] {
+  return Children.toArray(children).flatMap((node) => {
+    if (!isValidElement<KiTimelineItemProps>(node)) return [];
+    const path = [...scope, node.key];
+    if (node.type === Fragment) return entries(node.props.children, path);
+    if (typeof node.type === 'string' || !timelineRowComponents.has(node.type)) return [];
+    return [{ key: JSON.stringify(path), node, timestamp: parseTimelineDate(node.props.datetime) }];
+  });
+}
+
+function TimelineRow({
+  node,
+  connect,
+  arrivals,
+}: {
+  node: TimelineEntry['node'];
+  connect: boolean;
+  arrivals: RefObject<string[]>;
+}) {
+  const mounted = useRef(false);
+  useEffect(() => {
+    // This boundary reconciles with the row, including when effects replay.
+    if (mounted.current) return;
+    mounted.current = true;
+    const message = summaryOf(node.props.children).replace(/\s+/gu, ' ').trim();
+    if (message) arrivals.current.push(message);
+  }, [arrivals, node]);
+  return <TimelineConnector.Provider value={connect}>{node}</TimelineConnector.Provider>;
 }
 
 /** Orders dated entries and announces new activity in batches. */
 export function KiTimeline(props: KiTimelineProps): ReactElement {
   const { children, label, order } = resolveKiTimelineProps(props);
   const { direction } = useComponentTheme('ki-timeline');
-  const rows = useMemo(() => {
-    const source = Children.toArray(children).flatMap((node) => {
-      if (
-        !isValidElement<KiTimelineItemProps>(node) ||
-        typeof node.type === 'string' ||
-        !timelineRowComponents.has(node.type)
-      )
-        return [];
-      const identity =
-        typeof node.key === 'string' && hasAuthoredKey(node.key) ? node.key : undefined;
-      return [{ node, identity, timestamp: parseTimelineDate(node.props.datetime) }];
-    });
-    return orderTimelineItems(source, order);
-  }, [children, order]);
-  const hasUnkeyedRows = rows.some(({ identity }) => identity === undefined);
-  const [roster, setRoster] = useState({ rows, revision: 0 });
-  if (hasUnkeyedRows && roster.rows !== rows) {
-    // An updated roster cannot inherit disclosure state by position.
-    setRoster({ rows, revision: roster.revision + 1 });
-  }
-  const previous = useRef<{ rows: typeof rows; keys: Set<string> } | undefined>(undefined);
-  const warned = useRef(false);
+  const rows = useMemo(() => orderTimelineItems(entries(children), order), [children, order]);
+  const arrivals = useRef<string[]>([]);
+  const committed = useRef(false);
   useEffect(() => {
-    const known = previous.current;
-    if (known?.rows === rows) return;
-    const keys = new Set(
-      rows.flatMap(({ identity }) => (identity === undefined ? [] : [identity])),
-    );
-    previous.current = { rows, keys };
-    if (known === undefined) return;
-    if (__DEV__ && hasUnkeyedRows && !warned.current) {
-      warned.current = true;
-      console.warn(
-        'KiTimeline live feeds need stable keys for event announcements and disclosure state.',
-      );
+    const message = arrivals.current.join('\n');
+    arrivals.current = [];
+    // Child mount effects run before this effect, so the first batch is the initial roster.
+    if (!committed.current) {
+      committed.current = true;
+      return;
     }
-    const message = rows
-      .filter(({ identity }) => identity !== undefined && !known.keys.has(identity))
-      .map(({ node }) => summaryOf(node.props.children).replace(/\s+/gu, ' ').trim())
-      .filter(Boolean)
-      .join('\n');
     if (!message) return;
     if (Platform.OS === 'ios')
       AccessibilityInfo.announceForAccessibilityWithOptions(message, { queue: true });
     else AccessibilityInfo.announceForAccessibility(message);
-  }, [hasUnkeyedRows, rows]);
+  }, [rows]);
 
   return (
     <View accessibilityRole="list" accessibilityLabel={label?.trim()} style={{ direction }}>
-      {rows.map(({ node, identity }, index) => (
-        <TimelineConnector.Provider
-          key={identity ?? `unkeyed:${String(roster.revision)}:${String(index)}`}
-          value={index < rows.length - 1}
-        >
-          {node}
-        </TimelineConnector.Provider>
+      {rows.map(({ node, key }, index) => (
+        <TimelineRow key={key} node={node} connect={index < rows.length - 1} arrivals={arrivals} />
       ))}
     </View>
   );

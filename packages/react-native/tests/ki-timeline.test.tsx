@@ -1,11 +1,12 @@
 // @native:ki-timeline
 // @spec:114-ki-timeline
-import { expect, it, jest } from '@jest/globals';
+import { expect, it } from '@jest/globals';
 import { KiTimeline } from '@kimen/react-native/ki-timeline';
 import { KiTimelineItem } from '@kimen/react-native/ki-timeline-item';
 import { tokens as timeline } from '@kimen/react-native/theme/onmars/ki-timeline';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { Children } from 'react';
+import { Children, Fragment, StrictMode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { dataView, renderData } from './data-support.js';
 import { announce, first, hosts } from './support.js';
 
@@ -61,103 +62,126 @@ it('S6 S7 keeps a named list and announces incoming rows together', async () => 
   expect(spoken).toHaveBeenCalledWith('Retry requested\nPreview deployed', { queue: true });
 });
 
-it('S7 skips positional announcement identity and keeps disclosure with an authored key', async () => {
-  const spoken = announce();
-  const warning = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-  const feed = (prepend: boolean, addKeyed = false) => (
-    <KiTimeline>
-      {prepend && (
-        <KiTimelineItem details="New details" detailsLabel="New">
-          Inserted
-        </KiTimelineItem>
-      )}
-      <KiTimelineItem details="First details" detailsLabel="First">
-        First row
-      </KiTimelineItem>
-      <KiTimelineItem details="Second details" detailsLabel="Second">
-        Second row
-      </KiTimelineItem>
-      <KiTimelineItem key="stable" details="Stable details" detailsLabel="Stable">
-        Stable row
-      </KiTimelineItem>
-      {addKeyed && <KiTimelineItem key="next">Next keyed row</KiTimelineItem>}
-    </KiTimeline>
+function item(label: string, key?: string) {
+  return (
+    <KiTimelineItem key={key} details={`${label} details`} detailsLabel={label}>
+      {label}
+    </KiTimelineItem>
   );
-  const view = await renderData(feed(false), [timeline]);
-  await fireEvent.press(screen.getByRole('button', { name: 'First' }));
-  await fireEvent.press(screen.getByRole('button', { name: 'Stable' }));
-  await view.rerender(dataView(feed(true), [timeline]));
-  expect(spoken).not.toHaveBeenCalled();
-  expect(screen.queryByText('First details')).toBeNull();
-  expect(screen.queryByText('New details')).toBeNull();
-  expect(screen.getByText('Stable details')).toBeOnTheScreen();
-  await view.rerender(dataView(feed(true, true), [timeline]));
-  expect(spoken).toHaveBeenCalledTimes(1);
-  expect(spoken).toHaveBeenCalledWith('Next keyed row', { queue: true });
-  expect(
-    warning.mock.calls.filter(
-      ([message]) => typeof message === 'string' && message.includes('stable keys'),
-    ),
-  ).toHaveLength(1);
-});
+}
 
-it('S7 excludes synthetic keys even when callers already normalized a nested feed', async () => {
-  const spoken = announce();
-  jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-  const feed = (labels: string[]) => (
-    <KiTimeline>
-      {Children.toArray([
-        labels.map((label) => (
-          <KiTimelineItem details={`${label} details`} detailsLabel={label}>
-            {label}
-          </KiTimelineItem>
-        )),
-        <KiTimelineItem key="authored" details="Keyed details" detailsLabel="Stable">
-          Keyed
-        </KiTimelineItem>,
-      ])}
-    </KiTimeline>
-  );
-  const view = await renderData(feed(['A', 'B']), [timeline]);
-  await fireEvent.press(screen.getByRole('button', { name: 'A' }));
-  await fireEvent.press(screen.getByRole('button', { name: 'Stable' }));
-  await view.rerender(dataView(feed(['New', 'A', 'B']), [timeline]));
-  expect(spoken).not.toHaveBeenCalled();
-  expect(screen.queryByText('New details')).toBeNull();
-  expect(screen.getByText('Keyed details')).toBeOnTheScreen();
-});
+const compositions: [string, (rows: ReactElement[]) => ReactNode][] = [
+  ['direct children', (rows) => rows],
+  [
+    'single-child fragments',
+    (rows) =>
+      rows.map((row) => <Fragment {...(row.key === null ? {} : { key: row.key })}>{row}</Fragment>),
+  ],
+  ['one map', (rows) => Children.map(rows, (row) => [row])],
+  [
+    'two maps',
+    (rows) =>
+      Children.map(
+        Children.map(rows, (row) => [row]),
+        (row) => [[row]],
+      ),
+  ],
+  ['toArray', (rows) => Children.toArray([rows])],
+  ['toArray after a map', (rows) => Children.toArray(Children.map(rows, (row) => [row]))],
+];
 
-it('S7 discards mapped positional keys while retaining authored disclosures', async () => {
-  const spoken = announce();
-  jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-  const feed = (labels: string[]) => {
-    const rows = labels.map((label) => (
-      <KiTimelineItem details={`${label} details`} detailsLabel={label}>
-        {label}
-      </KiTimelineItem>
-    ));
-    return (
-      <KiTimeline>
-        {Children.map(rows, (row) => [row])}
-        {Children.map(
-          [
-            <KiTimelineItem key="stable" details="Stable details" detailsLabel="Stable">
-              Keyed row
-            </KiTimelineItem>,
-          ],
-          (row) => [[row]],
-        )}
-      </KiTimeline>
+it.each(compositions)('S7 follows mounted instances through %s', async (_name, compose) => {
+  for (const keyed of [true, false]) {
+    const spoken = announce();
+    const feed = (labels: string[]) => (
+      <StrictMode>
+        <KiTimeline>
+          {compose(
+            labels.map((label) =>
+              item(label, keyed ? (label === 'A' ? 'issue/.0' : label) : undefined),
+            ),
+          )}
+        </KiTimeline>
+      </StrictMode>
     );
-  };
-  const view = await renderData(feed(['A', 'B']), [timeline]);
-  for (const name of ['A', 'Stable']) await fireEvent.press(screen.getByRole('button', { name }));
-  await view.rerender(dataView(feed(['New', 'A', 'B']), [timeline]));
-  expect(spoken).not.toHaveBeenCalled();
-  expect(screen.queryByText('New details')).toBeNull();
-  expect(screen.queryByText('A details')).toBeNull();
-  expect(screen.getByText('Stable details')).toBeOnTheScreen();
+    const view = await renderData(feed(['A', 'B']), [timeline]);
+    expect(spoken).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: 'A' }));
+    await view.rerender(dataView(feed(['New', 'B', 'A']), [timeline]));
+    expect(spoken).toHaveBeenCalledTimes(1);
+    expect(spoken).toHaveBeenCalledWith(keyed ? 'New' : 'A', { queue: true });
+    expect(screen.getByText(keyed ? 'A details' : 'New details')).toBeOnTheScreen();
+    expect(screen.queryByText(keyed ? 'New details' : 'A details')).toBeNull();
+    await view.unmount();
+  }
 });
+
+it.each([true, false])(
+  'S7 reconciles a replacement inside a fragment (keyed row %s)',
+  async (keyed) => {
+    const spoken = announce();
+    for (const project of [false, true]) {
+      const feed = (label: string, append: boolean) => {
+        const fragments = [
+          <Fragment key="fixed">{item(label, keyed ? label : undefined)}</Fragment>,
+          ...(append
+            ? [<Fragment key="added">{item('Added', keyed ? 'added' : undefined)}</Fragment>]
+            : []),
+        ];
+        return (
+          <KiTimeline>
+            {project
+              ? Children.map(
+                  fragments,
+                  (fragment: ReactElement<{ children: ReactNode }>) => fragment.props.children,
+                )
+              : fragments}
+          </KiTimeline>
+        );
+      };
+      const view = await renderData(feed('A', false), [timeline]);
+      await fireEvent.press(screen.getByRole('button', { name: 'A' }));
+      await view.rerender(dataView(feed('B', true), [timeline]));
+      expect(spoken).toHaveBeenCalledTimes(1);
+      expect(spoken).toHaveBeenCalledWith(keyed ? 'B\nAdded' : 'Added', { queue: true });
+      expect(screen.queryByText('B details') !== null).toBe(!keyed);
+      await view.unmount();
+      spoken.mockClear();
+    }
+  },
+);
+
+it.each([true, false])(
+  'S7 preserves React scope when mapped groups reuse a local key (keyed scope %s)',
+  async (keyed) => {
+    const spoken = announce();
+    for (const project of [false, true]) {
+      const feed = (labels: string[]) => {
+        const groups = labels.map((label) => (
+          <Fragment key={keyed ? label : undefined}>
+            {Children.map([item(label, 'local')], (row) => [row])}
+          </Fragment>
+        ));
+        return (
+          <KiTimeline>
+            {Children.map(groups, (group: ReactElement<{ children: ReactNode }>) =>
+              project ? group.props.children : group,
+            )}
+          </KiTimeline>
+        );
+      };
+      const view = await renderData(feed(['A', 'B']), [timeline]);
+      await fireEvent.press(screen.getByRole('button', { name: 'A' }));
+      await view.rerender(dataView(feed(['B', 'A', 'New']), [timeline]));
+      expect(spoken).toHaveBeenCalledTimes(1);
+      expect(spoken).toHaveBeenCalledWith('New', { queue: true });
+      expect(screen.getByText(keyed ? 'A details' : 'B details')).toBeOnTheScreen();
+      expect(screen.queryByText(keyed ? 'B details' : 'A details')).toBeNull();
+      await view.unmount();
+      spoken.mockClear();
+    }
+  },
+);
 
 it('S7 scopes identical authored keys to their own child arrays', async () => {
   const spoken = announce();

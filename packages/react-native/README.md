@@ -92,7 +92,7 @@ Use `KiMeter` with `variant="bullet"` and a `target` to show a measurement again
 </KiCalendar>
 ```
 
-Give each `KiTimelineItem` in a live feed a stable React key. The feed announces newly inserted keyed rows and keeps disclosures with their events using React’s normalized key scope. Equal keys in different child arrays identify separate rows. A normalized key counts only when the leaf is authored (`.$…` in a flat feed). Positional leaves such as `.0`, `.1:0` and `.0/.0` stay silent, including after `Children.toArray` or `Children.map` normalizes them. Those rows reset their disclosures when the roster changes.
+Give each `KiTimelineItem` a stable React key. Keep the keys of its enclosing groups stable so React can preserve each row when groups move. Disclosure belongs to the mounted row. Timeline batches announcements for rows that mount after the first commit. Without stable keys, React reuses rows by position. Replacing the content at a reused position can retain its expanded details and stays silent. Only a newly mounted row is announced.
 
 Pagination leaves page state with the app. A synchronous `false` from `onKiPageChange` cancels routing for that activation.
 
