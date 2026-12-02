@@ -87,7 +87,8 @@
   min-inline-size: 0;
 }
 
-.sr {
+.sr,
+ki-checkbox::part(label) {
   position: absolute;
   inline-size: var(--ki-typography-visually-hidden-size);
   block-size: var(--ki-typography-visually-hidden-size);
