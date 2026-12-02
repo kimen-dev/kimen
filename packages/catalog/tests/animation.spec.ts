@@ -117,7 +117,19 @@ it('S7 aggregates explainer validation issues at their guarded spec paths', () =
 });
 
 it('S1 reports the cut suffix of an Images label and still validates', () => {
-  const spec = examples['part-whole'].card;
+  const card = examples['part-whole'].card;
+  expect(validateSceneSpec(card)).toEqual({ ok: true, errors: [], warnings: [] });
+  const shares = ['41.2%', '35%', '15%', '8.8%'];
+  const spec = {
+    ...card,
+    data: {
+      ...card.data,
+      parts: card.data.parts.map((part, index) => ({
+        ...part,
+        share: shares[index] ?? part.share,
+      })),
+    },
+  };
   expect(validateSceneSpec(spec)).toMatchObject({
     ok: true,
     errors: [],

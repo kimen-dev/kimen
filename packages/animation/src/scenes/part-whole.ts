@@ -114,7 +114,7 @@ export const definition: SceneDefinition<PartWholeData> = {
         x,
         y: external ? 111 : 136,
         text: label,
-        width: labelWidth,
+        width: external ? labelWidth : width - 2,
         size: 14,
         ink: 'ink-muted',
         hidden: true,
