@@ -151,3 +151,21 @@ it('S2 returns ownership of the displayed value to the host on commit', async ()
   await fireEvent(editor(), 'blur');
   expect(change.mock.calls).toEqual([[{ value: 'draft' }]]);
 });
+
+it('S10 announces the localized required instruction and the AI affix independently', async () => {
+  await renderFields(
+    <KiInput
+      label="Destino"
+      required
+      labelHint="(obligatorio)"
+      end={
+        <Text accessible accessibilityLabel="Sugerido por IA">
+          IA
+        </Text>
+      }
+    />,
+    [tokens],
+  );
+  expect(screen.getByLabelText('Destino (obligatorio)')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Sugerido por IA')).toHaveProp('accessible', true);
+});

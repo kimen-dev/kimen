@@ -1150,7 +1150,7 @@
       },
       {
         "members": ["prop:aiSuggestionText"],
-        "reason": "The browser discovers a directly slotted AI label by DOM tag. Native React affixes have no DOM provenance discovery. Supply the localized description with labelHint."
+        "reason": "The browser discovers a directly slotted AI label by DOM tag. Native React affixes carry their own accessible name for provenance."
       }
     ],
     "guidance": {
@@ -1180,8 +1180,8 @@
         "reason": "The host owns submission."
       },
       "slot:end": {
-        "text": "A trailing affix in reading order. An AI-label affix can have its description supplied with labelHint.",
-        "reason": "React cannot inspect the content of an arbitrary affix component."
+        "text": "A trailing affix in reading order. Make an AI affix accessible and set its own accessibilityLabel to the localized provenance.",
+        "reason": "Keep provenance separate from the localized field qualifier."
       },
       "prop:value": {
         "text": "Current text. Omit value to keep edits locally, or pass a string to own the committed value, including an empty field.",

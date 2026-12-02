@@ -162,7 +162,7 @@ export interface KiInputProps {
    */
   action?: ReactNode;
   /**
-   * A trailing affix in reading order. An AI-label affix can have its description supplied with labelHint.
+   * A trailing affix in reading order. Make an AI affix accessible and set its own accessibilityLabel to the localized provenance.
    */
   end?: ReactNode;
   /**

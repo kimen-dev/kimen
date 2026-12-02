@@ -12,3 +12,16 @@ it('excludes DOM AI provenance discovery from the native input contract', () => 
     readFileSync(new URL('../src/generated/ki-input.ts', import.meta.url), 'utf8'),
   ).not.toMatch(/\baiSuggestionText\?:/u);
 });
+
+it('documents AI provenance on the accessible affix, separately from the field qualifier', () => {
+  const input = manifest['ki-input'];
+  const guidance = input.memberGuidance['slot:end'].text;
+  const exclusion = input.exclusions.find(({ members }) =>
+    members.includes('prop:aiSuggestionText'),
+  );
+  const generated = readFileSync(new URL('../src/generated/ki-input.ts', import.meta.url), 'utf8');
+  expect(guidance).toMatch(/accessible.*accessibilityLabel/u);
+  expect(guidance).not.toContain('labelHint');
+  expect(exclusion?.reason).not.toContain('labelHint');
+  expect(generated).toContain(guidance);
+});
