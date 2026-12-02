@@ -1,6 +1,6 @@
 // @native:ki-calendar
 // @spec:234-ki-calendar
-import { expect, it } from '@jest/globals';
+import { expect, it, jest } from '@jest/globals';
 import { KiCalendar } from '@kimen/react-native/ki-calendar';
 import { tokens as calendar } from '@kimen/react-native/theme/onmars/ki-calendar';
 import { dataView, renderData } from './data-support.js';
@@ -29,6 +29,43 @@ it('S2 orders weekdays with regional defaults and overrides without Intl.Locale'
       ]),
     );
     expect(first(headers()).props.accessibilityLabel).toBe('Saturday');
+  } finally {
+    if (descriptor) Object.defineProperty(Intl, 'Locale', descriptor);
+  }
+});
+
+it.each([
+  ['en-BU', 'Sunday'],
+  ['en-RH', 'Sunday'],
+  ['en-YD', 'Sunday'],
+  ['en-JT', 'Sunday'],
+  ['en-MI', 'Sunday'],
+  ['en-NT', 'Sunday'],
+  ['en-PU', 'Sunday'],
+  ['en-PZ', 'Sunday'],
+  ['en-WK', 'Sunday'],
+  ['en-US-u-fw-thu', 'Thursday'],
+  ['en-US-u-ca-gregory-fw-fri', 'Friday'],
+  ['en-840', 'Monday'],
+  ['en-US-u-rg-gbzzzz', 'Monday'],
+  ['en-US-u-fw-sat-rg-gbzzzz', 'Saturday'],
+])('S2 resolves weekday fallback for %s', async (locale, weekday) => {
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, 'Locale');
+  Reflect.deleteProperty(Intl, 'Locale');
+  try {
+    // Model a Hermes backend that returns the original spelling, including deprecated regions.
+    if (/^en-[A-Z]{2}$/u.test(locale)) {
+      jest.spyOn(Intl, 'getCanonicalLocales').mockImplementation((value) => {
+        if (locale === 'en-BU') throw new RangeError('Region alias rejected');
+        return [String(value)];
+      });
+      jest
+        .spyOn(Intl.DateTimeFormat, 'supportedLocalesOf')
+        .mockImplementation((value) => [String(value)]);
+    }
+    await renderData(<KiCalendar date="2026-11-18" view="week" locale={locale} />, [calendar]);
+    const headers = hosts('Text').filter(({ props }) => props.role === 'columnheader');
+    expect(first(headers).props.accessibilityLabel).toBe(weekday);
   } finally {
     if (descriptor) Object.defineProperty(Intl, 'Locale', descriptor);
   }

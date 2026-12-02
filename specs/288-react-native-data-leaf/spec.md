@@ -52,6 +52,8 @@ React Native 0.88.1 pins Hermes `260318099.0.5`. On iOS, the number formatter ac
 
 Hermes has no `Intl.RelativeTimeFormat`. Both numeric modes display and speak the formatted absolute date. There is no relative threshold transition and sync does not start a timer in this fallback. Timeline timestamps also display the absolute date when the relative formatter is unavailable. [Registered Hermes Intl constructors](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/VM/JSLib/Intl.cpp#L1613-L1643)
 
+The pinned Hermes release documents `Intl.getCanonicalLocales` for iOS and Android and uses platform-specific locale handling. The native calendar uses canonical tags when available and handles the reported deprecated alpha regions when canonicalization preserves or rejects them. [Hermes Intl support](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/doc/IntlAPIs.md) · [Apple canonicalization path](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/lib/Platform/Intl/PlatformIntlApple.mm)
+
 ## Native applicability
 
 ### ki-format-date
@@ -211,7 +213,7 @@ Hermes has no `Intl.RelativeTimeFormat`. Both numeric modes display and speak th
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Applies | Period navigation reports the new exclusive interval after rendering. |
-| S2 | Adapted | Locale and any explicit override set the first weekday. Without `Intl.Locale`, CLDR 48 uses the tag’s region or the world default Monday when there is no region. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual cells. Activation selects the date. |
+| S2 | Adapted | Locale and any explicit override set the first weekday. Without `Intl.Locale`, CLDR 48 uses the canonical alpha region with aliases carried by the native resolver. An explicit Unicode `fw` keyword overrides the region. Regionless tags, numeric M49 regions and `rg` region overrides use the world default Monday. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual cells. Activation selects the date. |
 | S3 | Applies | The event button name includes localized timing. |
 | S4 | Adapted | Overflow opens inline and its events remain actionable. Android registers explicit Expand and Collapse actions. |
 | S5 | Applies | Today uses the calendar tint and is identified as the current date. The date picker’s existing outlined today and filled selection tokens distinguish both states, including when today is selected. The selected ink and fill stay paired under the pressed state layer. Event and overflow controls use their own ink. |
