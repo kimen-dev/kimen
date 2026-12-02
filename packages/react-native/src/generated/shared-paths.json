@@ -28,6 +28,9 @@
       "@kimen/react-native/theme/onmars/ki-spinner": [
         "./tokens/onmars/ki-spinner.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-status": [
+        "./tokens/onmars/ki-status.ts"
+      ],
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
       ],
@@ -45,6 +48,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-spinner": [
         "./tokens/material3/ki-spinner.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-status": [
+        "./tokens/material3/ki-status.ts"
       ]
     }
   }

@@ -914,5 +914,40 @@
         "reason": "Refer to progress and feedback available to a native app."
       }
     }
+  },
+  "ki-status": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:dot"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-emphasized-decelerate",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-status-danger-color",
+          "css:--ki-status-info-color",
+          "css:--ki-status-neutral-color",
+          "css:--ki-status-radius",
+          "css:--ki-status-ring-color",
+          "css:--ki-status-ring-width",
+          "css:--ki-status-shadow",
+          "css:--ki-status-size",
+          "css:--ki-status-success-color",
+          "css:--ki-status-warning-color",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "278-react-native-display-primitives",
+        "heading": "ki-status",
+        "spec": "021-ki-status"
+      }
+    ]
   }
 }

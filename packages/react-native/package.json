@@ -35,6 +35,10 @@
       "types": "./dist/types/react-native/src/ki-spinner.d.ts",
       "import": "./dist/ki-spinner.js"
     },
+    "./ki-status": {
+      "types": "./dist/types/react-native/src/ki-status.d.ts",
+      "import": "./dist/ki-status.js"
+    },
     "./theme": {
       "types": "./dist/types/react-native/src/theme.d.ts",
       "import": "./dist/theme.js"
@@ -67,6 +71,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-spinner.d.ts",
       "import": "./dist/theme/onmars/ki-spinner.js"
     },
+    "./theme/onmars/ki-status": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-status.d.ts",
+      "import": "./dist/theme/onmars/ki-status.js"
+    },
     "./theme/material3": {
       "types": "./dist/types/react-native/src/generated/tokens/material3.d.ts",
       "import": "./dist/theme/material3.js"
@@ -90,6 +98,10 @@
     "./theme/material3/ki-spinner": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-spinner.d.ts",
       "import": "./dist/theme/material3/ki-spinner.js"
+    },
+    "./theme/material3/ki-status": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-status.d.ts",
+      "import": "./dist/theme/material3/ki-status.js"
     }
   },
   "sideEffects": [
