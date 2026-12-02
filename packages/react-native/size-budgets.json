@@ -1,0 +1,18 @@
+{
+  "./ki-button": 3400,
+  "./ki-icon": 800,
+  "./ki-icon-button": 2900,
+  "./ki-spinner": 1600,
+  "./theme": 1200,
+  "./icons/*": 575,
+  "./theme/onmars": 6500,
+  "./theme/onmars/ki-button": 2700,
+  "./theme/onmars/ki-icon": 500,
+  "./theme/onmars/ki-icon-button": 800,
+  "./theme/onmars/ki-spinner": 725,
+  "./theme/material3": 6100,
+  "./theme/material3/ki-button": 2800,
+  "./theme/material3/ki-icon": 500,
+  "./theme/material3/ki-icon-button": 800,
+  "./theme/material3/ki-spinner": 725
+}
