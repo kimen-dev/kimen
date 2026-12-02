@@ -32,7 +32,8 @@ it('S5 distinguishes today from the selected date and keeps its outline when sel
   }
 });
 
-function paintColor(color: string) {
+function paintColor(color: unknown) {
+  if (typeof color !== 'string') throw new TypeError('Expected a rendered color');
   const packed = processColor(color);
   if (typeof packed !== 'number') throw new Error(`Unsupported test color ${color}`);
   return {
@@ -41,12 +42,12 @@ function paintColor(color: string) {
   };
 }
 
-function painted(color: string, backdrop: number[]) {
+function painted(color: unknown, backdrop: number[]) {
   const { rgb, opacity } = paintColor(color);
   return rgb.map((channel, index) => channel * opacity + (backdrop[index] ?? 0) * (1 - opacity));
 }
 
-function contrast(ink: string, background: number[]) {
+function contrast(ink: unknown, background: number[]) {
   const luminance = (rgb: number[]) =>
     rgb.reduce((sum, channel, index) => {
       const value = channel / 255;

@@ -148,9 +148,10 @@ it.each(['construction', 'formatting'])(
     const reject = () => {
       throw new RangeError('Relative formatting rejected');
     };
-    jest.spyOn(Intl, 'RelativeTimeFormat').mockImplementation(function () {
+    const RelativeFormatter = Intl.RelativeTimeFormat;
+    jest.spyOn(Intl, 'RelativeTimeFormat').mockImplementation(function (locale, options) {
       if (failure === 'construction') reject();
-      return { format: reject } as Intl.RelativeTimeFormat;
+      return Object.assign(new RelativeFormatter(locale, options), { format: reject });
     });
     const datetime = '2026-11-19T12:00:00Z';
     const absolute = new Intl.DateTimeFormat(undefined, {
