@@ -47,15 +47,14 @@ it('S4: registering a filter bar preserves the glyphs offered without a declarat
   });
 });
 
-function documentedIconSelection(path: string): string[] | undefined {
+function documentedIconSelection(path: string): string[] {
   const guide = readFileSync(new URL(path, import.meta.url), 'utf8');
   const list = /selectSpecIcons\((\[[^\n]*\])\)/u.exec(guide)?.[1];
-  return list === undefined ? undefined : (JSON.parse(list) as string[]);
+  return list === undefined ? [] : (JSON.parse(list) as string[]);
 }
 
 it('S3: the documented glyph selection excludes glyphs supplied by registration', async () => {
   const selection = documentedIconSelection('../../elements/README.md');
-  if (selection !== undefined) selectSpecIcons(selection);
   const catalog = {
     ...catalogData,
     components: { 'ki-icon': catalogData.components['ki-icon'] },
@@ -63,7 +62,12 @@ it('S3: the documented glyph selection excludes glyphs supplied by registration'
   const icon = (name: string) =>
     preflightUiSpec({ version: 1, root: { component: 'ki-icon', props: { name } } }, { catalog });
 
+  expect(icon('plus').ok).toBe(false);
   await defineWithDependencies(['ki-number-input']);
+  expect(icon('plus').ok).toBe(true);
+
+  expect(selection).toEqual(['minus']);
+  selectSpecIcons(selection);
 
   expect(icon('plus')).toMatchObject({
     ok: false,
