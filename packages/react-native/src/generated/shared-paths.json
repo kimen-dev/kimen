@@ -22,6 +22,15 @@
       "#kimen-shared/ki-progress-math": [
         "../../../elements/src/components/ki-progress/ki-progress.math.ts"
       ],
+      "#kimen-shared/ki-toast-glyphs": [
+        "../../../elements/src/components/ki-toast/ki-toast.glyphs.ts"
+      ],
+      "#kimen-shared/ki-toast-timing": [
+        "../../../elements/src/components/ki-toast/ki-toast.timing.ts"
+      ],
+      "#kimen-shared/ki-toaster-queue": [
+        "../../../elements/src/components/ki-toaster/ki-toaster.queue.ts"
+      ],
       "#kimen-shared/ki-tooltip-delay": [
         "../../../elements/src/components/ki-tooltip/ki-tooltip.delay.ts"
       ],
@@ -64,6 +73,12 @@
       "@kimen/react-native/theme/onmars/ki-spinner": [
         "./tokens/onmars/ki-spinner.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-toast": [
+        "./tokens/onmars/ki-toast.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-toaster": [
+        "./tokens/onmars/ki-toaster.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-tooltip": [
         "./tokens/onmars/ki-tooltip.ts"
       ],
@@ -96,6 +111,12 @@
       ],
       "@kimen/react-native/theme/material3/ki-spinner": [
         "./tokens/material3/ki-spinner.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-toast": [
+        "./tokens/material3/ki-toast.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-toaster": [
+        "./tokens/material3/ki-toaster.ts"
       ],
       "@kimen/react-native/theme/material3/ki-tooltip": [
         "./tokens/material3/ki-tooltip.ts"

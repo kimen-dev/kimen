@@ -1306,6 +1306,122 @@
       }
     }
   },
+  "ki-toast": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:action",
+          "part:dismiss",
+          "part:heading",
+          "part:icon",
+          "part:message",
+          "part:toast"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-space-scale",
+          "css:--ki-motion-distance-sm",
+          "css:--ki-motion-duration-medium-1",
+          "css:--ki-motion-easing-out",
+          "css:--ki-toast-backdrop-filter",
+          "css:--ki-toast-bg",
+          "css:--ki-toast-bg-image",
+          "css:--ki-toast-border",
+          "css:--ki-toast-border-width",
+          "css:--ki-toast-danger-icon",
+          "css:--ki-toast-dismiss-fg",
+          "css:--ki-toast-fg",
+          "css:--ki-toast-gap",
+          "css:--ki-toast-heading-font-family",
+          "css:--ki-toast-icon-size",
+          "css:--ki-toast-info-icon",
+          "css:--ki-toast-message-fg",
+          "css:--ki-toast-neutral-icon",
+          "css:--ki-toast-padding",
+          "css:--ki-toast-radius",
+          "css:--ki-toast-shadow",
+          "css:--ki-toast-success-icon",
+          "css:--ki-toast-warning-icon",
+          "css:--ki-toast-width",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-2",
+          "css:--ki-typography-line-height-para",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-body-2",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "282-react-native-overlay-primitives",
+        "heading": "ki-toast",
+        "spec": "049-ki-toast"
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "Announce transient feedback without taking focus.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenToUse": {
+        "text": "Pass a title, message and optional action. Place keyed toasts in KiToaster to limit the visible stack.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenNotToUse": {
+        "text": "Use an alert for feedback that belongs next to the affected content.",
+        "reason": "Describe native views, slots and platform interaction."
+      }
+    }
+  },
+  "ki-toaster": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:stack"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-toast-width",
+          "css:--ki-toaster-gap",
+          "css:--ki-toaster-inset-block",
+          "css:--ki-toaster-inset-inline",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      },
+      {
+        "members": ["method:show"],
+        "reason": "React callers update the open prop or the keyed child list to control presentation."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "282-react-native-overlay-primitives",
+        "heading": "ki-toaster",
+        "spec": "049-ki-toast"
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "Place and queue React Native toasts.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenToUse": {
+        "text": "Render keyed KiToast children to raise a message.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenNotToUse": {
+        "text": "Use a standalone KiToast if placement and stacking are handled by the app.",
+        "reason": "Describe native views, slots and platform interaction."
+      }
+    }
+  },
   "ki-tooltip": {
     "status": "landed",
     "exclusions": [

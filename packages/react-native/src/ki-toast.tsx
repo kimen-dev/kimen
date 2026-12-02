@@ -1,0 +1,219 @@
+import '#kimen-glyph/x';
+
+import { isToastTone, TONE_GLYPHS } from '#kimen-shared/ki-toast-glyphs';
+import { effectiveDuration, liveRoleForTone } from '#kimen-shared/ki-toast-timing';
+import { cloneElement, isValidElement, use, useLayoutEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { Animated, Text, View } from 'react-native';
+import type { PressableProps } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+
+import { feedbackText, useFeedbackAnnouncement } from './feedback-announcement.js';
+import { FeedbackGlyph } from './feedback-glyph.js';
+import type { KiToastDismissDetail, KiToastProps } from './generated/ki-toast.js';
+import { resolveKiToastProps } from './generated/ki-toast.js';
+import { KiButton } from './ki-button.js';
+import { KiIconButton } from './ki-icon-button.js';
+import { OverlayContent } from './overlay-content.js';
+import { useOverlayMotion } from './overlay-motion.js';
+import { useComponentTheme } from './theme-context.js';
+import { useAppForeground, useToastCountdown } from './toast-countdown.js';
+import { ToastStack } from './toast-stack.js';
+
+export type { KiToastDismissDetail, KiToastProps } from './generated/ki-toast.js';
+
+function ToastAction({ action, dismiss }: { action: ReactNode; dismiss: () => void }) {
+  if (
+    !isValidElement<
+      Pick<PressableProps, 'onPress'> & {
+        onClick?: () => void;
+        onAccessibilityTap?: () => void;
+      }
+    >(action)
+  )
+    return action;
+  if (action.type === KiButton || action.props.onClick) {
+    return cloneElement(action, {
+      onClick: () => {
+        action.props.onClick?.();
+        dismiss();
+      },
+    });
+  }
+  return cloneElement(action, {
+    onPress: (event) => {
+      action.props.onPress?.(event);
+      dismiss();
+    },
+    onAccessibilityTap: () => {
+      action.props.onAccessibilityTap?.();
+      dismiss();
+    },
+  });
+}
+
+export function KiToast(props: KiToastProps) {
+  const {
+    action,
+    children,
+    dismissible,
+    dismissLabel,
+    dismissed: requested,
+    duration,
+    heading,
+    onKiDismiss,
+    queued,
+    tone: requestedTone,
+  } = resolveKiToastProps(props);
+  const { direction, reducedMotion, tokens } = useComponentTheme('ki-toast');
+  const stack = use(ToastStack);
+  const [dismissed, setDismissed] = useState(requested);
+  const [previous, setPrevious] = useState(requested);
+  const [focused, setFocused] = useState(false);
+  const [hovering, setHovering] = useState(false);
+  if (previous !== requested) {
+    setPrevious(requested);
+    setDismissed(requested);
+  }
+  const active = !dismissed && !queued;
+  const leaving = useRef<KiToastDismissDetail['reason'] | null>(null);
+  const role = liveRoleForTone(requestedTone);
+  const foreground = useAppForeground();
+  const hasAction = action != null;
+  const tone = isToastTone(requestedTone) ? requestedTone : 'neutral';
+  const timing = effectiveDuration(duration, tone, hasAction);
+  const { opacity, present } = useOverlayMotion(
+    active,
+    reducedMotion,
+    tokens['ki-motion-duration-fast'],
+    tokens['ki-motion-easing-standard'],
+  );
+  const message = [heading?.trim(), feedbackText(children)].filter(Boolean).join(' ');
+
+  useLayoutEffect(() => {
+    if (active || leaving.current === null) return;
+    const reason = leaving.current;
+    leaving.current = null;
+    onKiDismiss?.({ reason });
+  }, [active, onKiDismiss]);
+
+  useFeedbackAnnouncement(message, role === 'alert', active);
+
+  function leave(reason: KiToastDismissDetail['reason']) {
+    if (!active || leaving.current) return;
+    leaving.current = reason;
+    stack?.onEngage(false);
+    stack?.onFocus(false);
+    setFocused(false);
+    setHovering(false);
+    setDismissed(true);
+  }
+
+  useToastCountdown(
+    timing,
+    active,
+    !foreground || focused || hovering || (stack?.held ?? false),
+    tone,
+    () => {
+      leave('timeout');
+    },
+  );
+  if (!present || queued) return null;
+
+  const ink = tokens['ki-toast-fg'];
+  const gap = tokens['ki-toast-gap'];
+  const padding = tokens['ki-toast-padding'];
+  const iconSize = tokens['ki-toast-icon-size'];
+  const dismissInk = tokens['ki-toast-dismiss-fg'];
+  return (
+    <Animated.View
+      pointerEvents={active ? 'auto' : 'none'}
+      accessibilityElementsHidden={!active}
+      importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}
+      onFocusCapture={() => {
+        setFocused(true);
+        stack?.onFocus(true);
+      }}
+      onBlurCapture={() => {
+        setFocused(false);
+        stack?.onFocus(false);
+      }}
+      onPointerEnter={({ nativeEvent }) => {
+        if (nativeEvent.pointerType === 'touch') return;
+        setHovering(true);
+        stack?.onEngage(true);
+      }}
+      onPointerLeave={() => {
+        setHovering(false);
+        stack?.onEngage(false);
+      }}
+      onAccessibilityEscape={() => {
+        leave('escape');
+      }}
+      style={{
+        opacity,
+        direction,
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap,
+        maxWidth: tokens['ki-toast-width'],
+        padding,
+        borderRadius: tokens['ki-toast-radius'],
+        borderColor: tokens['ki-toast-border'],
+        borderWidth: tokens['ki-toast-border-width'],
+        backgroundColor: tokens['ki-toast-bg'],
+        boxShadow: [...tokens['ki-toast-shadow']],
+      }}
+    >
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Svg width={iconSize} height={iconSize} viewBox="0 0 20 20" accessible={false}>
+          <Path d={TONE_GLYPHS[tone]} fill={tokens[`ki-toast-${tone}-icon`]} fillRule="evenodd" />
+        </Svg>
+      </View>
+      <View style={{ flex: 1, gap }}>
+        <View accessible role={role} accessibilityLabel={message || undefined}>
+          {heading && (
+            <Text
+              style={{
+                color: ink,
+                fontFamily: tokens['ki-toast-heading-font-family'],
+                fontSize: tokens['ki-typography-size-body'],
+                fontWeight: tokens['ki-typography-weight-body-semibold'],
+              }}
+            >
+              {heading}
+            </Text>
+          )}
+          <OverlayContent
+            style={{
+              color: tokens['ki-toast-message-fg'],
+              fontSize: tokens['ki-typography-size-body'],
+            }}
+          >
+            {children}
+          </OverlayContent>
+        </View>
+        {hasAction && (
+          <ToastAction
+            action={action}
+            dismiss={() => {
+              leave('action');
+            }}
+          />
+        )}
+      </View>
+      {dismissible && (
+        <KiIconButton
+          label={dismissLabel}
+          variant="quaternary"
+          size="xs"
+          onClick={() => {
+            leave('button');
+          }}
+        >
+          <FeedbackGlyph color={dismissInk} size={iconSize} name="x" />
+        </KiIconButton>
+      )}
+    </Animated.View>
+  );
+}

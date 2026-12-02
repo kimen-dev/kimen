@@ -23,3 +23,74 @@ export function SaveAction({ label, onSave }: { label: string; onSave: () => voi
 For Material 3, import the selector and groups from `theme/material3`. Install the matching `ki-icon` group when rendering a `KiIcon`. Register each glyph with a side-effect import such as `@kimen/react-native/icons/x`. The app owns native font registration and handles relative links through the provider's `onNavigate` callback.
 
 The package is private during pilot device review. [Foundation spec](../../specs/277-react-native-foundation/spec.md) · [Component recipe](../../specs/277-react-native-foundation/plan.md#recipe-for-native-components)
+
+## Overlays and feedback
+
+Import the component and the matching theme group by tag. Supply the alert's
+and toast's glyph theme with `ki-icon`. A dismissible toast composes the pilot
+quaternary button, so also supply `ki-button`, `ki-icon-button` and
+`ki-spinner`.
+
+```tsx
+import { useState } from 'react';
+import { Pressable, Text } from 'react-native';
+import { KiDrawer } from '@kimen/react-native/ki-drawer';
+import { KimenThemeProvider } from '@kimen/react-native/theme';
+import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
+import { tokens as drawer } from '@kimen/react-native/theme/onmars/ki-drawer';
+
+function IncidentEditor() {
+  const [open, setOpen] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  return (
+    <KimenThemeProvider theme={selectNativeTheme} groups={[drawer]}>
+      <Pressable onPress={() => setOpen(true)} accessibilityRole="button">
+        <Text>Edit incident</Text>
+      </Pressable>
+      <KiDrawer
+        open={open}
+        heading="Edit incident"
+        placement="bottom"
+        onKiClose={() => {
+          if (dirty) return false;
+          setOpen(false);
+        }}
+      >
+        <Pressable onPress={() => setDirty(true)} accessibilityRole="button">
+          <Text>Mark as edited</Text>
+        </Pressable>
+      </KiDrawer>
+    </KimenThemeProvider>
+  );
+}
+```
+
+- **Dialog and drawer** accept React children and footer slots. Toggle `open`
+  to present or close. Use `initialFocus` for a specific first control and
+  `restoreFocus` for an authored opener. Android routes Back and hardware
+  Escape through the modal close callback. On iOS, use the named close action,
+  an enabled scrim or VoiceOver's accessibility escape. A bottom drawer's
+  handle can request dismissal by swiping down. The same synchronous veto
+  applies to each drawer close request. Set `modal={false}` for an inline
+  drawer that leaves sibling controls available.
+- **Popover and tooltip** measure a React Native `Pressable` trigger.
+  `<KiPopover for={<Pressable>…</Pressable>}>…</KiPopover>` uses `for` for
+  the trigger and `children` for the panel. Localize its native close action
+  through `closeLabel`. A plain tooltip receives its trigger as children
+  and a supplementary `label`. Its long press reveals the preview and a
+  normal tap runs the original action. For a rich tooltip, pass the trigger
+  through `for` and supply `heading` and direct text children.
+- **Alert and progress** use the current theme and scale native text. Alerts
+  accept authored icon and action slots plus a localized dismiss label.
+  Progress indicators use `label`, `value`, and `max`. Set `indeterminate`
+  to announce activity while the completed fraction is unknown.
+- **Toast and toaster** use `heading`, message children, and an optional
+  Pressable or `KiButton` action. Add keyed toast children to a toaster and
+  set `max` to cap the visible stack. The visible toast announces its title
+  and message. A queued toast gets its full time when it appears. Mount
+  the toaster inside the app's safe viewport on Android.
+
+The theme provider selects light, dark, density and accessibility settings.
+Reduced motion keeps overlays at their final positions. Modal surfaces
+use the platform's safe area and scroll bodies that can accommodate
+larger text.
