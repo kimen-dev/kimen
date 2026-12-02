@@ -43,6 +43,10 @@
       "types": "./dist/types/react-native/src/ki-icon-button.d.ts",
       "import": "./dist/ki-icon-button.js"
     },
+    "./ki-meter": {
+      "types": "./dist/types/react-native/src/ki-meter.d.ts",
+      "import": "./dist/ki-meter.js"
+    },
     "./ki-relative-time": {
       "types": "./dist/types/react-native/src/ki-relative-time.d.ts",
       "import": "./dist/ki-relative-time.js"
@@ -91,6 +95,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-icon-button.d.ts",
       "import": "./dist/theme/onmars/ki-icon-button.js"
     },
+    "./theme/onmars/ki-meter": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-meter.d.ts",
+      "import": "./dist/theme/onmars/ki-meter.js"
+    },
     "./theme/onmars/ki-relative-time": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-relative-time.d.ts",
       "import": "./dist/theme/onmars/ki-relative-time.js"
@@ -130,6 +138,10 @@
     "./theme/material3/ki-icon-button": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-icon-button.d.ts",
       "import": "./dist/theme/material3/ki-icon-button.js"
+    },
+    "./theme/material3/ki-meter": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-meter.d.ts",
+      "import": "./dist/theme/material3/ki-meter.js"
     },
     "./theme/material3/ki-relative-time": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-relative-time.d.ts",

@@ -941,6 +941,74 @@
       }
     }
   },
+  "ki-meter": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:band",
+          "part:indicator",
+          "part:label",
+          "part:status",
+          "part:target",
+          "part:track",
+          "part:value"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-data-graphic-hairline",
+          "css:--ki-meter-bullet-radius",
+          "css:--ki-meter-bullet-size",
+          "css:--ki-meter-danger-color",
+          "css:--ki-meter-gauge-size",
+          "css:--ki-meter-indicator-color",
+          "css:--ki-meter-label-gap",
+          "css:--ki-meter-marker-inset",
+          "css:--ki-meter-reading-gap",
+          "css:--ki-meter-status-gap",
+          "css:--ki-meter-success-color",
+          "css:--ki-meter-target-color",
+          "css:--ki-meter-target-width",
+          "css:--ki-meter-track-color",
+          "css:--ki-meter-track-size",
+          "css:--ki-meter-warning-color",
+          "css:--ki-progress-linear-radius",
+          "css:--ki-surface-s0",
+          "css:--ki-surface-s2",
+          "css:--ki-surface-s3",
+          "css:--ki-surface-s4",
+          "css:--ki-text-danger-high-em",
+          "css:--ki-text-high-em",
+          "css:--ki-text-med-em",
+          "css:--ki-text-success-high-em",
+          "css:--ki-text-warning-high-em",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-heading-1",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-size-heading-1",
+          "css:--ki-typography-weight-body-medium"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-meter",
+        "spec": "244-ki-meter"
+      }
+    ],
+    "nativeTypes": {
+      "prop:thresholds": {
+        "source": "readonly MeterThreshold[] | undefined",
+        "type": "readonly { at: number; tone: 'success' | 'warning' | 'danger'; status: string }[] | undefined",
+        "reason": "Preserve the exact threshold shape without exporting the web chart measurement tuple as native API."
+      }
+    }
+  },
   "ki-relative-time": {
     "status": "landed",
     "exclusions": [

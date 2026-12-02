@@ -166,6 +166,22 @@ export default tseslint.config(
     },
   },
   {
+    // By-name glyph registrations go through the native build's reviewed source boundary.
+    files: [
+      'packages/react-native/src/ki-meter.tsx',
+      'packages/react-native/src/ki-pagination.tsx',
+    ],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          allow: [...moduleBoundaries.allow, '^\\.\\./\\.\\./elements/icons/[a-z][a-z0-9-]*\\.js$'],
+        },
+      ],
+    },
+  },
+  {
     // Exercise public package specifiers as a native app resolves them.
     files: ['packages/react-native/tests/**/*.{ts,tsx}'],
     rules: {
