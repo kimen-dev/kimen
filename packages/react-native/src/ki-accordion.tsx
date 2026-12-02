@@ -1,6 +1,6 @@
 import { keepFirstOpenDisclosure } from '#kimen-shared/disclosure-state';
 import type { DisclosureState } from '#kimen-shared/disclosure-state';
-import { Children, isValidElement, useLayoutEffect, useState } from 'react';
+import { Children, isValidElement, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
 
@@ -16,15 +16,19 @@ export function KiAccordion(props: KiAccordionProps): ReactElement {
   const { children, exclusive } = resolveKiAccordionProps(props);
   const { direction, tokens } = useComponentTheme('ki-accordion', 'ki-details');
   const [members] = useState(() => new Map<string, DisclosureState>());
+  const previousExclusive = useRef<boolean | undefined>(undefined);
+  const reconciling = exclusive && previousExclusive.current !== true;
   const items = Children.toArray(children);
 
   useLayoutEffect(() => {
+    const initializing = previousExclusive.current === undefined;
+    previousExclusive.current = exclusive;
     if (!exclusive) return;
     const rendered = items.flatMap((item) => {
       const member = isValidElement(item) && item.key !== null ? members.get(item.key) : undefined;
       return member ? [member] : [];
     });
-    keepFirstOpenDisclosure(rendered, exclusive, false);
+    keepFirstOpenDisclosure(rendered, exclusive, initializing);
   });
 
   let directCount = 0;
@@ -49,7 +53,9 @@ export function KiAccordion(props: KiAccordionProps): ReactElement {
               borderTopWidth: divider ? tokens['ki-accordion-divider-width'] : undefined,
             }}
           >
-            <DisclosureGroup.Provider value={{ exclusive, members, memberKey: child.key }}>
+            <DisclosureGroup.Provider
+              value={{ exclusive, members, memberKey: child.key, reconciling }}
+            >
               {child}
             </DisclosureGroup.Provider>
           </View>

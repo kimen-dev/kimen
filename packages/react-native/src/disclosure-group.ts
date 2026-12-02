@@ -5,6 +5,7 @@ interface DisclosureGroupValue {
   readonly members: Map<string, DisclosureState>;
   readonly memberKey: string;
   readonly exclusive: boolean;
+  readonly reconciling: boolean;
 }
 
 export const DisclosureGroup = createContext<DisclosureGroupValue | null>(null);
