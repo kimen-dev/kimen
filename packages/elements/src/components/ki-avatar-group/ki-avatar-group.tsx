@@ -1,5 +1,6 @@
 import { Component, Element, Prop, State, Watch, h } from '@stencil/core';
 import type { KiAvatarSize } from '../ki-avatar/ki-avatar';
+import { avatarVisibleCount } from './ki-avatar-group.roster';
 
 /**
  * A token-styled companion container that stacks `ki-avatar` children as one
@@ -64,14 +65,6 @@ export class KiAvatarGroup {
     this.syncMembers();
   };
 
-  // FR-009: a cap is only ever a positive whole number; anything else means
-  // "no cap". Stencil surfaces a non-numeric attribute as NaN, which fails
-  // Number.isInteger — no further validation code needed.
-  private visibleCap(): number | null {
-    const cap = typeof this.max === 'number' ? this.max : Number(this.max);
-    return Number.isInteger(cap) && cap > 0 ? cap : null;
-  }
-
   private members(): HTMLElement[] {
     const slot = this.host.shadowRoot?.querySelector('slot');
     const assigned = slot?.assignedElements() ?? [];
@@ -83,8 +76,7 @@ export class KiAvatarGroup {
 
   private syncMembers(): void {
     const members = this.members();
-    const cap = this.visibleCap();
-    const visibleCount = cap === null ? members.length : Math.min(cap, members.length);
+    const visibleCount = avatarVisibleCount(members.length, this.max);
 
     members.forEach((member, index) => {
       if (index < visibleCount) {
