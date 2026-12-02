@@ -48,7 +48,7 @@ export function KiTooltip(props: KiTooltipProps) {
       ? inlineAnchorPosition(
           anchor.frame,
           panel,
-          { width, height },
+          { x: 0, y: 0, width, height },
           normalizePlacement(placement),
           direction,
           tokens['ki-tooltip-offset'],

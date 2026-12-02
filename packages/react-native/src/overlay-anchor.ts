@@ -59,28 +59,22 @@ export function anchorPosition(
   };
 }
 
-/** Use window bounds for placement, then position the result beside the inline trigger. */
+/** Use the usable viewport for placement, then position the result beside the inline trigger. */
 export function inlineAnchorPosition(
   trigger: Frame,
   panel: Dimensions,
-  window: Dimensions,
+  viewport: Frame,
   placement: OverlayPlacement,
   direction: 'ltr' | 'rtl',
   offset: number,
 ): { effectivePlacement: OverlayPlacement; start: number; y: number } {
-  const position = anchorPosition(
-    trigger,
-    panel,
-    { ...window, x: 0, y: 0 },
-    placement,
-    direction,
-    offset,
-  );
-  const triggerStart = direction === 'rtl' ? window.width - trigger.x - trigger.width : trigger.x;
+  const position = anchorPosition(trigger, panel, viewport, placement, direction, offset);
+  const triggerX = trigger.x - viewport.x;
+  const triggerStart = direction === 'rtl' ? viewport.width - triggerX - trigger.width : triggerX;
   return {
     effectivePlacement: position.effectivePlacement,
     start: position.start - triggerStart,
-    y: position.y - trigger.y,
+    y: position.y - (trigger.y - viewport.y),
   };
 }
 
