@@ -25,7 +25,7 @@ export interface KiSourceProps {
   /**
    * Visible and accessible source title. Plain text children can supply a title when omitted.
    */
-  sourceTitle: string | undefined;
+  sourceTitle?: string | undefined;
   /**
    * Plain text fallback for the source title. Supply the destination through href.
    */

@@ -52,7 +52,7 @@ export interface KiPlanStepProps {
   /**
    * Step text. Authored HTML may also provide it in the default slot.
    */
-  text: string | undefined;
+  text?: string | undefined;
   /**
    * Step text, used when the text property is empty.
    */

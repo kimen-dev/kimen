@@ -50,6 +50,21 @@ it('rejects unknown exclusions even when they have a reason', () => {
   expect(() => generateContract(cem, docs, invalid)).toThrow('prop:typo');
 });
 
+it('generates the inline host prop only for explicit manifest opt-ins', () => {
+  const badge = manifest['ki-badge'];
+  const reason = 'Render the badge as part of running text.';
+  const optIn = {
+    ...badge,
+    hostMembers: { ...badge.hostMembers, inline: reason },
+  };
+
+  expect(generateContract(cem, docs, { 'ki-badge': badge })['ki-badge']).not.toContain('inline?:');
+  const contract = generateContract(cem, docs, { 'ki-badge': optIn })['ki-badge'];
+  expect(contract).toContain('inline?: boolean');
+  expect(contract).toContain('inline: false');
+  expect(contract).toContain(reason);
+});
+
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), 'kimen-rn-contract-'));
   temporary.push(root);

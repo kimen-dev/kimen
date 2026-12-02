@@ -7,6 +7,12 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release entries
 are generated through [the release pull request](./docs/releasing.md).
 
+## [Unreleased]
+
+### Added
+
+- **tokens:** add the Orbit desktop theme at `@kimen/tokens/css/orbit`, with violet accents, compact controls, and light and dark palettes.
+
 ## [0.9.0] - 2026-12-02
 
 ### Added

@@ -1,5 +1,10 @@
 import { expect, it } from 'vitest';
-import { createNumberCodec, readNumberFormat, stepNumber } from './ki-number-input.numeric';
+import {
+  clampNumber,
+  createNumberCodec,
+  readNumberFormat,
+  stepNumber,
+} from './ki-number-input.numeric';
 
 it('displays currency with the supplied locale and keeps full precision in the editor', () => {
   const options = { style: 'currency', currency: 'EUR' } as const;
@@ -91,4 +96,13 @@ it.each([
   [1, 1, 1, 1, 0, 2],
 ])('steps %j by %j × %j in the configured range', (value, step, count, min, max, expected) => {
   expect(stepNumber(value, step, count, min, max)).toBe(expected);
+});
+
+it.each([
+  [-3, 1],
+  [85, 50],
+  [3, 3],
+  [undefined, undefined],
+] as const)('clamps a finite value and preserves omission for %j', (value, expected) => {
+  expect(clampNumber(value, 1, 50)).toBe(expected);
 });

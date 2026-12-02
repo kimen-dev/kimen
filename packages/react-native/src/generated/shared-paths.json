@@ -4,8 +4,20 @@
       "#kimen-shared/array-data": [
         "../../../elements/src/utils/array-data.ts"
       ],
+      "#kimen-shared/checkbox-group-constraints": [
+        "../../../elements/src/components/ki-checkbox-group/ki-checkbox-group.constraints.ts"
+      ],
+      "#kimen-shared/field-count": [
+        "../../../elements/src/utils/field-count.ts"
+      ],
       "#kimen-shared/icon-registry": [
         "../../../elements/src/utils/icon-registry.d.mts"
+      ],
+      "#kimen-shared/ki-avatar-group-roster": [
+        "../../../elements/src/components/ki-avatar-group/ki-avatar-group.roster.ts"
+      ],
+      "#kimen-shared/ki-avatar-presentation": [
+        "../../../elements/src/components/ki-avatar/ki-avatar.presentation.ts"
       ],
       "#kimen-shared/ki-checkpoint-behavior": [
         "../../../elements/src/components/ki-checkpoint/ki-checkpoint.behavior.ts"
@@ -18,6 +30,12 @@
       ],
       "#kimen-shared/ki-copy-button-behavior": [
         "../../../elements/src/components/ki-copy-button/ki-copy-button.behavior.ts"
+      ],
+      "#kimen-shared/ki-counter-count": [
+        "../../../elements/src/components/ki-counter/ki-counter.count.ts"
+      ],
+      "#kimen-shared/ki-indicator-position": [
+        "../../../elements/src/components/ki-indicator/ki-indicator.position.ts"
       ],
       "#kimen-shared/ki-plan-behavior": [
         "../../../elements/src/components/ki-plan/ki-plan.behavior.ts"
@@ -37,20 +55,50 @@
       "#kimen-shared/ki-tool-call-duration": [
         "../../../elements/src/components/ki-tool-call/ki-tool-call.duration.ts"
       ],
+      "#kimen-shared/normalize-lines": [
+        "../../../elements/src/components/ki-skeleton/normalize-lines.ts"
+      ],
+      "#kimen-shared/number-input-numeric": [
+        "../../../elements/src/components/ki-number-input/ki-number-input.numeric.ts"
+      ],
+      "#kimen-shared/roving-focus": [
+        "../../../elements/src/utils/roving-focus.ts"
+      ],
       "#kimen-shared/sources-hostname": [
         "../../../elements/src/components/ki-sources/sources-hostname.ts"
       ],
       "#kimen-shared/sources-model": [
         "../../../elements/src/components/ki-sources/sources-model.ts"
       ],
+      "#kimen-shared/textarea-rows": [
+        "../../../elements/src/components/ki-textarea/ki-textarea.form.ts"
+      ],
       "#kimen-shared/url-scheme": [
         "../../../elements/src/utils/url-scheme.ts"
+      ],
+      "#kimen-glyph/*": [
+        "../../../elements/icons/*.js"
       ],
       "@kimen/react-native/theme/onmars": [
         "./tokens/onmars.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-avatar": [
+        "./tokens/onmars/ki-avatar.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-avatar-group": [
+        "./tokens/onmars/ki-avatar-group.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-badge": [
+        "./tokens/onmars/ki-badge.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-button": [
         "./tokens/onmars/ki-button.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-checkbox": [
+        "./tokens/onmars/ki-checkbox.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-checkbox-group": [
+        "./tokens/onmars/ki-checkbox-group.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-checkpoint": [
         "./tokens/onmars/ki-checkpoint.ts"
@@ -64,11 +112,32 @@
       "@kimen/react-native/theme/onmars/ki-copy-button": [
         "./tokens/onmars/ki-copy-button.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-counter": [
+        "./tokens/onmars/ki-counter.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-divider": [
+        "./tokens/onmars/ki-divider.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-feature-icon": [
+        "./tokens/onmars/ki-feature-icon.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-icon": [
         "./tokens/onmars/ki-icon.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-icon-button": [
         "./tokens/onmars/ki-icon-button.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-indicator": [
+        "./tokens/onmars/ki-indicator.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-input": [
+        "./tokens/onmars/ki-input.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-link": [
+        "./tokens/onmars/ki-link.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-number-input": [
+        "./tokens/onmars/ki-number-input.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-plan": [
         "./tokens/onmars/ki-plan.ts"
@@ -76,8 +145,17 @@
       "@kimen/react-native/theme/onmars/ki-plan-step": [
         "./tokens/onmars/ki-plan-step.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-radio": [
+        "./tokens/onmars/ki-radio.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-radio-group": [
+        "./tokens/onmars/ki-radio-group.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-reasoning": [
         "./tokens/onmars/ki-reasoning.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-skeleton": [
+        "./tokens/onmars/ki-skeleton.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-source": [
         "./tokens/onmars/ki-source.ts"
@@ -88,11 +166,20 @@
       "@kimen/react-native/theme/onmars/ki-spinner": [
         "./tokens/onmars/ki-spinner.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-status": [
+        "./tokens/onmars/ki-status.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-suggestion": [
         "./tokens/onmars/ki-suggestion.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-suggestions": [
         "./tokens/onmars/ki-suggestions.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-switch": [
+        "./tokens/onmars/ki-switch.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-textarea": [
+        "./tokens/onmars/ki-textarea.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-tool-call": [
         "./tokens/onmars/ki-tool-call.ts"
@@ -100,8 +187,23 @@
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
       ],
+      "@kimen/react-native/theme/material3/ki-avatar": [
+        "./tokens/material3/ki-avatar.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-avatar-group": [
+        "./tokens/material3/ki-avatar-group.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-badge": [
+        "./tokens/material3/ki-badge.ts"
+      ],
       "@kimen/react-native/theme/material3/ki-button": [
         "./tokens/material3/ki-button.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-checkbox": [
+        "./tokens/material3/ki-checkbox.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-checkbox-group": [
+        "./tokens/material3/ki-checkbox-group.ts"
       ],
       "@kimen/react-native/theme/material3/ki-checkpoint": [
         "./tokens/material3/ki-checkpoint.ts"
@@ -115,11 +217,32 @@
       "@kimen/react-native/theme/material3/ki-copy-button": [
         "./tokens/material3/ki-copy-button.ts"
       ],
+      "@kimen/react-native/theme/material3/ki-counter": [
+        "./tokens/material3/ki-counter.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-divider": [
+        "./tokens/material3/ki-divider.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-feature-icon": [
+        "./tokens/material3/ki-feature-icon.ts"
+      ],
       "@kimen/react-native/theme/material3/ki-icon": [
         "./tokens/material3/ki-icon.ts"
       ],
       "@kimen/react-native/theme/material3/ki-icon-button": [
         "./tokens/material3/ki-icon-button.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-indicator": [
+        "./tokens/material3/ki-indicator.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-input": [
+        "./tokens/material3/ki-input.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-link": [
+        "./tokens/material3/ki-link.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-number-input": [
+        "./tokens/material3/ki-number-input.ts"
       ],
       "@kimen/react-native/theme/material3/ki-plan": [
         "./tokens/material3/ki-plan.ts"
@@ -127,8 +250,17 @@
       "@kimen/react-native/theme/material3/ki-plan-step": [
         "./tokens/material3/ki-plan-step.ts"
       ],
+      "@kimen/react-native/theme/material3/ki-radio": [
+        "./tokens/material3/ki-radio.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-radio-group": [
+        "./tokens/material3/ki-radio-group.ts"
+      ],
       "@kimen/react-native/theme/material3/ki-reasoning": [
         "./tokens/material3/ki-reasoning.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-skeleton": [
+        "./tokens/material3/ki-skeleton.ts"
       ],
       "@kimen/react-native/theme/material3/ki-source": [
         "./tokens/material3/ki-source.ts"
@@ -139,11 +271,20 @@
       "@kimen/react-native/theme/material3/ki-spinner": [
         "./tokens/material3/ki-spinner.ts"
       ],
+      "@kimen/react-native/theme/material3/ki-status": [
+        "./tokens/material3/ki-status.ts"
+      ],
       "@kimen/react-native/theme/material3/ki-suggestion": [
         "./tokens/material3/ki-suggestion.ts"
       ],
       "@kimen/react-native/theme/material3/ki-suggestions": [
         "./tokens/material3/ki-suggestions.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-switch": [
+        "./tokens/material3/ki-switch.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-textarea": [
+        "./tokens/material3/ki-textarea.ts"
       ],
       "@kimen/react-native/theme/material3/ki-tool-call": [
         "./tokens/material3/ki-tool-call.ts"

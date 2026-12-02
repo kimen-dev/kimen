@@ -85,6 +85,8 @@ function styleDictionaryConfig(material3ComponentSources = validMaterial3Compone
     'export const material3DarkConfig = {',
     "  source: [...material3Base, 'tokens/modes/material3.dark.tokens.json'],",
     '};',
+    'export const orbitLightConfig = lightConfig;',
+    'export const orbitDarkConfig = darkConfig;',
     '',
   ].join('\n');
 }
@@ -220,7 +222,7 @@ function assertRejected(result, { code, filePath, offendingValue }) {
   assert.match(output, new RegExp(escapeRegExp(offendingValue), 'u'));
 }
 
-test('@spec:018-project-integrity-hardening S11 accepts four base-before-override compositions', async (t) => {
+test('@spec:018-project-integrity-hardening S11 accepts six base-before-override compositions', async (t) => {
   const root = await createFixture(t);
 
   const result = runTokenGate(root);
