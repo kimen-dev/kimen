@@ -15,6 +15,10 @@
     "NOTICE"
   ],
   "exports": {
+    "./ki-alert": {
+      "types": "./dist/types/react-native/src/ki-alert.d.ts",
+      "import": "./dist/ki-alert.js"
+    },
     "./ki-button": {
       "types": "./dist/types/react-native/src/ki-button.d.ts",
       "import": "./dist/ki-button.js"
@@ -59,6 +63,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars.d.ts",
       "import": "./dist/theme/onmars.js"
     },
+    "./theme/onmars/ki-alert": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-alert.d.ts",
+      "import": "./dist/theme/onmars/ki-alert.js"
+    },
     "./theme/onmars/ki-button": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-button.d.ts",
       "import": "./dist/theme/onmars/ki-button.js"
@@ -95,6 +103,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/material3.d.ts",
       "import": "./dist/theme/material3.js"
     },
+    "./theme/material3/ki-alert": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-alert.d.ts",
+      "import": "./dist/theme/material3/ki-alert.js"
+    },
     "./theme/material3/ki-button": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-button.d.ts",
       "import": "./dist/theme/material3/ki-button.js"
@@ -129,7 +141,8 @@
     }
   },
   "sideEffects": [
-    "./dist/icons/*.js"
+    "./dist/icons/*.js",
+    "./dist/chunk-*.js"
   ],
   "scripts": {
     "build": "node scripts/tokens/generate-theme.mjs && node scripts/generate.mjs && tsc -p tsconfig.json && node scripts/build.mjs",

@@ -1,4 +1,120 @@
 {
+  "ki-alert": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:actions",
+          "part:alert",
+          "part:card",
+          "part:dismiss",
+          "part:heading",
+          "part:icon",
+          "part:message"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-alert-actions-gap",
+          "css:--ki-alert-border-width",
+          "css:--ki-alert-card-shadow",
+          "css:--ki-alert-danger-bg",
+          "css:--ki-alert-danger-border",
+          "css:--ki-alert-danger-fg",
+          "css:--ki-alert-danger-icon-bg",
+          "css:--ki-alert-danger-icon-fg",
+          "css:--ki-alert-dismiss-active-fg",
+          "css:--ki-alert-dismiss-backdrop-filter",
+          "css:--ki-alert-dismiss-border-width",
+          "css:--ki-alert-dismiss-hover-bg",
+          "css:--ki-alert-dismiss-hover-fg",
+          "css:--ki-alert-dismiss-icon-size",
+          "css:--ki-alert-dismiss-radius",
+          "css:--ki-alert-dismiss-rest-fg",
+          "css:--ki-alert-dismiss-size",
+          "css:--ki-alert-focus-ring-color",
+          "css:--ki-alert-focus-ring-offset",
+          "css:--ki-alert-focus-ring-shadow",
+          "css:--ki-alert-focus-ring-width",
+          "css:--ki-alert-font-size",
+          "css:--ki-alert-gap",
+          "css:--ki-alert-heading-font-family",
+          "css:--ki-alert-heading-font-size",
+          "css:--ki-alert-heading-font-weight",
+          "css:--ki-alert-icon-gap",
+          "css:--ki-alert-icon-glyph-size",
+          "css:--ki-alert-icon-radius",
+          "css:--ki-alert-icon-size",
+          "css:--ki-alert-info-bg",
+          "css:--ki-alert-info-border",
+          "css:--ki-alert-info-fg",
+          "css:--ki-alert-info-icon-bg",
+          "css:--ki-alert-info-icon-fg",
+          "css:--ki-alert-inline-icon-glyph-size",
+          "css:--ki-alert-inline-icon-size",
+          "css:--ki-alert-line-height",
+          "css:--ki-alert-message-line-height",
+          "css:--ki-alert-neutral-bg",
+          "css:--ki-alert-neutral-border",
+          "css:--ki-alert-neutral-fg",
+          "css:--ki-alert-neutral-icon-bg",
+          "css:--ki-alert-neutral-icon-fg",
+          "css:--ki-alert-padding-block",
+          "css:--ki-alert-padding-inline",
+          "css:--ki-alert-radius",
+          "css:--ki-alert-shell-backdrop-filter",
+          "css:--ki-alert-shell-bg",
+          "css:--ki-alert-shell-padding",
+          "css:--ki-alert-shell-radius",
+          "css:--ki-alert-success-bg",
+          "css:--ki-alert-success-border",
+          "css:--ki-alert-success-fg",
+          "css:--ki-alert-success-icon-bg",
+          "css:--ki-alert-success-icon-fg",
+          "css:--ki-alert-text-gap",
+          "css:--ki-alert-warning-bg",
+          "css:--ki-alert-warning-border",
+          "css:--ki-alert-warning-fg",
+          "css:--ki-alert-warning-icon-bg",
+          "css:--ki-alert-warning-icon-fg",
+          "css:--ki-density-space-scale",
+          "css:--ki-density-target-min",
+          "css:--ki-effect-component-secondary-default-shadow",
+          "css:--ki-motion-distance-sm",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-duration-medium-1",
+          "css:--ki-motion-easing-out",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-outline-secondary-button-top",
+          "css:--ki-surface-special-light-s0-dark-s2",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "282-react-native-overlay-primitives",
+        "heading": "ki-alert",
+        "spec": "011-ki-alert"
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "Display inline urgency with an optional heading, icon, actions, and dismiss control.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenToUse": {
+        "text": "Use alerts for messages associated with the current screen.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenNotToUse": {
+        "text": "Use a toast for a transient message out of the content flow.",
+        "reason": "Describe native views, slots and platform interaction."
+      }
+    }
+  },
   "ki-button": {
     "status": "landed",
     "exclusions": [

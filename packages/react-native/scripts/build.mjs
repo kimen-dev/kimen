@@ -51,6 +51,12 @@ await build({
       name: 'reviewed-source-boundary',
       setup(builder) {
         // esbuild uses Go regex syntax, with no JavaScript unicode flag.
+        builder.onResolve({ filter: /^#kimen-glyph\/[a-z][a-z0-9-]*$/ }, ({ path }) => {
+          const glyph = join(webIcons, path.slice('#kimen-glyph/'.length) + '.js');
+          return glyphSources.has(glyph)
+            ? { path: glyph }
+            : { errors: [{ text: `Unknown registered glyph ${path}` }] };
+        });
         builder.onResolve({ filter: /^\.\/_registry\.mjs$/ }, ({ importer }) =>
           glyphSources.has(importer)
             ? { path: sharedAliases['#kimen-shared/icon-registry'] }
