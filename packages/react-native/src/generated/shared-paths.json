@@ -199,6 +199,9 @@
       "@kimen/react-native/theme/onmars/ki-menu": [
         "./tokens/onmars/ki-menu.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-menu-group": [
+        "./tokens/onmars/ki-menu-group.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-menu-item": [
         "./tokens/onmars/ki-menu-item.ts"
       ],
@@ -297,6 +300,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-menu": [
         "./tokens/material3/ki-menu.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-menu-group": [
+        "./tokens/material3/ki-menu-group.ts"
       ],
       "@kimen/react-native/theme/material3/ki-menu-item": [
         "./tokens/material3/ki-menu-item.ts"

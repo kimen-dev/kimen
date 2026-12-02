@@ -3174,6 +3174,42 @@
       "open": "Keep a local invoker session and distinguish an explicit reset from omission."
     }
   },
+  "ki-menu-group": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:label"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-control-offset",
+          "css:--ki-density-target-min",
+          "css:--ki-menu-font-family",
+          "css:--ki-menu-group-bg",
+          "css:--ki-menu-group-fg",
+          "css:--ki-menu-group-label-padding-block-end",
+          "css:--ki-menu-group-label-padding-block-start",
+          "css:--ki-menu-group-label-weight",
+          "css:--ki-menu-inline-padding",
+          "css:--ki-menu-item-height",
+          "css:--ki-menu-line-height",
+          "css:--ki-menu-meta-font-size",
+          "css:--ki-menu-meta-line-height",
+          "css:--ki-menu-padding",
+          "css:--ki-menu-touch-target"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "283-react-native-overlay-composites",
+        "heading": "ki-menu-group",
+        "spec": "081-ki-menu"
+      }
+    ]
+  },
   "ki-menu-item": {
     "status": "landed",
     "exclusions": [
