@@ -309,7 +309,7 @@ it('measures scene glyph ink over transformed SVG fills and clip reveals', async
     expect(svgTextMeasurement(white)).toMatchObject({ ratio: 21, required: 4.5 });
     expect(svgTextMeasurement(black)).toMatchObject({ ratio: 21, required: 4.5 });
     expect(textMeasurements(scope).map(({ text }) => text)).toEqual(['I', 'II']);
-    const hidden = root.querySelector('text[clip-path]');
+    const hidden = root.querySelector<SVGTextElement>('text[clip-path]');
     const clip = root.querySelector('clipPath > rect');
     if (!hidden || !clip) throw new Error('Missing clipped text witness');
     expect(hasEmptySceneTextClip(hidden)).toBe(false);
