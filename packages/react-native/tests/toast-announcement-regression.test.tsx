@@ -54,6 +54,35 @@ it('S3 S4 serializes identical speech after the first toast unmounts', async () 
   expect(close).toHaveBeenCalledTimes(1);
 });
 
+it('S3 S4 releases a removed toast’s speech queue when its completion never arrives', async () => {
+  jest.useFakeTimers();
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const events = listenForSpeech();
+  const announce = queuedSpeech();
+  const message = 'Changes saved';
+  const close = jest.fn();
+  const view = await renderOverlay(<KiToast key="old" heading={message} duration={4000} />);
+  const finish = events.mock.calls.find(([event]) => event === 'announcementFinished')?.[1] as (
+    event: SpeechEvent,
+  ) => void;
+  await advance(10000);
+  await view.rerender(
+    overlayTheme(<KiToast key="new" heading={message} duration={4000} onKiDismiss={close} />),
+  );
+  expect(announce).toHaveBeenCalledTimes(1);
+  await advance(20000);
+  expect(announce).toHaveBeenCalledTimes(2);
+  await act(() => {
+    finish({ announcement: message, success: true });
+  });
+  await advance(10000);
+  expect(close).not.toHaveBeenCalled();
+  await advance(3999);
+  expect(close).not.toHaveBeenCalled();
+  await advance(1);
+  expect(close).toHaveBeenCalledWith({ reason: 'timeout' });
+});
+
 it('verification 2 an overdue identical announcement cannot consume a newer toast deadline', async () => {
   jest.useFakeTimers();
   jest.replaceProperty(Platform, 'OS', 'ios');
@@ -69,7 +98,7 @@ it('verification 2 an overdue identical announcement cannot consume a newer toas
   const finish = events.mock.calls.find(([event]) => event === 'announcementFinished')?.[1] as (
     event: SpeechEvent,
   ) => void;
-  expect(announce).toHaveBeenCalledTimes(1);
+  expect(announce).toHaveBeenCalledTimes(2);
   await act(() => {
     finish({ announcement: message, success: true });
   });
@@ -80,7 +109,4 @@ it('verification 2 an overdue identical announcement cannot consume a newer toas
   expect(close).not.toHaveBeenCalled();
   await advance(4000);
   expect(close).toHaveBeenCalledTimes(1);
-  await act(() => {
-    finish({ announcement: message, success: true });
-  });
 });

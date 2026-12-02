@@ -9,12 +9,37 @@ interface SpeechRequest {
   message: string;
   urgent: boolean;
   finish: (() => void) | undefined;
+  fallback: ReturnType<typeof setTimeout>;
 }
 
 const speech = new Map<string, SpeechRequest[]>();
+const timerOnly = new Set<string>();
 let subscription: { remove: () => void } | undefined;
 
+function releaseSpeech(message: string) {
+  speech.delete(message);
+  if (!speech.size) {
+    subscription?.remove();
+    subscription = undefined;
+  }
+}
+
+function expireSpeech(request: SpeechRequest) {
+  const queue = speech.get(request.message);
+  if (queue?.includes(request)) {
+    // Future events for this text can belong to the expired VoiceOver request.
+    timerOnly.add(request.message);
+    releaseSpeech(request.message);
+    for (const next of queue.slice(1)) announceFeedback(next.message, next.urgent);
+  }
+  request.finish?.();
+}
+
 function enqueueSpeech(request: SpeechRequest) {
+  if (timerOnly.has(request.message)) {
+    announceFeedback(request.message, request.urgent);
+    return;
+  }
   const queue = speech.get(request.message);
   if (queue) {
     queue.push(request);
@@ -26,12 +51,11 @@ function enqueueSpeech(request: SpeechRequest) {
     if (!queue) return;
     const finished = queue.shift();
     const next = queue[0];
-    if (!next) speech.delete(event.announcement);
-    if (!speech.size) {
-      subscription?.remove();
-      subscription = undefined;
+    if (!next) releaseSpeech(event.announcement);
+    if (finished) {
+      if (event.success) finished.finish?.();
+      if (!finished.finish) clearTimeout(finished.fallback);
     }
-    if (event.success) finished?.finish?.();
     if (next) announceFeedback(next.message, next.urgent);
   });
   announceFeedback(request.message, request.urgent);
@@ -42,15 +66,13 @@ function waitForAnnouncement(message: string, urgent: boolean, complete: () => v
   function stop() {
     if (!active) return;
     active = false;
-    clearTimeout(fallback);
     request.finish = undefined;
     const queue = speech.get(message);
-    if (queue) {
-      const index = queue.indexOf(request);
-      // The first request is already with VoiceOver. Keep its place until
-      // its event arrives, even if its toast is gone or used the fallback.
-      if (index > 0) queue.splice(index, 1);
-    }
+    const index = queue?.indexOf(request);
+    // VoiceOver can finish the first request after its toast unmounts.
+    if (index === 0) return;
+    clearTimeout(request.fallback);
+    if (index !== undefined && index > 0) queue?.splice(index, 1);
   }
 
   function finish() {
@@ -59,8 +81,14 @@ function waitForAnnouncement(message: string, urgent: boolean, complete: () => v
     complete();
   }
 
-  const request: SpeechRequest = { message, urgent, finish };
-  const fallback = setTimeout(finish, announcementFallback);
+  const request: SpeechRequest = {
+    message,
+    urgent,
+    finish,
+    fallback: setTimeout(() => {
+      expireSpeech(request);
+    }, announcementFallback),
+  };
   function speak(enabled: boolean) {
     if (!active) return;
     if (enabled) enqueueSpeech(request);
