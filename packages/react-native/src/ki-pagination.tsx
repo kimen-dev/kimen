@@ -159,7 +159,7 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
         toggle={false}
         selected={current}
         onActivate={() => {
-          if (current || onKiPageChange?.({ page: number }) === false) return;
+          if (!current && onKiPageChange?.({ page: number }) === false) return;
           if (href) navigateNative(href, context.route);
         }}
       >
