@@ -1180,12 +1180,24 @@ export function ownEntry<T>(
   return record !== undefined && Object.hasOwn(record, name) ? record[name] : undefined;
 }
 
-function checkChartPlot(node: UiSpecNode, path: string, context: CheckContext): void {
+function checkChartPlot(
+  node: UiSpecNode,
+  entry: CatalogEntry,
+  path: string,
+  context: CheckContext,
+): void {
   const { issues } = context;
   if (node.component !== 'ki-chart') return;
   const type = ownEntry(node.props, 'type');
-  const plot = chartPlotContract(type);
-  if (!plot) return;
+  const plot = chartPlotContract(type, entry.props);
+  if (!plot) {
+    issues.push({
+      code: type === undefined ? 'missing-required-prop' : 'invalid-prop-type',
+      message: 'ki-chart requires an eligible plot type',
+      path: `${path}.props.type`,
+    });
+    return;
+  }
   const priorIssues = issues.length;
   const allowed: Readonly<Record<string, ChartPlotProfile>> = {
     ...plot.required,
@@ -1451,7 +1463,7 @@ function checkNode(node: UiSpecNode, path: string, context: CheckContext): void 
     if (node.component === 'ki-workflow') checkWorkflow(node, path, issues);
     if (issues.length === priorIssues) {
       checkDialogCommand(node, path, context);
-      checkChartPlot(node, path, context);
+      checkChartPlot(node, entry, path, context);
     }
     // The image contract requires a description only for informative media.
     if (node.component === 'ki-image' && ownEntry(node.props, 'decorative') !== true) {

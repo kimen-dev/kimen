@@ -355,7 +355,7 @@
           "kinds": [
             "value"
           ],
-          "signature": "export declare function chartPlotContracts(): [\n    string,\n    ChartPlotContract\n][];"
+          "signature": "export declare function chartPlotContracts(props?: CatalogEntry['props']): [\n    string,\n    ChartPlotContract\n][];"
         },
         "chartPlotProfile": {
           "kinds": [

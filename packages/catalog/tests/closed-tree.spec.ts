@@ -112,6 +112,38 @@ describe('closed catalog trees', () => {
     expect(liveSurface.innerHTML).toBe(previous);
   });
 
+  it('S8 rejects a streamed source-backed dashboard before lookup', () => {
+    const dashboard = getBlock('dashboard');
+    if (dashboard === undefined) throw new Error('Missing dashboard example');
+    const { example, icons } = dashboard;
+    const chart = example.root['chart'];
+    if (chart === null || typeof chart !== 'object') throw new Error('Missing dashboard chart');
+    const root = { ...example.root, chart: { ...chart, data: { source: 'runs.by_day' } } };
+    const resolveSource = vi.fn(() => [{ label: 'Mon', value: 4 }]);
+    const surface = document.createElement('div');
+    const options = { actions: example.actions, resolveSource, surface };
+    vi.stubGlobal(
+      Symbol.for('kimen.icon-registry.v1'),
+      new Map(icons.map((icon) => [icon, '<path />'])),
+    );
+    try {
+      expect(createStreamingRenderer(options).push(root)).toEqual({ ok: true, diagnostics: [] });
+      expect(resolveSource).toHaveBeenCalledWith('runs.by_day');
+      resolveSource.mockClear();
+      const stream = createStreamingRenderer({ ...options, ...closed });
+      expect(stream.push(card).ok).toBe(true);
+      const previous = surface.innerHTML;
+      expect(stream.push(root)).toMatchObject({
+        ok: false,
+        diagnostics: [{ rule: 'block-not-allowed' }],
+      });
+      expect(resolveSource).not.toHaveBeenCalled();
+      expect(surface.innerHTML).toBe(previous);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('S8 rejects block inserts and replacements without changing the live surface', () => {
     const surface = document.createElement('div');
     const live = createLiveSurface({ ...closed, surface });

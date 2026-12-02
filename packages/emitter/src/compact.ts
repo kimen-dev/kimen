@@ -1,6 +1,7 @@
 import {
   type Catalog,
   type CatalogEntry,
+  chartPlotContracts,
   chartPlotProfile,
   COLLECT_MAX_ENTRIES,
   isChartPlotField,
@@ -8,7 +9,6 @@ import {
 } from '@kimen/catalog';
 import { emissionBlocks } from './blocks.js';
 import {
-  availableChartPlots,
   type Derivation,
   failure,
   invalidOption,
@@ -33,7 +33,7 @@ function sharedChartProps(entry: CatalogEntry): Record<string, unknown> {
     ([name]) => name !== 'type' && !isChartPlotField(name),
   );
   const profiles: Record<string, unknown> = {};
-  const anyOf = availableChartPlots(entry).map(([type, plot]) => {
+  const anyOf = chartPlotContracts(entry.props).map(([type, plot]) => {
     const properties: Record<string, unknown> = { type: { const: type } };
     for (const [name, profile] of Object.entries({ ...plot.required, ...plot.optional })) {
       if (!Object.hasOwn(entry.props, name)) continue;

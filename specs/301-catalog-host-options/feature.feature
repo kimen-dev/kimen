@@ -27,7 +27,7 @@ Feature: Catalog options for an MCP host
     When the host requests the chart contract
     Then the returned schema enforces chart plot props and their limits
     And the common chart props are defined once
-    And the full and on-demand schemas agree on the filtered chart at every depth
+    And the schemas and renderer agree after one or two plot props are removed
 
   # S5
   Scenario: Compact derivation requires a supporting target
@@ -54,6 +54,7 @@ Feature: Catalog options for an MCP host
     Given a streaming or live surface configured for literal catalog nodes
     When it receives a subtree with a native primitive or a page pattern
     Then it rejects the subtree and keeps the accepted content
+    And it never calls the lookup for a source-backed pattern
 
   # S9
   Scenario: Closed authoring artifacts offer only literal catalog nodes

@@ -133,16 +133,6 @@ function isEntryShaped(value: unknown): value is CatalogEntry {
   );
 }
 
-export function availableChartPlots({
-  props,
-}: CatalogEntry): ReturnType<typeof chartPlotContracts> {
-  return chartPlotContracts().filter(
-    ([type, plot]) =>
-      props['type']?.values?.includes(type) &&
-      Object.keys(plot.required).every((name) => Object.hasOwn(props, name)),
-  );
-}
-
 const EMPTY_SUBSET: EmitterIssue = {
   code: 'empty-subset',
   message: 'a component subset must name at least one component',
@@ -230,7 +220,8 @@ export function resolveEntries(
       });
       continue;
     }
-    if (tag !== 'ki-chart' || availableChartPlots(entry).length > 0) entries.push([tag, entry]);
+    if (tag !== 'ki-chart' || chartPlotContracts(entry.props).length > 0)
+      entries.push([tag, entry]);
   }
   if (issues.length > 0) return failure(issues);
   if (entries.length === 0) return failure([{ ...EMPTY_SUBSET }]);

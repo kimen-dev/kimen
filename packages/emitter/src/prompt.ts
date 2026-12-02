@@ -113,6 +113,7 @@ function exampleValue(constraint: CatalogPropConstraint): boolean | number | str
 }
 
 interface PropGuidance {
+  readonly narrowEntry: (entry: CatalogEntry) => CatalogEntry;
   readonly prose: (entry: CatalogEntry, field: string, text: string) => string;
   readonly collectionFields: (entries: readonly ResolvedEntry[]) => string;
   readonly boundActions: (entries: readonly ResolvedEntry[]) => readonly string[];
@@ -338,7 +339,14 @@ export function formatCatalogPrompt(
   lines.push('', '## Components');
   for (const [tag, entry] of resolved.artifact) {
     lines.push(
-      ...componentBlock(tag, entry, compact, options.icons !== undefined, filter, closedTree),
+      ...componentBlock(
+        tag,
+        filter?.narrowEntry(entry) ?? entry,
+        compact,
+        options.icons !== undefined,
+        filter,
+        closedTree,
+      ),
       '',
     );
   }

@@ -1,4 +1,4 @@
-import { type Catalog, type CatalogEntry, catalogData } from '@kimen/catalog';
+import { type Catalog, type CatalogEntry, catalogData, chartPlotContracts } from '@kimen/catalog';
 import { propBindings } from './generated/prop-guidance.js';
 import { type Derivation, invalidOption, isRecord, type ResolvedEntry } from './issues.js';
 import { formatCatalogPrompt } from './prompt.js';
@@ -86,6 +86,14 @@ function availableGuidance(entry: CatalogEntry, field: string, text: string): st
 
 const PROP_GUIDANCE = {
   prose: availableGuidance,
+  narrowEntry(entry: CatalogEntry): CatalogEntry {
+    if (entry.tag !== 'ki-chart') return entry;
+    const type = entry.props['type'];
+    if (type?.values === undefined) return entry;
+    const values = chartPlotContracts(entry.props).map(([name]) => name);
+    if (values.length === type.values.length) return entry;
+    return { ...entry, props: { ...entry.props, type: { ...type, values } } };
+  },
   collectionFields(entries: readonly ResolvedEntry[]): string {
     const candidates = ['checked', 'selected', 'value'];
     const names = entries.map(([, entry]) =>
