@@ -51,6 +51,14 @@ await build({
       name: 'reviewed-source-boundary',
       setup(builder) {
         // esbuild uses Go regex syntax, with no JavaScript unicode flag.
+        builder.onResolve({ filter: /^#kimen-glyph\// }, ({ path }) => {
+          const name = path.slice('#kimen-glyph/'.length);
+          const source = join(webIcons, `${name}.js`);
+          // Preserve the published glyph entry's side-effect annotation for consumer bundlers.
+          return glyphSources.has(source)
+            ? { path: `@kimen/react-native/icons/${name}`, external: true }
+            : { errors: [{ text: `Unknown native glyph ${path}` }] };
+        });
         builder.onResolve({ filter: /^\.\/_registry\.mjs$/ }, ({ importer }) =>
           glyphSources.has(importer)
             ? { path: sharedAliases['#kimen-shared/icon-registry'] }

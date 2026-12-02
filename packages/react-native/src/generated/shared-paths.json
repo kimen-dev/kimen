@@ -4,6 +4,9 @@
       "#kimen-shared/icon-registry": [
         "../../../elements/src/utils/icon-registry.d.mts"
       ],
+      "#kimen-shared/ki-copy-button-behavior": [
+        "../../../elements/src/components/ki-copy-button/ki-copy-button.behavior.ts"
+      ],
       "#kimen-shared/url-scheme": [
         "../../../elements/src/utils/url-scheme.ts"
       ],
@@ -12,6 +15,9 @@
       ],
       "@kimen/react-native/theme/onmars/ki-button": [
         "./tokens/onmars/ki-button.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-copy-button": [
+        "./tokens/onmars/ki-copy-button.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-icon": [
         "./tokens/onmars/ki-icon.ts"
@@ -27,6 +33,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-button": [
         "./tokens/material3/ki-button.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-copy-button": [
+        "./tokens/material3/ki-copy-button.ts"
       ],
       "@kimen/react-native/theme/material3/ki-icon": [
         "./tokens/material3/ki-icon.ts"

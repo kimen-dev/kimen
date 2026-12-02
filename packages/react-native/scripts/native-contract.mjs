@@ -288,6 +288,10 @@ function generateComponent(tag, definition, stencil, entry) {
       'Called once when the app or assistive technology activates the control.',
     ],
     accessibilityHint: ['string', 'Additional accessibility information for the control.'],
+    writeClipboard: [
+      '(value: string) => void | Promise<void>',
+      'Application-owned clipboard write. Throw or reject to report a failed copy.',
+    ],
   };
   const hostMembersUsed = Object.keys(entry.hostMembers ?? {});
   for (const field of hostMembersUsed) {

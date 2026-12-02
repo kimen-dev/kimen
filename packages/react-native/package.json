@@ -12,12 +12,23 @@
   },
   "files": [
     "dist",
+    "src/native-glyphs.d.ts",
     "NOTICE"
   ],
+  "imports": {
+    "#kimen-glyph/*": {
+      "types": "./src/native-glyphs.d.ts",
+      "import": "./dist/icons/*.js"
+    }
+  },
   "exports": {
     "./ki-button": {
       "types": "./dist/types/react-native/src/ki-button.d.ts",
       "import": "./dist/ki-button.js"
+    },
+    "./ki-copy-button": {
+      "types": "./dist/types/react-native/src/ki-copy-button.d.ts",
+      "import": "./dist/ki-copy-button.js"
     },
     "./ki-icon": {
       "types": "./dist/types/react-native/src/ki-icon.d.ts",
@@ -47,6 +58,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-button.d.ts",
       "import": "./dist/theme/onmars/ki-button.js"
     },
+    "./theme/onmars/ki-copy-button": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-copy-button.d.ts",
+      "import": "./dist/theme/onmars/ki-copy-button.js"
+    },
     "./theme/onmars/ki-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-icon.d.ts",
       "import": "./dist/theme/onmars/ki-icon.js"
@@ -66,6 +81,10 @@
     "./theme/material3/ki-button": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-button.d.ts",
       "import": "./dist/theme/material3/ki-button.js"
+    },
+    "./theme/material3/ki-copy-button": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-copy-button.d.ts",
+      "import": "./dist/theme/material3/ki-copy-button.js"
     },
     "./theme/material3/ki-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-icon.d.ts",
