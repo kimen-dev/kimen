@@ -7,8 +7,8 @@ import {
   paginationState,
 } from '#kimen-shared/ki-pagination-model';
 import { offendingScheme } from '#kimen-shared/url-scheme';
-import { useEffect, useRef, useState } from 'react';
-import type { ReactElement } from 'react';
+import { Children, Fragment, isValidElement, useEffect, useRef, useState } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { Text, View, useWindowDimensions } from 'react-native';
 
 import '../../elements/icons/chevron-left.js';
@@ -191,18 +191,20 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
       style={{ direction, alignSelf: 'stretch' }}
     >
       {authored ? (
-        <View
-          style={{
-            flexDirection: 'row',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            gap: tokens['ki-pagination-gap'],
-          }}
-        >
-          {nativeContent(previous, text)}
-          {nativeContent(children, text)}
-          {nativeContent(next, text)}
-        </View>
+        <Theme.Provider value={buttonTheme}>
+          <View
+            style={{
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              gap: tokens['ki-pagination-gap'],
+            }}
+          >
+            {nativeContent(previous, text)}
+            {nativeContent(children, text)}
+            {nativeContent(next, text)}
+          </View>
+        </Theme.Provider>
       ) : more ? (
         <PaginationMore {...resolved} />
       ) : (
@@ -247,5 +249,9 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
 }
 
 function hasSlot(children: KiPaginationProps['children']): boolean {
-  return children != null && typeof children !== 'boolean';
+  return Children.toArray(children).some((child) =>
+    isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment
+      ? hasSlot(child.props.children)
+      : child !== '',
+  );
 }

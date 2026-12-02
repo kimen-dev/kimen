@@ -3,6 +3,8 @@
 import { expect, it, jest } from '@jest/globals';
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiPagination } from '@kimen/react-native/ki-pagination';
+import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
+import { tokens as materialPagination } from '@kimen/react-native/theme/material3/ki-pagination';
 import { tokens as pagination } from '@kimen/react-native/theme/onmars/ki-pagination';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { Dimensions, I18nManager, Linking } from 'react-native';
@@ -201,4 +203,65 @@ it('S16 S17 S18 S19 renders authored actions in reading order with their own rou
   await fireEvent.press(screen.getByRole('link', { name: 'Next' }));
   expect(route).toHaveBeenCalledWith('/next');
   expect(generated).not.toHaveBeenCalled();
+});
+
+it('S1 S16 keeps generated actions when slots contain no renderable content', async () => {
+  const view = await renderData(<KiPagination {...page} />, groups);
+  await layout(480);
+  for (const empty of [
+    [],
+    [null, false],
+    <>
+      {null}
+      {false}
+      {''}
+    </>,
+  ]) {
+    await view.rerender(
+      dataView(
+        <KiPagination {...page} previous={empty} next={empty}>
+          {empty}
+        </KiPagination>,
+        groups,
+      ),
+    );
+    expect(findPage(6)).toBeOnTheScreen();
+  }
+});
+
+it('S19 matches resting and pressed paint for authored and generated actions in both themes', async () => {
+  const tones = { 'ki-pagination-item-bg': '#223344', 'ki-pagination-item-fg': '#778899' };
+  const pagePaint = (control: ReturnType<typeof screen.getByRole>, text: string) => ({
+    background: styles(first(control.queryAll((node) => node.type.startsWith('View'))))
+      .backgroundColor,
+    ink: styles(screen.getByText(text)).color,
+  });
+  for (const { groups, options } of [
+    { groups: [pagination], options: { tokens: tones } },
+    { groups: [materialPagination], options: { theme: material, tokens: tones } },
+  ]) {
+    const view = await renderData(<KiPagination {...page} />, groups, options);
+    await layout(480);
+    const generated = pagePaint(findPage(6), '6');
+    expect(generated).toEqual({ background: '#223344', ink: '#778899' });
+    await fireEvent(findPage(6), 'pressIn');
+    const pressed = pagePaint(findPage(6), '6');
+    expect(pressed).not.toEqual(generated);
+    await view.rerender(
+      dataView(
+        <KiPagination {...page}>
+          <KiButton href="?page=6" variant="quaternary">
+            Page 6
+          </KiButton>
+        </KiPagination>,
+        groups,
+        options,
+      ),
+    );
+    const authored = () => screen.getByRole('link', { name: 'Page 6' });
+    expect(pagePaint(authored(), 'Page 6')).toEqual(generated);
+    await fireEvent(authored(), 'pressIn');
+    expect(pagePaint(authored(), 'Page 6')).toEqual(pressed);
+    await view.unmount();
+  }
 });
