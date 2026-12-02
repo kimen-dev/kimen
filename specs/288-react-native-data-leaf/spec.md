@@ -54,6 +54,10 @@ Hermes has no `Intl.RelativeTimeFormat`. Both numeric modes display and speak th
 
 The pinned Hermes release documents `Intl.getCanonicalLocales` for iOS and Android and uses platform-specific locale handling. The native calendar uses canonical tags when available and handles the reported deprecated alpha regions when canonicalization preserves or rejects them. [Hermes Intl support](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/doc/IntlAPIs.md) · [Apple canonicalization path](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/lib/Platform/Intl/PlatformIntlApple.mm)
 
+## Weekday lookup and web parity
+
+The existing Elements CLDR country lists are byte-identical to `c91c5521`. They retain main’s web behavior for engines that expose `Intl.Locale` without week info. The new Hermes tag parser and deprecated region alias map are native-only. The web output was byte-identical across 209,952 comparisons with `c91c5521`, covering weekday order, month grids and Home/End destinations across 5,832 locale tags, 12 overrides and three `Intl.Locale` implementations.
+
 ## Native applicability
 
 ### ki-format-date
