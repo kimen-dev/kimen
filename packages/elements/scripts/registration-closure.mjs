@@ -2,10 +2,23 @@ import { globSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import ts from 'typescript';
 
+import { managedRegistrations } from './parent-registration.mjs';
+
 // Executable children that deliberately stay outside Stencil's dependency graph.
-// This includes lazy lifecycle registrations and tags assembled at render time.
 const internalDependencies = {
   'ki-chip-group': ['ki-tooltip'],
+  'ki-dialog': ['ki-button'],
+  'ki-markdown': ['ki-code-block', 'ki-divider', 'ki-link', 'ki-note'],
+  'ki-segment': ['ki-tooltip'],
+  'ki-sidebar-item': ['ki-tooltip'],
+  'ki-table': ['ki-checkbox'],
+  'ki-toaster': ['ki-button', 'ki-toast'],
+};
+
+// These parents import and define their own children on demand. Eager imports
+// would also register the glyphs bundled with features the host has not used.
+/** @type {Record<string, readonly string[]>} */
+const parentManaged = {
   'ki-data-table': [
     'ki-avatar',
     'ki-badge',
@@ -14,7 +27,6 @@ const internalDependencies = {
     'ki-menu',
     'ki-menu-item',
   ],
-  'ki-dialog': ['ki-button'],
   'ki-filter-bar': [
     'ki-button',
     'ki-chip',
@@ -26,18 +38,15 @@ const internalDependencies = {
     'ki-segmented-control',
     'ki-select',
   ],
-  'ki-markdown': ['ki-code-block', 'ki-divider', 'ki-link', 'ki-note'],
-  'ki-segment': ['ki-tooltip'],
-  'ki-sidebar-item': ['ki-tooltip'],
-  'ki-table': ['ki-checkbox'],
-  'ki-toaster': ['ki-button', 'ki-toast'],
 };
 
 export function registrationGraph(components) {
   const graph = new Map(
     components.map(({ tag, dependencies }) => [
       tag,
-      [...new Set([...dependencies, ...(internalDependencies[tag] ?? [])])].sort(),
+      [...new Set([...dependencies, ...(internalDependencies[tag] ?? [])])]
+        .filter((child) => !parentManaged[tag]?.includes(child))
+        .sort(),
     ]),
   );
   for (const [tag, children] of graph) {
@@ -137,7 +146,7 @@ function renderTags(node, checker) {
   return [];
 }
 
-export function checkRegistrationClosure(componentsRoot, graph) {
+export function checkRegistrationClosure(componentsRoot, graph, managed = parentManaged) {
   const sourcesByTag = new Map(
     [...graph.keys()].map((tag) => {
       const cwd = resolve(componentsRoot, tag);
@@ -160,11 +169,21 @@ export function checkRegistrationClosure(componentsRoot, graph) {
   for (const [tag, files] of sourcesByTag) {
     const closure = new Set([tag]);
     const observed = new Set();
+    const registrations = new Set();
     for (const parent of closure) {
       for (const child of graph.get(parent)) closure.add(child);
     }
+    for (const child of managed[tag] ?? []) {
+      if (!graph.has(child) || child === tag) {
+        violations.add(`Invalid parent-managed Elements registration edge ${tag} → ${child}`);
+      }
+      closure.add(child);
+    }
     for (const file of files) {
       const source = program.getSourceFile(file);
+      if (managed[tag]) {
+        for (const child of managedRegistrations(source, checker)) registrations.add(child);
+      }
       function visit(node) {
         for (const child of renderTags(node, checker)) {
           observed.add(child);
@@ -180,6 +199,11 @@ export function checkRegistrationClosure(componentsRoot, graph) {
     }
     for (const child of internalDependencies[tag] ?? []) {
       if (!observed.has(child)) violations.add(`${tag} declares ${child} without a render site`);
+    }
+    for (const child of managed[tag] ?? []) {
+      if (!registrations.has(child)) {
+        violations.add(`${tag} declares parent-managed ${child} without a lifecycle registration`);
+      }
     }
   }
   if (violations.size) throw new Error([...violations].sort().join('\n'));

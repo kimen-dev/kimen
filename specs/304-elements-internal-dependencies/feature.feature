@@ -22,3 +22,10 @@ Feature: Hosts register components with their rendering dependencies
     And the number input has registered its internal plus and minus glyphs
     When the host checks a spec asking for the plus glyph
     Then the renderer rejects the undeclared glyph
+
+  # S4
+  Scenario: Registering a filter bar leaves unused conditional glyphs unavailable
+    Given a host allows ki-icon and relies on the default glyph eligibility
+    And the host has registered a filter bar with its eager dependencies
+    When the host checks a spec asking for the x glyph
+    Then the renderer rejects the unavailable glyph

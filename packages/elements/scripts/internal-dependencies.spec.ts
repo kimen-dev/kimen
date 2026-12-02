@@ -48,26 +48,7 @@ it('rejects unknown tags before defining any component', async () => {
 
 const supplementalEdges: Readonly<Record<string, readonly string[]>> = {
   'ki-chip-group': ['ki-tooltip'],
-  'ki-data-table': [
-    'ki-avatar',
-    'ki-badge',
-    'ki-format-date',
-    'ki-format-number',
-    'ki-menu',
-    'ki-menu-item',
-  ],
   'ki-dialog': ['ki-button'],
-  'ki-filter-bar': [
-    'ki-button',
-    'ki-chip',
-    'ki-chip-group',
-    'ki-menu',
-    'ki-menu-item',
-    'ki-option',
-    'ki-segment',
-    'ki-segmented-control',
-    'ki-select',
-  ],
   'ki-markdown': ['ki-code-block', 'ki-divider', 'ki-link', 'ki-note'],
   'ki-segment': ['ki-tooltip'],
   'ki-sidebar-item': ['ki-tooltip'],
@@ -92,7 +73,7 @@ function closure(root: string): string[] {
 
 const registrationCases = docs.components.map(({ tag }) => [tag, closure(tag)] as const);
 
-it.each(registrationCases)('defines the exact closure for %s', async (tag, expected) => {
+it.each(registrationCases)('defines the exact eager closure for %s', async (tag, expected) => {
   const registry = stubRegistry();
   await defineWithDependencies([tag]);
   expect([...registry.keys()].sort()).toEqual(expected);
@@ -122,6 +103,38 @@ it('gates executable render sites without reading comment or documentation examp
     );
     const complete = new Map(incomplete).set('ki-owner', ['ki-child']);
     expect(() => checkRegistrationClosure(directory, complete)).not.toThrow();
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+it('requires a parent-managed child to be defined from the parent lifecycle', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'kimen-managed-'));
+  const root = join(directory, 'ki-owner');
+  mkdirSync(root);
+  const path = join(root, 'ki-owner.tsx');
+  const source = `class Owner {
+    componentWillRender() {
+      return import('../ki-child/ki-child').then((child) => child.defineCustomElement());
+    }
+    render() { return <ki-child />; }
+  }`;
+  const eager = new Map<string, string[]>([
+    ['ki-owner', []],
+    ['ki-child', []],
+  ]);
+  const managed = { 'ki-owner': ['ki-child'] };
+  try {
+    writeFileSync(path, source);
+    expect(() => checkRegistrationClosure(directory, eager, managed)).not.toThrow();
+    writeFileSync(path, source.replaceAll('componentWillRender', 'unused'));
+    expect(() => checkRegistrationClosure(directory, eager, managed)).toThrow(
+      'ki-owner declares parent-managed ki-child without a lifecycle registration',
+    );
+    writeFileSync(path, source.replaceAll('child.defineCustomElement()', 'child'));
+    expect(() => checkRegistrationClosure(directory, eager, managed)).toThrow(
+      'ki-owner declares parent-managed ki-child without a lifecycle registration',
+    );
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

@@ -30,6 +30,23 @@ it('S2: rejects a defined helper outside the catalog subset', () => {
   expect(surface.childElementCount).toBe(0);
 });
 
+it('S4: registering a filter bar preserves the glyphs offered without a declaration', async () => {
+  const catalog = {
+    ...catalogData,
+    components: { 'ki-icon': catalogData.components['ki-icon'] },
+  };
+  const icon = (name: string) =>
+    preflightUiSpec({ version: 1, root: { component: 'ki-icon', props: { name } } }, { catalog });
+
+  await defineWithDependencies(['ki-filter-bar']);
+
+  expect(icon('search').ok).toBe(true);
+  expect(icon('x')).toMatchObject({
+    ok: false,
+    diagnostics: [{ rule: 'unavailable-icon', path: 'root.props.name', value: 'x' }],
+  });
+});
+
 function documentedIconSelection(path: string): string[] | undefined {
   const guide = readFileSync(new URL(path, import.meta.url), 'utf8');
   const list = /selectSpecIcons\((\[[^\n]*\])\)/u.exec(guide)?.[1];
