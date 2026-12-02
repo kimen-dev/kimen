@@ -1,0 +1,56 @@
+Feature: Native display composites
+  Native screens present grouped content, records, choices and visual data.
+
+  # S1
+  Scenario: A card accessibility tap activates its action once
+    Given a native action card named "Open project" with a separate footer action
+    When the reader activates the card using its accessibility action
+    Then the project action runs once and the footer action remains independently available
+
+  # S2
+  Scenario: A description row can expose an interactive value
+    Given a record contains a "Run" field with a "View logs" link
+    When the reader reaches the field
+    Then the term is readable and the link remains independently available
+
+  # S3
+  Scenario: An empty result is announced when its message mounts
+    Given a reader has just filtered the project list
+    When the native empty result "No projects" mounts with announcements enabled
+    Then the reader hears the heading and description without the action label
+
+  # S4
+  Scenario: An informative image hands enlargement to the app
+    Given a native image named "Campus map" has an app enlargement action
+    When the reader activates the image using its accessibility action
+    Then the app receives the safe image source once
+
+  # S5
+  Scenario: A mounted list accepts a silent host selection update
+    Given a native choices list has chosen "North"
+    When the app replaces the selection with "South"
+    Then only "South" is selected and no selection event fires
+
+  # S6
+  Scenario: Each enabled option is available in native reading order
+    Given a choices list contains "North", disabled "Central" and "South"
+    When the reader moves through the options with platform focus
+    Then enabled options keep their reading order and focus alone leaves the selection unchanged
+
+  # S7
+  Scenario: The operating system can enlarge a note
+    Given a warning note explains "Changes take effect tomorrow"
+    When the reader sets system text to 200 percent
+    Then the message remains complete and the decorative icon stays silent
+
+  # S8
+  Scenario: A QR alternative remains independently available
+    Given a native pairing code is next to a share action supplied by the app
+    When the reader reaches the code
+    Then the code has a purpose name and the share action is independently available
+
+  # S9
+  Scenario: A native stat speaks a trend as words
+    Given a native latency stat reads "12 ms" and is down "3 ms" from last week
+    When the reader reaches the metric
+    Then one accessible summary includes "down 3 ms" and the comparison period
