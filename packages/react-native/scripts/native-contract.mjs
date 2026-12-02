@@ -193,13 +193,14 @@ function generateComponent(tag, definition, stencil, entry) {
   const fields = new Map();
   const standardEvents = entry.standardEvents ?? {};
   const cancellableEvents = entry.cancellableEvents ?? {};
-  for (const [field, { reason, firesWhen }] of Object.entries(cancellableEvents)) {
+  for (const [field, { reason, firesWhen, requestCallback }] of Object.entries(cancellableEvents)) {
     const key = `event:${field}`;
     if (
       Object.hasOwn(hostEventNames, field) ||
       !byKey.has(key) ||
       excluded.has(key) ||
       events.get(field)?.cancelable !== true ||
+      (requestCallback !== undefined && !/^onKi[A-Z][A-Za-z0-9]*$/u.test(requestCallback)) ||
       !reason?.trim() ||
       !firesWhen?.trim()
     ) {
@@ -245,13 +246,20 @@ function generateComponent(tag, definition, stencil, entry) {
         nativeTypes[key]?.type ??
         restoreLibraryReferences(detailType(member, event), event?.complexType?.original);
       const adaptation = cancellableEvents[field];
-      const result = adaptation ? 'false | void' : 'void';
+      const callbackType = (result) =>
+        detail === 'void' ? `() => ${result}` : `(detail: ${detail}) => ${result}`;
+      const splitRequest = adaptation?.requestCallback;
       add(
         `on${pascal(field)}`,
-        detail === 'void' ? `() => ${result}` : `(detail: ${detail}) => ${result}`,
+        callbackType(adaptation && !splitRequest ? 'false | void' : 'void'),
         false,
-        doc(memberGuidance[key]?.text ?? adaptation?.firesWhen ?? description),
+        doc(
+          memberGuidance[key]?.text ??
+            (splitRequest ? description : (adaptation?.firesWhen ?? description)),
+        ),
       );
+      if (splitRequest)
+        add(splitRequest, callbackType('false | void'), false, doc(adaptation.firesWhen));
     } else {
       add(
         slots[field]?.name ??
@@ -288,6 +296,10 @@ function generateComponent(tag, definition, stencil, entry) {
       'Called once when the app or assistive technology activates the control.',
     ],
     accessibilityHint: ['string', 'Additional accessibility information for the control.'],
+    openerRef: [
+      'RefObject<ComponentRef<typeof View> | null>',
+      'Ref to the native control that opened the modal.',
+    ],
     initialFocus: ['() => void', 'Called when the native modal is ready to receive focus.'],
     closeLabel: ['string', 'Accessible name of the native close action.', '"Close"'],
     restoreFocus: ['() => void', 'Called after the native modal is dismissed.'],
@@ -302,9 +314,15 @@ function generateComponent(tag, definition, stencil, entry) {
     if (fallback !== undefined) defaults.set(field, fallback);
   }
   const result = [...fields.values()].join('\n');
-  const imports = result.includes(': ReactNode;')
-    ? 'import type { ReactNode } from "react";\n'
-    : '';
+  const opener = hostMembersUsed.includes('openerRef');
+  const reactTypes = [
+    ...(result.includes(': ReactNode;') ? ['ReactNode'] : []),
+    ...(opener ? ['ComponentRef', 'RefObject'] : []),
+  ];
+  const imports = [
+    reactTypes.length ? `import type { ${reactTypes.join(', ')} } from "react";\n` : '',
+    opener ? 'import type { View } from "react-native";\n' : '',
+  ].join('');
   const portable = portableTypes(tag, `interface Props {\n${result}\n}`, entry.portableDeclaration);
   const guidance = nativeGuidance(tag, definition, entry.guidance);
   const defaultKeys = [

@@ -114,7 +114,13 @@
         "reason": "Describe native views, slots and platform interaction."
       }
     },
-    "glyphs": ["circle-check", "info", "octagon-alert", "triangle-alert", "x"]
+    "glyphs": ["circle-check", "info", "octagon-alert", "triangle-alert", "x"],
+    "memberGuidance": {
+      "event:ki-dismiss": {
+        "text": "Called with null after the user dismisses the rendered alert. A dismissed prop change emits no callback.",
+        "reason": "Retain the CEM null detail and notify after committing the removal."
+      }
+    }
   },
   "ki-button": {
     "status": "landed",
@@ -621,12 +627,24 @@
     },
     "hostMembers": {
       "restoreFocus": "The host can restore focus to the opener after native dismissal.",
-      "initialFocus": "The host can focus the first appropriate control when native presentation completes."
+      "initialFocus": "The host can focus the first appropriate control when native presentation completes.",
+      "openerRef": "The modal restores screen-reader focus to this mounted opener after dismissal."
     },
     "memberGuidance": {
       "prop:open": {
         "text": "Set the open prop to present the native surface. Update it again to reopen after a dismissal.",
         "reason": "React controls visibility without DOM attributes."
+      },
+      "event:ki-close": {
+        "text": "Reports the dismissal reason after the native modal closes and focus restoration runs.",
+        "reason": "The completion callback follows dismissal. The fullscreen request callback carries the veto."
+      }
+    },
+    "cancellableEvents": {
+      "ki-close": {
+        "requestCallback": "onKiRequestClose",
+        "reason": "Native fullscreen dismissals expose a synchronous veto separately from the completion callback.",
+        "firesWhen": "Before a fullscreen close action or platform escape. Return false to keep the dialog open."
       }
     }
   },
@@ -710,7 +728,8 @@
     },
     "hostMembers": {
       "restoreFocus": "The host can restore focus to the opener after native dismissal.",
-      "initialFocus": "The host can focus the first appropriate control when native presentation completes."
+      "initialFocus": "The host can focus the first appropriate control when native presentation completes.",
+      "openerRef": "The modal restores screen-reader focus to this mounted opener after dismissal."
     },
     "memberGuidance": {
       "prop:open": {

@@ -36,6 +36,7 @@ export function KiDrawer(props: KiDrawerProps) {
     initialFocus,
     modal,
     onKiClose,
+    openerRef,
     open: requested,
     placement,
     restoreFocus,
@@ -219,6 +220,7 @@ export function KiDrawer(props: KiDrawerProps) {
               }
             : undefined
         }
+        openerRef={openerRef}
         initialFocus={initialFocus}
         restoreFocus={restoreFocus}
       >

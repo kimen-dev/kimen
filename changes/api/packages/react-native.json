@@ -66,7 +66,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiDialogProps {\n    closeLabel?: string;\n    closeOnBackdrop?: boolean;\n    confirmLabel?: string | undefined;\n    fullscreen?: \"always\" | \"compact\" | \"never\";\n    heading: string;\n    open?: boolean;\n    onKiClose?: (detail: KiDialogCloseDetail) => void;\n    onKiConfirm?: () => void;\n    children?: ReactNode;\n    footer?: ReactNode;\n    restoreFocus?: () => void;\n    initialFocus?: () => void;\n}"
+          "signature": "interface KiDialogProps {\n    closeLabel?: string;\n    closeOnBackdrop?: boolean;\n    confirmLabel?: string | undefined;\n    fullscreen?: \"always\" | \"compact\" | \"never\";\n    heading: string;\n    open?: boolean;\n    onKiClose?: (detail: KiDialogCloseDetail) => void;\n    onKiRequestClose?: (detail: KiDialogCloseDetail) => false | void;\n    onKiConfirm?: () => void;\n    children?: ReactNode;\n    footer?: ReactNode;\n    restoreFocus?: () => void;\n    initialFocus?: () => void;\n    openerRef?: RefObject<ComponentRef<typeof View> | null>;\n}"
         }
       },
       "target": "./dist/ki-dialog.js"
@@ -96,7 +96,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiDrawerProps {\n    closeLabel?: string | undefined;\n    closeOnBackdrop?: boolean;\n    heading: string;\n    modal?: boolean;\n    open?: boolean;\n    placement?: \"bottom\" | \"end\" | \"start\";\n    size?: string | undefined;\n    onKiClose?: (detail: KiDrawerCloseDetail) => false | void;\n    children?: ReactNode;\n    footer?: ReactNode;\n    headerActions?: ReactNode;\n    restoreFocus?: () => void;\n    initialFocus?: () => void;\n}"
+          "signature": "interface KiDrawerProps {\n    closeLabel?: string | undefined;\n    closeOnBackdrop?: boolean;\n    heading: string;\n    modal?: boolean;\n    open?: boolean;\n    placement?: \"bottom\" | \"end\" | \"start\";\n    size?: string | undefined;\n    onKiClose?: (detail: KiDrawerCloseDetail) => false | void;\n    children?: ReactNode;\n    footer?: ReactNode;\n    headerActions?: ReactNode;\n    restoreFocus?: () => void;\n    initialFocus?: () => void;\n    openerRef?: RefObject<ComponentRef<typeof View> | null>;\n}"
         }
       },
       "target": "./dist/ki-drawer.js"

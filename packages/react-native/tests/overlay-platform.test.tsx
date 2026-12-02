@@ -66,12 +66,13 @@ it('S2 routes VoiceOver accessibility escape through the modal container and res
   );
   const afterDismiss = modal().props.onDismiss as () => void;
   await fireEvent(modalContainer(), 'accessibilityEscape');
-  expect(close).toHaveBeenCalledTimes(1);
+  expect(close).not.toHaveBeenCalled();
   expect(restore).not.toHaveBeenCalled();
   await act(() => {
     afterDismiss();
   });
   expect(restore).toHaveBeenCalledTimes(1);
+  expect(close).toHaveBeenCalledTimes(1);
 });
 
 it('S3 calls the veto synchronously while a drawer is still presented', async () => {

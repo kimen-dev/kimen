@@ -62,7 +62,9 @@ it('S2 S15 reports a single application close and leaves confirm and footer acti
   await fireEvent.press(action('Delete'));
   expect(confirm).toHaveBeenCalledTimes(1);
   expect(close).not.toHaveBeenCalled();
+  const complete = modal().props.onDismiss as () => void;
   await view.rerender(overlayTheme(<KiDialog heading={heading} open={false} onKiClose={close} />));
+  await act(complete);
   expect(screen.queryByText(heading)).toBeNull();
   expect(close).toHaveBeenCalledTimes(1);
   expect(close).toHaveBeenCalledWith({ reason: 'method' });
@@ -76,7 +78,9 @@ it('S3 S4 only allows scrim dismissal when enabled', async () => {
     overlayTheme(<KiDialog heading={heading} open closeOnBackdrop onKiClose={close} />),
   );
   measurePanel(50, 50, 200, 300);
+  const complete = modal().props.onDismiss as () => void;
   await fireEvent.press(scrim(), { nativeEvent: { locationX: 25, locationY: 110 } });
+  await act(complete);
   expect(close).toHaveBeenCalledWith({ reason: 'backdrop' });
   expect(screen.queryByText(heading)).toBeNull();
 });
@@ -97,7 +101,9 @@ it('S8 restores focus after Android Back or hardware Escape uses the native clos
 it('S8 uses accessibility escape on iOS', async () => {
   const close = jest.fn();
   await renderOverlay(<KiDialog heading={heading} open onKiClose={close} />);
+  const complete = modal().props.onDismiss as () => void;
   await fireEvent(modalContainer(), 'accessibilityEscape');
+  await act(complete);
   expect(close).toHaveBeenCalledWith({ reason: 'escape' });
 });
 

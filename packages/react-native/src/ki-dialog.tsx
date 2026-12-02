@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Animated, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 
 import type { KiDialogCloseReason, KiDialogProps } from './generated/ki-dialog.js';
@@ -25,16 +26,29 @@ export function KiDialog(props: KiDialogProps) {
     heading,
     initialFocus,
     onKiClose,
+    onKiRequestClose,
+    openerRef,
     onKiConfirm,
     open: requested,
     restoreFocus,
   } = resolveKiDialogProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-dialog');
   const { width } = useWindowDimensions();
+  const full =
+    fullscreen === 'always' ||
+    (fullscreen === 'compact' && width <= tokens['ki-layout-grid-fixed-breakpoint']);
+  const pending = useRef<KiDialogCloseReason | null>(null);
   const { close, open } = useOverlayDismissal<KiDialogCloseReason>(
     requested,
-    (reason) => {
-      onKiClose?.({ reason });
+    (reason, fromProp) => {
+      if (
+        full &&
+        !fromProp &&
+        (reason === 'escape' || reason === 'method') &&
+        onKiRequestClose?.({ reason }) === false
+      )
+        return false;
+      pending.current = reason;
     },
     'method',
   );
@@ -44,9 +58,6 @@ export function KiDialog(props: KiDialogProps) {
     tokens['ki-dialog-motion-duration'],
     tokens['ki-dialog-motion-easing'],
   );
-  const full =
-    fullscreen === 'always' ||
-    (fullscreen === 'compact' && width <= tokens['ki-layout-grid-fixed-breakpoint']);
   const ink = tokens[full ? 'ki-dialog-fullscreen-fg' : 'ki-dialog-fg'];
   const border = tokens['ki-dialog-border'];
   const padding = full ? tokens['ki-layout-spacing-zero'] : tokens['ki-dialog-padding'];
@@ -65,6 +76,12 @@ export function KiDialog(props: KiDialogProps) {
             }
           : undefined
       }
+      openerRef={openerRef}
+      onClosed={() => {
+        const reason = pending.current;
+        pending.current = null;
+        if (reason !== null) onKiClose?.({ reason });
+      }}
       initialFocus={initialFocus}
       restoreFocus={restoreFocus}
     >

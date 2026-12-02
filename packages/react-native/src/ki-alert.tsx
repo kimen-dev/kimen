@@ -6,7 +6,7 @@ import '#kimen-glyph/x';
 
 import { defaultGlyphForTone, liveExposureForTone } from '#kimen-shared/ki-alert-tone';
 import type { KiAlertTone } from '#kimen-shared/ki-alert-tone';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 
 import { feedbackText, useFeedbackAnnouncement } from './feedback-announcement.js';
@@ -34,6 +34,12 @@ export function KiAlert(props: KiAlertProps) {
   const { direction, tokens } = useComponentTheme('ki-alert');
   const [dismissed, setDismissed] = useState(requested);
   const [previous, setPrevious] = useState(requested);
+  const closePending = useRef(false);
+  useLayoutEffect(() => {
+    if (!dismissed || !closePending.current) return;
+    closePending.current = false;
+    onKiDismiss?.(null);
+  }, [dismissed, onKiDismiss]);
   if (previous !== requested) {
     setPrevious(requested);
     setDismissed(requested);
@@ -146,8 +152,9 @@ export function KiAlert(props: KiAlertProps) {
                 color={tokens['ki-alert-dismiss-rest-fg']}
                 size={tokens['ki-alert-dismiss-size']}
                 onPress={() => {
+                  if (closePending.current) return;
+                  closePending.current = true;
                   setDismissed(true);
-                  onKiDismiss?.(null);
                 }}
               >
                 <FeedbackGlyph

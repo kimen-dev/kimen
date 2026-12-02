@@ -6,6 +6,9 @@ import ts from 'typescript';
 const typesDirectory = fileURLToPath(new URL('../../elements/dist/types/', import.meta.url));
 const builtins = new Set([
   'ReactNode',
+  'ComponentRef',
+  'RefObject',
+  'View',
   'Array',
   'ReadonlyArray',
   'Readonly',

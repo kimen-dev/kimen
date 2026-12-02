@@ -149,9 +149,9 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | S5 | Adapted | Normalize unsupported fullscreen values to the default presentation. |
 | S15 | Adapted | The host closes through the open prop. Footer actions remain authored React content. |
 | S17 | Not applicable | Native uses JavaScript booleans. There is no markup attribute reflection. |
-| S6 | Adapted | Use a native Modal, move focus into its container and isolate the accessible modal subtree. |
-| S7 | Adapted | Use a native Modal, move focus into its container and isolate the accessible modal subtree. |
-| S8 | Adapted | Android Back or hardware Escape uses Modal dismissal. iOS hardware Escape is unavailable in the pure-JavaScript baseline. VoiceOver escape and the named action close it. |
+| S6 | Adapted | Request screen-reader focus on modal entry. Hardware traversal remains platform-owned and is checked on device. |
+| S7 | Adapted | The native modal owns traversal. Verify forward and backward hardware traversal on device. |
+| S8 | Adapted | Android Back and Escape, or iOS VoiceOver escape and the close action, dismiss the modal. Restore screen-reader focus to the explicit opener and check hardware return on device. iOS hardware Escape falls outside the pure-JavaScript baseline. |
 | S9 | Adapted | Use a native Modal, move focus into its container and isolate the accessible modal subtree. |
 | S10 | Adapted | Use a native Modal, move focus into its container and isolate the accessible modal subtree. |
 | S11 | Applies | A second theme restyles the dialog through tokens alone. |
@@ -170,7 +170,7 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | S4 | Adapted | Use the open prop and native controls. Ask the host for synchronous permission before closing. |
 | S5 | Adapted | Only a deliberate downward handle gesture requests dismissal. A scrim press uses its own responder. |
 | S6 | Adapted | Only a deliberate downward handle gesture requests dismissal. A scrim press uses its own responder. |
-| S7 | Adapted | Android Back or hardware Escape uses Modal dismissal. iOS hardware Escape is unavailable in the pure-JavaScript baseline. VoiceOver escape and the named action close it. Scrim dismissal respects the configured opt-in and the close veto. |
+| S7 | Adapted | Use a native modal for isolation and restore screen-reader focus to the explicit opener. Android Back and Escape use the close guard. iOS uses the close action and VoiceOver escape. Hardware focus return remains platform-owned and is checked on device. |
 | S8 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
 | S9 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
 | S10 | Applies | Sizing and appearance can be customized. |
@@ -189,8 +189,8 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | --- | --- | --- |
 | S1 | Adapted | Use a native trigger identified by the reviewed React mapping and a light-dismiss backplane. |
 | S2 | Adapted | Use a native trigger identified by the reviewed React mapping and a light-dismiss backplane. |
-| S3 | Adapted | Android Back or hardware Escape uses Modal dismissal. iOS hardware Escape is unavailable in the pure-JavaScript baseline. VoiceOver escape and the named action close it. Presentation transfers focus to interactive content. |
-| S4 | Adapted | Android Back or hardware Escape uses Modal dismissal. iOS hardware Escape is unavailable in the pure-JavaScript baseline. VoiceOver escape and the named action close it. Presentation transfers focus to interactive content. |
+| S3 | Adapted | Interactive presentation requests screen-reader focus on entry. Verify native keyboard entry and traversal on device. |
+| S4 | Adapted | Restore screen-reader focus to the owned trigger after Android Back or Escape, or iOS close and VoiceOver escape. Hardware return remains platform-owned and is checked on device. |
 | S5 | Not applicable | The native Modal backplane owns traversal while the popover is visible. |
 | S6 | Adapted | Expose the dialog name or announce text from a toggletip without requesting focus. |
 | S7 | Adapted | Expose the dialog name or announce text from a toggletip without requesting focus. |

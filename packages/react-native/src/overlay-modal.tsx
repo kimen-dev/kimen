@@ -4,7 +4,7 @@ import type { ReactNode, Ref } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import type { GestureResponderEvent } from 'react-native';
 
-import type { OverlayFocusTarget } from './overlay-focus.js';
+import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
 import { useOverlayFocus } from './overlay-focus.js';
 import { OverlaySafeArea } from './overlay-safe-area.js';
 import { useThemeContext } from './theme-context.js';
@@ -16,6 +16,8 @@ interface OverlayModalProps {
   scrim?: boolean;
   moveFocus?: boolean;
   label?: string | undefined;
+  openerRef?: OverlayOpenerRef | undefined;
+  onClosed?: (() => void) | undefined;
   initialFocus?: (() => void) | undefined;
   restoreFocus?: (() => void) | undefined;
   children: (entry: Ref<OverlayFocusTarget>, panel: Ref<OverlayFocusTarget>) => ReactNode;
@@ -29,12 +31,21 @@ export function OverlayModal({
   scrim = true,
   moveFocus = true,
   label,
+  openerRef,
+  onClosed,
   initialFocus,
   restoreFocus,
   children,
 }: OverlayModalProps) {
   const { direction, tokens } = useThemeContext().value;
-  const focus = useOverlayFocus(present, moveFocus, initialFocus, restoreFocus);
+  const focus = useOverlayFocus({
+    present,
+    moveFocus,
+    openerRef,
+    initialFocus,
+    restoreFocus,
+    onClosed,
+  });
   const root = useRef<OverlayFocusTarget>(null);
   const panel = useRef<OverlayFocusTarget>(null);
   const zero = tokens['ki-layout-spacing-zero'];

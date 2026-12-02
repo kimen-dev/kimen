@@ -1,54 +1,78 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { ComponentRef, RefObject } from 'react';
-import { AccessibilityInfo, Platform, TextInput } from 'react-native';
+import { AccessibilityInfo, Platform, findNodeHandle } from 'react-native';
 import type { View } from 'react-native';
 
 export type OverlayFocusTarget = ComponentRef<typeof View>;
+export type OverlayOpenerRef = RefObject<OverlayFocusTarget | null>;
 
 export function focusOverlayTarget(target: OverlayFocusTarget | null | undefined): void {
   if (!target) return;
-  target.focus();
-  AccessibilityInfo.sendAccessibilityEvent(target, 'focus');
+  const handle = findNodeHandle(target);
+  if (typeof handle !== 'number') return;
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- Article XII uses node-handle accessibility focus on the supported RN versions.
+  AccessibilityInfo.setAccessibilityFocus(handle);
 }
 
-export function useOverlayFocus(
-  present: boolean,
-  moveFocus: boolean,
-  initialFocus?: () => void,
-  restoreFocus?: () => void,
-): {
-  target: RefObject<OverlayFocusTarget | null>;
+interface OverlayFocusOptions {
+  present: boolean;
+  moveFocus: boolean;
+  openerRef?: OverlayOpenerRef | undefined;
+  initialFocus?: (() => void) | undefined;
+  restoreFocus?: (() => void) | undefined;
+  onClosed?: (() => void) | undefined;
+}
+
+export function useOverlayFocus({
+  present,
+  moveFocus,
+  openerRef,
+  initialFocus,
+  restoreFocus,
+  onClosed,
+}: OverlayFocusOptions): {
+  target: OverlayOpenerRef;
   onShow: () => void;
   onDismiss: () => void;
 } {
   const target = useRef<OverlayFocusTarget>(null);
-  const restore = useRef<(() => void) | null>(null);
-  const shown = useRef(false);
+  const showing = useRef(false);
+  const session = useRef<{
+    openerRef: OverlayOpenerRef | undefined;
+    opener: OverlayFocusTarget | null | undefined;
+  } | null>(null);
+  const latest = useRef({ restoreFocus, onClosed });
+
+  useLayoutEffect(() => {
+    latest.current = { restoreFocus, onClosed };
+  }, [restoreFocus, onClosed]);
 
   function finish() {
-    const callback = restore.current;
-    restore.current = null;
-    callback?.();
+    const capture = session.current;
+    if (showing.current || !capture) return;
+    session.current = null;
+    if (capture.openerRef?.current === capture.opener) focusOverlayTarget(capture.opener);
+    latest.current.restoreFocus?.();
+    latest.current.onClosed?.();
   }
 
   useLayoutEffect(() => {
-    shown.current = present;
-    if (present && moveFocus) {
-      const input = TextInput.State.currentlyFocusedInput();
-      restore.current =
-        restoreFocus ??
-        (() => {
-          focusOverlayTarget(input);
-        });
+    const wasShowing = showing.current;
+    showing.current = present;
+    if (present) {
+      if (!wasShowing)
+        session.current = {
+          openerRef: moveFocus ? openerRef : undefined,
+          opener: moveFocus ? openerRef?.current : undefined,
+        };
       return;
     }
-    if (!present && Platform.OS !== 'ios') {
-      const frame = requestAnimationFrame(finish);
-      return () => {
-        cancelAnimationFrame(frame);
-      };
-    }
-  }, [present, moveFocus, restoreFocus]);
+    if (!session.current || Platform.OS === 'ios') return;
+    const frame = requestAnimationFrame(finish);
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [present, moveFocus, openerRef]);
 
   return {
     target,
@@ -57,8 +81,6 @@ export function useOverlayFocus(
       if (initialFocus) initialFocus();
       else focusOverlayTarget(target.current);
     },
-    onDismiss: () => {
-      if (!shown.current) finish();
-    },
+    onDismiss: finish,
   };
 }

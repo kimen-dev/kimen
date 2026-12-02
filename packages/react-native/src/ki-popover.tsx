@@ -8,7 +8,6 @@ import { anchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anch
 import { OverlayArrow } from './overlay-arrow.js';
 import { OverlayAction, OverlayContent } from './overlay-content.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
-import { focusOverlayTarget } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { OverlayTrigger } from './overlay-trigger.js';
@@ -104,9 +103,7 @@ export function KiPopover(props: KiPopoverProps) {
         label={label}
         initialFocus={initialFocus}
         moveFocus={kind !== 'toggletip' || appearance === 'rich'}
-        restoreFocus={() => {
-          focusOverlayTarget(opener.current);
-        }}
+        openerRef={opener}
       >
         {(entry, surface) => (
           <View
