@@ -1,8 +1,9 @@
 // @native:ki-sources
 // @spec:110-ki-sources
+import { URL as NodeURL } from 'node:url';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { I18nManager } from 'react-native';
+import { I18nManager, Linking } from 'react-native';
 import { renderThemed, styles, themed } from './support.js';
 import { malformedSourceURLs } from './source-url-fixtures.js';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
@@ -66,11 +67,12 @@ it('S4 omits malformed A-labels from the links and source count', async () => {
 
 it('S2 S4 S9 S11 S14 S16 S22 S23 S24 S27 exposes an ordered disclosure with one control per valid link', async () => {
   const route = jest.fn();
+  const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   jest.replaceProperty(I18nManager, 'isRTL', true);
   const content = (
     <>
       <KiSource sourceTitle="Study" sourceId="study" href="/study" snippet="An excerpt" />
-      <KiSource sourceTitle="Methods" href="https://example.org/a" />
+      <KiSource sourceTitle="Methods" href="https://EXAMPLE.org:443/a" />
       <KiSource sourceTitle="Blocked" href="javascript:invalid" />
     </>
   );
@@ -86,11 +88,16 @@ it('S2 S4 S9 S11 S14 S16 S22 S23 S24 S27 exposes an ordered disclosure with one 
     'Study',
     'Methods',
   ]);
-  expect(screen.getByText('example.org')).toBeOnTheScreen();
+  const hostname = screen.getByText('example.org');
   expect(screen.getByText('An excerpt')).toBeOnTheScreen();
   expect(screen.queryByText('Blocked')).toBeNull();
   await fireEvent.press(screen.getByRole('link', { name: 'Study' }));
   expect(route).toHaveBeenCalledWith('/study');
+  await fireEvent.press(screen.getByRole('link', { name: 'Methods' }));
+  expect(openURL).toHaveBeenCalledTimes(1);
+  const [dispatched] = openURL.mock.lastCall ?? [];
+  expect(dispatched).toBe('https://example.org/a');
+  expect(new NodeURL(dispatched ?? '').hostname).toBe(hostname.props.children);
   await fireEvent.press(summary());
   expect(screen.queryByRole('link')).toBeNull();
   await view.rerender(themed(<KiSources open>{content}</KiSources>, options));
