@@ -285,12 +285,7 @@ export class KiNotificationCenter {
     const anchor = this.for ? this.anchor : this.bell;
     if (!this.panel || !this.host.isConnected) return;
     if (!this.open || !anchor) this.overlay.hide();
-    else {
-      const wasOpen = this.panel.matches(':popover-open');
-      if (this.overlay.show(this.panel, anchor, this.overlayOptions) && !wasOpen) {
-        this.panel.focus({ preventScroll: true });
-      }
-    }
+    else this.overlay.show(this.panel, anchor, this.overlayOptions);
     this.updateAnchor();
   }
 
@@ -306,6 +301,9 @@ export class KiNotificationCenter {
         )
     ) {
       this.open = !this.open;
+      if (this.open && this.panel?.matches(':popover-open')) {
+        this.panel.focus({ preventScroll: true });
+      }
     }
   };
 

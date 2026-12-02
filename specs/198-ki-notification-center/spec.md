@@ -60,6 +60,13 @@ Feature: ki-notification-center groups and filters recent events
     Given the notification center is open from an external bell
     When the app switches to the built-in bell
     Then the panel stays open and the built-in bell reports expanded
+
+  # S10
+  Scenario: Initially open notifications preserve page focus
+    Given the user is focused on the page search field
+    When the notification center renders already open
+    Then the Notifications dialog is visible
+    And focus stays on the page search field
 ```
 
 ## Scenario Family Coverage
@@ -68,7 +75,7 @@ Feature: ki-notification-center groups and filters recent events
 |---|---|---|
 | Core behavior | S1, S3, S4, S8, S9 |  |
 | Keyboard path | S2, S7 |  |
-| Assistive-tech outcome | S1, S3, S5 |  |
+| Assistive-tech outcome | S1, S3, S5, S10 |  |
 | Form participation |  | No submitted form value. |
 | Theming | S6 |  |
 

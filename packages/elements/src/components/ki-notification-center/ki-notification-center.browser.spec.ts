@@ -204,3 +204,25 @@ it('S9: keeps the open panel synchronized when switching to the built-in bell', 
   await bell.click();
   await expect.element(dialog()).toBeVisible();
 });
+
+it.each(['', 'for="outside-bell"'])(
+  'S10: notifications open from markup without moving page focus (%s)',
+  async (anchor) => {
+    fixture.innerHTML = '<input aria-label="Page search">';
+    const search = fixture.querySelector('input');
+    search?.focus();
+    fixture.insertAdjacentHTML(
+      'beforeend',
+      `${anchor ? '<button id="outside-bell" type="button">Notifications</button>' : ''}
+      <ki-notification-center ${anchor} open></ki-notification-center>`,
+    );
+
+    await expect.element(dialog()).toBeVisible();
+    expect(document.activeElement).toBe(search);
+
+    const bell = page.getByRole('button', { name: /^Notifications/ });
+    await bell.click();
+    await bell.click();
+    await expectFocused(dialog());
+  },
+);
