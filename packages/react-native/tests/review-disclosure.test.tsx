@@ -5,9 +5,9 @@ import { KiAccordion } from '@kimen/react-native/ki-accordion';
 import { KiDetails } from '@kimen/react-native/ki-details';
 import { KiStep } from '@kimen/react-native/ki-step';
 import { KiStepper } from '@kimen/react-native/ki-stepper';
-import { renderNavigation } from './navigation-support.js';
+import { navigationThemed, renderNavigation } from './navigation-support.js';
 import { android, navigationGroups } from './review-support.js';
-import { state, styles } from './support.js';
+import { first, hosts, state, styles } from './support.js';
 
 const action = (actionName: string) => ({ nativeEvent: { actionName } });
 
@@ -68,4 +68,57 @@ it('R11 the tappable disclosure itself has a width floor inside a narrow parent'
     minWidth: 44,
     minHeight: 44,
   });
+});
+
+function exportsSummary() {
+  return first(
+    hosts('View').filter(
+      (node) =>
+        node.props.accessibilityRole === 'button' &&
+        node.queryAll((child) => child.children.includes('Exports')).length > 0,
+    ),
+  );
+}
+
+function expectPassiveSummary(target: ReturnType<typeof exportsSummary>) {
+  expect(state(target).disabled).toBe(true);
+  expect(state(target).expanded).toBeUndefined();
+  expect(target.props.accessibilityActions).toBeUndefined();
+  expect(target.props.onAccessibilityAction).toBeUndefined();
+}
+
+it('verification 2 an initially disabled Android summary has no expanded tag or actions', async () => {
+  android();
+  await renderNavigation(
+    <KiDetails summary="Exports" disabled>
+      <Text>CSV</Text>
+    </KiDetails>,
+    navigationGroups,
+  );
+  expectPassiveSummary(exportsSummary());
+  expect(screen.queryByText('CSV')).toBeNull();
+});
+
+it('verification 2 disabling a mounted Android summary drops its actionable native surface', async () => {
+  android();
+  const notify = jest.fn();
+  const details = (disabled: boolean) => (
+    <KiDetails summary="Exports" open disabled={disabled} onKiToggle={notify}>
+      <Text>CSV</Text>
+    </KiDetails>
+  );
+  const view = await renderNavigation(details(false), navigationGroups);
+  const active = exportsSummary();
+  expect(state(active).expanded).toBe(true);
+  expect(active.props.accessibilityActions).toEqual([{ name: 'collapse' }]);
+  await view.rerender(navigationThemed(details(true), navigationGroups));
+  const passive = exportsSummary();
+  expectPassiveSummary(passive);
+  expect(passive).not.toBe(active);
+  expect(screen.getByText('CSV')).toBeOnTheScreen();
+  expect(notify).not.toHaveBeenCalled();
+  await view.rerender(navigationThemed(details(false), navigationGroups));
+  await fireEvent(exportsSummary(), 'accessibilityAction', action('collapse'));
+  expect(screen.queryByText('CSV')).toBeNull();
+  expect(notify.mock.calls).toEqual([[{ open: false }]]);
 });

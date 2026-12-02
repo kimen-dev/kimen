@@ -5,7 +5,8 @@ import { closeOpenDisclosures, reconcileOpenDisclosure } from '#kimen-shared/dis
 import type { DisclosureState } from '#kimen-shared/disclosure-state';
 import { use, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
+import type { ViewStyle } from 'react-native';
 
 import { disclosureActions } from './disclosure-actions.js';
 import { DisclosureGroup, namedDisclosures, registerNamedDisclosure } from './disclosure-group.js';
@@ -102,6 +103,40 @@ export function KiDetails(props: KiDetailsProps): ReactElement {
   const padding = tokens['ki-details-padding'] * scale;
   const ink = disabled ? tokens['ki-details-disabled-fg'] : tokens['ki-details-fg'];
   const fallbackSummary = summarySlot ?? summary;
+  const summaryStyle: ViewStyle = {
+    direction,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    minHeight: target,
+    minWidth: target,
+    gap: padding,
+    paddingInline: padding,
+    paddingBlock: tokens['ki-details-summary-padding-block'] * scale,
+  };
+
+  const summaryContent = (
+    <>
+      <View style={{ flexShrink: 1 }}>
+        {textSegments(fallbackSummary, {
+          color: ink,
+          fontFamily: tokens['ki-typography-family-body'],
+          fontSize: tokens['ki-typography-size-body-1'],
+          lineHeight: tokens['ki-typography-line-height-body-1'],
+          fontWeight: boldText
+            ? tokens['ki-typography-weight-body-bold']
+            : tokens['ki-typography-weight-body-medium'],
+        })}
+      </View>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <GlyphPresentationContext.Provider value={{ color: ink, size: tokens['ki-icon-size-md'] }}>
+          <KiIcon name={expanded ? 'chevron-up' : 'chevron-down'} />
+        </GlyphPresentationContext.Provider>
+      </View>
+    </>
+  );
+
+  // A fresh Android host clears the expanded tag that React Native retains on an existing view.
 
   return (
     <View
@@ -115,57 +150,42 @@ export function KiDetails(props: KiDetailsProps): ReactElement {
         overflow: 'hidden',
       }}
     >
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ disabled, expanded }}
-        disabled={disabled}
-        focusable={!disabled}
-        {...disabledAndroidFocus(disabled)}
-        {...disclosureActions(expanded, disabled, requestOpen)}
-        onAccessibilityTap={activate}
-        onPress={activate}
-        onFocus={() => {
-          setFocused(true);
-        }}
-        onBlur={() => {
-          setFocused(false);
-        }}
-        style={({ pressed }) => ({
-          direction,
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          minHeight: target,
-          minWidth: target,
-          gap: padding,
-          paddingInline: padding,
-          paddingBlock: tokens['ki-details-summary-padding-block'] * scale,
-          backgroundColor: pressed && !disabled ? tokens['ki-state-layer-pressed'] : undefined,
-          outlineColor: focused && !disabled ? tokens['ki-focus-ring-color'] : undefined,
-          outlineWidth: focused && !disabled ? tokens['ki-focus-ring-width'] : undefined,
-          outlineOffset: -tokens['ki-focus-ring-width'],
-          outlineStyle: 'solid',
-        })}
-      >
-        <View style={{ flexShrink: 1 }}>
-          {textSegments(fallbackSummary, {
-            color: ink,
-            fontFamily: tokens['ki-typography-family-body'],
-            fontSize: tokens['ki-typography-size-body-1'],
-            lineHeight: tokens['ki-typography-line-height-body-1'],
-            fontWeight: boldText
-              ? tokens['ki-typography-weight-body-bold']
-              : tokens['ki-typography-weight-body-medium'],
+      {disabled && Platform.OS === 'android' ? (
+        <View
+          {...disabledAndroidFocus(disabled)}
+          accessibilityRole="button"
+          accessibilityState={{ disabled }}
+          style={summaryStyle}
+        >
+          {summaryContent}
+        </View>
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ disabled, expanded }}
+          disabled={disabled}
+          focusable={!disabled}
+          {...disclosureActions(expanded, disabled, requestOpen)}
+          onAccessibilityTap={activate}
+          onPress={activate}
+          onFocus={() => {
+            setFocused(true);
+          }}
+          onBlur={() => {
+            setFocused(false);
+          }}
+          style={({ pressed }) => ({
+            ...summaryStyle,
+            backgroundColor: pressed && !disabled ? tokens['ki-state-layer-pressed'] : undefined,
+            outlineColor: focused && !disabled ? tokens['ki-focus-ring-color'] : undefined,
+            outlineWidth: focused && !disabled ? tokens['ki-focus-ring-width'] : undefined,
+            outlineOffset: -tokens['ki-focus-ring-width'],
+            outlineStyle: 'solid',
           })}
-        </View>
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <GlyphPresentationContext.Provider
-            value={{ color: ink, size: tokens['ki-icon-size-md'] }}
-          >
-            <KiIcon name={expanded ? 'chevron-up' : 'chevron-down'} />
-          </GlyphPresentationContext.Provider>
-        </View>
-      </Pressable>
+        >
+          {summaryContent}
+        </Pressable>
+      )}
       <View
         accessibilityElementsHidden={!expanded}
         importantForAccessibility={expanded ? 'auto' : 'no-hide-descendants'}

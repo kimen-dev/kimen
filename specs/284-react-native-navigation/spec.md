@@ -104,7 +104,7 @@ Feature: Native navigation and structure primitives
 | --- | --- | --- |
 | S1 | Applies | Activation reports the resulting state and disabled activation does not toggle. |
 | S2 | Adapted | A change to the host prop reapplies the state without echoing the callback. |
-| S3 | Applies | Activation reports the resulting state and disabled activation does not toggle. |
+| S3 | Adapted | Host writes preserve the disclosure state while disabled. Android switches the summary to a passive host with disabled semantics and no expanded tag or actions. |
 | S4 | Not applicable | The accordion composition owns these scenarios. |
 | S5 | Not applicable | The accordion composition owns these scenarios. |
 | S6 | Not applicable | Script-free HTML and browser find-in-page are browser facilities. |
