@@ -7,7 +7,7 @@ import '#kimen-glyph/chevron-down';
 import '#kimen-glyph/chevron-up';
 
 import { contentItems } from './ai-content.js';
-import { DisclosureAction, useDisclosure } from './ai-disclosure.js';
+import { DisclosureAction, DisclosureBody, useDisclosure } from './ai-disclosure.js';
 import { sourceFields, SourceNumber } from './ai-source.js';
 import { resolveKiSourcesProps } from './generated/ki-sources.js';
 import type { KiSourcesProps } from './generated/ki-sources.js';
@@ -95,21 +95,20 @@ export function KiSources(props: KiSourcesProps): ReactElement | null {
           <KiIcon name={open ? 'chevron-up' : 'chevron-down'} />
         </GlyphPresentationContext.Provider>
       </DisclosureAction>
-      {open && (
-        <View
-          accessibilityRole="list"
-          style={{
-            gap: tokens['ki-sources-list-gap'],
-            maxWidth: tokens['ki-sources-max-inline-size'],
-          }}
-        >
-          {ordered.map(({ id, element }, index) => (
-            <SourceNumber.Provider key={id} value={index + 1}>
-              {element}
-            </SourceNumber.Provider>
-          ))}
-        </View>
-      )}
+      <DisclosureBody
+        open={open}
+        accessibilityRole="list"
+        style={{
+          gap: tokens['ki-sources-list-gap'],
+          maxWidth: tokens['ki-sources-max-inline-size'],
+        }}
+      >
+        {ordered.map(({ id, element }, index) => (
+          <SourceNumber.Provider key={id} value={index + 1}>
+            {element}
+          </SourceNumber.Provider>
+        ))}
+      </DisclosureBody>
     </View>
   );
 }

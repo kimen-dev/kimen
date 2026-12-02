@@ -8,7 +8,8 @@ import '#kimen-glyph/chevron-up';
 import '#kimen-glyph/sparkles';
 
 import { announceNative } from './activity.js';
-import { DisclosureAction, useDisclosure } from './ai-disclosure.js';
+import { contentItems, renderTextContent } from './ai-content.js';
+import { DisclosureAction, DisclosureBody, useDisclosure } from './ai-disclosure.js';
 import { resolveKiReasoningProps } from './generated/ki-reasoning.js';
 import type { KiReasoningProps } from './generated/ki-reasoning.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
@@ -58,23 +59,21 @@ export function KiReasoning(props: KiReasoningProps): ReactElement {
           <KiIcon name={open ? 'chevron-up' : 'chevron-down'} size="sm" />
         </GlyphPresentationContext.Provider>
       </DisclosureAction>
-      {open && (
-        <View
-          style={{
-            alignSelf: 'stretch',
-            gap: tokens['ki-reasoning-body-gap'],
-            borderStartColor: tokens['ki-reasoning-border'],
-            borderStartWidth: tokens['ki-reasoning-border-width'],
-            paddingStart: tokens['ki-reasoning-body-indent'],
-          }}
-        >
-          {typeof resolved.children === 'string' ? (
-            <Text style={{ ...typography['body-1'], color: ink }}>{resolved.children}</Text>
-          ) : (
-            resolved.children
-          )}
-        </View>
-      )}
+      <DisclosureBody
+        open={open}
+        style={{
+          alignSelf: 'stretch',
+          gap: tokens['ki-reasoning-body-gap'],
+          borderStartColor: tokens['ki-reasoning-border'],
+          borderStartWidth: tokens['ki-reasoning-border-width'],
+          paddingStart: tokens['ki-reasoning-body-indent'],
+        }}
+      >
+        {renderTextContent(contentItems(resolved.children), {
+          ...typography['body-1'],
+          color: ink,
+        })}
+      </DisclosureBody>
     </View>
   );
 }

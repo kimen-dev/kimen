@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 import '#kimen-glyph/chevron-down';
 import '#kimen-glyph/chevron-up';
 
-import { DisclosureAction, useDisclosure } from './ai-disclosure.js';
+import { DisclosureAction, DisclosureBody, useDisclosure } from './ai-disclosure.js';
 import { plainText } from './ai-content.js';
 import { resolveKiPlanStepProps } from './generated/ki-plan-step.js';
 import type { KiPlanStepProps } from './generated/ki-plan-step.js';
@@ -60,16 +60,18 @@ export function KiPlanStep(props: KiPlanStepProps): ReactElement {
       ) : (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>{text}</View>
       )}
-      {resolved.detail && open && (
-        <Text
-          style={{
-            ...typography['body-1'],
-            color: tokens['ki-plan-step-detail-fg'],
-            paddingStart: gap,
-          }}
-        >
-          {resolved.detail}
-        </Text>
+      {resolved.detail && (
+        <DisclosureBody open={open}>
+          <Text
+            style={{
+              ...typography['body-1'],
+              color: tokens['ki-plan-step-detail-fg'],
+              paddingStart: gap,
+            }}
+          >
+            {resolved.detail}
+          </Text>
+        </DisclosureBody>
       )}
     </View>
   );

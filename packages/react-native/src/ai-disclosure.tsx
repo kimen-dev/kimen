@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Pressable } from 'react-native';
-import type { AccessibilityRole, StyleProp, ViewStyle } from 'react-native';
+import { Pressable, View } from 'react-native';
+import type { AccessibilityRole, ViewProps, StyleProp, ViewStyle } from 'react-native';
 
 import { useThemeContext } from './theme-context.js';
 
@@ -26,6 +26,21 @@ export function useDisclosure(
   }
 
   return [open, toggle];
+}
+
+export function DisclosureBody({
+  open,
+  style,
+  ...props
+}: Pick<ViewProps, 'children' | 'style' | 'accessibilityRole'> & { open: boolean }): ReactElement {
+  return (
+    <View
+      {...props}
+      accessibilityElementsHidden={!open}
+      importantForAccessibility={open ? 'auto' : 'no-hide-descendants'}
+      style={[style, !open && { display: 'none' }]}
+    />
+  );
 }
 
 interface DisclosureActionProps {

@@ -14,7 +14,8 @@ import '#kimen-glyph/chevron-up';
 import '#kimen-glyph/wrench';
 
 import { ActivityRing } from './activity.js';
-import { DisclosureAction, useDisclosure } from './ai-disclosure.js';
+import { contentItems, renderTextContent } from './ai-content.js';
+import { DisclosureAction, DisclosureBody, useDisclosure } from './ai-disclosure.js';
 import { resolveKiToolCallProps } from './generated/ki-tool-call.js';
 import type { KiToolCallProps } from './generated/ki-tool-call.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
@@ -57,7 +58,8 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
   const stateInk = tone === 'neutral' ? fg : tokens[`ki-text-${tone}-high-em`];
 
   function payload(name: string, value: ReactNode, coded: boolean): ReactElement | null {
-    if (value == null || typeof value === 'boolean') return null;
+    const children = contentItems(value);
+    if (!children.length) return null;
     return (
       <View style={{ gap }}>
         <Text
@@ -80,22 +82,15 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
               : undefined
           }
         >
-          {typeof value === 'string' || typeof value === 'number' ? (
-            <Text
-              style={
-                coded
-                  ? {
-                      ...typography['body-1'],
-                      color: tokens['ki-tool-call-code-fg'],
-                      fontFamily: tokens['ki-tool-call-mono-family'],
-                    }
-                  : { ...typography['body-1'], color: fg }
-              }
-            >
-              {value}
-            </Text>
-          ) : (
-            value
+          {renderTextContent(
+            children,
+            coded
+              ? {
+                  ...typography['body-1'],
+                  color: tokens['ki-tool-call-code-fg'],
+                  fontFamily: tokens['ki-tool-call-mono-family'],
+                }
+              : { ...typography['body-1'], color: fg },
           )}
         </View>
       </View>
@@ -162,22 +157,20 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
           <KiIcon name={open ? 'chevron-up' : 'chevron-down'} />
         </GlyphPresentationContext.Provider>
       </DisclosureAction>
-      {open && (
-        <View style={{ padding, gap }}>
-          {payload(resolved.inputLabel, resolved.input, true)}
-          {payload(resolved.outputLabel, resolved.output, true)}
-          {status === 'failed' && payload(resolved.errorLabel, resolved.error, false)}
-          {canRetryToolCall(status, resolved.retryable) && (
-            <KiButton
-              size="xs"
-              variant="quaternary"
-              onClick={() => resolved.onKiToolRetry?.({ name: resolved.name })}
-            >
-              {resolved.retryLabel}
-            </KiButton>
-          )}
-        </View>
-      )}
+      <DisclosureBody open={open} style={{ padding, gap }}>
+        {payload(resolved.inputLabel, resolved.input, true)}
+        {payload(resolved.outputLabel, resolved.output, true)}
+        {status === 'failed' && payload(resolved.errorLabel, resolved.error, false)}
+        {canRetryToolCall(status, resolved.retryable) && (
+          <KiButton
+            size="xs"
+            variant="quaternary"
+            onClick={() => resolved.onKiToolRetry?.({ name: resolved.name })}
+          >
+            {resolved.retryLabel}
+          </KiButton>
+        )}
+      </DisclosureBody>
     </View>
   );
 }

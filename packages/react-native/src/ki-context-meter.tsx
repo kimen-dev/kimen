@@ -3,7 +3,7 @@ import { normalizeContext, normalizeSegments } from '#kimen-shared/ki-context-me
 import type { ReactElement } from 'react';
 import { Text, View } from 'react-native';
 
-import { DisclosureAction, useDisclosure } from './ai-disclosure.js';
+import { DisclosureAction, DisclosureBody, useDisclosure } from './ai-disclosure.js';
 import { resolveKiContextMeterProps } from './generated/ki-context-meter.js';
 import type { KiContextMeterProps } from './generated/ki-context-meter.js';
 import { KiButton } from './ki-button.js';
@@ -96,61 +96,59 @@ export function KiContextMeter(props: KiContextMeterProps): ReactElement {
           </Text>
         )}
       </DisclosureAction>
-      {open && (
-        <View style={{ gap }}>
-          <Text accessibilityRole="header" style={{ ...typography['body-1'], color: ink }}>
-            {resolved.breakdownLabel}
-          </Text>
-          <View
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={{
-              flexDirection: 'row',
-              backgroundColor: track,
-              minHeight: tokens['ki-layout-spacing-xs'],
-              borderRadius: gap,
-              overflow: 'hidden',
-            }}
-          >
-            {segments.map((segment, index) => (
-              <View
-                key={index}
-                style={{
-                  backgroundColor: tokens[series[index % series.length] ?? series[0]],
-                  flexGrow: segment.value,
-                  flexBasis: tokens['ki-layout-spacing-zero'],
-                }}
-              />
-            ))}
-            {free > 0 && (
-              <View style={{ flexGrow: free, flexBasis: tokens['ki-layout-spacing-zero'] }} />
-            )}
-          </View>
-          {[...segments, { label: resolved.freeLabel, value: free }].map((segment, index) => (
+      <DisclosureBody open={open} style={{ gap }}>
+        <Text accessibilityRole="header" style={{ ...typography['body-1'], color: ink }}>
+          {resolved.breakdownLabel}
+        </Text>
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{
+            flexDirection: 'row',
+            backgroundColor: track,
+            minHeight: tokens['ki-layout-spacing-xs'],
+            borderRadius: gap,
+            overflow: 'hidden',
+          }}
+        >
+          {segments.map((segment, index) => (
             <View
               key={index}
               style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap,
+                backgroundColor: tokens[series[index % series.length] ?? series[0]],
+                flexGrow: segment.value,
+                flexBasis: tokens['ki-layout-spacing-zero'],
               }}
-            >
-              <Text style={{ ...typography['body-1'], color: ink, flexShrink: 1 }}>
-                {segment.label}
-              </Text>
-              <Text style={{ ...typography['body-1'], color: ink }}>
-                {compactCount.format(segment.value)}
-              </Text>
-            </View>
+            />
           ))}
-          {resolved.compactable && (
-            <KiButton size="sm" onClick={() => resolved.onKiCompact?.()}>
-              {resolved.compactLabel}
-            </KiButton>
+          {free > 0 && (
+            <View style={{ flexGrow: free, flexBasis: tokens['ki-layout-spacing-zero'] }} />
           )}
         </View>
-      )}
+        {[...segments, { label: resolved.freeLabel, value: free }].map((segment, index) => (
+          <View
+            key={index}
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap,
+            }}
+          >
+            <Text style={{ ...typography['body-1'], color: ink, flexShrink: 1 }}>
+              {segment.label}
+            </Text>
+            <Text style={{ ...typography['body-1'], color: ink }}>
+              {compactCount.format(segment.value)}
+            </Text>
+          </View>
+        ))}
+        {resolved.compactable && (
+          <KiButton size="sm" onClick={() => resolved.onKiCompact?.()}>
+            {resolved.compactLabel}
+          </KiButton>
+        )}
+      </DisclosureBody>
     </View>
   );
 }
