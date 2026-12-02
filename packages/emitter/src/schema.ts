@@ -253,34 +253,64 @@ function propSchema(constraint: CatalogPropConstraint, strict: boolean): Record<
   return nullable(base, strict);
 }
 
-function chartProps(entry: CatalogEntry, strict: boolean): Record<string, unknown> {
+function chartProps(
+  entry: CatalogEntry,
+  strict: boolean,
+  shareCommon = false,
+): Record<string, unknown> {
   const common = Object.entries(entry.props).filter(
     ([name]) => name !== 'type' && !isChartPlotField(name),
   );
-  return {
-    anyOf: chartPlotContracts().map(([type, plot]) => {
-      const properties: Record<string, unknown> = {
-        type: { const: type },
-        ...Object.fromEntries(
-          common.map(([name, constraint]) => [name, propSchema(constraint, strict)]),
-        ),
-      };
-      for (const [name, profile] of Object.entries({ ...plot.required, ...plot.optional })) {
-        const shape =
-          profile === 'chart-data' || profile === 'chart-statuses'
-            ? structuredPropSchema(profile, strict)
-            : strict
-              ? lowerChartShape(chartPlotProfile(profile))
-              : chartPlotProfile(profile);
+  const commonSchemas = Object.fromEntries(
+    common.map(([name, constraint]) => [name, propSchema(constraint, strict)]),
+  );
+  const requiredCommon = common
+    .filter(([, constraint]) => constraint.required === true)
+    .map(([name]) => name);
+  const variants = shareCommon
+    ? chartPlotContracts().filter(
+        ([type, plot]) =>
+          entry.props['type']?.values?.includes(type) === true &&
+          Object.keys(plot.required).every((name) => Object.hasOwn(entry.props, name)),
+      )
+    : chartPlotContracts();
+  const profiles: Record<string, unknown> = {};
+  const anyOf = variants.map(([type, plot]) => {
+    const properties: Record<string, unknown> = {
+      type: { const: type },
+      ...(shareCommon ? {} : commonSchemas),
+    };
+    for (const [name, profile] of Object.entries({ ...plot.required, ...plot.optional })) {
+      if (shareCommon && !Object.hasOwn(entry.props, name)) continue;
+      const shape =
+        profile === 'chart-data' || profile === 'chart-statuses'
+          ? structuredPropSchema(profile, strict)
+          : strict
+            ? lowerChartShape(chartPlotProfile(profile))
+            : chartPlotProfile(profile);
+      if (shareCommon) {
+        profiles[profile] ??= shape;
+        properties[name] = { $ref: `#/$defs/ki-chart/properties/props/$defs/${profile}` };
+      } else {
         properties[name] = nullable(shape, strict && !Object.hasOwn(plot.required, name));
       }
-      const required = [
-        'type',
-        ...Object.keys(plot.required),
-        ...common.filter(([, constraint]) => constraint.required === true).map(([name]) => name),
-      ];
-      return closedObject(properties, strict ? Object.keys(properties) : required);
-    }),
+    }
+    const required = ['type', ...Object.keys(plot.required)];
+    if (shareCommon) return { properties, required };
+    return closedObject(
+      properties,
+      strict ? Object.keys(properties) : [...required, ...requiredCommon],
+    );
+  });
+  if (!shareCommon) return { anyOf };
+  if (anyOf.length === 0) return { not: {} };
+  return {
+    type: 'object',
+    properties: commonSchemas,
+    required: requiredCommon.length > 0 ? requiredCommon : undefined,
+    anyOf,
+    unevaluatedProperties: false,
+    $defs: profiles,
   };
 }
 
@@ -289,6 +319,7 @@ function componentBranch(
   entry: CatalogEntry,
   strict: boolean,
   collections: Collection,
+  sharedChartProps = false,
 ): Record<string, unknown> {
   const properties: Record<string, unknown> = { component: { const: tag } };
   const draftRequired = ['component'];
@@ -301,7 +332,7 @@ function componentBranch(
   // and their container with them — an omitted `props` would otherwise skip
   // the requirement altogether.
   if (tag === 'ki-chart') {
-    properties['props'] = chartProps(entry, strict);
+    properties['props'] = chartProps(entry, strict, sharedChartProps);
     draftRequired.push('props');
   } else if (propEntries.length > 0) {
     const requiredNames = propEntries
@@ -520,19 +551,21 @@ function schemaDocument(
   catalog: Catalog,
   target: EmitterTarget,
   definitions: Record<string, unknown>,
+  root = 'node',
 ): Record<string, unknown> {
   const strict = target === 'openai-strict';
+  const identity = root === 'node' ? definitions : [root, definitions];
   return {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     // Hash the sorted, JSON-ready definitions to distinguish catalogs and subsets.
-    $id: `${SCHEMA_ID_BASE}/${catalog.catalogSchemaVersion}/${target}/${fnv1a(JSON.stringify(definitions))}`,
+    $id: `${SCHEMA_ID_BASE}/${catalog.catalogSchemaVersion}/${target}/${fnv1a(JSON.stringify(identity))}`,
     additionalProperties: false,
     description: `UI-spec format for the Kimen catalog (${versionStamp(catalog)}). Advisory shape: the validation boundary and the guarded renderer remain authoritative.`,
     properties: {
       // The authoritative Zod is z.array(z.string().min(1)); mirror the
       // non-empty constraint so a schema-accepted spec is boundary-accepted.
       actions: { items: actionName(strict), type: 'array' },
-      root: { $ref: '#/$defs/node' },
+      root: { $ref: `#/$defs/${root}` },
       version: { const: 1 },
     },
     required: strict ? ['actions', 'root', 'version'] : ['root', 'version'],
@@ -597,4 +630,133 @@ export function uiSpecJsonSchema(
   );
   const limitIssues = strict ? openAiLimitIssues(artifact, resolved.artifact, definitions) : [];
   return limitIssues.length > 0 ? failure(limitIssues) : success(artifact);
+}
+
+function componentShapeBranch(tag: string, entry: CatalogEntry): Record<string, unknown> {
+  const events = Object.keys(entry.events);
+  const slots = Object.keys(entry.slots);
+  const props = Object.values(entry.props);
+  const native = NATIVE_PRIMITIVE_TAGS.includes(tag);
+  return {
+    properties: {
+      component: { const: tag },
+      props: props.length === 0 ? false : undefined,
+      slots: slots.length === 0 ? false : { propertyNames: { enum: slots } },
+      action: native
+        ? false
+        : events.length === 0
+          ? { type: 'string' }
+          : { propertyNames: { enum: events } },
+      collect: native ? false : undefined,
+    },
+    required:
+      tag === 'ki-chart' || props.some(({ required }) => required === true) ? ['props'] : undefined,
+  };
+}
+
+function compactSchema(
+  catalog: Catalog,
+  options: DerivationOptions,
+  component?: string,
+): Derivation<Record<string, unknown>> {
+  if ((options.target ?? 'draft-2020-12') !== 'draft-2020-12') {
+    return invalidOption('options.target', 'compact schemas require the draft-2020-12 target');
+  }
+  const resolved = resolveEntries(catalog, options.components, options.icons);
+  if (!resolved.ok) return resolved;
+  const entries = resolved.artifact;
+  if (component !== undefined && !entries.some(([tag]) => tag === component)) {
+    return failure([
+      {
+        code: 'unknown-component',
+        message: 'the requested component is outside the announced catalog',
+        path: 'component',
+        value: component,
+      },
+    ]);
+  }
+
+  const name = actionName(false);
+  const branches = entries.map(([tag]) => ({ $ref: `#/$defs/${tag}` }));
+  const nodeSchemas: Record<string, unknown>[] = [
+    {
+      ...closedObject(
+        {
+          component: { type: 'string' },
+          id: { $ref: '#/$defs/node-id' },
+          props: { type: 'object' },
+          slots: {
+            additionalProperties: { items: { $ref: '#/$defs/child' }, type: 'array' },
+            type: 'object',
+          },
+          action: {
+            anyOf: [name, { additionalProperties: name, minProperties: 1, type: 'object' }],
+          },
+          collect: {
+            additionalProperties: { $ref: '#/$defs/node-id' },
+            maxProperties: COLLECT_MAX_ENTRIES,
+            type: 'object',
+          },
+        },
+        ['component'],
+      ),
+      anyOf: branches,
+    },
+  ];
+  const definitions: Record<string, unknown> = {
+    child: { anyOf: [{ type: 'string' }, { $ref: '#/$defs/node' }] },
+    node: { anyOf: nodeSchemas },
+    'node-id': NODE_ID,
+  };
+  for (const [tag, entry] of entries) {
+    definitions[tag] =
+      tag === component
+        ? componentBranch(tag, entry, false, [], true)
+        : componentShapeBranch(tag, entry);
+  }
+  for (const block of emissionBlocks(entries, options.icons)) {
+    const name = `block:${block.id}`;
+    definitions[name] = {
+      properties: { block: { const: block.id }, id: { $ref: '#/$defs/node-id' } },
+      required: ['block'],
+      type: 'object',
+    };
+    nodeSchemas.push({ $ref: `#/$defs/${name}` });
+  }
+  return success(
+    schemaDocument(
+      catalog,
+      'draft-2020-12',
+      pruneUndefined(definitions) as Record<string, unknown>,
+      component,
+    ),
+  );
+}
+
+/**
+ * Derives a compact draft 2020-12 UI-spec schema for a tool announcement.
+ * Component membership, node fields, slots and bindings retain their shape.
+ * Detailed prop constraints are available through uiSpecComponentJsonSchema.
+ */
+export function uiSpecCompactJsonSchema(
+  catalog: Catalog,
+  options: DerivationOptions = {},
+): Derivation<Record<string, unknown>> {
+  return compactSchema(catalog, options);
+}
+
+/**
+ * Derives a standalone draft 2020-12 UI-spec schema rooted at one announced
+ * component, with its full prop contract. Other components keep their
+ * compact branches so the selected component can contain them.
+ */
+export function uiSpecComponentJsonSchema(
+  catalog: Catalog,
+  component: string,
+  options: DerivationOptions = {},
+): Derivation<Record<string, unknown>> {
+  if (!isNonblank(component)) {
+    return invalidOption('component', 'the requested component must be a nonblank tag');
+  }
+  return compactSchema(catalog, options, component);
 }

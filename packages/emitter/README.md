@@ -80,6 +80,19 @@ When a host copies the catalog and removes props, pass
 guidance whose required props are absent and keeps guidance that still applies.
 This works with either prompt verbosity.
 
+An MCP host can use `uiSpecCompactJsonSchema(catalog, options)` as its
+tool's advertised input schema. It retains the component branches, named
+slots and action shape. Prop values and detailed constraints are available
+via `uiSpecComponentJsonSchema(catalog, tag, options)`. Pass the same
+catalog and options to both so the lookup covers the announced vocabulary.
+The lookup returns a standalone UI-spec schema rooted at the requested
+component, with compact branches for the other components in its children.
+Block details, when applicable, are available from `getBlock`.
+
+Both functions use draft 2020-12 and return the normal `Derivation` result.
+For strict structured outputs, keep using `uiSpecJsonSchema` or
+`uiSpecTool` with `target: 'openai-strict'`.
+
 The prompt and schema close icon props over `icons` when provided. Other
 props get their closed set from the catalog's `enum` constraint. In the built-in catalog that includes
 `ki-alert` and `ki-toast` `tone` and `ki-toaster` `placement`, whose elements

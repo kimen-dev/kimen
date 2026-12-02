@@ -90,6 +90,16 @@
           "summary": "The neutral UI-spec format specialized to the catalog as a JSON Schema document: one branch per component and supported block, closed props and enums, closed objects everywhere. Targets: draft-2020-12 (default) and openai-strict (all-required closed objects, recursion via $ref, only the keywords the provider documents, its published limits enforced with named offenders). Pass icons to close all glyph props over the host vocabulary. With openai-strict, collect maps named button actions to exact data-key lists; map values are field node IDs. Derivation rejects invalid options and exceeded limits. For A2UI messages use the Kimen A2UI schemas exported by @kimen/adapter-a2ui."
         },
         {
+          "name": "uiSpecCompactJsonSchema",
+          "signature": "uiSpecCompactJsonSchema(catalog, options?) => Derivation<JsonSchema>",
+          "summary": "The small draft 2020-12 input schema an MCP host can announce, with component branches and recursive node, slot and binding shape. Fetch prop detail by component as needed."
+        },
+        {
+          "name": "uiSpecComponentJsonSchema",
+          "signature": "uiSpecComponentJsonSchema(catalog, tag, options?) => Derivation<JsonSchema>",
+          "summary": "The full draft 2020-12 contract for one announced component as the root, with compact branches for its other children. Use the same catalog and selection as the announcement."
+        },
+        {
           "name": "uiSpecTool",
           "signature": "uiSpecTool(catalog, options?) => Derivation<UiSpecTool>",
           "summary": "Provider-neutral tool definition { name: 'emit_ui', description, inputSchema } wrapping exactly the lowered schema for the same options; maps mechanically onto any provider's tool or function surface."

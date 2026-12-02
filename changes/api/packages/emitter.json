@@ -57,6 +57,18 @@
           ],
           "signature": "export declare function repairPrompt(report: ValidationReport): string | null;"
         },
+        "uiSpecCompactJsonSchema": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function uiSpecCompactJsonSchema(catalog: Catalog, options?: DerivationOptions): Derivation<Record<string, unknown>>;"
+        },
+        "uiSpecComponentJsonSchema": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function uiSpecComponentJsonSchema(catalog: Catalog, component: string, options?: DerivationOptions): Derivation<Record<string, unknown>>;"
+        },
         "uiSpecJsonSchema": {
           "kinds": [
             "value"
