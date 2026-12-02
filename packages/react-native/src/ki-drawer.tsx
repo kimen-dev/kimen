@@ -1,0 +1,237 @@
+import { isDownwardSwipe } from '#kimen-shared/ki-drawer-gesture';
+import { useRef } from 'react';
+import type { Ref } from 'react';
+import { Animated, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+
+import type { KiDrawerCloseReason, KiDrawerProps } from './generated/ki-drawer.js';
+import { resolveKiDrawerProps } from './generated/ki-drawer.js';
+import { OverlayAction, OverlayContent } from './overlay-content.js';
+import { useOverlayDismissal } from './overlay-dismissal.js';
+import type { OverlayFocusTarget } from './overlay-focus.js';
+import { OverlayModal } from './overlay-modal.js';
+import { useOverlayMotion } from './overlay-motion.js';
+import { useComponentTheme } from './theme-context.js';
+
+export type {
+  KiDrawerCloseDetail,
+  KiDrawerCloseReason,
+  KiDrawerProps,
+} from './generated/ki-drawer.js';
+
+function drawerSize(size: string | undefined, viewport: number, fallback: number) {
+  const match = /^(\d+(?:\.\d+)?)(px|%)?$/u.exec(size?.trim() ?? '');
+  if (!match) return Math.min(fallback, viewport);
+  const amount = Number(match[1]);
+  return Math.min(match[2] === '%' ? (amount / 100) * viewport : amount, viewport);
+}
+
+export function KiDrawer(props: KiDrawerProps) {
+  const {
+    children,
+    closeLabel,
+    closeOnBackdrop,
+    footer,
+    headerActions,
+    heading,
+    initialFocus,
+    modal,
+    onKiClose,
+    open: requested,
+    placement,
+    restoreFocus,
+    size,
+  } = resolveKiDrawerProps(props);
+  const { direction, reducedMotion, tokens } = useComponentTheme('ki-drawer');
+  const { height, width } = useWindowDimensions();
+  const { close, open } = useOverlayDismissal<KiDrawerCloseReason>(
+    requested,
+    (reason) => onKiClose?.({ reason }),
+    'method',
+  );
+  const { present, opacity } = useOverlayMotion(
+    open,
+    reducedMotion,
+    tokens['ki-motion-duration-medium-2'],
+    tokens['ki-motion-easing-standard'],
+  );
+  const gesture = useRef<{ identifier: number; x: number; y: number } | null>(null);
+  const bottom = placement === 'bottom';
+  const zero = tokens['ki-layout-spacing-zero'];
+  const padding = tokens['ki-layout-spacing-md'];
+  const extent = drawerSize(size, bottom ? height : width, tokens['ki-drawer-size']);
+  const ink = tokens['ki-drawer-fg'];
+
+  const towardStart = (placement === 'start') === (direction === 'ltr');
+  const distance = tokens['ki-motion-distance-md'];
+  const translation = opacity.interpolate({
+    inputRange: [0, 1],
+    outputRange: [bottom || !towardStart ? distance : -distance, zero],
+  });
+  const panel = (entry?: Ref<OverlayFocusTarget>, surface?: Ref<OverlayFocusTarget>) => (
+    <View
+      pointerEvents="box-none"
+      style={{
+        flex: 1,
+        direction,
+        justifyContent: bottom ? 'flex-end' : undefined,
+        alignItems: bottom ? 'stretch' : placement === 'start' ? 'flex-start' : 'flex-end',
+      }}
+    >
+      <Animated.View
+        ref={surface}
+        collapsable={false}
+        role="dialog"
+        accessibilityLabel={heading}
+        style={{
+          opacity,
+          transform: reducedMotion
+            ? undefined
+            : bottom
+              ? [{ translateY: translation }]
+              : [{ translateX: translation }],
+          width: bottom ? undefined : extent,
+          flex: bottom ? undefined : 1,
+          flexShrink: bottom ? 1 : undefined,
+          maxHeight: bottom ? extent : undefined,
+          backgroundColor: tokens['ki-drawer-bg'],
+          borderColor: tokens['ki-outline-low-em'],
+          borderWidth: tokens['ki-outline-hairline-width'],
+          borderRadius: tokens['ki-drawer-radius'],
+          boxShadow: [...tokens['ki-drawer-shadow']],
+        }}
+      >
+        {bottom && (
+          <View
+            testID="kimen-drawer-handle"
+            onTouchStart={({ nativeEvent }) => {
+              gesture.current = {
+                identifier: nativeEvent.identifier,
+                x: nativeEvent.pageX,
+                y: nativeEvent.pageY,
+              };
+            }}
+            onTouchCancel={() => {
+              gesture.current = null;
+            }}
+            onTouchEnd={({ nativeEvent }) => {
+              const start = gesture.current;
+              gesture.current = null;
+              if (
+                start?.identifier === nativeEvent.identifier &&
+                isDownwardSwipe(nativeEvent.pageX - start.x, nativeEvent.pageY - start.y)
+              )
+                close('swipe');
+            }}
+            style={{
+              minHeight: tokens['ki-layout-touch-target'],
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <View
+              style={{
+                width: tokens['ki-drawer-handle-size'],
+                height: tokens['ki-drawer-handle-thickness'],
+                borderRadius: tokens['ki-drawer-handle-thickness'] / 2,
+                backgroundColor: tokens['ki-drawer-handle-color'],
+              }}
+            />
+          </View>
+        )}
+        <View
+          style={{
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            paddingHorizontal: padding,
+            gap: padding,
+          }}
+        >
+          <View
+            ref={entry}
+            accessible
+            focusable={modal}
+            accessibilityRole="header"
+            accessibilityLabel={heading}
+            style={{ flex: 1 }}
+          >
+            <Text
+              style={{
+                fontFamily: tokens['ki-drawer-heading-font-family'],
+                fontSize: tokens['ki-typography-size-title-2'],
+                fontWeight: tokens['ki-typography-weight-body-medium'],
+                color: ink,
+              }}
+            >
+              {heading}
+            </Text>
+          </View>
+          {headerActions}
+          {closeLabel && (
+            <OverlayAction
+              label={closeLabel}
+              onPress={() => {
+                close('button');
+              }}
+              color={ink}
+              size={tokens['ki-drawer-close-size']}
+            />
+          )}
+        </View>
+        <ScrollView
+          style={{ flexGrow: bottom ? 0 : 1, flexShrink: 1 }}
+          contentContainerStyle={{ padding }}
+          keyboardShouldPersistTaps="handled"
+        >
+          <OverlayContent style={{ color: ink, fontSize: tokens['ki-typography-size-body'] }}>
+            {children}
+          </OverlayContent>
+        </ScrollView>
+        {footer != null && (
+          <View
+            style={{
+              padding,
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              justifyContent: 'flex-end',
+              gap: padding,
+            }}
+          >
+            {footer}
+          </View>
+        )}
+      </Animated.View>
+    </View>
+  );
+
+  if (modal) {
+    return (
+      <OverlayModal
+        present={present}
+        label={heading}
+        onEscape={() => {
+          close('escape');
+        }}
+        onScrim={
+          closeOnBackdrop
+            ? () => {
+                close('backdrop');
+              }
+            : undefined
+        }
+        initialFocus={initialFocus}
+        restoreFocus={restoreFocus}
+      >
+        {panel}
+      </OverlayModal>
+    );
+  }
+  return present ? (
+    <View
+      pointerEvents="box-none"
+      style={{ position: 'absolute', top: zero, bottom: zero, start: zero, end: zero }}
+    >
+      {panel()}
+    </View>
+  ) : null;
+}

@@ -23,6 +23,10 @@
       "types": "./dist/types/react-native/src/ki-dialog.d.ts",
       "import": "./dist/ki-dialog.js"
     },
+    "./ki-drawer": {
+      "types": "./dist/types/react-native/src/ki-drawer.d.ts",
+      "import": "./dist/ki-drawer.js"
+    },
     "./ki-icon": {
       "types": "./dist/types/react-native/src/ki-icon.d.ts",
       "import": "./dist/ki-icon.js"
@@ -55,6 +59,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-dialog.d.ts",
       "import": "./dist/theme/onmars/ki-dialog.js"
     },
+    "./theme/onmars/ki-drawer": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-drawer.d.ts",
+      "import": "./dist/theme/onmars/ki-drawer.js"
+    },
     "./theme/onmars/ki-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-icon.d.ts",
       "import": "./dist/theme/onmars/ki-icon.js"
@@ -78,6 +86,10 @@
     "./theme/material3/ki-dialog": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-dialog.d.ts",
       "import": "./dist/theme/material3/ki-dialog.js"
+    },
+    "./theme/material3/ki-drawer": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-drawer.d.ts",
+      "import": "./dist/theme/material3/ki-drawer.js"
     },
     "./theme/material3/ki-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-icon.d.ts",

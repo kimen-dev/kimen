@@ -513,6 +513,95 @@
       }
     }
   },
+  "ki-drawer": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:body",
+          "part:close",
+          "part:dialog",
+          "part:footer",
+          "part:handle",
+          "part:header",
+          "part:heading"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-corner-control",
+          "css:--ki-density-space-scale",
+          "css:--ki-density-target-min",
+          "css:--ki-dialog-backdrop-bg",
+          "css:--ki-dialog-divider-width",
+          "css:--ki-drawer-backdrop-filter",
+          "css:--ki-drawer-bg",
+          "css:--ki-drawer-bg-image",
+          "css:--ki-drawer-close-size",
+          "css:--ki-drawer-fg",
+          "css:--ki-drawer-handle-color",
+          "css:--ki-drawer-handle-size",
+          "css:--ki-drawer-handle-thickness",
+          "css:--ki-drawer-heading-font-family",
+          "css:--ki-drawer-radius",
+          "css:--ki-drawer-shadow",
+          "css:--ki-drawer-size",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-width",
+          "css:--ki-layout-spacing-2xl",
+          "css:--ki-layout-spacing-md",
+          "css:--ki-layout-spacing-xl",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-duration-medium-1",
+          "css:--ki-motion-easing-out",
+          "css:--ki-outline-low-em",
+          "css:--ki-surface-hover-overlay-inverse",
+          "css:--ki-surface-transparent",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-title-2",
+          "css:--ki-typography-size-title-2",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      },
+      {
+        "members": ["method:close", "method:show"],
+        "reason": "React callers update the open prop or the keyed child list to control presentation."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "282-react-native-overlay-primitives",
+        "heading": "ki-drawer",
+        "spec": "103-ki-drawer"
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "Present a native sheet at a logical edge.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenToUse": {
+        "text": "Use a modal sheet or an inline panel. Return false from onKiClose to veto any close request.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenNotToUse": {
+        "text": "Use a dialog for centered blocking content.",
+        "reason": "Describe native views, slots and platform interaction."
+      }
+    },
+    "hostMembers": {
+      "restoreFocus": "The host can restore focus to the opener after native dismissal.",
+      "initialFocus": "The host can focus the first appropriate control when native presentation completes."
+    },
+    "memberGuidance": {
+      "prop:open": {
+        "text": "Set the open prop to present the native surface. Update it again to reopen after a dismissal.",
+        "reason": "React controls visibility without DOM attributes."
+      }
+    }
+  },
   "ki-icon": {
     "status": "landed",
     "exclusions": [

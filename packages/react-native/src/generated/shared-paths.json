@@ -7,6 +7,9 @@
       "#kimen-shared/ki-dialog-backdrop": [
         "../../../elements/src/components/ki-dialog/ki-dialog.backdrop.ts"
       ],
+      "#kimen-shared/ki-drawer-gesture": [
+        "../../../elements/src/components/ki-drawer/ki-drawer.gesture.ts"
+      ],
       "#kimen-shared/url-scheme": [
         "../../../elements/src/utils/url-scheme.ts"
       ],
@@ -18,6 +21,9 @@
       ],
       "@kimen/react-native/theme/onmars/ki-dialog": [
         "./tokens/onmars/ki-dialog.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-drawer": [
+        "./tokens/onmars/ki-drawer.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-icon": [
         "./tokens/onmars/ki-icon.ts"
@@ -36,6 +42,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-dialog": [
         "./tokens/material3/ki-dialog.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-drawer": [
+        "./tokens/material3/ki-drawer.ts"
       ],
       "@kimen/react-native/theme/material3/ki-icon": [
         "./tokens/material3/ki-icon.ts"
