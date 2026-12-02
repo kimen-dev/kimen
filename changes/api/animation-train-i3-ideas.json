@@ -1,0 +1,37 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/animation": null
+  },
+  "deltas": {
+    "/packages/@kimen~1animation/components/ki-scene-analogy/attributes/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/components/ki-scene-analogy/parts/frame": "0accd1f10a11b6e75d90add334611d7e37f2ca7622b3a57f51b5743b7c77e792",
+    "/packages/@kimen~1animation/components/ki-scene-analogy/properties/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/components/ki-scene-checklist/attributes/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/components/ki-scene-checklist/parts/frame": "0accd1f10a11b6e75d90add334611d7e37f2ca7622b3a57f51b5743b7c77e792",
+    "/packages/@kimen~1animation/components/ki-scene-checklist/properties/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/components/ki-scene-key-phrase/attributes/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/components/ki-scene-key-phrase/parts/frame": "0accd1f10a11b6e75d90add334611d7e37f2ca7622b3a57f51b5743b7c77e792",
+    "/packages/@kimen~1animation/components/ki-scene-key-phrase/properties/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/components/ki-scene-ladder/attributes/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/components/ki-scene-ladder/parts/frame": "0accd1f10a11b6e75d90add334611d7e37f2ca7622b3a57f51b5743b7c77e792",
+    "/packages/@kimen~1animation/components/ki-scene-ladder/properties/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/components/ki-scene-myth-fact/attributes/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/components/ki-scene-myth-fact/parts/frame": "0accd1f10a11b6e75d90add334611d7e37f2ca7622b3a57f51b5743b7c77e792",
+    "/packages/@kimen~1animation/components/ki-scene-myth-fact/properties/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/components/ki-scene-question-answer/attributes/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/components/ki-scene-question-answer/parts/frame": "0accd1f10a11b6e75d90add334611d7e37f2ca7622b3a57f51b5743b7c77e792",
+    "/packages/@kimen~1animation/components/ki-scene-question-answer/properties/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/components/ki-scene-term/attributes/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/components/ki-scene-term/parts/frame": "0accd1f10a11b6e75d90add334611d7e37f2ca7622b3a57f51b5743b7c77e792",
+    "/packages/@kimen~1animation/components/ki-scene-term/properties/motion": "76824f4f8db6caebf9a4c31e6c4d5054df5291f3080a17116571a57cdabd5b19",
+    "/packages/@kimen~1animation/modules/./symbols/MeasureText": "deac8f9440375aa2dc072970174e4f026741694e1826755b307dd79f7cf0d164",
+    "/packages/@kimen~1animation/modules/./symbols/TextOptions": "3a0bb96f2a28b9b9ddc44ac0029c28a3cbbaf4e9d9c982ee18658c54d78e2898"
+  },
+  "packages": [
+    "@kimen/animation"
+  ],
+  "reason": "Declare the Ideas scenes and complete-label fitting.",
+  "release": "minor",
+  "schemaVersion": 2
+}

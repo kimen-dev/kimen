@@ -1,0 +1,69 @@
+{
+  "$comment": "",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "How does the case relate to the rule?",
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "case": {
+          "maxLength": 60,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "exception": {
+          "maxLength": 60,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "rule": {
+          "maxLength": 60,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "rungs": {
+          "items": {
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        }
+      },
+      "required": [
+        "rungs",
+        "case",
+        "rule",
+        "exception"
+      ],
+      "type": "object"
+    },
+    "say": {
+      "items": {
+        "maxLength": 280,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "maxItems": 4,
+      "minItems": 4,
+      "type": "array"
+    },
+    "type": {
+      "const": "ladder"
+    }
+  },
+  "required": [
+    "type",
+    "data",
+    "say"
+  ],
+  "title": "Ladder of abstraction",
+  "type": "object"
+}

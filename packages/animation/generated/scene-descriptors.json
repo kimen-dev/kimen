@@ -319,6 +319,401 @@
   },
   {
     "descriptor": {
+      "avoid": "For comparing two things of the same kind or defining a term.",
+      "family": "ideas",
+      "fields": {
+        "left": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "hl",
+            "slot": "text"
+          }
+        },
+        "pairs": {
+          "item": {
+            "fields": {
+              "concept": {
+                "kind": "text",
+                "max": 60,
+                "min": 1,
+                "nonblank": true,
+                "required": true,
+                "target": {
+                  "pattern": "l{i}",
+                  "slot": "label"
+                }
+              },
+              "everyday": {
+                "kind": "text",
+                "max": 60,
+                "min": 1,
+                "nonblank": true,
+                "required": true,
+                "target": {
+                  "pattern": "r{i}",
+                  "slot": "label"
+                }
+              },
+              "note": {
+                "kind": "text",
+                "max": 60,
+                "target": {
+                  "pattern": "r{i}",
+                  "slot": "note"
+                }
+              }
+            },
+            "kind": "object"
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        },
+        "right": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "hr",
+            "slot": "text"
+          }
+        }
+      },
+      "id": "analogy",
+      "name": "Analogy",
+      "parts": [
+        {
+          "pattern": "hl"
+        },
+        {
+          "pattern": "hr"
+        },
+        {
+          "list": "pairs",
+          "pattern": "l{i}"
+        },
+        {
+          "list": "pairs",
+          "pattern": "r{i}"
+        },
+        {
+          "list": "pairs",
+          "pattern": "c{i}"
+        },
+        {
+          "pattern": "k1"
+        },
+        {
+          "pattern": "k2"
+        }
+      ],
+      "question": "What is it like?",
+      "schedule": {
+        "list": "pairs",
+        "profiles": {
+          "2": {
+            "duration": 6,
+            "steps": [
+              [
+                0,
+                "Here are the concept and its everyday equivalent."
+              ],
+              [
+                2,
+                "This part of the concept matches this everyday example."
+              ],
+              [
+                4,
+                "This part of the concept matches this everyday example."
+              ]
+            ]
+          },
+          "3": {
+            "duration": 9.4,
+            "steps": [
+              [
+                0,
+                "On the left, the concept; on the right, something everyday."
+              ],
+              [
+                2,
+                "The database is the supermarket: it has it all, but it is far."
+              ],
+              [
+                4.4,
+                "The cache is the fridge: a little, close at hand."
+              ],
+              [
+                6.6,
+                "And the app is you: you check the fridge first."
+              ]
+            ]
+          },
+          "4": {
+            "duration": 9.4,
+            "steps": [
+              [
+                0,
+                "Here are the concept and its everyday equivalent."
+              ],
+              [
+                1.8,
+                "This part of the concept matches this everyday example."
+              ],
+              [
+                3.6,
+                "This part of the concept matches this everyday example."
+              ],
+              [
+                5.4,
+                "This part of the concept matches this everyday example."
+              ],
+              [
+                7.2,
+                "This part of the concept matches this everyday example."
+              ]
+            ]
+          },
+          "5": {
+            "duration": 10.8,
+            "steps": [
+              [
+                0,
+                "Here are the concept and its everyday equivalent."
+              ],
+              [
+                1.8,
+                "This part of the concept matches this everyday example."
+              ],
+              [
+                3.6,
+                "This part of the concept matches this everyday example."
+              ],
+              [
+                5.4,
+                "This part of the concept matches this everyday example."
+              ],
+              [
+                7.2,
+                "This part of the concept matches this everyday example."
+              ],
+              [
+                9,
+                "This part of the concept matches this everyday example."
+              ]
+            ]
+          },
+          "6": {
+            "duration": 10.8,
+            "steps": [
+              [
+                0,
+                "Here are the concept and its everyday equivalent."
+              ],
+              [
+                1.8,
+                "This part of the concept matches this everyday example."
+              ],
+              [
+                3.6,
+                "This part of the concept matches this everyday example."
+              ],
+              [
+                5.4,
+                "This part of the concept matches this everyday example."
+              ],
+              [
+                7.2,
+                "This part of the concept matches this everyday example."
+              ],
+              [
+                9,
+                "Here are the two remaining matches."
+              ]
+            ]
+          }
+        }
+      },
+      "use": "To map a new concept part by part onto something familiar."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "pairs": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 3,
+                  "minItems": 3
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "pairs": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "pairs": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 5,
+                  "minItems": 5
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "pairs": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 6,
+                  "minItems": 6
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "pairs": {
+                      "maxItems": 6,
+                      "minItems": 6
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 6,
+                  "minItems": 6
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "description": "What is it like?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "left": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "pairs": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "concept": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "everyday": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "note": {
+                    "maxLength": 60,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "concept",
+                  "everyday"
+                ],
+                "type": "object"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            },
+            "right": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "left",
+            "right",
+            "pairs"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "const": "analogy"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Analogy",
+      "type": "object"
+    },
+    "tag": "ki-scene-analogy"
+  },
+  {
+    "descriptor": {
       "avoid": "For steps in time (Process) or dependent layers (Stack).",
       "family": "things",
       "fields": {
@@ -1357,6 +1752,329 @@
       "type": "object"
     },
     "tag": "ki-scene-causal-chain"
+  },
+  {
+    "descriptor": {
+      "avoid": "For one takeaway or a sequence of actions to perform.",
+      "family": "ideas",
+      "fields": {
+        "items": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true,
+            "target": {
+              "pattern": "t{i}",
+              "slot": "text"
+            }
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        },
+        "title": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "h",
+            "slot": "text"
+          }
+        }
+      },
+      "id": "checklist",
+      "name": "Checklist and summary",
+      "parts": [
+        {
+          "pattern": "h"
+        },
+        {
+          "list": "items",
+          "pattern": "t{i}"
+        },
+        {
+          "list": "items",
+          "pattern": "c{i}"
+        },
+        {
+          "list": "items",
+          "pattern": "k{i}"
+        }
+      ],
+      "question": "What have we covered?",
+      "schedule": {
+        "list": "items",
+        "profiles": {
+          "2": {
+            "duration": 6,
+            "steps": [
+              [
+                0,
+                "Here is what we covered."
+              ],
+              [
+                2,
+                "Here is the next takeaway."
+              ],
+              [
+                4,
+                "Here is the next takeaway."
+              ]
+            ]
+          },
+          "3": {
+            "duration": 7.6,
+            "steps": [
+              [
+                0,
+                "Here is what we covered."
+              ],
+              [
+                1.8,
+                "Here is the next takeaway."
+              ],
+              [
+                3.6,
+                "Here is the next takeaway."
+              ],
+              [
+                5.4,
+                "Here is the next takeaway."
+              ]
+            ]
+          },
+          "4": {
+            "duration": 8.4,
+            "steps": [
+              [
+                0,
+                "Summary: what we have seen."
+              ],
+              [
+                1.6,
+                "Questions pick the scene."
+              ],
+              [
+                3.2,
+                "Each scene moves in steps."
+              ],
+              [
+                4.8,
+                "One clock for the web and for video."
+              ],
+              [
+                6.4,
+                "And AI describes; Kimen draws."
+              ]
+            ]
+          },
+          "5": {
+            "duration": 10.2,
+            "steps": [
+              [
+                0,
+                "Here is what we covered."
+              ],
+              [
+                1.6,
+                "Here is the next takeaway."
+              ],
+              [
+                3.2,
+                "Here is the next takeaway."
+              ],
+              [
+                4.8,
+                "Here is the next takeaway."
+              ],
+              [
+                6.4,
+                "Here is the next takeaway."
+              ],
+              [
+                8,
+                "Here is the next takeaway."
+              ]
+            ]
+          },
+          "6": {
+            "duration": 10.8,
+            "steps": [
+              [
+                0,
+                "Here is what we covered."
+              ],
+              [
+                1.8,
+                "Here is the next takeaway."
+              ],
+              [
+                3.6,
+                "Here is the next takeaway."
+              ],
+              [
+                5.4,
+                "Here is the next takeaway."
+              ],
+              [
+                7.2,
+                "Here is the next takeaway."
+              ],
+              [
+                9,
+                "These are the last two takeaways."
+              ]
+            ]
+          }
+        }
+      },
+      "use": "To recap several ideas and check each item as it is said."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "items": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 3,
+                  "minItems": 3
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "items": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "items": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 5,
+                  "minItems": 5
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "items": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 6,
+                  "minItems": 6
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "items": {
+                      "maxItems": 6,
+                      "minItems": 6
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 6,
+                  "minItems": 6
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "description": "What have we covered?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            },
+            "title": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "items"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "const": "checklist"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Checklist and summary",
+      "type": "object"
+    },
+    "tag": "ki-scene-checklist"
   },
   {
     "descriptor": {
@@ -3764,6 +4482,417 @@
   },
   {
     "descriptor": {
+      "avoid": "For a recap of several ideas or a term that needs a definition.",
+      "family": "ideas",
+      "fields": {
+        "keyword": {
+          "kind": "integer",
+          "max": 59,
+          "min": 0,
+          "required": true,
+          "target": {
+            "pattern": "ph",
+            "slot": "number"
+          }
+        },
+        "phrase": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "ph",
+            "slot": "text"
+          }
+        },
+        "source": {
+          "kind": "text",
+          "max": 60,
+          "target": {
+            "pattern": "src",
+            "slot": "text"
+          }
+        }
+      },
+      "id": "key-phrase",
+      "name": "Key phrase",
+      "parts": [
+        {
+          "pattern": "ph"
+        },
+        {
+          "pattern": "ul"
+        },
+        {
+          "pattern": "src"
+        }
+      ],
+      "question": "What is the one idea to remember?",
+      "rules": [
+        {
+          "code": "keyword-index",
+          "kind": "word-index",
+          "message": "select a word in the phrase",
+          "path": "keyword",
+          "source": "phrase"
+        }
+      ],
+      "schedule": {
+        "profile": {
+          "duration": 6.8,
+          "steps": [
+            [
+              0,
+              "The phrase comes in with the voice."
+            ],
+            [
+              2.6,
+              "The key word gets marked and stays."
+            ],
+            [
+              4.6,
+              "That is the idea to remember."
+            ]
+          ]
+        }
+      },
+      "use": "To write a takeaway and keep one word in focus."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "keyword-index: data.keyword select a word in the phrase",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "What is the one idea to remember?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "keyword": {
+              "maximum": 59,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "phrase": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "source": {
+              "maxLength": 60,
+              "type": "string"
+            }
+          },
+          "required": [
+            "phrase",
+            "keyword"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "type": {
+          "const": "key-phrase"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Key phrase",
+      "type": "object"
+    },
+    "tag": "ki-scene-key-phrase"
+  },
+  {
+    "descriptor": {
+      "avoid": "For a single definition or a measured distribution.",
+      "family": "ideas",
+      "fields": {
+        "case": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "onet",
+            "slot": "text"
+          }
+        },
+        "exception": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "co",
+            "slot": "text"
+          }
+        },
+        "rule": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "pt",
+            "slot": "text"
+          }
+        },
+        "rungs": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true,
+            "target": {
+              "pattern": "rt{i}",
+              "slot": "text"
+            }
+          },
+          "kind": "list",
+          "max": 3,
+          "min": 3,
+          "required": true
+        }
+      },
+      "id": "ladder",
+      "name": "Ladder of abstraction",
+      "parts": [
+        {
+          "list": "rungs",
+          "pattern": "rt{i}"
+        },
+        {
+          "list": "rungs",
+          "pattern": "rd{i}"
+        },
+        {
+          "pattern": "rl"
+        },
+        {
+          "pattern": "one"
+        },
+        {
+          "pattern": "onet"
+        },
+        {
+          "pattern": "p"
+        },
+        {
+          "pattern": "pt"
+        },
+        {
+          "pattern": "co"
+        },
+        {
+          "pattern": "co-line"
+        },
+        {
+          "pattern": "v0"
+        },
+        {
+          "pattern": "v1"
+        },
+        {
+          "pattern": "v2"
+        },
+        {
+          "pattern": "v3"
+        },
+        {
+          "pattern": "v4"
+        },
+        {
+          "pattern": "v5"
+        },
+        {
+          "pattern": "v6"
+        },
+        {
+          "pattern": "v7"
+        },
+        {
+          "pattern": "v8"
+        },
+        {
+          "pattern": "v9"
+        },
+        {
+          "pattern": "v10"
+        },
+        {
+          "pattern": "v11"
+        },
+        {
+          "pattern": "v12"
+        },
+        {
+          "pattern": "v13"
+        },
+        {
+          "pattern": "v14"
+        },
+        {
+          "pattern": "v15"
+        },
+        {
+          "pattern": "v16"
+        },
+        {
+          "pattern": "v17"
+        },
+        {
+          "pattern": "v18"
+        },
+        {
+          "pattern": "v19"
+        },
+        {
+          "pattern": "v20"
+        },
+        {
+          "pattern": "v21"
+        },
+        {
+          "pattern": "v22"
+        },
+        {
+          "pattern": "v23"
+        },
+        {
+          "pattern": "v24"
+        },
+        {
+          "pattern": "v25"
+        },
+        {
+          "pattern": "v26"
+        },
+        {
+          "pattern": "v27"
+        },
+        {
+          "pattern": "v28"
+        },
+        {
+          "pattern": "v29"
+        }
+      ],
+      "question": "How does the case relate to the rule?",
+      "schedule": {
+        "profile": {
+          "duration": 9,
+          "steps": [
+            [
+              0,
+              "One case: this request took 120 ms."
+            ],
+            [
+              2.2,
+              "Many cases: every request in a minute."
+            ],
+            [
+              4.6,
+              "The rule: almost all take under 300 ms."
+            ],
+            [
+              6.6,
+              "And back to one case: this one took 410 ms. Worth a look."
+            ]
+          ]
+        }
+      },
+      "use": "To move from one case through a group of cases to a rule and return to an exception."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "How does the case relate to the rule?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "case": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "exception": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "rule": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "rungs": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            }
+          },
+          "required": [
+            "rungs",
+            "case",
+            "rule",
+            "exception"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
+        "type": {
+          "const": "ladder"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Ladder of abstraction",
+      "type": "object"
+    },
+    "tag": "ki-scene-ladder"
+  },
+  {
+    "descriptor": {
       "avoid": "For a few distinct objects or a detail that needs a scene of its own (Anatomy).",
       "family": "things",
       "fields": {
@@ -4364,6 +5493,185 @@
       "type": "object"
     },
     "tag": "ki-scene-map"
+  },
+  {
+    "descriptor": {
+      "avoid": "For an open question or two valid alternatives.",
+      "family": "ideas",
+      "fields": {
+        "fact": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "r",
+            "slot": "label"
+          }
+        },
+        "factText": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true
+          },
+          "kind": "list",
+          "max": 2,
+          "min": 2,
+          "required": true
+        },
+        "myth": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "m",
+            "slot": "label"
+          }
+        },
+        "mythText": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true
+          },
+          "kind": "list",
+          "max": 2,
+          "min": 2,
+          "required": true
+        }
+      },
+      "id": "myth-fact",
+      "name": "Myth and fact",
+      "parts": [
+        {
+          "pattern": "m"
+        },
+        {
+          "pattern": "m1"
+        },
+        {
+          "pattern": "m2"
+        },
+        {
+          "pattern": "m1-strike"
+        },
+        {
+          "pattern": "m2-strike"
+        },
+        {
+          "pattern": "r"
+        },
+        {
+          "pattern": "r1"
+        },
+        {
+          "pattern": "r2"
+        }
+      ],
+      "question": "Is it true?",
+      "schedule": {
+        "profile": {
+          "duration": 7.2,
+          "steps": [
+            [
+              0,
+              "A widely held belief..."
+            ],
+            [
+              2.4,
+              "...that is not quite true."
+            ],
+            [
+              4.2,
+              "The fact: it is also tokens, rules and documentation."
+            ]
+          ]
+        }
+      },
+      "use": "To strike through a widely held belief and reveal the correction."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "Is it true?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "fact": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "factText": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "myth": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "mythText": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "myth",
+            "mythText",
+            "fact",
+            "factText"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "type": {
+          "const": "myth-fact"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Myth and fact",
+      "type": "object"
+    },
+    "tag": "ki-scene-myth-fact"
   },
   {
     "descriptor": {
@@ -5737,6 +7045,167 @@
       "type": "object"
     },
     "tag": "ki-scene-quadrant"
+  },
+  {
+    "descriptor": {
+      "avoid": "For a term definition or a misconception that needs correcting.",
+      "family": "ideas",
+      "fields": {
+        "answer": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true
+          },
+          "kind": "list",
+          "max": 2,
+          "min": 2,
+          "required": true
+        },
+        "pause": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "pz",
+            "slot": "text"
+          }
+        },
+        "question": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true
+          },
+          "kind": "list",
+          "max": 2,
+          "min": 2,
+          "required": true
+        }
+      },
+      "id": "question-answer",
+      "name": "Question and answer",
+      "parts": [
+        {
+          "pattern": "f"
+        },
+        {
+          "pattern": "f1"
+        },
+        {
+          "pattern": "f2"
+        },
+        {
+          "pattern": "b"
+        },
+        {
+          "pattern": "b1"
+        },
+        {
+          "pattern": "b2"
+        },
+        {
+          "pattern": "bar"
+        },
+        {
+          "pattern": "pz"
+        }
+      ],
+      "question": "What is the answer to this question?",
+      "schedule": {
+        "profile": {
+          "duration": 7.4,
+          "steps": [
+            [
+              0,
+              "A question..."
+            ],
+            [
+              2,
+              "...a moment to think..."
+            ],
+            [
+              4.8,
+              "...and the answer: they weigh the same."
+            ]
+          ]
+        }
+      },
+      "use": "To ask a question and give the viewer time to think before the answer."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "What is the answer to this question?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "answer": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "pause": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "question": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "question",
+            "answer",
+            "pause"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "type": {
+          "const": "question-answer"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Question and answer",
+      "type": "object"
+    },
+    "tag": "ki-scene-question-answer"
   },
   {
     "descriptor": {
@@ -8055,6 +9524,507 @@
       "type": "object"
     },
     "tag": "ki-scene-stock-flow"
+  },
+  {
+    "descriptor": {
+      "avoid": "For a comparison with an everyday idea or an ordered process.",
+      "family": "ideas",
+      "fields": {
+        "definition": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true
+          },
+          "kind": "list",
+          "max": 2,
+          "min": 2,
+          "required": true
+        },
+        "examples": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true,
+            "target": {
+              "pattern": "v{i}",
+              "slot": "text"
+            }
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        },
+        "near": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "ck",
+            "slot": "text"
+          }
+        },
+        "note": {
+          "kind": "text",
+          "max": 60,
+          "target": {
+            "pattern": "note",
+            "slot": "text"
+          }
+        },
+        "points": {
+          "item": {
+            "kind": "text",
+            "max": 60,
+            "min": 1,
+            "nonblank": true,
+            "target": {
+              "pattern": "pl{i}",
+              "slot": "text"
+            }
+          },
+          "kind": "list",
+          "max": 6,
+          "min": 2,
+          "required": true
+        },
+        "term": {
+          "kind": "text",
+          "max": 60,
+          "min": 1,
+          "nonblank": true,
+          "required": true,
+          "target": {
+            "pattern": "t",
+            "slot": "text"
+          }
+        }
+      },
+      "id": "term",
+      "name": "Term",
+      "parts": [
+        {
+          "pattern": "t"
+        },
+        {
+          "pattern": "d1"
+        },
+        {
+          "pattern": "d2"
+        },
+        {
+          "pattern": "fr"
+        },
+        {
+          "list": "examples",
+          "pattern": "v{i}"
+        },
+        {
+          "list": "points",
+          "pattern": "p{i}"
+        },
+        {
+          "list": "points",
+          "pattern": "pl{i}"
+        },
+        {
+          "pattern": "lk"
+        },
+        {
+          "pattern": "ck"
+        },
+        {
+          "pattern": "note"
+        }
+      ],
+      "question": "What does this word mean?",
+      "rules": [
+        {
+          "code": "point-count",
+          "kind": "list-length-offset",
+          "message": "must have one point label per example",
+          "offset": 0,
+          "path": "points",
+          "source": "examples"
+        }
+      ],
+      "schedule": {
+        "list": "examples",
+        "profiles": {
+          "2": {
+            "duration": 8.8,
+            "steps": [
+              [
+                0,
+                "Embedding."
+              ],
+              [
+                1.6,
+                "A list of numbers that stands for the meaning of a text."
+              ],
+              [
+                4.2,
+                "Texts with similar meaning get similar numbers..."
+              ],
+              [
+                6.4,
+                "...and end up close together in space."
+              ]
+            ]
+          },
+          "3": {
+            "duration": 8.8,
+            "steps": [
+              [
+                0,
+                "Embedding."
+              ],
+              [
+                1.6,
+                "A list of numbers that stands for the meaning of a text."
+              ],
+              [
+                4.2,
+                "Texts with similar meaning get similar numbers..."
+              ],
+              [
+                6.4,
+                "...and end up close together in space."
+              ]
+            ]
+          },
+          "4": {
+            "duration": 8.8,
+            "steps": [
+              [
+                0,
+                "Embedding."
+              ],
+              [
+                1.6,
+                "A list of numbers that stands for the meaning of a text."
+              ],
+              [
+                4.2,
+                "Texts with similar meaning get similar numbers..."
+              ],
+              [
+                6.4,
+                "...and end up close together in space."
+              ]
+            ]
+          },
+          "5": {
+            "duration": 8.8,
+            "steps": [
+              [
+                0,
+                "Embedding."
+              ],
+              [
+                1.6,
+                "A list of numbers that stands for the meaning of a text."
+              ],
+              [
+                4.2,
+                "Texts with similar meaning get similar numbers..."
+              ],
+              [
+                6.4,
+                "...and end up close together in space."
+              ]
+            ]
+          },
+          "6": {
+            "duration": 8.8,
+            "steps": [
+              [
+                0,
+                "Embedding."
+              ],
+              [
+                1.6,
+                "A list of numbers that stands for the meaning of a text."
+              ],
+              [
+                4.2,
+                "Texts with similar meaning get similar numbers..."
+              ],
+              [
+                6.4,
+                "...and end up close together in space."
+              ]
+            ]
+          }
+        }
+      },
+      "use": "To define a term and show examples and how they relate."
+    },
+    "optIn": true,
+    "schema": {
+      "$comment": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "examples": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "examples": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "examples": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "examples": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "examples": {
+                      "maxItems": 6,
+                      "minItems": 6
+                    }
+                  }
+                },
+                "say": {
+                  "maxItems": 4,
+                  "minItems": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "examples": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    },
+                    "points": {
+                      "maxItems": 2,
+                      "minItems": 2
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "examples": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    },
+                    "points": {
+                      "maxItems": 3,
+                      "minItems": 3
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "examples": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    },
+                    "points": {
+                      "maxItems": 4,
+                      "minItems": 4
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "examples": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    },
+                    "points": {
+                      "maxItems": 5,
+                      "minItems": 5
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "examples": {
+                      "maxItems": 6,
+                      "minItems": 6
+                    },
+                    "points": {
+                      "maxItems": 6,
+                      "minItems": 6
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "description": "What does this word mean?",
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "definition": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "examples": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            },
+            "near": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "note": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "points": {
+              "items": {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "maxItems": 6,
+              "minItems": 2,
+              "type": "array"
+            },
+            "term": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "term",
+            "definition",
+            "examples",
+            "points",
+            "near"
+          ],
+          "type": "object"
+        },
+        "say": {
+          "items": {
+            "maxLength": 280,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "const": "term"
+        }
+      },
+      "required": [
+        "type",
+        "data",
+        "say"
+      ],
+      "title": "Term",
+      "type": "object"
+    },
+    "tag": "ki-scene-term"
   },
   {
     "descriptor": {

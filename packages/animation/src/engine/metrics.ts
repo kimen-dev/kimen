@@ -17,6 +17,7 @@ export type MeasureText = (
   size: number,
   weight: number,
   family?: TextFamily,
+  parent?: SVGElement,
 ) => TextMetrics;
 
 /** Reduce a glyph run to fit the usable width and height in authored stage units. */
@@ -95,4 +96,32 @@ export function fitNumberLabel(
   const partAfter = fit(after, width, joinAfter);
   const label = partAfter ? joinAfter(partAfter) : left;
   return measure(label).width <= width ? label : number;
+}
+
+/** Reduce a single line to fit both authored bounds while retaining all glyphs. */
+export function measureToFit(
+  text: string,
+  size: number,
+  width: number,
+  height: number,
+  measure: (text: string, fontSize: number) => TextMetrics,
+): number {
+  const metrics = measure(text, size);
+  if (metrics.width <= width && metrics.lineHeight <= height) return size;
+
+  const fits = (size: number) => {
+    const metrics = measure(text, size);
+    return metrics.width <= width && metrics.lineHeight <= height;
+  };
+  const estimate = size * Math.min(width / metrics.width, height / metrics.lineHeight);
+  if (fits(estimate)) return estimate;
+
+  let low = 0;
+  let high = estimate;
+  for (let i = 0; i < 12; i += 1) {
+    const candidate = (low + high) / 2;
+    if (fits(candidate)) low = candidate;
+    else high = candidate;
+  }
+  return low;
 }

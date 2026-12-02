@@ -9,6 +9,7 @@ import {
   fitFontSize,
   fitNumberLabel,
   fitText,
+  measureToFit,
   type MeasureText,
   sceneFont,
   type TextFamily,
@@ -121,6 +122,8 @@ export interface TextOptions extends PositionOptions {
   weight?: number;
   lines?: number;
   words?: boolean;
+  /** Fit the complete line by reducing its font size. */
+  fit?: 'shrink';
   ink?: TextInk;
   anchor?: TextAnchor;
   family?: TextFamily;
@@ -428,7 +431,7 @@ export class Stage<Data = unknown> {
   /** Register text drawn as plain SVG text with locale-aware fitting. */
   text(options: TextOptions): void {
     this.#checkId(options.id);
-    const group = this.#node(this.#layer, 'g');
+    const group = this.#node(this.#layer, 'g', { part: options.id });
     const rows = this.#text(group, options);
     const spans = new Map<number, SVGTSpanElement[]>();
     const reveal: SVGTSpanElement[][] = [];
@@ -1700,6 +1703,19 @@ export class Stage<Data = unknown> {
   ): SVGTextElement[] {
     let size = options.size * this.#options.fontScale;
     const weight = options.weight ?? this.#options.labelWeight ?? 600;
+    if (options.fit === 'shrink') {
+      size = measureToFit(
+        options.text,
+        size,
+        options.width,
+        options.height ?? Infinity,
+        (value, fontSize) =>
+          this.#options.measureText(value, fontSize, weight, options.family, parent),
+      );
+      const row = this.#textNode(parent, options, options.y, size, weight);
+      row.textContent = options.text;
+      return [row];
+    }
     if (options.fitWithin) {
       return this.#boundedText(parent, options, size, weight, options.fitWithin);
     }

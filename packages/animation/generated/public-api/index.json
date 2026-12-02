@@ -63,7 +63,7 @@
                 "kinds": [
                   "type"
                 ],
-                "signature": "export type MeasureText = (text: string, size: number, weight: number, family?: TextFamily) => TextMetrics;"
+                "signature": "export type MeasureText = (text: string, size: number, weight: number, family?: TextFamily, parent?: SVGElement) => TextMetrics;"
               },
               "PaintRole": {
                 "kinds": [
@@ -190,7 +190,7 @@
                 "kinds": [
                   "type"
                 ],
-                "signature": "interface TextOptions extends PositionOptions {\n    text: string;\n    width: number;\n    height?: number;\n    size: number;\n    weight?: number;\n    lines?: number;\n    words?: boolean;\n    ink?: TextInk;\n    anchor?: TextAnchor;\n    family?: TextFamily;\n    fitWithin?: {\n        readonly contains: (bounds: WordBounds) => boolean;\n        readonly scale?: number;\n    };\n    preserve?: {\n        readonly value: string;\n        readonly side: 'start' | 'end';\n    };\n    onAccent?: boolean;\n    halo?: boolean;\n}"
+                "signature": "interface TextOptions extends PositionOptions {\n    text: string;\n    width: number;\n    height?: number;\n    size: number;\n    weight?: number;\n    lines?: number;\n    words?: boolean;\n    fit?: 'shrink';\n    ink?: TextInk;\n    anchor?: TextAnchor;\n    family?: TextFamily;\n    fitWithin?: {\n        readonly contains: (bounds: WordBounds) => boolean;\n        readonly scale?: number;\n    };\n    preserve?: {\n        readonly value: string;\n        readonly side: 'start' | 'end';\n    };\n    onAccent?: boolean;\n    halo?: boolean;\n}"
               },
               "Timed": {
                 "kinds": [
@@ -266,5 +266,5 @@
       }
     }
   },
-  "surfaceSha256": "fbe6e33135ac495198666615f15510a166708b09d4c2b3d9ca9946f4b9ed14d5"
+  "surfaceSha256": "1e0b4a07bf2dc00ccb600f88ca4bde9be9f39ff84b4fccb609eb1fafc70ea4fb"
 }

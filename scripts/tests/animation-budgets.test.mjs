@@ -1,6 +1,8 @@
+import { readFileSync, readdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { reachablePaths } from '../lib/package-contents.mjs';
 
 import {
   animationDeliveryBudget,
@@ -112,4 +114,25 @@ test('explainer playback transfers the chosen scene and shared chunks once', () 
       ['explainer.js', 'player.js', 'stage.js', 'graph.js'],
     ],
   });
+});
+
+test('the compiled player shares one copy of the scene stylesheet across its tags', () => {
+  const player = readFileSync(
+    new URL('../../packages/animation/dist/components/scene-player.js', import.meta.url),
+    'utf8',
+  );
+  assert.equal(player.match(/--ki-scene-font-body/gu)?.length, 1);
+});
+
+test('the published engine reaches its shared typography module', () => {
+  const root = new URL('../../packages/animation/', import.meta.url);
+  const bytes = (path) => readFileSync(new URL(path, root));
+  const engineDirectory = new URL('dist/engine', root);
+  const paths = [
+    'dist/index.js',
+    ...readdirSync(engineDirectory).map((name) => `dist/engine/${name}`),
+  ];
+  const files = new Map(paths.map((path) => [path, bytes(path)]));
+  const manifest = JSON.parse(bytes('package.json').toString('utf8'));
+  assert.ok(reachablePaths(files, manifest, []).has('dist/engine/metrics.js'));
 });

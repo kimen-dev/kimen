@@ -284,6 +284,178 @@ export const schema: Readonly<Record<string, unknown>> = {
             "$comment": "",
             "$schema": "https://json-schema.org/draft/2020-12/schema",
             "additionalProperties": false,
+            "allOf": [
+              {
+                "oneOf": [
+                  {
+                    "properties": {
+                      "data": {
+                        "properties": {
+                          "pairs": {
+                            "maxItems": 2,
+                            "minItems": 2
+                          }
+                        }
+                      },
+                      "say": {
+                        "maxItems": 3,
+                        "minItems": 3
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "data": {
+                        "properties": {
+                          "pairs": {
+                            "maxItems": 3,
+                            "minItems": 3
+                          }
+                        }
+                      },
+                      "say": {
+                        "maxItems": 4,
+                        "minItems": 4
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "data": {
+                        "properties": {
+                          "pairs": {
+                            "maxItems": 4,
+                            "minItems": 4
+                          }
+                        }
+                      },
+                      "say": {
+                        "maxItems": 5,
+                        "minItems": 5
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "data": {
+                        "properties": {
+                          "pairs": {
+                            "maxItems": 5,
+                            "minItems": 5
+                          }
+                        }
+                      },
+                      "say": {
+                        "maxItems": 6,
+                        "minItems": 6
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "data": {
+                        "properties": {
+                          "pairs": {
+                            "maxItems": 6,
+                            "minItems": 6
+                          }
+                        }
+                      },
+                      "say": {
+                        "maxItems": 6,
+                        "minItems": 6
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "description": "What is it like?",
+            "properties": {
+              "data": {
+                "additionalProperties": false,
+                "properties": {
+                  "left": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "pairs": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "concept": {
+                          "maxLength": 60,
+                          "minLength": 1,
+                          "pattern": "\\S",
+                          "type": "string"
+                        },
+                        "everyday": {
+                          "maxLength": 60,
+                          "minLength": 1,
+                          "pattern": "\\S",
+                          "type": "string"
+                        },
+                        "note": {
+                          "maxLength": 60,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "concept",
+                        "everyday"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 6,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "right": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "left",
+                  "right",
+                  "pairs"
+                ],
+                "type": "object"
+              },
+              "say": {
+                "items": {
+                  "maxLength": 280,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "transition": {
+                "enum": [
+                  "cut",
+                  "fade"
+                ]
+              },
+              "type": {
+                "const": "analogy"
+              }
+            },
+            "required": [
+              "type",
+              "data",
+              "say"
+            ],
+            "title": "Analogy",
+            "type": "object"
+          },
+          {
+            "$comment": "",
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
             "description": "What is it made of, part by part?",
             "properties": {
               "data": {
@@ -776,6 +948,151 @@ export const schema: Readonly<Record<string, unknown>> = {
               "say"
             ],
             "title": "Cause and effect",
+            "type": "object"
+          },
+          {
+            "$comment": "",
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "oneOf": [
+                  {
+                    "properties": {
+                      "data": {
+                        "properties": {
+                          "items": {
+                            "maxItems": 2,
+                            "minItems": 2
+                          }
+                        }
+                      },
+                      "say": {
+                        "maxItems": 3,
+                        "minItems": 3
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "data": {
+                        "properties": {
+                          "items": {
+                            "maxItems": 3,
+                            "minItems": 3
+                          }
+                        }
+                      },
+                      "say": {
+                        "maxItems": 4,
+                        "minItems": 4
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "data": {
+                        "properties": {
+                          "items": {
+                            "maxItems": 4,
+                            "minItems": 4
+                          }
+                        }
+                      },
+                      "say": {
+                        "maxItems": 5,
+                        "minItems": 5
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "data": {
+                        "properties": {
+                          "items": {
+                            "maxItems": 5,
+                            "minItems": 5
+                          }
+                        }
+                      },
+                      "say": {
+                        "maxItems": 6,
+                        "minItems": 6
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "data": {
+                        "properties": {
+                          "items": {
+                            "maxItems": 6,
+                            "minItems": 6
+                          }
+                        }
+                      },
+                      "say": {
+                        "maxItems": 6,
+                        "minItems": 6
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "description": "What have we covered?",
+            "properties": {
+              "data": {
+                "additionalProperties": false,
+                "properties": {
+                  "items": {
+                    "items": {
+                      "maxLength": 60,
+                      "minLength": 1,
+                      "pattern": "\\S",
+                      "type": "string"
+                    },
+                    "maxItems": 6,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "title": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title",
+                  "items"
+                ],
+                "type": "object"
+              },
+              "say": {
+                "items": {
+                  "maxLength": 280,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "transition": {
+                "enum": [
+                  "cut",
+                  "fade"
+                ]
+              },
+              "type": {
+                "const": "checklist"
+              }
+            },
+            "required": [
+              "type",
+              "data",
+              "say"
+            ],
+            "title": "Checklist and summary",
             "type": "object"
           },
           {
@@ -1681,6 +1998,140 @@ export const schema: Readonly<Record<string, unknown>> = {
             "type": "object"
           },
           {
+            "$comment": "keyword-index: data.keyword select a word in the phrase",
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "description": "What is the one idea to remember?",
+            "properties": {
+              "data": {
+                "additionalProperties": false,
+                "properties": {
+                  "keyword": {
+                    "maximum": 59,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "phrase": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "source": {
+                    "maxLength": 60,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "phrase",
+                  "keyword"
+                ],
+                "type": "object"
+              },
+              "say": {
+                "items": {
+                  "maxLength": 280,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "transition": {
+                "enum": [
+                  "cut",
+                  "fade"
+                ]
+              },
+              "type": {
+                "const": "key-phrase"
+              }
+            },
+            "required": [
+              "type",
+              "data",
+              "say"
+            ],
+            "title": "Key phrase",
+            "type": "object"
+          },
+          {
+            "$comment": "",
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "description": "How does the case relate to the rule?",
+            "properties": {
+              "data": {
+                "additionalProperties": false,
+                "properties": {
+                  "case": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "exception": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "rule": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "rungs": {
+                    "items": {
+                      "maxLength": 60,
+                      "minLength": 1,
+                      "pattern": "\\S",
+                      "type": "string"
+                    },
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "rungs",
+                  "case",
+                  "rule",
+                  "exception"
+                ],
+                "type": "object"
+              },
+              "say": {
+                "items": {
+                  "maxLength": 280,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              },
+              "transition": {
+                "enum": [
+                  "cut",
+                  "fade"
+                ]
+              },
+              "type": {
+                "const": "ladder"
+              }
+            },
+            "required": [
+              "type",
+              "data",
+              "say"
+            ],
+            "title": "Ladder of abstraction",
+            "type": "object"
+          },
+          {
             "$comment": "",
             "$schema": "https://json-schema.org/draft/2020-12/schema",
             "additionalProperties": false,
@@ -1933,6 +2384,86 @@ export const schema: Readonly<Record<string, unknown>> = {
               "say"
             ],
             "title": "Map",
+            "type": "object"
+          },
+          {
+            "$comment": "",
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "description": "Is it true?",
+            "properties": {
+              "data": {
+                "additionalProperties": false,
+                "properties": {
+                  "fact": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "factText": {
+                    "items": {
+                      "maxLength": 60,
+                      "minLength": 1,
+                      "pattern": "\\S",
+                      "type": "string"
+                    },
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "myth": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "mythText": {
+                    "items": {
+                      "maxLength": 60,
+                      "minLength": 1,
+                      "pattern": "\\S",
+                      "type": "string"
+                    },
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "myth",
+                  "mythText",
+                  "fact",
+                  "factText"
+                ],
+                "type": "object"
+              },
+              "say": {
+                "items": {
+                  "maxLength": 280,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "transition": {
+                "enum": [
+                  "cut",
+                  "fade"
+                ]
+              },
+              "type": {
+                "const": "myth-fact"
+              }
+            },
+            "required": [
+              "type",
+              "data",
+              "say"
+            ],
+            "title": "Myth and fact",
             "type": "object"
           },
           {
@@ -2580,6 +3111,79 @@ export const schema: Readonly<Record<string, unknown>> = {
               "say"
             ],
             "title": "2×2 matrix",
+            "type": "object"
+          },
+          {
+            "$comment": "",
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "description": "What is the answer to this question?",
+            "properties": {
+              "data": {
+                "additionalProperties": false,
+                "properties": {
+                  "answer": {
+                    "items": {
+                      "maxLength": 60,
+                      "minLength": 1,
+                      "pattern": "\\S",
+                      "type": "string"
+                    },
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "pause": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "question": {
+                    "items": {
+                      "maxLength": 60,
+                      "minLength": 1,
+                      "pattern": "\\S",
+                      "type": "string"
+                    },
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "question",
+                  "answer",
+                  "pause"
+                ],
+                "type": "object"
+              },
+              "say": {
+                "items": {
+                  "maxLength": 280,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "transition": {
+                "enum": [
+                  "cut",
+                  "fade"
+                ]
+              },
+              "type": {
+                "const": "question-answer"
+              }
+            },
+            "required": [
+              "type",
+              "data",
+              "say"
+            ],
+            "title": "Question and answer",
             "type": "object"
           },
           {
@@ -3742,6 +4346,270 @@ export const schema: Readonly<Record<string, unknown>> = {
               "say"
             ],
             "title": "Stock and flow",
+            "type": "object"
+          },
+          {
+            "$comment": "",
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "oneOf": [
+                  {
+                    "properties": {
+                      "data": {
+                        "properties": {
+                          "examples": {
+                            "maxItems": 2,
+                            "minItems": 2
+                          }
+                        }
+                      },
+                      "say": {
+                        "maxItems": 4,
+                        "minItems": 4
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "data": {
+                        "properties": {
+                          "examples": {
+                            "maxItems": 3,
+                            "minItems": 3
+                          }
+                        }
+                      },
+                      "say": {
+                        "maxItems": 4,
+                        "minItems": 4
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "data": {
+                        "properties": {
+                          "examples": {
+                            "maxItems": 4,
+                            "minItems": 4
+                          }
+                        }
+                      },
+                      "say": {
+                        "maxItems": 4,
+                        "minItems": 4
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "data": {
+                        "properties": {
+                          "examples": {
+                            "maxItems": 5,
+                            "minItems": 5
+                          }
+                        }
+                      },
+                      "say": {
+                        "maxItems": 4,
+                        "minItems": 4
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "data": {
+                        "properties": {
+                          "examples": {
+                            "maxItems": 6,
+                            "minItems": 6
+                          }
+                        }
+                      },
+                      "say": {
+                        "maxItems": 4,
+                        "minItems": 4
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "oneOf": [
+                  {
+                    "properties": {
+                      "data": {
+                        "properties": {
+                          "examples": {
+                            "maxItems": 2,
+                            "minItems": 2
+                          },
+                          "points": {
+                            "maxItems": 2,
+                            "minItems": 2
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "data": {
+                        "properties": {
+                          "examples": {
+                            "maxItems": 3,
+                            "minItems": 3
+                          },
+                          "points": {
+                            "maxItems": 3,
+                            "minItems": 3
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "data": {
+                        "properties": {
+                          "examples": {
+                            "maxItems": 4,
+                            "minItems": 4
+                          },
+                          "points": {
+                            "maxItems": 4,
+                            "minItems": 4
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "data": {
+                        "properties": {
+                          "examples": {
+                            "maxItems": 5,
+                            "minItems": 5
+                          },
+                          "points": {
+                            "maxItems": 5,
+                            "minItems": 5
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "data": {
+                        "properties": {
+                          "examples": {
+                            "maxItems": 6,
+                            "minItems": 6
+                          },
+                          "points": {
+                            "maxItems": 6,
+                            "minItems": 6
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "description": "What does this word mean?",
+            "properties": {
+              "data": {
+                "additionalProperties": false,
+                "properties": {
+                  "definition": {
+                    "items": {
+                      "maxLength": 60,
+                      "minLength": 1,
+                      "pattern": "\\S",
+                      "type": "string"
+                    },
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "examples": {
+                    "items": {
+                      "maxLength": 60,
+                      "minLength": 1,
+                      "pattern": "\\S",
+                      "type": "string"
+                    },
+                    "maxItems": 6,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "near": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  "note": {
+                    "maxLength": 60,
+                    "type": "string"
+                  },
+                  "points": {
+                    "items": {
+                      "maxLength": 60,
+                      "minLength": 1,
+                      "pattern": "\\S",
+                      "type": "string"
+                    },
+                    "maxItems": 6,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "term": {
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "term",
+                  "definition",
+                  "examples",
+                  "points",
+                  "near"
+                ],
+                "type": "object"
+              },
+              "say": {
+                "items": {
+                  "maxLength": 280,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "transition": {
+                "enum": [
+                  "cut",
+                  "fade"
+                ]
+              },
+              "type": {
+                "const": "term"
+              }
+            },
+            "required": [
+              "type",
+              "data",
+              "say"
+            ],
+            "title": "Term",
             "type": "object"
           },
           {

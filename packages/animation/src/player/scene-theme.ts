@@ -80,7 +80,7 @@ export function sceneLocale(
 }
 
 export function textMeasurer(svg: SVGSVGElement, direction: 'ltr' | 'rtl'): MeasureText {
-  return (value, size, weight, family) => {
+  return (value, size, weight, family, parent = svg) => {
     const node = svg.ownerDocument.createElementNS(svg.namespaceURI, 'text') as SVGTextElement;
     node.setAttribute('font-size', String(size));
     node.setAttribute('font-weight', String(weight));
@@ -88,10 +88,14 @@ export function textMeasurer(svg: SVGSVGElement, direction: 'ltr' | 'rtl'): Meas
     node.setAttribute('visibility', 'hidden');
     if (family && family !== 'body') node.style.fontFamily = sceneFont(family);
     node.textContent = value;
-    svg.append(node);
+    parent.append(node);
     try {
-      const width = node.getComputedTextLength();
-      return { width: width || Array.from(value).length * size * 0.55, lineHeight: size * 1.1 };
+      const advance = node.getComputedTextLength();
+      const bounds = parent === svg ? undefined : node.getBBox();
+      return {
+        width: Math.max(advance, bounds?.width ?? 0) || Array.from(value).length * size * 0.55,
+        lineHeight: Math.max(size * 1.1, bounds?.height ?? 0),
+      };
     } finally {
       node.remove();
     }

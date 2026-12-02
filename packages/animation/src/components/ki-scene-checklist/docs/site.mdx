@@ -1,0 +1,65 @@
+---
+title: ki-scene-checklist
+description: What have we covered?
+---
+
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+What have we covered? A closing list where each item is ticked as it is said. Choose a different scene for a single idea (key-phrase) or steps to perform (process).
+
+Supply a title and two to six entries. Give the introduction and each entry a narration line through five entries. With six entries, narrate the final two together in the last line.
+
+Pass the required scene spec as a JSON string through the `spec` property or a `script type="application/json"` child. It contains `type: "checklist"`, the `data` fields below, and a `say` array with one caption per beat. Every data field is required.
+
+| Field | Content |
+| --- | --- |
+| `title` | List title |
+| `items[]` | The items, in order |
+
+
+| Property | Default | Behavior |
+| --- | --- | --- |
+| `locale` | the closest `lang` | Selects the scene locale. |
+| `autoplay` | on | Plays when the scene is on screen. |
+| `loop` | on | Starts again after `--ki-scene-hold`. |
+| `controls` | on | Play, previous, steps, next and timeline. |
+| `motion` | `auto` | `auto` follows `prefers-reduced-motion`; `reduced` shows the end of each step. |
+
+| Event | When it fires |
+| --- | --- |
+| `ki-step` | A new step starts (cue the voice or the next shot). |
+| `ki-end` | The last step has held for `--ki-scene-hold`. |
+
+<Demo layout="block" code={`<ki-scene-checklist autoplay="false" motion="reduced">
+  <script type="application/json">
+    {
+      "type": "checklist",
+      "data": {
+        "title": "What we have seen",
+        "items": [
+          "Questions pick the scene",
+          "Each scene moves in steps",
+          "One clock for web and video",
+          "AI describes; Kimen draws"
+        ]
+      },
+      "say": [
+        "Summary: what we have seen.",
+        "Questions pick the scene.",
+        "Each scene moves in steps.",
+        "One clock for the web and for video.",
+        "And AI describes; Kimen draws."
+      ]
+    }
+  </script>
+</ki-scene-checklist>`} />
+
+```js
+import '@kimen/tokens/css';
+import { defineCustomElement } from '@kimen/animation/ki-scene-checklist';
+
+defineCustomElement();
+```
+
+Set `motion="reduced"` to show beat ends. Override a scene token on
+`::part(h)` to style that element.
