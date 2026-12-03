@@ -18,6 +18,7 @@ import { isMarkedInteractive } from './interactive-mark.js';
 import { KiMenu } from './ki-menu.js';
 import { KiMenuItem } from './ki-menu-item.js';
 import { MenuAnchor, menuAnchorAction } from './menu-anchor.js';
+import { MenuHostChecked } from './menu-selection.js';
 import { NavigationName, disabledAndroidFocus } from './navigation-accessibility.js';
 import { OverlayContent } from './overlay-content.js';
 import { useOverlayMotion } from './overlay-motion.js';
@@ -327,52 +328,54 @@ export function KiToolbar(props: KiToolbarProps) {
           />
         ))}
         {hasOverflow && (
-          <KiMenu
-            label={overflowLabel}
-            closeLabel={closeLabel}
-            placement={docked ? 'top-end' : 'bottom-end'}
-            anchor={
-              <MenuAnchor
-                accessibilityLabel={overflowLabel}
-                compact={zero}
-                fill={fill}
-                ink={ink}
-                onFocus={() => {
-                  focus(overflowLabel, true);
-                }}
-                onBlur={() => {
-                  focus(overflowLabel, false);
-                }}
-                onAccessibilityTap={menuAnchorAction}
-              >
-                <DecorativeGlyph
-                  name="ellipsis"
-                  size={tokens['ki-icon-size-md']}
+          <MenuHostChecked.Provider value>
+            <KiMenu
+              label={overflowLabel}
+              closeLabel={closeLabel}
+              placement={docked ? 'top-end' : 'bottom-end'}
+              anchor={
+                <MenuAnchor
+                  accessibilityLabel={overflowLabel}
+                  compact={zero}
+                  fill={fill}
                   ink={ink}
-                  strokeWidth={tokens['ki-glyph-stroke-width']}
-                />
-              </MenuAnchor>
-            }
-          >
-            {tail.map((entry) => {
-              const action = entry?.action;
-              return (
-                entry &&
-                action && (
-                  <KiMenuItem
-                    key={entry.identity}
-                    value={entry.identity}
-                    disabled={action.disabled}
-                    type={action.checked === undefined ? 'item' : 'checkbox'}
-                    {...(action.checked !== undefined ? { checked: action.checked } : {})}
-                    onClick={action.activate}
-                  >
-                    {action.label}
-                  </KiMenuItem>
-                )
-              );
-            })}
-          </KiMenu>
+                  onFocus={() => {
+                    focus(overflowLabel, true);
+                  }}
+                  onBlur={() => {
+                    focus(overflowLabel, false);
+                  }}
+                  onAccessibilityTap={menuAnchorAction}
+                >
+                  <DecorativeGlyph
+                    name="ellipsis"
+                    size={tokens['ki-icon-size-md']}
+                    ink={ink}
+                    strokeWidth={tokens['ki-glyph-stroke-width']}
+                  />
+                </MenuAnchor>
+              }
+            >
+              {tail.map((entry) => {
+                const action = entry?.action;
+                return (
+                  entry &&
+                  action && (
+                    <KiMenuItem
+                      key={entry.identity}
+                      value={entry.identity}
+                      disabled={action.disabled}
+                      type={action.checked === undefined ? 'item' : 'checkbox'}
+                      {...(action.checked !== undefined ? { checked: action.checked } : {})}
+                      onClick={action.activate}
+                    >
+                      {action.label}
+                    </KiMenuItem>
+                  )
+                );
+              })}
+            </KiMenu>
+          </MenuHostChecked.Provider>
         )}
       </View>
       {companion && (

@@ -181,3 +181,25 @@ it('retains the original toggle and callback when moving an action out of the me
   await fireEvent(bar(), 'layout', layout(360, 56));
   expect(state(screen.getByRole('togglebutton', { name: 'Italics' })).checked).toBe(true);
 });
+
+it('S11 keeps an app-owned pressed indicator checked after proxy activation', async () => {
+  const onClick = jest.fn();
+  const toolbar = (pressed: boolean) => (
+    <KiToolbar label="Formatting">
+      <KiButton>Bold</KiButton>
+      <KiIconButton label="Italics" pressed={pressed} onClick={onClick} />
+      <KiButton>Insert link</KiButton>
+    </KiToolbar>
+  );
+  const view = await renderOverlay(toolbar(true));
+  await toolbarWidths(118, [44, 44, 44]);
+  await fireEvent.press(screen.getByRole('button', { name: 'More actions' }));
+  const row = () => screen.getByRole('checkbox', { name: 'Italics' });
+  expect(state(row()).checked).toBe(true);
+  await fireEvent(row(), 'accessibilityTap');
+  expect(onClick).toHaveBeenCalledTimes(1);
+  expect(state(row()).checked).toBe(true);
+  await view.rerender(overlayTheme(toolbar(false)));
+  expect(state(row()).checked).toBe(false);
+  expect(onClick).toHaveBeenCalledTimes(1);
+});
