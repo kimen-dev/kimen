@@ -19,6 +19,7 @@ import {
   sceneSvgTextMeasurements,
   svgTextMeasurement,
   textMeasurements,
+  textPaintContrast,
 } from './contracts';
 
 /**
@@ -134,8 +135,9 @@ export async function settleEntryMotion(): Promise<void> {
   }
 }
 
-function hasButtonHoverWash(element: HTMLElement | undefined): boolean {
-  const button = element?.closest('button[part="button"], a[part="button"]');
+function hasVerifiedButtonHoverWash(element: HTMLElement | undefined): boolean {
+  if (!element) return false;
+  const button = element.closest('button[part="button"], a[part="button"]');
   const root = button?.getRootNode();
   if (
     !button ||
@@ -143,15 +145,20 @@ function hasButtonHoverWash(element: HTMLElement | undefined): boolean {
     !root.host.matches('ki-button:hover, ki-icon-button:hover')
   )
     return false;
-  // The shared button sheet paints a flat wash with two identical stops.
-  // check-contrast.mjs checks the hover foreground and background tokens.
-  return /^linear-gradient\(([a-z]+\([^)]+\)),\s*\1\)$/u.test(
-    getComputedStyle(button).backgroundImage,
+  // Measure the flat wash composited over the actual background and ancestor paints.
+  return (
+    /^linear-gradient\(([a-z]+\([^)]+\)),\s*\1\)$/u.test(
+      getComputedStyle(button).backgroundImage,
+    ) && textPaintContrast(element) >= 4.5
   );
 }
 
-function isHiddenTooltipOverlap(element: HTMLElement | undefined): boolean {
-  const button = element?.closest('button');
+function hasVerifiedTooltipOverlap(
+  element: HTMLElement | undefined,
+  related: readonly axe.RelatedNode[] = [],
+): boolean {
+  if (!element) return false;
+  const button = element.closest('button');
   const root = button?.getRootNode();
   const trigger =
     root instanceof ShadowRoot &&
@@ -162,10 +169,16 @@ function isHiddenTooltipOverlap(element: HTMLElement | undefined): boolean {
   const host = trigger?.parentElement;
   if (host?.localName !== 'ki-tooltip' || trigger?.assignedSlot?.name !== '') return false;
   const bubble = host.shadowRoot?.querySelector('[part="tooltip"]');
-  // The bare-page contrast check measures the native trigger when its
-  // slotted tooltip bubble occupies the same area but is invisible.
+  if (!bubble || getComputedStyle(bubble).visibility !== 'hidden') return false;
+  if (related.length > 0 && related.every((node) => node.element === bubble)) return true;
+  // Axe can return bgOverlap before collecting its related background nodes.
+  // Measure the actual trigger's paint and keep findings with a visible obscurer.
   return (
-    bubble !== undefined && bubble !== null && getComputedStyle(bubble).visibility === 'hidden'
+    textPaintContrast(element) >= 4.5 &&
+    related.every(
+      ({ element: obscurer }) =>
+        !obscurer?.checkVisibility({ opacityProperty: true, visibilityProperty: true }),
+    )
   );
 }
 
@@ -302,8 +315,9 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
             hasVerifiedSvgTextContrast(node.element)) ||
           (key === 'color-contrast/nonBmp' && hasVerifiedKeycapContrast(node.element)) ||
           (key === 'frame-tested/unspecified' && isNamedArtifactPreview(node.element)) ||
-          (key === 'color-contrast/bgGradient' && hasButtonHoverWash(node.element)) ||
-          (key === 'color-contrast/bgOverlap' && isHiddenTooltipOverlap(node.element));
+          (key === 'color-contrast/bgGradient' && hasVerifiedButtonHoverWash(node.element)) ||
+          (key === 'color-contrast/bgOverlap' &&
+            hasVerifiedTooltipOverlap(node.element, check.relatedNodes));
         return { key, target: String(node.target), allowed: verified };
       }),
     ),

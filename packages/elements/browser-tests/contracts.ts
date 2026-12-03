@@ -223,6 +223,11 @@ function measure(
   };
 }
 
+/** Contrast using the element's computed text paint and composited CSS backgrounds. */
+export function textPaintContrast(element: HTMLElement): number {
+  return measure(element, getComputedStyle(element).color, '', 'text').ratio;
+}
+
 /** Scene text is painted inside the shadow stage, including the Explainer's stages. */
 export function isSceneSvgText(element: Element): boolean {
   if (!(element instanceof SVGTextContentElement) || !element.closest('svg[part="stage"]'))
