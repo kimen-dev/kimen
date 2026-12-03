@@ -87,8 +87,10 @@ export async function presentAndLayoutFabCloser(actionHeight?: number) {
   await fireEvent(modal(), 'show');
   const closer = first(expandedFab());
   const wrapper = closer.parent ?? closer;
-  const { width, height } = styles(wrapper);
-  await fireEvent(wrapper, 'layout', layout(Number(width), Number(height)));
+  if (typeof wrapper.props.onLayout === 'function') {
+    const { width, height } = styles(wrapper);
+    await fireEvent(wrapper, 'layout', layout(Number(width), Number(height)));
+  }
   if (actionHeight !== undefined) await layoutFabFirstAction(actionHeight);
 }
 

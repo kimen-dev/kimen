@@ -848,8 +848,8 @@ it.each([44, 58])(
     const settings = { tokens: { 'ki-layout-spacing-md': 28, 'ki-fab-menu-trigger-gap': 8 } };
     const menu = (title: string) => (
       <KiFabMenu open label="Actions">
-        <KiFabMenuItem>{title}</KiFabMenuItem>
-        <KiFabMenuItem>Folder</KiFabMenuItem>
+        <KiFabMenuItem key={title}>{title}</KiFabMenuItem>
+        <KiFabMenuItem key="folder">Folder</KiFabMenuItem>
       </KiFabMenu>
     );
     const title = 'A long report title that wraps';
@@ -888,6 +888,57 @@ it.each([44, 58])(
     await view.rerender(overlayTheme(menu('Report'), settings));
     await layoutAnimatedFabCloser();
     expect(top()).toBe(0);
+  },
+);
+
+it.each([44, 96])(
+  'S13 remeasures a returning action set before deciding placement, prior height %s',
+  async (priorHeight) => {
+    holdExitAnimation();
+    mockWindowBounds(100, 144);
+    measureFabFrames(
+      (callback) => {
+        callback(0, 0, 56, 56);
+      },
+      (callback) => {
+        callback(0, 0, 100, 144);
+      },
+    );
+    const report = <KiFabMenuItem>Report</KiFabMenuItem>;
+    // Same visible text and the same slot, with a different authored action instance.
+    const replacement = <KiFabMenuItem>Report</KiFabMenuItem>;
+    const folder = <KiFabMenuItem key="folder">Folder</KiFabMenuItem>;
+    const settings = { tokens: { 'ki-layout-spacing-md': 28, 'ki-fab-menu-trigger-gap': 8 } };
+    const menu = (item: typeof report) => (
+      <KiFabMenu open label="Actions">
+        {item}
+        {folder}
+      </KiFabMenu>
+    );
+    const view = await renderOverlay(menu(report), settings);
+    await layoutAnimatedFabCloser(priorHeight);
+    const top = () => {
+      const close = first(expandedFab());
+      return Number(styles(close.parent ?? close).top);
+    };
+    expect(top()).toBe(priorHeight === 44 ? 0 : 88);
+    const previousLayout = screen.getByRole('menuitem', { name: 'Report' }).props.onLayout as (
+      event: ReturnType<typeof layout>,
+    ) => void;
+
+    await view.rerender(overlayTheme(menu(replacement), settings));
+    await view.rerender(overlayTheme(menu(report), settings));
+    expect(styles(screen.getByTestId('kimen-composite-sheet')).width).toBe(100);
+
+    if (priorHeight === 96) await layoutFabFirstAction();
+    else
+      await act(() => {
+        previousLayout(layout(44, 44));
+      });
+    await act(() => {
+      jest.runOnlyPendingTimers();
+    });
+    expect(top()).toBe(priorHeight === 96 ? 0 : 88);
   },
 );
 

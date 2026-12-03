@@ -16,11 +16,9 @@ import { Animated, PixelRatio, View } from 'react-native';
 import { CompositeSheet } from './composite-sheet.js';
 import { FabControl, FabPosition } from './fab-control.js';
 import { FabMenuFirstActionLayout, FabMenuSelection } from './fab-menu-selection.js';
-import { feedbackText } from './feedback-announcement.js';
 import type { KiFabMenuProps, KiFabMenuSelectDetail } from './generated/ki-fab-menu.js';
 import { resolveKiFabMenuProps } from './generated/ki-fab-menu.js';
 import { KiFabMenuItem } from './ki-fab-menu-item.js';
-import type { KiFabMenuItemProps } from './ki-fab-menu-item.js';
 import type { Frame } from './overlay-anchor.js';
 import { useMeasuredFrame } from './overlay-anchor.js';
 import { useOverlayValue } from './overlay-value.js';
@@ -156,12 +154,33 @@ export function KiFabMenu(props: KiFabMenuProps) {
   );
   const [visible, setOpen] = useOverlayValue(requested, provided.open);
   const [selection, setSelection] = useState<KiFabMenuSelectDetail>();
-  const actions = Children.toArray(children)
-    .filter(
-      (node): node is ReactElement<KiFabMenuItemProps> =>
-        isValidElement(node) && node.type === KiFabMenuItem,
-    )
-    .slice(0, FAB_MENU_MAX_ACTIONS);
+  const { actions, identities } = useMemo(() => {
+    const authored: ReactElement[] = [];
+    const actions =
+      Children.map(children, (node) => {
+        if (
+          !isValidElement(node) ||
+          node.type !== KiFabMenuItem ||
+          authored.length >= FAB_MENU_MAX_ACTIONS
+        ) {
+          return null;
+        }
+        authored.push(node);
+        return node;
+      }) ?? [];
+    // Keep authored element identity for unkeyed actions and React's scoped key for keyed ones.
+    const identities = authored.map((node, index) =>
+      node.key === null ? node : (actions[index]?.key ?? node),
+    );
+    return { actions, identities };
+  }, [children]);
+  const [actionSet, setActionSet] = useState({ identities, version: 0 });
+  if (
+    identities.length !== actionSet.identities.length ||
+    identities.some((identity, index) => identity !== actionSet.identities[index])
+  ) {
+    setActionSet({ identities, version: actionSet.version + 1 });
+  }
   const available = actions.length >= FAB_MENU_MIN_ACTIONS;
   const open = visible && available;
   const [presentation, setPresentation] = useState({ open, opening: 1 });
@@ -188,19 +207,13 @@ export function KiFabMenu(props: KiFabMenuProps) {
   );
   const inset = bottomInset ?? tokens['ki-layout-spacing-zero'];
   const trigger = useMeasuredFrame(available, JSON.stringify([opening, inset]));
-  const actionSet = JSON.stringify(
-    actions.map((action) => {
-      const { value, href, iconName, variant, children } = action.props;
-      return [action.key, value, href, iconName, variant, feedbackText(children)];
-    }),
-  );
-  const actionScope = JSON.stringify([opening, actionSet]);
+  const actionScope = JSON.stringify([opening, actionSet.version]);
   const [actionLayout, setActionLayout] = useState<{
     scope: string;
-    width: number;
-    height: number;
-  }>();
-  const firstAction = actionLayout?.scope === actionScope ? actionLayout : undefined;
+    size?: { width: number; height: number };
+  }>({ scope: actionScope });
+  if (actionLayout.scope !== actionScope) setActionLayout({ scope: actionScope });
+  const firstAction = actionLayout.scope === actionScope ? actionLayout.size : undefined;
   const measureTrigger = trigger.measure;
   const triggerGap = tokens['ki-fab-menu-trigger-gap'];
   const fallbackSize = Math.max(
@@ -367,11 +380,10 @@ export function KiFabMenu(props: KiFabMenuProps) {
                 )
                   return;
                 setActionLayout((previous) =>
-                  previous?.scope === actionScope &&
-                  previous.width === width &&
-                  previous.height === height
+                  previous.scope !== actionScope ||
+                  (previous.size?.width === width && previous.size.height === height)
                     ? previous
-                    : { scope: actionScope, width, height },
+                    : { scope: actionScope, size: { width, height } },
                 );
               }}
             >
