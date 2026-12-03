@@ -6,18 +6,13 @@ interface SeparatorPaint {
   readonly border?: ViewStyle;
 }
 
-/** Paints an outer ring or a single boundary between rows. */
+/** Paints an outer separator ring. */
 export function separatorPaint(
   zero: number,
   radius: number,
   width: number,
   color: string,
-  placement: 'around' | 'block-end' = 'around',
 ): SeparatorPaint {
-  // A row boundary occupies a single block-end edge on every supported version.
-  if (placement === 'block-end') {
-    return { border: { height: width, borderBottomWidth: width, borderBottomColor: color } };
-  }
   // React Native paints outset box shadows on Android starting at API 28.
   if (Platform.OS === 'android' && Platform.Version < 28) {
     return {
@@ -36,4 +31,9 @@ export function separatorPaint(
   return {
     boxShadow: [{ offsetX: zero, offsetY: zero, blurRadius: zero, spreadDistance: width, color }],
   };
+}
+
+/** Paints a single block-end edge on every supported version. */
+export function separatorBoundary(width: number, color: string): ViewStyle {
+  return { height: width, borderBottomWidth: width, borderBottomColor: color };
 }

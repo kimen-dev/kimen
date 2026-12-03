@@ -1,7 +1,9 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { afterEach, expect, it } from 'vitest';
+import budgets from '../size-budgets.json' with { type: 'json' };
 
 const roots = [];
 afterEach(() => {
@@ -33,3 +35,12 @@ it('bundles public theme entries through the packed export targets', async () =>
   expect(inputs.some((path) => path.startsWith('src/'))).toBe(false);
   expect(() => bundleNativeEntry('./theme/missing')).toThrow('Could not resolve');
 });
+
+it.each(['./ki-number-input', './ki-status'])(
+  'keeps the production %s import within its gzip cap',
+  async (entry) => {
+    const { bundleNativeEntry } = await import('./size.mjs');
+    const { contents } = bundleNativeEntry(entry).outputFiles[0];
+    expect(gzipSync(contents, { level: 9 }).length).toBeLessThanOrEqual(budgets[entry]);
+  },
+);

@@ -2,7 +2,7 @@ import { Children, isValidElement } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Pressable, TextInput } from 'react-native';
 
-const interactive = Symbol('kimen.native.interactive');
+const interactive = Symbol();
 
 interface ActionProps {
   readonly children?: ReactNode;

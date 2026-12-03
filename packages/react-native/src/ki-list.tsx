@@ -23,7 +23,7 @@ import type { KiListChangeDetail, KiListProps, KiListValue } from './generated/k
 import { KiListItem } from './ki-list-item.js';
 import { ListRowContext } from './list-row.js';
 import type { ListRow } from './list-row.js';
-import { separatorPaint } from './separator-paint.js';
+import { separatorBoundary } from './separator-paint.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiListChangeDetail, KiListProps, KiListValue } from './generated/ki-list.js';
@@ -137,7 +137,7 @@ export function KiList(props: KiListProps): ReactElement {
       ? tokens['ki-outline-strong']
       : dividerInk;
   const divider = dividerWidth > zero && {
-    ...separatorPaint(zero, zero, dividerWidth, dividerColor, 'block-end').border,
+    ...separatorBoundary(dividerWidth, dividerColor),
     // Keep the boundary on the list backdrop, beyond the choice's focus ring.
     marginBlockStart: mode === 'none' ? undefined : minimumSpace + dividerWidth,
   };
