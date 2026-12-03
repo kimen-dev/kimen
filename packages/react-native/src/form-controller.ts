@@ -1,4 +1,4 @@
-import { createContext, use, useId, useInsertionEffect, useLayoutEffect, useRef } from 'react';
+import { createContext, use, useId, useInsertionEffect, useRef } from 'react';
 import type { ComponentRef, RefObject } from 'react';
 import type { View } from 'react-native';
 import type { KiFormProps } from './generated/ki-form.js';
@@ -60,7 +60,7 @@ export function useRegisteredField(
   useInsertionEffect(() => {
     current.current = field;
   }, [field]);
-  useLayoutEffect(() => register?.(id, () => current.current), [id, register]);
+  useInsertionEffect(() => register?.(id, () => current.current), [id, register]);
   return {
     error: context?.errors.get(id),
     submit: context?.controller.submit,

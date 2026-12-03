@@ -289,6 +289,35 @@ it('publishes the new time before a descendant layout effect reads the form', as
   expect(await Promise.all(observed)).toEqual([[['start', '17:00']]]);
 });
 
+it('registers a newly mounted time before its start slot reads the form', async () => {
+  const controller = createRef<KiNativeFormController>();
+  const observed: Promise<readonly KiNativeFormEntry[]>[] = [];
+  function ReadTimes() {
+    useLayoutEffect(() => {
+      if (controller.current) observed.push(controller.current.getFormData());
+    }, []);
+    return null;
+  }
+  const view = (showEnd: boolean) =>
+    dataView(
+      <KiForm formRef={controller}>
+        <KiTimeInput name="start" label="Start time" value="09:30" />
+        {showEnd && <KiTimeInput name="end" label="End time" value="17:00" start={<ReadTimes />} />}
+      </KiForm>,
+      groups,
+    );
+  const mounted = await render(view(false));
+  const api = controller.current;
+  await mounted.rerender(view(true));
+  expect(controller.current).toBe(api);
+  expect(await Promise.all(observed)).toEqual([
+    [
+      ['start', '09:30'],
+      ['end', '17:00'],
+    ],
+  ]);
+});
+
 it('S2 reveals validation again only after a new invalid blur', async () => {
   const view = () =>
     dataView(<KiTimeInput label="Start time" errorText="Check the time" />, groups);
