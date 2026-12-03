@@ -367,6 +367,81 @@ it('S4 reset supersedes a submission while measurements are pending', async () =
   }
 });
 
+it.each(['edit', 'submit', 'getFormData'] as const)(
+  'S3 a validation superseded by %s cannot restore errors or move focus',
+  async (action) => {
+    const controller = { current: null as KiNativeFormController | null };
+    const submit = jest.fn();
+    const focus = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus').mockClear();
+    const prototype = (
+      TextInput as unknown as {
+        prototype: Pick<ComponentRef<typeof TextInput>, 'measureLayout'>;
+      }
+    ).prototype;
+    const previous = Object.getOwnPropertyDescriptor(prototype, 'canonical');
+    Object.defineProperty(prototype, 'canonical', {
+      configurable: true,
+      value: { nativeTag: 281 },
+    });
+    const callbacks: (() => void)[] = [];
+    jest.spyOn(prototype, 'measureLayout').mockImplementation((_root, success) => {
+      callbacks.push(() => {
+        success(0, 0, 44, 44);
+      });
+    });
+    const nextMeasurement = () => {
+      const callback = callbacks.shift();
+      if (!callback) throw new Error('Expected a pending native measurement');
+      return callback;
+    };
+
+    try {
+      await renderThemed(
+        <KiForm
+          formRef={controller}
+          onKiSubmit={submit}
+          requiredFieldLabel="Amount required"
+          schema={{
+            type: 'object',
+            required: ['amount'],
+            properties: { amount: { type: 'number', title: 'Amount' } },
+          }}
+        />,
+        { groups },
+      );
+      const field = await screen.findByLabelText(/^Amount/u);
+      jest.useFakeTimers();
+      const pending = controller.current?.validate();
+      const finishValidation = nextMeasurement();
+      if (action !== 'getFormData') {
+        await fireEvent.changeText(field, '12');
+      }
+      if (action === 'submit') {
+        await act(async () => {
+          await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
+          nextMeasurement()();
+        });
+        expect(submit).toHaveBeenCalledWith({ values: { amount: 12 } });
+      } else if (action === 'getFormData') {
+        const data = controller.current?.getFormData();
+        nextMeasurement()();
+        expect(await data).toEqual([]);
+      }
+
+      await act(async () => {
+        finishValidation();
+        expect(await pending).toBe(false);
+      });
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(focus).not.toHaveBeenCalled();
+    } finally {
+      if (previous) Object.defineProperty(prototype, 'canonical', previous);
+      else Reflect.deleteProperty(prototype, 'canonical');
+      jest.useRealTimers();
+    }
+  },
+);
+
 it('S1 S3 S6 reorders repeated text and file fields by their live form positions', async () => {
   const controller = { current: null as KiNativeFormController | null };
   const submit = jest.fn();

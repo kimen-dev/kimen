@@ -67,11 +67,19 @@ export function KiForm(props: KiFormProps): ReactElement {
   const positions = useRef(new Map<string, FieldPosition>());
   const measurementSequence = useRef(0);
   const fields = useRef(new Map<string, () => KiNativeFormField>());
-  const formRevision = useRef(0);
+  const operation = useRef(0);
+  const cancelledThrough = useRef(0);
   const [errors, setErrors] = useState<FieldError[]>([]);
   const [status, setStatus] = useState<string>();
   const [focused, setFocused] = useState<string>();
   const pendingFocus = useRef<KiNativeFormField>(null);
+  const startOperation = useCallback(() => {
+    pendingFocus.current = null;
+    return ++operation.current;
+  }, []);
+  const invalidate = useCallback(() => {
+    cancelledThrough.current = startOperation();
+  }, [startOperation]);
   const [draft, setDraft] = useState<{ source: KiFormProps['value']; values: KiFormContent }>({
     source: options.value,
     values: options.value ?? {},
@@ -117,12 +125,7 @@ export function KiForm(props: KiFormProps): ReactElement {
     if (pendingFocus.current) focusOverlayTarget(pendingFocus.current.target?.current);
     pendingFocus.current = null;
   });
-  useLayoutEffect(
-    () => () => {
-      formRevision.current += 1;
-    },
-    [],
-  );
+  useLayoutEffect(() => invalidate, [invalidate, options.value]);
 
   async function modeledFields(): Promise<[string, KiNativeFormField][]> {
     const ids = options.schema
@@ -169,12 +172,12 @@ export function KiForm(props: KiFormProps): ReactElement {
     );
   }
 
-  function validateFields(rows: [string, KiNativeFormField][], focus: boolean, revision: number) {
+  function validateFields(rows: [string, KiNativeFormField][], focus: boolean, sequence: number) {
     const evaluated = rows.map(([id, field]) => {
       return { id, field, message: field.disabled ? '' : (field.validate?.() ?? '') };
     });
     const result = aggregateFormValidity(evaluated, ({ message }) => message.trim() !== '');
-    if (revision === formRevision.current) {
+    if (sequence === operation.current) {
       if (focus && result.first) pendingFocus.current = result.first.field;
       setErrors(result.errors);
     }
@@ -186,10 +189,10 @@ export function KiForm(props: KiFormProps): ReactElement {
   }
 
   function submit() {
-    const revision = formRevision.current;
+    const sequence = startOperation();
     setStatus(undefined);
     void modeledFields().then((rows) => {
-      if (revision !== formRevision.current || !validateFields(rows, true, revision)) return;
+      if (sequence <= cancelledThrough.current || !validateFields(rows, true, sequence)) return;
       const entries = snapshot(rows);
       const values = submittedValues(entries);
       options.onKiSubmit?.({ values });
@@ -205,8 +208,7 @@ export function KiForm(props: KiFormProps): ReactElement {
   }
 
   function reset() {
-    formRevision.current += 1;
-    pendingFocus.current = null;
+    invalidate();
     setDraft({ source: options.value, values: options.value ?? {} });
     for (const read of fields.current.values()) read().reset?.();
     setErrors([]);
@@ -214,8 +216,7 @@ export function KiForm(props: KiFormProps): ReactElement {
   }
 
   function respond(action: 'decline' | 'cancel') {
-    formRevision.current += 1;
-    pendingFocus.current = null;
+    invalidate();
     setErrors([]);
     options.onKiRespond?.({ action });
     setStatus(action === 'decline' ? options.declinedLabel : options.cancelledLabel);
@@ -225,10 +226,13 @@ export function KiForm(props: KiFormProps): ReactElement {
     submit,
     reset,
     validate: async (focus = true) => {
-      const revision = formRevision.current;
-      return validateFields(await modeledFields(), focus, revision);
+      const sequence = startOperation();
+      return validateFields(await modeledFields(), focus, sequence);
     },
-    getFormData: async () => snapshot(await modeledFields()),
+    getFormData: async () => {
+      startOperation();
+      return snapshot(await modeledFields());
+    },
   };
   useImperativeHandle(options.formRef, () => controller);
 
@@ -292,7 +296,7 @@ export function KiForm(props: KiFormProps): ReactElement {
   }
 
   return (
-    <NativeForm.Provider value={{ controller, register, measure, errors: errorMap }}>
+    <NativeForm.Provider value={{ controller, register, measure, invalidate, errors: errorMap }}>
       <View
         ref={root}
         collapsable={false}
@@ -358,6 +362,7 @@ export function KiForm(props: KiFormProps): ReactElement {
                     chooseLabel={options.chooseLabel}
                     submitOnEnter={options.showActions && options.actions == null}
                     onEdit={(value) => {
+                      invalidate();
                       setDraft({ source: options.value, values: { ...current, [name]: value } });
                       setErrors((previous) => previous.filter(({ field }) => field.name !== name));
                     }}

@@ -31,6 +31,7 @@ export interface KiNativeFormField {
 interface NativeFormContext {
   readonly controller: KiNativeFormController;
   readonly errors: ReadonlyMap<string, string>;
+  readonly invalidate: () => void;
   readonly measure: (id: string) => void;
   readonly register: (id: string, read: () => KiNativeFormField) => () => void;
 }
@@ -56,10 +57,12 @@ export function useRegisteredField(
 } {
   const context = use(NativeForm);
   const register = context?.register;
+  const invalidate = context?.invalidate;
   const current = useRef(field);
   useLayoutEffect(() => {
+    if (!sameFieldValue(current.current.value, field.value)) invalidate?.();
     current.current = field;
-  }, [field]);
+  }, [field, invalidate]);
   useLayoutEffect(() => register?.(id, () => current.current), [id, register]);
   return {
     error: context?.errors.get(id),
@@ -77,8 +80,26 @@ export function useKiForm(): KiNativeFormController | null {
   return use(NativeForm)?.controller ?? null;
 }
 
-function isRepeated(value: KiNativeFormEntryValue): value is readonly KiNativeFormValue[] {
+function isRepeated(value: KiNativeFormField['value']): value is readonly KiNativeFormValue[] {
   return Array.isArray(value);
+}
+
+function sameFieldValue(a: KiNativeFormField['value'], b: KiNativeFormField['value']): boolean {
+  if (Object.is(a, b)) return true;
+  if (isRepeated(a)) {
+    return (
+      isRepeated(b) && a.length === b.length && a.every((value, i) => sameFieldValue(value, b[i]))
+    );
+  }
+  return (
+    typeof a === 'object' &&
+    typeof b === 'object' &&
+    !isRepeated(b) &&
+    a.uri === b.uri &&
+    a.name === b.name &&
+    a.type === b.type &&
+    a.size === b.size
+  );
 }
 
 export function formEntries(fields: readonly KiNativeFormField[]): KiNativeFormEntry[] {
