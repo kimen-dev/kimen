@@ -1,4 +1,5 @@
 import { isoDate } from '#kimen-shared/ki-date-picker-dates';
+import { isSchemaEmail, normalizeSchemaEmail } from '#kimen-shared/ki-form-email';
 import { readSchemaContent, schemaChoices, schemaFieldError } from '#kimen-shared/ki-form-schema';
 import type { KiFormField, SchemaErrorLabels } from '#kimen-shared/ki-form-schema';
 
@@ -9,13 +10,9 @@ interface ModelLabels extends SchemaErrorLabels {
   readonly requiredFieldLabel: string;
 }
 
-// Match the single-address constraint for HTML's email input.
-const email =
-  /^[a-z\d.!#$%&'*+/=?^_`{|}~-]+@[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?(?:\.[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?)*$/iu;
-
 function validFormat(format: KiFormField['format'], value: string): boolean {
   if (format === 'date') return isoDate(value) !== undefined;
-  if (format === 'email') return email.test(value);
+  if (format === 'email') return isSchemaEmail(value);
   if (format !== 'uri') return true;
   try {
     new URL(value);
@@ -45,7 +42,8 @@ export function schemaFields(
     if (!field) return undefined;
     const draft = schemaDraft(values, name, field);
     if (field.type === 'boolean') return draft === true;
-    if (typeof draft === 'string' && (field.format === 'email' || field.format === 'uri')) {
+    if (typeof draft === 'string' && field.format === 'email') return normalizeSchemaEmail(draft);
+    if (typeof draft === 'string' && field.format === 'uri') {
       return draft.replaceAll(/[\r\n]/gu, '').trim();
     }
     return draft;

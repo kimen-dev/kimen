@@ -64,6 +64,9 @@
       "#kimen-shared/ki-filter-bar-state": [
         "../../../elements/src/components/ki-filter-bar/ki-filter-bar.state.ts"
       ],
+      "#kimen-shared/ki-form-email": [
+        "../../../elements/src/components/ki-form/ki-form.email.ts"
+      ],
       "#kimen-shared/ki-form-schema": [
         "../../../elements/src/components/ki-form/ki-form.schema-data.ts"
       ],

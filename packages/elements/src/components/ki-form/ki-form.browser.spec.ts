@@ -5,6 +5,7 @@ import { page, userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../browser-tests/axe';
 import { expectFocused, releaseFocus } from '../../../browser-tests/release-focus';
 import { defineCustomElement } from '../../../dist/components/ki-form.js';
+import { isSchemaEmail, normalizeSchemaEmail } from './ki-form.email.js';
 import type { KiFormResponse, KiFormSubmission } from './ki-form';
 
 const style = document.createElement('style');
@@ -122,6 +123,29 @@ it('S6: schema submission carries native typed answers and announces acceptance'
   await page.getByRole('button', { name: 'Decline' }).click();
   await page.getByRole('button', { name: 'Cancel' }).click();
   expect(responses.slice(1)).toEqual([{ action: 'decline' }, { action: 'cancel' }]);
+});
+
+it.each([
+  'Alice.Smith+news@EXAMPLE.ORG',
+  'a..b@localhost',
+  'a@-example.org',
+  'a@example..org',
+  'ſ@example.org',
+  'K@example.org',
+  '\u00a0alice@example.org',
+  ' \talice@exam\r\nple.org ',
+  '',
+])('S6 compares portable email validation with the built form for %j', async (value) => {
+  const form = document.createElement('ki-form');
+  form.schema = {
+    type: 'object',
+    required: ['email'],
+    properties: { email: { type: 'string', title: 'Email', format: 'email' } },
+  };
+  form.value = { email: value };
+  fixture.append(form);
+  await expect.element(page.getByRole('textbox', { name: /Email/u })).toBeVisible();
+  expect(await form.validate(false)).toBe(isSchemaEmail(normalizeSchemaEmail(value)));
 });
 
 it('rejects fractions for schema integer fields', async () => {

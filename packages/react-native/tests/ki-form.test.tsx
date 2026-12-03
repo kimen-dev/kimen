@@ -184,6 +184,9 @@ it('S6 responds with typed schema values', async () => {
 it.each([
   [{ type: 'string', enum: ['Train', 'Bus'] }, 'Other'],
   [{ type: 'string', format: 'email' }, 'not-an-email'],
+  [{ type: 'string', format: 'email' }, 'ſ@example.org'],
+  [{ type: 'string', format: 'email' }, 'K@example.org'],
+  [{ type: 'string', format: 'email' }, '\u00a0alice@example.org'],
   [{ type: 'string', format: 'date' }, '2026-02-30'],
 ] as const)(
   'S3 S6 omits invalid schema prefills from form data and blocks submit: %s',
