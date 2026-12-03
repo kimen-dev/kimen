@@ -65,3 +65,10 @@ Feature: ki-command-palette finds and runs app commands
     Given a command moves focus to a field on the page
     When the user runs the command
     Then the field receives focus during the command handler
+
+  # S12
+  Scenario: Shortcut hints show a keycap for each key
+    Given a command with the "Mod+D" shortcut
+    When the user opens the command palette
+    Then the command shows "D" and the platform modifier in separate keycaps
+    And the keyboard legend shows separate up and down arrow keycaps

@@ -256,3 +256,30 @@ it('returns to the connected menu trigger when the focused row disappears under 
   await page.getByRole('button', { name: 'Close, Esc', exact: true }).click();
   await expectFocused(trigger);
 });
+
+it.each([
+  { platform: 'MacIntel', modifier: '⌘' },
+  { platform: 'Linux x86_64', modifier: 'Ctrl' },
+])('S12: shows separate shortcut keys on $platform', async ({ platform, modifier }) => {
+  const mockPlatform = vi.spyOn(navigator, 'platform', 'get').mockReturnValue(platform);
+  try {
+    const palette = mount();
+    palette.commands = [
+      { id: 'download', label: 'Download', shortcut: 'Mod+D' },
+      { id: 'bookmark', label: 'Bookmark', shortcut: '⌘B' },
+    ];
+    palette.open = true;
+
+    const option = page.getByRole('option', { name: 'Download' });
+    await expect.element(option).toBeVisible();
+    const keys = (scope: Element) =>
+      Array.from(scope.querySelectorAll('kbd[part="key"]'), (key) => key.textContent);
+    expect(keys(option.element())).toEqual([modifier, 'D']);
+    expect(keys(page.getByRole('option', { name: 'Bookmark' }).element())).toEqual(['⌘', 'B']);
+    const footer = palette.shadowRoot?.querySelector('[part="footer"]');
+    if (!footer) throw new Error('Missing keyboard legend');
+    expect(keys(footer).slice(0, 2)).toEqual(['↑', '↓']);
+  } finally {
+    mockPlatform.mockRestore();
+  }
+});
