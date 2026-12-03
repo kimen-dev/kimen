@@ -4705,6 +4705,30 @@
               "description": "Localized count above the limit."
             },
             {
+              "name": "singular-count-label",
+              "fieldName": "singularCountLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Text for one card without a limit. Use {count}. Falls back to the existing wording when omitted."
+            },
+            {
+              "name": "singular-limit-label",
+              "fieldName": "singularLimitLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Text for one card at or below the limit. Use {count} and {limit}. Falls back to the existing wording when omitted."
+            },
+            {
+              "name": "singular-over-limit-label",
+              "fieldName": "singularOverLimitLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Text for one card above the limit. Use {count} and {limit}. Falls back to the existing wording when omitted."
+            },
+            {
               "name": "wip-limit",
               "fieldName": "wipLimit",
               "type": {
@@ -4800,6 +4824,39 @@
               "default": "'{count} cards, limit {limit}, over limit'",
               "description": "Localized count above the limit.",
               "attribute": "over-limit-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "singularCountLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Text for one card without a limit. Use {count}. Falls back to the existing wording when omitted.",
+              "attribute": "singular-count-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "singularLimitLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Text for one card at or below the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.",
+              "attribute": "singular-limit-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "singularOverLimitLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Text for one card above the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.",
+              "attribute": "singular-over-limit-label",
               "reflects": false
             },
             {
@@ -19511,6 +19568,14 @@
               "format": "idref"
             },
             {
+              "name": "icon-name",
+              "fieldName": "iconName",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Registered Lucide glyph shown before feedback. Defaults to the copy glyph. Import custom glyphs before use."
+            },
+            {
               "name": "label",
               "fieldName": "label",
               "type": {
@@ -19595,6 +19660,17 @@
               "attribute": "from",
               "reflects": false,
               "format": "idref"
+            },
+            {
+              "kind": "field",
+              "name": "iconName",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Registered Lucide glyph shown before feedback. Defaults to the copy glyph. Import custom glyphs before use.",
+              "attribute": "icon-name",
+              "reflects": false
             },
             {
               "kind": "field",

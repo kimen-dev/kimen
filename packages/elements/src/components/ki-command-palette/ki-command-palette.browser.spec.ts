@@ -256,3 +256,68 @@ it('returns to the connected menu trigger when the focused row disappears under 
   await page.getByRole('button', { name: 'Close, Esc', exact: true }).click();
   await expectFocused(trigger);
 });
+
+it.each([
+  { platform: 'MacIntel', modifier: '⌘' },
+  { platform: 'Linux x86_64', modifier: 'Ctrl' },
+])('S12: shows separate shortcut keys on $platform', async ({ platform, modifier }) => {
+  const mockPlatform = vi.spyOn(navigator, 'platform', 'get').mockReturnValue(platform);
+  try {
+    const palette = mount();
+    palette.commands = [
+      { id: 'download', label: 'Download', shortcut: 'Mod+D' },
+      { id: 'bookmark', label: 'Bookmark', shortcut: '⌘B' },
+      { id: 'zoom', label: 'Zoom in', shortcut: '⌘+' },
+    ];
+    palette.open = true;
+
+    const option = page.getByRole('option', { name: 'Download' });
+    await expect.element(option).toBeVisible();
+    const keys = (scope: Element) =>
+      Array.from(
+        scope.querySelector('ki-kbd')?.shadowRoot?.querySelectorAll('kbd[part="key"]') ?? [],
+        (key) => key.querySelector('[aria-hidden="true"]')?.textContent ?? key.textContent,
+      );
+    await expect.poll(() => keys(option.element())).toEqual([modifier, 'D']);
+    await expect
+      .poll(() => keys(page.getByRole('option', { name: 'Bookmark' }).element()))
+      .toEqual(['⌘', 'B']);
+    await expect
+      .poll(() => keys(page.getByRole('option', { name: 'Zoom in' }).element()))
+      .toEqual(['⌘', '+']);
+    const footer = palette.shadowRoot?.querySelector('[part="footer"]');
+    if (!footer) throw new Error('Missing keyboard legend');
+    await expect.poll(() => keys(footer)).toEqual(['↑', '↓']);
+    await expectAccessible(fixture);
+  } finally {
+    mockPlatform.mockRestore();
+  }
+});
+
+it('S13: aligns labels across commands with and without icons', async () => {
+  const palette = mount();
+  palette.commands = [
+    { id: 'find', label: 'Find file', group: 'Search', icon: 'search' },
+    { id: 'open', label: 'Open file', group: 'File' },
+  ];
+  palette.open = true;
+  const find = page.getByText('Find file', { exact: true });
+  const open = page.getByText('Open file', { exact: true });
+  await expect.element(find).toBeVisible();
+  await expect.element(open).toBeVisible();
+  const withIcon = find.element().getBoundingClientRect().left;
+  const withoutIcon = open.element().getBoundingClientRect().left;
+  expect(Math.abs(withIcon - withoutIcon)).toBeLessThan(1);
+});
+
+it('S13: starts every label at the list padding when the commands have no icons', async () => {
+  const palette = mount();
+  palette.open = true;
+  const option = page.getByRole('option', { name: 'Overview', exact: true });
+  const overview = option.getByText('Overview', { exact: true });
+  await expect.element(overview).toBeVisible();
+  const row = option.element();
+  const start = row.getBoundingClientRect().left;
+  const padding = Number.parseFloat(getComputedStyle(row).paddingInlineStart);
+  expect(overview.element().getBoundingClientRect().left).toBeCloseTo(start + padding, 0);
+});

@@ -12,16 +12,16 @@ const animation = fileURLToPath(new URL('packages/animation', workspace));
 // subpaths carry restricted derivation. Measure each with Catalog bundled
 // and external.
 const entries = [
-  { entry: '.', file: 'index', baseline: [72_014, 9_225], limits: [72_643, 9_630] },
+  { entry: '.', file: 'index', baseline: [72_014, 9_225], limits: [72_664, 9_630] },
   {
     entry: './prompt',
     file: 'prop-aware-prompt',
-    limits: [72_193, 8_713],
+    limits: [72_217, 8_713],
   },
   {
     entry: './compact',
     file: 'compact',
-    limits: [59_176, 5_743],
+    limits: [59_201, 5_743],
   },
 ];
 const checkReserve = process.argv.includes('--check-reserve');

@@ -397,6 +397,9 @@ export const catalogStructure: Catalog = {
         "label": {"type":"string","description":"","default":"","required":true},
         "limit-label": {"type":"string","description":"","default":"{count} cards, limit {limit}"},
         "over-limit-label": {"type":"string","description":"","default":"{count} cards, limit {limit}, over limit"},
+        "singular-count-label": {"type":"string","description":""},
+        "singular-limit-label": {"type":"string","description":""},
+        "singular-over-limit-label": {"type":"string","description":""},
         "wip-limit": {"type":"number","description":"","minimum":0}
       },
       "slots": {
@@ -1073,6 +1076,7 @@ export const catalogStructure: Catalog = {
         "copy-error-label": {"type":"string","description":"","default":"Couldn't copy"},
         "feedback-duration": {"type":"number","description":"","default":1500,"minimum":0},
         "from": {"type":"string","description":"","format":"idref"},
+        "icon-name": {"type":"string","description":""},
         "label": {"type":"string","description":"","default":"Copy"},
         "size": {"type":"enum","values":["lg","md","sm","xl","xs"],"description":"","default":"md"},
         "value": {"type":"string","description":""},

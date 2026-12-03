@@ -6040,7 +6040,7 @@
         }
       ],
       "usage": {
-        "examples": "# ki-board-column examples\n\nGroup board cards under a named stage.\n\n```html\n<ki-board label=\"Sprint\">\n  <ki-board-column column-id=\"todo\" label=\"To do\" addable>\n    <ki-board-card card-id=\"plan\" heading=\"Plan the release\">\n      <ki-badge slot=\"labels\" size=\"xs\">Docs</ki-badge>\n      <ki-avatar slot=\"assignee\" size=\"xxs\" label=\"Ana García\" initials=\"AG\"></ki-avatar>\n    </ki-board-card>\n  </ki-board-column>\n  <ki-board-column column-id=\"doing\" label=\"Doing\" wip-limit=\"1\">\n    <ki-board-card card-id=\"build\" heading=\"Build the release\"></ki-board-card>\n    <ki-board-card card-id=\"check\" heading=\"Check the packages\"></ki-board-card>\n  </ki-board-column>\n  <ki-board-column column-id=\"done\" label=\"Done\"></ki-board-column>\n</ki-board>\n```\n\nPlace the column directly in a `ki-board`. Its heading and card count identify the stage. Set `wip-limit` to show capacity. Set `addable` to request creation through `ki-card-add` with the column ID.\n"
+        "examples": "# ki-board-column examples\n\nGroup board cards under a named stage.\n\n```html\n<ki-board label=\"Sprint\">\n  <ki-board-column column-id=\"todo\" label=\"To do\" addable>\n    <ki-board-card card-id=\"plan\" heading=\"Plan the release\">\n      <ki-badge slot=\"labels\" size=\"xs\">Docs</ki-badge>\n      <ki-avatar slot=\"assignee\" size=\"xxs\" label=\"Ana García\" initials=\"AG\"></ki-avatar>\n    </ki-board-card>\n  </ki-board-column>\n  <ki-board-column column-id=\"doing\" label=\"Doing\" wip-limit=\"1\">\n    <ki-board-card card-id=\"build\" heading=\"Build the release\"></ki-board-card>\n    <ki-board-card card-id=\"check\" heading=\"Check the packages\"></ki-board-card>\n  </ki-board-column>\n  <ki-board-column column-id=\"done\" label=\"Done\" count-label=\"{count} completed tasks\" singular-count-label=\"{count} completed task\"></ki-board-column>\n</ki-board>\n```\n\nPlace the column directly in a `ki-board`. Its heading and card count identify the stage. Set `wip-limit` to show capacity. Set `addable` to request creation through `ki-card-add` with the column ID.\n\nThe built-in labels use “1 card” for a count of one. Use `singular-count-label`, `singular-limit-label`, and `singular-over-limit-label` to localize that count. Existing custom count templates also apply to one card when the corresponding singular template is omitted. Use `{count}` and, for limit labels, `{limit}` in either form.\n"
       },
       "props": [
         {
@@ -6157,8 +6157,8 @@
           ],
           "optional": false,
           "required": false,
-          "getter": false,
-          "setter": false
+          "getter": true,
+          "setter": true
         },
         {
           "name": "label",
@@ -6218,8 +6218,8 @@
           ],
           "optional": false,
           "required": false,
-          "getter": false,
-          "setter": false
+          "getter": true,
+          "setter": true
         },
         {
           "name": "overLimitLabel",
@@ -6246,6 +6246,84 @@
             }
           ],
           "optional": false,
+          "required": false,
+          "getter": true,
+          "setter": true
+        },
+        {
+          "name": "singularCountLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "singular-count-label",
+          "reflectToAttr": false,
+          "docs": "Text for one card without a limit. Use {count}. Falls back to the existing wording when omitted.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "singularLimitLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "singular-limit-label",
+          "reflectToAttr": false,
+          "docs": "Text for one card at or below the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "singularOverLimitLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "singular-over-limit-label",
+          "reflectToAttr": false,
+          "docs": "Text for one card above the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
           "required": false,
           "getter": false,
           "setter": false
@@ -22063,11 +22141,13 @@
       "states": [],
       "dependents": [],
       "dependencies": [
+        "ki-kbd",
         "ki-dialog",
         "ki-icon"
       ],
       "dependencyGraph": {
         "ki-command-palette": [
+          "ki-kbd",
           "ki-dialog",
           "ki-icon"
         ],
@@ -25028,7 +25108,7 @@
         }
       ],
       "usage": {
-        "examples": "# ki-copy-button examples\n\n## Copy an invite link\n\nThis example uses the default quaternary variant.\n\n```html\n<ki-copy-button value=\"https://kimen.dev/i/4f9a\" label=\"Copy invite link\"></ki-copy-button>\n```\n\n## Copy what a field currently contains\n\n```html\n<ki-input id=\"token-field\" label=\"Token\" value=\"token-4f9a\"></ki-input>\n<ki-copy-button from=\"token-field\" variant=\"secondary\">Copy token</ki-copy-button>\n```\n\n## Copy a code sample with localized feedback\n\n```html\n<pre id=\"install-command\"><code>pnpm add @kimen/elements</code></pre>\n<ki-copy-button\n  from=\"install-command\"\n  copied-label=\"Copiado\"\n  copy-error-label=\"No se pudo copiar\"\n>Copiar comando</ki-copy-button>\n```\n"
+        "examples": "# ki-copy-button examples\n\n## Copy an invite link\n\nThis example uses the default quaternary variant.\n\n```html\n<ki-copy-button value=\"https://kimen.dev/i/4f9a\" label=\"Copy invite link\"></ki-copy-button>\n```\n\n## Copy what a field currently contains\n\n```html\n<ki-input id=\"token-field\" label=\"Token\" value=\"token-4f9a\"></ki-input>\n<ki-copy-button from=\"token-field\" variant=\"secondary\">Copy token</ki-copy-button>\n```\n\n## Copy a code sample with localized feedback\n\n```html\n<pre id=\"install-command\"><code>pnpm add @kimen/elements</code></pre>\n<ki-copy-button\n  from=\"install-command\"\n  copied-label=\"Copiado\"\n  copy-error-label=\"No se pudo copiar\"\n>Copiar comando</ki-copy-button>\n```\n\n## Copy a path with a route icon\n\nRegister the glyph before mounting the control.\n\n```js\nimport '@kimen/elements/icons/route';\n```\n\n```html\n<ki-copy-button value=\"/status\" label=\"Copy path\" icon-name=\"route\"></ki-copy-button>\n```\n"
       },
       "props": [
         {
@@ -25140,6 +25220,32 @@
               "text": "idref"
             }
           ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "iconName",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "icon-name",
+          "reflectToAttr": false,
+          "docs": "Registered Lucide glyph shown before feedback. Defaults to the copy glyph. Import custom glyphs before use.",
+          "docsTags": [],
           "values": [
             {
               "type": "string"
@@ -46835,7 +46941,7 @@
         }
       ],
       "usage": {
-        "examples": "# ki-json-viewer examples\n\nUse JSON Viewer for tool results and API responses. Pass a JSON value through the JavaScript `value` property, or pass serialized JSON through `json`. A direct child script with type `application/json` is also supported in authored HTML. The copy controls use JSON Pointer paths and serialize values as JSON. Branches show 25 children at a time and long strings reveal more on demand. Tab to a branch and press Enter or Space to toggle it.\n\n## Expanded\n\n```html\n<ki-json-viewer label=\"Tool result\" expand=\"2\" json='{\"tool\":\"search\",\"input\":{\"query\":\"form\"},\"count\":3,\"partial\":false,\"error\":null}'></ki-json-viewer>\n```\n\n## Folded\n\n```html\n<ki-json-viewer label=\"Folded response\" expand=\"0\" json='[1,2,3]'></ki-json-viewer>\n```\n\n## Invalid\n\n```html\n<ki-json-viewer label=\"Invalid input\" json=\"{\"></ki-json-viewer>\n```\n\n## Large\n\n```html\n<ki-json-viewer label=\"Paged array\" copyable=\"false\" json='[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25]'></ki-json-viewer>\n```\n"
+        "examples": "# ki-json-viewer examples\n\nUse JSON Viewer for tool results and API responses. Pass a JSON value through the JavaScript `value` property, or pass serialized JSON through `json`. A direct child script with type `application/json` is also supported in authored HTML. The copy controls use JSON Pointer paths and serialize values as JSON. Branches show 25 children at a time and long strings reveal more on demand. Tab to a branch and press Enter or Space to toggle it.\n\n## Expanded\n\n```html\n<ki-json-viewer label=\"Tool result\" expand=\"2\" json='{\"tool\":\"search\",\"input\":{\"query\":\"form\"},\"count\":3,\"partial\":false,\"error\":null}'></ki-json-viewer>\n```\n\n## Folded\n\n```html\n<ki-json-viewer label=\"Folded response\" expand=\"0\" json='[1,2,3]'></ki-json-viewer>\n```\n\n## Invalid\n\n```html\n<ki-json-viewer label=\"Invalid input\" json=\"{\"></ki-json-viewer>\n```\n\n## Large\n\n```html\n<ki-json-viewer label=\"Paged array\" copyable=\"false\" json='[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25]'></ki-json-viewer>\n```\n\nEach member uses a route icon for Copy path and the standard copy icon for Copy value.\n"
       },
       "props": [
         {
@@ -47690,9 +47796,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-command-palette"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-command-palette": [
+          "ki-kbd"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-badge-font-family",

@@ -59,7 +59,9 @@ it('S2: the locale supplies week order and arrows move the day focus', async () 
 
 it('S3: an event button exposes its title and time', async () => {
   calendar();
-  await expect.element(page.getByRole('button', { name: 'Release review, 14:30' })).toBeVisible();
+  await expect
+    .element(page.getByRole('button', { name: '14:30 Release review, 18 November 2026' }))
+    .toBeVisible();
   await expectAccessible(fixture);
 });
 
@@ -68,7 +70,7 @@ it('S4: overflow offers event activation', async () => {
   const activated = vi.fn<(event: Event) => void>();
   element.addEventListener('ki-event-activate', activated);
   await page.getByRole('button', { name: '+1 more' }).click();
-  await page.getByRole('button', { name: 'Retro, 16:00' }).click();
+  await page.getByRole('button', { name: 'Retro, 16:00, 18 November 2026' }).click();
   expect((activated.mock.lastCall?.[0] as CustomEvent<unknown> | undefined)?.detail).toEqual({
     id: 'retro',
   });
@@ -87,9 +89,11 @@ it('S9: the grid has one Tab stop and its action mode reaches overflow by keyboa
 
   const activated = vi.fn<(event: Event) => void>();
   element.addEventListener('ki-event-activate', activated);
-  const review = page.getByRole('button', { name: 'Release review, 14:30' });
+  const review = page.getByRole('button', {
+    name: '14:30 Release review, 18 November 2026',
+  });
   const more = page.getByRole('button', { name: '+1 more' });
-  const retro = page.getByRole('button', { name: 'Retro, 16:00' });
+  const retro = page.getByRole('button', { name: 'Retro, 16:00, 18 November 2026' });
   await userEvent.keyboard('{F2}');
   await expectFocused(review);
   await userEvent.keyboard('[ArrowDown][ArrowDown]');
@@ -108,7 +112,7 @@ it('S9: the grid has one Tab stop and its action mode reaches overflow by keyboa
   await expectFocused(cell);
 });
 
-it('S8: a timed continuation shows local timing and a distinct calendar name, including in overflow', async () => {
+it('S8: a timed continuation exposes local timing and a distinct calendar name, including in overflow', async () => {
   const element = calendar() as HTMLKiCalendarElement;
   element.events = [
     {
@@ -136,18 +140,19 @@ it('S8: a timed continuation shows local timing and a distinct calendar name, in
   const first = page.getByRole('gridcell', { name: /^17 November 2026\b/u });
   const continued = page.getByRole('gridcell', { name: /^18 November 2026\b/u });
   await expect
-    .element(first.getByRole('button', { name: 'On call, 23:00, Engineering' }))
+    .element(first.getByRole('button', { name: '23:00 On call, Engineering, 17 November 2026' }))
     .toBeVisible();
   for (const team of ['Engineering', 'Operations']) {
     const action = continued.getByRole('button', {
-      name: `On call, Continues until 02:00, ${team}`,
+      name: `Continues until 02:00 On call, ${team}, 18 November 2026`,
     });
     await expect.element(action).toBeVisible();
-    await expect.element(action).toMatchTextContent(team);
     await expect.element(action).toMatchTextContent('Continues until 02:00');
   }
   await continued.getByRole('button', { name: '+1 more' }).click();
-  const overflow = page.getByRole('button', { name: 'On call, Continues until 02:00, Security' });
+  const overflow = page.getByRole('button', {
+    name: 'On call, Continues until 02:00, Security, 18 November 2026',
+  });
   await expect.element(overflow).toBeVisible();
   await expect.element(overflow).toMatchTextContent('Continues until 02:00');
   await expect.element(overflow).toMatchTextContent('Security');
@@ -170,3 +175,30 @@ it('S6: day view shows only the focused date', async () => {
   await expect.element(page.getByRole('gridcell', { name: /^18 November 2026\b/u })).toBeVisible();
   await expect.element(page.getByRole('gridcell')).toHaveLength(1);
 });
+
+it.each(['month', 'week', 'day'] as const)(
+  'S10: %s shows the event with its complete accessible name',
+  async (view) => {
+    const element = calendar(`view="${view}"`) as HTMLKiCalendarElement;
+    const title = 'Release review with the distributed engineering team';
+    element.style.inlineSize = '320px';
+    element.events = [{ id: 'release', title, start: '2026-11-18T14:30', calendar: 'Engineering' }];
+    const visible = view === 'month' ? `14:30 ${title}` : `${title}, 14:30, Engineering`;
+    const details = view === 'month' ? ', Engineering' : '';
+    const name = `${visible}${details}, 18 November 2026`;
+    const action = page.getByRole('button', { name, exact: true });
+    await expect.element(action).toBeVisible();
+    if (view === 'month') {
+      await expect.element(action).toHaveTextContent(`14:30 ${title}`);
+      const label = action.element().querySelector('span:last-child');
+      if (!(label instanceof HTMLElement)) throw new Error('Missing event label');
+      const style = getComputedStyle(label);
+      expect(style.whiteSpace).toBe('nowrap');
+      expect(style.textOverflow).toBe('ellipsis');
+      expect(style.overflowWrap).toBe('normal');
+      expect(label.clientWidth).toBeLessThan(label.scrollWidth);
+    } else {
+      await expect.element(action).toHaveTextContent(visible);
+    }
+  },
+);

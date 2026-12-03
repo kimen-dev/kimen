@@ -47,3 +47,9 @@ Feature: ki-json-viewer inspect JSON values
     Given a catalog spec with malformed JSON for the viewer
     When the host validates the spec
     Then the JSON prop is rejected
+
+  # S9
+  Scenario: Copy controls for a member have visually distinct icons
+    Given a JSON object with a member named "status"
+    When the member's copy controls are displayed
+    Then "Copy path /status" has a different icon from "Copy value /status"

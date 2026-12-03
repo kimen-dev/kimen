@@ -25,3 +25,15 @@ This example uses the default quaternary variant.
   copy-error-label="No se pudo copiar"
 >Copiar comando</ki-copy-button>
 ```
+
+## Copy a path with a route icon
+
+Register the glyph before mounting the control.
+
+```js
+import '@kimen/elements/icons/route';
+```
+
+```html
+<ki-copy-button value="/status" label="Copy path" icon-name="route"></ki-copy-button>
+```
