@@ -1,40 +1,40 @@
 import { isCompositionKey } from '../../utils/keyboard-intent';
 export type RejectionReason = 'type' | 'size' | 'count';
 
-interface AttachmentSelection {
-  accepted: File[];
-  rejected: { file: File; reason: RejectionReason }[];
+interface Attachment {
+  name: string;
+  type?: string | undefined;
+  size?: number | undefined;
 }
 
-export type FileBatch = Iterable<File> & { readonly length: number };
-
-interface FileTransferData {
-  files: FileBatch;
-  items: Iterable<Pick<DataTransferItem, 'getAsFile'>>;
+interface AttachmentSelection<AttachmentType> {
+  accepted: AttachmentType[];
+  rejected: { file: AttachmentType; reason: RejectionReason }[];
 }
 
-type SubmitKeys = Pick<
-  KeyboardEvent,
-  'key' | 'isComposing' | 'repeat' | 'shiftKey' | 'altKey' | 'ctrlKey' | 'metaKey'
-> & { readonly keyCode: number };
+interface SubmitKeys {
+  readonly key: string;
+  readonly isComposing: boolean;
+  readonly repeat?: boolean;
+  readonly shiftKey?: boolean;
+  readonly altKey?: boolean;
+  readonly ctrlKey?: boolean;
+  readonly metaKey?: boolean;
+  readonly keyCode?: number;
+}
 
-export function acceptsFile(file: File, accept: string): boolean {
+export function acceptsFile(file: Attachment, accept: string): boolean {
   const name = file.name.toLowerCase();
   const type = file.type;
   return accept
     .toLowerCase()
     .split(',')
-    .map((specifier) => specifier.trim())
-    .some((rule) => {
+    .some((specifier) => {
+      const rule = specifier.trim();
       if (rule.startsWith('.')) return name.endsWith(rule);
-      if (rule.endsWith('/*')) return type.startsWith(rule.slice(0, -1));
+      if (rule.endsWith('/*')) return type?.startsWith(rule.slice(0, -1));
       return rule !== '' && type === rule;
     });
-}
-
-export function transferFiles({ files, items }: FileTransferData): FileBatch {
-  if (files.length) return files;
-  return Array.from(items, (item) => item.getAsFile()).filter((file) => file !== null);
 }
 
 function limit(value: number | undefined): number {
@@ -42,22 +42,22 @@ function limit(value: number | undefined): number {
   return maximum >= 0 ? maximum : Infinity;
 }
 
-export function selectAttachments(
-  files: Iterable<File>,
+export function selectAttachments<AttachmentType extends Attachment>(
+  files: Iterable<AttachmentType>,
   accept: string,
   existingCount: number,
   maxFiles?: number,
   maxSize?: number,
-): AttachmentSelection {
+): AttachmentSelection<AttachmentType> {
   const remaining = limit(maxFiles) - existingCount;
   const sizeLimit = limit(maxSize);
-  const accepted: File[] = [];
-  const rejected: AttachmentSelection['rejected'] = [];
+  const accepted: AttachmentType[] = [];
+  const rejected: AttachmentSelection<AttachmentType>['rejected'] = [];
 
   for (const file of files) {
     let reason: RejectionReason | undefined;
     if (!acceptsFile(file, accept)) reason = 'type';
-    else if (file.size > sizeLimit) reason = 'size';
+    else if (!((file.size ?? Infinity) <= sizeLimit)) reason = 'size';
     else if (accepted.length >= remaining) reason = 'count';
     if (reason) rejected.push({ file, reason });
     else accepted.push(file);
@@ -75,6 +75,36 @@ export function shouldSubmit(event: SubmitKeys, mode: 'enter' | 'mod-enter'): bo
   ) {
     return false;
   }
-  const modified = event.ctrlKey || event.metaKey;
+  const modified = event.ctrlKey === true || event.metaKey === true;
   return mode === 'mod-enter' ? modified : !modified;
+}
+
+export function attachmentTypesEnabled(accept: string | undefined): boolean {
+  return !!accept?.trim();
+}
+
+export function canSendPrompt(
+  disabled: boolean,
+  status: 'idle' | 'submitted' | 'streaming' | undefined,
+  text: string | undefined,
+  count: number,
+): boolean {
+  return !disabled && (status ?? 'idle') === 'idle' && (!!text?.trim() || count > 0);
+}
+
+export function appendPromptFiles<AttachmentType extends Attachment>(
+  current: readonly AttachmentType[],
+  next: Iterable<AttachmentType>,
+  accept: string,
+  maxFiles: number | undefined,
+  maxSize: number | undefined,
+  messages: Record<RejectionReason, string>,
+): [files: AttachmentType[], feedback: string] {
+  const { accepted, rejected } = selectAttachments(next, accept, current.length, maxFiles, maxSize);
+  return [
+    current.concat(accepted),
+    rejected
+      .map(({ file, reason }) => messages[reason].replaceAll('{name}', () => file.name))
+      .join(' '),
+  ];
 }

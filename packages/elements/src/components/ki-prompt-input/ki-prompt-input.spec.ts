@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   acceptsFile,
+  appendPromptFiles,
+  canSendPrompt,
   selectAttachments,
   shouldSubmit,
-  transferFiles,
 } from './ki-prompt-input.files';
+import { transferFiles } from './ki-prompt-input.transfer';
 
 const file = (name: string, type = '', size = 3): File =>
   new File(['a'.repeat(size)], name, { type });
@@ -84,4 +86,21 @@ describe('submit shortcuts', () => {
       expect(shouldSubmit({ ...enter, ctrlKey: true, ...options }, 'mod-enter')).toBe(false);
     }
   });
+});
+
+it('S1 S3 S4 keeps the accepted native descriptor and reports each rejected file', () => {
+  const csv = { uri: 'file:///incidents.csv', name: 'incidents.csv', type: 'text/csv', size: 10 };
+  const over = { ...csv, name: 'oversized.csv', size: 11 };
+  const unknown = { ...csv, name: 'unknown.csv', size: undefined };
+  const [files, feedback] = appendPromptFiles([], [csv, over, unknown], '.csv', undefined, 10, {
+    type: '{name}: type',
+    count: '{name}: count',
+    size: '{name}: size',
+  });
+  expect(files).toEqual([csv]);
+  expect(files[0]).toBe(csv);
+  expect(feedback).toBe('oversized.csv: size unknown.csv: size');
+  expect(canSendPrompt(false, 'idle', '', files.length)).toBe(true);
+  expect(canSendPrompt(false, 'submitted', 'Draft', files.length)).toBe(false);
+  expect(canSendPrompt(true, 'idle', 'Draft', files.length)).toBe(false);
 });

@@ -37,12 +37,12 @@ import {
 } from './ki-prompt-input.mentions';
 
 import {
-  type FileBatch,
-  type RejectionReason,
-  selectAttachments,
+  appendPromptFiles,
+  attachmentTypesEnabled,
+  canSendPrompt,
   shouldSubmit,
-  transferFiles,
 } from './ki-prompt-input.files';
+import { type FileBatch, transferFiles } from './ki-prompt-input.transfer';
 
 export type KiPromptInputStatus = 'idle' | 'submitted' | 'streaming';
 export type KiPromptInputSubmitOn = 'enter' | 'mod-enter';
@@ -220,15 +220,11 @@ export class KiPromptInput {
   }
 
   private get attachmentsEnabled(): boolean {
-    return !!this.accept?.trim();
+    return attachmentTypesEnabled(this.accept);
   }
 
   private get canSend(): boolean {
-    return (
-      !this.effectiveDisabled &&
-      (this.status ?? 'idle') === 'idle' &&
-      (!!this.value?.trim() || this.attachments.length > 0)
-    );
+    return canSendPrompt(this.effectiveDisabled, this.status, this.value, this.attachments.length);
   }
 
   componentWillLoad(): void {
@@ -741,22 +737,20 @@ export class KiPromptInput {
   private handleFiles(files: FileBatch): boolean {
     const accept = this.accept?.trim();
     if (!accept || this.effectiveDisabled || files.length === 0) return false;
-    const { accepted, rejected } = selectAttachments(
+    const [attachments, feedback] = appendPromptFiles(
+      this.attachments,
       files,
       accept,
-      this.attachments.length,
       this.maxFiles,
       this.maxSize,
+      {
+        type: this.fileTypeMessage,
+        size: this.fileSizeMessage,
+        count: this.fileCountMessage,
+      },
     );
-    this.attachments = this.attachments.concat(accepted);
-    const messages: Record<RejectionReason, string> = {
-      type: this.fileTypeMessage,
-      size: this.fileSizeMessage,
-      count: this.fileCountMessage,
-    };
-    this.feedback = rejected
-      .map(({ file, reason }) => messages[reason].replaceAll('{name}', () => file.name))
-      .join(' ');
+    this.attachments = attachments;
+    this.feedback = feedback;
     return true;
   }
 
