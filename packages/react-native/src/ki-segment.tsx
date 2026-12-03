@@ -2,6 +2,7 @@ import { use, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 
+import { formInk, formPressed } from './form-contrast.js';
 import { FormFocusRing } from './form-focus-ring.js';
 import { resolveKiSegmentProps } from './generated/ki-segment.js';
 import type { KiSegmentProps } from './generated/ki-segment.js';
@@ -32,6 +33,15 @@ export function KiSegment(props: KiSegmentProps): ReactElement {
           ? 'ki-segmented-selected-fg'
           : 'ki-segmented-item-fg'
     ];
+  const track = tokens['ki-segmented-track-bg'];
+  const idle = tokens[selected ? 'ki-segmented-selected-bg' : 'ki-segmented-item-bg'];
+  const press = formPressed(tokens, idle, tokens['ki-surface-s2'], track);
+  const edge = formInk(tokens, tokens['ki-segmented-selected-border-color'], track);
+  const band = Math.max(
+    tokens['ki-segmented-selected-border-width'],
+    tokens['ki-control-border-width'],
+  );
+  const zero = tokens['ki-layout-spacing-zero'];
   const legacyShadow = Platform.OS === 'android' && Platform.Version < 28;
   const activate = () => {
     if (!disabled) group?.activate();
@@ -70,27 +80,30 @@ export function KiSegment(props: KiSegmentProps): ReactElement {
         paddingStart:
           tokens[compact ? 'ki-segment-padding-inline-xs' : 'ki-segment-padding-inline'],
         paddingEnd: tokens[compact ? 'ki-segment-padding-inline-xs' : 'ki-segment-padding-inline'],
-        backgroundColor:
-          tokens[
-            pressed && !disabled
-              ? 'ki-surface-s2'
-              : selected
-                ? 'ki-segmented-selected-bg'
-                : 'ki-segmented-item-bg'
-          ],
-        borderWidth: selected
-          ? Math.max(
-              tokens['ki-segmented-selected-border-width'],
-              tokens['ki-control-border-width'],
-            )
-          : undefined,
-        borderColor: selected ? (pressed ? tokens['ki-text-high-em'] : ink) : undefined,
+        backgroundColor: pressed && !disabled ? press : idle,
+        borderWidth: selected ? band : undefined,
+        borderColor: selected ? edge : undefined,
         boxShadow:
           selected && !legacyShadow ? [...tokens['ki-segmented-selected-shadow']] : undefined,
       })}
     >
       {({ pressed }) => (
         <>
+          {selected && (
+            <View
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                start: zero,
+                end: zero,
+                top: zero,
+                bottom: zero,
+                borderRadius: tokens['ki-segmented-item-radius'] - band,
+                borderWidth: band,
+                borderColor: formInk(tokens, edge, pressed ? press : idle),
+              }}
+            />
+          )}
           {options.start != null && (
             <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               {overlayTextRuns(options.start).map((item, index) =>

@@ -10,6 +10,7 @@ import type { ComponentRef, ReactElement } from 'react';
 import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 
 import { DecorativeGlyph } from './decorative-glyph.js';
+import { formPressed } from './form-contrast.js';
 import { fieldHint, FieldMessage, fieldName, useFieldError } from './field-ui.js';
 import { resolveKiOptionProps } from './generated/ki-option.js';
 import type { KiOptionProps } from './generated/ki-option.js';
@@ -181,11 +182,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
         onPress={activate}
         onAccessibilityTap={activate}
         style={({ pressed }) => {
-          const state = options.disabled
-            ? 'disabled'
-            : focused || pressed || presented
-              ? 'focus'
-              : 'rest';
+          const state = options.disabled ? 'disabled' : focused || presented ? 'focus' : 'rest';
           return {
             minHeight: target,
             minWidth: tokens['ki-select-min-inline-size'],
@@ -197,7 +194,15 @@ export function KiSelect(props: KiSelectProps): ReactElement {
             borderRadius: tokens[`${size}-radius`],
             paddingStart: tokens[`${size}-padding-inline`],
             paddingEnd: tokens[`${size}-padding-inline`],
-            backgroundColor: tokens[`ki-select-${state}-bg`],
+            backgroundColor:
+              pressed && !options.disabled
+                ? formPressed(
+                    tokens,
+                    tokens[`ki-select-${state}-bg`],
+                    tokens['ki-select-focus-bg'],
+                    tokens['ki-surface-s0'],
+                  )
+                : tokens[`ki-select-${state}-bg`],
             borderColor: error
               ? tokens['ki-text-danger-high-em']
               : tokens[`ki-select-${state}-border`],
@@ -298,6 +303,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
           <NativeOption.Provider
             key={child.key ?? index}
             value={{
+              surface: tokens['ki-select-listbox-bg'],
               selected: index === selectedIndex,
               highlighted: index === highlight,
               onActivate: () => {

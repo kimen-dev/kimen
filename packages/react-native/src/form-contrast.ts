@@ -59,3 +59,40 @@ export function formInk(
   const light = tokens['ki-surface-white'];
   return score(dark) >= score(light) ? dark : light;
 }
+
+/** Contrast between two fills painted over the same underlying surface. */
+export function formFillContrast(first: string, second: string, surface: string): number {
+  const underlay = channels(surface);
+  const a = channels(first);
+  const b = channels(second);
+  if (!a || !b || !underlay) return 0;
+  const light = luminance(over(a, underlay));
+  const dark = luminance(over(b, underlay));
+  return (Math.max(light, dark) + 0.05) / (Math.min(light, dark) + 0.05);
+}
+
+/** Resolve the authored press paint, with the shared pressed state layer as fallback. */
+export function formPressed(
+  tokens: NativeTokens,
+  rest: string,
+  pressed: string,
+  surface: string,
+): string {
+  const underlay = channels(surface);
+  const resting = channels(rest);
+  if (!underlay || !resting) return pressed;
+  const base = over(resting, underlay);
+  if (formFillContrast(rest, pressed, surface) >= 1.02) return pressed;
+
+  const layer = channels(tokens['ki-state-layer-pressed']);
+  const inverse = channels(tokens['ki-surface-pressed-overlay-inverse']);
+  if (!layer || !inverse) return pressed;
+  const normalPaint = over(layer, base);
+  const inversePaint = over(inverse, base);
+  const from = luminance(base);
+  const { red, green, blue } =
+    Math.abs(luminance(normalPaint) - from) >= Math.abs(luminance(inversePaint) - from)
+      ? normalPaint
+      : inversePaint;
+  return `rgb(${String(Math.round(red))}, ${String(Math.round(green))}, ${String(Math.round(blue))})`;
+}

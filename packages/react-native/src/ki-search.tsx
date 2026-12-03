@@ -16,6 +16,7 @@ import {
 
 import { useAnnouncement } from './activity.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
+import { formPressed } from './form-contrast.js';
 import { FieldAffix, FieldGroupLabel } from './field-ui.js';
 import { resolveKiSearchSuggestionProps } from './generated/ki-search-suggestion.js';
 import type { KiSearchSuggestionProps } from './generated/ki-search-suggestion.js';
@@ -163,7 +164,13 @@ export function KiSearch(props: KiSearchProps): ReactElement {
     );
   }
 
-  function action(id: 'clear' | 'back', label: string, handler: () => void, glyph?: string) {
+  function action(
+    id: 'clear' | 'back',
+    label: string,
+    handler: () => void,
+    glyph?: string,
+    surface = tokens['ki-search-bar-bg'],
+  ) {
     return (
       <Pressable
         accessibilityRole="button"
@@ -182,7 +189,16 @@ export function KiSearch(props: KiSearchProps): ReactElement {
           alignItems: 'center',
           justifyContent: 'center',
           borderRadius: tokens['ki-search-control-radius'] ?? tokens['ki-control-radius-item'],
-          backgroundColor: pressed ? tokens['ki-search-option-active-bg'] : undefined,
+          backgroundColor: pressed
+            ? formPressed(
+                tokens,
+                tokens['ki-surface-transparent'],
+                tokens[
+                  fullscreen ? 'ki-search-modal-option-active-bg' : 'ki-search-option-active-bg'
+                ],
+                surface,
+              )
+            : undefined,
           outlineColor: focusedAction === id ? tokens['ki-focus-ring-color'] : undefined,
           outlineWidth: focusedAction === id ? tokens['ki-focus-ring-width'] : undefined,
           outlineOffset: focusedAction === id ? tokens['ki-focus-ring-offset'] : undefined,
@@ -302,6 +318,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
       <SearchSuggestionOwner.Provider
         value={{
           query: value,
+          fullscreen,
           highlight: options.highlight,
           removeLabel: options.removeRecentLabel,
           run: (selected) => {
@@ -364,7 +381,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
           }}
         >
           {content()}
-          {action('back', options.backLabel, dismiss)}
+          {action('back', options.backLabel, dismiss, undefined, tokens['ki-search-view-bg'])}
         </View>
       )}
       {fullscreen && (

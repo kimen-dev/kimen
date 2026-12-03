@@ -21,7 +21,7 @@ import { Platform, Text, View } from 'react-native';
 import type { GestureResponderEvent, LayoutChangeEvent, ViewStyle } from 'react-native';
 
 import { FieldMessage } from './field-ui.js';
-import { formInk } from './form-contrast.js';
+import { formContrast, formInk } from './form-contrast.js';
 import { FormFocusRing } from './form-focus-ring.js';
 import { resolveKiSliderProps } from './generated/ki-slider.js';
 import type { KiSliderProps } from './generated/ki-slider.js';
@@ -81,6 +81,16 @@ export function KiSlider(props: KiSliderProps): ReactElement {
 
   const fill = tokens['ki-slider-fill-bg'];
   const track = tokens['ki-slider-track-bg'];
+  const pageSurface = tokens['ki-surface-s0'];
+  const railSurfaces = [
+    pageSurface,
+    tokens['ki-surface-s1'],
+    tokens['ki-surface-s2'],
+    tokens['ki-surface-raised'],
+  ];
+  const trackEdge = railSurfaces.every((surface) => formContrast(track, surface, pageSurface) >= 3)
+    ? undefined
+    : formInk(tokens, tokens['ki-outline-control'], [track, ...railSurfaces]);
   const fillEdge = formInk(tokens, fill, track);
 
   function markInk(position: number): string {
@@ -318,7 +328,9 @@ export function KiSlider(props: KiSliderProps): ReactElement {
               width: vertical ? rail : percent(1),
               height: vertical ? percent(1) : rail,
               borderRadius: tokens['ki-slider-radius'],
-              backgroundColor: tokens['ki-slider-track-bg'],
+              backgroundColor: track,
+              borderColor: trackEdge,
+              borderWidth: trackEdge ? tokens['ki-control-border-width'] : undefined,
             }}
           >
             <View

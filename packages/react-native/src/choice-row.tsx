@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { ReactElement, ReactNode, Ref } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 
+import { formInk, formPressed } from './form-contrast.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { overlayTextRuns } from './overlay-text.js';
@@ -16,6 +17,8 @@ interface ChoiceRowProps {
   readonly selected?: boolean;
   readonly highlighted?: boolean;
   readonly disabled?: boolean;
+  readonly surface?: string | undefined;
+  readonly pressedFill?: string | undefined;
   readonly target?: Ref<OverlayFocusTarget> | undefined;
   readonly onActivate: () => void;
 }
@@ -28,11 +31,20 @@ export function ChoiceRow({
   selected = false,
   highlighted = false,
   disabled = false,
+  surface,
+  pressedFill,
   target,
   onActivate,
 }: ChoiceRowProps): ReactElement {
   const { tokens, typography, direction, boldText } = useComponentTheme();
   const [focused, setFocused] = useState(false);
+  const panel = surface ?? tokens['ki-surface-raised'];
+  const rest = tokens['ki-surface-transparent'];
+  const active = tokens['ki-surface-s2'];
+  const resting = highlighted ? active : rest;
+  const press = formPressed(tokens, resting, pressedFill ?? active, panel);
+  const marks = formInk(tokens, tokens['ki-text-high-em'], [panel, active, press]);
+  const indicator = formInk(tokens, tokens['ki-focus-ring-color'], [panel, active, press]);
   const activate = () => {
     if (!disabled) onActivate();
   };
@@ -67,8 +79,9 @@ export function ChoiceRow({
         borderRadius: tokens['ki-control-radius-item'],
         paddingStart: tokens['ki-layout-spacing-sm'],
         paddingEnd: tokens['ki-layout-spacing-sm'],
-        backgroundColor:
-          tokens[pressed || highlighted ? 'ki-surface-s2' : 'ki-surface-transparent'],
+        backgroundColor: pressed ? press : resting,
+        borderStartWidth: tokens['ki-focus-ring-width'],
+        borderStartColor: highlighted ? indicator : rest,
         outlineColor: focused && !disabled ? tokens['ki-focus-ring-color'] : undefined,
         outlineWidth: focused && !disabled ? tokens['ki-focus-ring-width'] : undefined,
         outlineOffset: focused && !disabled ? tokens['ki-focus-ring-offset'] : undefined,
@@ -103,7 +116,7 @@ export function ChoiceRow({
         <DecorativeGlyph
           name="check"
           size={tokens['ki-glyph-size-sm']}
-          ink={tokens['ki-text-high-em']}
+          ink={marks}
           strokeWidth={tokens['ki-control-border-width']}
         />
       )}

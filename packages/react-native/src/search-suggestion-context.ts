@@ -1,6 +1,7 @@
 import { createContext } from 'react';
 
 interface SearchSuggestionContext {
+  readonly fullscreen: boolean;
   readonly query: string;
   readonly highlight: boolean;
   readonly removeLabel: string;

@@ -3,6 +3,7 @@ import type { ComponentRef, Ref } from 'react';
 import type { View } from 'react-native';
 
 interface OptionContext {
+  readonly surface: string;
   readonly selected: boolean;
   readonly highlighted: boolean;
   readonly onActivate: () => void;

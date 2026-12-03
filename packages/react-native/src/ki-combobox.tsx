@@ -247,6 +247,8 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
               description={choice.description}
               leading={choice.leading}
               selected={selected.includes(choice.value)}
+              surface={tokens['ki-combobox-listbox-bg']}
+              pressedFill={tokens['ki-combobox-option-active-bg']}
               disabled={choice.disabled ?? false}
               onActivate={() => {
                 choose(choice);

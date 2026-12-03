@@ -7,6 +7,7 @@ import type { ReactElement } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { ChoiceRow } from './choice-row.js';
+import { formPressed } from './form-contrast.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiSearchSuggestionProps } from './generated/ki-search-suggestion.js';
 import type { KiSearchSuggestionProps } from './generated/ki-search-suggestion.js';
@@ -27,6 +28,10 @@ export function KiSearchSuggestion(props: KiSearchSuggestionProps): ReactElement
   const label = title || value;
   if (!owner || !label || (options.recent && value === removed)) return null;
 
+  const surface = tokens[owner.fullscreen ? 'ki-search-modal-bg' : 'ki-search-view-bg'];
+  const press =
+    tokens[owner.fullscreen ? 'ki-search-modal-option-active-bg' : 'ki-search-option-active-bg'];
+
   function remove() {
     setRemoved(value);
     owner?.remove(value);
@@ -38,6 +43,8 @@ export function KiSearchSuggestion(props: KiSearchSuggestionProps): ReactElement
         <ChoiceRow
           label={label}
           description={options.description}
+          surface={surface}
+          pressedFill={press}
           onActivate={() => {
             owner.run(value);
           }}
@@ -81,7 +88,9 @@ export function KiSearchSuggestion(props: KiSearchSuggestionProps): ReactElement
             justifyContent: 'center',
             alignItems: 'center',
             borderRadius: tokens['ki-search-view-control-radius'],
-            backgroundColor: pressed ? tokens['ki-search-option-active-bg'] : undefined,
+            backgroundColor: pressed
+              ? formPressed(tokens, tokens['ki-surface-transparent'], press, surface)
+              : undefined,
             outlineColor: focused ? tokens['ki-focus-ring-color'] : undefined,
             outlineWidth: focused ? tokens['ki-focus-ring-width'] : undefined,
             outlineOffset: focused ? tokens['ki-focus-ring-offset'] : undefined,
