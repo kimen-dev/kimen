@@ -332,7 +332,11 @@ it.each([
     });
     const offset = { x: 0, y: 0 };
     const rtl = test.os === 'ios' && test.rtl;
-    interface ScrollCommand { x?: number; y?: number; animated?: boolean }
+    interface ScrollCommand {
+      x?: number;
+      y?: number;
+      animated?: boolean;
+    }
     const scrollTo = jest.fn(({ x = 0, y = 0 }: ScrollCommand, horizontal: boolean) => {
       if (horizontal) {
         const max = Math.max(0, test.grid[4] - test.grid[2]);
