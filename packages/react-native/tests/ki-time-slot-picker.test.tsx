@@ -8,8 +8,9 @@ import { tokens as form } from '@kimen/react-native/theme/onmars/ki-form';
 import { tokens as picker } from '@kimen/react-native/theme/onmars/ki-time-slot-picker';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { createRef } from 'react';
+import { Platform } from 'react-native';
 import { dataView, renderData } from './data-support.js';
-import { state, styles } from './support.js';
+import { announce, state, styles } from './support.js';
 
 const groups = [picker, form];
 const start = '2026-12-01T10:00:00+01:00';
@@ -103,4 +104,30 @@ it('S6 regroups across midnight on the same instance and supports the zone selec
   await mounted.rerender(view('Europe/Madrid'));
   expect(screen.getByRole('button', { name: /00:30.*2 December/ })).toBeOnTheScreen();
   expect(change).not.toHaveBeenCalled();
+});
+
+it('S1 announces that no appointments remain through the summary announcement', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const spoken = announce();
+  const view = (available: boolean) =>
+    dataView(
+      <KiTimeSlotPicker
+        slots={[{ start, available }]}
+        value={start}
+        locale="en-GB"
+        timeZone="Europe/Madrid"
+        emptyLabel="No appointments left"
+      />,
+      groups,
+    );
+  const mounted = await render(view(true));
+  expect(spoken).toHaveBeenLastCalledWith(expect.stringContaining('Europe/Madrid'), {
+    queue: true,
+  });
+  spoken.mockClear();
+  await mounted.rerender(view(false));
+  expect(screen.getByText('No appointments left')).toBeOnTheScreen();
+  expect(spoken.mock.calls).toEqual([['No appointments left', { queue: true }]]);
+  await mounted.rerender(view(false));
+  expect(spoken).toHaveBeenCalledTimes(1);
 });

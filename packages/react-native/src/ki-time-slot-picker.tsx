@@ -114,7 +114,7 @@ export function KiTimeSlotPicker(props: KiTimeSlotPickerProps): ReactElement {
       : first
         ? undefined
         : options.emptyLabel;
-  useAnnouncement(selected ? summary : undefined);
+  useAnnouncement(summary);
 
   useLayoutEffect(() => {
     if (!pending || pending !== lastChange.current) return;
