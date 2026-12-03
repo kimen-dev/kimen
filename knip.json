@@ -63,6 +63,7 @@
         "src/components/*/*.tsx",
         "!src/components/*/*.stories.tsx",
         "src/components/ki-*/gallery.ts",
+        "browser-tests/doc-example-fixture.ts",
         "*.config.{ts,mjs}",
         "size-limit/**/*.{ts,tsx}"
       ],
