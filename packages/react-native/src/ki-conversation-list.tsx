@@ -19,8 +19,8 @@ import { CompositeSheet } from './composite-sheet.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import type { KiConversationListProps } from './generated/ki-conversation-list.js';
 import { resolveKiConversationListProps } from './generated/ki-conversation-list.js';
-import { KiMenuItem } from './ki-menu-item.js';
-import { KiMenu } from './ki-menu.js';
+import { SimpleActionMenu } from './simple-action-menu.js';
+import type { SimpleMenuAction } from './simple-action-menu.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { useComponentTheme } from './theme-context.js';
@@ -33,7 +33,7 @@ export type {
 interface HistoryOptionsProps {
   name: string;
   ink: string;
-  items: { value: string; label: string }[];
+  items: readonly SimpleMenuAction[];
   closeLabel: string;
   onSelect: (value: string) => void;
 }
@@ -43,7 +43,7 @@ function HistoryOptions({ name, ink, items, closeLabel, onSelect }: HistoryOptio
   const [focused, setFocused] = useState(false);
   const target = tokens['ki-layout-touch-target'];
   return (
-    <KiMenu
+    <SimpleActionMenu
       anchor={
         <Pressable
           accessibilityRole="button"
@@ -76,16 +76,11 @@ function HistoryOptions({ name, ink, items, closeLabel, onSelect }: HistoryOptio
       }
       closeLabel={closeLabel}
       placement="bottom-end"
-      onKiSelect={({ value }) => {
+      onSelect={({ value }) => {
         onSelect(value);
       }}
-    >
-      {items.map(({ value, label }) => (
-        <KiMenuItem key={value} value={value} tone={value === 'delete' ? 'danger' : 'neutral'}>
-          {label}
-        </KiMenuItem>
-      ))}
-    </KiMenu>
+      actions={items}
+    />
   );
 }
 
@@ -374,7 +369,7 @@ export function KiConversationList(props: KiConversationListProps) {
                               value: 'pin',
                               label: item.pinned ? unpinLabel : pinLabel,
                             },
-                            { value: 'delete', label: deleteLabel },
+                            { value: 'delete', label: deleteLabel, tone: 'danger' },
                           ]}
                           onSelect={(value) => {
                             manage(value, item);

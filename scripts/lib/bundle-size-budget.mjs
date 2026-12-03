@@ -472,12 +472,12 @@ const NATIVE_NAVIGATION_B_SHARED_DELTAS = {
 };
 
 // Spec 308 shares transcript following, history actions, reply order and
-// attachment rules with native. With bundled zlib, MCP Apps measures
-// 1,985,147 raw bytes and startup measures 4,427,177 raw and 756,241 Brotli
+// attachment rules with native. With F3 and bundled zlib, MCP Apps measures
+// 1,987,625 raw bytes and startup measures 4,430,401 raw and 756,524 Brotli
 // bytes. Preserve 64 bytes above the measurements where a cap needs room.
 const NATIVE_AI_CONVERSATION_SHARED_DELTAS = {
-  mcpApps: { raw: 736 },
-  mcpServer: { raw: 696, brotli: 322 },
+  mcpApps: { raw: 805 },
+  mcpServer: { raw: 806, brotli: 322 },
 };
 
 export function deriveBundleSizeBudgets(components, scenes = []) {
