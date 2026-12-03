@@ -132,6 +132,7 @@ export class KiTour {
 
   private initiallyOpen: boolean | undefined;
   private focusOnStep = false;
+  private startupDeadline = 0;
   private startupTimer = 0;
 
   connectedCallback(): void {
@@ -141,11 +142,7 @@ export class KiTour {
 
   componentWillLoad(): void {
     this.focusOnStep = this.open && this.initiallyOpen === false;
-    if (this.open && this.initiallyOpen) {
-      this.startupTimer = window.setTimeout(() => {
-        this.end('unavailable');
-      }, STARTUP_WAIT_MS);
-    }
+    if (this.open && this.initiallyOpen) this.startupDeadline = performance.now() + STARTUP_WAIT_MS;
     this.syncSurfaces();
   }
 
@@ -243,7 +240,7 @@ export class KiTour {
   };
 
   private stopTracking(): void {
-    this.cancelStartup();
+    this.pauseStartup();
     if (this.frame !== undefined)
       this.host.ownerDocument.defaultView?.cancelAnimationFrame(this.frame);
     this.frame = undefined;
@@ -266,12 +263,23 @@ export class KiTour {
   private syncSurfaces(): void {
     this.observer?.disconnect();
     if (!this.open) {
+      this.startupDeadline = 0;
       this.stopTracking();
       this.closeSurfaces();
       return;
     }
     const root = this.host.getRootNode();
     if (!(root instanceof Document || root instanceof ShadowRoot)) return;
+    if (this.startupDeadline && !this.startupTimer) {
+      const remaining = this.startupDeadline - performance.now();
+      if (remaining <= 0) {
+        this.end('unavailable');
+        return;
+      }
+      this.startupTimer = window.setTimeout(() => {
+        this.end('unavailable');
+      }, remaining);
+    }
     const activeElement = activeElementThroughShadow(this.host.ownerDocument);
     if (activeElement instanceof HTMLElement) this.invoker = activeElement;
     this.observer = new MutationObserver(this.reconcile);
@@ -340,14 +348,15 @@ export class KiTour {
       if (!this.startupTimer) this.end('unavailable');
       return;
     }
-    this.cancelStartup();
+    this.startupDeadline = 0;
+    this.pauseStartup();
     if (this.current !== next.index) {
       this.focusOnStep ||= this.panel?.matches(':focus-within') === true;
       this.current = next.index;
     }
   };
 
-  private cancelStartup(): void {
+  private pauseStartup(): void {
     if (!this.startupTimer) return;
     window.clearTimeout(this.startupTimer);
     this.startupTimer = 0;

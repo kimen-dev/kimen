@@ -284,73 +284,99 @@ function mountInitiallyOpen() {
   return { tour, target, search };
 }
 
-it('S15: waits for layout before opening a declarative tour and preserves focus', async () => {
-  const { tour, target, search } = mountInitiallyOpen();
-  const ended = vi.fn();
-  tour.addEventListener('ki-tour-end', ended);
-  const panel = page.getByRole('dialog', { name: 'Create a run' });
+function moveWaitingTour(tour: HTMLElement): void {
+  const destination = document.createElement('div');
+  fixture.append(destination);
+  destination.append(tour);
+}
 
-  await expect.poll(() => tour.shadowRoot?.querySelector('[part="panel"]')).toBeTruthy();
-  expect(tour.open).toBe(true);
-  expect(target.getBoundingClientRect().width).toBe(0);
-  expect(tour.shadowRoot?.querySelector('[part="panel"]')?.matches(':popover-open')).toBe(false);
-  // The tracking frame must see layout return, since the observer ignores style changes.
-  target.style.removeProperty('display');
-  expect(target.getBoundingClientRect().width).toBeGreaterThan(0);
-
-  await expect.element(panel).toBeVisible();
-  expectSpotlight(tour, target);
-  expect(document.activeElement).toBe(search);
-  expect(ended).not.toHaveBeenCalled();
-});
-
-it('S16: expires once at the startup deadline with animation frames suspended', async () => {
-  try {
-    await clock.installClock();
-  } catch {
-    // Another spec may already have installed the shared page clock.
-  }
-  await clock.pauseClock();
-  const frames: FrameRequestCallback[] = [];
-  const requestFrame = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
-    frames.push(callback);
-    return 0;
-  });
-  try {
+it.each([
+  ['S15', 'in place', false],
+  ['S15 S18', 'after the application moves it', true],
+] as const)(
+  '%s: opens a declarative tour %s when its target gains layout',
+  async (_id, _mode, move) => {
     const { tour, target, search } = mountInitiallyOpen();
-    const ended = vi.fn<(detail: KiTourEndDetail) => void>();
-    tour.addEventListener('ki-tour-end', (event: CustomEvent<KiTourEndDetail>) => {
-      ended(event.detail);
-    });
-    // Let Stencil render at the paused time. Further tracking frames stay queued.
-    await expect
-      .poll(() => {
-        for (const frame of frames.splice(0)) frame(performance.now());
-        return tour.shadowRoot?.querySelector('[part="panel"]');
-      })
-      .toBeTruthy();
-    expect(frames.length).toBeGreaterThan(0);
+    const ended = vi.fn();
+    tour.addEventListener('ki-tour-end', ended);
+    const panel = page.getByRole('dialog', { name: 'Create a run' });
 
-    await clock.fastForwardClock(999);
+    await expect.poll(() => tour.shadowRoot?.querySelector('[part="panel"]')).toBeTruthy();
     expect(tour.open).toBe(true);
-    expect(ended).not.toHaveBeenCalled();
-
-    await clock.fastForwardClock(1);
-    expect(tour.open).toBe(false);
-    expect(ended).toHaveBeenCalledExactlyOnceWith({ reason: 'unavailable', current: 0 });
-
+    expect(target.getBoundingClientRect().width).toBe(0);
+    expect(tour.shadowRoot?.querySelector('[part="panel"]')?.matches(':popover-open')).toBe(false);
+    if (move) {
+      moveWaitingTour(tour);
+      expect(tour.open).toBe(true);
+    }
+    // The tracking frame must see layout return, since the observer ignores style changes.
     target.style.removeProperty('display');
     expect(target.getBoundingClientRect().width).toBeGreaterThan(0);
-    await clock.fastForwardClock(1000);
-    expect(tour.open).toBe(false);
-    expect(ended).toHaveBeenCalledTimes(1);
+
+    await expect.element(panel).toBeVisible();
+    expectSpotlight(tour, target);
     expect(document.activeElement).toBe(search);
-  } finally {
-    requestFrame.mockRestore();
-    for (const frame of frames) window.requestAnimationFrame(frame);
-    await clock.resumeClock();
-  }
-});
+    expect(ended).not.toHaveBeenCalled();
+  },
+);
+
+it.each([
+  ['S16', 'in place', false],
+  ['S16 S18', 'after the application moves it', true],
+] as const)(
+  '%s: expires once at the original deadline %s with frames suspended',
+  async (_id, _mode, move) => {
+    try {
+      await clock.installClock();
+    } catch {
+      // Another spec may already have installed the shared page clock.
+    }
+    await clock.pauseClock();
+    const frames: FrameRequestCallback[] = [];
+    const requestFrame = vi
+      .spyOn(window, 'requestAnimationFrame')
+      .mockImplementation((callback) => {
+        frames.push(callback);
+        return 0;
+      });
+    try {
+      const { tour, target, search } = mountInitiallyOpen();
+      const ended = vi.fn<(detail: KiTourEndDetail) => void>();
+      tour.addEventListener('ki-tour-end', (event: CustomEvent<KiTourEndDetail>) => {
+        ended(event.detail);
+      });
+      // Let Stencil render at the paused time. Further tracking frames stay queued.
+      await expect
+        .poll(() => {
+          for (const frame of frames.splice(0)) frame(performance.now());
+          return tour.shadowRoot?.querySelector('[part="panel"]');
+        })
+        .toBeTruthy();
+      expect(frames.length).toBeGreaterThan(0);
+
+      await clock.fastForwardClock(600);
+      if (move) moveWaitingTour(tour);
+      await clock.fastForwardClock(399);
+      expect(tour.open).toBe(true);
+      expect(ended).not.toHaveBeenCalled();
+
+      await clock.fastForwardClock(1);
+      expect(tour.open).toBe(false);
+      expect(ended).toHaveBeenCalledExactlyOnceWith({ reason: 'unavailable', current: 0 });
+
+      target.style.removeProperty('display');
+      expect(target.getBoundingClientRect().width).toBeGreaterThan(0);
+      await clock.fastForwardClock(1000);
+      expect(tour.open).toBe(false);
+      expect(ended).toHaveBeenCalledTimes(1);
+      expect(document.activeElement).toBe(search);
+    } finally {
+      requestFrame.mockRestore();
+      for (const frame of frames) window.requestAnimationFrame(frame);
+      await clock.resumeClock();
+    }
+  },
+);
 
 it('announces the true position and total in a long tour', async () => {
   const tour = mount();

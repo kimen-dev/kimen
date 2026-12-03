@@ -103,3 +103,10 @@ Feature: ki-tour walks through features in place
     Given the only step of a running tour is visible
     When its target becomes hidden or fully clipped
     Then the tour closes and reports the unavailable reason
+
+  # S18
+  Scenario: A moved tour keeps waiting until its original deadline
+    Given a tour is open in markup and waiting for its target to gain layout
+    When the application moves the tour to another parent
+    Then a target appearing before the deadline opens its step without moving page focus
+    And an unavailable target at the original deadline ends the tour once
