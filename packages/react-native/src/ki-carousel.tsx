@@ -82,6 +82,7 @@ export function KiCarousel(props: KiCarouselProps) {
   const { height: windowHeight } = useWindowDimensions();
   const zero = tokens['ki-layout-spacing-zero'];
   const [width, setWidth] = useState(zero);
+  const [contentHeight, setContentHeight] = useState(zero);
   const [pageHeights, setPageHeights] = useState<ReadonlyMap<string, number>>(() => new Map());
   const [screenReader, setScreenReader] = useState<boolean | null>(null);
   const [stopped, setStopped] = useState(false);
@@ -337,12 +338,19 @@ export function KiCarousel(props: KiCarouselProps) {
         ref={viewport}
         testID="kimen-carousel-viewport"
         horizontal={!vertical}
-        pagingEnabled
+        pagingEnabled={limit > 1}
         snapToOffsets={width > 0 && offsets.length > 1 ? offsets : undefined}
         decelerationRate="fast"
         showsHorizontalScrollIndicator={false}
         showsVerticalScrollIndicator={false}
-        scrollEnabled={limit > 1}
+        scrollEnabled={limit > 1 || (vertical && contentHeight > height)}
+        onContentSizeChange={
+          vertical
+            ? (_width, height) => {
+                setContentHeight(height);
+              }
+            : undefined
+        }
         onLayout={({ nativeEvent }) => {
           setWidth(nativeEvent.layout.width);
         }}

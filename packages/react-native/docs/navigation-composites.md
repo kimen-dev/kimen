@@ -40,7 +40,7 @@ Use `KiCarouselItem` children and a meaningful `label`. `current`, `slidesPerVie
 </KiCarousel>
 ```
 
-Use `preview` for decorative content. Slides expose the configured position name while visible and retain authored actions. `full-screen` scrolls vertically. Autorotation respects the five-second floor, system reduced motion and active screen readers. Pause and Play are available when rotation is configured. Manual navigation announces the new position. The theme controls the navigation surface and card corners.
+Use `preview` for decorative content. Slides expose the configured position name while visible and retain authored actions. `full-screen` scrolls vertically, including a single slide taller than the viewport. Autorotation respects the five-second floor, system reduced motion and active screen readers. Pause and Play are available when rotation is configured. Manual navigation announces the new position. The theme controls the navigation surface and card corners.
 
 ## Tree
 
