@@ -34,7 +34,7 @@
   flex-wrap: wrap;
 }
 
-header {
+.confirmation-heading {
   display: grid;
   gap: calc(var(--ki-confirmation-heading-gap) * var(--ki-density-space-scale));
 }

@@ -11,6 +11,7 @@ import { defineCustomElement as defineKiMenu } from '@kimen/elements/components/
 
 export const KiMenu: StencilVueComponent<JSX.KiMenu> = /*@__PURE__*/ defineContainer<JSX.KiMenu>('ki-menu', defineKiMenu, [
   'anchor',
+  'label',
   'open',
   'placement',
   'filterLabel',

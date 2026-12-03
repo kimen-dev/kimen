@@ -4802,6 +4802,11 @@
         "matrix": "288-react-native-data-leaf",
         "heading": "ki-pagination",
         "spec": "100-ki-pagination"
+      },
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-pagination landmarks",
+        "spec": "290-component-landmarks"
       }
     ],
     "cancellableEvents": {

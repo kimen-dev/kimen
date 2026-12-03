@@ -241,3 +241,12 @@ The existing Elements CLDR country lists are byte-identical to `c91c5521`. They 
 | S7 | Applies | Declared events use the shared exclusive-end calculation. |
 | S8 | Applies | Declared events expose local continuation timing and calendar names. |
 | S9 | Adapted | Declared events follow platform traversal in the calendar's inline overflow. |
+
+### ki-pagination landmarks
+
+[Web contract added by F1](../290-component-landmarks/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Not applicable | Native data views have no document banner, main region or content information landmarks. |
+| S2 | Adapted | Each native Pagination navigation group exposes its supplied label or the contract default. |

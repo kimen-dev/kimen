@@ -302,3 +302,32 @@ it('S9 keeps focus on a destination as it moves into the drawer and back', async
   await expect.element(drawer()).not.toBeInTheDocument();
   await expect.element(runs).toHaveFocus();
 });
+
+it.each([
+  ['authored banner', '<header slot="header">Workspace</header>'],
+  ['app bar', '<ki-top-nav slot="header" variant="app-bar" title="Workspace"></ki-top-nav>'],
+  ['fallback app bar', ''],
+])('S3 exposes a single page banner for the %s', async (_title, header) => {
+  const shell = mount({ connect: false });
+  shell.querySelector('[slot="header"]')?.remove();
+  shell.insertAdjacentHTML('afterbegin', header);
+  fixture.append(shell);
+
+  const banner = page.getByRole('banner');
+  await expect.element(banner).toBeVisible();
+  expect(banner.elements()).toHaveLength(1);
+  if (header.startsWith('<header')) expect(banner.element()).toBe(shell.firstElementChild);
+  else expect(banner.element().getRootNode()).toBe(shell.shadowRoot);
+});
+
+it('S3 leaves the page banner outside an embedded shell with an app bar', async () => {
+  const shell = mount({ connect: false });
+  shell.embedded = true;
+  shell.querySelector('[slot="header"]')?.remove();
+  shell.querySelector('main')?.remove();
+  const banner = document.createElement('header');
+  banner.textContent = 'Page banner';
+  fixture.append(banner, shell);
+  await expect.element(page.getByRole('navigation', { name: 'Workspace routes' })).toBeVisible();
+  expect(page.getByRole('banner').elements()).toEqual([banner]);
+});

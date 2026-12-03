@@ -182,6 +182,9 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | S16 | Adapted | Only a deliberate downward handle gesture requests dismissal. A scrim press uses its own responder. |
 | S17 | Adapted | Android Back or hardware Escape uses Modal dismissal. iOS hardware Escape is unavailable in the pure-JavaScript baseline. VoiceOver escape and the named action close it. Scrim dismissal respects the configured opt-in and the close veto. |
 | S18 | Applies | Clicking the page leaves a non-modal drawer open. |
+| S19 | Applies | An initially open non-modal drawer renders without moving screen-reader focus, so the page keeps its focus. |
+| S20 | Not applicable | Native views are never detached and reattached. A remount creates a new instance, which opens with entry focus as in S7. |
+| S21 | Not applicable | Native views cannot be moved while they open. Reparenting remounts the view, which opens with entry focus as in S7. |
 
 ### ki-popover
 

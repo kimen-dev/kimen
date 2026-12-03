@@ -371,7 +371,7 @@ export class KiCalendar {
     const rtl = getComputedStyle(this.host).direction === 'rtl';
     return (
       <div class="calendar">
-        <header class="toolbar">
+        <div class="toolbar">
           <h2>{title}</h2>
           <ki-button
             size="sm"
@@ -416,7 +416,7 @@ export class KiCalendar {
             <ki-segment value="week">{this.weekLabel}</ki-segment>
             <ki-segment value="day">{this.dayLabel}</ki-segment>
           </ki-segmented-control>
-        </header>
+        </div>
         <div class="scroll" tabIndex={-1}>
           <div role="grid" part="grid" data-view={mode} aria-label={title}>
             {mode !== 'day' && (

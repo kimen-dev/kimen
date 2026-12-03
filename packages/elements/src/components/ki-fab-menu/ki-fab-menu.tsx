@@ -91,7 +91,15 @@ export class KiFabMenu {
   private resize?: ResizeObserver;
   private loaded = false;
   private expanded = false;
-  private openingEdge: 'first' | 'last' = 'first';
+  private openEventPending = false;
+  private pendingFocus:
+    | {
+        intent: 'first' | 'last' | 'next' | 'previous';
+        current: number;
+        onPanel: boolean;
+      }
+    | undefined;
+  private focusFrame: number | undefined;
 
   connectedCallback(): void {
     this.syncItems();
@@ -102,17 +110,21 @@ export class KiFabMenu {
       attributes: true,
       attributeFilter: ['hidden', 'slot'],
     });
-    if (this.expanded) this.watchPosition();
+    if (this.expanded) {
+      this.watchPosition();
+      if (this.pendingFocus) this.applyItemFocus();
+    }
   }
 
   disconnectedCallback(): void {
+    this.cancelItemFocus();
+    if (this.pendingFocus?.onPanel) this.pendingFocus = undefined;
     this.observer?.disconnect();
     this.unwatchPosition();
   }
 
   componentDidLoad(): void {
     this.loaded = true;
-    if (this.expanded) this.focusItem('first');
   }
 
   componentDidRender(): void {
@@ -121,19 +133,32 @@ export class KiFabMenu {
     this.expanded = expanded;
     if (expanded) {
       this.watchPosition();
-      if (this.loaded) this.focusItem(this.openingEdge);
-      this.openingEdge = 'first';
-      if (this.loaded) this.opened.emit();
+      this.openEventPending = this.loaded;
+      if (this.pendingFocus) this.applyItemFocus();
+      else this.emitOpened();
     } else {
       this.unwatchPosition();
       if (this.loaded) this.closed.emit();
     }
   }
 
+  private emitOpened(): void {
+    if (!this.openEventPending) return;
+    this.openEventPending = false;
+    this.opened.emit();
+  }
+
   @Watch('open')
   protected onOpenChange(open: boolean): void {
-    if (open && !this.hasActions) this.open = false;
-    if (!open && this.panel?.matches(':focus-within')) this.trigger?.focus({ preventScroll: true });
+    if (open) {
+      if (!this.hasActions) this.open = false;
+      else if (this.loaded) this.pendingFocus ??= { intent: 'first', current: -1, onPanel: false };
+    } else {
+      this.openEventPending = false;
+      this.pendingFocus = undefined;
+      this.cancelItemFocus();
+      if (this.panel?.matches(':focus-within')) this.trigger?.focus({ preventScroll: true });
+    }
   }
 
   private readonly syncItems = (): void => {
@@ -189,22 +214,63 @@ export class KiFabMenu {
     );
   };
 
-  private focusItem(intent: 'first' | 'last' | 'next' | 'previous', current = -1): void {
-    const items = this.items();
-    const item = items[menuNavigationIndex(intent, current, items.length)];
-    const itemControl = () =>
-      item &&
-      (anchorChild(item) ?? item.shadowRoot?.querySelector<HTMLElement>('[part="control"]'));
-    const control = itemControl();
-    if (control) {
-      control.focus();
+  private cancelItemFocus(): void {
+    if (this.focusFrame === undefined) return;
+    cancelAnimationFrame(this.focusFrame);
+    this.focusFrame = undefined;
+  }
+
+  private scheduleItemFocus(): void {
+    if (this.pendingFocus && this.focusFrame === undefined) {
+      this.focusFrame = requestAnimationFrame(this.applyItemFocus);
+    }
+  }
+
+  private readonly applyItemFocus = (): void => {
+    this.focusFrame = undefined;
+    const { panel, pendingFocus } = this;
+    if (!this.open || !this.host.isConnected || !pendingFocus || !panel) return;
+    if (pendingFocus.onPanel && !panel.matches(':focus')) {
+      this.pendingFocus = undefined;
       return;
     }
-    // Slotted custom elements can render a frame after their parent.
-    this.panel?.focus();
-    this.host.ownerDocument.defaultView?.requestAnimationFrame(() => {
-      if (this.open && this.panel?.matches(':focus')) itemControl()?.focus();
-    });
+    if (!panel.checkVisibility({ visibilityProperty: true })) {
+      this.scheduleItemFocus();
+      return;
+    }
+
+    const items = this.items();
+    const item =
+      items[menuNavigationIndex(pendingFocus.intent, pendingFocus.current, items.length)];
+    const control =
+      item &&
+      (anchorChild(item) ?? item.shadowRoot?.querySelector<HTMLElement>('[part="control"]'));
+    const target = control?.checkVisibility({ visibilityProperty: true }) ? control : panel;
+    if (!pendingFocus.onPanel || target !== panel) {
+      pendingFocus.onPanel ||= target === panel;
+      target.focus();
+      if (this.pendingFocus !== pendingFocus) return;
+      if (!target.matches(':focus')) {
+        pendingFocus.onPanel = panel.matches(':focus');
+        this.scheduleItemFocus();
+        return;
+      }
+      if (target !== panel) this.pendingFocus = undefined;
+    }
+    this.emitOpened();
+    this.scheduleItemFocus();
+  };
+
+  private readonly onPanelBlur = (): void => {
+    if (!this.pendingFocus?.onPanel) return;
+    this.pendingFocus = undefined;
+    this.cancelItemFocus();
+  };
+
+  private focusItem(intent: 'first' | 'last' | 'next' | 'previous', current = -1): void {
+    this.cancelItemFocus();
+    this.pendingFocus = { intent, current, onPanel: false };
+    this.applyItemFocus();
   }
 
   private dismiss(restoreFocus: boolean): void {
@@ -214,7 +280,10 @@ export class KiFabMenu {
 
   private readonly onTriggerClick = (): void => {
     if (this.open) this.dismiss(true);
-    else if (this.hasActions) this.open = true;
+    else if (this.hasActions) {
+      this.pendingFocus = { intent: 'first', current: -1, onPanel: false };
+      this.open = true;
+    }
   };
 
   private readonly onTriggerKeyDown = (event: KeyboardEvent): void => {
@@ -227,7 +296,7 @@ export class KiFabMenu {
       const edge = intent === 'next' ? 'first' : 'last';
       if (this.expanded) this.focusItem(edge);
       else {
-        this.openingEdge = edge;
+        this.pendingFocus = { intent: edge, current: -1, onPanel: false };
         this.open = true;
       }
     } else if (this.open && intent === 'close') {
@@ -329,6 +398,7 @@ export class KiFabMenu {
           hidden={!open}
           tabIndex={-1}
           onKeyDown={this.onMenuKeyDown}
+          onBlur={this.onPanelBlur}
           onClick={this.onMenuClick}
           ref={(panel) => {
             this.panel = panel;

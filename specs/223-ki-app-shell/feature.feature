@@ -16,7 +16,7 @@ Feature: ki-app-shell frames a multi-screen application
 
   # S3
   Scenario: The shell exposes its application landmarks
-    Given an application shell with a header, sidebar, content and aside
+    Given a page-level shell with sidebar, content and aside beside an authored banner, slotted app bar or built-in app bar
     When assistive technology inspects the shell
     Then it exposes the banner, named navigation, main and complementary landmarks
 

@@ -584,3 +584,27 @@ it('lets the higher surface own dismissal and keeps the lower surface usable', a
   await userEvent.keyboard('{Escape}');
   await expect.element(popup()).not.toBeInTheDocument();
 });
+
+it('S23: an explicit name labels the open menu and can be updated', async () => {
+  const { menu } = mount('label="Row actions"');
+  await trigger().click();
+  await expect.element(page.getByRole('menu', { name: 'Row actions' })).toBeVisible();
+  await expectAccessible(fixture);
+
+  menu.setAttribute('label', 'Document actions');
+  await expect.element(page.getByRole('menu', { name: 'Document actions' })).toBeVisible();
+});
+
+it('S23: preserves the legacy name and falls back to the trigger when both names are blank', async () => {
+  const { menu } = mount('aria-label="Legacy actions" label=" "');
+  await trigger().click();
+  await expect.element(page.getByRole('menu', { name: 'Legacy actions' })).toBeVisible();
+  menu.removeAttribute('aria-label');
+  await expect.element(page.getByRole('menu', { name: 'Actions', exact: true })).toBeVisible();
+});
+
+it('S23: an explicit name wins when both names are present', async () => {
+  mount('label="Row actions" aria-label="Legacy actions"');
+  await trigger().click();
+  await expect.element(page.getByRole('menu', { name: 'Row actions' })).toBeVisible();
+});

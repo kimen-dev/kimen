@@ -83,7 +83,7 @@ it('S5: the footer border follows the boundary token', async () => {
   wizard.style.setProperty('--ki-wizard-footer-border', 'rgb(27, 44, 71)');
   await expect
     .poll(() => {
-      const footer = wizard.shadowRoot?.querySelector('footer');
+      const footer = wizard.shadowRoot?.querySelector('[part="footer"]');
       return footer && getComputedStyle(footer).borderBlockStartColor;
     })
     .toBe('rgb(27, 44, 71)');
@@ -192,4 +192,23 @@ it('returns to linear navigation when the false override is removed', async () =
   await next();
   await expectFocused(page.getByRole('textbox', { name: /Workspace name/ }));
   expect(wizard.current).toBe('workspace');
+});
+
+it('S7: a step arriving after the first render becomes current without taking focus', async () => {
+  fixture.innerHTML = '<input aria-label="Page search"><ki-wizard></ki-wizard>';
+  const wizard = fixture.querySelector('ki-wizard');
+  const search = fixture.querySelector('input');
+  await expect.poll(() => Boolean(wizard?.shadowRoot?.querySelector('slot'))).toBe(true);
+  search?.focus();
+  wizard?.insertAdjacentHTML(
+    'beforeend',
+    '<ki-wizard-step step-id="workspace" label="Workspace"></ki-wizard-step>',
+  );
+
+  await expect.element(page.getByRole('region', { name: 'Workspace' })).toBeVisible();
+  await expect.poll(() => wizard?.current).toBe('workspace');
+  // Navigation focus is queued after rendering the visible step.
+  await new Promise<number>((resolve) => requestAnimationFrame(resolve));
+  await new Promise<number>((resolve) => requestAnimationFrame(resolve));
+  expect(document.activeElement).toBe(search);
 });

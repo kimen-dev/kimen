@@ -62,6 +62,14 @@ type TagsWithReadiness = {
 }[KimenTag];
 type AssertNever<T extends never> = T;
 export type NoElementReadiness = AssertNever<TagsWithReadiness>;
+
+import type { JSX as LoaderJSX } from '@kimen/elements/loader';
+import type { JSX as ComponentJSX } from '@kimen/elements/components';
+type PublishedMenuKeys = 'anchor' | 'open' | 'placement' | 'filterLabel' | 'clearLabel' | 'filterResultsLabel';
+declare const previousMenuAttributes: Pick<LoaderJSX.KiMenuAttributes, PublishedMenuKeys>;
+export const loaderMenu: LoaderJSX.KiMenuAttributes = previousMenuAttributes;
+export const componentMenu: ComponentJSX.KiMenuAttributes = previousMenuAttributes;
+export const namedMenu: LoaderJSX.KiMenuAttributes = { ...previousMenuAttributes, label: 'Actions' };
 `;
   await writeFile(
     join(consumer, 'consumer.ts'),

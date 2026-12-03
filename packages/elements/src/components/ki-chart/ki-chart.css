@@ -18,7 +18,7 @@
   overflow-wrap: anywhere;
 }
 
-header {
+.chart-heading {
   margin-block-end: var(--ki-chart-section-gap);
 }
 

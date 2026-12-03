@@ -433,3 +433,13 @@ it('S13: uses the record key to name an activation button for an empty trend', a
   expect(activation).toHaveBeenCalledExactlyOnceWith({ key: 'api' });
   await expectAccessible(fixture);
 });
+
+it('S21: selection checkboxes are named without prohibited naming attributes', async () => {
+  mount({ selectable: true });
+  const selectionHeader = column(selectAll);
+  await expect.element(selectionHeader).toBeVisible();
+  expect(selectionHeader.element().querySelector('span')?.textContent).toBe(selectAll);
+  await expect.element(checkbox(selectAll)).toBeVisible();
+  await expect.element(checkbox('Select Billing API')).toBeVisible();
+  await expectAccessible(fixture);
+});
