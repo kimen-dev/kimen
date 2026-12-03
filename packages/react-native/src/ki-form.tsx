@@ -16,7 +16,7 @@ import { useAnnouncement } from './activity.js';
 import { formInk } from './form-contrast.js';
 import { FormFocusRing } from './form-focus-ring.js';
 import { NativeForm, formEntries, submittedValues } from './form-controller.js';
-import type { KiNativeFormController, KiNativeFormField } from './form-controller.js';
+import type { KiNativeFormField } from './form-controller.js';
 import { schemaDraft, schemaFields } from './form-schema-model.js';
 import { resolveKiFormProps } from './generated/ki-form.js';
 import type { KiFormContent, KiFormProps } from './generated/ki-form.js';
@@ -75,6 +75,10 @@ export function KiForm(props: KiFormProps): ReactElement {
     values: options.value ?? {},
   });
   const current = draft.source === options.value ? draft.values : (options.value ?? {});
+  const committed = useRef({ options, values: current, direction });
+  useLayoutEffect(() => {
+    committed.current = { options, values: current, direction };
+  });
   const register = useCallback((id: string, read: () => KiNativeFormField) => {
     fields.current.set(id, read);
     return () => {
@@ -123,13 +127,17 @@ export function KiForm(props: KiFormProps): ReactElement {
     pendingFocus.current = null;
   });
 
-  function modeledFields(): [string, KiNativeFormField][] {
+  function modeledFields({
+    options,
+    values,
+    direction,
+  }: typeof committed.current): [string, KiNativeFormField][] {
     // An ancestor can move fields without a layout event inside the form.
     refreshLayout();
     const entries: [string, KiNativeFormField][] = options.schema
       ? schemaFields(
           options.schema,
-          current,
+          values,
           options,
           (name) => fields.current.get(name)?.().target,
         ).map((field) => [field.name, field])
@@ -162,8 +170,10 @@ export function KiForm(props: KiFormProps): ReactElement {
   }
 
   function submit() {
+    const form = committed.current;
+    const { options } = form;
     setStatus(undefined);
-    const rows = modeledFields();
+    const rows = modeledFields(form);
     if (!validateFields(rows, true)) return;
     const entries = snapshot(rows);
     const values = submittedValues(entries);
@@ -179,6 +189,7 @@ export function KiForm(props: KiFormProps): ReactElement {
   }
 
   function reset() {
+    const { options } = committed.current;
     pendingFocus.current = null;
     setDraft({ source: options.value, values: options.value ?? {} });
     for (const read of fields.current.values()) read().reset?.();
@@ -193,13 +204,14 @@ export function KiForm(props: KiFormProps): ReactElement {
     setStatus(action === 'decline' ? options.declinedLabel : options.cancelledLabel);
   }
 
-  const controller: KiNativeFormController = {
+  const [controller] = useState(() => ({
     submit,
     reset,
-    validate: (focus = true) => Promise.resolve(validateFields(modeledFields(), focus)),
-    getFormData: () => Promise.resolve(snapshot(modeledFields())),
-  };
-  useImperativeHandle(options.formRef, () => controller);
+    validate: (focus = true) =>
+      Promise.resolve(validateFields(modeledFields(committed.current), focus)),
+    getFormData: () => Promise.resolve(snapshot(modeledFields(committed.current))),
+  }));
+  useImperativeHandle(options.formRef, () => controller, [controller]);
 
   function button(key: string, label: string, action: () => void, primary = false) {
     const target = tokens['ki-control-size-touch'];
@@ -357,7 +369,7 @@ export function KiForm(props: KiFormProps): ReactElement {
               )
             ) : (
               <>
-                {button('submit', options.submitLabel, submit, true)}
+                {button('submit', options.submitLabel, controller.submit, true)}
                 {options.schema ? (
                   <>
                     {button('decline', options.declineLabel, () => {
@@ -368,7 +380,7 @@ export function KiForm(props: KiFormProps): ReactElement {
                     })}
                   </>
                 ) : (
-                  button('reset', options.resetLabel, reset)
+                  button('reset', options.resetLabel, controller.reset)
                 )}
               </>
             )}

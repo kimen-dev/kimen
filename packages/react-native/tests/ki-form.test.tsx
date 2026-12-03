@@ -297,6 +297,60 @@ it('S6 submits before a parent rerenders with equivalent schema values', async (
   }
 });
 
+it('S6 retained controller methods use the latest committed form', async () => {
+  const formRef = { current: null as KiNativeFormController | null };
+  const oldSubmit = jest.fn();
+  const onKiSubmit = jest.fn();
+  const onKiRespond = jest.fn();
+  const view = await renderThemed(
+    <KiForm
+      formRef={formRef}
+      schema={{
+        type: 'object',
+        required: ['Amount'],
+        properties: { Amount: { type: 'number', minimum: 10 } },
+      }}
+      value={{ Amount: 2 }}
+      onKiSubmit={oldSubmit}
+    />,
+    { groups },
+  );
+  const retained = formRef.current;
+  if (!retained) throw new Error('Missing controller');
+  const methods = { ...retained };
+
+  await view.rerender(
+    themed(
+      <KiForm
+        formRef={formRef}
+        schema={{ type: 'object', required: ['Note'], properties: { Note: { type: 'string' } } }}
+        value={{ Note: 'Ready' }}
+        onKiSubmit={onKiSubmit}
+        onKiRespond={onKiRespond}
+      />,
+      { groups },
+    ),
+  );
+  await fireEvent.changeText(await screen.findByLabelText(/^Note/u), 'Latest draft');
+  expect(await methods.getFormData()).toEqual([['Note', 'Latest draft']]);
+  await act(async () => {
+    expect(await methods.validate(false)).toBe(true);
+    methods.submit();
+  });
+  expect(onKiSubmit.mock.calls).toEqual([[{ values: { Note: 'Latest draft' } }]]);
+  expect(onKiRespond.mock.calls).toEqual([
+    [{ action: 'accept', content: { Note: 'Latest draft' } }],
+  ]);
+  expect(oldSubmit).not.toHaveBeenCalled();
+
+  await act(() => {
+    methods.reset();
+  });
+  expect(await methods.getFormData()).toEqual([['Note', 'Ready']]);
+  expect(formRef.current).toBe(retained);
+  expect(formRef.current).toEqual(methods);
+});
+
 it('S3 S6 validates and submits the current schema before native measurements arrive', async () => {
   const controller = { current: null as KiNativeFormController | null };
   const submit = jest.fn();
