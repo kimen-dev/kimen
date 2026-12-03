@@ -460,7 +460,7 @@ Examples:
 Set `collapsed` on the shell to start in the icon rail. Listen for `ki-app-shell-change` when you need to save the preference.
 
 ```html
-<ki-app-shell label="Workspace" collapsed>
+<ki-app-shell collapsed>
   <ki-top-nav slot="header" variant="app-bar" title="Overview"></ki-top-nav>
   <ki-sidebar slot="nav" collapsible label="Workspace routes">
     <ki-sidebar-item icon-name="house"><a href="#overview">Overview</a></ki-sidebar-item>
