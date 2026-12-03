@@ -25,6 +25,7 @@ import type { ViewProps, ViewStyle } from 'react-native';
 import { countAuthoredControls, isAuthoredControl } from './authored-interaction.js';
 import { ContentFocus, useContentFocus } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
+import { feedbackText } from './feedback-announcement.js';
 import { resolveKiListItemProps } from './generated/ki-list-item.js';
 import type { KiListItemProps } from './generated/ki-list-item.js';
 import { KiLink } from './ki-link.js';
@@ -136,7 +137,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     isAuthoredControl(end) &&
     end.type !== KiLink &&
     !end.props.accessibilityLabel &&
-    !rowText(end.props.children)
+    !feedbackText(end.props.children)
       ? cloneElement(end, { accessibilityLabel: label })
       : end;
   const step = size === 'sm' || size === 'lg' || size === 'xl' ? (`${size}-` as const) : '';

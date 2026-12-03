@@ -202,3 +202,23 @@ it('S13 S14 S16 S17 S18 paints selected and focused rows and provides spacing an
   await fireEvent(option('North'), 'focus');
   expect(state(option('North')).checked).toBe(true);
 });
+
+it('S9 preserves a trailing button name from semantic Text', async () => {
+  const remove = jest.fn();
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={remove}>
+            <Text accessibilityRole="text">Remove</Text>
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Remove' }));
+  expect(remove).toHaveBeenCalledTimes(1);
+});
