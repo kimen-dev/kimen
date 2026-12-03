@@ -11,9 +11,13 @@ import {
 } from '@kimen/catalog';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { describe, expect, it, vi } from 'vitest';
-import { catalogPrompt, repairPrompt, uiSpecJsonSchema } from '../src/index.js';
-import { catalogPrompt as hostPrompt } from '../src/prop-aware-prompt.js';
-import { uiSpecCompactJsonSchema, uiSpecComponentJsonSchema } from '../src/compact.js';
+import { repairPrompt } from '../src/index.js';
+import { catalogPrompt } from '../src/prop-aware-prompt.js';
+import {
+  uiSpecCompactJsonSchema,
+  uiSpecComponentJsonSchema,
+  uiSpecJsonSchema,
+} from '../src/compact.js';
 
 describe('closed tree artifacts', () => {
   it('S9 advertises only literal catalog nodes across prompt and schemas', () => {
@@ -53,7 +57,7 @@ describe('closed tree artifacts', () => {
   });
 
   it('S9 omits authored anchors and HTML table attribute instructions', () => {
-    const result = hostPrompt(catalogData, {
+    const result = catalogPrompt(catalogData, {
       closedTree: true,
       components: [
         'ki-breadcrumb-item',
@@ -74,13 +78,11 @@ describe('closed tree artifacts', () => {
 
   it('S9 suppresses advice for plain images and non-interactive native slot markup', () => {
     const options = { components: ['ki-avatar', 'ki-chip', 'ki-copy-button'] };
-    const open = hostPrompt(catalogData, options);
+    const open = catalogPrompt(catalogData, options);
     expect(open.ok && open.artifact).toMatch(/plain img|non-interactive markup/iu);
-    for (const emit of [catalogPrompt, hostPrompt]) {
-      const closed = emit(catalogData, { ...options, closedTree: true });
-      expect(closed.ok).toBe(true);
-      expect(closed.ok && closed.artifact).not.toMatch(/plain img|non-interactive markup/iu);
-    }
+    const closed = catalogPrompt(catalogData, { ...options, closedTree: true });
+    expect(closed.ok).toBe(true);
+    expect(closed.ok && closed.artifact).not.toMatch(/plain img|non-interactive markup/iu);
   });
 
   it('S10 turns a closed-tree diagnostic into one repair message', () => {
@@ -175,7 +177,7 @@ it('S9 closed guidance for each component omits native authoring directions and 
   vi.stubGlobal(Symbol.for('kimen.icon-registry.v1'), new Map([['info', '<path />']]));
   try {
     for (const tag of Object.keys(catalogData.components).filter((tag) => tag.startsWith('ki-'))) {
-      const result = hostPrompt(catalogData, {
+      const result = catalogPrompt(catalogData, {
         closedTree: true,
         components: [tag],
         icons: ['info'],
@@ -227,7 +229,7 @@ it('S9 closed guidance for each component omits native authoring directions and 
     );
     if (!registration.ok) throw new Error(JSON.stringify(registration.issues));
     const { catalog } = registration;
-    const prompt = hostPrompt(catalog, { components: [tag], closedTree: true });
+    const prompt = catalogPrompt(catalog, { components: [tag], closedTree: true });
     expect(prompt.ok && prompt.artifact).toContain(approved);
     expect(prompt.ok && prompt.artifact).not.toMatch(/img-based|strong-wrapped|paragraph/u);
     const compose = (child: string | UiSpecNode) => ({

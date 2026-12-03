@@ -1,10 +1,11 @@
 import type { Catalog } from '@kimen/catalog';
-import { type Derivation, invalidOption, isNarrowed, resolveEntries, success } from './issues.js';
-import { formatCatalogPrompt } from './prompt.js';
+import { type HostOptions, isNarrowed, resolveHostEntries } from './host-catalog.js';
+import { formatHostPrompt } from './host-prompt.js';
+import { type Derivation, invalidOption, success } from './issues.js';
 import { compositionGuidance, filterProse, PROP_GUIDANCE } from './restricted-prompt.js';
-import type { DerivationOptions } from './schema.js';
+export { type HostOptions, restrictCatalog } from './host-catalog.js';
 
-export interface PromptOptions extends DerivationOptions {
+export interface PromptOptions extends HostOptions {
   /** Suppress sentences that depend on props missing from the host catalog. */
   readonly guidance?: 'available-props';
 }
@@ -19,38 +20,28 @@ export function catalogPrompt(catalog: Catalog, options: PromptOptions = {}): De
     mode === undefined ? { prose: filterProse } : { ...PROP_GUIDANCE, prose: filterProse };
   const verbosity: string | undefined = options.verbosity;
   if (verbosity !== undefined && verbosity !== 'compact') {
-    return formatCatalogPrompt(catalog, options, filter);
+    return invalidOption('options.verbosity', 'verbosity must be compact when provided');
   }
-  const entries = resolveEntries(catalog, options);
+  const entries = resolveHostEntries(catalog, options);
   if (!entries.ok) return entries;
   const restricted =
+    catalog.restricted === true ||
     options.closedTree === true ||
     mode !== undefined ||
     entries.artifact.some((entry) => isNarrowed(entry));
-  if (!restricted) return formatCatalogPrompt(catalog, options, filter);
+  if (!restricted) return success(formatHostPrompt(catalog, entries.artifact, options, filter));
 
-  // Composition instructions are derived from the offered endpoints below.
-  // Omit legacy prose on those entries even when only their counterpart
-  // is narrowed. The closed path already filters every entry.
+  // Composition instructions are derived from the offered endpoints below,
+  // even when only their counterpart is narrowed.
   const compositionTags = new Set(['ki-button', 'ki-icon-button', 'ki-source', 'ki-citation']);
   const effective =
     options.closedTree === true
-      ? catalog
-      : {
-          ...catalog,
-          components: {
-            ...catalog.components,
-            ...Object.fromEntries(
-              entries.artifact
-                .filter(([tag]) => compositionTags.has(tag))
-                .map(([tag, entry]) => [tag, filterProse(entry, false)]),
-            ),
-          },
-        };
-  const prompt = formatCatalogPrompt(effective, options, filter);
-  if (!prompt.ok) return prompt;
+      ? entries.artifact
+      : entries.artifact.map(
+          ([tag, entry]) =>
+            [tag, compositionTags.has(tag) ? filterProse(entry, false) : entry] as const,
+        );
+  const prompt = formatHostPrompt(catalog, effective, options, filter);
   const lines = compositionGuidance(entries.artifact);
-  return lines.length === 0
-    ? prompt
-    : success(`${prompt.artifact}\n\n## Composition\n${lines.join('\n')}`);
+  return success(lines.length === 0 ? prompt : `${prompt}\n\n## Composition\n${lines.join('\n')}`);
 }

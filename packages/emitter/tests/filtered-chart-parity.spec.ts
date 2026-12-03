@@ -13,9 +13,13 @@ import {
 } from '@kimen/catalog';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { expect, it } from 'vitest';
-import { uiSpecCompactJsonSchema, uiSpecComponentJsonSchema } from '../src/compact.js';
-import { catalogPrompt, type Derivation, uiSpecJsonSchema } from '../src/index.js';
-import { catalogPrompt as hostPrompt } from '../src/prop-aware-prompt.js';
+import {
+  uiSpecCompactJsonSchema,
+  uiSpecComponentJsonSchema,
+  uiSpecJsonSchema,
+} from '../src/compact.js';
+import type { Derivation } from '../src/index.js';
+import { catalogPrompt } from '../src/prop-aware-prompt.js';
 
 const options = { components: ['ki-card', 'ki-chart'] };
 const bar = {
@@ -37,6 +41,7 @@ function filtered(...removed: string[]): Catalog {
   const chart = components['ki-chart'];
   return {
     ...version,
+    restricted: true,
     components: {
       'ki-card': components['ki-card'],
       'ki-chart': {
@@ -122,7 +127,9 @@ it.each(['x', 'y', 'type', 'data'])(
 );
 
 it('S4 advertises only the plots that can be emitted without x', () => {
-  const prompt = artifact(hostPrompt(filtered('x'), { ...options, guidance: 'available-props' }));
+  const prompt = artifact(
+    catalogPrompt(filtered('x'), { ...options, guidance: 'available-props' }),
+  );
   expect(prompt).toContain('- `type` (enum: "sankey", required)');
 });
 

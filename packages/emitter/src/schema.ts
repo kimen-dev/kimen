@@ -25,6 +25,7 @@ import {
   isRecord,
   resolveEntries,
   success,
+  unsupportedHostOptions,
   versionStamp,
 } from './issues.js';
 
@@ -45,8 +46,6 @@ export type EmitterTarget = 'draft-2020-12' | 'openai-strict';
 
 /** Options shared by every artifact derivation (spec 033 Key Entities). */
 export interface DerivationOptions {
-  /** Offer only literal catalog component nodes and slot text (spec 301). */
-  readonly closedTree?: boolean;
   /** Restrict the artifact to these tags; default: the whole catalog. */
   readonly components?: readonly string[];
   /** Glyph names this host offers. Pass the same list to selectSpecIcons. */
@@ -256,29 +255,36 @@ export function propSchema(
   return nullable(base, strict);
 }
 
-function chartProps(entry: CatalogEntry, strict: boolean): Record<string, unknown> {
+export function chartProps(
+  entry: CatalogEntry,
+  strict: boolean,
+  plots = chartPlotContracts(),
+): Record<string, unknown> {
   const common = Object.entries(entry.props).filter(
     ([name]) => name !== 'type' && !isChartPlotField(name),
   );
-  const commonProps = Object.fromEntries(
-    common.map(([name, constraint]) => [name, propSchema(constraint, strict)]),
-  );
-  const commonRequired = common
-    .filter(([, constraint]) => constraint.required === true)
-    .map(([name]) => name);
   return {
-    anyOf: chartPlotContracts(entry.props).map(([type, plot]) => {
-      const properties: Record<string, unknown> = { type: { const: type }, ...commonProps };
+    anyOf: plots.map(([type, plot]) => {
+      const properties: Record<string, unknown> = {
+        type: { const: type },
+        ...Object.fromEntries(
+          common.map(([name, constraint]) => [name, propSchema(constraint, strict)]),
+        ),
+      };
       for (const [name, profile] of Object.entries({ ...plot.required, ...plot.optional })) {
-        if (!Object.hasOwn(entry.props, name)) continue;
-        const shape = !strict
-          ? chartPlotProfile(profile)
-          : profile === 'chart-data' || profile === 'chart-statuses'
-            ? structuredPropSchema(profile, true)
-            : lowerChartShape(chartPlotProfile(profile));
+        const shape =
+          profile === 'chart-data' || profile === 'chart-statuses'
+            ? structuredPropSchema(profile, strict)
+            : strict
+              ? lowerChartShape(chartPlotProfile(profile))
+              : chartPlotProfile(profile);
         properties[name] = nullable(shape, strict && !Object.hasOwn(plot.required, name));
       }
-      const required = ['type', ...Object.keys(plot.required), ...commonRequired];
+      const required = [
+        'type',
+        ...Object.keys(plot.required),
+        ...common.filter(([, constraint]) => constraint.required === true).map(([name]) => name),
+      ];
       return closedObject(properties, strict ? Object.keys(properties) : required);
     }),
   };
@@ -547,13 +553,14 @@ function recursiveDefinitions(
   entries: readonly ResolvedEntry[],
   strict: boolean,
   collections: Collection,
+  buildChartProps = chartProps,
 ): Record<string, unknown> {
   const defs: Record<string, unknown> = {
     child: { anyOf: [{ type: 'string' }, { $ref: '#/$defs/node' }] },
     node: { anyOf: entries.map(([tag]) => ({ $ref: `#/$defs/${tag}` })) },
   };
   for (const [tag, entry] of entries) {
-    defs[tag] = componentBranch(tag, entry, strict, collections);
+    defs[tag] = componentBranch(tag, entry, strict, collections, buildChartProps);
   }
   return defs;
 }
@@ -568,7 +575,18 @@ export function uiSpecJsonSchema(
   catalog: Catalog,
   options: DerivationOptions = {},
 ): Derivation<Record<string, unknown>> {
-  const resolved = resolveEntries(catalog, options);
+  const unsupported = unsupportedHostOptions(catalog, options, 'compact');
+  if (unsupported !== undefined) return unsupported;
+  return formatSchema(catalog, options, resolveEntries(catalog, options.components, options.icons));
+}
+
+export function formatSchema(
+  catalog: Catalog,
+  options: DerivationOptions,
+  resolved: Derivation<readonly ResolvedEntry[]>,
+  selectBlocks = emissionBlocks,
+  buildChartProps = chartProps,
+): Derivation<Record<string, unknown>> {
   if (!resolved.ok) return resolved;
   const target: string = options.target ?? 'draft-2020-12';
   const strict = target === 'openai-strict';
@@ -584,11 +602,14 @@ export function uiSpecJsonSchema(
   }
   const collection = resolveCollection(strict ? options.collect : undefined);
   if (!collection.ok) return collection;
-  const definitions = recursiveDefinitions(resolved.artifact, strict, collection.artifact);
+  const definitions = recursiveDefinitions(
+    resolved.artifact,
+    strict,
+    collection.artifact,
+    buildChartProps,
+  );
   const nodes = definitions['node'] as { anyOf: { $ref: string }[] };
-  for (const block of options.closedTree === true
-    ? []
-    : emissionBlocks(resolved.artifact, options.icons)) {
+  for (const block of selectBlocks(resolved.artifact, options.icons)) {
     const name = `block:${block.id}`;
     definitions[name] = strict ? strictBlockSchema(block.slotSchema) : block.slotSchema;
     nodes.anyOf.push({ $ref: `#/$defs/${name}` });

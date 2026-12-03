@@ -28,7 +28,13 @@ export function uiSpecTool(
   catalog: Catalog,
   options: DerivationOptions = {},
 ): Derivation<UiSpecTool> {
-  const schema = uiSpecJsonSchema(catalog, options);
+  return toolDefinition(catalog, uiSpecJsonSchema(catalog, options));
+}
+
+export function toolDefinition(
+  catalog: Catalog,
+  schema: Derivation<Record<string, unknown>>,
+): Derivation<UiSpecTool> {
   if (!schema.ok) {
     return schema;
   }

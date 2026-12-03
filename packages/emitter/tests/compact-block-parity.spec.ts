@@ -2,8 +2,12 @@
 import { catalogData, getBlock, listBlocks, validateUiSpec } from '@kimen/catalog';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { expect, it } from 'vitest';
-import { uiSpecCompactJsonSchema, uiSpecComponentJsonSchema } from '../src/compact.js';
-import { catalogPrompt as rootPrompt, type Derivation, uiSpecJsonSchema } from '../src/index.js';
+import {
+  uiSpecCompactJsonSchema,
+  uiSpecComponentJsonSchema,
+  uiSpecJsonSchema,
+} from '../src/compact.js';
+import type { Derivation } from '../src/index.js';
 
 import { catalogPrompt } from '../src/prop-aware-prompt.js';
 
@@ -54,6 +58,7 @@ it('S3 S4 withholds a block when its expansion needs a removed field or plot', (
   for (const entry of cases) {
     const catalog = {
       ...catalogData,
+      restricted: true as const,
       components: { ...catalogData.components, 'ki-chart': entry },
     };
     expect(validateUiSpec(block.example, { catalog }).ok).toBe(false);
@@ -64,9 +69,9 @@ it('S3 S4 withholds a block when its expansion needs a removed field or plot', (
       root: { component: 'ki-card', slots: { '': [block.example.root] } },
     };
     expect(compile(uiSpecComponentJsonSchema(catalog, 'ki-card', options))(nested)).toBe(false);
-    for (const emit of [rootPrompt, catalogPrompt]) {
+    for (const guidance of [undefined, 'available-props'] as const) {
       for (const verbosity of [undefined, 'compact'] as const) {
-        const prompt = emit(catalog, { ...options, verbosity });
+        const prompt = catalogPrompt(catalog, { ...options, verbosity, guidance });
         expect(prompt.ok && prompt.artifact).not.toContain('### dashboard');
       }
     }

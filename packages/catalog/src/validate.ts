@@ -167,6 +167,8 @@ export interface Catalog {
   readonly catalogSchemaVersion: string;
   /** One entry per component, keyed by tag (key ≡ `entry.tag`). */
   readonly components: Readonly<Record<string, CatalogEntry>>;
+  /** Marks a host-selected prop, enum or plot vocabulary for opt-in emitters. */
+  readonly restricted?: true;
   /** The elements version a generated catalog derives from; absent on standalone consumer catalogs. */
   readonly elementsVersion?: string | undefined;
 }

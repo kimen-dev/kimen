@@ -5,42 +5,62 @@ import { fileURLToPath } from 'node:url';
 const workspace = new URL('../../', import.meta.url);
 const requireFromCatalog = createRequire(new URL('packages/catalog/package.json', workspace));
 const { build } = requireFromCatalog('esbuild');
-const emitter = fileURLToPath(new URL('packages/emitter/dist/index.js', workspace));
 const animation = fileURLToPath(new URL('packages/animation', workspace));
 
-// Spec 301. The synchronous root must honor the desktop host's filtered
-// plots and action options, and describe the renderer's closed mode. Keep
-// the approved 24 B margin over the measured bundled and external growth.
-const cases = {
-  bundled: { external: [], baseline: 72_011, growth: 833 },
-  external: { external: ['@kimen/catalog'], baseline: 9_225, growth: 674 },
-};
-for (const [name, { external, baseline, growth }] of Object.entries(cases)) {
-  const { outputFiles, metafile } = await build({
-    stdin: { contents: `export * from ${JSON.stringify(emitter)}`, resolveDir: animation },
-    bundle: true,
-    minify: true,
-    metafile: true,
-    format: 'esm',
-    platform: 'browser',
-    write: false,
-    external,
-  });
-  for (const [path, { bytesInOutput }] of Object.entries(
-    Object.values(metafile.outputs)[0].inputs,
-  )) {
-    if (
-      bytesInOutput > 0 &&
-      /(?:prop-aware-prompt|restricted-prompt|prop-guidance|compact)\.js$/u.test(path)
-    ) {
-      throw new Error(`The default Emitter includes opt-in code from ${path}`);
+// Spec 301. Each limit reserves 64 B over the measured artifact using Node
+// with bundled zlib. The root only recognizes the host marker. The subpaths
+// carry the restricted derivation and are measured separately.
+const entries = [
+  { entry: '.', file: 'index', baseline: [72_011, 9_225], limits: [72_458, 9_567] },
+  {
+    entry: './prompt',
+    file: 'prop-aware-prompt',
+    limits: [71_808, 8_758],
+  },
+  {
+    entry: './compact',
+    file: 'compact',
+    limits: [58_679, 5_749],
+  },
+];
+const catalogModes = [
+  { mode: 'bundled', external: [] },
+  { mode: 'external', external: ['@kimen/catalog'] },
+];
+const hostModules =
+  /(?:prop-aware-prompt|restricted-prompt|host-prompt|host-catalog|prop-guidance|compact)\.js$/u;
+for (const { entry, file, baseline, limits } of entries) {
+  const emitter = fileURLToPath(new URL(`packages/emitter/dist/${file}.js`, workspace));
+  for (const [index, { mode, external }] of catalogModes.entries()) {
+    const { outputFiles, metafile } = await build({
+      stdin: { contents: `export * from ${JSON.stringify(emitter)}`, resolveDir: animation },
+      bundle: true,
+      minify: true,
+      metafile: true,
+      format: 'esm',
+      platform: 'browser',
+      write: false,
+      external,
+    });
+    if (entry === '.') {
+      for (const [path, { bytesInOutput }] of Object.entries(
+        Object.values(metafile.outputs)[0].inputs,
+      )) {
+        if (bytesInOutput > 0 && hostModules.test(path)) {
+          throw new Error(`The default Emitter includes opt-in code from ${path}`);
+        }
+      }
     }
+    const raw = outputFiles[0].contents;
+    const gzip = gzipSync(raw, { level: 9 }).length;
+    const limit = limits[index];
+    const budget =
+      baseline === undefined
+        ? `limit ${limit} B`
+        : `growth ${gzip - baseline[index]} B / ${limit - baseline[index]} B`;
+    process.stdout.write(
+      `Emitter ${entry} ${mode} (zlib ${process.versions.zlib}): ${raw.length} B raw, ${gzip} B gzip, ${budget}\n`,
+    );
+    if (gzip > limit) process.exitCode = 1;
   }
-  const raw = outputFiles[0].contents;
-  const gzip = gzipSync(raw, { level: 9 }).length;
-  const limit = baseline + growth;
-  process.stdout.write(
-    `Emitter ${name} (zlib ${process.versions.zlib}): ${raw.length} B raw, ${gzip} B gzip, growth ${gzip - baseline} B / ${growth} B\n`,
-  );
-  if (gzip > limit) process.exitCode = 1;
 }

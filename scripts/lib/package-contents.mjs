@@ -125,7 +125,8 @@ export const packageContentRules = Object.freeze({
   }),
   '@kimen/emitter': Object.freeze({
     mapsEveryModule: true,
-    unmappedModules: Object.freeze([]),
+    // These generated sentence bindings are readable in the emitted JavaScript.
+    unmappedModules: Object.freeze(['dist/generated/prop-guidance.js']),
     assets: Object.freeze([]),
     // Raised for specs 168–170, approved by the founder on 2026-11-27.
     // Spec 301 adds the optional prompt and compact-schema entry points.

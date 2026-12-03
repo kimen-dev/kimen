@@ -8,7 +8,7 @@ Desktop integration feedback on Kimen 0.9.0, points 2, 8 and 10. The host select
 
 | Family | Scenarios | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10 | Covers prompt and catalog contracts at the host boundary. |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11 | Covers prompt and catalog contracts at the host boundary. |
 | Keyboard path | | N/A. These options add no keyboard interaction. |
 | Assistive-tech outcome | | N/A. These options add no accessible control or state. |
 | Form participation | | N/A. These options add no form control. |
@@ -48,7 +48,7 @@ Feature: Catalog options for an MCP host
     Given an announced catalog containing charts and badges
     When the host requests the chart contract
     Then the schema enforces plot-specific fields and defines common fields once
-    And both prompts show the profiles and limits of required and optional fields for each eligible plot
+    And the prompt shows the profiles and limits of required and optional fields for each eligible plot
     And the schemas and renderer agree after one or two fields or plot types are removed
 
   # S5
@@ -91,4 +91,12 @@ Feature: Catalog options for an MCP host
     Given the host has rejected a native paragraph with a rule and path
     When it derives a repair prompt
     Then the prompt includes the same rule and the same path
+
+
+  # S11
+  Scenario: The main entry directs a restricted host to the matching artifact
+    Given a host has marked a restricted catalog or requested a closed tree
+    When it requests a prompt, schema or tool from the main entry
+    Then the diagnostic names the matching entry point for that artifact
+    And the host can derive the artifact from that entry point
 ```

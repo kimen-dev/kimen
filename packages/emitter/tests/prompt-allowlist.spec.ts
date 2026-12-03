@@ -2,7 +2,7 @@
 import { catalogData, createCatalog } from '@kimen/catalog';
 import { expect, it } from 'vitest';
 import { catalogPrompt as rootPrompt } from '../src/index.js';
-import { catalogPrompt } from '../src/prop-aware-prompt.js';
+import { catalogPrompt, restrictCatalog } from '../src/prop-aware-prompt.js';
 
 it('S1 suppresses unreviewed consumer prose once a prop is removed', () => {
   const prop = { type: 'string', description: '' } as const;
@@ -27,7 +27,7 @@ it('S1 suppresses unreviewed consumer prose once a prop is removed', () => {
   });
   if (!registration.ok) throw new Error(JSON.stringify(registration.issues));
   const { catalog } = registration;
-  const host = { ...catalog, components: { [tag]: { ...catalog.components[tag], props: {} } } };
+  const host = restrictCatalog(catalog, { [tag]: { ...catalog.components[tag], props: {} } });
   for (const verbosity of [undefined, 'compact'] as const) {
     const prompt = catalogPrompt(host, { verbosity, guidance: 'available-props' });
     expect(prompt.ok && prompt.artifact).not.toMatch(
@@ -35,7 +35,7 @@ it('S1 suppresses unreviewed consumer prose once a prop is removed', () => {
     );
     expect(prompt.ok && prompt.artifact).toContain('Keep the summary short.');
     const root = rootPrompt(host, { verbosity });
-    expect(root.ok && root.artifact).not.toMatch(/web address|dimensions|Introduce the workflow/u);
+    expect(root).toMatchObject({ ok: false, issues: [{ code: 'restricted-catalog' }] });
   }
 });
 

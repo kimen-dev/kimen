@@ -28,6 +28,7 @@ function narrow(
 function offer(...entries: readonly CatalogEntry[]): Catalog {
   return {
     ...catalogData,
+    restricted: true,
     components: Object.fromEntries(entries.map((entry) => [entry.tag, entry])),
   };
 }
@@ -148,10 +149,12 @@ it('S1 recommends removable chips only when the chip or its group offers input',
     { entries: [withoutInput, group], canRemove: true },
     { entries: [narrow('ki-chip', ['removable']), group], canRemove: false },
   ];
-  for (const emit of [rootPrompt, catalogPrompt]) {
+  for (const guidance of [undefined, 'available-props'] as const) {
     for (const { entries, canRemove } of cases) {
       for (const closedTree of [false, true]) {
-        const text = promptText(emit(offer(...entries), { ...options, closedTree }));
+        const text = promptText(
+          catalogPrompt(offer(...entries), { ...options, closedTree, guidance }),
+        );
         const instructions = text
           .split('\n')
           .filter((line) => line.startsWith('- For bound actions, '));
@@ -199,8 +202,10 @@ it('S1 a restricted dialog accepts shorthand on ki-close and offers the event ma
     expect(actions).toEqual([]);
     dialog.dispatchEvent(new EventType('ki-close', { bubbles: true }));
     expect(actions).toEqual(['dismiss']);
-    for (const emit of [rootPrompt, catalogPrompt]) {
-      const text = promptText(emit(catalog, { closedTree: true, verbosity: 'compact' }));
+    for (const guidance of [undefined, 'available-props'] as const) {
+      const text = promptText(
+        catalogPrompt(catalog, { closedTree: true, verbosity: 'compact', guidance }),
+      );
       expect(text).toContain('an action name fires on `ki-close`');
       expect(text).toContain('{"<event>": "<action>"}');
       expect(text).not.toContain('an action name alone is rejected');
@@ -391,9 +396,9 @@ it('S1 explains that only a non-blank confirm-label selects ki-confirm', async (
         expect(fired).toEqual(event === expected ? ['activate'] : []);
       }
     }
-    for (const emit of [rootPrompt, catalogPrompt]) {
+    for (const guidance of [undefined, 'available-props'] as const) {
       for (const verbosity of [undefined, 'compact'] as const) {
-        const text = promptText(emit(catalog, { closedTree: true, verbosity }));
+        const text = promptText(catalogPrompt(catalog, { closedTree: true, verbosity, guidance }));
         expect(text).toContain('non-blank `confirm-label`');
       }
     }

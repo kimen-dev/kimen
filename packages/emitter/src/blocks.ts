@@ -1,21 +1,16 @@
 import { type BlockDescription, getBlock, listBlocks } from '@kimen/catalog';
 
-import { isNarrowed, isRecord, type ResolvedEntry } from './issues.js';
+import { isRecord, type ResolvedEntry } from './issues.js';
 
 /** The patterns the selected component and icon vocabulary can paint. */
 export function emissionBlocks(
   entries: readonly ResolvedEntry[],
   icons: readonly string[] | undefined,
 ): BlockDescription[] {
-  // A block publishes all of its alternatives, including ones its example
-  // does not exercise. Withhold it if a dependency's stock prop contract is
-  // narrowed, since an alternative can write a missing field or enum value.
-  const available = new Set(
-    entries.filter((entry) => !isNarrowed(entry, true)).map(([tag]) => tag),
-  );
+  const tags = new Set(entries.map(([tag]) => tag));
   return listBlocks().flatMap((block) => {
     if (
-      !block.components.every((tag) => available.has(tag)) ||
+      !block.components.every((tag) => tags.has(tag)) ||
       (icons !== undefined && !block.icons.every((icon) => icons.includes(icon)))
     )
       return [];

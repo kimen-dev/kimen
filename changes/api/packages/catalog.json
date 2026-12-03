@@ -73,7 +73,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface Catalog {\n    readonly catalogSchemaVersion: string;\n    readonly components: Readonly<Record<string, CatalogEntry>>;\n    readonly elementsVersion?: string | undefined;\n}"
+          "signature": "interface Catalog {\n    readonly catalogSchemaVersion: string;\n    readonly components: Readonly<Record<string, CatalogEntry>>;\n    readonly restricted?: true;\n    readonly elementsVersion?: string | undefined;\n}"
         },
         "CatalogCreationOptions": {
           "kinds": [

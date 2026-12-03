@@ -25,6 +25,17 @@ target's documented provider limits are exceeded, derivation fails naming
 the largest-contributing component — the kit never silently truncates the
 model's world.
 
+## Restrict props, enum values, or chart plots
+
+Build the filtered component map and pass it to
+`restrictCatalog(catalog, components)` from `@kimen/emitter/compact`.
+Use the returned catalog with `@kimen/emitter/prompt` for `catalogPrompt`,
+with `@kimen/emitter/compact` for schemas and tools, and with the Catalog
+validator or renderer. These subpaths also accept `closedTree: true` for
+a tree of literal custom-element nodes and slot text. The root accepts
+component and glyph selections and returns a diagnostic naming the appropriate subpath for a
+marked catalog or a closed authoring request.
+
 ## Configure the cart surface
 
 Use the same glyph list in the renderer realm and in every emitter artifact.

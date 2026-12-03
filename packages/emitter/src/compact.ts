@@ -7,26 +7,24 @@ import {
   isChartPlotField,
   NATIVE_PRIMITIVE_TAGS,
 } from '@kimen/catalog';
-import { emissionBlocks } from './blocks.js';
-import {
-  type Derivation,
-  failure,
-  invalidOption,
-  isNonblank,
-  resolveEntries,
-  success,
-} from './issues.js';
+import { hostBlocks, type HostOptions, resolveHostEntries } from './host-catalog.js';
+import { type Derivation, failure, invalidOption, isNonblank, success } from './issues.js';
 import {
   actionName,
   closedObject,
   componentBranch,
-  type DerivationOptions,
+  chartProps,
+  formatSchema,
   NODE_ID,
   propSchema,
   pruneUndefined,
   schemaDocument,
   structuredPropSchema,
 } from './schema.js';
+
+import { toolDefinition, type UiSpecTool } from './tool.js';
+export { type HostOptions, restrictCatalog } from './host-catalog.js';
+export type { UiSpecTool } from './tool.js';
 
 function sharedChartProps(entry: CatalogEntry): Record<string, unknown> {
   const common = Object.entries(entry.props).filter(
@@ -84,13 +82,13 @@ function componentShapeBranch(tag: string, entry: CatalogEntry): Record<string, 
 
 function compactSchema(
   catalog: Catalog,
-  options: DerivationOptions,
+  options: HostOptions,
   component?: string,
 ): Derivation<Record<string, unknown>> {
   if ((options.target ?? 'draft-2020-12') !== 'draft-2020-12') {
     return invalidOption('options.target', 'compact schemas require the draft-2020-12 target');
   }
-  const resolved = resolveEntries(catalog, options);
+  const resolved = resolveHostEntries(catalog, options);
   if (!resolved.ok) return resolved;
   const entries = resolved.artifact;
   if (component !== undefined && !entries.some(([tag]) => tag === component)) {
@@ -142,7 +140,7 @@ function compactSchema(
         ? componentBranch(tag, entry, false, [], sharedChartProps)
         : componentShapeBranch(tag, entry);
   }
-  for (const block of options.closedTree === true ? [] : emissionBlocks(entries, options.icons)) {
+  for (const block of hostBlocks(entries, options)) {
     const name = `block:${block.id}`;
     definitions[name] = block.slotSchema;
     nodeSchemas.push({ $ref: `#/$defs/${name}` });
@@ -167,7 +165,7 @@ function compactSchema(
  */
 export function uiSpecCompactJsonSchema(
   catalog: Catalog,
-  options: DerivationOptions = {},
+  options: HostOptions = {},
 ): Derivation<Record<string, unknown>> {
   return compactSchema(catalog, options);
 }
@@ -180,10 +178,42 @@ export function uiSpecCompactJsonSchema(
 export function uiSpecComponentJsonSchema(
   catalog: Catalog,
   component: string,
-  options: DerivationOptions = {},
+  options: HostOptions = {},
 ): Derivation<Record<string, unknown>> {
   if (!isNonblank(component)) {
     return invalidOption('component', 'the requested component must be a nonblank tag');
   }
   return compactSchema(catalog, options, component);
+}
+
+/** Derive a full schema from the offered vocabulary, including provider lowering. */
+export function uiSpecJsonSchema(
+  catalog: Catalog,
+  options: HostOptions = {},
+): Derivation<Record<string, unknown>> {
+  return formatSchema(
+    catalog,
+    options,
+    resolveHostEntries(catalog, options),
+    (entries) => hostBlocks(entries, options),
+    (entry, strict) =>
+      chartProps(
+        entry,
+        strict,
+        chartPlotContracts(entry.props).map(([type, { required, optional }]) => [
+          type,
+          {
+            required,
+            optional: Object.fromEntries(
+              Object.entries(optional).filter(([name]) => Object.hasOwn(entry.props, name)),
+            ),
+          },
+        ]),
+      ),
+  );
+}
+
+/** Wraps the full host schema in a provider-neutral tool definition. */
+export function uiSpecTool(catalog: Catalog, options: HostOptions = {}): Derivation<UiSpecTool> {
+  return toolDefinition(catalog, uiSpecJsonSchema(catalog, options));
 }

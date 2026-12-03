@@ -1,9 +1,14 @@
 // @spec:301-catalog-host-options
 import { Buffer } from 'node:buffer';
-import { type Catalog, catalogData } from '@kimen/catalog';
+import { catalogData } from '@kimen/catalog';
 import { expect, it } from 'vitest';
-import { uiSpecCompactJsonSchema, uiSpecComponentJsonSchema } from '../src/compact.js';
-import { type Derivation, uiSpecJsonSchema } from '../src/index.js';
+import {
+  restrictCatalog,
+  uiSpecCompactJsonSchema,
+  uiSpecComponentJsonSchema,
+  uiSpecJsonSchema,
+} from '../src/compact.js';
+import type { Derivation } from '../src/index.js';
 
 const components = [
   'caption',
@@ -40,9 +45,9 @@ function chartBranch(document: Record<string, unknown>): unknown {
 }
 
 it('S3 S4 measures compact UTF-8 bytes against one filtered 22-component catalog', () => {
-  const catalog: Catalog = {
-    ...catalogData,
-    components: Object.fromEntries(
+  const catalog = restrictCatalog(
+    catalogData,
+    Object.fromEntries(
       components.map((tag) => {
         const entry = catalogData.components[tag];
         const props = Object.fromEntries(
@@ -51,7 +56,7 @@ it('S3 S4 measures compact UTF-8 bytes against one filtered 22-component catalog
         return [tag, { ...entry, props }];
       }),
     ),
-  };
+  );
   const full = artifact(uiSpecJsonSchema(catalog));
   const open = artifact(uiSpecCompactJsonSchema(catalog));
   const closed = artifact(uiSpecCompactJsonSchema(catalog, { closedTree: true }));

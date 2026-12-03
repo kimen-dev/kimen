@@ -7,8 +7,7 @@ import {
   NATIVE_PRIMITIVE_TAGS,
 } from '@kimen/catalog';
 import { expect, it } from 'vitest';
-import { catalogPrompt as rootPrompt } from '../src/index.js';
-import { catalogPrompt } from '../src/prop-aware-prompt.js';
+import { catalogPrompt, restrictCatalog } from '../src/prop-aware-prompt.js';
 
 interface Approval {
   readonly text: string;
@@ -94,11 +93,11 @@ it('S1 S9 checks every stock and consumer single and pair removal in both prompt
       );
       for (const source of [stock, consumer]) {
         const entry = { ...source, props };
-        const catalog = { ...catalogData, components: { [entry.tag]: entry } };
+        const catalog = restrictCatalog(catalogData, { [entry.tag]: entry });
         for (const closedTree of [false, true]) {
           for (const verbosity of [undefined, 'compact'] as const) {
-            for (const emit of [rootPrompt, catalogPrompt]) {
-              const result = emit(catalog, { closedTree, verbosity });
+            for (const guidance of [undefined, 'available-props'] as const) {
+              const result = catalogPrompt(catalog, { closedTree, verbosity, guidance });
               checked += 1;
               if (!result.ok) {
                 if (result.issues[0]?.code !== 'empty-subset')

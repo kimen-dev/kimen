@@ -75,109 +75,57 @@ list with `selectSpecIcons(icons)` after importing the host's glyphs. Add
 `verbosity: 'compact'` to the prompt for shorter guidance. Omission preserves
 the standard text. [See the cart surface recipe](https://kimen.dev/docs/guides/emitting-specs/#configure-the-cart-surface).
 
-When a host removes props or chart plots, use `catalogPrompt` from
-`@kimen/emitter/prompt` to retain reviewed guidance. A restricted entry keeps
-a sentence only when it has an explicit prop binding and every bound prop is
-available. An empty binding is an explicit declaration that the sentence
-needs no props. With `closedTree: true`, the sentence must also have
-`closedSafe: true`. The unfiltered, open prompt retains its original prose.
+## Restricted catalogs
 
-Register consumer entries with `createCatalog` before narrowing them so the
-prompt can detect removed props. To opt in a consumer sentence, add a
-`propGuidance` entry such as
+For prop, enum or plot restrictions, pass the filtered component map to
+`restrictCatalog(catalog, components)` from either emitter subpath. It sets
+the `restricted: true` marker on the returned catalog. Use that same value
+with the emitter and the Catalog validator or renderer. Keep the marker
+when passing a copy to another host process. The root checks this marker
+without examining component entries and returns a `restricted-catalog`
+diagnostic naming the subpath.
+
+- `@kimen/emitter/prompt` exports `catalogPrompt`.
+- `@kimen/emitter/compact` exports `uiSpecJsonSchema` and `uiSpecTool` for full
+  artifacts in either target. It also exports `uiSpecCompactJsonSchema` for a
+  draft 2020-12 announcement and `uiSpecComponentJsonSchema` for per-node
+  contract lookup.
+
+Restricted prompts keep only reviewed sentences whose bound props remain.
+An empty binding affirms that a sentence needs no props. Register consumer
+entries with `createCatalog` before narrowing, and approve exact sentences
+through `propGuidance`, for example
 `{ field: 'whenToUse', text: 'Put plain text in the default slot.', props: [], closedSafe: true }`.
-Use the complete sentence as it appears in the field. Omit the approval
-when the sentence depends on markup or props the host might forbid.
-The root Emitter uses structural guidance for restricted entries without
-loading the approval data. Both imports list a narrowed chart's eligible
-types and distinguish required fields from optional fields for each plot.
-Each field names its plot-specific JSON Schema profile, with its types and
-limits.
-Give plot-specific advice a `plots` list, such as `['histogram']`. At least
-one listed plot must remain eligible and accept every bound field. Omit
-plot declarations for general chart guidance that can be dropped when the
-plot set changes. Pass
-`{ guidance: 'available-props' }` to the prompt subpath to derive shared
-collection and action instructions from the selected props. In restricted
-prompts, a dialog's named action fires on confirmation only with a non-blank
-`confirm-label`. The prompt subpath derives citation and dialog invoker
-references when their endpoints are offered.
+Use `plots: ['histogram']` for plot-specific advice. At least one listed plot
+must accept the bound fields. The prompt describes each eligible plot's
+required and optional fields, profile types and limits. Pass
+`guidance: 'available-props'` for collection and action rules based on the
+offered props. Dialog confirmation requires a non-blank `confirm-label`.
 
-An MCP host can use `uiSpecCompactJsonSchema(catalog, options)` as its
-tool's advertised input schema. It retains the component branches, named
-slots and action shape. Prop values and detailed constraints are available
-via `uiSpecComponentJsonSchema(catalog, tag, options)`. Import both from
-`@kimen/emitter/compact`. Pass the same
-catalog and options to both so the lookup covers the announced vocabulary.
-The lookup returns a standalone UI-spec schema rooted at the requested
-component, with compact branches for the other components in its children.
-The announcement includes full constraints for its advertised page patterns,
-even in slots. A page pattern is withheld when a dependency's stock prop
-vocabulary is narrowed, so an untested alternative cannot write a removed
-prop or enum value. Validate the complete document against the announcement, then
-walk every literal component node in the original tree. Validate each node as
-`{ version: 1, root: node, actions }` against its on-demand contract, using
-the original document's actions. Recurse through its slot children and apply
-each child's contract. Page patterns use the announcement's recursive
-branches and need no lookup. Run the guarded Catalog boundary on the
-completed document before rendering.
+The compact announcement includes its available page patterns, including in
+slots. Patterns with narrowed stock dependencies are withheld. Validate the
+document against the announcement, then recurse through the slots and validate
+each literal node as `{ version: 1, root: node, actions }` with its fetched
+contract. Use the original document's actions. Page patterns use the
+announcement's recursive contracts.
 
-Both functions use draft 2020-12 and return the normal `Derivation` result.
-For strict structured outputs, keep using `uiSpecJsonSchema` or
-`uiSpecTool` with `target: 'openai-strict'`.
-
-Use `closedTree: true` for a host that accepts only literal custom-element
-nodes and slot text. Pass it to the prompt, schema or tool and to the
-host's catalog validation and rendering calls. When a host narrows its
-vocabulary, pass the same narrowed catalog to the runtime boundary.
-The root prompt offers the allowed node structure without component prose in
-closed mode. Import the prompt subpath to retain guidance that passes the
-HTML-authoring check.
+Use `closedTree: true` on both subpaths and the Catalog boundary for literal
+custom elements and slot text. Closed prompt prose also requires
+`closedSafe: true`. The root directs requests for closed authoring artifacts
+to the matching subpath.
 
 ```ts
-import { renderUiSpec } from '@kimen/catalog';
-import { uiSpecCompactJsonSchema, uiSpecComponentJsonSchema } from '@kimen/emitter/compact';
+import { catalogData, renderUiSpec } from '@kimen/catalog';
+import { restrictCatalog, uiSpecComponentJsonSchema, uiSpecTool } from '@kimen/emitter/compact';
 import { catalogPrompt } from '@kimen/emitter/prompt';
 
-// hostCatalog is the catalog the host has narrowed and registered in its UI.
+const catalog = restrictCatalog(catalogData, filteredComponents);
 const options = { closedTree: true, guidance: 'available-props' } as const;
-const prompt = catalogPrompt(hostCatalog, options);
-const inputSchema = uiSpecCompactJsonSchema(hostCatalog, options);
-const describeComponent = (tag: string) => uiSpecComponentJsonSchema(hostCatalog, tag, options);
-const render = (spec: unknown) =>
-  renderUiSpec(spec, { catalog: hostCatalog, closedTree: true, surface });
+const prompt = catalogPrompt(catalog, options);
+const tool = uiSpecTool(catalog, options);
+const describe = (tag: string) => uiSpecComponentJsonSchema(catalog, tag, options);
+const render = (spec: unknown) => renderUiSpec(spec, { catalog, closedTree: true, surface });
 ```
-
-Check the derivation's `ok` field before advertising its `artifact`.
-Use the full runtime validation report with `repairPrompt` if an emission
-fails validation.
-
-The prompt and schema close icon props over `icons` when provided. Other
-props get their closed set from the catalog's `enum` constraint. In the built-in catalog that includes
-`ki-alert` and `ki-toast` `tone` and `ki-toaster` `placement`, whose elements
-accept any string in markup (spec 164). A consumer prop declared as an open
-`string` with `documentedValues` reaches the model as a plain string; declare
-it an `enum` when the model must pick one of its values.
-
-### Which target for which provider
-
-| Provider mode | Target | Why |
-|---|---|---|
-| OpenAI Structured Outputs / strict function calling | `openai-strict` | Stays inside the documented subset: `pattern` instead of `minLength`, every size limit checked. A test measures the artifact against the published numbers. Pass `collect: { save: ['customerName', 'region'] }` to offer exact collection keys for a button's named `save` action. Each value names a field's node ID. An omitted declaration offers no strict map. A binding per event is offered with every declared event listed, each an action name or `null`. |
-| Anthropic tools | `draft-2020-12` on a regular (non-strict) tool | Anthropic's strict mode rejects recursive schemas and caps a request at 24 optional and 16 union-typed parameters; no catalog-specialized schema of a real catalog fits, so the kit ships no strict target for it. |
-| Anything else that takes a JSON Schema as guidance | `draft-2020-12` | The neutral default. |
-| No schema support at all | prompt only | `catalogPrompt` works with any model. |
-
-Provider limits were read in the official documentation on 2026-11-14
-([OpenAI](https://developers.openai.com/api/docs/guides/structured-outputs),
-[Anthropic](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)).
-Whatever the mode, run every emission through `validateUiSpec`.
-
-Every derivation accepts `{ components: [...] }` to subset large catalogs,
-returns `{ ok: false, issues }` (never throws) on version skew, unknown
-subset members or exceeded provider limits — never a silent truncation —
-and stamps the catalog schema version on the artifact. Identical inputs
-yield byte-identical artifacts.
 
 ## Closing the reliability loop
 

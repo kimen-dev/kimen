@@ -4,13 +4,13 @@ import type { Catalog } from '@kimen/catalog';
 import { catalogData, createCatalog } from '@kimen/catalog';
 import { describe, expect, it } from 'vitest';
 import { catalogPrompt } from '../src/index.js';
-import { catalogPrompt as propAwarePrompt } from '../src/prop-aware-prompt.js';
+import { catalogPrompt as propAwarePrompt, restrictCatalog } from '../src/prop-aware-prompt.js';
 
 function filteredCard(): Catalog {
   const catalog = structuredClone(catalogData);
   const props: Record<string, unknown> = catalog.components['ki-card'].props;
   delete props['href'];
-  return catalog;
+  return restrictCatalog(catalog, catalog.components);
 }
 
 describe('host guidance', () => {
@@ -76,7 +76,7 @@ describe('host guidance', () => {
         return [tag, { ...entry, props }];
       }),
     );
-    const reduced = propAwarePrompt({ ...catalogData, components }, options);
+    const reduced = propAwarePrompt(restrictCatalog(catalogData, components), options);
     expect(reduced.ok && reduced.artifact).not.toMatch(/\bhref\b/u);
   });
 
@@ -89,7 +89,7 @@ describe('host guidance', () => {
     const props = Object.fromEntries(
       Object.entries(entry.props).filter(([candidate]) => candidate !== name),
     );
-    const catalog: Catalog = { ...catalogData, components: { [tag]: { ...entry, props } } };
+    const catalog = restrictCatalog(catalogData, { [tag]: { ...entry, props } });
     for (const verbosity of [undefined, 'compact'] as const) {
       const result = propAwarePrompt(catalog, { guidance: 'available-props', verbosity });
       expect(result.ok && result.artifact).not.toMatch(reference);
@@ -118,6 +118,7 @@ describe('host guidance', () => {
     const entry = registration.catalog.components['demo-link'];
     const catalog = {
       ...registration.catalog,
+      restricted: true as const,
       components: { 'demo-link': { ...entry, props: {} } },
     };
     for (const verbosity of [undefined, 'compact'] as const) {
@@ -132,7 +133,7 @@ describe('host guidance', () => {
     const props = Object.fromEntries(
       Object.entries(entry.props).filter(([name]) => name !== 'removable'),
     );
-    const catalog: Catalog = { ...catalogData, components: { 'ki-chip': { ...entry, props } } };
+    const catalog = restrictCatalog(catalogData, { 'ki-chip': { ...entry, props } });
     const result = propAwarePrompt(catalog, { guidance: 'available-props', verbosity: 'compact' });
     expect(result.ok && result.artifact).not.toMatch(/\bremovable\b/u);
     expect(result.ok && result.artifact).toContain(

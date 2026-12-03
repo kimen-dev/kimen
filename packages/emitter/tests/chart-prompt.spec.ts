@@ -1,9 +1,8 @@
 // @spec:301-catalog-host-options
 import { catalogData, chartPlotContracts } from '@kimen/catalog';
 import { expect, it } from 'vitest';
-import { uiSpecComponentJsonSchema } from '../src/compact.js';
-import { catalogPrompt as rootPrompt, uiSpecJsonSchema } from '../src/index.js';
-import { catalogPrompt } from '../src/prop-aware-prompt.js';
+import { uiSpecComponentJsonSchema, uiSpecJsonSchema } from '../src/compact.js';
+import { catalogPrompt, restrictCatalog } from '../src/prop-aware-prompt.js';
 
 const tag = 'ki-chart';
 const chart = catalogData.components[tag];
@@ -18,10 +17,10 @@ function filterChart(removed: readonly string[], removePlots: readonly string[] 
       values: chart.props.type.values.filter((type) => !removePlots.includes(type)),
     };
   }
-  return {
-    ...catalogData,
-    components: { 'ki-card': catalogData.components['ki-card'], [tag]: { ...chart, props } },
-  };
+  return restrictCatalog(catalogData, {
+    'ki-card': catalogData.components['ki-card'],
+    [tag]: { ...chart, props },
+  });
 }
 
 function singlesAndPairs(names: readonly string[]): string[][] {
@@ -36,8 +35,8 @@ function chartBlock(prompt: string): string {
 }
 
 it('S4 both prompts offer only Sankey and no histogram bins when x is removed', () => {
-  for (const prompt of [rootPrompt, catalogPrompt]) {
-    const result = prompt(filterChart(['x']), { verbosity: 'compact' });
+  for (const guidance of [undefined, 'available-props'] as const) {
+    const result = catalogPrompt(filterChart(['x']), { verbosity: 'compact', guidance });
     expect(result.ok && result.artifact).toContain('`type` (enum: "sankey"');
     expect(result.ok && chartBlock(result.artifact)).not.toContain('`bins`');
     expect(result.ok && chartBlock(result.artifact)).toContain(
@@ -121,13 +120,13 @@ it('S4 compares required and optional chart fields with both schemas for every s
         ),
       ]),
     );
-    for (const prompt of [rootPrompt, catalogPrompt]) {
+    for (const guidance of [undefined, 'available-props'] as const) {
       for (const closedTree of [false, true]) {
         for (const verbosity of [undefined, 'compact'] as const) {
-          const result = prompt(catalog, {
+          const result = catalogPrompt(catalog, {
             verbosity,
             closedTree,
-            guidance: 'available-props',
+            guidance,
           } as const);
           if (!result.ok) throw new Error(JSON.stringify(result.issues));
           const text = chartBlock(result.artifact);
@@ -210,8 +209,8 @@ it('S4 compares required and optional chart fields with both schemas for every s
 
 it('S4 histogram x uses a quantitative channel and its bin count keeps the plot limits', () => {
   const catalog = filterChart(['highlight']);
-  for (const prompt of [rootPrompt, catalogPrompt]) {
-    const result = prompt(catalog);
+  for (const guidance of [undefined, 'available-props'] as const) {
+    const result = catalogPrompt(catalog, { guidance });
     expect(result.ok && chartBlock(result.artifact)).toMatch(
       /histogram: required .*x \(chart-quantity\); optional .*bins \(bin-count\)/u,
     );

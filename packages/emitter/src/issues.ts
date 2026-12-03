@@ -5,14 +5,7 @@
  * offenders (FR-009) — and reports failures in the 032 diagnostic idiom.
  */
 import type { Catalog, CatalogEntry } from '@kimen/catalog';
-import {
-  CATALOG_SCHEMA_VERSION,
-  chartPlotContracts,
-  getCatalogEntry,
-  NATIVE_PRIMITIVE_TAGS,
-  NODE_ID_GRAMMAR,
-} from '@kimen/catalog';
-import type { DerivationOptions } from './schema.js';
+import { CATALOG_SCHEMA_VERSION, NODE_ID_GRAMMAR } from '@kimen/catalog';
 
 /** Machine-readable derivation rejection classes (spec 033 FR-007/FR-009). */
 export type EmitterIssueCode =
@@ -20,6 +13,7 @@ export type EmitterIssueCode =
   | 'invalid-option'
   | 'malformed-catalog'
   | 'provider-limit'
+  | 'restricted-catalog'
   | 'unknown-component'
   | 'unsupported-version';
 
@@ -46,19 +40,6 @@ export type Derivation<T> =
 /** One resolved catalog entry, keyed by its tag, in deterministic order. */
 export type ResolvedEntry = readonly [string, CatalogEntry];
 
-export function isNarrowed([tag, { props, guidanceProps }]: ResolvedEntry, stock = false): boolean {
-  const base = getCatalogEntry(tag)?.props ?? {};
-  const names: readonly string[] =
-    !stock && Array.isArray(guidanceProps) ? guidanceProps : Object.keys(base);
-  return names.some(
-    (name) =>
-      !Object.hasOwn(props, name) ||
-      (Object.hasOwn(base, name) &&
-        base[name]?.values?.some((value) => props[name]?.values?.includes(value) !== true) ===
-          true),
-  );
-}
-
 export function success<T>(artifact: T): Derivation<T> {
   return { ok: true, artifact, issues: [] };
 }
@@ -69,6 +50,21 @@ export function failure(issues: readonly EmitterIssue[]): Derivation<never> {
 
 export function invalidOption(path: string, message: string, value?: string): Derivation<never> {
   return failure([{ code: 'invalid-option', path, message, value }]);
+}
+
+export function unsupportedHostOptions(
+  catalog: unknown,
+  options: object,
+  subpath: 'prompt' | 'compact',
+): Derivation<never> | undefined {
+  const message = `Use @kimen/emitter/${subpath} to derive from a restricted catalog.`;
+  if (isRecord(catalog) && catalog['restricted'] === true) {
+    return failure([{ code: 'restricted-catalog', path: 'catalog.restricted', message }]);
+  }
+  if (isRecord(options) && options['closedTree'] === true) {
+    return invalidOption('options.closedTree', message);
+  }
+  return undefined;
 }
 
 export function isNonblank(value: unknown): value is string {
@@ -147,15 +143,10 @@ function isEntryShaped(value: unknown): value is CatalogEntry {
   );
 }
 
-const EMPTY_SUBSET: EmitterIssue = {
-  code: 'empty-subset',
-  message: 'a component subset must name at least one component',
-  path: 'options.components',
-};
-
 export function resolveEntries(
   catalog: Catalog,
-  { closedTree, components, icons }: DerivationOptions,
+  components?: readonly string[],
+  icons?: readonly string[],
 ): Derivation<readonly ResolvedEntry[]> {
   const issues: EmitterIssue[] = [];
   // JS callers can hand over anything despite the Catalog type; the guard
@@ -205,7 +196,11 @@ export function resolveEntries(
             message: 'the catalog declares no components',
             path: 'catalog.components',
           }
-        : { ...EMPTY_SUBSET },
+        : {
+            code: 'empty-subset',
+            message: 'a component subset must name at least one component',
+            path: 'options.components',
+          },
     );
   }
   for (const tag of components ?? []) {
@@ -221,9 +216,9 @@ export function resolveEntries(
   if (issues.length > 0) return failure(issues);
   // A subset is a selection SET: repeats collapse instead of duplicating
   // guidance blocks, anyOf branches and limit tallies (review finding).
+  const sorted = [...new Set(tags)].sort();
   const entries: ResolvedEntry[] = [];
-  for (const tag of [...new Set(tags)].sort()) {
-    if (closedTree === true && NATIVE_PRIMITIVE_TAGS.includes(tag)) continue;
+  for (const tag of sorted) {
     const entry = componentsRecord[tag];
     if (!isEntryShaped(entry)) {
       issues.push({
@@ -234,16 +229,14 @@ export function resolveEntries(
       });
       continue;
     }
-    if (tag !== 'ki-chart' || chartPlotContracts(entry.props).length > 0)
-      entries.push([tag, entry]);
+    entries.push([tag, entry] as const);
   }
   if (issues.length > 0) return failure(issues);
-  if (entries.length === 0) return failure([{ ...EMPTY_SUBSET }]);
   return icons === undefined ? success(entries) : restrictIcons(entries, icons);
 }
 
 /** Close icon props for artifact derivation, leaving the runtime catalog intact. */
-function restrictIcons(
+export function restrictIcons(
   entries: readonly ResolvedEntry[],
   icons: readonly string[],
 ): Derivation<readonly ResolvedEntry[]> {

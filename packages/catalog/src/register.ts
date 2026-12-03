@@ -608,6 +608,7 @@ export function createCatalog(
   const base = options.extend;
   let baseComponents: Record<string, CatalogEntry> | undefined;
   let baseElementsVersion: string | undefined;
+  let restricted = false;
   if (base !== undefined) {
     // The extend base is as untrusted as the definition. Snapshot the WHOLE
     // base through the purity wall FIRST (review finding: reading
@@ -667,6 +668,7 @@ export function createCatalog(
               });
             }
           }
+          restricted = baseRecord['restricted'] === true;
           const versionCandidate = baseRecord['elementsVersion'];
           if (typeof versionCandidate === 'string') {
             baseElementsVersion = versionCandidate;
@@ -687,16 +689,11 @@ export function createCatalog(
     });
   }
 
-  const catalog: Catalog =
-    baseElementsVersion === undefined
-      ? {
-          catalogSchemaVersion: catalogStructure.catalogSchemaVersion,
-          components: sortedRecord(Object.entries(components)),
-        }
-      : {
-          catalogSchemaVersion: catalogStructure.catalogSchemaVersion,
-          components: sortedRecord(Object.entries(components)),
-          elementsVersion: baseElementsVersion,
-        };
+  const catalog: Catalog = {
+    catalogSchemaVersion: catalogStructure.catalogSchemaVersion,
+    components: sortedRecord(Object.entries(components)),
+    ...(baseElementsVersion === undefined ? {} : { elementsVersion: baseElementsVersion }),
+    ...(restricted ? { restricted: true } : {}),
+  };
   return { catalog: deepFreeze(catalog), issues: [], ok: true };
 }
