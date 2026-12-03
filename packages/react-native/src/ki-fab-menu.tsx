@@ -21,40 +21,33 @@ import type { KiFabMenuProps, KiFabMenuSelectDetail } from './generated/ki-fab-m
 import { resolveKiFabMenuProps } from './generated/ki-fab-menu.js';
 import { KiFabMenuItem } from './ki-fab-menu-item.js';
 import type { Frame } from './overlay-anchor.js';
-import { useMeasuredFrame } from './overlay-anchor.js';
+import { anchorPosition, useMeasuredFrame } from './overlay-anchor.js';
 import { useOverlayValue } from './overlay-value.js';
 import { Theme, useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiFabMenuProps, KiFabMenuSelectDetail } from './generated/ki-fab-menu.js';
 
-function useFabOpener(
-  available: boolean,
-  opening: number,
-  inset: number,
-  { width, height, fontScale }: ReturnType<typeof useWindowDimensions>,
-) {
-  const [layoutVersion, onLayout] = useReducer((version: number) => version + 1, 0);
-  const request = JSON.stringify([opening, inset, width, height, fontScale, layoutVersion]);
+function useFabFrame(active: boolean, request: string) {
   const [activeRequest, setActiveRequest] = useState(request);
-  const { ref, frame } = useMeasuredFrame(available && activeRequest === request);
-  // Deactivate the generic measurement for a commit to clear its frame and pending callback.
+  const measured = useMeasuredFrame(active && activeRequest === request);
+  // Clear the last frame and cancel its callback before measuring for the new request key.
   useLayoutEffect(() => {
     setActiveRequest(request);
   }, [request]);
-  return { ref, frame, onLayout };
+  return measured;
 }
 
-function useCurrentFabViewport({ width, height }: ReturnType<typeof useWindowDimensions>) {
-  const [resize, setResize] = useState({ width, height, generation: 0 });
-  if (resize.width !== width || resize.height !== height) {
-    setResize({ width, height, generation: resize.generation + 1 });
-  }
-  const [measuringGeneration, setMeasuringGeneration] = useState(resize.generation);
-  useLayoutEffect(() => {
-    // Let the shared measurement clear its frame and cancel its callback before measuring again.
-    setMeasuringGeneration(resize.generation);
-  }, [resize.generation]);
-  return measuringGeneration === resize.generation;
+function contains(bounds: Frame, frame: Frame) {
+  return (
+    frame.x >= bounds.x &&
+    frame.y >= bounds.y &&
+    frame.x + frame.width <= bounds.x + bounds.width &&
+    frame.y + frame.height <= bounds.y + bounds.height
+  );
+}
+
+function clampStart(start: number, size: number, extent: number) {
+  return Math.max(0, Math.min(start, extent - size));
 }
 
 function resolveFabStack(
@@ -63,7 +56,6 @@ function resolveFabStack(
   {
     direction,
     offset,
-    bottomLimit,
     fallbackSize,
     gap,
     itemHeight,
@@ -76,7 +68,6 @@ function resolveFabStack(
   }: {
     direction: 'ltr' | 'rtl';
     offset: number;
-    bottomLimit: number;
     fallbackSize: number;
     gap: number;
     itemHeight: number;
@@ -89,20 +80,11 @@ function resolveFabStack(
   },
 ) {
   const right = viewport.x + viewport.width;
-  const bottom = Math.min(viewport.y + viewport.height, bottomLimit);
-  const usableHeight = bottom - viewport.y;
-  if (usableHeight <= 0) return undefined;
+  const bottom = viewport.y + viewport.height;
   const required = itemHeight + gap;
   let openerWidth: number | undefined;
   let openerPadding: number | undefined;
-  if (
-    !stayAtFallback &&
-    trigger &&
-    trigger.x >= viewport.x &&
-    trigger.y >= viewport.y &&
-    trigger.x + trigger.width <= right &&
-    trigger.y + trigger.height <= bottom
-  ) {
+  if (!stayAtFallback && trigger && contains(viewport, trigger)) {
     const above = trigger.y - viewport.y;
     const below = bottom - trigger.y - trigger.height;
     const room = Math.max(above, below);
@@ -130,13 +112,13 @@ function resolveFabStack(
   }
 
   const width = Math.min(fallbackSize, viewport.width);
-  const height = Math.min(fallbackSize, usableHeight);
+  const height = Math.min(fallbackSize, viewport.height);
   const inlineMargin = Math.min(offset, viewport.width - width);
   // Give the stack priority over the bottom margin when vertical space is short.
   const bottomMargin = stayAtFallback
     ? 0
-    : Math.min(offset, Math.max(0, usableHeight - height - required));
-  const spaceAbove = usableHeight - height - bottomMargin;
+    : Math.min(offset, Math.max(0, viewport.height - height - required));
+  const spaceAbove = viewport.height - height - bottomMargin;
   const fallbackGap = Math.min(gap, Math.max(0, spaceAbove - itemHeight));
   return {
     trigger: {
@@ -219,10 +201,8 @@ export function KiFabMenu(props: KiFabMenuProps) {
     setPresentation({ open, opening: presentation.opening + Number(open) });
   }
   const { opening } = presentation;
-  const [laidOutOpening, setLaidOutOpening] = useState(0);
   const [revealedOpening, setRevealedOpening] = useState(0);
   const [presented, setPresented] = useState(false);
-  const fallbackLaidOut = laidOutOpening === opening;
   const observeEntry = useCallback(
     (opacity: Animated.Value) => {
       const listener = opacity.addListener(({ value }) => {
@@ -236,10 +216,21 @@ export function KiFabMenu(props: KiFabMenuProps) {
     },
     [opening],
   );
-  const inset = bottomInset ?? tokens['ki-layout-spacing-zero'];
-  const window = useWindowDimensions();
-  const trigger = useFabOpener(available, opening, inset, window);
-  const viewportActive = useCurrentFabViewport(window);
+  const { width, height, fontScale } = useWindowDimensions();
+  const windowFrame = { x: 0, y: 0, width, height };
+  const viewport = useFabFrame(open || presented, JSON.stringify([opening, width, height]));
+  const modalBounds =
+    viewport.frame && contains(windowFrame, viewport.frame) ? viewport.frame : windowFrame;
+  const inset = Math.max(0, bottomInset ?? 0);
+  const usable = {
+    ...modalBounds,
+    height: Math.max(0, Math.min(modalBounds.height, height - inset - modalBounds.y)),
+  };
+  const [layoutVersion, onOpenerLayout] = useReducer((version: number) => version + 1, 0);
+  const trigger = useFabFrame(
+    available,
+    JSON.stringify([opening, width, height, inset, fontScale, layoutVersion]),
+  );
   const actionScope = JSON.stringify([opening, actionSet.version]);
   const [actionLayout, setActionLayout] = useState<{
     scope: string;
@@ -257,6 +248,83 @@ export function KiFabMenu(props: KiFabMenuProps) {
   const itemWidth = firstAction?.width ?? tokens['ki-layout-touch-target'];
   const padding = tokens['ki-layout-spacing-md'];
   const panelMaxWidth = tokens['ki-anchored-surface-max-width'];
+  const scope = JSON.stringify([
+    actionScope,
+    width,
+    height,
+    inset,
+    modalBounds.x,
+    modalBounds.y,
+    modalBounds.width,
+    modalBounds.height,
+  ]);
+  const [decision, setDecision] = useState<{
+    scope: string;
+    opening: number;
+    placement: 'pending-frame' | 'choose' | 'opener' | 'fallback';
+    shown: boolean;
+  }>({ scope, opening, placement: 'pending-frame', shown: false });
+  if (decision.scope !== scope) {
+    setDecision({
+      scope,
+      opening,
+      placement: 'pending-frame',
+      shown: decision.opening === opening && decision.shown,
+    });
+  }
+  useLayoutEffect(() => {
+    if (
+      !open ||
+      !presented ||
+      (!reducedMotion && revealedOpening !== opening) ||
+      decision.placement !== 'pending-frame'
+    )
+      return;
+    const frame = requestAnimationFrame(() => {
+      setDecision((current) =>
+        current === decision ? { ...decision, placement: 'choose' } : current,
+      );
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [decision, open, opening, presented, reducedMotion, revealedOpening]);
+  const stack = resolveFabStack(trigger.frame, usable, {
+    direction,
+    offset: tokens['ki-fab-offset'],
+    fallbackSize,
+    gap: triggerGap,
+    itemHeight,
+    action: firstAction,
+    itemMinimum: tokens['ki-layout-touch-target'],
+    panelMaxWidth,
+    padding,
+    canAnchor: decision.placement !== 'pending-frame',
+    stayAtFallback: decision.placement === 'fallback',
+  });
+  if (decision.placement === 'choose' || (decision.placement === 'opener' && stack.fallback)) {
+    setDecision({ ...decision, placement: stack.fallback ? 'fallback' : 'opener', shown: true });
+  }
+  const panelWidth =
+    stack.openerWidth ?? Math.min(Math.max(panelMaxWidth, itemWidth), usable.width);
+  const { start, y: panelTop } = anchorPosition(
+    stack.trigger,
+    { width: panelWidth, height: stack.room },
+    usable,
+    stack.above ? 'top-end' : 'bottom-end',
+    direction,
+    stack.gap,
+  );
+  const offset =
+    direction === 'rtl'
+      ? usable.x + usable.width - stack.trigger.x - stack.trigger.width
+      : stack.trigger.x - usable.x;
+  const closeStart = clampStart(offset, stack.trigger.width, usable.width);
+  const closeTop = clampStart(stack.trigger.y - usable.y, stack.trigger.height, usable.height);
+  const paddingHorizontal =
+    stack.openerPadding ??
+    Math.min(padding, stack.room < itemHeight ? 0 : Math.max(0, (panelWidth - itemWidth) / 2));
+  const paddingVertical = Math.min(padding, Math.max(0, (stack.room - itemHeight) / 2));
   const wasOpen = useRef(open);
 
   useLayoutEffect(() => {
@@ -282,33 +350,25 @@ export function KiFabMenu(props: KiFabMenuProps) {
       closeLabel={closeLabel}
       ink={tokens['ki-text-high-em']}
       openerRef={trigger.ref}
-      stackAnchor={{
-        viewportActive,
-        scope: JSON.stringify([actionScope, inset]),
-        entryReady: presented && fallbackLaidOut && (reducedMotion || revealedOpening === opening),
-        itemHeight,
-        itemWidth,
-        padding,
+      stack={{
+        viewport,
+        panel: {
+          position: 'absolute',
+          start,
+          top: panelTop,
+          width: panelWidth,
+          height: stack.room,
+          maxHeight: stack.room,
+          maxWidth: panelWidth,
+          justifyContent: stack.above ? 'flex-end' : 'flex-start',
+        },
+        padding: { paddingHorizontal, paddingVertical },
+        hidden: decision.opening !== opening || !decision.shown,
         observeEntry,
         onPresentationChange: setPresented,
-        resolvePlacement: (viewport, windowHeight, canAnchor, stayAtFallback) =>
-          resolveFabStack(trigger.frame, viewport, {
-            direction,
-            offset: tokens['ki-fab-offset'],
-            bottomLimit: windowHeight - inset,
-            fallbackSize,
-            gap: triggerGap,
-            itemHeight,
-            action: firstAction,
-            itemMinimum: tokens['ki-layout-touch-target'],
-            panelMaxWidth,
-            padding,
-            canAnchor,
-            stayAtFallback,
-          }),
         renderOpener: (present) =>
           available && (
-            <FabPosition position={position} bottomInset={bottomInset} onLayout={trigger.onLayout}>
+            <FabPosition position={position} bottomInset={bottomInset} onLayout={onOpenerLayout}>
               <View
                 pointerEvents={present ? 'none' : undefined}
                 importantForAccessibility={present ? 'no-hide-descendants' : undefined}
@@ -320,7 +380,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
               >
                 <FabControl
                   controlRef={trigger.ref}
-                  onLayout={trigger.onLayout}
+                  onLayout={onOpenerLayout}
                   label={label}
                   iconName={iconName}
                   size="md"
@@ -344,25 +404,15 @@ export function KiFabMenu(props: KiFabMenuProps) {
               </View>
             </FabPosition>
           ),
-        renderDismiss: (entry, close, bounds, viewport, opacity) => (
+        renderDismiss: (entry, close, opacity) => (
           <Animated.View
             key={opening}
-            onLayout={
-              fallbackLaidOut
-                ? undefined
-                : () => {
-                    setLaidOutOpening((previous) => Math.max(previous, opening));
-                  }
-            }
             style={{
               position: 'absolute',
-              start:
-                direction === 'rtl'
-                  ? viewport.x + viewport.width - bounds.x - bounds.width
-                  : bounds.x - viewport.x,
-              top: bounds.y - viewport.y,
-              width: bounds.width,
-              height: bounds.height,
+              start: closeStart,
+              top: closeTop,
+              width: stack.trigger.width,
+              height: stack.trigger.height,
               opacity,
             }}
           >
@@ -373,7 +423,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
               size="md"
               variant="primary"
               expanded
-              bounds={bounds}
+              bounds={stack.trigger}
               onActivate={close}
             />
           </Animated.View>

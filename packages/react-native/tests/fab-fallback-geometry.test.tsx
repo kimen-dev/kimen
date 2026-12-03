@@ -84,8 +84,8 @@ it.each(['ltr', 'rtl'] as const)(
               const port = styles(scrollport);
               expect(port.maxHeight).toEqual(expect.any(Number));
               expect(port.maxWidth).toEqual(expect.any(Number));
-              const panelBottom = height - Number(panel.bottom);
-              const portTop = panelBottom - panelHeight;
+              const portTop = Number(panel.top);
+              const panelBottom = portTop + panelHeight;
               const portHeight = Math.min(
                 panelHeight,
                 Number(port.maxHeight),

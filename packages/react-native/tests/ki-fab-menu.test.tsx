@@ -427,10 +427,9 @@ it.each(placements)(
     expect(left).toBe(fits ? x : direction === 'rtl' ? viewport.x + offset : end - offset - size);
 
     const panel = screen.getByTestId('kimen-composite-sheet');
-    const panelHeight = 144;
-    await fireEvent(panel, 'layout', layout(176, panelHeight));
-    const panelBottom = bottom - Number(styles(panel).bottom);
-    expect(panelBottom - panelHeight).toBeGreaterThanOrEqual(viewport.y);
+    const panelTop = viewport.y + Number(styles(panel).top);
+    const panelBottom = panelTop + Number(styles(panel).height);
+    expect(panelTop).toBeGreaterThanOrEqual(viewport.y);
     expect(top - panelBottom).toBe(8);
 
     await dismissWithQueuedItemPress(close, left + size / 2, top + size / 2);
@@ -477,7 +476,7 @@ it('S1 repositions a programmatically opened closer after host layout and inset 
     const close = first(expandedFab());
     const panel = screen.getByTestId('kimen-composite-sheet');
     expect(styles(close.parent ?? close).top).toBe(physicalTop - 24);
-    expect(24 + viewportHeight - Number(styles(panel).bottom)).toBe(panelBottom);
+    expect(24 + Number(styles(panel).top) + Number(styles(panel).height)).toBe(panelBottom);
   };
   triggerY = 510;
   measure.mockImplementationOnce(measureViewport).mockImplementationOnce(measureOpener);
@@ -651,13 +650,14 @@ it('S1 S13 lays out the fallback first when the opener is measured before the vi
       <KiFabMenuItem>Folder</KiFabMenuItem>
     </KiFabMenu>,
   );
-  expect(expandedFab()).toHaveLength(0);
+  const close = first(expandedFab());
+  expect(close).not.toBeVisible();
 
   await act(() => {
     expect(finishViewport).toBeDefined();
     finishViewport?.(4, 24, 320, 376);
   });
-  const close = first(expandedFab());
+  expect(first(expandedFab())).toBe(close);
   const wrapper = close.parent ?? close;
   expect(close).not.toBeVisible();
   expect(styles(wrapper)).toMatchObject({ start: 248, top: 304 });
@@ -703,7 +703,6 @@ it.each([false, true])(
     const wrapper = close.parent ?? close;
     expect(styles(wrapper).top).toBe(304);
     if (!delayedShow) await fireEvent(modal(), 'show');
-    await fireEvent(wrapper, 'layout', layout(56, 56));
     await layoutFabFirstAction();
     await act(() => {
       expect(openingOpacity).toBeDefined();
@@ -963,9 +962,8 @@ it('S13 reduces an oversized trigger gap only at the fallback so one action fits
   await layoutFabCloser();
   const close = first(expandedFab());
   const panel = screen.getByTestId('kimen-composite-sheet');
-  await fireEvent(panel, 'layout', layout(160, 44));
   expect(styles(close.parent ?? close)).toMatchObject({ top: 44, start: 248, height: 56 });
-  expect(styles(panel)).toMatchObject({ maxHeight: 44, bottom: 56, start: 144 });
+  expect(styles(panel)).toMatchObject({ maxHeight: 44, top: 0, start: 0 });
 
   const scrollport = first(hosts('RCTScrollView'));
   const { paddingTop, paddingVertical, padding } = styles({
@@ -1002,7 +1000,7 @@ it('S13 fits the laid-out first action before keeping fallback clearance or padd
 
   const close = first(expandedFab());
   const closeTop = Number(styles(close.parent ?? close).top);
-  const stackBottom = 120 - Number(styles(panel).bottom);
+  const stackBottom = Number(styles(panel).top) + Number(styles(panel).height);
   const scrollport = first(hosts('RCTScrollView'));
   const padding = () => styles({ props: { style: scrollport.props.contentContainerStyle } });
   expect(Number(styles(panel).maxHeight)).toBe(62);
@@ -1010,7 +1008,7 @@ it('S13 fits the laid-out first action before keeping fallback clearance or padd
   expect(padding()).toMatchObject({ paddingVertical: 0, paddingHorizontal: 20 });
 
   await fireEvent(action, 'layout', layout(60, 72));
-  expect(styles(panel)).toMatchObject({ maxHeight: 64, bottom: 56 });
+  expect(styles(panel)).toMatchObject({ maxHeight: 64, top: 0 });
   expect(padding()).toMatchObject({ paddingVertical: 0, paddingHorizontal: 0 });
   expect(scrollport.props.scrollEnabled).not.toBe(false);
 });
@@ -1222,12 +1220,10 @@ it.each(openingProfiles)(
             if (usableHeight >= placed.height + itemHeight) expect(maxHeight).toBeGreaterThan(0);
             if (maxHeight > 0) {
               const panelHeight = Math.min(maxHeight, 96);
-              await fireEvent(panel, 'layout', layout(Math.min(usableWidth, 120), panelHeight));
               const geometry = styles(panel);
               const opensAbove = !fits || above > below;
-              const panelTop = opensAbove
-                ? y + viewportHeight - Number(geometry.bottom) - panelHeight
-                : y + Number(geometry.top);
+              const panelTop =
+                y + Number(geometry.top) + (opensAbove ? maxHeight - panelHeight : 0);
               expect(panelTop).toBeGreaterThanOrEqual(y);
               expect(panelTop + panelHeight).toBeLessThanOrEqual(usableBottom);
               const expectedGap = fits

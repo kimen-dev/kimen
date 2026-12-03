@@ -72,7 +72,6 @@ it('S1 places a triggerless menu against the bottom of the safe viewport', async
   const sheet = screen.getByTestId('kimen-composite-sheet');
   const viewport = first(hosts('View').filter((node) => node.children.includes(sheet)));
   await fireEvent(viewport, 'layout', layout(312, 240));
-  await fireEvent(sheet, 'layout', layout(312, 120));
   const bounds = styles(sheet);
   const top = 20 + 240 - Number(bounds.bottom) - 120;
   expect(bounds).toMatchObject({ position: 'absolute', bottom: 0 });
@@ -214,6 +213,5 @@ it('S6 keeps the measured FAB target inside the viewport above a 32 dp host inse
   await fireEvent.press(button);
   await layoutFabCloser();
   const panel = screen.getByTestId('kimen-composite-sheet');
-  await fireEvent(panel, 'layout', layout(160, frame[1] - 8));
-  expect(size.height - Number(styles(panel).bottom)).toBe(frame[1] - 8);
+  expect(Number(styles(panel).top) + Number(styles(panel).height)).toBe(frame[1] - 8);
 });

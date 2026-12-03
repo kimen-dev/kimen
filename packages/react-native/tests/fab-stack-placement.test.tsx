@@ -75,13 +75,12 @@ it.each(['ltr', 'rtl'] as const)(
     await commitFabFrame();
     const panel = screen.getByTestId('kimen-composite-sheet');
     const panelWidth = Number(styles(panel).width);
-    await fireEvent(panel, 'layout', layout(panelWidth, 150));
     const geometry = styles(panel);
     const logicalStart = Number(geometry.start);
     const physicalX = direction === 'rtl' ? 360 - logicalStart - panelWidth : logicalStart;
 
-    const bottom = 640 - Number(geometry.bottom);
-    expect(bottom - 150).toBeGreaterThanOrEqual(0);
+    const bottom = Number(geometry.top) + Number(geometry.height);
+    expect(Number(geometry.top)).toBeGreaterThanOrEqual(0);
     expect(bottom).toBeLessThan(frame[1]);
     expect(physicalX).toBeGreaterThanOrEqual(0);
     expect(physicalX + panelWidth).toBeLessThanOrEqual(360);
@@ -126,14 +125,13 @@ it.each(['ltr', 'rtl'] as const)(
     const fixed = (inset: number) =>
       first(hosts('View').filter((node) => styles(node).bottom === inset + 16));
     const panel = () => screen.getByTestId('kimen-composite-sheet');
-    const assertBounds = async (inset: number) => {
+    const assertBounds = (inset: number) => {
       const [, triggerTop, triggerWidth] = frame(inset);
       const above = triggerTop - triggerGap;
       expect(styles(panel()).maxHeight).toBe(above);
       const panelWidth = Number(styles(panel()).width);
-      await fireEvent(panel(), 'layout', layout(panelWidth, above));
-      const { bottom, start, top } = styles(panel());
-      const panelTop = bottom === undefined ? Number(top) : 220 - Number(bottom) - above;
+      const { start, top } = styles(panel());
+      const panelTop = Number(top);
       const panelX = direction === 'rtl' ? 256 - Number(start) - panelWidth : Number(start);
       expect(panelTop).toBeGreaterThanOrEqual(0);
       expect(panelTop + above).toBeLessThan(triggerTop);
@@ -147,14 +145,14 @@ it.each(['ltr', 'rtl'] as const)(
     };
     await fireEvent.press(action('Actions'));
     await commitFabFrame();
-    await assertBounds(60);
+    assertBounds(60);
 
     provideFrame = (callback) => {
       callback(...frame(24));
     };
     await view.rerender(overlayTheme(menu(24), { direction }));
     await commitFabFrame();
-    await assertBounds(24);
+    assertBounds(24);
     let finishMeasure: ((...bounds: number[]) => void) | undefined;
     provideFrame = (callback) => {
       finishMeasure = callback;
@@ -168,7 +166,7 @@ it.each(['ltr', 'rtl'] as const)(
       finishMeasure?.(...frame(72));
     });
     await commitFabFrame();
-    await assertBounds(72);
+    assertBounds(72);
 
     provideFrame = (callback) => {
       callback(x, frame(72)[1] - 8, 56, 56);
@@ -231,8 +229,7 @@ it.each(['ltr', 'rtl'] as const)(
       await commitFabFrame();
       const panel = screen.getByTestId('kimen-composite-sheet');
       const panelHeight = Number(styles(panel).maxHeight);
-      await fireEvent(panel, 'layout', layout(Number(styles(panel).width), panelHeight));
-      const panelBottom = windowHeight - Number(styles(panel).bottom);
+      const panelBottom = Number(styles(panel).top) + panelHeight;
       expect(panelBottom).toBeGreaterThanOrEqual(panelHeight);
       expect(frame[1] - panelBottom).toBe(triggerGap);
       const close = first(expandedFab());
@@ -274,14 +271,13 @@ it('S13 uses a 24 dp trigger clearance independently of the action spacing', asy
   await fireEvent.press(action('Actions'));
   await commitFabFrame();
   const panel = screen.getByTestId('kimen-composite-sheet');
-  await fireEvent(panel, 'layout', layout(160, 150));
-  const panelBottom = 480 - Number(styles(panel).bottom);
+  const panelBottom = Number(styles(panel).top) + Number(styles(panel).height);
   expect(400 - panelBottom).toBe(24);
   expect(panel.queryAll((node) => styles(node).gap === 6)).toHaveLength(1);
 });
 
 it.each(['ltr', 'rtl'] as const)(
-  'S1 S13 keeps the mounted %s FAB hidden until the current resize is measured',
+  'S1 S13 keeps the mounted %s FAB in bounds while the current resize is measured',
   async (direction) => {
     jest.useFakeTimers();
     const originalWindow = Dimensions.get('window');
@@ -335,7 +331,8 @@ it.each(['ltr', 'rtl'] as const)(
         jest.runOnlyPendingTimers();
       });
       expect(first(expandedFab())).toBe(close);
-      expect(close).not.toBeVisible();
+      expect(close).toBeVisible();
+      expect(position()).toMatchObject({ start: 28, width: 56 });
 
       await act(() => {
         previous(0, 0, 160, 480);
@@ -343,7 +340,8 @@ it.each(['ltr', 'rtl'] as const)(
       await act(() => {
         jest.runOnlyPendingTimers();
       });
-      expect(close).not.toBeVisible();
+      expect(close).toBeVisible();
+      expect(position()).toMatchObject({ start: 28, width: 56 });
       await act(() => {
         current?.(0, 0, 100, 480);
       });
@@ -400,14 +398,13 @@ it.each(['ltr', 'rtl'] as const)(
     const view = await renderOverlay(menu(100), theme);
     await commitFabFrame();
     const panel = screen.getByTestId('kimen-composite-sheet');
-    await fireEvent(panel, 'layout', layout(104, 120));
     expect(panel).toBeVisible();
-    expect(styles(panel).start).toBe(200);
+    expect(styles(panel)).toMatchObject({ width: 160, start: 144 });
 
     delay = true;
     await view.rerender(overlayTheme(menu(0), theme));
-    const pendingStart = styles(panel).start;
-    expect(panel).not.toBeVisible();
+    expect(panel).toBeVisible();
+    expect(styles(panel)).toMatchObject({ width: 160, start: 144 });
     await act(() => {
       expect(finishMeasure).toBeDefined();
       finishMeasure?.(...opener);
@@ -420,8 +417,200 @@ it.each(['ltr', 'rtl'] as const)(
     const left = direction === 'ltr' ? Number(start) : 320 - Number(start) - Number(width);
     expect(left).toBeGreaterThanOrEqual(0);
     expect(left + Number(width)).toBeLessThanOrEqual(320);
-    expect(pendingStart).toBeUndefined();
-    await fireEvent(panel, 'layout', layout(160, 120));
-    expect(styles(panel).start).toBe(144);
+  },
+);
+
+function resizeFabWindow(width: number, height: number) {
+  DeviceEventEmitter.emit('didUpdateDimensions', {
+    window: { ...Dimensions.get('window'), width, height },
+    screen: { ...Dimensions.get('screen'), width, height },
+  });
+}
+
+const asyncLayoutActions = [
+  <KiFabMenuItem key="report">Report</KiFabMenuItem>,
+  <KiFabMenuItem key="folder">Folder</KiFabMenuItem>,
+];
+
+it.each(['ltr', 'rtl'] as const)(
+  'S1 retains the focused %s close control while the window and inset grow',
+  async (direction) => {
+    jest.useFakeTimers();
+    const { width, height } = Dimensions.get('window');
+    await act(() => {
+      resizeFabWindow(320, 220);
+    });
+    let delay = false;
+    let pending: ((...bounds: number[]) => void) | undefined;
+    measureFabFrames(
+      (callback) => {
+        callback(0, 0, 0, 0);
+      },
+      (callback) => {
+        if (delay) pending = callback;
+        else callback(0, 0, 320, 220);
+      },
+    );
+    const menu = (inset: number) => (
+      <KiFabMenu open bottomInset={inset} label="Actions">
+        {asyncLayoutActions}
+      </KiFabMenu>
+    );
+    const { focus, restore } = mockScreenReaderTarget('Close menu');
+    try {
+      const view = await renderOverlay(menu(0), { direction });
+      await commitFabFrame();
+      const close = first(expandedFab());
+      expect(close).toBeVisible();
+      expect(focus).toHaveBeenCalledTimes(1);
+
+      delay = true;
+      await act(() => {
+        resizeFabWindow(320, 480);
+      });
+      await view.rerender(overlayTheme(menu(240), { direction }));
+      await act(() => {
+        jest.runOnlyPendingTimers();
+      });
+
+      expect(first(expandedFab())).toBe(close);
+      expect(close).toBeVisible();
+      expect(close).toHaveAccessibleName('Close menu');
+      expect(styles(close.parent ?? close)).toMatchObject({ top: 184, height: 56 });
+      expect(pending).toBeDefined();
+      await act(() => {
+        pending?.(0, 0, 320, 220);
+      });
+      const panel = styles(screen.getByTestId('kimen-composite-sheet'));
+      const { top } = styles(close.parent ?? close);
+      expect(Number(panel.top) + Number(panel.height)).toBeLessThanOrEqual(Number(top));
+      expect(Number(top) + 56).toBeLessThanOrEqual(240);
+      expect(first(expandedFab())).toBe(close);
+      expect(focus).toHaveBeenCalledTimes(1);
+    } finally {
+      restore();
+      await act(() => {
+        resizeFabWindow(width, height);
+      });
+    }
+  },
+);
+
+it.each(['ltr', 'rtl'] as const)(
+  'S1 S13 clamps the %s close control when a fresh resize request reads the old layout',
+  async (direction) => {
+    jest.useFakeTimers();
+    const { width, height } = Dimensions.get('window');
+    await act(() => {
+      resizeFabWindow(320, 480);
+    });
+    let delay = false;
+    let pending: ((...bounds: number[]) => void) | undefined;
+    measureFabFrames(
+      (callback) => {
+        callback(0, 0, 0, 0);
+      },
+      (callback) => {
+        if (delay) pending = callback;
+        else callback(0, 0, 320, 480);
+      },
+    );
+    try {
+      await renderOverlay(
+        <KiFabMenu open label="Actions">
+          {asyncLayoutActions}
+        </KiFabMenu>,
+        { direction },
+      );
+      await commitFabFrame();
+      const close = first(expandedFab());
+      expect(styles(close.parent ?? close).start).toBe(248);
+
+      delay = true;
+      await act(() => {
+        resizeFabWindow(100, 480);
+      });
+      expect(pending).toBeDefined();
+      await act(() => {
+        pending?.(0, 0, 320, 480);
+      });
+      await act(() => {
+        jest.runOnlyPendingTimers();
+      });
+
+      const { start, width: targetWidth } = styles(close.parent ?? close);
+      const left = direction === 'rtl' ? 100 - Number(start) - Number(targetWidth) : Number(start);
+      expect(close).toBeVisible();
+      expect(left).toBeGreaterThanOrEqual(0);
+      expect(left + Number(targetWidth)).toBeLessThanOrEqual(100);
+      expect(start).toBe(28);
+    } finally {
+      await act(() => {
+        resizeFabWindow(width, height);
+      });
+    }
+  },
+);
+
+it.each(['ltr', 'rtl'] as const)(
+  'S13 ignores a queued narrow panel layout after the %s viewport grows',
+  async (direction) => {
+    jest.useFakeTimers();
+    const { width, height } = Dimensions.get('window');
+    await act(() => {
+      resizeFabWindow(100, 480);
+    });
+    let viewportWidth = 100;
+    measureFabFrames(
+      (callback) => {
+        callback(0, 0, 0, 0);
+      },
+      (callback) => {
+        callback(0, 0, viewportWidth, 480);
+      },
+    );
+    try {
+      await renderOverlay(
+        <KiFabMenu open label="Actions">
+          {asyncLayoutActions}
+        </KiFabMenu>,
+        {
+          direction,
+          tokens: { 'ki-anchored-surface-max-width': 160 },
+        },
+      );
+      await commitFabFrame();
+      const panel = screen.getByTestId('kimen-composite-sheet');
+      await act(() => {
+        (panel.props.onLayout as ((event: ReturnType<typeof layout>) => void) | undefined)?.(
+          layout(100, 120),
+        );
+      });
+      viewportWidth = 320;
+      await act(() => {
+        resizeFabWindow(320, 480);
+      });
+      const queuedLayout = panel.props.onLayout as
+        | ((event: ReturnType<typeof layout>) => void)
+        | undefined;
+      await act(() => {
+        queuedLayout?.(layout(100, 120));
+      });
+      await act(() => {
+        jest.runOnlyPendingTimers();
+      });
+
+      const { start, width: panelWidth } = styles(panel);
+      const renderedWidth = Number(panelWidth ?? 160);
+      const left = direction === 'rtl' ? 320 - Number(start) - renderedWidth : Number(start);
+      expect(panel).toBeVisible();
+      expect(left).toBeGreaterThanOrEqual(0);
+      expect(left + renderedWidth).toBeLessThanOrEqual(320);
+      expect(styles(panel)).toMatchObject({ width: 160, start: 144 });
+    } finally {
+      await act(() => {
+        resizeFabWindow(width, height);
+      });
+    }
   },
 );
