@@ -236,10 +236,10 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 | S10 | Adapted | Native link actions use the host router or Linking. |
 | S11 | Adapted | The native menu and individual actions expose their roles and names. |
 | S12 | Applies | The open trigger uses the primary color pair. |
-| S13 | Applies | The stack follows the trigger's logical edge and themed clearance after window or inset changes. |
+| S13 | Applies | The stack follows the close control's logical edge and themed clearance. A short viewport limits the fallback to the usable height. |
 | S14 | Adapted | Native increased contrast supplies boundaries and focus. |
 | S15 | Applies | Reduced motion allows the stack to open immediately. |
-| S16 | Adapted | Every action maintains the native touch minimum. |
+| S16 | Adapted | The fallback maintains the native touch minimum when it fits. A shorter usable viewport bounds the target. |
 | S17 | Applies | Removing a boolean override restores its default on state. |
 | S18 | Adapted | A held touch shows the trigger variant’s active fill and layer. Web hover and scale are outside the native control states. |
 | S19 | Adapted | A held touch shows the active fill and layer for each command and link variant. Web hover and scale are outside the native control states. |

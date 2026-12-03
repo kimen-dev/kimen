@@ -113,8 +113,13 @@ export function CompositeAction({
         paddingHorizontal: tokens['ki-layout-spacing-md'],
         paddingVertical: tokens['ki-layout-spacing-xs'],
         ...style,
-        minHeight: Math.max(tokens['ki-layout-touch-target'], Number(style?.minHeight ?? zero)),
-        minWidth: Math.max(tokens['ki-layout-touch-target'], Number(style?.minWidth ?? zero)),
+        // Explicit dimensions fit the FAB closer within its measured viewport.
+        minHeight:
+          style?.height ??
+          Math.max(tokens['ki-layout-touch-target'], Number(style?.minHeight ?? zero)),
+        minWidth:
+          style?.width ??
+          Math.max(tokens['ki-layout-touch-target'], Number(style?.minWidth ?? zero)),
         borderRadius: corner,
         backgroundColor: pressed ? (paint.pressedFill ?? paint.fill) : paint.fill,
       })}

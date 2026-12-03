@@ -20,13 +20,24 @@ export type { KiFabMenuProps, KiFabMenuSelectDetail } from './generated/ki-fab-m
 function visibleTriggerFrame(
   trigger: Frame | undefined,
   viewport: Frame,
-  direction: 'ltr' | 'rtl',
-  offset: number,
-  bottomLimit: number,
-  fallbackSize: number,
-): Frame {
+  {
+    direction,
+    offset,
+    bottomLimit,
+    fallbackSize,
+    stackClearance,
+  }: {
+    direction: 'ltr' | 'rtl';
+    offset: number;
+    bottomLimit: number;
+    fallbackSize: number;
+    stackClearance: number;
+  },
+): Frame | undefined {
   const right = viewport.x + viewport.width;
   const bottom = Math.min(viewport.y + viewport.height, bottomLimit);
+  const usableHeight = bottom - viewport.y;
+  if (usableHeight <= 0) return undefined;
   if (
     trigger &&
     trigger.x >= viewport.x &&
@@ -37,12 +48,14 @@ function visibleTriggerFrame(
     return trigger;
   }
 
-  const width = Math.min(trigger?.width ?? fallbackSize, viewport.width);
-  const height = Math.min(trigger?.height ?? fallbackSize, viewport.height);
-  const margin = Math.min(offset, viewport.width - width);
+  const width = Math.min(Math.max(trigger?.width ?? fallbackSize, fallbackSize), viewport.width);
+  const height = Math.min(Math.max(trigger?.height ?? fallbackSize, fallbackSize), usableHeight);
+  const inlineMargin = Math.min(offset, viewport.width - width);
+  // Give the stack priority over the bottom margin when vertical space is short.
+  const bottomMargin = Math.min(offset, Math.max(0, usableHeight - height - stackClearance));
   return {
-    x: direction === 'rtl' ? viewport.x + margin : right - width - margin,
-    y: Math.max(viewport.y, bottom - height - offset),
+    x: direction === 'rtl' ? viewport.x + inlineMargin : right - width - inlineMargin,
+    y: bottom - height - bottomMargin,
     width,
     height,
   };
@@ -113,14 +126,13 @@ export function KiFabMenu(props: KiFabMenuProps) {
       openerRef={trigger.ref}
       stackAnchor={{
         resolveFrame: (viewport, windowHeight) =>
-          visibleTriggerFrame(
-            trigger.frame,
-            viewport,
+          visibleTriggerFrame(trigger.frame, viewport, {
             direction,
-            tokens['ki-fab-offset'],
-            windowHeight - inset,
+            offset: tokens['ki-fab-offset'],
+            bottomLimit: windowHeight - inset,
             fallbackSize,
-          ),
+            stackClearance: triggerGap + tokens['ki-layout-touch-target'],
+          }),
         gap: triggerGap,
         renderOpener: (present) =>
           available && (

@@ -49,19 +49,29 @@ export function FabControl({
   const type = size === 'md' ? 'ki-fab' : 'ki-fab-lg';
   const face = Math.max(tokens[`${geometry}-size`], tokens['ki-fab-coarse-min-size']);
   const legacyAndroid = Platform.OS === 'android' && Platform.Version < 28;
+  const outline = tokens['ki-control-border-width'];
+  const extent = bounds ? Math.min(bounds.width, bounds.height) : Number.POSITIVE_INFINITY;
+  const borderWidth = legacyAndroid
+    ? Math.min(outline, extent / 2)
+    : tokens['ki-layout-spacing-zero'];
+  const glyphSize = Math.min(tokens[`${geometry}-icon-size`], extent - 2 * borderWidth);
+  const blockPadding = tokens['ki-fab-padding-block'];
+  const paddingVertical = bounds
+    ? Math.min(blockPadding, (bounds.height - glyphSize - 2 * borderWidth) / 2)
+    : blockPadding;
   const style = {
     alignSelf: 'flex-start',
-    minWidth: bounds?.width ?? face,
-    minHeight: bounds?.height ?? face,
+    minWidth: face,
+    minHeight: face,
     width: bounds?.width,
     height: bounds?.height,
     paddingStart: extended
       ? tokens['ki-fab-padding-inline-start']
       : tokens['ki-layout-spacing-zero'],
     paddingEnd: extended ? tokens['ki-fab-padding-inline-end'] : tokens['ki-layout-spacing-zero'],
-    paddingVertical: tokens['ki-fab-padding-block'],
+    paddingVertical,
     gap: tokens['ki-fab-gap'],
-    borderWidth: legacyAndroid ? tokens['ki-control-border-width'] : undefined,
+    borderWidth: legacyAndroid ? borderWidth : undefined,
     borderColor: legacyAndroid ? tokens['ki-outline-control'] : undefined,
     boxShadow: legacyAndroid ? undefined : [...tokens['ki-fab-shadow']],
   } satisfies ViewStyle;
@@ -99,7 +109,7 @@ export function FabControl({
           ) : iconName ? (
             <DecorativeGlyph
               name={iconName}
-              size={tokens[`${geometry}-icon-size`]}
+              size={glyphSize}
               ink={ink}
               strokeWidth={tokens['ki-glyph-stroke-width']}
             />

@@ -526,3 +526,42 @@ it('S1 S13 uses the fallback until a fitting opener measurement arrives', async 
   await fireEvent.press(close());
   expect(screen.queryByTestId('kimen-composite-sheet')).toBeNull();
 });
+
+const shortFallbacks = (['ltr', 'rtl'] as const).flatMap((direction) =>
+  [80, 50, 32, 12].map((height) => ({ direction, height })),
+);
+
+it.each(shortFallbacks)(
+  'S13 confines the $direction fallback hit surface to $height dp of inset-adjusted height',
+  async ({ direction, height }) => {
+    mockWindowBounds(328, 170);
+    const viewport = { x: 4, y: 24, width: 320, height: 128 };
+    measureFrames([viewport.x, viewport.y, viewport.width, viewport.height], [132, 190, 56, 56]);
+
+    await renderOverlay(
+      <KiFabMenu open label="Actions" scrim={false} bottomInset={170 - viewport.y - height}>
+        <KiFabMenuItem>Report</KiFabMenuItem>
+        <KiFabMenuItem>Folder</KiFabMenuItem>
+      </KiFabMenu>,
+      { direction, theme: material },
+    );
+
+    const close = first(expandedFab());
+    const position = styles(close.parent ?? close);
+    const control = styles(close);
+    expect(close).toBeVisible();
+    expect(Number(position.top)).toBeGreaterThanOrEqual(0);
+    expect(Number(position.top) + Number(position.height)).toBeLessThanOrEqual(height);
+    expect(control.height).toBe(Math.min(56, height));
+    expect(control.height).toBe(position.height);
+    expect(control.minHeight).toBeLessThanOrEqual(height);
+    expect(control.minHeight).toBeGreaterThanOrEqual(Math.min(44, height));
+    expect(
+      2 * (Number(control.paddingVertical) + Number(control.borderWidth ?? 0)),
+    ).toBeLessThanOrEqual(height);
+    expect(position.start).toBe(248);
+    expect(styles(screen.getByTestId('kimen-composite-sheet')).maxHeight).toBe(
+      Math.max(0, height - 56 - 8),
+    );
+  },
+);
