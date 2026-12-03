@@ -1,0 +1,172 @@
+# Native conversation composites
+
+## Derived from
+
+The conversation and message reuse [115-ki-conversation](../115-ki-conversation/feature.feature). Reply toolbars reuse [131-message-actions](../131-message-actions/feature.feature). History uses the native menu for row actions and reuses [209-ki-conversation-list](../209-ki-conversation-list/feature.feature). The composer follows the native form field and reuses [116-ki-prompt-input](../116-ki-prompt-input/feature.feature).
+
+## Scenario Family Coverage
+
+| Family | Scenario IDs | Justification |
+| --- | --- | --- |
+| Core behavior | S3, S4 | |
+| Keyboard path | | The reused behavior contracts cover native activation and platform traversal. Hardware traversal is verified on device. |
+| Assistive-tech outcome | S1, S2 | |
+| Form participation | | The composer matrix traces text collection and reset through KiForm. |
+| Theming | | The reused behavior contracts cover theme overrides. |
+
+## Gherkin
+
+```gherkin
+Feature: Native conversation and composition
+  Readers and writers use a native transcript and composer with platform accessibility.
+
+  # S1
+  Scenario: A newly added message is announced without moving focus
+    Given a person editing a draft outside a transcript
+    When an assistant message arrives
+    Then the reader receives a polite message announcement
+    And focus stays on the draft
+
+  # S2
+  Scenario: Accessibility activation opens the requested conversation once
+    Given a history containing a conversation named Release notes
+    When the reader opens Release notes using assistive technology
+    Then the host receives one request identifying Release notes
+
+  # S3
+  Scenario: An earlier reply offers a discovery action on touch
+    Given a transcript has two assistant replies with named toolbars
+    When the reader activates the earlier reply's action disclosure
+    Then the earlier reply's toolbar actions become available
+
+  # S4
+  Scenario: The host picker supplies attachment byte sizes
+    Given a composer accepts CSV files up to 10 bytes
+    When the host picker returns a 10-byte file and an 11-byte file
+    Then only the 10-byte file is available to send
+    And the composer reports that the 11-byte file exceeds the limit
+```
+
+## Native applicability
+
+### ki-conversation
+
+[Web contract](../115-ki-conversation/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | The list preserves chronological order and each message lays out its role. |
+| S2 | Not applicable | The message owns its avatar, content and action slots. |
+| S3 | Applies | Content and viewport size changes follow the end while following is enabled. |
+| S4 | Applies | A growing row is followed while the reader is at the end. |
+| S5 | Applies | Scrolled-back readers keep their offset and can jump to the end. |
+| S6 | Applies | Turning following off preserves the offset and removes the jump control. |
+| S7 | Applies | Returning to the end resumes following. |
+| S8 | Adapted | Platform activation jumps and restores screen-reader focus to the transcript name. Hardware restoration belongs to the platform. |
+| S9 | Adapted | A named native list retains separate access to its message headings. The composer is a sibling. |
+| S10 | Not applicable | The message owns streaming feedback and its caret. |
+| S11 | Not applicable | The message owns bubble tokens. |
+| S12 | Not applicable | The message owns logical avatar and bubble placement. |
+| S13 | Not applicable | The message owns caret presentation. |
+| S14 | Not applicable | The message owns increased-contrast bubble and caret paint. |
+| S15 | Adapted | The native jump action itself is at least 44 dp on each axis. |
+| S16 | Applies | The down-arrow action overlays the bottom of the full-height list. |
+| S17 | Adapted | Native scrolling animates until arrival without transferring hardware focus. |
+| S18 | Adapted | Reduced motion jumps immediately and requests screen-reader focus on the transcript name. |
+| S19 | Adapted | Native jump offset and shadow tokens set the floating placement. |
+
+### ki-conversation-list
+
+[Web contract](../209-ki-conversation-list/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | Shared date grouping displays pinned and current conversations in their respective groups. |
+| S2 | Applies | Native text editing filters the shared history by title. |
+| S3 | Adapted | The platform traverses individually exposed rows and activates the focused row. |
+| S4 | Adapted | The current row exposes selected state and a localized current-location name. Options is a separate control. |
+| S5 | Adapted | The native rename editor commits using its keyboard action or the named confirmation control. |
+| S6 | Adapted | The native confirmation sheet dispatches deletion once after approval. Android Back or Escape, or iOS Cancel or Accessibility Escape, dismisses. Screen-reader focus returns to a surviving control. |
+| S7 | Adapted | The generated history surface token paints the enclosure. |
+
+### ki-message
+
+[Web contract](../115-ki-conversation/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | The user bubble trails, events center and assistant replies lead with their avatar. |
+| S2 | Adapted | The avatar, native text or authored native content and actions follow reading order. |
+| S3 | Not applicable | The transcript owns follow behavior. |
+| S4 | Not applicable | The transcript owns follow behavior. |
+| S5 | Not applicable | The transcript owns scrollback. |
+| S6 | Not applicable | The transcript owns disabled following. |
+| S7 | Not applicable | The transcript owns scrollback. |
+| S8 | Not applicable | The transcript owns the jump action and its focus. |
+| S9 | Adapted | Each message exposes a passive author name and separates body and controls for traversal. |
+| S10 | Adapted | The caret disappears when streaming completes and the complete native text is announced without moving focus. |
+| S11 | Adapted | Native theme overrides paint the bubble. Browser backdrop filters are unavailable. |
+| S12 | Applies | The layout follows the logical reading direction. |
+| S13 | Adapted | The caret is static in native. |
+| S14 | Adapted | Increased contrast preserves the bubble edge and caret. |
+| S15 | Not applicable | The transcript owns the jump target. |
+| S16 | Not applicable | The transcript owns the floating jump action. |
+| S17 | Not applicable | The transcript owns animated scrolling. |
+| S18 | Not applicable | The transcript owns reduced-motion scrolling. |
+| S19 | Not applicable | The transcript owns jump tokens. |
+
+### ki-message actions
+
+[Web contract](../131-message-actions/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | The latest assistant reply shows its toolbar even when followed by a user message. |
+| S2 | Adapted | Earlier toolbars open from a named disclosure on touch and through assistive technology. |
+| S3 | Applies | Regenerate requests a reply once. |
+| S4 | Applies | Branch activation requests an index and waits for the host to display it. |
+| S5 | Applies | The outer branch controls expose disabled state and suppress requests. |
+| S6 | Applies | A custom action outside a named toolbar remains visible. |
+| S7 | Adapted | Platform traversal exposes each enabled control in reading order once the earlier toolbar is opened. |
+| S8 | Adapted | Platform traversal moves through individual actions and then the branch controls. Selection requires activation. |
+| S9 | Applies | The selected rating is exposed and changes with the feedback request. |
+| S10 | Adapted | The updated branch status is announced. At the end, Next is disabled and remains discoverable by the screen reader. |
+| S11 | Applies | Previous is first and Next is last in logical reading order. |
+
+### ki-prompt-input
+
+[Web contract](../116-ki-prompt-input/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Adapted | Send reports the original text, host file metadata and mention tokens, clears the uncontrolled draft and returns focus to the native editor. |
+| S2 | Adapted | Native content-size events grow the editor to the configured height limit. |
+| S3 | Adapted | The host supplies picker results; the composer validates the descriptor. Browser file drop and clipboard transfer require host support. |
+| S4 | Adapted | Each rejected descriptor produces the matching type, count or size message beside the draft. |
+| S5 | Applies | Stop reports the request and preserves the draft. |
+| S6 | Adapted | Submitted state prevents both the editor action and Send from sending again. |
+| S7 | Adapted | An empty accept list hides the attachment controls and list. |
+| S8 | Adapted | The native editor submit action sends the draft in enter mode. Hardware modifier chords are subject to platform text entry. |
+| S9 | Adapted | The editor permits native newlines in modifier mode. |
+| S10 | Not applicable | React Native TextInput does not expose hardware modifier chords. The named Send action remains available. |
+| S11 | Adapted | Platform activation removes the attachment and returns focus to the editor. |
+| S12 | Adapted | The field, attachments, remove and stop controls have names. Writing appears as status and is announced politely. |
+| S13 | Adapted | KiForm receives the plain text draft under its declared name. |
+| S14 | Adapted | KiForm resets uncontrolled text and clears pending attachments. A controlled value stays host-owned. |
+| S15 | Adapted | The disabled prop disables editing and sending and excludes the field from KiForm. Native has no HTML fieldset. |
+| S16 | Adapted | The generated surface token paints the composer. |
+| S17 | Applies | Attach and send align to logical start and end. |
+| S18 | Adapted | The native attachment and send actions meet the touch-target token. |
+| S19 | Adapted | Increased contrast keeps the editor enclosure focus ring discernible. |
+| S20 | Applies | Stop and writing status appear without animation. |
+| S21 | Adapted | Native editor focus paints the composer ring. |
+| S22 | Adapted | Wrapping content does not resize the composer in its containing row. |
+| S23 | Adapted | Native content height grows until the themed maximum before enabling internal scroll. |
+| S24 | Adapted | Native attachment, send and stop controls paint their own focus rings. |
+| S25 | Adapted | The onmars composer uses the shared large corner and minimum control height tokens. |
+| S26 | Adapted | Typing the trigger emits the shared request and exposes the results as separately accessible options. |
+| S27 | Adapted | The platform traverses suggestions and inserts the activated option. |
+| S28 | Adapted | An edit that removes part of a mention removes the entire token. |
+| S29 | Applies | Sending reports the text and structured mention identity. |
+| S30 | Adapted | A named close action or platform accessibility escape dismisses results and preserves the draft. |
+| S31 | Adapted | KiForm submits plain text for the mention draft. |

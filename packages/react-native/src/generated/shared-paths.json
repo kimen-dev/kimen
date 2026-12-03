@@ -82,6 +82,9 @@
       "#kimen-shared/ki-context-meter-data": [
         "../../../elements/src/components/ki-context-meter/ki-context-meter.data.ts"
       ],
+      "#kimen-shared/ki-conversation-scroll": [
+        "../../../elements/src/components/ki-conversation/ki-conversation.scroll.ts"
+      ],
       "#kimen-shared/ki-copy-button-behavior": [
         "../../../elements/src/components/ki-copy-button/ki-copy-button.behavior.ts"
       ],
@@ -378,6 +381,9 @@
       ],
       "@kimen/react-native/theme/onmars/ki-context-meter": [
         "./tokens/onmars/ki-context-meter.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-conversation": [
+        "./tokens/onmars/ki-conversation.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-copy-button": [
         "./tokens/onmars/ki-copy-button.ts"
@@ -702,6 +708,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-context-meter": [
         "./tokens/material3/ki-context-meter.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-conversation": [
+        "./tokens/material3/ki-conversation.ts"
       ],
       "@kimen/react-native/theme/material3/ki-copy-button": [
         "./tokens/material3/ki-copy-button.ts"

@@ -1915,6 +1915,42 @@
       }
     ]
   },
+  "ki-conversation": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:jump", "part:log", "part:messages"],
+        "reason": "React Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-conversation-gap",
+          "css:--ki-conversation-jump-offset",
+          "css:--ki-conversation-jump-shadow",
+          "css:--ki-conversation-max-width",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-width",
+          "css:--ki-layout-spacing-md",
+          "css:--ki-layout-touch-target",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "The native theme resolves these tokens."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Provide a bounded parent and supply chronological children. Enable stickToBottom to follow new content.",
+        "reason": "Describe native composition and host responsibilities."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "115-ki-conversation",
+        "matrix": "308-react-native-ai-conversation",
+        "heading": "ki-conversation"
+      }
+    ]
+  },
   "ki-copy-button": {
     "status": "landed",
     "exclusions": [

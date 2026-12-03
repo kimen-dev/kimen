@@ -1,0 +1,187 @@
+import '#kimen-glyph/arrow-down';
+
+import {
+  conversationAwayFromEnd,
+  isAtConversationEnd,
+  shouldFollowConversation,
+} from '#kimen-shared/ki-conversation-scroll';
+import { Children, isValidElement, useLayoutEffect, useRef, useState } from 'react';
+import { FlatList, Text, View } from 'react-native';
+import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+
+import { passiveAccessibility } from './ai-passive-focus.js';
+import { CompositeAction } from './composite-action.js';
+import { ConversationTranscript } from './conversation-context.js';
+import { DecorativeGlyph } from './decorative-glyph.js';
+import { resolveKiConversationProps } from './generated/ki-conversation.js';
+import type { KiConversationProps } from './generated/ki-conversation.js';
+import { nativeContent } from './native-content.js';
+import { focusOverlayTarget } from './overlay-focus.js';
+import type { OverlayFocusTarget } from './overlay-focus.js';
+import { useComponentTheme } from './theme-context.js';
+
+export type { KiConversationProps } from './generated/ki-conversation.js';
+
+export function KiConversation(props: KiConversationProps) {
+  const { children, jumpLabel, label, stickToBottom } = resolveKiConversationProps(props);
+  const { direction, reducedMotion, tokens } = useComponentTheme('ki-conversation', 'ki-button');
+  const list = useRef<FlatList<ReturnType<typeof Children.toArray>[number]>>(null);
+  const name = useRef<OverlayFocusTarget>(null);
+  const zero = tokens['ki-layout-spacing-zero'];
+  const position = useRef({
+    offset: zero,
+    content: zero,
+    viewport: zero,
+    followed: undefined as number | undefined,
+    jump: undefined as number | undefined,
+    away: false,
+  });
+  const [away, setAway] = useState(false);
+  const items = Children.toArray(children);
+
+  function updateAway(value: boolean) {
+    position.current.away = value;
+    setAway(value);
+  }
+
+  function scrollToEnd() {
+    const current = position.current;
+    const restore = current.jump !== undefined;
+    current.jump = undefined;
+    current.followed = Math.max(zero, current.content - current.viewport);
+    list.current?.scrollToEnd({ animated: false });
+    updateAway(false);
+    if (restore) focusOverlayTarget(name.current);
+  }
+
+  function followGrowth() {
+    const current = position.current;
+    if (
+      current.viewport > zero &&
+      shouldFollowConversation(
+        stickToBottom,
+        current.away,
+        isAtConversationEnd(current.offset, current.content, current.viewport),
+        current.jump !== undefined,
+      )
+    )
+      scrollToEnd();
+  }
+
+  useLayoutEffect(() => {
+    const current = position.current;
+    current.jump = undefined;
+    current.followed = undefined;
+    current.away = false;
+    setAway(false);
+    if (stickToBottom && current.viewport > zero) {
+      current.followed = Math.max(zero, current.content - current.viewport);
+      list.current?.scrollToEnd({ animated: false });
+    }
+  }, [stickToBottom, zero]);
+
+  function onScroll({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) {
+    const current = position.current;
+    current.offset = nativeEvent.contentOffset.y;
+    current.viewport = nativeEvent.layoutMeasurement.height;
+    const extent = nativeEvent.contentSize.height;
+    const atEnd = isAtConversationEnd(current.offset, extent, current.viewport);
+    if (!stickToBottom) return;
+
+    if (current.jump !== undefined) {
+      if (atEnd || isAtConversationEnd(current.offset, current.jump, zero)) scrollToEnd();
+      return;
+    }
+    const next = conversationAwayFromEnd(current.away, atEnd, current.offset, current.followed);
+    if (atEnd) current.followed = current.offset;
+    updateAway(next);
+  }
+
+  function jumpToEnd() {
+    const current = position.current;
+    if (current.jump !== undefined) return;
+    current.jump = Math.max(zero, current.content - current.viewport);
+    if (reducedMotion || isAtConversationEnd(current.offset, current.content, current.viewport)) {
+      scrollToEnd();
+    } else list.current?.scrollToEnd({ animated: true });
+  }
+
+  return (
+    <View
+      role="list"
+      style={{ direction, flex: 1, minWidth: zero, maxWidth: tokens['ki-conversation-max-width'] }}
+    >
+      <View
+        ref={name}
+        {...passiveAccessibility()}
+        accessibilityLabel={label}
+        pointerEvents="none"
+        style={{ position: 'absolute', top: zero, start: zero, end: zero }}
+      />
+      <ConversationTranscript.Provider value>
+        <FlatList
+          ref={list}
+          testID="kimen-conversation-viewport"
+          data={items}
+          keyExtractor={(item, index) =>
+            isValidElement(item) && item.key !== null ? item.key : String(index)
+          }
+          renderItem={({ item }) => <>{nativeContent(item)}</>}
+          ItemSeparatorComponent={() => <View style={{ height: tokens['ki-conversation-gap'] }} />}
+          onLayout={({ nativeEvent }) => {
+            position.current.viewport = nativeEvent.layout.height;
+            followGrowth();
+          }}
+          onContentSizeChange={(_width, height) => {
+            position.current.content = height;
+            followGrowth();
+          }}
+          onScrollBeginDrag={() => {
+            position.current.jump = undefined;
+            position.current.followed = undefined;
+          }}
+          onScroll={onScroll}
+        />
+      </ConversationTranscript.Provider>
+      {stickToBottom && away && (
+        <View
+          testID="kimen-conversation-jump"
+          pointerEvents="box-none"
+          style={{
+            position: 'absolute',
+            start: zero,
+            end: zero,
+            bottom: tokens['ki-conversation-jump-offset'],
+            alignItems: 'center',
+          }}
+        >
+          <CompositeAction
+            label={jumpLabel}
+            paint={{
+              fill: tokens['ki-button-secondary-neutral-rest-bg'],
+              ink: tokens['ki-button-secondary-neutral-rest-fg'],
+              pressedFill: tokens['ki-button-secondary-neutral-active-bg'],
+              pressedOverlay: tokens['ki-button-secondary-active-overlay'],
+            }}
+            style={{ boxShadow: [...tokens['ki-conversation-jump-shadow']] }}
+            onActivate={jumpToEnd}
+          >
+            {(ink) => (
+              <>
+                <DecorativeGlyph
+                  name="arrow-down"
+                  size={tokens['ki-glyph-size-sm']}
+                  ink={ink}
+                  strokeWidth={tokens['ki-glyph-stroke-width']}
+                />
+                <Text style={{ color: ink, fontSize: tokens['ki-typography-size-body'] }}>
+                  {jumpLabel}
+                </Text>
+              </>
+            )}
+          </CompositeAction>
+        </View>
+      )}
+    </View>
+  );
+}
