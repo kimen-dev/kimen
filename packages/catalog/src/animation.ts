@@ -13,6 +13,7 @@ import {
   validateSceneData,
 } from './generated/scenes/scene-validation.js';
 import { catalogData } from './generated/catalog.js';
+import { freezeCatalog } from './provenance.js';
 import { type Catalog, type CatalogEntry, deepFreeze } from './validate.js';
 
 export type {
@@ -78,7 +79,7 @@ function withSceneContract(
 
 /** Base catalog plus the opt-in Animation components. Register the scene elements first. */
 export const animationCatalog: Catalog = /* @__PURE__ */ (() =>
-  deepFreeze({
+  freezeCatalog({
     ...catalogData,
     components: {
       ...catalogData.components,

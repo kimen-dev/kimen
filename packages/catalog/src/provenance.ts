@@ -1,5 +1,14 @@
 import { type Catalog, type CatalogEntry, deepFreeze } from './validate.js';
 
+const verifiedCatalogs = /* @__PURE__ */ new WeakSet<Catalog>();
+
+/** Freezes a catalog built from Kimen's generated or validated data. */
+export function freezeCatalog<T extends Catalog>(catalog: T): T {
+  deepFreeze(catalog);
+  verifiedCatalogs.add(catalog);
+  return catalog;
+}
+
 /** Runs a catalog derivation inside the same boundary that inspects its input. */
 export function inspectCatalog<T>(
   catalog: object,
@@ -9,7 +18,8 @@ export function inspectCatalog<T>(
     const marker = Object.getOwnPropertyDescriptor(catalog, 'restricted');
     if (marker && !('value' in marker)) return undefined;
     if (marker?.value === true) return derive(true);
-    if (hasDataProperties(catalog)) return derive(false);
+    if (verifiedCatalogs.has(catalog as Catalog) || hasDataProperties(catalog))
+      return derive(false);
   } catch {
     // Foreign input can throw during inspection or during derivation.
   }
@@ -126,7 +136,7 @@ export function restrictCatalog(catalog: Catalog, components: Catalog['component
       ),
     ]),
   );
-  return deepFreeze(
+  return freezeCatalog(
     copyCatalogData<Catalog>({ ...catalog, components: selected, restricted: true }),
   );
 }

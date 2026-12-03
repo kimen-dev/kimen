@@ -88,7 +88,9 @@ To narrow props, enums or plots, use `restrictCatalog()` with `/prompt` or
 `/compact`. The root does not inspect hand-narrowed catalogs for restrictions.
 Host code owns the catalog it passes in. Mutations after derivation and proxies
 that change between reads are outside this contract. Standalone registrations
-and their public-field copies remain ordinary catalogs at the root.
+and their public-field copies remain ordinary catalogs at the root. The root
+skips the descriptor walk for immutable catalogs it constructs and checks
+foreign objects for accessors on each call.
 
 - `@kimen/emitter/prompt` exports `catalogPrompt`.
 - `@kimen/emitter/compact` exports `uiSpecJsonSchema` and `uiSpecTool` for full

@@ -22,7 +22,8 @@ import {
 } from './action-detail.js';
 import { chartPropKinds, chartProperty, type ChartPropKind } from './chart-props.js';
 import type { Catalog, CatalogEntry, CatalogPropConstraint, ValidationIssue } from './validate.js';
-import { deepFreeze, toPlainData, VALIDATION_MAX_BYTES } from './validate.js';
+import { freezeCatalog } from './provenance.js';
+import { toPlainData, VALIDATION_MAX_BYTES } from './validate.js';
 import { useClassicZodDefaults } from './zod-defaults.js';
 
 /** Machine-readable registration rejection classes (spec 032 FR-002/FR-004). */
@@ -696,5 +697,5 @@ export function createCatalog(
     ...(baseElementsVersion === undefined ? {} : { elementsVersion: baseElementsVersion }),
     ...(restricted ? { restricted: true } : {}),
   };
-  return { catalog: deepFreeze(catalog), issues: [], ok: true };
+  return { catalog: freezeCatalog(catalog), issues: [], ok: true };
 }

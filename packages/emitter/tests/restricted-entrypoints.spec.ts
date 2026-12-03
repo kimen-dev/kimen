@@ -1,7 +1,7 @@
 // @spec:301-catalog-host-options
 import { catalogData, createCatalog } from '@kimen/catalog';
 import { animationCatalog } from '@kimen/catalog/animation';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { catalogPrompt, uiSpecJsonSchema, uiSpecTool } from '../src/index.js';
 import {
   restrictCatalog,
@@ -269,5 +269,55 @@ it('S12 rejects a symbol-keyed accessor before any root derivation reads it', ()
       ok: false,
       issues: [{ code: 'malformed-catalog', path: 'catalog' }],
     });
+  }
+});
+
+it('S11 repeated root derivations do not walk Kimen-owned catalogs', () => {
+  const registered = createCatalog(
+    {
+      components: {
+        'host-note': {
+          tag: 'host-note',
+          description: 'Shows a note.',
+          whenToUse: 'Present a note.',
+          whenNotToUse: 'Use a different component for actions.',
+          props: {},
+          slots: {},
+          events: {},
+        },
+      },
+    },
+    { extend: catalogData },
+  );
+  if (!registered.ok) throw new Error(JSON.stringify(registered.issues));
+  const options = { components: ['ki-card'] };
+  const restricted = narrowChip();
+  const derives = [catalogPrompt, uiSpecJsonSchema, uiSpecTool];
+  const walk = vi.spyOn(Object, 'getOwnPropertyDescriptors');
+  try {
+    for (const derive of derives) {
+      expect(derive({ ...catalogData }, options).ok).toBe(true);
+    }
+    expect(walk.mock.calls.map(([value]) => value)).toContain(catalogData.components);
+    walk.mockClear();
+    for (const verified of [catalogData, registered.catalog]) {
+      for (const derive of derives) {
+        expect(derive(verified, options).ok).toBe(true);
+        expect(derive(verified, options).ok).toBe(true);
+      }
+    }
+    for (const derive of derives) {
+      expect(derive(restricted)).toMatchObject({
+        ok: false,
+        issues: [{ code: 'restricted-catalog' }],
+      });
+    }
+    const roots = [catalogData, registered.catalog, restricted];
+    const walkedCatalogs = walk.mock.calls.filter(([value]) =>
+      roots.some((catalog) => value === catalog || value === catalog.components),
+    );
+    expect(walkedCatalogs).toHaveLength(0);
+  } finally {
+    walk.mockRestore();
   }
 });
