@@ -18,6 +18,8 @@ interface FabricNode {
   getBoundingClientRect(): { height: number; width: number };
 }
 
+const publicViews = new WeakMap<RendererHost, FabricNode>();
+
 // Fabric exposes the hidden host in childNodes and textContent but reports an empty rect.
 function publicNode(
   node: RendererHost | string,
@@ -26,21 +28,33 @@ function publicNode(
 ): FabricNode {
   const raw = typeof node === 'string';
   const text = !raw && node.type === 'Text';
-  const display = raw ? undefined : StyleSheet.flatten(node.props.style)?.display;
-  const hidden = hiddenAncestor || display === 'none';
-  const extent = hidden || display === 'contents' || (text && inline) ? 0 : 1;
-  return {
+  const cached = raw || text ? undefined : publicViews.get(node);
+  if (cached) return cached;
+  const style = () => (raw ? undefined : StyleSheet.flatten(node.props.style));
+  const hidden = () => hiddenAncestor || style()?.display === 'none';
+  const host: FabricNode = {
     nodeType: raw ? 3 : 1,
     nodeName: text && inline ? 'RN:Text' : 'RN:View',
-    offsetParent: hidden ? null : {},
-    getBoundingClientRect: () => ({ height: extent, width: extent }),
+    get offsetParent() {
+      return hidden() ? null : {};
+    },
+    getBoundingClientRect() {
+      const { display, height, width } = style() ?? {};
+      if (hidden() || display === 'contents' || (text && inline)) return { height: 0, width: 0 };
+      return {
+        height: typeof height === 'number' ? height : 1,
+        width: typeof width === 'number' ? width : 1,
+      };
+    },
     get childNodes() {
-      return raw ? [] : node.children.map((child) => publicNode(child, text, hidden));
+      return raw ? [] : node.children.map((child) => publicNode(child, text, hidden()));
     },
     get textContent(): string {
       return raw ? node : this.childNodes.map((child) => child.textContent).join('');
     },
   };
+  if (!raw && !text) publicViews.set(node, host);
+  return host;
 }
 
 type HostProps = ViewProps & { ref?: Ref<FabricNode> };

@@ -12,13 +12,14 @@ import {
   isValidElement,
   use,
   useCallback,
+  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
 } from 'react';
-import type { ReactElement, ReactNode } from 'react';
-import { Text, View } from 'react-native';
-import type { HostInstance, StyleProp, TextStyle } from 'react-native';
+import type { ComponentProps, ReactElement, ReactNode } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import type { HostInstance, TextStyle, ViewInstance } from 'react-native';
 
 import { Control } from './control.js';
 import { disclosureActions } from './disclosure-actions.js';
@@ -51,6 +52,8 @@ function hasSlot(value: ReactNode): boolean {
   return Array.isArray(value) ? value.some(hasSlot) : value != null && typeof value !== 'boolean';
 }
 
+const clippingViews = new WeakSet();
+
 function visibleText(node: HostInstance['childNodes'][number]): string {
   if (node.nodeType === 3) return node.textContent;
   // Virtual text is laid out as part of its enclosing visible paragraph.
@@ -59,8 +62,26 @@ function visibleText(node: HostInstance['childNodes'][number]): string {
     const { width, height } = host.getBoundingClientRect();
     // A displayed boxless host still has an offset parent in Fabric.
     if (!width && !height && !host.offsetParent) return '';
+    if ((!width || !height) && clippingViews.has(host)) return '';
   }
   return Array.from(node.childNodes, visibleText).join('');
+}
+
+function SummaryView({ ref, ...props }: ComponentProps<typeof View>): ReactElement {
+  const host = useRef<ViewInstance>(null);
+  useImperativeHandle<ViewInstance | null, ViewInstance | null>(ref, () => host.current, []);
+  const style = StyleSheet.flatten(props.style);
+  const clips = style?.overflow === 'hidden' && style.display !== 'contents';
+  useLayoutEffect(() => {
+    const view = host.current;
+    if (!clips || !view) return;
+    // Fabric's bounding rect gives the size but does not account for overflow clipping.
+    clippingViews.add(view);
+    return () => {
+      clippingViews.delete(view);
+    };
+  }, [clips]);
+  return <View {...props} ref={host} />;
 }
 
 function SummaryContent({ children, style }: { children: ReactNode; style: TextStyle }): ReactNode {
@@ -68,13 +89,7 @@ function SummaryContent({ children, style }: { children: ReactNode; style: TextS
   const content =
     children && typeof children === 'object' && 'then' in children ? use(children) : children;
   return Children.map(content, (child) => {
-    if (
-      !isValidElement<{
-        children?: ReactNode;
-        fallback?: ReactNode;
-        style?: StyleProp<TextStyle>;
-      }>(child)
-    ) {
+    if (!isValidElement<ComponentProps<typeof View> & { fallback?: ReactNode }>(child)) {
       return nativeContent(child, style);
     }
     if (child.type === Text) return cloneElement(child, { style: [style, child.props.style] });
@@ -86,9 +101,14 @@ function SummaryContent({ children, style }: { children: ReactNode; style: TextS
       });
     }
     if (child.type === Activity || child.type === Fragment || child.type === View) {
-      return cloneElement(child, {
-        children: <SummaryContent style={style}>{child.props.children}</SummaryContent>,
-      });
+      const content = <SummaryContent style={style}>{child.props.children}</SummaryContent>;
+      return child.type === View ? (
+        <SummaryView {...child.props} key={child.key ?? undefined}>
+          {content}
+        </SummaryView>
+      ) : (
+        cloneElement(child, { children: content })
+      );
     }
     return child;
   });

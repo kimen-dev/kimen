@@ -20,6 +20,7 @@ import {
 } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import type { ViewInstance } from 'react-native';
 import { dataView, renderData } from './data-support.js';
 import { announce, first, hosts, state, styles } from './support.js';
 import type * as MockNativeHost from './timeline-host-mock.js';
@@ -1069,6 +1070,48 @@ it('S7 walks a boxless fallback and leaves the hidden primary unread', async () 
   await advanceWindow(100);
   expect(spoken.mock.calls).toEqual([['Visible audit fallback complete', { queue: true }]]);
 });
+
+it('S7 skips fully clipped fallback paragraphs and reads through boxless views', async () => {
+  const spoken = announce();
+  const pending = pendingSummary();
+  const clipped = { width: 0, height: 0, overflow: 'hidden' } as const;
+  const ref = jest.fn<(view: ViewInstance | null) => void>();
+  const view = await renderData(<KiTimeline />, [timeline]);
+  await view.rerender(
+    dataView(
+      <KiTimeline>
+        <KiTimelineItem>
+          <Suspense
+            fallback={
+              <View style={{ display: 'contents', overflow: 'hidden' }}>
+                <View ref={ref} style={clipped}>
+                  <Text>Clipped internal text</Text>
+                </View>
+                <View style={{ ...clipped, height: 20 }}>
+                  <Text>Clipped narrow paragraph</Text>
+                </View>
+                <View style={{ ...clipped, width: 20, height: 20 }}>
+                  <Text>{'Visible loading text '}</Text>
+                </View>
+                <View style={{ width: 0, height: 0 }}>
+                  <Text>with overflowing text</Text>
+                </View>
+              </View>
+            }
+          >
+            <Text>{pending}</Text>
+          </Suspense>
+        </KiTimelineItem>
+      </KiTimeline>,
+      [timeline],
+    ),
+  );
+  expect(ref).toHaveBeenCalledWith(expect.objectContaining({ nodeName: 'RN:View' }));
+  await advanceWindow();
+  expect(spoken.mock.calls).toEqual([
+    ['Visible loading text with overflowing text', { queue: true }],
+  ]);
+}, 2500);
 
 it('S8 gives authored fallback paragraphs the summary defaults and honors explicit styles', async () => {
   const pending = new Promise<string>(() => {
