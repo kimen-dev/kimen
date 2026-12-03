@@ -32,7 +32,6 @@ import type { KiMessageProps } from './generated/ki-message.js';
 import type { KiConversationProps } from './generated/ki-conversation.js';
 import { nativeContent } from './native-content.js';
 import { focusOverlayTarget } from './overlay-focus.js';
-import type { OverlayFocusTarget } from './overlay-focus.js';
 import { overlayTextRuns } from './overlay-text.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -107,7 +106,6 @@ export function KiConversation(props: KiConversationProps) {
   const { children, jumpLabel, label, stickToBottom } = resolveKiConversationProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-conversation', 'ki-button');
   const list = useRef<FlatList<TranscriptItem>>(null);
-  const name = useRef<OverlayFocusTarget>(null);
   const zero = tokens['ki-layout-spacing-zero'];
   const position = useRef({
     offset: zero,
@@ -139,7 +137,7 @@ export function KiConversation(props: KiConversationProps) {
     current.followed = Math.max(zero, current.content - current.viewport);
     list.current?.scrollToEnd({ animated: false });
     updateAway(false);
-    if (restore) focusOverlayTarget(name.current);
+    if (restore) focusOverlayTarget(list.current?.getNativeScrollRef());
   }
 
   function followGrowth() {
@@ -199,16 +197,11 @@ export function KiConversation(props: KiConversationProps) {
     <View
       style={{ direction, flex: 1, minWidth: zero, maxWidth: tokens['ki-conversation-max-width'] }}
     >
-      <View
-        ref={name}
+      <FlatList
+        ref={list}
         {...passiveAccessibility()}
         role="list"
         accessibilityLabel={label}
-        pointerEvents="none"
-        style={{ position: 'absolute', top: zero, bottom: zero, start: zero, end: zero }}
-      />
-      <FlatList
-        ref={list}
         testID="kimen-conversation-viewport"
         data={items}
         keyExtractor={itemKey}

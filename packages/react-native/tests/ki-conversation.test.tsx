@@ -7,9 +7,21 @@ import { KiConversation } from '@kimen/react-native/ki-conversation';
 import { tokens as conversation } from '@kimen/react-native/theme/onmars/ki-conversation';
 import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
 import { renderNavigation } from './navigation-support.js';
-import { action, layout, mockScreenReaderTarget } from './overlay-support.js';
+import { action, layout } from './overlay-support.js';
 
 const viewport = () => screen.getByTestId('kimen-conversation-viewport');
+
+function mockTranscriptFocus() {
+  const nativeTag = 481;
+  const native = jest.requireActual<{ findNodeHandle: unknown }>('react-native');
+  jest.spyOn(native, 'findNodeHandle', 'get').mockReturnValue((target: unknown) => {
+    const node = target as { props?: { testID?: string } } | undefined;
+    return node?.props?.testID === 'kimen-conversation-viewport' ? nativeTag : null;
+  });
+  const focus = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus').mockClear();
+  return { focus, nativeTag };
+}
+
 const scroll = (offset: number, height: number) => ({
   nativeEvent: {
     contentOffset: { x: 0, y: offset },
@@ -50,60 +62,53 @@ it('S6 S9 keeps a passive transcript name and no jump action when following is d
   await fireEvent(viewport(), 'layout', layout(300, 100));
   await fireEvent.scroll(viewport(), scroll(40, 200));
   await fireEvent(viewport(), 'contentSizeChange', 300, 300);
-  expect(screen.getByLabelText('Project chat')).toBeOnTheScreen();
-  expect(screen.getByLabelText('Project chat')).toHaveStyle({ bottom: 0 });
+  expect(screen.getByRole('list', { name: 'Project chat' })).toBe(viewport());
   expect(screen.queryByRole('button', { name: 'Jump to latest' })).toBeNull();
   expect(follow).not.toHaveBeenCalled();
 });
 
 it('S8 S15 S16 S17 S19 floats a themed touch target and keeps it through the scroll', async () => {
-  const target = mockScreenReaderTarget('Conversation');
-  try {
-    const follow = jest.spyOn(FlatList.prototype, 'scrollToEnd');
-    await renderNavigation(
-      <KiConversation stickToBottom>First reply</KiConversation>,
-      [conversation, button],
-      { tokens: { 'ki-conversation-jump-offset': 24 } },
-    );
-    await fireEvent(viewport(), 'layout', layout(300, 100));
-    await fireEvent(viewport(), 'contentSizeChange', 300, 200);
-    await fireEvent.scroll(viewport(), scroll(40, 200));
-    const jump = action('Jump to latest');
-    expect(StyleSheet.flatten(jump.props.style)).toMatchObject({ minHeight: 44, minWidth: 44 });
-    expect(screen.getByTestId('kimen-conversation-jump')).toHaveStyle({ bottom: 24 });
-    await fireEvent(jump, 'accessibilityTap');
-    expect(follow).toHaveBeenLastCalledWith({ animated: true });
-    await fireEvent.scroll(viewport(), scroll(60, 200));
-    expect(jump).toBeOnTheScreen();
-    expect(target.focus).not.toHaveBeenCalled();
-    await fireEvent.scroll(viewport(), scroll(100, 200));
-    expect(screen.queryByRole('button', { name: 'Jump to latest' })).toBeNull();
-    expect(target.focus.mock.calls).toEqual([[target.nativeTag]]);
-  } finally {
-    target.restore();
-  }
+  const target = mockTranscriptFocus();
+
+  const follow = jest.spyOn(FlatList.prototype, 'scrollToEnd');
+  await renderNavigation(
+    <KiConversation stickToBottom>First reply</KiConversation>,
+    [conversation, button],
+    { tokens: { 'ki-conversation-jump-offset': 24 } },
+  );
+  await fireEvent(viewport(), 'layout', layout(300, 100));
+  await fireEvent(viewport(), 'contentSizeChange', 300, 200);
+  await fireEvent.scroll(viewport(), scroll(40, 200));
+  const jump = action('Jump to latest');
+  expect(StyleSheet.flatten(jump.props.style)).toMatchObject({ minHeight: 44, minWidth: 44 });
+  expect(screen.getByTestId('kimen-conversation-jump')).toHaveStyle({ bottom: 24 });
+  await fireEvent(jump, 'accessibilityTap');
+  expect(follow).toHaveBeenLastCalledWith({ animated: true });
+  await fireEvent.scroll(viewport(), scroll(60, 200));
+  expect(jump).toBeOnTheScreen();
+  expect(target.focus).not.toHaveBeenCalled();
+  await fireEvent.scroll(viewport(), scroll(100, 200));
+  expect(screen.queryByRole('button', { name: 'Jump to latest' })).toBeNull();
+  expect(target.focus.mock.calls).toEqual([[target.nativeTag]]);
 });
 
 it('S18 jumps without animation under reduced motion', async () => {
-  const target = mockScreenReaderTarget('Conversation');
-  try {
-    const follow = jest.spyOn(FlatList.prototype, 'scrollToEnd').mockClear();
-    const motion = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
-    await renderNavigation(<KiConversation stickToBottom>First reply</KiConversation>, [
-      conversation,
-      button,
-    ]);
-    motion.mockRestore();
-    await fireEvent(viewport(), 'layout', layout(300, 100));
-    await fireEvent(viewport(), 'contentSizeChange', 300, 200);
-    await fireEvent.scroll(viewport(), scroll(40, 200));
-    await fireEvent.press(action('Jump to latest'));
-    expect(follow).toHaveBeenLastCalledWith({ animated: false });
-    expect(screen.queryByRole('button', { name: 'Jump to latest' })).toBeNull();
-    expect(target.focus.mock.calls).toEqual([[target.nativeTag]]);
-  } finally {
-    target.restore();
-  }
+  const target = mockTranscriptFocus();
+
+  const follow = jest.spyOn(FlatList.prototype, 'scrollToEnd').mockClear();
+  const motion = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+  await renderNavigation(<KiConversation stickToBottom>First reply</KiConversation>, [
+    conversation,
+    button,
+  ]);
+  motion.mockRestore();
+  await fireEvent(viewport(), 'layout', layout(300, 100));
+  await fireEvent(viewport(), 'contentSizeChange', 300, 200);
+  await fireEvent.scroll(viewport(), scroll(40, 200));
+  await fireEvent.press(action('Jump to latest'));
+  expect(follow).toHaveBeenLastCalledWith({ animated: false });
+  expect(screen.queryByRole('button', { name: 'Jump to latest' })).toBeNull();
+  expect(target.focus.mock.calls).toEqual([[target.nativeTag]]);
 });
 
 it('S5 suspends following before the first drag scroll event and resumes at the end', async () => {
