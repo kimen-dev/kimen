@@ -15,7 +15,6 @@ import {
 } from '#kimen-shared/ki-date-picker-selection';
 import { useRef, useState } from 'react';
 import type { ComponentRef, ReactElement } from 'react';
-import { I18nManager, Platform } from 'react-native';
 import type { ScrollView } from 'react-native';
 import { DatePickerCalendar } from './date-picker-calendar.js';
 import { fieldHint } from './field-ui.js';
@@ -50,29 +49,12 @@ function revealDay(
     done();
     return;
   }
-  const rtlViewport =
-    horizontal && Platform.OS === 'ios' && I18nManager.isRTL ? scroll.getNativeScrollRef() : null;
   target.measureLayout(
     content,
     (x, y) => {
-      const move = (offset: number) => {
-        if (!isCurrent()) return;
-        scroll.scrollTo(
-          horizontal ? { x: offset, animated: false } : { y: offset, animated: false },
-        );
-        done();
-      };
-      if (!rtlViewport) {
-        move(horizontal ? x : y);
-        return;
-      }
-      // iOS Fabric takes a right-origin horizontal scroll offset in RTL.
-      rtlViewport.measure((_left, _top, viewportWidth) => {
-        content.measure((_left, _top, contentWidth) => {
-          const max = Math.max(0, contentWidth - viewportWidth);
-          move(Math.min(max, Math.max(0, max - x)));
-        });
-      });
+      if (!isCurrent()) return;
+      scroll.scrollTo({ x: horizontal ? x : 0, y: horizontal ? 0 : y, animated: false });
+      done();
     },
     done,
   );

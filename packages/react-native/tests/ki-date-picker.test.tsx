@@ -20,7 +20,7 @@ import { AccessibilityInfo, Dimensions, I18nManager, Platform, View } from 'reac
 import type { ScrollViewProps } from 'react-native';
 import { formContrast } from '../src/form-contrast.js';
 import { dataView, renderData } from './data-support.js';
-import { measureFrames, measurePanel, modal, modalContainer } from './overlay-support.js';
+import { modal, modalContainer } from './overlay-support.js';
 import { announce, first, hosts, state, styles } from './support.js';
 
 const groups = [calendar, date, form, input];
@@ -260,91 +260,164 @@ it('S10 focuses the first enabled day when there is no saved date', async () => 
   expect(focus.mock.calls).toEqual([[101]]);
 });
 
+const narrowCalendar = {
+  window: [248, 600],
+  list: [24, 24, 200, 500, 200, 400],
+  grid: [24, 124, 200, 340, 332, 340],
+} as const;
+
 it.each([
   {
-    name: 'a 200 dp window',
-    window: { width: 400, height: 200 },
-    viewport: { width: 352, height: 120 },
+    name: 'an Android window 200 dp tall',
+    os: 'android',
     rtl: false,
-    dayX: 288,
-    scrollX: 288,
+    value: '2026-11-30',
+    window: [360, 200],
+    list: [24, 16, 312, 120, 312, 400],
+    grid: [24, 116, 312, 280, 332, 280],
+    cell: [72, 356],
+    expected: { x: [28, 72], y: [60, 104] },
   },
   {
-    name: 'a narrow LTR grid',
-    window: { width: 248, height: 600 },
-    viewport: { width: 200, height: 440 },
+    ...narrowCalendar,
+    name: 'a narrow iOS LTR grid',
+    os: 'ios',
     rtl: false,
-    dayX: 288,
-    scrollX: 288,
+    value: '2026-11-29',
+    cell: [312, 360],
+    expected: { x: [156, 200], y: [336, 380] },
   },
   {
-    name: 'a narrow iOS RTL grid with the day past its left edge',
-    window: { width: 248, height: 600 },
-    viewport: { width: 200, height: 440 },
+    ...narrowCalendar,
+    name: 'the left edge of an iOS RTL grid',
+    os: 'ios',
     rtl: true,
-    dayX: 0,
-    scrollX: 132,
+    value: '2026-11-29',
+    cell: [24, 360],
+    expected: { x: [0, 44], y: [336, 380] },
   },
-])('S18 reveals the active day in $name before requesting accessibility focus', async (test) => {
-  jest.replaceProperty(Platform, 'OS', 'ios');
-  jest.replaceProperty(I18nManager, 'isRTL', test.rtl);
-  const window = Dimensions.get('window');
-  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...window, ...test.window });
-  const scrollTo = jest.fn();
-  const native = jest.requireActual<{ ScrollView: unknown; findNodeHandle: unknown }>(
-    'react-native',
-  );
-  const frame = (x: number, y: number, width: number, height: number) => ({
-    measure: (measure: (x: number, y: number, width: number, height: number) => void) => {
-      measure(0, 0, width, height);
-    },
-    measureInWindow: (measure: (x: number, y: number, width: number, height: number) => void) => {
-      measure(x, y, width, height);
-    },
-  });
-  const ScrollViewDouble = forwardRef<
-    {
-      getNativeScrollRef: () => ReturnType<typeof frame>;
-      getInnerViewRef: () => ReturnType<typeof frame>;
-      scrollTo: typeof scrollTo;
-    },
-    ScrollViewProps
-  >(function ScrollViewDouble(props, ref) {
-    const { width, height } = test.viewport;
-    const top = props.horizontal ? 80 : 24;
-    useImperativeHandle(ref, () => ({
-      scrollTo,
-      getNativeScrollRef: () => frame(24, top, width, height),
-      getInnerViewRef: () => frame(24, top, 332, 340),
-    }));
-    return <View {...props} />;
-  });
-  jest.spyOn(native, 'ScrollView', 'get').mockReturnValue(ScrollViewDouble);
-  jest
-    .spyOn(native, 'findNodeHandle', 'get')
-    .mockReturnValue(({ props }: { props: { accessibilityLabel?: string } }) =>
-      props.accessibilityLabel?.startsWith('29 November 2026') ? 101 : 102,
+  {
+    name: 'a 238 dp iOS RTL grid with Tuesday 24 November saved',
+    os: 'ios',
+    rtl: true,
+    value: '2026-11-24',
+    window: [286, 600],
+    list: [24, 24, 238, 500, 238, 400],
+    grid: [24, 124, 238, 340, 332, 340],
+    cell: [264, 360],
+    expected: { x: [146, 190], y: [336, 380] },
+  },
+  {
+    name: 'the original 200 dp iOS RTL grid with Sunday 29 November saved',
+    os: 'ios',
+    rtl: true,
+    value: '2026-11-29',
+    window: [248, 600],
+    list: [24, 24, 200, 440, 200, 400],
+    grid: [24, 80, 200, 440, 332, 340],
+    cell: [24, 280],
+    expected: { x: [0, 44], y: [256, 300] },
+  },
+] as const)(
+  'S18 reveals the active day in $name before requesting accessibility focus',
+  async (test) => {
+    jest.replaceProperty(Platform, 'OS', test.os);
+    jest.replaceProperty(I18nManager, 'isRTL', test.rtl);
+    const [width, height] = test.window;
+    jest.spyOn(Dimensions, 'get').mockReturnValue({
+      width,
+      height,
+      scale: 1,
+      fontScale: height === 200 ? 2 : 1,
+    });
+    const offset = { x: 0, y: 0 };
+    const rtl = test.os === 'ios' && test.rtl;
+    interface ScrollCommand { x?: number; y?: number; animated?: boolean }
+    const scrollTo = jest.fn(({ x = 0, y = 0 }: ScrollCommand, horizontal: boolean) => {
+      if (horizontal) {
+        const max = Math.max(0, test.grid[4] - test.grid[2]);
+        const clamped = Math.max(0, Math.min(max, x));
+        // Fabric clamps the command before applying the iOS RTL conversion.
+        offset.x = rtl ? max - clamped : clamped;
+      } else {
+        const max = Math.max(0, test.list[5] - test.list[3]);
+        offset.y = Math.max(0, Math.min(max, y));
+      }
+    });
+    const native = jest.requireActual<{ ScrollView: unknown; findNodeHandle: unknown }>(
+      'react-native',
     );
-  // Fabric reports the unmirrored frame, so the RTL cell appears to be in view.
-  measureFrames([test.dayX + 24, 280, 44, 44], [test.dayX + 24, 280, 44, 44]);
-  measurePanel(test.dayX, 256, 44, 44);
-  const focus = jest
-    .spyOn(AccessibilityInfo, 'setAccessibilityFocus')
-    .mockImplementation(() => {
-      expect(scrollTo.mock.calls).toEqual([
-        [{ y: 256, animated: false }],
-        [{ x: test.scrollX, animated: false }],
-      ]);
-    })
-    .mockClear();
-  await renderData(
-    <KiDatePicker label="Departure" {...november} firstDayOfWeek={1} value="2026-11-29" />,
-    groups,
-  );
-  await fireEvent.press(trigger());
-  await fireEvent(modal(), 'show');
-  expect(focus.mock.calls).toEqual([[101]]);
-});
+    const frame = (left: number, top: number, width: number, height: number) => ({
+      left,
+      top,
+      measure: (callback: (x: number, y: number, w: number, h: number) => void) => {
+        callback(left, top, width, height);
+      },
+    });
+    const ScrollViewDouble = forwardRef<
+      {
+        getNativeScrollRef: () => ReturnType<typeof frame>;
+        getInnerViewRef: () => ReturnType<typeof frame>;
+        scrollTo: (options: ScrollCommand) => void;
+      },
+      ScrollViewProps
+    >(function ScrollViewDouble(props, ref) {
+      const horizontal = props.horizontal === true;
+      const [left, top, width, height, contentWidth, contentHeight] = horizontal
+        ? test.grid
+        : test.list;
+      useImperativeHandle(ref, () => ({
+        scrollTo: (options) => {
+          scrollTo(options, horizontal);
+        },
+        getNativeScrollRef: () => frame(left, top, width, height),
+        getInnerViewRef: () => frame(left, top, contentWidth, contentHeight),
+      }));
+      return <View {...props} />;
+    });
+    jest.spyOn(native, 'ScrollView', 'get').mockReturnValue(ScrollViewDouble);
+    const dayLabel = new Intl.DateTimeFormat('en-GB', {
+      dateStyle: 'long',
+      timeZone: 'UTC',
+    }).format(new Date(test.value));
+    jest
+      .spyOn(native, 'findNodeHandle', 'get')
+      .mockReturnValue(({ props }: { props: { accessibilityLabel?: string } }) =>
+        props.accessibilityLabel?.startsWith(dayLabel) ? 101 : 102,
+      );
+    const viewMethods = (
+      View as unknown as {
+        prototype: {
+          measureLayout: (
+            ancestor: ReturnType<typeof frame>,
+            callback: (x: number, y: number, width: number, height: number) => void,
+          ) => void;
+        };
+      }
+    ).prototype;
+    jest.spyOn(viewMethods, 'measureLayout').mockImplementation(({ left, top }, callback) => {
+      callback(test.cell[0] - left, test.cell[1] - top, 44, 44);
+    });
+    const focus = jest
+      .spyOn(AccessibilityInfo, 'setAccessibilityFocus')
+      .mockImplementation(() => {
+        // UIKit mirrors both the scroll view and its content container.
+        const shiftX = rtl ? test.grid[2] - test.grid[4] + offset.x : -offset.x;
+        const x = test.cell[0] - test.grid[0] + shiftX;
+        const y = test.cell[1] - test.list[1] - offset.y;
+        expect({ x: [x, x + 44], y: [y, y + 44] }).toEqual(test.expected);
+        expect(scrollTo.mock.calls.map(([command]) => command.animated)).toEqual([false, false]);
+      })
+      .mockClear();
+    await renderData(
+      <KiDatePicker label="Departure" {...november} firstDayOfWeek={1} value={test.value} />,
+      groups,
+    );
+    await fireEvent.press(trigger());
+    await fireEvent(modal(), 'show');
+    expect(focus.mock.calls).toEqual([[101]]);
+  },
+);
 
 it('S12 S13 S14 submits one range, prevents invalid submission, and resets an uncontrolled date', async () => {
   const controller = createRef<KiNativeFormController>();
