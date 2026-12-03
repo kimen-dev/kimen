@@ -2,11 +2,11 @@ import { expect, it } from 'vitest';
 
 import budgets from '../size-budgets.json' with { type: 'json' };
 
-// Production consumer caps, including the shared toolbar activation support in ki-icon-button.
+// Production consumer caps, including the shared button support for toolbar overflow.
 it.each([
   ['./ki-avatar', 1_675],
   ['./ki-badge', 875],
-  ['./ki-button-group', 4_695],
+  ['./ki-button-group', 4_764],
   ['./ki-chip', 2_725],
   ['./ki-code-block', 5_542],
   ['./ki-copy-button', 4_160],
