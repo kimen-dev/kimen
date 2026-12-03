@@ -14,12 +14,15 @@ import {
   pickDate,
 } from '#kimen-shared/ki-date-picker-selection';
 import { useRef, useState } from 'react';
-import type { ReactElement } from 'react';
+import type { ComponentRef, ReactElement } from 'react';
+import { I18nManager, Platform } from 'react-native';
+import type { ScrollView } from 'react-native';
 import { DatePickerCalendar } from './date-picker-calendar.js';
 import { fieldHint } from './field-ui.js';
 import { resolveKiDatePickerProps } from './generated/ki-date-picker.js';
 import type { KiDatePickerProps } from './generated/ki-date-picker.js';
 import { markInteractive } from './interactive-mark.js';
+import { focusOverlayTarget } from './overlay-focus.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { PickerChoice } from './picker-choice.js';
 import { PickerField } from './picker-field.js';
@@ -35,6 +38,44 @@ interface CalendarSession {
   draft: string;
 }
 
+function revealDay(
+  scroll: ComponentRef<typeof ScrollView> | null,
+  target: OverlayFocusTarget,
+  horizontal: boolean,
+  isCurrent: () => boolean,
+  done: () => void,
+): void {
+  const viewport = scroll?.getNativeScrollRef();
+  const content = scroll?.getInnerViewRef();
+  if (!scroll || !viewport || !content) {
+    done();
+    return;
+  }
+  viewport.measureInWindow((left, top, width, height) => {
+    target.measureInWindow((x, y, dayWidth, dayHeight) => {
+      const start = horizontal ? x - left : y - top;
+      const end = horizontal ? start + dayWidth - width : start + dayHeight - height;
+      const delta = Math.min(0, start) || Math.max(0, end);
+      if (!delta) {
+        done();
+        return;
+      }
+      content.measureInWindow((contentX, contentY, contentWidth) => {
+        if (!isCurrent()) return;
+        if (horizontal) {
+          const offset = left - contentX + delta;
+          // iOS Fabric's scrollTo uses a right-origin offset in RTL.
+          const rtl = Platform.OS === 'ios' && I18nManager.isRTL;
+          scroll.scrollTo({ x: rtl ? contentWidth - width - offset : offset, animated: false });
+        } else {
+          scroll.scrollTo({ y: top - contentY + delta, animated: false });
+        }
+        done();
+      });
+    });
+  });
+}
+
 const {
   cancelLabel: defaultCancelLabel,
   applyLabel: defaultApplyLabel,
@@ -47,6 +88,7 @@ export function KiDatePicker(props: KiDatePickerProps): ReactElement {
   useComponentTheme('ki-date-picker', 'ki-input');
   const opener = useRef<OverlayFocusTarget>(null);
   const initial = useRef<OverlayFocusTarget>(null);
+  const grid = useRef<ComponentRef<typeof ScrollView>>(null);
   const [session, setSession] = useState<CalendarSession>();
   const supported = supportedCalendarLocale(options.locale);
   const locale = supported ?? calendarLocale();
@@ -130,6 +172,19 @@ export function KiDatePicker(props: KiDatePickerProps): ReactElement {
         closeLabel={options.cancelLabel}
         opener={opener}
         initialFocus={initial}
+        focusInitial={(target, list) => {
+          const isCurrent = () => initial.current === target;
+          if (!isCurrent()) {
+            focusOverlayTarget(target);
+            return;
+          }
+          revealDay(list, target, false, isCurrent, () => {
+            if (!isCurrent()) return;
+            revealDay(grid.current, target, true, isCurrent, () => {
+              if (isCurrent()) focusOverlayTarget(target);
+            });
+          });
+        }}
         onClose={dismiss}
         closeAction={(target) => (
           <PickerChoice
@@ -144,6 +199,7 @@ export function KiDatePicker(props: KiDatePickerProps): ReactElement {
           <>
             <DatePickerCalendar
               initialFocus={initial}
+              gridRef={grid}
               locale={locale}
               localeSource={supported ? (options.locale ?? supported) : locale}
               firstDayOfWeek={options.firstDayOfWeek}

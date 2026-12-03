@@ -9,6 +9,7 @@ import {
 } from '#kimen-shared/ki-date-picker-dates';
 import { nativeFirstWeekday } from '#kimen-shared/ki-date-picker-week-data';
 import { useMemo, useState } from 'react';
+import type { ComponentRef, RefObject } from 'react';
 import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useAnnouncement } from './activity.js';
 import { FormFocusRing } from './form-focus-ring.js';
@@ -20,6 +21,7 @@ import { useComponentTheme } from './theme-context.js';
 interface DatePickerCalendarProps {
   readonly active: string;
   readonly initialFocus: OverlayOpenerRef;
+  readonly gridRef: RefObject<ComponentRef<typeof ScrollView> | null>;
   readonly draft: string;
   readonly locale: string;
   readonly localeSource: string;
@@ -138,6 +140,7 @@ function DateChoice({
 export function DatePickerCalendar({
   active,
   initialFocus,
+  gridRef,
   draft,
   locale,
   localeSource,
@@ -194,6 +197,7 @@ export function DatePickerCalendar({
         })}
       </View>
       <ScrollView
+        ref={gridRef}
         horizontal
         nestedScrollEnabled
         keyboardShouldPersistTaps="handled"

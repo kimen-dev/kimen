@@ -10,10 +10,11 @@ import { tokens as date } from '@kimen/react-native/theme/onmars/ki-date-picker'
 import { tokens as form } from '@kimen/react-native/theme/onmars/ki-form';
 import { tokens as input } from '@kimen/react-native/theme/onmars/ki-input';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { createRef } from 'react';
-import { AccessibilityInfo, Dimensions, I18nManager, Platform } from 'react-native';
+import { createRef, forwardRef, useImperativeHandle } from 'react';
+import { AccessibilityInfo, Dimensions, I18nManager, Platform, View } from 'react-native';
+import type { ScrollViewProps } from 'react-native';
 import { dataView, renderData } from './data-support.js';
-import { modal, modalContainer } from './overlay-support.js';
+import { measureFrames, modal, modalContainer } from './overlay-support.js';
 import { announce, first, hosts, state, styles } from './support.js';
 
 const groups = [calendar, date, form, input];
@@ -176,6 +177,67 @@ it('S10 focuses the first enabled day when there is no saved date', async () => 
     .mockImplementation(() => undefined)
     .mockClear();
   await renderData(<KiDatePicker label="Departure" {...november} min="2026-11-12" />, groups);
+  await fireEvent.press(trigger());
+  await fireEvent(modal(), 'show');
+  expect(focus.mock.calls).toEqual([[101]]);
+});
+
+it.each([
+  {
+    name: 'a 200 dp window',
+    window: { width: 400, height: 200 },
+    viewport: { width: 352, height: 120 },
+    expected: [{ y: 180, animated: false }],
+  },
+  {
+    name: 'a narrow month grid',
+    window: { width: 248, height: 600 },
+    viewport: { width: 200, height: 440 },
+    expected: [{ x: 132, animated: false }],
+  },
+])('S18 reveals the active day in $name before requesting accessibility focus', async (test) => {
+  const window = Dimensions.get('window');
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...window, ...test.window });
+  const scrollTo = jest.fn();
+  const native = jest.requireActual<{ ScrollView: unknown; findNodeHandle: unknown }>(
+    'react-native',
+  );
+  const frame = (x: number, y: number, width: number, height: number) => ({
+    measureInWindow: (measure: (x: number, y: number, width: number, height: number) => void) => {
+      measure(x, y, width, height);
+    },
+  });
+  const ScrollViewDouble = forwardRef<
+    {
+      getNativeScrollRef: () => ReturnType<typeof frame>;
+      getInnerViewRef: () => ReturnType<typeof frame>;
+      scrollTo: typeof scrollTo;
+    },
+    ScrollViewProps
+  >(function ScrollViewDouble(props, ref) {
+    const { width, height } = test.viewport;
+    const top = props.horizontal ? 80 : 24;
+    useImperativeHandle(ref, () => ({
+      scrollTo,
+      getNativeScrollRef: () => frame(24, top, width, height),
+      getInnerViewRef: () => frame(24, top, 332, 340),
+    }));
+    return <View {...props} />;
+  });
+  jest.spyOn(native, 'ScrollView', 'get').mockReturnValue(ScrollViewDouble);
+  jest
+    .spyOn(native, 'findNodeHandle', 'get')
+    .mockReturnValue(({ props }: { props: { accessibilityLabel?: string } }) =>
+      props.accessibilityLabel?.startsWith('29 November 2026') ? 101 : 102,
+    );
+  measureFrames([312, 280, 44, 44], [312, 280, 44, 44]);
+  const focus = jest
+    .spyOn(AccessibilityInfo, 'setAccessibilityFocus')
+    .mockImplementation(() => {
+      expect(scrollTo.mock.calls).toEqual(test.expected.map((offset) => [offset]));
+    })
+    .mockClear();
+  await renderData(<KiDatePicker label="Departure" {...november} value="2026-11-29" />, groups);
   await fireEvent.press(trigger());
   await fireEvent(modal(), 'show');
   expect(focus.mock.calls).toEqual([[101]]);
