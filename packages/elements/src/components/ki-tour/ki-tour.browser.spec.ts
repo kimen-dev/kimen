@@ -199,7 +199,7 @@ it('S10: dismisses the tour before its modal when Escape is pressed on the spotl
   await expectFocused(target);
 });
 
-it('follows a transformed ancestor and advances after the live target is removed', async () => {
+it('S14: follows a transformed ancestor and advances after the live target is removed', async () => {
   const tour = mount();
   const target = page.getByRole('button', { name: 'Create', exact: true }).element();
   const wrapper = document.createElement('div');
@@ -207,7 +207,8 @@ it('follows a transformed ancestor and advances after the live target is removed
   target.before(wrapper);
   wrapper.append(target);
   tour.open = true;
-  await expectFocused(page.getByRole('dialog', { name: 'Create a run' }));
+  const panel = page.getByRole('dialog', { name: 'Create a run' });
+  await expectFocused(panel);
   expectSpotlight(tour, target);
   const before = target.getBoundingClientRect().left;
   wrapper.style.transform = 'translateX(100px)';
@@ -221,9 +222,18 @@ it('follows a transformed ancestor and advances after the live target is removed
     })
     .toBeLessThan(0.1);
   expectSpotlight(tour, target);
+  const next = page.getByRole('button', { name: 'Next' });
+  (next.element() as HTMLElement).focus();
+  await expectFocused(next);
+  const replacement = page.getByRole('button', { name: 'Import', exact: true }).element();
+  const focused = vi.fn(() => {
+    expectSpotlight(tour, replacement);
+  });
+  panel.element().addEventListener('focus', focused);
   target.remove();
   await expectFocused(importDialog());
-  expectSpotlight(tour, page.getByRole('button', { name: 'Import', exact: true }).element());
+  expect(focused).toHaveBeenCalledOnce();
+  expectSpotlight(tour, replacement);
 });
 
 it.each(['hidden', 'clipped'])('ends when the active target becomes %s', async (mode) => {
@@ -262,4 +272,120 @@ it('announces the true position and total in a long tour', async () => {
   const panel = page.getByRole('dialog', { name: 'Import 21' });
   await expect.element(panel).toHaveAccessibleDescription('Choose a CSV. Step 21 of 21');
   await expect.element(panel.getByRole('img')).not.toBeInTheDocument();
+});
+
+it('S11: a tour opened by markup preserves page focus', async () => {
+  fixture.innerHTML =
+    '<input aria-label="Page search"><button type="button" id="create">Create</button>';
+  const search = fixture.querySelector('input');
+  search?.focus();
+  fixture.insertAdjacentHTML(
+    'beforeend',
+    `<ki-tour open>
+      <ki-tour-step for="create" heading="Create a run">Start a new run.</ki-tour-step>
+    </ki-tour>`,
+  );
+
+  await expect.element(page.getByRole('dialog', { name: 'Create a run' })).toBeVisible();
+  expect(document.activeElement).toBe(search);
+});
+
+it('S12: a tour opened by application code keeps its focus request through a DOM move', async () => {
+  const tour = mount();
+  const destination = document.createElement('div');
+  fixture.append(destination);
+  await expect.poll(() => Boolean(tour.shadowRoot?.querySelector('[part="panel"]'))).toBe(true);
+  const trigger = page.getByRole('button', { name: 'Create', exact: true });
+  (trigger.element() as HTMLElement).focus();
+
+  tour.open = true;
+  destination.append(tour);
+
+  await expectFocused(page.getByRole('dialog', { name: 'Create a run' }));
+  await userEvent.keyboard('{Escape}');
+  await expectFocused(trigger);
+});
+
+it('S11: a tour set to open before its first connection preserves page focus', async () => {
+  fixture.innerHTML =
+    '<input aria-label="Page search"><button type="button" id="create">Create</button>';
+  const search = fixture.querySelector('input');
+  search?.focus();
+  const tour = document.createElement('ki-tour');
+  tour.steps = [{ target: 'create', heading: 'Create a run', body: 'Start a new run.' }];
+  tour.open = true;
+  fixture.append(tour);
+
+  await expect.element(page.getByRole('dialog', { name: 'Create a run' })).toBeVisible();
+  expect(document.activeElement).toBe(search);
+});
+
+it('S1 S7: positions the spotlight on each target before entry focus', async () => {
+  const tour = mount();
+  const root = tour.shadowRoot;
+  if (!root) throw new Error('Missing tour shadow root');
+  const visits: { actual: DOMRect | undefined; target: DOMRect | undefined }[] = [];
+  root.addEventListener('focusin', (event) => {
+    const focused = event.composedPath()[0];
+    if (!(focused instanceof Element) || !focused.matches('[part~="panel"]')) return;
+    visits.push({
+      actual: root.querySelector('[part="spotlight"]')?.getBoundingClientRect(),
+      target: fixture
+        .querySelector(tour.current === 0 ? '#create' : '#import')
+        ?.getBoundingClientRect(),
+    });
+  });
+  tour.open = true;
+  await expectFocused(page.getByRole('dialog', { name: 'Create a run' }));
+  const advance = page.getByRole('button', { name: 'Next' });
+  (advance.element() as HTMLElement).focus();
+  await expectFocused(advance);
+  await userEvent.keyboard('{Enter}');
+  await expectFocused(importDialog());
+  const back = page.getByRole('button', { name: 'Back' });
+  (back.element() as HTMLElement).focus();
+  await expectFocused(back);
+  await userEvent.keyboard('{Enter}');
+  await expectFocused(page.getByRole('dialog', { name: 'Create a run' }));
+
+  expect(visits).toHaveLength(3);
+  for (const { actual, target } of visits) {
+    if (!actual || !target) throw new Error('Expected the spotlight and its target');
+    for (const edge of ['left', 'top', 'right', 'bottom'] as const) {
+      expect(actual[edge]).toBeCloseTo(target[edge], 1);
+    }
+  }
+});
+
+it('S12 S13: synchronous removal during entry focus releases every target observation', async () => {
+  const tour = mount();
+  const target = fixture.querySelector('#create');
+  const observed = new Set<IntersectionObserver>();
+  const releases = vi.spyOn(IntersectionObserver.prototype, 'disconnect');
+  class TrackingObserver extends IntersectionObserver {
+    override observe(node: Element): void {
+      if (node === target) observed.add(this);
+      super.observe(node);
+    }
+  }
+  vi.stubGlobal('IntersectionObserver', TrackingObserver);
+  const remove = vi.fn((event: FocusEvent) => {
+    expect(event.composedPath()[0]).toBe(tour.shadowRoot?.querySelector('[part="panel"]'));
+    tour.remove();
+  });
+  tour.addEventListener('focusin', remove, { once: true });
+  try {
+    tour.open = true;
+    await expect.poll(() => remove.mock.calls.length).toBe(1);
+    expect(tour.isConnected).toBe(false);
+    expect(tour.shadowRoot?.querySelector('[part="spotlight"]')?.matches(':popover-open')).toBe(
+      false,
+    );
+    expect(observed.size).toBeGreaterThan(0);
+    for (const observer of observed) expect(releases.mock.contexts).toContain(observer);
+  } finally {
+    tour.remove();
+    vi.unstubAllGlobals();
+    releases.mockRestore();
+  }
 });

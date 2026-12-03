@@ -210,7 +210,7 @@ export class KiAppShell {
     const header = this.host.querySelector(':scope > [slot="header"]');
     this.headerKind = !header
       ? 'default'
-      : header.matches('header, ki-top-nav, [role="banner"]')
+      : header.matches('header, [role="banner"]')
         ? 'landmark'
         : 'plain';
   };
@@ -292,7 +292,7 @@ export class KiAppShell {
       ? length
       : DEFAULT_BREAKPOINT;
     this.initialCompact ??= this.measureInitialWidth(breakpoint);
-    const Header = this.headerKind === 'plain' && !this.embedded ? 'header' : 'div';
+    const Header = this.headerKind === 'landmark' || this.embedded ? 'div' : 'header';
     const Aside = this.nativeAside ? 'div' : 'aside';
     return (
       <Host role={this.label ? 'group' : undefined} aria-label={this.label || undefined}>

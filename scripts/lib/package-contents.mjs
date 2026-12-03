@@ -100,7 +100,9 @@ export const packageContentRules = Object.freeze({
     // Spec 274 versioned candidate with validate_explainer measures
     // 970_572 B packed and 4_478_268 B unpacked.
     // Whole-train versioned pack measures 1_358_865 B packed and 5_535_590 B unpacked.
-    budget: Object.freeze({ packed: 1_367_000, unpacked: 5_549_000 }),
+    // The 0.9.0 focus and landmark fixes add 4_750 B unpacked to the server bundle,
+    // measured against main from the same sources, rebased onto main's limit.
+    budget: Object.freeze({ packed: 1_367_000, unpacked: 5_554_000 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,

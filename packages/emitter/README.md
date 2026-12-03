@@ -101,6 +101,7 @@ must accept the bound fields. The prompt describes each eligible plot's
 required and optional fields, profile types and limits. Pass
 `guidance: 'available-props'` for collection and action rules based on the
 offered props. Dialog confirmation requires a non-blank `confirm-label`.
+Citation and dialog invoker guidance requires the matching endpoints.
 
 The compact announcement includes its available page patterns, including in
 slots. Patterns with narrowed stock dependencies are withheld. Validate the
@@ -126,6 +127,37 @@ const tool = uiSpecTool(catalog, options);
 const describe = (tag: string) => uiSpecComponentJsonSchema(catalog, tag, options);
 const render = (spec: unknown) => renderUiSpec(spec, { catalog, closedTree: true, surface });
 ```
+
+Check the derivation's `ok` field before advertising its `artifact`.
+Use the full runtime validation report with `repairPrompt` if an emission
+fails validation.
+
+The prompt and schema close icon props over `icons` when provided. Other
+props get their closed set from the catalog's `enum` constraint. In the built-in catalog that includes
+`ki-alert` and `ki-toast` `tone` and `ki-toaster` `placement`, whose elements
+accept any string in markup (spec 164). A consumer prop declared as an open
+`string` with `documentedValues` reaches the model as a plain string; declare
+it an `enum` when the model must pick one of its values.
+
+### Which target for which provider
+
+| Provider mode | Target | Why |
+|---|---|---|
+| OpenAI Structured Outputs / strict function calling | `openai-strict` | Stays inside the documented subset: `pattern` instead of `minLength`, every size limit checked. A test measures the artifact against the published numbers. Pass `collect: { save: ['customerName', 'region'] }` to offer exact collection keys for a button's named `save` action. Each value names a field's node ID. An omitted declaration offers no strict map. A binding per event is offered with every declared event listed, each an action name or `null`. |
+| Anthropic tools | `draft-2020-12` on a regular (non-strict) tool | Anthropic's strict mode rejects recursive schemas and caps a request at 24 optional and 16 union-typed parameters; no catalog-specialized schema of a real catalog fits, so the kit ships no strict target for it. |
+| Anything else that takes a JSON Schema as guidance | `draft-2020-12` | The neutral default. |
+| No schema support at all | prompt only | `catalogPrompt` works with any model. |
+
+Provider limits were read in the official documentation on 2026-11-14
+([OpenAI](https://developers.openai.com/api/docs/guides/structured-outputs),
+[Anthropic](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)).
+Whatever the mode, run every emission through `validateUiSpec`.
+
+Every derivation accepts `{ components: [...] }` to subset large catalogs,
+returns `{ ok: false, issues }` (never throws) on version skew, unknown
+subset members or exceeded provider limits — never a silent truncation —
+and stamps the catalog schema version on the artifact. Identical inputs
+yield byte-identical artifacts.
 
 ## Closing the reliability loop
 

@@ -135,6 +135,9 @@ export class KiNotificationCenter {
   @State() private announcement = { text: '', revision: 0 };
 
   private overlay = new AnchoredOverlay();
+  private loaded = false;
+  private focusOnOpen = false;
+  private focusFrame: number | undefined;
   private panel: HTMLElement | undefined;
   private bell: HTMLElement | undefined;
   private anchor: HTMLElement | undefined;
@@ -179,10 +182,12 @@ export class KiNotificationCenter {
   }
 
   componentDidLoad(): void {
-    this.syncOpen();
+    this.loaded = true;
+    this.syncOverlay();
   }
 
   disconnectedCallback(): void {
+    this.cancelEntryFocus();
     this.itemsObserver?.disconnect();
     this.anchorObserver?.disconnect();
     this.unbindAnchor();
@@ -258,7 +263,7 @@ export class KiNotificationCenter {
         external.addEventListener('focusin', this.updateAnchor, { signal });
       }
     }
-    this.syncOpen();
+    this.syncOverlay();
   };
 
   private updateAnchor = (): void => {
@@ -282,17 +287,56 @@ export class KiNotificationCenter {
 
   @Watch('open')
   protected syncOpen(): void {
+    this.focusOnOpen = this.open && (this.focusOnOpen || this.loaded);
+    if (!this.open) this.cancelEntryFocus();
+    this.syncOverlay();
+  }
+
+  private syncOverlay(): void {
     const anchor = this.for ? this.anchor : this.bell;
     if (!this.panel || !this.host.isConnected) return;
-    if (!this.open || !anchor) this.overlay.hide();
-    else {
-      const wasOpen = this.panel.matches(':popover-open');
-      if (this.overlay.show(this.panel, anchor, this.overlayOptions) && !wasOpen) {
-        this.panel.focus({ preventScroll: true });
-      }
+    if (!this.open || !anchor) {
+      this.overlay.hide();
+      this.cancelEntryFocus();
+    } else if (this.overlay.show(this.panel, anchor, this.overlayOptions)) {
+      this.scheduleEntryFocus();
     }
     this.updateAnchor();
   }
+
+  private cancelEntryFocus(): void {
+    if (this.focusFrame === undefined) return;
+    cancelAnimationFrame(this.focusFrame);
+    this.focusFrame = undefined;
+  }
+
+  private readonly onPanelFocus = (): void => {
+    this.focusOnOpen = false;
+    this.cancelEntryFocus();
+  };
+
+  private scheduleEntryFocus(): void {
+    if (this.focusOnOpen && this.host.isConnected && this.focusFrame === undefined) {
+      this.focusFrame = requestAnimationFrame(this.applyEntryFocus);
+    }
+  }
+
+  private readonly applyEntryFocus = (): void => {
+    this.focusFrame = undefined;
+    const anchor = this.for ? this.anchor : this.bell;
+    if (!this.focusOnOpen || !this.open || !this.host.isConnected || !anchor?.isConnected) return;
+    const { panel } = this;
+    if (
+      !panel?.matches(':popover-open') ||
+      !panel.getClientRects().length ||
+      !anchor.getClientRects().length
+    ) {
+      this.scheduleEntryFocus();
+      return;
+    }
+    this.focusOnOpen = false;
+    panel.focus({ preventScroll: true });
+  };
 
   private toggle = (event: MouseEvent): void => {
     if (
@@ -305,7 +349,9 @@ export class KiNotificationCenter {
             node.matches('[disabled], [aria-disabled="true"]'),
         )
     ) {
-      this.open = !this.open;
+      this.focusOnOpen = !this.open;
+      this.open = this.focusOnOpen;
+      this.syncOverlay();
     }
   };
 
@@ -440,7 +486,7 @@ export class KiNotificationCenter {
               this.bell = element;
               if (element && this.open)
                 queueMicrotask(() => {
-                  this.syncOpen();
+                  this.syncOverlay();
                 });
             }}
           >
@@ -454,11 +500,12 @@ export class KiNotificationCenter {
           role="dialog"
           aria-labelledby="heading"
           tabIndex={-1}
+          onFocusin={this.onPanelFocus}
           ref={(element) => {
             this.panel = element;
           }}
         >
-          <header part="header">
+          <div part="header">
             <h2 id="heading">{this.heading}</h2>
             <button
               type="button"
@@ -487,7 +534,7 @@ export class KiNotificationCenter {
                 <ki-icon name="settings" />
               </ki-icon-button>
             )}
-          </header>
+          </div>
           <ki-segmented-control
             part="filters"
             size="xs"
@@ -517,7 +564,7 @@ export class KiNotificationCenter {
             ))}
           </div>
           {this.viewAllLabel && (
-            <footer>
+            <div>
               <button
                 type="button"
                 class="feed-action"
@@ -531,7 +578,7 @@ export class KiNotificationCenter {
               >
                 {this.viewAllLabel}
               </button>
-            </footer>
+            </div>
           )}
           <div role="status" class="announcement">
             {this.announcement.text && (

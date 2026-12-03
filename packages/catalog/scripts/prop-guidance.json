@@ -3218,6 +3218,9 @@
       }
     },
     "ki-menu": {
+      "description": {
+        "1": "label"
+      },
       "props.clear-label": {
         "0": "clear-label filter-label filter-results-label"
       },
@@ -9309,12 +9312,13 @@
       "slots.": [0, 1]
     },
     "ki-menu": {
-      "description": [0],
+      "description": [0, 1],
       "whenToUse": [0],
       "whenNotToUse": [0],
       "props.anchor": [0],
       "props.clear-label": [0],
       "props.filter-results-label": [1],
+      "props.label": [1],
       "slots.header": [0]
     },
     "ki-menu-group": {

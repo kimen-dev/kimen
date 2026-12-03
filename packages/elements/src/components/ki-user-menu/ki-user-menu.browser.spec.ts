@@ -164,3 +164,40 @@ it.each(['light', 'dark'])('keeps an outline on the checked theme in %s', async 
     await media.emulateReducedMotion(null);
   }
 });
+
+it('S8: the account menu opens from markup without moving page focus', async () => {
+  fixture.innerHTML = '<input aria-label="Page search">';
+  const search = fixture.querySelector('input');
+  search?.focus();
+  fixture.insertAdjacentHTML('beforeend', '<ki-user-menu name="Mars" open></ki-user-menu>');
+
+  await expect.element(menu().getByRole('menuitem', { name: 'Sign out' })).toBeVisible();
+  expect(document.activeElement).toBe(search);
+
+  await trigger().click();
+  await trigger().click();
+  await expectFocused(menu().getByRole('menuitem', { name: 'Sign out' }));
+});
+
+it('S9: opening a loaded account menu from application code focuses its first action', async () => {
+  const account = mount('Acme Studio');
+  await expect.element(trigger()).toBeVisible();
+  (trigger().element() as HTMLElement).focus();
+  account.open = true;
+  await expectFocused(menu().getByRole('menuitem', { name: 'Acme Studio' }));
+});
+
+it('S9 S10: an application open preserves entry focus when the menu moves in the same task', async () => {
+  const account = mount('Acme Studio');
+  const destination = document.createElement('div');
+  fixture.append(destination);
+  await expect.element(trigger()).toBeVisible();
+  const entry = vi.fn();
+  account.addEventListener('focusin', entry);
+
+  account.open = true;
+  destination.append(account);
+
+  await expectFocused(menu().getByRole('menuitem', { name: 'Acme Studio' }));
+  expect(entry).toHaveBeenCalledOnce();
+});

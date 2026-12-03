@@ -85,6 +85,41 @@ it('S2: filters unread items with the keyboard', async () => {
     .not.toBeInTheDocument();
 });
 
+it('S2 S13: queued entry focus preserves keyboard use of a filter', async () => {
+  const center = mount();
+  const bell = page.getByRole('button', { name: /^Notifications/ });
+  await expect.element(bell).toHaveAttribute('aria-expanded', 'false');
+  const segmented = center.shadowRoot?.querySelector('ki-segmented-control');
+  await expect
+    .poll(() => segmented?.querySelector('ki-segment')?.shadowRoot?.querySelector('button') ?? null)
+    .not.toBeNull();
+  const frames = new Map<number, FrameRequestCallback>();
+  let next = 0;
+  const request = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+    frames.set(++next, callback);
+    return next;
+  });
+  const cancel = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => {
+    frames.delete(id);
+  });
+  const all = dialog().getByRole('radio', { name: 'All' });
+  try {
+    center.open = true;
+    (all.element() as HTMLElement).focus();
+    for (const [id, callback] of [...frames]) {
+      if (frames.delete(id)) callback(performance.now());
+    }
+    expect(all.element().matches(':focus')).toBe(true);
+  } finally {
+    request.mockRestore();
+    cancel.mockRestore();
+  }
+  await userEvent.keyboard('{ArrowLeft}');
+  const unread = dialog().getByRole('radio', { name: /^Unread/ });
+  await expect.element(unread).toHaveAttribute('aria-checked', 'true');
+  await expectFocused(unread);
+});
+
 it('S3: announces the new read state', async () => {
   const center = mount();
   center.addEventListener('ki-select', (event: CustomEvent<KiNotificationSelectDetail>) => {
@@ -203,4 +238,68 @@ it('S9: keeps the open panel synchronized when switching to the built-in bell', 
   await expect.element(bell).toHaveAttribute('aria-expanded', 'false');
   await bell.click();
   await expect.element(dialog()).toBeVisible();
+});
+
+it.each(['', 'for="outside-bell"'])(
+  'S10: notifications open from markup without moving page focus (%s)',
+  async (anchor) => {
+    fixture.innerHTML = '<input aria-label="Page search">';
+    const search = fixture.querySelector('input');
+    search?.focus();
+    fixture.insertAdjacentHTML(
+      'beforeend',
+      `${anchor ? '<button id="outside-bell" type="button">Notifications</button>' : ''}
+      <ki-notification-center ${anchor} open></ki-notification-center>`,
+    );
+
+    await expect.element(dialog()).toBeVisible();
+    expect(document.activeElement).toBe(search);
+
+    const bell = page.getByRole('button', { name: /^Notifications/ });
+    await bell.click();
+    await bell.click();
+    await expectFocused(dialog());
+  },
+);
+
+it('S11: opening a loaded notification center from application code focuses its panel', async () => {
+  const center = mount(true);
+  const bell = page.getByRole('button', { name: 'Notifications' });
+  await expect.element(bell).toHaveAttribute('aria-expanded', 'false');
+  (bell.element() as HTMLElement).focus();
+  center.open = true;
+  await expectFocused(dialog());
+});
+
+it('S10: a bound external bell can request focus before the panel renders', async () => {
+  const center = mount(true);
+  const bell = fixture.querySelector('button');
+  bell?.focus();
+  expect(bell?.getAttribute('aria-expanded')).toBe('false');
+  expect(center.shadowRoot?.querySelector('[part="panel"]')).toBeFalsy();
+  bell?.click();
+  await expectFocused(dialog());
+});
+
+it('S11 S12: an application open uses the bell in its new container and focuses the feed once', async () => {
+  const center = mount(true);
+  const previousBell = page.getByRole('button', { name: 'Notifications' });
+  await expect.element(previousBell).toHaveAttribute('aria-expanded', 'false');
+  const destination = document.createElement('div');
+  const root = destination.attachShadow({ mode: 'open' });
+  const bell = document.createElement('button');
+  bell.textContent = 'New bell';
+  bell.id = 'outside-bell';
+  root.append(bell);
+  fixture.append(destination);
+  const entry = vi.fn();
+  center.addEventListener('focusin', entry);
+
+  center.open = true;
+  root.append(center);
+
+  await expectFocused(dialog());
+  expect(bell.getAttribute('aria-expanded')).toBe('true');
+  await expect.element(previousBell).not.toHaveAttribute('aria-expanded');
+  expect(entry).toHaveBeenCalledOnce();
 });

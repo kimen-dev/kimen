@@ -60,6 +60,32 @@ Feature: ki-notification-center groups and filters recent events
     Given the notification center is open from an external bell
     When the app switches to the built-in bell
     Then the panel stays open and the built-in bell reports expanded
+
+  # S10
+  Scenario: Initially open notifications preserve page focus
+    Given the user is focused on the page search field
+    When the notification center renders already open
+    Then the Notifications dialog is visible
+    And focus stays on the page search field
+
+  # S11
+  Scenario: An application can open loaded notifications with entry focus
+    Given the Notifications center is loaded and closed
+    When the application opens the feed
+    Then focus reaches the Notifications dialog
+
+  # S12
+  Scenario: An opening notification center reconnects to its new bell
+    Given the loaded notification center has a bell in each of two containers
+    When the application moves the center to the other container immediately after requesting it open
+    Then focus reaches the Notifications dialog once
+    And only the bell in the new container reflects the expanded state
+
+  # S13
+  Scenario: Opening focus respects early use of a notification filter
+    Given the user reaches the All filter as the feed opens
+    When the user selects Unread by keyboard
+    Then Unread stays selected and holds focus
 ```
 
 ## Scenario Family Coverage
@@ -68,7 +94,7 @@ Feature: ki-notification-center groups and filters recent events
 |---|---|---|
 | Core behavior | S1, S3, S4, S8, S9 |  |
 | Keyboard path | S2, S7 |  |
-| Assistive-tech outcome | S1, S3, S5 |  |
+| Assistive-tech outcome | S1, S3, S5, S10, S11, S12, S13 |  |
 | Form participation |  | No submitted form value. |
 | Theming | S6 |  |
 

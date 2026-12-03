@@ -3,7 +3,7 @@
 // @spec:067-merge-friendly-checks#S2
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -20,6 +20,7 @@ import {
   createPublicApiSnapshot,
   evaluatePublicApiChange,
 } from '../lib/public-api.mjs';
+import { readPublishedElementsNamespaces } from '../lib/published-elements-namespaces.mjs';
 
 const gatePath = fileURLToPath(new URL('../gates/check-public-api.mjs', import.meta.url));
 const packageJsonPath = fileURLToPath(new URL('../../package.json', import.meta.url));
@@ -227,6 +228,137 @@ test('[S10] the gate has no implicit repository candidate or declaration', async
 
   assert.notEqual(result.status, 0, output(result));
   assert.match(output(result), /explicit --baseline, --candidate, and --declaration/u);
+});
+
+const publishedComponentsCases = [
+  ['required addition', '"nextLabel": string;', 'major', 'minor'],
+  ['type change', '"anchor": number;', 'major', 'minor'],
+  ['removal', '', 'major', 'minor'],
+  ['optional addition', '"nextLabel"?: string;', 'minor', 'patch'],
+];
+
+for (const [name, member, release, undersized] of publishedComponentsCases) {
+  test(`[S10] bootstrap classifies a published ./components ${name} as ${release}`, async (t) => {
+    const root = await createFixture(t);
+    const baselinePath = join(root, 'baseline.json');
+    const candidatePath = join(root, 'candidate.json');
+    const declarationsPath = join(root, 'declarations');
+    const declarationPath = join(declarationsPath, 'components.json');
+    const surface = aSurface('0.0.0');
+    const elements = surface.packages[elementsPackage];
+    const target = './dist/index.js';
+    const releasedNamespaces = readPublishedElementsNamespaces();
+    elements.exports['./loader'] = publicExport(target);
+    elements.modules = {
+      './loader': {
+        target,
+        declaration: './dist/types/loader.d.ts',
+        symbols: releasedNamespaces['./loader'],
+      },
+    };
+    const baseline = createPublicApiSnapshot(surface);
+    const published = releasedNamespaces['./components'];
+    const start = 'interface KiMenuAttributes {\n';
+    const anchor = '        "anchor": string;\n';
+    const before = start + anchor;
+    const after = member.startsWith('"nextLabel"')
+      ? before + `        ${member}\n`
+      : start + (member ? `        ${member}\n` : '');
+    assert.ok(published.JSX.signature.includes(before));
+    elements.exports['./components'] = publicExport(target);
+    elements.modules['./components'] = {
+      target,
+      declaration: './dist/types/components.d.ts',
+      symbols: published,
+    };
+    const previous = createPublicApiDeclaration({
+      baseline,
+      candidate: createPublicApiSnapshot(surface),
+      release: 'minor',
+      releasedNamespaces,
+      reason: 'Publish the components export.',
+    });
+    elements.modules['./components'].symbols = {
+      ...published,
+      JSX: {
+        ...published.JSX,
+        signature: published.JSX.signature.replaceAll(before, after),
+      },
+    };
+    const candidate = createPublicApiSnapshot(surface);
+    const declaration = createPublicApiDeclaration({
+      baseline,
+      candidate,
+      declarations: [previous],
+      release,
+      releasedNamespaces,
+      reason: 'Edit a generated namespace.',
+    });
+    await Promise.all([
+      writeCanonicalJsonFile(baselinePath, baseline),
+      writeCanonicalJsonFile(candidatePath, candidate),
+      writeCanonicalJsonFile(join(declarationsPath, 'published.json'), previous),
+      writeCanonicalJsonFile(declarationPath, { ...declaration, release: undersized }),
+    ]);
+
+    const args = [
+      '--baseline',
+      baselinePath,
+      '--candidate',
+      candidatePath,
+      '--declarations',
+      declarationsPath,
+    ];
+    const rejected = runGate(root, ...args);
+    assert.equal(rejected.status, 1, output(rejected));
+    assert.match(
+      output(rejected),
+      new RegExp(`Declared ${undersized} is lower than actual ${release}`, 'u'),
+    );
+    await writeCanonicalJsonFile(declarationPath, declaration);
+    const accepted = runGate(root, ...args);
+    assert.equal(accepted.status, 0, output(accepted));
+    assert.match(
+      accepted.stdout,
+      new RegExp(`PASS public-api: release=${release} decision=passed`, 'u'),
+    );
+  });
+}
+
+test('[S10] bootstrap rejects dropping the entire published ./components export', async (t) => {
+  const root = await createFixture(t);
+  const baselinePath = join(root, 'baseline.json');
+  const candidatePath = join(root, 'candidate.json');
+  const declarationsPath = join(root, 'declarations');
+  const surface = aSurface('0.0.0');
+  const elements = surface.packages[elementsPackage];
+  const target = './dist/index.js';
+  elements.exports['./loader'] = publicExport(target);
+  elements.modules = {
+    './loader': {
+      target,
+      declaration: './dist/types/loader.d.ts',
+      symbols: readPublishedElementsNamespaces()['./loader'],
+    },
+  };
+  const snapshot = createPublicApiSnapshot(surface);
+  await Promise.all([
+    writeCanonicalJsonFile(baselinePath, snapshot),
+    writeCanonicalJsonFile(candidatePath, snapshot),
+    mkdir(declarationsPath),
+  ]);
+  const result = runGate(
+    root,
+    '--baseline',
+    baselinePath,
+    '--candidate',
+    candidatePath,
+    '--declarations',
+    declarationsPath,
+  );
+  assert.equal(result.status, 1, output(result));
+  assert.match(output(result), /BLOCKED public-api: release=major/u);
+  assert.match(output(result), /Undeclared public API delta: .*modules\/\.~1components/u);
 });
 
 test('[S1] the gate combines declarations for independently changed public values', async (t) => {

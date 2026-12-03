@@ -11,16 +11,16 @@ const animation = fileURLToPath(new URL('packages/animation', workspace));
 // with bundled zlib. The root only recognizes the host marker. The subpaths
 // carry the restricted derivation and are measured separately.
 const entries = [
-  { entry: '.', file: 'index', baseline: [72_011, 9_225], limits: [72_458, 9_567] },
+  { entry: '.', file: 'index', baseline: [72_014, 9_225], limits: [72_463, 9_567] },
   {
     entry: './prompt',
     file: 'prop-aware-prompt',
-    limits: [71_808, 8_758],
+    limits: [71_811, 8_758],
   },
   {
     entry: './compact',
     file: 'compact',
-    limits: [58_679, 5_749],
+    limits: [58_682, 5_749],
   },
 ];
 const catalogModes = [

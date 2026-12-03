@@ -233,3 +233,10 @@ it('invalidates a visible rewrite when the writer changes the requested draft', 
     .not.toBeInTheDocument();
   expect(await assistant.completeSuggestion(requestId, 'Late rewrite')).toBe(false);
 });
+
+it('S9: the open writing suggestions menu has a valid accessible name', async () => {
+  mount();
+  await page.getByRole('button', { name: 'Writing assistant' }).click();
+  await expect.element(page.getByRole('menu', { name: 'Writing assistant' })).toBeVisible();
+  await expectAccessible(fixture);
+});

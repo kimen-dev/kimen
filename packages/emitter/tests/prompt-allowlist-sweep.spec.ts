@@ -126,7 +126,7 @@ it('S1 S9 checks every stock and consumer single and pair removal in both prompt
       }
     }
   }
-  expect(propsChecked).toBe(1483);
+  expect(propsChecked).toBe(1484);
   expect(removals).toBeGreaterThan(propsChecked);
   expect(checked).toBe(removals * 16);
   expect(survivors).toBeGreaterThan(0);

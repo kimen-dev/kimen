@@ -30,7 +30,7 @@
   flex-grow: 2;
 }
 
-header {
+.tree-heading {
   margin-block-end: var(--ki-layout-spacing-xs);
   font-size: var(--ki-button-sm-font-size);
   font-weight: var(--ki-typography-weight-body-semibold);

@@ -128,12 +128,17 @@ export class KiTour {
     },
   };
 
+  private initiallyOpen: boolean | undefined;
+  private focusOnStep = false;
+
   connectedCallback(): void {
-    if (this.panel) this.syncOpen();
+    this.initiallyOpen ??= this.open;
+    if (this.panel) this.syncSurfaces();
   }
 
   componentWillLoad(): void {
-    this.syncOpen();
+    this.focusOnStep = this.open && this.initiallyOpen === false;
+    this.syncSurfaces();
   }
 
   componentDidRender(): void {
@@ -161,13 +166,36 @@ export class KiTour {
       return;
     }
     const changed = step.index !== this.active?.index || step.anchor !== this.active.anchor;
-    this.active = step;
-    if (!changed) return;
+    if (!changed) {
+      this.consumeFocus(panel);
+      return;
+    }
+    const focusWithin = panel.matches(':focus-within');
     step.anchor.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+    this.active = step;
     setOverlayOpen(this.spotlight, true);
-    if (this.overlay.show(panel, step.anchor, this.overlayOptions)) {
+    if (!this.overlay.show(panel, step.anchor, this.overlayOptions)) {
+      this.hideSurfaces();
+      return;
+    }
+    this.watchClipping(step.anchor);
+    this.focusOnStep ||= focusWithin;
+    this.consumeFocus(panel);
+  }
+
+  private readonly preserveDetachedStepFocus = (): void => {
+    if (
+      this.open &&
+      this.active?.anchor.isConnected === false &&
+      this.panel?.matches(':focus-within')
+    )
+      this.focusOnStep = true;
+  };
+
+  private consumeFocus(panel: HTMLElement): void {
+    if (this.focusOnStep && panel.matches(':popover-open')) {
+      this.focusOnStep = false;
       panel.focus({ preventScroll: true });
-      this.watchClipping(step.anchor);
     }
   }
 
@@ -183,11 +211,16 @@ export class KiTour {
     this.intersection.observe(anchor);
   }
 
+  private canTrack(): boolean {
+    return this.open && this.host.isConnected;
+  }
+
   private readonly trackStep = (): void => {
     this.frame = undefined;
-    if (!this.open || !this.host.isConnected) return;
+    if (!this.canTrack()) return;
     if (this.active && !this.available(this.active.anchor)) this.reconcile();
     this.showStep();
+    if (!this.canTrack()) return;
     const rect = this.active?.anchor.getBoundingClientRect();
     const last = this.position;
     if (
@@ -198,7 +231,7 @@ export class KiTour {
         rect.height !== last.height)
     )
       this.overlay.reposition();
-    this.frame = this.host.ownerDocument.defaultView?.requestAnimationFrame(this.trackStep);
+    this.frame ??= this.host.ownerDocument.defaultView?.requestAnimationFrame(this.trackStep);
   };
 
   private stopTracking(): void {
@@ -217,6 +250,11 @@ export class KiTour {
 
   @Watch('open')
   protected syncOpen(): void {
+    this.focusOnStep = this.open;
+    this.syncSurfaces();
+  }
+
+  private syncSurfaces(): void {
     this.observer?.disconnect();
     if (!this.open) {
       this.stopTracking();
@@ -236,7 +274,9 @@ export class KiTour {
       attributeFilter: ['id', 'hidden', 'inert', 'for', 'heading'],
     });
     this.reconcile();
-    this.frame ??= this.host.ownerDocument.defaultView?.requestAnimationFrame(this.trackStep);
+    if (this.canTrack()) {
+      this.frame ??= this.host.ownerDocument.defaultView?.requestAnimationFrame(this.trackStep);
+    }
   }
 
   @Watch('steps')
@@ -288,7 +328,10 @@ export class KiTour {
     if (missing) this.resolved = resolved;
     const next = resolved.find((step) => step.index >= this.current) ?? resolved.at(-1);
     if (!next) this.end('unavailable');
-    else if (this.current !== next.index) this.current = next.index;
+    else if (this.current !== next.index) {
+      this.focusOnStep ||= this.panel?.matches(':focus-within') === true;
+      this.current = next.index;
+    }
   };
 
   private hideSurfaces(): void {
@@ -302,10 +345,13 @@ export class KiTour {
 
   private closeSurfaces(): void {
     const target = this.active?.anchor;
+    const restoreFocus = this.panel?.matches(':focus-within');
     this.hideSurfaces();
-    if (target instanceof HTMLElement && target.isConnected) focusThroughShadow(target);
-    if (!target?.matches(':focus-within') && this.invoker?.isConnected)
-      focusThroughShadow(this.invoker);
+    if (restoreFocus) {
+      if (target instanceof HTMLElement && target.isConnected) focusThroughShadow(target);
+      if (!target?.matches(':focus-within') && this.invoker?.isConnected)
+        focusThroughShadow(this.invoker);
+    }
     this.invoker = undefined;
   }
 
@@ -316,6 +362,7 @@ export class KiTour {
   }
 
   private go(step: ResolvedStep): void {
+    this.focusOnStep = true;
     this.current = step.index;
     this.value = step.target;
     this.stepChange.emit({ current: step.index, target: step.target });
@@ -351,6 +398,7 @@ export class KiTour {
           tabIndex={-1}
           ref={(element) => {
             this.panel = element;
+            element?.addEventListener('beforetoggle', this.preserveDetachedStepFocus);
           }}
         >
           <span part="arrow" aria-hidden="true" />

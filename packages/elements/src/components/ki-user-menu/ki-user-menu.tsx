@@ -111,7 +111,9 @@ export class KiUserMenu {
   private panel: HTMLElement | undefined;
   private menu: HTMLElement | undefined;
   private actions: HTMLSlotElement | undefined;
-  private focusEdge: 'first' | 'last' = 'first';
+  private loaded = false;
+  private openingEdge: 'first' | 'last' | undefined;
+  private focusFrame: number | undefined;
   private typed = '';
   private lastTypedAt = 0;
   private overlay = new AnchoredOverlay();
@@ -129,29 +131,37 @@ export class KiUserMenu {
   };
 
   connectedCallback(): void {
-    this.syncOpen();
+    this.syncOverlay();
   }
 
   componentDidLoad(): void {
-    this.syncOpen();
+    this.loaded = true;
+    this.syncOverlay();
   }
 
   disconnectedCallback(): void {
+    this.cancelEntryFocus();
     this.overlay.hide();
   }
 
   @Watch('open')
   protected syncOpen(): void {
+    if (this.open && this.loaded) this.openingEdge ??= 'first';
+    if (!this.open) {
+      this.openingEdge = undefined;
+      this.cancelEntryFocus();
+    }
+    this.syncOverlay();
+  }
+
+  private syncOverlay(): void {
     const { panel, trigger } = this;
     if (!panel || !trigger || !this.host.isConnected) return;
     if (this.open) {
-      if (panel.matches(':popover-open')) return;
-      if (this.overlay.show(panel, trigger, this.overlayOptions)) {
-        this.focusItem(this.focusEdge);
-      }
+      if (!panel.matches(':popover-open')) this.overlay.show(panel, trigger, this.overlayOptions);
+      this.scheduleEntryFocus();
     } else {
       this.overlay.hide();
-      this.focusEdge = 'first';
       this.typed = '';
     }
   }
@@ -176,18 +186,42 @@ export class KiUserMenu {
       : item;
   }
 
-  private focusItem(edge: 'first' | 'last'): void {
-    const items = this.items();
-    const item = edge === 'first' ? items[0] : items.at(-1);
-    const control = this.itemControl(item);
-    (control ?? this.menu)?.focus();
-    if (!control) {
-      requestAnimationFrame(() => {
-        if (this.open && this.host.shadowRoot?.activeElement === this.menu) {
-          this.itemControl(item)?.focus();
-        }
-      });
+  private cancelEntryFocus(): void {
+    if (this.focusFrame === undefined) return;
+    cancelAnimationFrame(this.focusFrame);
+    this.focusFrame = undefined;
+  }
+
+  private scheduleEntryFocus(): void {
+    if (this.openingEdge && this.host.isConnected && this.focusFrame === undefined) {
+      this.focusFrame = requestAnimationFrame(this.applyEntryFocus);
     }
+  }
+
+  private readonly applyEntryFocus = (): void => {
+    this.focusFrame = undefined;
+    const { openingEdge, panel, trigger } = this;
+    if (!openingEdge || !this.open || !this.host.isConnected) return;
+    const items = this.items();
+    const item = openingEdge === 'first' ? items[0] : items.at(-1);
+    const target = item ? this.itemControl(item) : this.menu;
+    if (
+      !trigger?.isConnected ||
+      !trigger.getClientRects().length ||
+      !panel?.matches(':popover-open') ||
+      !target?.getClientRects().length
+    ) {
+      this.scheduleEntryFocus();
+      return;
+    }
+    this.openingEdge = undefined;
+    target.focus();
+  };
+
+  private openAt(edge: 'first' | 'last'): void {
+    this.openingEdge = edge;
+    this.open = true;
+    this.syncOverlay();
   }
 
   private closeWithFocus(): void {
@@ -200,9 +234,7 @@ export class KiUserMenu {
     const intent = getVerticalKeyboardIntent(event.key);
     if (event.isComposing || (intent !== 'next' && intent !== 'previous')) return;
     event.preventDefault();
-    this.focusEdge = intent === 'previous' ? 'last' : 'first';
-    if (this.open) this.focusItem(this.focusEdge);
-    else this.open = true;
+    this.openAt(intent === 'previous' ? 'last' : 'first');
   };
 
   private onMenuKeyDown = (event: KeyboardEvent): void => {
@@ -296,7 +328,8 @@ export class KiUserMenu {
               this.trigger = element;
             }}
             onClick={() => {
-              this.open = !this.open;
+              if (this.open) this.open = false;
+              else this.openAt('first');
             }}
             onKeyDown={this.onTriggerKeyDown}
             onKeyUp={releaseKeyboardPress}
