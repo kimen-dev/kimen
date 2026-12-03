@@ -7,7 +7,9 @@ import { KiButton } from '@kimen/react-native/ki-button';
 import { KiButtonGroup } from '@kimen/react-native/ki-button-group';
 import { KiPagination } from '@kimen/react-native/ki-pagination';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
+import { tokens as materialButtonGroup } from '@kimen/react-native/theme/material3/ki-button-group';
 import { tokens as materialPagination } from '@kimen/react-native/theme/material3/ki-pagination';
+import { selectNativeTheme as onmars } from '@kimen/react-native/theme/onmars';
 import { tokens as buttonGroup } from '@kimen/react-native/theme/onmars/ki-button-group';
 import { tokens as pagination } from '@kimen/react-native/theme/onmars/ki-pagination';
 import { fireEvent, screen } from '@testing-library/react-native';
@@ -299,63 +301,69 @@ it('S16 treats a mounted slot component as present and restores generated action
   expect(findPage(6)).toBeOnTheScreen();
 });
 
-it('S19 paints authored current links like the generated current link', async () => {
-  function AuthoredCurrent() {
-    return (
-      <KiButton href="?page=5" current variant="quaternary">
-        Authored current
-      </KiButton>
-    );
-  }
-  const colors = { backgroundColor: '#aa4422', color: '#ffffff' };
-  const options = {
-    tokens: {
-      'ki-pagination-item-bg': '#223344',
-      'ki-pagination-item-fg': '#778899',
-      'ki-pagination-current-bg': colors.backgroundColor,
-      'ki-pagination-current-fg': colors.color,
-    },
-  };
-  const view = await renderData(
-    <KiPagination {...page} hrefTemplate="?page={page}" />,
-    groups,
-    options,
-  );
-  await layout(480);
-  const check = (name: string, text: string) => {
-    const button = screen.getByRole('link', { name });
-    expect(state(button).selected).toBe(true);
-    expect(
-      styles(first(button.queryAll((node) => node.type.startsWith('View')))).backgroundColor,
-    ).toBe(colors.backgroundColor);
-    expect(styles(screen.getByText(text)).color).toBe(colors.color);
-  };
-  check('Page 5', '5');
-  await view.rerender(
-    dataView(
-      <KiPagination {...page}>
-        <AuthoredCurrent />
-      </KiPagination>,
+it.each([
+  ['onmars light', onmars, pagination, buttonGroup, 'light'],
+  ['onmars dark', onmars, pagination, buttonGroup, 'dark'],
+  ['m3 light', material, materialPagination, materialButtonGroup, 'light'],
+  ['m3 dark', material, materialPagination, materialButtonGroup, 'dark'],
+] as const)(
+  'S19 paints authored current links like the generated current link in %s',
+  async (_profile, theme, paginationTokens, groupTokens, scheme) => {
+    function AuthoredCurrent() {
+      return (
+        <KiButton href="?page=5" current variant="quaternary">
+          Authored current
+        </KiButton>
+      );
+    }
+    const selectedTokens = paginationTokens.select({ scheme });
+    const colors = {
+      backgroundColor: selectedTokens['ki-pagination-current-bg'],
+      color: selectedTokens['ki-pagination-current-fg'],
+    };
+    const groups = [paginationTokens, groupTokens];
+    const options = { theme, scheme };
+    const view = await renderData(
+      <KiPagination {...page} hrefTemplate="?page={page}" />,
       groups,
       options,
-    ),
-  );
-  check('Authored current', 'Authored current');
-  await view.rerender(
-    dataView(
-      <KiPagination {...page}>
-        <KiButtonGroup label="Pages">
-          <KiButton href="?page=5" current variant="quaternary">
-            Grouped current
-          </KiButton>
-        </KiButtonGroup>
-      </KiPagination>,
-      [...groups, buttonGroup],
-      options,
-    ),
-  );
-  check('Grouped current', 'Grouped current');
-});
+    );
+    await layout(480);
+    const check = (name: string, text: string) => {
+      const button = screen.getByRole('link', { name });
+      expect(state(button).selected).toBe(true);
+      expect(
+        styles(first(button.queryAll((node) => node.type.startsWith('View')))).backgroundColor,
+      ).toBe(colors.backgroundColor);
+      expect(styles(screen.getByText(text)).color).toBe(colors.color);
+    };
+    check('Page 5', '5');
+    await view.rerender(
+      dataView(
+        <KiPagination {...page}>
+          <AuthoredCurrent />
+        </KiPagination>,
+        groups,
+        options,
+      ),
+    );
+    check('Authored current', 'Authored current');
+    await view.rerender(
+      dataView(
+        <KiPagination {...page}>
+          <KiButtonGroup label="Pages">
+            <KiButton href="?page=5" current variant="quaternary">
+              Grouped current
+            </KiButton>
+          </KiButtonGroup>
+        </KiPagination>,
+        groups,
+        options,
+      ),
+    );
+    check('Grouped current', 'Grouped current');
+  },
+);
 
 it('S19 keeps pagination paint tokens and flags out of shared controls', () => {
   for (const name of ['control.tsx', 'theme-context.ts']) {
