@@ -227,7 +227,7 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Applies | Each opening first lays out the guarded close button at the usable bottom-end corner. It stays there through native modal presentation and the first visible frame, then follows only the latest complete opener measurement. |
+| S1 | Applies | Each opening lays out the guarded close button and measures the prospective stack before showing them. At the first visible frame the button uses the qualified opener or the usable bottom-end fallback. A fallback stays there until the viewport or action set changes. An opener can move to the fallback once. |
 | S2 | Applies | Choosing an action closes the stack. |
 | S3 | Applies | The scrim dismisses the menu. |
 | S4 | Applies | The stack shows at most six actions. |
@@ -239,7 +239,7 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 | S10 | Adapted | Native link actions use the host router or Linking. |
 | S11 | Adapted | The native menu and individual actions expose their roles and names. |
 | S12 | Applies | The open trigger uses the primary color pair. |
-| S13 | Applies | The stack opens on the side with more usable room, choosing below on a tie. The opener needs room for the full themed gap and the first action measured at the opener's panel width. The X starts at the fallback while that measurement is pending. Once the opener is rejected, the X stays at the bottom-end fallback until the viewport, actions, or presentation change. The fallback trims vertical padding before the gap and caps inline padding to fit the action. If height is insufficient, the stack scrolls with the gap and both paddings at zero. |
+| S13 | Applies | The stack opens on the side with more usable room, choosing below on a tie. The opener needs room for the full themed gap and the first action measured at the opener's panel width. The first visible frame commits the placement with the measurements then available. A fallback stays fixed within the current viewport and action set. An opener can fall back once if it loses qualification. The fallback trims vertical padding before the gap and caps inline padding to fit the action. If height is insufficient, the stack scrolls with the gap and both paddings at zero. |
 | S14 | Adapted | Native increased contrast supplies boundaries and focus. |
 | S15 | Applies | Reduced motion allows the stack to open immediately. |
 | S16 | Adapted | The fallback maintains the native touch minimum when it fits. A shorter usable viewport bounds the target. |

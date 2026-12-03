@@ -66,7 +66,6 @@ function resolveFabStack(
   const required = itemHeight + gap;
   let openerWidth: number | undefined;
   let openerPadding: number | undefined;
-  let rejectedOpener = false;
   if (
     !stayAtFallback &&
     trigger &&
@@ -83,20 +82,18 @@ function resolveFabStack(
       const inline = Math.min(padding, Math.max(0, (width - itemMinimum) / 2));
       const measuredAtOpener =
         action && Math.abs(action.width - (width - 2 * inline)) < 1 / PixelRatio.get();
-      if (measuredAtOpener && room < action.height + gap) {
-        rejectedOpener = true;
-      } else {
-        if (measuredAtOpener && canAnchor) {
-          return {
-            trigger,
-            above: above > below,
-            room: room - gap,
-            gap,
-            openerWidth: width,
-            openerPadding: inline,
-          };
-        }
-        // Lay out the real action at the opener's width while the X stays at the fallback.
+      if (measuredAtOpener && room >= action.height + gap && canAnchor) {
+        return {
+          trigger,
+          above: above > below,
+          room: room - gap,
+          gap,
+          openerWidth: width,
+          openerPadding: inline,
+        };
+      }
+      if (!canAnchor) {
+        // Lay out the real action at the opener's width before the first visible frame.
         openerWidth = width;
         openerPadding = inline;
       }
@@ -121,7 +118,6 @@ function resolveFabStack(
     },
     above: true,
     fallback: true,
-    rejectedOpener,
     openerWidth,
     openerPadding,
     room: spaceAbove - fallbackGap,
@@ -175,10 +171,8 @@ export function KiFabMenu(props: KiFabMenuProps) {
   const { opening } = presentation;
   const [laidOutOpening, setLaidOutOpening] = useState(0);
   const [revealedOpening, setRevealedOpening] = useState(0);
-  const [anchoredOpening, setAnchoredOpening] = useState(0);
   const [presented, setPresented] = useState(false);
   const fallbackLaidOut = laidOutOpening === opening;
-  const canAnchor = anchoredOpening === opening;
   const observeEntry = useCallback(
     (opacity: Animated.Value) => {
       const listener = opacity.addListener(({ value }) => {
@@ -192,19 +186,6 @@ export function KiFabMenu(props: KiFabMenuProps) {
     },
     [opening],
   );
-  useLayoutEffect(() => {
-    const visibleFrameReady = reducedMotion || revealedOpening === opening;
-    if (!open || !presented || !fallbackLaidOut || !visibleFrameReady || canAnchor) return;
-    // Let the fallback paint after presentation, layout and the first positive opacity.
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => {
-        setAnchoredOpening(opening);
-      });
-    });
-    return () => {
-      cancelAnimationFrame(frame);
-    };
-  }, [canAnchor, fallbackLaidOut, open, opening, presented, reducedMotion, revealedOpening]);
   const inset = bottomInset ?? tokens['ki-layout-spacing-zero'];
   const trigger = useMeasuredFrame(available, JSON.stringify([opening, inset]));
   const actionSet = JSON.stringify(
@@ -258,12 +239,13 @@ export function KiFabMenu(props: KiFabMenuProps) {
       openerRef={trigger.ref}
       stackAnchor={{
         scope: JSON.stringify([actionScope, inset]),
+        entryReady: presented && fallbackLaidOut && (reducedMotion || revealedOpening === opening),
         itemHeight,
         itemWidth,
         padding,
         observeEntry,
         onPresentationChange: setPresented,
-        resolvePlacement: (viewport, windowHeight, stayAtFallback) =>
+        resolvePlacement: (viewport, windowHeight, canAnchor, stayAtFallback) =>
           resolveFabStack(trigger.frame, viewport, {
             direction,
             offset: tokens['ki-fab-offset'],

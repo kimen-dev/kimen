@@ -27,6 +27,7 @@ interface CompositeSheetProps {
   placement?: OverlayPlacement;
   stackAnchor?: {
     scope: string;
+    entryReady: boolean;
     itemHeight: number;
     itemWidth: number;
     padding: number;
@@ -35,6 +36,7 @@ interface CompositeSheetProps {
     resolvePlacement: (
       viewport: Frame,
       windowHeight: number,
+      canAnchor: boolean,
       stayAtFallback: boolean,
     ) =>
       | {
@@ -43,7 +45,6 @@ interface CompositeSheetProps {
           room: number;
           gap: number;
           fallback?: boolean;
-          rejectedOpener?: boolean;
           openerWidth?: number | undefined;
           openerPadding?: number | undefined;
         }
@@ -54,7 +55,7 @@ interface CompositeSheetProps {
       close: () => void,
       trigger: Frame,
       viewport: Frame,
-      opacity: Animated.Value,
+      opacity: Animated.Value | number,
     ) => ReactNode;
   };
   openerRef?: OverlayOpenerRef | undefined;
@@ -69,6 +70,14 @@ interface CompositeSheetProps {
     closing: OverlayClosingRef,
   ) => ReactNode;
   surface: ViewStyle & { backgroundColor: string; maxWidth: number; maxHeight?: number };
+}
+
+interface StackDecision {
+  scope: string;
+  viewport: Frame | undefined;
+  width: number;
+  height: number;
+  placement: 'measuring' | 'choose' | 'opener' | 'fallback';
 }
 
 function StackEntryObserver({
@@ -127,34 +136,56 @@ export function CompositeSheet({
   const viewport = useMeasuredFrame(present);
   const { panel, onLayout } = usePanelLayout(present && anchored);
   const usable = viewport.frame ?? { x: zero, y: zero, width, height };
-  const [placementDecision, setPlacementDecision] = useState<{
-    viewport: Frame;
-    windowHeight: number;
-    scope: string;
-    fallback: boolean;
-  }>();
+  const [placementDecision, setPlacementDecision] = useState<StackDecision>();
+  const scope = stackAnchor?.scope;
   const decision =
     placementDecision?.viewport === viewport.frame &&
-    placementDecision?.scope === stackAnchor?.scope &&
-    placementDecision?.windowHeight === height
+    placementDecision?.scope === scope &&
+    placementDecision?.width === width &&
+    placementDecision.height === height
       ? placementDecision
       : undefined;
+  if (scope !== undefined && !decision) {
+    setPlacementDecision({
+      scope,
+      viewport: viewport.frame,
+      width,
+      height,
+      placement: 'measuring',
+    });
+  }
+  const entryReady = stackAnchor?.entryReady;
+  useLayoutEffect(() => {
+    if (!open || !entryReady || !decision?.viewport || decision.placement !== 'measuring') return;
+    // Choose with the measurements available for the first visible frame of this scope.
+    const frame = requestAnimationFrame(() => {
+      setPlacementDecision((current) =>
+        current === decision ? { ...decision, placement: 'choose' } : current,
+      );
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [decision, entryReady, open]);
+  const placementReady = !!decision && decision.placement !== 'measuring';
   const stack =
     stackAnchor &&
     viewport.frame &&
-    stackAnchor.resolvePlacement(viewport.frame, height, decision?.fallback ?? false);
-  if (stackAnchor && viewport.frame && stack && !decision?.fallback) {
-    // The initial fallback is provisional while the opener is being measured.
-    // Once an opener is rejected at its own width, a wider layout cannot qualify it again.
-    if (stack.rejectedOpener || (decision && stack.fallback) || (!decision && !stack.fallback)) {
+    stackAnchor.resolvePlacement(
+      viewport.frame,
+      height,
+      placementReady,
+      decision?.placement === 'fallback',
+    );
+  if (stack && decision) {
+    if (decision.placement === 'choose' || (decision.placement === 'opener' && stack.fallback)) {
       setPlacementDecision({
-        viewport: viewport.frame,
-        windowHeight: height,
-        scope: stackAnchor.scope,
-        fallback: !!stack.fallback,
+        ...decision,
+        placement: stack.fallback ? 'fallback' : 'opener',
       });
     }
   }
+  const contentOpacity = stackAnchor && !placementReady ? zero : opacity;
   const dismissFrame = stack?.trigger;
   const frame = dismissFrame ?? anchor.frame;
   const gap = stack?.gap ?? tokens['ki-anchored-surface-gap'];
@@ -279,7 +310,7 @@ export function CompositeSheet({
                     testID="kimen-composite-sheet"
                     style={{
                       ...surface,
-                      opacity,
+                      opacity: contentOpacity,
                       direction,
                       alignSelf: sheet ? 'center' : (surface.alignSelf ?? 'stretch'),
                       position: effective || sheet || stackAnchor ? 'absolute' : undefined,
@@ -315,7 +346,13 @@ export function CompositeSheet({
                 )}
                 {present &&
                   dismissFrame &&
-                  stackAnchor?.renderDismiss(stackEntry, close, dismissFrame, usable, opacity)}
+                  stackAnchor?.renderDismiss(
+                    stackEntry,
+                    close,
+                    dismissFrame,
+                    usable,
+                    contentOpacity,
+                  )}
               </View>
             </OverlayClosing.Provider>
           );

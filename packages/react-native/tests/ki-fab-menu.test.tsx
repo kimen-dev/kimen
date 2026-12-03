@@ -62,9 +62,9 @@ it('S30 an initially open native menu enters through its in-modal close control'
         {items}
       </KiFabMenu>,
     );
-    expect(screen.getByRole('menuitem', { name: 'Action 0' })).toBeVisible();
     expect(focus).not.toHaveBeenCalled();
-    await fireEvent(modal(), 'show');
+    await layoutFabCloser();
+    expect(screen.getByRole('menuitem', { name: 'Action 0' })).toBeVisible();
     expect(focus).toHaveBeenCalledWith(nativeTag);
   } finally {
     restore();
@@ -236,8 +236,8 @@ function holdExitAnimation() {
   return { start, timing };
 }
 
-async function layoutAnimatedFabCloser(actionHeight = 44) {
-  await presentAndLayoutFabCloser(actionHeight);
+async function layoutAnimatedFabCloser(actionHeight: number | null = 44) {
+  await presentAndLayoutFabCloser(actionHeight ?? undefined);
   await act(() => {
     jest.runOnlyPendingTimers();
     jest.runOnlyPendingTimers();
@@ -423,7 +423,7 @@ it.each(placements)(
     expect(left + size).toBeLessThanOrEqual(end);
     const usableBottom = Math.min(bottom, windowHeight - inset);
     expect(top + size).toBeLessThanOrEqual(usableBottom);
-    expect(top).toBe(fits ? y : usableBottom - offset - size);
+    expect(top).toBe(fits ? y : usableBottom - size);
     expect(left).toBe(fits ? x : direction === 'rtl' ? viewport.x + offset : end - offset - size);
 
     const panel = screen.getByTestId('kimen-composite-sheet');
@@ -447,6 +447,7 @@ it.each(placements)(
 );
 
 it('S1 repositions a programmatically opened closer after host layout and inset changes', async () => {
+  holdExitAnimation();
   mockWindowBounds(328, 586);
   const x = 132;
   let triggerY = 300;
@@ -481,17 +482,17 @@ it('S1 repositions a programmatically opened closer after host layout and inset 
   triggerY = 510;
   measure.mockImplementationOnce(measureViewport).mockImplementationOnce(measureOpener);
   await view.rerender(overlayTheme(menu(true, 32)));
-  await layoutFabCloser();
-  expectPositions(482, 474);
+  await layoutAnimatedFabCloser();
+  expectPositions(498, 490);
 
   measure.mockImplementationOnce(measureOpener);
   await view.rerender(overlayTheme(menu(true, 64)));
-  expectPositions(450, 442);
+  await layoutAnimatedFabCloser();
+  expectPositions(466, 458);
 
   const panel = screen.getByTestId('kimen-composite-sheet');
   viewportHeight = 480;
   await fireEvent(panel.parent ?? panel, 'layout', layout(320, viewportHeight));
-  expectPositions(432, 424);
 
   triggerY = 300;
   measure.mockImplementationOnce(measureOpener);
@@ -505,7 +506,7 @@ it('S1 repositions a programmatically opened closer after host layout and inset 
   await act(() => {
     relayout(layout(56, 56));
   });
-  await layoutFabFirstAction();
+  await layoutAnimatedFabCloser();
   expectPositions(300, 292);
 });
 
@@ -548,8 +549,9 @@ it.each(unmeasuredOpeners)(
       { direction, motion: true, tokens: { 'ki-fab-size': size } },
     );
 
+    await layoutAnimatedFabCloser();
     const close = first(expandedFab());
-    const top = 586 - inset - margin - size;
+    const top = 586 - inset - size;
     const left =
       direction === 'rtl' ? viewport.x + margin : viewport.x + viewport.width - margin - size;
     expect(close).toBeVisible();
@@ -574,7 +576,7 @@ it.each(unmeasuredOpeners)(
   },
 );
 
-it('S1 S13 uses the fallback until a fitting opener measurement arrives', async () => {
+it('S1 S13 keeps the opener probe hidden until a fitting measurement arrives before the first frame', async () => {
   mockWindowBounds(328, 586);
   const measure = measureFrames([4, 24, 320, 550]);
   let finishMeasure: ((...bounds: number[]) => void) | undefined;
@@ -590,16 +592,16 @@ it('S1 S13 uses the fallback until a fitting opener measurement arrives', async 
   );
   const close = () => first(expandedFab());
   const panel = screen.getByTestId('kimen-composite-sheet');
-  expect(close()).toBeVisible();
+  expect(close()).not.toBeVisible();
   expect(styles(close().parent ?? close()).top).toBe(458);
   expect(styles(panel).maxHeight).toBe(450);
 
-  await layoutFabCloser();
   await act(() => {
     expect(finishMeasure).toBeDefined();
     finishMeasure?.(132, 300, 56, 56);
   });
-  await layoutFabFirstAction();
+  await layoutFabCloser();
+  expect(close()).toBeVisible();
 
   expect(styles(close().parent ?? close())).toMatchObject({ top: 276, start: 128 });
   expect(styles(panel).maxHeight).toBe(268);
@@ -621,12 +623,11 @@ it('S13 flips the stack below a late top-edge opener without hiding the actions'
     </KiFabMenu>,
   );
 
-  await layoutFabCloser();
   await act(() => {
     expect(finishMeasure).toBeDefined();
     finishMeasure?.(132, 24, 56, 56);
   });
-  await layoutFabFirstAction();
+  await layoutFabCloser();
   const panel = screen.getByTestId('kimen-composite-sheet');
   const close = first(expandedFab());
   expect(styles(close.parent ?? close).top).toBe(0);
@@ -658,10 +659,11 @@ it('S1 S13 lays out the fallback first when the opener is measured before the vi
   });
   const close = first(expandedFab());
   const wrapper = close.parent ?? close;
-  expect(close).toBeVisible();
+  expect(close).not.toBeVisible();
   expect(styles(wrapper)).toMatchObject({ start: 248, top: 304 });
 
   await layoutFabCloser();
+  expect(close).toBeVisible();
   expect(styles(wrapper)).toMatchObject({ start: 128, top: 117 });
 });
 
@@ -720,10 +722,66 @@ it.each([false, true])(
       expect(styles(wrapper).top).toBe(304);
       await fireEvent(modal(), 'show');
     }
+    expect(close).not.toBeVisible();
     await advanceFrame();
-    expect(styles(wrapper).top).toBe(304);
-    await advanceFrame();
+    expect(close).toBeVisible();
     expect(styles(wrapper).top).toBe(66);
+  },
+);
+
+it.each([
+  { direction: 'ltr', qualified: false },
+  { direction: 'rtl', qualified: false },
+  { direction: 'ltr', qualified: true },
+  { direction: 'rtl', qualified: true },
+] as const)(
+  'S1 S13 commits placement at the first visible frame in $direction, qualified=$qualified',
+  async ({ direction, qualified }) => {
+    holdExitAnimation();
+    const frames: Parameters<typeof requestAnimationFrame>[0][] = [];
+    jest
+      .spyOn(globalThis, 'requestAnimationFrame')
+      .mockImplementation((callback) => frames.push(callback));
+    mockWindowBounds(100, 144);
+    measureFabFrames(
+      (callback) => {
+        callback(0, 0, 56, 56);
+      },
+      (callback) => {
+        callback(0, 0, 100, 144);
+      },
+    );
+    await renderOverlay(
+      <KiFabMenu open label="Actions">
+        <KiFabMenuItem>Report</KiFabMenuItem>
+        <KiFabMenuItem>Folder</KiFabMenuItem>
+      </KiFabMenu>,
+      {
+        direction,
+        motion: true,
+        tokens: { 'ki-layout-spacing-md': 28, 'ki-fab-menu-trigger-gap': 8 },
+      },
+    );
+    await presentAndLayoutFabCloser(qualified ? 44 : undefined);
+    const captureFrame = async () => {
+      await act(() => {
+        frames.shift()?.(jest.now());
+      });
+      const close = first(expandedFab());
+      expect(close).toBeVisible();
+      return Number(styles(close.parent ?? close).top);
+    };
+    const firstVisible = await captureFrame();
+    await layoutFabFirstAction();
+    const afterShortLayout = await captureFrame();
+    await fireEvent(screen.getByRole('menuitem', { name: 'Report' }), 'layout', layout(44, 96));
+    const afterWrap = await captureFrame();
+    await fireEvent(screen.getByRole('menuitem', { name: 'Report' }), 'layout', layout(100, 44));
+    const afterWiderLayout = await captureFrame();
+
+    expect([firstVisible, afterShortLayout, afterWrap, afterWiderLayout]).toEqual(
+      qualified ? [0, 0, 88, 88] : [88, 88, 88, 88],
+    );
   },
 );
 
@@ -759,7 +817,6 @@ it('S1 S13 starts a programmatic reopening at the fallback and discards the prev
   });
   await view.rerender(overlayTheme(menu(false)));
   await view.rerender(overlayTheme(menu(true)));
-  await layoutFabCloser();
   expect(top()).toBe(458);
 
   await act(() => {
@@ -767,7 +824,7 @@ it('S1 S13 starts a programmatic reopening at the fallback and discards the prev
   });
   expect(top()).toBe(458);
   await act(() => requests.at(-1)?.(132, 310, 56, 56));
-  await layoutFabFirstAction();
+  await layoutFabCloser();
   expect(top()).toBe(286);
 });
 
@@ -778,6 +835,7 @@ const shortFallbacks = (['ltr', 'rtl'] as const).flatMap((direction) =>
 it.each([44, 58])(
   'S13 holds a stable placement as the first action wraps, initial height %s',
   async (initialHeight) => {
+    holdExitAnimation();
     mockWindowBounds(100, 120);
     measureFabFrames(
       (callback) => {
@@ -808,10 +866,9 @@ it.each([44, 58])(
       );
     };
     await reportLayout(100, 44);
-    const provisional = top();
-    await layoutFabCloser(null);
-    expect(top()).toBe(provisional);
+    expect(first(expandedFab())).not.toBeVisible();
     await reportLayout(44, initialHeight);
+    await layoutAnimatedFabCloser(null);
     expect(top()).toBe(initialHeight === 44 ? 0 : 64);
     const positions = [top()];
     for (let cycle = 0; cycle < 12; cycle += 1) {
@@ -829,7 +886,7 @@ it.each([44, 58])(
     await view.rerender(overlayTheme(menu(title), settings));
     expect(top()).toBe(64);
     await view.rerender(overlayTheme(menu('Report'), settings));
-    await layoutFabFirstAction();
+    await layoutAnimatedFabCloser();
     expect(top()).toBe(0);
   },
 );
@@ -1022,10 +1079,9 @@ it.each(openingProfiles)(
                 'layout',
                 layout(44, itemHeight),
               );
-              await layoutAnimatedFabCloser(itemHeight);
               await relayFabLayout(side);
               await act(() => requests.at(-1)?.(x, y, side, side));
-              await layoutFabFirstAction(itemHeight);
+              await layoutAnimatedFabCloser(itemHeight);
               expect(bounds()).toEqual({ left: x, top: y, width: side, height: side });
               await view.rerender(overlayTheme(menu(false), settings));
               if (opening === 'touch') {
@@ -1057,9 +1113,6 @@ it.each(openingProfiles)(
               Math.max(0, usableHeight - initial.height - itemHeight - gap),
             );
             expect(initial.top).toBe(usableBottom - initial.height - bottomMargin);
-            await layoutAnimatedFabCloser(itemHeight);
-            expect(bounds()).toEqual(initial);
-
             const latest = requests.at(-1);
             if (stale) {
               await act(() => {
@@ -1068,10 +1121,11 @@ it.each(openingProfiles)(
               expect(bounds()).toEqual(initial);
             }
             if (opener === 'late') {
+              await layoutAnimatedFabCloser(itemHeight);
               await relayFabLayout(side);
               expect(requests.at(-1)).not.toBe(latest);
               await act(() => latest?.(x, usableBottom - side, side, side));
-              expect(bounds()).toEqual(initial);
+              expect(bounds().top).toBe(usableBottom - initial.height);
             }
 
             const candidateTop =
@@ -1088,21 +1142,19 @@ it.each(openingProfiles)(
             if (opener !== 'absent') {
               await act(() => requests.at(-1)?.(x, candidateTop, candidateSize, candidateSize));
             }
-            await layoutFabFirstAction(itemHeight);
+            if (opener !== 'late') await layoutAnimatedFabCloser(itemHeight);
             const above = candidateTop - y;
             const below = usableBottom - candidateTop - side;
             const contained =
               opener !== 'absent' &&
+              opener !== 'late' &&
               candidateSize > 0 &&
               usableWidth >= side &&
               above >= 0 &&
               below >= 0;
             const room = Math.max(above, below) - gap;
             const fits = contained && room >= itemHeight;
-            const rejectedAfterLayout = contained && room >= 44 && !fits;
-            const fallback = rejectedAfterLayout
-              ? { ...initial, top: usableBottom - initial.height }
-              : initial;
+            const fallback = { ...initial, top: usableBottom - initial.height };
             const placed = bounds();
             expect(placed).toEqual(
               fits ? { left: x, top: candidateTop, width: side, height: side } : fallback,
@@ -1171,6 +1223,7 @@ it.each(shortFallbacks)(
       { direction, theme: material },
     );
 
+    await layoutFabCloser();
     const close = first(expandedFab());
     const position = styles(close.parent ?? close);
     const control = styles(close);
