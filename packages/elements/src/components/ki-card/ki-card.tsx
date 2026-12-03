@@ -11,7 +11,7 @@ import {
 
 import { anchorChild } from '../../utils/anchor-child';
 
-import { type CardTitle, getCardHref, getCardTitle } from './card-interaction';
+import { type CardTitle, getCardAction, getCardTitle } from './card-interaction';
 
 type CardRegion = 'media' | 'header' | 'body' | 'footer';
 type RegionState = Record<CardRegion, boolean>;
@@ -305,10 +305,14 @@ export class KiCard {
   }
 
   render() {
-    const href = getCardHref(this.href);
+    const action = getCardAction(
+      this.href,
+      this.interactive,
+      !this.authored && Boolean(this.title),
+    );
     const primaryTitle =
-      !this.authored && this.title && (href || this.interactive)
-        ? this.renderTitle(this.title, href)
+      this.title && action
+        ? this.renderTitle(this.title, action.role === 'link' ? action.href : undefined)
         : undefined;
 
     return (

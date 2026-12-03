@@ -12,7 +12,13 @@ import {
 import { getVerticalKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
 import { rovingFocusIndex } from '../../utils/roving-focus';
 import { extendTypeahead, typeaheadIndex } from '../../utils/typeahead';
-import { listFormValue, listSelectionValue } from './ki-list.form';
+import { listFormValue } from './ki-list.form';
+import {
+  listSelectionValue,
+  normalizeListSelection,
+  preferredSingleRow,
+  selectionValues,
+} from './ki-list.selection';
 import { type ListRow, listContexts, listRows } from './list-context';
 
 export type KiListSelection = 'none' | 'single' | 'multiple';
@@ -26,10 +32,6 @@ export interface KiListChangeDetail {
 
 function isAvailable(row: ListRow): boolean {
   return !row.disabled && !row.host.hidden;
-}
-
-function selectionValues(value: KiListValue): string[] {
-  return typeof value === 'string' ? [value] : Array.isArray(value) ? [...value] : [];
 }
 
 function sameValue(left: KiListValue, right: KiListValue): boolean {
@@ -99,7 +101,7 @@ export class KiList {
   private readonly initialSelection = new WeakMap<Element, boolean>();
 
   private get mode(): KiListSelection {
-    return this.selection === 'single' || this.selection === 'multiple' ? this.selection : 'none';
+    return normalizeListSelection(this.selection);
   }
 
   connectedCallback(): void {
@@ -249,11 +251,7 @@ export class KiList {
     if (mode !== 'none') {
       this.applyPendingValue();
       if (mode === 'single') {
-        const chosen =
-          preferred?.selected && this.rows.includes(preferred)
-            ? preferred
-            : (this.rows.find((row) => row.selected && isAvailable(row)) ??
-              this.rows.find((row) => row.selected));
+        const chosen = preferredSingleRow(this.rows, preferred, isAvailable);
         for (const row of this.rows) row.selected = row === chosen;
       }
     }
