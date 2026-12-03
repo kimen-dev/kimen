@@ -185,3 +185,32 @@ it.each(['host', 'container'] as const)(
     expect(exampleSvgTextMeasurements(svg.stage)(svg.label).ratio).toBe(1);
   },
 );
+
+it.each([
+  ['before', 'Pale <tspan fill="black">Dark</tspan>'],
+  ['after', '<tspan fill="black">Dark</tspan> Pale'],
+])('S3: measures the direct text %s a passing tspan', (_position, mixedLabel) => {
+  const { stage, label } = mountExampleSvg(`<svg width="160" height="60" style="background:white">
+    <text x="20" y="34" fill="white">${mixedLabel}</text>
+  </svg>`);
+  expect(exampleSvgTextMeasurements(stage)(label).ratio).toBe(1);
+});
+
+it('S3: accepts a mixed SVG label whose visible runs all pass', () => {
+  const { stage, label } = mountExampleSvg(`<svg width="160" height="60" style="background:white">
+    <text x="20" y="34" fill="black">A <tspan>B</tspan> C<tspan display="none" fill="white">D</tspan></text>
+  </svg>`);
+  expect(exampleSvgTextMeasurements(stage)(label).ratio).toBe(21);
+});
+
+it('S3: leaves a mixed label with unmeasurable direct text unresolved', () => {
+  const { stage, label } = mountExampleSvg(`<svg width="160" height="60" style="background:white">
+    <defs>
+      <linearGradient id="mixed-fill">
+        <stop stop-color="black"/><stop offset="1" stop-color="white"/>
+      </linearGradient>
+    </defs>
+    <text x="20" y="34" fill="url(#mixed-fill)">A <tspan fill="black">B</tspan></text>
+  </svg>`);
+  expect(exampleSvgTextMeasurements(stage)(label).ratio).toBe(1);
+});

@@ -498,10 +498,31 @@ function sampleSvgText(
   return [ground, foreground, paintedText];
 }
 
+function* svgCharacterBoxes(element: SVGTextContentElement): Iterable<DOMRect> {
+  const chars = element.getNumberOfChars();
+  for (let index = 0; index < chars; index += 1) yield element.getExtentOfChar(index);
+}
+
+/** DOM ranges isolate direct text in a mixed label and return viewport coordinates. */
+function* directSvgTextBoxes(text: Text): Iterable<DOMRect> {
+  const range = text.ownerDocument.createRange();
+  let offset = 0;
+  for (const character of text.data) {
+    const end = offset + character.length;
+    if (character.trim()) {
+      range.setStart(text, offset);
+      range.setEnd(text, end);
+      yield* range.getClientRects();
+    }
+    offset = end;
+  }
+}
+
 /** Measure solid glyph ink at visible character extents in the held SVG frame. */
 function sceneSvgRatio(
   element: SVGTextContentElement,
   { tree, rows, paints, bounds, mode }: ReturnType<typeof svgPaintFrame>,
+  directText?: Text,
 ): Pick<TextMeasurement, 'ratio' | 'required'> | undefined {
   if (mode === 'example' && opacityOf(element) < 1) return undefined;
   const row = element.closest('text');
@@ -517,14 +538,12 @@ function sceneSvgRatio(
       : CLEAR;
   if (!ink || !halo || runOpacity === 0) return undefined;
   let minimum: number | undefined;
-  const chars = element.getNumberOfChars();
-  for (let index = 0; index < chars; index += 1) {
-    const box = element.getExtentOfChar(index);
+  const boxes = directText ? directSvgTextBoxes(directText) : svgCharacterBoxes(element);
+  for (const box of boxes) {
     if (box.width <= 0 || box.height <= 0) continue;
     for (const x of [0.25, 0.5, 0.75]) {
-      const point = new DOMPoint(box.x + x * box.width, box.y + box.height * 0.55).matrixTransform(
-        matrix,
-      );
+      const samplePoint = new DOMPoint(box.x + x * box.width, box.y + box.height * 0.55);
+      const point = directText ? samplePoint : samplePoint.matrixTransform(matrix);
       if (
         point.x < bounds.left ||
         point.x > bounds.right ||
@@ -554,17 +573,50 @@ function sceneSvgRatio(
       };
 }
 
+interface SvgTextRun {
+  element: SVGTextContentElement;
+  directText?: Text;
+}
+
+function exampleTextRuns(element: SVGTextContentElement): SvgTextRun[] | undefined {
+  const visible = isPainted(element);
+  if (!element.children.length) return visible && element.textContent.trim() ? [{ element }] : [];
+
+  const runs: SvgTextRun[] = [];
+  for (const node of element.childNodes) {
+    if (node instanceof Text && visible && node.data.trim()) {
+      runs.push({ element, directText: node });
+    } else if (node instanceof SVGTSpanElement) {
+      const nested = exampleTextRuns(node);
+      if (!nested) return undefined;
+      runs.push(...nested);
+    } else if (node instanceof Element && node.textContent.trim() && !node.matches('title, desc')) {
+      return undefined;
+    }
+  }
+  return runs;
+}
+
+function measureTextRuns(
+  element: SVGTextContentElement,
+  mode: SvgMeasurementMode,
+): SvgTextRun[] | undefined {
+  if (mode === 'example') return exampleTextRuns(element);
+  const spans = [...element.querySelectorAll('tspan')].filter(
+    (span) => span.textContent.trim() && isPainted(span),
+  );
+  return (spans.length ? spans : [element]).map((run) => ({ element: run }));
+}
+
 function measureSceneText(
   element: SVGTextContentElement,
   frame: ReturnType<typeof svgPaintFrame>,
 ): TextMeasurement | undefined {
   if (frame.mode === 'example' && hasLaterSvgPaint(element, frame.laterPaint)) return undefined;
-  const spans = [...element.querySelectorAll('tspan')].filter(
-    (span) => span.textContent.trim() && isPainted(span),
-  );
-  const runs = spans.length ? spans : [element];
+  const runs = measureTextRuns(element, frame.mode);
+  if (!runs) return undefined;
   const measurements = runs
-    .map((run) => sceneSvgRatio(run, frame))
+    .map(({ element, directText }) => sceneSvgRatio(element, frame, directText))
     .filter((run) => run !== undefined);
   if (!measurements.length || (frame.mode === 'example' && measurements.length !== runs.length))
     return undefined;
