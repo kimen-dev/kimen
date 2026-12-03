@@ -1,20 +1,20 @@
 import { expect, it } from 'vitest';
 
 import {
-  imagePresentation,
+  imageFallbackName,
   isCurrentImageAttempt,
   refusedImageSource,
+  showImageSource,
 } from './ki-image.presentation';
 
 it('selects only authored, named or decorative media and preserves the unavailable name', () => {
-  expect(imagePresentation('/image', ' Map ', false, false, 'Unavailable')).toEqual({
-    alt: 'Map',
-    fallbackName: 'Unavailable: Map',
-    showImage: 'Map',
-  });
-  expect(imagePresentation('/image', ' ', false, false, 'Unavailable').showImage).toBe('');
-  expect(imagePresentation('/image', undefined, true, false, 'Unavailable').showImage).toBe(true);
-  expect(imagePresentation('/image', 'Map', false, true, 'Unavailable').showImage).toBe(false);
+  expect(imageFallbackName('Unavailable', 'Map')).toBe('Unavailable: Map');
+  expect(imageFallbackName('Unavailable', '')).toBe('Unavailable');
+  expect(showImageSource('/image', 'Map', false)).toBe('Map');
+  expect(showImageSource('/image', '', false)).toBe('');
+  expect(showImageSource('/image', true, false)).toBe(true);
+  expect(showImageSource('/image', 'Map', true)).toBe(false);
+  expect(showImageSource(' ', 'Map', false)).toBe('');
 });
 
 it('refuses disallowed schemes and ignores stale or duplicate failures', () => {

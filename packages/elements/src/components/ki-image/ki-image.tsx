@@ -13,9 +13,10 @@ import {
 } from '../ki-lightbox/ki-lightbox.items';
 
 import {
-  imagePresentation,
+  imageFallbackName,
   isCurrentImageAttempt,
   refusedImageSource,
+  showImageSource,
 } from './ki-image.presentation';
 
 export type KiImageRatio = 'auto' | '1:1' | '4:3' | '3:2' | '16:9';
@@ -210,15 +211,11 @@ export class KiImage {
   };
 
   render() {
+    const alt = this.alt?.trim() ?? '';
     const src = this.src;
-    const { alt, fallbackName, showImage } = imagePresentation(
-      src,
-      this.alt,
-      this.decorative,
-      this.failed,
-      this.fallbackLabel,
-    );
-    const fallbackSemantics = this.decorative ? {} : { role: 'img', 'aria-label': fallbackName };
+    const fallbackSemantics = this.decorative
+      ? {}
+      : { role: 'img', 'aria-label': imageFallbackName(this.fallbackLabel, alt) };
     const attempt = this.attempt;
 
     const frame = (
@@ -227,7 +224,7 @@ export class KiImage {
         aria-hidden={this.decorative ? 'true' : undefined}
         style={{ aspectRatio: this.ratio === 'auto' ? this.naturalRatio : undefined }}
       >
-        {showImage ? (
+        {showImageSource(src, this.decorative || alt, this.failed) ? (
           <img
             key={attempt}
             part="image"

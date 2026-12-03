@@ -8,17 +8,14 @@ export function isCurrentImageAttempt(current: boolean, failed: boolean): boolea
   return current && !failed;
 }
 
-export function imagePresentation(
-  src: string,
-  description: string | undefined,
-  decorative: boolean,
+export function showImageSource(
+  src: string | null | undefined,
+  namedOrDecorative: string | boolean,
   failed: boolean,
-  fallbackLabel: string,
-): { alt: string; fallbackName: string; showImage: string | boolean } {
-  const alt = description?.trim() ?? '';
-  return {
-    alt,
-    fallbackName: alt ? `${fallbackLabel}: ${alt}` : fallbackLabel,
-    showImage: src && src.trim() !== '' && !failed && (decorative || alt),
-  };
+): string | boolean | undefined {
+  return !failed && src?.trim() && namedOrDecorative;
+}
+
+export function imageFallbackName(label: string, alt: string): string {
+  return alt ? `${label}: ${alt}` : label;
 }

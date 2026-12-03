@@ -1,9 +1,10 @@
 import '#kimen-glyph/image';
 
 import {
-  imagePresentation,
+  imageFallbackName,
   isCurrentImageAttempt,
   refusedImageSource,
+  showImageSource,
 } from '#kimen-shared/ki-image-presentation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
@@ -60,13 +61,8 @@ function ImageAttempt({
   const [naturalRatio, setNaturalRatio] = useState<number>();
   const { focused, focusEvents } = useContentFocus();
   const [pressed, setPressed] = useState(false);
-  const { alt, fallbackName, showImage } = imagePresentation(
-    requested,
-    description,
-    decorative,
-    refused || failed,
-    fallbackLabel,
-  );
+  const alt = description?.trim() ?? '';
+  const showImage = showImageSource(requested, decorative || alt, refused || failed);
   const hasInvoker = Boolean(!decorative && alt && onEnlarge);
   const canEnlarge = hasInvoker && loaded && Boolean(showImage);
   const target = tokens['ki-layout-touch-target'];
@@ -138,7 +134,11 @@ function ImageAttempt({
       <View>
         <View
           {...accessibleGraphic(
-            decorative || canEnlarge ? undefined : showImage ? alt : fallbackName,
+            decorative || canEnlarge
+              ? undefined
+              : showImage
+                ? alt
+                : imageFallbackName(fallbackLabel, alt),
           )}
           style={{
             overflow: 'hidden',

@@ -76,8 +76,10 @@ it('S4 restores the current image invoker through the native accessibility API',
     returnFocus();
     returnFocus();
     expect(restore.mock.calls).toEqual([[481]]);
+    await fireEvent(button, 'accessibilityTap');
+    const [, unused] = first(onEnlarge.mock.calls.slice(2));
     await view.unmount();
-    returnFocus();
+    unused();
     expect(restore.mock.calls).toEqual([[481]]);
   } finally {
     if (previous) Object.defineProperty(prototype, 'canonical', previous);
