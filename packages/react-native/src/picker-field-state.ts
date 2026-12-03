@@ -96,8 +96,8 @@ export function usePickerField(
   function commit(next: string) {
     if (options.disabled) return;
     setDraft(undefined);
-    if (next === value || pending.current?.value === next) return;
     custom.withdraw();
+    if (next === value || pending.current?.value === next) return;
     if (controlled === undefined) setLocal(next);
     const detail = { value: next };
     pending.current = detail;

@@ -172,3 +172,37 @@ it('keeps a cleared required time empty and blocks submission after blur', async
   expect(onChange).not.toHaveBeenCalled();
   expect(onKiChange).not.toHaveBeenCalled();
 });
+
+it('withdraws the server error when the user chooses the saved time', async () => {
+  const controller = createRef<KiNativeFormController>();
+  const onKiSubmit = jest.fn();
+  const onInput = jest.fn();
+  const onChange = jest.fn();
+  const onKiChange = jest.fn();
+  await renderData(
+    <KiForm formRef={controller} onKiSubmit={onKiSubmit}>
+      <KiTimeInput
+        name="start"
+        label="Start time"
+        value="09:30"
+        lang="en-GB"
+        min="09:00"
+        max="10:00"
+        customError="Retry this time"
+        onInput={onInput}
+        onChange={onChange}
+        onKiChange={onKiChange}
+      />
+    </KiForm>,
+    groups,
+  );
+  expect(screen.getByText('Retry this time')).toBeOnTheScreen();
+  await fireEvent.press(picker());
+  await fireEvent.press(suggestion('09:30'));
+  await act(() => controller.current?.submit());
+  expect(onKiSubmit).toHaveBeenLastCalledWith({ values: { start: '09:30' } });
+  expect(screen.queryByText('Retry this time')).toBeNull();
+  expect(onInput).not.toHaveBeenCalled();
+  expect(onChange).not.toHaveBeenCalled();
+  expect(onKiChange).not.toHaveBeenCalled();
+});
