@@ -11,6 +11,7 @@ import { OverlayClosing, overlayInteractionProps, useOverlayClosing } from './ov
 import { CompositeAction } from './composite-action.js';
 import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
+import type { ObserveOverlayEntry } from './overlay-motion.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { OverlayTrigger } from './overlay-trigger.js';
 import { useThemeContext } from './theme-context.js';
@@ -27,6 +28,7 @@ interface CompositeSheetProps {
   stackAnchor?: {
     itemHeight: number;
     padding: number;
+    observeEntry: ObserveOverlayEntry;
     resolvePlacement: (
       viewport: Frame,
       windowHeight: number,
@@ -82,6 +84,7 @@ export function CompositeSheet({
     reducedMotion,
     tokens['ki-motion-duration-fast'],
     tokens['ki-motion-easing-standard'],
+    stackAnchor?.observeEntry,
   );
   const external = isValidElement<{ accessibilityLabel?: string }>(trigger);
   const ownRef = useRef<OverlayFocusTarget>(null);

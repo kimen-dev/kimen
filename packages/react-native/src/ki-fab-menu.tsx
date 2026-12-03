@@ -1,7 +1,7 @@
 import '#kimen-glyph/plus';
 import '#kimen-glyph/x';
 import { FAB_MENU_MAX_ACTIONS, FAB_MENU_MIN_ACTIONS } from '#kimen-shared/ki-fab-menu-actions';
-import { Children, isValidElement, useLayoutEffect, useRef, useState } from 'react';
+import { Children, isValidElement, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { Animated, View } from 'react-native';
 
 import { CompositeSheet } from './composite-sheet.js';
@@ -90,7 +90,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
     scrim,
     variant,
   } = resolveKiFabMenuProps(props);
-  const { direction, tokens } = useComponentTheme('ki-fab-menu', 'ki-fab');
+  const { direction, reducedMotion, tokens } = useComponentTheme('ki-fab-menu', 'ki-fab');
   const [visible, setOpen] = useOverlayValue(requested, provided.open);
   const [selection, setSelection] = useState<KiFabMenuSelectDetail>();
   const actions = Children.toArray(children)
@@ -102,11 +102,51 @@ export function KiFabMenu(props: KiFabMenuProps) {
   if (presentation.open !== open) {
     setPresentation({ open, opening: presentation.opening + Number(open) });
   }
+  const { opening } = presentation;
   const [laidOutOpening, setLaidOutOpening] = useState(0);
-  // The first native layout commits the fallback before an opener can move it.
-  const fallbackLaidOut = laidOutOpening === presentation.opening;
+  const [revealedOpening, setRevealedOpening] = useState(0);
+  const [anchoredOpening, setAnchoredOpening] = useState(0);
+  const fallbackLaidOut = laidOutOpening === opening;
+  const canAnchor = anchoredOpening === opening;
+  const observeEntry = useCallback(
+    (opacity: Animated.Value) => {
+      let listener: string | undefined;
+      const cancel = () => {
+        if (listener === undefined) return;
+        opacity.removeListener(listener);
+        listener = undefined;
+      };
+      const finish = () => {
+        if (listener === undefined) return;
+        cancel();
+        setRevealedOpening((previous) => Math.max(previous, opening));
+      };
+      listener = opacity.addListener(({ value }) => {
+        if (value > 0) finish();
+      });
+      return { finish, cancel };
+    },
+    [opening],
+  );
+  useLayoutEffect(() => {
+    if (!open || !fallbackLaidOut || canAnchor) return;
+    if (reducedMotion) {
+      setAnchoredOpening(opening);
+      return;
+    }
+    if (revealedOpening !== opening) return;
+    // Let the fallback paint for one frame after layout and the first positive opacity.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        setAnchoredOpening(opening);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [canAnchor, fallbackLaidOut, open, opening, reducedMotion, revealedOpening]);
   const inset = bottomInset ?? tokens['ki-layout-spacing-zero'];
-  const trigger = useMeasuredFrame(available, inset, presentation.opening);
+  const trigger = useMeasuredFrame(available, inset, opening);
   const measureTrigger = trigger.measure;
   const triggerGap = tokens['ki-fab-menu-trigger-gap'];
   const fallbackSize = Math.max(
@@ -143,8 +183,9 @@ export function KiFabMenu(props: KiFabMenuProps) {
       stackAnchor={{
         itemHeight,
         padding: tokens['ki-layout-spacing-md'],
+        observeEntry,
         resolvePlacement: (viewport, windowHeight) =>
-          resolveFabStack(fallbackLaidOut ? trigger.frame : undefined, viewport, {
+          resolveFabStack(canAnchor ? trigger.frame : undefined, viewport, {
             direction,
             offset: tokens['ki-fab-offset'],
             bottomLimit: windowHeight - inset,
@@ -192,12 +233,12 @@ export function KiFabMenu(props: KiFabMenuProps) {
           ),
         renderDismiss: (entry, close, bounds, viewport, opacity) => (
           <Animated.View
-            key={presentation.opening}
+            key={opening}
             onLayout={
               fallbackLaidOut
                 ? undefined
                 : () => {
-                    setLaidOutOpening((previous) => Math.max(previous, presentation.opening));
+                    setLaidOutOpening((previous) => Math.max(previous, opening));
                   }
             }
             style={{

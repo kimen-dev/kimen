@@ -234,6 +234,14 @@ function holdExitAnimation() {
   return { start, timing };
 }
 
+async function layoutAnimatedFabCloser() {
+  await layoutFabCloser();
+  await act(() => {
+    jest.runOnlyPendingTimers();
+    jest.runOnlyPendingTimers();
+  });
+}
+
 async function dismissWithQueuedItemPress(
   close: ReturnType<typeof action>,
   pageX: number,
@@ -291,7 +299,7 @@ it.each(dismissals)(
       { direction, motion: true },
     );
     await fireEvent.press(action('Actions'));
-    await layoutFabCloser();
+    await layoutAnimatedFabCloser();
     const controls = expandedFab();
     expect(controls).toHaveLength(1);
     const close = first(controls);
@@ -391,7 +399,7 @@ it.each(placements)(
       </KiFabMenu>,
       { direction, motion: true },
     );
-    await layoutFabCloser();
+    await layoutAnimatedFabCloser();
     const controls = expandedFab();
     expect(controls).toHaveLength(1);
     const close = first(controls);
@@ -652,6 +660,56 @@ it('S1 S13 lays out the fallback first when the opener is measured before the vi
   expect(styles(wrapper)).toMatchObject({ start: 128, top: 117 });
 });
 
+it('S1 S13 keeps the fallback through the first visible frame of an animated opening', async () => {
+  jest.useFakeTimers();
+  const frames: Parameters<typeof requestAnimationFrame>[0][] = [];
+  jest
+    .spyOn(globalThis, 'requestAnimationFrame')
+    .mockImplementation((callback) => frames.push(callback));
+  mockWindowBounds(328, 424);
+  let openingOpacity: Animated.Value | undefined;
+  jest.spyOn(Animated, 'timing').mockImplementation((value, { toValue }) => ({
+    start: () => {
+      if (toValue === 1 && value instanceof Animated.Value) openingOpacity = value;
+    },
+    stop: jest.fn(),
+    reset: jest.fn(),
+  }));
+  measureFabFrames(
+    (callback) => {
+      callback(132, 90, 56, 56);
+    },
+    (callback) => {
+      callback(4, 24, 320, 376);
+    },
+  );
+  await renderOverlay(
+    <KiFabMenu open label="Actions">
+      <KiFabMenuItem>Report</KiFabMenuItem>
+      <KiFabMenuItem>Folder</KiFabMenuItem>
+    </KiFabMenu>,
+    { motion: true },
+  );
+  const close = first(expandedFab());
+  const wrapper = close.parent ?? close;
+  expect(styles(wrapper).top).toBe(304);
+  await layoutFabCloser();
+  await act(() => {
+    expect(openingOpacity).toBeDefined();
+    openingOpacity?.setValue(0.25);
+  });
+  expect(styles(wrapper).top).toBe(304);
+
+  await act(() => {
+    first(frames)(jest.now());
+  });
+  expect(styles(wrapper).top).toBe(304);
+  await act(() => {
+    first(frames.slice(1))(jest.now());
+  });
+  expect(styles(wrapper).top).toBe(66);
+});
+
 it('S1 S13 starts a programmatic reopening at the fallback and discards the previous request', async () => {
   mockWindowBounds(328, 586);
   const requests: ((...bounds: number[]) => void)[] = [];
@@ -845,7 +903,7 @@ it.each(openingProfiles)(
           try {
             const stale = opener === 'stale' ? first(requests) : undefined;
             if (stale) {
-              await layoutFabCloser();
+              await layoutAnimatedFabCloser();
               await relayFabLayout(side);
               await act(() => requests.at(-1)?.(x, y, side, side));
               expect(bounds()).toEqual({ left: x, top: y, width: side, height: side });
@@ -874,7 +932,7 @@ it.each(openingProfiles)(
               Math.max(0, usableHeight - initial.height - itemHeight - gap),
             );
             expect(initial.top).toBe(usableBottom - initial.height - bottomMargin);
-            await layoutFabCloser();
+            await layoutAnimatedFabCloser();
             expect(bounds()).toEqual(initial);
 
             const latest = requests.at(-1);
