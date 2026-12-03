@@ -55,6 +55,10 @@
       "types": "./dist/types/react-native/src/ki-card.d.ts",
       "import": "./dist/ki-card.js"
     },
+    "./ki-chart": {
+      "types": "./dist/types/react-native/src/ki-chart.d.ts",
+      "import": "./dist/ki-chart.js"
+    },
     "./ki-checkbox": {
       "types": "./dist/types/react-native/src/ki-checkbox.d.ts",
       "import": "./dist/ki-checkbox.js"
@@ -691,6 +695,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-calendar.d.ts",
       "import": "./dist/theme/onmars/ki-calendar.js"
     },
+    "./theme/onmars/ki-chart": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-chart.d.ts",
+      "import": "./dist/theme/onmars/ki-chart.js"
+    },
     "./theme/onmars/ki-calendar-event": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-calendar-event.d.ts",
       "import": "./dist/theme/onmars/ki-calendar-event.js"
@@ -1050,6 +1058,10 @@
     "./theme/material3/ki-calendar": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-calendar.d.ts",
       "import": "./dist/theme/material3/ki-calendar.js"
+    },
+    "./theme/material3/ki-chart": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-chart.d.ts",
+      "import": "./dist/theme/material3/ki-chart.js"
     },
     "./theme/material3/ki-calendar-event": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-calendar-event.d.ts",

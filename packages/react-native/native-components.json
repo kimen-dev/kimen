@@ -6034,6 +6034,124 @@
       }
     }
   },
+  "ki-chart": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:card",
+          "part:description",
+          "part:heading",
+          "part:legend",
+          "part:plot",
+          "part:table",
+          "part:tooltip"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-button-border-width",
+          "css:--ki-button-font-family",
+          "css:--ki-button-font-weight",
+          "css:--ki-button-padding-block",
+          "css:--ki-button-quaternary-neutral-active-bg",
+          "css:--ki-button-quaternary-neutral-hover-bg",
+          "css:--ki-button-quaternary-neutral-hover-fg",
+          "css:--ki-button-quaternary-neutral-rest-bg",
+          "css:--ki-button-quaternary-neutral-rest-border",
+          "css:--ki-button-quaternary-neutral-rest-fg",
+          "css:--ki-button-xs-font-size",
+          "css:--ki-button-xs-height",
+          "css:--ki-button-xs-line-height",
+          "css:--ki-button-xs-min-target",
+          "css:--ki-button-xs-padding-inline",
+          "css:--ki-button-xs-radius",
+          "css:--ki-chart-1",
+          "css:--ki-chart-area-opacity",
+          "css:--ki-chart-axis",
+          "css:--ki-chart-bg",
+          "css:--ki-chart-border-color",
+          "css:--ki-chart-border-width",
+          "css:--ki-chart-description-gap",
+          "css:--ki-chart-dot-size",
+          "css:--ki-chart-fg",
+          "css:--ki-chart-gap",
+          "css:--ki-chart-grid",
+          "css:--ki-chart-label",
+          "css:--ki-chart-label-gap",
+          "css:--ki-chart-line-width",
+          "css:--ki-chart-neutral",
+          "css:--ki-chart-padding",
+          "css:--ki-chart-radius",
+          "css:--ki-chart-ranked-radius",
+          "css:--ki-chart-ranked-row-size",
+          "css:--ki-chart-section-gap",
+          "css:--ki-chart-swatch-radius",
+          "css:--ki-chart-swatch-size",
+          "css:--ki-chart-tooltip-width",
+          "css:--ki-density-target-min",
+          "css:--ki-elevation-e3",
+          "css:--ki-focus-primary",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-link-fg",
+          "css:--ki-link-underline-thickness-hover",
+          "css:--ki-surface-tooltip-inverse",
+          "css:--ki-table-bg",
+          "css:--ki-table-border",
+          "css:--ki-table-border-width",
+          "css:--ki-table-cell-padding-inline",
+          "css:--ki-table-fg",
+          "css:--ki-table-header-bg",
+          "css:--ki-table-header-fg",
+          "css:--ki-table-row-height-compact",
+          "css:--ki-text-med-em",
+          "css:--ki-text-tooltip-inverse",
+          "css:--ki-tooltip-font-size",
+          "css:--ki-tooltip-line-height",
+          "css:--ki-tooltip-padding-block",
+          "css:--ki-tooltip-padding-inline",
+          "css:--ki-tooltip-radius",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-para",
+          "css:--ki-typography-line-height-title-1",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-caption-1",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-size-heading-1",
+          "css:--ki-typography-size-title-1",
+          "css:--ki-typography-weight-body-medium"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      },
+      {
+        "members": ["prop:headingLevel"],
+        "reason": "Native headings do not expose HTML heading levels."
+      },
+      {
+        "members": ["prop:keyboardLabel"],
+        "reason": "Native options participate in device traversal without web plot shortcuts."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "305-react-native-data-composites",
+        "heading": "ki-chart",
+        "spec": "180-ki-chart"
+      }
+    ],
+    "hostMembers": {
+      "lang": "The application can set the locale used for chart values and ticks."
+    },
+    "guidance": {
+      "description": {
+        "text": "Displays comparisons and distributions in native SVG or a ranked list, with an accessible View data disclosure.",
+        "reason": "Touch can inspect the plot and platform traversal can activate the individual data actions."
+      }
+    }
+  },
   "ki-calendar-event": {
     "status": "landed",
     "traceability": [

@@ -268,6 +268,45 @@
       "#kimen-shared/url-scheme": [
         "../../../elements/src/utils/url-scheme.ts"
       ],
+      "#kimen-shared/chart-bar-list": [
+        "../../../elements/src/components/ki-chart/chart-bar-list.ts"
+      ],
+      "#kimen-shared/chart-data": [
+        "../../../elements/src/components/ki-chart/chart-data.ts"
+      ],
+      "#kimen-shared/chart-donut": [
+        "../../../elements/src/components/ki-chart/chart-donut.ts"
+      ],
+      "#kimen-shared/chart-format": [
+        "../../../elements/src/components/ki-chart/chart-format.ts"
+      ],
+      "#kimen-shared/chart-grid": [
+        "../../../elements/src/components/ki-chart/chart-grid.ts"
+      ],
+      "#kimen-shared/chart-layout": [
+        "../../../elements/src/components/ki-chart/chart-layout.ts"
+      ],
+      "#kimen-shared/chart-math": [
+        "../../../elements/src/components/ki-chart/chart-math.ts"
+      ],
+      "#kimen-shared/chart-model": [
+        "../../../elements/src/components/ki-chart/chart-model.ts"
+      ],
+      "#kimen-shared/chart-plot": [
+        "../../../elements/src/components/ki-chart/chart-plot.ts"
+      ],
+      "#kimen-shared/chart-reading": [
+        "../../../elements/src/components/ki-chart/chart-reading.ts"
+      ],
+      "#kimen-shared/chart-selection": [
+        "../../../elements/src/components/ki-chart/chart-selection.ts"
+      ],
+      "#kimen-shared/chart-svg": [
+        "../../../elements/src/components/ki-chart/chart-svg.ts"
+      ],
+      "#kimen-shared/chart-types": [
+        "../../../elements/src/components/ki-chart/chart-types.ts"
+      ],
       "#kimen-glyph/*": [
         "../../../elements/icons/*.js"
       ],
@@ -504,6 +543,9 @@
       ],
       "@kimen/react-native/theme/onmars/ki-calendar": [
         "./tokens/onmars/ki-calendar.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-chart": [
+        "./tokens/onmars/ki-chart.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-calendar-event": [
         "./tokens/onmars/ki-calendar-event.ts"
@@ -774,6 +816,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-calendar": [
         "./tokens/material3/ki-calendar.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-chart": [
+        "./tokens/material3/ki-chart.ts"
       ],
       "@kimen/react-native/theme/material3/ki-calendar-event": [
         "./tokens/material3/ki-calendar-event.ts"
