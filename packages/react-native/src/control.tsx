@@ -163,10 +163,10 @@ export function Control({
       accessibilityLabel={label}
       accessibilityHint={hint}
       accessibilityState={{ ...state, disabled: blocked, busy: pending }}
-      accessibilityRespondsToUserInteraction={!blocked}
+      accessibilityRespondsToUserInteraction={!disabled}
       onAccessibilityTap={activate}
       // Keep Pressability's responder so blocked touches stay inside this control.
-      focusable={!blocked}
+      focusable={!disabled}
       onFocus={() => {
         setFocused(true);
       }}
@@ -197,7 +197,7 @@ export function Control({
           borderRadius: radius,
           borderWidth: tokens['ki-button-border-width'],
           boxShadow: shadow,
-          ...(focused && !blocked
+          ...(focused && !disabled
             ? {
                 outlineColor: tokens['ki-button-focus-ring-color'],
                 outlineWidth: tokens['ki-button-focus-ring-width'],

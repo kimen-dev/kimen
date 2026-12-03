@@ -35,8 +35,8 @@ it('S3 isolates a loading row accessory from its href and an ancestor Pressable'
   );
   const target = screen.getByRole('button', { name: 'Save' });
   expect(target).toBeDisabled();
-  expect(target.props.focusable).toBe(false);
-  expect(target.props.accessibilityRespondsToUserInteraction).toBe(false);
+  expect(target.props.focusable).toBe(true);
+  expect(target.props.accessibilityRespondsToUserInteraction).toBe(true);
   const user = userEvent.setup();
   await user.press(screen.getByText('Save', { includeHiddenElements: true }));
   expect(save).not.toHaveBeenCalled();

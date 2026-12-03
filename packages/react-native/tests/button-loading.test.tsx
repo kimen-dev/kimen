@@ -31,7 +31,38 @@ const compareGeometry = (node: ReturnType<typeof button>) => {
   return { minWidth, minHeight, width, direction };
 };
 
-it('S1 S2 S6 S7 S8 S11 S12 S13 S14 S18 both buttons retain geometry, block activation and hardware focus, and announce once', async () => {
+it.each(['KiButton', 'KiIconButton'] as const)(
+  'S8 S11 S12 %s keeps its focus affordances and identity when loading starts',
+  async (kind) => {
+    const make = (loading: boolean) =>
+      kind === 'KiButton' ? (
+        <KiButton loading={loading}>{label}</KiButton>
+      ) : (
+        <KiIconButton label={label} loading={loading} />
+      );
+    const view = await renderThemed(make(false));
+    const control = button();
+    await fireEvent(control, 'focus');
+    const outline = () =>
+      button()
+        .queryAll((node) => Number(styles(node).outlineWidth) > 0)
+        .map(styles);
+    const before = outline();
+    expect(before).toHaveLength(1);
+
+    await view.rerender(themed(make(true)));
+    expect(button()).toBe(control);
+    expect(button().props).toMatchObject({
+      focusable: true,
+      accessibilityRespondsToUserInteraction: true,
+    });
+    expect(button()).toBeDisabled();
+    expect(state(button()).busy).toBe(true);
+    expect(outline()).toEqual(before);
+  },
+);
+
+it('S1 S2 S6 S7 S8 S11 S12 S13 S14 S18 both buttons retain geometry and focus, block activation, and announce once', async () => {
   const spoken = announce();
   const action = jest.fn();
   const timing = jest.spyOn(Animated, 'timing');
@@ -76,8 +107,8 @@ it('S1 S2 S6 S7 S8 S11 S12 S13 S14 S18 both buttons retain geometry, block activ
         );
       }),
     ).toHaveLength(1);
-    expect(button().props.focusable).toBe(false);
-    expect(getOutline()).toHaveLength(0);
+    expect(button().props.focusable).toBe(true);
+    expect(getOutline()).toHaveLength(1);
     expect(first(hosts('RNSVGCircle')).props.r).toBeGreaterThan(0);
     await fireEvent.press(button());
     await fireEvent(button(), 'accessibilityTap');
