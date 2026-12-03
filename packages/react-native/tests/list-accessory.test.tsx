@@ -6,32 +6,41 @@ import { Pressable, Text } from 'react-native';
 
 import { KiList } from '@kimen/react-native/ki-list';
 import { KiListItem } from '@kimen/react-native/ki-list-item';
-import { KiSwitch } from '@kimen/react-native/ki-switch';
 import { tokens as list } from '@kimen/react-native/theme/onmars/ki-list';
-import { tokens as toggle } from '@kimen/react-native/theme/onmars/ki-switch';
+import { accessories, accessoryTheme, activationPaths } from './list-accessory-cases.js';
 import { renderThemed } from './support.js';
 
-it('S3 S9 gives the authored Kimen switch and generated destination separate targets', async () => {
-  const change = jest.fn();
-  const route = jest.fn();
-  const warning = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-  await renderThemed(
-    <KiList label="Settings">
-      <KiListItem href="/notifications" end={<KiSwitch onChange={change} />}>
-        Notifications
-      </KiListItem>
-    </KiList>,
-    { groups: [list, toggle], onNavigate: route },
-  );
-  const user = userEvent.setup();
-  await user.press(screen.getByRole('switch', { name: 'Notifications' }));
-  expect(change.mock.calls).toEqual([[{ checked: true }]]);
-  expect(route).not.toHaveBeenCalled();
-  await user.press(screen.getByRole('link', { name: 'Notifications' }));
-  expect(route.mock.calls).toEqual([['/notifications']]);
-  expect(change).toHaveBeenCalledTimes(1);
-  expect(warning).toHaveBeenCalledTimes(1);
-});
+it.each(accessories)(
+  'S3 S9 keeps the authored $role and generated destination independent',
+  async ({ role, name, control, args }) => {
+    const change = jest.fn();
+    const route = jest.fn();
+    const warning = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await renderThemed(
+      <KiList label="Settings">
+        <KiListItem href="/settings" end={control(change)}>
+          {name}
+        </KiListItem>
+      </KiList>,
+      { ...accessoryTheme, onNavigate: route },
+    );
+    for (const [, press] of activationPaths) {
+      change.mockClear();
+      await press(screen.getByRole(role, { name }));
+      expect(change.mock.calls).toEqual([args]);
+      expect(route).not.toHaveBeenCalled();
+    }
+    change.mockClear();
+    const destination = screen.getByRole('link', { name });
+    for (const [, press] of activationPaths) {
+      route.mockClear();
+      await press(destination);
+      expect(route.mock.calls).toEqual([['/settings']]);
+      expect(change).not.toHaveBeenCalled();
+    }
+    expect(warning).toHaveBeenCalledTimes(1);
+  },
+);
 
 it('S9 recognizes a custom value-change accessory without a Kimen marker', async () => {
   function Accessory({ onValueChange }: { onValueChange: () => void }) {

@@ -215,7 +215,7 @@ behind the default-off imperative-focus flag.
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Not applicable | The item owns navigation. |
-| S2 | Applies | A single new choice replaces the old one. |
+| S2 | Adapted | A single new choice replaces the old one. Unkeyed arrays follow React's positional reconciliation. Give rows stable keys when inserting, removing, or reordering them. |
 | S3 | Not applicable | The item reports conflicts. |
 | S4 | Applies | Disabled options cannot change the selection. |
 | S5 | Adapted | Enabled options use platform Tab, D-pad, Full Keyboard Access and swipe order. |
@@ -264,7 +264,7 @@ behind the default-off imperative-focus flag.
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Adapted | The link routes through the provider or Linking. |
-| S2 | Applies | An activated single option replaces the prior choice. |
+| S2 | Adapted | An activated single option replaces the prior choice. Unkeyed arrays follow React's positional reconciliation. Give rows stable keys when inserting, removing, or reordering them. |
 | S3 | Adapted | A conflicting row warns in development. A generated destination and an authored control retain independent native activation. |
 | S4 | Applies | Disabled options cannot activate. |
 | S5 | Adapted | Each enabled option has a platform focus stop in source order. |

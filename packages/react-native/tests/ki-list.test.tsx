@@ -16,6 +16,7 @@ import { tokens as materialList } from '@kimen/react-native/theme/material3/ki-l
 import { tokens as materialItem } from '@kimen/react-native/theme/material3/ki-list-item';
 
 import { first, hosts, renderThemed, styles, themed } from './support.js';
+import { accessories, accessoryTheme, activationPaths } from './list-accessory-cases.js';
 
 const theme = { groups: [tokens, itemTokens] };
 
@@ -89,3 +90,22 @@ it('S11 operates the original trailing switch once without adding a row action',
   expect(screen.queryByRole('link')).toBeNull();
   expect(screen.queryByRole('button')).toBeNull();
 });
+
+it.each(accessories)(
+  'S11 activates the authored $role once through each native path',
+  async ({ role, name, control, args }) => {
+    const change = jest.fn();
+    await renderThemed(
+      <KiList>
+        <KiListItem end={control(change)}>{name}</KiListItem>
+      </KiList>,
+      accessoryTheme,
+    );
+    expect(screen.queryByRole('link')).toBeNull();
+    for (const [, press] of activationPaths) {
+      change.mockClear();
+      await press(screen.getByRole(role, { name }));
+      expect(change.mock.calls).toEqual([args]);
+    }
+  },
+);

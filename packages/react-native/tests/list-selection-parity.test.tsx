@@ -1,6 +1,8 @@
 // @spec:107-interactive-list
 // @native:ki-list
 // @native:ki-list-item
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { expect, it, jest } from '@jest/globals';
 import { screen, userEvent } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
@@ -19,6 +21,44 @@ const row = (key: string, value: string, label: string, selected = false) => (
 );
 const choice = (name: string) => screen.getByLabelText(name);
 const checked = (name: string) => state(choice(name)).checked ?? state(choice(name)).selected;
+
+it('S2 documents React instance identity in the applicability matrix and list guide', () => {
+  const spec = readFileSync(
+    resolve(__dirname, '../../../specs/279-react-native-display-content/spec.md'),
+    'utf8',
+  );
+  const guide = readFileSync(resolve(__dirname, '../docs/display-composites.md'), 'utf8');
+  expect(spec).toMatch(
+    /\| S2 \| Adapted \| [^\n]*Unkeyed arrays follow React's positional reconciliation/u,
+  );
+  expect(guide).toContain('Give rows stable keys when inserting, removing, or reordering them.');
+});
+
+it.each([
+  ['keyed', true, [false, true]],
+  ['unkeyed', false, [true, false]],
+] as const)(
+  'S2 keeps selection on the reconciled instance when prepending a %s duplicate',
+  async (_, keyed, after) => {
+    const change = jest.fn();
+    function rows(labels: readonly string[]) {
+      return (
+        <KiList selection="single" value="a" onKiChange={change}>
+          {labels.map((label) => (
+            <KiListItem key={keyed ? label : undefined} value="a">
+              {label}
+            </KiListItem>
+          ))}
+        </KiList>
+      );
+    }
+    const view = await renderThemed(rows(['Original']), theme);
+    expect(checked('Original')).toBe(true);
+    await view.rerender(themed(rows(['Added', 'Original']), theme));
+    expect([checked('Added'), checked('Original')]).toEqual(after);
+    expect(change).not.toHaveBeenCalled();
+  },
+);
 
 it('S2 clears the normalized choice when two rows were authored selected', async () => {
   const change = jest.fn();
