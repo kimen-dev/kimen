@@ -29,7 +29,7 @@ export function createAttwPlan(components) {
   }
   return {
     rootEntrypoints: ['.'],
-    loaderEntrypoints: ['./loader'],
+    loaderEntrypoints: ['./loader', './register'],
     componentEntrypoints,
   };
 }

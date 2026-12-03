@@ -58,9 +58,10 @@ Import the module once from your app's client entry point:
 import './kimen';
 ```
 
-Each `@kimen/elements/ki-*` subpath is a single-export module: importing it
-has no side effects and nothing registers until you call
-`defineCustomElement()`.
+Importing `@kimen/elements/ki-*` leaves custom element definitions to the
+caller. The exported `defineCustomElement()` defines the tag and the
+dependencies Stencil found at compile time. A component can also import the
+built-in glyphs it uses.
 
 The lazy loader downloads and defines each `ki-*` tag when it first appears.
 Use it when the page renders tags it cannot list in advance:
@@ -80,6 +81,31 @@ from the loader. It also accepts an element and keeps watching the supplied root
 Imports from the package root (`import { KiButton } from '@kimen/elements'`)
 are a deprecated compatibility facade; see the
 [root-imports migration guide](https://github.com/kimen-dev/kimen/blob/main/docs/migrations/root-imports.md).
+
+### Register a catalog subset
+
+Await registration of the selected Elements tags before mounting the surface.
+
+```ts
+import { selectSpecIcons } from '@kimen/catalog';
+import { defineWithDependencies } from '@kimen/elements/register';
+import '@kimen/elements/icons/minus';
+import '@kimen/tokens/css/core';
+import '@kimen/tokens/css/base';
+import '@kimen/tokens/css/ki-number-input';
+
+selectSpecIcons(["minus"]);
+await defineWithDependencies(['ki-number-input']);
+```
+
+This defines `ki-number-input` and the `ki-icon` that draws its steppers.
+Parents still register their conditional children on demand.
+Pass host-authored tags explicitly. Use the catalog subset for validation
+and rendering. Declare spec glyphs with `selectSpecIcons()` to exclude
+internal glyph imports.
+
+Enable ESM code splitting.
+Without splitting, calling the helper bundles all Elements components.
 
 ## Minimal example
 

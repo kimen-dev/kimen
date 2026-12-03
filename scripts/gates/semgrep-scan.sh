@@ -13,6 +13,16 @@ cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 
 SEMGREP_VERSION='1.185.0'
 
+# Semgrep initializes local state even for --version. Give each run writable
+# config, logs and a version-cache path before probing either launcher.
+semgrep_state=$(mktemp -d "${TMPDIR:-/tmp}/kimen-semgrep.XXXXXX") || exit 1
+trap 'rm -rf -- "$semgrep_state"' EXIT
+export XDG_CONFIG_HOME="$semgrep_state"
+mkdir "$semgrep_state/.semgrep" || exit 1
+export SEMGREP_SETTINGS_FILE="$semgrep_state/.semgrep/settings.yml"
+export SEMGREP_LOG_FILE="$semgrep_state/.semgrep/semgrep.log"
+export SEMGREP_VERSION_CACHE_PATH="$semgrep_state/semgrep_version"
+
 # No network, at the start or at the end. Every `semgrep --version` and every
 # `semgrep scan` asks semgrep.dev for the latest release unless told not to,
 # and the required check runs with blocked egress: each of those questions
@@ -40,7 +50,12 @@ found="$(installed_version)"
 if [ "$found" = "$SEMGREP_VERSION" ]; then
   runner=(semgrep)
 elif command -v uvx >/dev/null 2>&1; then
-  runner=(uvx --from "semgrep==${SEMGREP_VERSION}" semgrep)
+  # Standalone invocations get the same private cache layout as the suite.
+  runner=(bash scripts/gates/cache-env.sh -- bash -c '
+    export UV_CACHE_DIR="$XDG_CACHE_HOME/uv"
+    mkdir -p "$UV_CACHE_DIR" || exit 1
+    exec uvx "$@"
+  ' semgrep-uvx --from "semgrep==${SEMGREP_VERSION}" semgrep)
 else
   echo "GATE semgrep: FAIL (need semgrep ${SEMGREP_VERSION}, or uvx to fetch it)" >&2
   echo "  on PATH: ${found:-none}" >&2
