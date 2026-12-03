@@ -73,7 +73,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface Catalog {\n    readonly catalogSchemaVersion: string;\n    readonly components: Readonly<Record<string, CatalogEntry>>;\n    readonly elementsVersion?: string | undefined;\n}"
+          "signature": "interface Catalog {\n    readonly catalogSchemaVersion: string;\n    readonly components: Readonly<Record<string, CatalogEntry>>;\n    readonly restricted?: true;\n    readonly elementsVersion?: string | undefined;\n}"
         },
         "CatalogCreationOptions": {
           "kinds": [
@@ -97,13 +97,19 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface CatalogEntry {\n    readonly tag: string;\n    readonly description: string;\n    readonly whenToUse: string;\n    readonly whenNotToUse: string;\n    readonly props: Readonly<Record<string, CatalogPropConstraint>>;\n    readonly slots: Readonly<Record<string, string>>;\n    readonly events: Readonly<Record<string, string>>;\n    readonly activationEvent?: string;\n    readonly actionDetails?: ActionDetails;\n}"
+          "signature": "interface CatalogEntry {\n    readonly tag: string;\n    readonly description: string;\n    readonly whenToUse: string;\n    readonly whenNotToUse: string;\n    readonly propGuidance?: readonly CatalogPropGuidance[];\n    readonly guidanceProps?: readonly string[];\n    readonly props: Readonly<Record<string, CatalogPropConstraint>>;\n    readonly slots: Readonly<Record<string, string>>;\n    readonly events: Readonly<Record<string, string>>;\n    readonly activationEvent?: string;\n    readonly actionDetails?: ActionDetails;\n}"
         },
         "CatalogPropConstraint": {
           "kinds": [
             "type"
           ],
           "signature": "interface CatalogPropConstraint {\n    readonly type: 'boolean' | 'enum' | 'number' | 'number-or-string' | 'string';\n    readonly structured?: ChartPropKind;\n    readonly scene?: CatalogSceneConstraint;\n    readonly values?: readonly string[];\n    readonly deprecatedValues?: readonly string[];\n    readonly documentedValues?: readonly string[];\n    readonly default?: boolean | number | string;\n    readonly required?: boolean;\n    readonly allowEmpty?: boolean;\n    readonly minimum?: number;\n    readonly maximum?: number;\n    readonly format?: 'idref' | 'text' | 'url';\n    readonly description: string;\n}"
+        },
+        "CatalogPropGuidance": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface CatalogPropGuidance {\n    readonly field: string;\n    readonly text: string;\n    readonly props: readonly string[];\n    readonly closedSafe?: boolean | undefined;\n    readonly plots?: readonly string[] | undefined;\n}"
         },
         "CatalogSceneConstraint": {
           "kinds": [
@@ -223,7 +229,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface LiveSurfaceOptions {\n    readonly resolveSource?: ValidationContext['resolveSource'];\n    readonly surface: Element;\n    readonly mountParent?: Element;\n    readonly catalog?: Catalog;\n    readonly allowedUrlOrigins?: readonly string[];\n    readonly inlineTranscriptsOnly?: boolean;\n    readonly actions?: readonly string[];\n    readonly budgets?: Partial<RenderBudgets>;\n    readonly batchBudgets?: Partial<LiveBatchBudgets>;\n    readonly catalogSchemaVersion?: string;\n    readonly replaceContents?: boolean;\n    readonly onAction?: (event: LiveActionEvent) => void;\n    readonly isLocalAction?: (event: LiveActionEvent) => boolean;\n    readonly onDiagnostic?: (diagnostic: RenderDiagnostic) => void;\n    readonly allowUserStateOverride?: boolean;\n}"
+          "signature": "interface LiveSurfaceOptions {\n    readonly resolveSource?: ValidationContext['resolveSource'];\n    readonly surface: Element;\n    readonly mountParent?: Element;\n    readonly catalog?: Catalog;\n    readonly closedTree?: boolean;\n    readonly allowedUrlOrigins?: readonly string[];\n    readonly inlineTranscriptsOnly?: boolean;\n    readonly actions?: readonly string[];\n    readonly budgets?: Partial<RenderBudgets>;\n    readonly batchBudgets?: Partial<LiveBatchBudgets>;\n    readonly catalogSchemaVersion?: string;\n    readonly replaceContents?: boolean;\n    readonly onAction?: (event: LiveActionEvent) => void;\n    readonly isLocalAction?: (event: LiveActionEvent) => boolean;\n    readonly onDiagnostic?: (diagnostic: RenderDiagnostic) => void;\n    readonly allowUserStateOverride?: boolean;\n}"
         },
         "LiveTextOp": {
           "kinds": [
@@ -277,7 +283,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface RenderOptions {\n    readonly resolveSource?: ValidationContext['resolveSource'];\n    readonly surface: Element;\n    readonly onAction?: (event: ActionEvent) => void;\n    readonly onDiagnostic?: (diagnostic: RenderDiagnostic) => void;\n    readonly isLocalAction?: (event: ActionEvent) => boolean;\n    readonly budgets?: Partial<RenderBudgets>;\n    readonly catalogSchemaVersion?: string;\n    readonly catalog?: Catalog;\n    readonly allowedUrlOrigins?: readonly string[];\n    readonly inlineTranscriptsOnly?: boolean;\n}"
+          "signature": "interface RenderOptions {\n    readonly resolveSource?: ValidationContext['resolveSource'];\n    readonly surface: Element;\n    readonly onAction?: (event: ActionEvent) => void;\n    readonly onDiagnostic?: (diagnostic: RenderDiagnostic) => void;\n    readonly isLocalAction?: (event: ActionEvent) => boolean;\n    readonly budgets?: Partial<RenderBudgets>;\n    readonly catalogSchemaVersion?: string;\n    readonly catalog?: Catalog;\n    readonly closedTree?: boolean;\n    readonly allowedUrlOrigins?: readonly string[];\n    readonly inlineTranscriptsOnly?: boolean;\n}"
         },
         "RenderResult": {
           "kinds": [
@@ -325,13 +331,13 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface ValidationContext {\n    readonly resolveSource?: ((name: string) => unknown) | undefined;\n    readonly catalog?: Catalog | undefined;\n    readonly allowedUrlOrigins?: readonly string[] | undefined;\n    readonly inlineTranscriptsOnly?: boolean | undefined;\n}"
+          "signature": "interface ValidationContext {\n    readonly resolveSource?: ((name: string) => unknown) | undefined;\n    readonly catalog?: Catalog | undefined;\n    readonly closedTree?: boolean | undefined;\n    readonly allowedUrlOrigins?: readonly string[] | undefined;\n    readonly inlineTranscriptsOnly?: boolean | undefined;\n}"
         },
         "ValidationIssue": {
           "kinds": [
             "type"
           ],
-          "signature": "interface ValidationIssue {\n    readonly sceneCode?: string;\n    readonly code: 'invalid-scene' | 'action-not-allowed' | 'collect-budget' | 'collect-key-conflict' | 'collect-no-value' | 'collect-unknown-node' | 'collect-without-action' | 'depth-budget' | 'duplicate-id' | 'forbidden-key' | 'invalid-child' | 'invalid-command' | 'invalid-command-target' | 'invalid-id' | 'invalid-prop-type' | 'invalid-reference' | 'malformed-spec' | 'missing-required-prop' | 'prop-out-of-range' | 'size-budget' | 'undeclared-action' | 'undeclared-event' | 'unknown-component' | 'unknown-prop' | 'unknown-slot' | 'url-origin' | 'url-scheme';\n    readonly path: string;\n    readonly message: string;\n    readonly value?: string | undefined;\n}"
+          "signature": "interface ValidationIssue {\n    readonly sceneCode?: string;\n    readonly code: 'invalid-scene' | 'action-not-allowed' | 'block-not-allowed' | 'collect-budget' | 'collect-key-conflict' | 'collect-no-value' | 'collect-unknown-node' | 'collect-without-action' | 'depth-budget' | 'duplicate-id' | 'forbidden-key' | 'invalid-child' | 'invalid-command' | 'invalid-command-target' | 'invalid-id' | 'invalid-prop-type' | 'invalid-reference' | 'malformed-spec' | 'missing-required-prop' | 'native-primitive-not-allowed' | 'prop-out-of-range' | 'size-budget' | 'undeclared-action' | 'undeclared-event' | 'unknown-component' | 'unknown-prop' | 'unknown-slot' | 'url-origin' | 'url-scheme';\n    readonly path: string;\n    readonly message: string;\n    readonly value?: string | undefined;\n}"
         },
         "ValidationReport": {
           "kinds": [
@@ -349,7 +355,7 @@
           "kinds": [
             "value"
           ],
-          "signature": "export declare function chartPlotContracts(): [\n    string,\n    ChartPlotContract\n][];"
+          "signature": "export declare function chartPlotContracts(props?: CatalogEntry['props']): [\n    string,\n    ChartPlotContract\n][];"
         },
         "chartPlotProfile": {
           "kinds": [
@@ -387,6 +393,12 @@
           ],
           "signature": "export declare function createStreamingRenderer(options: RenderOptions & {\n    readonly actions?: readonly string[];\n}): StreamingRenderer;"
         },
+        "dialogActionEvent": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function dialogActionEvent(tag: string, events: readonly string[]): 'ki-close' | undefined;"
+        },
         "getBlock": {
           "kinds": [
             "value"
@@ -398,6 +410,12 @@
             "value"
           ],
           "signature": "export declare function getCatalogEntry(tag: string): CatalogEntry | undefined;"
+        },
+        "inspectCatalog": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function inspectCatalog<T>(catalog: object, derive: (restricted: boolean) => T): T | undefined;"
         },
         "isChartPlotField": {
           "kinds": [
@@ -428,6 +446,12 @@
             "value"
           ],
           "signature": "export declare function renderUiSpec(input: unknown, options: RenderOptions): RenderResult;"
+        },
+        "restrictCatalog": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function restrictCatalog(catalog: Catalog, components: Catalog['components']): Catalog;"
         },
         "selectSpecIcons": {
           "kinds": [

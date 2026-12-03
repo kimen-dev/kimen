@@ -13,5 +13,9 @@
 export { normalizeEmission, repairPrompt } from './emission.js';
 export type { Derivation, EmitterIssue, EmitterIssueCode } from './issues.js';
 export { catalogPrompt } from './prompt.js';
-export { type DerivationOptions, type EmitterTarget, uiSpecJsonSchema } from './schema.js';
+export {
+  type DerivationOptions,
+  type EmitterTarget,
+  uiSpecJsonSchema,
+} from './schema.js';
 export { type UiSpecTool, uiSpecTool } from './tool.js';

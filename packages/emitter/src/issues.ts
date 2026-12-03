@@ -5,7 +5,8 @@
  * offenders (FR-009) — and reports failures in the 032 diagnostic idiom.
  */
 import type { Catalog, CatalogEntry } from '@kimen/catalog';
-import { CATALOG_SCHEMA_VERSION, NODE_ID_GRAMMAR } from '@kimen/catalog';
+import { inspectCatalog, CATALOG_SCHEMA_VERSION, NODE_ID_GRAMMAR } from '@kimen/catalog';
+import type { DerivationOptions } from './schema.js';
 
 /** Machine-readable derivation rejection classes (spec 033 FR-007/FR-009). */
 export type EmitterIssueCode =
@@ -13,6 +14,7 @@ export type EmitterIssueCode =
   | 'invalid-option'
   | 'malformed-catalog'
   | 'provider-limit'
+  | 'restricted-catalog'
   | 'unknown-component'
   | 'unsupported-version';
 
@@ -49,6 +51,32 @@ export function failure(issues: readonly EmitterIssue[]): Derivation<never> {
 
 export function invalidOption(path: string, message: string, value?: string): Derivation<never> {
   return failure([{ code: 'invalid-option', path, message, value }]);
+}
+
+export function deriveRoot<T>(
+  catalog: Catalog,
+  options: DerivationOptions,
+  derive: (catalog: Catalog, options: DerivationOptions) => Derivation<T>,
+  subpath = 'compact',
+): Derivation<T> {
+  return (
+    inspectCatalog(catalog, (restricted) => {
+      if (restricted || (isRecord(options) && options['closedTree'] === true)) {
+        const message = `Use @kimen/emitter/${subpath} to derive from a restricted catalog.`;
+        return restricted
+          ? failure([{ code: 'restricted-catalog', path: 'catalog.restricted', message }])
+          : invalidOption('options.closedTree', message);
+      }
+      return derive(catalog, options);
+    }) ??
+    failure([
+      {
+        code: 'malformed-catalog',
+        path: 'catalog',
+        message: 'the catalog must contain plain data',
+      },
+    ])
+  );
 }
 
 export function isNonblank(value: unknown): value is string {
@@ -220,7 +248,7 @@ export function resolveEntries(
 }
 
 /** Close icon props for artifact derivation, leaving the runtime catalog intact. */
-function restrictIcons(
+export function restrictIcons(
   entries: readonly ResolvedEntry[],
   icons: readonly string[],
 ): Derivation<readonly ResolvedEntry[]> {

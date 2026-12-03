@@ -13,6 +13,7 @@ export function expandBlocks(
   rootPath: string,
   requireIds: boolean,
   resolveSource: BlockContext['resolveSource'],
+  closedTree = false,
 ): { data: unknown; issues: ValidationIssue[]; expanded: boolean } {
   const issues: ValidationIssue[] = [];
   if (!isRecord(data)) return { data, expanded: false, issues };
@@ -28,6 +29,14 @@ export function expandBlocks(
   function expandNode(value: unknown, path: string, pageRoot: boolean): unknown {
     if (!isRecord(value) || issues.length > 0) return value;
     if (Object.hasOwn(value, 'block')) {
+      if (closedTree) {
+        fail(
+          `${path}.block`,
+          'a closed tree only accepts literal catalog nodes',
+          'block-not-allowed',
+        );
+        return value;
+      }
       const id = value['block'];
       const entry = typeof id === 'string' ? blocks.get(id) : undefined;
       if (entry === undefined) {

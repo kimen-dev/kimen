@@ -11,9 +11,8 @@
  * renders untrusted specs into the DOM through this same catalog.
  */
 import { catalogStructure } from './generated/catalog-structure.js';
-import { deepFreeze } from './register.js';
 import type { CatalogEntry, ValidationIssue } from './validate.js';
-import { toPlainData } from './validate.js';
+import { deepFreeze, toPlainData } from './validate.js';
 
 /** Looks up a built-in component's structural contract without loading authoring guidance. */
 export function getCatalogEntry(tag: string): CatalogEntry | undefined {
@@ -68,6 +67,7 @@ export {
   type LiveSurfaceOptions,
   type LiveTextOp,
 } from './live.js';
+export { inspectCatalog, restrictCatalog } from './provenance.js';
 export { contentModelViolation, NATIVE_PRIMITIVE_TAGS, textViolation } from './primitives.js';
 export {
   type CatalogCreationOptions,
@@ -88,6 +88,7 @@ export {
   type RenderDiagnostic,
   type RenderOptions,
   type RenderResult,
+  dialogActionEvent,
   renderUiSpec,
   selectSpecIcons,
   type StreamingRenderer,
@@ -97,6 +98,7 @@ export {
   type Catalog,
   type CatalogEntry,
   type CatalogPropConstraint,
+  type CatalogPropGuidance,
   type CatalogSceneConstraint,
   COLLECT_MAX_ENTRIES,
   NODE_ID_GRAMMAR,

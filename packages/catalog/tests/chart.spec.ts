@@ -1,6 +1,8 @@
 // @spec:180-ki-chart
+// @spec:301-catalog-host-options
 import { describe, expect, it, vi } from 'vitest';
 import {
+  type Catalog,
   catalogData,
   preflightUiSpec,
   renderUiSpec,
@@ -361,4 +363,25 @@ it.each([
   expect(result.issues).toContainEqual(
     expect.objectContaining({ code: 'invalid-prop-type', path: 'root.props.axes' }),
   );
+});
+
+it('S4 rejects a chart whose filtered catalog provides no eligible plot type', () => {
+  const entry = catalogData.components['ki-chart'];
+  const catalog: Catalog = {
+    ...catalogData,
+    components: {
+      'ki-card': catalogData.components['ki-card'],
+      'ki-chart': {
+        ...entry,
+        props: Object.fromEntries(Object.entries(entry.props).filter(([name]) => name !== 'type')),
+      },
+    },
+  };
+  const surface = document.createElement('div');
+  const input = spec({ heading: 'Demand', description: 'Last quarter' });
+  expect(renderUiSpec(input, { catalog, surface })).toMatchObject({
+    ok: false,
+    diagnostics: [{ path: 'root.props.type', rule: 'missing-required-prop' }],
+  });
+  expect(surface.childElementCount).toBe(0);
 });

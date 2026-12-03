@@ -2,8 +2,10 @@
 import { type Catalog, catalogData, validateUiSpec } from '@kimen/catalog';
 import { describe, expect, it } from 'vitest';
 
+import { uiSpecJsonSchema as hostSchema, uiSpecTool as hostTool } from '../src/compact.js';
 import { catalogPrompt, uiSpecJsonSchema, uiSpecTool } from '../src/index.js';
 import type { Derivation } from '../src/index.js';
+import { catalogPrompt as hostPrompt } from '../src/prop-aware-prompt.js';
 
 function artifact<T>(result: Derivation<T>): T {
   if (!result.ok) throw new Error(JSON.stringify(result.issues));
@@ -143,7 +145,7 @@ describe('host icon vocabulary', () => {
     ).toMatchObject({
       $defs: { 'ki-icon': { properties: { props: { properties: { name: { enum: icons } } } } } },
     });
-    for (const derive of [catalogPrompt, uiSpecJsonSchema, uiSpecTool]) {
+    for (const derive of [hostPrompt, hostSchema, hostTool]) {
       const result = derive(catalog, { icons });
       expect(result).toEqual({
         ok: false,

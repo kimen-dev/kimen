@@ -413,6 +413,14 @@ const NATIVE_OVERLAY_COMPOSITES_SHARED_DELTAS = {
   mcpServer: { raw: 273 },
 };
 
+// Catalog host options (spec 301), measured on main 1d23d9eb. The MCP Apps
+// document and kimen-mcp startup measure 1_982_845 and 4_424_876 raw bytes,
+// 663 B and 1_516 B over their main limits. Keep 64 B above each overrun.
+const CATALOG_HOST_OPTIONS_SHARED_DELTAS = {
+  mcpApps: { raw: 727 },
+  mcpServer: { raw: 1_580 },
+};
+
 // Native data leaves. Their shared Elements behaviour modules (button group
 // and pagination paint, timeline announcements) combined with the 0.9.0 focus
 // fixes bring the MCP Apps document to 1_981_472 raw bytes and kimen-mcp
@@ -480,6 +488,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_DISPLAY_CONTENT_SHARED_DELTAS,
     NATIVE_OVERLAY_COMPOSITES_SHARED_DELTAS,
     NATIVE_FORM_COMPOSITES_SHARED_DELTAS,
+    CATALOG_HOST_OPTIONS_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

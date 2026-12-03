@@ -25,6 +25,7 @@ import {
   isRecord,
   resolveEntries,
   success,
+  deriveRoot,
   versionStamp,
 } from './issues.js';
 
@@ -94,7 +95,7 @@ function fnv1a(input: string): string {
 // (027 S16), and "contains one non-white-space character" is the same rule
 // as a regular expression every target supports.
 const NON_BLANK = '\\S';
-const NODE_ID = { pattern: NODE_ID_GRAMMAR.source, type: 'string' };
+export const NODE_ID = { pattern: NODE_ID_GRAMMAR.source, type: 'string' };
 const NULL_SCHEMA = { type: 'null' };
 
 /**
@@ -103,7 +104,7 @@ const NULL_SCHEMA = { type: 'null' };
  * `format` for strings, so there the rule is the non-blank pattern — a
  * little stricter than the boundary, never laxer.
  */
-function actionName(strict: boolean): Record<string, unknown> {
+export function actionName(strict: boolean): Record<string, unknown> {
   return strict ? { pattern: NON_BLANK, type: 'string' } : { minLength: 1, type: 'string' };
 }
 
@@ -112,10 +113,10 @@ function nullable(schema: Record<string, unknown>, strict: boolean): Record<stri
   return strict ? { anyOf: [schema, NULL_SCHEMA] } : schema;
 }
 
-function closedObject(
+export function closedObject(
   properties: Record<string, unknown>,
   required: readonly string[] | undefined,
-) {
+): Record<string, unknown> {
   return { additionalProperties: false, properties, required, type: 'object' };
 }
 
@@ -175,7 +176,7 @@ function lowerChartShape(shape: ChartShape, optional = false): Record<string, un
   );
 }
 
-function structuredPropSchema(
+export function structuredPropSchema(
   kind: NonNullable<CatalogPropConstraint['structured']>,
   strict: boolean,
 ): Record<string, unknown> {
@@ -206,7 +207,10 @@ function structuredPropSchema(
   return lowerChartShape(shape);
 }
 
-function propSchema(constraint: CatalogPropConstraint, strict: boolean): Record<string, unknown> {
+export function propSchema(
+  constraint: CatalogPropConstraint,
+  strict: boolean,
+): Record<string, unknown> {
   const base: Record<string, unknown> =
     constraint.structured !== undefined
       ? structuredPropSchema(constraint.structured, strict)
@@ -251,12 +255,16 @@ function propSchema(constraint: CatalogPropConstraint, strict: boolean): Record<
   return nullable(base, strict);
 }
 
-function chartProps(entry: CatalogEntry, strict: boolean): Record<string, unknown> {
+export function chartProps(
+  entry: CatalogEntry,
+  strict: boolean,
+  plots = chartPlotContracts(),
+): Record<string, unknown> {
   const common = Object.entries(entry.props).filter(
     ([name]) => name !== 'type' && !isChartPlotField(name),
   );
   return {
-    anyOf: chartPlotContracts().map(([type, plot]) => {
+    anyOf: plots.map(([type, plot]) => {
       const properties: Record<string, unknown> = {
         type: { const: type },
         ...Object.fromEntries(
@@ -282,11 +290,12 @@ function chartProps(entry: CatalogEntry, strict: boolean): Record<string, unknow
   };
 }
 
-function componentBranch(
+export function componentBranch(
   tag: string,
   entry: CatalogEntry,
   strict: boolean,
   collections: Collection,
+  buildChartProps = chartProps,
 ): Record<string, unknown> {
   const properties: Record<string, unknown> = { component: { const: tag } };
   const draftRequired = ['component'];
@@ -299,7 +308,7 @@ function componentBranch(
   // and their container with them — an omitted `props` would otherwise skip
   // the requirement altogether.
   if (tag === 'ki-chart') {
-    properties['props'] = chartProps(entry, strict);
+    properties['props'] = buildChartProps(entry, strict);
     draftRequired.push('props');
   } else if (propEntries.length > 0) {
     const requiredNames = propEntries
@@ -411,7 +420,7 @@ function resolveCollection(value: unknown): Derivation<Collection> {
 
 // JSON.stringify drops `required: undefined`, but determinism (S11) and
 // honest artifacts prefer never materializing the key at all.
-function pruneUndefined(value: unknown): unknown {
+export function pruneUndefined(value: unknown): unknown {
   if (Array.isArray(value)) {
     return value.map(pruneUndefined);
   }
@@ -514,7 +523,7 @@ function openAiLimitIssues(
   return issues;
 }
 
-function schemaDocument(
+export function schemaDocument(
   catalog: Catalog,
   target: EmitterTarget,
   definitions: Record<string, unknown>,
@@ -544,13 +553,14 @@ function recursiveDefinitions(
   entries: readonly ResolvedEntry[],
   strict: boolean,
   collections: Collection,
+  buildChartProps = chartProps,
 ): Record<string, unknown> {
   const defs: Record<string, unknown> = {
     child: { anyOf: [{ type: 'string' }, { $ref: '#/$defs/node' }] },
     node: { anyOf: entries.map(([tag]) => ({ $ref: `#/$defs/${tag}` })) },
   };
   for (const [tag, entry] of entries) {
-    defs[tag] = componentBranch(tag, entry, strict, collections);
+    defs[tag] = componentBranch(tag, entry, strict, collections, buildChartProps);
   }
   return defs;
 }
@@ -565,7 +575,23 @@ export function uiSpecJsonSchema(
   catalog: Catalog,
   options: DerivationOptions = {},
 ): Derivation<Record<string, unknown>> {
-  const resolved = resolveEntries(catalog, options.components, options.icons);
+  return deriveRoot(catalog, options, rootSchema);
+}
+
+export function rootSchema(
+  catalog: Catalog,
+  options: DerivationOptions,
+): Derivation<Record<string, unknown>> {
+  return formatSchema(catalog, options, resolveEntries(catalog, options.components, options.icons));
+}
+
+export function formatSchema(
+  catalog: Catalog,
+  options: DerivationOptions,
+  resolved: Derivation<readonly ResolvedEntry[]>,
+  selectBlocks = emissionBlocks,
+  buildChartProps = chartProps,
+): Derivation<Record<string, unknown>> {
   if (!resolved.ok) return resolved;
   const target: string = options.target ?? 'draft-2020-12';
   const strict = target === 'openai-strict';
@@ -581,9 +607,14 @@ export function uiSpecJsonSchema(
   }
   const collection = resolveCollection(strict ? options.collect : undefined);
   if (!collection.ok) return collection;
-  const definitions = recursiveDefinitions(resolved.artifact, strict, collection.artifact);
+  const definitions = recursiveDefinitions(
+    resolved.artifact,
+    strict,
+    collection.artifact,
+    buildChartProps,
+  );
   const nodes = definitions['node'] as { anyOf: { $ref: string }[] };
-  for (const block of emissionBlocks(resolved.artifact, options.icons)) {
+  for (const block of selectBlocks(resolved.artifact, options.icons)) {
     const name = `block:${block.id}`;
     definitions[name] = strict ? strictBlockSchema(block.slotSchema) : block.slotSchema;
     nodes.anyOf.push({ $ref: `#/$defs/${name}` });
