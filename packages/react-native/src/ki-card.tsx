@@ -1,10 +1,10 @@
 import { getCardAction } from '#kimen-shared/card-interaction';
-import { Fragment, cloneElement, isValidElement, useState } from 'react';
+import { isValidElement, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import type { TextStyle, ViewProps } from 'react-native';
+import type { TextStyle } from 'react-native';
 
-import { countAuthoredControls, isAuthoredControl } from './authored-interaction.js';
+import { countAuthoredControls } from './authored-interaction.js';
 import { ContentFocus, useContentFocus } from './content-focus.js';
 import { feedbackText } from './feedback-announcement.js';
 import { resolveKiCardProps } from './generated/ki-card.js';
@@ -17,36 +17,6 @@ import { overlayTextRuns } from './overlay-text.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiCardProps } from './generated/ki-card.js';
-
-function hitThroughContent(content: ReactNode, style: TextStyle): ReactNode {
-  return overlayTextRuns(content).map((run, index) => {
-    if (typeof run === 'string') {
-      return (
-        <View key={index} pointerEvents="none">
-          <OverlayContent style={style}>{run}</OverlayContent>
-        </View>
-      );
-    }
-    const { node, key } = run;
-    if (!countAuthoredControls(node))
-      return (
-        <View key={key} pointerEvents="none">
-          {node}
-        </View>
-      );
-    if (isValidElement<ViewProps>(node) && node.type === View && !isAuthoredControl(node)) {
-      return (
-        <Fragment key={key}>
-          {cloneElement(node, {
-            pointerEvents: 'box-none',
-            children: hitThroughContent(node.props.children, style),
-          })}
-        </Fragment>
-      );
-    }
-    return <Fragment key={key}>{node}</Fragment>;
-  });
-}
 
 /** Composes a themed panel with an optional, separately accessible primary action. */
 export function KiCard(props: KiCardProps): ReactElement {
@@ -109,6 +79,15 @@ export function KiCard(props: KiCardProps): ReactElement {
     if (action?.role === 'button') onKiActivate?.();
   }
 
+  const pressHandlers = {
+    onPress: activate,
+    onPressIn: () => {
+      setPressed(true);
+    },
+    onPressOut: () => {
+      setPressed(false);
+    },
+  };
   function region(
     content: ReactNode,
     padding: number,
@@ -117,27 +96,26 @@ export function KiCard(props: KiCardProps): ReactElement {
   ) {
     const runs = overlayTextRuns(content);
     if (!runs.some((entry) => typeof entry !== 'string' || entry.trim())) return undefined;
-    const plain = countAuthoredControls(content) === 0;
+    const hideTitle = repeatedTitle && countAuthoredControls(content) === 0;
     return (
       <View
-        pointerEvents={action && plain ? 'none' : 'box-none'}
-        accessibilityElementsHidden={repeatedTitle && plain}
-        importantForAccessibility={repeatedTitle && plain ? 'no-hide-descendants' : 'auto'}
+        accessibilityElementsHidden={hideTitle}
+        importantForAccessibility={hideTitle ? 'no-hide-descendants' : 'auto'}
         style={{ paddingInline: padding * density }}
       >
-        {action && !plain ? (
-          hitThroughContent(content, textStyle)
-        ) : (
-          <OverlayContent style={textStyle}>{content}</OverlayContent>
-        )}
+        <OverlayContent style={textStyle}>{content}</OverlayContent>
       </View>
     );
   }
 
   return (
-    <View
+    // Pressability requests the responder on bubbling. Descendant controls get
+    // first refusal, while passive content falls through to the card action.
+    <Pressable
       accessible={false}
       focusable={false}
+      disabled={!action}
+      {...pressHandlers}
       style={{
         direction,
         backgroundColor: tokens[`ki-card-${style}bg`],
@@ -174,22 +152,15 @@ export function KiCard(props: KiCardProps): ReactElement {
           }}
         />
       )}
-      {action && (
+      {action && !authored && (
         <Pressable
-          accessible={!authored}
-          accessibilityRole={authored ? undefined : action.role}
-          accessibilityLabel={authored ? undefined : name}
-          importantForAccessibility={authored ? 'no' : 'auto'}
-          focusable={!authored}
-          onPress={activate}
-          onAccessibilityTap={authored ? undefined : activate}
+          accessible
+          accessibilityRole={action.role}
+          accessibilityLabel={name}
+          focusable
+          onAccessibilityTap={activate}
           {...focusEvents}
-          onPressIn={() => {
-            setPressed(true);
-          }}
-          onPressOut={() => {
-            setPressed(false);
-          }}
+          {...pressHandlers}
           style={{
             position: 'absolute',
             top: zero,
@@ -206,6 +177,6 @@ export function KiCard(props: KiCardProps): ReactElement {
       {region(children, tokens['ki-card-body-padding'], bodyText)}
       {region(footer, tokens['ki-card-footer-padding'], bodyText)}
       {action && focused && <ContentFocus radius={radius} />}
-    </View>
+    </Pressable>
   );
 }

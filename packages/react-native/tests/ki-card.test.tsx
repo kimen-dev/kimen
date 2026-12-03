@@ -100,16 +100,8 @@ it('S10 S13 delegates a passive surface hit to the authored link and preserves i
   expect(screen.getAllByRole('link')).toHaveLength(1);
   const title = screen.getByText('Project');
   expect(styles(title).color).toBe(link.select({})['ki-link-fg']);
-  const surfaceTarget = first(
-    hosts('View').filter(
-      (node) =>
-        node.props.accessible === false &&
-        typeof node.props.onClick === 'function' &&
-        styles(node).position === 'absolute',
-    ),
-  );
-  expect(surfaceTarget.props.focusable).toBe(false);
-  await userEvent.setup().press(surfaceTarget);
+  expect(surface().props).toMatchObject({ accessible: false, focusable: false });
+  await userEvent.setup().press(screen.getByText('Details'));
   expect(route.mock.calls).toEqual([['/project']]);
   expect(onClick).toHaveBeenCalledTimes(1);
 });
