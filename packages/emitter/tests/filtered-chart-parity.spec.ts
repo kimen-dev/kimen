@@ -48,6 +48,27 @@ function filtered(...removed: string[]): Catalog {
   };
 }
 
+function withoutPlots(...removed: string[]): Catalog {
+  const catalog = filtered();
+  const chart = catalogData.components['ki-chart'];
+  return {
+    ...catalog,
+    components: {
+      ...catalog.components,
+      'ki-chart': {
+        ...chart,
+        props: {
+          ...chart.props,
+          type: {
+            ...chart.props.type,
+            values: chart.props.type.values.filter((name) => !removed.includes(name)),
+          },
+        },
+      },
+    },
+  };
+}
+
 function example(shape: ChartPropShape): unknown {
   if ('anyOf' in shape) return example(shape.anyOf[0]);
   switch (shape.type) {
@@ -271,6 +292,11 @@ it('S4 compares chart contracts and guarded rendering for every single and paire
     ...names.map((name) => [name]),
     ...names.flatMap((name, index) => names.slice(index + 1).map((other) => [name, other])),
   ];
+  const plots = catalogData.components['ki-chart'].props.type.values;
+  const plotRemovals = plots.flatMap((name, index) => [
+    [name],
+    ...plots.slice(index + 1).map((other) => [name, other]),
+  ]);
   const samples = chartPlotContracts().map(([type, plot]) => {
     const minimum: Record<string, unknown> = {
       type,
@@ -299,13 +325,48 @@ it('S4 compares chart contracts and guarded rendering for every single and paire
   const validate = chartValidator(ajv);
   const failures: string[] = [];
   let cases = 0;
+  let omissionChecks = 0;
   try {
-    for (const removed of removals) {
-      const catalog = filtered(...removed);
+    for (const [removed, catalog] of [
+      ...removals.map((removed) => [removed, filtered(...removed)] as const),
+      ...plotRemovals.map((plots) => [[], withoutPlots(...plots)] as const),
+    ]) {
       const full = chartShape(artifact(uiSpecJsonSchema(catalog, options)));
       const detail = uiSpecComponentJsonSchema(catalog, 'ki-chart', options);
       const contract = detail.ok ? chartShape(detail.artifact) : undefined;
       for (const { type, minimum, all } of samples) {
+        const plot = contract?.anyOf.find(
+          ({ properties }) => properties?.['type']?.['const'] === type,
+        );
+        if (plot !== undefined) {
+          const available = Object.fromEntries(
+            Object.entries(minimum).filter(([name]) => !removed.includes(name)),
+          );
+          const required = plot.required?.filter((name) => name !== 'type') ?? [];
+          for (const prop of [undefined, ...required]) {
+            const props = Object.fromEntries(
+              Object.entries(available).filter(([name]) => name !== prop),
+            );
+            const node = { component: 'ki-chart', props };
+            const accepts = prop === undefined;
+            for (const input of [document(node), nested(node)]) {
+              const result = renderUiSpec(input, { catalog, surface });
+              if (
+                validate(full, props) !== accepts ||
+                validate(contract, props) !== accepts ||
+                result.ok !== accepts ||
+                (prop !== undefined &&
+                  !result.diagnostics.some(
+                    ({ rule, path }) =>
+                      rule === 'missing-required-prop' && path.endsWith(`.props.${prop}`),
+                  ))
+              ) {
+                failures.push(JSON.stringify({ type, removed, omitted: prop, result }));
+              }
+              omissionChecks += 1;
+            }
+          }
+        }
         const cleaned = Object.fromEntries(
           Object.entries(all).filter(([name]) => !removed.includes(name)),
         );
@@ -326,7 +387,11 @@ it('S4 compares chart contracts and guarded rendering for every single and paire
         }
       }
     }
-    expect(cases).toBe(122_408);
+    expect(cases).toBe(131_872);
+    expect(omissionChecks).toBeGreaterThan(0);
+    console.log(
+      `Chart render differential: ${String(cases)} general and ${String(omissionChecks)} required/optional checks`,
+    );
     expect(failures).toEqual([]);
   } finally {
     await realm.happyDOM.close();

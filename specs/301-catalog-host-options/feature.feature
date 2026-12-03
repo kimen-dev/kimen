@@ -28,10 +28,9 @@ Feature: Catalog options for an MCP host
   Scenario: A host fetches a full contract for one offered component
     Given an announced catalog containing charts and badges
     When the host requests the chart contract
-    Then the returned schema enforces chart plot props and their limits
-    And the common chart props are defined once
-    And the schemas and renderer agree after one or two plot props are removed
-    And both prompts advertise only the eligible plots and their usable props
+    Then the schema enforces plot-specific fields and defines common fields once
+    And both prompts distinguish required fields from optional fields for each eligible plot
+    And the schemas and renderer agree after one or two fields or plot types are removed
 
   # S5
   Scenario: Compact derivation requires a supporting target

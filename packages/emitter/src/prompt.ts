@@ -169,11 +169,10 @@ function componentBlock(
   if (plots !== undefined) {
     lines.push('- Plots:');
     for (const [type, { required, optional }] of plots) {
-      const fields = Object.keys({ ...required, ...optional }).filter((name) =>
-        Object.hasOwn(entry.props, name),
-      );
-      plotFields.push(...fields);
-      lines.push(`  - ${type}: ${fields.join(', ')}`);
+      const needs = Object.keys(required);
+      const extras = Object.keys(optional).filter((name) => Object.hasOwn(entry.props, name));
+      plotFields.push(...needs, ...extras);
+      lines.push(`  - ${type}: required ${needs.join(', ')}; optional ${extras.join(', ')}`);
     }
   }
   if (propEntries.length > 0) {
