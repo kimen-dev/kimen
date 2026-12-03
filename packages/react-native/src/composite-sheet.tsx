@@ -70,12 +70,12 @@ export function CompositeSheet({
   const ownRef = useRef<OverlayFocusTarget>(null);
   const [anchorReady, setAnchorReady] = useState(false);
   const awaitingAnchor = useRef(false);
-  const anchorMeasured = useCallback(() => {
+  const settleAnchor = useCallback(() => {
     if (!awaitingAnchor.current) return;
     awaitingAnchor.current = false;
     setAnchorReady(true);
   }, []);
-  const anchor = useMeasuredFrame(external && present, anchorMeasured);
+  const anchor = useMeasuredFrame(external && present, settleAnchor);
   const measureTrigger = anchor.measure;
   useLayoutEffect(() => {
     measureTrigger();

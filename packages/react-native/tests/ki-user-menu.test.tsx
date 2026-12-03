@@ -238,3 +238,45 @@ it('S10 commits the moved anchor placement before entry focus on modal show', as
     target.restore();
   }
 });
+
+it.each([
+  ['zero size', 95, 10, 0, 0],
+  ['nonfinite origin', Number.NaN, 10, 44, 44],
+] as const)(
+  'S9 S10 focuses at the last valid placement when modal show measures %s',
+  async (_case, x, y, width, height) => {
+    const target = mockScreenReaderTarget('Settings');
+    const measure = measureFrames().mockImplementation(function (
+      this: Parameters<typeof styles>[0],
+      callback,
+    ) {
+      if (styles(this).alignSelf === 'flex-start') callback(95, 10, 44, 44);
+      else callback(0, 0, 320, 300);
+    });
+    const account = (scale: number) => (
+      <View style={{ transform: [{ scale }] }}>
+        <KiUserMenu name="Mars Gotta">
+          <KiMenuItem value="settings">Settings</KiMenuItem>
+        </KiUserMenu>
+      </View>
+    );
+    const panel = () => screen.getByTestId('kimen-composite-sheet');
+    try {
+      const view = await renderOverlay(account(1));
+      await fireEvent.press(profile());
+      await fireEvent(panel(), 'layout', layout(110, 75));
+      expect(styles(panel()).start).toBe(29);
+      await view.rerender(overlayTheme(account(0)));
+      measure.mockImplementationOnce((callback) => {
+        callback(x, y, width, height);
+      });
+      expect(target.focus).not.toHaveBeenCalled();
+      await fireEvent(modal(), 'show');
+      expect(styles(panel()).start).toBe(29);
+      expect(target.focus).toHaveBeenCalledTimes(1);
+      expect(target.focus).toHaveBeenCalledWith(target.nativeTag);
+    } finally {
+      target.restore();
+    }
+  },
+);
