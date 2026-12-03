@@ -107,3 +107,28 @@ it('S9 accepts controlled feedback changes silently on the same reply', async ()
   expect(state(rating('Good response')).checked).toBe(false);
   expect(feedback).not.toHaveBeenCalled();
 });
+
+it('S9 replaces an authored rating on activation and accepts a later host update silently', async () => {
+  const feedback = jest.fn(() => {
+    expect(state(rating('Good response')).checked).toBe(false);
+    expect(state(rating('Bad response')).checked).toBe(true);
+  });
+  const reply = (value: KiMessageProps['feedback']) => (
+    <KiMessage
+      actionsLabel="Reply actions"
+      messageActions={ratingActions}
+      {...{ feedback: value }}
+      onKiFeedback={feedback}
+    />
+  );
+  const view = await renderNavigation(reply('good'), messageGroups);
+  await fireEvent(rating('Bad response'), 'accessibilityTap');
+  expect(feedback.mock.calls).toEqual([[{ value: 'bad' }]]);
+  await view.rerender(navigationThemed(reply('good'), messageGroups));
+  expect(state(rating('Bad response')).checked).toBe(true);
+  await view.rerender(navigationThemed(reply('bad'), messageGroups));
+  await view.rerender(navigationThemed(reply('good'), messageGroups));
+  expect(state(rating('Good response')).checked).toBe(true);
+  expect(state(rating('Bad response')).checked).toBe(false);
+  expect(feedback).toHaveBeenCalledTimes(1);
+});

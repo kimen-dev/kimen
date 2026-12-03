@@ -24,6 +24,7 @@ import { resolveKiMessageProps } from './generated/ki-message.js';
 import type { KiMessageProps } from './generated/ki-message.js';
 import { nativeContent } from './native-content.js';
 import { separatorBoundary } from './separator-paint.js';
+import { useOverlayValue } from './overlay-value.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiMessageFeedback, KiMessageProps } from './generated/ki-message.js';
@@ -55,10 +56,8 @@ export function KiMessage(props: KiMessageProps) {
   const { direction, increasedContrast, tokens } = useComponentTheme('ki-conversation');
   const earlier = use(ConversationTranscript);
   const [disclosed, setDisclosed] = useState(false);
-  const [localFeedback, setLocalFeedback] = useState<KiMessageProps['feedback']>();
+  const [selected, setSelected] = useOverlayValue(feedback, Object.hasOwn(props, 'feedback'));
   const [pendingFeedback, setPendingFeedback] = useState<KiMessageProps['feedback']>();
-  const feedbackProvided = Object.hasOwn(props, 'feedback');
-  const selected = feedbackProvided ? feedback : localFeedback;
   const name = messageAuthor(role, author);
   const assistant = role === 'assistant';
   const event = role === 'event';
@@ -110,7 +109,7 @@ export function KiMessage(props: KiMessageProps) {
     const kind = messageAction(action.kind);
     if (kind === 'regenerate') onKiRegenerate?.();
     else if (kind) {
-      if (!feedbackProvided) setLocalFeedback(kind);
+      setSelected(kind);
       setPendingFeedback(kind);
     }
   }
