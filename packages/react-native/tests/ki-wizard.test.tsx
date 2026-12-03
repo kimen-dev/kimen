@@ -209,3 +209,24 @@ it('S1 advances from an authored submit without validating a non-linear step', a
   expect(validate).not.toHaveBeenCalled();
   expect(screen.getByRole('header', { name: 'Review' })).toBeOnTheScreen();
 });
+
+it('S4 keeps the current step and exposes its localized progress error', async () => {
+  await renderOverlay(
+    <KiWizard errorLabel="Fix Workspace">
+      <KiWizardStep
+        stepId="workspace"
+        label="Workspace"
+        schema={{
+          type: 'object',
+          properties: { workspace: { type: 'string', title: 'Workspace name' } },
+          required: ['workspace'],
+        }}
+      />
+      <KiWizardStep stepId="review" label="Review" />
+    </KiWizard>,
+  );
+  await screen.findByLabelText('Workspace name Required');
+  await fireEvent.press(action('Next'));
+  expect(screen.getByRole('header', { name: 'Workspace' })).toBeOnTheScreen();
+  expect(screen.getByText('Workspace, Current, Fix Workspace')).toBeOnTheScreen();
+});

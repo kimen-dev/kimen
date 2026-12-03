@@ -273,7 +273,10 @@ export function KiWizard(props: KiWizardProps) {
               {[
                 label,
                 stateLabel[wizardStepState(id, position === index, invalid, completed)],
-              ].join(', ')}
+                position === index && invalid === id ? options.errorLabel : undefined,
+              ]
+                .filter(Boolean)
+                .join(', ')}
             </Text>
           ))}
         </View>
