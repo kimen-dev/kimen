@@ -15,7 +15,14 @@ import { compositeTests } from './composite-support.js';
 import { action, styles } from './overlay-support.js';
 
 import { DeviceEventEmitter, Dimensions, Platform } from 'react-native';
-import { expandedFab, first, hosts, layout, measureFabFrames } from './overlay-support.js';
+import {
+  expandedFab,
+  first,
+  hosts,
+  layout,
+  layoutFabCloser,
+  measureFabFrames,
+} from './overlay-support.js';
 
 const triggerGap = 8;
 
@@ -56,6 +63,7 @@ it.each(['ltr', 'rtl'] as const)(
     const fixed = first(hosts('View').filter((node) => styles(node).bottom === 48));
     expect(styles(fixed).end).toBe(16);
     await fireEvent.press(trigger);
+    await layoutFabCloser();
     const panel = screen.getByTestId('kimen-composite-sheet');
     await fireEvent(panel, 'layout', layout(160, 150));
     const geometry = styles(panel);
@@ -124,6 +132,7 @@ it.each(['ltr', 'rtl'] as const)(
       );
     };
     await fireEvent.press(action('Actions'));
+    await layoutFabCloser();
     await fireEvent(panel(), 'layout', layout(160, 145));
     await assertBounds(60);
 
@@ -189,6 +198,7 @@ it.each(['ltr', 'rtl'] as const)(
         { direction },
       );
       await fireEvent.press(action('Actions'));
+      await layoutFabCloser();
       measure.mockClear();
       windowWidth = 310;
       windowHeight = 260;
@@ -239,6 +249,7 @@ it('S13 uses a 24 dp trigger clearance independently of the action spacing', asy
     { tokens: { 'ki-fab-menu-trigger-gap': 24, 'ki-fab-menu-gap': 6 } },
   );
   await fireEvent.press(action('Actions'));
+  await layoutFabCloser();
   const panel = screen.getByTestId('kimen-composite-sheet');
   await fireEvent(panel, 'layout', layout(160, 150));
   const panelBottom = 480 - Number(styles(panel).bottom);

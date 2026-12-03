@@ -102,6 +102,9 @@ export function KiFabMenu(props: KiFabMenuProps) {
   if (presentation.open !== open) {
     setPresentation({ open, opening: presentation.opening + Number(open) });
   }
+  const [laidOutOpening, setLaidOutOpening] = useState(0);
+  // The first native layout commits the fallback before an opener can move it.
+  const fallbackLaidOut = laidOutOpening === presentation.opening;
   const inset = bottomInset ?? tokens['ki-layout-spacing-zero'];
   const trigger = useMeasuredFrame(available, inset, presentation.opening);
   const measureTrigger = trigger.measure;
@@ -138,7 +141,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
       openerRef={trigger.ref}
       stackAnchor={{
         resolvePlacement: (viewport, windowHeight) =>
-          resolveFabStack(trigger.frame, viewport, {
+          resolveFabStack(fallbackLaidOut ? trigger.frame : undefined, viewport, {
             direction,
             offset: tokens['ki-fab-offset'],
             bottomLimit: windowHeight - inset,
@@ -189,6 +192,14 @@ export function KiFabMenu(props: KiFabMenuProps) {
           ),
         renderDismiss: (entry, close, bounds, viewport, opacity) => (
           <Animated.View
+            key={presentation.opening}
+            onLayout={
+              fallbackLaidOut
+                ? undefined
+                : () => {
+                    setLaidOutOpening((previous) => Math.max(previous, presentation.opening));
+                  }
+            }
             style={{
               position: 'absolute',
               start:

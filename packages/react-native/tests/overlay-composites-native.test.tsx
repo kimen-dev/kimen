@@ -35,6 +35,7 @@ import {
   first,
   hosts,
   layout,
+  layoutFabCloser,
   measureFabFrames,
   measureFrames,
   modal,
@@ -211,6 +212,7 @@ it('S6 keeps the measured FAB target inside the viewport above a 32 dp host inse
   expect(bottom).toBeLessThan(size.height - 32);
 
   await fireEvent.press(button);
+  await layoutFabCloser();
   const panel = screen.getByTestId('kimen-composite-sheet');
   await fireEvent(panel, 'layout', layout(160, frame[1] - 8));
   expect(size.height - Number(styles(panel).bottom)).toBe(frame[1] - 8);

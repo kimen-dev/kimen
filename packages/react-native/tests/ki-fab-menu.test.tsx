@@ -20,6 +20,7 @@ import {
   first,
   hosts,
   layout,
+  layoutFabCloser,
   material,
   measureFabFrames,
   measureFrames,
@@ -290,6 +291,7 @@ it.each(dismissals)(
       { direction, motion: true },
     );
     await fireEvent.press(action('Actions'));
+    await layoutFabCloser();
     const controls = expandedFab();
     expect(controls).toHaveLength(1);
     const close = first(controls);
@@ -389,6 +391,7 @@ it.each(placements)(
       </KiFabMenu>,
       { direction, motion: true },
     );
+    await layoutFabCloser();
     const controls = expandedFab();
     expect(controls).toHaveLength(1);
     const close = first(controls);
@@ -468,6 +471,7 @@ it('S1 repositions a programmatically opened closer after host layout and inset 
   triggerY = 510;
   measure.mockImplementationOnce(measureViewport).mockImplementationOnce(measureOpener);
   await view.rerender(overlayTheme(menu(true, 32)));
+  await layoutFabCloser();
   expectPositions(482, 474);
 
   measure.mockImplementationOnce(measureOpener);
@@ -579,6 +583,7 @@ it('S1 S13 uses the fallback until a fitting opener measurement arrives', async 
   expect(styles(close().parent ?? close()).top).toBe(458);
   expect(styles(panel).maxHeight).toBe(450);
 
+  await layoutFabCloser();
   await act(() => {
     expect(finishMeasure).toBeDefined();
     finishMeasure?.(132, 300, 56, 56);
@@ -604,6 +609,7 @@ it('S13 flips the stack below a late top-edge opener without hiding the actions'
     </KiFabMenu>,
   );
 
+  await layoutFabCloser();
   await act(() => {
     expect(finishMeasure).toBeDefined();
     finishMeasure?.(132, 24, 56, 56);
@@ -612,6 +618,38 @@ it('S13 flips the stack below a late top-edge opener without hiding the actions'
   const close = first(expandedFab());
   expect(styles(close.parent ?? close).top).toBe(0);
   expect(styles(panel)).toMatchObject({ top: 64, maxHeight: 466 });
+});
+
+it('S1 S13 lays out the fallback first when the opener is measured before the viewport', async () => {
+  mockWindowBounds(328, 424);
+  let finishViewport: ((...bounds: number[]) => void) | undefined;
+  measureFabFrames(
+    (callback) => {
+      callback(132, 141, 56, 56);
+    },
+    (callback) => {
+      finishViewport = callback;
+    },
+  );
+  await renderOverlay(
+    <KiFabMenu open label="Actions">
+      <KiFabMenuItem>Report</KiFabMenuItem>
+      <KiFabMenuItem>Folder</KiFabMenuItem>
+    </KiFabMenu>,
+  );
+  expect(expandedFab()).toHaveLength(0);
+
+  await act(() => {
+    expect(finishViewport).toBeDefined();
+    finishViewport?.(4, 24, 320, 376);
+  });
+  const close = first(expandedFab());
+  const wrapper = close.parent ?? close;
+  expect(close).toBeVisible();
+  expect(styles(wrapper)).toMatchObject({ start: 248, top: 304 });
+
+  await fireEvent(wrapper, 'layout', layout(56, 56));
+  expect(styles(wrapper)).toMatchObject({ start: 128, top: 117 });
 });
 
 it('S1 S13 starts a programmatic reopening at the fallback and discards the previous request', async () => {
@@ -628,6 +666,7 @@ it('S1 S13 starts a programmatic reopening at the fallback and discards the prev
     </KiFabMenu>
   );
   const view = await renderOverlay(menu(true));
+  await layoutFabCloser();
   measure.mockImplementation(function (this: { props: { accessibilityLabel?: string } }, callback) {
     if (this.props.accessibilityLabel === 'Actions') requests.push(callback);
     else callback(4, 24, 320, 550);
@@ -645,6 +684,7 @@ it('S1 S13 starts a programmatic reopening at the fallback and discards the prev
   });
   await view.rerender(overlayTheme(menu(false)));
   await view.rerender(overlayTheme(menu(true)));
+  await layoutFabCloser();
   expect(top()).toBe(458);
 
   await act(() => {
@@ -677,6 +717,7 @@ it('S13 reduces an oversized trigger gap only at the fallback so one action fits
     { tokens: { 'ki-fab-menu-trigger-gap': 44, 'ki-fab-menu-item-height': 44 } },
   );
 
+  await layoutFabCloser();
   const close = first(expandedFab());
   const panel = screen.getByTestId('kimen-composite-sheet');
   await fireEvent(panel, 'layout', layout(160, 44));
@@ -794,6 +835,7 @@ it.each(openingProfiles)(
           try {
             const stale = opener === 'stale' ? first(requests) : undefined;
             if (stale) {
+              await layoutFabCloser();
               await relayFabLayout(side);
               await act(() => requests.at(-1)?.(x, y, side, side));
               expect(bounds()).toEqual({ left: x, top: y, width: side, height: side });
@@ -822,6 +864,8 @@ it.each(openingProfiles)(
               Math.max(0, usableHeight - initial.height - itemHeight - gap),
             );
             expect(initial.top).toBe(usableBottom - initial.height - bottomMargin);
+            await layoutFabCloser();
+            expect(bounds()).toEqual(initial);
 
             const latest = requests.at(-1);
             if (stale) {
