@@ -37,7 +37,7 @@ Feature: Inspect and act on native data composites
     Given a native table with long header and record names at double text size
     When the person reads the table
     Then the whole header and record names remain available
- ```
+```
 
 ## Native applicability
 

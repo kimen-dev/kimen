@@ -335,6 +335,10 @@
       "types": "./dist/types/react-native/src/ki-tab-panel.d.ts",
       "import": "./dist/ki-tab-panel.js"
     },
+    "./ki-table": {
+      "types": "./dist/types/react-native/src/ki-table.d.ts",
+      "import": "./dist/ki-table.js"
+    },
     "./ki-tabs": {
       "types": "./dist/types/react-native/src/ki-tabs.d.ts",
       "import": "./dist/ki-tabs.js"
@@ -727,6 +731,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-sparkline.d.ts",
       "import": "./dist/theme/onmars/ki-sparkline.js"
     },
+    "./theme/onmars/ki-table": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-table.d.ts",
+      "import": "./dist/theme/onmars/ki-table.js"
+    },
     "./theme/onmars/ki-timeline": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-timeline.d.ts",
       "import": "./dist/theme/onmars/ki-timeline.js"
@@ -1091,6 +1099,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-sparkline.d.ts",
       "import": "./dist/theme/material3/ki-sparkline.js"
     },
+    "./theme/material3/ki-table": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-table.d.ts",
+      "import": "./dist/theme/material3/ki-table.js"
+    },
     "./theme/material3/ki-timeline": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-timeline.d.ts",
       "import": "./dist/theme/material3/ki-timeline.js"
@@ -1174,7 +1186,8 @@
           "{workspaceRoot}/specs/278-react-native-display-primitives/**/*",
           "{workspaceRoot}/specs/280-react-native-forms/**/*",
           "{workspaceRoot}/specs/279-react-native-display-content/**/*",
-          "{workspaceRoot}/specs/284-react-native-navigation/**/*"
+          "{workspaceRoot}/specs/284-react-native-navigation/**/*",
+          "{workspaceRoot}/specs/305-react-native-data-composites/**/*"
         ]
       },
       "test-native": {

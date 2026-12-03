@@ -100,5 +100,7 @@
   "chart-reading": "packages/elements/src/components/ki-chart/chart-reading.ts",
   "chart-selection": "packages/elements/src/components/ki-chart/chart-selection.ts",
   "chart-svg": "packages/elements/src/components/ki-chart/chart-svg.ts",
-  "chart-types": "packages/elements/src/components/ki-chart/chart-types.ts"
+  "chart-types": "packages/elements/src/components/ki-chart/chart-types.ts",
+  "table-selection": "packages/elements/src/components/ki-table/ki-table.selection.ts",
+  "table-sort": "packages/elements/src/components/ki-table/ki-table.sort.ts"
 }

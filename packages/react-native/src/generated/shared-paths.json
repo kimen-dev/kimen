@@ -307,6 +307,12 @@
       "#kimen-shared/chart-types": [
         "../../../elements/src/components/ki-chart/chart-types.ts"
       ],
+      "#kimen-shared/table-selection": [
+        "../../../elements/src/components/ki-table/ki-table.selection.ts"
+      ],
+      "#kimen-shared/table-sort": [
+        "../../../elements/src/components/ki-table/ki-table.sort.ts"
+      ],
       "#kimen-glyph/*": [
         "../../../elements/icons/*.js"
       ],
@@ -567,6 +573,9 @@
       ],
       "@kimen/react-native/theme/onmars/ki-sparkline": [
         "./tokens/onmars/ki-sparkline.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-table": [
+        "./tokens/onmars/ki-table.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-timeline": [
         "./tokens/onmars/ki-timeline.ts"
@@ -840,6 +849,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-sparkline": [
         "./tokens/material3/ki-sparkline.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-table": [
+        "./tokens/material3/ki-table.ts"
       ],
       "@kimen/react-native/theme/material3/ki-timeline": [
         "./tokens/material3/ki-timeline.ts"

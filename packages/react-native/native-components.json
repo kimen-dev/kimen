@@ -6404,6 +6404,85 @@
       }
     ]
   },
+  "ki-table": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "css:--ki-density-control-offset",
+          "css:--ki-density-target-min",
+          "css:--ki-surface-transparent",
+          "css:--ki-table-backdrop-filter",
+          "css:--ki-table-bg",
+          "css:--ki-table-bg-image",
+          "css:--ki-table-border",
+          "css:--ki-table-border-width",
+          "css:--ki-table-caption-font-family",
+          "css:--ki-table-cell-padding-inline",
+          "css:--ki-table-fg",
+          "css:--ki-table-focus-radius",
+          "css:--ki-table-focus-ring-color",
+          "css:--ki-table-focus-ring-offset",
+          "css:--ki-table-focus-ring-width",
+          "css:--ki-table-header-bg",
+          "css:--ki-table-header-bg-image",
+          "css:--ki-table-header-fg",
+          "css:--ki-table-header-height",
+          "css:--ki-table-meta-bg",
+          "css:--ki-table-meta-fg",
+          "css:--ki-table-radius",
+          "css:--ki-table-row-height",
+          "css:--ki-table-row-height-compact",
+          "css:--ki-table-row-hover-bg",
+          "css:--ki-table-row-hover-fg",
+          "css:--ki-table-row-selected-bg",
+          "css:--ki-table-row-selected-fg",
+          "css:--ki-table-skeleton",
+          "css:--ki-table-skeleton-height",
+          "css:--ki-table-skeleton-radius",
+          "css:--ki-table-sort-gap",
+          "css:--ki-table-sort-glyph-size",
+          "css:--ki-table-touch-target-min",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-1",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-visually-hidden-size",
+          "css:--ki-typography-weight-body-medium",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "305-react-native-data-composites",
+        "heading": "ki-table",
+        "spec": "097-ki-table"
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "Displays captioned data in a horizontally scrollable native table. Supply one KiTableContent child with columns and records.",
+        "reason": "The default React slot represents the author-supplied table structure."
+      }
+    },
+    "memberGuidance": {
+      "slot:(default)": {
+        "text": "One KiTableContent child supplies caption, columns and rows. Its record dataKey corresponds to the web data-key.",
+        "reason": "Native slots cannot contain HTML table markup."
+      },
+      "prop:selectable": {
+        "text": "Adds a leading selection column. Supply distinct, nonempty dataKey values to make records selectable.",
+        "reason": "The native table owns the checkbox group."
+      },
+      "event:ki-sort": {
+        "text": "Reports the column key and next direction on activation. Update the supplied row order and sort state in the app.",
+        "reason": "Native receives scalar details through a React callback."
+      }
+    }
+  },
   "ki-timeline": {
     "status": "landed",
     "exclusions": [
