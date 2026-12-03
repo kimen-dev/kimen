@@ -96,8 +96,8 @@ export function CompositeSheet({
   const frame = dismissFrame ?? anchor.frame;
   const gap = stackAnchor?.gap ?? tokens['ki-anchored-surface-gap'];
   const maxWidth = Math.min(surface.maxWidth, usable.width);
-  // The stack's bottom is fixed above the trigger, even during relayout. Until both
-  // native windows are measured, keep it at zero height.
+  // The stack's bottom follows the close control. It has no usable height until
+  // the modal viewport is measured.
   const roomAbove = frame && viewport.frame ? frame.y - usable.y - gap : zero;
   const stackHeight = Math.min(usable.height, Math.max(zero, roomAbove));
   const maxHeight = Math.min(

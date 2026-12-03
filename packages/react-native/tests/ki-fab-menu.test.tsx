@@ -171,6 +171,26 @@ function holdExitAnimation() {
   return { start, timing };
 }
 
+async function dismissWithQueuedItemPress(
+  close: ReturnType<typeof action>,
+  pageX: number,
+  pageY: number,
+) {
+  const item = screen.getByRole('menuitem', { name: 'Report' });
+  const release = close.props.onResponderRelease as (event: unknown) => void;
+  const queuedClick = item.props.onClick as (event: unknown) => void;
+  const touch = {
+    persist: jest.fn(),
+    currentTarget: { measure: jest.fn() },
+    nativeEvent: { pageX, pageY },
+  };
+  await fireEvent(close, 'responderGrant', touch);
+  await act(() => {
+    release(touch);
+    queuedClick({ currentTarget: item, target: item, nativeEvent: {} });
+  });
+}
+
 const dismissals = (['android', 'ios'] as const).flatMap((platform) =>
   (['ltr', 'rtl'] as const).flatMap((direction) =>
     [false, true].map((scrim) => ({ platform, direction, scrim })),
@@ -234,19 +254,7 @@ it.each(dismissals)(
       width: 56,
       height: 56,
     });
-    const item = screen.getByRole('menuitem', { name: 'Report' });
-    const release = close.props.onResponderRelease as (event: unknown) => void;
-    const queuedClick = item.props.onClick as (event: unknown) => void;
-    const touch = {
-      persist: jest.fn(),
-      currentTarget: { measure: jest.fn() },
-      nativeEvent: { pageX: x + 28, pageY: 144 },
-    };
-    await fireEvent(close, 'responderGrant', touch);
-    await act(() => {
-      release(touch);
-      queuedClick({ currentTarget: item, target: item, nativeEvent: {} });
-    });
+    await dismissWithQueuedItemPress(close, x + 28, 144);
 
     expect(select).not.toHaveBeenCalled();
     expect(itemSelect).not.toHaveBeenCalled();
@@ -349,19 +357,8 @@ it.each(placements)(
     expect(panelBottom - panelHeight).toBeGreaterThanOrEqual(viewport.y);
     expect(top - panelBottom).toBe(8);
 
-    const item = screen.getByRole('menuitem', { name: 'Report' });
-    const release = close.props.onResponderRelease as (event: unknown) => void;
-    const queuedClick = item.props.onClick as (event: unknown) => void;
-    const touch = {
-      persist: jest.fn(),
-      currentTarget: { measure: jest.fn() },
-      nativeEvent: { pageX: left + size / 2, pageY: top + size / 2 },
-    };
-    await fireEvent(close, 'responderGrant', touch);
-    await act(() => {
-      release(touch);
-      queuedClick({ currentTarget: item, target: item, nativeEvent: {} });
-    });
+    await dismissWithQueuedItemPress(close, left + size / 2, top + size / 2);
+
     expect(select).not.toHaveBeenCalled();
     expect(itemSelect).not.toHaveBeenCalled();
     expect(timing).toHaveBeenLastCalledWith(
@@ -432,4 +429,100 @@ it('S1 repositions a programmatically opened closer after host layout and inset 
     relayout(layout(56, 56));
   });
   expectPositions(300, 292);
+});
+
+const unmeasuredOpeners = (['ltr', 'rtl'] as const).flatMap((direction) =>
+  [false, true].map((scrim) => ({ direction, scrim })),
+);
+
+it.each(unmeasuredOpeners)(
+  'S1 S13 closes a $direction FAB menu with a zero-sized opener and scrim=$scrim',
+  async ({ direction, scrim: shade }) => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const { timing } = holdExitAnimation();
+    mockWindowBounds(328, 586);
+    const viewport = { x: 4, y: 24, width: 320, height: 550 };
+    const size = 64;
+    const inset = 32;
+    const margin = 16;
+    const measure = measureFrames(
+      [viewport.x, viewport.y, viewport.width, viewport.height],
+      [0, 0, 0, 0],
+    );
+    measure.mockImplementation((callback) => {
+      callback(0, 0, 0, 0);
+    });
+
+    const select = jest.fn();
+    const itemSelect = jest.fn();
+    await renderOverlay(
+      <KiFabMenu
+        open
+        label="Actions"
+        closeLabel="Close actions"
+        scrim={shade}
+        bottomInset={inset}
+        onKiSelect={select}
+      >
+        <KiFabMenuItem onKiSelect={itemSelect}>Report</KiFabMenuItem>
+        <KiFabMenuItem>Folder</KiFabMenuItem>
+      </KiFabMenu>,
+      { direction, motion: true, tokens: { 'ki-fab-size': size } },
+    );
+
+    const close = first(expandedFab());
+    const top = 586 - inset - margin - size;
+    const left =
+      direction === 'rtl' ? viewport.x + margin : viewport.x + viewport.width - margin - size;
+    expect(close).toBeVisible();
+    expect(close).toHaveAccessibleName('Close actions');
+    expect(styles(close.parent ?? close)).toMatchObject({
+      start: viewport.width - margin - size,
+      top: top - viewport.y,
+      width: size,
+      height: size,
+    });
+    const panel = screen.getByTestId('kimen-composite-sheet');
+    expect(styles(panel).maxHeight).toBe(top - viewport.y - 8);
+
+    await dismissWithQueuedItemPress(close, left + size / 2, top + size / 2);
+    expect(select).not.toHaveBeenCalled();
+    expect(itemSelect).not.toHaveBeenCalled();
+    expect(timing).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ toValue: 0 }),
+    );
+    expect(modalContainer().props.pointerEvents).toBe('none');
+  },
+);
+
+it('S1 S13 uses the fallback until a fitting opener measurement arrives', async () => {
+  mockWindowBounds(328, 586);
+  const measure = measureFrames([4, 24, 320, 550]);
+  let finishMeasure: ((...bounds: number[]) => void) | undefined;
+  measure.mockImplementationOnce((callback) => {
+    finishMeasure = callback;
+  });
+
+  await renderOverlay(
+    <KiFabMenu open label="Actions" bottomInset={32} scrim={false}>
+      <KiFabMenuItem>Report</KiFabMenuItem>
+      <KiFabMenuItem>Folder</KiFabMenuItem>
+    </KiFabMenu>,
+  );
+  const close = () => first(expandedFab());
+  const panel = screen.getByTestId('kimen-composite-sheet');
+  expect(close()).toBeVisible();
+  expect(styles(close().parent ?? close()).top).toBe(458);
+  expect(styles(panel).maxHeight).toBe(450);
+
+  await act(() => {
+    expect(finishMeasure).toBeDefined();
+    finishMeasure?.(132, 300, 56, 56);
+  });
+
+  expect(styles(close().parent ?? close())).toMatchObject({ top: 276, start: 128 });
+  expect(styles(panel).maxHeight).toBe(268);
+  await fireEvent.press(close());
+  expect(screen.queryByTestId('kimen-composite-sheet')).toBeNull();
 });

@@ -133,7 +133,9 @@ it.each(['ltr', 'rtl'] as const)(
       finishMeasure = callback;
     });
     await view.rerender(overlayTheme(menu(72), { direction }));
-    expect(styles(panel()).maxHeight).toBe(0);
+    const fallback = first(expandedFab());
+    expect(styles(fallback.parent ?? fallback).top).toBe(frame(72)[1]);
+    expect(styles(panel()).maxHeight).toBe(frame(72)[1] - triggerGap);
     await act(() => {
       expect(finishMeasure).toBeDefined();
       finishMeasure?.(...frame(72));

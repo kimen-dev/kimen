@@ -18,15 +18,17 @@ import { useComponentTheme } from './theme-context.js';
 export type { KiFabMenuProps, KiFabMenuSelectDetail } from './generated/ki-fab-menu.js';
 
 function visibleTriggerFrame(
-  trigger: Frame,
+  trigger: Frame | undefined,
   viewport: Frame,
   direction: 'ltr' | 'rtl',
   offset: number,
   bottomLimit: number,
+  fallbackSize: number,
 ): Frame {
   const right = viewport.x + viewport.width;
   const bottom = Math.min(viewport.y + viewport.height, bottomLimit);
   if (
+    trigger &&
     trigger.x >= viewport.x &&
     trigger.y >= viewport.y &&
     trigger.x + trigger.width <= right &&
@@ -35,8 +37,8 @@ function visibleTriggerFrame(
     return trigger;
   }
 
-  const width = Math.min(trigger.width, viewport.width);
-  const height = Math.min(trigger.height, viewport.height);
+  const width = Math.min(trigger?.width ?? fallbackSize, viewport.width);
+  const height = Math.min(trigger?.height ?? fallbackSize, viewport.height);
   const margin = Math.min(offset, viewport.width - width);
   return {
     x: direction === 'rtl' ? viewport.x + margin : right - width - margin,
@@ -74,6 +76,11 @@ export function KiFabMenu(props: KiFabMenuProps) {
   const trigger = useMeasuredFrame(available, inset);
   const measureTrigger = trigger.measure;
   const triggerGap = tokens['ki-fab-menu-trigger-gap'];
+  const fallbackSize = Math.max(
+    tokens['ki-fab-size'],
+    tokens['ki-fab-coarse-min-size'],
+    tokens['ki-layout-touch-target'],
+  );
   const wasOpen = useRef(open);
 
   useLayoutEffect(() => {
@@ -106,13 +113,13 @@ export function KiFabMenu(props: KiFabMenuProps) {
       openerRef={trigger.ref}
       stackAnchor={{
         resolveFrame: (viewport, windowHeight) =>
-          trigger.frame &&
           visibleTriggerFrame(
             trigger.frame,
             viewport,
             direction,
             tokens['ki-fab-offset'],
             windowHeight - inset,
+            fallbackSize,
           ),
         gap: triggerGap,
         renderOpener: (present) =>
