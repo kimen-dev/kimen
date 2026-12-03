@@ -3,7 +3,7 @@
 // @spec:281-react-native-form-composites
 
 import { expect, it, jest } from '@jest/globals';
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, TextInput, View } from 'react-native';
 import type { ComponentRef } from 'react';
@@ -157,9 +157,11 @@ it('S1 S2 submits ordered files, scalar values and repeated names through the ke
     { groups },
   );
   await fireEvent(screen.getByLabelText('mixed'), 'submitEditing');
-  expect(submit).toHaveBeenCalledTimes(1);
-  expect(submit).toHaveBeenCalledWith({
-    values: { routes: firstFile, mixed: ['North', secondFile] },
+  await waitFor(() => {
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(submit).toHaveBeenCalledWith({
+      values: { routes: firstFile, mixed: ['North', secondFile] },
+    });
   });
   expect(await controller.current?.getFormData()).toEqual([
     ['routes', firstFile],
@@ -183,9 +185,9 @@ it('S3 S4 S5 reveals errors in order, requests focus and resets authored values'
   );
   await fireEvent.changeText(screen.getByLabelText('Second'), 'Changed');
   await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
+  expect(await screen.findByRole('button', { name: 'First: Enter a value' })).toBeTruthy();
   expect(focus).toHaveBeenCalledWith(421);
   expect(spoken).toHaveBeenCalledWith('Check the following fields', { queue: true });
-  expect(screen.getByRole('button', { name: 'First: Enter a value' })).toBeTruthy();
   expect(submit).not.toHaveBeenCalled();
   expect(hosts('View').map(styles)).toEqual(
     expect.arrayContaining([expect.objectContaining({ gap: 13, flexWrap: 'wrap' })]),
@@ -214,9 +216,11 @@ it('S6 responds with typed schema values', async () => {
   const field = await screen.findByLabelText('Copies');
   await fireEvent.changeText(field, '4');
   await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
-  expect(respond).toHaveBeenCalledWith({
-    action: 'accept',
-    content: { copies: 4, approved: false, date: '2026-12-03' },
+  await waitFor(() => {
+    expect(respond).toHaveBeenCalledWith({
+      action: 'accept',
+      content: { copies: 4, approved: false, date: '2026-12-03' },
+    });
   });
 });
 
@@ -255,12 +259,14 @@ it.each([
     expect(await controller.current?.getFormData()).toEqual(Object.entries(values));
     await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
     if ('error' in scenario) {
-      expect(screen.getByRole('button', { name: `Amount: ${scenario.error}` })).toBeTruthy();
+      expect(await screen.findByRole('button', { name: `Amount: ${scenario.error}` })).toBeTruthy();
       expect(submit).not.toHaveBeenCalled();
       expect(respond).not.toHaveBeenCalled();
     } else {
-      expect(submit).toHaveBeenCalledWith({ values });
-      expect(respond).toHaveBeenCalledWith({ action: 'accept', content: values });
+      await waitFor(() => {
+        expect(submit).toHaveBeenCalledWith({ values });
+        expect(respond).toHaveBeenCalledWith({ action: 'accept', content: values });
+      });
     }
   } finally {
     locale.mockRestore();
@@ -299,6 +305,30 @@ it.each([
     expect(respond).not.toHaveBeenCalled();
   },
 );
+
+it('S4 reset supersedes a submission while measurements are pending', async () => {
+  jest.useFakeTimers();
+  try {
+    const controller = { current: null as KiNativeFormController | null };
+    const submit = jest.fn();
+    await renderThemed(
+      <KiForm formRef={controller} onKiSubmit={submit}>
+        <TextField name="Route" initial="North" />
+      </KiForm>,
+      { groups },
+    );
+    await fireEvent.changeText(screen.getByLabelText('Route'), 'South');
+    await act(async () => {
+      controller.current?.submit();
+      controller.current?.reset();
+      await jest.advanceTimersByTimeAsync(50);
+    });
+    expect(submit).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Route').props.value).toBe('North');
+  } finally {
+    jest.useRealTimers();
+  }
+});
 
 it('S1 S3 S6 reorders repeated text and file fields by their live form positions', async () => {
   const controller = { current: null as KiNativeFormController | null };
@@ -430,64 +460,107 @@ it.each(prototypeNames)(
   },
 );
 
-it('S1 S3 S6 reads nested fields again after equal-size keyed wrappers trade places', async () => {
-  const controller = { current: null as KiNativeFormController | null };
-  const submit = jest.fn();
-  const focus = jest
-    .spyOn(AccessibilityInfo, 'setAccessibilityFocus')
-    .mockImplementation(() => undefined);
-  let invalid = false;
-  function Field({ file, y }: { file: boolean; y: number }) {
-    const target = useRef<ComponentRef<typeof TextInput>>(null);
-    useKiFormField({
-      name: 'route',
-      label: file ? 'File' : 'Text',
-      target,
-      value: file ? firstFile : 'North',
-      validate: () => (invalid ? 'Enter a route' : ''),
-    });
-    return (
-      <TextInput
-        ref={(node) => {
-          target.current = node;
-          if (!node) return;
-          Object.defineProperty(node, 'canonical', {
-            configurable: true,
-            value: { nativeTag: file ? 252 : 251 },
-          });
-          node.measureLayout = (_form, success) => {
-            success(0, y, 44, 44);
-          };
-        }}
-      />
-    );
-  }
-  const sample = (order: boolean[]) => (
-    <KiForm onKiSubmit={submit} formRef={controller}>
-      {order.map((file, index) => (
-        <View key={String(file)} style={{ width: 44, height: 44 }}>
-          <View>
-            <Field file={file} y={index * 44} />
+it.each(['getFormData', 'submit', 'validate', 'timeout'] as const)(
+  'S1 S3 S6 orders asynchronously measured nested fields after wrappers trade places: %s',
+  async (action) => {
+    const controller = { current: null as KiNativeFormController | null };
+    const submit = jest.fn();
+    const focus = jest
+      .spyOn(AccessibilityInfo, 'setAccessibilityFocus')
+      .mockImplementation(() => undefined);
+    let respondToMeasurements = true;
+    const invalid = action === 'validate';
+    function Field({ file, y }: { file: boolean; y: number }) {
+      const target = useRef<ComponentRef<typeof TextInput>>(null);
+      useKiFormField({
+        name: 'route',
+        label: file ? 'File' : 'Text',
+        target,
+        value: file ? firstFile : 'North',
+        validate: () => (invalid ? 'Enter a route' : ''),
+      });
+      return (
+        <TextInput
+          ref={(node) => {
+            target.current = node;
+            if (!node) return;
+            Object.defineProperty(node, 'canonical', {
+              configurable: true,
+              value: { nativeTag: file ? 252 : 251 },
+            });
+            node.measureLayout = (_form, success) => {
+              if (respondToMeasurements) {
+                queueMicrotask(() => {
+                  success(0, y, 44, 44);
+                });
+              }
+            };
+          }}
+        />
+      );
+    }
+    const sample = (order: boolean[]) => (
+      <KiForm onKiSubmit={submit} formRef={controller}>
+        {order.map((file, index) => (
+          <View key={String(file)} style={{ width: 44, height: 44 }}>
+            <View>
+              <Field file={file} y={index * 44} />
+            </View>
           </View>
-        </View>
-      ))}
-    </KiForm>
-  );
-  const view = await renderThemed(sample([false, true]), { groups });
-  expect(await controller.current?.getFormData()).toEqual([
-    ['route', 'North'],
-    ['route', firstFile],
-  ]);
-  await view.rerender(themed(sample([true, false]), { groups }));
-  expect(await controller.current?.getFormData()).toEqual([
-    ['route', firstFile],
-    ['route', 'North'],
-  ]);
-  await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
-  expect(submit).toHaveBeenCalledWith({ values: { route: [firstFile, 'North'] } });
-  invalid = true;
-  await act(async () => {
-    expect(await controller.current?.validate()).toBe(false);
-  });
-  expect(focus).toHaveBeenCalledWith(252);
-});
+        ))}
+      </KiForm>
+    );
+    const view = await renderThemed(sample([false, true]), { groups });
+    const current = controller.current;
+    if (!current) throw new Error('Missing controller');
+    const registrationOrder = [
+      ['route', 'North'],
+      ['route', firstFile],
+    ];
+    const reversedOrder = [
+      ['route', firstFile],
+      ['route', 'North'],
+    ];
+    if (action === 'timeout') {
+      jest.useFakeTimers({ doNotFake: ['queueMicrotask'] });
+      try {
+        respondToMeasurements = false;
+        const readWithTimeout = async () => {
+          const settled = jest.fn();
+          const result = current.getFormData().then(settled);
+          await Promise.resolve();
+          expect(settled).not.toHaveBeenCalled();
+          await jest.advanceTimersByTimeAsync(50);
+          await result;
+          return settled.mock.calls[0]?.[0];
+        };
+        expect(await readWithTimeout()).toEqual(registrationOrder);
+        respondToMeasurements = true;
+        await view.rerender(themed(sample([true, false]), { groups }));
+        expect(await current.getFormData()).toEqual(reversedOrder);
+        respondToMeasurements = false;
+        await view.rerender(themed(sample([false, true]), { groups }));
+        expect(await readWithTimeout()).toEqual(reversedOrder);
+      } finally {
+        jest.useRealTimers();
+      }
+      return;
+    }
+
+    expect(await current.getFormData()).toEqual(registrationOrder);
+    await view.rerender(themed(sample([true, false]), { groups }));
+    if (action === 'getFormData') {
+      expect(await current.getFormData()).toEqual(reversedOrder);
+    } else if (action === 'submit') {
+      await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
+      await waitFor(() => {
+        expect(submit).toHaveBeenCalledWith({ values: { route: [firstFile, 'North'] } });
+      });
+    } else {
+      await act(async () => {
+        expect(await current.validate()).toBe(false);
+      });
+      expect(focus).toHaveBeenCalledWith(252);
+    }
+  },
+);

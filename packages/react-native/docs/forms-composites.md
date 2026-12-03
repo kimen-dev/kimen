@@ -32,7 +32,9 @@ import { tokens as select } from '@kimen/react-native/theme/onmars/ki-select';
 
 ## Submitting authored fields
 
-Register an authored field in a child of `KiForm` with `useKiFormField`. The app owns field values, validators, reset callbacks, and any file picker. Pass the picker descriptor's `name`, MIME `type`, byte `size`, and `uri`. Repeated field names become arrays in `onKiSubmit`. Fields with measured positions follow visual reading order, from top to bottom and logical start to end. The controller measures registered targets against the form whenever it reads or validates fields. If a target is unavailable, the controller keeps its last known position. Registration order breaks ties and supplies the initial order. Use `layoutTarget` when the measured view differs from the field’s focus target. A custom action can call `useKiForm()?.submit()`. An owning composite can call `formRef.current?.validate()` and obtain an ordered sequence of entries with `getFormData()`.
+Register an authored field in a child of `KiForm` with `useKiFormField`. The app owns field values, validators, reset callbacks, and any file picker. Pass the picker descriptor's `name`, MIME `type`, byte `size`, and `uri`. Repeated field names become arrays in `onKiSubmit`. Use `layoutTarget` when the measured view differs from the field’s focus target.
+
+Await `formRef.current?.getFormData()` for ordered entries and `formRef.current?.validate()` for validity. Reads, validation, and submission give native measurements up to 50 ms to arrive. Fields with measured positions follow visual reading order, from top to bottom and logical start to end. If a field misses the deadline or its target is unavailable, the form uses its last known position. Fields without a measurement keep their registration slot, and registration order breaks ties. A custom action can call `useKiForm()?.submit()` and receive the result through `onKiSubmit` after validation.
 
 ```tsx
 import { KiForm, useKiFormField } from '@kimen/react-native/ki-form';
