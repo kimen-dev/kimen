@@ -900,6 +900,89 @@ it('S7 keeps plain Suspense fallback and resolved text in native Text hosts', as
   expect(spoken).toHaveBeenCalledTimes(1);
 });
 
+function pendingSummary(): Promise<string> {
+  const pending = new Promise<string>(() => {
+    // Keep the boundary suspended through delivery.
+  });
+  const then = pending.then.bind(pending);
+  let reads = 0;
+  Reflect.defineProperty(pending, 'then', {
+    get() {
+      // Stop a synchronous React retry loop before it can exhaust the heap.
+      if (++reads > 120) throw new Error('Pending summary was retried without yielding');
+      return then;
+    },
+  });
+  return pending;
+}
+
+it.each(['shared', 'distinct'] as const)(
+  'S7 commits two new fallbacks with %s direct promises',
+  async (kind) => {
+    const spoken = announce();
+    const audit = pendingSummary();
+    const review = kind === 'shared' ? audit : pendingSummary();
+    const nested = pendingSummary();
+    const view = await renderData(<KiTimeline />, [timeline]);
+    await view.rerender(
+      dataView(
+        <KiTimeline>
+          <KiTimelineItem>
+            <Suspense fallback="Loading audit">{audit}</Suspense>
+          </KiTimelineItem>
+          <KiTimelineItem>
+            <Suspense fallback={<Suspense fallback="Loading review">{nested}</Suspense>}>
+              {review}
+            </Suspense>
+          </KiTimelineItem>
+        </KiTimeline>,
+        [timeline],
+      ),
+    );
+    expect(screen.getByText('Loading audit')).toBeOnTheScreen();
+    expect(screen.getByText('Loading review')).toBeOnTheScreen();
+    await advanceWindow();
+    expect(spoken.mock.calls).toEqual([['Loading audit\nLoading review', { queue: true }]]);
+  },
+  2500,
+);
+
+it('S7 announces a plain fallback together with a nested rich fallback', async () => {
+  const spoken = announce();
+  const audit = pendingSummary();
+  const review = pendingSummary();
+  const nested = pendingSummary();
+  const view = await renderData(<KiTimeline />, [timeline]);
+  await view.rerender(
+    dataView(
+      <KiTimeline>
+        <KiTimelineItem>
+          <Suspense fallback="Loading audit">{audit}</Suspense>
+        </KiTimelineItem>
+        <KiTimelineItem>
+          <Suspense
+            fallback={
+              <View>
+                <Text>{'Loading review '}</Text>
+                <Suspense fallback={<Text>with attachments</Text>}>{nested}</Suspense>
+              </View>
+            }
+          >
+            {review}
+          </Suspense>
+        </KiTimelineItem>
+      </KiTimeline>,
+      [timeline],
+    ),
+  );
+  expect(screen.getByText('Loading audit')).toBeOnTheScreen();
+  expect(screen.getByText('with attachments')).toBeOnTheScreen();
+  await advanceWindow();
+  expect(spoken.mock.calls).toEqual([
+    ['Loading audit\nLoading review with attachments', { queue: true }],
+  ]);
+}, 2500);
+
 it('S7 walks a boxless fallback and leaves the hidden primary unread', async () => {
   const spoken = announce();
   const pending = new Promise<string>(() => {

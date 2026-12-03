@@ -63,7 +63,10 @@ function visibleText(node: HostInstance['childNodes'][number]): string {
 }
 
 function SummaryContent({ children, style }: { children: ReactNode; style: TextStyle }): ReactNode {
-  return Children.map(children, (child) => {
+  // Let React track pending branches before Children.map can throw a raw thenable.
+  const content =
+    children && typeof children === 'object' && 'then' in children ? use(children) : children;
+  return Children.map(content, (child) => {
     if (
       !isValidElement<{
         children?: ReactNode;
