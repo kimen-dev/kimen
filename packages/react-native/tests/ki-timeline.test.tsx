@@ -937,3 +937,32 @@ it('S7 walks a boxless fallback and leaves the hidden primary unread', async () 
   await advanceWindow(100);
   expect(spoken.mock.calls).toEqual([['Visible audit fallback complete', { queue: true }]]);
 });
+
+it('S8 gives authored fallback paragraphs the summary defaults and honors explicit styles', async () => {
+  const pending = new Promise<string>(() => {
+    // Keep the two fallbacks committed.
+  });
+  const ink = '#123456';
+  const override = { color: '#765432', fontSize: 24 };
+  await renderData(
+    <KiTimeline>
+      <KiTimelineItem>Default paragraph</KiTimelineItem>
+      <KiTimelineItem>
+        <Suspense fallback={<Text>Inherited paragraph</Text>}>
+          <Text>{pending}</Text>
+        </Suspense>
+      </KiTimelineItem>
+      <KiTimelineItem>
+        <Suspense fallback={<Text style={override}>Authored paragraph</Text>}>
+          <Text>{pending}</Text>
+        </Suspense>
+      </KiTimelineItem>
+    </KiTimeline>,
+    [timeline],
+    { tokens: { 'ki-timeline-item-fg': ink } },
+  );
+  const defaults = styles(screen.getByText('Default paragraph'));
+  expect(defaults).toMatchObject({ color: ink, fontSize: expect.any(Number) });
+  expect(styles(screen.getByText('Inherited paragraph'))).toEqual(defaults);
+  expect(styles(screen.getByText('Authored paragraph'))).toEqual({ ...defaults, ...override });
+});

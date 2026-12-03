@@ -17,7 +17,7 @@ import {
 } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Text, View } from 'react-native';
-import type { HostInstance, TextStyle } from 'react-native';
+import type { HostInstance, StyleProp, TextStyle } from 'react-native';
 
 import { Control } from './control.js';
 import { disclosureActions } from './disclosure-actions.js';
@@ -64,9 +64,16 @@ function visibleText(node: HostInstance['childNodes'][number]): string {
 
 function SummaryContent({ children, style }: { children: ReactNode; style: TextStyle }): ReactNode {
   return Children.map(children, (child) => {
-    if (!isValidElement<{ children?: ReactNode; fallback?: ReactNode }>(child)) {
+    if (
+      !isValidElement<{
+        children?: ReactNode;
+        fallback?: ReactNode;
+        style?: StyleProp<TextStyle>;
+      }>(child)
+    ) {
       return nativeContent(child, style);
     }
+    if (child.type === Text) return cloneElement(child, { style: [style, child.props.style] });
     if (child.type === Suspense) {
       // Normalize both slots inside the boundary, where React can suspend or reveal them.
       return cloneElement(child, {
