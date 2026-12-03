@@ -7,9 +7,10 @@ import {
   paginationState,
 } from '#kimen-shared/ki-pagination-model';
 import { offendingScheme } from '#kimen-shared/url-scheme';
-import { Children, Fragment, isValidElement, useEffect, useRef, useState } from 'react';
+import { Children, Fragment, isValidElement, use, useEffect, useRef, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Text, View, useWindowDimensions } from 'react-native';
+import type { AccessibilityRole, AccessibilityState } from 'react-native';
 
 import '../../elements/icons/chevron-left.js';
 import '../../elements/icons/chevron-right.js';
@@ -19,6 +20,8 @@ import { resolveKiButtonProps } from './generated/ki-button.js';
 import { resolveKiPaginationProps } from './generated/ki-pagination.js';
 import type { KiPaginationProps } from './generated/ki-pagination.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
+import { GroupedControl } from './grouped-control.js';
+import type { ControlPaint } from './grouped-control.js';
 import { KiButton } from './ki-button.js';
 import { KiIcon } from './ki-icon.js';
 import { nativeContent } from './native-content.js';
@@ -28,6 +31,16 @@ import { Theme, useComponentTheme, useThemeContext } from './theme-context.js';
 export type { KiPaginationProps } from './generated/ki-pagination.js';
 
 const compactBelow = 480;
+const currentPagePaint = 'ki-pagination-current' satisfies ControlPaint;
+
+function authoredPagePaint(
+  role: AccessibilityRole,
+  state: AccessibilityState | undefined,
+  disabled: boolean | undefined,
+): ControlPaint | undefined {
+  return !disabled && role === 'link' && state?.selected ? currentPagePaint : undefined;
+}
+
 const templateAuthority = /^https?:\/\/[^/?#]+/iu;
 
 function nativePageHref(template: string | undefined, page: number): string | undefined {
@@ -101,6 +114,7 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
   } = resolved;
   const theme = useComponentTheme('ki-pagination', 'ki-button', 'ki-spinner');
   const context = useThemeContext();
+  const inheritedControl = use(GroupedControl);
   const { tokens, typography, direction, boldText } = theme;
   const { width: deviceWidth } = useWindowDimensions();
   const [available, setAvailable] = useState<number>();
@@ -119,7 +133,6 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
     ...context,
     value: {
       ...theme,
-      paginationPaint: true,
       tokens: {
         ...tokens,
         'ki-button-md-radius': tokens['ki-pagination-item-radius'],
@@ -159,6 +172,7 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
         loadingLabel={button.loadingLabel}
         toggle={false}
         selected={current}
+        paint={current ? currentPagePaint : undefined}
         onActivate={() => {
           if (!current && onKiPageChange?.({ page: number }) === false) return;
           if (href) navigateNative(href, context.route);
@@ -192,20 +206,22 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
       style={{ direction, alignSelf: 'stretch' }}
     >
       {authored ? (
-        <Theme.Provider value={buttonTheme}>
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              gap: tokens['ki-pagination-gap'],
-            }}
-          >
-            {nativeContent(previous, text)}
-            {nativeContent(children, text)}
-            {nativeContent(next, text)}
-          </View>
-        </Theme.Provider>
+        <GroupedControl.Provider value={{ ...inheritedControl, paint: authoredPagePaint }}>
+          <Theme.Provider value={buttonTheme}>
+            <View
+              style={{
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                gap: tokens['ki-pagination-gap'],
+              }}
+            >
+              {nativeContent(previous, text)}
+              {nativeContent(children, text)}
+              {nativeContent(next, text)}
+            </View>
+          </Theme.Provider>
+        </GroupedControl.Provider>
       ) : more ? (
         <PaginationMore {...resolved} />
       ) : (

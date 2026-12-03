@@ -140,6 +140,8 @@ function CalendarDay({
     select(day);
   };
   const more = calendar.moreLabel.replaceAll('{count}', number.format(moreCount));
+  const minimumDaySize = tokens['ki-calendar-cell-min-block'];
+  const mark = tokens['ki-calendar-event-mark-size'];
   const renderEvent = (event: ParsedEvent) => {
     const label = [
       event.title,
@@ -148,15 +150,7 @@ function CalendarDay({
     ]
       .filter(Boolean)
       .join(', ');
-    const series =
-      (
-        [
-          'ki-calendar-series-1',
-          'ki-calendar-series-2',
-          'ki-calendar-series-3',
-          'ki-calendar-series-4',
-        ] as const
-      )[calendarEventSeries(event.calendar)] ?? 'ki-calendar-series-1';
+    const series = String(calendarEventSeries(event.calendar) + 1) as '1' | '2' | '3' | '4';
     return (
       <Theme.Provider key={event.id} value={eventTheme}>
         <Control
@@ -173,10 +167,10 @@ function CalendarDay({
                 accessibilityElementsHidden
                 importantForAccessibility="no-hide-descendants"
                 style={{
-                  backgroundColor: tokens[series],
-                  width: tokens['ki-calendar-event-mark-size'],
-                  height: tokens['ki-calendar-event-mark-size'],
-                  borderRadius: tokens['ki-calendar-event-mark-size'] / 2,
+                  backgroundColor: tokens[`ki-calendar-series-${series}`],
+                  width: mark,
+                  height: mark,
+                  borderRadius: mark / 2,
                 }}
               />
               <Text style={{ ...text, color, flexShrink: 1 }}>{label}</Text>
@@ -191,9 +185,9 @@ function CalendarDay({
       role="cell"
       style={{
         flexGrow: 1,
-        flexBasis: tokens['ki-calendar-cell-min-block'],
-        minWidth: tokens['ki-calendar-cell-min-block'],
-        minHeight: tokens['ki-calendar-cell-min-block'],
+        flexBasis: minimumDaySize,
+        minWidth: minimumDaySize,
+        minHeight: minimumDaySize,
         borderWidth: hairline,
         borderColor: tokens['ki-calendar-line-color'],
         gap: tokens['ki-layout-spacing-xs'],
@@ -201,7 +195,7 @@ function CalendarDay({
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={today ? [name, calendar.todayLabel].join(', ') : name}
+        accessibilityLabel={today ? `${name}, ${calendar.todayLabel}` : name}
         accessibilityState={{ selected, disabled: false }}
         onAccessibilityTap={activate}
         onPress={activate}
@@ -247,7 +241,7 @@ function CalendarDay({
         )}
       </Pressable>
       {visible.map(renderEvent)}
-      {moreCount > 0 && (
+      {!!moreCount && (
         <Control
           {...calendarAction}
           label={more}
@@ -324,8 +318,8 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
     week: calendar.weekLabel,
     day: calendar.dayLabel,
   };
-  const select = (day: string) => {
-    setPeriod({ ...input, date: day, view: mode });
+  const select = (day: string, view = mode) => {
+    setPeriod({ ...input, date: day, view });
   };
   const text = { ...typography['body-1'], color: tokens['ki-calendar-fg'] };
   const gap = tokens['ki-layout-spacing-xs'];
@@ -388,7 +382,7 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
             state={{ selected: option === mode }}
             selected={option === mode}
             onActivate={() => {
-              setPeriod({ ...input, date: anchor, view: option });
+              select(anchor, option);
             }}
           >
             {(ink) => (
@@ -422,7 +416,7 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
               {row.map((day, column) =>
                 day === undefined ? (
                   <View
-                    key={weekdayDates(first)[column]?.getUTCDay()}
+                    key={column}
                     style={{ flexBasis: dayWidth, flexGrow: 1, borderWidth, borderColor }}
                   />
                 ) : (

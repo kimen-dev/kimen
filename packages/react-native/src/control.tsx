@@ -6,6 +6,7 @@ import type { AccessibilityRole, AccessibilityState, ViewProps, ViewStyle } from
 import { ActivityRing, useAnnouncement } from './activity.js';
 import type { KiButtonProps } from './generated/ki-button.js';
 import { GroupedControl } from './grouped-control.js';
+import type { ControlPaint } from './grouped-control.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -68,7 +69,10 @@ interface ControlProps {
   readonly iconOnly?: boolean;
   readonly counter?: ReactNode;
   readonly onActivate: () => void;
-  readonly disclosure?: Pick<ViewProps, 'accessibilityActions' | 'onAccessibilityAction'>;
+  readonly paint?: ControlPaint | undefined;
+  readonly disclosure?:
+    | Pick<ViewProps, 'accessibilityActions' | 'onAccessibilityAction'>
+    | undefined;
   readonly children: (ink: string) => ReactNode;
 }
 
@@ -94,13 +98,11 @@ export function Control({
   iconOnly = false,
   counter,
   onActivate,
+  paint: paintOverride,
   disclosure,
   children,
 }: ControlProps): ReactElement {
-  const { tokens, direction, reducedMotion, paginationPaint } = useComponentTheme(
-    'ki-button',
-    'ki-spinner',
-  );
+  const { tokens, direction, reducedMotion } = useComponentTheme('ki-button', 'ki-spinner');
   const group = use(GroupedControl);
   const joined = group?.joined;
   const [pressed, setPressed] = useState(false);
@@ -109,10 +111,12 @@ export function Control({
   const blocked = !!disabled || pending;
   useAnnouncement(pending ? loadingLabel : undefined);
   const accessibilityState = { ...state, disabled: blocked, busy: pending };
-  const android = Platform.OS === 'android';
-  if (blocked && android) delete accessibilityState.expanded;
-  // Android keeps its native expanded tag when the state prop loses that field.
-  const disclosureKey = android && accessibilityState.expanded !== undefined ? 1 : undefined;
+  let disclosureKey: number | undefined;
+  if (accessibilityState.expanded !== undefined && Platform.OS === 'android') {
+    // Android keeps its native expanded tag when the state prop loses that field.
+    if (blocked) delete accessibilityState.expanded;
+    else disclosureKey = 1;
+  }
 
   const palette = `ki-button-${variant === 'outline' ? 'secondary' : variant}-${tone}` as const;
   const interacting = pressed && !blocked;
@@ -123,14 +127,14 @@ export function Control({
   const prefix = iconOnly ? 'ki-icon-button' : 'ki-button';
   const selectedVariant = variant === 'tertiary' ? 'secondary' : variant;
   const selectedPaint = selected && !disabled;
-  const currentPage = paginationPaint && role === 'link' && state?.selected && !disabled;
-  const colorPair = currentPage
-    ? 'ki-pagination-current'
-    : selectedPaint
+  const colorPair =
+    paintOverride ??
+    group?.paint?.(role, state, disabled) ??
+    (selectedPaint
       ? (`${prefix}-${selectedVariant}-selected` as const)
       : outlineRest
         ? 'ki-button-outline-rest'
-        : (`${palette}-${paint}` as const);
+        : (`${palette}-${paint}` as const));
   const ink = tokens[`${colorPair}-fg`];
   const backgroundColor = tokens[`${colorPair}-bg`];
   const borderColor = outlineRest
@@ -153,8 +157,9 @@ export function Control({
     tokens['ki-density-target-min'],
     iconOnly ? Math.min(logicalSize, logicalSize + densityOffset) : logicalSize + densityOffset,
   );
-  const hitWidth = iconOnly ? Math.max(controlSize, touchTarget) : touchTarget;
-  const paintedHeight = joined ? Math.max(controlSize, touchTarget) : controlSize;
+  const targetSize = Math.max(controlSize, touchTarget);
+  const hitWidth = iconOnly ? targetSize : touchTarget;
+  const paintedHeight = joined ? targetSize : controlSize;
   const inlineSize = tokens['ki-button-inline-size'];
   const stretches = typeof inlineSize === 'string' && inlineSize.endsWith('%');
   const width = stretches ? (inlineSize as `${number}%`) : undefined;
@@ -224,7 +229,7 @@ export function Control({
               }
             : {}),
           minHeight: paintedHeight,
-          width: iconOnly ? (joined ? hitWidth : controlSize) : undefined,
+          width: iconOnly ? paintedHeight : undefined,
           flexGrow: joined ? 1 : undefined,
           position: 'relative',
           overflow: 'visible',

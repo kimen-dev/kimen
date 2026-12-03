@@ -1,5 +1,7 @@
 // @native:ki-pagination
 // @spec:100-ki-pagination
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, it, jest } from '@jest/globals';
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiPagination } from '@kimen/react-native/ki-pagination';
@@ -296,6 +298,13 @@ it('S16 treats a mounted slot component as present and restores generated action
 });
 
 it('S19 paints authored current links like the generated current link', async () => {
+  function AuthoredCurrent() {
+    return (
+      <KiButton href="?page=5" current variant="quaternary">
+        Authored current
+      </KiButton>
+    );
+  }
   const colors = { backgroundColor: '#aa4422', color: '#ffffff' };
   const options = {
     tokens: {
@@ -323,13 +332,18 @@ it('S19 paints authored current links like the generated current link', async ()
   await view.rerender(
     dataView(
       <KiPagination {...page}>
-        <KiButton href="?page=5" current variant="quaternary">
-          Authored current
-        </KiButton>
+        <AuthoredCurrent />
       </KiPagination>,
       groups,
       options,
     ),
   );
   check('Authored current', 'Authored current');
+});
+
+it('S19 keeps pagination paint tokens and flags out of shared controls', () => {
+  for (const name of ['control.tsx', 'theme-context.ts']) {
+    const source = readFileSync(join(__dirname, `../src/${name}`), 'utf8');
+    expect(source).not.toMatch(/ki-pagination|paginationPaint/u);
+  }
 });

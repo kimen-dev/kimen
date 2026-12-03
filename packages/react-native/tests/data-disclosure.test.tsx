@@ -6,6 +6,7 @@ import { tokens as calendar } from '@kimen/react-native/theme/onmars/ki-calendar
 import { tokens as timeline } from '@kimen/react-native/theme/onmars/ki-timeline';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
+import { disclosureActions } from '../src/disclosure-actions.js';
 import { dataView, renderData } from './data-support.js';
 import { state } from './support.js';
 
@@ -62,4 +63,19 @@ it('withholds expanded state and actions from unavailable Android controls', asy
   expect(button).not.toBe(enabled);
   expect(state(button)).toEqual({ disabled: true, busy: false });
   expect(button.props.accessibilityActions).toBeUndefined();
+});
+
+it('only prepares Android disclosure props and reuses them for stable handlers', () => {
+  const change = jest.fn<(open: boolean) => void>();
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  expect(disclosureActions(false, false, change)).toBeUndefined();
+
+  jest.replaceProperty(Platform, 'OS', 'android');
+  expect(disclosureActions(false, true, change)).toBeUndefined();
+  const expand = disclosureActions(false, false, change);
+  const collapse = disclosureActions(true, false, change);
+  expect(expand?.accessibilityActions).toEqual([{ name: 'expand' }]);
+  expect(collapse?.accessibilityActions).toEqual([{ name: 'collapse' }]);
+  expect(disclosureActions(false, false, change)).toBe(expand);
+  expect(disclosureActions(true, false, change)).toBe(collapse);
 });
