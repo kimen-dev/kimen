@@ -1,11 +1,17 @@
 // @native:ki-file-card
 // @spec:213-ki-file-card
+import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
+import { tokens as materialFile } from '@kimen/react-native/theme/material3/ki-file-card';
+import { tokens as materialButton } from '@kimen/react-native/theme/material3/ki-button';
+import { tokens as materialProgress } from '@kimen/react-native/theme/material3/ki-progress';
+import { formContrast } from '../src/form-contrast.js';
+import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { KiFileCard } from '@kimen/react-native/ki-file-card';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-file-card';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
-import { announce, hosts, renderThemed, styles, themed } from './support.js';
+import { announce, first, hosts, renderThemed, styles, themed } from './support.js';
 
 import { tokens as progress } from '@kimen/react-native/theme/onmars/ki-progress';
 import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
@@ -74,4 +80,59 @@ it('S1 S2 delegates open and download independently and falls back when a thumbn
   await fireEvent.press(screen.getByRole('button', { name: 'Download q3-runs.csv' }));
   expect(download).toHaveBeenCalledTimes(1);
   expect(download).toHaveBeenCalledWith({ name: file.name, action: 'download' });
+});
+
+const profiles = [selectNativeTheme, material].flatMap((selectTheme) =>
+  (['light', 'dark'] as const).flatMap((scheme) =>
+    [false, true].map((increasedContrast) => ({
+      selectTheme,
+      scheme,
+      increasedContrast,
+      reducedMotion: true,
+    })),
+  ),
+);
+
+it.each(profiles)(
+  'S2 paints a visible download indicator with reduced motion in %o',
+  async (profile) => {
+    const { selectTheme } = profile;
+    const fileTokens = selectTheme === material ? materialFile : tokens;
+    const groups =
+      selectTheme === material ? [materialFile, materialButton, materialProgress] : options.groups;
+    const surface = String(fileTokens.select(profile)['ki-file-card-bg']);
+    const page = selectTheme(profile).tokens['ki-surface-base'];
+    await renderThemed(<KiFileCard {...file} action="download" />, {
+      groups,
+      theme: () => selectTheme(profile),
+    });
+    const download = () => screen.getByRole('button', { name: 'Download q3-runs.csv' });
+    const marks = () =>
+      download().queryAll((node) => typeof styles(node).outlineColor === 'string');
+    expect(marks()).toHaveLength(0);
+    await fireEvent(download(), 'pressIn');
+    const pressed = styles(first(marks()));
+    expect(pressed.transform).toBeUndefined();
+    expect(formContrast(String(pressed.outlineColor), surface, page)).toBeGreaterThanOrEqual(3);
+    await fireEvent(download(), 'pressOut');
+    expect(marks()).toHaveLength(0);
+  },
+);
+
+it('S3 S4 exposes live upload progress and failure on Android without a hardware stop', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const view = await renderThemed(
+    <KiFileCard {...file} state="uploading" progress={64} />,
+    options,
+  );
+  const indicator = screen.getByLabelText('Uploading q3-runs.csv');
+  expect(indicator.props.accessibilityValue).toEqual({ min: 0, max: 100, now: 64 });
+  expect(indicator.props).toMatchObject({ focusable: false, screenReaderFocusable: true });
+  expect(indicator.props.accessible).not.toBe(true);
+  expect(screen.getByText('Uploading · 64%').props.accessibilityLiveRegion).toBe('polite');
+  await view.rerender(
+    themed(<KiFileCard {...file} state="error" errorLabel="Network interrupted" />, options),
+  );
+  expect(screen.getByText('Network interrupted').props.accessibilityLiveRegion).toBe('polite');
+  expect(screen.queryByLabelText('Uploading q3-runs.csv')).toBeNull();
 });

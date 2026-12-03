@@ -19,7 +19,6 @@ import { DecorativeGlyph } from './decorative-glyph.js';
 import { useFeedbackAnnouncement } from './feedback-announcement.js';
 import { resolveKiFileCardProps } from './generated/ki-file-card.js';
 import type { KiFileCardProps } from './generated/ki-file-card.js';
-import { KiIconButton } from './ki-icon-button.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type {
@@ -30,7 +29,7 @@ export type {
 
 export function KiFileCard(props: KiFileCardProps) {
   const resolved = resolveKiFileCardProps(props);
-  const { direction, tokens, typography } = useComponentTheme(
+  const { direction, reducedMotion, tokens, typography } = useComponentTheme(
     'ki-file-card',
     'ki-button',
     'ki-progress',
@@ -197,19 +196,44 @@ export function KiFileCard(props: KiFileCardProps) {
         )}
       </View>
       {(action === 'remove' || action === 'download') && (
-        <KiIconButton
-          size="xs"
-          variant="quaternary"
+        <DisclosureAction
           label={`${action === 'remove' ? resolved.removeLabel : resolved.downloadLabel} ${name}`}
-          onClick={() => onKiFileAction?.({ action, name })}
+          onActivate={() => {
+            onKiFileAction?.({ action, name });
+          }}
+          style={{ borderRadius: tokens['ki-button-xs-radius'] }}
         >
-          <DecorativeGlyph
-            name={action === 'remove' ? 'x' : 'download'}
-            size={glyph}
-            ink={ink}
-            strokeWidth={strokeWidth}
-          />
-        </KiIconButton>
+          {(pressed) => (
+            <View
+              style={{
+                width: tokens['ki-button-xs-height'],
+                height: tokens['ki-button-xs-height'],
+                borderRadius: tokens['ki-button-xs-radius'],
+                backgroundColor:
+                  tokens[
+                    pressed
+                      ? 'ki-button-quaternary-neutral-active-bg'
+                      : 'ki-button-quaternary-neutral-rest-bg'
+                  ],
+                outlineColor: pressed ? ink : undefined,
+                outlineWidth: pressed ? outline : undefined,
+                alignItems: 'center',
+                justifyContent: 'center',
+                transform:
+                  pressed && !reducedMotion
+                    ? [{ scale: tokens['ki-motion-scale-pressed'] }]
+                    : undefined,
+              }}
+            >
+              <DecorativeGlyph
+                name={action === 'remove' ? 'x' : 'download'}
+                size={glyph}
+                ink={ink}
+                strokeWidth={strokeWidth}
+              />
+            </View>
+          )}
+        </DisclosureAction>
       )}
     </View>
   );
