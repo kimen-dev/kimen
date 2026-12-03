@@ -100,6 +100,10 @@ void applyStyle(YGNodeRef node, const std::string& property, const std::string& 
     YGNodeStyleSetAlignItems(node, alignment.at(value));
   } else if (property == "alignSelf") {
     YGNodeStyleSetAlignSelf(node, alignment.at(value));
+  } else if (property == "justifyContent" && value == "center") {
+    YGNodeStyleSetJustifyContent(node, YGJustifyCenter);
+  } else if (property == "overflow" && value == "scroll") {
+    YGNodeStyleSetOverflow(node, YGOverflowScroll);
   } else if (auto sized = lengths.find(property); sized != lengths.end()) {
     const auto& style = sized->second;
     if (value == "auto" && style.automatic) style.automatic(node);

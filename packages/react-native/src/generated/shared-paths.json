@@ -88,6 +88,9 @@
       "#kimen-shared/ki-date-picker-dates": [
         "../../../elements/src/components/ki-date-picker/ki-date-picker.dates.ts"
       ],
+      "#kimen-shared/ki-date-picker-selection": [
+        "../../../elements/src/components/ki-date-picker/ki-date-picker.selection.ts"
+      ],
       "#kimen-shared/ki-date-picker-week-data": [
         "../../../elements/src/components/ki-date-picker/ki-date-picker.week-data.ts"
       ],
@@ -192,6 +195,15 @@
       ],
       "#kimen-shared/ki-suggestions-behavior": [
         "../../../elements/src/components/ki-suggestions/ki-suggestions.behavior.ts"
+      ],
+      "#kimen-shared/ki-time-input-time": [
+        "../../../elements/src/components/ki-time-input/ki-time-input.time.ts"
+      ],
+      "#kimen-shared/ki-time-slot-picker-schedule": [
+        "../../../elements/src/components/ki-time-slot-picker/ki-time-slot-picker.schedule.ts"
+      ],
+      "#kimen-shared/ki-time-slot-picker-selection": [
+        "../../../elements/src/components/ki-time-slot-picker/ki-time-slot-picker.selection.ts"
       ],
       "#kimen-shared/ki-timeline-time": [
         "../../../elements/src/components/ki-timeline/ki-timeline.time.ts"
@@ -562,6 +574,15 @@
       "@kimen/react-native/theme/onmars/ki-tree-item": [
         "./tokens/onmars/ki-tree-item.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-date-picker": [
+        "./tokens/onmars/ki-date-picker.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-time-input": [
+        "./tokens/onmars/ki-time-input.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-time-slot-picker": [
+        "./tokens/onmars/ki-time-slot-picker.ts"
+      ],
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
       ],
@@ -846,6 +867,15 @@
       ],
       "@kimen/react-native/theme/material3/ki-tree-item": [
         "./tokens/material3/ki-tree-item.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-date-picker": [
+        "./tokens/material3/ki-date-picker.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-time-input": [
+        "./tokens/material3/ki-time-input.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-time-slot-picker": [
+        "./tokens/material3/ki-time-slot-picker.ts"
       ]
     }
   }
