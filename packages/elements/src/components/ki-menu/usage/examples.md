@@ -34,7 +34,7 @@ radio sets in distinct groups.
 ## Account menu
 
 ```html
-<button id="account" type="button" aria-label="Account for Ana García">AG</button>
+<button id="account" type="button" aria-label="AG, account for Ana García">AG</button>
 <ki-menu anchor="account" label="Account actions" placement="bottom-end">
   <p slot="header">Ana García<br />ana@example.com</p>
   <ki-divider></ki-divider>
@@ -43,9 +43,10 @@ radio sets in distinct groups.
 </ki-menu>
 ```
 
-Give a glyph-only trigger an accessible name. Keep header content informational
-and put actions in `ki-menu-item`. A `start` slot can hold a decorative SVG or
-avatar. The application owns the shortcuts displayed by `shortcut`.
+Include the trigger's visible initials in its accessible name. Keep header
+content informational and put actions in `ki-menu-item`. A `start` slot can
+hold a decorative SVG or avatar. The application owns the shortcuts displayed
+by `shortcut`.
 
 With a filter, supply `filter-label` and optionally localize `clear-label` and
 `filter-results-label`, retaining `{count}` where the number should appear.

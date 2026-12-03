@@ -18,20 +18,28 @@ sidebar), or switches between in-page views (use ki-tabs).
 
 ## Application header
 
-Use direct anchors for primary sections and keep the page's skip link before
-the header. Import `@kimen/elements/icons/bell` for the notification glyph.
+Put the top nav inside the page's `header` so the brand and global actions
+belong to the banner. Use direct anchors for primary sections and keep the
+skip link before the header. Position the header itself to keep the bar
+sticky as the page scrolls.
+
+```js setup
+import '@kimen/elements/icons/bell';
+```
 
 ```html
 <a href="#content" class="skip-link">Skip to content</a>
-<ki-top-nav label="Primary" collapse-at="48rem" sticky>
-  <a slot="brand" href="/">Kimen</a>
-  <a href="/overview" aria-current="page">Overview</a>
-  <a href="/projects">Projects</a>
-  <ki-icon-button slot="actions" variant="quaternary" label="Notifications, 3 unread">
-    <ki-icon name="bell"></ki-icon>
-    <ki-counter slot="counter" value="3"></ki-counter>
-  </ki-icon-button>
-</ki-top-nav>
+<header style="position: sticky; inset-block-start: 0">
+  <ki-top-nav label="Primary" collapse-at="48rem" sticky>
+    <a slot="brand" href="/">Kimen</a>
+    <a href="/overview" aria-current="page">Overview</a>
+    <a href="/projects">Projects</a>
+    <ki-icon-button slot="actions" variant="quaternary" label="Notifications, 3 unread">
+      <ki-icon name="bell"></ki-icon>
+      <ki-counter slot="counter" value="3"></ki-counter>
+    </ki-icon-button>
+  </ki-top-nav>
+</header>
 <main id="content" tabindex="-1">Workspace</main>
 ```
 

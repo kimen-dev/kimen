@@ -18,7 +18,7 @@ Dictate into a prompt that the person can edit before sending.
 
 ```html
 <ki-prompt-input id="report" label="Report">
-  <ki-voice-input slot="actions" for="report" capture="host" max-duration="30"></ki-voice-input>
+  <ki-voice-input slot="tools" for="report" capture="host" max-duration="30"></ki-voice-input>
 </ki-prompt-input>
 ```
 

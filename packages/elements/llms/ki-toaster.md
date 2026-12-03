@@ -23,12 +23,19 @@ covers nothing.
 Place one toaster per page (or one inside a modal `ki-dialog`). It paints its stack in the top layer, stacks toasts from the top down in arrival order and shows the newest three; older ones wait their turn:
 
 ```html
+<p id="workspace-setting" role="status">Email summaries are on.</p>
 <ki-toaster></ki-toaster>
-<script>
-  document.querySelector('ki-toaster').show({
+<script type="module">
+  const setting = document.getElementById('workspace-setting');
+  function undo() {
+    setting.textContent = 'Email summaries are off.';
+  }
+
+  await customElements.whenDefined('ki-toaster');
+  await document.querySelector('ki-toaster').show({
     tone: 'success',
     title: 'Changes saved',
-    message: 'Workspace settings are up to date.',
+    message: 'Email summaries are on.',
     action: { label: 'Undo', onClick: undo },
   });
 </script>
