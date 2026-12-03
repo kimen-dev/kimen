@@ -24,9 +24,11 @@ afterAll(() => {
 it('S5: an over-limit lane updates its count after a card leaves', async () => {
   fixture.innerHTML =
     '<ki-board label="Sprint"><ki-board-column label="Doing" wip-limit="1"><ki-board-card>Plan</ki-board-card><ki-board-card>Build</ki-board-card></ki-board-column></ki-board>';
-  await expect.element(page.getByText('2 cards, limit 1, over limit')).toBeVisible();
+  await expect
+    .element(page.getByText('2 cards, limit 1, over limit', { exact: true }))
+    .toBeVisible();
   fixture.querySelector('ki-board-card')?.remove();
-  await expect.element(page.getByText('1 card, limit 1')).toBeVisible();
+  await expect.element(page.getByText('1 card, limit 1', { exact: true })).toBeVisible();
 });
 
 it.each([
@@ -44,6 +46,17 @@ it('S10: uses the plural for an empty lane', async () => {
   fixture.innerHTML =
     '<ki-board label="Sprint"><ki-board-column label="Doing"></ki-board-column></ki-board>';
   await expect.element(page.getByText('0 cards', { exact: true })).toBeVisible();
+});
+
+it('S10 S11: a supplied count template leaves the omitted limit template singular', async () => {
+  fixture.innerHTML = `<ki-board label="Sprint">
+    <ki-board-column label="Doing" wip-limit="1" count-label="{count} cards">
+      <ki-board-card>Plan</ki-board-card>
+    </ki-board-column>
+  </ki-board>`;
+  await expect.element(page.getByText('1 card, limit 1', { exact: true })).toBeVisible();
+  fixture.querySelector('ki-board-column')?.removeAttribute('wip-limit');
+  await expect.element(page.getByText('1 cards', { exact: true })).toBeVisible();
 });
 
 it.each([

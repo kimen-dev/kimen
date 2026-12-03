@@ -51,8 +51,8 @@ export class KiBoardColumn {
   /** Localized count. */
   @Prop()
   get countLabel(): string {
-    if (!this.suppliedLabels) return undefined as never;
-    if (this.suppliedLabels.countLabel !== undefined) return this.suppliedLabels.countLabel;
+    if (this.suppliedLabels?.countLabel !== undefined) return this.suppliedLabels.countLabel;
+    if (!this.countLabelsReady) return undefined as never;
     return '{count} cards';
   }
   set countLabel(template: string) {
@@ -62,8 +62,8 @@ export class KiBoardColumn {
   /** Localized count with a limit. */
   @Prop()
   get limitLabel(): string {
-    if (!this.suppliedLabels) return undefined as never;
-    if (this.suppliedLabels.limitLabel !== undefined) return this.suppliedLabels.limitLabel;
+    if (this.suppliedLabels?.limitLabel !== undefined) return this.suppliedLabels.limitLabel;
+    if (!this.countLabelsReady) return undefined as never;
     return '{count} cards, limit {limit}';
   }
   set limitLabel(template: string) {
@@ -73,8 +73,9 @@ export class KiBoardColumn {
   /** Localized count above the limit. */
   @Prop()
   get overLimitLabel(): string {
-    if (!this.suppliedLabels) return undefined as never;
-    if (this.suppliedLabels.overLimitLabel !== undefined) return this.suppliedLabels.overLimitLabel;
+    if (this.suppliedLabels?.overLimitLabel !== undefined)
+      return this.suppliedLabels.overLimitLabel;
+    if (!this.countLabelsReady) return undefined as never;
     return '{count} cards, limit {limit}, over limit';
   }
   set overLimitLabel(template: string) {
@@ -97,10 +98,9 @@ export class KiBoardColumn {
   @State() private count = 0;
   @State() private suppliedLabels?: Partial<Record<CountLabelProp, string | undefined>>;
 
-  constructor() {
-    // Stencil reads the label accessors while wiring up the props.
-    this.suppliedLabels ??= {};
-  }
+  // Stencil reassigns the host's own props on first connection. Keep omitted
+  // labels undefined through that step, then expose their documented defaults.
+  private countLabelsReady = false;
 
   // Attribute changes also matter when their value matches the public default.
   @AttrDeserialize('countLabel')
@@ -119,6 +119,7 @@ export class KiBoardColumn {
   }
 
   componentWillLoad(): void {
+    this.countLabelsReady = true;
     this.countCards();
   }
 
