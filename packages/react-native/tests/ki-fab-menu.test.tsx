@@ -793,6 +793,43 @@ it('S13 reduces an oversized trigger gap only at the fallback so one action fits
   );
 });
 
+it('S13 fits the laid-out first action before keeping fallback clearance or padding', async () => {
+  mockWindowBounds(100, 120);
+  measureFabFrames(
+    (callback) => {
+      callback(4, 0, 56, 56);
+    },
+    (callback) => {
+      callback(0, 0, 100, 120);
+    },
+  );
+  await renderOverlay(
+    <KiFabMenu open label="Actions">
+      <KiFabMenuItem>Report</KiFabMenuItem>
+      <KiFabMenuItem>Folder</KiFabMenuItem>
+    </KiFabMenu>,
+    { tokens: { 'ki-fab-menu-trigger-gap': 80, 'ki-layout-spacing-md': 64 } },
+  );
+  await layoutFabCloser();
+  const action = screen.getByRole('menuitem', { name: 'Report' });
+  const panel = screen.getByTestId('kimen-composite-sheet');
+  await fireEvent(action, 'layout', layout(60, 62));
+
+  const close = first(expandedFab());
+  const closeTop = Number(styles(close.parent ?? close).top);
+  const stackBottom = 120 - Number(styles(panel).bottom);
+  const scrollport = first(hosts('RCTScrollView'));
+  const padding = () => styles({ props: { style: scrollport.props.contentContainerStyle } });
+  expect(Number(styles(panel).maxHeight)).toBe(62);
+  expect(closeTop - stackBottom).toBe(2);
+  expect(padding()).toMatchObject({ paddingVertical: 0, paddingHorizontal: 20 });
+
+  await fireEvent(action, 'layout', layout(60, 72));
+  expect(styles(panel)).toMatchObject({ maxHeight: 64, bottom: 56 });
+  expect(padding()).toMatchObject({ paddingVertical: 0, paddingHorizontal: 0 });
+  expect(scrollport.props.scrollEnabled).not.toBe(false);
+});
+
 const placementInputs = fc.record({
   width: fc.integer({ min: 30, max: 900 }),
   height: fc.integer({ min: 30, max: 900 }),
@@ -903,6 +940,11 @@ it.each(openingProfiles)(
           try {
             const stale = opener === 'stale' ? first(requests) : undefined;
             if (stale) {
+              await fireEvent(
+                screen.getByRole('menuitem', { name: 'Report' }),
+                'layout',
+                layout(44, itemHeight),
+              );
               await layoutAnimatedFabCloser();
               await relayFabLayout(side);
               await act(() => requests.at(-1)?.(x, y, side, side));
@@ -919,6 +961,11 @@ it.each(openingProfiles)(
             if (opening === 'touch') await fireEvent.press(action('Actions'));
             else await view.rerender(overlayTheme(menu(true), settings));
             expect(requests.length).toBeGreaterThan(earlierRequests);
+            await fireEvent(
+              screen.getByRole('menuitem', { name: 'Report' }),
+              'layout',
+              layout(44, itemHeight),
+            );
 
             const initial = bounds();
             expect(initial.width).toBe(Math.min(side, usableWidth));

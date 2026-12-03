@@ -6,12 +6,12 @@ import { Animated, View } from 'react-native';
 
 import { CompositeSheet } from './composite-sheet.js';
 import { FabControl, FabPosition } from './fab-control.js';
-import { FabMenuSelection } from './fab-menu-selection.js';
+import { FabMenuFirstActionLayout, FabMenuSelection } from './fab-menu-selection.js';
 import type { KiFabMenuProps, KiFabMenuSelectDetail } from './generated/ki-fab-menu.js';
 import { resolveKiFabMenuProps } from './generated/ki-fab-menu.js';
 import { KiFabMenuItem } from './ki-fab-menu-item.js';
 import type { Frame } from './overlay-anchor.js';
-import { useMeasuredFrame } from './overlay-anchor.js';
+import { useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
 import { useOverlayValue } from './overlay-value.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -69,6 +69,7 @@ function resolveFabStack(
       height,
     },
     above: true,
+    fallback: true,
     room: spaceAbove - fallbackGap,
     gap: fallbackGap,
   };
@@ -147,6 +148,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
   }, [canAnchor, fallbackLaidOut, open, opening, reducedMotion, revealedOpening]);
   const inset = bottomInset ?? tokens['ki-layout-spacing-zero'];
   const trigger = useMeasuredFrame(available, inset, opening);
+  const { panel: firstAction, onLayout: measureFirstAction } = usePanelLayout(open);
   const measureTrigger = trigger.measure;
   const triggerGap = tokens['ki-fab-menu-trigger-gap'];
   const fallbackSize = Math.max(
@@ -154,7 +156,8 @@ export function KiFabMenu(props: KiFabMenuProps) {
     tokens['ki-fab-coarse-min-size'],
     tokens['ki-layout-touch-target'],
   );
-  const itemHeight = Math.max(tokens['ki-fab-menu-item-height'], tokens['ki-layout-touch-target']);
+  const itemHeight = firstAction?.height ?? tokens['ki-layout-touch-target'];
+  const itemWidth = firstAction?.width ?? tokens['ki-layout-touch-target'];
   const wasOpen = useRef(open);
 
   useLayoutEffect(() => {
@@ -182,6 +185,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
       openerRef={trigger.ref}
       stackAnchor={{
         itemHeight,
+        itemWidth,
         padding: tokens['ki-layout-spacing-md'],
         observeEntry,
         resolvePlacement: (viewport, windowHeight) =>
@@ -285,7 +289,10 @@ export function KiFabMenu(props: KiFabMenuProps) {
               setSelection(detail);
             }}
           >
-            {actions}
+            <FabMenuFirstActionLayout.Provider key={opening} value={measureFirstAction}>
+              {actions[0]}
+            </FabMenuFirstActionLayout.Provider>
+            {actions.slice(1)}
           </FabMenuSelection.Provider>
         </View>
       )}

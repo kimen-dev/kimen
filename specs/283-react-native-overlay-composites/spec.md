@@ -239,7 +239,7 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 | S10 | Adapted | Native link actions use the host router or Linking. |
 | S11 | Adapted | The native menu and individual actions expose their roles and names. |
 | S12 | Applies | The open trigger uses the primary color pair. |
-| S13 | Applies | The stack opens on the side with more usable room, choosing below on a tie. The opener position needs space for one action and the full themed gap. The bottom-end fallback reduces the gap as needed, and the stack fits its vertical padding around the first action. |
+| S13 | Applies | The stack opens on the side with more usable room, choosing below on a tie. The opener position needs room for the first laid-out action and the full themed gap. The bottom-end fallback trims vertical padding before the gap and caps inline padding to fit the action. If height is insufficient, the stack scrolls with the gap and both paddings at zero. |
 | S14 | Adapted | Native increased contrast supplies boundaries and focus. |
 | S15 | Applies | Reduced motion allows the stack to open immediately. |
 | S16 | Adapted | The fallback maintains the native touch minimum when it fits. A shorter usable viewport bounds the target. |

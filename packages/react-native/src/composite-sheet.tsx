@@ -27,12 +27,15 @@ interface CompositeSheetProps {
   placement?: OverlayPlacement;
   stackAnchor?: {
     itemHeight: number;
+    itemWidth: number;
     padding: number;
     observeEntry: ObserveOverlayEntry;
     resolvePlacement: (
       viewport: Frame,
       windowHeight: number,
-    ) => { trigger: Frame; above: boolean; room: number; gap: number } | undefined;
+    ) =>
+      | { trigger: Frame; above: boolean; room: number; gap: number; fallback?: boolean }
+      | undefined;
     renderOpener: (present: boolean) => ReactNode;
     renderDismiss: (
       entry: Ref<OverlayFocusTarget>,
@@ -103,13 +106,25 @@ export function CompositeSheet({
   const dismissFrame = stack?.trigger;
   const frame = dismissFrame ?? anchor.frame;
   const gap = stack?.gap ?? tokens['ki-anchored-surface-gap'];
-  const maxWidth = Math.min(surface.maxWidth, usable.width);
+  const maxWidth = Math.min(
+    stack?.fallback && stackAnchor
+      ? Math.max(surface.maxWidth, stackAnchor.itemWidth)
+      : surface.maxWidth,
+    usable.width,
+  );
   const maxHeight = Math.min(
     surface.maxHeight ?? usable.height,
     stackAnchor ? (stack?.room ?? zero) : usable.height,
   );
   const stackPadding = stackAnchor && {
-    paddingHorizontal: stackAnchor.padding,
+    paddingHorizontal: stack?.fallback
+      ? Math.min(
+          stackAnchor.padding,
+          maxHeight < stackAnchor.itemHeight
+            ? zero
+            : Math.max(zero, (maxWidth - stackAnchor.itemWidth) / 2),
+        )
+      : stackAnchor.padding,
     paddingVertical: Math.min(
       stackAnchor.padding,
       Math.max(zero, (maxHeight - stackAnchor.itemHeight) / 2),
