@@ -309,8 +309,8 @@ it('S13: aligns labels across commands with and without icons', async () => {
 it('S13: starts every label at the list padding when the commands have no icons', async () => {
   const palette = mount();
   palette.open = true;
-  const overview = page.getByText('Overview', { exact: true });
-  const option = page.getByRole('option', { name: 'Overview' });
+  const option = page.getByRole('option', { name: 'Overview', exact: true });
+  const overview = option.getByText('Overview', { exact: true });
   await expect.element(overview).toBeVisible();
   const row = option.element();
   const start = row.getBoundingClientRect().left;
