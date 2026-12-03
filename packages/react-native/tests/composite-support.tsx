@@ -8,7 +8,12 @@ import { overlayTests } from './overlay-support.js';
 
 type TokenPair = readonly [NativeTokenGroup, NativeTokenGroup];
 
+const contrastPreference = jest.spyOn(AccessibilityInfo, 'isDarkerSystemColorsEnabled');
+const defaultContrast = contrastPreference.getMockImplementation();
+
 afterEach(() => {
+  contrastPreference.mockReset();
+  if (defaultContrast) contrastPreference.mockImplementation(defaultContrast);
   jest.restoreAllMocks();
 });
 
@@ -20,11 +25,9 @@ export function compositeTests(...groups: readonly TokenPair[]) {
   };
 
   function overlayTheme(node: ReactElement, settings: Settings = {}) {
-    const { direction, increasedContrast, ...props } = settings;
+    const { direction, increasedContrast = false, ...props } = settings;
     if (direction) jest.replaceProperty(I18nManager, 'isRTL', direction === 'rtl');
-    if (increasedContrast) {
-      jest.spyOn(AccessibilityInfo, 'isDarkerSystemColorsEnabled').mockResolvedValue(true);
-    }
+    contrastPreference.mockResolvedValue(increasedContrast);
     return themed(node, props);
   }
   return {

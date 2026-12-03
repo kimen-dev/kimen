@@ -67,16 +67,18 @@ const strokes = (control: ReturnType<typeof action>) =>
         node.props.pointerEvents === 'none' &&
         Number(styles(node).borderWidth) > 0,
     )
-    .map((node) => styles(node).borderColor);
+    .map((node) => ({ color: styles(node).borderColor, width: Number(styles(node).borderWidth) }));
 
 async function expectHeldPaint(
   control: ReturnType<typeof action>,
   face: (typeof palette)[keyof typeof palette],
+  increasedContrast: boolean,
 ) {
   expect(styles(control).backgroundColor).toBe(face.rest);
   await fireEvent(control, 'focus');
   const rings = strokes(control);
-  expect(rings).toHaveLength(2);
+  const strokeWidth = increasedContrast ? 3 : 2;
+  expect(rings.map(({ width }) => width)).toEqual([strokeWidth, strokeWidth]);
   await fireEvent(control, 'responderGrant', {
     persist: jest.fn(),
     currentTarget: { measure: jest.fn() },
@@ -115,12 +117,16 @@ it.each(profiles)(
         tokens: paintTokens,
       },
     );
-    await expectHeldPaint(action('Actions'), palette[variant === 'secondary' ? 'menu' : variant]);
+    await expectHeldPaint(
+      action('Actions'),
+      palette[variant === 'secondary' ? 'menu' : variant],
+      increasedContrast,
+    );
     measure.mockImplementationOnce((callback) => {
       callback(248, 400, 56, 56);
     });
     await fireEvent.press(action('Actions'));
-    await expectHeldPaint(first(expandedFab()), palette.primary);
+    await expectHeldPaint(first(expandedFab()), palette.primary, increasedContrast);
   },
 );
 
@@ -142,7 +148,15 @@ it.each(profiles)(
         tokens: paintTokens,
       },
     );
-    await expectHeldPaint(screen.getByRole('menuitem', { name: 'Report' }), itemPalette[variant]);
-    await expectHeldPaint(screen.getByRole('link', { name: 'Folder' }), itemPalette[variant]);
+    await expectHeldPaint(
+      screen.getByRole('menuitem', { name: 'Report' }),
+      itemPalette[variant],
+      increasedContrast,
+    );
+    await expectHeldPaint(
+      screen.getByRole('link', { name: 'Folder' }),
+      itemPalette[variant],
+      increasedContrast,
+    );
   },
 );
