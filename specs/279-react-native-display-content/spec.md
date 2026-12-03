@@ -30,7 +30,7 @@ Feature: Native display composites
   Scenario: An informative image hands enlargement to the app
     Given a native image named "Campus map" has an app enlargement action
     When the reader activates the image using its accessibility action
-    Then the app receives the safe image source once
+    Then the app receives the safe image source and a way to return screen-reader focus to its invoker
 
   # S5
   Scenario: A mounted list accepts a silent host selection update
@@ -202,7 +202,7 @@ behind the default-off imperative-focus flag.
 | S5 | Adapted | The list container stays out of hardware traversal. |
 | S11 | Adapted | The authored native control keeps its own activation. |
 | S6 | Adapted | A native list groups its rows in reading order. |
-| S7 | Applies | The app theme repaints the list. |
+| S7 | Adapted | Generated list tokens provide spacing and divider width. A visible native divider uses the strong outline when the standard decorative color falls below 3:1. |
 | S8 | Applies | Dark theme repaints the list. |
 | S9 | Not applicable | The item owns inline layout. |
 | S12 | Adapted | Changes render immediately. |
@@ -221,7 +221,7 @@ behind the default-off imperative-focus flag.
 | S5 | Adapted | Enabled options use platform Tab, D-pad, Full Keyboard Access and swipe order. |
 | S6 | Adapted | Platform activation toggles an option. |
 | S7 | Not applicable | JavaScript typeahead has no platform key stream. |
-| S8 | Adapted | A passive list label and individually named options expose selection. |
+| S8 | Adapted | A passive list label names the group. Enabled rows expose radio or checkbox roles and checked state. Disabled rows remain readable outside interactive traversal. |
 | S9 | Not applicable | The item owns settings content. |
 | S10 | Not applicable | Native views have no form submission. |
 | S11 | Not applicable | Native views have no browser validity. |
@@ -265,12 +265,12 @@ behind the default-off imperative-focus flag.
 | --- | --- | --- |
 | S1 | Adapted | The link routes through the provider or Linking. |
 | S2 | Applies | An activated single option replaces the prior choice. |
-| S3 | Applies | A conflicting row warns in development. |
+| S3 | Adapted | A conflicting row warns in development. A generated destination and an authored control retain independent native activation. |
 | S4 | Applies | Disabled options cannot activate. |
 | S5 | Adapted | Each enabled option has a platform focus stop in source order. |
 | S6 | Adapted | Platform activation toggles the focused option. |
 | S7 | Not applicable | JavaScript typeahead has no platform key stream. |
-| S8 | Adapted | Each option exposes its name and selected state. |
+| S8 | Adapted | Each enabled option exposes its name and checked state through a native radio or checkbox role. Disabled options remain readable outside interactive traversal. |
 | S9 | Adapted | A supported unnamed settings control inherits the row text. |
 | S10 | Not applicable | A native item does not submit form data. |
 | S11 | Not applicable | A native item does not provide validity. |

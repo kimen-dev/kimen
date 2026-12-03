@@ -1,22 +1,73 @@
 // @spec:279-react-native-display-content
+import { execFileSync } from 'node:child_process';
 import { expect, it, jest } from '@jest/globals';
 import { screen } from '@testing-library/react-native';
 import { Dimensions } from 'react-native';
 
+import { KiNote } from '@kimen/react-native/ki-note';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-note';
 
-import { KiNote } from '@kimen/react-native/ki-note';
-import { renderThemed } from './support.js';
+import { first, hosts, renderThemed, styles, svgHost, themed } from './support.js';
 
-it('S7 leaves the complete message available to native font scaling', async () => {
-  jest
-    .spyOn(Dimensions, 'get')
-    .mockReturnValue({ width: 320, height: 640, scale: 2, fontScale: 2 });
-  await renderThemed(<KiNote tone="warning">Changes take effect tomorrow</KiNote>, {
-    groups: [tokens],
-  });
-  const message = screen.getByText('Changes take effect tomorrow');
+const content = 'Changes take effect tomorrow';
+const viewport = { width: 220, height: 640, scale: 2, fontScale: 1 };
+
+function measure(probe: string, fontScale: number) {
+  const message = screen.getByText(content);
+  const glyph = first(
+    hosts('View').filter((node) => node.props.accessibilityElementsHidden === true),
+  );
+  const note = styles(first(hosts('View')));
+  const typography = styles(message);
+  const args = [
+    content,
+    viewport.width,
+    note.paddingBlock,
+    note.paddingInline,
+    note.gap,
+    Number(svgHost().props.bbWidth),
+    styles(glyph).marginBlockStart,
+    typography.fontSize,
+    typography.lineHeight,
+    fontScale,
+  ];
+  const [
+    height = NaN,
+    glyphRight = NaN,
+    textLeft = NaN,
+    textRight = NaN,
+    textHeight = NaN,
+    bottom = NaN,
+  ] = execFileSync(probe, args.map(String), { encoding: 'utf8' }).trim().split(/\s+/u).map(Number);
+  return { height, glyphRight, textLeft, textRight, textHeight, bottom };
+}
+
+it('S7 measures note reflow at 200 percent while keeping the decorative icon silent', async () => {
+  const dimensions = jest.spyOn(Dimensions, 'get').mockReturnValue(viewport);
+  const note = <KiNote tone="warning">{content}</KiNote>;
+  const settings = { groups: [tokens] };
+  const view = await renderThemed(note, settings);
+  const probe = process.env.KIMEN_NOTE_YOGA;
+  const normal = probe ? measure(probe, 1) : undefined;
+
+  dimensions.mockReturnValue({ ...viewport, fontScale: 2 });
+  await view.rerender(themed(note, settings));
+  const message = screen.getByText(content);
   expect(message.props.allowFontScaling).not.toBe(false);
   expect(message.props.numberOfLines).toBeUndefined();
   expect(screen.queryByRole('image')).toBeNull();
+
+  // The opt-in device-independent probe uses the installed RN version's Yoga
+  // implementation. The standard Jest run needs only the RN test preset.
+  if (probe && normal) {
+    const scaled = measure(probe, 2);
+    expect(scaled.textHeight).toBeGreaterThan(normal.textHeight);
+    expect(scaled.height).toBeGreaterThan(normal.height);
+    expect(scaled.textLeft).toBeGreaterThan(scaled.glyphRight);
+    expect(scaled.textRight).toBeLessThan(viewport.width);
+    expect(scaled.bottom).toBeLessThan(scaled.height);
+    process.stdout.write(
+      `Yoga note bounds (dp) at 100% and 200%: ${JSON.stringify({ normal, scaled })}\n`,
+    );
+  }
 });

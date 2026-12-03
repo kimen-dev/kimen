@@ -23,7 +23,7 @@ Feature: Native display composites
   Scenario: An informative image hands enlargement to the app
     Given a native image named "Campus map" has an app enlargement action
     When the reader activates the image using its accessibility action
-    Then the app receives the safe image source once
+    Then the app receives the safe image source and a way to return screen-reader focus to its invoker
 
   # S5
   Scenario: A mounted list accepts a silent host selection update

@@ -3,12 +3,14 @@
 // @native:ki-list-item
 import { expect, it, jest } from '@jest/globals';
 import { screen, userEvent } from '@testing-library/react-native';
-import { I18nManager, Pressable, Text } from 'react-native';
+import { I18nManager } from 'react-native';
 
 import { KiList } from '@kimen/react-native/ki-list';
 import { KiListItem } from '@kimen/react-native/ki-list-item';
+import { KiSwitch } from '@kimen/react-native/ki-switch';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-list';
 import { tokens as itemTokens } from '@kimen/react-native/theme/onmars/ki-list-item';
+import { tokens as switchTokens } from '@kimen/react-native/theme/onmars/ki-switch';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { tokens as materialList } from '@kimen/react-native/theme/material3/ki-list';
 import { tokens as materialItem } from '@kimen/react-native/theme/material3/ki-list-item';
@@ -71,23 +73,19 @@ it('S7 S8 S9 S12 updates native paint, text and direction with the active theme'
   expect(screen.getByText('First result')).toBeOnTheScreen();
 });
 
-it('S11 runs the original trailing control without adding a row action', async () => {
+it('S11 operates the original trailing switch once without adding a row action', async () => {
   const activate = jest.fn();
   await renderThemed(
     <KiList>
-      <KiListItem
-        end={
-          <Pressable accessibilityRole="button" onPress={activate}>
-            <Text>Settings</Text>
-          </Pressable>
-        }
-      >
-        Notifications
-      </KiListItem>
+      <KiListItem end={<KiSwitch onChange={activate} />}>Notifications</KiListItem>
+      <KiListItem end={<KiSwitch />}>Sound</KiListItem>
     </KiList>,
-    theme,
+    { groups: [tokens, itemTokens, switchTokens] },
   );
-  await userEvent.setup().press(screen.getByRole('button', { name: 'Settings' }));
-  expect(activate).toHaveBeenCalledTimes(1);
-  expect(screen.getAllByRole('button')).toHaveLength(1);
+  const user = userEvent.setup();
+  await user.press(screen.getByRole('switch', { name: 'Notifications' }));
+  expect(activate.mock.calls).toEqual([[{ checked: true }]]);
+  expect(screen.getByRole('switch', { name: 'Sound' })).toBeOnTheScreen();
+  expect(screen.queryByRole('link')).toBeNull();
+  expect(screen.queryByRole('button')).toBeNull();
 });
