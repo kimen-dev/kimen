@@ -48,11 +48,8 @@ function allowedProse(
   closedTree: boolean,
   applies: ReturnType<typeof bindingScope>,
 ): string {
-  // Registration preserves original prop names. Scene contracts are built-in
-  // too, and carry the generated scene schema on their spec prop.
-  const scene = Object.hasOwn(entry.props, 'spec') && entry.props['spec']?.scene !== undefined;
   const stock =
-    (entry.guidanceProps === undefined || scene) && Object.hasOwn(propBindings, entry.tag)
+    entry.guidanceProps === undefined && Object.hasOwn(propBindings, entry.tag)
       ? propBindings[entry.tag]
       : undefined;
   const reviewed = new Set<string>();

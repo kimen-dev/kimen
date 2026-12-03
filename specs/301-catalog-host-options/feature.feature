@@ -7,7 +7,7 @@ Feature: Catalog options for an MCP host
     When it derives a prompt from that catalog
     Then retained prose explicitly binds available fields and identifies an eligible plot when the plot set changes
     And action guidance reflects the offered chip input values and selects confirmation only for a non-blank dialog label
-    And copies of a narrowed registered enum keep only remaining values and applicable guidance
+    And copies retain guidance for available Animation props and remaining values of registered enums
 
   # S2
   Scenario: The authoring catalog validates explicit sentence approvals

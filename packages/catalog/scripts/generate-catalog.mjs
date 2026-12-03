@@ -671,6 +671,25 @@ if (
     propGuidance: options.propGuidance,
     bindings,
   });
+  const sceneApprovals = Object.fromEntries(
+    Object.keys(animation.components).flatMap((tag) => {
+      const entries = bindings.get(tag);
+      if (!entries) return [];
+      bindings.delete(tag);
+      return [
+        [
+          tag,
+          entries.map(([field, text, closedSafe, props, plots]) => ({
+            field,
+            text,
+            closedSafe,
+            props,
+            ...(plots && { plots }),
+          })),
+        ],
+      ];
+    }),
+  );
   const emitterOutput = join(repoRoot, 'packages/emitter/src/generated');
   mkdirSync(emitterOutput, { recursive: true });
   writeFileSync(
@@ -688,6 +707,13 @@ if (
   for (const file of readdirSync(sceneOutput)) {
     if (/^[a-z][a-z0-9-]*\.(?:ts|schema\.json)$/u.test(file)) rmSync(join(sceneOutput, file));
   }
+  writeFileSync(
+    join(sceneOutput, 'prop-guidance.ts'),
+    '// GENERATED from the reviewed Animation prop guidance.\n' +
+      "import type { CatalogPropGuidance } from '../../validate.js';\n" +
+      `export const scenePropGuidance: Readonly<Record<string, readonly CatalogPropGuidance[]>> = ${jsonLines(sortedRecord(Object.entries(sceneApprovals)), 2)};\n`,
+    'utf8',
+  );
   for (const source of ['scene-definition', 'scene-validation', 'explainer-validation']) {
     const path = `packages/animation/src/contracts/${source}.ts`;
     writeFileSync(

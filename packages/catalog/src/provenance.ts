@@ -79,8 +79,12 @@ function restrictEntry(entry: CatalogEntry, before: CatalogEntry | undefined): C
   for (const name of Object.keys(before?.props ?? {})) {
     if (!Object.hasOwn(props, name)) narrowed.add(name);
   }
-  if (entry.guidanceProps === undefined || narrowed.size === 0) return { ...entry, props };
-  const reviewed = (entry.propGuidance ?? []).filter(({ props: fields }) =>
+  const approvals =
+    entry.propGuidance ?? (before?.props['spec']?.scene ? before.propGuidance : undefined);
+  if (entry.guidanceProps === undefined || narrowed.size === 0) {
+    return { ...entry, props, ...(approvals && { propGuidance: approvals }) };
+  }
+  const reviewed = (approvals ?? []).filter(({ props: fields }) =>
     fields.every((name) => Object.hasOwn(props, name) && !narrowed.has(name)),
   );
   const keep = (field: string, text: string) =>

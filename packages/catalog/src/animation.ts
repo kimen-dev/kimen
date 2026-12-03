@@ -5,6 +5,7 @@ import {
 } from './generated/scenes/explainer-validation.js';
 import { descriptors, scenes } from './generated/scenes/index.js';
 import type { SceneDescriptor } from './generated/scenes/scene-definition.js';
+import { scenePropGuidance } from './generated/scenes/prop-guidance.js';
 import {
   readSceneInput,
   sceneIssueText,
@@ -55,7 +56,7 @@ function withSceneContract(
   scene: NonNullable<CatalogEntry['props'][string]['scene']>,
   fallback: string,
 ): CatalogEntry {
-  return {
+  const result: CatalogEntry = {
     ...entry,
     guidanceProps: Object.keys(entry.props),
     props: {
@@ -68,6 +69,11 @@ function withSceneContract(
       },
     },
   };
+  const approvals = scenePropGuidance[entry.tag];
+  // Keep the default serialized catalog unchanged. A restriction carries the
+  // applicable approvals as data for subsequent copies and prompt derivation.
+  if (approvals) Object.defineProperty(result, 'propGuidance', { value: deepFreeze(approvals) });
+  return result;
 }
 
 /** Base catalog plus the opt-in Animation components. Register the scene elements first. */

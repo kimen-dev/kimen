@@ -14,7 +14,6 @@ export const propBindings: Readonly<Record<string, readonly Binding[]>> = {
   "ki-icon": [["description","A static Lucide glyph selected by name from the application's per-icon imports.",true,["name"]]],
   "ki-mobile-nav-item": [["whenToUse","Place directly in ki-mobile-nav.",true,[]]],
   "ki-note": [["whenToUse","Add a short constraint, tip or consequence next to the content\nit explains.",true,[]]],
-  "ki-scene-agent-loop": [["props.missing-spec-label","Instruction displayed when no single spec is supplied.",true,["missing-spec-label","spec"]]],
   "ki-source": [["whenToUse","As a direct child of `ki-sources`.",true,[]],["whenNotToUse","Its name and\ndestination take precedence over the title and href on ki-source.",false,["title","href"]]],
   "ki-sources": [["whenToUse","To show the evidence behind an answer.",true,[]]],
   "ki-stat": [["whenToUse","Summarize one numeric metric in a dashboard or report.",true,["value"]]],
