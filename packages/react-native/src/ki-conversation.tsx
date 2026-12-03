@@ -45,20 +45,22 @@ const transcriptContainers: ReadonlySet<ReturnType<typeof cloneElement>['type']>
   Pressable,
 ]);
 
-function transcriptText(children: ReactNode): string {
-  return overlayTextRuns(children)
-    .map((run) => {
-      if (typeof run === 'string') return run;
-      if (
-        isValidElement<{ children?: ReactNode }>(run.node) &&
-        transcriptContainers.has(run.node.type)
-      )
-        return transcriptText(run.node.props.children);
-      return '';
-    })
-    .filter(Boolean)
-    .join(' ')
-    .trim();
+function transcriptText(children: ReactNode, inline = false): string {
+  const runs = overlayTextRuns(children).map((run) => {
+    if (typeof run === 'string') return run;
+    if (
+      isValidElement<{ children?: ReactNode }>(run.node) &&
+      transcriptContainers.has(run.node.type)
+    )
+      return transcriptText(run.node.props.children, run.node.type === Text);
+    return '';
+  });
+  return inline
+    ? runs.join('')
+    : runs
+        .map((run) => run.trim())
+        .filter(Boolean)
+        .join(' ');
 }
 
 function transcriptItems(children: ReactNode, scope = ''): TranscriptItem[] {

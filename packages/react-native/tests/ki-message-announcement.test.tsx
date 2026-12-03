@@ -60,3 +60,43 @@ it('S14 paints a bubble outline and keeps the streaming caret visible in increas
   expect(paint.height).toBeGreaterThan(0);
   expect(paint.backgroundColor).toBe('#181613');
 });
+
+it('S10 preserves inline native Text runs within a completed message', async () => {
+  const spoken = announce();
+  const chat = (streaming: boolean) => (
+    <KiConversation>
+      <KiMessage streaming={streaming}>
+        <Text>
+          Build: on<Text>mars</Text>.
+        </Text>
+      </KiMessage>
+    </KiConversation>
+  );
+  const view = await renderNavigation(chat(true), messageGroups);
+  await view.rerender(navigationThemed(chat(false), messageGroups));
+  expect(spoken.mock.calls).toEqual([['Assistant said. Build: onmars.', { queue: true }]]);
+});
+
+it('S10 joins separate blocks while preserving whitespace within native Text', async () => {
+  const spoken = announce();
+  const chat = (streaming: boolean) => (
+    <KiConversation>
+      <KiMessage streaming={streaming}>
+        <View>
+          <Text>
+            Build: on<Text>{'mars '}</Text>
+            {' today.'}
+          </Text>
+        </View>
+        <View>
+          <Text>{'  Next step.'}</Text>
+        </View>
+      </KiMessage>
+    </KiConversation>
+  );
+  const view = await renderNavigation(chat(true), messageGroups);
+  await view.rerender(navigationThemed(chat(false), messageGroups));
+  expect(spoken.mock.calls).toEqual([
+    ['Assistant said. Build: onmars  today. Next step.', { queue: true }],
+  ]);
+});
