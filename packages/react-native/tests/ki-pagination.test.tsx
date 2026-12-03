@@ -4,9 +4,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it, jest } from '@jest/globals';
 import { KiButton } from '@kimen/react-native/ki-button';
+import { KiButtonGroup } from '@kimen/react-native/ki-button-group';
 import { KiPagination } from '@kimen/react-native/ki-pagination';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { tokens as materialPagination } from '@kimen/react-native/theme/material3/ki-pagination';
+import { tokens as buttonGroup } from '@kimen/react-native/theme/onmars/ki-button-group';
 import { tokens as pagination } from '@kimen/react-native/theme/onmars/ki-pagination';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { Dimensions, I18nManager, Linking } from 'react-native';
@@ -339,6 +341,20 @@ it('S19 paints authored current links like the generated current link', async ()
     ),
   );
   check('Authored current', 'Authored current');
+  await view.rerender(
+    dataView(
+      <KiPagination {...page}>
+        <KiButtonGroup label="Pages">
+          <KiButton href="?page=5" current variant="quaternary">
+            Grouped current
+          </KiButton>
+        </KiButtonGroup>
+      </KiPagination>,
+      [...groups, buttonGroup],
+      options,
+    ),
+  );
+  check('Grouped current', 'Grouped current');
 });
 
 it('S19 keeps pagination paint tokens and flags out of shared controls', () => {
