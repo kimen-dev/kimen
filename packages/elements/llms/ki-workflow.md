@@ -14,11 +14,12 @@ Use ki-stepper for a linear process or a static list for simple status.
 
 # Using ki-workflow
 
-Supply stable step IDs. The `x` and `y` properties locate steps in canvas coordinates. Their array order determines reading order and the endpoints for Home and End.
+Supply stable step IDs. The `x` and `y` properties locate steps in canvas coordinates. Their array order determines reading order and the endpoints for Home and End. Wait for the element to be registered before setting its JavaScript properties.
 
 ```html
 <ki-workflow label="Ticket triage" editable></ki-workflow>
 <script type="module">
+  await customElements.whenDefined('ki-workflow')
   const workflow = document.querySelector('ki-workflow')
   workflow.nodes = [
     { id: 'ticket', type: 'Trigger', title: 'New ticket', x: 0, y: 0 },

@@ -121,6 +121,25 @@ it('S3: renders the labelled warning glyph with its documented setup', async () 
   expect(await commands.auditDocExample(warning.html, warning.setup, 'Warning')).toEqual([]);
 });
 
+it('S3: renders the steps configured by the workflow example on load', async () => {
+  const workflow = examples.find(({ name }) =>
+    name.endsWith('/ki-workflow/usage/examples.md (HTML block 1)'),
+  );
+  if (!workflow) throw new Error('Missing workflow example');
+
+  const verifySteps = `
+    window.kimenDocExampleSetup = (async () => {
+      await customElements.whenDefined('ki-workflow');
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const graph = document.querySelector('ki-workflow').shadowRoot;
+      if (!graph.querySelector('[data-step="ticket"]') || !graph.querySelector('[data-step="route"]')) {
+        throw new Error('The workflow example did not render its configured steps');
+      }
+    })();
+  `;
+  expect(await commands.auditDocExample(workflow.html, verifySteps)).toEqual([]);
+});
+
 it.each(examples)(
   'S1 S2 S3: $name',
   async ({ name, html, setup }) => {
