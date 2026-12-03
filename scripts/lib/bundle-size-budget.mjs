@@ -463,12 +463,13 @@ const NATIVE_NAVIGATION_B_SHARED_DELTAS = {
 };
 
 // The chart reading and table transition extractions also reach web bundles.
-// MCP Apps measured 1,984,111 B raw. MCP startup measured 4,426,141 B raw
-// and 755,856 B Brotli. The full-sheet table page measured 60,884 B Brotli.
-// Keep 64 B above each measurement.
+// With Navigation B and Overlays B, MCP Apps measured 1,984,543 B raw and
+// MCP startup measured 4,426,573 B raw and 755,901 B Brotli. The existing
+// Brotli caps cover the compressed bundles with at least 64 B to spare.
+// The full-sheet table page still measures 60,884 B Brotli.
 const NATIVE_DATA_COMPOSITES_SHARED_DELTAS = {
-  mcpApps: { raw: 75 },
-  mcpServer: { raw: 34, brotli: 420 },
+  mcpApps: { raw: 132 },
+  mcpServer: { raw: 92 },
   fullSheetPages: { tenComponents: 103 },
 };
 

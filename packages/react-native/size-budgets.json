@@ -324,10 +324,10 @@
   "./theme/material3/ki-date-picker": 889,
   "./theme/material3/ki-time-input": 735,
   "./theme/material3/ki-time-slot-picker": 522,
-  "./ki-chart": 19909,
+  "./ki-chart": 20605,
   "./theme/onmars/ki-chart": 1136,
   "./theme/material3/ki-chart": 1116,
-  "./ki-table": 3933,
+  "./ki-table": 3938,
   "./theme/onmars/ki-table": 897,
   "./theme/material3/ki-table": 868
 }
