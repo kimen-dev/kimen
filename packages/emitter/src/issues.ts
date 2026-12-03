@@ -8,6 +8,7 @@ import type { Catalog, CatalogEntry } from '@kimen/catalog';
 import {
   CATALOG_SCHEMA_VERSION,
   chartPlotContracts,
+  getCatalogEntry,
   NATIVE_PRIMITIVE_TAGS,
   NODE_ID_GRAMMAR,
 } from '@kimen/catalog';
@@ -44,6 +45,18 @@ export type Derivation<T> =
 
 /** One resolved catalog entry, keyed by its tag, in deterministic order. */
 export type ResolvedEntry = readonly [string, CatalogEntry];
+
+export function isNarrowed([tag, { props, guidanceProps }]: ResolvedEntry): boolean {
+  const base = getCatalogEntry(tag)?.props ?? {};
+  const names: readonly string[] = Array.isArray(guidanceProps) ? guidanceProps : Object.keys(base);
+  return names.some(
+    (name) =>
+      !Object.hasOwn(props, name) ||
+      (Object.hasOwn(base, name) &&
+        base[name]?.values?.some((value) => props[name]?.values?.includes(value) !== true) ===
+          true),
+  );
+}
 
 export function success<T>(artifact: T): Derivation<T> {
   return { ok: true, artifact, issues: [] };

@@ -1,9 +1,11 @@
 // @spec:301-catalog-host-options
-import { catalogData, getBlock, listBlocks } from '@kimen/catalog';
+import { catalogData, getBlock, listBlocks, validateUiSpec } from '@kimen/catalog';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { expect, it } from 'vitest';
 import { uiSpecCompactJsonSchema, uiSpecComponentJsonSchema } from '../src/compact.js';
-import { type Derivation, uiSpecJsonSchema } from '../src/index.js';
+import { catalogPrompt as rootPrompt, type Derivation, uiSpecJsonSchema } from '../src/index.js';
+
+import { catalogPrompt } from '../src/prop-aware-prompt.js';
 
 function compile(result: Derivation<Record<string, unknown>>) {
   if (!result.ok) throw new Error(JSON.stringify(result.issues));
@@ -38,3 +40,35 @@ it.each(listBlocks())(
     }
   },
 );
+
+it('S3 S4 withholds a block when its expansion needs a removed field or plot', () => {
+  const block = getBlock('dashboard');
+  if (!block) throw new Error('Missing dashboard contract');
+  const chart = catalogData.components['ki-chart'];
+  const withoutX = Object.fromEntries(Object.entries(chart.props).filter(([name]) => name !== 'x'));
+  const cases = [
+    { ...chart, props: withoutX },
+    { ...chart, props: { ...chart.props, type: { ...chart.props.type, values: ['bar'] } } },
+  ];
+  const options = { components: [...block.components, 'ki-card'] };
+  for (const entry of cases) {
+    const catalog = {
+      ...catalogData,
+      components: { ...catalogData.components, 'ki-chart': entry },
+    };
+    expect(validateUiSpec(block.example, { catalog }).ok).toBe(false);
+    expect(compile(uiSpecJsonSchema(catalog, options))(block.example)).toBe(false);
+    expect(compile(uiSpecCompactJsonSchema(catalog, options))(block.example)).toBe(false);
+    const nested = {
+      ...block.example,
+      root: { component: 'ki-card', slots: { '': [block.example.root] } },
+    };
+    expect(compile(uiSpecComponentJsonSchema(catalog, 'ki-card', options))(nested)).toBe(false);
+    for (const emit of [rootPrompt, catalogPrompt]) {
+      for (const verbosity of [undefined, 'compact'] as const) {
+        const prompt = emit(catalog, { ...options, verbosity });
+        expect(prompt.ok && prompt.artifact).not.toContain('### dashboard');
+      }
+    }
+  }
+});

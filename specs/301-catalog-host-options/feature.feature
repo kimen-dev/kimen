@@ -22,7 +22,7 @@ Feature: Catalog options for an MCP host
     When it derives a compact UI spec schema
     Then the schema accepts nested nodes of the offered types and rejects other types
     And it omits detailed component props
-    And it checks advertised page patterns at the root and in slots
+    And it checks page patterns at the root and in slots only while their component contracts remain available
 
   # S4
   Scenario: A host fetches a full contract for one offered component
