@@ -395,8 +395,11 @@ const ANIMATION_STORYBOARD_SHARED_DELTAS = {
 // 0.9.0 corrections. Combined with the Animation corrections (#735), the
 // opt-in registration (#747) and the native navigation lot (#742), the focus
 // and landmark fixes bring kimen-mcp startup to 4_422_345 raw bytes, 2_428 B
-// over the limit without this delta. Keep 64 B above the overrun.
+// over the limit without this delta. With the native AI views (#746) also on
+// main, the MCP Apps document measures 1_981_207 raw bytes, 291 B over its
+// limit. Keep 64 B above each overrun.
 const RELEASE_090_FOCUS_SHARED_DELTAS = {
+  mcpApps: { raw: 355 },
   mcpServer: { raw: 2_492 },
 };
 
