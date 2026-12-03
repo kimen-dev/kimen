@@ -1,7 +1,6 @@
 import { normalizedValues, sameSelection } from '#kimen-shared/ki-combobox-options';
 import { chooseComboboxValue, comboboxChoices } from '#kimen-shared/ki-combobox-selection';
 import { optionValue } from '#kimen-shared/ki-select-selection';
-import { typeaheadIndex } from '#kimen-shared/typeahead';
 import { Children, isValidElement, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentRef, ReactElement, ReactNode } from 'react';
 import { Platform, Text, TextInput, View } from 'react-native';
@@ -154,12 +153,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
         onChangeText={(text) => {
           if (!modal || presentation.active()) edit(text);
         }}
-        onSubmitEditing={() => {
-          if (!modal || !presentation.active()) return;
-          const match = query ? typeaheadIndex(choices, query, -1) : -1;
-          const choice = choices[match] ?? (choices.length === 1 ? choices[0] : undefined);
-          if (choice) choose(choice);
-        }}
+        submitBehavior={modal ? 'submit' : undefined}
         style={{
           ...typography['body-1'],
           fontSize: Math.max(

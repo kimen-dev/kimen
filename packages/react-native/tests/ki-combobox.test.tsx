@@ -116,3 +116,25 @@ it('S6 retires a queued editor change and option activation when closing', async
   expect(change).not.toHaveBeenCalled();
   expect(screen.queryByRole('option')).toBeNull();
 });
+
+it('S5 lets the platform activate a result without committing on typing, Return or focus', async () => {
+  const change = jest.fn();
+  const input = jest.fn();
+  await renderThemed(
+    <KiCombobox label="City" onKiInput={input} onChange={change}>
+      {options}
+    </KiCombobox>,
+    { groups },
+  );
+  await fireEvent(screen.getByRole('combobox'), 'focus');
+  await fireEvent.changeText(editor(), 'Par');
+  expect(input).toHaveBeenCalledWith({ value: 'Par' });
+  expect(change).not.toHaveBeenCalled();
+  await fireEvent(editor(), 'submitEditing');
+  expect(change).not.toHaveBeenCalled();
+  const paris = screen.getByRole('option', { name: 'Paris' });
+  await fireEvent(paris, 'focus');
+  expect(change).not.toHaveBeenCalled();
+  await fireEvent(paris, 'accessibilityTap');
+  expect(change.mock.calls).toEqual([[{ value: 'pa' }]]);
+});
