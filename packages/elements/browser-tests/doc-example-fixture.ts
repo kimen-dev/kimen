@@ -70,7 +70,8 @@ export async function auditExample({
   } catch (error) {
     issues.push(pageError(error));
   }
-  const { violations, untriaged } = await auditAccessibility(root);
+  // The rendered document includes overlays and nodes that scripts place outside the snippet.
+  const { violations, untriaged } = await auditAccessibility(document.body);
   return [
     ...new Set([
       ...issues,

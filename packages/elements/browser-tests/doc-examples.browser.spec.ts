@@ -57,6 +57,23 @@ it('S1: awaits setup registered by an example before closing its page', async ()
   expect(issues).toContain('Page error: registered setup failed');
 });
 
+it('S3: audits example content appended outside the snippet', async () => {
+  const issues = await commands.auditDocExample(`
+    <span>Example content</span>
+    <script>document.body.append(document.createElement('button'));</script>
+  `);
+  expect(issues).toEqual(expect.arrayContaining([expect.stringContaining('axe button-name')]));
+});
+
+it('S3: reports an unverified gradient on ordinary example content', async () => {
+  const issues = await commands.auditDocExample(`
+    <p style="background-image:linear-gradient(white,black);color:#666">Example text</p>
+  `);
+  expect(issues).toEqual(
+    expect.arrayContaining([expect.stringContaining('color-contrast/bgGradient')]),
+  );
+});
+
 it.each(examples)(
   'S1 S2 S3: $name',
   async ({ name, html }) => {
