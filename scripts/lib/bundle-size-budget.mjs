@@ -440,6 +440,13 @@ const NATIVE_FORM_COMPOSITES_SHARED_DELTAS = {
   mcpServer: { raw: 951 },
 };
 
+// Navigation B shares the Elements navigation rules with React Native.
+// The full MCP Apps resource measures 1_983_629 raw bytes after round 2,
+// 78 B above the previous cap. Keep another 64 B above that measurement.
+const NATIVE_NAVIGATION_B_SHARED_DELTAS = {
+  mcpApps: { raw: 142 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -478,6 +485,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_DISPLAY_CONTENT_SHARED_DELTAS,
     NATIVE_FORM_COMPOSITES_SHARED_DELTAS,
     CATALOG_HOST_OPTIONS_SHARED_DELTAS,
+    NATIVE_NAVIGATION_B_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
