@@ -284,3 +284,22 @@ it('publishes the new time before a descendant layout effect reads the form', as
   expect(controller.current).toBe(api);
   expect(await Promise.all(observed)).toEqual([[['start', '17:00']]]);
 });
+
+it('S2 reveals validation again only after a new invalid blur', async () => {
+  const view = () =>
+    dataView(<KiTimeInput label="Start time" errorText="Check the time" />, groups);
+  const mounted = await render(view());
+  await fireEvent.changeText(editor(), '09:30');
+  await fireEvent(editor(), 'blur');
+  await fireEvent(editor(), 'focus');
+  await fireEvent.changeText(editor(), '09:');
+  expect(screen.queryByText('Check the time')).toBeNull();
+  await fireEvent(editor(), 'blur');
+  expect(screen.getByText('Check the time')).toBeOnTheScreen();
+  await mounted.rerender(view());
+  expect(screen.getByText('Check the time')).toBeOnTheScreen();
+  await fireEvent.changeText(editor(), '09:30');
+  expect(screen.queryByText('Check the time')).toBeNull();
+  await fireEvent.changeText(editor(), '09:');
+  expect(screen.queryByText('Check the time')).toBeNull();
+});

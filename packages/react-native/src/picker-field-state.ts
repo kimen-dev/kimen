@@ -50,7 +50,7 @@ export function usePickerField(
   const [previous, setPrevious] = useState(controlled);
   const [local, setLocal] = useState(options.value);
   const [draft, setDraft] = useState<string>();
-  const [touched, setTouched] = useState(false);
+  const [revealed, setRevealed] = useState(false);
   const [notification, setNotification] = useState<{ value: string }>();
   const pending = useRef<{ value: string } | undefined>(undefined);
   const custom = useFieldError(options.customError);
@@ -59,32 +59,34 @@ export function usePickerField(
     setPrevious(controlled);
     if (controlled === undefined) setLocal(previous ?? initial.current);
     setDraft(undefined);
-    setTouched(false);
+    setRevealed(false);
   }
   const normalized = codec.normalize(value);
   const canonical = draft === undefined ? normalized : codec.parse(draft);
   const constraint = canonical === undefined || (options.required && canonical === '');
   const invalid = constraint ? (fieldHint(options.errorText) ?? codec.invalid) : undefined;
   const message = custom.error ?? invalid;
-  const { error: formError, onLayout } = useKiFormField({
+  if (!invalid && revealed) setRevealed(false);
+  const { onLayout } = useKiFormField({
     name: options.name ?? '',
     label: options.label,
     value: message ? undefined : canonical,
     disabled: options.disabled,
     layoutTarget: target,
     target: editor,
-    validate: () => message,
+    validate: () => {
+      if (invalid) setRevealed(true);
+      return message;
+    },
     reset: () => {
       custom.withdraw();
       if (controlled === undefined) setLocal(initial.current);
       setDraft(undefined);
-      setTouched(false);
+      setRevealed(false);
       onReset();
     },
   });
-  const error = options.disabled
-    ? undefined
-    : (custom.error ?? (invalid && (touched || formError !== undefined) ? invalid : undefined));
+  const error = options.disabled ? undefined : (custom.error ?? (revealed ? invalid : undefined));
 
   useLayoutEffect(() => {
     if (!notification || pending.current !== notification) return;
@@ -119,8 +121,8 @@ export function usePickerField(
     },
     commitText() {
       if (options.disabled) return;
-      setTouched(true);
-      if (draft !== undefined && !constraint) commit(canonical);
+      if (constraint) setRevealed(true);
+      else if (draft !== undefined) commit(canonical);
     },
     commit,
   };
