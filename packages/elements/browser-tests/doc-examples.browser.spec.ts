@@ -94,6 +94,22 @@ it('S3: reports an unverified gradient on ordinary example content', async () =>
   );
 });
 
+it('S3: verifies diagram overlap against the painted SVG colors', async () => {
+  const diagram = examples.find(({ name }) =>
+    name.endsWith('/ki-diagram/usage/examples.md (HTML block 1)'),
+  );
+  if (!diagram) throw new Error('Missing process diagram example');
+
+  expect(await commands.auditDocExample(diagram.html)).toEqual([]);
+  const lowContrast = diagram.html.replaceAll(
+    '<ki-diagram ',
+    '<ki-diagram style="--ki-diagram-node-fg: var(--ki-diagram-node-bg)" ',
+  );
+  expect(await commands.auditDocExample(lowContrast)).toEqual(
+    expect.arrayContaining([expect.stringContaining('color-contrast')]),
+  );
+});
+
 it('S3: renders the labelled warning glyph with its documented setup', async () => {
   const warning = examples.find(({ name }) =>
     name.endsWith('/ki-icon/usage/examples.md (HTML block 2)'),

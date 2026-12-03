@@ -204,6 +204,16 @@ function hasVerifiedMenuPopup(control: HTMLElement | undefined): boolean {
   );
 }
 
+function isDiagramSvgLabel(element: Element): boolean {
+  const root = element.getRootNode();
+  return (
+    element instanceof SVGTextElement &&
+    root instanceof ShadowRoot &&
+    root.host.localName === 'ki-diagram' &&
+    element.matches('svg[part="diagram"] text:is(.node-label, .edge-label)')
+  );
+}
+
 function hasVerifiedSvgTextContrast(element: Element | undefined): boolean {
   if (!(element instanceof SVGTextElement)) return false;
   const root = element.getRootNode();
@@ -213,10 +223,7 @@ function hasVerifiedSvgTextContrast(element: Element | undefined): boolean {
     element.matches(
       '[part="plot"] svg[aria-hidden="true"] :is(.tick, .direct, .total, .cell-status, .cell-step)',
     );
-  const diagramLabel =
-    root.host.localName === 'ki-diagram' &&
-    element.matches('svg[part="diagram"] :is(.node-label, .edge-label)');
-  if (!plotLabel && !diagramLabel) return false;
+  if (!plotLabel && !isDiagramSvgLabel(element)) return false;
   // Axe cannot infer the background of SVG text or judge single-character
   // ticks. Cell labels use the chart surface as a halo over the cell fill.
   const { ratio, required } = svgTextMeasurement(element);
@@ -270,8 +277,11 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
           finding.id === 'color-contrast' &&
           node.element instanceof SVGTextContentElement &&
           node.element.ownerSVGElement &&
-          isSceneSvgText(node.element)
+          (isSceneSvgText(node.element) ||
+            (key === 'color-contrast/bgOverlap' && isDiagramSvgLabel(node.element)))
         ) {
+          // Diagram labels overlap by design. Sample the painted shape and the edge halo.
+          // Light example ratios are 18.06:1 (box), 15.89:1 (decision), 6.93:1 (halo).
           if (hasEmptySceneTextClip(node.element))
             return { key, target: String(node.target), allowed: true };
           const svg = node.element.ownerSVGElement;
