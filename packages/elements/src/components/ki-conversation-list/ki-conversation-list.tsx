@@ -13,7 +13,14 @@ import {
 import { isCompositionKey } from '../../utils/keyboard-intent';
 import { focusThroughShadow } from '../../utils/shadow-focus';
 import { arrayData } from '../../utils/array-data';
-import { groupConversations, type KiConversationHistoryItem } from './ki-conversation-list.data';
+import {
+  conversationDeleteFocus,
+  conversationRename,
+  conversationRowAction,
+  groupConversations,
+  isCurrentConversation,
+  type KiConversationHistoryItem,
+} from './ki-conversation-list.data';
 
 /**
  * Searchable, date-grouped conversation history with item management.
@@ -156,11 +163,10 @@ export class KiConversationList {
   private finishRename(event: KeyboardEvent, item: KiConversationHistoryItem): void {
     if (isCompositionKey(event) || (event.key !== 'Enter' && event.key !== 'Escape')) return;
     event.preventDefault();
-    const title = this.renaming?.draft.trim();
+    const detail = conversationRename(item, this.renaming?.draft);
     this.focusRow = item.id;
     this.renaming = undefined;
-    if (event.key === 'Enter' && title && title !== item.title)
-      this.kiRename.emit({ id: item.id, title });
+    if (event.key === 'Enter' && detail) this.kiRename.emit(detail);
   }
 
   private selectOption(
@@ -168,16 +174,17 @@ export class KiConversationList {
     item: KiConversationHistoryItem,
   ): void {
     event.stopPropagation();
-    switch (event.detail.value) {
+    const action = conversationRowAction(event.detail.value, item);
+    switch (action?.kind) {
       case 'rename':
         this.focusEditor = true;
-        this.renaming = { id: item.id, draft: item.title };
+        this.renaming = { id: action.id, draft: action.draft };
         break;
       case 'pin':
-        this.kiPin.emit({ id: item.id, pinned: !item.pinned });
+        this.kiPin.emit({ id: action.id, pinned: action.pinned });
         break;
       case 'delete':
-        this.deleting = item;
+        this.deleting = action.item;
         break;
     }
   }
@@ -193,8 +200,7 @@ export class KiConversationList {
     const item = this.deleting;
     if (item) {
       const ids = this.rows.map((row) => row.dataset.conversationId ?? '');
-      const index = ids.indexOf(item.id);
-      this.deletedRowOrder = [...ids.slice(index + 1), ...ids.slice(0, index).reverse()];
+      this.deletedRowOrder = conversationDeleteFocus(ids, item.id);
     }
     this.closeConfirmation(event);
     if (item) this.kiDelete.emit({ id: item.id });
@@ -232,7 +238,7 @@ export class KiConversationList {
   }
 
   private row(item: KiConversationHistoryItem, anchor: string) {
-    const current = this.current === item.id;
+    const current = isCurrentConversation(item, this.current);
     return (
       <li key={item.id} part="row" data-current={current ? '' : undefined}>
         {this.renaming?.id === item.id ? (
