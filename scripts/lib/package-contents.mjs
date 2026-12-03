@@ -104,7 +104,9 @@ export const packageContentRules = Object.freeze({
     // measured against main from the same sources, rebased onto main's limit.
     // Spec 301's catalog host options bring the staged tarball to 5_554_409 B
     // unpacked. Keep 4,096 B of unpacked headroom.
-    budget: Object.freeze({ packed: 1_367_000, unpacked: 5_558_505 }),
+    // The F3 closing fixes measure up to 1_367_621 B packed with bundled zlib.
+    // Keep 64 B above that measurement.
+    budget: Object.freeze({ packed: 1_367_685, unpacked: 5_558_505 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
