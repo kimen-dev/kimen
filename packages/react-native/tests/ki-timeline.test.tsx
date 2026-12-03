@@ -6,7 +6,7 @@ import { expect, it, jest } from '@jest/globals';
 import { KiTimeline } from '@kimen/react-native/ki-timeline';
 import { KiTimelineItem } from '@kimen/react-native/ki-timeline-item';
 import { tokens as timeline } from '@kimen/react-native/theme/onmars/ki-timeline';
-import { act, fireEvent, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import {
   Activity,
   Children,
@@ -14,6 +14,7 @@ import {
   StrictMode,
   Suspense,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -604,3 +605,42 @@ it('S7 leaves a pending summary to Suspense and announces its resolved text once
   await measureSummary(timelineList(), 'Review published');
   expect(spoken.mock.calls).toEqual([['Review published', { queue: true }]]);
 });
+
+function RemoveDuringLayout({ remove }: { remove: () => void }) {
+  useLayoutEffect(remove, [remove]);
+  return null;
+}
+
+function LiveFeed({ incoming, keep }: { incoming: boolean; keep: boolean }) {
+  const [removed, setRemoved] = useState(false);
+  return (
+    <KiTimeline>
+      {incoming && !removed && (
+        <>
+          <KiTimelineItem>Transient row</KiTimelineItem>
+          <RemoveDuringLayout
+            remove={() => {
+              setRemoved(true);
+            }}
+          />
+        </>
+      )}
+      {incoming && keep && <KiTimelineItem>Kept row</KiTimelineItem>}
+    </KiTimeline>
+  );
+}
+
+it.each([false, true])(
+  'S7 drops an unmounted arrival and preserves a StrictMode arrival (keep %s)',
+  async (keep) => {
+    const spoken = announce();
+    const feed = (incoming: boolean) => (
+      <StrictMode>{dataView(<LiveFeed incoming={incoming} keep={keep} />, [timeline])}</StrictMode>
+    );
+    const view = await render(feed(false));
+    await view.rerender(feed(true));
+    expect(screen.queryByText('Transient row')).toBeNull();
+    if (keep) expect(screen.getByText('Kept row')).toBeOnTheScreen();
+    expect(spoken.mock.calls).toEqual(keep ? [['Kept row', { queue: true }]] : []);
+  },
+);

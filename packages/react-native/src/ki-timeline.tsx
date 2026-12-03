@@ -15,7 +15,7 @@ export function KiTimeline(props: KiTimelineProps): ReactElement {
   const { children, label } = resolveKiTimelineProps(props);
   const { direction } = useComponentTheme('ki-timeline');
   const rows = useRef(new Set<TimelineItemInstance>());
-  const pending = useRef<string[]>([]);
+  const pending = useRef(new Map<TimelineItemInstance, string>());
   const committed = useRef(false);
   const [last, setLast] = useState<TimelineItemInstance>();
 
@@ -43,17 +43,19 @@ export function KiTimeline(props: KiTimelineProps): ReactElement {
 
   const announce = useCallback((row: TimelineItemInstance, summary: string) => {
     if (!summary || row.current.announced) return;
-    row.current.announced = true;
-    if (pending.current.length === 0) {
+    if (pending.current.size === 0) {
       void Promise.resolve().then(() => {
-        const message = pending.current.join('\n');
-        pending.current = [];
+        const ready = Array.from(pending.current).filter(([item]) => rows.current.has(item));
+        pending.current.clear();
+        if (ready.length === 0) return;
+        const message = ready.map(([, text]) => text).join('\n');
         if (Platform.OS === 'ios')
           AccessibilityInfo.announceForAccessibilityWithOptions(message, { queue: true });
         else AccessibilityInfo.announceForAccessibility(message);
+        for (const [item] of ready) item.current.announced = true;
       });
     }
-    pending.current.push(summary);
+    pending.current.set(row, summary);
   }, []);
 
   const place = useCallback(
