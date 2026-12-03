@@ -221,6 +221,53 @@ it('S6 responds with typed schema values', async () => {
 });
 
 it.each([
+  { type: 'number', draft: '   ', required: true, error: 'Enter an amount' },
+  { type: 'number', draft: '   ', required: false },
+  { type: 'number', draft: '0x10', required: false, error: 'Enter an amount' },
+  { type: 'number', draft: '1,5', required: true, value: 1.5 },
+  { type: 'integer', draft: '1,5', required: true, error: 'Enter a whole number' },
+] as const)('S3 S6 validates a numeric schema draft in de-DE: %j', async (scenario) => {
+  const NumberFormat = Intl.NumberFormat;
+  const locale = jest
+    .spyOn(Intl, 'NumberFormat')
+    .mockImplementation((locales, options) => new NumberFormat(locales ?? 'de-DE', options));
+  try {
+    const controller = { current: null as KiNativeFormController | null };
+    const submit = jest.fn();
+    const respond = jest.fn();
+    await renderThemed(
+      <KiForm
+        formRef={controller}
+        onKiSubmit={submit}
+        onKiRespond={respond}
+        requiredFieldLabel="Enter an amount"
+        integerLabel="Enter a whole number"
+        schema={{
+          type: 'object',
+          required: scenario.required ? ['amount'] : [],
+          properties: { amount: { type: scenario.type, title: 'Amount' } },
+        }}
+      />,
+      { groups },
+    );
+    await fireEvent.changeText(await screen.findByLabelText(/^Amount/u), scenario.draft);
+    const values = 'value' in scenario ? { amount: scenario.value } : {};
+    expect(await controller.current?.getFormData()).toEqual(Object.entries(values));
+    await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
+    if ('error' in scenario) {
+      expect(screen.getByRole('button', { name: `Amount: ${scenario.error}` })).toBeTruthy();
+      expect(submit).not.toHaveBeenCalled();
+      expect(respond).not.toHaveBeenCalled();
+    } else {
+      expect(submit).toHaveBeenCalledWith({ values });
+      expect(respond).toHaveBeenCalledWith({ action: 'accept', content: values });
+    }
+  } finally {
+    locale.mockRestore();
+  }
+});
+
+it.each([
   [{ type: 'string', enum: ['Train', 'Bus'] }, 'Other'],
   [{ type: 'string', format: 'email' }, 'not-an-email'],
   [{ type: 'string', format: 'email' }, 'ſ@example.org'],
