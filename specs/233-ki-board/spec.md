@@ -76,9 +76,10 @@ Feature: ki-board moves cards between stages
 
   # S11
   Scenario: Existing count templates still apply when a singular template is absent
-    Given a lane with a custom count template
+    Given a lane with a supplied count template in any limit state
     When the board displays a count of one
     Then the supplied template determines the count text unless a singular template is supplied
+    And a supplied template matching the default wording keeps that wording
 ```
 
 ## Scenario family coverage

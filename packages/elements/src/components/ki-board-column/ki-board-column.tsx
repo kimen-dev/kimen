@@ -1,15 +1,23 @@
 import '../../../icons/plus.js';
 
-import { Component, Element, Event, type EventEmitter, Prop, State, h } from '@stencil/core';
+import {
+  AttrDeserialize,
+  Component,
+  Element,
+  Event,
+  type EventEmitter,
+  Prop,
+  State,
+  h,
+} from '@stencil/core';
 
-const countLabels = {
-  count: { singular: '{count} card', plural: '{count} cards' },
-  limit: { singular: '{count} card, limit {limit}', plural: '{count} cards, limit {limit}' },
-  overLimit: {
-    singular: '{count} card, limit {limit}, over limit',
-    plural: '{count} cards, limit {limit}, over limit',
-  },
+const singularLabels = {
+  count: '{count} card',
+  limit: '{count} card, limit {limit}',
+  overLimit: '{count} card, limit {limit}, over limit',
 };
+
+type CountLabelProp = `${keyof typeof singularLabels}Label`;
 
 /**
  * A named workflow lane with a count and optional work-in-progress limit.
@@ -41,13 +49,37 @@ export class KiBoardColumn {
   @Prop() addLabel = 'Add to {column}';
 
   /** Localized count. */
-  @Prop() countLabel = '{count} cards';
+  @Prop()
+  get countLabel(): string {
+    if (!this.suppliedLabels) return undefined as never;
+    if (this.suppliedLabels.countLabel !== undefined) return this.suppliedLabels.countLabel;
+    return '{count} cards';
+  }
+  set countLabel(template: string) {
+    this.setCountLabel(template, 'countLabel');
+  }
 
   /** Localized count with a limit. */
-  @Prop() limitLabel = '{count} cards, limit {limit}';
+  @Prop()
+  get limitLabel(): string {
+    if (!this.suppliedLabels) return undefined as never;
+    if (this.suppliedLabels.limitLabel !== undefined) return this.suppliedLabels.limitLabel;
+    return '{count} cards, limit {limit}';
+  }
+  set limitLabel(template: string) {
+    this.setCountLabel(template, 'limitLabel');
+  }
 
   /** Localized count above the limit. */
-  @Prop() overLimitLabel = '{count} cards, limit {limit}, over limit';
+  @Prop()
+  get overLimitLabel(): string {
+    if (!this.suppliedLabels) return undefined as never;
+    if (this.suppliedLabels.overLimitLabel !== undefined) return this.suppliedLabels.overLimitLabel;
+    return '{count} cards, limit {limit}, over limit';
+  }
+  set overLimitLabel(template: string) {
+    this.setCountLabel(template, 'overLimitLabel');
+  }
 
   /** Text for one card without a limit. Use {count}. Falls back to the existing wording when omitted. */
   @Prop() singularCountLabel?: string;
@@ -63,6 +95,28 @@ export class KiBoardColumn {
   kiCardAdd!: EventEmitter<{ column: string }>;
 
   @State() private count = 0;
+  @State() private suppliedLabels?: Partial<Record<CountLabelProp, string | undefined>>;
+
+  constructor() {
+    // Stencil reads the label accessors while wiring up the props.
+    this.suppliedLabels ??= {};
+  }
+
+  // Attribute changes also matter when their value matches the public default.
+  @AttrDeserialize('countLabel')
+  @AttrDeserialize('limitLabel')
+  @AttrDeserialize('overLimitLabel')
+  protected deserializeCountLabel(template?: string | null, prop?: string): string {
+    return this.setCountLabel(template, prop as CountLabelProp);
+  }
+
+  private setCountLabel(template: string | null | undefined, prop: CountLabelProp): string {
+    const supplied = template ?? undefined;
+    if (this.suppliedLabels?.[prop] !== supplied) {
+      this.suppliedLabels = { ...this.suppliedLabels, [prop]: supplied };
+    }
+    return this[prop];
+  }
 
   componentWillLoad(): void {
     this.countCards();
@@ -77,8 +131,7 @@ export class KiBoardColumn {
     const limited = limit !== undefined && Number.isInteger(limit) && limit >= 0;
     const over = limited && this.count > limit;
     const state = over ? 'overLimit' : limited ? 'limit' : 'count';
-    const plural = this[`${state}Label`];
-    const defaults = countLabels[state];
+    const prop = `${state}Label` as const;
     const singular = over
       ? this.singularOverLimitLabel
       : limited
@@ -86,8 +139,8 @@ export class KiBoardColumn {
         : this.singularCountLabel;
     const template =
       this.count === 1
-        ? (singular ?? (plural === defaults.plural ? defaults.singular : plural))
-        : plural;
+        ? (singular ?? this.suppliedLabels?.[prop] ?? singularLabels[state])
+        : this[prop];
     const label = template
       .replaceAll('{count}', String(this.count))
       .replaceAll('{limit}', String(limit));

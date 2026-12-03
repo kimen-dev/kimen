@@ -47,6 +47,43 @@ it('S10: uses the plural for an empty lane', async () => {
 });
 
 it.each([
+  ['', 'count-label', 'countLabel', '{count} cards', '1 card', '1 cards'],
+  [
+    'wip-limit="1"',
+    'limit-label',
+    'limitLabel',
+    '{count} cards, limit {limit}',
+    '1 card, limit 1',
+    '1 cards, limit 1',
+  ],
+  [
+    'wip-limit="0"',
+    'over-limit-label',
+    'overLimitLabel',
+    '{count} cards, limit {limit}, over limit',
+    '1 card, limit 0, over limit',
+    '1 cards, limit 0, over limit',
+  ],
+] as const)(
+  'S11: preserves the default wording when explicitly supplied via %s %s',
+  async (attributes, attribute, prop, template, singular, explicit) => {
+    fixture.innerHTML = `<ki-board label="Sprint"><ki-board-column label="Doing" ${attributes} ${attribute}="${template}">
+      <ki-board-card>Plan</ki-board-card>
+    </ki-board-column></ki-board>`;
+    const column = fixture.querySelector('ki-board-column');
+    if (!column) throw new Error('Missing board column');
+    await expect.element(page.getByText(explicit, { exact: true })).toBeVisible();
+
+    column.removeAttribute(attribute);
+    await expect.element(page.getByText(singular, { exact: true })).toBeVisible();
+    expect(column[prop]).toBe(template);
+
+    column[prop] = template;
+    await expect.element(page.getByText(explicit, { exact: true })).toBeVisible();
+  },
+);
+
+it.each([
   {
     attributes: '',
     template: 'count-label',
