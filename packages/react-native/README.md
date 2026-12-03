@@ -181,7 +181,7 @@ Give each `KiTimelineItem` a stable React key. Keep the keys of its enclosing gr
 
 Timeline keeps initial history silent, including when a pending summary resolves. New rows enter a 200 ms batch at registration. At delivery, each surviving row contributes its latest committed summary. If Suspense is inside the summary, the batch uses the fallback while it is visible or the resolved text if it has committed. Put Suspense around the row to announce the resolved content when the row mounts. Native uses text-layout reports for rich summaries. Later edits stay silent.
 
-Author nested text in the marker and details slots inside native `Text`. Direct string and number values are wrapped for you.
+The marker and details slots accept strings, numbers, and fragments containing text. Native wraps inline text for you.
 
 Pagination leaves page state with the app. A synchronous `false` from `onKiPageChange` cancels routing for that activation.
 

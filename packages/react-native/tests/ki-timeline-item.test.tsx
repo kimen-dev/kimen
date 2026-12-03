@@ -7,7 +7,7 @@ import { KiTimelineItem } from '@kimen/react-native/ki-timeline-item';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { tokens as timeline } from '@kimen/react-native/theme/onmars/ki-timeline';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { Dimensions, I18nManager, Text } from 'react-native';
+import { Dimensions, I18nManager } from 'react-native';
 import { dataView, renderData } from './data-support.js';
 import { hosts, state, styles } from './support.js';
 
@@ -46,14 +46,15 @@ it('S4 S6 uses the supplied marker in place of a decorative glyph', async () => 
   expect(screen.getByText('Deploy to preview failed')).toBeOnTheScreen();
   await view.rerender(
     dataView(
-      <KiTimelineItem iconName="circle-x" start={<Text>AL</Text>}>
+      <KiTimelineItem iconName="circle-x" start={<>AL {2}</>}>
         Deploy to preview failed
       </KiTimelineItem>,
       [timeline],
     ),
   );
   expect(hosts('RNSVGSvgView')).toHaveLength(0);
-  expect(screen.getByText('AL', { includeHiddenElements: true })).toBeOnTheScreen();
+  expect(screen.getByText('AL ', { includeHiddenElements: true })).toBeOnTheScreen();
+  expect(screen.getByText('2', { includeHiddenElements: true })).toBeOnTheScreen();
 });
 
 it('S5 S10 S12 reveals details immediately through the accessible action with a scaled 44 dp target', async () => {
@@ -62,7 +63,7 @@ it('S5 S10 S12 reveals details immediately through the accessible action with a 
   const windowSize = Dimensions.get('window');
   jest.spyOn(Dimensions, 'get').mockReturnValue({ ...windowSize, fontScale: 2 });
   await renderData(
-    <KiTimelineItem details={<Text>Attempt {2}</Text>}>Deployment</KiTimelineItem>,
+    <KiTimelineItem details={<>Attempt {2}</>}>Deployment</KiTimelineItem>,
     [timeline],
     { theme, density: 'touch' },
   );
@@ -70,7 +71,8 @@ it('S5 S10 S12 reveals details immediately through the accessible action with a 
   expect(styles(details)).toMatchObject({ minWidth: 44, minHeight: 44 });
   expect(state(details).expanded).toBe(false);
   await fireEvent(details, 'accessibilityTap');
-  expect(screen.getByText('Attempt 2')).toBeOnTheScreen();
+  expect(screen.getByText('Attempt ')).toBeOnTheScreen();
+  expect(screen.getByText('2')).toBeOnTheScreen();
   expect(state(screen.getByRole('button', { name: 'Details' })).expanded).toBe(true);
 });
 

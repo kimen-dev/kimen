@@ -6,7 +6,6 @@ import {
 import { use, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Text, View } from 'react-native';
-import type { TextStyle } from 'react-native';
 
 import { Control } from './control.js';
 import { disclosureActions } from './disclosure-actions.js';
@@ -15,6 +14,7 @@ import { resolveKiTimelineItemProps } from './generated/ki-timeline-item.js';
 import type { KiTimelineItemProps } from './generated/ki-timeline-item.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
 import { KiIcon } from './ki-icon.js';
+import { nativeContent } from './native-content.js';
 import { useComponentTheme } from './theme-context.js';
 import { TimelineContext } from './timeline-context.js';
 import type { TimelineItemInstance } from './timeline-context.js';
@@ -36,14 +36,6 @@ function readableTime(
 
 function hasSlot(value: ReactNode): boolean {
   return value != null && typeof value !== 'boolean' && (!Array.isArray(value) || value.length > 0);
-}
-
-function inlineText(value: ReactNode, style: TextStyle): ReactNode {
-  return typeof value === 'string' || typeof value === 'number' ? (
-    <Text style={style}>{value}</Text>
-  ) : (
-    value
-  );
 }
 
 /** Presents a dated timeline entry with an optional details disclosure. */
@@ -140,7 +132,7 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
           }}
         >
           {hasStart ? (
-            inlineText(start, contentStyle)
+            nativeContent(start, contentStyle)
           ) : iconName ? (
             <GlyphPresentationContext.Provider
               value={{ size: tokens['ki-timeline-dot-icon-size'], color: ink }}
@@ -204,7 +196,7 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
             {(color) => <Text style={{ ...contentStyle, color, flexShrink: 1 }}>{detailName}</Text>}
           </Control>
         )}
-        {hasDetails && expanded && inlineText(details, contentStyle)}
+        {hasDetails && expanded && nativeContent(details, contentStyle)}
       </View>
     </View>
   );

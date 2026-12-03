@@ -171,13 +171,13 @@ The existing Elements CLDR country lists are byte-identical to `c91c5521`. They 
 | S1 | Not applicable | This scenario covers another view in the web feature. |
 | S2 | Not applicable | This scenario covers another view in the web feature. |
 | S3 | Adapted | The device formats timestamps through Intl. Missing or rejected relative formatting uses an absolute timestamp. If absolute formatting also rejects, the row shows no timestamp. Native text has no machine-readable time element. |
-| S4 | Applies | The start slot replaces the decorative icon. |
+| S4 | Applies | A populated start slot replaces the decorative icon. Native wraps text fragments in Text. |
 | S5 | Adapted | The platform activates the focused details action. Android also registers explicit Expand and Collapse actions. Hardware traversal is verified on device. |
 | S6 | Applies | The failure stays readable and the marker is decorative. |
 | S7 | Not applicable | This scenario covers another view in the web feature. |
 | S8 | Applies | Theme tokens style marker, connector and timestamp. |
 | S9 | Adapted | Native uses increased contrast and a physical border for the marker and connector. Registration gives the initial order. Measured row positions in the shared vertical stack determine the visual last row once layout is available. |
-| S10 | Applies | Details appear immediately. |
+| S10 | Applies | Details appear immediately. Text fragments are normalized into native Text. |
 | S11 | Applies | Markers are at logical start. |
 | S12 | Applies | The details action itself meets the 44 dp target. |
 | S13 | Applies | Toned events use a visible token-backed dot. |

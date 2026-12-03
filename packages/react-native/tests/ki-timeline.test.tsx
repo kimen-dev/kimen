@@ -568,11 +568,9 @@ it.each(['row', undefined])(
   },
 );
 
-it('S7 renders the authored children without React child-traversal helpers', () => {
-  for (const name of ['ki-timeline', 'ki-timeline-item']) {
-    const source = readFileSync(join(__dirname, `../src/${name}.tsx`), 'utf8');
-    expect(source).not.toMatch(/\b(?:Children|cloneElement|isValidElement|nativeContent)\b/u);
-  }
+it('S7 renders the authored rows without traversing them', () => {
+  const source = readFileSync(join(__dirname, '../src/ki-timeline.tsx'), 'utf8');
+  expect(source).not.toMatch(/\b(?:Children|cloneElement|isValidElement|nativeContent)\b/u);
 });
 
 function listHost(label?: string) {
