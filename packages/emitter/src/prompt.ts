@@ -7,6 +7,9 @@
 import type { Catalog, CatalogEntry, CatalogPropConstraint, UiSpecNode } from '@kimen/catalog';
 import {
   chartPlotContracts,
+  chartPlotProfile,
+  type ChartPlotContract,
+  type ChartPlotProfile,
   COLLECT_MAX_ENTRIES,
   dialogActionEvent,
   getCatalogEntry,
@@ -146,6 +149,31 @@ const modeEvents = new Map([
   ],
 ]);
 
+function plotLines(plots: [string, ChartPlotContract][], props: CatalogEntry['props']) {
+  const profiles = new Set<ChartPlotProfile>();
+  const fields = (constraints: ChartPlotContract['required']) =>
+    Object.entries(constraints)
+      .filter(([name]) => Object.hasOwn(props, name))
+      .map(([name, profile]) => {
+        profiles.add(profile);
+        return `${name} (${profile})`;
+      })
+      .join(', ');
+  const rows = plots.map(
+    ([type, { required, optional }]) =>
+      `  - ${type}: required ${fields(required)}; optional ${fields(optional)}`,
+  );
+  return [
+    '- Plots:',
+    ...rows,
+    '- Plot profiles (JSON Schema):',
+    ...Array.from(
+      profiles,
+      (profile) => `  - ${profile}: ${JSON.stringify(chartPlotProfile(profile))}`,
+    ),
+  ];
+}
+
 function componentBlock(
   [tag, entry]: ResolvedEntry,
   compact: boolean,
@@ -165,21 +193,16 @@ function componentBlock(
     lines.push('- Native HTML element: it never binds an action.');
   }
   const plots = filtered && tag === 'ki-chart' ? chartPlotContracts(entry.props) : undefined;
-  const plotFields: string[] = [];
   const propEntries = Object.entries(entry.props);
-  if (plots !== undefined) {
-    lines.push('- Plots:');
-    for (const [type, { required, optional }] of plots) {
-      const needs = Object.keys(required);
-      const extras = Object.keys(optional).filter((name) => Object.hasOwn(entry.props, name));
-      plotFields.push(...needs, ...extras);
-      lines.push(`  - ${type}: required ${needs.join(', ')}; optional ${extras.join(', ')}`);
-    }
-  }
+  if (plots) lines.push(...plotLines(plots, entry.props));
   if (propEntries.length > 0) {
     lines.push('- Props:');
     for (const [name, constraint] of propEntries) {
-      if (plots && isChartPlotField(name) && !plotFields.includes(name)) continue;
+      if (plots && isChartPlotField(name)) {
+        const description = prose?.props[name]?.description;
+        if (description) lines.push(`  - \`${name}\` — ${description}`);
+        continue;
+      }
       const offered =
         plots && name === 'type'
           ? { ...constraint, values: plots.map(([type]) => type) }

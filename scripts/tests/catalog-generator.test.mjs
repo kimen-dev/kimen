@@ -1,3 +1,4 @@
+import { bindPropGuidance } from '../../packages/catalog/scripts/prop-guidance.mjs';
 // @spec:068-component-discovery
 // @spec:027-runtime-catalog
 // The catalog generator derives every declared prop limit from the manifest
@@ -438,4 +439,28 @@ test('S2 does not look up inherited keys when compiling prop guidance', () => {
       },
     }),
   );
+});
+
+// @spec:301-catalog-host-options
+test('S2 rejects plot approvals for fields that an approved plot does not accept', () => {
+  const text = 'Use a custom bucket count.';
+  const entry = {
+    tag: 'ki-chart',
+    whenToUse: text,
+    slots: {},
+    events: {},
+    props: { type: { values: ['histogram', 'sankey'] }, bins: {} },
+  };
+  for (const [plots, expected] of [
+    [['histogram'], 0],
+    [['sankey'], 1],
+    [['histogram', 'sankey'], 1],
+    [['missing'], 1],
+  ]) {
+    const violations = [];
+    bindPropGuidance(entry, {}, {}, {}, violations, {
+      whenToUse: [{ text, binds: ['bins'], plots }],
+    });
+    assert.equal(violations.length, expected, JSON.stringify(plots));
+  }
 });

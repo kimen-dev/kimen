@@ -9,6 +9,7 @@ import {
   type ChartPropShape,
   type ChartPlotProfile,
   renderUiSpec,
+  validateUiSpec,
 } from '@kimen/catalog';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { expect, it } from 'vitest';
@@ -397,3 +398,27 @@ it('S4 compares chart contracts and guarded rendering for every single and paire
     await realm.happyDOM.close();
   }
 }, 240_000);
+
+it('S4 histogram x rejects ordinal channels and accepts quantitative channels in both schemas and preflight', () => {
+  const catalog = filtered('highlight');
+  const full = chartShape(artifact(uiSpecJsonSchema(catalog, options)));
+  const contract = chartShape(artifact(uiSpecComponentJsonSchema(catalog, 'ki-chart', options)));
+  const validate = chartValidator(new Ajv2020({ strict: false }));
+  for (const [x, accepted] of [
+    [category, false],
+    [quantity, true],
+  ] as const) {
+    const props = {
+      heading: bar.heading,
+      description: bar.description,
+      type: 'histogram',
+      data: { rows },
+      x,
+    };
+    expect(validate(full, props)).toBe(accepted);
+    expect(validate(contract, props)).toBe(accepted);
+    expect(validateUiSpec(document({ component: 'ki-chart', props }), { catalog }).ok).toBe(
+      accepted,
+    );
+  }
+});

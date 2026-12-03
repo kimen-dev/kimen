@@ -33,7 +33,7 @@ Feature: Catalog options for an MCP host
     Given guidance with a reviewed sentence and a similar unapproved sentence
     When the catalog is generated
     Then only the explicitly reviewed sentence is approved for restricted prompts
-    And every binding names available props and any declared plot exists on the chart
+    And every binding names available props supported by each declared plot
 
   # S3
   Scenario: A compact announcement carries the component tree shape
@@ -48,7 +48,7 @@ Feature: Catalog options for an MCP host
     Given an announced catalog containing charts and badges
     When the host requests the chart contract
     Then the schema enforces plot-specific fields and defines common fields once
-    And both prompts distinguish required fields from optional fields for each eligible plot
+    And both prompts show the profiles and limits of required and optional fields for each eligible plot
     And the schemas and renderer agree after one or two fields or plot types are removed
 
   # S5

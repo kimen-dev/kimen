@@ -1,3 +1,26 @@
+import { chartContracts } from '../../elements/src/components/ki-chart/chart-contract.ts';
+
+const plotFields = new Set(
+  Object.values(chartContracts).flatMap(({ required, optional }) => [
+    ...Object.keys(required),
+    ...Object.keys(optional),
+  ]),
+);
+
+function approvesPlot(entry, plot, binds) {
+  const contract = own(chartContracts, plot);
+  return (
+    contract !== undefined &&
+    entry.props.type?.values?.includes(plot) &&
+    binds.every(
+      (name) =>
+        !plotFields.has(name) ||
+        Object.hasOwn(contract.required, name) ||
+        Object.hasOwn(contract.optional, name),
+    )
+  );
+}
+
 const componentFields = ['description', 'whenToUse', 'whenNotToUse'];
 
 const htmlElementNames = `
@@ -180,13 +203,13 @@ export function bindPropGuidance(
       if (
         index < 0 ||
         seen.has(sentence) ||
+        !Array.isArray(binds) ||
+        binds.some((name) => !names.has(name)) ||
         (plots !== undefined &&
           (entry.tag !== 'ki-chart' ||
             !Array.isArray(plots) ||
             plots.length === 0 ||
-            plots.some((plot) => !entry.props.type?.values?.includes(plot)))) ||
-        !Array.isArray(binds) ||
-        binds.some((name) => !names.has(name))
+            plots.some((plot) => !approvesPlot(entry, plot, binds))))
       ) {
         violations.push(
           `${entry.tag}.${field}: stale reviewed guidance at ${JSON.stringify(sentence)}`,

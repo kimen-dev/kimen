@@ -1,5 +1,5 @@
 // @spec:301-catalog-host-options
-import { catalogData } from '@kimen/catalog';
+import { catalogData, chartPlotContracts } from '@kimen/catalog';
 import { expect, it } from 'vitest';
 import { uiSpecComponentJsonSchema } from '../src/compact.js';
 import { catalogPrompt as rootPrompt, uiSpecJsonSchema } from '../src/index.js';
@@ -12,7 +12,7 @@ function filterChart(removed: readonly string[], removePlots: readonly string[] 
   const props = Object.fromEntries(
     Object.entries(chart.props).filter(([name]) => !removed.includes(name)),
   );
-  if (removePlots.length > 0) {
+  if (removePlots.length > 0 && !removed.includes('type')) {
     props['type'] = {
       ...chart.props.type,
       values: chart.props.type.values.filter((type) => !removePlots.includes(type)),
@@ -41,7 +41,7 @@ it('S4 both prompts offer only Sankey and no histogram bins when x is removed', 
     expect(result.ok && result.artifact).toContain('`type` (enum: "sankey"');
     expect(result.ok && chartBlock(result.artifact)).not.toContain('`bins`');
     expect(result.ok && chartBlock(result.artifact)).toContain(
-      'sankey: required nodes, links; optional highlight',
+      'sankey: required nodes (chart-nodes), links (chart-links); optional highlight (string)',
     );
   }
 });
@@ -52,6 +52,7 @@ interface Contract {
       readonly properties: {
         readonly props: {
           readonly properties: Readonly<Record<string, unknown>>;
+          readonly $defs?: Readonly<Record<string, unknown>>;
           readonly anyOf: readonly {
             readonly required: readonly string[];
             readonly properties: Readonly<Record<string, unknown>> & {
@@ -64,18 +65,29 @@ interface Contract {
   };
 }
 
-function readFields(text: string | undefined): string[] {
-  return text?.split(', ').filter(Boolean).sort() ?? [];
+function readFields(text: string): Map<string, string> {
+  return new Map(
+    Array.from(text.matchAll(/([\w-]+) \(([\w-]+)\)/gu), ([, name, profile]) => [
+      name ?? '',
+      profile ?? '',
+    ]),
+  );
 }
 
 it('S4 compares required and optional chart fields with both schemas for every single and paired removal', () => {
   const removals = singlesAndPairs(Object.keys(chart.props));
   const plotsRemoved = singlesAndPairs(chart.props.type.values);
+  const mixed = Object.keys(chart.props).flatMap((prop) =>
+    chart.props.type.values.map(
+      (plot) => [filterChart([prop], [plot]), `${prop} | ${plot}`] as const,
+    ),
+  );
   const disagreements: string[] = [];
   let checked = 0;
   for (const [catalog, label] of [
     ...removals.map((removed) => [filterChart(removed), removed.join(', ')] as const),
     ...plotsRemoved.map((removed) => [filterChart([], removed), removed.join(', ')] as const),
+    ...mixed,
   ]) {
     const contract = uiSpecComponentJsonSchema(catalog, tag);
     const schema = uiSpecJsonSchema(catalog);
@@ -99,10 +111,16 @@ it('S4 compares required and optional chart fields with both schemas for every s
       );
     const plotProps = fieldsByPlot(shape?.anyOf ?? []);
     expect(fieldsByPlot(full?.anyOf ?? []), label).toEqual(plotProps);
-    const offered = [
-      ...common,
-      ...[...plotProps.values()].flatMap(({ required, optional }) => [...required, ...optional]),
-    ];
+    const profiles = new Map(
+      chartPlotContracts(catalog.components[tag].props).map(([name, { required, optional }]) => [
+        name,
+        Object.fromEntries(
+          Object.entries({ ...required, ...optional }).filter(([field]) =>
+            Object.hasOwn(catalog.components[tag].props, field),
+          ),
+        ),
+      ]),
+    );
     for (const prompt of [rootPrompt, catalogPrompt]) {
       for (const closedTree of [false, true]) {
         for (const verbosity of [undefined, 'compact'] as const) {
@@ -127,19 +145,51 @@ it('S4 compares required and optional chart fields with both schemas for every s
             [...text.matchAll(/^ {2}- ([a-z-]+): required ([^;]*); optional (.*)$/gmu)].map(
               ([, plot, required, optional]) => [
                 plot,
-                { required: readFields(required), optional: readFields(optional) },
+                { required: readFields(required ?? ''), optional: readFields(optional ?? '') },
+              ],
+            ),
+          );
+          const printedProfiles: Record<string, unknown> = Object.fromEntries(
+            Array.from(
+              text.matchAll(/^ {2}- ([\w-]+): (\{.*\})$/gmu),
+              ([, name, json]): [string, unknown] => [
+                name ?? '',
+                JSON.parse(json ?? '{}') as unknown,
               ],
             ),
           );
           if (
             types.join() !== [...plotProps.keys()].sort().join() ||
-            names.join() !== [...new Set(offered)].sort().join() ||
+            names.join() !== common.sort().join() ||
+            Object.keys(printedProfiles).sort().join() !==
+              Object.keys(shape.$defs ?? {})
+                .sort()
+                .join() ||
             plots.size !== plotProps.size ||
             [...plotProps].some(([name, fields]) => {
               const shown = plots.get(name);
               return (
-                shown?.required.join() !== fields.required.join() ||
-                shown.optional.join() !== fields.optional.join()
+                !shown ||
+                [...shown.required.keys()].sort().join() !== fields.required.join() ||
+                [...shown.optional.keys()].sort().join() !== fields.optional.join() ||
+                [...shown.required, ...shown.optional].some(([field, profile]) => {
+                  const advertised = JSON.stringify(printedProfiles[profile]);
+                  const draft = full?.anyOf.find(
+                    ({ properties }) => properties.type.const === name,
+                  );
+                  const detail = shape.anyOf.find(
+                    ({ properties }) => properties.type.const === name,
+                  );
+                  return (
+                    profile !== profiles.get(name)?.[field] ||
+                    advertised !== JSON.stringify(draft?.properties[field]) ||
+                    advertised !== JSON.stringify(shape.$defs?.[profile]) ||
+                    JSON.stringify(detail?.properties[field]) !==
+                      JSON.stringify({
+                        $ref: `#/$defs/ki-chart/properties/props/$defs/${profile}`,
+                      })
+                  );
+                })
               );
             })
           ) {
@@ -151,9 +201,22 @@ it('S4 compares required and optional chart fields with both schemas for every s
       }
     }
   }
-  expect(checked).toBe(10_136);
+  expect(checked).toBe(15_128);
   expect(disagreements).toEqual([]);
   console.log(
-    `Chart prompt differential: ${String(checked)} artifacts, 0 enum or property disagreements`,
+    `Chart prompt differential: ${String(checked)} artifacts, 0 enum, field or profile disagreements`,
   );
+}, 120_000);
+
+it('S4 histogram x uses a quantitative channel and its bin count keeps the plot limits', () => {
+  const catalog = filterChart(['highlight']);
+  for (const prompt of [rootPrompt, catalogPrompt]) {
+    const result = prompt(catalog);
+    expect(result.ok && chartBlock(result.artifact)).toMatch(
+      /histogram: required .*x \(chart-quantity\); optional .*bins \(bin-count\)/u,
+    );
+    expect(result.ok && chartBlock(result.artifact)).toMatch(
+      /bin-count: \{"type":"integer","minimum":1,"maximum":\d+\}/u,
+    );
+  }
 });
