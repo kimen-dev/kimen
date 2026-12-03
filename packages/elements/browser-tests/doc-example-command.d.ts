@@ -1,4 +1,5 @@
 import 'vitest/browser';
+import type { ExampleLocation } from './axe-known-findings';
 
 export interface ExpectedExampleGlyph {
   label: string;
@@ -11,6 +12,7 @@ declare module 'vitest/browser' {
       html: string,
       setup?: string,
       expectedGlyph?: ExpectedExampleGlyph,
+      location?: ExampleLocation,
     ): Promise<string[]>;
   }
 }

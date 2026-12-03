@@ -2,6 +2,7 @@ import baseCss from '@kimen/tokens/css/base?raw';
 import tokensCss from '@kimen/tokens/css?raw';
 import contracts from 'virtual:kimen-doc-example-contracts';
 import { auditAccessibility } from './axe-audit';
+import { type ExampleLocation, reviewAxeFindings } from './axe-known-findings';
 import { defineWithDependencies } from '../loader/with-dependencies.js';
 import { contractIssues, exampleElements } from './doc-example-markup';
 
@@ -13,6 +14,7 @@ interface ExampleInput {
   html: string;
   modules: readonly string[];
   setupPath?: string;
+  location?: ExampleLocation;
 }
 
 async function prepareExample(
@@ -98,6 +100,7 @@ export async function auditExample(input: ExampleInput): Promise<string[]> {
   if (detached.length) return [...issues, ...detached];
   // The rendered document includes overlays and nodes that scripts place outside the snippet.
   const { violations, untriaged } = await auditAccessibility(document.body);
+  const { unresolved, stale } = reviewAxeFindings(input.location, untriaged);
   return [
     ...new Set([
       ...issues,
@@ -107,7 +110,13 @@ export async function auditExample(input: ExampleInput): Promise<string[]> {
             `axe ${id} on ${target.join(' ')}: ${failureSummary ?? ''}`,
         ),
       ),
-      ...untriaged.map(({ key, target }) => `Unverified axe finding ${key} on ${target}`),
+      ...unresolved.map(
+        ({ key, target }) => `Unverified axe finding ${key} on ${JSON.stringify(target)}`,
+      ),
+      ...stale.map(
+        ({ rule, check, selector }) =>
+          `Stale axe exception ${rule}/${check} on ${JSON.stringify(selector)}`,
+      ),
     ]),
   ];
 }

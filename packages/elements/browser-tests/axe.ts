@@ -140,7 +140,7 @@ export async function expectAccessible(
   expect(
     untriaged,
     `Unverified axe findings: ${untriaged
-      .map((detail) => `${detail.key} on ${detail.target}`)
+      .map((detail) => `${detail.key} on ${detail.target.join(',')}`)
       .join('; ')}`,
   ).toEqual([]);
 }

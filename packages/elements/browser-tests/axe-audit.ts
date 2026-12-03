@@ -14,13 +14,11 @@ import axe from 'axe-core';
 import { activeElementThroughShadow } from '../src/utils/shadow-focus';
 import {
   hasEmptySceneTextClip,
-  hasUnobscuredTextContrast,
   isSceneSvgText,
   sceneCaptionMeasurement,
   sceneSvgTextMeasurements,
   svgTextMeasurement,
   textMeasurements,
-  textPaintContrast,
 } from './contracts';
 
 /**
@@ -136,49 +134,9 @@ export async function settleEntryMotion(): Promise<void> {
   }
 }
 
-function hasVerifiedButtonHoverWash(element: HTMLElement | undefined): boolean {
-  if (!element) return false;
-  const button = element.closest('button[part="button"], a[part="button"]');
-  const root = button?.getRootNode();
-  if (
-    !button ||
-    !(root instanceof ShadowRoot) ||
-    !root.host.matches('ki-button:hover, ki-icon-button:hover')
-  )
-    return false;
-  // Measure the flat wash composited over the actual background and ancestor paints.
-  return (textPaintContrast(element, button) ?? 0) >= 4.5;
-}
-
-function hasVerifiedTooltipOverlap(
-  element: HTMLElement | undefined,
-  related: readonly axe.RelatedNode[] = [],
-): boolean {
-  if (!element) return false;
-  const button = element.closest('button');
-  const root = button?.getRootNode();
-  const trigger =
-    root instanceof ShadowRoot &&
-    root.host.localName === 'ki-button' &&
-    button?.matches('[part="button"]')
-      ? root.host
-      : button;
-  const host = trigger?.parentElement;
-  if (host?.localName !== 'ki-tooltip' || trigger?.assignedSlot?.name !== '') return false;
-  const bubble = host.shadowRoot?.querySelector('[part="tooltip"]');
-  if (!bubble || getComputedStyle(bubble).visibility !== 'hidden') return false;
-  // Axe can return bgOverlap before collecting its related background nodes.
-  // Verify the actual text stack even when the reported obscurer is missing.
-  return hasUnobscuredTextContrast(
-    element,
-    bubble,
-    related.map((node) => node.element),
-  );
-}
-
 interface IncompleteDetail {
   key: string;
-  target: string;
+  target: axe.UnlabelledFrameSelector;
   allowed: boolean;
 }
 
@@ -291,16 +249,16 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
           // Diagram labels overlap by design. Sample the painted shape and the edge halo.
           // Light example ratios are 18.06:1 (box), 15.89:1 (decision), 6.93:1 (halo).
           if (hasEmptySceneTextClip(node.element))
-            return { key, target: String(node.target), allowed: true };
+            return { key, target: node.target, allowed: true };
           const svg = node.element.ownerSVGElement;
           const measure = frames.get(svg) ?? sceneSvgTextMeasurements(svg);
           frames.set(svg, measure);
           const { ratio, required } = measure(node.element);
-          return { key, target: String(node.target), allowed: ratio >= required };
+          return { key, target: node.target, allowed: ratio >= required };
         }
         if (key === 'color-contrast/elmPartiallyObscuring' && node.element instanceof HTMLElement) {
           const ink = sceneCaptionMeasurement(node.element);
-          if (ink) return { key, target: String(node.target), allowed: ink.ratio >= ink.required };
+          if (ink) return { key, target: node.target, allowed: ink.ratio >= ink.required };
         }
         const verified =
           (key === 'aria-valid-attr-value/controlsWithinPopup' &&
@@ -308,11 +266,8 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
           ((key === 'color-contrast/imgNode' || key === 'color-contrast/shortTextContent') &&
             hasVerifiedSvgTextContrast(node.element)) ||
           (key === 'color-contrast/nonBmp' && hasVerifiedKeycapContrast(node.element)) ||
-          (key === 'frame-tested/unspecified' && isNamedArtifactPreview(node.element)) ||
-          (key === 'color-contrast/bgGradient' && hasVerifiedButtonHoverWash(node.element)) ||
-          (key === 'color-contrast/bgOverlap' &&
-            hasVerifiedTooltipOverlap(node.element, check.relatedNodes));
-        return { key, target: String(node.target), allowed: verified };
+          (key === 'frame-tested/unspecified' && isNamedArtifactPreview(node.element));
+        return { key, target: node.target, allowed: verified };
       }),
     ),
   );

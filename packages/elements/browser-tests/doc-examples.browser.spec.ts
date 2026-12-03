@@ -1,6 +1,7 @@
 // @spec:291-html-doc-examples
 import { expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
+import { axeKnownFindings } from './axe-known-findings';
 import { exampleCodeBlocks } from './doc-example-markdown';
 
 const files = {
@@ -30,6 +31,8 @@ const examples = Object.entries(files)
       .filter(({ lang }) => lang === 'html')
       .map(({ value }, index) => ({
         name: `${file} (HTML block ${String(index + 1)})`,
+        file,
+        block: index + 1,
         html: value,
         setup,
       }));
@@ -37,6 +40,15 @@ const examples = Object.entries(files)
 
 it('S1: discovers published HTML blocks', () => {
   expect(examples.length).toBeGreaterThan(0);
+});
+
+it('S3: every reviewed axe entry refers to a published HTML block', () => {
+  expect(
+    axeKnownFindings.filter(
+      ({ file, block }) =>
+        !examples.some((example) => example.file === file && example.block === block),
+    ),
+  ).toEqual([]);
 });
 
 it('S1: loads the Vite client without HMR errors and reports the example error', async () => {
@@ -232,8 +244,8 @@ it('S3: renders the steps configured by the workflow example on load', async () 
 
 it.each(examples)(
   'S1 S2 S3: $name',
-  async ({ name, html, setup }) => {
-    const issues = await commands.auditDocExample(html, setup);
+  async ({ name, html, setup, file, block }) => {
+    const issues = await commands.auditDocExample(html, setup, undefined, { file, block });
     expect(issues, name).toEqual([]);
   },
   20_000,

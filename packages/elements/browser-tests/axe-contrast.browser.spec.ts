@@ -29,8 +29,8 @@ afterAll(() => {
   style.remove();
 });
 
-// Reproduce axe's incomplete check while measuring the real controls and styles.
-function reportContrast(element: HTMLElement, messageKey: string, related: HTMLElement[] = []) {
+// Reproduce the incomplete axe check for a reported hover wash.
+function reportGradient(element: HTMLElement) {
   const runner: { run: () => Promise<Pick<axe.AxeResults, 'violations' | 'incomplete'>> } = axe;
   vi.spyOn(runner, 'run').mockResolvedValue({
     violations: [],
@@ -50,13 +50,9 @@ function reportContrast(element: HTMLElement, messageKey: string, related: HTMLE
               {
                 id: 'color-contrast',
                 impact: 'serious',
-                message: messageKey,
-                data: { messageKey },
-                relatedNodes: related.map((node) => ({
-                  element: node,
-                  html: node.outerHTML,
-                  target: [node.localName],
-                })),
+                message: 'Gradient background',
+                data: { messageKey: 'bgGradient' },
+                relatedNodes: [],
               },
             ],
             all: [],
@@ -68,111 +64,39 @@ function reportContrast(element: HTMLElement, messageKey: string, related: HTMLE
   });
 }
 
-it('S3: rejects a secondary danger hover wash that matches the text paint', async () => {
-  fixture.innerHTML = '<ki-button variant="secondary" tone="danger">Delete project</ki-button>';
-  const host = fixture.querySelector('ki-button');
-  await userEvent.hover(page.getByRole('button', { name: 'Delete project' }));
-  const button = host?.shadowRoot?.querySelector('button');
-  if (!button) throw new Error('Missing button control');
-  reportContrast(button, 'bgGradient');
-
-  button.style.backgroundImage = 'linear-gradient(transparent, transparent)';
-  expect((await auditAccessibility(fixture)).untriaged).toEqual([]);
-
-  const foreground = getComputedStyle(button).color;
-  button.style.backgroundImage = `linear-gradient(${foreground}, ${foreground})`;
-  expect((await auditAccessibility(fixture)).untriaged).toEqual([
-    { key: 'color-contrast/bgGradient', target: 'button', allowed: false },
-  ]);
-});
-
-it.each([
-  ['Display-P3', 'color(display-p3 0 0 0)', 'color(display-p3 .9 .9 .9)'],
-  ['Oklab', 'oklab(0 0 0)', 'oklab(.9 0 0)'],
-  ['Oklch', 'oklch(0 0 0)', 'oklch(.9 0 0)'],
-  ['sRGB', 'color(srgb 0 0 0)', 'color(srgb 1 1 1)'],
-] as const)(
-  'S3: measures %s hover stops before excusing the finding',
-  async (_space, black, white) => {
-    fixture.innerHTML = '<ki-button>Save draft</ki-button>';
-    await userEvent.hover(page.getByRole('button', { name: 'Save draft' }));
-    const button = fixture.querySelector('ki-button')?.shadowRoot?.querySelector('button');
-    if (!button) throw new Error('Missing button control');
-    button.style.color = 'black';
-    button.style.backgroundColor = 'white';
-    reportContrast(button, 'bgGradient');
-
-    button.style.backgroundImage = `linear-gradient(${white}, ${white})`;
-    expect(getComputedStyle(button).backgroundImage).toContain('linear-gradient');
-    expect((await auditAccessibility(fixture)).untriaged).toEqual([]);
-
-    button.style.backgroundImage = `linear-gradient(${black}, ${black})`;
-    expect((await auditAccessibility(fixture)).untriaged).toEqual([
-      { key: 'color-contrast/bgGradient', target: 'button', allowed: false },
-    ]);
-  },
-);
-
-it('S3: leaves an unsupported gradient colour unresolved', async () => {
-  fixture.innerHTML = '<ki-button>Save draft</ki-button>';
+it('S3: reports a zero-size button wash without a reviewed entry', async () => {
+  fixture.innerHTML = '<ki-button variant="secondary">Save draft</ki-button>';
   await userEvent.hover(page.getByRole('button', { name: 'Save draft' }));
   const button = fixture.querySelector('ki-button')?.shadowRoot?.querySelector('button');
   if (!button) throw new Error('Missing button control');
   button.style.color = 'black';
-  button.style.backgroundColor = 'white';
-  button.style.backgroundImage = 'linear-gradient(color(rec2020 0 0 0), color(rec2020 0 0 0))';
-  expect(getComputedStyle(button).backgroundImage).toContain('color(rec2020');
-  reportContrast(button, 'bgGradient');
+  button.style.backgroundColor = 'black';
+  button.style.backgroundImage = 'linear-gradient(white, white)';
+  button.style.backgroundSize = '0px 0px';
+  reportGradient(button);
 
   expect((await auditAccessibility(fixture)).untriaged).toEqual([
-    { key: 'color-contrast/bgGradient', target: 'button', allowed: false },
+    { key: 'color-contrast/bgGradient', target: ['button'], allowed: false },
   ]);
 });
 
-it('S3: measures the tooltip trigger when axe reports another element', async () => {
-  await parkPointer();
-  fixture.innerHTML = `<ki-tooltip label="Saves a draft">
-    <button type="button" style="background: white; color: white">Save draft</button>
-  </ki-tooltip><div>Other paint</div>`;
-  const tooltip = fixture.querySelector('ki-tooltip');
-  const button = tooltip?.querySelector('button');
-  const other = fixture.querySelector('div');
-  await expect
-    .poll(() => {
-      const bubble = tooltip?.shadowRoot?.querySelector('[part="tooltip"]');
-      return bubble && getComputedStyle(bubble).visibility;
-    })
-    .toBe('hidden');
-  if (!button || !other) throw new Error('Missing tooltip test controls');
-  reportContrast(button, 'bgOverlap', [other]);
-
-  expect((await auditAccessibility(fixture)).untriaged).toEqual([
-    { key: 'color-contrast/bgOverlap', target: 'button', allowed: false },
-  ]);
-
-  button.style.color = 'black';
-  reportContrast(button, 'bgOverlap');
-  expect((await auditAccessibility(fixture)).untriaged).toEqual([]);
-});
-
-it('S3: reports a real axe overlap when a sibling paints over tooltip trigger text', async () => {
+it('S3: reports a real axe overlap when a pointer-transparent sibling covers the trigger', async () => {
   await parkPointer();
   fixture.innerHTML = `<div style="position: relative; display: inline-block">
     <ki-tooltip label="Saves a draft">
       <button type="button" style="background: white; color: black">Save draft</button>
     </ki-tooltip>
-    <div data-cover style="position: absolute; inset: 0; z-index: 1; background: black; opacity: .95"></div>
+    <div data-cover style="position: absolute; inset: 0; z-index: 1; background: black; opacity: .95; pointer-events: none"></div>
   </div>`;
   const tooltip = fixture.querySelector('ki-tooltip');
   const trigger = tooltip?.querySelector('button');
-  const cover = fixture.querySelector<HTMLElement>('[data-cover]');
   await expect
     .poll(() => {
       const bubble = tooltip?.shadowRoot?.querySelector('[part="tooltip"]');
       return bubble && getComputedStyle(bubble).visibility;
     })
     .toBe('hidden');
-  if (!trigger || !cover) throw new Error('Missing tooltip overlap fixture');
+  if (!trigger) throw new Error('Missing tooltip overlap fixture');
 
   const { incomplete } = await axe.run(fixture, { runOnly: ['color-contrast'], elementRef: true });
   const overlap = incomplete
@@ -188,7 +112,4 @@ it('S3: reports a real axe overlap when a sibling paints over tooltip trigger te
       expect.objectContaining({ key: 'color-contrast/bgOverlap', allowed: false }),
     ]),
   );
-
-  cover.style.backgroundColor = 'transparent';
-  expect((await auditAccessibility(fixture)).untriaged).toEqual([]);
 });

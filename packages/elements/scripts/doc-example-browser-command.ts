@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { createFragment, serializeNodeToHtml } from '@stencil/core/mock-doc';
 import { defineBrowserCommand } from '@vitest/browser-playwright';
 import type { Route } from 'playwright';
+import type { ExampleLocation } from '../browser-tests/axe-known-findings.ts';
 import type { ExpectedExampleGlyph } from '../browser-tests/doc-example-command.d.ts';
 import { exampleContainer } from '../browser-tests/doc-example-markup.ts';
 
@@ -56,7 +57,13 @@ const stubs = new Map<string, NonNullable<Parameters<Route['fulfill']>[0]>>([
 ]);
 
 export const auditDocExample = defineBrowserCommand(
-  async ({ page }, html: string, setup?: string, expectedGlyph?: ExpectedExampleGlyph) => {
+  async (
+    { page },
+    html: string,
+    setup?: string,
+    expectedGlyph?: ExpectedExampleGlyph,
+    location?: ExampleLocation,
+  ) => {
     const fragment = createFragment(html);
     const inlineModules = new Map<string, string>();
     const modules = [...fragment.querySelectorAll('script')]
@@ -103,7 +110,7 @@ export const auditDocExample = defineBrowserCommand(
         (input) => {
           if (window === window.top) Object.assign(window, { kimenDocExampleInput: input });
         },
-        { html, modules, setupPath: setup ? setupPath : undefined },
+        { html, modules, setupPath: setup ? setupPath : undefined, location },
       );
       await example.route(
         (request) =>

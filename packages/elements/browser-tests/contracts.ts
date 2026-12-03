@@ -72,51 +72,6 @@ function parseColor(value: string): Rgba {
   };
 }
 
-function parseMeasuredSrgb(value: string): Rgba | undefined {
-  if (value === 'transparent') return { r: 0, g: 0, b: 0, a: 0 };
-  const rgb = /^rgba?\(([^()]*)\)$/u.exec(value)?.[1];
-  const channels = rgb ?? /^color\(srgb ([^()]*)\)$/u.exec(value)?.[1];
-  if (!channels) return undefined;
-  const values = channels
-    .trim()
-    .split(/[\s,/]+/u)
-    .map(Number);
-  const [r, g, b, a = 1] = values;
-  if (r === undefined || g === undefined || b === undefined || values.length > 4) return undefined;
-  const scale = rgb ? 255 : 1;
-  const [red, green, blue] = [r / scale, g / scale, b / scale];
-  // Allow CSSOM rounding at the gamut boundary. Wide-gamut paint outside
-  // sRGB remains unresolved because clamping it would change the measured paint.
-  if (![red, green, blue].every((v) => v >= -0.000001 && v <= 1.000001) || !(a >= 0 && a <= 1)) {
-    return undefined;
-  }
-  const channel = (v: number) => Math.min(1, Math.max(0, v)) * 255;
-  return { r: channel(red), g: channel(green), b: channel(blue), a };
-}
-
-function measuredColor(value: string, doc: Document): Rgba | undefined {
-  if (!/^(?:color\(display-p3 |oklch\(|oklab\()/u.test(value)) return parseMeasuredSrgb(value);
-  // Let the browser normalise CSS Color 4 and preserve its alpha channel.
-  const probe = doc.createElement('span');
-  probe.hidden = true;
-  probe.style.setProperty('color', `color(from ${value} srgb r g b / alpha)`, 'important');
-  if (!probe.style.color) return undefined;
-  doc.documentElement.append(probe);
-  try {
-    return parseMeasuredSrgb(getComputedStyle(probe).color);
-  } finally {
-    probe.remove();
-  }
-}
-
-function measuredFlatWash(image: string, doc: Document): Rgba | undefined {
-  const stop =
-    /^linear-gradient\((?:in (?:srgb|display-p3|oklab|oklch),\s*)?([a-z]+\([^()]+\)|transparent),\s*\1\)$/u.exec(
-      image,
-    )?.[1];
-  return stop ? measuredColor(stop, doc) : undefined;
-}
-
 function over(top: Rgba, base: Rgba, opacity = 1): Rgba {
   const alpha = top.a * opacity;
   const mix = (t: number, b: number): number => t * alpha + b * (1 - alpha);
@@ -161,25 +116,16 @@ export function paintContrast(foreground: string, background: string): number {
  * its worst stop instead of being skipped (the case axe reports as
  * `bgGradient` and cannot decide).
  */
-function backdrops(element: Element, canvas = WHITE, requireFlatPaint = false): Rgba[] {
+function backdrops(element: Element, canvas = WHITE): Rgba[] {
   const layers: { color: Rgba; stops: Rgba[] }[] = [];
   let node: Element | null = element;
   while (node !== null) {
     const style = getComputedStyle(node);
-    let stops: Rgba[] = [];
-    if (style.backgroundImage !== 'none') {
-      if (requireFlatPaint) {
-        const wash = measuredFlatWash(style.backgroundImage, element.ownerDocument);
-        if (!wash || style.backgroundBlendMode !== 'normal') return [];
-        stops = [wash];
-      } else {
-        stops = (style.backgroundImage.match(COLOR_PATTERN) ?? []).map(parseColor);
-      }
-    }
-    const color = requireFlatPaint
-      ? measuredColor(style.backgroundColor, element.ownerDocument)
-      : parseColor(style.backgroundColor);
-    if (!color) return [];
+    const stops =
+      style.backgroundImage === 'none'
+        ? []
+        : (style.backgroundImage.match(COLOR_PATTERN) ?? []).map(parseColor);
+    const color = parseColor(style.backgroundColor);
     layers.push({ color, stops });
     if (color.a > OPAQUE || (stops.length > 0 && stops.every((stop) => stop.a > OPAQUE))) {
       break;
@@ -275,131 +221,6 @@ function measure(
     text: text.trim().slice(0, 32),
     where: describe(styled),
   };
-}
-
-/** Contrast only when the text and all relevant background paint can be measured. */
-export function textPaintContrast(element: HTMLElement, wash?: Element): number | undefined {
-  const doc = element.ownerDocument;
-  if (wash && !measuredFlatWash(getComputedStyle(wash).backgroundImage, doc)) return undefined;
-  const foreground = measuredColor(getComputedStyle(element).color, doc);
-  const grounds = backdrops(element, WHITE, true);
-  if (!foreground || grounds.length === 0 || opacityOf(element) !== 1) return undefined;
-  return Math.min(...grounds.map((ground) => contrast(over(foreground, ground), ground)));
-}
-
-function* renderedText(node: Node): Generator<Text> {
-  if (node instanceof Text) {
-    if (node.data.trim()) yield node;
-    return;
-  }
-  const children =
-    node instanceof HTMLSlotElement
-      ? node.assignedNodes({ flatten: true })
-      : ((node instanceof Element ? node.shadowRoot : null)?.childNodes ?? node.childNodes);
-  for (const child of children) yield* renderedText(child);
-}
-
-function isTransparentBox(element: Element): boolean {
-  const style = getComputedStyle(element);
-  if (style.visibility !== 'visible' || Number(style.opacity) === 0) return true;
-  // An empty, unpainted box can still show up in the hit-test stack.
-  if (
-    !element.matches('div, span') ||
-    element.childElementCount > 0 ||
-    element.textContent.trim() ||
-    style.display === 'list-item' ||
-    measuredColor(style.backgroundColor, element.ownerDocument)?.a !== 0 ||
-    style.backgroundImage !== 'none' ||
-    style.borderImageSource !== 'none' ||
-    style.boxShadow !== 'none' ||
-    style.outlineStyle !== 'none' ||
-    style.filter !== 'none' ||
-    style.backdropFilter !== 'none'
-  )
-    return false;
-  return (
-    [
-      style.borderTopWidth,
-      style.borderRightWidth,
-      style.borderBottomWidth,
-      style.borderLeftWidth,
-    ].every((width) => Number.parseFloat(width) === 0) &&
-    ['::before', '::after'].every((pseudo) =>
-      ['none', 'normal'].includes(getComputedStyle(element, pseudo).content),
-    )
-  );
-}
-
-function clearPaintAtPoint(
-  element: Element,
-  x: number,
-  y: number,
-  isClear: (node: Element) => boolean,
-): boolean {
-  // Outside a shadow tree the hit is retargeted to its host. Check that
-  // stack as well, so a sibling outside the shadow tree cannot be missed.
-  let paint = element;
-  for (;;) {
-    const root = paint.getRootNode();
-    if (!(root instanceof ShadowRoot || root instanceof Document)) return false;
-    const stack = root.elementsFromPoint(x, y);
-    const index = stack.indexOf(paint);
-    if (index < 0 || !stack.slice(0, index).every(isClear)) return false;
-    if (root instanceof Document) return true;
-    paint = root.host;
-  }
-}
-
-/** Verify the text's paint and hit stacks when axe cannot name the tooltip obscurer. */
-export function hasUnobscuredTextContrast(
-  element: HTMLElement,
-  hiddenBubble: Element,
-  reportedObscurers: readonly (Element | undefined)[],
-): boolean {
-  const doc = element.ownerDocument;
-  const view = doc.defaultView;
-  if (!view) return false;
-  const checked = new Map<Element, boolean>([[hiddenBubble, true]]);
-  const isClear = (node: Element): boolean => {
-    const clear = checked.get(node) ?? isTransparentBox(node);
-    checked.set(node, clear);
-    return clear;
-  };
-  if (!reportedObscurers.every((node) => node && isClear(node))) return false;
-
-  const range = doc.createRange();
-  let samples = 0;
-  for (const text of renderedText(element)) {
-    const owner = text.assignedSlot?.parentElement ?? text.parentElement;
-    if (!(owner instanceof HTMLElement)) return false;
-    if (!isPainted(owner)) continue;
-    range.selectNodeContents(text);
-    for (const rect of range.getClientRects()) {
-      if (!rect.width || !rect.height) continue;
-      if ((textPaintContrast(owner) ?? 0) < 4.5) return false;
-      if (
-        rect.left < 0 ||
-        rect.top < 0 ||
-        rect.right > view.innerWidth ||
-        rect.bottom > view.innerHeight
-      )
-        return false;
-      // Sample each device-pixel-sized cell in the text rectangles. Oversize
-      // or clipped text stays unresolved rather than passing on partial data.
-      const columns = Math.ceil(rect.width * view.devicePixelRatio);
-      const rows = Math.ceil(rect.height * view.devicePixelRatio);
-      samples += columns * rows;
-      if (samples > 16384) return false;
-      for (let row = 0; row < rows; row += 1) {
-        const y = rect.top + ((row + 0.5) * rect.height) / rows;
-        for (let column = 0; column < columns; column += 1) {
-          const x = rect.left + ((column + 0.5) * rect.width) / columns;
-          if (!clearPaintAtPoint(owner, x, y, isClear)) return false;
-        }
-      }
-    }
-  }
-  return samples > 0;
 }
 
 /** Scene text is painted inside the shadow stage, including the Explainer's stages. */
