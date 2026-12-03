@@ -33,8 +33,7 @@ import { ContentFocus, useContentFocus } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiListItemProps } from './generated/ki-list-item.js';
 import type { KiListItemProps } from './generated/ki-list-item.js';
-import { iconAccessibilityLabel } from './icon-accessibility.js';
-import { KiIcon } from './ki-icon.js';
+import { iconAccessibilityLabel, iconAccessibilityMarker } from './icon-accessibility.js';
 import type { KiIconProps } from './ki-icon.js';
 import { KiLink } from './ki-link.js';
 import type { KiLinkProps } from './ki-link.js';
@@ -85,7 +84,8 @@ function hasExposedContent(content: ReactNode): boolean {
       props['aria-hidden']
     )
       return false;
-    if (node.type === KiIcon) return iconAccessibilityLabel(props.label) !== undefined;
+    if (typeof node.type === 'function' && Object.hasOwn(node.type, iconAccessibilityMarker))
+      return iconAccessibilityLabel(props.label) !== undefined;
     // Opaque components can expose content through their own rendering.
     return (
       (node.type !== Fragment && node.type !== Text && node.type !== View) ||

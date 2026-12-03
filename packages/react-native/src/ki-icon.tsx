@@ -6,7 +6,7 @@ import { SvgXml } from 'react-native-svg';
 import { resolveKiIconProps } from './generated/ki-icon.js';
 import type { KiIconProps } from './generated/ki-icon.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
-import { iconAccessibilityLabel } from './icon-accessibility.js';
+import { iconAccessibilityLabel, iconAccessibilityMarker } from './icon-accessibility.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiIconProps } from './generated/ki-icon.js';
@@ -28,14 +28,12 @@ export function KiIcon(props: KiIconProps): ReactElement | null {
   const extent = inherited?.size ?? sizes[size] ?? tokens['ki-typography-size-body'];
   const ink = inherited?.color ?? tokens['ki-text-high-em'];
   const accessibleLabel = iconAccessibilityLabel(label);
-  const hasLabel = accessibleLabel !== undefined;
+  const hasLabel = !!accessibleLabel;
   return (
     <SvgXml
       xml={`<svg viewBox="0 0 24 24">${geometry}</svg>`}
       accessible={hasLabel}
-      {...(accessibleLabel !== undefined
-        ? { accessibilityRole: 'image', accessibilityLabel: accessibleLabel }
-        : {})}
+      {...(hasLabel && { accessibilityRole: 'image', accessibilityLabel: accessibleLabel })}
       accessibilityElementsHidden={!hasLabel}
       importantForAccessibility={hasLabel ? 'yes' : 'no-hide-descendants'}
       focusable={false}
@@ -50,3 +48,5 @@ export function KiIcon(props: KiIconProps): ReactElement | null {
     />
   );
 }
+
+(KiIcon as typeof KiIcon & { [iconAccessibilityMarker]?: boolean })[iconAccessibilityMarker] = true;
