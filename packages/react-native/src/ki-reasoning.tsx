@@ -1,0 +1,80 @@
+import { formatElapsedTime } from '#kimen-shared/ki-reasoning-duration';
+import { useEffect, useRef } from 'react';
+import type { ReactElement } from 'react';
+import { Text, View } from 'react-native';
+
+import '#kimen-glyph/chevron-down';
+import '#kimen-glyph/chevron-up';
+import '#kimen-glyph/sparkles';
+
+import { announceNative } from './activity.js';
+import { renderTextContent } from './ai-content.js';
+import { DisclosureAction, DisclosureBody, useDisclosure } from './ai-disclosure.js';
+import { resolveKiReasoningProps } from './generated/ki-reasoning.js';
+import type { KiReasoningProps } from './generated/ki-reasoning.js';
+import { GlyphPresentationContext } from './glyph-presentation.js';
+import { KiIcon } from './ki-icon.js';
+import { useComponentTheme } from './theme-context.js';
+
+export type { KiReasoningProps, KiReasoningToggleDetail } from './generated/ki-reasoning.js';
+
+export function KiReasoning(props: KiReasoningProps): ReactElement {
+  const resolved = resolveKiReasoningProps(props);
+  const { tokens, typography, direction } = useComponentTheme('ki-reasoning', 'ki-icon');
+  const [open, toggle, setOpen] = useDisclosure(props.open, resolved.open, (next) => {
+    resolved.onKiToggle?.({ open: next });
+  });
+  const done = resolved.status === 'done';
+  const label = done
+    ? formatElapsedTime(resolved.duration, {
+        done: resolved.doneLabel,
+        singular: resolved.singularDurationLabel,
+        plural: resolved.durationLabel,
+      })
+    : resolved.thinkingLabel;
+  const previous = useRef(done);
+  useEffect(() => {
+    if (done !== previous.current && label) announceNative(label);
+    previous.current = done;
+  }, [done, label]);
+
+  const ink = tokens['ki-reasoning-fg'];
+  return (
+    <View style={{ direction, alignItems: 'flex-start', gap: tokens['ki-reasoning-body-gap'] }}>
+      <DisclosureAction
+        label={label}
+        expanded={open}
+        onExpandedChange={setOpen}
+        onActivate={toggle}
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          gap: tokens['ki-reasoning-summary-gap'],
+          paddingHorizontal: tokens['ki-layout-spacing-xs'],
+          backgroundColor: tokens['ki-reasoning-bg'],
+        }}
+      >
+        <GlyphPresentationContext.Provider value={{ color: ink, size: tokens['ki-icon-size-sm'] }}>
+          {done && <KiIcon name="sparkles" size="sm" />}
+          <Text style={{ ...typography['body-1'], color: ink, flexShrink: 1 }}>{label}</Text>
+          <KiIcon name={open ? 'chevron-up' : 'chevron-down'} size="sm" />
+        </GlyphPresentationContext.Provider>
+      </DisclosureAction>
+      <DisclosureBody
+        open={open}
+        style={{
+          alignSelf: 'stretch',
+          gap: tokens['ki-reasoning-body-gap'],
+          borderStartColor: tokens['ki-reasoning-border'],
+          borderStartWidth: tokens['ki-reasoning-border-width'],
+          paddingStart: tokens['ki-reasoning-body-indent'],
+        }}
+      >
+        {renderTextContent(resolved.children, {
+          ...typography['body-1'],
+          color: ink,
+        })}
+      </DisclosureBody>
+    </View>
+  );
+}

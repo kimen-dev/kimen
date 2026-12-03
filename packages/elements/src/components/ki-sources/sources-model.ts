@@ -1,10 +1,3 @@
-import { offendingScheme } from '../../utils/url-scheme';
-
-interface SourceDestination {
-  href: string;
-  domain: string;
-}
-
 export function orderSources<T extends { id: string }>(
   sources: readonly T[],
   references: readonly string[],
@@ -19,17 +12,6 @@ export function orderSources<T extends { id: string }>(
     }
   }
   return [...cited, ...pending.values()];
-}
-
-export function readSourceUrl(href: string, base: string): SourceDestination | undefined {
-  if (!href.trim() || offendingScheme(href)) {
-    return undefined;
-  }
-  const url = URL.parse(href, base);
-  if (url?.hostname && (url.protocol === 'https:' || url.protocol === 'http:')) {
-    return { href: url.href, domain: url.hostname };
-  }
-  return undefined;
 }
 
 export function formatSourceLabel(

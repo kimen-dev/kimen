@@ -1,0 +1,79 @@
+import { use } from 'react';
+import type { ReactElement } from 'react';
+import { Text, View } from 'react-native';
+
+import { DisclosureAction } from './ai-disclosure.js';
+import { sourceFields, SourceEntry } from './ai-source.js';
+import { resolveKiSourceProps } from './generated/ki-source.js';
+import type { KiSourceProps } from './generated/ki-source.js';
+import { dispatchNativeLink } from './navigation.js';
+import { useComponentTheme, useThemeContext } from './theme-context.js';
+
+export type { KiSourceProps } from './generated/ki-source.js';
+
+export function KiSource(props: KiSourceProps): ReactElement | null {
+  const resolved = resolveKiSourceProps(props);
+  const { number, fields = sourceFields(resolved) } = use(SourceEntry) ?? {};
+  const { route } = useThemeContext();
+  const { direction, typography, tokens } = useComponentTheme('ki-source', 'ki-sources');
+  if (!fields) return null;
+  const { title, snippet, destination, domain } = fields;
+  const details = [domain, snippet].filter(Boolean).join(' · ');
+  const fg = tokens['ki-source-card-fg'];
+  const gap = tokens['ki-layout-spacing-xs'];
+  const surface = {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    direction,
+    gap,
+    padding: tokens['ki-source-card-padding'],
+    backgroundColor: tokens['ki-source-card-bg'],
+    borderColor: tokens['ki-source-card-border'],
+    borderWidth: tokens['ki-source-card-border-width'],
+    borderRadius: tokens['ki-source-card-radius'],
+  } as const;
+
+  const content = (
+    <>
+      {number !== undefined && (
+        <Text
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{
+            ...typography['caption-1'],
+            minWidth: tokens['ki-source-number-size'],
+            minHeight: tokens['ki-source-number-size'],
+            borderRadius: tokens['ki-source-number-radius'],
+            backgroundColor: tokens['ki-source-number-bg'],
+            color: tokens['ki-source-number-fg'],
+            textAlign: 'center',
+          }}
+        >
+          {number}
+        </Text>
+      )}
+      <View style={{ flexShrink: 1 }}>
+        <Text style={{ ...typography['body-1'], color: fg }}>{title}</Text>
+        {domain && <Text style={{ ...typography['caption-1'], color: fg }}>{domain}</Text>}
+        {snippet && <Text style={{ ...typography['body-2'], color: fg }}>{snippet}</Text>}
+      </View>
+    </>
+  );
+
+  return destination === undefined ? (
+    <View style={surface}>{content}</View>
+  ) : (
+    <DisclosureAction
+      role="link"
+      label={title}
+      hint={details || undefined}
+      style={surface}
+      onActivate={() => {
+        dispatchNativeLink(destination, domain !== undefined, route);
+      }}
+    >
+      {content}
+    </DisclosureAction>
+  );
+}
