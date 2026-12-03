@@ -7973,6 +7973,16 @@
     "hostMembers": {
       "closeLabel": "The native explanation modal provides a named close action."
     },
+    "trackOmissions": {
+      "label": "Authored visible text supplies the disclosure name when no explicit name is available.",
+      "triggerLabel": "Distinguish an authored accessible name from the stock disclosure name."
+    },
+    "memberGuidance": {
+      "prop:triggerLabel": {
+        "text": "Supply a name to override the mark text. The stock AI disclosure keeps its default name. A localized mark supplies its own name when this prop is omitted.",
+        "reason": "Preserve the stock announcement and allow the platform to name a localized disclosure from its text."
+      }
+    },
     "traceability": [
       {
         "spec": "089-ki-ai-label",

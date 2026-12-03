@@ -68,7 +68,7 @@ Feature: Native AI and content composites
 | S3 | Applies | Revert asks the host once and closes the explanation. |
 | S4 | Adapted | Platform activation opens the modal. Android Back or Escape, and iOS Close, outside press or Accessibility Escape dismiss it. The overlay restores screen-reader focus. Hardware focus belongs to the platform. |
 | S5 | Adapted | The platform traverses the open modal in reading order. Dismissal returns to the surrounding controls. |
-| S6 | Adapted | The named button exposes expanded state. A named native dialog contains the explanation. |
+| S6 | Adapted | The stock button exposes “AI-generated: about this content” and its expanded state. An authored trigger name takes precedence. An authored mark supplies its own name when the trigger name is omitted. The generated default covers a mark with no readable text. |
 | S7 | Adapted | The host includes the provenance in the field hint and can place the mark beside the field. |
 | S8 | Not applicable | The mark declares no native form value. The web submission scenario belongs to the field. |
 | S9 | Adapted | The generated component theme controls the fill and ink. |

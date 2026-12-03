@@ -67,7 +67,7 @@ export interface KiAiLabelProps {
    */
   size?: "md" | "sm";
   /**
-   * Accessible name of the disclosure button. Include the visible label.
+   * Supply a name to override the mark text. The stock AI disclosure keeps its default name. A localized mark supplies its own name when this prop is omitted.
    *
    * @defaultValue 'AI-generated: about this content'
    */
@@ -99,7 +99,7 @@ const KiAiLabelDefaults = {
   closeLabel: "Close",
 } as const satisfies Partial<KiAiLabelProps>;
 
-export function resolveKiAiLabelProps(props: KiAiLabelProps): KiAiLabelProps & Required<Pick<KiAiLabelProps, keyof typeof KiAiLabelDefaults>> {
+export function resolveKiAiLabelProps(props: KiAiLabelProps): KiAiLabelProps & Required<Pick<KiAiLabelProps, keyof typeof KiAiLabelDefaults>> & { provided: { label: boolean; triggerLabel: boolean } } {
   return {
     ...props,
     generatedAtLabel: props.generatedAtLabel === undefined ? KiAiLabelDefaults.generatedAtLabel : props.generatedAtLabel,
@@ -111,5 +111,6 @@ export function resolveKiAiLabelProps(props: KiAiLabelProps): KiAiLabelProps & R
     size: props.size === undefined ? KiAiLabelDefaults.size : props.size,
     triggerLabel: props.triggerLabel === undefined ? KiAiLabelDefaults.triggerLabel : props.triggerLabel,
     closeLabel: props.closeLabel === undefined ? KiAiLabelDefaults.closeLabel : props.closeLabel,
+    provided: { label: props.label !== undefined, triggerLabel: props.triggerLabel !== undefined },
   };
 }

@@ -25,11 +25,13 @@ export function KiAiLabel(props: KiAiLabelProps) {
   const [focused, setFocused] = useState(false);
   const [pressed, setPressed] = useState(false);
   const explanation = provenanceText(resolved.explanation);
-  const name = resolved.triggerLabel.trim()
-    ? resolved.triggerLabel
-    : resolved.label.trim()
-      ? undefined
-      : fallbackLabel;
+  const stockDisclosure = !resolved.provided.label && !resolved.provided.triggerLabel;
+  const name =
+    resolved.provided.triggerLabel && resolved.triggerLabel.trim()
+      ? resolved.triggerLabel
+      : stockDisclosure || !resolved.label.trim()
+        ? fallbackLabel
+        : undefined;
   const model = provenanceText(resolved.model);
   const generatedAt = provenanceText(resolved.generatedAt);
   const medium = resolved.size === 'md';
