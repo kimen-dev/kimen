@@ -7,11 +7,12 @@ import { tokens as carousel } from '@kimen/react-native/theme/onmars/ki-carousel
 import { tokens as item } from '@kimen/react-native/theme/onmars/ki-carousel-item';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { Platform } from 'react-native';
+import { Platform, ScrollView } from 'react-native';
+import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { createRef } from 'react';
 import type { KiCarouselProps } from '@kimen/react-native/ki-carousel';
 import { announce } from './support.js';
-import { renderNavigation } from './navigation-support.js';
+import { navigationThemed, renderNavigation } from './navigation-support.js';
 import { action, layout } from './overlay-support.js';
 const groups = [carousel, item];
 const slides = ['Alpha', 'Bravo', 'Charlie'].map((title) => (
@@ -105,4 +106,47 @@ it('S4 settles an Android controller move at its measured offset and ignores ear
   expect(change).toHaveBeenCalledTimes(1);
   expect(change).toHaveBeenLastCalledWith({ index: 3 });
   expect(screen.getByLabelText('3 of 3')).toBeOnTheScreen();
+});
+
+it('S4 S15 honors the last controller request in one reduced-motion batch', async () => {
+  const controller =
+    createRef<
+      NonNullable<KiCarouselProps['carouselRef']> extends React.Ref<infer Value> ? Value : never
+    >();
+  const change = jest.fn();
+  const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo');
+  await renderNavigation(
+    <KiCarousel label="Highlights" carouselRef={controller} onKiSlideChange={change}>
+      {slides}
+    </KiCarousel>,
+    groups,
+    { ...options, theme: (settings) => selectNativeTheme({ ...settings, reducedMotion: true }) },
+  );
+  await fireEvent(viewport(), 'layout', layout(320, 260));
+  scrollTo.mockClear();
+  await act(async () => {
+    await Promise.all([controller.current?.goTo(2), controller.current?.goTo(1)]);
+  });
+  expect(screen.getByLabelText('1 of 3')).toBeOnTheScreen();
+  expect(change).not.toHaveBeenCalled();
+  expect(scrollTo.mock.calls).toEqual([
+    [{ x: 320, y: 0, animated: false }],
+    [{ x: 0, y: 0, animated: false }],
+  ]);
+});
+
+it('S25 restores the default target when the host removes current during a move', async () => {
+  const change = jest.fn();
+  const content = (supplied: boolean) => (
+    <KiCarousel label="Highlights" {...(supplied ? { current: 1 } : {})} onKiSlideChange={change}>
+      {slides}
+    </KiCarousel>
+  );
+  const view = await renderNavigation(content(true), groups, options);
+  await fireEvent(viewport(), 'layout', layout(320, 260));
+  await fireEvent.press(action('Next slide'));
+  await view.rerender(navigationThemed(content(false), groups, options));
+  await fireEvent(viewport(), 'momentumScrollEnd', scroll);
+  expect(change).not.toHaveBeenCalled();
+  expect(screen.getByLabelText('1 of 3')).toBeOnTheScreen();
 });

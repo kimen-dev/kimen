@@ -111,7 +111,8 @@ export function KiCarousel(props: KiCarouselProps) {
   const androidRTL = direction === 'rtl' && Platform.OS === 'android';
   const logicalOffset = offsets[index - 1] ?? zero;
   const extent = offsets.at(-1) ?? zero;
-  const viewportGeometry = useRef({ width, androidRTL, index, logicalOffset, extent });
+  const viewportGeometry = useRef({ width, androidRTL, authored, index, logicalOffset, extent });
+  const latestTarget = useRef(index);
   const last = useRef(index);
   const nextRequest = useRef<{
     select: (target: number, source: MoveSource) => void;
@@ -122,6 +123,7 @@ export function KiCarousel(props: KiCarouselProps) {
 
   useInsertionEffect(() => {
     function publish(settled: number, source: Source) {
+      latestTarget.current = settled;
       setState((prior) => (prior.index === settled ? prior : { authored, index: settled, source }));
     }
 
@@ -137,9 +139,8 @@ export function KiCarousel(props: KiCarouselProps) {
     function select(target: number, source: MoveSource) {
       if (!count) return;
       const selected = normalizeIndex(target, limit);
-      const pending = scrolling.current;
-      if (pending?.type === 'move' && selected === pending.index) return;
-      if (selected === index && !pending) return;
+      if (selected === latestTarget.current && scrolling.current?.type !== 'drag') return;
+      latestTarget.current = selected;
       const animate =
         width > zero && viewport.current !== null && !reducedMotion && selected !== index;
       scrolling.current = animate ? { type: 'move', index: selected, source } : null;
@@ -148,9 +149,10 @@ export function KiCarousel(props: KiCarouselProps) {
     }
 
     function move(step: number, source: MoveSource) {
-      const pending = scrolling.current;
-      const from = pending?.type === 'move' ? pending.index : index;
-      select(movementTarget(from, step * wholeStep(slidesPerMove), limit, loop), source);
+      select(
+        movementTarget(latestTarget.current, step * wholeStep(slidesPerMove), limit, loop),
+        source,
+      );
     }
 
     nextRequest.current = { select, move, publish, align };
@@ -179,17 +181,23 @@ export function KiCarousel(props: KiCarouselProps) {
 
   useLayoutEffect(() => {
     const old = viewportGeometry.current;
-    viewportGeometry.current = { width, androidRTL, index, logicalOffset, extent };
+    viewportGeometry.current = { width, androidRTL, authored, index, logicalOffset, extent };
     const geometryChanged =
       old.width !== width ||
       old.androidRTL !== androidRTL ||
       old.extent !== extent ||
       (old.index === index && old.logicalOffset !== logicalOffset);
-    if (!width || (!geometryChanged && (state.source !== 'host' || old.index === index))) return;
+    if (
+      !geometryChanged &&
+      old.authored === authored &&
+      (state.source !== 'host' || old.index === index)
+    )
+      return;
     // Host and geometry changes align immediately and supersede an in-flight move.
     scrolling.current = null;
-    nextRequest.current?.align(index, false);
-  }, [width, androidRTL, logicalOffset, extent, index, state.source]);
+    latestTarget.current = index;
+    if (width) nextRequest.current?.align(index, false);
+  }, [width, androidRTL, authored, logicalOffset, extent, index, state.source]);
 
   useLayoutEffect(() => {
     const request = scrolling.current;
@@ -319,6 +327,7 @@ export function KiCarousel(props: KiCarouselProps) {
         }}
         onScrollBeginDrag={() => {
           scrolling.current = { type: 'drag' };
+          latestTarget.current = index;
           pause();
         }}
         scrollEventThrottle={16}
