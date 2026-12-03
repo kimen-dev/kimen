@@ -18,10 +18,40 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { ReactElement, ReactNode } from 'react';
+import type * as MockReact from 'react';
+import type { ReactElement, ReactNode, Ref as MockRef } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import type { TextProps as MockTextProps } from 'react-native';
 import { dataView, renderData } from './data-support.js';
 import { announce, first, hosts, state, styles } from './support.js';
+
+// The Jest renderer exposes committed host children instead of Fabric's textContent.
+jest.mock('react-native/Libraries/Text/Text', () => {
+  const { createElement, useImperativeHandle, useRef } =
+    jest.requireActual<typeof MockReact>('react');
+  interface MockTextHost {
+    children: (MockTextHost | string)[];
+  }
+
+  function textOf(node: MockTextHost | string): string {
+    return typeof node === 'string' ? node : node.children.map(textOf).join('');
+  }
+
+  function MockText({
+    ref,
+    ...props
+  }: Omit<MockTextProps, 'ref'> & { ref?: MockRef<{ readonly textContent: string }> }) {
+    const host = useRef<MockTextHost>(null);
+    useImperativeHandle(ref, () => ({
+      get textContent() {
+        return host.current ? textOf(host.current) : '';
+      },
+    }));
+    return createElement('Text', { ...props, ref: host });
+  }
+
+  return { __esModule: true, default: MockText };
+});
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -452,7 +482,6 @@ it.each(shapes)('S7 follows plain React across %s in both directions', async (_n
     );
     const view = await renderData(feed(from), [timeline]);
     expect(row.nativeMounts).toHaveBeenCalledTimes(1);
-    await measureSummary(listHost(), 'A');
     await advanceWindow();
     expect(spoken).not.toHaveBeenCalled();
     for (const shape of [to, from]) {
@@ -461,7 +490,6 @@ it.each(shapes)('S7 follows plain React across %s in both directions', async (_n
       spoken.mockClear();
       await view.rerender(dataView(feed(shape), [timeline]));
       row.expectSameState();
-      await measureSummary(listHost(), 'A');
       const arrivals = row.referenceMounts.mock.calls.length - mounted;
       await advanceWindow();
       expect(spoken).toHaveBeenCalledTimes(arrivals);
@@ -545,7 +573,6 @@ it.each(['row', undefined])(
     await advanceWindow();
     expect(spoken).not.toHaveBeenCalled();
     await view.rerender(dataView(feed('visible', true), [timeline]));
-    await measureSummary(listHost(), 'Added row');
     await advanceWindow();
     expect(spoken).toHaveBeenCalledTimes(1);
     expect(spoken).toHaveBeenCalledWith('Added row', { queue: true });
@@ -560,7 +587,6 @@ it.each(['row', undefined])(
     await view.rerender(dataView(feed('visible', false), [timeline]));
     await view.rerender(dataView(feed('visible', true), [timeline]));
     added.expectSameState();
-    await measureSummary(listHost(), 'Added row');
     expect(added.nativeMounts).toHaveBeenCalledTimes(2);
     await advanceWindow();
     expect(spoken).toHaveBeenCalledTimes(2);
@@ -579,17 +605,6 @@ function listHost(label?: string) {
       (node) => node.props.accessibilityRole === 'list' && node.props.accessibilityLabel === label,
     ),
   );
-}
-
-async function measureSummary(container: ReturnType<typeof screen.getByRole>, text: string) {
-  const target = first(
-    container.queryAll(
-      (node) =>
-        typeof node.props.onTextLayout === 'function' &&
-        within(node).queryAllByText(text).length > 0,
-    ),
-  );
-  await fireEvent(target, 'textLayout', { nativeEvent: { lines: [{ text }] } });
 }
 
 it.each([false, true])(
@@ -622,7 +637,6 @@ it.each([false, true])(
     if (rerender) await view.rerender(dataView(feed(label), [timeline]));
     expect(within(listHost('Reference summary')).getByText('Loading review')).toBeOnTheScreen();
     expect(within(listHost(label)).getByText('Loading review')).toBeOnTheScreen();
-    await measureSummary(listHost(label), 'Loading review');
     await advanceWindow();
     expect(spoken).not.toHaveBeenCalled();
     await act(async () => {
@@ -632,9 +646,7 @@ it.each([false, true])(
     expect(within(listHost('Reference summary')).getByText('Review published')).toBeOnTheScreen();
     expect(within(listHost(label)).getByText('Review published')).toBeOnTheScreen();
     expect(within(listHost(label)).queryByText('Loading review')).toBeNull();
-    await measureSummary(listHost(label), 'Review published');
     await view.rerender(dataView(feed('Final feed'), [timeline]));
-    await measureSummary(listHost('Final feed'), 'Review published');
     await advanceWindow();
     expect(spoken).not.toHaveBeenCalled();
   },
@@ -760,7 +772,7 @@ it.each([true, false])(
       <KiTimeline>
         {inserted && (
           <KiTimelineItem>
-            <Suspense fallback={<Text>Loading</Text>}>
+            <Suspense fallback={<Text>Audit loading</Text>}>
               <Text>{pending}</Text>
             </Suspense>
           </KiTimelineItem>
@@ -769,16 +781,26 @@ it.each([true, false])(
     );
     const view = await renderData(feed(false), [timeline]);
     await view.rerender(dataView(feed(true), [timeline]));
-    await measureSummary(listHost(), 'Loading');
+    await fireEvent(first(hosts('Text')), 'textLayout', {
+      nativeEvent: { lines: [{ text: 'Audit loading' }] },
+    });
     expect(spoken).not.toHaveBeenCalled();
-    await advanceWindow(early ? 150 : 200);
-    if (!early) expect(spoken.mock.calls).toEqual([['Loading', { queue: true }]]);
+    await advanceWindow(early ? 199 : 200);
+    if (!early) expect(spoken.mock.calls).toEqual([['Audit loading', { queue: true }]]);
     await act(async () => {
-      resolve('Available');
+      resolve('Audit resolved');
       await pending;
     });
-    await measureSummary(listHost(), 'Available');
-    await advanceWindow(early ? 50 : 200);
-    expect(spoken.mock.calls).toEqual([[early ? 'Available' : 'Loading', { queue: true }]]);
+    expect(screen.getByText('Audit resolved')).toBeOnTheScreen();
+    if (early) await advanceWindow(1);
+    expect(spoken.mock.calls).toEqual([
+      [early ? 'Audit resolved' : 'Audit loading', { queue: true }],
+    ]);
+    await advanceWindow(1);
+    await fireEvent(first(hosts('Text')), 'textLayout', {
+      nativeEvent: { lines: [{ text: 'Audit resolved' }] },
+    });
+    await advanceWindow();
+    expect(spoken).toHaveBeenCalledTimes(1);
   },
 );

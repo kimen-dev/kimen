@@ -6,6 +6,7 @@ import {
 import { use, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Text, View } from 'react-native';
+import type { TextInstance } from 'react-native';
 
 import { Control } from './control.js';
 import { disclosureActions } from './disclosure-actions.js';
@@ -46,18 +47,14 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
     useComponentTheme('ki-timeline');
   const timeline = use(TimelineContext);
   const register = timeline?.register;
-  const row: TimelineItemInstance = useRef({ y: undefined, announced: false });
+  const summary = useRef<TextInstance>(null);
+  const row: TimelineItemInstance = useRef({ y: undefined, announced: false, summary });
   useLayoutEffect(() => register?.(row), [register]);
 
-  const text =
-    typeof children === 'string' || typeof children === 'number' ? String(children) : undefined;
   const hasSummary =
     children != null &&
     typeof children !== 'boolean' &&
     (!Array.isArray(children) || children.length > 0);
-  useLayoutEffect(() => {
-    if (text !== undefined || !hasSummary) row.current.summary = text ?? '';
-  }, [hasSummary, text]);
   const connect = timeline && timeline.last !== row;
   const [expanded, setExpanded] = useState(false);
   const timestamp = parseTimelineDate(datetime);
@@ -159,16 +156,7 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
         }}
       >
         {hasSummary && (
-          <Text
-            style={contentStyle}
-            onTextLayout={
-              timeline && text === undefined
-                ? ({ nativeEvent }) => {
-                    row.current.summary = nativeEvent.lines.map(({ text }) => text).join('');
-                  }
-                : undefined
-            }
-          >
+          <Text ref={summary} style={contentStyle}>
             {children}
           </Text>
         )}

@@ -38,7 +38,7 @@ export function KiTimeline(props: KiTimelineProps): ReactElement {
   const flush = useCallback(() => {
     const ready = layoutOrder(rows.current).flatMap((item) => {
       if (!pending.current.has(item) || item.current.announced) return [];
-      const text = item.current.summary?.replace(/\s+/gu, ' ').trim();
+      const text = item.current.summary.current?.textContent.replace(/\s+/gu, ' ').trim();
       return text ? [{ item, text }] : [];
     });
     pending.current.clear();
