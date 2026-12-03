@@ -11,6 +11,49 @@ interface ModelLabels extends SchemaErrorLabels {
   readonly requiredFieldLabel: string;
 }
 
+const validationKeys = [
+  'type',
+  'format',
+  'default',
+  'minLength',
+  'maxLength',
+  'minimum',
+  'maximum',
+] as const;
+
+export function schemaDefinition(
+  schema: KiFormSchema | undefined,
+  name: string,
+): KiFormField | undefined {
+  return schema && Object.hasOwn(schema.properties, name) ? schema.properties[name] : undefined;
+}
+
+export function sameSchemaValidation(
+  previous: KiFormSchema | undefined,
+  next: KiFormSchema | undefined,
+  name: string,
+): boolean {
+  const before = schemaDefinition(previous, name);
+  const after = schemaDefinition(next, name);
+  if (
+    !before ||
+    !after ||
+    (previous?.required?.includes(name) ?? false) !== (next?.required?.includes(name) ?? false) ||
+    !validationKeys.every((key) => Object.is(before[key], after[key]))
+  ) {
+    return false;
+  }
+  const previousChoices = schemaChoices(before);
+  const nextChoices = schemaChoices(after);
+  if (!previousChoices || !nextChoices) return !previousChoices && !nextChoices;
+  const previousValues = new Set(previousChoices.map(({ value }) => value));
+  const nextValues = new Set(nextChoices.map(({ value }) => value));
+  return (
+    previousValues.size === nextValues.size &&
+    previousChoices.every(({ value }) => nextValues.has(value))
+  );
+}
+
 function validFormat(format: KiFormField['format'], value: string): boolean {
   if (format === 'date') return isoDate(value) !== undefined;
   if (format === 'email') return isSchemaEmail(value);

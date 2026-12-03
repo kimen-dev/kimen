@@ -17,7 +17,12 @@ import { formInk } from './form-contrast.js';
 import { FormFocusRing } from './form-focus-ring.js';
 import { NativeForm, formEntries, submittedValues } from './form-controller.js';
 import type { KiNativeFormField } from './form-controller.js';
-import { schemaDraft, schemaFields } from './form-schema-model.js';
+import {
+  sameSchemaValidation,
+  schemaDefinition,
+  schemaDraft,
+  schemaFields,
+} from './form-schema-model.js';
 import { resolveKiFormProps } from './generated/ki-form.js';
 import type { KiFormContent, KiFormProps } from './generated/ki-form.js';
 import { focusOverlayTarget } from './overlay-focus.js';
@@ -70,6 +75,7 @@ export function KiForm(props: KiFormProps): ReactElement {
   const [status, setStatus] = useState<string>();
   const [focused, setFocused] = useState<string>();
   const pendingFocus = useRef<KiNativeFormField>(null);
+  const previousSchema = useRef(options.schema);
   const [draft, setDraft] = useState<{ source: KiFormProps['value']; values: KiFormContent }>({
     source: options.value,
     values: options.value ?? {},
@@ -119,8 +125,16 @@ export function KiForm(props: KiFormProps): ReactElement {
     [],
   );
   useLayoutEffect(() => {
-    pendingFocus.current = null;
-    setErrors((previous) => (previous.length > 0 ? [] : previous));
+    const previous = previousSchema.current;
+    const next = options.schema;
+    previousSchema.current = next;
+    if (!previous && !next) return;
+    const unchanged = (name: string) => sameSchemaValidation(previous, next, name);
+    if (pendingFocus.current && !unchanged(pendingFocus.current.name)) pendingFocus.current = null;
+    setErrors((errors) => {
+      const retained = errors.filter(({ id }) => unchanged(id));
+      return retained.length === errors.length ? errors : retained;
+    });
   }, [options.schema]);
   useLayoutEffect(() => {
     if (pendingFocus.current) focusOverlayTarget(pendingFocus.current.target?.current);
@@ -300,11 +314,14 @@ export function KiForm(props: KiFormProps): ReactElement {
             <Text style={{ ...typography['body-1'], color: tokens['ki-text-danger-high-em'] }}>
               {options.errorsLabel}
             </Text>
-            {errors.map(({ id, field, message }) =>
-              button(id, `${field.label ?? field.name}: ${message}`, () => {
+            {errors.map(({ id, field, message }) => {
+              const label = options.schema
+                ? schemaDefinition(options.schema, id)?.title
+                : field.label;
+              return button(id, `${label ?? field.name}: ${message}`, () => {
                 focusOverlayTarget(fields.current.get(id)?.().target?.current);
-              }),
-            )}
+              });
+            })}
           </View>
         )}
         <View

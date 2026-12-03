@@ -10,6 +10,7 @@ import type { ComponentRef } from 'react';
 import { KiForm, useKiFormField } from '@kimen/react-native/ki-form';
 import type {
   KiFormContent,
+  KiFormField,
   KiFormSchema,
   KiNativeFormController,
   KiNativeFormFile,
@@ -241,6 +242,83 @@ it('S3 consecutive validations replace the error summary and pending focus', asy
   expect(screen.queryByText('Check the following fields')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Amount: Amount required' })).toBeNull();
   expect(focus).not.toHaveBeenCalled();
+});
+
+it('S3 retains errors across equivalent renders and clears only changed or removed fields', async () => {
+  const form = (heading: string, update = false) => (
+    <KiForm
+      heading={heading}
+      requiredFieldLabel="Check this value"
+      minLengthLabel="Use at least {limit} characters"
+      schema={{
+        type: 'object',
+        required: update ? ['Amount'] : ['Amount', 'Note'],
+        properties: {
+          Amount: { type: 'number' },
+          Code: { type: 'string', minLength: update ? 1 : 4 },
+          ...(update ? {} : { Note: { type: 'string' as const } }),
+        },
+      }}
+      value={{ Code: 'x' }}
+    />
+  );
+  const view = await renderThemed(form('Before'), { groups });
+  await screen.findByLabelText(/^Amount/u);
+  await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
+  const amountError = { name: 'Amount: Check this value' };
+  const codeError = { name: 'Code: Use at least 4 characters' };
+  const noteError = { name: 'Note: Check this value' };
+  expect(screen.getByRole('button', amountError)).toBeTruthy();
+
+  await view.rerender(themed(form('New heading'), { groups }));
+  expect(screen.getByText('Check the following fields')).toBeTruthy();
+  expect(screen.getByLabelText('Amount Check this value').props.accessibilityHint).toBe(
+    'Check this value',
+  );
+  expect(screen.getByRole('button', amountError)).toBeTruthy();
+  expect(screen.getByRole('button', codeError)).toBeTruthy();
+  expect(screen.getByRole('button', noteError)).toBeTruthy();
+
+  await view.rerender(themed(form('New heading', true), { groups }));
+  expect(screen.getByRole('button', amountError)).toBeTruthy();
+  expect(screen.queryByRole('button', codeError)).toBeNull();
+  expect(screen.queryByRole('button', noteError)).toBeNull();
+});
+
+it('S3 reconciles choice errors by allowed values and uses the latest field title', async () => {
+  const form = (field: KiFormField) => (
+    <KiForm
+      requiredFieldLabel="Choose an allowed route"
+      schema={{ type: 'object', properties: { route: field } }}
+      value={{ route: 'missing' }}
+    />
+  );
+  const view = await renderThemed(
+    form({ type: 'string', title: 'Route', enum: ['north', 'south'] }),
+    { groups },
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
+  expect(screen.getByRole('button', { name: 'Route: Choose an allowed route' })).toBeTruthy();
+
+  await view.rerender(
+    themed(
+      form({
+        type: 'string',
+        title: 'Destination',
+        oneOf: [
+          { const: 'south', title: 'South' },
+          { const: 'north', title: 'North' },
+        ],
+      }),
+      { groups },
+    ),
+  );
+  expect(screen.getByRole('button', { name: 'Destination: Choose an allowed route' })).toBeTruthy();
+
+  await view.rerender(
+    themed(form({ type: 'string', title: 'Destination', enum: ['missing'] }), { groups }),
+  );
+  expect(screen.queryByText('Check the following fields')).toBeNull();
 });
 
 it('S6 responds with typed schema values', async () => {
