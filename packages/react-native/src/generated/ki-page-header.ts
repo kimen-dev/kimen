@@ -18,7 +18,7 @@ export interface KiPageHeaderProps {
    *
    * @defaultValue ''
    */
-  heading: string;
+  heading?: string;
   /**
    * The native header role has one level. The authored headingLevel remains accepted.
    *

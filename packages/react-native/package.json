@@ -43,6 +43,14 @@
       "types": "./dist/types/react-native/src/ki-button-group.d.ts",
       "import": "./dist/ki-button-group.js"
     },
+    "./ki-calendar": {
+      "types": "./dist/types/react-native/src/ki-calendar.d.ts",
+      "import": "./dist/ki-calendar.js"
+    },
+    "./ki-calendar-event": {
+      "types": "./dist/types/react-native/src/ki-calendar-event.d.ts",
+      "import": "./dist/ki-calendar-event.js"
+    },
     "./ki-card": {
       "types": "./dist/types/react-native/src/ki-card.d.ts",
       "import": "./dist/ki-card.js"
@@ -127,6 +135,14 @@
       "types": "./dist/types/react-native/src/ki-form.d.ts",
       "import": "./dist/ki-form.js"
     },
+    "./ki-format-date": {
+      "types": "./dist/types/react-native/src/ki-format-date.d.ts",
+      "import": "./dist/ki-format-date.js"
+    },
+    "./ki-format-number": {
+      "types": "./dist/types/react-native/src/ki-format-number.d.ts",
+      "import": "./dist/ki-format-number.js"
+    },
     "./ki-grid": {
       "types": "./dist/types/react-native/src/ki-grid.d.ts",
       "import": "./dist/ki-grid.js"
@@ -163,6 +179,10 @@
       "types": "./dist/types/react-native/src/ki-list-item.d.ts",
       "import": "./dist/ki-list-item.js"
     },
+    "./ki-meter": {
+      "types": "./dist/types/react-native/src/ki-meter.d.ts",
+      "import": "./dist/ki-meter.js"
+    },
     "./ki-note": {
       "types": "./dist/types/react-native/src/ki-note.d.ts",
       "import": "./dist/ki-note.js"
@@ -178,6 +198,10 @@
     "./ki-page-header": {
       "types": "./dist/types/react-native/src/ki-page-header.d.ts",
       "import": "./dist/ki-page-header.js"
+    },
+    "./ki-pagination": {
+      "types": "./dist/types/react-native/src/ki-pagination.d.ts",
+      "import": "./dist/ki-pagination.js"
     },
     "./ki-plan": {
       "types": "./dist/types/react-native/src/ki-plan.d.ts",
@@ -215,6 +239,10 @@
       "types": "./dist/types/react-native/src/ki-reasoning.d.ts",
       "import": "./dist/ki-reasoning.js"
     },
+    "./ki-relative-time": {
+      "types": "./dist/types/react-native/src/ki-relative-time.d.ts",
+      "import": "./dist/ki-relative-time.js"
+    },
     "./ki-search": {
       "types": "./dist/types/react-native/src/ki-search.d.ts",
       "import": "./dist/ki-search.js"
@@ -250,6 +278,10 @@
     "./ki-sources": {
       "types": "./dist/types/react-native/src/ki-sources.d.ts",
       "import": "./dist/ki-sources.js"
+    },
+    "./ki-sparkline": {
+      "types": "./dist/types/react-native/src/ki-sparkline.d.ts",
+      "import": "./dist/ki-sparkline.js"
     },
     "./ki-spinner": {
       "types": "./dist/types/react-native/src/ki-spinner.d.ts",
@@ -302,6 +334,14 @@
     "./ki-textarea": {
       "types": "./dist/types/react-native/src/ki-textarea.d.ts",
       "import": "./dist/ki-textarea.js"
+    },
+    "./ki-timeline": {
+      "types": "./dist/types/react-native/src/ki-timeline.d.ts",
+      "import": "./dist/ki-timeline.js"
+    },
+    "./ki-timeline-item": {
+      "types": "./dist/types/react-native/src/ki-timeline-item.d.ts",
+      "import": "./dist/ki-timeline-item.js"
     },
     "./ki-toast": {
       "types": "./dist/types/react-native/src/ki-toast.d.ts",
@@ -635,6 +675,46 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-form.d.ts",
       "import": "./dist/theme/onmars/ki-form.js"
     },
+    "./theme/onmars/ki-calendar": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-calendar.d.ts",
+      "import": "./dist/theme/onmars/ki-calendar.js"
+    },
+    "./theme/onmars/ki-calendar-event": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-calendar-event.d.ts",
+      "import": "./dist/theme/onmars/ki-calendar-event.js"
+    },
+    "./theme/onmars/ki-format-date": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-format-date.d.ts",
+      "import": "./dist/theme/onmars/ki-format-date.js"
+    },
+    "./theme/onmars/ki-format-number": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-format-number.d.ts",
+      "import": "./dist/theme/onmars/ki-format-number.js"
+    },
+    "./theme/onmars/ki-meter": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-meter.d.ts",
+      "import": "./dist/theme/onmars/ki-meter.js"
+    },
+    "./theme/onmars/ki-pagination": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-pagination.d.ts",
+      "import": "./dist/theme/onmars/ki-pagination.js"
+    },
+    "./theme/onmars/ki-relative-time": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-relative-time.d.ts",
+      "import": "./dist/theme/onmars/ki-relative-time.js"
+    },
+    "./theme/onmars/ki-sparkline": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-sparkline.d.ts",
+      "import": "./dist/theme/onmars/ki-sparkline.js"
+    },
+    "./theme/onmars/ki-timeline": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-timeline.d.ts",
+      "import": "./dist/theme/onmars/ki-timeline.js"
+    },
+    "./theme/onmars/ki-timeline-item": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-timeline-item.d.ts",
+      "import": "./dist/theme/onmars/ki-timeline-item.js"
+    },
     "./theme/material3": {
       "types": "./dist/types/react-native/src/generated/tokens/material3.d.ts",
       "import": "./dist/theme/material3.js"
@@ -942,6 +1022,46 @@
     "./theme/material3/ki-form": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-form.d.ts",
       "import": "./dist/theme/material3/ki-form.js"
+    },
+    "./theme/material3/ki-calendar": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-calendar.d.ts",
+      "import": "./dist/theme/material3/ki-calendar.js"
+    },
+    "./theme/material3/ki-calendar-event": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-calendar-event.d.ts",
+      "import": "./dist/theme/material3/ki-calendar-event.js"
+    },
+    "./theme/material3/ki-format-date": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-format-date.d.ts",
+      "import": "./dist/theme/material3/ki-format-date.js"
+    },
+    "./theme/material3/ki-format-number": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-format-number.d.ts",
+      "import": "./dist/theme/material3/ki-format-number.js"
+    },
+    "./theme/material3/ki-meter": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-meter.d.ts",
+      "import": "./dist/theme/material3/ki-meter.js"
+    },
+    "./theme/material3/ki-pagination": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-pagination.d.ts",
+      "import": "./dist/theme/material3/ki-pagination.js"
+    },
+    "./theme/material3/ki-relative-time": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-relative-time.d.ts",
+      "import": "./dist/theme/material3/ki-relative-time.js"
+    },
+    "./theme/material3/ki-sparkline": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-sparkline.d.ts",
+      "import": "./dist/theme/material3/ki-sparkline.js"
+    },
+    "./theme/material3/ki-timeline": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-timeline.d.ts",
+      "import": "./dist/theme/material3/ki-timeline.js"
+    },
+    "./theme/material3/ki-timeline-item": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-timeline-item.d.ts",
+      "import": "./dist/theme/material3/ki-timeline-item.js"
     }
   },
   "sideEffects": [

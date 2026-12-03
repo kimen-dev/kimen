@@ -20,7 +20,7 @@ export interface KiDescriptionListProps {
    *
    * @defaultValue ''
    */
-  label: string;
+  label?: string;
   /**
    * Rows align field names. Columns stack each name above its value.
    *

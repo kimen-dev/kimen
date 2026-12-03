@@ -1,5 +1,5 @@
 // @spec:124-ki-date-picker
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   calendarLocale,
   daysForMonth,
@@ -66,6 +66,17 @@ describe('localized entry', () => {
     expect(firstWeekday('en-GB')).toBe(1);
     expect(firstWeekday('en-US')).toBe(0);
     expect(firstWeekday('en-GB', 0)).toBe(0);
+  });
+
+  it('defaults to Monday without Intl.Locale or an injected week resolver', () => {
+    vi.stubGlobal('Intl', { ...Intl, Locale: undefined });
+    try {
+      expect(firstWeekday('en-US')).toBe(1);
+      expect(firstWeekday('en-US', undefined, () => 6)).toBe(6);
+      expect(firstWeekday('en-US', 3, () => 6)).toBe(3);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('rejects ambiguous short years and invalid calendar dates', () => {

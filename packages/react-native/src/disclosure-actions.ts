@@ -1,17 +1,24 @@
 import { Platform } from 'react-native';
 import type { ViewProps } from 'react-native';
 
+type Change = (open: boolean) => void;
+type Disclosure = Pick<ViewProps, 'accessibilityActions' | 'onAccessibilityAction'>;
+
+let cache: WeakMap<Change, [Disclosure?, Disclosure?]> | undefined;
+
 export function disclosureActions(
   expanded: boolean,
   disabled: boolean,
-  change: (open: boolean) => void,
-): Pick<ViewProps, 'accessibilityActions' | 'onAccessibilityAction'> {
-  if (Platform.OS !== 'android' || disabled) return {};
-  return {
+  change: Change,
+): Disclosure | undefined {
+  if (Platform.OS !== 'android' || disabled) return;
+  let states = cache?.get(change);
+  if (!states) (cache ??= new WeakMap()).set(change, (states = []));
+  return (states[expanded ? 1 : 0] ??= {
     accessibilityActions: [{ name: expanded ? 'collapse' : 'expand' }],
     onAccessibilityAction({ nativeEvent: { actionName } }) {
-      if (actionName === 'expand') change(true);
-      if (actionName === 'collapse') change(false);
+      const open = actionName === 'expand';
+      if (open || actionName === 'collapse') change(open);
     },
-  };
+  });
 }
