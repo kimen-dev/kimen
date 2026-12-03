@@ -24,6 +24,8 @@ For Material 3, import the selector and groups from `theme/material3`. Install t
 
 The [display primitives guide](docs/display-primitives.md) covers avatar stacks, counter slots, loading placeholders and links.
 
+[Navigation and structure](navigation.md) covers the layouts, disclosures, tabs and stepper.
+
 The package is private during device review. [Foundation spec](../../specs/277-react-native-foundation/spec.md) · [Component recipe](../../specs/277-react-native-foundation/plan.md#recipe-for-native-components)
 
 ## Form fields
