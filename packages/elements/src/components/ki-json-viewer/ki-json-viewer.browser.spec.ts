@@ -134,3 +134,16 @@ it('names folded disclosures for empty and whitespace-only keys', async () => {
   }
   await expectAccessible(fixture);
 });
+
+it('S9 paints different glyphs for Copy path and Copy value', async () => {
+  mount({ value: { status: 'draft' } });
+  const path = page.getByRole('button', { name: 'Copy path /status' });
+  const value = page.getByRole('button', { name: 'Copy value /status' });
+  await expect.element(path).toBeVisible();
+  await expect.element(value).toBeVisible();
+  const geometry = (button: Element) =>
+    button.querySelector('ki-icon')?.shadowRoot?.querySelector('svg')?.innerHTML;
+  await expect.poll(() => geometry(path.element())).toBeTruthy();
+  await expect.poll(() => geometry(value.element())).toBeTruthy();
+  expect(geometry(path.element())).not.toBe(geometry(value.element()));
+});

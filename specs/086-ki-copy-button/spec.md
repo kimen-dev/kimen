@@ -10,7 +10,7 @@
 
 | Family | Scenarios | Notes |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S7, S10 | Covered |
+| Core behavior | S1, S2, S3, S4, S7, S10, S12 | Covered |
 | Keyboard path | S5 | Covered |
 | Assistive-tech outcome | S4, S6 | Covered |
 | Form participation | S8 | Covered |
@@ -120,4 +120,10 @@ Feature: ki-copy-button copies text and confirms the result in place
       | theme      |
       | onmars     |
       | material3  |
+
+  # S12
+  Scenario: A copy button can start with a custom icon and still show feedback
+    Given a copy button configured with a route icon
+    When the person copies the path successfully
+    Then the route icon gives way to the success check
 ```

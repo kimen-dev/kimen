@@ -63,10 +63,10 @@
       "material3": 37
     },
     "marginal": {
-      "brotli": 16557
+      "brotli": 16755
     },
     "worstCase": {
-      "brotli": 22919
+      "brotli": 23055
     },
     "tokenTagSheet": {
       "brotli": 767

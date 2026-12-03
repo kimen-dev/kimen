@@ -403,6 +403,15 @@ const RELEASE_090_FOCUS_SHARED_DELTAS = {
   mcpServer: { raw: 2_492 },
 };
 
+// 0.9.0 visual corrections (F3). The round 5 MCP Apps document measures
+// 1_986_445 raw bytes. With Data B and the board singular fix, startup
+// measures 4_429_192 raw and 756_309 Brotli bytes with bundled zlib.
+// Keep 64 B above the measured Brotli size.
+const RELEASE_090_F3_SHARED_DELTAS = {
+  mcpApps: { raw: 938 },
+  mcpServer: { raw: 993, brotli: 735 },
+};
+
 // Native overlay composites. Their shared Elements behaviour modules (menu
 // selection, notification read state, FAB scroll, show-more expansion and
 // confirmation decision) combined with the 0.9.0 focus fixes bring the MCP Apps
@@ -504,6 +513,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     ANIMATION_EXPLAINER_DELTAS,
     ANIMATION_STORYBOARD_SHARED_DELTAS,
     RELEASE_090_FOCUS_SHARED_DELTAS,
+    RELEASE_090_F3_SHARED_DELTAS,
     NATIVE_DATA_LEAVES_SHARED_DELTAS,
     NATIVE_DISPLAY_CONTENT_SHARED_DELTAS,
     NATIVE_OVERLAY_COMPOSITES_SHARED_DELTAS,

@@ -1301,11 +1301,13 @@ Group board cards under a named stage.
     <ki-board-card card-id="build" heading="Build the release"></ki-board-card>
     <ki-board-card card-id="check" heading="Check the packages"></ki-board-card>
   </ki-board-column>
-  <ki-board-column column-id="done" label="Done"></ki-board-column>
+  <ki-board-column column-id="done" label="Done" count-label="{count} completed tasks" singular-count-label="{count} completed task"></ki-board-column>
 </ki-board>
 ```
 
 Place the column directly in a `ki-board`. Its heading and card count identify the stage. Set `wip-limit` to show capacity. Set `addable` to request creation through `ki-card-add` with the column ID.
+
+The built-in labels use “1 card” for a count of one. Use `singular-count-label`, `singular-limit-label`, and `singular-over-limit-label` to localize that count. Existing custom count templates also apply to one card when the corresponding singular template is omitted. Use `{count}` and, for limit labels, `{limit}` in either form.
 
 Attributes:
 - `add-label` (string, default 'Add to {column}'): Localized add action.
@@ -1315,6 +1317,9 @@ Attributes:
 - `label` (string, required, default ''): Workflow stage name.
 - `limit-label` (string, default '{count} cards, limit {limit}'): Localized count with a limit.
 - `over-limit-label` (string, default '{count} cards, limit {limit}, over limit'): Localized count above the limit.
+- `singular-count-label` (string | undefined): Text for one card without a limit. Use {count}. Falls back to the existing wording when omitted.
+- `singular-limit-label` (string | undefined): Text for one card at or below the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.
+- `singular-over-limit-label` (string | undefined): Text for one card above the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.
 - `wip-limit` (number | undefined, minimum 0): Advisory work-in-progress limit.
 
 Slots:
@@ -4602,11 +4607,24 @@ This example uses the default quaternary variant.
 >Copiar comando</ki-copy-button>
 ```
 
+## Copy a path with a route icon
+
+Register the glyph before mounting the control.
+
+```js
+import '@kimen/elements/icons/route';
+```
+
+```html
+<ki-copy-button value="/status" label="Copy path" icon-name="route"></ki-copy-button>
+```
+
 Attributes:
 - `copied-label` (string, default 'Copied'): Polite announcement after a successful write. Override for localized interfaces.
 - `copy-error-label` (string, default "Couldn't copy"): Polite announcement after a failed write or missing source. Override for localized interfaces.
 - `feedback-duration` (number, default 1500, minimum 0): Milliseconds to show feedback after a write settles. Zero keeps the outcome visible until the next result. Invalid values use 1500 ms.
 - `from` (string | undefined, ID of another element of the same spec): ID of a source in this button's document or shadow root. A nonempty ID takes precedence over `value`. The source's current string value or its text content is read on activation.
+- `icon-name` (string | undefined): Registered Lucide glyph shown before feedback. Defaults to the copy glyph. Import custom glyphs before use.
 - `label` (string, default 'Copy'): Accessible name for the icon-only control. Visible slot text supplies the name when present.
 - `size` ("lg" | "md" | "sm" | "xl" | "xs", default 'md'): Token-backed button size. Match the size of adjacent controls.
 - `value` (string | undefined): Exact clipboard text, including whitespace. Supply it when the text is known directly.
@@ -8307,6 +8325,8 @@ Use JSON Viewer for tool results and API responses. Pass a JSON value through th
 ```html
 <ki-json-viewer label="Paged array" copyable="false" json='[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25]'></ki-json-viewer>
 ```
+
+Each member uses a route icon for Copy path and the standard copy icon for Copy value.
 
 Attributes:
 - `copied-label` (string, default 'Copied'): Clipboard success announcement.

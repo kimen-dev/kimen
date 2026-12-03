@@ -65,3 +65,17 @@ Feature: ki-command-palette finds and runs app commands
     Given a command moves focus to a field on the page
     When the user runs the command
     Then the field receives focus during the command handler
+
+  # S12
+  Scenario: Shortcut hints show a keycap for each key
+    Given commands with the "Mod+D" and "⌘+" shortcuts
+    When the user opens the command palette
+    Then the command shows "D" and the platform modifier in separate keycaps
+    And the command with "⌘+" shows the Command and plus keys in separate keycaps
+    And the keyboard legend shows separate up and down arrow keycaps
+
+  # S13
+  Scenario: Command labels align when only some commands have icons
+    Given a command list with an icon for Find file and no icon for Open file
+    When both commands are displayed
+    Then their labels start at the same inline position

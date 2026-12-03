@@ -59,3 +59,10 @@ Feature: ki-diff review file changes
     Given an actionable patch with overlapping hunks
     When the reader views the changes
     Then the patch is reported as invalid and acceptance is disabled
+
+  # S11
+  Scenario: Line numbers stay close to the code when the diff widens
+    Given a diff with short lines in unified or split view
+    When more horizontal space becomes available
+    Then the line-number columns stay only wide enough to fit their digits
+    And the code columns take the additional space
