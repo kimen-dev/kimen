@@ -403,6 +403,12 @@ const RELEASE_090_FOCUS_SHARED_DELTAS = {
   mcpServer: { raw: 2_492 },
 };
 
+// 0.9.0 visual corrections (F3). Measured startup is 4_428_268 raw and
+// 755_819 Brotli bytes with bundled zlib. Restore 64 B of reserve for both.
+const RELEASE_090_F3_SHARED_DELTAS = {
+  mcpServer: { raw: 40, brotli: 245 },
+};
+
 // Catalog host options (spec 301), measured on main 1d23d9eb. The MCP Apps
 // document and kimen-mcp startup measure 1_982_845 and 4_424_876 raw bytes,
 // 663 B and 1_516 B over their main limits. Keep 64 B above each overrun.
@@ -474,6 +480,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     ANIMATION_EXPLAINER_DELTAS,
     ANIMATION_STORYBOARD_SHARED_DELTAS,
     RELEASE_090_FOCUS_SHARED_DELTAS,
+    RELEASE_090_F3_SHARED_DELTAS,
     NATIVE_DATA_LEAVES_SHARED_DELTAS,
     NATIVE_DISPLAY_CONTENT_SHARED_DELTAS,
     NATIVE_FORM_COMPOSITES_SHARED_DELTAS,
