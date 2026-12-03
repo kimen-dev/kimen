@@ -273,12 +273,18 @@ it.each([
     const option = page.getByRole('option', { name: 'Download' });
     await expect.element(option).toBeVisible();
     const keys = (scope: Element) =>
-      Array.from(scope.querySelectorAll('kbd[part="key"]'), (key) => key.textContent);
-    expect(keys(option.element())).toEqual([modifier, 'D']);
-    expect(keys(page.getByRole('option', { name: 'Bookmark' }).element())).toEqual(['⌘', 'B']);
+      Array.from(
+        scope.querySelector('ki-kbd')?.shadowRoot?.querySelectorAll('kbd[part="key"]') ?? [],
+        (key) => key.querySelector('[aria-hidden="true"]')?.textContent ?? key.textContent,
+      );
+    await expect.poll(() => keys(option.element())).toEqual([modifier, 'D']);
+    await expect
+      .poll(() => keys(page.getByRole('option', { name: 'Bookmark' }).element()))
+      .toEqual(['⌘', 'B']);
     const footer = palette.shadowRoot?.querySelector('[part="footer"]');
     if (!footer) throw new Error('Missing keyboard legend');
-    expect(keys(footer).slice(0, 2)).toEqual(['↑', '↓']);
+    await expect.poll(() => keys(footer)).toEqual(['↑', '↓']);
+    await expectAccessible(fixture);
   } finally {
     mockPlatform.mockRestore();
   }

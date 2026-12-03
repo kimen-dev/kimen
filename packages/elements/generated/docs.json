@@ -22141,11 +22141,13 @@
       "states": [],
       "dependents": [],
       "dependencies": [
+        "ki-kbd",
         "ki-dialog",
         "ki-icon"
       ],
       "dependencyGraph": {
         "ki-command-palette": [
+          "ki-kbd",
           "ki-dialog",
           "ki-icon"
         ],
@@ -47794,9 +47796,15 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "ki-command-palette"
+      ],
       "dependencies": [],
-      "dependencyGraph": {},
+      "dependencyGraph": {
+        "ki-command-palette": [
+          "ki-kbd"
+        ]
+      },
       "cssProperties": [
         {
           "name": "--ki-badge-font-family",

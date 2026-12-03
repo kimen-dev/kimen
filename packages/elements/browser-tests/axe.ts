@@ -208,14 +208,12 @@ function hasVerifiedSvgTextContrast(element: Element | undefined): boolean {
 
 function hasVerifiedKeycapContrast(glyph: HTMLElement | undefined): boolean {
   const root = glyph?.getRootNode();
-  if (
-    !glyph?.matches('kbd[part="key"] > span[aria-hidden="true"]') ||
-    !(root instanceof ShadowRoot) ||
-    root.host.localName !== 'ki-kbd' ||
-    !/^[⌘⌃⌥⇧↵]$/u.test(glyph.textContent)
-  ) {
-    return false;
-  }
+  if (!glyph || !(root instanceof ShadowRoot) || root.host.localName !== 'ki-kbd') return false;
+  const modifier =
+    glyph.matches('kbd[part="key"] > span[aria-hidden="true"]') &&
+    /^[⌘⌃⌥⇧↵]$/u.test(glyph.textContent);
+  const arrow = glyph.matches('kbd[part="key"]') && /^[↑↓]$/u.test(glyph.textContent);
+  if (!modifier && !arrow) return false;
   // Axe stops before measuring a symbol-only text run. Measure the painted
   // glyph against the keycap and the surfaces behind it.
   const [ink] = textMeasurements(glyph);

@@ -20,7 +20,6 @@ import {
   startKeyboardPress,
 } from '../../utils/keyboard-press';
 import { rovingFocusIndex } from '../../utils/roving-focus';
-import { parseShortcut, shortcutKeycap } from '../ki-kbd/shortcut';
 import {
   commandGroups,
   type KiCommandEntry,
@@ -313,10 +312,8 @@ export class KiCommandPalette {
   }
 
   private keys(shortcut: string) {
-    const apple = /Mac|iPhone|iPad|iPod/u.test(navigator.platform);
-    return parseShortcut(shortcut)
-      .flatMap((key) => key.split(/(?<=[⌘⌃⌥⇧])(?=.)/u))
-      .map((key) => <kbd part="key">{shortcutKeycap(key, apple)[0]}</kbd>);
+    const keys = shortcut.replaceAll(/([⌘⌃⌥⇧])(?=\s*[^+\s])/gu, '$1+');
+    return <ki-kbd keys={keys} size="sm" exportparts="key" aria-hidden="true" />;
   }
 
   private renderLabel({ label, matches }: KiCommandMatch) {
@@ -429,11 +426,7 @@ export class KiCommandPalette {
                   >
                     {command.icon && <ki-icon name={command.icon} size="sm" aria-hidden="true" />}
                     <span class="command-label">{this.renderLabel(command)}</span>
-                    {command.shortcut && (
-                      <span class="keys" aria-hidden="true">
-                        {this.keys(command.shortcut)}
-                      </span>
-                    )}
+                    {command.shortcut && this.keys(command.shortcut)}
                   </div>
                 );
               })}
