@@ -133,6 +133,8 @@ export interface CatalogPropGuidance {
   readonly props: readonly string[];
   /** Affirms that the sentence works in a tree of literal components and slot text. */
   readonly closedSafe?: boolean | undefined;
+  /** Eligible chart plots this sentence applies to. */
+  readonly plots?: readonly string[] | undefined;
 }
 
 /** One published custom element's schema (tag, props, slots, guidance). */

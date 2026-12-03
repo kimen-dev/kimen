@@ -175,11 +175,16 @@ export function bindPropGuidance(
     }
     const reviews = own(approved, field) ?? [];
     const seen = new Set();
-    for (const { text: sentence, binds, closedSafe } of reviews) {
+    for (const { text: sentence, binds, closedSafe, plots } of reviews) {
       const index = phrases.indexOf(sentence);
       if (
         index < 0 ||
         seen.has(sentence) ||
+        (plots !== undefined &&
+          (entry.tag !== 'ki-chart' ||
+            !Array.isArray(plots) ||
+            plots.length === 0 ||
+            plots.some((plot) => !entry.props.type?.values?.includes(plot)))) ||
         !Array.isArray(binds) ||
         binds.some((name) => !names.has(name))
       ) {
@@ -188,7 +193,13 @@ export function bindPropGuidance(
         );
       } else {
         seen.add(sentence);
-        bindings.push([field, sentence, closedSafe === true, ...binds]);
+        bindings.push([
+          field,
+          sentence,
+          closedSafe === true,
+          binds,
+          ...(plots === undefined ? [] : [plots]),
+        ]);
       }
     }
     for (const [index, sentence] of phrases.entries()) {

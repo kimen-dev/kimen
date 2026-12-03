@@ -417,7 +417,7 @@ test('S2 only explicit approvals enter the sentence allowlist', () => {
     },
   };
   deriveCatalog(manifest, options);
-  assert.deepEqual(bindings.get('ki-probe'), [['whenToUse', approved, true, 'href']]);
+  assert.deepEqual(bindings.get('ki-probe'), [['whenToUse', approved, true, ['href']]]);
   const review = options.propGuidance.$allow['ki-probe'].whenToUse[0];
   review.binds = ['missing'];
   assert.throws(() => deriveCatalog(manifest, options), /stale reviewed guidance/u);

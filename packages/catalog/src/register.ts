@@ -120,6 +120,7 @@ const entrySchema = z.strictObject({
       z.strictObject({
         closedSafe: z.optional(z.boolean()),
         field: z.string(),
+        plots: z.optional(z.array(z.string())),
         props: z.array(z.string()),
         text: z.string(),
       }),
