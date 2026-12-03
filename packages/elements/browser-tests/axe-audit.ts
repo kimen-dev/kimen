@@ -11,6 +11,7 @@
 // incomplete finding through only when axe is structurally unable to decide
 // AND something else in this repository measures the same pixels.
 import axe from 'axe-core';
+import { activeElementThroughShadow } from '../src/utils/shadow-focus';
 import {
   hasEmptySceneTextClip,
   isSceneSvgText,
@@ -309,13 +310,56 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
   );
 }
 
+function verifiesAppShellSkipLink(link: Element | undefined): boolean {
+  if (!(link instanceof HTMLAnchorElement) || !link.matches('a[part="skip"][href="#main"]')) {
+    return false;
+  }
+  const root = link.getRootNode();
+  if (!(root instanceof ShadowRoot) || root.host.localName !== 'ki-app-shell') return false;
+
+  // axe-core 4.14.1 axe.js:28725 exempts skip links only when the target resolves.
+  // axe.js:20164–20168 looks up the fragment in the document, which misses the
+  // shell's shadow #main. Verify its activation against the actual landmark.
+  const frameMain = root.getElementById('main');
+  if (!frameMain?.matches('[part="main"]')) return false;
+  const main = root.host.querySelector(':scope > main:not([slot])') ?? frameMain;
+  if (!main.matches('main:not([role]), [role="main"]')) return false;
+
+  const doc = link.ownerDocument;
+  const previous = activeElementThroughShadow(doc);
+  const view = doc.defaultView;
+  const left = view?.scrollX ?? 0;
+  const top = view?.scrollY ?? 0;
+  try {
+    link.focus({ preventScroll: true });
+    if (!link.matches(':focus')) return false;
+    link.click();
+    return !link.matches(':focus') && main.matches(':focus-within');
+  } finally {
+    if (previous instanceof HTMLElement || previous instanceof SVGElement) {
+      previous.focus({ preventScroll: true });
+    }
+    const active = activeElementThroughShadow(doc);
+    if (active !== previous && (active instanceof HTMLElement || active instanceof SVGElement)) {
+      active.blur();
+    }
+    if (view && (view.scrollX !== left || view.scrollY !== top)) {
+      view.scrollTo({ left, top, behavior: 'instant' });
+    }
+  }
+}
+
 export async function auditAccessibility(
   context: Parameters<typeof axe.run>[0] = document.body,
 ): Promise<{ violations: axe.Result[]; untriaged: IncompleteDetail[] }> {
   await settleEntryMotion();
   const results = await axe.run(context, { elementRef: true });
   return {
-    violations: results.violations,
+    violations: results.violations.flatMap((violation) => {
+      if (violation.id !== 'region') return [violation];
+      const nodes = violation.nodes.filter(({ element }) => !verifiesAppShellSkipLink(element));
+      return nodes.length ? [{ ...violation, nodes }] : [];
+    }),
     untriaged: detailsOf(results).filter((detail) => !detail.allowed),
   };
 }

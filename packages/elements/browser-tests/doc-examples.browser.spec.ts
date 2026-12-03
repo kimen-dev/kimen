@@ -85,6 +85,43 @@ it('S3: audits example content appended outside the snippet', async () => {
   expect(issues).toEqual(expect.arrayContaining([expect.stringContaining('axe button-name')]));
 });
 
+it('S3: reports the app shell skip link when activation leaves focus on the link', async () => {
+  const shell = examples.find(({ name }) =>
+    name.endsWith('/ki-app-shell/usage/examples.md (HTML block 1)'),
+  );
+  if (!shell) throw new Error('Missing app shell example');
+
+  const preventSkip = `
+    document.addEventListener('click', event => {
+      const link = event.composedPath()[0];
+      if (link instanceof HTMLAnchorElement && link.matches('a[part="skip"][href="#main"]')) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }, true);
+  `;
+  expect(await commands.auditDocExample(shell.html, preventSkip)).toEqual([
+    expect.stringContaining('axe region on ki-app-shell,a[part="skip"]'),
+  ]);
+});
+
+it('S3: reports other content outside landmarks beside a working app shell skip link', async () => {
+  const shell = examples.find(({ name }) =>
+    name.endsWith('/ki-app-shell/usage/examples.md (HTML block 1)'),
+  );
+  if (!shell) throw new Error('Missing app shell example');
+
+  const addOutsideContent = `
+    const outside = document.createElement('p');
+    outside.id = 'outside-landmarks';
+    outside.textContent = 'Content outside the application';
+    document.body.append(outside);
+  `;
+  expect(await commands.auditDocExample(shell.html, addOutsideContent)).toEqual([
+    expect.stringContaining('axe region on #outside-landmarks'),
+  ]);
+});
+
 it('S3: reports an unverified gradient on ordinary example content', async () => {
   const issues = await commands.auditDocExample(`
     <p style="background-image:linear-gradient(white,black);color:#666">Example text</p>
