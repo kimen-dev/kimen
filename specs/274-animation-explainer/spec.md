@@ -11,6 +11,8 @@
 - `motion="storyboard"` on any scene or explainer renders one figure per step at its scene step end, with visible narration and an image labeled by `step-label`. Storyboard rendering creates no playback clock or controls. The pure `storyboardFrames(definition, data, say)` helper returns times and narration for export callers.
 - The validator rejects the entire piece if any field is invalid. Structured issues and string diagnostics preserve scene-index paths. Compose the JSON Schema from shipped scene schemas. The Animation catalog and A2UI extension enable this boundary by opt-in and accept the scene types opted into the Animation catalog. Direct HTML playback accepts all shipped scene types. The `validate_explainer` MCP tool reports the validation verdict and all string diagnostics.
 
+With autoplay disabled, the explainer displays the first scene’s completed first step as a poster. Playback begins at authored time zero.
+
 ## API adjustments
 
 - Reuse the Foundation's playback labels and direct script precedence. Use piece-wide controls so navigation works across scenes. Step names and scene positions are overridable templates.
@@ -33,7 +35,7 @@
 
 | Family | Scenario IDs | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S5, S7, S9, S10, S11, S12 | |
+| Core behavior | S1, S2, S5, S7, S9, S10, S11, S12, S13 | |
 | Keyboard path | S3 | |
 | Assistive-tech outcome | S4, S5, S8 | |
 | Form participation | N/A | Players and storyboards present content and contribute no form value. |
@@ -125,4 +127,11 @@ Feature: Kimen Animation plays and presents a sequence of scenes
     When the host selects step index 3
     Then the explainer plays only the first step of the second scene
     And it pauses at that step's end
+
+  # S13
+  Scenario: An explainer displays a poster before playback
+    Given an explainer with autoplay disabled and a process as its first scene
+    When the explainer is first displayed
+    Then the stage shows the completed first step of the process and its caption
+    And the playback position is at the beginning
 ```

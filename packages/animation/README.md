@@ -1,9 +1,9 @@
 # Kimen Animation
 
 `@kimen/animation` renders narrated SVG scenes with theme tokens and
-keyboard playback controls. The 52 scenes answer questions about quantities,
-comparisons, time, mechanisms, ideas, systems, code and AI, and video
-assembly. Each scene accepts a closed `{ type, data, say }` spec with one
+keyboard playback controls. The 52 scenes span things and quantities, compare and compose,
+time and change, mechanisms, ideas and language, systems and chance,
+code and AI, and video pieces. Each scene accepts a closed `{ type, data, say }` spec with one
 narration line per step. Browse the [scene families and examples](https://kimen.dev/docs/animation/)
 to pick a scene and read its count, timing, and styling contract.
 
@@ -48,7 +48,11 @@ stylesheet when the host uses that theme.
 
 Agents can read all scene schemas and validation guidance from
 `@kimen/catalog/animation`. Hosts enable `animationCatalog` explicitly when
-creating a guarded render surface.
+creating a guarded render surface. `validateSceneSpec` checks the scene's
+structure. The MCP tools `validate_scene` and `validate_explainer` estimate
+which text may be cut in the default theme. The `textFit` capacities in
+`describe_scene` are estimates based on glyph advances. Browser shaping and
+kerning can change the fit.
 
 Use `play()`, `pause()`, `seek(seconds)` and `goToStep(index)` on a registered
 element. The last two take authored seconds and a zero-based step index.

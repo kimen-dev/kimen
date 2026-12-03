@@ -1,3 +1,4 @@
+import { captureTextLayout } from '../engine/text-layout.js';
 import type { Schedule } from '../contracts/scene-definition.js';
 import type { SceneDefinition } from '../engine/stage.js';
 
@@ -131,6 +132,7 @@ export const definition: SceneDefinition<ExchangeData> = {
       });
       stage.text({
         id: `${id}t`,
+        ...(captureTextLayout ? { sourcePath: `data.messages[${String(index)}]` } : {}),
         x: (first + second) / 2 + (shifted ? 60 : 0),
         y: y - 10,
         text,

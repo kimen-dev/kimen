@@ -1,3 +1,4 @@
+import { captureTextLayout } from '../engine/text-layout.js';
 import type { SceneDefinition } from '../engine/stage.js';
 
 interface MythFactData {
@@ -11,7 +12,7 @@ export const definition: SceneDefinition<MythFactData> = {
   descriptor: {
     id: 'myth-fact',
     name: 'Myth and fact',
-    family: 'ideas',
+    family: 'ideas-and-language',
     question: 'Is it true?',
     use: 'To strike through a widely held belief and reveal the correction.',
     avoid: 'For an open question or two valid alternatives.',
@@ -85,6 +86,11 @@ export const definition: SceneDefinition<MythFactData> = {
         const part = `${id}${String(index + 1)}`;
         stage.text({
           id: part,
+          ...(captureTextLayout
+            ? {
+                sourcePath: `data.${lines === data.mythText ? 'mythText' : 'factText'}[${String(index)}]`,
+              }
+            : {}),
           x,
           y: y + index * 34,
           text,

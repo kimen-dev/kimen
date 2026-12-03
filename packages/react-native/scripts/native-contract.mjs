@@ -95,6 +95,29 @@ function nativeGuidance(tag, definition, guidance = {}) {
   return Object.fromEntries(keys.map((key) => [key, guidance[key]?.text ?? definition[key]]));
 }
 
+function isRecord(value) {
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null)
+  );
+}
+
+function validateOmittedProps(tag, map) {
+  if (map === undefined) return;
+  if (!isRecord(map)) throw new Error(`${tag}: invalid omitted prop adaptation map`);
+  for (const [field, adaptation] of Object.entries(map)) {
+    if (
+      !isRecord(adaptation) ||
+      typeof adaptation.source !== 'string' ||
+      typeof adaptation.reason !== 'string' ||
+      !adaptation.reason.trim()
+    ) {
+      throw new Error(`${tag}: invalid omitted prop adaptation ${field}`);
+    }
+  }
+}
+
 function generateComponent(tag, definition, stencil, entry) {
   const name = componentName(tag);
   const props = new Map((stencil?.props ?? []).map((prop) => [prop.name, prop]));
@@ -181,6 +204,21 @@ function generateComponent(tag, definition, stencil, entry) {
     );
     if (adaptation.trackOmission === true) trackedDefaults.push(field);
   }
+  const preserveOmitted = entry.preserveOmitted ?? {};
+  for (const [field, { source }] of Object.entries(preserveOmitted)) {
+    const key = `prop:${field}`;
+    const member = byKey.get(key);
+    if (
+      !member ||
+      member.required === true ||
+      member.default !== source ||
+      member.default === undefined ||
+      dependentDefaults.has(field) ||
+      excluded.has(key)
+    ) {
+      throw new Error(`${tag}: invalid omitted prop adaptation ${field}`);
+    }
+  }
   const slots = entry.slotNames ?? {};
   for (const [slot, adaptation] of Object.entries(slots)) {
     if (
@@ -195,13 +233,16 @@ function generateComponent(tag, definition, stencil, entry) {
   const fields = new Map();
   const standardEvents = entry.standardEvents ?? {};
   const cancellableEvents = entry.cancellableEvents ?? {};
-  for (const [field, { reason, firesWhen }] of Object.entries(cancellableEvents)) {
+  for (const [field, { reason, firesWhen, requestCallback }] of Object.entries(cancellableEvents)) {
     const key = `event:${field}`;
     if (
       Object.hasOwn(hostEventNames, field) ||
       !byKey.has(key) ||
       excluded.has(key) ||
       events.get(field)?.cancelable !== true ||
+      (requestCallback !== undefined &&
+        (typeof requestCallback !== 'string' ||
+          !/^onKi[A-Z][A-Za-z0-9]*$/u.test(requestCallback))) ||
       !reason?.trim() ||
       !firesWhen?.trim()
     ) {
@@ -236,7 +277,11 @@ function generateComponent(tag, definition, stencil, entry) {
           ...(defaultValue === undefined ? [] : ['', `@defaultValue ${defaultValue}`]),
         ],
       );
-      if (initial !== undefined && !dependentDefaults.has(field)) {
+      if (
+        initial !== undefined &&
+        !dependentDefaults.has(field) &&
+        !Object.hasOwn(preserveOmitted, field)
+      ) {
         defaults.set(field, literalDefault(initial, `${tag}.${field}`));
       }
     } else if (kind === 'event') {
@@ -250,13 +295,20 @@ function generateComponent(tag, definition, stencil, entry) {
         nativeTypes[key]?.type ??
         restoreLibraryReferences(detailType(member, event), event?.complexType?.original);
       const adaptation = cancellableEvents[field];
-      const result = adaptation ? 'false | void' : 'void';
+      const callbackType = (result) =>
+        detail === 'void' ? `() => ${result}` : `(detail: ${detail}) => ${result}`;
+      const splitRequest = adaptation?.requestCallback;
       add(
         `on${pascal(field)}`,
-        detail === 'void' ? `() => ${result}` : `(detail: ${detail}) => ${result}`,
+        callbackType(adaptation && !splitRequest ? 'false | void' : 'void'),
         false,
-        doc(memberGuidance[key]?.text ?? adaptation?.firesWhen ?? description),
+        doc(
+          memberGuidance[key]?.text ??
+            (splitRequest ? description : (adaptation?.firesWhen ?? description)),
+        ),
       );
+      if (splitRequest)
+        add(splitRequest, callbackType('false | void'), false, doc(adaptation.firesWhen));
     } else {
       add(
         slots[field]?.name ??
@@ -297,6 +349,13 @@ function generateComponent(tag, definition, stencil, entry) {
       '(value: string) => void | Promise<void>',
       'Application-owned clipboard write. Throw or reject to report a failed copy.',
     ],
+    openerRef: [
+      'RefObject<ComponentRef<typeof View> | null>',
+      'Ref to the native control that opened the modal.',
+    ],
+    initialFocus: ['() => void', 'Called when the native modal is ready to receive focus.'],
+    closeLabel: ['string', 'Accessible name of the native close action.', '"Close"'],
+    restoreFocus: ['() => void', 'Called after the native modal is dismissed.'],
     inline: [
       'boolean',
       'Set this when the link is part of a React Native Text paragraph.',
@@ -320,10 +379,24 @@ function generateComponent(tag, definition, stencil, entry) {
     if (initial !== undefined) defaults.set(field, initial);
   }
   const result = [...fields.values()].join('\n');
-  const imports = result.includes(': ReactNode;')
-    ? 'import type { ReactNode } from "react";\n'
-    : '';
-  const portable = portableTypes(tag, `interface Props {\n${result}\n}`, entry.portableDeclaration);
+  const opener = hostMembersUsed.includes('openerRef');
+  const reactTypes = [
+    ...(result.includes(': ReactNode;') ? ['ReactNode'] : []),
+    ...(opener ? ['ComponentRef', 'RefObject'] : []),
+  ];
+  const nativeImports = opener ? ['View'] : [];
+  const imports = [
+    reactTypes.length ? `import type { ${reactTypes.join(', ')} } from "react";\n` : '',
+    nativeImports.length
+      ? `import type { ${nativeImports.join(', ')} } from "react-native";\n`
+      : '',
+  ].join('');
+  const portable = portableTypes(
+    tag,
+    `interface Props {\n${result}\n}`,
+    entry.portableDeclaration,
+    new Set([...reactTypes, ...nativeImports]),
+  );
   const guidance = nativeGuidance(tag, definition, entry.guidance);
   const defaultKeys = [
     `keyof typeof ${name}Defaults`,
@@ -393,6 +466,7 @@ const keyedAdaptations = [
   'hostMembers',
   'memberGuidance',
   'nativeTypes',
+  'preserveOmitted',
   'slotNames',
   'standardEvents',
   'trackOmissions',
@@ -416,6 +490,8 @@ export function generateContract(cem, docs, manifest) {
         if (!['planned', 'landed'].includes(entry.status))
           throw new Error(`${tag}: expected planned or landed status`);
         const baseline = waveAdaptations[tag];
+        validateOmittedProps(tag, baseline?.preserveOmitted);
+        validateOmittedProps(tag, entry.preserveOmitted);
         const review = {
           portableDeclaration: `components/${tag}/${tag}.d.ts`,
           ...baseline,

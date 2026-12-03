@@ -1,7 +1,4 @@
-// Generated from the component inventory by scripts/write-loader.mjs.
-const modules = {
-  /* MODULES */
-};
+/* MODULES */
 
 let nonce;
 let runtime;

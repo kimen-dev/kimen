@@ -160,3 +160,10 @@ Feature: Kimen Animation explains a process in steps
     When the viewer sees the playback controls
     Then the icon buttons, seven step dots and timeline fit on one row
     And every control has a target of at least 24 by 24 CSS pixels
+
+  # S24
+  Scenario: A process displays a poster before playback
+    Given a process with autoplay disabled
+    When the process is first displayed
+    Then the stage shows the completed first step and its caption
+    And the playback position is at the beginning

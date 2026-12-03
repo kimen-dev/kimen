@@ -2,7 +2,7 @@
 
 Follow frames pushed by nested calls and the values carried back to their callers. Use Execution trace to show one function running and Tree for a static hierarchy.
 
-Supply two to six code lines and two to six frames, root first. Give one return per non-root frame, deepest first, and four narration lines.
+Supply two to six code lines and two to six frames, root first. Give one return per non-root frame, deepest first, and four narration lines. Set `data.returnsLabel` in the scene spec to localize the return heading in scenes, explainers and exports. The English fallback is "Returns". On a standalone element, `returns-label` (or `returnsLabel` in JavaScript) overrides the scene label.
 
 ```json
 {

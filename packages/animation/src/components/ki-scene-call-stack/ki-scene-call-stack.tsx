@@ -21,6 +21,26 @@ export class KiSceneCallStack {
   private container: HTMLElement | undefined;
   private player?: ScenePlayer<Parameters<typeof definition.build>[1]>;
 
+  /** Override the scene's return heading. Falls back to the authored label or "Returns". */
+  @Prop() returnsLabel?: string;
+
+  @Watch('returnsLabel')
+  protected returnsLabelChanged(): void {
+    this.player?.layoutChanged();
+  }
+
+  private resolveCallStack() {
+    const build: typeof definition.build = (stage, data, timing) => {
+      const label = this.returnsLabel;
+      definition.build(
+        stage,
+        typeof label === 'string' ? { ...data, returnsLabel: label } : data,
+        timing,
+      );
+    };
+    return { ...definition, build };
+  }
+
   /** Serialized scene spec. Takes precedence over a direct application/json script.
    * @catalogRequired
    */
@@ -112,7 +132,7 @@ export class KiSceneCallStack {
 
   componentDidLoad(): void {
     if (!this.container) return;
-    this.player = new ScenePlayer(this.host, this.container, definition, this, {
+    this.player = new ScenePlayer(this.host, this.container, this.resolveCallStack(), this, {
       step: (detail) => {
         this.stepChange.emit(detail);
       },

@@ -1,3 +1,4 @@
+import { dirname, join } from 'node:path';
 import { expect, it, jest } from '@jest/globals';
 
 it('resolves Babel helpers from the native package when transforming shared source', () => {
@@ -10,7 +11,10 @@ it('resolves Babel helpers from the native package when transforming shared sour
   );
   expect(alias).toBeDefined();
   const [pattern, target] = alias ?? [];
+  const runtime = dirname(
+    require.resolve('@babel/runtime/package.json', { paths: [join(__dirname, '..')] }),
+  );
   expect(helper.replaceAll(new RegExp(pattern ?? '', 'g'), target ?? '')).toBe(
-    '<rootDir>/node_modules/@babel/runtime/helpers/interopRequireDefault',
+    join(runtime, 'helpers/interopRequireDefault'),
   );
 });

@@ -1,0 +1,34 @@
+{
+  "ki": {
+    "size": {
+      "layout": {
+        "page-header-stack-breakpoint": {
+          "$type": "dimension",
+          "$value": "28rem",
+          "$description": "Inline size at which the native page header can share a row."
+        },
+        "stepper-compact-breakpoint": {
+          "$type": "dimension",
+          "$value": "22rem",
+          "$description": "Inline size at which the native stepper can show steps directly."
+        }
+      }
+    },
+    "page-header": {
+      "stack-breakpoint": {
+        "$type": "dimension",
+        "$value": "{ki.size.layout.page-header-stack-breakpoint}",
+        "$description": "Minimum inline size for the native title and actions row.",
+        "$extensions": { "dev.kimen.sheet-group": "page-header" }
+      }
+    },
+    "stepper": {
+      "compact-breakpoint": {
+        "$type": "dimension",
+        "$value": "{ki.size.layout.stepper-compact-breakpoint}",
+        "$description": "Minimum inline size for a native horizontal step list.",
+        "$extensions": { "dev.kimen.sheet-group": "stepper" }
+      }
+    }
+  }
+}

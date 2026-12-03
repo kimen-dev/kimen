@@ -112,3 +112,16 @@ it('stops at a supplied step end before the following hold or cue', () => {
   for (let stamp = 0; stamp <= 1500; stamp += 50) clock.sample(stamp);
   expect(clock.frame()).toEqual({ index: 0, time: 1, playing: false });
 });
+
+it('S24 offers the poster until playback or explicit positioning begins', () => {
+  const clock = new PlayerClock(schedule, playbackTiming(1, 0));
+  expect(clock.poster).toBe(true);
+  clock.play();
+  expect(clock.frame().time).toBe(0);
+  clock.pause();
+  expect(clock.poster).toBe(false);
+
+  const positioned = new PlayerClock(schedule, playbackTiming(1, 0));
+  positioned.seek(0);
+  expect(positioned.poster).toBe(false);
+});

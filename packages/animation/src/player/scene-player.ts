@@ -163,7 +163,7 @@ export class ScenePlayer<Data> {
   #number = new Intl.NumberFormat('en');
   #inputReady = false;
   #buildKey = '';
-  #reduced = false;
+  #motionPreference: MediaQueryList | undefined;
   #connected = false;
 
   constructor(
@@ -185,6 +185,7 @@ export class ScenePlayer<Data> {
     this.#connected = true;
     const doc = this.host.ownerDocument;
     const view = doc.defaultView;
+    this.#motionPreference = view?.matchMedia('(prefers-reduced-motion: reduce)');
     const host = this.host as ScenePaintHost;
     const settle: () => Promise<void> = () =>
       waitForScenePaint(
@@ -264,6 +265,12 @@ export class ScenePlayer<Data> {
 
   inputsChanged(): void {
     this.#specDirty = true;
+    this.#request();
+  }
+
+  layoutChanged(): void {
+    this.#buildKey = '';
+    this.#themeDirty = true;
     this.#request();
   }
 
@@ -609,9 +616,6 @@ export class ScenePlayer<Data> {
       } else this.#clock.configure(clockTiming, schedule);
       if (this.#controlsDirty) this.#makeControls(view, schedule);
     }
-    this.#reduced =
-      this.#props.motion === 'reduced' ||
-      (this.#props.motion !== 'full' && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
     const direction = computed.direction === 'rtl' ? 'rtl' : 'ltr';
     const rawScale = number('font-scale', 1, 'typography-narrative-scale');
     const fontScale = rawScale >= 0.5 && rawScale <= 3 ? rawScale : 1;
@@ -847,8 +851,13 @@ export class ScenePlayer<Data> {
     const sample = this.#timeline?.sample(time) ?? { scene: 0, time, progress: 1 };
     const interval = this.#timeline?.scenes[sample.scene];
     const localIndex = index - (interval?.firstStep ?? 0);
-    const frame = this.#reduced ? stepEnd(interval?.schedule ?? schedule, localIndex) : sample.time;
-    const outgoing = !this.#reduced && sample.progress < 1 ? sample.scene - 1 : -1;
+    const motion = this.#props.motion;
+    const reduced = motion === 'reduced' || (motion !== 'full' && this.#motionPreference?.matches);
+    const frame =
+      reduced || this.#clock?.poster
+        ? stepEnd(interval?.schedule ?? schedule, localIndex)
+        : sample.time;
+    const outgoing = !reduced && sample.progress < 1 ? sample.scene - 1 : -1;
     for (const [key, { stage, svg }] of this.#stages) {
       if (key === sample.scene || key === outgoing) continue;
       stage.dispose();
