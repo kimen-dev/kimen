@@ -1,9 +1,12 @@
 // @spec:253-ki-diagram
+import material3Css from '@kimen/tokens/css/material3?raw';
+import orbitCss from '@kimen/tokens/css/orbit?raw';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible } from '../../../browser-tests/axe';
+import { contrast, parseColor, SCHEMES, THEMES } from '../../../browser-tests/modes';
 import { defineCustomElement } from '../../../dist/components/ki-diagram.js';
 
 const styles = document.createElement('style');
@@ -27,7 +30,7 @@ const invalid = 'flowchart TD\nA --> B\nsubgraph Unsupported';
 
 beforeAll(() => {
   defineCustomElement();
-  styles.textContent = tokensCss;
+  styles.textContent = `${tokensCss}\n${material3Css}\n${orbitCss}`;
   document.head.append(styles);
   document.body.append(fixture);
 });
@@ -314,3 +317,39 @@ it('S12: places the named image heading below a level four section', async () =>
   element.setAttribute('heading-level', 'invalid');
   await expect.element(page.getByRole('heading', { name: heading, level: 3 })).toBeVisible();
 });
+
+it.each(
+  [...THEMES, 'orbit'].flatMap((theme) =>
+    SCHEMES.flatMap((scheme) => [false, true].map((more) => ({ theme, scheme, more }))),
+  ),
+)(
+  'S15: separates edge text from its connector in $theme $scheme (more contrast: $more)',
+  async ({ theme, scheme, more }) => {
+    const region = mount(sequence);
+    region.setAttribute('data-ki-theme', theme);
+    region.setAttribute('data-ki-color-scheme', scheme);
+    if (more) region.setAttribute('data-ki-contrast', 'more');
+
+    await expect.element(image()).toBeVisible();
+    const svg = image().element();
+    const canvas = svg.querySelector('rect.canvas');
+    const edge = svg.querySelector('polyline.edge');
+    if (!canvas || !edge) throw new Error('Missing canvas or connector');
+    const surface = parseColor(getComputedStyle(canvas).fill);
+    const connector = getComputedStyle(edge);
+    const label = getComputedStyle(svgText(svg, 'Place order'));
+    const halo = parseColor(label.stroke);
+    const ink = parseColor(label.fill);
+
+    expect(label.paintOrder.split(' ')[0]).toBe('stroke');
+    expect(Number.parseFloat(label.strokeWidth)).toBeGreaterThan(
+      Number.parseFloat(connector.strokeWidth),
+    );
+    expect(halo).toEqual(surface);
+    expect(halo.a).toBe(1);
+    const minimum = more ? 7 : 4.5;
+    expect(contrast(ink, surface)).toBeGreaterThanOrEqual(minimum);
+    expect(contrast(ink, halo)).toBeGreaterThanOrEqual(minimum);
+    expect(contrast(parseColor(connector.stroke), halo)).toBeGreaterThanOrEqual(minimum);
+  },
+);
