@@ -4,6 +4,7 @@ import {
   type NavigationIntent,
 } from '../../utils/keyboard-intent';
 import { findFocusableIndex } from '../../utils/roving-focus';
+import { typeaheadIndex } from '../../utils/typeahead';
 
 type KeyIntent = KeyboardIntent | 'tab' | 'type' | null;
 
@@ -44,4 +45,13 @@ export function keyIntent(key: string, open: boolean): KeyIntent {
     return null;
   }
   return intent ?? (key.length === 1 ? 'type' : null);
+}
+
+export function matchSelectPrefix(
+  options: readonly { label: string; disabled?: boolean }[],
+  prefix: string,
+  currentIndex: number,
+): { typed: string; index: number } {
+  const index = typeaheadIndex(options, prefix, currentIndex);
+  return { typed: index < 0 ? '' : prefix, index };
 }

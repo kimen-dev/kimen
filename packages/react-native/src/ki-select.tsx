@@ -1,11 +1,10 @@
 import '#kimen-glyph/chevron-down';
-import { openHighlight } from '#kimen-shared/ki-select-keyboard';
+import { matchSelectPrefix, openHighlight } from '#kimen-shared/ki-select-keyboard';
 import {
   committableOption,
   optionValue,
   resolveSelection,
 } from '#kimen-shared/ki-select-selection';
-import { typeaheadIndex } from '#kimen-shared/typeahead';
 import { Children, isValidElement, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentRef, ReactElement } from 'react';
 import { Platform, Pressable, Text, TextInput, View } from 'react-native';
@@ -45,6 +44,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false);
   const [typed, setTyped] = useState('');
+  const [activeRow, setActiveRow] = useState<OptionRow['identity']>();
   const pending = useRef<{ value: string }>(null);
   const custom = useFieldError(options.customError);
   const roster: OptionRow[] = [];
@@ -68,7 +68,8 @@ export function KiSelect(props: KiSelectProps): ReactElement {
     : (retained ?? (picked ? resolveSelection(roster, picked.value) : null));
   const selectedIndex = selected ? roster.indexOf(selected) : -1;
   const first = openHighlight(roster, selectedIndex);
-  const highlight = typed === '' ? -1 : typeaheadIndex(roster, typed, selectedIndex);
+  const match = roster.findIndex(({ identity, disabled }) => identity === activeRow && !disabled);
+  const highlight = match < 0 ? first : match;
   const presented = open && !options.disabled;
   const presentation = usePickerPresentation(presented);
   const text = selected?.label ?? options.placeholder;
@@ -88,6 +89,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
     if (options.disabled && open) {
       setOpen(false);
       setTyped('');
+      setActiveRow(undefined);
     }
   }, [open, options.disabled]);
 
@@ -112,6 +114,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
     presentation.retire();
     setOpen(false);
     setTyped('');
+    setActiveRow(undefined);
   }
 
   function commit(index: number) {
@@ -262,7 +265,15 @@ export function KiSelect(props: KiSelectProps): ReactElement {
               accessibilityLabel={name}
               value={typed}
               onChangeText={(text) => {
-                if (presentation.active()) setTyped(text);
+                if (!presentation.active()) return;
+                if (text === '') {
+                  setTyped('');
+                  setActiveRow(undefined);
+                  return;
+                }
+                const result = matchSelectPrefix(roster, text, highlight);
+                setTyped(result.typed);
+                if (result.index >= 0) setActiveRow(roster[result.index]?.identity);
               }}
               onSubmitEditing={() => {
                 if (presentation.active() && highlight >= 0)

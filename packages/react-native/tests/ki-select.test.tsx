@@ -195,3 +195,30 @@ it('S25 keeps the committed controlled duplicate until that row leaves', async (
   expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Europe' });
   expect(change.mock.calls).toEqual([[{ value: 'eu' }]]);
 });
+
+it('S7 S23 S27 paints the initial row, advances repeated prefixes and refines from the highlight', async () => {
+  const change = jest.fn();
+  await renderThemed(
+    <KiSelect label="Country" value="Albania" onChange={change}>
+      <KiOption>Albania</KiOption>
+      <KiOption>Alberta</KiOption>
+      <KiOption>Algeria</KiOption>
+    </KiSelect>,
+    { groups },
+  );
+  await fireEvent.press(screen.getByRole('combobox'));
+  const editor = screen.getByDisplayValue('');
+  const row = (name: string) => screen.getByRole('option', { name });
+  const rest = styles(row('Alberta')).backgroundColor;
+  const marked = (name: string) => { expect(styles(row(name)).backgroundColor).not.toBe(rest); };
+  marked('Albania');
+  await fireEvent.changeText(editor, 'a');
+  marked('Alberta');
+  await fireEvent.changeText(editor, 'aa');
+  marked('Algeria');
+  await fireEvent.changeText(editor, 'al');
+  marked('Algeria');
+  expect(change).not.toHaveBeenCalled();
+  await fireEvent(row('Algeria'), 'accessibilityTap');
+  expect(change.mock.calls).toEqual([[{ value: 'Algeria' }]]);
+});
