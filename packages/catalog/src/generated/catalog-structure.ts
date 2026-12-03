@@ -1939,6 +1939,7 @@ export const catalogStructure: Catalog = {
         "clear-label": {"type":"string","description":"","default":"Clear filter"},
         "filter-label": {"type":"string","description":"","default":""},
         "filter-results-label": {"type":"string","description":"","default":"Matching actions: {count}"},
+        "label": {"type":"string","description":""},
         "open": {"type":"boolean","description":"","default":false},
         "placement": {"type":"enum","values":["bottom-end","bottom-start","top-end","top-start"],"description":"","default":"bottom-start"}
       },

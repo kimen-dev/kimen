@@ -2006,14 +2006,14 @@ export declare interface KiMarkdown extends Components.KiMarkdown {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiMenu,
-  inputs: ['anchor', 'clearLabel', 'filterLabel', 'filterResultsLabel', 'open', 'placement']
+  inputs: ['anchor', 'clearLabel', 'filterLabel', 'filterResultsLabel', 'label', 'open', 'placement']
 })
 @Component({
   selector: 'ki-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['anchor', 'clearLabel', 'filterLabel', 'filterResultsLabel', 'open', 'placement'],
+  inputs: ['anchor', 'clearLabel', 'filterLabel', 'filterResultsLabel', 'label', 'open', 'placement'],
 })
 export class KiMenu {
   protected el: HTMLKiMenuElement;

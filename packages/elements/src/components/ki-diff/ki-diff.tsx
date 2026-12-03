@@ -349,7 +349,7 @@ export class KiDiff {
     const focusability = { tabindex: '0' };
     return (
       <section part="frame">
-        <header part="header">
+        <div part="header">
           <ki-icon name="file" />
           <bdi>{this.filename ?? this.label}</bdi>
           <span class="total added-total">
@@ -374,7 +374,7 @@ export class KiDiff {
             <ki-segment value="unified">{this.unifiedLabel}</ki-segment>
             <ki-segment value="split">{this.splitLabel}</ki-segment>
           </ki-segmented-control>
-        </header>
+        </div>
         {this.content?.length ? (
           <div
             part="scroll"
@@ -403,7 +403,7 @@ export class KiDiff {
           <p>{this.content ? this.emptyLabel : this.invalidPatchLabel}</p>
         )}
         {(this.actions || this.page > 0 || more) && (
-          <footer part="footer">
+          <div part="footer">
             {this.page > 0 && (
               <ki-button
                 size="sm"
@@ -457,7 +457,7 @@ export class KiDiff {
                 {this.filename && <span class="sr"> {this.filename}</span>}
               </ki-button>,
             ]}
-          </footer>
+          </div>
         )}
       </section>
     );

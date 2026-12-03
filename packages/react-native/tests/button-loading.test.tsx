@@ -80,9 +80,8 @@ it.each([
       await fireEvent(control, 'accessibilityTap');
       expect(action).toHaveBeenCalledTimes(loading ? 0 : 3);
     }
-    expect(spoken).toHaveBeenCalledTimes(1);
-    expect(spoken).toHaveBeenCalledWith(
-      ...(os === 'ios' ? ['Loading', { queue: true }] : ['Loading']),
+    expect(spoken.mock.calls).toEqual(
+      os === 'ios' ? [['Loading', { queue: true }]] : [['Loading']],
     );
   },
 );

@@ -312,10 +312,10 @@ export class KiForm {
         onChange={this.updateFields}
       >
         {(Boolean(this.heading) || Boolean(this.message)) && (
-          <header class="form-header">
+          <div class="form-header">
             {this.heading && <h2>{this.heading}</h2>}
             {this.message && <p>{this.message}</p>}
-          </header>
+          </div>
         )}
         <div role="alert">
           {this.errors.length > 0 && (

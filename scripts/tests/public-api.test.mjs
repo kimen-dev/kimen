@@ -1,6 +1,8 @@
 // @spec:018-project-integrity-hardening#S10
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { gunzipSync } from 'node:zlib';
 
 import { canonicalJsonSha256 } from '../lib/canonical-json.mjs';
 
@@ -673,4 +675,120 @@ test('[S10] the frozen legacy root rejects a new symbol even with complete metad
 
   assert.equal(result.decision, 'blocked');
   assert.match(result.reasons.join('\n'), /root.*(?:frozen|new symbol)|new.*root symbol/i);
+});
+
+test('adding optional members to the elements loader namespaces is minor', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  for (const [subpath, symbol, namespace] of [
+    ['./loader', 'Components', 'Components'],
+    ['./loader', 'JSX', 'LocalJSX'],
+    ['./components', 'Components', 'Components'],
+    ['./components', 'JSX', 'LocalJSX'],
+  ]) {
+    const surface = aSurface();
+    const elements = surface.packages[elementsPackage];
+    const target = `${subpath}/index.js`;
+    const declaration = `${subpath}/index.d.ts`;
+    const prefix = `declare namespace ${namespace} {\n    interface KiMenu {\n`;
+    const suffix = '    }\n}';
+    const entry = {
+      kinds: ['namespace'],
+      signature: `${prefix}        "anchor": string;\n${suffix}`,
+    };
+    elements.exports[subpath] = publicExport(target);
+    elements.modules = { [subpath]: { target, declaration, symbols: { [symbol]: entry } } };
+    const baseline = createPublicApiSnapshot(surface);
+
+    for (const [member, release] of [
+      ['        "label"?: string;\n', 'minor'],
+      ['        "label": string;\n', 'major'],
+      ['        "anchor"?: string;\n', 'major'],
+    ]) {
+      const anchor = member.includes('"anchor"') ? '' : '        "anchor": string;\n';
+      entry.signature = `${prefix}${anchor}${member}${suffix}`;
+      const candidate = createPublicApiSnapshot(surface);
+      assert.equal(classifyPublicApiChange({ baseline, candidate }).release, release);
+    }
+  }
+});
+
+test('[S10] bootstrap classifies namespace edits against the latest published signature', async () => {
+  const {
+    classifyPublicApiChange,
+    createPublicApiDeclaration,
+    createPublicApiSnapshot,
+    evaluatePublicApiChange,
+  } = await loadSubject();
+  const bootstrap = aSurface({ elementsVersion: '0.0.0' });
+  const elements = bootstrap.packages[elementsPackage];
+  const subpath = './loader';
+  const target = './loader/index.js';
+  const old = {
+    kinds: ['namespace'],
+    signature:
+      'declare namespace LocalJSX {\n    interface KiMenuAttributes {\n        "anchor": string;\n    }\n}',
+  };
+  elements.exports[subpath] = publicExport(target);
+  elements.modules = {
+    [subpath]: { target, declaration: './loader/index.d.ts', symbols: { JSX: old } },
+  };
+  const baseline = createPublicApiSnapshot(bootstrap);
+  const shipped09 = JSON.parse(
+    gunzipSync(
+      readFileSync(
+        new URL('../../changes/api/accepted/0.9.0-elements-namespaces.json.gz', import.meta.url),
+      ),
+    ).toString('utf8'),
+  ).JSX;
+  const needle = '    interface KiMenuAttributes {\n';
+  const add = (signature, member) => signature.replaceAll(needle, `${needle}        ${member}\n`);
+  const shippedLater = { ...shipped09, signature: add(shipped09.signature, '"post09"?: string;') };
+  const releasedNamespaces = { [subpath]: { JSX: shippedLater } };
+  const next = clone(bootstrap);
+  const publishedModule = next.packages[elementsPackage].modules[subpath];
+
+  publishedModule.symbols.JSX = {
+    ...shipped09,
+    signature: add(shipped09.signature, '"post09"?: number;'),
+  };
+  const breaking = classifyPublicApiChange({
+    baseline,
+    candidate: createPublicApiSnapshot(next),
+    releasedNamespaces,
+  });
+  assert.equal(breaking.release, 'major');
+  assert.equal(
+    classifyPublicApiChange({ baseline, candidate: baseline, releasedNamespaces }).release,
+    'major',
+  );
+
+  publishedModule.symbols.JSX = {
+    ...shippedLater,
+    signature: add(shippedLater.signature, '"newName"?: string;'),
+  };
+  const candidate = createPublicApiSnapshot(next);
+  assert.equal(
+    classifyPublicApiChange({ baseline, candidate, releasedNamespaces }).release,
+    'minor',
+  );
+  const declaration = createPublicApiDeclaration({
+    baseline,
+    candidate,
+    releasedNamespaces,
+    release: 'minor',
+    reason: 'Add an optional field.',
+  });
+  const nextRelease = { [subpath]: { JSX: publishedModule.symbols.JSX } };
+  assert.equal(
+    evaluatePublicApiChange({
+      baseline,
+      candidate,
+      declarations: [declaration],
+      releasedNamespaces: nextRelease,
+    }).decision,
+    'passed',
+  );
+
+  // Losing Git release metadata gives a conservative verdict.
+  assert.equal(classifyPublicApiChange({ baseline, candidate }).release, 'major');
 });

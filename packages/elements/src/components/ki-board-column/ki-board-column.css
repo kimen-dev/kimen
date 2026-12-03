@@ -21,7 +21,7 @@
   background: var(--ki-board-column-bg);
 }
 
-header {
+.column-heading {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

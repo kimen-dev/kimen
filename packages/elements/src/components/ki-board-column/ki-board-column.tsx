@@ -63,7 +63,7 @@ export class KiBoardColumn {
       .replaceAll('{limit}', String(limit));
     return (
       <section part="lane" aria-label={this.label || undefined}>
-        <header>
+        <div class="column-heading">
           <span part="heading">{this.label}</span>
           {over ? (
             <ki-badge part="count" size="xs" tone="danger">
@@ -82,7 +82,7 @@ export class KiBoardColumn {
               <ki-icon name="plus" />
             </ki-icon-button>
           )}
-        </header>
+        </div>
         <slot onSlotchange={this.countCards} />
       </section>
     );

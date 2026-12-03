@@ -342,3 +342,19 @@ behind the default-off imperative-focus flag.
 | S10 | Applies | The trend stays still. |
 | S11 | Applies | The glyph leads in RTL. |
 | S12 | Applies | Static text remains readable on touch. |
+
+## F1 applicability to Display B
+
+F1 adds menu and notification-center scenarios. Display B provides content views. The action-list name and the opening, reparenting, and filter focus outcomes belong to the owning overlays in the foundation wave plan.
+
+| Source scenario | Display B applicability | Reason |
+| --- | --- | --- |
+| [081 S23](../081-ki-menu/feature.feature) | Not applicable | Names the opened `ki-menu` action list. `ki-list` has its own naming contract. |
+| [128 S30](../128-ki-fab-menu/feature.feature) | Not applicable | Concerns initial expansion and page focus around a floating action menu. |
+| [128 S31](../128-ki-fab-menu/feature.feature) | Not applicable | Concerns entry focus when the application opens a ready floating action menu. |
+| [128 S32](../128-ki-fab-menu/feature.feature) | Not applicable | Concerns moving entry focus when the first floating-menu action becomes available. |
+| [128 S33](../128-ki-fab-menu/feature.feature) | Not applicable | Concerns the order of floating-menu entry focus, the open event, and host focus changes. |
+| [198 S10](../198-ki-notification-center/feature.feature) | Not applicable | Concerns initial visibility and page focus around a notification dialog. |
+| [198 S11](../198-ki-notification-center/feature.feature) | Not applicable | Concerns entry focus when the application opens a loaded notification dialog. |
+| [198 S12](../198-ki-notification-center/feature.feature) | Not applicable | Concerns reconnecting the notification dialog to a different trigger while opening. |
+| [198 S13](../198-ki-notification-center/feature.feature) | Not applicable | Concerns keeping focus and selection on a notification filter during entry focus. |
