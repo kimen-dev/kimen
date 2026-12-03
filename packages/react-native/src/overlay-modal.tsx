@@ -19,6 +19,7 @@ interface OverlayModalProps {
   focusReady?: boolean;
   label?: string | undefined;
   openerRef?: OverlayOpenerRef | undefined;
+  onShow?: (() => void) | undefined;
   onClosed?: (() => void) | undefined;
   initialFocus?: (() => void) | undefined;
   restoreFocus?: (() => void) | undefined;
@@ -39,6 +40,7 @@ export function OverlayModal({
   focusReady = true,
   label,
   openerRef,
+  onShow,
   onClosed,
   initialFocus,
   restoreFocus,
@@ -86,7 +88,10 @@ export function OverlayModal({
       animationType="none"
       presentationStyle="overFullScreen"
       allowSwipeDismissal={false}
-      onShow={focus.onShow}
+      onShow={() => {
+        onShow?.();
+        focus.onShow();
+      }}
       onDismiss={focus.onDismiss}
       onRequestClose={onEscape}
     >

@@ -1,7 +1,7 @@
 // @native:ki-user-menu
 // @spec:197-ki-user-menu
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Platform, Text, View } from 'react-native';
 import { KiMenuItem } from '@kimen/react-native/ki-menu-item';
 import { KiUserMenu } from '@kimen/react-native/ki-user-menu';
@@ -124,6 +124,9 @@ it('S5 takes its background from the account panel token', async () => {
 
 it('S8 S9 S10 leaves initial focus to the OS and enters the first action after a committed opening', async () => {
   const target = mockScreenReaderTarget('Settings');
+  measureFrames().mockImplementation((callback) => {
+    callback(10, 10, 44, 44);
+  });
   const viewFor = (open?: boolean, later = false) => (
     <View>
       <Text>{later ? 'Moved' : 'Before'}</Text>
@@ -137,10 +140,12 @@ it('S8 S9 S10 leaves initial focus to the OS and enters the first action after a
   );
   try {
     const view = await renderOverlay(viewFor(true));
+    await fireEvent(screen.getByTestId('kimen-composite-sheet'), 'layout', layout(110, 75));
     await fireEvent(modal(), 'show');
     expect(target.focus).not.toHaveBeenCalled();
     await view.rerender(overlayTheme(viewFor(false)));
     await view.rerender(overlayTheme(viewFor(true, true)));
+    await fireEvent(screen.getByTestId('kimen-composite-sheet'), 'layout', layout(110, 75));
     await fireEvent(modal(), 'show');
     expect(target.focus).toHaveBeenCalledWith(target.nativeTag);
     expect(screen.getByText('Moved')).toBeOnTheScreen();
@@ -186,4 +191,50 @@ it('S10 anchors to the moved profile and clamps to the current safe area', async
   });
   await fireEvent(viewport, 'layout', layout(205, 165));
   expect(styles(panel)).toMatchObject({ maxWidth: 205, maxHeight: 165, start: 89 });
+});
+
+it('S10 commits the moved anchor placement before entry focus on modal show', async () => {
+  const target = mockScreenReaderTarget('Settings');
+  const measure = measureFrames().mockImplementation(function (
+    this: Parameters<typeof styles>[0],
+    callback,
+  ) {
+    if (styles(this).alignSelf === 'flex-start') callback(95, 10, 44, 44);
+    else callback(0, 0, 320, 300);
+  });
+  const account = (left: number) => (
+    <View style={{ paddingStart: left }}>
+      <KiUserMenu name="Mars Gotta">
+        <KiMenuItem value="settings">Settings</KiMenuItem>
+      </KiUserMenu>
+    </View>
+  );
+  const panel = () => screen.getByTestId('kimen-composite-sheet');
+  try {
+    const view = await renderOverlay(account(95));
+    await fireEvent.press(profile());
+    await fireEvent(panel(), 'layout', layout(110, 75));
+    expect(styles(panel()).start).toBe(29);
+    await view.rerender(overlayTheme(account(180)));
+    expect(styles(panel()).start).toBe(29);
+    let finishMeasurement: (() => void) | undefined;
+    measure.mockImplementationOnce((callback) => {
+      finishMeasurement = () => {
+        callback(180, 10, 44, 44);
+      };
+    });
+    const positionsAtFocus: unknown[] = [];
+    target.focus.mockImplementation(() => {
+      positionsAtFocus.push(styles(panel()).start);
+    });
+    await fireEvent(modal(), 'show');
+    expect(target.focus).not.toHaveBeenCalled();
+    expect(finishMeasurement).toBeDefined();
+    await act(() => finishMeasurement?.());
+    expect(styles(panel()).start).toBe(114);
+    expect(target.focus).toHaveBeenCalledWith(target.nativeTag);
+    expect(positionsAtFocus).toEqual([114]);
+  } finally {
+    target.restore();
+  }
 });

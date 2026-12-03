@@ -1,4 +1,4 @@
-import { isValidElement, useLayoutEffect, useRef, useState } from 'react';
+import { isValidElement, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import { Animated, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import type { LayoutChangeEvent, ViewStyle } from 'react-native';
@@ -68,7 +68,14 @@ export function CompositeSheet({
   );
   const external = isValidElement<{ accessibilityLabel?: string }>(trigger);
   const ownRef = useRef<OverlayFocusTarget>(null);
-  const anchor = useMeasuredFrame(external && present);
+  const [anchorReady, setAnchorReady] = useState(false);
+  const awaitingAnchor = useRef(false);
+  const anchorMeasured = useCallback(() => {
+    if (!awaitingAnchor.current) return;
+    awaitingAnchor.current = false;
+    setAnchorReady(true);
+  }, []);
+  const anchor = useMeasuredFrame(external && present, anchorMeasured);
   const measureTrigger = anchor.measure;
   useLayoutEffect(() => {
     measureTrigger();
@@ -77,7 +84,11 @@ export function CompositeSheet({
   const viewport = useMeasuredFrame(present);
   const [safeLayout, setSafeLayout] = useState<Frame>();
   useLayoutEffect(() => {
-    if (!present) setSafeLayout(undefined);
+    if (!present) {
+      setSafeLayout(undefined);
+      setAnchorReady(false);
+      awaitingAnchor.current = false;
+    }
   }, [present]);
   function layoutViewport({ nativeEvent: { layout } }: LayoutChangeEvent) {
     const { x, y, width, height } = layout;
@@ -140,7 +151,7 @@ export function CompositeSheet({
       <OverlayModal
         present={present}
         interactive={open}
-        focusReady={open}
+        focusReady={open && (!external || (anchorReady && Boolean(effective)))}
         moveFocus={moveFocus}
         openerRef={openerRef ?? ownRef}
         label={name}
@@ -148,6 +159,11 @@ export function CompositeSheet({
         scrim={scrim}
         onScrim={lightDismiss ? close : undefined}
         onEscape={close}
+        onShow={() => {
+          if (!external) return;
+          awaitingAnchor.current = true;
+          measureTrigger();
+        }}
         onClosed={onClosed}
       >
         {(entry, panelRef) => {
