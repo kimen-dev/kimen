@@ -39,6 +39,7 @@ export function PickerModal({
   return (
     <OverlayModal
       present={open}
+      interactive={open}
       label={label}
       openerRef={opener}
       initialFocus={() => {

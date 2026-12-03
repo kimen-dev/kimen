@@ -19,6 +19,7 @@ import { resolveKiFilterBarProps } from './generated/ki-filter-bar.js';
 import type { KiFilterBarProps, KiFilterState, KiFilterValue } from './generated/ki-filter-bar.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import { PickerModal } from './picker-modal.js';
+import { usePickerPresentation } from './picker-presentation.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type {
@@ -84,6 +85,7 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
     menuKey === 'timeRange' && largeRangeList
       ? { key: 'timeRange', label: options.timeRangeLabel, options: ranges, multiple: false }
       : menus.find(({ key }) => key === menuKey);
+  const presentation = usePickerPresentation(menu?.key);
   const count = options.results;
   const results =
     typeof count === 'number' && Number.isFinite(count) && count >= 0
@@ -125,11 +127,18 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
   const target = tokens['ki-control-size-touch'];
 
   function remove({ key, value }: AppliedFilter) {
+    if (menu && !presentation.active()) return;
     const selected = current(key);
     write({
       ...state,
       [key]: typeof selected === 'string' ? '' : (selected?.filter((item) => item !== value) ?? []),
     });
+  }
+
+  function dismiss() {
+    if (!presentation.active()) return;
+    presentation.retire();
+    setMenuKey(undefined);
   }
 
   function activate(key: string) {
@@ -331,9 +340,7 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
         label={menu?.label ?? options.label}
         closeLabel={options.closeLabel}
         opener={opener}
-        onClose={() => {
-          setMenuKey(undefined);
-        }}
+        onClose={dismiss}
       >
         {menu?.options.map(({ value, label }) => {
           const selected = isSelected(current(menu.key), value);
@@ -343,6 +350,8 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
               label={label}
               selected={selected}
               onActivate={() => {
+                if (!presentation.active()) return;
+                if (!menu.multiple) dismiss();
                 const previous = current(menu.key);
                 const items = typeof previous === 'string' ? [previous] : (previous ?? []);
                 write({
@@ -353,7 +362,6 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
                       : [...items, value]
                     : value,
                 });
-                if (!menu.multiple) setMenuKey(undefined);
               }}
             />
           );

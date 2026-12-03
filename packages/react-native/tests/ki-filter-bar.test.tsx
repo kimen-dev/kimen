@@ -2,7 +2,7 @@
 // @spec:224-ki-filter-bar
 
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { KiFilterBar } from '@kimen/react-native/ki-filter-bar';
 import { tokens as chip } from '@kimen/react-native/theme/onmars/ki-chip';
 import { tokens as chipGroup } from '@kimen/react-native/theme/onmars/ki-chip-group';
@@ -99,4 +99,25 @@ it('S2 opens a modal for longer time-range lists', async () => {
   await fireEvent.press(screen.getByRole('option', { name: 'Period 5' }));
   expect(change).toHaveBeenLastCalledWith({ value: { search: '', timeRange: '5' } });
   expect(screen.queryByRole('option')).toBeNull();
+});
+
+it('S1 ignores a queued filter row and remove action once close begins', async () => {
+  const change = jest.fn();
+  await renderThemed(
+    <KiFilterBar filters={filters} value={{ city: ['rome'] }} onKiFilterChange={change} />,
+    { groups },
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'City' }));
+  const activate = screen.getByRole('option', { name: 'Paris' }).props
+    .onAccessibilityTap as () => void;
+  const remove = (await screen.findByRole('button', { name: 'Remove City: Rome' })).props
+    .onAccessibilityTap as () => void;
+  const close = screen.getByRole('button', { name: 'Close' }).props
+    .onAccessibilityTap as () => void;
+  await act(() => {
+    close();
+    activate();
+    remove();
+  });
+  expect(change).not.toHaveBeenCalled();
 });

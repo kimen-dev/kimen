@@ -17,6 +17,7 @@ import { KiChip } from './ki-chip.js';
 import { KiOption } from './ki-option.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import { PickerModal } from './picker-modal.js';
+import { usePickerPresentation } from './picker-presentation.js';
 import { useComponentTheme } from './theme-context.js';
 import { plainSlotText } from './overlay-text.js';
 
@@ -77,6 +78,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
     options.loading,
   );
   const presented = open && !options.disabled;
+  const presentation = usePickerPresentation(presented);
   const count =
     choices.length === 1
       ? options.resultOneLabel
@@ -96,6 +98,8 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
   });
 
   function dismiss() {
+    if (!presentation.active()) return;
+    presentation.retire();
     setOpen(false);
     setQuery(undefined);
   }
@@ -109,7 +113,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
   }
 
   function choose(choice: ComboChoice) {
-    if (options.disabled || options.loading || choice.disabled) return;
+    if (!presentation.active() || options.disabled || options.loading || choice.disabled) return;
     commit(chooseComboboxValue(selected, choice.value, options.multiple));
     if (options.multiple) setQuery(undefined);
     else dismiss();
@@ -139,15 +143,19 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
         value={modal ? (query ?? '') : options.multiple ? '' : labelFor(selected[0] ?? '')}
         placeholder={options.placeholder}
         onFocus={() => {
+          if (modal && !presentation.active()) return;
           setFocused(true);
           if (!options.disabled && !modal) setOpen(true);
         }}
         onBlur={() => {
+          if (modal && !presentation.active()) return;
           setFocused(false);
         }}
-        onChangeText={edit}
+        onChangeText={(text) => {
+          if (!modal || presentation.active()) edit(text);
+        }}
         onSubmitEditing={() => {
-          if (!modal) return;
+          if (!modal || !presentation.active()) return;
           const match = query ? typeaheadIndex(choices, query, -1) : -1;
           const choice = choices[match] ?? (choices.length === 1 ? choices[0] : undefined);
           if (choice) choose(choice);

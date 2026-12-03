@@ -156,3 +156,24 @@ it('S17 S19 S23 S24 S25 S26 S27 S29 S30 S31 S32 S33 applies generated field, foc
   await fireEvent(action('Back'), 'focus');
   expect(styles(action('Back')).outlineWidth).toBeGreaterThan(0);
 });
+
+it('S10 S14 leaves fullscreen closed when a suggestion and editor event are queued', async () => {
+  const search = jest.fn();
+  await renderThemed(
+    <KiSearch mode="fullscreen" open onKiSearch={search}>
+      {suggestions}
+    </KiSearch>,
+    { groups },
+  );
+  const input = screen.getAllByRole('searchbox').find((field) => field.props.autoFocus);
+  const edit = input?.props.onChangeText as (value: string) => void;
+  const activate = screen.getByRole('option', { name: 'Rome' }).props
+    .onAccessibilityTap as () => void;
+  await fireEvent.press(action('Back'));
+  await act(() => {
+    edit('rome');
+    activate();
+  });
+  expect(search).not.toHaveBeenCalled();
+  expect(screen.queryByRole('option')).toBeNull();
+});

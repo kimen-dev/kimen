@@ -11,6 +11,7 @@ import { useThemeContext } from './theme-context.js';
 
 interface OverlayModalProps {
   present: boolean;
+  interactive?: boolean;
   onEscape: () => void;
   onScrim?: (() => void) | undefined;
   scrim?: boolean;
@@ -27,6 +28,7 @@ interface OverlayModalProps {
 /** Present on an OS modal window, with the scrim and safe content as siblings. */
 export function OverlayModal({
   present,
+  interactive = true,
   onEscape,
   onScrim,
   scrim = true,
@@ -90,7 +92,9 @@ export function OverlayModal({
         collapsable={false}
         accessibilityViewIsModal
         accessibilityLabel={label}
-        importantForAccessibility="yes"
+        pointerEvents={interactive ? undefined : 'none'}
+        accessibilityElementsHidden={!interactive}
+        importantForAccessibility={interactive ? 'yes' : 'no-hide-descendants'}
         onAccessibilityEscape={onEscape}
         style={{
           flex: 1,

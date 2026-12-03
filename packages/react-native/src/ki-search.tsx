@@ -24,6 +24,7 @@ import type { KiSearchProps } from './generated/ki-search.js';
 import { KiSearchSuggestion } from './ki-search-suggestion.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
+import { usePickerPresentation } from './picker-presentation.js';
 import { SearchSuggestionOwner } from './search-suggestion-context.js';
 import { useComponentTheme } from './theme-context.js';
 import { overlayTextRuns, plainSlotText } from './overlay-text.js';
@@ -74,6 +75,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
   const valueSource = options.provided.value ? options.value : undefined;
   const openSource = options.provided.open ? options.open : undefined;
   const open = expanded.source === openSource ? expanded.open : options.open;
+  const presentation = usePickerPresentation(open && (fullscreen ? 'fullscreen' : 'docked'));
   const value = query.source === valueSource ? query.value : options.value;
   const setValue = (value: string) => {
     setQuery({ source: valueSource, value });
@@ -111,6 +113,9 @@ export function KiSearch(props: KiSearchProps): ReactElement {
   }
 
   function dismiss() {
+    if (!presentation.active()) return;
+    presentation.retire();
+    requests.cancel();
     didClose.current = true;
     setOpen(false);
   }
@@ -122,6 +127,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
   }
 
   function escape() {
+    if (!presentation.active()) return;
     if (dismissSearch(value) === 'clear') clear();
     else dismiss();
   }
@@ -212,16 +218,20 @@ export function KiSearch(props: KiSearchProps): ReactElement {
           accessibilityHint={open ? count : undefined}
           autoFocus={modal}
           onFocus={() => {
+            if (modal && !presentation.active()) return;
             setFocused(true);
             if (!didClose.current) setOpen(true);
             didClose.current = false;
           }}
           onBlur={() => {
+            if (modal && !presentation.active()) return;
             setFocused(false);
           }}
-          onChangeText={edit}
+          onChangeText={(text) => {
+            if (!modal || presentation.active()) edit(text);
+          }}
           onSubmitEditing={() => {
-            run(value);
+            if (!modal || presentation.active()) run(value);
           }}
           returnKeyType="search"
           placeholder={options.placeholder}
@@ -248,7 +258,15 @@ export function KiSearch(props: KiSearchProps): ReactElement {
             color: tokens['ki-search-bar-fg'],
           }}
         />
-        {value !== '' && action('clear', options.clearLabel, clear, 'x')}
+        {value !== '' &&
+          action(
+            'clear',
+            options.clearLabel,
+            () => {
+              if (!modal || presentation.active()) clear();
+            },
+            'x',
+          )}
         {!modal && slot(options.trailing)}
       </View>
     );
@@ -261,8 +279,11 @@ export function KiSearch(props: KiSearchProps): ReactElement {
           query: value,
           highlight: options.highlight,
           removeLabel: options.removeRecentLabel,
-          run,
+          run: (selected) => {
+            if (presentation.active()) run(selected);
+          },
           remove: (removed) => {
+            if (!presentation.active()) return;
             focusOverlayTarget(fullscreen ? inputRef.current : opener.current);
             options.onKiRemoveRecent?.({ value: removed });
           },
@@ -324,6 +345,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
       {fullscreen && (
         <OverlayModal
           present={open}
+          interactive={open}
           onEscape={escape}
           openerRef={opener}
           label={options.label}

@@ -20,6 +20,7 @@ import { KiOption } from './ki-option.js';
 import { NativeOption } from './option-context.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import { PickerModal } from './picker-modal.js';
+import { usePickerPresentation } from './picker-presentation.js';
 import { useComponentTheme } from './theme-context.js';
 import { plainSlotText } from './overlay-text.js';
 
@@ -54,6 +55,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
   const first = openHighlight(roster, selectedIndex);
   const highlight = typed === '' ? -1 : typeaheadIndex(roster, typed, selectedIndex);
   const presented = open && !options.disabled;
+  const presentation = usePickerPresentation(presented);
   const text = selected?.label ?? options.placeholder;
   const error = options.disabled ? undefined : custom.error;
   const name = fieldName(
@@ -82,13 +84,15 @@ export function KiSelect(props: KiSelectProps): ReactElement {
   });
 
   function dismiss() {
+    if (!presentation.active()) return;
+    presentation.retire();
     setOpen(false);
     setTyped('');
   }
 
   function commit(index: number) {
     const choice = committableOption(roster, index);
-    if (!choice || options.disabled) return;
+    if (!presentation.active() || !choice || options.disabled) return;
     dismiss();
     if (choice === selected) return;
     custom.withdraw();
@@ -233,9 +237,12 @@ export function KiSelect(props: KiSelectProps): ReactElement {
             <TextInput
               accessibilityLabel={name}
               value={typed}
-              onChangeText={setTyped}
+              onChangeText={(text) => {
+                if (presentation.active()) setTyped(text);
+              }}
               onSubmitEditing={() => {
-                if (highlight >= 0) focusOverlayTarget(targets.current.get(highlight));
+                if (presentation.active() && highlight >= 0)
+                  focusOverlayTarget(targets.current.get(highlight));
               }}
               style={{
                 ...typography['body-1'],

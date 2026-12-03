@@ -2,7 +2,7 @@
 // @spec:095-ki-combobox
 
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager } from 'react-native';
 import { KiCombobox } from '@kimen/react-native/ki-combobox';
 import { KiOption } from '@kimen/react-native/ki-option';
@@ -91,4 +91,28 @@ it('S4 S13 S14 S15 S16 loading replaces options and follows themed RTL surfaces'
       expect.objectContaining({ backgroundColor: '#123456' }),
     ]),
   );
+});
+
+it('S6 retires a queued editor change and option activation when closing', async () => {
+  const change = jest.fn();
+  const input = jest.fn();
+  await renderThemed(
+    <KiCombobox label="City" onKiInput={input} onChange={change}>
+      {options}
+    </KiCombobox>,
+    { groups },
+  );
+  await fireEvent(screen.getByRole('combobox'), 'focus');
+  const edit = editor().props.onChangeText as (text: string) => void;
+  const activate = screen.getByRole('option', { name: 'Rome' }).props
+    .onAccessibilityTap as () => void;
+  const close = modal().props.onRequestClose as () => void;
+  await act(() => {
+    close();
+    edit('rom');
+    activate();
+  });
+  expect(input).not.toHaveBeenCalled();
+  expect(change).not.toHaveBeenCalled();
+  expect(screen.queryByRole('option')).toBeNull();
 });
