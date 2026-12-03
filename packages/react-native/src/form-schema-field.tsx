@@ -1,5 +1,6 @@
 import { schemaChoices } from '#kimen-shared/ki-form-schema';
 import type { KiFormField, Scalar } from '#kimen-shared/ki-form-schema';
+import { createNumberCodec } from '#kimen-shared/number-input-numeric';
 import { useRef, useState } from 'react';
 import type { ComponentRef, ReactElement } from 'react';
 import { Switch, Text, TextInput, View } from 'react-native';
@@ -104,7 +105,11 @@ export function FormSchemaField({
                   ? 'url'
                   : 'default'
           }
-          value={draft === undefined ? '' : String(draft)}
+          value={
+            numeric && typeof draft === 'number'
+              ? createNumberCodec().edit(draft)
+              : String(draft ?? '')
+          }
           placeholder={field.examples?.[0]}
           maxLength={field.maxLength}
           onChangeText={onEdit}

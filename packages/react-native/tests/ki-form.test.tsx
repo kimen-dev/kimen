@@ -225,6 +225,43 @@ it('S6 responds with typed schema values', async () => {
 });
 
 it.each([
+  ['de-DE', '1,234'],
+  ['en-US', '1.234'],
+  ['fr-FR', '1,234'],
+])('S6 round-trips a localized numeric prefill in %s', async (language, displayed) => {
+  const NumberFormat = Intl.NumberFormat;
+  const locale = jest
+    .spyOn(Intl, 'NumberFormat')
+    .mockImplementation((locales, options) => new NumberFormat(locales ?? language, options));
+  try {
+    const submit = jest.fn();
+    const respond = jest.fn();
+    await renderThemed(
+      <KiForm
+        onKiSubmit={submit}
+        onKiRespond={respond}
+        schema={{
+          type: 'object',
+          properties: { amount: { type: 'number', title: 'Amount', default: 1.234 } },
+        }}
+      />,
+      { groups },
+    );
+    const input = await screen.findByLabelText('Amount');
+    const prefill = String(input.props.value);
+    await fireEvent.changeText(input, `${prefill.slice(0, -1)}5`);
+    await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
+    await waitFor(() => {
+      expect(submit).toHaveBeenCalledWith({ values: { amount: 1.235 } });
+      expect(respond).toHaveBeenCalledWith({ action: 'accept', content: { amount: 1.235 } });
+    });
+    expect(prefill).toBe(displayed);
+  } finally {
+    locale.mockRestore();
+  }
+});
+
+it.each([
   { type: 'number', draft: '   ', required: true, error: 'Enter an amount' },
   { type: 'number', draft: '   ', required: false },
   { type: 'number', draft: '0x10', required: false, error: 'Enter an amount' },
