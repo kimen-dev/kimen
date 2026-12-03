@@ -1,6 +1,7 @@
 // @spec:291-html-doc-examples
 import { expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
+import { exampleCodeBlocks } from './doc-example-markdown';
 
 const files = {
   ...import.meta.glob<string>('../src/components/*/usage/examples.md', {
@@ -20,12 +21,12 @@ const examples = Object.entries(files)
     const file = path.startsWith('../../animation/')
       ? path.replace(/^\.\.\/\.\.\//u, 'packages/')
       : path.replace(/^\.\.\//u, 'packages/elements/');
-    return [
-      ...markdown.matchAll(/^ {0,3}(`{3,}|~{3,})html[^\S\n]*\r?\n([\s\S]*?)^ {0,3}\1[^\S\n]*$/gmu),
-    ].map(([, , html], index) => ({
-      name: `${file} (HTML block ${String(index + 1)})`,
-      html: html ?? '',
-    }));
+    return exampleCodeBlocks(markdown)
+      .filter(({ lang }) => lang === 'html')
+      .map(({ value }, index) => ({
+        name: `${file} (HTML block ${String(index + 1)})`,
+        html: value,
+      }));
   });
 
 it('S1: discovers published HTML blocks', () => {

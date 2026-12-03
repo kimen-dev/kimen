@@ -513,6 +513,9 @@ importers:
       jsqr:
         specifier: 1.4.0
         version: 1.4.0
+      mdast-util-from-markdown:
+        specifier: 2.1.0
+        version: 2.1.0(supports-color@8.1.1)
       playwright:
         specifier: 1.65.1
         version: 1.65.1
