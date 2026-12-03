@@ -22,10 +22,13 @@ import type { ReactElement, ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { ViewProps, ViewStyle } from 'react-native';
 
-import { countAuthoredControls, isAuthoredControl } from './authored-interaction.js';
+import {
+  countAuthoredControls,
+  hasAuthoredName,
+  isAuthoredControl,
+} from './authored-interaction.js';
 import { ContentFocus, useContentFocus } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
-import { feedbackText } from './feedback-announcement.js';
 import { resolveKiListItemProps } from './generated/ki-list-item.js';
 import type { KiListItemProps } from './generated/ki-list-item.js';
 import { KiLink } from './ki-link.js';
@@ -42,7 +45,7 @@ function hasTextOrContent(content: ReactNode): boolean {
   return overlayTextRuns(content).some((entry) => typeof entry !== 'string' || entry.trim() !== '');
 }
 
-function rowText(content: ReactNode, separator = ' '): string {
+function rowText(content: ReactNode, source: 'row' | 'trailing' = 'row', separator = ' '): string {
   return overlayTextRuns(content)
     .map((entry) => {
       if (typeof entry === 'string') return entry;
@@ -50,17 +53,15 @@ function rowText(content: ReactNode, separator = ' '): string {
       if (!isValidElement<ViewProps>(node) || (node.type !== Text && node.type !== View)) return '';
       const props = node.props;
       if (
-        props.accessibilityLabel !== undefined ||
-        props.accessibilityLabelledBy !== undefined ||
-        props['aria-label'] !== undefined ||
-        props['aria-labelledby'] !== undefined ||
-        props.accessibilityRole !== undefined ||
-        props.role !== undefined ||
         StyleSheet.flatten(props.style)?.display === 'none' ||
-        isAuthoredControl(node)
+        isAuthoredControl(node) ||
+        ((source === 'row' || node.type === View) &&
+          (hasAuthoredName(props) ||
+            props.accessibilityRole !== undefined ||
+            props.role !== undefined))
       )
         return '';
-      return rowText(props.children, node.type === Text ? '' : ' ');
+      return rowText(props.children, source, node.type === Text ? '' : ' ');
     })
     .join(separator);
 }
@@ -136,8 +137,8 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     endControls === 1 &&
     isAuthoredControl(end) &&
     end.type !== KiLink &&
-    !end.props.accessibilityLabel &&
-    !feedbackText(end.props.children)
+    !hasAuthoredName(end.props) &&
+    !normalizeListItemText(rowText(end.props.children, 'trailing'))
       ? cloneElement(end, { accessibilityLabel: label })
       : end;
   const step = size === 'sm' || size === 'lg' || size === 'xl' ? (`${size}-` as const) : '';

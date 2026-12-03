@@ -359,3 +359,61 @@ it.each(selectionModes)(
     expect(termination).not.toHaveBeenCalled();
   },
 );
+
+it.each([
+  { title: 'plain', role: undefined },
+  { title: 'semantic', role: 'text' },
+] as const)('S9 preserves a trailing button name from wrapped $title Text', async ({ role }) => {
+  const remove = jest.fn();
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={remove}>
+            <View>
+              <Text accessibilityRole={role}>Remove</Text>
+            </View>
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Remove' }));
+  expect(remove).toHaveBeenCalledTimes(1);
+});
+
+it('S9 uses the row label when the trailing button contains only an independently actionable child', async () => {
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={jest.fn()}>
+            <Text accessibilityRole="togglebutton">Preview</Text>
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  expect(screen.getByRole('button', { name: 'North' })).toBeOnTheScreen();
+  expect(screen.getByText('Preview')).toBeOnTheScreen();
+});
+
+it('S9 preserves the trailing button’s explicit accessibility name', async () => {
+  const remove = jest.fn();
+  await renderThemed(
+    <KiList>
+      <KiListItem end={<Pressable role="button" aria-label="Remove" onPress={remove} />}>
+        North
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Remove' }));
+  expect(remove).toHaveBeenCalledTimes(1);
+});

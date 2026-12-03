@@ -1,14 +1,19 @@
 import { Children, isValidElement } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Pressable, TextInput } from 'react-native';
-import type { GestureResponderHandlers } from 'react-native';
+import type { ViewProps } from 'react-native';
 
 import { isMarkedInteractive } from './interactive-mark.js';
 
+type AccessibleNameProps = Pick<
+  ViewProps,
+  'accessibilityLabel' | 'accessibilityLabelledBy' | 'aria-label' | 'aria-labelledby'
+>;
+
 interface ActionProps
-  extends Pick<GestureResponderHandlers, 'onResponderGrant' | 'onResponderRelease'> {
+  extends AccessibleNameProps,
+    Pick<ViewProps, 'onResponderGrant' | 'onResponderRelease'> {
   readonly children?: ReactNode;
-  readonly accessibilityLabel?: string;
   readonly accessibilityRole?: string;
   readonly role?: string;
   readonly onPress?: unknown;
@@ -42,6 +47,15 @@ const actionRoles = new Set([
   'togglebutton',
   'treeitem',
 ]);
+
+export function hasAuthoredName(props: AccessibleNameProps): boolean {
+  return (
+    props.accessibilityLabel !== undefined ||
+    props.accessibilityLabelledBy !== undefined ||
+    props['aria-label'] !== undefined ||
+    props['aria-labelledby'] !== undefined
+  );
+}
 
 export function isAuthoredControl(node: ReactNode): node is ReactElement<ActionProps> {
   if (!isValidElement<ActionProps>(node)) return false;
