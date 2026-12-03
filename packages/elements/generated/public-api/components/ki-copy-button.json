@@ -33,6 +33,14 @@
         "required": false,
         "type": "string | undefined"
       },
+      "icon-name": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Registered Lucide glyph shown before feedback. Defaults to the copy glyph. Import custom glyphs before use.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
       "label": {
         "default": "'Copy'",
         "deprecatedSince": null,
@@ -2039,6 +2047,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "ID of a source in this button's document or shadow root. A nonempty ID\ntakes precedence over `value`. The source's current string value or\nits text content is read on activation.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "iconName": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Registered Lucide glyph shown before feedback. Defaults to the copy glyph. Import custom glyphs before use.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"

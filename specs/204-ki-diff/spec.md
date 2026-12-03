@@ -12,7 +12,7 @@ The input props are `old`, `new` and `patch`. A patch represents one file and it
 
 | Family | Scenario IDs | Coverage |
 | --- | --- | --- |
-| Core behavior | S1, S5, S6, S7, S8, S9, S10 | Inspection and component actions. |
+| Core behavior | S1, S5, S6, S7, S8, S9, S10, S11 | Inspection and component actions. |
 | Keyboard path | S2 | Native or inherited keyboard interaction. |
 | Assistive-tech outcome | S3 | Named structure and axe. |
 | Form participation | N/A | A viewer has no form value to submit, validate or reset. |
@@ -80,4 +80,11 @@ Feature: ki-diff review file changes
     Given an actionable patch with overlapping hunks
     When the reader views the changes
     Then the patch is reported as invalid and acceptance is disabled
+
+  # S11
+  Scenario: Line numbers stay close to the code when the diff widens
+    Given a diff with short lines in unified or split view
+    When more horizontal space becomes available
+    Then the line-number columns stay only wide enough to fit their digits
+    And the code columns take the additional space
 ```

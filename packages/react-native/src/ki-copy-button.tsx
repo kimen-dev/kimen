@@ -137,7 +137,13 @@ export function KiCopyButton(props: KiCopyButtonProps): ReactElement {
                 }}
               >
                 <KiIcon
-                  name={feedback === undefined ? 'copy' : feedback ? 'check' : 'circle-alert'}
+                  name={
+                    feedback === undefined
+                      ? (resolved.iconName ?? 'copy')
+                      : feedback
+                        ? 'check'
+                        : 'circle-alert'
+                  }
                 />
               </View>
             </GlyphPresentationContext.Provider>

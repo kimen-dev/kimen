@@ -18,6 +18,9 @@ export const KiBoardColumn: StencilVueComponent<JSX.KiBoardColumn> = /*@__PURE__
   'countLabel',
   'limitLabel',
   'overLimitLabel',
+  'singularCountLabel',
+  'singularLimitLabel',
+  'singularOverLimitLabel',
   'ki-card-add'
 ], [
   'ki-card-add'

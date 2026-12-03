@@ -819,6 +819,18 @@ export namespace Components {
          */
         "overLimitLabel": string;
         /**
+          * Text for one card without a limit. Use {count}. Falls back to the existing wording when omitted.
+         */
+        "singularCountLabel"?: string;
+        /**
+          * Text for one card at or below the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.
+         */
+        "singularLimitLabel"?: string;
+        /**
+          * Text for one card above the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.
+         */
+        "singularOverLimitLabel"?: string;
+        /**
           * Advisory work-in-progress limit.
           * @minimum 0
          */
@@ -2546,6 +2558,10 @@ export namespace Components {
           * @format idref
          */
         "from"?: string;
+        /**
+          * Registered Lucide glyph shown before feedback. Defaults to the copy glyph. Import custom glyphs before use.
+         */
+        "iconName"?: string;
         /**
           * Accessible name for the icon-only control. Visible slot text supplies the name when present.
           * @default 'Copy'
@@ -13426,6 +13442,18 @@ declare namespace LocalJSX {
          */
         "overLimitLabel"?: string;
         /**
+          * Text for one card without a limit. Use {count}. Falls back to the existing wording when omitted.
+         */
+        "singularCountLabel"?: string;
+        /**
+          * Text for one card at or below the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.
+         */
+        "singularLimitLabel"?: string;
+        /**
+          * Text for one card above the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.
+         */
+        "singularOverLimitLabel"?: string;
+        /**
           * Advisory work-in-progress limit.
           * @minimum 0
          */
@@ -15274,6 +15302,10 @@ declare namespace LocalJSX {
           * @format idref
          */
         "from"?: string;
+        /**
+          * Registered Lucide glyph shown before feedback. Defaults to the copy glyph. Import custom glyphs before use.
+         */
+        "iconName"?: string;
         /**
           * Accessible name for the icon-only control. Visible slot text supplies the name when present.
           * @default 'Copy'
@@ -22433,6 +22465,9 @@ declare namespace LocalJSX {
         "countLabel": string;
         "limitLabel": string;
         "overLimitLabel": string;
+        "singularCountLabel"?: string;
+        "singularLimitLabel"?: string;
+        "singularOverLimitLabel"?: string;
     }
     interface KiBreadcrumbAttributes {
         "label": string;
@@ -22763,6 +22798,7 @@ declare namespace LocalJSX {
         "value": string;
         "from": string;
         "label": string;
+        "iconName"?: string;
         "variant": KiCopyButtonVariant;
         "size": KiButtonSize;
         "feedbackDuration": number;

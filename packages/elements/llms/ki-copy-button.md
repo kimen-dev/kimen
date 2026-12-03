@@ -42,6 +42,18 @@ This example uses the default quaternary variant.
 >Copiar comando</ki-copy-button>
 ```
 
+## Copy a path with a route icon
+
+Register the glyph before mounting the control.
+
+```js
+import '@kimen/elements/icons/route';
+```
+
+```html
+<ki-copy-button value="/status" label="Copy path" icon-name="route"></ki-copy-button>
+```
+
 ## Token stylesheets
 
 - `@kimen/tokens/css/core` once per page and `@kimen/tokens/css/ki-copy-button`: the default, only the tokens ki-copy-button needs, including those of the components it renders. Load the sheet of every ki-* tag the page uses.
@@ -55,6 +67,7 @@ This example uses the default quaternary variant.
 - `copy-error-label` (string, default "Couldn't copy"): Polite announcement after a failed write or missing source. Override for localized interfaces.
 - `feedback-duration` (number, default 1500, minimum 0): Milliseconds to show feedback after a write settles. Zero keeps the outcome visible until the next result. Invalid values use 1500 ms.
 - `from` (string | undefined, ID of another element of the same spec): ID of a source in this button's document or shadow root. A nonempty ID takes precedence over `value`. The source's current string value or its text content is read on activation.
+- `icon-name` (string | undefined): Registered Lucide glyph shown before feedback. Defaults to the copy glyph. Import custom glyphs before use.
 - `label` (string, default 'Copy'): Accessible name for the icon-only control. Visible slot text supplies the name when present.
 - `size` ("lg" | "md" | "sm" | "xl" | "xs", default 'md'): Token-backed button size. Match the size of adjacent controls.
 - `value` (string | undefined): Exact clipboard text, including whitespace. Supply it when the text is known directly.

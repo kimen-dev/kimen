@@ -13,6 +13,7 @@ export const KiCopyButton: StencilVueComponent<JSX.KiCopyButton> = /*@__PURE__*/
   'value',
   'from',
   'label',
+  'iconName',
   'variant',
   'size',
   'feedbackDuration',
