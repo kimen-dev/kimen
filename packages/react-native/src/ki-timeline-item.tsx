@@ -22,11 +22,12 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { HostInstance, StyleProp, TextStyle, ViewStyle } from 'react-native';
 
 import { Control } from './control.js';
-import { disclosureActions } from './disclosure-actions.js';
+import { useDisclosurePresentation } from './disclosure-presentation.js';
 import { useForegroundClock } from './foreground-clock.js';
 import { resolveKiTimelineItemProps } from './generated/ki-timeline-item.js';
 import type { KiTimelineItemProps } from './generated/ki-timeline-item.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
+import { GroupedControl } from './grouped-control.js';
 import { KiIcon } from './ki-icon.js';
 import { nativeContent } from './native-content.js';
 import { useComponentTheme } from './theme-context.js';
@@ -180,6 +181,7 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
 
   const connect = timeline && timeline.last !== row;
   const [expanded, setExpanded] = useState(false);
+  const disclosure = useDisclosurePresentation(expanded, setExpanded);
   const timestamp = parseTimelineDate(datetime);
   const nextDelay = useCallback(
     (now: number) =>
@@ -295,20 +297,23 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
           </Text>
         )}
         {hasDetails && (
-          <Control
-            label={detailName}
-            role="button"
-            variant="quaternary"
-            tone="neutral"
-            size="sm"
-            state={{ expanded }}
-            disclosure={disclosureActions(expanded, false, setExpanded)}
-            onActivate={() => {
-              setExpanded((open) => !open);
-            }}
-          >
-            {(color) => <Text style={{ ...contentStyle, color, flexShrink: 1 }}>{detailName}</Text>}
-          </Control>
+          <GroupedControl.Provider value={disclosure}>
+            <Control
+              label={detailName}
+              role="button"
+              variant="quaternary"
+              tone="neutral"
+              size="sm"
+              state={{ expanded }}
+              onActivate={() => {
+                setExpanded((open) => !open);
+              }}
+            >
+              {(color) => (
+                <Text style={{ ...contentStyle, color, flexShrink: 1 }}>{detailName}</Text>
+              )}
+            </Control>
+          </GroupedControl.Provider>
         )}
         {hasDetails && expanded && nativeContent(details, contentStyle)}
       </View>

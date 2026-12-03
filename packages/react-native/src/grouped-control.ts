@@ -12,9 +12,14 @@ type TokenPrefix<Key, Suffix extends 'fg' | 'bg'> = Key extends `${infer Prefix}
 export type ControlPaint = TokenPrefix<StringToken, 'fg'> & TokenPrefix<StringToken, 'bg'>;
 
 interface GroupedPresentation {
-  readonly focus?: Pick<
+  readonly host?: Pick<
     ViewProps,
-    'accessible' | 'focusable' | 'screenReaderFocusable' | 'importantForAccessibility'
+    | 'accessible'
+    | 'focusable'
+    | 'screenReaderFocusable'
+    | 'importantForAccessibility'
+    | 'accessibilityActions'
+    | 'onAccessibilityAction'
   >;
   readonly joined?: boolean;
   readonly corners?: Pick<

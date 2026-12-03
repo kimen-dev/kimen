@@ -24,7 +24,7 @@ import type { ReactElement } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Control } from './control.js';
-import { disclosureActions } from './disclosure-actions.js';
+import { useDisclosurePresentation } from './disclosure-presentation.js';
 import { resolveKiCalendarEventProps } from './generated/ki-calendar-event.js';
 import type { KiCalendarEventProps } from './generated/ki-calendar-event.js';
 import { resolveKiCalendarProps } from './generated/ki-calendar.js';
@@ -33,6 +33,7 @@ import type {
   KiCalendarProps,
   KiCalendarRange,
 } from './generated/ki-calendar.js';
+import { GroupedControl } from './grouped-control.js';
 import { KiCalendarEvent } from './ki-calendar-event.js';
 import { Theme, useComponentTheme, useThemeContext } from './theme-context.js';
 
@@ -90,6 +91,7 @@ function CalendarDay({
   const { tokens, typography, direction, boldText, theme, scheme, increasedContrast } =
     useComponentTheme('ki-calendar');
   const [expanded, setExpanded] = useState(false);
+  const disclosure = useDisclosurePresentation(expanded, setExpanded);
   const [focused, setFocused] = useState(false);
   const date = fromIso(day);
   const name = formats.full.format(date);
@@ -242,17 +244,18 @@ function CalendarDay({
       </Pressable>
       {visible.map(renderEvent)}
       {!!moreCount && (
-        <Control
-          {...calendarAction}
-          label={more}
-          state={{ expanded }}
-          disclosure={disclosureActions(expanded, false, setExpanded)}
-          onActivate={() => {
-            setExpanded((open) => !open);
-          }}
-        >
-          {(color) => <Text style={{ ...text, color, flexShrink: 1 }}>{more}</Text>}
-        </Control>
+        <GroupedControl.Provider value={disclosure}>
+          <Control
+            {...calendarAction}
+            label={more}
+            state={{ expanded }}
+            onActivate={() => {
+              setExpanded((open) => !open);
+            }}
+          >
+            {(color) => <Text style={{ ...text, color, flexShrink: 1 }}>{more}</Text>}
+          </Control>
+        </GroupedControl.Provider>
       )}
       {overflow.map(renderEvent)}
     </View>

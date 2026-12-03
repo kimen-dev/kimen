@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { markInteractive } from './interactive-mark.js';
 import { Control, controlSize, controlTone, controlVariant, useSelection } from './control.js';
@@ -33,8 +33,12 @@ export function KiIconButton(props: KiIconButtonProps): ReactElement {
   const theme = useComponentTheme('ki-icon-button');
   const selection = useSelection(selected, toggle, onKiChange);
   const checked = toggle ? selection.selected : pressed;
+  const android = Platform.OS === 'android';
+  const reportedExpanded = android && disabled ? undefined : expanded;
   return (
     <Control
+      // Android retains its expanded tag until the host is replaced.
+      key={android && reportedExpanded !== undefined ? 1 : undefined}
       variant={controlVariant(variant, 'ki-icon-button', theme.theme)}
       tone={controlTone(tone)}
       size={controlSize(size)}
@@ -43,7 +47,7 @@ export function KiIconButton(props: KiIconButtonProps): ReactElement {
       hint={accessibilityHint}
       state={{
         ...(checked === undefined ? {} : { checked }),
-        ...(expanded === undefined ? {} : { expanded }),
+        ...(reportedExpanded === undefined ? {} : { expanded: reportedExpanded }),
       }}
       disabled={disabled}
       loading={loading}

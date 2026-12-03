@@ -172,7 +172,6 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
         loadingLabel={button.loadingLabel}
         toggle={false}
         selected={current}
-        paint={current ? currentPagePaint : undefined}
         onActivate={() => {
           if (!current && onKiPageChange?.({ page: number }) === false) return;
           if (href) navigateNative(href, context.route);

@@ -59,6 +59,12 @@ it.each(['./ki-number-input', './ki-status'])(
   },
 );
 
+it('keeps disclosure-specific code out of the production button import', async () => {
+  const { bundleNativeEntry } = await import('./size.mjs');
+  const { text } = bundleNativeEntry('./ki-button').outputFiles[0];
+  expect(text.match(/\b(?:disclosure|expanded)\b/u)?.[0]).toBeUndefined();
+});
+
 it('keeps the Timeline pair limit equal to the sum of its entry caps', async () => {
   const { default: budgets } = await import('../size-budgets.json', {
     with: { type: 'json' },

@@ -74,7 +74,7 @@ export function KiButtonGroup(props: KiButtonGroupProps): ReactElement {
               <GroupedControl.Provider
                 value={{
                   ...inherited,
-                  focus: disabledAndroidFocus(child.props.disabled === true),
+                  host: disabledAndroidFocus(child.props.disabled === true),
                   joined: start || end,
                   startBorder: start ? square : undefined,
                   corners: {

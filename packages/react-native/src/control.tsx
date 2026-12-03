@@ -1,12 +1,11 @@
 import { use, useEffect, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Platform, Pressable, View } from 'react-native';
-import type { AccessibilityRole, AccessibilityState, ViewProps, ViewStyle } from 'react-native';
+import type { AccessibilityRole, AccessibilityState, ViewStyle } from 'react-native';
 
 import { ActivityRing, useAnnouncement } from './activity.js';
 import type { KiButtonProps } from './generated/ki-button.js';
 import { GroupedControl } from './grouped-control.js';
-import type { ControlPaint } from './grouped-control.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -69,10 +68,6 @@ interface ControlProps {
   readonly iconOnly?: boolean;
   readonly counter?: ReactNode;
   readonly onActivate: () => void;
-  readonly paint?: ControlPaint | undefined;
-  readonly disclosure?:
-    | Pick<ViewProps, 'accessibilityActions' | 'onAccessibilityAction'>
-    | undefined;
   readonly children: (ink: string) => ReactNode;
 }
 
@@ -95,11 +90,9 @@ export function Control({
   loadingLabel,
   toggle,
   selected,
-  iconOnly = false,
+  iconOnly,
   counter,
   onActivate,
-  paint: paintOverride,
-  disclosure,
   children,
 }: ControlProps): ReactElement {
   const { tokens, direction, reducedMotion } = useComponentTheme('ki-button', 'ki-spinner');
@@ -108,20 +101,8 @@ export function Control({
   const [pressed, setPressed] = useState(false);
   const [focused, setFocused] = useState(false);
   const pending = !!loading && !disabled;
-  const blocked = !!disabled || pending;
+  const blocked = pending || !!disabled;
   useAnnouncement(pending ? loadingLabel : undefined);
-  // iOS sets an accessibility trait. On Android, disabling the view clears focus.
-  const accessibilityState = {
-    ...state,
-    disabled: Platform.OS === 'ios' ? blocked : !!disabled,
-    busy: pending,
-  };
-  let disclosureKey: number | undefined;
-  if (accessibilityState.expanded !== undefined && Platform.OS === 'android') {
-    // Android keeps its native expanded tag when the state prop loses that field.
-    if (disabled) delete accessibilityState.expanded;
-    else disclosureKey = 1;
-  }
 
   const palette = `ki-button-${variant === 'outline' ? 'secondary' : variant}-${tone}` as const;
   const interacting = pressed && !blocked;
@@ -133,7 +114,6 @@ export function Control({
   const selectedVariant = variant === 'tertiary' ? 'secondary' : variant;
   const selectedPaint = selected && !disabled;
   const colorPair =
-    paintOverride ??
     group?.paint?.(role, state, disabled) ??
     (selectedPaint
       ? (`${prefix}-${selectedVariant}-selected` as const)
@@ -183,17 +163,20 @@ export function Control({
 
   return (
     <Pressable
-      key={disclosureKey}
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityHint={hint}
-      accessibilityState={accessibilityState}
+      // iOS sets an accessibility trait. On Android, disabling the view clears focus.
+      accessibilityState={{
+        ...state,
+        disabled: Platform.OS === 'ios' ? blocked : !!disabled,
+        busy: pending,
+      }}
       accessibilityRespondsToUserInteraction={!disabled}
-      {...(!blocked && disclosure)}
       onAccessibilityTap={activate}
       // Keep Pressability's responder so blocked touches stay inside this control.
       focusable={!disabled}
-      {...group?.focus}
+      {...group?.host}
       onFocus={() => {
         setFocused(true);
       }}
