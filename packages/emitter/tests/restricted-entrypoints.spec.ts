@@ -1,0 +1,323 @@
+// @spec:301-catalog-host-options
+import { catalogData, createCatalog } from '@kimen/catalog';
+import { animationCatalog } from '@kimen/catalog/animation';
+import { expect, it, vi } from 'vitest';
+import { catalogPrompt, uiSpecJsonSchema, uiSpecTool } from '../src/index.js';
+import {
+  restrictCatalog,
+  uiSpecJsonSchema as hostSchema,
+  uiSpecTool as hostTool,
+} from '../src/compact.js';
+import { catalogPrompt as hostPrompt } from '../src/prop-aware-prompt.js';
+
+function narrowChip() {
+  const chip = catalogData.components['ki-chip'];
+  return restrictCatalog(catalogData, {
+    'ki-chip': {
+      ...chip,
+      props: { ...chip.props, type: { ...chip.props.type, values: ['assist'] } },
+    },
+  });
+}
+
+it.each([
+  [catalogPrompt, '@kimen/emitter/prompt'],
+  [uiSpecJsonSchema, '@kimen/emitter/compact'],
+  [uiSpecTool, '@kimen/emitter/compact'],
+] as const)('S11 routes a restricted catalog to %s', (derive, entry) => {
+  const catalog = narrowChip();
+  const result = derive(catalog);
+  expect(result).toMatchObject({
+    ok: false,
+    issues: [
+      {
+        code: 'restricted-catalog',
+        path: 'catalog.restricted',
+      },
+    ],
+  });
+  expect(result.issues[0]?.message).toContain(entry);
+});
+
+it.each([
+  [catalogPrompt, '@kimen/emitter/prompt'],
+  [uiSpecJsonSchema, '@kimen/emitter/compact'],
+  [uiSpecTool, '@kimen/emitter/compact'],
+] as const)('S11 routes closed tree derivation to the matching subpath', (derive, entry) => {
+  const options = { components: ['ki-card'], closedTree: true } as const;
+  const result = derive(catalogData, options);
+  expect(result).toMatchObject({
+    ok: false,
+    issues: [
+      {
+        code: 'invalid-option',
+        path: 'options.closedTree',
+      },
+    ],
+  });
+  expect(result.issues[0]?.message).toContain(entry);
+});
+
+it('S11 rejects the marker before inspecting component entries', () => {
+  const catalog = {
+    ...narrowChip(),
+    get components(): never {
+      throw new Error('The root must check the marker before reading components');
+    },
+  };
+  expect(catalogPrompt(catalog).ok).toBe(false);
+  expect(uiSpecJsonSchema(catalog).ok).toBe(false);
+  expect(uiSpecTool(catalog).ok).toBe(false);
+});
+
+it.each(['draft-2020-12', 'openai-strict'] as const)(
+  'S11 offers restricted catalogs and tools from the subpaths for %s',
+  (target) => {
+    const catalog = narrowChip();
+    const schema = hostSchema(catalog, { target });
+    const tool = hostTool(catalog, { target });
+    expect(schema.ok && JSON.stringify(schema.artifact)).toContain('"enum":["assist"]');
+    expect(tool.ok && tool.artifact.inputSchema).toEqual(schema.ok && schema.artifact);
+    const prompt = hostPrompt(catalog, { verbosity: 'compact' });
+    expect(prompt.ok && prompt.artifact).not.toContain('removable input');
+  },
+);
+
+it('S11 keeps the restriction when registration extends the marked catalog', () => {
+  const extra = {
+    tag: 'extra-card',
+    description: 'Shows extra details.',
+    whenToUse: 'Show more details.',
+    whenNotToUse: 'The current view has enough detail.',
+    props: {},
+    slots: {},
+    events: {},
+  };
+  const result = createCatalog({ components: { 'extra-card': extra } }, { extend: narrowChip() });
+  if (!result.ok) throw new Error(JSON.stringify(result.issues));
+  expect(catalogPrompt(result.catalog)).toMatchObject({
+    ok: false,
+    issues: [{ code: 'restricted-catalog', path: 'catalog.restricted' }],
+  });
+});
+
+function rebuildCatalog(catalog: ReturnType<typeof restrictCatalog>) {
+  const { catalogSchemaVersion, components, elementsVersion, restricted } = catalog;
+  return { catalogSchemaVersion, components, elementsVersion, ...(restricted && { restricted }) };
+}
+
+const copies = [
+  ['spread', (catalog: ReturnType<typeof restrictCatalog>) => ({ ...catalog })],
+  ['structured clone', structuredClone<ReturnType<typeof restrictCatalog>>],
+  [
+    'JSON',
+    (catalog: ReturnType<typeof restrictCatalog>) =>
+      JSON.parse(JSON.stringify(catalog)) as ReturnType<typeof restrictCatalog>,
+  ],
+  ['public fields', rebuildCatalog],
+] as const;
+
+it.each(copies)('S11 redirects a restricted catalog copied using %s', (_form, copy) => {
+  const catalog = copy(narrowChip());
+  for (const [derive, subpath] of [
+    [catalogPrompt, 'prompt'],
+    [uiSpecJsonSchema, 'compact'],
+    [uiSpecTool, 'compact'],
+  ] as const) {
+    const result = derive(catalog);
+    expect(result).toMatchObject({
+      ok: false,
+      issues: [{ code: 'restricted-catalog' }],
+    });
+    expect(result.issues[0]?.message).toContain(`@kimen/emitter/${subpath}`);
+  }
+  expect(hostPrompt(catalog)).toEqual(hostPrompt(narrowChip()));
+  expect(hostSchema(catalog)).toEqual(hostSchema(narrowChip()));
+});
+
+it('S11 copies an Animation restriction for derivation and retains its local validator', () => {
+  const tag = 'ki-scene-agent-loop';
+  const entry = animationCatalog.components[tag];
+  if (!entry) throw new Error('Missing Animation catalog entry');
+  const catalog = restrictCatalog(animationCatalog, { [tag]: entry });
+  const copy = structuredClone(catalog);
+  expect(catalog.components[tag]?.props.spec?.scene?.issues).toBe(entry.props.spec?.scene?.issues);
+  expect(catalogPrompt(copy).ok).toBe(false);
+  expect(hostPrompt(copy)).toEqual(hostPrompt(catalog));
+  expect(hostSchema(copy)).toEqual(hostSchema(catalog));
+});
+
+it('S11 restrictCatalog owns and freezes the copied data', () => {
+  const entry = catalogData.components['ki-chip'];
+  const values = ['assist'];
+  const components = {
+    'ki-chip': { ...entry, props: { ...entry.props, type: { ...entry.props.type, values } } },
+  };
+  const catalog = restrictCatalog(catalogData, components);
+  values.push('input');
+  expect(catalog.components['ki-chip']?.props.type?.values).toEqual(['assist']);
+  expect(Object.isFrozen(catalog)).toBe(true);
+  expect(Object.isFrozen(catalog.components)).toBe(true);
+  expect(Object.isFrozen(catalog.components['ki-chip']?.props.type?.values)).toBe(true);
+  expect(Object.getOwnPropertyDescriptor(catalog, 'restricted')).toMatchObject({
+    value: true,
+    enumerable: true,
+  });
+});
+
+it.each([
+  ['original', (catalog: ReturnType<typeof restrictCatalog>) => catalog],
+  ['public fields', rebuildCatalog],
+] as const)('S11 accepts a host registration using %s', (_form, copy) => {
+  const result = createCatalog({
+    components: {
+      'ki-card': {
+        tag: 'ki-card',
+        description: 'Shows a status.',
+        whenToUse: 'Show a status.',
+        whenNotToUse: 'Use a different component for metrics.',
+        props: { mode: { type: 'enum', values: ['legacy', 'current'], description: 'Mode.' } },
+        slots: {},
+        events: {},
+      },
+    },
+  });
+  if (!result.ok) throw new Error(JSON.stringify(result.issues));
+  for (const derive of [catalogPrompt, uiSpecJsonSchema, uiSpecTool]) {
+    expect(derive(copy(result.catalog)).ok).toBe(true);
+  }
+});
+
+it.each(['revoked', 'throwing version'] as const)('S12 reports a %s proxy as malformed', (kind) => {
+  const revoked = Proxy.revocable(catalogData, {});
+  revoked.revoke();
+  const catalog =
+    kind === 'revoked'
+      ? revoked.proxy
+      : new Proxy(catalogData, {
+          get(target, key, receiver) {
+            if (key === 'catalogSchemaVersion') throw new Error('inaccessible catalog version');
+            const value: unknown = Reflect.get(target, key, receiver);
+            return value;
+          },
+        });
+  for (const derive of [catalogPrompt, uiSpecJsonSchema, uiSpecTool]) {
+    expect(derive(catalog)).toMatchObject({
+      ok: false,
+      issues: [{ code: 'malformed-catalog', path: 'catalog' }],
+    });
+  }
+});
+
+it.each(['top-level', 'nested'] as const)(
+  'S12 rejects a %s throwing accessor without evaluating it',
+  (location) => {
+    let reads = 0;
+    const failRead = (): never => {
+      reads += 1;
+      throw new Error('not plain catalog data');
+    };
+    const entry = catalogData.components['ki-chip'];
+    const catalog =
+      location === 'top-level'
+        ? {
+            ...catalogData,
+            get components(): never {
+              return failRead();
+            },
+          }
+        : {
+            ...catalogData,
+            components: {
+              'ki-chip': {
+                ...entry,
+                get props(): never {
+                  return failRead();
+                },
+              },
+            },
+          };
+    for (const derive of [catalogPrompt, uiSpecJsonSchema, uiSpecTool]) {
+      expect(derive(catalog)).toMatchObject({
+        ok: false,
+        issues: [{ code: 'malformed-catalog', path: 'catalog' }],
+      });
+    }
+    expect(reads).toBe(0);
+  },
+);
+
+it('S12 rejects a symbol-keyed accessor before any root derivation reads it', () => {
+  let reads = 0;
+  const values = Object.defineProperty(['assist'], Symbol.iterator, {
+    get(): never {
+      reads += 1;
+      throw new Error('inaccessible enum iterator');
+    },
+  });
+  const chip = catalogData.components['ki-chip'];
+  const catalog = {
+    ...catalogData,
+    components: {
+      'ki-chip': { ...chip, props: { ...chip.props, type: { ...chip.props.type, values } } },
+    },
+  };
+  const results = [catalogPrompt, uiSpecJsonSchema, uiSpecTool].map((derive) => derive(catalog));
+  expect(reads).toBe(0);
+  for (const result of results) {
+    expect(result).toMatchObject({
+      ok: false,
+      issues: [{ code: 'malformed-catalog', path: 'catalog' }],
+    });
+  }
+});
+
+it('S11 repeated root derivations do not walk Kimen-owned catalogs', () => {
+  const registered = createCatalog(
+    {
+      components: {
+        'host-note': {
+          tag: 'host-note',
+          description: 'Shows a note.',
+          whenToUse: 'Present a note.',
+          whenNotToUse: 'Use a different component for actions.',
+          props: {},
+          slots: {},
+          events: {},
+        },
+      },
+    },
+    { extend: catalogData },
+  );
+  if (!registered.ok) throw new Error(JSON.stringify(registered.issues));
+  const options = { components: ['ki-card'] };
+  const restricted = narrowChip();
+  const derives = [catalogPrompt, uiSpecJsonSchema, uiSpecTool];
+  const walk = vi.spyOn(Object, 'getOwnPropertyDescriptors');
+  try {
+    for (const derive of derives) {
+      expect(derive({ ...catalogData }, options).ok).toBe(true);
+    }
+    expect(walk.mock.calls.map(([value]) => value)).toContain(catalogData.components);
+    walk.mockClear();
+    for (const verified of [catalogData, registered.catalog]) {
+      for (const derive of derives) {
+        expect(derive(verified, options).ok).toBe(true);
+        expect(derive(verified, options).ok).toBe(true);
+      }
+    }
+    for (const derive of derives) {
+      expect(derive(restricted)).toMatchObject({
+        ok: false,
+        issues: [{ code: 'restricted-catalog' }],
+      });
+    }
+    const roots = [catalogData, registered.catalog, restricted];
+    const walkedCatalogs = walk.mock.calls.filter(([value]) =>
+      roots.some((catalog) => value === catalog || value === catalog.components),
+    );
+    expect(walkedCatalogs).toHaveLength(0);
+  } finally {
+    walk.mockRestore();
+  }
+});

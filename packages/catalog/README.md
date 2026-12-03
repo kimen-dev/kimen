@@ -109,6 +109,20 @@ cycles are rejected (a spec is a JSON tree), and every later check runs on
 the plain-data snapshot, so mutating the original mid-validation changes
 nothing.
 
+### Closed trees
+
+Pass `closedTree: true` to `validateUiSpec`, `prepareUiSpec`,
+`preflightUiSpec` or `renderUiSpec` when the host only accepts literal
+custom-element nodes and slot text. The same option applies to
+`createStreamingRenderer` and `createLiveSurface`. Pass the narrowed
+`catalog` to each boundary when the host only offers a subset.
+
+Page patterns are rejected before expansion with `block-not-allowed`.
+A native primitive yields `native-primitive-not-allowed`. Both diagnostics
+identify the offending path and failed renders preserve the previous
+content. Pass the same option to the emitter so its artifacts describe the
+accepted vocabulary.
+
 ### Native primitives
 
 Next to catalog components a spec may carry a closed set of native HTML
@@ -471,6 +485,13 @@ op shapes are exported as `LiveBatch` and `LiveOp` types. See the
 
 ## Registering your own components
 
+Copy the entry and its `props` before narrowing a catalog. Pass the same
+catalog to validation, rendering and the emitter. Use `@kimen/emitter/prompt`
+to retain reviewed guidance. For a registered entry, add `propGuidance`
+with the sentence's `field`, exact `text`, and `props` dependencies.
+Use `props: []` for independent prose and `closedSafe: true` to approve it
+for closed trees.
+
 `createCatalog` opens the same guardrail to your components (spec 032): you
 describe them behind a data-only JSON facade — the exact entry shape the
 generated catalog uses — and receive an immutable catalog that
@@ -554,6 +575,13 @@ exposes no styling surface — your identity lives in your components and
 your token layer. Accessibility of registered components remains their
 author's contract: the catalog transports your guidance; it cannot audit
 your semantics.
+
+If an emitter host removes props, enum values or plots, create the marked
+catalog with `restrictCatalog(catalog, components)` from either Emitter
+subpath. Use the returned catalog at the Catalog boundary as well. Extending
+it with `createCatalog` preserves its restriction marker. Copies made by
+structured clone or JSON can be used to derive artifacts. For local Animation
+validation and rendering, use the original catalog with its scene validators.
 
 When no `catalog` option is supplied everything behaves exactly as before:
 the built-in generated catalog is the boundary and unknown tags — including
