@@ -3,7 +3,7 @@ import '#kimen-glyph/minus';
 import { getIcon } from '#kimen-shared/icon-registry';
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
-import { markInteractive } from './authored-interaction.js';
+import { markInteractive } from './interactive-mark.js';
 import { SvgXml } from 'react-native-svg';
 
 import { FieldChoice } from './field-choice.js';

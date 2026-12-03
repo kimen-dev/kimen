@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import type { TextInputProps } from 'react-native';
 
-import { markInteractive } from './authored-interaction.js';
+import { markInteractive } from './interactive-mark.js';
 import { resolveKiInputProps } from './generated/ki-input.js';
 import type { KiInputProps } from './generated/ki-input.js';
 import { TextField } from './text-field.js';

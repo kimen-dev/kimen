@@ -4,7 +4,7 @@ import { getIcon } from '#kimen-shared/icon-registry';
 import { use, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Text, View } from 'react-native';
-import { markInteractive } from './authored-interaction.js';
+import { markInteractive } from './interactive-mark.js';
 import { SvgXml } from 'react-native-svg';
 
 import { CheckboxOption } from './checkbox-option.js';

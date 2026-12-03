@@ -1,6 +1,6 @@
 import { use, useEffect, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import type { AccessibilityRole, AccessibilityState, ViewStyle } from 'react-native';
 
 import { ActivityRing, useAnnouncement } from './activity.js';
@@ -299,7 +299,12 @@ export function Control({
         )}
       </View>
       {/* Android hit-tests descendants of disabled views, including the space outside the paint. */}
-      {blocked && <View collapsable={false} style={StyleSheet.absoluteFill} />}
+      {blocked && (
+        <View
+          collapsable={false}
+          style={{ position: 'absolute', inset: tokens['ki-layout-spacing-zero'] }}
+        />
+      )}
     </Pressable>
   );
 }

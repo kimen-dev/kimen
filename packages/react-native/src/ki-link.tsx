@@ -5,7 +5,7 @@ import type { ReactElement } from 'react';
 import { AccessibilityInfo, Platform, Pressable, Text, View } from 'react-native';
 import type { GestureResponderEvent, TextStyle } from 'react-native';
 
-import { markInteractive } from './authored-interaction.js';
+import { markInteractive } from './interactive-mark.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiLinkProps } from './generated/ki-link.js';
 import type { KiLinkProps } from './generated/ki-link.js';

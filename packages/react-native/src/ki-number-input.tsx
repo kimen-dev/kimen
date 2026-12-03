@@ -20,7 +20,7 @@ import { resolveKiNumberInputProps } from './generated/ki-number-input.js';
 import type { KiNumberInputProps } from './generated/ki-number-input.js';
 import { useComponentTheme } from './theme-context.js';
 
-import { markInteractive } from './authored-interaction.js';
+import { markInteractive } from './interactive-mark.js';
 
 export type { KiNumberInputProps } from './generated/ki-number-input.js';
 

@@ -2,7 +2,7 @@ import { Children, isValidElement } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Pressable, TextInput } from 'react-native';
 
-const interactive = Symbol();
+import { isMarkedInteractive } from './interactive-mark.js';
 
 interface ActionProps {
   readonly children?: ReactNode;
@@ -20,18 +20,13 @@ interface ActionProps {
 
 const actionRoles = new Set(['button', 'checkbox', 'link', 'radio', 'switch', 'slider']);
 
-/** Mark a Kimen component which provides its own interaction target. */
-export function markInteractive(component: object): void {
-  Object.defineProperty(component, interactive, { value: true });
-}
-
 export function isAuthoredControl(node: ReactNode): node is ReactElement<ActionProps> {
   if (!isValidElement<ActionProps>(node)) return false;
   const { type, props } = node;
   return (
     type === Pressable ||
     type === TextInput ||
-    (typeof type !== 'string' && Object.hasOwn(type, interactive)) ||
+    (typeof type !== 'string' && isMarkedInteractive(type)) ||
     actionRoles.has(props.role ?? props.accessibilityRole ?? '') ||
     Boolean(props.accessibilityActions?.length) ||
     [

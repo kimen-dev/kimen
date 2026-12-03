@@ -2,7 +2,7 @@ import { use, useState } from 'react';
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
 
-import { markInteractive } from './authored-interaction.js';
+import { markInteractive } from './interactive-mark.js';
 import { RadioOption } from './radio-option.js';
 import { FieldChoice } from './field-choice.js';
 import { resolveKiRadioProps } from './generated/ki-radio.js';

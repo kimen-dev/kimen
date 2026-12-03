@@ -42,7 +42,7 @@ it('S15 isolates a tap on the text of a disabled footer button', async () => {
   expect(archive).not.toHaveBeenCalled();
   expect(target.props.accessibilityRespondsToUserInteraction).toBe(false);
   const hitArea = first(target.queryAll((node) => node.props.collapsable === false));
-  expect(styles(hitArea)).toMatchObject({ position: 'absolute', top: 0, bottom: 0 });
+  expect(styles(hitArea)).toMatchObject({ position: 'absolute', inset: 0 });
   await userEvent.setup().press(hitArea);
   expect(open).not.toHaveBeenCalled();
   expect(archive).not.toHaveBeenCalled();

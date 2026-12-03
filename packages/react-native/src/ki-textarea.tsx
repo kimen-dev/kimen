@@ -5,7 +5,7 @@ import { resolveKiTextareaProps } from './generated/ki-textarea.js';
 import type { KiTextareaProps } from './generated/ki-textarea.js';
 import { TextField } from './text-field.js';
 
-import { markInteractive } from './authored-interaction.js';
+import { markInteractive } from './interactive-mark.js';
 
 export type { KiTextareaProps } from './generated/ki-textarea.js';
 

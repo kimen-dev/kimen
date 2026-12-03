@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -35,6 +35,20 @@ it('bundles public theme entries through the packed export targets', async () =>
   expect(inputs.some((path) => path.startsWith('src/'))).toBe(false);
   expect(() => bundleNativeEntry('./theme/missing')).toThrow('Could not resolve');
 });
+
+it.each(['./ki-button', './ki-icon-button'])(
+  'bundles %s without the authored interaction detector',
+  async (entry) => {
+    const { bundleNativeEntry } = await import('./size.mjs');
+    const { metafile } = bundleNativeEntry(entry, { metafile: true });
+    const inputs = Object.keys(metafile.inputs).filter((path) => path.startsWith('dist/'));
+    const detectorChunks = inputs.filter((path) => {
+      const source = readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+      return /^\/\/ src\/authored-interaction\.ts$/mu.test(source);
+    });
+    expect(detectorChunks).toEqual([]);
+  },
+);
 
 it.each(['./ki-number-input', './ki-status'])(
   'keeps the production %s import within its gzip cap',
