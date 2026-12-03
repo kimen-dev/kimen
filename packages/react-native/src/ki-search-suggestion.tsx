@@ -2,7 +2,7 @@ import '#kimen-glyph/history';
 import '#kimen-glyph/search';
 import '#kimen-glyph/x';
 import { highlightSegments } from '#kimen-shared/ki-search-text';
-import { use, useState } from 'react';
+import { use, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
@@ -22,10 +22,16 @@ export function KiSearchSuggestion(props: KiSearchSuggestionProps): ReactElement
   const owner = use(SearchSuggestionOwner);
   const { tokens } = useComponentTheme();
   const [removed, setRemoved] = useState<string>();
+  const pending = useRef<string>(null);
   const [focused, setFocused] = useState(false);
   const title = plainSlotText(options.children).trim();
   const value = options.value ?? title;
   const label = title || value;
+  useLayoutEffect(() => {
+    const item = pending.current;
+    pending.current = null;
+    if (item !== null) owner?.remove(item);
+  });
   if (!owner || !label || (options.recent && value === removed)) return null;
 
   const surface = tokens[owner.fullscreen ? 'ki-search-modal-bg' : 'ki-search-view-bg'];
@@ -33,8 +39,9 @@ export function KiSearchSuggestion(props: KiSearchSuggestionProps): ReactElement
     tokens[owner.fullscreen ? 'ki-search-modal-option-active-bg' : 'ki-search-option-active-bg'];
 
   function remove() {
+    if (!owner?.active() || pending.current === value) return;
+    pending.current = value;
     setRemoved(value);
-    owner?.remove(value);
   }
 
   return (

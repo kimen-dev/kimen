@@ -2,7 +2,7 @@ import '#kimen-glyph/check';
 import '#kimen-glyph/x';
 import '#kimen-glyph/grip-vertical';
 import { chipActivation, chipType } from '#kimen-shared/ki-chip-activation';
-import { use, useState } from 'react';
+import { use, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -36,11 +36,22 @@ export function KiChip(props: KiChipProps): ReactElement | null {
     ...(group?.moveLaterLabel ? [{ name: 'next', label: group.moveLaterLabel }] : []),
   ];
 
+  const pending = useRef<{ selected: boolean }>(null);
+  useLayoutEffect(() => {
+    const detail = pending.current;
+    pending.current = null;
+    if (detail) options.onKiChange?.(detail);
+  });
+
   function activate(): void {
     const intent = chipActivation(kind, disabled, selected);
     if (intent?.kind === 'change') {
-      setPicked(intent.selected);
-      options.onKiChange?.({ selected: intent.selected });
+      const detail = { selected: intent.selected };
+      if (options.provided.selected) options.onKiChange?.(detail);
+      else {
+        pending.current = detail;
+        setPicked(intent.selected);
+      }
     } else if (intent) {
       options.onKiActivate?.({ value: options.value });
     }

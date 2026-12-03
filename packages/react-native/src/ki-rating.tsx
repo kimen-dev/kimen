@@ -4,7 +4,7 @@ import { getIcon } from '#kimen-shared/icon-registry';
 import { resolveRatingIcon } from '#kimen-shared/ki-rating-glyph';
 import { ratingMax, ratingStep, ratingValue } from '#kimen-shared/ki-rating-scale';
 import { changedRating, ratingArtwork, ratingLabel } from '#kimen-shared/ki-rating-selection';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
@@ -54,6 +54,13 @@ export function KiRating(props: KiRatingProps): ReactElement {
     ];
   const score = ratingLabel(options.scoreLabel, value, max);
 
+  const pending = useRef<{ value: number }>(null);
+  useLayoutEffect(() => {
+    const detail = pending.current;
+    pending.current = null;
+    if (detail) options.onKiChange?.(detail);
+  });
+
   function commit(candidate: number) {
     const next = changedRating(
       value,
@@ -61,8 +68,12 @@ export function KiRating(props: KiRatingProps): ReactElement {
       options.disabled || options.readonly,
     );
     if (next === undefined) return;
-    setPicked(next);
-    options.onKiChange?.({ value: next });
+    const detail = { value: next };
+    if (options.provided.value) options.onKiChange?.(detail);
+    else {
+      pending.current = detail;
+      setPicked(next);
+    }
   }
 
   function glyph(ink: string, filled: boolean) {

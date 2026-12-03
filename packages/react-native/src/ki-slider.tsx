@@ -101,14 +101,24 @@ export function KiSlider(props: KiSliderProps): ReactElement {
     );
   }
 
+  const pending = useRef<{ value: ReturnType<typeof serializeSlider> }>(null);
+  useLayoutEffect(() => {
+    const detail = pending.current;
+    pending.current = null;
+    if (detail) options.onChange?.(detail);
+  });
+
   function emitInput(next: SliderSelection) {
     options.onInput?.({ value: serializeSlider(next, options.range) });
   }
 
   function commit(next: SliderSelection) {
     const value = serializeSlider(next, options.range);
-    if (options.value === undefined) setPicked(value);
-    options.onChange?.({ value });
+    if (options.value !== undefined) options.onChange?.({ value });
+    else {
+      pending.current = { value };
+      setPicked(value);
+    }
   }
 
   function preview(active: Drag, position: number) {

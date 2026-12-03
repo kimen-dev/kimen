@@ -101,3 +101,17 @@ it.each([
     expect(paint(paths[0]?.props.fill)).not.toEqual(paint(paths[1]?.props.fill));
   },
 );
+
+it('S9 lets a completion callback read the committed uncontrolled rating', async () => {
+  const completion = jest.fn(
+    () => screen.getByRole('adjustable').props.accessibilityValue as unknown,
+  );
+  await renderThemed(<KiRating label="Quality" precision={0.5} onKiChange={completion} />, {
+    groups: [tokens],
+  });
+  await fireEvent(screen.getByRole('adjustable'), 'accessibilityAction', {
+    nativeEvent: { actionName: 'increment' },
+  });
+  expect(completion).toHaveBeenCalledTimes(1);
+  expect(completion).toHaveReturnedWith(expect.objectContaining({ now: 0.5 }));
+});

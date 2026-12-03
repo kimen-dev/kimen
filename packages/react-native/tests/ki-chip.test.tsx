@@ -72,3 +72,18 @@ it('S13 S19 names a separate remove action and honours a synchronous veto', asyn
   expect(remove).toHaveBeenLastCalledWith({ value: 'EU' });
   expect(screen.queryByText('Europe')).toBeNull();
 });
+
+it('S1 lets a completion callback read the committed uncontrolled selection', async () => {
+  const completion = jest.fn(
+    () => state(screen.getByRole('togglebutton', { name: 'Urgent' })).checked,
+  );
+  await renderThemed(
+    <KiChip type="filter" onKiChange={completion}>
+      Urgent
+    </KiChip>,
+    { groups: [tokens] },
+  );
+  await fireEvent(screen.getByRole('togglebutton', { name: 'Urgent' }), 'accessibilityTap');
+  expect(completion).toHaveBeenCalledTimes(1);
+  expect(completion).toHaveReturnedWith(true);
+});

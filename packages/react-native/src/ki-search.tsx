@@ -120,6 +120,14 @@ export function KiSearch(props: KiSearchProps): ReactElement {
       : options.suggestionCountPlural.replaceAll('{count}', String(suggestions.length));
   useAnnouncement(open ? (options.loading ? options.loadingLabel : count) : undefined);
 
+  const pending = useRef<{ value: string } | 'clear'>(null);
+  useLayoutEffect(() => {
+    const detail = pending.current;
+    pending.current = null;
+    if (detail === 'clear') options.onKiClear?.();
+    else if (detail) options.onKiSearch?.(detail);
+  });
+
   function edit(next: string) {
     const id = ++sequence.current;
     lastEdit.current = { value: next, requestId: id };
@@ -133,7 +141,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
     requests.cancel();
     setValue(next);
     setOpen(true);
-    options.onKiSearch?.({ value: next });
+    pending.current = { value: next };
   }
 
   function dismiss() {
@@ -149,7 +157,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
     requests.cancel();
     setRequestId(undefined);
     setValue('');
-    options.onKiClear?.();
+    pending.current = 'clear';
   }
 
   function escape() {
@@ -318,6 +326,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
       <SearchSuggestionOwner.Provider
         value={{
           query: value,
+          active: presentation.active,
           fullscreen,
           highlight: options.highlight,
           removeLabel: options.removeRecentLabel,
@@ -325,8 +334,8 @@ export function KiSearch(props: KiSearchProps): ReactElement {
             if (presentation.active()) run(selected);
           },
           remove: (removed) => {
-            if (!presentation.active()) return;
-            focusOverlayTarget(fullscreen ? inputRef.current : opener.current);
+            if (presentation.active())
+              focusOverlayTarget(fullscreen ? inputRef.current : opener.current);
             options.onKiRemoveRecent?.({ value: removed });
           },
         }}
