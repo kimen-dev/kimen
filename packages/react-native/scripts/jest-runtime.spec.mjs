@@ -1,9 +1,15 @@
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
 
 import config from '../jest.config.cjs';
+
+it('279 S7 runs the Yoga layout probe through the native package test target', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  expect(manifest.scripts['test-native']).toContain('tests/test-note-layout.sh');
+});
 
 it('finding 8 resolves Babel helpers for transformed Elements sources without NODE_PATH', () => {
   const request = '@babel/runtime/helpers/interopRequireDefault';

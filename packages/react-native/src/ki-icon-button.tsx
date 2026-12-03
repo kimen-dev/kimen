@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
 
+import { markInteractive } from './interactive-mark.js';
 import { Control, controlSize, controlTone, controlVariant, useSelection } from './control.js';
 import { resolveKiIconButtonProps } from './generated/ki-icon-button.js';
 import type { KiIconButtonProps } from './generated/ki-icon-button.js';
@@ -64,3 +65,5 @@ export function KiIconButton(props: KiIconButtonProps): ReactElement {
     </Control>
   );
 }
+
+markInteractive(KiIconButton);

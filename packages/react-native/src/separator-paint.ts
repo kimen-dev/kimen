@@ -6,7 +6,7 @@ interface SeparatorPaint {
   readonly border?: ViewStyle;
 }
 
-/** Paints a separator outside the fill without contributing to layout. */
+/** Paints an outer separator ring. */
 export function separatorPaint(
   zero: number,
   radius: number,
@@ -31,4 +31,9 @@ export function separatorPaint(
   return {
     boxShadow: [{ offsetX: zero, offsetY: zero, blurRadius: zero, spreadDistance: width, color }],
   };
+}
+
+/** Paints a single block-end edge on every supported version. */
+export function separatorBoundary(width: number, color: string): ViewStyle {
+  return { height: width, borderBottomWidth: width, borderBottomColor: color };
 }
