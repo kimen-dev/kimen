@@ -17,15 +17,15 @@
   color: var(--ki-card-fg);
 }
 
-header,
-footer {
+.picker-heading,
+.picker-footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ki-layout-spacing-md);
 }
 
-header h2 {
+.picker-heading h2 {
   flex: 1 1 auto;
   margin: 0;
   font:

@@ -59,3 +59,28 @@ Feature: ki-tour walks through features in place
     Given a tour and its spotlighted target are inside an open modal
     When the user presses Escape while focused on the target
     Then the tour closes and the modal stays open
+
+  # S11
+  Scenario: An initially open tour preserves page focus
+    Given the tour target is available and the user is focused on the page search field
+    When the tour renders already open
+    Then the first tour step is visible
+    And focus stays on the page search field
+
+  # S12
+  Scenario: Moving an opening tour preserves its requested entry focus
+    Given a closed tour has loaded and its target is available
+    When the application moves the tour immediately after requesting it open
+    Then the first tour step receives focus
+
+  # S13
+  Scenario: An application can remove a tour as it receives entry focus
+    Given the application removes the tour when its first step receives focus
+    When the application opens the tour
+    Then the tour dialog and spotlight are cleared
+
+  # S14
+  Scenario: Focus follows the tour when its current target is removed
+    Given a focused tour on Create followed by Import
+    When the application removes Create
+    Then Import is spotlighted before its tour dialog receives focus

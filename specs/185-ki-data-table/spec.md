@@ -84,7 +84,7 @@ its own table markup.
 |---|---|---|
 | Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S15, S16, S17, S18, S19, S20 | |
 | Keyboard path | S9, S10, S11, S12 | |
-| Assistive-tech outcome | S1, S3, S8, S13 | |
+| Assistive-tech outcome | S1, S3, S8, S13, S21 | |
 | Form participation | | The unnamed search and selection controls contribute no form values. |
 | Theming | S14 | |
 
@@ -235,4 +235,12 @@ Feature: Data table
     Then the host receives the approved values that are present
     And a malformed approved value suppresses the report
     And other events keep their own action data
+
+  # S21
+  Scenario: Table selection controls have accessible names
+    Given a selectable Deployments table containing Billing API
+    When the table renders
+    Then the page checkbox is named "Select all rows on this page"
+    And the Billing API checkbox is named "Select Billing API"
+    And the table has no prohibited naming attributes
 ```

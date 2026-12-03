@@ -18,7 +18,7 @@ Each writing action carries a request ID. A JavaScript host passes that ID to `c
 | --- | --- | --- |
 | Core behavior | S1, S4, S5, S6 | |
 | Keyboard path | S2 | |
-| Assistive-tech outcome | S3 | |
+| Assistive-tech outcome | S3, S9 | |
 | Form participation | N/A | The existing editor retains ownership of form values and submission. |
 | Theming | S7 | |
 
@@ -74,4 +74,11 @@ Feature: Review suggestions and keep writing history
     Given an outstanding rewrite request and a different attached editor
     When the first editor’s response arrives
     Then the comparison stays closed and the new editor keeps its draft
+
+  # S9
+  Scenario: The suggestions list has an accessible menu name
+    Given the editor offers writing suggestions
+    When the user opens the writing assistant
+    Then assistive technology announces the suggestions as the "Writing assistant" menu
+    And the editor has no prohibited naming attributes
 ```

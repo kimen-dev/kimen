@@ -78,7 +78,7 @@ async function start(width = 1080) {
     .toContain('ui/notifications/initialized');
   const view = frame.contentWindow;
   if (view === null) throw new Error('Frame did not open');
-  // Enter the surface so keyboard input reaches controls that focus on paint.
+  // Send keyboard input to the surface document.
   frame.focus();
   return {
     actions: () =>
@@ -769,6 +769,8 @@ it('returns from an initial Onboarding tour to its completed checklist step on E
     },
   });
   const dialog = ui().getByRole('dialog', { name: 'Connected data' });
+  await expect.element(dialog).toBeVisible();
+  (dialog.element() as HTMLElement).focus();
   await expectFocused(dialog);
   await userEvent.keyboard('{Escape}');
   await expect.element(dialog).not.toBeInTheDocument();

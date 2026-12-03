@@ -57,8 +57,17 @@ async function stripLazyReadiness(packageRoot) {
 async function main() {
   const packageRoot = fileURLToPath(new URL('..', import.meta.url));
   const workspaceRoot = fileURLToPath(new URL('../../..', import.meta.url));
+  const { normalizeNewJsxAttributes } = await import(
+    pathToFileURL(resolve(workspaceRoot, 'scripts/lib/public-api-namespaces.mjs')).href
+  );
   const report = await normalizePackageDeclarations({ packageRoot, workspaceRoot });
   await stripLazyReadiness(packageRoot);
+  for (const relativePath of ['src/components.d.ts', 'dist/types/components.d.ts']) {
+    const path = resolve(packageRoot, relativePath);
+    const source = await readFile(path, 'utf8');
+    const normalized = normalizeNewJsxAttributes(source);
+    if (normalized !== source) await writeFile(path, normalized, 'utf8');
+  }
   process.stdout.write(
     `NORMALIZE declarations: PASS (${String(report.rewrittenSpecifiers)} specifiers named in ${String(report.rewrittenFiles)} of ${String(report.declarations)} files)\n`,
   );

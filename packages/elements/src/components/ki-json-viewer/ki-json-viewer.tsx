@@ -214,10 +214,10 @@ export class KiJsonViewer {
   render() {
     return (
       <section part="frame" aria-label={this.label}>
-        <header part="header">
+        <div part="header">
           <span>{this.label}</span>
           {this.copyable && this.copy(this.copyValue(this.data), this.copyLabel)}
-        </header>
+        </div>
         {this.data === undefined ? (
           <p>{this.invalidLabel}</p>
         ) : (

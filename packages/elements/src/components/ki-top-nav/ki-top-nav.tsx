@@ -491,7 +491,7 @@ export class KiTopNav {
     const disclosure = this.compact && this.linkCount > 0;
     const popup = disclosure ? { id: MENU_ID, popover: 'manual' as const } : {};
     return (
-      <header
+      <div
         key="header"
         part="bar"
         class={{
@@ -534,7 +534,7 @@ export class KiTopNav {
         <div class="actions" part="actions">
           <slot name="actions" />
         </div>
-      </header>
+      </div>
     );
   }
 
@@ -581,7 +581,7 @@ export class KiTopNav {
       hasCenteredTitle(size, this.titleAlign, this.compact, this.actionCount) && !this.hasSearch;
     const Heading = headingTag(this.headingLevel);
     return (
-      <header
+      <div
         key="app-bar"
         part="bar"
         class={{
@@ -620,7 +620,7 @@ export class KiTopNav {
           />
           {this.overflowActions.length > 0 && this.renderOverflow()}
         </div>
-      </header>
+      </div>
     );
   }
 
