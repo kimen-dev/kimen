@@ -203,3 +203,37 @@ it('S11 keeps an app-owned pressed indicator checked after proxy activation', as
   expect(state(row()).checked).toBe(false);
   expect(onClick).toHaveBeenCalledTimes(1);
 });
+
+it('S4 S10 can hide on scroll after the focused action is removed', async () => {
+  const toolbar = (bold: boolean, scrollOffset: number) => (
+    <KiToolbar label="Formatting" hideOnScroll scrollOffset={scrollOffset} scrollExtent={100}>
+      {bold && <KiButton key="bold">Bold</KiButton>}
+      <KiButton key="link">Insert link</KiButton>
+    </KiToolbar>
+  );
+  const view = await renderOverlay(toolbar(true, 0));
+  await fireEvent(screen.getByRole('button', { name: 'Bold' }), 'focus');
+  await view.rerender(overlayTheme(toolbar(false, 40)));
+  expect(bar().props.pointerEvents).toBe('none');
+});
+
+it.each(['Italics', 'More actions'])(
+  'S4 S10 releases focus when resizing removes %s from the toolbar',
+  async (name) => {
+    const fromOverflow = name === 'More actions';
+    const toolbar = (scrollOffset: number) => (
+      <KiToolbar label="Formatting" hideOnScroll scrollOffset={scrollOffset} scrollExtent={100}>
+        <KiButton>Bold</KiButton>
+        <KiButton>Italics</KiButton>
+        <KiButton>Insert link</KiButton>
+      </KiToolbar>
+    );
+    const view = await renderOverlay(toolbar(0));
+    await toolbarWidths(fromOverflow ? 118 : 360, [44, 44, 44]);
+    await fireEvent(screen.getByRole('button', { name }), 'focus');
+    await fireEvent(bar(), 'layout', layout(fromOverflow ? 360 : 118, 56));
+    expect(screen.queryByRole('button', { name })).toBeNull();
+    await view.rerender(overlayTheme(toolbar(40)));
+    expect(bar().props.pointerEvents).toBe('none');
+  },
+);

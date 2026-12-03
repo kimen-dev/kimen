@@ -104,6 +104,12 @@ function ToolbarItem({
           : undefined,
     });
   }, [order, report, identity, width, ready, label, disabled, selected]);
+  useLayoutEffect(() => {
+    if (!hidden)
+      return () => {
+        onFocus(identity, false);
+      };
+  }, [hidden, identity, onFocus]);
 
   return (
     <View
@@ -198,6 +204,8 @@ export function KiToolbar(props: KiToolbarProps) {
   const [fabWidth, setFabWidth] = useState(zero);
   const [items, setItems] = useState<ReadonlyMap<number, MeasuredItem>>(() => new Map());
   const [focused, setFocused] = useState<string>();
+  const currentFocus = useRef<string | undefined>(undefined);
+  const overflowId = useId();
   const [height, setHeight] = useState(zero);
   const scroll = useRef({ hidden: false, position: scrollOffset ?? zero });
   const [hidden, setHidden] = useState(false);
@@ -217,17 +225,12 @@ export function KiToolbar(props: KiToolbarProps) {
   );
   const focus = useMemo(
     () => (identity: string, value: boolean) => {
-      setFocused((previous) => (value ? identity : previous === identity ? undefined : previous));
+      if (value) currentFocus.current = identity;
+      else if (currentFocus.current === identity) currentFocus.current = undefined;
+      setFocused(currentFocus.current);
     },
     [],
   );
-  useLayoutEffect(() => {
-    const offset = scrollOffset ?? zero;
-    scroll.current = hideOnScroll
-      ? toolbarScrollState(scroll.current, offset, scrollExtent ?? Infinity, !!focused)
-      : { position: offset, hidden: false };
-    setHidden(scroll.current.hidden);
-  }, [hideOnScroll, scrollOffset, scrollExtent, focused, zero]);
   const { opacity } = useOverlayMotion(
     !hidden,
     reducedMotion,
@@ -257,6 +260,15 @@ export function KiToolbar(props: KiToolbarProps) {
     rovingFocusIndex(tail, -1, first, {
       isFocusable: (entry) => entry?.action !== undefined,
     }) !== null;
+  useLayoutEffect(() => {
+    if (!hasOverflow) focus(overflowId, false);
+    const offset = scrollOffset ?? zero;
+    // Child layout cleanups may release focus in the same commit as the scroll update.
+    scroll.current = hideOnScroll
+      ? toolbarScrollState(scroll.current, offset, scrollExtent ?? Infinity, !!currentFocus.current)
+      : { position: offset, hidden: false };
+    setHidden(scroll.current.hidden);
+  }, [hideOnScroll, scrollOffset, scrollExtent, focused, hasOverflow, overflowId, focus, zero]);
   const needsWrap = !hasOverflow || tail.some((entry) => !entry?.action);
   const fill = tokens[tone === 'vibrant' ? 'ki-toolbar-vibrant-bg' : 'ki-toolbar-bg'];
   const ink = tokens[tone === 'vibrant' ? 'ki-toolbar-vibrant-fg' : 'ki-toolbar-fg'];
@@ -340,10 +352,10 @@ export function KiToolbar(props: KiToolbarProps) {
                   fill={fill}
                   ink={ink}
                   onFocus={() => {
-                    focus(overflowLabel, true);
+                    focus(overflowId, true);
                   }}
                   onBlur={() => {
-                    focus(overflowLabel, false);
+                    focus(overflowId, false);
                   }}
                   onAccessibilityTap={menuAnchorAction}
                 >
