@@ -20,10 +20,11 @@ it('S3: excuses only the exact block, rule, check, and axe selector', () => {
   const differentRule = { ...match, key: 'other-rule/bgGradient' };
   const differentCheck = { ...match, key: 'color-contrast/bgOverlap' };
   const differentSelector = { ...match, target: ['ki-button,button[part="button"]'] };
-  const findings = [match, differentRule, differentCheck, differentSelector];
+  const violation = { ...match, key: 'color-contrast' };
+  const findings = [match, differentRule, differentCheck, differentSelector, violation];
 
   expect(reviewAxeFindings(location, findings, [reviewed])).toEqual({
-    unresolved: [differentRule, differentCheck, differentSelector],
+    unresolved: [differentRule, differentCheck, differentSelector, violation],
     stale: [],
   });
   expect(reviewAxeFindings({ ...location, block: 2 }, [match], [reviewed]).unresolved).toEqual([

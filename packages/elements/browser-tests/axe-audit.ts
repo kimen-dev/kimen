@@ -140,6 +140,12 @@ interface IncompleteDetail {
   allowed: boolean;
 }
 
+export function axeCheckMessageKey(data: unknown): string {
+  return typeof data === 'object' && data !== null && 'messageKey' in data
+    ? String(data.messageKey)
+    : 'unspecified';
+}
+
 function hasVerifiedMenuPopup(control: HTMLElement | undefined): boolean {
   if (
     !control?.matches('button, [role="button"]') ||
@@ -231,11 +237,7 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
   return results.incomplete.flatMap((finding) =>
     finding.nodes.flatMap((node) =>
       [...node.any, ...node.all, ...node.none].map((check) => {
-        const messageKey =
-          typeof check.data === 'object' && check.data !== null && 'messageKey' in check.data
-            ? String((check.data as { messageKey?: unknown }).messageKey)
-            : 'unspecified';
-        const key = `${finding.id}/${messageKey}`;
+        const key = `${finding.id}/${axeCheckMessageKey(check.data)}`;
         // Axe asks for manual review whenever an invoker has both popup and
         // controls semantics, even when the reference is valid. Verify the
         // actual menu reference and expanded state on the reported control.
@@ -312,17 +314,28 @@ function verifiesAppShellSkipLink(link: Element | undefined): boolean {
   }
 }
 
-export async function auditAccessibility(
+/** Collect all findings, with only the verified app-shell skip link excused. */
+export async function auditAxe(
   context: Parameters<typeof axe.run>[0] = document.body,
-): Promise<{ violations: axe.Result[]; untriaged: IncompleteDetail[] }> {
+): Promise<axe.AxeResults> {
   await settleEntryMotion();
   const results = await axe.run(context, { elementRef: true });
   return {
+    ...results,
     violations: results.violations.flatMap((violation) => {
       if (violation.id !== 'region') return [violation];
       const nodes = violation.nodes.filter(({ element }) => !verifiesAppShellSkipLink(element));
       return nodes.length ? [{ ...violation, nodes }] : [];
     }),
+  };
+}
+
+export async function auditAccessibility(
+  context?: Parameters<typeof axe.run>[0],
+): Promise<{ violations: axe.Result[]; untriaged: IncompleteDetail[] }> {
+  const results = await auditAxe(context);
+  return {
+    violations: results.violations,
     untriaged: detailsOf(results).filter((detail) => !detail.allowed),
   };
 }
