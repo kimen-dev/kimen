@@ -229,9 +229,9 @@ export class KiTree {
   }
 
   private setSelected(item: HTMLKiTreeItemElement, selected: boolean): void {
-    if (itemFlag(item, 'selected') === selected) return;
-    if (typeof item.selected === 'boolean') item.selected = selected;
-    else item.toggleAttribute('selected', selected);
+    if (typeof item.selected === 'boolean') {
+      if (item.selected !== selected) item.selected = selected;
+    } else item.toggleAttribute('selected', selected);
   }
 
   private resolveChecks(): void {

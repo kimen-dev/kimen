@@ -30,7 +30,10 @@ export function reconcileTreeChecks<T extends TreeCheckRow>(
     for (const row of rows) row.checked = row === selected ? 'true' : 'false';
     return;
   }
-  for (const row of requested) cascade(row, row.checked);
+  // A branch cascade can overwrite a later request in the same authored batch.
+  for (const [row, checked] of requested.map((row) => [row, row.checked] as const)) {
+    cascade(row, checked);
+  }
   for (const row of rows.slice().reverse()) {
     const children = row.children.filter((child) => !child.disabled);
     if (!row.disabled && children.length > 0)

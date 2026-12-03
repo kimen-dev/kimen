@@ -26,3 +26,11 @@ it('S3 cascades checks through enabled descendants before summarizing a branch',
   reconcileTreeChecks([branch, leaf, disabled], 'multiple', [branch]);
   expect([branch.checked, leaf.checked, disabled.checked]).toEqual(['true', 'true', 'false']);
 });
+
+it('S3 preserves both requests when the branch is checked and a child is cleared in one update', () => {
+  const a: TreeCheckRow = { checked: 'false', disabled: false, children: [] };
+  const b: TreeCheckRow = { checked: 'false', disabled: false, children: [] };
+  const branch: TreeCheckRow = { checked: 'true', disabled: false, children: [a, b] };
+  reconcileTreeChecks([branch, a, b], 'multiple', [branch, a]);
+  expect([branch.checked, a.checked, b.checked]).toEqual(['mixed', 'false', 'true']);
+});
