@@ -61,3 +61,7 @@ owns the surrounding screen's software keyboard avoidance and audio capture.
 The editor grows with its content up to the themed maximum. The native
 keyboard submit action follows `submitOn`; modifier mode uses the visible
 Send action and lets the editor insert newlines.
+
+Give messages stable React keys when inserting, removing or reordering them.
+The transcript announces new completed messages and streaming completions even
+when their cells are off screen. Opening a transcript leaves existing history silent.

@@ -18,7 +18,7 @@ import { passiveAccessibility } from './ai-passive-focus.js';
 import { CompositeAction } from './composite-action.js';
 import { ConversationTranscript, conversationMessage } from './conversation-context.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
-import { announceFeedback, feedbackText } from './feedback-announcement.js';
+import { announceFeedback } from './feedback-announcement.js';
 import { formInk } from './form-contrast.js';
 import { resolveKiMessageProps } from './generated/ki-message.js';
 import type { KiMessageProps } from './generated/ki-message.js';
@@ -66,19 +66,7 @@ export function KiMessage(props: KiMessageProps) {
   const branches = assistant ? replyBranches(branchIndex ?? 1, branchCount ?? 1) : undefined;
   const status = branches ? replyBranchStatus(branches, branchStatusLabel ?? '') : '';
   const shown = !earlier || disclosed || (!toolbar && !branches);
-  const bodyText = feedbackText(children);
-  const announcement = bodyText ? `${name}. ${bodyText}` : name;
-  const spoken = useRef(false);
   const previousStatus = useRef(status);
-
-  useEffect(() => {
-    if (streaming) {
-      spoken.current = false;
-    } else if (earlier !== undefined && !spoken.current) {
-      spoken.current = true;
-      announceFeedback(announcement, false);
-    }
-  }, [announcement, earlier, streaming]);
 
   useEffect(() => {
     if (status && status !== previousStatus.current) announceFeedback(status, false);

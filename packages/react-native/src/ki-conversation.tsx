@@ -5,8 +5,17 @@ import {
   isAtConversationEnd,
   shouldFollowConversation,
 } from '#kimen-shared/ki-conversation-scroll';
+import { messageAuthor } from '#kimen-shared/ki-message-behavior';
 import { isAssistantReplyRole } from '#kimen-shared/ki-message-reply-order';
-import { Children, isValidElement, useLayoutEffect, useRef, useState } from 'react';
+import {
+  Children,
+  isValidElement,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { FlatList, Text, View } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
@@ -14,6 +23,7 @@ import { passiveAccessibility } from './ai-passive-focus.js';
 import { CompositeAction } from './composite-action.js';
 import { ConversationTranscript, conversationMessage } from './conversation-context.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
+import { announceFeedback, feedbackText } from './feedback-announcement.js';
 import { resolveKiConversationProps } from './generated/ki-conversation.js';
 import type { KiMessageProps } from './generated/ki-message.js';
 import type { KiConversationProps } from './generated/ki-conversation.js';
@@ -24,10 +34,48 @@ import { useComponentTheme } from './theme-context.js';
 
 export type { KiConversationProps } from './generated/ki-conversation.js';
 
+type TranscriptItem = ReturnType<typeof Children.toArray>[number];
+
+function messageProps(item: TranscriptItem): KiMessageProps | undefined {
+  if (
+    isValidElement<KiMessageProps>(item) &&
+    typeof item.type === 'function' &&
+    Object.hasOwn(item.type, conversationMessage)
+  )
+    return item.props;
+  return undefined;
+}
+
+function itemKey(item: TranscriptItem, index: number): string {
+  return isValidElement(item) && item.key !== null ? item.key : String(index);
+}
+
+function useTranscriptAnnouncements(items: readonly TranscriptItem[]) {
+  const prior = useRef<ReadonlyMap<string, boolean> | undefined>(undefined);
+
+  useEffect(() => {
+    const previous = prior.current;
+    const committed = new Map<string, boolean>();
+    prior.current = committed;
+    items.forEach((item, index) => {
+      const props = messageProps(item);
+      if (!props) return;
+      const key = itemKey(item, index);
+      const streaming = props.streaming === true;
+      committed.set(key, streaming);
+      if (previous && !streaming && previous.get(key) !== false) {
+        const name = messageAuthor(props.messageRole ?? 'assistant', props.author);
+        const body = feedbackText(props.children);
+        announceFeedback(body ? `${name}. ${body}` : name, false);
+      }
+    });
+  }, [items]);
+}
+
 export function KiConversation(props: KiConversationProps) {
   const { children, jumpLabel, label, stickToBottom } = resolveKiConversationProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-conversation', 'ki-button');
-  const list = useRef<FlatList<ReturnType<typeof Children.toArray>[number]>>(null);
+  const list = useRef<FlatList<TranscriptItem>>(null);
   const name = useRef<OverlayFocusTarget>(null);
   const zero = tokens['ki-layout-spacing-zero'];
   const position = useRef({
@@ -39,16 +87,12 @@ export function KiConversation(props: KiConversationProps) {
     away: false,
   });
   const [away, setAway] = useState(false);
-  const items = Children.toArray(children);
+  const items = useMemo(() => Children.toArray(children), [children]);
+  useTranscriptAnnouncements(items);
   let latest = -1;
   items.forEach((item, index) => {
-    if (
-      isValidElement<KiMessageProps>(item) &&
-      typeof item.type === 'function' &&
-      Object.hasOwn(item.type, conversationMessage) &&
-      isAssistantReplyRole(item.props.messageRole)
-    )
-      latest = index;
+    const message = messageProps(item);
+    if (message && isAssistantReplyRole(message.messageRole)) latest = index;
   });
 
   function updateAway(value: boolean) {
@@ -134,9 +178,7 @@ export function KiConversation(props: KiConversationProps) {
         ref={list}
         testID="kimen-conversation-viewport"
         data={items}
-        keyExtractor={(item, index) =>
-          isValidElement(item) && item.key !== null ? item.key : String(index)
-        }
+        keyExtractor={itemKey}
         renderItem={({ item, index }) => (
           <ConversationTranscript.Provider value={index < latest}>
             {nativeContent(item)}

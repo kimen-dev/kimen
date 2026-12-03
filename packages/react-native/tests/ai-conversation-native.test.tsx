@@ -73,3 +73,50 @@ it('S3 exposes an earlier toolbar through its independent disclosure action', as
   await fireEvent(action('Show reply actions'), 'accessibilityTap');
   expect(action('Retry first')).toBeOnTheScreen();
 });
+
+it('S1 announces an arriving and completing reply outside the render window', async () => {
+  const spoken = announce();
+  const focus = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus').mockClear();
+  const chat = (streaming?: boolean, arrived = false) => (
+    <KiConversation stickToBottom>
+      {Array.from({ length: 60 }, (_, i) => (
+        <KiMessage key={i}>{`Existing ${String(i)}`}</KiMessage>
+      ))}
+      {streaming !== undefined && (
+        <KiMessage key="new" streaming={streaming}>
+          Reply beyond the window
+        </KiMessage>
+      )}
+      {arrived && <KiMessage key="complete">Completed reply arriving offscreen</KiMessage>}
+    </KiConversation>
+  );
+  const view = await renderNavigation(chat(), messageGroups);
+  spoken.mockClear();
+  await view.rerender(navigationThemed(chat(true), messageGroups));
+  expect(spoken).not.toHaveBeenCalled();
+  await view.rerender(navigationThemed(chat(false), messageGroups));
+  expect(screen.queryByText('Reply beyond the window')).toBeNull();
+  await view.rerender(navigationThemed(chat(false, true), messageGroups));
+  expect(screen.queryByText('Completed reply arriving offscreen')).toBeNull();
+  expect(spoken.mock.calls).toEqual([
+    ['Assistant said. Reply beyond the window', { queue: true }],
+    ['Assistant said. Completed reply arriving offscreen', { queue: true }],
+  ]);
+  expect(focus).not.toHaveBeenCalled();
+});
+
+it('S1 opens existing history silently and announces a keyed insertion once', async () => {
+  const spoken = announce();
+  const chat = (order: readonly string[]) => (
+    <KiConversation>
+      {order.map((id) => (
+        <KiMessage key={id}>{id}</KiMessage>
+      ))}
+    </KiConversation>
+  );
+  const view = await renderNavigation(chat(['Original', 'Previous']), messageGroups);
+  expect(spoken).not.toHaveBeenCalled();
+  await view.rerender(navigationThemed(chat(['Previous', 'New', 'Original']), messageGroups));
+  await view.rerender(navigationThemed(chat(['New', 'Original', 'Previous']), messageGroups));
+  expect(spoken.mock.calls).toEqual([['Assistant said. New', { queue: true }]]);
+});

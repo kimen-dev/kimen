@@ -1,5 +1,6 @@
 // @native:ki-message
 // @native:ki-conversation
+// @native:ki-conversation
 // @spec:115-ki-conversation
 import { KiConversation } from '@kimen/react-native/ki-conversation';
 import { KiMessage } from '@kimen/react-native/ki-message';

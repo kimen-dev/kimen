@@ -64,7 +64,7 @@ Feature: Native conversation and composition
 | S7 | Applies | Returning to the end resumes following. |
 | S8 | Adapted | Platform activation jumps and restores screen-reader focus to the transcript name. Hardware restoration belongs to the platform. |
 | S9 | Adapted | A named native list retains separate access to its message headings. The composer is a sibling. |
-| S10 | Not applicable | The message owns streaming feedback and its caret. |
+| S10 | Adapted | The transcript queues the completed reply for screen readers even when its cell is offscreen. Each message renders its own streaming caret. |
 | S11 | Not applicable | The message owns bubble tokens. |
 | S12 | Not applicable | The message owns logical avatar and bubble placement. |
 | S13 | Not applicable | The message owns caret presentation. |
