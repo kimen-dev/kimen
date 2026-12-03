@@ -32,13 +32,13 @@ const compareGeometry = (node: ReturnType<typeof button>) => {
 };
 
 it.each([
-  ['android', 'KiButton'],
-  ['android', 'KiIconButton'],
-  ['ios', 'KiButton'],
-  ['ios', 'KiIconButton'],
+  { os: 'android', kind: 'KiButton', unavailableWhileLoading: false },
+  { os: 'android', kind: 'KiIconButton', unavailableWhileLoading: false },
+  { os: 'ios', kind: 'KiButton', unavailableWhileLoading: true },
+  { os: 'ios', kind: 'KiIconButton', unavailableWhileLoading: true },
 ] as const)(
-  'S6 S7 S8 S11 S12 on %s, %s keeps its host enabled and focused through loading',
-  async (os, kind) => {
+  'S6 S7 S8 S11 S12 on $os, $kind retains focus and reports loading unavailability as $unavailableWhileLoading',
+  async ({ os, kind, unavailableWhileLoading }) => {
     jest.replaceProperty(Platform, 'OS', os);
     const spoken =
       os === 'ios'
@@ -72,7 +72,7 @@ it.each([
       expect(control.props).toMatchObject({
         focusable: true,
         accessibilityRespondsToUserInteraction: true,
-        accessibilityState: { disabled: false, busy: loading },
+        accessibilityState: { disabled: loading && unavailableWhileLoading, busy: loading },
       });
       expect(outline()).toEqual(focused);
       await fireEvent.press(control);
@@ -87,6 +87,7 @@ it.each([
 );
 
 it('S1 S2 S6 S7 S8 S11 S12 S13 S14 S18 both buttons retain geometry and focus, block activation, and announce once', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
   const spoken = announce();
   const action = jest.fn();
   const timing = jest.spyOn(Animated, 'timing');
@@ -117,7 +118,7 @@ it('S1 S2 S6 S7 S8 S11 S12 S13 S14 S18 both buttons retain geometry and focus, b
     await view.rerender(themed(make(true)));
     expect(compareGeometry(button())).toEqual(geometry);
     expect(button()).toBe(focusedControl);
-    expect(button()).not.toBeDisabled();
+    expect(button()).toBeDisabled();
     expect(state(button()).busy).toBe(true);
     expect(button().queryAll((node) => styles(node).opacity === 0)).toHaveLength(1);
     expect(

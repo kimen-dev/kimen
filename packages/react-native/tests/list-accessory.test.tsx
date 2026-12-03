@@ -2,7 +2,7 @@
 // @native:ki-list-item
 import { expect, it, jest } from '@jest/globals';
 import { screen, userEvent } from '@testing-library/react-native';
-import { Pressable, Text } from 'react-native';
+import { Platform, Pressable, Text } from 'react-native';
 
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiList } from '@kimen/react-native/ki-list';
@@ -12,6 +12,7 @@ import { accessories, accessoryTheme, activationPaths } from './list-accessory-c
 import { renderThemed } from './support.js';
 
 it('S3 isolates a loading row accessory from its href and an ancestor Pressable', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
   const save = jest.fn();
   const route = jest.fn();
   const parent = jest.fn();
