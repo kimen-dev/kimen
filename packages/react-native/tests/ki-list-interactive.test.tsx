@@ -703,3 +703,23 @@ it.each([
   );
   expect(screen.getByRole('button', { name }).props.accessibilityLabel).toBe(fallback);
 });
+
+it('S9 names and activates a trailing button whose labelled KiIcon has no registered glyph', async () => {
+  const remove = jest.fn();
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={remove}>
+            <KiIcon name="unregistered" label="Remove" />
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    { groups: [...theme.groups, iconTokens] },
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'North' }));
+  expect(remove).toHaveBeenCalledTimes(1);
+});

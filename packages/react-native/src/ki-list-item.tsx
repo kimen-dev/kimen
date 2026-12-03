@@ -2,6 +2,7 @@ import '#kimen-glyph/check';
 import '#kimen-glyph/chevron-left';
 import '#kimen-glyph/chevron-right';
 
+import { getIcon } from '#kimen-shared/icon-registry';
 import { generatedListItemHref, listItemHasConflict } from '#kimen-shared/list-item-policy';
 import {
   listItemLabel,
@@ -73,7 +74,7 @@ function rowText(content: ReactNode, separator = ' '): string {
 function hasExposedContent(content: ReactNode): boolean {
   return Children.toArray(content).some((node) => {
     if (typeof node === 'string') return node.trim() !== '';
-    if (!isValidElement<ViewProps & Pick<KiIconProps, 'label'>>(node))
+    if (!isValidElement<ViewProps & Pick<KiIconProps, 'label' | 'name'>>(node))
       return typeof node === 'number' || typeof node === 'bigint';
     const props = node.props;
     if (
@@ -85,7 +86,7 @@ function hasExposedContent(content: ReactNode): boolean {
     )
       return false;
     if (typeof node.type === 'function' && Object.hasOwn(node.type, iconAccessibilityMarker))
-      return iconAccessibilityLabel(props.label) !== undefined;
+      return iconAccessibilityLabel(props.label) !== undefined && Boolean(getIcon(props.name));
     // Opaque components can expose content through their own rendering.
     return (
       (node.type !== Fragment && node.type !== Text && node.type !== View) ||
