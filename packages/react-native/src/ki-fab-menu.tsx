@@ -41,7 +41,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
   const available = actions.length >= FAB_MENU_MIN_ACTIONS;
   const open = visible && available;
   const trigger = useMeasuredFrame(available, bottomInset ?? tokens['ki-layout-spacing-zero']);
-  const stackGap = tokens['ki-fab-menu-gap'];
+  const triggerGap = tokens['ki-fab-menu-trigger-gap'];
   const wasOpen = useRef(open);
 
   useLayoutEffect(() => {
@@ -69,7 +69,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
       openerRef={trigger.ref}
       stackAnchor={{
         frame: trigger.frame,
-        gap: stackGap,
+        gap: triggerGap,
         renderOpener: (present) =>
           available && (
             <FabPosition position={position} bottomInset={bottomInset} onLayout={trigger.measure}>

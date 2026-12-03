@@ -201,6 +201,6 @@ it('S6 keeps the measured FAB target inside the viewport above a 32 dp host inse
   measure.mockImplementationOnce(measureTrigger);
   await fireEvent.press(button);
   const panel = screen.getByTestId('kimen-composite-sheet');
-  await fireEvent(panel, 'layout', layout(160, frame[1] - 4));
-  expect(size.height - Number(styles(panel).bottom)).toBe(frame[1] - 4);
+  await fireEvent(panel, 'layout', layout(160, frame[1] - 8));
+  expect(size.height - Number(styles(panel).bottom)).toBe(frame[1] - 8);
 });

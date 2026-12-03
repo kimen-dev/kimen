@@ -17,6 +17,8 @@ import { action, styles } from './overlay-support.js';
 import { DeviceEventEmitter, Dimensions, Platform } from 'react-native';
 import { expandedFab, first, hosts, layout, measureFrames } from './overlay-support.js';
 
+const triggerGap = 8;
+
 const { overlayTheme, renderOverlay } = compositeTests(
   [fabBase, fabMd],
   [fabMenuBase, fabMenuMd],
@@ -100,7 +102,7 @@ it.each(['ltr', 'rtl'] as const)(
     const panel = () => screen.getByTestId('kimen-composite-sheet');
     const assertBounds = async (inset: number) => {
       const [, triggerTop, triggerWidth] = frame(inset);
-      const above = triggerTop - 4;
+      const above = triggerTop - triggerGap;
       expect(styles(panel()).maxHeight).toBe(above);
       await fireEvent(panel(), 'layout', layout(160, above));
       const { bottom, start, top } = styles(panel());
@@ -142,7 +144,7 @@ it.each(['ltr', 'rtl'] as const)(
       callback(x, frame(72)[1] - 8, 56, 56);
     });
     await fireEvent(fixed(72), 'layout', layout(56, 56));
-    expect(styles(panel()).maxHeight).toBe(frame(72)[1] - 12);
+    expect(styles(panel()).maxHeight).toBe(frame(72)[1] - 8 - triggerGap);
     const scroll = first(hosts('RCTScrollView'));
     expect(scroll).toBeOnTheScreen();
   },
@@ -198,7 +200,7 @@ it.each(['ltr', 'rtl'] as const)(
       await fireEvent(panel, 'layout', layout(160, panelHeight));
       const panelBottom = next[3] - Number(styles(panel).bottom);
       expect(panelBottom).toBeGreaterThanOrEqual(panelHeight);
-      expect(frame[1] - panelBottom).toBe(4);
+      expect(frame[1] - panelBottom).toBe(triggerGap);
       const close = first(expandedFab());
       const closeBounds = styles(close.parent ?? close);
       const physicalX =
@@ -217,3 +219,26 @@ it.each(['ltr', 'rtl'] as const)(
     }
   },
 );
+
+it('S13 uses a 24 dp trigger clearance independently of the action spacing', async () => {
+  const measure = measureFrames();
+  measure.mockImplementation((callback) => {
+    callback(0, 0, 320, 480);
+  });
+  await renderOverlay(
+    <KiFabMenu label="Actions">
+      <KiFabMenuItem>Report</KiFabMenuItem>
+      <KiFabMenuItem>Folder</KiFabMenuItem>
+    </KiFabMenu>,
+    { tokens: { 'ki-fab-menu-trigger-gap': 24, 'ki-fab-menu-gap': 6 } },
+  );
+  measure.mockImplementationOnce((callback) => {
+    callback(248, 400, 56, 56);
+  });
+  await fireEvent.press(action('Actions'));
+  const panel = screen.getByTestId('kimen-composite-sheet');
+  await fireEvent(panel, 'layout', layout(160, 150));
+  const panelBottom = 480 - Number(styles(panel).bottom);
+  expect(400 - panelBottom).toBe(24);
+  expect(panel.queryAll((node) => styles(node).gap === 6)).toHaveLength(1);
+});

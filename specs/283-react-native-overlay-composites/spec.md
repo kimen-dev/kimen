@@ -236,7 +236,7 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 | S10 | Adapted | Native link actions use the host router or Linking. |
 | S11 | Adapted | The native menu and individual actions expose their roles and names. |
 | S12 | Applies | The open trigger uses the primary color pair. |
-| S13 | Applies | The stack follows the logical edge in right-to-left layouts. |
+| S13 | Applies | The stack follows the trigger's logical edge and themed clearance after window or inset changes. |
 | S14 | Adapted | Native increased contrast supplies boundaries and focus. |
 | S15 | Applies | Reduced motion allows the stack to open immediately. |
 | S16 | Adapted | Every action maintains the native touch minimum. |
