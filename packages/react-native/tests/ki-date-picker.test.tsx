@@ -20,7 +20,7 @@ import { AccessibilityInfo, Dimensions, I18nManager, Platform, View } from 'reac
 import type { ScrollViewProps } from 'react-native';
 import { formContrast } from '../src/form-contrast.js';
 import { dataView, renderData } from './data-support.js';
-import { measureFrames, modal, modalContainer } from './overlay-support.js';
+import { measureFrames, measurePanel, modal, modalContainer } from './overlay-support.js';
 import { announce, first, hosts, state, styles } from './support.js';
 
 const groups = [calendar, date, form, input];
@@ -265,15 +265,29 @@ it.each([
     name: 'a 200 dp window',
     window: { width: 400, height: 200 },
     viewport: { width: 352, height: 120 },
-    expected: [{ y: 180, animated: false }],
+    rtl: false,
+    dayX: 288,
+    scrollX: 288,
   },
   {
-    name: 'a narrow month grid',
+    name: 'a narrow LTR grid',
     window: { width: 248, height: 600 },
     viewport: { width: 200, height: 440 },
-    expected: [{ x: 132, animated: false }],
+    rtl: false,
+    dayX: 288,
+    scrollX: 288,
+  },
+  {
+    name: 'a narrow iOS RTL grid with the day past its left edge',
+    window: { width: 248, height: 600 },
+    viewport: { width: 200, height: 440 },
+    rtl: true,
+    dayX: 0,
+    scrollX: 132,
   },
 ])('S18 reveals the active day in $name before requesting accessibility focus', async (test) => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  jest.replaceProperty(I18nManager, 'isRTL', test.rtl);
   const window = Dimensions.get('window');
   jest.spyOn(Dimensions, 'get').mockReturnValue({ ...window, ...test.window });
   const scrollTo = jest.fn();
@@ -281,6 +295,9 @@ it.each([
     'react-native',
   );
   const frame = (x: number, y: number, width: number, height: number) => ({
+    measure: (measure: (x: number, y: number, width: number, height: number) => void) => {
+      measure(0, 0, width, height);
+    },
     measureInWindow: (measure: (x: number, y: number, width: number, height: number) => void) => {
       measure(x, y, width, height);
     },
@@ -308,14 +325,22 @@ it.each([
     .mockReturnValue(({ props }: { props: { accessibilityLabel?: string } }) =>
       props.accessibilityLabel?.startsWith('29 November 2026') ? 101 : 102,
     );
-  measureFrames([312, 280, 44, 44], [312, 280, 44, 44]);
+  // Fabric reports the unmirrored frame, so the RTL cell appears to be in view.
+  measureFrames([test.dayX + 24, 280, 44, 44], [test.dayX + 24, 280, 44, 44]);
+  measurePanel(test.dayX, 256, 44, 44);
   const focus = jest
     .spyOn(AccessibilityInfo, 'setAccessibilityFocus')
     .mockImplementation(() => {
-      expect(scrollTo.mock.calls).toEqual(test.expected.map((offset) => [offset]));
+      expect(scrollTo.mock.calls).toEqual([
+        [{ y: 256, animated: false }],
+        [{ x: test.scrollX, animated: false }],
+      ]);
     })
     .mockClear();
-  await renderData(<KiDatePicker label="Departure" {...november} value="2026-11-29" />, groups);
+  await renderData(
+    <KiDatePicker label="Departure" {...november} firstDayOfWeek={1} value="2026-11-29" />,
+    groups,
+  );
   await fireEvent.press(trigger());
   await fireEvent(modal(), 'show');
   expect(focus.mock.calls).toEqual([[101]]);
