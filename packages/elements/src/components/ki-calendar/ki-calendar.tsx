@@ -253,12 +253,19 @@ export class KiCalendar {
     event: ParsedEvents[number],
     day: string,
     time: Intl.DateTimeFormat,
+    dateLabel: string,
     anchor?: string,
   ) {
     const { id, title, calendar } = event;
     const timing = calendarEventTiming(event, day, time, this);
-    const name = [title, timing, calendar?.trim()].filter(Boolean).join(', ');
     const compact = this.#mode === 'month' && anchor === undefined;
+    const calendarName = calendar?.trim();
+    const visible = compact
+      ? [timing, title].filter(Boolean).join(' ')
+      : [title, timing, calendarName].filter(Boolean).join(', ');
+    const name = [visible, compact ? calendarName : undefined, dateLabel]
+      .filter(Boolean)
+      .join(', ');
     const series = calendarEventSeries(calendar);
     return (
       <button
@@ -266,7 +273,7 @@ export class KiCalendar {
         type="button"
         part="event"
         class="action"
-        aria-label={compact ? name : undefined}
+        aria-label={name}
         tabIndex={-1}
         onKeyDown={startKeyboardPress}
         onKeyUp={releaseKeyboardPress}
@@ -283,9 +290,7 @@ export class KiCalendar {
         }}
       >
         <span class="dot" data-series={series} aria-hidden="true" />
-        <span class={{ 'compact-label': compact }}>
-          {compact ? [timing, title].filter(Boolean).join(' ') : name}
-        </span>
+        <span class={{ 'compact-label': compact }}>{visible}</span>
       </button>
     );
   }
@@ -321,7 +326,7 @@ export class KiCalendar {
         <span part="day" aria-hidden="true">
           {formats.day.format(date)}
         </span>
-        {shown.map((event) => this.eventButton(event, day, time))}
+        {shown.map((event) => this.eventButton(event, day, time, name))}
         {remaining.length > 0 && [
           <button
             key="more"
@@ -346,7 +351,7 @@ export class KiCalendar {
             }}
           >
             <div class="overflow">
-              {remaining.map((event) => this.eventButton(event, day, time, id))}
+              {remaining.map((event) => this.eventButton(event, day, time, name, id))}
             </div>
           </ki-popover>,
         ]}

@@ -24,5 +24,7 @@ afterAll(() => {
 it('S3: a declarative event supplies the interactive event name and time', async () => {
   fixture.innerHTML =
     '<ki-calendar date="2026-11-18" view="day" locale="en-GB"><ki-calendar-event event-id="review" heading="Release review" start="2026-11-18T14:30"></ki-calendar-event></ki-calendar>';
-  await expect.element(page.getByRole('button', { name: 'Release review, 14:30' })).toBeVisible();
+  await expect
+    .element(page.getByRole('button', { name: '14:30 Release review, 18 November 2026' }))
+    .toBeVisible();
 });

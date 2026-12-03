@@ -72,7 +72,7 @@ Feature: ki-calendar shows scheduled events
     Given a narrow month cell with "Release review" at 14:30 on the "Engineering" calendar
     When the calendar displays the event
     Then the cell shows time followed by title on one line with an ellipsis if needed
-    And the event's accessible name includes the full title, time and calendar
+    And the event's accessible name starts with the visible time and full title, followed by the calendar and full date
 ```
 
 ## Scenario family coverage
