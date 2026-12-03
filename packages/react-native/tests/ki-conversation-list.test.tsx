@@ -29,6 +29,8 @@ it('S1 S2 S3 S4 groups, names, filters and opens the current place', async () =>
   expect(screen.getByText('Pinned')).toBeOnTheScreen();
   expect(screen.getByText('Today')).toBeOnTheScreen();
   expect(state(action('Release notes, current page')).selected).toBe(true);
+  expect(action('Release notes, current page')).toHaveStyle({ borderStartWidth: 1 });
+  expect(screen.getByTestId('kimen-conversation-history').props.role).toBe('navigation');
   expect(action('Options for Release notes')).toBeOnTheScreen();
   await fireEvent(action('Release notes, current page'), 'accessibilityTap');
   expect(open).toHaveBeenCalledTimes(1);

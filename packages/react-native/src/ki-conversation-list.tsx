@@ -1,8 +1,5 @@
 import '#kimen-glyph/ellipsis';
-import '#kimen-glyph/pencil';
-import '#kimen-glyph/pin';
 import '#kimen-glyph/square-pen';
-import '#kimen-glyph/trash-2';
 
 import { arrayData } from '#kimen-shared/array-data';
 import {
@@ -20,7 +17,6 @@ import { passiveAccessibility } from './ai-passive-focus.js';
 import { CompositeAction } from './composite-action.js';
 import { CompositeSheet } from './composite-sheet.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
-import { formInk } from './form-contrast.js';
 import type { KiConversationListProps } from './generated/ki-conversation-list.js';
 import { resolveKiConversationListProps } from './generated/ki-conversation-list.js';
 import { KiMenuItem } from './ki-menu-item.js';
@@ -36,26 +32,16 @@ export type {
 
 interface HistoryOptionsProps {
   name: string;
-  fill: string;
   ink: string;
-  items: { value: string; label: string; icon: string }[];
+  items: { value: string; label: string }[];
   closeLabel: string;
   onSelect: (value: string) => void;
 }
 
-function HistoryOptions({ name, fill, ink, items, closeLabel, onSelect }: HistoryOptionsProps) {
+function HistoryOptions({ name, ink, items, closeLabel, onSelect }: HistoryOptionsProps) {
   const { tokens } = useComponentTheme();
   const [focused, setFocused] = useState(false);
   const target = tokens['ki-layout-touch-target'];
-  const ring = formInk(tokens, tokens['ki-focus-ring-color'], fill);
-  const glyph = (icon: string) => (
-    <DecorativeGlyph
-      name={icon}
-      ink={ink}
-      size={tokens['ki-glyph-size-sm']}
-      strokeWidth={tokens['ki-glyph-stroke-width']}
-    />
-  );
   return (
     <KiMenu
       anchor={
@@ -64,8 +50,12 @@ function HistoryOptions({ name, fill, ink, items, closeLabel, onSelect }: Histor
           accessibilityLabel={name}
           focusable
           onAccessibilityTap={() => undefined}
-          onFocus={() => { setFocused(true); }}
-          onBlur={() => { setFocused(false); }}
+          onFocus={() => {
+            setFocused(true);
+          }}
+          onBlur={() => {
+            setFocused(false);
+          }}
           style={({ pressed }) => ({
             minWidth: target,
             minHeight: target,
@@ -73,23 +63,25 @@ function HistoryOptions({ name, fill, ink, items, closeLabel, onSelect }: Histor
             justifyContent: 'center',
             borderRadius: tokens['ki-control-radius-item'],
             borderWidth: tokens['ki-focus-ring-width'],
-            borderColor: focused || pressed ? ring : tokens['ki-surface-transparent'],
+            borderColor: focused || pressed ? ink : tokens['ki-surface-transparent'],
           })}
         >
-          {glyph('ellipsis')}
+          <DecorativeGlyph
+            name="ellipsis"
+            ink={ink}
+            size={tokens['ki-glyph-size-sm']}
+            strokeWidth={tokens['ki-glyph-stroke-width']}
+          />
         </Pressable>
       }
       closeLabel={closeLabel}
       placement="bottom-end"
-      onKiSelect={({ value }) => { onSelect(value); }}
+      onKiSelect={({ value }) => {
+        onSelect(value);
+      }}
     >
-      {items.map(({ value, label, icon }) => (
-        <KiMenuItem
-          key={value}
-          value={value}
-          tone={value === 'delete' ? 'danger' : 'neutral'}
-          start={glyph(icon)}
-        >
+      {items.map(({ value, label }) => (
+        <KiMenuItem key={value} value={value} tone={value === 'delete' ? 'danger' : 'neutral'}>
           {label}
         </KiMenuItem>
       ))}
@@ -161,7 +153,7 @@ export function KiConversationList(props: KiConversationListProps) {
     paddingHorizontal: gap,
     borderWidth: tokens['ki-control-border-width'],
     borderRadius: tokens['ki-control-radius-item'],
-    borderColor: formInk(tokens, tokens['ki-outline-control'], fill),
+    borderColor: ink,
     color: ink,
     fontSize: tokens['ki-typography-size-body'],
   };
@@ -215,6 +207,7 @@ export function KiConversationList(props: KiConversationListProps) {
   return (
     <View
       testID="kimen-conversation-history"
+      role="navigation"
       style={{
         direction,
         backgroundColor: fill,
@@ -298,21 +291,29 @@ export function KiConversationList(props: KiConversationListProps) {
                         accessibilityLabel={nameLabel}
                         returnKeyType="done"
                         value={editing.draft}
-                        onChangeText={(draft) => { setEditing({ id: item.id, draft }); }}
-                        onSubmitEditing={() => { finishRename(item, false); }}
+                        onChangeText={(draft) => {
+                          setEditing({ id: item.id, draft });
+                        }}
+                        onSubmitEditing={() => {
+                          finishRename(item, false);
+                        }}
                         style={field}
                       />
                       <CompositeAction
                         label={renameLabel}
                         paint={{ fill: rowFill, ink: rowInk }}
-                        onActivate={() => { finishRename(item, false); }}
+                        onActivate={() => {
+                          finishRename(item, false);
+                        }}
                       >
                         {(color) => <Text style={{ color }}>{renameLabel}</Text>}
                       </CompositeAction>
                       <CompositeAction
                         label={cancelLabel}
                         paint={{ fill: rowFill, ink: rowInk }}
-                        onActivate={() => { finishRename(item, true); }}
+                        onActivate={() => {
+                          finishRename(item, true);
+                        }}
                       >
                         {(color) => <Text style={{ color }}>{cancelLabel}</Text>}
                       </CompositeAction>
@@ -331,7 +332,12 @@ export function KiConversationList(props: KiConversationListProps) {
                         }
                         accessibilityState={{ selected }}
                         paint={{ fill: rowFill, ink: rowInk, pressedFill: rowFill }}
-                        style={{ flex: 1, justifyContent: 'flex-start' }}
+                        style={{
+                          flex: 1,
+                          justifyContent: 'flex-start',
+                          borderStartWidth: tokens['ki-control-border-width'],
+                          borderStartColor: selected ? rowInk : tokens['ki-surface-transparent'],
+                        }}
                         onActivate={() => onKiOpenConversation?.({ id: item.id })}
                       >
                         {(color) => (
@@ -360,19 +366,19 @@ export function KiConversationList(props: KiConversationListProps) {
                       {!readOnly && (
                         <HistoryOptions
                           name={`${optionsLabel} ${item.title}`}
-                          fill={rowFill}
                           ink={rowInk}
                           closeLabel={cancelLabel}
                           items={[
-                            { value: 'rename', label: renameLabel, icon: 'pencil' },
+                            { value: 'rename', label: renameLabel },
                             {
                               value: 'pin',
                               label: item.pinned ? unpinLabel : pinLabel,
-                              icon: 'pin',
                             },
-                            { value: 'delete', label: deleteLabel, icon: 'trash-2' },
+                            { value: 'delete', label: deleteLabel },
                           ]}
-                          onSelect={(value) => { manage(value, item); }}
+                          onSelect={(value) => {
+                            manage(value, item);
+                          }}
                         />
                       )}
                     </>
@@ -385,7 +391,9 @@ export function KiConversationList(props: KiConversationListProps) {
       </ScrollView>
       <CompositeSheet
         open={!readOnly && deleting !== undefined}
-        setOpen={() => { setDeleting(undefined); }}
+        setOpen={() => {
+          setDeleting(undefined);
+        }}
         role="dialog"
         label={confirmDeleteLabel}
         closeLabel={cancelLabel}
