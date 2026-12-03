@@ -403,12 +403,13 @@ const RELEASE_090_FOCUS_SHARED_DELTAS = {
   mcpServer: { raw: 2_492 },
 };
 
-// 0.9.0 visual corrections (F3). With the closing fixes, startup measures
-// 4_429_221 raw and 755_888 Brotli bytes, and the MCP Apps document measures
-// 1_986_445 raw bytes with bundled zlib. Keep 64 B of reserve on these caps.
+// 0.9.0 visual corrections (F3). The round 5 MCP Apps document measures
+// 1_986_445 raw bytes. With Data B and the board singular fix, startup
+// measures 4_429_192 raw and 756_309 Brotli bytes with bundled zlib.
+// Keep 64 B above the measured Brotli size.
 const RELEASE_090_F3_SHARED_DELTAS = {
   mcpApps: { raw: 938 },
-  mcpServer: { raw: 993, brotli: 314 },
+  mcpServer: { raw: 993, brotli: 735 },
 };
 
 // Catalog host options (spec 301), measured on main 1d23d9eb. The MCP Apps
