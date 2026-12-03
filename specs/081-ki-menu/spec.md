@@ -14,7 +14,7 @@ or page for a long action list.
 | --- | --- | --- |
 | Core behavior | S1, S2, S3, S4, S16, S19 | |
 | Keyboard path | S5, S6, S7, S8, S9, S10, S12, S20 | |
-| Assistive-tech outcome | S11, S13, S14, S19, S20 | |
+| Assistive-tech outcome | S11, S13, S14, S19, S20, S23 | |
 | Form participation | N/A | Menu actions report events and do not represent form values. |
 | Theming | S15, S17, S18, S21, S22 | |
 
@@ -22,7 +22,7 @@ or page for a long action list.
 
 - **Agent's choice, pending founder confirmation.** Radio items are exclusive within the same group, and ungrouped radios form one set. Plain and radio activation close and return focus to the trigger. A checkbox leaves focus in the menu.
 - **Agent's choice, pending founder confirmation.** The filter matches a case-insensitive substring of the label, clears on close, and hides empty groups and redundant dividers. The overridable `filter-results-label` uses a `{count}` placeholder.
-- **Agent's choice, pending founder confirmation.** The menu uses the trigger's accessible label or label text for its name unless the consumer supplies `aria-label`. The filter and header sit outside the menu's composite role.
+- **Agent's choice, pending founder confirmation.** The `label` prop names the action list. A legacy host `aria-label` still takes precedence over the trigger's accessible name when `label` is omitted. The filter and header sit outside the menu's composite role.
 - **Agent's choice, pending founder confirmation.** Outside-pointer dismissal preserves the destination of the click. Tab and Shift+Tab continue from the trigger in its own tab order.
 - **Agent's choice, pending founder confirmation.** Setting `open` directly displays the popup without requesting focus. Opening from the trigger moves focus into it.
 - **Agent's choice, pending founder confirmation.** The reference's 14rem minimum width is bounded by the viewport. Fine-pointer rows start at 2rem and grow with coarse-pointer or explicit touch density. The menu uses a native manual popover and measured anchor geometry with flip and viewport clamping. It has no opening animation. Supporting text follows the contrast mode’s supporting-ink role.
@@ -227,4 +227,10 @@ Feature: Menu runs actions from an anchored popup
     When the user opens the menu
     Then the title and first action have at least the text spacing of adjacent actions
     And the title uses the configured group insets
+
+  # S23
+  Scenario: The supplied label names the action list
+    Given an Actions button with a menu labeled "Row actions"
+    When the menu opens
+    Then assistive technology announces the menu as "Row actions"
 ```

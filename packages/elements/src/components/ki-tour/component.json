@@ -32,7 +32,7 @@
   },
   "sizeBudget": {
     "mcpApps": {
-      "raw": 11622,
+      "raw": 11994,
       "gzip": 2714,
       "brotli": 1919
     },
@@ -64,10 +64,10 @@
       "tenComponents": 25
     },
     "marginal": {
-      "brotli": 10736
+      "brotli": 10900
     },
     "worstCase": {
-      "brotli": 17011
+      "brotli": 17186
     }
   }
 }

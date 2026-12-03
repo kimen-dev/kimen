@@ -399,6 +399,17 @@ it.each(searchModes)('S11 delivers accepted %s removals at both React priorities
 it.each(searchModes)(
   'S11 delivers an accepted %s removal to its original callback',
   async (mode) => {
+    const native = jest.requireActual<{ findNodeHandle: unknown }>('react-native');
+    jest
+      .spyOn(native, 'findNodeHandle', 'get')
+      .mockReturnValue(({ props }: { props: { role?: string; autoFocus?: boolean } }) => {
+        if (props.role !== 'searchbox') return null;
+        return props.autoFocus ? 102 : 101;
+      });
+    const focus = jest
+      .spyOn(AccessibilityInfo, 'setAccessibilityFocus')
+      .mockImplementation(() => undefined);
+    const editorTag = mode === 'fullscreen' ? 102 : 101;
     const original = jest.fn();
     const replacement = jest.fn();
     const recent = [
@@ -415,6 +426,7 @@ it.each(searchModes)(
       </KiSearch>
     );
     const view = await renderThemed(sample(original), { groups });
+    focus.mockClear();
     const removeValencia = recentRemoval(/remove.*Valencia/iu);
     const removeGranada = recentRemoval(/remove.*Granada/iu);
     await act(async () => {
@@ -425,11 +437,13 @@ it.each(searchModes)(
     expect(screen.queryByRole('option', { name: 'Valencia' })).toBeNull();
     expect(original.mock.calls).toEqual([[{ value: 'Valencia' }]]);
     expect(replacement).not.toHaveBeenCalled();
+    expect(focus.mock.calls).toEqual([[editorTag]]);
 
     await act(removeGranada);
     expect(screen.queryByRole('option', { name: 'Granada' })).toBeNull();
     expect(replacement.mock.calls).toEqual([[{ value: 'Granada' }]]);
     expect(original).toHaveBeenCalledTimes(1);
+    expect(focus.mock.calls).toEqual([[editorTag], [editorTag]]);
   },
 );
 

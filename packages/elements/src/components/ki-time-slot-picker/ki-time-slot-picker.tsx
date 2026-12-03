@@ -316,7 +316,7 @@ export class KiTimeSlotPicker {
     const selectedDay = selected && this.days.find(({ slots }) => slots.includes(selected));
     return (
       <section class="picker" aria-label={this.label}>
-        <header>
+        <div class="picker-heading">
           <h2>{this.label}</h2>
           {zones.length > 1 ? (
             <ki-select
@@ -337,7 +337,7 @@ export class KiTimeSlotPicker {
               {this.timeZoneLabel}: {zone}
             </span>
           )}
-        </header>
+        </div>
         {this.days.length > 0 && (
           <ki-segmented-control
             label={this.dayLabel}
@@ -397,7 +397,7 @@ export class KiTimeSlotPicker {
             </button>
           ))}
         </div>
-        <footer>
+        <div class="picker-footer">
           <span part="summary" role="status">
             {selected && selectedDay
               ? `${selectedDay.name} · ${this.range(selected)} ${zone}`
@@ -415,7 +415,7 @@ export class KiTimeSlotPicker {
           >
             {this.confirmLabel}
           </ki-button>
-        </footer>
+        </div>
       </section>
     );
   }

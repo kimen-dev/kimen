@@ -183,7 +183,7 @@ export class KiDiagram {
 
     return (
       <div part="frame">
-        <header part="header">
+        <div part="header">
           <div class="heading-group">
             {heading && h(`h${String(level)}`, { id: 'heading', part: 'heading' }, heading)}
             {description && (
@@ -203,7 +203,7 @@ export class KiDiagram {
               <ki-segment value="source">{this.sourceLabel}</ki-segment>
             </ki-segmented-control>
           )}
-        </header>
+        </div>
         {drawing ? (
           <div
             part="viewport"
@@ -237,7 +237,7 @@ export class KiDiagram {
           </ki-code-block>
         )}
         {oversized && (
-          <footer part="footer">
+          <div part="footer">
             <ki-copy-button
               size="xs"
               value={source}
@@ -245,15 +245,15 @@ export class KiDiagram {
               copiedLabel={this.copiedLabel}
               copyErrorLabel={this.copyErrorLabel}
             />
-          </footer>
+          </div>
         )}
         {drawing && this.saveFile !== null && (
-          <footer part="footer">
+          <div part="footer">
             <ki-button size="xs" variant="quaternary" type="button" onClick={this.download}>
               <ki-icon slot="start" name="download" aria-hidden="true" />
               {this.downloadLabel}
             </ki-button>
-          </footer>
+          </div>
         )}
       </div>
     );

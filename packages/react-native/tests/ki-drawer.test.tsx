@@ -4,7 +4,7 @@ import { tokens as baseDrawer } from '@kimen/react-native/theme/onmars/ki-drawer
 import { tokens as drawerMaterial } from '@kimen/react-native/theme/material3/ki-drawer';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { I18nManager, Platform, Pressable, Text, View } from 'react-native';
+import { AccessibilityInfo, I18nManager, Platform, Pressable, Text, View } from 'react-native';
 
 import { KiDrawer } from '@kimen/react-native/ki-drawer';
 import type { KiDrawerProps } from '@kimen/react-native/ki-drawer';
@@ -130,6 +130,33 @@ it('S2 S3 S9 S10 S11 S13 S18 lays out a logical inline panel and keeps its sibli
       (node) => styles(node).direction === 'rtl' && styles(node).alignItems === 'flex-start',
     ),
   ).toBe(true);
+});
+
+it('S19 an initially open non-modal drawer leaves screen-reader and hardware focus on the page', async () => {
+  jest.useFakeTimers();
+  const focus = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus').mockClear();
+  const imperative = jest
+    .spyOn((View as unknown as { prototype: { focus: () => void } }).prototype, 'focus')
+    .mockClear();
+  try {
+    await renderOverlay(
+      <View>
+        <Pressable accessibilityRole="button" accessibilityLabel="Save" />
+        {drawer({ modal: false })}
+      </View>,
+    );
+    await act(async () => {
+      await jest.runAllTimersAsync();
+    });
+    expect(hosts('Modal')).toHaveLength(0);
+    expect(screen.getByText(heading)).toBeOnTheScreen();
+    expect(focus).not.toHaveBeenCalled();
+    expect(imperative).not.toHaveBeenCalled();
+  } finally {
+    imperative.mockRestore();
+    focus.mockRestore();
+    jest.useRealTimers();
+  }
 });
 
 it('S16 a scrim touch that ends inside the measured drawer never reaches the close guard', async () => {

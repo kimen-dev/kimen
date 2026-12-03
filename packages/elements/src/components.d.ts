@@ -4743,6 +4743,7 @@ export namespace Components {
     }
     /**
      * A popup of actions opened by a button in the same document or shadow root.
+     * Set label to name the action list independently of the trigger.
      * @whenToUse row actions, account commands, split buttons, and overflow actions.
      * @whenNotToUse form values, navigation destinations, or long action lists.
      */
@@ -4768,6 +4769,10 @@ export namespace Components {
           * @default 'Matching actions: {count}'
          */
         "filterResultsLabel": string;
+        /**
+          * Accessible name of the action list. Omit to use the trigger's name.
+         */
+        "label"?: string;
         /**
           * Whether the popup is open. Reflected when the user opens or dismisses it.
           * @default false
@@ -11079,6 +11084,7 @@ declare global {
     }
     /**
      * A popup of actions opened by a button in the same document or shadow root.
+     * Set label to name the action list independently of the trigger.
      * @whenToUse row actions, account commands, split buttons, and overflow actions.
      * @whenNotToUse form values, navigation destinations, or long action lists.
      */
@@ -17573,6 +17579,7 @@ declare namespace LocalJSX {
     }
     /**
      * A popup of actions opened by a button in the same document or shadow root.
+     * Set label to name the action list independently of the trigger.
      * @whenToUse row actions, account commands, split buttons, and overflow actions.
      * @whenNotToUse form values, navigation destinations, or long action lists.
      */
@@ -17598,6 +17605,10 @@ declare namespace LocalJSX {
           * @default 'Matching actions: {count}'
          */
         "filterResultsLabel"?: string;
+        /**
+          * Accessible name of the action list. Omit to use the trigger's name.
+         */
+        "label"?: string;
         /**
           * Reports the selected action and, for a checkbox or radio, its new checked state.
          */
@@ -23191,6 +23202,7 @@ declare namespace LocalJSX {
     }
     interface KiMenuAttributes {
         "anchor": string;
+        "label"?: string;
         "open": boolean;
         "placement": KiMenuPlacement;
         "filterLabel": string;
@@ -24918,6 +24930,7 @@ declare module "@stencil/core" {
             "ki-markdown": LocalJSX.IntrinsicElements["ki-markdown"] & JSXBase.HTMLAttributes<HTMLKiMarkdownElement>;
             /**
              * A popup of actions opened by a button in the same document or shadow root.
+             * Set label to name the action list independently of the trigger.
              * @whenToUse row actions, account commands, split buttons, and overflow actions.
              * @whenNotToUse form values, navigation destinations, or long action lists.
              */

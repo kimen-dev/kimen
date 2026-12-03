@@ -1,7 +1,7 @@
 // @spec:103-ki-drawer
 import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
-import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer, settleEntryMotion } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-drawer.js';
@@ -475,3 +475,87 @@ it.for(['onmars', 'material3'])(
     await expect.element(closeButton()).toBeVisible();
   },
 );
+
+it('S19: an initially open non-modal drawer preserves the focused page control', async () => {
+  fixture.innerHTML = '<input aria-label="Page search">';
+  const search = fixture.querySelector('input');
+  search?.focus();
+  fixture.insertAdjacentHTML(
+    'beforeend',
+    '<ki-drawer heading="Filters" open modal="false"><input aria-label="Name"></ki-drawer>',
+  );
+  const drawer = fixture.querySelector('ki-drawer');
+  const dialog = page.getByRole('dialog', { name: 'Filters' });
+  await expect.element(dialog).toBeVisible();
+  expect(document.activeElement).toBe(search);
+
+  await drawer?.close();
+  await expect.element(dialog).not.toBeInTheDocument();
+  await drawer?.show();
+  await expect.poll(() => drawer?.querySelector('input')?.matches(':focus')).toBe(true);
+});
+
+it('S19: calling show on a passively open non-modal drawer requests focus', async () => {
+  const drawer = mount({ modal: 'false', open: '' }, '<input aria-label="Name">');
+  await expect.element(dialog()).toBeVisible();
+  await drawer.show();
+  await expect.poll(() => drawer.querySelector('input')?.matches(':focus')).toBe(true);
+});
+
+it('S20: a non-modal drawer set to open while detached focuses its field on reconnection', async () => {
+  const drawer = mount({ modal: 'false' }, '<input aria-label="Name">');
+  const before = document.createElement('input');
+  fixture.prepend(before);
+  await expect.poll(() => Boolean(drawer.shadowRoot?.querySelector('dialog'))).toBe(true);
+  before.focus();
+  drawer.remove();
+  drawer.open = true;
+  fixture.append(drawer);
+  await expect.poll(() => drawer.querySelector('input')?.matches(':focus')).toBe(true);
+});
+
+it('S1 S19: repeated show requests leave one cancellable focus frame', async () => {
+  const drawer = mount(
+    { modal: 'false', open: '' },
+    '<ki-drawer-test-late-field></ki-drawer-test-late-field>',
+  );
+  await expect.element(dialog()).toBeVisible();
+  const frames = new Set<number>();
+  let next = 0;
+  const request = vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => {
+    frames.add(++next);
+    return next;
+  });
+  const cancel = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => {
+    frames.delete(id);
+  });
+  try {
+    await drawer.show();
+    await drawer.show();
+    expect(frames.size).toBe(1);
+    drawer.remove();
+    expect(frames.size).toBe(0);
+  } finally {
+    drawer.remove();
+    request.mockRestore();
+    cancel.mockRestore();
+  }
+});
+
+it('S20 S21: opening before a same-task move transfers entry focus after reconnection', async () => {
+  const drawer = mount({ modal: 'false' }, '<input aria-label="Name">');
+  const destination = document.createElement('div');
+  fixture.append(destination);
+  await expect.poll(() => Boolean(drawer.shadowRoot?.querySelector('dialog'))).toBe(true);
+  const input = drawer.querySelector('input');
+  const visits = vi.fn();
+  drawer.addEventListener('focusin', (event) => {
+    if (event.composedPath()[0] === input) visits();
+  });
+
+  drawer.open = true;
+  destination.append(drawer);
+
+  await expect.poll(() => input?.matches(':focus')).toBe(true);
+  expect(visits).toHaveBeenCalledOnce();
+});

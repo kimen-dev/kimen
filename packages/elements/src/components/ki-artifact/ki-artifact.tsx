@@ -248,7 +248,7 @@ export class KiArtifact {
     const preview = !code && !this.hasPreviewSlot && (source !== undefined || hasInline);
     return (
       <section part="frame" aria-label={name}>
-        <header part="header">
+        <div part="header">
           <span class="tile" aria-hidden="true">
             <ki-icon name="code" />
           </span>
@@ -354,7 +354,7 @@ export class KiArtifact {
               </ki-icon-button>
             )}
           </span>
-        </header>
+        </div>
         <div part="body">
           <div hidden={code}>
             <slot

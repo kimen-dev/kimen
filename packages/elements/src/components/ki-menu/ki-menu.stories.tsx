@@ -18,7 +18,7 @@ export const Playground: Story = {
       <ki-button id="story-menu-actions" type="button" variant="quaternary">
         Actions
       </ki-button>
-      <ki-menu {...args} anchor="story-menu-actions">
+      <ki-menu {...args} anchor="story-menu-actions" label="Row actions">
         <ki-menu-group label="Edit">
           <ki-menu-item value="rename" shortcut="F2">
             Rename

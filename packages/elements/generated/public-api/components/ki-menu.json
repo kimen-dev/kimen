@@ -33,6 +33,14 @@
         "required": false,
         "type": "string"
       },
+      "label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Accessible name of the action list. Omit to use the trigger's name.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
       "open": {
         "default": "false",
         "deprecatedSince": null,
@@ -268,7 +276,7 @@
         "type": null
       }
     },
-    "description": "A popup of actions opened by a button in the same document or shadow root.",
+    "description": "A popup of actions opened by a button in the same document or shadow root.\nSet label to name the action list independently of the trigger.",
     "events": {
       "ki-select": {
         "default": null,
@@ -354,6 +362,14 @@
         "replacement": null,
         "required": false,
         "type": "string"
+      },
+      "label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Accessible name of the action list. Omit to use the trigger's name.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
       },
       "open": {
         "default": "false",

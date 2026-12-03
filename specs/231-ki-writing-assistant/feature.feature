@@ -47,3 +47,10 @@ Feature: Review suggestions and keep writing history
     Given an outstanding rewrite request and a different attached editor
     When the first editor’s response arrives
     Then the comparison stays closed and the new editor keeps its draft
+
+  # S9
+  Scenario: The suggestions list has an accessible menu name
+    Given the editor offers writing suggestions
+    When the user opens the writing assistant
+    Then assistive technology announces the suggestions as the "Writing assistant" menu
+    And the editor has no prohibited naming attributes

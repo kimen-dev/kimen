@@ -60,6 +60,8 @@ Feature: Native form composites expose mobile actions
 
 [075-ki-chip](../075-ki-chip/feature.feature), [082-ki-segmented-control](../082-ki-segmented-control/feature.feature), [120-ki-rating](../120-ki-rating/feature.feature), [102-ki-slider](../102-ki-slider/feature.feature), [005-ki-select](../005-ki-select/feature.feature), [095-ki-combobox](../095-ki-combobox/feature.feature), [099-ki-search](../099-ki-search/feature.feature), [224-ki-filter-bar](../224-ki-filter-bar/feature.feature), [217-ki-form](../217-ki-form/feature.feature).
 
+[290-component-landmarks](../290-component-landmarks/feature.feature) covers the form heading and host landmarks.
+
 ## Native applicability
 
 ### ki-chip
@@ -425,3 +427,12 @@ Feature: Native form composites expose mobile actions
 | S4 | Adapted | Reset invokes each authored field reset callback and restores schema defaults. |
 | S5 | Adapted | The generated native form theme supplies the grid gap. |
 | S6 | Adapted | A schema produces the same typed response with mounted or suspended editors. The model validates closed choices and formats before submission. Date fields use ISO date text. |
+
+Wizard 218/S7 applies to late-arriving wizard steps. KiForm supplies its controller to the wizard and leaves step entry focus to the host.
+
+### ki-form landmarks
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Adapted | Native exposes a named form and a heading within the host's accessibility hierarchy. Banner, main and content information roles belong to the host. |
+| S2 | Not applicable | KiForm supplies form structure and has no navigation landmark. |
