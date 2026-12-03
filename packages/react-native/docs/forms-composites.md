@@ -1,0 +1,52 @@
+# Native form composites
+
+Import views by tag and supply matching token groups through the theme provider. Use the same brand for every group. The provider follows the system scheme, text scaling and accessibility preferences.
+
+- Use `KiChip` for a filter, contextual action or removable value. A removable value exposes a separate action. A reorderable `KiChipGroup` exposes localized actions to move items earlier or later. Give each child a stable React key when the list can change.
+- Use `KiSegmentedControl` with direct `KiSegment` children and the segmented-control token group. Give each segment a unique value. An icon-only segment needs an accessible label. Platform traversal follows reading order and activation changes selection.
+- Use `KiRating` for a score, with half steps when `precision={0.5}`. Use `KiSlider` for a scalar or comma-separated interval. Adjust either with native accessibility actions. The slider's `onInput` reports a preview and `onChange` reports a release or a completed accessibility step.
+- Use `KiSelect` for a single option or `KiCombobox` for searchable, custom or multiple choices. Both take direct `KiOption` children. Give dynamic Select rows stable React keys so a committed row can survive a reorder. Include the chip token group for combobox selections in multiple mode.
+- Use `KiSearch` with direct `KiSearchSuggestion` children and an optional `results` slot. Use `onKiInput` to request suggestions and `onKiSearch` to run a query. With asynchronous suggestions, keep the `requestId` from `onKiInput` and pass it as `suggestionsRequestId` with that batch of children. Search ignores older batches. Fullscreen search exposes Back and Clear actions. Docked search presents options inline.
+- Use `KiFilterBar` when search, time ranges, and named filters update one collection. Include the chip group of tokens for applied values and the segmented-control group for short ranges. Longer ranges and named filters use a native modal picker.
+
+A Select option activates and closes the picker. Android Back or Escape, iOS accessibility escape, and the visible Close action dismiss it. The screen reader returns to the trigger. Within groups, Android Tab and D-pad, iOS Full Keyboard Access, and screen-reader swipe use the platform traversal order.
+
+```tsx
+import { KiOption } from '@kimen/react-native/ki-option';
+import { KiSelect } from '@kimen/react-native/ki-select';
+import { KimenThemeProvider } from '@kimen/react-native/theme';
+import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
+import { tokens as select } from '@kimen/react-native/theme/onmars/ki-select';
+
+<KimenThemeProvider theme={selectNativeTheme} groups={[select]}>
+  <KiSelect
+    label="Region"
+    value={region}
+    onChange={({ value }) => setRegion(value)}
+  >
+    <KiOption value="eu">Europe</KiOption>
+    <KiOption value="am">Americas</KiOption>
+  </KiSelect>
+</KimenThemeProvider>
+```
+
+## Submitting authored fields
+
+Register an authored field in a child of `KiForm` with `useKiFormField`. The app owns field values, validators, reset callbacks, and any file picker. Pass the picker descriptor's `name`, MIME `type`, byte `size`, and `uri`. Repeated field names become arrays in `onKiSubmit`. Fields with measured positions follow visual reading order, from top to bottom and logical start to end. The controller measures registered targets against the form whenever it reads or validates fields. If a target is unavailable, the controller keeps its last known position. Registration order breaks ties and supplies the initial order. Use `layoutTarget` when the measured view differs from the field’s focus target. A custom action can call `useKiForm()?.submit()`. An owning composite can call `formRef.current?.validate()` and obtain an ordered sequence of entries with `getFormData()`.
+
+```tsx
+import { KiForm, useKiFormField } from '@kimen/react-native/ki-form';
+import type { KiNativeFormFile } from '@kimen/react-native/ki-form';
+
+function Attachment({ file }: { file: KiNativeFormFile | undefined }) {
+  useKiFormField({ name: 'attachments', value: file });
+  return null;
+}
+
+<KiForm heading="Routes" onKiSubmit={({ values }) => saveRoutes(values)}>
+  <Attachment file={routeCsv} />
+  <Attachment file={routeMap} />
+</KiForm>
+```
+
+Supply the form token group. In schema mode, the controller validates and reads schema values while editors are loading. Choice fields also need the select token group. Schema dates use a text editor. Authored date and attachment fields can use the host's picker and register its value with the same controller.

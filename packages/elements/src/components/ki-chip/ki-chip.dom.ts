@@ -3,11 +3,7 @@ import { focusThroughShadow } from '../../utils/shadow-focus.js';
 const CHIP_TAG = ['ki', 'chip'].join('-');
 const GROUP_TAG = ['ki', 'chip-group'].join('-');
 
-export type KiChipType = 'filter' | 'input' | 'assist';
-
-export function chipType(value: unknown): KiChipType {
-  return value === 'input' || value === 'assist' ? value : 'filter';
-}
+export { chipType, type KiChipType } from './ki-chip.activation.js';
 
 export function parentChipGroup(chip: HTMLElement): HTMLElement | null {
   const parent = chip.parentElement;

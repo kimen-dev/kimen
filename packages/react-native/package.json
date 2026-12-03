@@ -55,9 +55,21 @@
       "types": "./dist/types/react-native/src/ki-checkpoint.d.ts",
       "import": "./dist/ki-checkpoint.js"
     },
+    "./ki-chip": {
+      "types": "./dist/types/react-native/src/ki-chip.d.ts",
+      "import": "./dist/ki-chip.js"
+    },
+    "./ki-chip-group": {
+      "types": "./dist/types/react-native/src/ki-chip-group.d.ts",
+      "import": "./dist/ki-chip-group.js"
+    },
     "./ki-code-block": {
       "types": "./dist/types/react-native/src/ki-code-block.d.ts",
       "import": "./dist/ki-code-block.js"
+    },
+    "./ki-combobox": {
+      "types": "./dist/types/react-native/src/ki-combobox.d.ts",
+      "import": "./dist/ki-combobox.js"
     },
     "./ki-context-meter": {
       "types": "./dist/types/react-native/src/ki-context-meter.d.ts",
@@ -91,6 +103,14 @@
       "types": "./dist/types/react-native/src/ki-feature-icon.d.ts",
       "import": "./dist/ki-feature-icon.js"
     },
+    "./ki-filter-bar": {
+      "types": "./dist/types/react-native/src/ki-filter-bar.d.ts",
+      "import": "./dist/ki-filter-bar.js"
+    },
+    "./ki-form": {
+      "types": "./dist/types/react-native/src/ki-form.d.ts",
+      "import": "./dist/ki-form.js"
+    },
     "./ki-grid": {
       "types": "./dist/types/react-native/src/ki-grid.d.ts",
       "import": "./dist/ki-grid.js"
@@ -118,6 +138,10 @@
     "./ki-number-input": {
       "types": "./dist/types/react-native/src/ki-number-input.d.ts",
       "import": "./dist/ki-number-input.js"
+    },
+    "./ki-option": {
+      "types": "./dist/types/react-native/src/ki-option.d.ts",
+      "import": "./dist/ki-option.js"
     },
     "./ki-page-header": {
       "types": "./dist/types/react-native/src/ki-page-header.d.ts",
@@ -147,13 +171,41 @@
       "types": "./dist/types/react-native/src/ki-radio-group.d.ts",
       "import": "./dist/ki-radio-group.js"
     },
+    "./ki-rating": {
+      "types": "./dist/types/react-native/src/ki-rating.d.ts",
+      "import": "./dist/ki-rating.js"
+    },
     "./ki-reasoning": {
       "types": "./dist/types/react-native/src/ki-reasoning.d.ts",
       "import": "./dist/ki-reasoning.js"
     },
+    "./ki-search": {
+      "types": "./dist/types/react-native/src/ki-search.d.ts",
+      "import": "./dist/ki-search.js"
+    },
+    "./ki-search-suggestion": {
+      "types": "./dist/types/react-native/src/ki-search-suggestion.d.ts",
+      "import": "./dist/ki-search-suggestion.js"
+    },
+    "./ki-segment": {
+      "types": "./dist/types/react-native/src/ki-segment.d.ts",
+      "import": "./dist/ki-segment.js"
+    },
+    "./ki-segmented-control": {
+      "types": "./dist/types/react-native/src/ki-segmented-control.d.ts",
+      "import": "./dist/ki-segmented-control.js"
+    },
+    "./ki-select": {
+      "types": "./dist/types/react-native/src/ki-select.d.ts",
+      "import": "./dist/ki-select.js"
+    },
     "./ki-skeleton": {
       "types": "./dist/types/react-native/src/ki-skeleton.d.ts",
       "import": "./dist/ki-skeleton.js"
+    },
+    "./ki-slider": {
+      "types": "./dist/types/react-native/src/ki-slider.d.ts",
+      "import": "./dist/ki-slider.js"
     },
     "./ki-source": {
       "types": "./dist/types/react-native/src/ki-source.d.ts",
@@ -451,6 +503,58 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-tooltip.d.ts",
       "import": "./dist/theme/onmars/ki-tooltip.js"
     },
+    "./theme/onmars/ki-chip": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-chip.d.ts",
+      "import": "./dist/theme/onmars/ki-chip.js"
+    },
+    "./theme/onmars/ki-chip-group": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-chip-group.d.ts",
+      "import": "./dist/theme/onmars/ki-chip-group.js"
+    },
+    "./theme/onmars/ki-segment": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-segment.d.ts",
+      "import": "./dist/theme/onmars/ki-segment.js"
+    },
+    "./theme/onmars/ki-segmented-control": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-segmented-control.d.ts",
+      "import": "./dist/theme/onmars/ki-segmented-control.js"
+    },
+    "./theme/onmars/ki-rating": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-rating.d.ts",
+      "import": "./dist/theme/onmars/ki-rating.js"
+    },
+    "./theme/onmars/ki-slider": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-slider.d.ts",
+      "import": "./dist/theme/onmars/ki-slider.js"
+    },
+    "./theme/onmars/ki-select": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-select.d.ts",
+      "import": "./dist/theme/onmars/ki-select.js"
+    },
+    "./theme/onmars/ki-option": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-option.d.ts",
+      "import": "./dist/theme/onmars/ki-option.js"
+    },
+    "./theme/onmars/ki-combobox": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-combobox.d.ts",
+      "import": "./dist/theme/onmars/ki-combobox.js"
+    },
+    "./theme/onmars/ki-search": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-search.d.ts",
+      "import": "./dist/theme/onmars/ki-search.js"
+    },
+    "./theme/onmars/ki-search-suggestion": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-search-suggestion.d.ts",
+      "import": "./dist/theme/onmars/ki-search-suggestion.js"
+    },
+    "./theme/onmars/ki-filter-bar": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-filter-bar.d.ts",
+      "import": "./dist/theme/onmars/ki-filter-bar.js"
+    },
+    "./theme/onmars/ki-form": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-form.d.ts",
+      "import": "./dist/theme/onmars/ki-form.js"
+    },
     "./theme/material3": {
       "types": "./dist/types/react-native/src/generated/tokens/material3.d.ts",
       "import": "./dist/theme/material3.js"
@@ -666,6 +770,58 @@
     "./theme/material3/ki-tooltip": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-tooltip.d.ts",
       "import": "./dist/theme/material3/ki-tooltip.js"
+    },
+    "./theme/material3/ki-chip": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-chip.d.ts",
+      "import": "./dist/theme/material3/ki-chip.js"
+    },
+    "./theme/material3/ki-chip-group": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-chip-group.d.ts",
+      "import": "./dist/theme/material3/ki-chip-group.js"
+    },
+    "./theme/material3/ki-segment": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-segment.d.ts",
+      "import": "./dist/theme/material3/ki-segment.js"
+    },
+    "./theme/material3/ki-segmented-control": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-segmented-control.d.ts",
+      "import": "./dist/theme/material3/ki-segmented-control.js"
+    },
+    "./theme/material3/ki-rating": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-rating.d.ts",
+      "import": "./dist/theme/material3/ki-rating.js"
+    },
+    "./theme/material3/ki-slider": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-slider.d.ts",
+      "import": "./dist/theme/material3/ki-slider.js"
+    },
+    "./theme/material3/ki-select": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-select.d.ts",
+      "import": "./dist/theme/material3/ki-select.js"
+    },
+    "./theme/material3/ki-option": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-option.d.ts",
+      "import": "./dist/theme/material3/ki-option.js"
+    },
+    "./theme/material3/ki-combobox": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-combobox.d.ts",
+      "import": "./dist/theme/material3/ki-combobox.js"
+    },
+    "./theme/material3/ki-search": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-search.d.ts",
+      "import": "./dist/theme/material3/ki-search.js"
+    },
+    "./theme/material3/ki-search-suggestion": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-search-suggestion.d.ts",
+      "import": "./dist/theme/material3/ki-search-suggestion.js"
+    },
+    "./theme/material3/ki-filter-bar": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-filter-bar.d.ts",
+      "import": "./dist/theme/material3/ki-filter-bar.js"
+    },
+    "./theme/material3/ki-form": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-form.d.ts",
+      "import": "./dist/theme/material3/ki-form.js"
     }
   },
   "sideEffects": [

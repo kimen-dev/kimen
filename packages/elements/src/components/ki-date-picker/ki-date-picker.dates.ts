@@ -139,7 +139,7 @@ export function parseEntry(
   for (const part of entries) {
     const tokens = part.trim().match(/\d+|\D+/gu);
     if (tokens?.length !== parts.length) return undefined;
-    const date: Record<string, string> = {};
+    const date: Record<string, string> & { year?: string; month?: string; day?: string } = {};
     for (const { type, value } of parts) {
       const token = tokens.shift() ?? '';
       if (type === 'literal') {

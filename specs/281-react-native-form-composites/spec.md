@@ -1,0 +1,438 @@
+# React Native form composites
+
+## Behavior contract
+
+```gherkin
+Feature: Native form composites expose mobile actions
+  People can reorder values, adjust ranges and dismiss pickers through platform accessibility.
+
+  # S1
+  Scenario: Reorder an input chip through an accessibility action
+    Given a reorderable group displays "Europe" before "Americas"
+    When assistive technology moves "Europe" later
+    Then "Americas" precedes "Europe"
+    And the group reports the new order
+
+  # S2
+  Scenario: Platform focus leaves a segmented choice unchanged
+    Given the native View group has "List" selected and "Grid" available
+    When the platform moves focus to "Grid"
+    Then "List" remains selected
+
+  # S3
+  Scenario: Increment a rating by its configured precision
+    Given a native rating displays 2 with half-step precision
+    When assistive technology increments the rating
+    Then the rating reports 2.5
+
+  # S4
+  Scenario: Commit a slider value through an accessibility action
+    Given a native slider displays 3 with a maximum of 4 and a step of 1
+    When assistive technology increments the slider
+    Then the slider reports a committed value of 4
+
+  # S5
+  Scenario: Dismiss a picker through the platform
+    Given the native Region picker is open with "Europe" committed
+    When the platform requests dismissal
+    Then the picker closes with "Europe" still committed
+    And screen-reader focus returns to its trigger
+
+  # S6
+  Scenario: Submit portable file descriptors alongside repeated values
+    Given a form has a file called "routes.csv" and a repeated name with text and a file
+    When the user submits the form
+    Then the response preserves both files' names, MIME types, byte sizes and URIs
+    And the repeated name retains both its text and file values
+```
+
+## Scenario Family Coverage
+
+| Family | Scenario IDs | Justification |
+| --- | --- | --- |
+| Core behavior | S1, S3, S4, S5 | Native reorder, adjustment, and dismissal. |
+| Keyboard path | S2, S5 | The platform owns hardware traversal and the dismissal path. |
+| Assistive-tech outcome | S1, S2, S3, S4, S5 | Native focus and actions expose equivalent outcomes. |
+| Form participation | S6 | Portable file descriptors survive collection and submission. |
+| Theming | | Existing web theme scenarios apply through the generated native theme. |
+
+## Derived from
+
+[075-ki-chip](../075-ki-chip/feature.feature), [082-ki-segmented-control](../082-ki-segmented-control/feature.feature), [120-ki-rating](../120-ki-rating/feature.feature), [102-ki-slider](../102-ki-slider/feature.feature), [005-ki-select](../005-ki-select/feature.feature), [095-ki-combobox](../095-ki-combobox/feature.feature), [099-ki-search](../099-ki-search/feature.feature), [224-ki-filter-bar](../224-ki-filter-bar/feature.feature), [217-ki-form](../217-ki-form/feature.feature).
+
+[290-component-landmarks](../290-component-landmarks/feature.feature) covers the form heading and host landmarks.
+
+## Native applicability
+
+### ki-chip
+
+**Adapted iOS focus.** Full Keyboard Access paints focus for chip, reorder and remove controls. Where native view focus events are available, the generated theme supplies the custom rings.
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | Activating the filter toggles selection. |
+| S2 | Not applicable | The companion `ki-chip-group` covers this scenario. |
+| S3 | Applies | An assist chip reports its value on activation. |
+| S4 | Adapted | Platform focus and activation replace the web Space handler. |
+| S5 | Not applicable | The companion `ki-chip-group` covers this scenario. |
+| S6 | Not applicable | The companion `ki-chip-group` covers this scenario. |
+| S7 | Not applicable | The companion `ki-chip-group` covers this scenario. |
+| S8 | Not applicable | The companion `ki-chip-group` covers this scenario. |
+| S9 | Applies | An assist chip is a named button. |
+| S10 | Applies | A disabled pill declines activation and removal. |
+| S11 | Adapted | The generated native theme supplies selection paint. |
+| S12 | Not applicable | The companion `ki-chip-group` covers this scenario. |
+| S13 | Applies | A synchronous veto preserves the chip. |
+| S14 | Not applicable | The companion `ki-chip-group` covers this scenario. |
+| S15 | Not applicable | The companion `ki-chip-group` covers this scenario. |
+| S16 | Not applicable | The companion `ki-chip-group` covers this scenario. |
+| S17 | Not applicable | The companion `ki-chip-group` covers this scenario. |
+| S18 | Adapted | The native selected mark and shape use the generated chip theme. |
+| S19 | Applies | The full name overrides the remove label. |
+
+### ki-chip-group
+
+**Adapted iOS focus.** Full Keyboard Access paints focus for its chip, reorder and remove controls. Where native view focus events are available, the generated theme supplies the custom rings.
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Not applicable | The companion `ki-chip` covers this scenario. |
+| S2 | Adapted | After removal, screen-reader focus advances to the next eligible chip action. |
+| S3 | Not applicable | The companion `ki-chip` covers this scenario. |
+| S4 | Not applicable | The companion `ki-chip` covers this scenario. |
+| S5 | Adapted | After removing the final chip, screen-reader focus returns to the host field ref. |
+| S6 | Adapted | Move-earlier and move-later accessibility actions reorder in reading order. |
+| S7 | Not applicable | Native reordering uses accessibility actions. HTML drag, insert markers and pick-and-place are browser-specific. |
+| S8 | Adapted | A stationary group label identifies the collection and leaves each action reachable. |
+| S9 | Not applicable | The companion `ki-chip` covers this scenario. |
+| S10 | Not applicable | The companion `ki-chip` covers this scenario. |
+| S11 | Not applicable | The companion `ki-chip` covers this scenario. |
+| S12 | Not applicable | Native reordering uses accessibility actions. HTML drag, insert markers and pick-and-place are browser-specific. |
+| S13 | Not applicable | The companion `ki-chip` covers this scenario. |
+| S14 | Not applicable | Native reordering uses accessibility actions. HTML drag, insert markers and pick-and-place are browser-specific. |
+| S15 | Not applicable | Native reordering uses accessibility actions. HTML drag, insert markers and pick-and-place are browser-specific. |
+| S16 | Not applicable | Native reordering uses accessibility actions. HTML drag, insert markers and pick-and-place are browser-specific. |
+| S17 | Adapted | A named reorder control exposes the available native accessibility actions. |
+| S18 | Not applicable | The companion `ki-chip` covers this scenario. |
+| S19 | Not applicable | The companion `ki-chip` covers this scenario. |
+
+### ki-segment
+
+**Adapted iOS focus.** Full Keyboard Access paints focus for the option. Where native view focus events are available, the generated theme supplies the custom rings.
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Not applicable | The companion `ki-segmented-control` covers this scenario. |
+| S2 | Not applicable | The companion `ki-segmented-control` covers this scenario. |
+| S3 | Not applicable | The companion `ki-segmented-control` covers this scenario. |
+| S4 | Not applicable | The companion `ki-segmented-control` covers this scenario. |
+| S5 | Applies | An icon-only segment exposes the supplied name. |
+| S6 | Not applicable | The companion `ki-segmented-control` covers this scenario. |
+| S7 | Not applicable | The companion `ki-segmented-control` covers this scenario. |
+| S8 | Not applicable | The companion `ki-segmented-control` covers this scenario. |
+| S9 | Not applicable | The companion `ki-segmented-control` covers this scenario. |
+| S10 | Not applicable | The companion `ki-segmented-control` covers this scenario. |
+| S11 | Adapted | Each native segment has at least a 44 dp activation surface. |
+| S12 | Not applicable | The companion `ki-segmented-control` covers this scenario. |
+| S13 | Not applicable | The companion `ki-segmented-control` covers this scenario. |
+| S14 | Not applicable | The companion `ki-segmented-control` covers this scenario. |
+| S15 | Applies | A long label wraps within the segment. |
+| S16 | Not applicable | React boolean props replace markup attribute coercion. |
+| S17 | Adapted | The generated theme supplies selected ink. |
+
+### ki-segmented-control
+
+**Adapted iOS focus.** Full Keyboard Access paints focus for its segments. Where native view focus events are available, the generated theme supplies the custom rings.
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | The first available choice is selected by default. |
+| S2 | Applies | Activation applies one choice. |
+| S3 | Adapted | Platform traversal follows authored order and preserves selection until activation. |
+| S4 | Adapted | Platform traversal follows authored order and preserves selection until activation. |
+| S5 | Not applicable | The companion `ki-segment` covers this scenario. |
+| S6 | Applies | A segmented selection is independent of form submission. |
+| S7 | Adapted | The native theme styles selection. |
+| S8 | Adapted | Increased contrast adapts browser forced colours. |
+| S9 | Adapted | Selection changes without animation. |
+| S10 | Adapted | Platform traversal follows authored order and preserves selection until activation. |
+| S11 | Not applicable | The companion `ki-segment` covers this scenario. |
+| S12 | Applies | Full-width segments share available space. |
+| S13 | Applies | A host value update is silent. |
+| S14 | Applies | Unavailable choices leave selection to the next eligible option. |
+| S15 | Not applicable | The companion `ki-segment` covers this scenario. |
+| S16 | Not applicable | The companion `ki-segment` covers this scenario. |
+| S17 | Not applicable | The companion `ki-segment` covers this scenario. |
+
+### ki-rating
+
+**Adapted iOS focus.** Full Keyboard Access paints focus for the adjustable rating. Where native view focus events are available, the generated theme supplies the custom rings.
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | A half step is drawn with partial artwork. |
+| S2 | Adapted | A native glyph surface commits a full step. |
+| S3 | Adapted | The leading half of a glyph surface commits a half step. |
+| S4 | Adapted | One adjustable element replaces the set of web radio stops. |
+| S5 | Adapted | Increment and decrement actions replace arrow navigation and clamp to the scale. |
+| S6 | Adapted | Native adjustable actions replace keyboard selection in the radio group. |
+| S7 | Adapted | Hit positions follow logical direction and accessibility steps retain numeric order. |
+| S8 | Applies | A read-only score exposes one image. |
+| S9 | Adapted | The adjustable element exposes its name, bounds and score. |
+| S10 | Not applicable | HTML form association is outside the native control. The host owns the committed value. |
+| S11 | Not applicable | HTML form association is outside the native control. The host owns the committed value. |
+| S12 | Not applicable | HTML form association is outside the native control. The host owns the committed value. |
+| S13 | Not applicable | HTML form association is outside the native control. The host owns the committed value. |
+| S14 | Adapted | The generated theme supplies fill and stroke. |
+| S15 | Adapted | Increased contrast and distinct shapes adapt forced colours. |
+| S16 | Adapted | Adjustment is immediate with no animation. |
+| S17 | Adapted | A glyph press surface measures at least 44 dp. |
+| S18 | Applies | An unavailable glyph falls back and has a development diagnostic. |
+| S19 | Applies | Custom glyph labels that still name stars produce a development diagnostic. |
+| S20 | Applies | The registered heart glyph renders. |
+| S21 | Applies | Neutral is the default palette. |
+| S22 | Applies | Primary supplies featured ink. |
+| S23 | Applies | Onmars resolves each color scheme. |
+| S24 | Applies | Material 3 resolves each tone. |
+
+### ki-slider
+
+**Adapted iOS focus.** Full Keyboard Access paints focus for each adjustable thumb. Where native view focus events are available, the generated theme supplies the custom rings.
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | A responder drag previews changes and release commits. |
+| S2 | Applies | The range endpoints cannot cross. |
+| S3 | Adapted | Native increment and decrement actions replace the web key handler. |
+| S4 | Adapted | Each thumb has a separate name and formatted value. Android reports fractional values in integer step units. |
+| S5 | Not applicable | HTML form association, reset and fieldsets belong to the browser. The app owns the committed value. |
+| S6 | Not applicable | HTML form association, reset and fieldsets belong to the browser. The app owns the committed value. |
+| S7 | Adapted | A token-backed boundary distinguishes the unfilled track from adjoining surfaces when needed. |
+| S8 | Adapted | An RTL centered track fills toward the logical minimum. |
+| S9 | Applies | An upward drag increases a vertical value. |
+| S10 | Adapted | Each actual thumb responder is at least 44 dp. |
+| S11 | Not applicable | The native A2UI renderer belongs to a later lot. |
+| S12 | Not applicable | HTML form association, reset and fieldsets belong to the browser. The app owns the committed value. |
+| S13 | Not applicable | React boolean props replace markup attribute coercion. |
+| S14 | Adapted | The generated native theme styles each grip independently of the track. |
+| S15 | Adapted | The theme supplies disabled thumb paint. |
+
+### ki-select
+
+**Adapted iOS focus.** Full Keyboard Access paints focus for its trigger, options and close action. Where native view focus events are available, the generated theme supplies the custom rings.
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | Choosing a row updates the committed value once. |
+| S2 | Applies | The trigger opens from a closed placeholder state. |
+| S3 | Applies | Disabled triggers decline activation. |
+| S4 | Not applicable | The companion `ki-option` covers this scenario. |
+| S5 | Applies | An unmatched host value shows the placeholder. |
+| S20 | Adapted | The modal scrim dismisses without committing. |
+| S25 | Adapted | Selection belongs to the reconciled React row. Removing a selected keyed row without a controlled match restores the placeholder. Unkeyed arrays reconcile by position. Give rows stable keys when inserting, removing or reordering them. |
+| S28 | Not applicable | React boolean props replace markup attribute coercion. |
+| S6 | Adapted | The platform focuses the trigger and native theme supplies a visible focus ring. |
+| S7 | Adapted | Activating the trigger opens a native modal and focuses the current enabled option. |
+| S8 | Adapted | Native activation of a focusable row commits and dismisses. |
+| S9 | Adapted | Android Back and Escape, iOS accessibility escape, and the explicit close action discard the draft. |
+| S10 | Not applicable | Platform focus traversal replaces the web Home and End key handlers. |
+| S21 | Not applicable | Native Tab traverses the presented modal. The close action dismisses it. |
+| S22 | Adapted | Unavailable options leave hardware focus traversal. |
+| S23 | Adapted | With no selection, initial accessibility focus goes to the first enabled option. |
+| S27 | Adapted | A native text editor uses the shared prefix match to locate options. |
+| S11 | Applies | The native trigger exposes its name, role and current value. |
+| S12 | Adapted | A named native list exposes individually named option rows and their selected state. |
+| S13 | Not applicable | HTML form association, native browser validity, reset and fieldsets are outside this primitive. |
+| S14 | Not applicable | HTML form association, native browser validity, reset and fieldsets are outside this primitive. |
+| S15 | Not applicable | HTML form association, native browser validity, reset and fieldsets are outside this primitive. |
+| S16 | Not applicable | HTML form association, native browser validity, reset and fieldsets are outside this primitive. |
+| S24 | Not applicable | HTML form association, native browser validity, reset and fieldsets are outside this primitive. |
+| S17 | Adapted | The generated native theme supplies all styling. |
+| S18 | Adapted | The host selects a dark theme profile. |
+| S19 | Adapted | The native direction follows the platform. |
+| S29 | Adapted | Native press uses themed interactive paint, and a separate state indicator identifies the active row. |
+| S30 | Adapted | The modal list uses the select surface token. |
+| S31 | Adapted | A native token controls trigger minimum width. |
+
+### ki-option
+
+**Adapted iOS focus.** Full Keyboard Access paints focus for the option row. Where native view focus events are available, the generated theme supplies the custom rings.
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Not applicable | The companion `ki-select` covers this scenario. |
+| S2 | Not applicable | The companion `ki-select` covers this scenario. |
+| S3 | Not applicable | The companion `ki-select` covers this scenario. |
+| S4 | Applies | Disabled option activation leaves the picker open and reports no selection. |
+| S5 | Not applicable | The companion `ki-select` covers this scenario. |
+| S20 | Not applicable | The companion `ki-select` covers this scenario. |
+| S25 | Not applicable | The companion `ki-select` covers this scenario. |
+| S28 | Not applicable | The companion `ki-select` covers this scenario. |
+| S6 | Not applicable | The companion `ki-select` covers this scenario. |
+| S7 | Not applicable | The companion `ki-select` covers this scenario. |
+| S8 | Not applicable | The companion `ki-select` covers this scenario. |
+| S9 | Not applicable | The companion `ki-select` covers this scenario. |
+| S10 | Not applicable | The companion `ki-select` covers this scenario. |
+| S21 | Not applicable | The companion `ki-select` covers this scenario. |
+| S22 | Not applicable | The companion `ki-select` covers this scenario. |
+| S23 | Not applicable | The companion `ki-select` covers this scenario. |
+| S27 | Not applicable | The companion `ki-select` covers this scenario. |
+| S11 | Not applicable | The companion `ki-select` covers this scenario. |
+| S12 | Adapted | A native option exposes selection and description to assistive technology. |
+| S13 | Not applicable | The companion `ki-select` covers this scenario. |
+| S14 | Not applicable | The companion `ki-select` covers this scenario. |
+| S15 | Not applicable | The companion `ki-select` covers this scenario. |
+| S16 | Not applicable | The companion `ki-select` covers this scenario. |
+| S24 | Not applicable | The companion `ki-select` covers this scenario. |
+| S17 | Not applicable | The companion `ki-select` covers this scenario. |
+| S18 | Not applicable | The companion `ki-select` covers this scenario. |
+| S19 | Not applicable | The companion `ki-select` covers this scenario. |
+| S29 | Not applicable | The companion `ki-select` covers this scenario. |
+| S30 | Not applicable | The companion `ki-select` covers this scenario. |
+| S31 | Not applicable | The companion `ki-select` covers this scenario. |
+
+### ki-combobox
+
+**Adapted iOS focus.** Full Keyboard Access paints focus for suggestion rows, chip removal and the close action. Where native view focus events are available, the generated theme supplies the custom rings.
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | Text input filters matching options. |
+| S2 | Applies | Choosing a row commits its value and projects the label. |
+| S3 | Applies | An enabled custom choice becomes a removable tag. |
+| S4 | Applies | Loading replaces the suggestions. |
+| S5 | Adapted | Each available option receives native traversal and native activation commits it. |
+| S6 | Adapted | Android Back and Escape, iOS accessibility escape, and the explicit close action dismiss suggestions. |
+| S7 | Adapted | A separate text-labeled remove control replaces the browser Backspace handler. |
+| S8 | Adapted | The field exposes its name, current text and announced result count. |
+| S9 | Applies | Each selected value has a separately named remove action. |
+| S10 | Not applicable | Browser form-control submission, required validity and reset are host responsibilities on native. |
+| S11 | Not applicable | Browser form-control submission, required validity and reset are host responsibilities on native. |
+| S12 | Not applicable | Browser form-control submission, required validity and reset are host responsibilities on native. |
+| S13 | Adapted | The generated theme supplies field and row tokens. |
+| S14 | Adapted | Native contrast preference adapts forced colours. |
+| S15 | Adapted | Pending text is static under reduced motion. |
+| S16 | Adapted | Field and option rows use the platform direction. |
+| S17 | Adapted | The actual remove target and options are at least 44 dp. |
+| S18 | Not applicable | Native A2UI rendering belongs to a later lot. |
+| S19 | Not applicable | React boolean props replace markup attribute coercion. |
+
+### ki-search
+
+**Adapted iOS focus.** Full Keyboard Access paints focus for Back and Clear actions, suggestion rows and recent removal. Where native view focus events are available, the generated theme supplies the custom rings.
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | Editing opens suggestions and requests the latest text after the wait. |
+| S2 | Applies | Activating a suggestion runs its query. |
+| S3 | Applies | Pending state and host results coexist. |
+| S4 | Adapted | Auto mode switches at the native layout breakpoint. |
+| S5 | Not applicable | The companion `ki-search-suggestion` covers this scenario. |
+| S6 | Adapted | Platform traversal moves through individual suggestion rows without editing the query. |
+| S7 | Adapted | Native activation of a focused row runs its query. |
+| S8 | Applies | Submitting the editor runs its current query. |
+| S9 | Adapted | The first platform escape clears a nonempty query. |
+| S10 | Adapted | Accessibility escape from an empty view dismisses and restores screen-reader focus. |
+| S11 | Adapted | Search accepts recent removal from the active batch, returns screen-reader focus to its field and reports the action after commit to the host callback captured at acceptance. |
+| S12 | Adapted | The native search box and region carry the authored name. |
+| S13 | Adapted | The native input describes and announces suggestion counts. |
+| S14 | Adapted | A native Back action dismisses the modal and returns screen-reader focus. Android Back and Escape and iOS accessibility escape reach the native dismissal path. |
+| S15 | Not applicable | Browser form association is replaced by host-owned values. |
+| S16 | Not applicable | Browser reset is replaced by host-owned values. |
+| S17 | Adapted | The generated native theme supplies bar and surface styling. |
+| S18 | Adapted | Native logical row layout follows platform direction. |
+| S19 | Adapted | Native increased contrast supplies focus treatment. |
+| S20 | Adapted | Opening is immediate with reduced motion. |
+| S21 | Not applicable | The companion `ki-search-suggestion` covers this scenario. |
+| S22 | Not applicable | React boolean props replace markup attribute coercion. |
+| S23 | Adapted | The native bar preserves the search surface tokens. |
+| S24 | Adapted | The docked view uses native themed panel paint. |
+| S25 | Adapted | A native input and its actions have touch targets. |
+| S26 | Adapted | The native bar uses token-backed focus paint. |
+| S27 | Adapted | Clear and Back actions use native control corner tokens. |
+| S28 | Not applicable | A hover-only treatment does not apply to native touch. |
+| S29 | Adapted | The focused native bar uses the focus surface token. |
+| S30 | Adapted | Search applies its generated text size, line height and weight. |
+| S31 | Adapted | Search adjusts from native density tokens. |
+| S32 | Adapted | Docked rows are individual touch-sized native option rows. |
+| S33 | Adapted | The fullscreen field and actions use their native target sizes. |
+
+### ki-search-suggestion
+
+**Adapted iOS focus.** Full Keyboard Access paints focus for the suggestion row and recent removal. Where native view focus events are available, the generated theme supplies the custom rings.
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Not applicable | The companion `ki-search` covers this scenario. |
+| S2 | Not applicable | The companion `ki-search` covers this scenario. |
+| S3 | Not applicable | The companion `ki-search` covers this scenario. |
+| S4 | Not applicable | The companion `ki-search` covers this scenario. |
+| S5 | Applies | Matched text is highlighted in the option label. |
+| S6 | Not applicable | The companion `ki-search` covers this scenario. |
+| S7 | Not applicable | The companion `ki-search` covers this scenario. |
+| S8 | Not applicable | The companion `ki-search` covers this scenario. |
+| S9 | Not applicable | The companion `ki-search` covers this scenario. |
+| S10 | Not applicable | The companion `ki-search` covers this scenario. |
+| S11 | Adapted | A separate remove control replaces the browser keyboard gesture. |
+| S12 | Not applicable | The companion `ki-search` covers this scenario. |
+| S13 | Not applicable | The companion `ki-search` covers this scenario. |
+| S14 | Not applicable | The companion `ki-search` covers this scenario. |
+| S15 | Not applicable | The companion `ki-search` covers this scenario. |
+| S16 | Not applicable | The companion `ki-search` covers this scenario. |
+| S17 | Not applicable | The companion `ki-search` covers this scenario. |
+| S18 | Not applicable | The companion `ki-search` covers this scenario. |
+| S19 | Not applicable | The companion `ki-search` covers this scenario. |
+| S20 | Not applicable | The companion `ki-search` covers this scenario. |
+| S21 | Adapted | The actual remove action meets the native touch size. |
+| S22 | Not applicable | The companion `ki-search` covers this scenario. |
+| S23 | Not applicable | The companion `ki-search` covers this scenario. |
+| S24 | Not applicable | The companion `ki-search` covers this scenario. |
+| S25 | Not applicable | The companion `ki-search` covers this scenario. |
+| S26 | Not applicable | The companion `ki-search` covers this scenario. |
+| S27 | Not applicable | The companion `ki-search` covers this scenario. |
+| S28 | Not applicable | The companion `ki-search` covers this scenario. |
+| S29 | Not applicable | The companion `ki-search` covers this scenario. |
+| S30 | Not applicable | The companion `ki-search` covers this scenario. |
+| S31 | Not applicable | The companion `ki-search` covers this scenario. |
+| S32 | Not applicable | The companion `ki-search` covers this scenario. |
+| S33 | Not applicable | The companion `ki-search` covers this scenario. |
+
+### ki-filter-bar
+
+**Adapted iOS focus.** Full Keyboard Access paints focus for its menu triggers, actions, option rows, chips and segments. Where native view focus events are available, the generated theme supplies the custom rings.
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Adapted | A native picker edit reports all filters. Android Back and Escape, iOS accessibility escape, and the close action dismiss the picker. |
+| S2 | Adapted | Platform traversal and activation edit the time range. |
+| S3 | Adapted | The native accessibility API announces results. |
+| S4 | Adapted | Screen-reader focus returns to the search field so a user can immediately refine the remaining filters. |
+| S5 | Applies | Clear resets search, time range and applied menus. |
+| S6 | Adapted | The generated native theme supplies the panel surface. |
+| S7 | Adapted | The native layout wraps the controls and scrolls the applied choices. |
+| S8 | Applies | Search edits report the whole filter state. |
+| S9 | Applies | Removing a chip clears just that selection. |
+| S10 | Applies | Host updates resolve against the latest menu and range choices. |
+| S11 | Applies | The emitted state is normalized against the current menu definitions. |
+
+### ki-form
+
+**Adapted iOS focus.** Full Keyboard Access paints focus for form actions, error-summary actions and schema choice controls. Where native view focus events are available, the generated theme supplies the custom rings.
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Adapted | Native measures fields against the form on every controller read and submits from top to bottom and logical start to end. The last measurement supplies a fallback. Registration order breaks ties and supplies the initial order. The controller preserves portable file descriptors and repeated names. |
+| S2 | Adapted | Native keyboard field submission and button activation call the controller. |
+| S3 | Adapted | The form announces errors in measured visual order and moves screen-reader focus to the first invalid field in that order. The web uses DOM order. |
+| S4 | Adapted | Reset invokes each authored field reset callback and restores schema defaults. |
+| S5 | Adapted | The generated native form theme supplies the grid gap. |
+| S6 | Adapted | A schema produces the same typed response with mounted or suspended editors. The model validates closed choices and formats before submission. Date fields use ISO date text. |
+
+Wizard 218/S7 applies to late-arriving wizard steps. KiForm supplies its controller to the wizard and leaves step entry focus to the host.
+
+### ki-form landmarks
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Adapted | Native exposes a named form and a heading within the host's accessibility hierarchy. Banner, main and content information roles belong to the host. |
+| S2 | Not applicable | KiForm supplies form structure and has no navigation landmark. |

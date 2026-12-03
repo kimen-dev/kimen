@@ -34,3 +34,16 @@ export function overlayTextRuns(children: ReactNode): TextRun[] {
   flush();
   return runs;
 }
+
+/** The label of a text-only slot, including authored Text and fragments. */
+export function plainSlotText(content: ReactNode): string {
+  return Children.toArray(content)
+    .map((child) => {
+      if (isValidElement<{ children?: ReactNode }>(child))
+        return plainSlotText(child.props.children);
+      return typeof child === 'string' || typeof child === 'number' || typeof child === 'bigint'
+        ? String(child)
+        : '';
+    })
+    .join('');
+}

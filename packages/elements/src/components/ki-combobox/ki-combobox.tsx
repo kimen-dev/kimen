@@ -14,13 +14,9 @@ import {
 import '../../../icons/x.js';
 import { setOverlayOpen } from '../../utils/anchored-overlay';
 import { childDisabled, childValue } from '../../utils/child-props';
-import {
-  type ComboboxFilter,
-  labelMatcher,
-  normalizedValues,
-  offerCustom,
-  sameSelection,
-} from './ki-combobox.options';
+import { type ComboboxFilter, normalizedValues, sameSelection } from './ki-combobox.options';
+
+import { chooseComboboxValue, comboboxChoices } from './ki-combobox.selection.js';
 
 interface Option {
   id: string;
@@ -206,24 +202,14 @@ export class KiCombobox {
   }
 
   private get choices(): Choice[] {
-    if (this.loading) return [];
-    const matchLabel = labelMatcher(this.query ?? '', this.filter);
-    const choices: Choice[] = [];
-    for (const option of this.options) {
-      const match = matchLabel(option.label);
-      if (match !== null) choices.push({ ...option, match });
-    }
-    const custom = this.allowCustom
-      ? offerCustom(this.query ?? '', this.options, this.selected)
-      : null;
-    if (custom !== null) {
-      choices.push({
-        id: 'custom',
-        value: custom,
-        label: this.addLabel.replace('{text}', () => custom),
-      });
-    }
-    return choices;
+    return comboboxChoices(
+      this.options,
+      this.query ?? '',
+      this.filter,
+      this.selected,
+      this.allowCustom ? this.addLabel : undefined,
+      this.loading,
+    );
   }
 
   private labelFor(value: string): string {
@@ -396,17 +382,11 @@ export class KiCombobox {
 
   private choose(choice: Choice): void {
     if (this.unavailable || this.loading || choice.disabled) return;
+    this.commit(chooseComboboxValue(this.selected, choice.value, this.multiple));
     if (this.multiple) {
-      const selected = this.selected;
-      this.commit(
-        selected.includes(choice.value)
-          ? selected.filter((value) => value !== choice.value)
-          : [...selected, choice.value],
-      );
       this.query = undefined;
       this.activeId = undefined;
     } else {
-      this.commit([choice.value]);
       this.dismiss();
     }
     this.input?.focus();

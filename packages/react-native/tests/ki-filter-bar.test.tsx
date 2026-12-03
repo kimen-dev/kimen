@@ -1,0 +1,152 @@
+// @native:ki-filter-bar
+// @spec:224-ki-filter-bar
+
+import { expect, it, jest } from '@jest/globals';
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { AccessibilityInfo, Platform, View } from 'react-native';
+import { KiFilterBar } from '@kimen/react-native/ki-filter-bar';
+import { tokens as chip } from '@kimen/react-native/theme/onmars/ki-chip';
+import { tokens as chipGroup } from '@kimen/react-native/theme/onmars/ki-chip-group';
+import { tokens as filterBar } from '@kimen/react-native/theme/onmars/ki-filter-bar';
+import { tokens as segmented } from '@kimen/react-native/theme/onmars/ki-segmented-control';
+import { tokens as select } from '@kimen/react-native/theme/onmars/ki-select';
+import { announce, hosts, renderThemed, styles, themed } from './support.js';
+
+const groups = [chip, chipGroup, filterBar, segmented, select];
+const filters = [
+  {
+    key: 'city',
+    label: 'City',
+    multiple: true,
+    options: [
+      { value: 'rome', label: 'Rome' },
+      { value: 'paris', label: 'Paris' },
+    ],
+  },
+];
+const timeRanges = [
+  { value: 'all', label: 'All time' },
+  { value: 'week', label: 'Week' },
+];
+
+it('S1 S2 S4 S5 S8 S9 combines search, time range and multiselect updates', async () => {
+  const change = jest.fn();
+  await renderThemed(
+    <KiFilterBar filters={filters} timeRanges={timeRanges} onKiFilterChange={change} />,
+    { groups },
+  );
+  await fireEvent.changeText(screen.getByRole('searchbox'), 'Walk');
+  expect(change).toHaveBeenLastCalledWith({ value: { search: 'Walk', timeRange: 'all' } });
+  await fireEvent.press(await screen.findByRole('radio', { name: 'Week' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'City' }));
+  await fireEvent.press(screen.getByRole('option', { name: 'Rome' }));
+  await fireEvent.press(screen.getByRole('option', { name: 'Paris' }));
+  expect(change).toHaveBeenLastCalledWith({
+    value: { search: 'Walk', timeRange: 'week', city: ['rome', 'paris'] },
+  });
+  await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Remove City: Rome' }));
+  expect(change).toHaveBeenLastCalledWith({
+    value: { search: 'Walk', timeRange: 'week', city: ['paris'] },
+  });
+  await fireEvent.press(screen.getByRole('button', { name: 'Clear all' }));
+  expect(change).toHaveBeenLastCalledWith({ value: { search: '', timeRange: 'all' } });
+});
+
+it('S3 S6 S7 S10 S11 announces and normalizes against the current input roster', async () => {
+  const spoken = announce();
+  const change = jest.fn();
+  const settings = { groups, tokens: { 'ki-filter-bar-bg': '#345678' } };
+  const view = await renderThemed(
+    <KiFilterBar filters={filters} results={8} onKiFilterChange={change} />,
+    settings,
+  );
+  expect(spoken).toHaveBeenCalledWith('8 results', { queue: true });
+  expect(hosts('View').map(styles)).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ backgroundColor: '#345678' }),
+      expect.objectContaining({ flexWrap: 'wrap' }),
+    ]),
+  );
+  await view.rerender(
+    themed(
+      <KiFilterBar
+        filters={filters}
+        results={1}
+        value={{ city: ['rome', 'ghost'], search: 'Port' }}
+        onKiFilterChange={change}
+      />,
+      settings,
+    ),
+  );
+  expect(change).not.toHaveBeenCalled();
+  expect(spoken).toHaveBeenLastCalledWith('1 results', { queue: true });
+  expect(await screen.findByRole('button', { name: 'Remove City: Rome' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Remove City: ghost' })).toBeNull();
+  await fireEvent.changeText(screen.getByRole('searchbox'), 'Porto');
+  expect(change).toHaveBeenLastCalledWith({
+    value: { search: 'Porto', timeRange: '', city: ['rome'] },
+  });
+});
+
+it('S2 opens a modal for longer time-range lists', async () => {
+  const change = jest.fn();
+  const ranges = Array.from({ length: 6 }, (_, index) => ({
+    value: String(index),
+    label: `Period ${String(index)}`,
+  }));
+  await renderThemed(<KiFilterBar timeRanges={ranges} onKiFilterChange={change} />, { groups });
+  await fireEvent.press(screen.getByRole('button', { name: 'Time range' }));
+  await fireEvent.press(screen.getByRole('option', { name: 'Period 5' }));
+  expect(change).toHaveBeenLastCalledWith({ value: { search: '', timeRange: '5' } });
+  expect(screen.queryByRole('option')).toBeNull();
+});
+
+it('S1 ignores a queued filter row and remove action once close begins', async () => {
+  const change = jest.fn();
+  await renderThemed(
+    <KiFilterBar filters={filters} value={{ city: ['rome'] }} onKiFilterChange={change} />,
+    { groups },
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'City' }));
+  const activate = screen.getByRole('option', { name: 'Paris' }).props
+    .onAccessibilityTap as () => void;
+  const remove = (await screen.findByRole('button', { name: 'Remove City: Rome' })).props
+    .onAccessibilityTap as () => void;
+  const close = screen.getByRole('button', { name: 'Close' }).props
+    .onAccessibilityTap as () => void;
+  await act(() => {
+    close();
+    activate();
+    remove();
+  });
+  expect(change).not.toHaveBeenCalled();
+});
+
+it('S10 retires a removed menu and ignores its detached opener at dismissal', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  jest.useFakeTimers();
+  const focus = jest
+    .spyOn(AccessibilityInfo, 'setAccessibilityFocus')
+    .mockImplementation(() => undefined);
+  const prototype = (View as unknown as { prototype: object }).prototype;
+  const previous = Object.getOwnPropertyDescriptor(prototype, 'canonical');
+  Object.defineProperty(prototype, 'canonical', { configurable: true, value: { nativeTag: 781 } });
+  try {
+    const sample = (show: boolean) => <KiFilterBar filters={show ? filters : []} />;
+    const view = await renderThemed(sample(true), { groups });
+    await fireEvent.press(screen.getByRole('button', { name: 'City' }));
+    expect(screen.getByRole('option', { name: 'Paris' })).toBeTruthy();
+    await view.rerender(themed(sample(false), { groups }));
+    await act(() => jest.advanceTimersByTimeAsync(17));
+    expect(focus).not.toHaveBeenCalled();
+    await view.rerender(themed(sample(true), { groups }));
+    expect(screen.queryByRole('option')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'City' }));
+    expect(screen.getByRole('option', { name: 'Paris' })).toBeTruthy();
+  } finally {
+    if (previous) Object.defineProperty(prototype, 'canonical', previous);
+    else Reflect.deleteProperty(prototype, 'canonical');
+    jest.useRealTimers();
+  }
+});
