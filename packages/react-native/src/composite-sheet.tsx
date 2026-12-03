@@ -30,6 +30,7 @@ interface CompositeSheetProps {
     itemWidth: number;
     padding: number;
     observeEntry: ObserveOverlayEntry;
+    onPresentationChange: (presented: boolean) => void;
     resolvePlacement: (
       viewport: Frame,
       windowHeight: number,
@@ -179,6 +180,7 @@ export function CompositeSheet({
         onScrim={lightDismiss ? close : undefined}
         onEscape={close}
         onClosed={onClosed}
+        onPresentationChange={stackAnchor?.onPresentationChange}
       >
         {(entry, panelRef) => {
           const closeAction = !stackAnchor && (

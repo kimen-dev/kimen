@@ -1,5 +1,5 @@
 import { isOutsideRect } from '#kimen-shared/ki-dialog-backdrop';
-import { useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import type { ReactNode, Ref, RefObject } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import type { GestureResponderEvent } from 'react-native';
@@ -22,6 +22,7 @@ interface OverlayModalProps {
   label?: string | undefined;
   openerRef?: OverlayOpenerRef | undefined;
   onClosed?: (() => void) | undefined;
+  onPresentationChange?: ((presented: boolean) => void) | undefined;
   initialFocus?: (() => void) | undefined;
   restoreFocus?: (() => void) | undefined;
   children: (
@@ -43,6 +44,7 @@ export function OverlayModal({
   label,
   openerRef,
   onClosed,
+  onPresentationChange,
   initialFocus,
   restoreFocus,
   children,
@@ -60,6 +62,9 @@ export function OverlayModal({
   const root = useRef<OverlayFocusTarget>(null);
   const panel = useRef<OverlayFocusTarget>(null);
   const zero = tokens['ki-layout-spacing-zero'];
+  useLayoutEffect(() => {
+    if (!present) onPresentationChange?.(false);
+  }, [onPresentationChange, present]);
 
   function dismissFromScrim(event: GestureResponderEvent) {
     if (!onScrim) return;
@@ -89,7 +94,10 @@ export function OverlayModal({
       animationType="none"
       presentationStyle="overFullScreen"
       allowSwipeDismissal={false}
-      onShow={focus.onShow}
+      onShow={() => {
+        focus.onShow();
+        if (present) onPresentationChange?.(true);
+      }}
       onDismiss={focus.onDismiss}
       onRequestClose={onEscape}
     >

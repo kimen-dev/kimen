@@ -5,7 +5,7 @@ import { tokens as spinner } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { tokens as iconButton } from '@kimen/react-native/theme/onmars/ki-icon-button';
 import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
 import { afterEach, beforeEach, jest } from '@jest/globals';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import { AccessibilityInfo, AppState, View } from 'react-native';
 
@@ -73,11 +73,25 @@ export function expandedFab() {
   return modalContainer().queryAll((node) => node.type === 'View' && state(node).expanded === true);
 }
 
-export async function layoutFabCloser() {
+export async function presentAndLayoutFabCloser() {
+  await fireEvent(modal(), 'show');
   const closer = first(expandedFab());
   const wrapper = closer.parent ?? closer;
   const { width, height } = styles(wrapper);
   await fireEvent(wrapper, 'layout', layout(Number(width), Number(height)));
+}
+
+export async function layoutFabCloser() {
+  await presentAndLayoutFabCloser();
+  await act(async () => {
+    await new Promise<void>((complete) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          complete();
+        });
+      });
+    });
+  });
 }
 
 export const action = (name: string) => screen.getByRole('button', { name });

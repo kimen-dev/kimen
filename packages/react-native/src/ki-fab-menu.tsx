@@ -107,6 +107,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
   const [laidOutOpening, setLaidOutOpening] = useState(0);
   const [revealedOpening, setRevealedOpening] = useState(0);
   const [anchoredOpening, setAnchoredOpening] = useState(0);
+  const [presented, setPresented] = useState(false);
   const fallbackLaidOut = laidOutOpening === opening;
   const canAnchor = anchoredOpening === opening;
   const observeEntry = useCallback(
@@ -130,13 +131,9 @@ export function KiFabMenu(props: KiFabMenuProps) {
     [opening],
   );
   useLayoutEffect(() => {
-    if (!open || !fallbackLaidOut || canAnchor) return;
-    if (reducedMotion) {
-      setAnchoredOpening(opening);
-      return;
-    }
-    if (revealedOpening !== opening) return;
-    // Let the fallback paint for one frame after layout and the first positive opacity.
+    const visibleFrameReady = reducedMotion || revealedOpening === opening;
+    if (!open || !presented || !fallbackLaidOut || !visibleFrameReady || canAnchor) return;
+    // Let the fallback paint after presentation, layout and the first positive opacity.
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
         setAnchoredOpening(opening);
@@ -145,7 +142,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [canAnchor, fallbackLaidOut, open, opening, reducedMotion, revealedOpening]);
+  }, [canAnchor, fallbackLaidOut, open, opening, presented, reducedMotion, revealedOpening]);
   const inset = bottomInset ?? tokens['ki-layout-spacing-zero'];
   const trigger = useMeasuredFrame(available, inset, opening);
   const { panel: firstAction, onLayout: measureFirstAction } = usePanelLayout(open);
@@ -188,6 +185,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
         itemWidth,
         padding: tokens['ki-layout-spacing-md'],
         observeEntry,
+        onPresentationChange: setPresented,
         resolvePlacement: (viewport, windowHeight) =>
           resolveFabStack(canAnchor ? trigger.frame : undefined, viewport, {
             direction,

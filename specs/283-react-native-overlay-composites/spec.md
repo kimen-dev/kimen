@@ -227,7 +227,7 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Applies | Each opening first lays out the guarded close button at the usable bottom-end corner. Animated openings keep it there through the first visible frame. Then only the latest complete opener measurement can move it to the opener. |
+| S1 | Applies | Each opening first lays out the guarded close button at the usable bottom-end corner. It stays there through native modal presentation and the first visible frame, then follows only the latest complete opener measurement. |
 | S2 | Applies | Choosing an action closes the stack. |
 | S3 | Applies | The scrim dismisses the menu. |
 | S4 | Applies | The stack shows at most six actions. |
