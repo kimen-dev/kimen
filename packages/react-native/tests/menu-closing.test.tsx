@@ -8,7 +8,7 @@ import { KiMenuItem } from '@kimen/react-native/ki-menu-item';
 import { tokens as menuBase } from '@kimen/react-native/theme/onmars/ki-menu';
 import { tokens as menuMd } from '@kimen/react-native/theme/material3/ki-menu';
 import { compositeTests } from './composite-support.js';
-import { action, modal } from './overlay-support.js';
+import { action, modal, spoken } from './overlay-support.js';
 
 import { act } from '@testing-library/react-native';
 import { AccessibilityInfo, Animated, Platform, Pressable } from 'react-native';
@@ -71,4 +71,41 @@ it('S8 returns screen-reader focus to the mounted opener after platform dismissa
   await fireEvent(modal(), 'requestClose');
   await act(() => jest.advanceTimersByTimeAsync(17));
   expect(focus).toHaveBeenLastCalledWith(tag);
+});
+
+it('S11 ignores a queued filter edit after Close while the menu fades', async () => {
+  const start = jest.fn<ReturnType<typeof Animated.timing>['start']>();
+  const timing = jest.spyOn(Animated, 'timing').mockReturnValue({
+    start,
+    stop: jest.fn(),
+    reset: jest.fn(),
+  });
+  const announce = spoken();
+  await renderOverlay(
+    <KiMenu open filterLabel="Filter actions">
+      <KiMenuItem>Archive</KiMenuItem>
+    </KiMenu>,
+    { motion: true },
+  );
+  const editor = screen.getByLabelText('Filter actions');
+  const queued = editor.props.onChangeText as (text: string) => void;
+
+  await fireEvent.changeText(editor, 'Arch');
+  expect(announce).toHaveBeenCalledTimes(1);
+  announce.mockClear();
+  const dismiss = action('Close').props.onAccessibilityTap as () => void;
+  await act(() => {
+    dismiss();
+    queued('Missing');
+  });
+  await act(() => { queued('Still missing'); });
+
+  expect(modal().props.visible).toBe(true);
+  expect(timing).toHaveBeenLastCalledWith(
+    expect.anything(),
+    expect.objectContaining({ toValue: 0 }),
+  );
+  expect(announce).not.toHaveBeenCalled();
+  const closingEditor = screen.getByLabelText('Filter actions', { includeHiddenElements: true });
+  expect(closingEditor.props.value).toBe('');
 });

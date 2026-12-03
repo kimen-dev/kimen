@@ -6,6 +6,7 @@ import type { OverlayPlacement } from '#kimen-shared/anchored-overlay-position';
 
 import type { Frame } from './overlay-anchor.js';
 import { anchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
+import type { OverlayClosingRef } from './overlay-closing.js';
 import { OverlayClosing, overlayInteractionProps, useOverlayClosing } from './overlay-closing.js';
 import { CompositeAction } from './composite-action.js';
 import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
@@ -31,7 +32,11 @@ interface CompositeSheetProps {
   onClosed?: (() => void) | undefined;
   initialFocus?: (() => void) | undefined;
   childEntry?: boolean;
-  children: (entry: Ref<OverlayFocusTarget>, close: () => void) => ReactNode;
+  children: (
+    entry: Ref<OverlayFocusTarget>,
+    close: () => void,
+    closing: OverlayClosingRef,
+  ) => ReactNode;
   surface: ViewStyle & { backgroundColor: string; maxWidth: number; maxHeight?: number };
 }
 
@@ -172,7 +177,7 @@ export function CompositeSheet({
                   }}
                 >
                   <ScrollView keyboardShouldPersistTaps="handled" style={{ flexShrink: 1 }}>
-                    {children(entry, close)}
+                    {children(entry, close, closing)}
                   </ScrollView>
                   <View style={{ alignSelf: 'flex-end' }}>
                     <CompositeAction

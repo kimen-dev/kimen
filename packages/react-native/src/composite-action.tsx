@@ -95,10 +95,10 @@ export function CompositeAction({
       }
       {...activation}
       onFocus={() => {
-        setFocused(true);
+        if (!closing?.current) setFocused(true);
       }}
       onBlur={() => {
-        setFocused(false);
+        if (!closing?.current) setFocused(false);
       }}
       style={({ pressed }) => ({
         direction,

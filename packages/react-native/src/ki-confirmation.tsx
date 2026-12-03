@@ -12,6 +12,7 @@ import { resolveKiConfirmationProps } from './generated/ki-confirmation.js';
 import { KiButton } from './ki-button.js';
 import { KiCheckbox } from './ki-checkbox.js';
 import { KiDialog } from './ki-dialog.js';
+import { OverlayClosing } from './overlay-closing.js';
 import { OverlayContent } from './overlay-content.js';
 import { Theme, useComponentTheme, useThemeContext } from './theme-context.js';
 
@@ -45,7 +46,7 @@ export function KiConfirmation(props: KiConfirmationProps) {
   const [dismissed, setDismissed] = useState(false);
   const [preference, setPreference] = useState(false);
   const [decision, setDecision] = useState<'approve' | 'deny'>();
-  const claim = useRef({ revision: 0, decided: false, closing: false });
+  const claim = useRef({ revision: 0, decided: false });
   if (previous.action !== action || previous.state !== state) {
     setPrevious({ action, state, revision: previous.revision + 1 });
     setDecision(undefined);
@@ -53,7 +54,7 @@ export function KiConfirmation(props: KiConfirmationProps) {
     setPreference(false);
   }
   useLayoutEffect(() => {
-    claim.current = { revision: previous.revision, decided: false, closing: false };
+    claim.current = { revision: previous.revision, decided: false };
   }, [previous.revision]);
   const outcome =
     state === 'approved'
@@ -102,11 +103,7 @@ export function KiConfirmation(props: KiConfirmationProps) {
 
   function report(choice: 'approve' | 'deny') {
     const current = claim.current;
-    if (
-      current.closing ||
-      !canReportDecision(request, current.decided, current.revision, previous.revision)
-    )
-      return;
+    if (!canReportDecision(request, current.decided, current.revision, previous.revision)) return;
     current.decided = true;
     setDecision(choice);
     if (choice === 'approve') onKiApprove?.({ remember: remember && preference });
@@ -128,70 +125,73 @@ export function KiConfirmation(props: KiConfirmationProps) {
         closeLabel={closeLabel}
         onKiRequestClose={({ reason }) => {
           if (reason !== 'method') return false;
-          claim.current.closing = true;
           setDismissed(true);
         }}
       >
-        <View style={{ direction, gap: tokens['ki-confirmation-gap'] }}>
-          {!!action && <Text style={actionText}>{action}</Text>}
-          <OverlayContent style={body}>{children}</OverlayContent>
-          {!!consequence && (
-            <Text
-              style={{
-                ...body,
-                color: tokens['ki-text-warning-high-em'],
-                backgroundColor: tokens['ki-surface-warning-tint'],
-                padding: tokens['ki-confirmation-padding'],
-                borderRadius: tokens['ki-confirmation-radius'],
-              }}
-            >
-              {consequence}
-            </Text>
-          )}
-          {isDecisionAvailable(request) && (
-            <>
-              {remember && (
-                <KiCheckbox
-                  checked={preference}
-                  disabled={decision !== undefined}
-                  onChange={(detail) => {
-                    setPreference(detail.checked);
+        <OverlayClosing.Consumer>
+          {(closing) => (
+            <View style={{ direction, gap: tokens['ki-confirmation-gap'] }}>
+              {!!action && <Text style={actionText}>{action}</Text>}
+              <OverlayContent style={body}>{children}</OverlayContent>
+              {!!consequence && (
+                <Text
+                  style={{
+                    ...body,
+                    color: tokens['ki-text-warning-high-em'],
+                    backgroundColor: tokens['ki-surface-warning-tint'],
+                    padding: tokens['ki-confirmation-padding'],
+                    borderRadius: tokens['ki-confirmation-radius'],
                   }}
                 >
-                  {rememberLabel}
-                </KiCheckbox>
+                  {consequence}
+                </Text>
               )}
-              <View
-                style={{
-                  flexDirection: 'row',
-                  flexWrap: 'wrap',
-                  gap: tokens['ki-confirmation-inline-gap'],
-                }}
-              >
-                <KiButton
-                  variant="secondary"
-                  disabled={decision !== undefined}
-                  onClick={() => {
-                    report('deny');
-                  }}
-                >
-                  {denyLabel}
-                </KiButton>
-                <KiButton
-                  variant="primary"
-                  tone={tone}
-                  loading={decision === 'approve'}
-                  disabled={decision === 'deny'}
-                  onClick={() => {
-                    report('approve');
-                  }}
-                >
-                  {approveLabel}
-                </KiButton>
-              </View>
-            </>
+              {isDecisionAvailable(request) && (
+                <>
+                  {remember && (
+                    <KiCheckbox
+                      checked={preference}
+                      disabled={decision !== undefined}
+                      onChange={(detail) => {
+                        if (!closing?.current) setPreference(detail.checked);
+                      }}
+                    >
+                      {rememberLabel}
+                    </KiCheckbox>
+                  )}
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      flexWrap: 'wrap',
+                      gap: tokens['ki-confirmation-inline-gap'],
+                    }}
+                  >
+                    <KiButton
+                      variant="secondary"
+                      disabled={decision !== undefined}
+                      onClick={() => {
+                        if (!closing?.current) report('deny');
+                      }}
+                    >
+                      {denyLabel}
+                    </KiButton>
+                    <KiButton
+                      variant="primary"
+                      tone={tone}
+                      loading={decision === 'approve'}
+                      disabled={decision === 'deny'}
+                      onClick={() => {
+                        if (!closing?.current) report('approve');
+                      }}
+                    >
+                      {approveLabel}
+                    </KiButton>
+                  </View>
+                </>
+              )}
+            </View>
           )}
-        </View>
+        </OverlayClosing.Consumer>
       </KiDialog>
     </Theme.Provider>
   );

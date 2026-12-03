@@ -236,7 +236,7 @@ export function KiMenu(props: KiMenuProps) {
           padding: tokens['ki-menu-padding'],
         }}
       >
-        {(entry, closeSheet) => (
+        {(entry, closeSheet, closing) => (
           <>
             <OverlayContent style={text}>{header}</OverlayContent>
             {!!filterLabel && (
@@ -259,9 +259,15 @@ export function KiMenu(props: KiMenuProps) {
                     ref={inputRef}
                     accessibilityLabel={filterLabel}
                     value={query}
-                    onChangeText={updateQuery}
-                    onFocus={() => { setFilterFocused(true); }}
-                    onBlur={() => { setFilterFocused(false); }}
+                    onChangeText={(value) => {
+                      if (!closing.current) updateQuery(value);
+                    }}
+                    onFocus={() => {
+                      if (!closing.current) setFilterFocused(true);
+                    }}
+                    onBlur={() => {
+                      if (!closing.current) setFilterFocused(false);
+                    }}
                     style={{
                       ...text,
                       minHeight: tokens['ki-layout-touch-target'],
