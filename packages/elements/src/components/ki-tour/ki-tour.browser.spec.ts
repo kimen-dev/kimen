@@ -4,7 +4,6 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectFocused } from '../../../browser-tests/release-focus';
 import { expectAccessible } from '../../../browser-tests/axe';
-import { settleFrames } from '../../../browser-tests/visual/fixtures';
 import { defineCustomElement as define0 } from '../../../dist/components/ki-tour.js';
 
 import { defineCustomElement as defineDialog } from '../../../dist/components/ki-dialog.js';
@@ -15,6 +14,12 @@ const styles = document.createElement('style');
 const fixture = document.createElement('main');
 const media = commands as unknown as {
   emulateReducedMotion: (value: 'reduce' | null) => Promise<void>;
+};
+const clock = commands as unknown as {
+  installClock: () => Promise<void>;
+  pauseClock: () => Promise<void>;
+  fastForwardClock: (milliseconds: number) => Promise<void>;
+  resumeClock: () => Promise<void>;
 };
 
 beforeAll(() => {
@@ -299,24 +304,52 @@ it('S15: waits for layout before opening a declarative tour and preserves focus'
   expect(ended).not.toHaveBeenCalled();
 });
 
-it('S16: closes once after waiting for a missing initial target', async () => {
-  const { tour, target, search } = mountInitiallyOpen();
-  const ended = vi.fn<(detail: KiTourEndDetail) => void>();
-  tour.addEventListener('ki-tour-end', (event: CustomEvent<KiTourEndDetail>) => {
-    ended(event.detail);
+it('S16: expires once at the startup deadline with animation frames suspended', async () => {
+  try {
+    await clock.installClock();
+  } catch {
+    // Another spec may already have installed the shared page clock.
+  }
+  await clock.pauseClock();
+  const frames: FrameRequestCallback[] = [];
+  const requestFrame = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+    frames.push(callback);
+    return 0;
   });
+  try {
+    const { tour, target, search } = mountInitiallyOpen();
+    const ended = vi.fn<(detail: KiTourEndDetail) => void>();
+    tour.addEventListener('ki-tour-end', (event: CustomEvent<KiTourEndDetail>) => {
+      ended(event.detail);
+    });
+    // Let Stencil render at the paused time. Further tracking frames stay queued.
+    await expect
+      .poll(() => {
+        for (const frame of frames.splice(0)) frame(performance.now());
+        return tour.shadowRoot?.querySelector('[part="panel"]');
+      })
+      .toBeTruthy();
+    expect(frames.length).toBeGreaterThan(0);
 
-  await expect.poll(() => tour.shadowRoot?.querySelector('[part="panel"]')).toBeTruthy();
-  expect(tour.open).toBe(true);
-  await expect.poll(() => tour.open, { timeout: 3000 }).toBe(false);
+    await clock.fastForwardClock(999);
+    expect(tour.open).toBe(true);
+    expect(ended).not.toHaveBeenCalled();
 
-  target.style.removeProperty('display');
-  expect(target.getBoundingClientRect().width).toBeGreaterThan(0);
-  await settleFrames(2);
-  expect(tour.open).toBe(false);
-  expect(ended).toHaveBeenCalledExactlyOnceWith({ reason: 'unavailable', current: 0 });
-  await expect.element(page.getByRole('dialog', { name: 'Create a run' })).not.toBeInTheDocument();
-  expect(document.activeElement).toBe(search);
+    await clock.fastForwardClock(1);
+    expect(tour.open).toBe(false);
+    expect(ended).toHaveBeenCalledExactlyOnceWith({ reason: 'unavailable', current: 0 });
+
+    target.style.removeProperty('display');
+    expect(target.getBoundingClientRect().width).toBeGreaterThan(0);
+    await clock.fastForwardClock(1000);
+    expect(tour.open).toBe(false);
+    expect(ended).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(search);
+  } finally {
+    requestFrame.mockRestore();
+    for (const frame of frames) window.requestAnimationFrame(frame);
+    await clock.resumeClock();
+  }
 });
 
 it('announces the true position and total in a long tour', async () => {
