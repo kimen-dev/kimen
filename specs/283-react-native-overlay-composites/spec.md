@@ -227,7 +227,7 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Applies | Each opening lays out the guarded close button and measures the prospective stack before showing them. At the first visible frame the button uses the qualified opener or the usable bottom-end fallback. A fallback stays there until the viewport or action set changes. An opener can move to the fallback once. |
+| S1 | Applies | Each opening lays out the guarded close button and measures the prospective stack before showing them. A resize hides the mounted close button until the current viewport measurement arrives. At the first visible frame the button uses the qualified opener or the usable bottom-end fallback. A fallback stays there until the viewport or action set changes. An opener can move to the fallback once. |
 | S2 | Applies | Choosing an action closes the stack. |
 | S3 | Applies | The scrim dismisses the menu. |
 | S4 | Applies | The stack shows at most six actions. |

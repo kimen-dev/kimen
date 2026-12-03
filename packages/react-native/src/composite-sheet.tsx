@@ -26,6 +26,7 @@ interface CompositeSheetProps {
   trigger?: ReactNode;
   placement?: OverlayPlacement;
   stackAnchor?: {
+    viewportActive: boolean;
     scope: string;
     entryReady: boolean;
     itemHeight: number;
@@ -74,7 +75,7 @@ interface CompositeSheetProps {
 
 interface StackDecision {
   scope: string;
-  viewport: Frame | undefined;
+  viewport: Frame;
   width: number;
   height: number;
   placement: 'measuring' | 'choose' | 'opener' | 'fallback';
@@ -133,19 +134,21 @@ export function CompositeSheet({
   }, [measureTrigger, trigger]);
   const anchored = external || stackAnchor !== undefined;
   const zero = tokens['ki-layout-spacing-zero'];
-  const viewport = useMeasuredFrame(present);
+  const viewport = useMeasuredFrame(present && (stackAnchor?.viewportActive ?? true));
   const { panel, onLayout } = usePanelLayout(present && anchored);
-  const usable = viewport.frame ?? { x: zero, y: zero, width, height };
   const [placementDecision, setPlacementDecision] = useState<StackDecision>();
+  const stackViewport = viewport.frame ?? placementDecision?.viewport;
+  const usable = stackViewport ?? { x: zero, y: zero, width, height };
   const scope = stackAnchor?.scope;
   const decision =
+    viewport.frame &&
     placementDecision?.viewport === viewport.frame &&
-    placementDecision?.scope === scope &&
-    placementDecision?.width === width &&
+    placementDecision.scope === scope &&
+    placementDecision.width === width &&
     placementDecision.height === height
       ? placementDecision
       : undefined;
-  if (scope !== undefined && !decision) {
+  if (scope !== undefined && viewport.frame && !decision) {
     setPlacementDecision({
       scope,
       viewport: viewport.frame,
@@ -170,10 +173,10 @@ export function CompositeSheet({
   const placementReady = !!decision && decision.placement !== 'measuring';
   const stack =
     stackAnchor &&
-    viewport.frame &&
+    stackViewport &&
     stackAnchor.resolvePlacement(
-      viewport.frame,
-      height,
+      stackViewport,
+      viewport.frame ? height : (placementDecision?.height ?? height),
       placementReady,
       decision?.placement === 'fallback',
     );

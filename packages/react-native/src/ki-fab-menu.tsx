@@ -27,8 +27,12 @@ import { Theme, useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiFabMenuProps, KiFabMenuSelectDetail } from './generated/ki-fab-menu.js';
 
-function useFabOpener(available: boolean, opening: number, inset: number) {
-  const { width, height, fontScale } = useWindowDimensions();
+function useFabOpener(
+  available: boolean,
+  opening: number,
+  inset: number,
+  { width, height, fontScale }: ReturnType<typeof useWindowDimensions>,
+) {
   const [layoutVersion, onLayout] = useReducer((version: number) => version + 1, 0);
   const request = JSON.stringify([opening, inset, width, height, fontScale, layoutVersion]);
   const [activeRequest, setActiveRequest] = useState(request);
@@ -38,6 +42,19 @@ function useFabOpener(available: boolean, opening: number, inset: number) {
     setActiveRequest(request);
   }, [request]);
   return { ref, frame, onLayout };
+}
+
+function useCurrentFabViewport({ width, height }: ReturnType<typeof useWindowDimensions>) {
+  const [resize, setResize] = useState({ width, height, generation: 0 });
+  if (resize.width !== width || resize.height !== height) {
+    setResize({ width, height, generation: resize.generation + 1 });
+  }
+  const [measuringGeneration, setMeasuringGeneration] = useState(resize.generation);
+  useLayoutEffect(() => {
+    // Let the shared measurement clear its frame and cancel its callback before measuring again.
+    setMeasuringGeneration(resize.generation);
+  }, [resize.generation]);
+  return measuringGeneration === resize.generation;
 }
 
 function resolveFabStack(
@@ -220,7 +237,9 @@ export function KiFabMenu(props: KiFabMenuProps) {
     [opening],
   );
   const inset = bottomInset ?? tokens['ki-layout-spacing-zero'];
-  const trigger = useFabOpener(available, opening, inset);
+  const window = useWindowDimensions();
+  const trigger = useFabOpener(available, opening, inset, window);
+  const viewportActive = useCurrentFabViewport(window);
   const actionScope = JSON.stringify([opening, actionSet.version]);
   const [actionLayout, setActionLayout] = useState<{
     scope: string;
@@ -264,6 +283,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
       ink={tokens['ki-text-high-em']}
       openerRef={trigger.ref}
       stackAnchor={{
+        viewportActive,
         scope: JSON.stringify([actionScope, inset]),
         entryReady: presented && fallbackLaidOut && (reducedMotion || revealedOpening === opening),
         itemHeight,

@@ -21,6 +21,7 @@ import {
   hosts,
   layout,
   measureFabFrames,
+  mockScreenReaderTarget,
   presentAndLayoutFabCloser,
 } from './overlay-support.js';
 
@@ -275,3 +276,88 @@ it('S13 uses a 24 dp trigger clearance independently of the action spacing', asy
   expect(400 - panelBottom).toBe(24);
   expect(panel.queryAll((node) => styles(node).gap === 6)).toHaveLength(1);
 });
+
+it.each(['ltr', 'rtl'] as const)(
+  'S1 S13 keeps the mounted %s FAB hidden until the current resize is measured',
+  async (direction) => {
+    jest.useFakeTimers();
+    const originalWindow = Dimensions.get('window');
+    const originalScreen = Dimensions.get('screen');
+    const resize = (width: number) => {
+      DeviceEventEmitter.emit('didUpdateDimensions', {
+        window: { ...originalWindow, width, height: 480 },
+        screen: { ...originalScreen, width, height: 480 },
+      });
+    };
+    resize(320);
+    const pending: ((...bounds: number[]) => void)[] = [];
+    let delay = false;
+    measureFabFrames(
+      (callback) => {
+        callback(0, 0, 0, 0);
+      },
+      (callback) => {
+        if (delay) pending.push(callback);
+        else callback(0, 0, 320, 480);
+      },
+    );
+    const { focus, restore } = mockScreenReaderTarget('Close menu');
+    try {
+      await renderOverlay(
+        <KiFabMenu open label="Actions">
+          <KiFabMenuItem>Report</KiFabMenuItem>
+          <KiFabMenuItem>Folder</KiFabMenuItem>
+        </KiFabMenu>,
+        { direction },
+      );
+      await commitFabFrame();
+      const close = first(expandedFab());
+      const position = () => styles(close.parent ?? close);
+      expect(close).toBeVisible();
+      expect(position().start).toBe(248);
+      expect(focus).toHaveBeenCalledTimes(1);
+
+      delay = true;
+      await act(() => {
+        resize(160);
+      });
+      const previous = first(pending);
+      await act(() => {
+        resize(100);
+      });
+      const current = pending.at(-1);
+      expect(current).toBeDefined();
+      expect(current).not.toBe(previous);
+      await act(() => {
+        jest.runOnlyPendingTimers();
+      });
+      expect(first(expandedFab())).toBe(close);
+      expect(close).not.toBeVisible();
+
+      await act(() => {
+        previous(0, 0, 160, 480);
+      });
+      await act(() => {
+        jest.runOnlyPendingTimers();
+      });
+      expect(close).not.toBeVisible();
+      await act(() => {
+        current?.(0, 0, 100, 480);
+      });
+      await act(() => {
+        jest.runOnlyPendingTimers();
+      });
+      expect(close).toBeVisible();
+      expect(position()).toMatchObject({ start: 28, width: 56 });
+      expect(focus).toHaveBeenCalledTimes(1);
+    } finally {
+      restore();
+      await act(() => {
+        DeviceEventEmitter.emit('didUpdateDimensions', {
+          window: originalWindow,
+          screen: originalScreen,
+        });
+      });
+    }
+  },
+);
