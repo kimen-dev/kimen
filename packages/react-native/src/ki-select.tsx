@@ -29,7 +29,7 @@ export type { KiSelectProps } from './generated/ki-select.js';
 
 interface OptionRow {
   child: ReactElement<KiOptionProps>;
-  identity: string | ReactElement<KiOptionProps>;
+  identity: string;
   label: string;
   value: string;
   disabled: boolean;
@@ -49,25 +49,27 @@ export function KiSelect(props: KiSelectProps): ReactElement {
   const [activeRow, setActiveRow] = useState<OptionRow['identity']>();
   const pending = useRef<{ value: string }>(null);
   const custom = useFieldError(options.customError);
+  // Carry React's reconciliation keys from the roster to the rendered providers.
   const roster: OptionRow[] = [];
-  Children.forEach(options.children, (child) => {
-    if (!isValidElement<KiOptionProps>(child) || child.type !== KiOption) return;
+  for (const child of Children.toArray(options.children)) {
+    if (!isValidElement<KiOptionProps>(child) || child.type !== KiOption || child.key === null)
+      continue;
     const option = resolveKiOptionProps(child.props);
     const label = plainSlotText(option.children).trim();
     roster.push({
       child,
-      identity: child.key ?? child,
+      identity: child.key,
       label,
       value: optionValue(option.value, label),
       disabled: option.disabled,
     });
-  });
+  }
   const retained = picked && roster.find(({ identity }) => identity === picked.identity);
   const selected = options.provided.value
     ? retained && picked.value === options.value
       ? retained
       : resolveSelection(roster, options.value)
-    : (retained ?? (picked ? resolveSelection(roster, picked.value) : null));
+    : retained;
   const selectedIndex = selected ? roster.indexOf(selected) : -1;
   const first = openHighlight(roster, selectedIndex);
   const match = roster.findIndex(({ identity, disabled }) => identity === activeRow && !disabled);
@@ -96,11 +98,8 @@ export function KiSelect(props: KiSelectProps): ReactElement {
   }, [open, options.disabled]);
 
   useLayoutEffect(() => {
-    if (!picked) return;
-    if (options.provided.value) {
-      if (!retained || picked.value !== options.value) setPicked(undefined);
-    } else if (selected?.identity !== picked.identity || selected.value !== picked.value) {
-      setPicked(selected ? { identity: selected.identity, value: selected.value } : undefined);
+    if (picked && (!retained || (options.provided.value && picked.value !== options.value))) {
+      setPicked(undefined);
     }
   });
 
@@ -300,9 +299,9 @@ export function KiSelect(props: KiSelectProps): ReactElement {
           )
         }
       >
-        {roster.map(({ child }, index) => (
+        {roster.map(({ child, identity }, index) => (
           <NativeOption.Provider
-            key={child.key ?? index}
+            key={identity}
             value={{
               surface: tokens['ki-select-listbox-bg'],
               selected: index === selectedIndex,

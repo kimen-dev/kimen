@@ -227,7 +227,7 @@ Feature: Native form composites expose mobile actions
 | S4 | Not applicable | The companion `ki-option` covers this scenario. |
 | S5 | Applies | An unmatched host value shows the placeholder. |
 | S20 | Adapted | The modal scrim dismisses without committing. |
-| S25 | Applies | Removing a selected option restores the placeholder. |
+| S25 | Adapted | Selection belongs to the reconciled React row. Removing a selected keyed row without a controlled match restores the placeholder. Unkeyed arrays reconcile by position. Give rows stable keys when inserting, removing or reordering them. |
 | S28 | Not applicable | React boolean props replace markup attribute coercion. |
 | S6 | Adapted | The platform focuses the trigger and native theme supplies a visible focus ring. |
 | S7 | Adapted | Activating the trigger opens a native modal and focuses the current enabled option. |

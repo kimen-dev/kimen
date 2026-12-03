@@ -131,7 +131,7 @@ it('S6 S17 S18 S19 S29 S30 S31 applies dark theme, RTL and distinct focus and mo
 });
 
 it.each([false, true])(
-  'S25 settles a removed selection and leaves it cleared on reinsertion (keyed=%s)',
+  'S25 follows React reconciliation when a selected row is removed and reinserted (keyed=%s)',
   async (keyed) => {
     const change = jest.fn();
     const europe = keyed ? (
@@ -158,9 +158,13 @@ it.each([false, true])(
     await fireEvent.press(screen.getByRole('option', { name: 'Europe' }));
     expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Europe' });
     await view.rerender(themed(sample(false), { groups }));
-    expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Choose' });
+    expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({
+      text: keyed ? 'Choose' : 'Asia',
+    });
     await view.rerender(themed(sample(true), { groups }));
-    expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Choose' });
+    expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({
+      text: keyed ? 'Choose' : 'Europe',
+    });
     expect(change.mock.calls).toEqual([[{ value: 'eu' }]]);
   },
 );
@@ -224,3 +228,30 @@ it('S7 S23 S27 paints the initial row, advances repeated prefixes and refines fr
   await fireEvent(row('Algeria'), 'accessibilityTap');
   expect(change.mock.calls).toEqual([[{ value: 'Algeria' }]]);
 });
+
+it.each([false, true])(
+  'S1 S25 retains the second duplicate when React reconciles rows in place (keyed=%s)',
+  async (keyed) => {
+    const sample = (name: string) => (
+      <KiSelect label="Route">
+        {[1, 2].map((index) => {
+          const label = `${name} ${String(index)}`;
+          return keyed ? (
+            <KiOption key={index} value="x">
+              {label}
+            </KiOption>
+          ) : (
+            <KiOption value="x">{label}</KiOption>
+          );
+        })}
+      </KiSelect>
+    );
+    const view = await renderThemed(sample('Route'), { groups });
+    await fireEvent.press(screen.getByRole('combobox'));
+    await fireEvent.press(screen.getByRole('option', { name: 'Route 2' }));
+    await view.rerender(themed(sample('Updated route'), { groups }));
+    expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({
+      text: 'Updated route 2',
+    });
+  },
+);

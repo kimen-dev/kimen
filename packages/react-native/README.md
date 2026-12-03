@@ -69,6 +69,14 @@ Tab, Android D-pad, iOS Full Keyboard Access and screen-reader swipe traversal.
 
 [Forms behavior and applicability](../../specs/280-react-native-forms/spec.md)
 
+## Form composites
+
+Select retains the choice on the reconciled React row. Unkeyed arrays
+reconcile by position. Give `KiOption` rows stable keys when inserting,
+removing or reordering them.
+
+[Form composites and applicability](../../specs/281-react-native-form-composites/spec.md)
+
 ## Overlays and feedback
 
 Import the component and the matching theme group by tag. Supply the alert's
